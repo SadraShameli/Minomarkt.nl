@@ -16,10 +16,7 @@ import { LoggedAction } from '~/modules/staff/access/log-details';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { NewLogRow } from '~/modules/staff/service';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
-import {
-    logAction,
-    type LogActionInput,
-} from '~/workflows/access/log-action';
+import { logAction, type LogActionInput } from '~/workflows/access/log-action';
 
 interface Queued {
     readonly key: string;

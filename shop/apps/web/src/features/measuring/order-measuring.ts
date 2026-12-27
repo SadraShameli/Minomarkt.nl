@@ -1,5 +1,4 @@
 import type { OrderMeasuring } from '@minomarkt/shared/shapes/measuring';
-
 import { ConsentKind, MeasuringChoice } from '@minomarkt/shared/values/people';
 
 import { isAllowed, readConsent, readCookie } from '~/features/consent/choice';

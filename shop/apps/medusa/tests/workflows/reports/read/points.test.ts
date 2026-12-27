@@ -10,6 +10,7 @@ import {
     PointsQuestion,
     readPointsFigures,
 } from '~/workflows/reports/read/points';
+
 import { figuresOf, rowsOf, textOf, titlesOf } from './blocks.ts';
 import { pretendShop } from './pretend-shop.ts';
 
@@ -59,9 +60,11 @@ function report(entries: readonly Entry[], days = 30) {
 
 beforeEach(() => {
     captureException.mockReset();
-    readSettings.mockReset().mockResolvedValue(
-        PointsSettings.parse({ expiry: PointsExpiry.Rolling }),
-    );
+    readSettings
+        .mockReset()
+        .mockResolvedValue(
+            PointsSettings.parse({ expiry: PointsExpiry.Rolling }),
+        );
 });
 
 describe('the points report', () => {
@@ -101,9 +104,9 @@ describe('the points report', () => {
             { customer: 'anna', points: 50, state: PointsState.Pending },
             { customer: 'anna', points: 70, state: PointsState.Void },
         ]);
-        expect(
-            figuresOf(points, 'Punten op klantaccounts'),
-        ).toMatchObject({ 'Openstaande punten': 100 });
+        expect(figuresOf(points, 'Punten op klantaccounts')).toMatchObject({
+            'Openstaande punten': 100,
+        });
         expect(rowsOf(points, 'Per soort')).toEqual([['Gespaard', 100, 1]]);
     });
 

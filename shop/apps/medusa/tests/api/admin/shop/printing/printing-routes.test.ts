@@ -28,13 +28,10 @@ const work = vi.hoisted(() => ({
 }));
 const PERSON = { id: 'staff_invented', name: 'Sam', role: Role.Staff };
 
-vi.mock(
-    '~/modules/staff/access/require-staff',
-    async (original) => ({
-        ...(await original<object>()),
-        requireStaff: work.requireStaff,
-    }),
-);
+vi.mock('~/modules/staff/access/require-staff', async (original) => ({
+    ...(await original<object>()),
+    requireStaff: work.requireStaff,
+}));
 vi.mock('~/workflows/printing/print-receipt', async () => {
     const { z } = await import('zod');
     return {

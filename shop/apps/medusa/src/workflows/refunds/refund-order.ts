@@ -30,6 +30,7 @@ import {
 
 import { readProblem, throwProblem } from '~/lib/problem';
 import { writeRefused } from '~/modules/staff/access/log';
+
 import { logAction } from '../access/log-action.ts';
 import { refuseAsChanged } from '../orders/refuse-as-changed.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
@@ -148,9 +149,7 @@ const saveRefundOfOrder = createWorkflow(
                 });
             });
             const saved = saveRefundRecords(plan.refund);
-            const key = transform({ saved }, (given) =>
-                given.saved.join(':'),
-            );
+            const key = transform({ saved }, (given) => given.saved.join(':'));
             giveBackDishStock({
                 key,
                 lines: plan.stock.dishes,

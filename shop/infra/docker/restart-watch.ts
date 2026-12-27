@@ -83,9 +83,7 @@ function readSettings(): z.infer<typeof settingsSchema> {
         const names = new Set(
             result.error.issues.map((issue) => issue.path.join('.')),
         );
-        throw new Error(
-            `Missing or wrong settings: ${[...names].join(', ')}`,
-        );
+        throw new Error(`Missing or wrong settings: ${[...names].join(', ')}`);
     }
     return result.data;
 }

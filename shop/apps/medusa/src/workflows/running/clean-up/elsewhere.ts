@@ -9,6 +9,7 @@ import type { Forgotten } from '~/telegram/forget';
 import { forgetReceiver } from '~/workflows/messages/forget-receiver';
 import { forgetCard } from '~/workflows/telegram/forget-card';
 import { forgetMessages } from '~/workflows/telegram/forget-messages';
+
 import { ROWS_AT_ONCE } from './batches.ts';
 import { KEEP_DAYS } from './periods.ts';
 
@@ -37,9 +38,7 @@ export async function forgetTelegramMessages(
     return countOrFail(result);
 }
 
-export async function forgetReceivers(
-    scope: MedusaContainer,
-): Promise<number> {
+export async function forgetReceivers(scope: MedusaContainer): Promise<number> {
     const { result } = await forgetReceiver(scope).run({
         input: { before: oldestTechnical() },
     });
@@ -80,7 +79,5 @@ export async function cleanUpSite(): Promise<number> {
     if (photosWaiting > 0) {
         throw new Error(`${photosWaiting} photos still have to be passed on.`);
     }
-    return (
-        earlierPhotos + finishedJobs + photosPassedOn + unknownAddresses
-    );
+    return earlierPhotos + finishedJobs + photosPassedOn + unknownAddresses;
 }

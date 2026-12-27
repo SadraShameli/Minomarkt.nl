@@ -1,9 +1,6 @@
 import { createHmac } from 'node:crypto';
 
-import type {
-    MedusaRequest,
-    MedusaResponse,
-} from '@medusajs/framework/http';
+import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST } from '~/api/mail-events/route';

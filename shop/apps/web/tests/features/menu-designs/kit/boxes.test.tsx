@@ -1,10 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-    ItemBox,
-    SideTitleBox,
-} from '~/features/menu-designs/kit/boxes';
+import { ItemBox, SideTitleBox } from '~/features/menu-designs/kit/boxes';
 import { DrinksBox } from '~/features/menu-designs/kit/drinks';
 import { OpeningHours } from '~/features/menu-designs/kit/opening-hours';
 import { DishPhoto } from '~/features/menu-designs/kit/photos';
@@ -104,9 +101,7 @@ describe('the price on a photo', () => {
     });
 
     it('has only the price without a name or sizes', () => {
-        const { container } = render(
-            <PriceBadge item={sampleItem('pizza')} />,
-        );
+        const { container } = render(<PriceBadge item={sampleItem('pizza')} />);
         expect(container.textContent).toBe('€10,00');
     });
 });

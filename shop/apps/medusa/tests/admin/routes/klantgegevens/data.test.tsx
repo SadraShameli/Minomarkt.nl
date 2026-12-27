@@ -15,10 +15,9 @@ const { askShop, run } = vi.hoisted(() => ({
 vi.mock('~/admin/components/access/ask-shop', () => ({
     askShop,
 }));
-vi.mock(
-    '~/admin/components/access/use-confirmed-action',
-    () => ({ useConfirmedAction: () => ({ isRunning: false, run }) }),
-);
+vi.mock('~/admin/components/access/use-confirmed-action', () => ({
+    useConfirmedAction: () => ({ isRunning: false, run }),
+}));
 
 const PREVIEW = {
     hasAccount: false,
@@ -139,9 +138,7 @@ describe('the tab Gegevens', () => {
         expect(
             await screen.findByText(/data\.sources\.orders.*erased/),
         ).toBeTruthy();
-        expect(
-            screen.getByText(/data\.sources\.brevo.*notYet/),
-        ).toBeTruthy();
+        expect(screen.getByText(/data\.sources\.brevo.*notYet/)).toBeTruthy();
         expect(screen.getByText('data.requests.oldCopy')).toBeTruthy();
     });
 });

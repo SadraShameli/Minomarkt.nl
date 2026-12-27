@@ -25,8 +25,7 @@ function place(element: Element | null, top: number, height: number): void {
 
 function focusFieldAt(top: number): void {
     document.body.innerHTML =
-        '<header></header>' +
-        '<div data-slot="field"><input /></div>';
+        '<header></header>' + '<div data-slot="field"><input /></div>';
     const header = document.querySelector<HTMLElement>('header');
     if (header) {
         header.checkVisibility = () => true;

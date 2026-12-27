@@ -4,8 +4,8 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,14 +13,15 @@ import { readProblem } from '~/lib/problem';
 import {
     type DishStockOfOrder,
     freeDishStock,
-    giveBackDishStock,
     type GiveBackDishStock,
-    holdDishStock,
+    giveBackDishStock,
     type HoldDishStock,
-    moveDishStock,
+    holdDishStock,
     type MoveDishStock,
+    moveDishStock,
     reportDishStock,
 } from '~/workflows/stock/dish-stock';
+
 import {
     DISH_VARIANT,
     itemOf,

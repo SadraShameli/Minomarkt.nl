@@ -13,11 +13,8 @@ import { readProblem, throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { readSettings } from '~/modules/system/settings/read';
-import {
-    nameMissingDish,
-    saleOf,
-    type SaleNow,
-} from '../cart/check-line.ts';
+
+import { nameMissingDish, type SaleNow, saleOf } from '../cart/check-line.ts';
 import {
     type PackageForSale,
     readPackageForSale,
@@ -29,10 +26,7 @@ import {
     type StoredCatalogue,
 } from '../menu/stored-catalogue.ts';
 import { readOrderRecord, refuseState } from '../payments/unpaid-order.ts';
-import {
-    type OrderToChange,
-    readOrderToChange,
-} from './order-to-change.ts';
+import { type OrderToChange, readOrderToChange } from './order-to-change.ts';
 import {
     keyOfOrder,
     type OrderChange,
@@ -157,10 +151,7 @@ export async function readChange(
         return refuseState(scope, record);
     }
     const order = await readOrderToChange(scope, orderId);
-    if (
-        previewKey !== undefined &&
-        !previewKey.startsWith(keyOfOrder(order))
-    ) {
+    if (previewKey !== undefined && !previewKey.startsWith(keyOfOrder(order))) {
         return refuseAsChanged(scope, orderId);
     }
     const facts = await readSaleForChange(scope, order, change);

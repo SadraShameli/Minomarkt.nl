@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    DataFileType,
-    writeDataFile,
-} from '~/workflows/customers/data-file';
+import { DataFileType, writeDataFile } from '~/workflows/customers/data-file';
 
 const FILE = {
     madeAt: '2027-01-09T12:00:00.000Z',

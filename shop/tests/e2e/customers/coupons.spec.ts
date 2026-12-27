@@ -113,7 +113,9 @@ test('a coupon goes off and on again', async ({ newVisitor, request }) => {
     const { page } = await signInAs(Role.Owner, { newVisitor, request });
     const { code, id } = await makeByCall(page);
     await page.goto(dashboard(`/app/promotions/${id}`));
-    await page.getByRole('button', { exact: true, name: 'Uitschakelen' }).click();
+    await page
+        .getByRole('button', { exact: true, name: 'Uitschakelen' })
+        .click();
     await expect(question(page)).toContainText(code);
     await question(page).getByRole('button', { name: 'Bevestigen' }).click();
     await expect(page.getByText('Uitgeschakeld').first()).toBeVisible();

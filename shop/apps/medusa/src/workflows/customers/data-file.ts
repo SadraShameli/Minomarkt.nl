@@ -75,12 +75,13 @@ function valueText({ value }: DataLine): string {
 
 function writePart({ records, title }: DataPart): string {
     const written = records.map(
-        (record) => `<h3>${escape(record.title)}</h3><dl>${record.lines
-            .map(
-                (line) =>
-                    `<dt>${escape(line.label)}</dt><dd>${escape(valueText(line))}</dd>`,
-            )
-            .join('')}</dl>`,
+        (record) =>
+            `<h3>${escape(record.title)}</h3><dl>${record.lines
+                .map(
+                    (line) =>
+                        `<dt>${escape(line.label)}</dt><dd>${escape(valueText(line))}</dd>`,
+                )
+                .join('')}</dl>`,
     );
     return `<section><h2>${escape(title)}</h2>${written.join('')}</section>`;
 }
@@ -105,7 +106,7 @@ export function writeDataFile(
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
         '<meta name="robots" content="noindex">',
         '<meta http-equiv="Content-Security-Policy" ',
-        'content="default-src \'none\'; style-src \'unsafe-inline\'">',
+        "content=\"default-src 'none'; style-src 'unsafe-inline'\">",
         `<title>Mijn gegevens</title><style>${STYLE}</style></head><body>`,
         `<h1>Mijn gegevens</h1><p>Gemaakt op ${escape(dateText(madeAt))}.</p>`,
         `${content}</body></html>`,

@@ -33,12 +33,10 @@ import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { Chargeback } from '~/modules/payments/models/chargeback';
 import type { PaymentsService } from '~/modules/payments/service';
+
 import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
-import {
-    type OrderMoney,
-    readOrderMoney,
-} from '../place/read-order-money.ts';
+import { type OrderMoney, readOrderMoney } from '../place/read-order-money.ts';
 import { readLines } from '../place/save-line-amounts.ts';
 import {
     ledgerRowOf,
@@ -97,10 +95,7 @@ export function rowsOfChargeback(
     );
     const isNeeded = booked.length === 0 && chargeback.reversed_on === null;
     const amountCents = isNeeded
-        ? Math.max(
-              0,
-              Math.min(chargeback.amount_cents, leftOnLines, inLedger),
-          )
+        ? Math.max(0, Math.min(chargeback.amount_cents, leftOnLines, inLedger))
         : 0;
     return {
         ...booking,
@@ -112,7 +107,11 @@ export function rowsOfChargeback(
 
 export function leftAfterReversal(
     { paymentsNewestFirst }: Pick<OrderMoney, 'paymentsNewestFirst'>,
-    { amount_cents, mollie_payment_id, reversed_on }: Pick<
+    {
+        amount_cents,
+        mollie_payment_id,
+        reversed_on,
+    }: Pick<
         ChargebackRow,
         'amount_cents' | 'mollie_payment_id' | 'reversed_on'
     >,

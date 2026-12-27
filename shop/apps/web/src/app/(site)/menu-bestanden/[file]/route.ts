@@ -76,10 +76,7 @@ export async function GET(
     if (isProblem(loaded)) {
         return refuse(NOT_MADE, 503);
     }
-    const file = findMenuFile(
-        { ...question.data, name },
-        knownDesigns(loaded),
-    );
+    const file = findMenuFile({ ...question.data, name }, knownDesigns(loaded));
     if (file === null) {
         return answerUnknown();
     }

@@ -12,8 +12,8 @@ import { LinkEntry, PasswordEntry, type SignInEntry } from './schema';
 import {
     needsPassword,
     NOTHING_SENT,
-    signInFault,
     type SignInFault,
+    signInFault,
     type SignInState,
     SignInWay,
     WAY_FIELD,
@@ -24,11 +24,12 @@ const OWN_PAGE = /^\/(?![/\\])/;
 function faultOf({ issues }: z.ZodError<SignInEntry>): SignInFault | null {
     const [issue] = issues;
     return (
-        issue && {
+        (issue && {
             field: issue.path[0] === 'password' ? 'password' : 'email',
             text: issue.message,
-        }
-    ) ?? null;
+        }) ??
+        null
+    );
 }
 
 export async function signInWithoutScripts(

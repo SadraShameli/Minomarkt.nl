@@ -5,6 +5,7 @@ import type {
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { readInput } from '~/api/read-input';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     readTerm,
@@ -12,11 +13,10 @@ import {
 } from '~/workflows/catalogue/read/read-terms';
 import { startRemovingTerm } from '~/workflows/catalogue/remove-term';
 import {
-    SaveTermBody,
     type SavedTerm,
+    SaveTermBody,
     startSavingTerm,
 } from '~/workflows/catalogue/save-term';
-import { readInput } from '~/api/read-input';
 
 export async function GET(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,

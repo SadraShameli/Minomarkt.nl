@@ -1,5 +1,17 @@
 import { randomUUID } from 'node:crypto';
 
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
+import type {
+    CouponPerson,
+    CouponsService,
+} from '@minomarkt/medusa/src/modules/coupons/service';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { settleUses } from '@minomarkt/medusa/src/workflows/customers/settle-coupon-use';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     CouponUseState,
@@ -15,18 +27,6 @@ import {
 import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
-import { readProblem } from '@minomarkt/medusa/src/lib/problem';
-import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
-import type {
-    CouponPerson,
-    CouponsService,
-} from '@minomarkt/medusa/src/modules/coupons/service';
-import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
-import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
-import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
-import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
-import { settleUses } from '@minomarkt/medusa/src/workflows/customers/settle-coupon-use';
 import { type StartedShop, startShop } from '../start.ts';
 
 const CODE = 'VERZONNEN10';
@@ -144,9 +144,9 @@ describe('one person', () => {
         const promotionId = await newCoupon({ times_per_person: 1 });
         const person = somebody();
         await take(promotionId, person, 'cart_own');
-        expect(
-            await coupons.countUse(promotionId, person, 'cart_own'),
-        ).toEqual({ byPerson: 0, inTotal: 0 });
+        expect(await coupons.countUse(promotionId, person, 'cart_own')).toEqual(
+            { byPerson: 0, inTotal: 0 },
+        );
     });
 });
 

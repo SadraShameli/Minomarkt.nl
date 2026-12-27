@@ -61,10 +61,7 @@ describe('the search collection', () => {
         const followed = collections.filter(
             ({ hooks }) => hooks?.afterChange?.length,
         );
-        expect(followed.map(({ slug }) => slug)).toEqual([
-            'pages',
-            'articles',
-        ]);
+        expect(followed.map(({ slug }) => slug)).toEqual(['pages', 'articles']);
         const list = collections.find(({ slug }) => slug === 'search');
         const visitor = { req: { user: null } } as never;
         expect(list?.access?.read?.(visitor)).toBe(false);

@@ -22,11 +22,7 @@ export async function POST(
     { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,
     response: MedusaResponse<CorrectedCustomer>,
 ): Promise<void> {
-    const person = await requireStaff(
-        scope,
-        auth,
-        StaffAction.CustomerCorrect,
-    );
+    const person = await requireStaff(scope, auth, StaffAction.CustomerCorrect);
     response.json(
         await startCorrecting(
             scope,

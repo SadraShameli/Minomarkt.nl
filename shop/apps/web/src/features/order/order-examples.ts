@@ -183,10 +183,7 @@ function attempt(state: PaymentState): Attempt {
     };
 }
 
-function refund(
-    state: RefundState,
-    amountCents: Cents = TOTAL_CENTS,
-): Refund {
+function refund(state: RefundState, amountCents: Cents = TOTAL_CENTS): Refund {
     return {
         amountCents,
         at: LATER,
@@ -221,10 +218,7 @@ function expired(
     });
 }
 
-function paid(
-    state: OrderState,
-    changes: Partial<OrderView> = {},
-): OrderView {
+function paid(state: OrderState, changes: Partial<OrderView> = {}): OrderView {
     return orderWith({
         lastAttempt: attempt(PaymentState.Paid),
         paidCents: TOTAL_CENTS,

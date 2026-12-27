@@ -2,26 +2,6 @@ import { existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import {
-    CategoryKind,
-    ChoiceKind,
-    DishUnit,
-    PriceRule,
-    TermKind,
-} from '@minomarkt/shared/values/catalogue';
-import {
-    OrderState,
-    PayState,
-    VatClass,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
-import {
-    FormKind,
-    RequestBox,
-    SignupState,
-} from '@minomarkt/shared/values/requests';
-import { describe, expect, it } from 'vitest';
-
-import {
     Availability,
     choiceGroups,
 } from '@minomarkt/infra/start-data/data/choices';
@@ -45,6 +25,25 @@ import {
     telegramChats,
 } from '@minomarkt/infra/start-data/data/settings';
 import { terms } from '@minomarkt/infra/start-data/data/terms';
+import {
+    CategoryKind,
+    ChoiceKind,
+    DishUnit,
+    PriceRule,
+    TermKind,
+} from '@minomarkt/shared/values/catalogue';
+import {
+    OrderState,
+    PayState,
+    VatClass,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import {
+    FormKind,
+    RequestBox,
+    SignupState,
+} from '@minomarkt/shared/values/requests';
+import { describe, expect, it } from 'vitest';
 
 const OF_LEGAL_TEXTS = ['consent-switches', 'cookie-list'];
 
@@ -479,9 +478,7 @@ describe('the pages', () => {
         expect([...new Set([...names, ...OF_LEGAL_TEXTS])].sort()).toEqual(
             readdirSync(blockFolder).sort(),
         );
-        const cookies = content.pages.find(
-            ({ key }) => key === 'cookiebeleid',
-        );
+        const cookies = content.pages.find(({ key }) => key === 'cookiebeleid');
         expect(cookies?.blocks).toEqual([]);
     });
 

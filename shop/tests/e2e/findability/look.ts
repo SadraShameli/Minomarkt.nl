@@ -1,8 +1,8 @@
 import type { APIRequestContext, APIResponse } from '@playwright/test';
 import { z } from 'zod';
 
-import { expect } from '../fixtures/shop.ts';
 import { readSetting } from '../fixtures/settings.ts';
+import { expect } from '../fixtures/shop.ts';
 
 export const ONE_PROJECT = 'computer chromium';
 export const LONGEST_FOLLOWING = { timeout: 60_000 } as const;

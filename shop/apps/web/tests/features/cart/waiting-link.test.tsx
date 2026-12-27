@@ -20,10 +20,7 @@ vi.mock('~/components/messages', async (original) => ({
 const change = vi.fn();
 const settled = vi.fn();
 const opened = vi.fn();
-let state: Pick<
-    CartSnapshot,
-    'askedOrder' | 'cart' | 'count' | 'isChanging'
->;
+let state: Pick<CartSnapshot, 'askedOrder' | 'cart' | 'count' | 'isChanging'>;
 
 function Page() {
     const store: Pick<CartStore, 'change' | 'read' | 'settled'> = {

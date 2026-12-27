@@ -19,6 +19,7 @@ import { describe, expect, it } from 'vitest';
 import { PointsCause } from '~/modules/points/service';
 import type { OrderFacts } from '~/workflows/staff-orders/read/order-facts';
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
+
 import {
     at,
     inventBooking,
@@ -344,7 +345,12 @@ describe('points that go back and forth', () => {
     it('counts once after a step was put back', () => {
         const points = [
             inventPoints(Earned, 20),
-            inventPoints(Reversed, -20, PointsState.Final, PointsCause.StepBack),
+            inventPoints(
+                Reversed,
+                -20,
+                PointsState.Final,
+                PointsCause.StepBack,
+            ),
             inventPoints(Earned, 20),
         ];
         expect(read({ points }).points).toMatchObject({
@@ -420,17 +426,15 @@ describe('the money of an order', () => {
     });
 
     it('never counts the difference of a change as refunded', () => {
-        const refunds = [
-            inventRefund({ purpose: RefundPurpose.Difference }),
-        ];
+        const refunds = [inventRefund({ purpose: RefundPurpose.Difference })];
         expect(read({ money: { refunds } })).toMatchObject({
             leftToRefundCents: 545,
             payState: PayState.Paid,
             refunds: [{ ofReturnedPayment: false, purpose: 'difference' }],
         });
-        expect(
-            read({ money: { refunds: [inventRefund()] } }).payState,
-        ).toBe(PayState.PartRefunded);
+        expect(read({ money: { refunds: [inventRefund()] } }).payState).toBe(
+            PayState.PartRefunded,
+        );
     });
 
     it('keeps a payment that was sent back by itself apart', () => {
@@ -529,9 +533,9 @@ describe('what needs attention', () => {
             },
         ]);
         const again = inventRefund({ id: 'refrec_two', retry_of: failed.id });
-        expect(
-            kindsOf(read({ money: { refunds: [failed, again] } })),
-        ).toEqual([]);
+        expect(kindsOf(read({ money: { refunds: [failed, again] } }))).toEqual(
+            [],
+        );
     });
 
     it('is a waiting refund, a chargeback and money that is not booked', () => {
@@ -625,8 +629,6 @@ describe('what needs attention', () => {
         expect(kindsOf(read({ alerts, notes: [noteAt('15:00')] }))).toEqual([
             AttentionKind.CallCustomer,
         ]);
-        expect(kindsOf(read({ alerts, notes: [noteAt('16:05')] }))).toEqual(
-            [],
-        );
+        expect(kindsOf(read({ alerts, notes: [noteAt('16:05')] }))).toEqual([]);
     });
 });

@@ -49,7 +49,10 @@ function stepButton(page: Page, name: string) {
 
 test('goes dish by dish and adds everything as one', async ({ page }) => {
     const steps = new OrderSteps(page);
-    const [sun, compass] = [dishOf('pizza-zonnewijzer'), dishOf('pizza-kompas')];
+    const [sun, compass] = [
+        dishOf('pizza-zonnewijzer'),
+        dishOf('pizza-kompas'),
+    ];
     await steps.open(packagePage('gezin'));
     await expect(steps.submit).toContainText('Volgende');
     await expect(stepButton(page, sun.name)).toHaveAttribute(

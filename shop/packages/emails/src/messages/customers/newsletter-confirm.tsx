@@ -1,13 +1,11 @@
-import * as z from 'zod';
-
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { LinkMail, NOT_ASKED } from '@minomarkt/emails/layout/link-mail';
+import { always } from '@minomarkt/emails/lib/useful';
 import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
-
-import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
-import { LinkMail, NOT_ASKED } from '@minomarkt/emails/layout/link-mail';
-import { always } from '@minomarkt/emails/lib/useful';
+import * as z from 'zod';
 
 export const newsletterConfirm = defineMessage({
     kind: MessageKind.NewsletterConfirm,

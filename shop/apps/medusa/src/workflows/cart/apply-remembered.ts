@@ -4,9 +4,10 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { readSettings } from '~/modules/system/settings/read';
+
 import {
-    type CheckedCoupon,
     checkCoupons,
+    type CheckedCoupon,
     staysOnCart,
 } from './check-coupon.ts';
 import type { ShopCart } from './read-cart.ts';
@@ -65,9 +66,7 @@ export async function checkWithRemembered(
         cart,
         codes.filter((code) => code !== remembered),
     );
-    return remembered === null ||
-        wantsPoints(cart) ||
-        typed.some(staysOnCart)
+    return remembered === null || wantsPoints(cart) || typed.some(staysOnCart)
         ? typed
         : [...typed, ...(await checkCoupons(scope, cart, [remembered]))];
 }

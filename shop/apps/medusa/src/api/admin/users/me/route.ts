@@ -13,10 +13,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import {
-    actorOf,
-    writeLog,
-} from '~/modules/staff/access/log';
+import { actorOf, writeLog } from '~/modules/staff/access/log';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import { readBody } from '~/workflows/settings/input';
 

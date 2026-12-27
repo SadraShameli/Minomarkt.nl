@@ -73,9 +73,7 @@ export function ClosedFoot({ reason, totalCents }: ClosedFootProps) {
                     </span>
                 )}
             </p>
-            <OrderPageLink size="bar">
-                Bekijk alle gerechten
-            </OrderPageLink>
+            <OrderPageLink size="bar">Bekijk alle gerechten</OrderPageLink>
         </div>
     );
 }

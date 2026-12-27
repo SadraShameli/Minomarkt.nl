@@ -2,14 +2,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { addDays, dayOf } from '@minomarkt/shared/dates';
-import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
-import { ReportBlockKind } from '@minomarkt/shared/shapes/report';
-import { AlertKind } from '@minomarkt/shared/values/message-kinds';
-import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, expect, it, vi } from 'vitest';
-
+import { startMollie } from '@minomarkt/infra/local/mollie/server';
+import { orders } from '@minomarkt/infra/start-data/data/orders';
 import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
 import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
@@ -42,8 +36,14 @@ import {
     soldIn,
     StandardQuestion,
 } from '@minomarkt/medusa/src/workflows/reports/read/standard/question';
-import { startMollie } from '@minomarkt/infra/local/mollie/server';
-import { orders } from '@minomarkt/infra/start-data/data/orders';
+import { addDays, dayOf } from '@minomarkt/shared/dates';
+import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
+import { ReportBlockKind } from '@minomarkt/shared/shapes/report';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
+import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, expect, it, vi } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { askedBy, inventStaff } from './invented-order.ts';
 
@@ -125,17 +125,16 @@ it('brings every order of the list in its state', async () => {
 it('puts the orders of earlier days in the past, by number', async () => {
     const records = await shop.scope
         .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderRecords(
-            {},
-            { order: { visible_number: 'ASC' }, take: null },
-        );
+        .listOrderRecords({}, { order: { visible_number: 'ASC' }, take: null });
     const days = records.map(({ placed_at: at }) => dayOf(at));
     const past = orders.filter(({ placedAt }) => placedAt.daysFromNow < 0);
 
     expect(days).toEqual(days.toSorted());
     expect(new Set(days).size).toBeGreaterThan(1);
     expect(
-        records.filter(({ picked_up_at: at }) => at !== null && at < new Date()),
+        records.filter(
+            ({ picked_up_at: at }) => at !== null && at < new Date(),
+        ),
     ).toHaveLength(
         past.filter(({ state }) => state === OrderState.PickedUp).length,
     );
@@ -144,10 +143,12 @@ it('puts the orders of earlier days in the past, by number', async () => {
 it('matches Mollie, with one payment that never answers', async () => {
     const { scope } = shop;
     const readAlerts = () =>
-        scope.resolve<SystemService>(SYSTEM_MODULE).listMessages(
-            { kind: AlertKind.Chargeback },
-            { select: ['id', 'key'], take: null },
-        );
+        scope
+            .resolve<SystemService>(SYSTEM_MODULE)
+            .listMessages(
+                { kind: AlertKind.Chargeback },
+                { select: ['id', 'key'], take: null },
+            );
     const first = await readAlerts();
     expect(first.length).toBeGreaterThan(0);
 
@@ -182,7 +183,10 @@ it('can be changed twice with two discounts on it', async () => {
         for (const more of [1, 2]) {
             const change = {
                 lines: [
-                    { lineId: line?.id ?? '', pieces: (line?.pieces ?? 0) + more },
+                    {
+                        lineId: line?.id ?? '',
+                        pieces: (line?.pieces ?? 0) + more,
+                    },
                 ],
                 newDishes: [],
                 newPackages: [],
@@ -216,7 +220,10 @@ it('count a discount once, however often the order was changed', async () => {
         const { amounts } = await readCustomerOrder(shop.scope, orderId);
         const lines = await readCodedLines(shop.scope, orderId);
         const centsOf = (
-            coupons: readonly { readonly cents: number; readonly code: string }[],
+            coupons: readonly {
+                readonly cents: number;
+                readonly code: string;
+            }[],
         ) =>
             coupons
                 .filter(({ code }) => code !== POINTS_DISCOUNT)

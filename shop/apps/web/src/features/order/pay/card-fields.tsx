@@ -11,10 +11,7 @@ import {
 } from 'react';
 
 import { Lock } from '~/components/drawings/lock';
-import {
-    Collapsible,
-    CollapsibleContent,
-} from '~/components/ui/collapsible';
+import { Collapsible, CollapsibleContent } from '~/components/ui/collapsible';
 import { Field, FieldError, FieldGroup } from '~/components/ui/field';
 
 import {
@@ -99,12 +96,8 @@ export function CardFields({
         const open = async (): Promise<void> => {
             try {
                 const opened = await openCardForm({ profileId, testMode });
-                const {
-                    cardHolder,
-                    cardNumber,
-                    expiryDate,
-                    verificationCode,
-                } = places.current;
+                const { cardHolder, cardNumber, expiryDate, verificationCode } =
+                    places.current;
                 if (
                     isLeft ||
                     !cardHolder ||
@@ -176,9 +169,7 @@ export function CardFields({
                                     </span>
                                     <div
                                         aria-describedby={
-                                            fault === null
-                                                ? undefined
-                                                : faultId
+                                            fault === null ? undefined : faultId
                                         }
                                         aria-labelledby={labelId}
                                         className={FRAME}

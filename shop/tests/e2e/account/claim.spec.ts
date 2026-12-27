@@ -1,3 +1,4 @@
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import {
     MessageChannel,
     MessageKind,
@@ -5,7 +6,6 @@ import {
 import { WayToPay } from '@minomarkt/shared/values/order';
 import type { Page } from '@playwright/test';
 
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import type { MolliePage } from '../fixtures/mollie.ts';
 import { AccountPage, inventEmail, said } from './account-page.ts';
 import {
@@ -151,9 +151,7 @@ test('5.3 two devices at the same moment add everything once', async ({
         await device.goto('/account/');
         await expect(inMain(device, ADD)).toBeVisible();
     }
-    await Promise.all(
-        devices.map((device) => inMain(device, ADD).click()),
-    );
+    await Promise.all(devices.map((device) => inMain(device, ADD).click()));
     for (const device of devices) {
         await expect(
             device

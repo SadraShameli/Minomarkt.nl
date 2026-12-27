@@ -1,9 +1,9 @@
-import { expect, type Page } from '@playwright/test';
-
 import {
     PaymentChoice,
     type RefundAnswer,
 } from '@minomarkt/infra/local/mollie/store';
+import { expect, type Page } from '@playwright/test';
+
 import { readSetting } from './settings.ts';
 
 const PAY_TIME = 30_000;

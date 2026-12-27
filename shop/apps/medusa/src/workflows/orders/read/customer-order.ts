@@ -76,6 +76,7 @@ import {
     amountsOfRemovedLines,
     orderAmounts,
 } from '~/workflows/staff-orders/read/order-lines';
+
 import { orderAddresses } from '../order-addresses.ts';
 import { AddressNotes, collectorOf } from './collector.ts';
 
@@ -114,9 +115,7 @@ type Item = z.infer<typeof Item>;
 
 const StoredOrder = z.object({
     email: text,
-    customer: z
-        .object({ id: z.string(), has_account: z.boolean() })
-        .nullish(),
+    customer: z.object({ id: z.string(), has_account: z.boolean() }).nullish(),
     shipping_address: z
         .object({
             first_name: text,
@@ -136,9 +135,7 @@ const Product = z.object({
     id: z.string(),
     handle: z.string(),
     status: z.string(),
-    metadata: z
-        .object({ google_id: z.coerce.string().optional() })
-        .nullish(),
+    metadata: z.object({ google_id: z.coerce.string().optional() }).nullish(),
     images: z
         .array(
             z.object({
@@ -160,9 +157,7 @@ const Product = z.object({
             }),
         )
         .nullish(),
-    variants: z
-        .array(z.object({ id: z.string(), sku: text }))
-        .nullish(),
+    variants: z.array(z.object({ id: z.string(), sku: text })).nullish(),
 });
 type Product = z.infer<typeof Product>;
 
@@ -202,28 +197,26 @@ async function readStoredOrder(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<StoredOrder> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'order',
-                fields: [
-                    'email',
-                    'customer.id',
-                    'customer.has_account',
-                    'shipping_address.first_name',
-                    'shipping_address.last_name',
-                    'shipping_address.phone',
-                    'shipping_address.metadata',
-                    'promotions.id',
-                    'promotions.code',
-                    'items.*',
-                    'items.adjustments.*',
-                ],
-                filters: { id: orderId },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'order',
+            fields: [
+                'email',
+                'customer.id',
+                'customer.has_account',
+                'shipping_address.first_name',
+                'shipping_address.last_name',
+                'shipping_address.phone',
+                'shipping_address.metadata',
+                'promotions.id',
+                'promotions.code',
+                'items.*',
+                'items.adjustments.*',
+            ],
+            filters: { id: orderId },
+        },
+        { throwIfKeyNotFound: true },
+    );
     return StoredOrder.parse(data[0]);
 }
 
@@ -307,10 +300,7 @@ function couponsOf({ adjustments }: Item): LineAmounts['coupons'] {
     const perCode = new Map<string, number>();
     for (const { amount, code } of adjustments ?? []) {
         if (code) {
-            perCode.set(
-                code,
-                (perCode.get(code) ?? 0) + roundToCents(amount),
-            );
+            perCode.set(code, (perCode.get(code) ?? 0) + roundToCents(amount));
         }
     }
     return [...perCode].map(([code, cents]) => ({ code, cents }));
@@ -366,19 +356,13 @@ function lineOf(
     allergens: Pick<OrderLine, 'allergens' | 'allergensChecked'> | undefined,
 ): OrderLine {
     const product = dish?.product;
-    const variant = product?.variants?.find(
-        ({ id }) => id === item.variant_id,
-    );
+    const variant = product?.variants?.find(({ id }) => id === item.variant_id);
     return {
         id: item.id,
         dishId: item.product_id ?? null,
-        googleId: product
-            ? (product.metadata?.google_id ?? product.id)
-            : null,
+        googleId: product ? (product.metadata?.google_id ?? product.id) : null,
         address:
-            product?.status === ProductStatus.PUBLISHED
-                ? product.handle
-                : null,
+            product?.status === ProductStatus.PUBLISHED ? product.handle : null,
         productNumber: variant?.sku ?? null,
         name: goods.name,
         photo: photoOf(product),
@@ -407,8 +391,7 @@ function pointsOfOrder(
                 entries
                     .filter(
                         (entry) =>
-                            entry.kind === kind &&
-                            states.includes(entry.state),
+                            entry.kind === kind && states.includes(entry.state),
                     )
                     .map(({ points }) => points),
             ),
@@ -454,8 +437,9 @@ function lateOf(
 ): LatePayment | null {
     const [first] = payments
         .filter(({ outcome }) => outcome === PaymentOutcome.Booked)
-        .map(({ created_at, made_at, paid_at }) =>
-            paid_at ?? made_at ?? created_at,
+        .map(
+            ({ created_at, made_at, paid_at }) =>
+                paid_at ?? made_at ?? created_at,
         )
         .toSorted((one, other) => one.getTime() - other.getTime());
     if (booking === null || first === undefined) {
@@ -604,9 +588,7 @@ export async function readCustomerOrder(
                     select: ['id', 'kind', 'number', 'made_on'],
                 }),
         ]);
-    const customerId = stored.customer?.has_account
-        ? stored.customer.id
-        : null;
+    const customerId = stored.customer?.has_account ? stored.customer.id : null;
     const items = joinItems(stored, rows);
     const [
         booking,
@@ -677,9 +659,7 @@ export async function readCustomerOrder(
             ? null
             : { startsAt: booking.starts_at, endsAt: booking.ends_at };
     const coupons = (stored.promotions ?? []).flatMap((promotion) =>
-        promotion
-            ? [{ code: promotion.code, promotionId: promotion.id }]
-            : [],
+        promotion ? [{ code: promotion.code, promotionId: promotion.id }] : [],
     );
     const isWaiting = record.state === OrderState.WaitingForPayment;
     const refusal =
@@ -707,10 +687,7 @@ export async function readCustomerOrder(
               ? await refusalOfWelcome(scope, { coupons, orderId })
               : null;
     const number = String(record.visible_number);
-    const { address, againAddress } = orderAddresses(
-        number,
-        record.access_key,
-    );
+    const { address, againAddress } = orderAddresses(number, record.access_key);
     const lastAttempt = lastAttemptOf(record, attempts);
     const paid = wayPaid(record, { cash, online: attempts });
     const contact = stored.shipping_address;

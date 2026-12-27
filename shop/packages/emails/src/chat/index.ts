@@ -1,11 +1,6 @@
 import type { ChatMessage } from '../define.ts';
 import { accountNew } from './account.ts';
-import {
-    botBlocked,
-    botPromoted,
-    botRemoved,
-    chatRenumbered,
-} from './bot.ts';
+import { botBlocked, botPromoted, botRemoved, chatRenumbered } from './bot.ts';
 import { chargeback } from './chargeback.ts';
 import { dishNoVat, preorderNoLimit, publishRefused } from './dish-check.ts';
 import { emailByHand } from './email-by-hand.ts';

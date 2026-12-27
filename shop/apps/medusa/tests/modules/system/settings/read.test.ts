@@ -24,14 +24,11 @@ vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SETTINGS_KEY: MAIN_KEY }),
 }));
 
-vi.mock(
-    '~/modules/system/settings/row',
-    async (importOriginal) => ({
-        ...(await importOriginal<object>()),
-        openConnection: () => ({ destroy }),
-        readRow,
-    }),
-);
+vi.mock('~/modules/system/settings/row', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    openConnection: () => ({ destroy }),
+    readRow,
+}));
 
 vi.mock('~/workflows/settings/report-unreadable-key', () => ({
     reportUnreadableKey: () => ({ run }),
@@ -138,10 +135,7 @@ describe('the connection', () => {
     it('is an own one before Medusa has started', async () => {
         state.isMedusaReady = false;
         await readSettings('welcome', { fresh: true });
-        expect(readRow).toHaveBeenCalledExactlyOnceWith(
-            { destroy },
-            'welcome',
-        );
+        expect(readRow).toHaveBeenCalledExactlyOnceWith({ destroy }, 'welcome');
     });
 });
 

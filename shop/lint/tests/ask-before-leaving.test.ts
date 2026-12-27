@@ -23,11 +23,7 @@ function member(object: string, property: string): LintNode {
     };
 }
 
-function use(
-    source: string,
-    imported: string,
-    importKind = 'value',
-): LintNode {
+function use(source: string, imported: string, importKind = 'value'): LintNode {
     return {
         importKind,
         source: text(source),
@@ -45,9 +41,7 @@ function use(
 function useWhole(source: string, local: string): LintNode {
     return {
         source: text(source),
-        specifiers: [
-            { local: name(local), type: 'ImportNamespaceSpecifier' },
-        ],
+        specifiers: [{ local: name(local), type: 'ImportNamespaceSpecifier' }],
         type: 'ImportDeclaration',
     };
 }

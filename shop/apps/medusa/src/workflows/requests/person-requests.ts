@@ -6,6 +6,7 @@ import { FormKind } from '@minomarkt/shared/values/requests';
 import { SmallLock } from '~/lib/locks';
 import { REQUESTS_MODULE } from '~/modules/requests/index';
 import type { RequestsService } from '~/modules/requests/service';
+
 import { eraseSignups, forgetSignups } from '../newsletter/end-signups.ts';
 import { showRequest } from './show-request.ts';
 
@@ -29,10 +30,7 @@ export async function findRequestsOfPerson(
     }
     const requests = await scope
         .resolve<RequestsService>(REQUESTS_MODULE)
-        .listFormRequests(
-            { $or: contacts },
-            { order: { created_at: 'ASC' } },
-        );
+        .listFormRequests({ $or: contacts }, { order: { created_at: 'ASC' } });
     return requests.map(showRequest);
 }
 

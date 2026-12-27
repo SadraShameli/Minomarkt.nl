@@ -8,11 +8,7 @@ import { DESIGNS } from '../designs/registry';
 import { FileType } from '../format/file-type';
 import type { LoadedDesigns } from '../menu/load-designs';
 import { indexMenu } from '../menu/menu-index';
-import {
-    designPagePath,
-    PageFaultKind,
-    readFault,
-} from './design-page';
+import { designPagePath, PageFaultKind, readFault } from './design-page';
 import { type FileFault, NOT_MADE, photoFault } from './file-fault';
 import type { KnownDesign, MenuFile } from './file-names';
 import { fingerprintOf, makeOnce } from './file-store';
@@ -47,8 +43,9 @@ export function knownDesigns({ designs, menu }: LoadedDesigns): KnownDesign[] {
             address,
             isPrinted: format.page !== null,
             screens:
-                screens?.({ menu: index, values }).map((screen) => screen.key) ??
-                null,
+                screens?.({ menu: index, values }).map(
+                    (screen) => screen.key,
+                ) ?? null,
         };
     });
 }
@@ -58,9 +55,7 @@ async function readRefusal(response: Response): Promise<UnmadeFile> {
     const text = RenderRefusal.safeParse(body).data?.text ?? '';
     const fault = readFault(text);
     return new UnmadeFile(
-        fault?.kind === PageFaultKind.Photo
-            ? photoFault(fault.name)
-            : NOT_MADE,
+        fault?.kind === PageFaultKind.Photo ? photoFault(fault.name) : NOT_MADE,
         `The render service answered ${response.status}: ${text}`,
         fault !== null,
     );

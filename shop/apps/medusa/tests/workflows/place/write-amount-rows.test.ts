@@ -8,6 +8,16 @@ import {
     refundAmounts,
     sumPerRate,
 } from '@minomarkt/money';
+import { subtractColumns } from '@minomarkt/money/src/columns';
+import { cart, order } from '@minomarkt/money/tests/examples';
+import {
+    afterChange,
+    afterRefund,
+    ledger,
+    ordered,
+    PATH_DISH,
+    PATH_ORDER,
+} from '@minomarkt/money/tests/orders';
 import type {
     LineAmounts,
     RateAmounts,
@@ -23,19 +33,6 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-    cart,
-    order,
-} from '@minomarkt/money/tests/examples';
-import { subtractColumns } from '@minomarkt/money/src/columns';
-import {
-    afterChange,
-    afterRefund,
-    ledger,
-    ordered,
-    PATH_DISH,
-    PATH_ORDER,
-} from '@minomarkt/money/tests/orders';
 import {
     addUpMoney,
     type MoneyFacts,
@@ -572,9 +569,9 @@ describe('taxDayOf', () => {
         AmountRowKind.Chargeback,
         AmountRowKind.ChargebackReversed,
     ])('is the booked day for %s', (kind) => {
-        expect(
-            taxDayOf({ ...question, dayOfOrder: '2027-01-05', kind }),
-        ).toBe('2027-01-02');
+        expect(taxDayOf({ ...question, dayOfOrder: '2027-01-05', kind })).toBe(
+            '2027-01-02',
+        );
     });
 
     it.each([

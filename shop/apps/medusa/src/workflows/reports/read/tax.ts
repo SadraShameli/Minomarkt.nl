@@ -23,6 +23,7 @@ import {
     type MoneyRows,
     readMoneyRows,
 } from '~/workflows/staff-orders/read/order-money';
+
 import {
     CHARGEBACK_KINDS,
     moneyFactsOf,
@@ -264,16 +265,13 @@ function numbersOf(orders: readonly TaxOrder[], cheaper: number) {
     const sold = orders.filter(({ rows }) =>
         standingRows(rows).some(({ kind }) => kind === Sale),
     ).length;
-    const refunds = orders.flatMap(
-        ({ rows }) =>
-            [
-                ...new Set(
-                    standingRows(rows)
-                        .filter(({ kind }) => kind === Refund)
-                        .map(({ source_id }) => source_id),
-                ),
-            ],
-    ).length;
+    const refunds = orders.flatMap(({ rows }) => [
+        ...new Set(
+            standingRows(rows)
+                .filter(({ kind }) => kind === Refund)
+                .map(({ source_id }) => source_id),
+        ),
+    ]).length;
     return { cheaper, refunds, sold };
 }
 
@@ -343,18 +341,16 @@ function checkBlocks(
         tableBlock(
             'Verschillen',
             ['Bestelling', 'Wat', 'Verwacht', 'In het rapport', 'Verschil'],
-            differences.map(
-                ({ expectedCents, foundCents, orderId, what }) => {
-                    const number = numbers.get(orderId);
-                    return [
-                        number === undefined ? text(orderId) : count(number),
-                        text(what),
-                        cents(expectedCents),
-                        cents(foundCents),
-                        cents(foundCents - expectedCents),
-                    ];
-                },
-            ),
+            differences.map(({ expectedCents, foundCents, orderId, what }) => {
+                const number = numbers.get(orderId);
+                return [
+                    number === undefined ? text(orderId) : count(number),
+                    text(what),
+                    cents(expectedCents),
+                    cents(foundCents),
+                    cents(foundCents - expectedCents),
+                ];
+            }),
         ),
     ];
 }

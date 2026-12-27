@@ -74,9 +74,7 @@ test('two removals can both be undone', async ({ page }) => {
     await expect(cart.lines.last()).toContainText(cake);
 });
 
-test('the last line leaves an empty cart, and comes back', async ({
-    page,
-}) => {
+test('the last line leaves an empty cart, and comes back', async ({ page }) => {
     const cart = new CartPage(page);
     const { name } = packageOf('duo');
     await cart.addPackage('duo');

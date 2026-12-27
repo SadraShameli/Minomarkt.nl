@@ -87,9 +87,7 @@ export function totalOf(ran: RanPerFile): number {
     return Object.values(ran).reduce((sum, number) => sum + number, 0);
 }
 
-export function findSilent(
-    counted: readonly RanPerFile[],
-): readonly string[] {
+export function findSilent(counted: readonly RanPerFile[]): readonly string[] {
     const everything = addUp(counted.flatMap((ran) => Object.entries(ran)));
     return Object.entries(everything)
         .filter(([, number]) => number === 0)

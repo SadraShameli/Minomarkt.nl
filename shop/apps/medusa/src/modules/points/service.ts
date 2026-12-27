@@ -11,10 +11,11 @@ import { PointsKind, PointsState } from '@minomarkt/shared/values/order';
 import { lockedTransaction } from '~/lib/locked-transaction';
 import { SmallLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
+
 import {
     balanceOf,
-    type ExpiryRule,
     expiryOfNewPoints,
+    type ExpiryRule,
     type NextExpiry,
     nextExpiryOf,
     pointsExpiringBy,
@@ -147,10 +148,7 @@ function netOf(
 }
 
 function spentOn(entries: readonly Entry[], orderId: string | null): number {
-    return -netOf(entries, orderId, [
-        PointsKind.Redeemed,
-        PointsKind.Restored,
-    ]);
+    return -netOf(entries, orderId, [PointsKind.Redeemed, PointsKind.Restored]);
 }
 
 function earnedWith(entries: readonly Entry[], orderId: string): number {
@@ -162,8 +160,7 @@ function heldFor(
     owner: PointsOwner,
 ): Entry | undefined {
     return entries.find(
-        (entry) =>
-            entry.state === PointsState.Held && belongsTo(entry, owner),
+        (entry) => entry.state === PointsState.Held && belongsTo(entry, owner),
     );
 }
 
@@ -221,8 +218,7 @@ export class PointsService extends MedusaService({ PointsEntry }) {
         const { customerId, cartId, orderId, points } = input;
         return this.change(scope, customerId, async (entries, context) => {
             const own = heldFor(entries, input);
-            const free =
-                balanceOf(entries.filter(counts)) - (own?.points ?? 0);
+            const free = balanceOf(entries.filter(counts)) - (own?.points ?? 0);
             const wanted = Math.max(0, points - spentOn(entries, orderId));
             const shortBy = Math.max(0, wanted - Math.max(0, free));
             if (shortBy > 0 && !input.mayGoBelowZero) {
@@ -343,11 +339,7 @@ export class PointsService extends MedusaService({ PointsEntry }) {
     reverse(scope: MedusaContainer, input: ReversePoints): Promise<void> {
         const { orderId, points } = input;
         return this.changeOnce(scope, input, async (entries, context) => {
-            await this.voidWhole(
-                pendingFor(entries, orderId),
-                points,
-                context,
-            );
+            await this.voidWhole(pendingFor(entries, orderId), points, context);
             const taken = partOf(earnedWith(entries, orderId), points);
             await this.book(
                 input,
@@ -426,15 +418,8 @@ export class PointsService extends MedusaService({ PointsEntry }) {
         });
     }
 
-    private entriesOf(
-        customerId: string,
-        context: Context,
-    ): Promise<Entry[]> {
-        return this.listPointsEntries(
-            { customer_id: customerId },
-            {},
-            context,
-        );
+    private entriesOf(customerId: string, context: Context): Promise<Entry[]> {
+        return this.listPointsEntries({ customer_id: customerId }, {}, context);
     }
 
     private async voidEntries(

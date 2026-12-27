@@ -8,10 +8,7 @@ import {
 
 import type { Row } from './define-command.ts';
 
-type TableBlock = Extract<
-    ReportBlock,
-    { kind: typeof ReportBlockKind.Table }
->;
+type TableBlock = Extract<ReportBlock, { kind: typeof ReportBlockKind.Table }>;
 
 function valueOf(cell: ReportCell): Row[string] {
     if (cell === null) {

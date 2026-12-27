@@ -3,6 +3,7 @@ import { PointsSettings } from '@minomarkt/shared/settings/points';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
+import { readProblem } from '~/lib/problem';
 import { amountsOf } from '~/workflows/cart/apply-amounts';
 import {
     checkCoupon,
@@ -13,7 +14,7 @@ import {
 } from '~/workflows/cart/check-coupon';
 import type { CartRow } from '~/workflows/cart/read-cart';
 import { requireKnownCodes } from '~/workflows/hooks/promotion-context';
-import { readProblem } from '~/lib/problem';
+
 import { cartWith, rowOf } from './shop-cart.ts';
 
 const NOW = new Date('2027-01-09T12:00:00.000Z');
@@ -180,9 +181,9 @@ describe('the conditions of a coupon, K1 to K11', () => {
     it('K11 takes the coupon without a maximum number first', () => {
         const limited = ten({ max_items: 2 }, { code: 'EERST' });
         const five = coupon('percent', 500, {}, { code: 'DAARNA' });
-        expect(
-            takenOff([grill, rowOf('toast', 3)], limited, five),
-        ).toEqual([194, 181]);
+        expect(takenOff([grill, rowOf('toast', 3)], limited, five)).toEqual([
+            194, 181,
+        ]);
     });
 });
 

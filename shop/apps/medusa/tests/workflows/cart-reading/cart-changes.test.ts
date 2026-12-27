@@ -2,13 +2,13 @@ import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { CartSubject } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import type { CheckedCoupon } from '~/workflows/cart/check-coupon';
-import { NEW_NOTES } from '~/workflows/cart/read-cart';
 import {
     changesOf,
     lostCodes,
     missingPoints,
 } from '~/workflows/cart-reading/cart-changes';
+import type { CheckedCoupon } from '~/workflows/cart/check-coupon';
+import { NEW_NOTES } from '~/workflows/cart/read-cart';
 
 const dish = { id: 'toast', name: 'Toast' };
 const group = { id: 'sauce', name: 'Saus' };
@@ -125,7 +125,10 @@ describe('what is gone from the menu', () => {
             },
         ];
         expect(
-            changesOf({ lines: [{ name: 'Toast', problems }], packages: [] }, []),
+            changesOf(
+                { lines: [{ name: 'Toast', problems }], packages: [] },
+                [],
+            ),
         ).toEqual([]);
     });
 });

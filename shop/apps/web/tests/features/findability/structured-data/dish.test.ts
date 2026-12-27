@@ -119,7 +119,12 @@ function review(number: number, stars: DishReview['stars'] = 4): DishReview {
 
 function nodeOf(changes: Partial<Dish>, reviews: DishReview[] = []) {
     return dishNode(
-        { address: ADDRESS, categories, dish: { ...dish, ...changes }, reviews },
+        {
+            address: ADDRESS,
+            categories,
+            dish: { ...dish, ...changes },
+            reviews,
+        },
         place,
     );
 }
@@ -209,7 +214,10 @@ describe('a dish for search engines', () => {
 
     it('shows the last five reviews, and a score only with reviews', () => {
         const rating = { average: 4.25, count: 8 };
-        const node = nodeOf({ rating }, [1, 2, 3, 4, 5, 6].map((n) => review(n)));
+        const node = nodeOf(
+            { rating },
+            [1, 2, 3, 4, 5, 6].map((n) => review(n)),
+        );
         expect(node?.aggregateRating).toMatchObject({
             ratingCount: 8,
             ratingValue: '4.3',
@@ -255,7 +263,11 @@ describe('the lowest price of a dish', () => {
         ],
         [
             'without what is optional',
-            { choiceGroups: [group('sauce', [['garlic', 50, true]], { required: false })] },
+            {
+                choiceGroups: [
+                    group('sauce', [['garlic', 50, true]], { required: false }),
+                ],
+            },
             950,
         ],
         [
@@ -382,7 +394,10 @@ describe('a package for search engines', () => {
                     { dishId: 'cola', id: 'i2', pieces: 1, position: 1 },
                 ],
             },
-            [dish, { ...dish, categoryIds: ['drinks'], id: 'cola', name: 'Cola' }],
+            [
+                dish,
+                { ...dish, categoryIds: ['drinks'], id: 'cola', name: 'Cola' },
+            ],
         );
         expect(node?.offers).not.toHaveProperty('hasMerchantReturnPolicy');
     });

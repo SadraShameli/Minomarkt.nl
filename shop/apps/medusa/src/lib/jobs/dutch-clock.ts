@@ -26,9 +26,7 @@ export function dueTurn(times: string, now: Date): string | null {
     const today = dayOf(minute);
     const due = [today, addDays(today, -1)].find((day) => {
         const start = momentOf(day, times);
-        return (
-            start <= minute && minute <= addMinutes(start, CATCH_UP_MINUTES)
-        );
+        return start <= minute && minute <= addMinutes(start, CATCH_UP_MINUTES);
     });
     return due ?? null;
 }
@@ -46,9 +44,7 @@ function fits(field: string | undefined, value: number): boolean {
 export function nextTurn(times: string, now: Date): Date | null {
     if (isDaily(times)) {
         const today = momentOf(dayOf(now), times);
-        return today > now
-            ? today
-            : momentOf(addDays(dayOf(now), 1), times);
+        return today > now ? today : momentOf(addDays(dayOf(now), 1), times);
     }
     const [minute, hour] = times.split(' ');
     const thisMinute = new Date(minuteOf(now));

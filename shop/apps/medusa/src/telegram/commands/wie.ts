@@ -1,18 +1,11 @@
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
-import {
-    bold,
-    code,
-    italic,
-    type Line,
-} from '@minomarkt/emails/chat/markup';
+import { bold, code, italic, type Line } from '@minomarkt/emails/chat/markup';
 import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 
 import { actorOf } from '~/modules/staff/access/log';
-import {
-    readStaff,
-    type StaffOverview,
-} from '~/modules/staff/overview';
+import { readStaff, type StaffOverview } from '~/modules/staff/overview';
+
 import type { ShopContext } from '../context.ts';
 import { toScreen } from '../order-list.ts';
 import type { TelegramPart } from '../part.ts';
@@ -41,20 +34,14 @@ function memberLine(
     ];
 }
 
-function whoScreen(
-    members: readonly Member[],
-    ownId: string,
-): Screen {
+function whoScreen(members: readonly Member[], ownId: string): Screen {
     const linked = members.filter(
         ({ on, telegramNumbers }) => on && telegramNumbers.length > 0,
     );
     return {
         back: [
             toScreen(ScreenCode.Admin, ButtonText.Back),
-            toScreen(
-                ScreenCode.Who,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
-            ),
+            toScreen(ScreenCode.Who, `${Sign.Refresh} ${ButtonText.Refresh}`),
         ],
         isPrivate: true,
         isProtected: true,
@@ -86,9 +73,7 @@ function whoScreen(
     };
 }
 
-async function open({
-    shop: { person, scope },
-}: ShopContext): Promise<Screen> {
+async function open({ shop: { person, scope } }: ShopContext): Promise<Screen> {
     const members = await readStaff(scope, {
         channel: Channel.Telegram,
         person: actorOf(person),

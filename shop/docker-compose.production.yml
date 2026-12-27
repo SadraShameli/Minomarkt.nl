@@ -101,7 +101,13 @@ services:
         <<: [*once, *shop]
         command: [bun, infra/release/step.ts, change-tables]
         environment:
-            <<: [*shared-settings, *program-settings, *site-settings, *medusa-settings]
+            <<:
+                [
+                    *shared-settings,
+                    *program-settings,
+                    *site-settings,
+                    *medusa-settings,
+                ]
             WORKER_MODE: server
         depends_on:
             redis:
@@ -331,7 +337,14 @@ services:
         networks:
             - backend
         healthcheck:
-            test: [CMD, pg_isready, --host=127.0.0.1, --username=shop, --dbname=medusa]
+            test:
+                [
+                    CMD,
+                    pg_isready,
+                    --host=127.0.0.1,
+                    --username=shop,
+                    --dbname=medusa,
+                ]
             interval: 1m
             timeout: 5s
             retries: 3

@@ -1,8 +1,8 @@
+import { customers } from '@minomarkt/infra/start-data/data/customers';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { Page, Route } from '@playwright/test';
 import { z } from 'zod';
 
-import { customers } from '@minomarkt/infra/start-data/data/customers';
 import { AccountPage } from '../account/account-page.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { readSetting } from '../fixtures/settings.ts';
@@ -218,14 +218,10 @@ test('allergens warn after a yes and are gone after withdrawing', async ({
 
     await page.goto(dishPage('burger-tractor'));
     await expect(page.getByText('Bevat gluten en melk').first()).toBeVisible();
-    await expect(
-        page.getByText('Je wilt dit vermijden').first(),
-    ).toBeVisible();
+    await expect(page.getByText('Je wilt dit vermijden').first()).toBeVisible();
     await expect(steps.orderButton()).toHaveCount(0);
     await page.goto('/product-category/proef-burgers/');
-    await expect(
-        page.getByText('Bevat je allergenen').first(),
-    ).toBeAttached();
+    await expect(page.getByText('Bevat je allergenen').first()).toBeAttached();
 
     await page.goto(PREFERENCES);
     await page.getByRole('button', { name: 'Toestemming intrekken' }).click();
@@ -285,7 +281,9 @@ test('an unchecked dish never looks free of allergens', async ({ page }) => {
         ),
     ).toBeVisible();
     await expectAccessible(page);
-    await expect(page.getByText('Vraag het ons voor je bestelt.')).toBeVisible();
+    await expect(
+        page.getByText('Vraag het ons voor je bestelt.'),
+    ).toBeVisible();
     await expect(
         page.getByText('geen van de 14 wettelijke allergenen'),
     ).toHaveCount(0);

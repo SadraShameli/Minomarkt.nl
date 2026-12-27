@@ -13,10 +13,7 @@ import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Id, Moment } from '@minomarkt/shared/shapes/basics';
 import type { ActorInput } from '@minomarkt/shared/shapes/staff';
-import {
-    AlertKind,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
+import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { withOrderLock } from '~/lib/locks';
@@ -25,6 +22,7 @@ import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
@@ -58,8 +56,7 @@ interface SavedWithdrawal {
 function isPeriodOver(pickedUpAt: Moment | null, now: Date): boolean {
     return (
         pickedUpAt !== null &&
-        now.getTime() - new Date(pickedUpAt).getTime() >
-            PERIOD_DAYS * DAY_IN_MS
+        now.getTime() - new Date(pickedUpAt).getTime() > PERIOD_DAYS * DAY_IN_MS
     );
 }
 
@@ -146,9 +143,7 @@ const saveWithdrawal = createStep(
 export const askWithdrawal = createWorkflow(
     'ask-withdrawal',
     (input: WorkflowData<AskWithdrawalInput>) => {
-        const asked = withOrderLock(input.orderId, () =>
-            saveWithdrawal(input),
-        );
+        const asked = withOrderLock(input.orderId, () => saveWithdrawal(input));
         when('withdrawal-is-new', { asked }, (given) => given.asked.isNew).then(
             () => {
                 queueMessage(

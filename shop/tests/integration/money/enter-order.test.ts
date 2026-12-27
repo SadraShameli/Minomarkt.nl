@@ -1,4 +1,19 @@
 import { Modules } from '@medusajs/framework/utils';
+import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
+import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
+import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { changeContact } from '@minomarkt/medusa/src/workflows/orders/change-contact';
+import {
+    enterOrder,
+    previewEnteredOrder,
+} from '@minomarkt/medusa/src/workflows/orders/enter-order';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { EnterOrderInput } from '@minomarkt/shared/shapes/order';
@@ -15,21 +30,6 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
-import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
-import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
-import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
-import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
-import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
-import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
-import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
-import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
-import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
-import { changeContact } from '@minomarkt/medusa/src/workflows/orders/change-contact';
-import {
-    enterOrder,
-    previewEnteredOrder,
-} from '@minomarkt/medusa/src/workflows/orders/enter-order';
 import { type StartedShop, startShop } from '../start.ts';
 import {
     askedBy,
@@ -119,9 +119,9 @@ describe('entering an order', () => {
 
     it('tells a closed day from a time that is not there', async () => {
         const atNight = { ...nextTime(), start: '03:00', end: '03:15' };
-        expect(
-            await problemOf(wantedOrder({ pickup: atNight })),
-        ).toMatchObject({ code: ProblemCode.TimeNotOffered, values: atNight });
+        expect(await problemOf(wantedOrder({ pickup: atNight }))).toMatchObject(
+            { code: ProblemCode.TimeNotOffered, values: atNight },
+        );
         const day = addDays(dayOf(new Date()), 9);
         await shop.scope
             .resolve<PickupService>(PICKUP_MODULE)
@@ -169,9 +169,9 @@ describe('entering an order', () => {
         const input = await wantedOrder();
         const carts = await countCarts();
         const lower = { ...input, expectedTotalCents: 1 };
-        expect(
-            (await problemOf(enterOrder(shop.scope, lower)))?.code,
-        ).toBe(ProblemCode.TotalChanged);
+        expect((await problemOf(enterOrder(shop.scope, lower)))?.code).toBe(
+            ProblemCode.TotalChanged,
+        );
         expect(await countCarts()).toBe(carts);
         expect((await enterOrder(shop.scope, input)).orderId).not.toBe('');
     });
@@ -180,9 +180,9 @@ describe('entering an order', () => {
         const chosen = nextTime();
         await fillTime(shop.scope, chosen);
         const input = await wantedOrder({ pickup: chosen });
-        expect(
-            (await problemOf(enterOrder(shop.scope, input)))?.code,
-        ).toBe(ProblemCode.TimeFull);
+        expect((await problemOf(enterOrder(shop.scope, input)))?.code).toBe(
+            ProblemCode.TimeFull,
+        );
         const { orderId } = await enterOrder(shop.scope, {
             ...input,
             overTheLimit: true,
@@ -194,8 +194,11 @@ describe('entering an order', () => {
         const input = await wantedOrder();
         const staff = await inventStaff(shop.scope, Role.Staff);
         expect(
-            (await problemOf(enterOrder(shop.scope, { ...input, actor: staff })))
-                ?.code,
+            (
+                await problemOf(
+                    enterOrder(shop.scope, { ...input, actor: staff }),
+                )
+            )?.code,
         ).toBe(ProblemCode.NotAllowed);
     });
 });
@@ -261,8 +264,8 @@ describe('changing contact details', () => {
         const { orderId } = await enterOrder(shop.scope, await wantedOrder());
         const wrong = { ...contact, phone: '12' };
         const change = { ...askedBy(owner), contact: wrong, orderId };
-        expect(
-            (await problemOf(changeContact(shop.scope, change)))?.code,
-        ).toBe(ProblemCode.InvalidPhone);
+        expect((await problemOf(changeContact(shop.scope, change)))?.code).toBe(
+            ProblemCode.InvalidPhone,
+        );
     });
 });

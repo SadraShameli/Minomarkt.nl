@@ -1,8 +1,10 @@
+import { changeOrder } from '@minomarkt/medusa/src/workflows/orders/change-order';
+import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
+import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
+import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
+import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    type RefundTarget,
-    RefundWhat,
-} from '@minomarkt/shared/shapes/refund';
+import { type RefundTarget, RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import {
     AmountRowKind,
@@ -13,11 +15,6 @@ import {
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import { changeOrder } from '@minomarkt/medusa/src/workflows/orders/change-order';
-import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
-import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
-import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
-import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import { askedBy, problemOf } from '../integration/money/invented-order.ts';
 import { changeDishes, prepareChange } from './change.ts';
 import type { PretendMollie } from './mollie.ts';

@@ -119,10 +119,7 @@ describe('navigationOf', () => {
     });
 
     it('puts links for the bottom last', () => {
-        const children = [
-            link('/last/', { atBottom: true }),
-            link('/first/'),
-        ];
+        const children = [link('/last/', { atBottom: true }), link('/first/')];
         expect(urlsOf(item('/winkel/', { children }))).toEqual([
             '/first/',
             '/last/',

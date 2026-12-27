@@ -18,7 +18,8 @@ interface FieldProps {
 
 interface TextFieldProps extends FieldProps {
     readonly isNullable?: boolean;
-    readonly type?: 'datetime-local' | 'email' | 'tel' | 'text' | 'time' | 'url';
+    readonly type?:
+        'datetime-local' | 'email' | 'tel' | 'text' | 'time' | 'url';
 }
 
 interface NumberFieldProps extends FieldProps {

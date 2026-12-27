@@ -1,5 +1,3 @@
-import { describe, expect, it } from 'vitest';
-
 import { Machine } from '@minomarkt/infra/final-round/machines';
 import {
     describeJobs,
@@ -13,6 +11,7 @@ import {
     type Round,
     writeReport,
 } from '@minomarkt/infra/final-round/report';
+import { describe, expect, it } from 'vitest';
 
 const COMMIT = 'a'.repeat(40);
 const OLDER_COMMIT = 'b'.repeat(40);
@@ -62,9 +61,7 @@ describe('the steps', () => {
 
     it('look at the version before anything else in a shop', () => {
         for (const job of describeJobs()) {
-            expect(job.steps[0]?.isGate ?? false).toBe(
-                job.isWithShop ?? false,
-            );
+            expect(job.steps[0]?.isGate ?? false).toBe(job.isWithShop ?? false);
         }
     });
 
@@ -97,7 +94,9 @@ describe('a green round', () => {
         const round = roundWith({ knip: { round: 'second' } });
 
         expect(isInOneGo(round)).toBe(false);
-        expect(writeReport(round)).toContain('Draai de hele ronde nog één keer');
+        expect(writeReport(round)).toContain(
+            'Draai de hele ronde nog één keer',
+        );
     });
 
     it('has to run once more when a step is of an older version', () => {
@@ -170,7 +169,9 @@ describe('a round that is not green', () => {
     it('names a file of which nothing ran in any step', () => {
         const skipped = 'tests/e2e/findability/unknown.spec.ts';
         const round = roundWith({
-            'phone-chromium-flows': { ran: { 'tests/e2e/cart/cart.spec.ts': 4 } },
+            'phone-chromium-flows': {
+                ran: { 'tests/e2e/cart/cart.spec.ts': 4 },
+            },
             'old-addresses': { ran: { [skipped]: 0 } },
         });
 

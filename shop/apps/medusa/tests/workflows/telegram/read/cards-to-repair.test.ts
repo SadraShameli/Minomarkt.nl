@@ -350,10 +350,7 @@ describe('a chat that was not there in the last turn', () => {
             'for other moments',
             () => show(chat({ events: [ChatEvent.Received, ChatEvent.Ready] })),
         ],
-        [
-            'beside another one',
-            () => show(chat(), chat({ id: 'tgchat_2' })),
-        ],
+        ['beside another one', () => show(chat(), chat({ id: 'tgchat_2' }))],
     ])('gets every open order looked at: %s', async (_, arrange) => {
         arrange();
         expect(await wanted()).toEqual(['order_open']);

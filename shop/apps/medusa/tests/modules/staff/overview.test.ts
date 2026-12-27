@@ -4,10 +4,7 @@ import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { STAFF_MODULE } from '~/modules/staff/index';
-import {
-    readStaff,
-    type StaffReader,
-} from '~/modules/staff/overview';
+import { readStaff, type StaffReader } from '~/modules/staff/overview';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 
 const calls = vi.hoisted(() => ({

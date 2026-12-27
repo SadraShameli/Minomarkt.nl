@@ -9,10 +9,11 @@ import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { StoredFile } from '~/admin/components/reports/downloads';
 import { Choice, DayField } from '~/admin/components/reports/fields';
 import {
-    ownPeriodOf,
     OwnPeriodFields,
+    ownPeriodOf,
 } from '~/admin/components/reports/own-period';
 import { useQuestion } from '~/admin/components/reports/use-question';
+
 import { Mollie } from './parts/mollie.tsx';
 import { Rates } from './parts/rates.tsx';
 import { TaxReport } from './parts/report.tsx';
@@ -25,8 +26,7 @@ function Tax() {
     const kinds = Object.values(TaxPeriod);
     const kind =
         kinds.find((one) => one === valueOf('kind')) ?? TaxPeriod.Quarter;
-    const day =
-        Day.safeParse(valueOf('day')).data ?? dayOf(new Date());
+    const day = Day.safeParse(valueOf('day')).data ?? dayOf(new Date());
     const period =
         kind === TaxPeriod.Own ? ownPeriodOf(question) : taxPeriodOf(kind, day);
     return (

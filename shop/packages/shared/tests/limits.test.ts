@@ -21,7 +21,7 @@ const SECONDS: Readonly<Record<string, number>> = {
 
 const WITHOUT_COUNTER: Readonly<Record<string, WithoutCounter>> = {
     'Let through': WithoutCounter.LetThrough,
-    'Refuse': WithoutCounter.Refuse,
+    Refuse: WithoutCounter.Refuse,
 };
 
 const ROW =
@@ -64,7 +64,11 @@ const limits = new Map<string, (typeof LIMITS)[LimitName]>(
 );
 
 describe.each([
-    ['the inventory', inventory, names.filter((name) => !ONLY_IN_THE_NEW_SHOP.includes(name))],
+    [
+        'the inventory',
+        inventory,
+        names.filter((name) => !ONLY_IN_THE_NEW_SHOP.includes(name)),
+    ],
     ['the plan', plan, names],
 ])('LIMITS next to %s', (_source, rows, wanted) => {
     it('has the same limits', () => {

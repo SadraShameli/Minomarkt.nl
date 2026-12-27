@@ -51,10 +51,7 @@ const paymentMetadata = z
     .nullable()
     .catch(null);
 
-const refundMetadata = z
-    .object({ key: z.string() })
-    .nullable()
-    .catch(null);
+const refundMetadata = z.object({ key: z.string() }).nullable().catch(null);
 
 const payMethod = z.enum(PayMethod).nullable().catch(null);
 
@@ -92,8 +89,7 @@ export const PaymentAtMollie = z
         payAddress: payment._links.checkout?.href ?? null,
         createdAt: payment.createdAt,
         paidAt: payment.paidAt,
-        endedAt:
-            payment.failedAt ?? payment.canceledAt ?? payment.expiredAt,
+        endedAt: payment.failedAt ?? payment.canceledAt ?? payment.expiredAt,
     }));
 
 export type PaymentAtMollie = z.output<typeof PaymentAtMollie>;
@@ -129,7 +125,6 @@ export const ChargebackAtMollie = z
     }));
 
 export type ChargebackAtMollie = z.output<typeof ChargebackAtMollie>;
-
 
 export const SessionData = z.looseObject({
     mollieId: z.string().nullish(),

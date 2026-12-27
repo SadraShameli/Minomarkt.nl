@@ -10,10 +10,7 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
-import {
-    readReadyTurn,
-    readyKey,
-} from '~/workflows/order-messages/ready-turn';
+import { readReadyTurn, readyKey } from '~/workflows/order-messages/ready-turn';
 
 const { Preparing, Ready, Received } = OrderState;
 

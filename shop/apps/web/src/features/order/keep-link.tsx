@@ -18,10 +18,10 @@ export function KeepLink({ address }: { readonly address: string }) {
     return (
         <div className="grid gap-space-14">
             <p className="max-w-[40em] text-pretty">
-                Je krijgt geen bevestiging van ons. Met deze link zie je altijd hoe
-                het met je bestelling staat. Bewaar hem goed en deel hem niet: wie
-                de link heeft, ziet je bestelling. Verandert er iets, dan bellen we
-                je.
+                Je krijgt geen bevestiging van ons. Met deze link zie je altijd
+                hoe het met je bestelling staat. Bewaar hem goed en deel hem
+                niet: wie de link heeft, ziet je bestelling. Verandert er iets,
+                dan bellen we je.
             </p>
             <p
                 className="text-16 leading-[1.4] font-bold wrap-anywhere"

@@ -1,7 +1,7 @@
 import type { classicSettings } from '~/content/designs/classic';
-
 import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
-import { DesignKey, DesignPurpose, defineDesign } from '../design';
+
+import { defineDesign, DesignKey, DesignPurpose } from '../design';
 import { MeasuredScreens } from './measured-screens';
 
 export const classic = defineDesign<typeof classicSettings>({

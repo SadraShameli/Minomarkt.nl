@@ -9,9 +9,7 @@ type HeaderState = (typeof HeaderState)[keyof typeof HeaderState];
 
 function cell(text: string, headerState: HeaderState) {
     return {
-        children: [
-            { children: [{ text, type: 'text' }], type: 'paragraph' },
-        ],
+        children: [{ children: [{ text, type: 'text' }], type: 'paragraph' }],
         colSpan: 1,
         headerState,
         rowSpan: 1,

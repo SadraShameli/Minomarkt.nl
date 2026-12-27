@@ -6,16 +6,11 @@ import { Role } from '@minomarkt/shared/values/people';
 import { describe, expect, it } from 'vitest';
 
 import { findRule, LAYOUTS } from '~/api/rules/index';
-import {
-    hide,
-    layoutFor,
-} from '~/modules/staff/access/layouts';
+import { hide, layoutFor } from '~/modules/staff/access/layouts';
 
 const dashboard = join(
     dirname(
-        createRequire(__filename).resolve(
-            '@medusajs/dashboard/package.json',
-        ),
+        createRequire(__filename).resolve('@medusajs/dashboard/package.json'),
     ),
     'src/components/layout',
 );

@@ -4,6 +4,18 @@ import {
     ProductStatus,
 } from '@medusajs/framework/utils';
 import { createProductsWorkflow } from '@medusajs/medusa/core-flows';
+import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
+import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
+import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/service';
+import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
+import type { DishService } from '@minomarkt/medusa/src/modules/dish/service';
+import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
+import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
+import { REVIEWS_MODULE } from '@minomarkt/medusa/src/modules/reviews/index';
+import type { ReviewsService } from '@minomarkt/medusa/src/modules/reviews/service';
+import { readDish } from '@minomarkt/medusa/src/workflows/menu/read-dish';
+import { readMenu } from '@minomarkt/medusa/src/workflows/menu/read-menu';
+import { readPackage } from '@minomarkt/medusa/src/workflows/menu/read-package';
 import {
     DishPage,
     Menu,
@@ -19,18 +31,6 @@ import {
 import { ReviewState } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 
-import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
-import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/service';
-import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
-import type { DishService } from '@minomarkt/medusa/src/modules/dish/service';
-import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
-import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
-import { REVIEWS_MODULE } from '@minomarkt/medusa/src/modules/reviews/index';
-import type { ReviewsService } from '@minomarkt/medusa/src/modules/reviews/service';
-import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
-import { readDish } from '@minomarkt/medusa/src/workflows/menu/read-dish';
-import { readMenu } from '@minomarkt/medusa/src/workflows/menu/read-menu';
-import { readPackage } from '@minomarkt/medusa/src/workflows/menu/read-package';
 import { type StartedShop, startShop } from '../start.ts';
 
 const REVIEWS = 22;
@@ -82,17 +82,9 @@ beforeAll(async () => {
     const products = shop.scope.resolve(Modules.PRODUCT);
 
     const pizza = await makeProduct('proef-pizza', 9.5);
-    const draft = await makeProduct(
-        'proef-concept',
-        8,
-        ProductStatus.DRAFT,
-    );
+    const draft = await makeProduct('proef-concept', 8, ProductStatus.DRAFT);
     draftId = draft.id;
-    const sauce = await makeProduct(
-        'proef-saus',
-        0.75,
-        ProductStatus.DRAFT,
-    );
+    const sauce = await makeProduct('proef-saus', 0.75, ProductStatus.DRAFT);
     pizzaId = pizza.id;
     await dishes.createDishDetails({
         allergens_checked_at: new Date(),
@@ -151,24 +143,22 @@ beforeAll(async () => {
         package_id: pack.id,
         product_id: pizzaId,
     });
-    await shop.scope
-        .resolve<ReviewsService>(REVIEWS_MODULE)
-        .createReviews([
-            ...Array.from({ length: REVIEWS }, (_, index) => ({
-                dish_id: pizzaId,
-                received_at: new Date(Date.UTC(2027, 0, index + 1)),
-                stars: index === 0 ? null : 4,
-                state: ReviewState.Approved,
-                text: `Verzonnen ${index}`,
-            })),
-            {
-                dish_id: pizzaId,
-                received_at: new Date(),
-                stars: 1,
-                state: ReviewState.Waiting,
-                text: 'Wacht nog.',
-            },
-        ]);
+    await shop.scope.resolve<ReviewsService>(REVIEWS_MODULE).createReviews([
+        ...Array.from({ length: REVIEWS }, (_, index) => ({
+            dish_id: pizzaId,
+            received_at: new Date(Date.UTC(2027, 0, index + 1)),
+            stars: index === 0 ? null : 4,
+            state: ReviewState.Approved,
+            text: `Verzonnen ${index}`,
+        })),
+        {
+            dish_id: pizzaId,
+            received_at: new Date(),
+            stars: 1,
+            state: ReviewState.Waiting,
+            text: 'Wacht nog.',
+        },
+    ]);
 });
 
 afterAll(async () => {
@@ -250,9 +240,7 @@ it('gives the 20 newest approved reviews of a dish', async () => {
 it('gives a draft only by its own id', async () => {
     const address = 'proef-concept';
     await expect(readDish(shop.scope, address)).resolves.toBeNull();
-    await expect(
-        readDish(shop.scope, address, pizzaId),
-    ).resolves.toBeNull();
+    await expect(readDish(shop.scope, address, pizzaId)).resolves.toBeNull();
     const page = await readDish(shop.scope, address, draftId);
     expect(page?.dish.address).toBe(address);
 });

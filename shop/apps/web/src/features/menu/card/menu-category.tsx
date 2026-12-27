@@ -10,11 +10,7 @@ import type { MotionStyle } from '~/components/motion/timing';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import {
-    type CardCategory,
-    type CardFact,
-    CategoryLayout,
-} from './card-data';
+import { type CardCategory, type CardFact, CategoryLayout } from './card-data';
 import { MenuDish } from './menu-dish';
 
 export const CATEGORY_MARK = 'data-menu-category';

@@ -1,17 +1,17 @@
 import type { ExecArgs } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import {
+    staff,
+    type StaffKey,
+} from '@minomarkt/infra/start-data/data/customers';
+import { telegramChats } from '@minomarkt/infra/start-data/data/settings';
+import {
     BotKey,
     botKeyName,
     ChatService,
 } from '@minomarkt/shared/settings/telegram';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import {
-    staff,
-    type StaffKey,
-} from '@minomarkt/infra/start-data/data/customers';
-import { telegramChats } from '@minomarkt/infra/start-data/data/settings';
 import { readEnvironment } from '../environment';
 import { STAFF_MODULE } from '../modules/staff';
 import type { StaffService } from '../modules/staff/service';

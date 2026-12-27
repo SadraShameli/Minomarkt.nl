@@ -14,8 +14,8 @@ import type { OrdersService } from '~/modules/orders/service';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
 import {
-    forgottenCard,
     FORGOTTEN_MARK,
+    forgottenCard,
     type ForgottenOrder,
 } from '~/telegram/card';
 import {
@@ -47,9 +47,7 @@ async function readEnded(scope: MedusaContainer): Promise<string[]> {
     return records.map(({ order_id }) => order_id);
 }
 
-async function readOrdersWithCard(
-    scope: MedusaContainer,
-): Promise<string[]> {
+async function readOrdersWithCard(scope: MedusaContainer): Promise<string[]> {
     const cards = await scope
         .resolve<TelegramService>(TELEGRAM_MODULE)
         .listTelegramCards(

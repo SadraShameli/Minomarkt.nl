@@ -1,18 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
 import { ProductStatus } from '@medusajs/framework/utils';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { Actor, StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { VatClass } from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
-import { StaffAction } from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { readDishVariantId } from '@minomarkt/medusa/src/workflows/catalogue/dish-variant';
 import { readLastVersionId } from '@minomarkt/medusa/src/workflows/catalogue/read-version';
 import { saveDish } from '@minomarkt/medusa/src/workflows/catalogue/save-dish';
-import { readDishVariantId } from '@minomarkt/medusa/src/workflows/catalogue/dish-variant';
+import type { DishChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
 import {
     type DishStock,
     type DishStockBody,
@@ -20,9 +14,15 @@ import {
     type SavedDishStock,
     setDishStock,
 } from '@minomarkt/medusa/src/workflows/catalogue/set-dish-stock';
-import type { DishChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
 import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Actor, StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { VatClass } from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { askedBy, inventStaff } from '../money/invented-order.ts';
 import { inputFor, newCart, place } from '../money/ordering.ts';
 import { type StartedShop, startShop } from '../start.ts';

@@ -9,10 +9,7 @@ import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET } from '~/api/admin/shop/status/route';
-import {
-    forgetStatus,
-    readStatus,
-} from '~/modules/system/status/collect';
+import { forgetStatus, readStatus } from '~/modules/system/status/collect';
 
 const calls = vi.hoisted(() => ({
     ask: vi.fn(),
@@ -119,7 +116,11 @@ describe('the status of the shop', () => {
     });
 
     it.each([
-        ['birdKey', 'unreadable', { concern: 'key_unreadable', subject: 'bird' }],
+        [
+            'birdKey',
+            'unreadable',
+            { concern: 'key_unreadable', subject: 'bird' },
+        ],
         ['mollieKey', 'missing', { concern: 'key_missing', subject: 'mollie' }],
         [
             'brevoKey',
@@ -134,17 +135,20 @@ describe('the status of the shop', () => {
     it.each([
         ['birdKey', 'bird'],
         ['postcodeKey', 'postcode'],
-    ])('calls a service without %s off, and asks nothing', async (key, name) => {
-        keyIs(key, 'missing');
-        const { attention, connections } = await readStatus(scope);
-        expect(attention.map(({ subject }) => subject)).not.toContain(name);
-        expect(
-            connections.isRead &&
-                connections.content.services.find(
-                    ({ service }) => service === name,
-                )?.isOn,
-        ).toBe(false);
-    });
+    ])(
+        'calls a service without %s off, and asks nothing',
+        async (key, name) => {
+            keyIs(key, 'missing');
+            const { attention, connections } = await readStatus(scope);
+            expect(attention.map(({ subject }) => subject)).not.toContain(name);
+            expect(
+                connections.isRead &&
+                    connections.content.services.find(
+                        ({ service }) => service === name,
+                    )?.isOn,
+            ).toBe(false);
+        },
+    );
 
     it('waits 3 seconds for a service that does not answer', async () => {
         calls.ask.mockReturnValue(new Promise(() => {}));

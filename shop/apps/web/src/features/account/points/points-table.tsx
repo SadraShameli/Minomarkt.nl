@@ -98,9 +98,7 @@ function PointsRow({
                         aria-hidden
                         className={cn(
                             'hidden size-11 flex-none place-items-center rounded-pill desktop:grid narrow:size-9 [&_svg]:size-size-22',
-                            pending
-                                ? 'bg-primary-950 text-white'
-                                : 'bg-white',
+                            pending ? 'bg-primary-950 text-white' : 'bg-white',
                         )}
                     >
                         <Icon name={icon} />
@@ -130,10 +128,7 @@ function PointsRow({
                 )}
             </TableCell>
             <TableCell
-                className={cn(
-                    CELL,
-                    'text-right max-desktop:[grid-area:2/2]',
-                )}
+                className={cn(CELL, 'text-right max-desktop:[grid-area:2/2]')}
                 role="cell"
             >
                 {hasValue && signedAmount(valueCents)}

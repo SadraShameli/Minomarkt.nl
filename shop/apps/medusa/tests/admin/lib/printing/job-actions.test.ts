@@ -7,11 +7,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import {
-    buttonsOf,
-    JobAction,
-    WhyNot,
-} from '~/admin/lib/printing/job-actions';
+import { buttonsOf, JobAction, WhyNot } from '~/admin/lib/printing/job-actions';
 
 const { Cancel, PrintAgain, Release, Retry } = JobAction;
 const STATION = { stationId: 'station' };
@@ -58,16 +54,19 @@ describe('the buttons of a print job', () => {
         OrderState.PaymentExpired,
         OrderState.CancelRequested,
         OrderState.Cancelled,
-    ])('say that an order in %s may not print, but can be cancelled', (state) => {
-        const buttons = buttonsOf(
-            { order: inOrder(state), state: JobState.Held },
-            STATION,
-        );
-        expect(buttons).toEqual([
-            { action: Release, whyNot: WhyNot.OrderNotPrintable },
-            { action: Cancel, whyNot: null },
-        ]);
-    });
+    ])(
+        'say that an order in %s may not print, but can be cancelled',
+        (state) => {
+            const buttons = buttonsOf(
+                { order: inOrder(state), state: JobState.Held },
+                STATION,
+            );
+            expect(buttons).toEqual([
+                { action: Release, whyNot: WhyNot.OrderNotPrintable },
+                { action: Cancel, whyNot: null },
+            ]);
+        },
+    );
 
     it('need a default station to release and to print again', () => {
         const without = { stationId: null };

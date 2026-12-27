@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto';
 
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { FlowTag } from '@minomarkt/tests/flows';
 import type { Page } from '@playwright/test';
 
-import { FlowTag } from '@minomarkt/tests/flows';
 import { inDatabase } from '../access/own-staff.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { dishOf, packageOf } from '../menu/shop-data.ts';
@@ -192,9 +192,7 @@ test('scenario 21, a refusal: what was typed stays', async ({
         'Vul bij de contactgegevens een e-mailadres in.',
     );
     await expect(ownerPage.getByLabel('Voornaam')).toHaveValue('Femke');
-    await expect(
-        ownerPage.getByLabel(`Aantal ${SALAD_NAME}`),
-    ).toHaveValue('1');
+    await expect(ownerPage.getByLabel(`Aantal ${SALAD_NAME}`)).toHaveValue('1');
 });
 
 test('scenario 22: an entered order that nobody pays expires like any other', async ({
@@ -211,9 +209,7 @@ test('scenario 22: an entered order that nobody pays expires like any other', as
             lastName: '',
             phone: customer.phone,
         },
-        dishes: [
-            { choices: [], dishId: await desk.dishId(SALAD), pieces: 1 },
-        ],
+        dishes: [{ choices: [], dishId: await desk.dishId(SALAD), pieces: 1 }],
         pickup,
         way: 'online',
     });

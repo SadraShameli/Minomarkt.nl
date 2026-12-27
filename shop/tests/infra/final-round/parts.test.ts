@@ -1,8 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { expect, it } from 'vitest';
-
 import { Counter } from '@minomarkt/infra/final-round/counted';
 import { SHOP_FOLDER } from '@minomarkt/infra/final-round/missing';
 import {
@@ -10,6 +8,7 @@ import {
     describeSteps,
     MOST_GB,
 } from '@minomarkt/infra/final-round/parts';
+import { expect, it } from 'vitest';
 
 const SPEED_AND_LOAD = [7, 8];
 
@@ -92,9 +91,7 @@ it('has the memory for all containers of a shop', () => {
                 join(SHOP_FOLDER, 'infra/local', file),
                 'utf8',
             ).matchAll(/ mem_limit: (\d+)([gm])/g),
-        ].map(
-            ([, size, unit]) => Number(size) * (unit === 'g' ? 1024 : 1),
-        );
+        ].map(([, size, unit]) => Number(size) * (unit === 'g' ? 1024 : 1));
     const [shop = 0, worker = 0, render = 0] = limitsIn('image.yaml');
     const databases = limitsIn('compose.yaml');
     const megabytes = [shop, shop, worker, render, ...databases].reduce(

@@ -33,10 +33,7 @@ export const ORDER_CONTENTS = [
     'Terugbetalingen staan apart.',
 ].join(' ');
 
-type Block<Kind extends ReportBlockKind> = Extract<
-    ReportBlock,
-    { kind: Kind }
->;
+type Block<Kind extends ReportBlockKind> = Extract<ReportBlock, { kind: Kind }>;
 export type Figure = Block<typeof ReportBlockKind.Figures>['figures'][number];
 type Bar = Block<typeof ReportBlockKind.Bars>['bars'][number];
 type Cell = ReportValue | null;
@@ -153,8 +150,7 @@ export function buildReport({
     }
     return ReportView.parse({
         title,
-        dateName:
-            period === null ? date : `${date}: ${periodText(period)}`,
+        dateName: period === null ? date : `${date}: ${periodText(period)}`,
         contents,
         madeAt: madeAt.toISOString(),
         blocks,

@@ -58,7 +58,8 @@ export const WithoutCounter = {
     Refuse: 'refuse',
 } as const;
 
-export type WithoutCounter = (typeof WithoutCounter)[keyof typeof WithoutCounter];
+export type WithoutCounter =
+    (typeof WithoutCounter)[keyof typeof WithoutCounter];
 
 export const LimitCounts = {
     Accepted: 'accepted',

@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import { POINTS_MODULE } from '~/modules/points/index';
-import type { OwnOrder } from '~/workflows/account/read-orders';
 import { readAccount } from '~/workflows/account/read-account';
+import type { OwnOrder } from '~/workflows/account/read-orders';
 
 const calls = vi.hoisted(() => ({
     points: { enabled: true },
@@ -75,7 +75,10 @@ beforeEach(() => {
     calls.points.enabled = true;
     calls.readOrdersToClaim.mockResolvedValue(['order_a', 'order_b']);
     listCustomerProfiles.mockResolvedValue([
-        { confirmed_email: 'Noor@example.test', preferred_pickup_time: '18:00' },
+        {
+            confirmed_email: 'Noor@example.test',
+            preferred_pickup_time: '18:00',
+        },
     ]);
     retrieveCustomer.mockResolvedValue(customer);
     listAuthIdentities.mockResolvedValue([]);

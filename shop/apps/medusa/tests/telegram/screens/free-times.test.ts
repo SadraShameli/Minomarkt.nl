@@ -9,15 +9,14 @@ import { throwProblem } from '~/lib/problem';
 import verzet from '~/telegram/commands/verzet';
 import type { ShopContext } from '~/telegram/context';
 import { toText } from '~/telegram/screen-text';
-import freeTimes, {
-    freeTimesScreen,
-} from '~/telegram/screens/free-times';
+import freeTimes, { freeTimesScreen } from '~/telegram/screens/free-times';
 import {
     askToMove,
     carryOutMove,
 } from '~/workflows/staff-orders/move-with-question';
 import { readInShort } from '~/workflows/staff-orders/read/order-in-short';
 import { readPickupDay } from '~/workflows/staff-orders/read/pickup-days';
+
 import { inventShort } from '../invent-short.ts';
 
 vi.mock('~/telegram/access', () => ({
@@ -26,19 +25,18 @@ vi.mock('~/telegram/access', () => ({
     requireLowestRole: vi.fn(),
 }));
 
-vi.mock(
-    '~/workflows/staff-orders/move-with-question',
-    () => ({ askToMove: vi.fn(), carryOutMove: vi.fn() }),
-);
+vi.mock('~/workflows/staff-orders/move-with-question', () => ({
+    askToMove: vi.fn(),
+    carryOutMove: vi.fn(),
+}));
 
 vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord: async () => ({ visible_number: 1042 }),
 }));
 
-vi.mock(
-    '~/workflows/staff-orders/read/order-in-short',
-    () => ({ readInShort: vi.fn() }),
-);
+vi.mock('~/workflows/staff-orders/read/order-in-short', () => ({
+    readInShort: vi.fn(),
+}));
 
 vi.mock('~/workflows/staff-orders/read/pickup-days', () => ({
     readFreeTimes: async () => [],
@@ -148,9 +146,7 @@ describe('/verzet', () => {
     });
 
     it('says otherwise for a full time', async () => {
-        expect(await send('1042 morgen 1745')).toContain(
-            '[Toch inplannen…]',
-        );
+        expect(await send('1042 morgen 1745')).toContain('[Toch inplannen…]');
     });
 
     it('says that a day has passed and shows today', async () => {

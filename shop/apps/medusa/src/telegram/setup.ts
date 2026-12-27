@@ -262,8 +262,7 @@ async function mayMakeTopics(
     const member = await api.getChatMember(chat, botNumber);
     return (
         member.status === 'creator' ||
-        (member.status === 'administrator' &&
-            member.can_manage_topics === true)
+        (member.status === 'administrator' && member.can_manage_topics === true)
     );
 }
 
@@ -320,11 +319,7 @@ async function setUpChats(
                 newTopics: 0,
                 state: ChatState.Unreachable,
             });
-        } else if (
-            chat.on &&
-            isGroup(chat) &&
-            work === SetupWork.Connection
-        ) {
+        } else if (chat.on && isGroup(chat) && work === SetupWork.Connection) {
             reports.push({
                 label,
                 ...(await makeTopics(scope, api, chat, botNumber)),
@@ -334,10 +329,7 @@ async function setUpChats(
     return reports;
 }
 
-async function connect(
-    api: Api,
-    bot: BotSettings,
-): Promise<SetupFault | null> {
+async function connect(api: Api, bot: BotSettings): Promise<SetupFault | null> {
     const address = webhookAddress(bot);
     if (!address.startsWith('https://')) {
         return SetupFault.NoHttps;
@@ -419,8 +411,7 @@ export async function setUpBot(
             work === SetupWork.Connection ? await connect(api, bot) : null;
         return {
             bot: id,
-            chats:
-                fault === null ? await setUpChats(scope, api, id, work) : [],
+            chats: fault === null ? await setUpChats(scope, api, id, work) : [],
             fault,
         };
     } catch (error) {

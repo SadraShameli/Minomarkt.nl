@@ -185,10 +185,7 @@ export async function CheckoutScreen({
     readonly introduction: string;
     readonly title: string;
 }) {
-    const [loaded, around] = await Promise.all([
-        loadCart(),
-        readAroundCart(),
-    ]);
+    const [loaded, around] = await Promise.all([loadCart(), readAroundCart()]);
     const { kept, problem } = loaded;
     if (problem?.code === ProblemCode.CartAlreadyOrdered) {
         redirect(problem.values.address);

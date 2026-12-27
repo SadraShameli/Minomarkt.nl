@@ -11,6 +11,7 @@ import {
 } from '~/modules/printing/job-machine';
 import { hashSecret } from '~/modules/printing/stations';
 import { requireOwnJob } from '~/modules/staff/access/print-station';
+
 import { printingOf } from '../print-settings.ts';
 
 const LONGEST_TEXT = 191;
@@ -43,8 +44,7 @@ export interface LeasedJobInput {
 }
 
 export type ConnectorAnswer =
-    | { readonly conflict: string }
-    | { readonly conflict: null };
+    { readonly conflict: string } | { readonly conflict: null };
 
 export async function readLease(
     scope: MedusaContainer,

@@ -19,10 +19,7 @@ export function LayerStack({ children }: { readonly children: ReactNode }) {
     return (
         <LayerWatch value={watch}>
             <div
-                className={cn(
-                    'text-primary-950 [overflow-anchor:none]',
-                    SIZES,
-                )}
+                className={cn('text-primary-950 [overflow-anchor:none]', SIZES)}
                 data-layers=""
                 ref={root}
             >

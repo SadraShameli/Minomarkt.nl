@@ -18,17 +18,15 @@ const LINK_SENT =
 
 const BACK = 'Terug naar inloggen';
 
-interface SignInColumnProps
-    extends Omit<SignInCardProps, 'action' | 'earlier' | 'onLinkSent'> {
+interface SignInColumnProps extends Omit<
+    SignInCardProps,
+    'action' | 'earlier' | 'onLinkSent'
+> {
     readonly heading?: string;
     readonly intro?: string;
 }
 
-export function SignInColumn({
-    heading,
-    intro,
-    ...card
-}: SignInColumnProps) {
+export function SignInColumn({ heading, intro, ...card }: SignInColumnProps) {
     const { address = null, returnTo } = card;
     const [earlier, action] = useActionState(
         signInWithoutScripts,

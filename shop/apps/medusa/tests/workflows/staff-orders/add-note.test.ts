@@ -1,9 +1,6 @@
 import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    createMedusaContainer,
-    Modules,
-} from '@medusajs/framework/utils';
+import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
@@ -165,8 +162,8 @@ describe('the text of a note', () => {
         ['a'.repeat(1000), true],
         ['a'.repeat(1001), false],
     ])('case %#', (text, fits) => {
-        expect(
-            AddNoteBody.safeParse({ key: INPUT.key, text }).success,
-        ).toBe(fits);
+        expect(AddNoteBody.safeParse({ key: INPUT.key, text }).success).toBe(
+            fits,
+        );
     });
 });

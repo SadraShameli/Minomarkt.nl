@@ -24,8 +24,8 @@ import {
     confirmIn,
     expectSaved,
     sendConfirmed,
-    signInAs,
     type SignedIn,
+    signInAs,
 } from './settings-page.ts';
 
 const STAFF = '/admin/shop/staff';

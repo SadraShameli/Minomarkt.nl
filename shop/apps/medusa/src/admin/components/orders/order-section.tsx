@@ -9,19 +9,10 @@ interface OrderSectionProps {
     readonly children: (order: OrderForStaff) => ReactNode;
     readonly orderId: string;
     readonly title:
-        | 'amounts'
-        | 'customer'
-        | 'history'
-        | 'notes'
-        | 'payments'
-        | 'status';
+        'amounts' | 'customer' | 'history' | 'notes' | 'payments' | 'status';
 }
 
-export function OrderSection({
-    children,
-    orderId,
-    title,
-}: OrderSectionProps) {
+export function OrderSection({ children, orderId, title }: OrderSectionProps) {
     const { data, isError, refetch } = useOrder(orderId);
     const { t } = useTranslation('orders');
     return (
@@ -34,10 +25,7 @@ export function OrderSection({
                 </Text>
             )}
             {data === undefined && isError && (
-                <div
-                    className="flex flex-col items-start gap-y-3"
-                    role="alert"
-                >
+                <div className="flex flex-col items-start gap-y-3" role="alert">
                     <Text size="small">{t('faults.list')}</Text>
                     <Button
                         onClick={() => void refetch()}

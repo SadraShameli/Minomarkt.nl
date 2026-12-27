@@ -137,12 +137,7 @@ const refuseTakenAddress: FieldHook = async ({
     if (collection === null || typeof value !== 'string' || value === '') {
         return value;
     }
-    const owner = await findOwner(
-        req,
-        collection.slug,
-        value,
-        originalDoc?.id,
-    );
+    const owner = await findOwner(req, collection.slug, value, originalDoc?.id);
     const name: unknown = owner?.[collection.admin.useAsTitle ?? 'id'];
     const refusal =
         owner === undefined
@@ -172,9 +167,7 @@ const findFreeAddress: FieldHook = async ({ collection, req, value }) => {
     const base = `${value === HOME_ADDRESS ? HOME_COPY : value}-kopie`;
     let address = base;
     let count = 1;
-    while (
-        (await findOwner(req, collection.slug, address)) !== undefined
-    ) {
+    while ((await findOwner(req, collection.slug, address)) !== undefined) {
         count += 1;
         address = `${base}-${count}`;
     }

@@ -1,9 +1,9 @@
 import { createHmac, randomInt } from 'node:crypto';
 
+import { terms } from '@minomarkt/infra/start-data/data/terms';
 import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import type { Page } from '@playwright/test';
 
-import { terms } from '@minomarkt/infra/start-data/data/terms';
 import { keepInside } from '../fixtures/borders.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
@@ -43,10 +43,7 @@ function markPage(page: Page): Promise<void> {
 }
 
 async function isSamePage(page: Page): Promise<void> {
-    await expect(page.locator('html')).toHaveAttribute(
-        'data-same-page',
-        'yes',
-    );
+    await expect(page.locator('html')).toHaveAttribute('data-same-page', 'yes');
 }
 
 async function useUpOwnSearch(visitor: string): Promise<void> {
@@ -155,9 +152,7 @@ test('a word finds a dish, and an unknown word says what to do', async ({
     await expect(page.getByText('Probeer een ander woord.')).toBeVisible();
     await page.getByRole('link', { name: 'Wis zoekwoord' }).click();
     await expect(page).toHaveURL(ORDER_PAGE);
-    await expect
-        .poll(() => steps.shownNames())
-        .not.toHaveLength(0);
+    await expect.poll(() => steps.shownNames()).not.toHaveLength(0);
 });
 
 test('filters without a result can be cleared', async ({ page }) => {
@@ -169,16 +164,16 @@ test('filters without a result can be cleared', async ({ page }) => {
         ),
     ).toBeVisible();
     await page.getByRole('link', { name: 'Wis filters' }).first().click();
-    await expect
-        .poll(() => steps.shownNames())
-        .not.toHaveLength(0);
+    await expect.poll(() => steps.shownNames()).not.toHaveLength(0);
 });
 
 test('without any search a category can still be chosen', async ({
     browser,
 }) => {
-    const visitor = ['10', ...Array.from({ length: 3 }, () => randomInt(1, 255))]
-        .join('.');
+    const visitor = [
+        '10',
+        ...Array.from({ length: 3 }, () => randomInt(1, 255)),
+    ].join('.');
     const context = await browser.newContext();
     const refused = await keepInside(context, visitor);
     await useUpOwnSearch(visitor);

@@ -75,14 +75,12 @@ vi.mock('~/components/frame/page-bar', () => ({
 vi.mock('~/features/measuring', () => ({ measureTypedWord: vi.fn() }));
 
 const DISHES = listedDishes(MENU);
-const ROWS = categoryRows(MENU, DISHES).map(
-    ({ categories, count, name }) => ({
-        categories,
-        count,
-        name,
-        picture: null,
-    }),
-);
+const ROWS = categoryRows(MENU, DISHES).map(({ categories, count, name }) => ({
+    categories,
+    count,
+    name,
+    picture: null,
+}));
 const GROUPS = categoryGroups(
     MENU,
     DISHES,
@@ -132,7 +130,10 @@ afterEach(() => {
 
 describe('the list beside the dishes', () => {
     it('marks the category and leads to its own page', () => {
-        show({ categories: ['drinken'] }, <CategoryList count="2" rows={ROWS} />);
+        show(
+            { categories: ['drinken'] },
+            <CategoryList count="2" rows={ROWS} />,
+        );
         expect(current()).toEqual(['Drinken2']);
         fireEvent.click(screen.getByRole('link', { name: /Wraps/ }));
         expect(lastAddress()).toBe('/product-category/wraps-en-broodjes/');
@@ -153,7 +154,10 @@ describe('the list beside the dishes', () => {
 
     it('waits a moment after typing and then searches everywhere', () => {
         vi.useFakeTimers();
-        show({ categories: ['drinken'] }, <CategoryList count="2" rows={ROWS} />);
+        show(
+            { categories: ['drinken'] },
+            <CategoryList count="2" rows={ROWS} />,
+        );
         fireEvent.change(screen.getByRole('searchbox'), {
             target: { value: 'cola' },
         });

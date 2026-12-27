@@ -2,14 +2,14 @@ import type { CollectionConfig } from 'payload';
 
 import { ownerOnly } from '~/content/access/owner';
 import { ownerOrPublishedFile } from '~/content/access/published-file';
+import { checkPhoto, PHOTO_KINDS } from '~/content/hooks/check-photo';
+import { cleanSvg } from '~/content/hooks/clean-svg';
 import {
     forgetEarlierPhotos,
     holdReplacedPhoto,
     keepReplacedPhoto,
     putEarlierPhotoBack,
 } from '~/content/hooks/earlier-photo';
-import { checkPhoto, PHOTO_KINDS } from '~/content/hooks/check-photo';
-import { cleanSvg } from '~/content/hooks/clean-svg';
 import { keepExactSize, writeExactBytes } from '~/content/hooks/exact-bytes';
 import { keepOnlyFocusPoint } from '~/content/hooks/focus-point';
 import { markChange, passOnChange } from '~/content/hooks/photo-changed';

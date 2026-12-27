@@ -15,6 +15,7 @@ import {
     ClosingReason,
 } from '~/workflows/staff-orders/confirm-day';
 import { readPickupDay } from '~/workflows/staff-orders/read/pickup-days';
+
 import { requireLowestRole } from '../access.ts';
 import { orQuestion, resultScreen } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
@@ -42,9 +43,7 @@ async function closedAlready(
             {
                 lines: [
                     `${Sign.Calendar} ${shortDayText(day)} is al gesloten voor afhalen.`,
-                    ...(closing === null
-                        ? []
-                        : [closingText(closing)]),
+                    ...(closing === null ? [] : [closingText(closing)]),
                 ],
             },
         ],

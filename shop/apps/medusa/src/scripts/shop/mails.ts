@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as waitFor } from 'node:timers/promises';
 
+import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     type MailMessage,
     MESSAGES,
@@ -13,15 +14,12 @@ import {
 import { Look, mailInLook } from '@minomarkt/emails/lib/look';
 import { type Sample, samples } from '@minomarkt/emails/samples/index';
 import { withDishesOf } from '@minomarkt/emails/samples/with-order';
-import type { MedusaContainer } from '@medusajs/framework/types';
 import { cleanPhone } from '@minomarkt/shared/phone';
 import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
-import {
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { readSendFault, SendFaultName } from '~/lib/sending';
@@ -37,6 +35,7 @@ import {
 } from '~/workflows/messages/test-sms';
 import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
+
 import {
     defineCommand,
     defineWork,
@@ -102,9 +101,7 @@ function listAll(): Listed<MailMessage | SmsMessage>[] {
 
 function listMails(only: SendInput['only']): Listed<MailMessage>[] {
     const mails = listAll().flatMap(({ message, ...entry }) =>
-        message.channel === MessageChannel.Email
-            ? [{ ...entry, message }]
-            : [],
+        message.channel === MessageChannel.Email ? [{ ...entry, message }] : [],
     );
     if (only === undefined) {
         return mails;
@@ -121,10 +118,7 @@ function listMails(only: SendInput['only']): Listed<MailMessage>[] {
 
 function findSms(kind: string): TestSms {
     for (const { message, sample } of listAll()) {
-        if (
-            message.channel === MessageChannel.Sms &&
-            message.kind === kind
-        ) {
+        if (message.channel === MessageChannel.Sms && message.kind === kind) {
             return { message, values: sample.values };
         }
     }

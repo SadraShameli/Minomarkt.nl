@@ -8,12 +8,8 @@ import { subDays, subYears } from 'date-fns';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { readSettings } from '~/modules/system/settings/read';
-import {
-    forEachRow,
-    inBatches,
-    ONE_BATCH,
-    ROWS_AT_ONCE,
-} from './batches.ts';
+
+import { forEachRow, inBatches, ONE_BATCH, ROWS_AT_ONCE } from './batches.ts';
 import { KEEP_DAYS, KEEP_YEARS } from './periods.ts';
 
 function peopleOf(scope: MedusaContainer): PeopleService {
@@ -47,7 +43,9 @@ export function removeStockAlerts(scope: MedusaContainer): Promise<number> {
         $or: [
             { sent_at: { $lt: subDays(now, KEEP_DAYS.stockAlertsSent) } },
             {
-                created_at: { $lt: subYears(now, KEEP_YEARS.stockAlertsUnsent) },
+                created_at: {
+                    $lt: subYears(now, KEEP_YEARS.stockAlertsUnsent),
+                },
                 sent_at: null,
             },
         ],
@@ -71,9 +69,7 @@ export function forgetPrivacyFiles(scope: MedusaContainer): Promise<number> {
     );
 }
 
-export function forgetPrivacyContacts(
-    scope: MedusaContainer,
-): Promise<number> {
+export function forgetPrivacyContacts(scope: MedusaContainer): Promise<number> {
     const people = peopleOf(scope);
     const oldest = {
         $lt: subYears(new Date(), KEEP_YEARS.privacyRequests),

@@ -4,9 +4,9 @@ import type {
 } from '@medusajs/framework/http';
 import type { HttpTypes } from '@medusajs/framework/types';
 
+import { LAYOUTS } from '~/api/rules/index';
 import { layoutFor } from '~/modules/staff/access/layouts';
 import { requireStaffSettingUp } from '~/modules/staff/access/require-staff';
-import { LAYOUTS } from '~/api/rules/index';
 
 export async function GET(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,

@@ -144,7 +144,8 @@ export const medusaAdmin: PartRules = {
             methods: [Method.Delete, Method.Post],
         },
         {
-            address: '/admin/draft-orders/:id/edit/shipping-methods/method/:method_id',
+            address:
+                '/admin/draft-orders/:id/edit/shipping-methods/method/:method_id',
             methods: [Method.Delete, Method.Post],
         },
         { address: '/admin/events/delivered', methods: [Method.Get] },
@@ -282,7 +283,8 @@ export const medusaAdmin: PartRules = {
             methods: [Method.Post],
         },
         {
-            address: '/admin/orders/:id/fulfillments/:fulfillment_id/mark-as-delivered',
+            address:
+                '/admin/orders/:id/fulfillments/:fulfillment_id/mark-as-delivered',
             methods: [Method.Post],
         },
         {
@@ -376,7 +378,8 @@ export const medusaAdmin: PartRules = {
             methods: [Method.Post],
         },
         {
-            address: '/admin/products/:id/variants/:variant_id/inventory-items/:inventory_item_id',
+            address:
+                '/admin/products/:id/variants/:variant_id/inventory-items/:inventory_item_id',
             methods: [Method.Delete, Method.Post],
         },
         {
@@ -594,7 +597,8 @@ export const medusaAdmin: PartRules = {
             methods: [Method.Post],
         },
         {
-            address: '/admin/workflows-executions/:workflow_id/compensation/retry',
+            address:
+                '/admin/workflows-executions/:workflow_id/compensation/retry',
             methods: [Method.Post],
         },
         {
@@ -959,7 +963,8 @@ export const medusaAdmin: PartRules = {
             role: Access.Owner,
         },
         {
-            address: '/admin/promotions/rule-value-options/:rule_type/:rule_attribute_id',
+            address:
+                '/admin/promotions/rule-value-options/:rule_type/:rule_attribute_id',
             method: Method.Get,
             role: Access.Owner,
         },
@@ -1124,7 +1129,8 @@ export const medusaAdmin: PartRules = {
             role: Access.Owner,
         },
         {
-            address: '/admin/workflows-executions/:workflow_id/:transaction_id/subscribe',
+            address:
+                '/admin/workflows-executions/:workflow_id/:transaction_id/subscribe',
             method: Method.Get,
             role: Access.Owner,
         },

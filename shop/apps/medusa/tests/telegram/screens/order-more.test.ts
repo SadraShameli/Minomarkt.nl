@@ -1,4 +1,10 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import {
+    at,
+    inventFacts,
+    inventRecord,
+    ORDER,
+} from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
@@ -8,11 +14,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { throwProblem } from '~/lib/problem';
 import type { ShopContext } from '~/telegram/context';
-import {
-    answerFirst,
-    answerShort,
-    isOnScreen,
-} from '~/telegram/deliver';
+import { answerFirst, answerShort, isOnScreen } from '~/telegram/deliver';
 import { toText } from '~/telegram/screen-text';
 import freeTimes from '~/telegram/screens/free-times';
 import cancel from '~/telegram/screens/order-cancel';
@@ -22,12 +24,6 @@ import {
     tryCancellingAgain,
 } from '~/workflows/staff-orders/confirm-cancel';
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
-import {
-    at,
-    inventFacts,
-    inventRecord,
-    ORDER,
-} from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 vi.mock('~/telegram/deliver', () => ({
@@ -79,8 +75,7 @@ function textOf(order: OrderForStaff, role: Role = Role.Staff): string {
     return toText(orderMoreScreen(order, role, PAGE));
 }
 
-const press = (subject: string) =>
-    work?.start(context, { page: 1, subject });
+const press = (subject: string) => work?.start(context, { page: 1, subject });
 
 function askWith(refundCents: number): void {
     vi.mocked(startCancelling).mockImplementation(async () =>
@@ -165,9 +160,7 @@ describe('cancelling', () => {
             throw new Error('Cancelling is not confirmed');
         }
         const screen = await after.confirm(context, SECRET, ORDER);
-        expect(answerFirst).toHaveBeenCalledBefore(
-            vi.mocked(startCancelling),
-        );
+        expect(answerFirst).toHaveBeenCalledBefore(vi.mocked(startCancelling));
         expect(startCancelling).toHaveBeenCalledWith(
             context.shop.scope,
             { channel: 'telegram', person },

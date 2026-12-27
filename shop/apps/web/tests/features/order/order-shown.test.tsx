@@ -228,9 +228,7 @@ describe('reading an order', () => {
     );
 
     it('does not look at a payment that failed', async () => {
-        readers.readOrder.mockResolvedValue(
-            exampleOf(OrderRow.PaymentFailed),
-        );
+        readers.readOrder.mockResolvedValue(exampleOf(OrderRow.PaymentFailed));
         await readShownOrder(ORDER, { isReturning: true });
         expect(readers.settlePayment).not.toHaveBeenCalled();
     });

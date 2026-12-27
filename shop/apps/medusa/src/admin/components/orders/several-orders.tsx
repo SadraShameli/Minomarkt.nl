@@ -5,12 +5,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as z from 'zod';
 
-import {
-    SeveralAnswer,
-    SkippedOrder,
-} from '~/workflows/staff-orders/shapes';
 import { ORDER_ADDRESSES, refusalOf } from '~/admin/lib/orders/api';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
+import { SeveralAnswer, SkippedOrder } from '~/workflows/staff-orders/shapes';
+
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 
 type Chosen = Pick<OrderInShort, 'id' | 'number' | 'state'>;
@@ -106,11 +104,7 @@ function ToldOrders({
 }) {
     const { t } = useTranslation('orders');
     return (
-        <InlineTip
-            label={t('several.skipped')}
-            role="status"
-            variant="warning"
-        >
+        <InlineTip label={t('several.skipped')} role="status" variant="warning">
             <ul>
                 {told.map(({ isRunning, number, problem }) => {
                     const { key, values } = refusalOf(problem);

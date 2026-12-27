@@ -1,3 +1,8 @@
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { LinkMail, NOT_ASKED } from '@minomarkt/emails/layout/link-mail';
+import { onDashboard } from '@minomarkt/emails/lib/addresses';
+import { untilExpired } from '@minomarkt/emails/lib/useful';
+import { PersonalLinkValues } from '@minomarkt/emails/lib/values';
 import {
     STAFF_PASSWORD_MINUTES,
     validityText,
@@ -6,12 +11,6 @@ import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
-
-import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
-import { LinkMail, NOT_ASKED } from '@minomarkt/emails/layout/link-mail';
-import { onDashboard } from '@minomarkt/emails/lib/addresses';
-import { untilExpired } from '@minomarkt/emails/lib/useful';
-import { PersonalLinkValues } from '@minomarkt/emails/lib/values';
 
 export const staffPasswordReset = defineMessage({
     kind: MessageKind.StaffPasswordReset,

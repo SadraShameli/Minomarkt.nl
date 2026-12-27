@@ -1,13 +1,14 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
-import type { AdminProduct, DetailWidgetProps } from '@medusajs/framework/types';
+import type {
+    AdminProduct,
+    DetailWidgetProps,
+} from '@medusajs/framework/types';
 import { useTranslation } from 'react-i18next';
 
 import { DishChoicesForm } from '../components/catalogue/dish-choices-form.tsx';
 import { DishWidget } from '../components/catalogue/dish-widget.tsx';
 
-export default function DishChoices({
-    data,
-}: DetailWidgetProps<AdminProduct>) {
+export default function DishChoices({ data }: DetailWidgetProps<AdminProduct>) {
     const { t } = useTranslation('catalogue');
     return (
         <DishWidget product={data} title={t('dishChoices.title')}>

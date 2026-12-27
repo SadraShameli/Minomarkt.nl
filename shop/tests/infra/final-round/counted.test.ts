@@ -1,7 +1,5 @@
 import { join } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
-
 import {
     Counter,
     countRan,
@@ -10,6 +8,7 @@ import {
     totalOf,
 } from '@minomarkt/infra/final-round/counted';
 import { SHOP_FOLDER } from '@minomarkt/infra/final-round/missing';
+import { describe, expect, it } from 'vitest';
 
 function specs(...statuses: readonly string[]) {
     return statuses.map((status) => ({ tests: [{ status }] }));
@@ -64,7 +63,7 @@ describe('the tests that ran', () => {
 });
 
 it('finds only files of which nothing ran anywhere', () => {
-    expect(
-        findSilent([{ one: 0, two: 0 }, { one: 3 }, { two: 0 }]),
-    ).toEqual(['two']);
+    expect(findSilent([{ one: 0, two: 0 }, { one: 3 }, { two: 0 }])).toEqual([
+        'two',
+    ]);
 });

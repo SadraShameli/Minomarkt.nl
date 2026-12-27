@@ -47,10 +47,7 @@ export function WaitingExample() {
                 >
                     Snel antwoord
                 </Button>
-                <Button
-                    onClick={() => setIsWaiting(true)}
-                    variant="secondary"
-                >
+                <Button onClick={() => setIsWaiting(true)} variant="secondary">
                     Geen antwoord
                 </Button>
             </div>
@@ -95,10 +92,7 @@ export function WaitingExample() {
                     >
                         Nieuw
                     </WaitingPart>
-                    <WaitingPart
-                        render={<Button />}
-                        shape={WaitingShape.Box}
-                    >
+                    <WaitingPart render={<Button />} shape={WaitingShape.Box}>
                         Bestellen
                     </WaitingPart>
                 </div>

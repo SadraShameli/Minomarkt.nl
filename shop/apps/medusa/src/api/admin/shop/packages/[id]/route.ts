@@ -5,6 +5,7 @@ import type {
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { readInput } from '~/api/read-input';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     type PackageForStaff,
@@ -15,7 +16,6 @@ import {
     SavePackageBody,
     startSavingPackage,
 } from '~/workflows/catalogue/save-package';
-import { readInput } from '~/api/read-input';
 
 export async function GET(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,

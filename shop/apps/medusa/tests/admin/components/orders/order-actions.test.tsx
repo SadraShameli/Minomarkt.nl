@@ -1,13 +1,9 @@
+import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import {
-    fireEvent,
-    render,
-    screen,
-    waitFor,
-} from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -15,7 +11,6 @@ import {
     type OrderToAct,
 } from '~/admin/components/orders/order-actions';
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
-import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 
 const { info, prompt, staff, success, warning } = vi.hoisted(() => ({
     info: vi.fn(),
@@ -112,9 +107,7 @@ describe('the buttons of an order', () => {
         fireEvent.click(button('actions.prepare'));
         fireEvent.click(button('actions.delay'));
         await waitFor(() =>
-            expect(button('actions.delay').hasAttribute('disabled')).toBe(
-                true,
-            ),
+            expect(button('actions.delay').hasAttribute('disabled')).toBe(true),
         );
         finish(Response.json(assembleOrder(inventFacts())));
         await waitFor(() =>
@@ -134,20 +127,23 @@ describe('the buttons of an order', () => {
     it.each([
         [true, 0],
         [false, 1],
-    ])('asks to call when nobody told the customer: %s', async (isTold, times) => {
-        answerWith(200, { ...assembleOrder(inventFacts()), isTold });
-        show();
-        fireEvent.click(button('actions.delay'));
-        await waitFor(() =>
-            expect(button('actions.delay').hasAttribute('disabled')).toBe(
-                false,
-            ),
-        );
-        expect(ask.mock.calls[0]?.[0]).toBe(
-            '/admin/shop/orders/order_1/delay',
-        );
-        expect(warning).toHaveBeenCalledTimes(times);
-    });
+    ])(
+        'asks to call when nobody told the customer: %s',
+        async (isTold, times) => {
+            answerWith(200, { ...assembleOrder(inventFacts()), isTold });
+            show();
+            fireEvent.click(button('actions.delay'));
+            await waitFor(() =>
+                expect(button('actions.delay').hasAttribute('disabled')).toBe(
+                    false,
+                ),
+            );
+            expect(ask.mock.calls[0]?.[0]).toBe(
+                '/admin/shop/orders/order_1/delay',
+            );
+            expect(warning).toHaveBeenCalledTimes(times);
+        },
+    );
 
     it('says who was first', async () => {
         answerWith(409, {
@@ -170,9 +166,9 @@ describe('the buttons of an order', () => {
         vi.useFakeTimers({ now: new Date('2027-01-09T17:10:00Z') });
         show({ state: OrderState.Ready });
         vi.useRealTimers();
-        expect(
-            button('actions.not_picked_up').hasAttribute('disabled'),
-        ).toBe(true);
+        expect(button('actions.not_picked_up').hasAttribute('disabled')).toBe(
+            true,
+        );
         expect(screen.getByText('notNow.after 18:15')).toBeTruthy();
     });
 

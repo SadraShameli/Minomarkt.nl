@@ -43,10 +43,7 @@ export class ReleaseImage {
         await this.waitUntilHealthy(stop);
     }
 
-    public start(
-        program: ImageProgram,
-        publishableKey: string,
-    ): Work {
+    public start(program: ImageProgram, publishableKey: string): Work {
         const work = this.compose(program, [
             'up',
             '--no-deps',
@@ -81,10 +78,7 @@ export class ReleaseImage {
         }
     }
 
-    private async step(
-        command: StepCommand,
-        stop: AbortSignal,
-    ): Promise<void> {
+    private async step(command: StepCommand, stop: AbortSignal): Promise<void> {
         await runToEnd(
             this.compose(`stap-${command}`, [
                 'run',

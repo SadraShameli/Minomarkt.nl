@@ -10,6 +10,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ChangeLineInput } from '@minomarkt/shared/shapes/cart';
 
 import { throwProblem } from '~/lib/problem';
+
 import { changeCartOnce, changeOf, REFRESH } from './change-cart.ts';
 import { answersFrom, isSameDish, requireLines } from './check-line.ts';
 import { type CartRow, readOpenCart, type ShopCart } from './read-cart.ts';
@@ -93,9 +94,7 @@ const planChangedLine = createStep(
 export const changeLine = createWorkflow(
     'change-line',
     (input: WorkflowData<ChangeLineInput>) => {
-        const lineId = changeCartOnce(input, () =>
-            planChangedLine(input),
-        );
+        const lineId = changeCartOnce(input, () => planChangedLine(input));
         return new WorkflowResponse({ lineId });
     },
 );

@@ -10,11 +10,7 @@ import { Enter } from '~/components/motion/enter';
 import { PhotoOpens } from '~/components/motion/photo-opens';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
-import {
-    differenceText,
-    type OrderAround,
-    orderState,
-} from '~/features/order';
+import { differenceText, type OrderAround, orderState } from '~/features/order';
 import { dateText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
@@ -265,11 +261,7 @@ export function OrderCard({ around, order }: OrderCardProps) {
                         : 'tablet:col-start-3 tablet:self-start',
                 )}
             >
-                <OrderAction
-                    isShort={!isOpen}
-                    isWhite={isOpen}
-                    order={order}
-                />
+                <OrderAction isShort={!isOpen} isWhite={isOpen} order={order} />
             </div>
         </Enter>
     );

@@ -18,6 +18,7 @@ import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 import { MoveKind } from '~/modules/pickup/stored-move';
 import { chosenTimeOf, TimeRule } from '~/modules/pickup/times';
+
 import { idOfActor } from '../place/change-state.ts';
 import { followMove } from './follow-move.ts';
 import {
@@ -48,20 +49,14 @@ async function readPreorderedDish(
     orderId: string,
     day: Day,
 ) {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'order',
-                fields: [
-                    'items.product_id',
-                    'items.product_title',
-                    'items.title',
-                ],
-                filters: { id: orderId },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'order',
+            fields: ['items.product_id', 'items.product_title', 'items.title'],
+            filters: { id: orderId },
+        },
+        { throwIfKeyNotFound: true },
+    );
     const dishes = OrderedDishes.parse(data[0]?.items ?? []);
     const details = await scope
         .resolve<DishService>(DISH_MODULE)
@@ -86,11 +81,7 @@ async function checkNewTime(
         endsAt: booking.ends_at,
         startsAt: booking.starts_at,
     });
-    if (
-        pickup.day === day &&
-        pickup.start === start &&
-        pickup.end === end
-    ) {
+    if (pickup.day === day && pickup.start === start && pickup.end === end) {
         throwProblem(ProblemCode.AlreadyDone, {
             at: null,
             person: null,

@@ -11,28 +11,18 @@ import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { ShopProblem } from '@minomarkt/shared/problems';
 import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
-import type {
-    OrderForStaff,
-    OrderLine,
-} from '@minomarkt/shared/shapes/order';
+import type { OrderForStaff, OrderLine } from '@minomarkt/shared/shapes/order';
 import { ChangePreview } from '@minomarkt/shared/shapes/refund';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
-import {
-    ChangeWork,
-    type OrderMenu,
-} from '~/workflows/staff-orders/shapes';
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { ChangeCompare } from '~/admin/components/orders/change-compare';
 import { Choices } from '~/admin/components/orders/order-form/choices';
-import {
-    Dishes,
-    LineFrame,
-} from '~/admin/components/orders/order-form/dishes';
+import { Dishes, LineFrame } from '~/admin/components/orders/order-form/dishes';
 import {
     answersFromOrder,
     type DraftLine,
@@ -48,6 +38,7 @@ import { askOrders, ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { useLatest } from '~/admin/lib/orders/use-latest';
 import { useOrder } from '~/admin/lib/orders/use-order';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
+import { ChangeWork, type OrderMenu } from '~/workflows/staff-orders/shapes';
 
 interface ChangedLine {
     readonly choices?: ChoiceAnswers;
@@ -128,7 +119,9 @@ function ExistingLine({
                         )}
                         answers={answers}
                         dish={dish}
-                        onChange={(choices) => onChange({ ...changed, choices })}
+                        onChange={(choices) =>
+                            onChange({ ...changed, choices })
+                        }
                     />
                 ))}
         </LineFrame>

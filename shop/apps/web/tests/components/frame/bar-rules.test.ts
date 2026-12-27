@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-    type BarPlace,
     barLinks,
+    type BarPlace,
     blockRegion,
     footerRegion,
     nextRetreat,

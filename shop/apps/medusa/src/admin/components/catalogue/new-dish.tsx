@@ -1,12 +1,23 @@
 import { Combobox } from '@medusajs/dashboard/components';
-import { Button, FocusModal, Input, Label, RadioGroup, Text } from '@medusajs/ui';
+import {
+    Button,
+    FocusModal,
+    Input,
+    Label,
+    RadioGroup,
+    Text,
+} from '@medusajs/ui';
 import { type FormEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 
 import { CALM_WHEN_WRONG } from '../settings/field-frame.tsx';
-import { dishAddress, useCatalogueSave, useDishes } from './catalogue-client.ts';
+import {
+    dishAddress,
+    useCatalogueSave,
+    useDishes,
+} from './catalogue-client.ts';
 
 const Start = {
     Copy: 'copy',

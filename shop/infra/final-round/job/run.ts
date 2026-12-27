@@ -12,11 +12,11 @@ import { createInterface } from 'node:readline';
 import { setTimeout as wait } from 'node:timers/promises';
 import { stripVTControlCharacters } from 'node:util';
 
-import { $ } from 'bun';
-
 import { keptFolder } from '@minomarkt/infra/local/kept';
 import { endGroup } from '@minomarkt/infra/local/processes';
 import { prepareSettings, readKept } from '@minomarkt/infra/local/settings';
+import { $ } from 'bun';
+
 import { COMMIT_SETTING } from '../commit.ts';
 import { readRan, totalOf } from '../counted.ts';
 import { checkRoundIsOpen, RoundProblem } from '../lock.ts';
@@ -30,12 +30,7 @@ import {
     treeOf,
 } from '../memory.ts';
 import { SHOP_FOLDER } from '../missing.ts';
-import {
-    JobEnd,
-    MACHINE_SETTING,
-    RESULTS_NAME,
-    RoundOrder,
-} from '../order.ts';
+import { JobEnd, MACHINE_SETTING, RESULTS_NAME, RoundOrder } from '../order.ts';
 import {
     countFileOf,
     describeJobs,
@@ -283,10 +278,7 @@ class JobRun {
         };
     }
 
-    private findHindrance({
-        needs,
-        wantedSettings = [],
-    }: Step): string | null {
+    private findHindrance({ needs, wantedSettings = [] }: Step): string | null {
         if (needs !== undefined) {
             const absent = needs.filter(
                 (file) => !existsSync(join(SHOP_FOLDER, file)),
@@ -328,10 +320,7 @@ class JobRun {
             longestMinutes,
         ).finally(() => this.removeTestDatabases(step));
         const ran = counter
-            ? readRan(
-                  counter,
-                  join(SHOP_FOLDER, countFileOf(this.job.id, id)),
-              )
+            ? readRan(counter, join(SHOP_FOLDER, countFileOf(this.job.id, id)))
             : undefined;
         const faults = [
             ...(fault === null ? [] : [fault]),

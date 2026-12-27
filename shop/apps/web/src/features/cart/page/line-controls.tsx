@@ -51,9 +51,7 @@ export function LineControls({
             >
                 <Icon name={IconName.Trash} />
             </Button>
-            <p className="hidden font-bold noscript:block">
-                Aantal: {pieces}
-            </p>
+            <p className="hidden font-bold noscript:block">Aantal: {pieces}</p>
         </div>
     );
 }

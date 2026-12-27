@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import type { ShopDetails } from '@minomarkt/emails';
-
 import { settings } from '@minomarkt/infra/start-data/data/settings';
 
 const { name, phone, email, kvk, address, logo } = settings.company;

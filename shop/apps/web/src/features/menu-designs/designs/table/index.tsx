@@ -1,15 +1,15 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 
 import type { tableSettings } from '~/content/designs/table';
-
 import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
 import { unplacedCategories } from '~/features/menu-designs/kit/overflow/index';
 import { word } from '~/features/menu-designs/words';
+
 import {
+    defineDesign,
     DesignKey,
     DesignPurpose,
     type DesignSource,
-    defineDesign,
 } from '../design';
 import { GrillCard } from './grill-card';
 import { KapsalonCard } from './kapsalon-card';

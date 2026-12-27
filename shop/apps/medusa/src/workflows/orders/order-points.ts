@@ -8,8 +8,8 @@ import {
     readPointsRules,
 } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { Moment } from '@minomarkt/shared/shapes/basics';
 import type { PointsSettings } from '@minomarkt/shared/settings/points';
+import type { Moment } from '@minomarkt/shared/shapes/basics';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
     OrderState,
@@ -23,10 +23,8 @@ import { SmallLock, underSmallLock } from '~/lib/locks';
 import { readProblem } from '~/lib/problem';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsEntry } from '~/modules/points/models/points-entry';
-import {
-    PointsCause,
-    type PointsService,
-} from '~/modules/points/service';
+import { PointsCause, type PointsService } from '~/modules/points/service';
+
 import { SubjectType } from '../messages/person-message.ts';
 import {
     type OrderAlert,
@@ -164,8 +162,7 @@ export function readTarget(
         refundedCents,
     );
     const afterEnd = settings.reverseOnCancel ? 0 : position.earned;
-    const comesBack =
-        isEnded || (state === OrderState.NotPickedUp && !isPaid);
+    const comesBack = isEnded || (state === OrderState.NotPickedUp && !isPaid);
 
     return {
         entitlement,

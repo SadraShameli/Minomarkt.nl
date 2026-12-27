@@ -4,7 +4,6 @@ import type {
 } from '@minomarkt/shared/shapes/measuring';
 
 import type { ListedItem } from './events';
-
 import { measureSelectItem, measureViewItemList } from './events';
 
 const HALF = 0.5;

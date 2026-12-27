@@ -14,6 +14,7 @@ import type { CouponsService } from '~/modules/coupons/service';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { readCouponNames, savedStateOf } from '../check-coupon-change.ts';
 import type { CouponInput } from '../coupon-input.ts';
 import { conditionLines, discountText } from '../coupon-lines.ts';
@@ -183,10 +184,7 @@ export async function readCoupons(
     return {
         coupons: await showCoupons(
             scope,
-            found.slice(
-                (page - 1) * COUPONS_PER_PAGE,
-                page * COUPONS_PER_PAGE,
-            ),
+            found.slice((page - 1) * COUPONS_PER_PAGE, page * COUPONS_PER_PAGE),
             counts,
         ),
         total: found.length,
@@ -213,9 +211,7 @@ async function readDiscounts(
             id,
             (items ?? [])
                 .flatMap((item) => item?.adjustments ?? [])
-                .filter(
-                    (row) => row.code?.toUpperCase() === code.toUpperCase(),
-                )
+                .filter((row) => row.code?.toUpperCase() === code.toUpperCase())
                 .reduce((sum, { amount }) => sum + roundToCents(amount), 0),
         ]),
     );
@@ -249,8 +245,7 @@ async function showUses(
         const number = orderId === null ? undefined : numbers.get(orderId);
         return {
             at: use.created_at.toISOString(),
-            discountCents:
-                orderId === null ? 0 : (discounts.get(orderId) ?? 0),
+            discountCents: orderId === null ? 0 : (discounts.get(orderId) ?? 0),
             id: use.id,
             order:
                 orderId === null || number === undefined

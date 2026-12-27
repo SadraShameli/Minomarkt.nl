@@ -45,11 +45,7 @@ export function useCopy(
         }
         setState(isCopied ? CopyState.Copied : CopyState.Selected);
         window.clearTimeout(clock.current);
-        clock.current = window.setTimeout(
-            setState,
-            SHOWN_MS,
-            CopyState.Ready,
-        );
+        clock.current = window.setTimeout(setState, SHOWN_MS, CopyState.Ready);
     }
 
     return { copy, state };

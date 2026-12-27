@@ -158,10 +158,13 @@ describe('the days with the live settings', () => {
         expect(answer.problem).toBeNull();
     });
 
-    it.each([1, 3, 30])('offers %i days when that is set', async (daysAhead) => {
-        saved.pickup = { daysAhead };
-        expect((await read()).days).toHaveLength(daysAhead);
-    });
+    it.each([1, 3, 30])(
+        'offers %i days when that is set',
+        async (daysAhead) => {
+            saved.pickup = { daysAhead };
+            expect((await read()).days).toHaveLength(daysAhead);
+        },
+    );
 
     it('leaves the own booking of this cart out', async () => {
         await read();
@@ -182,7 +185,9 @@ describe('the days with the live settings', () => {
 
     it('keeps a full time in the list', async () => {
         const time = timeOn(SATURDAY, '18:00', '18:15');
-        expect(stateOf(await read({ bookings: full(time) }), time)).toBe('full');
+        expect(stateOf(await read({ bookings: full(time) }), time)).toBe(
+            'full',
+        );
     });
 
     it('still gives a time with one place left', async () => {

@@ -4,10 +4,7 @@ import { readEnvironment } from '~/environment';
 
 const HOUR = 3600;
 
-export function GET(
-    { params }: MedusaRequest,
-    response: MedusaResponse,
-): void {
+export function GET({ params }: MedusaRequest, response: MedusaResponse): void {
     const photo = new URL(
         `/api/media/file/${encodeURIComponent(params.file ?? '')}`,
         readEnvironment().SITE_ADDRESS,

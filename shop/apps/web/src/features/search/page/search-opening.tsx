@@ -34,8 +34,10 @@ const EXAMPLES: ReadonlyMap<string, DrawingName> = new Map([
 ]);
 const EXAMPLE_WORDS = [...EXAMPLES.keys()];
 
-export interface SearchOpeningProps
-    extends Pick<SearchData, 'list' | 'prices'> {
+export interface SearchOpeningProps extends Pick<
+    SearchData,
+    'list' | 'prices'
+> {
     readonly drawing: DrawingName;
     readonly drawings: Readonly<Record<string, DrawingName>>;
     readonly status: string;

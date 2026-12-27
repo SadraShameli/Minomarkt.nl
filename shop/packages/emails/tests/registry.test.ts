@@ -1,7 +1,3 @@
-import { createElement } from 'react';
-import { describe, expect, it } from 'vitest';
-import * as z from 'zod';
-
 import {
     AlertKind,
     ChatTopic,
@@ -9,6 +5,9 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { createElement } from 'react';
+import { describe, expect, it } from 'vitest';
+import * as z from 'zod';
 
 import {
     ChatAudience,

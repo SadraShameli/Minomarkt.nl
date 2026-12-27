@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
+import { pickupDays } from '@minomarkt/infra/start-data/data/settings';
 import { addMinutes, momentOf } from '@minomarkt/shared/dates';
+import { FlowTag } from '@minomarkt/tests/flows';
 import type { TestInfo } from '@playwright/test';
 
-import { pickupDays } from '@minomarkt/infra/start-data/data/settings';
-import { FlowTag } from '@minomarkt/tests/flows';
 import { inDatabase } from '../access/own-staff.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
@@ -22,7 +22,9 @@ function ownTime(
     { project, config }: Pick<TestInfo, 'config' | 'project'>,
     quarter: number,
 ): string {
-    const place = config.projects.findIndex(({ name }) => name === project.name);
+    const place = config.projects.findIndex(
+        ({ name }) => name === project.name,
+    );
     return `${FIRST_HOUR + place}:${String(quarter * MINUTES_PER_TIME).padStart(2, '0')}`;
 }
 
@@ -126,11 +128,7 @@ test(
         if (first === undefined) {
             throw new Error('There is no customer.');
         }
-        await takePlaces(
-            await chosenDay(first),
-            start,
-            PLACES_PER_TIME - 1,
-        );
+        await takePlaces(await chosenDay(first), start, PLACES_PER_TIME - 1);
         await Promise.all(both.map(({ submit }) => submit.click()));
         const isReceived = (checkout: CheckoutPage): boolean =>
             checkout.page.url().includes('/order-received/');

@@ -1,3 +1,8 @@
+import { readButton } from '@minomarkt/emails/chat/buttons';
+import { chatMessages } from '@minomarkt/emails/chat/index';
+import { LONGEST_TEXT } from '@minomarkt/emails/chat/markup';
+import { CHAT_MESSAGES } from '@minomarkt/emails/registry';
+import { chatSamples } from '@minomarkt/emails/samples/index';
 import { MessagesSettings } from '@minomarkt/shared/settings/messages';
 import {
     AlertKind,
@@ -8,11 +13,6 @@ import {
 import { OrderState } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { readButton } from '@minomarkt/emails/chat/buttons';
-import { chatMessages } from '@minomarkt/emails/chat/index';
-import { LONGEST_TEXT } from '@minomarkt/emails/chat/markup';
-import { CHAT_MESSAGES } from '@minomarkt/emails/registry';
-import { chatSamples } from '@minomarkt/emails/samples/index';
 import { shop } from '../shop.ts';
 
 const start = MessagesSettings.parse({}).chatAlerts;
@@ -99,10 +99,10 @@ describe('every sample', () => {
 describe('the moment', () => {
     const now = new Date('2027-01-09T16:00:00.000Z');
     const whileIt = (kind: AlertKind, state: OrderState) =>
-        CHAT_MESSAGES.find(kind).isStillUseful(
-            chatSamples[kind]?.[0]?.values,
-            { now, order: { pickupStartsAt: now, state } },
-        );
+        CHAT_MESSAGES.find(kind).isStillUseful(chatSamples[kind]?.[0]?.values, {
+            now,
+            order: { pickupStartsAt: now, state },
+        });
 
     it('passes when the order went on', () => {
         expect(whileIt(AlertKind.OrderDue, OrderState.Preparing)).toBe(true);

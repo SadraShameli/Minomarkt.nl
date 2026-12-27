@@ -40,6 +40,7 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+
 import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';

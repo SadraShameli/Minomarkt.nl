@@ -24,8 +24,7 @@ export const DesignPurpose = {
     Fold: 'fold',
 } as const;
 
-export type DesignPurpose =
-    (typeof DesignPurpose)[keyof typeof DesignPurpose];
+export type DesignPurpose = (typeof DesignPurpose)[keyof typeof DesignPurpose];
 
 export interface DesignScreen {
     readonly content: ReactNode;

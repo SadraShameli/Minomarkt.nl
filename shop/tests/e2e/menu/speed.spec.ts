@@ -164,9 +164,7 @@ test('the filters are loaded when they are opened', async ({ page }) => {
         .getByRole('navigation', { name: 'Categorie, filters en zoeken' })
         .getByRole('button', { name: /^Filter/ })
         .click();
-    await expect(
-        page.getByRole('dialog', { name: 'Filters' }),
-    ).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible();
     expect(scripts.size).toBeGreaterThan(before);
 });
 

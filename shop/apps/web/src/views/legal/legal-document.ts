@@ -29,14 +29,16 @@ function slantedWords({ children = [] }: TextNode): string {
         letters.every((part) => part && (part.format & ITALIC) !== 0);
 
     return isSlanted
-        ? letters.map((part) => part?.text ?? '').join('').trim()
+        ? letters
+              .map((part) => part?.text ?? '')
+              .join('')
+              .trim()
         : '';
 }
 
 export function splitIntroduction(text: TextView | null): SplitText {
     const [first, ...others] = text?.root.children ?? [];
-    const introduction =
-        first?.type === 'paragraph' ? slantedWords(first) : '';
+    const introduction = first?.type === 'paragraph' ? slantedWords(first) : '';
 
     return text && introduction !== ''
         ? {

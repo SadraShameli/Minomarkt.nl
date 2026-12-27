@@ -106,10 +106,7 @@ function standsAloneText(gone: string, alone: string): string {
     return `${codeText(gone)} is uit je winkelmandje gehaald: ${reason} werkt niet samen met een andere kortingscode.`;
 }
 
-export function removedCouponText(
-    code: string,
-    problem: ShopProblem,
-): string {
+export function removedCouponText(code: string, problem: ShopProblem): string {
     if (problem.code === ProblemCode.CouponMinimum) {
         return `${codeText(code)} geldt vanaf ${amountText(problem.values.amountCents)} en is uit je bestelling gehaald.`;
     }

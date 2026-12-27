@@ -33,6 +33,7 @@ import type { RefundRecord } from '~/modules/payments/models/refund-record';
 import type { PaymentsService } from '~/modules/payments/service';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
+
 import { orRefuse } from '../orders/staff-step.ts';
 import { finishBeforeAction } from '../payments/stopped-work.ts';
 import { readStateOfNow } from '../place/change-state.ts';
@@ -139,8 +140,7 @@ export async function refuseNow(
     scope: MedusaContainer,
     orderId: string,
     code:
-        | typeof ProblemCode.ChangedMeanwhile
-        | typeof ProblemCode.NotPossibleNow,
+        typeof ProblemCode.ChangedMeanwhile | typeof ProblemCode.NotPossibleNow,
 ): Promise<never> {
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
     const last = await readLastChange(orders, orderId);

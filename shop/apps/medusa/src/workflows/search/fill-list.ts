@@ -75,10 +75,7 @@ const NamedDocuments = z.object({
     ]),
 });
 
-function changesOf(
-    documents: ListDocument[],
-    goneIds: string[],
-): ListChange[] {
+function changesOf(documents: ListDocument[], goneIds: string[]): ListChange[] {
     return [
         ...(documents.length > 0
             ? [{ action: 'upsert' as const, documents }]
@@ -104,13 +101,11 @@ async function readHeld(
     take: number,
 ): Promise<{ count: number; documents: SearchDocument[] }> {
     try {
-        const { hits, metadata } = await scope
-            .resolve(Modules.SEARCH)
-            .search({
-                entity: list,
-                fields: ['id', ...COMPARED_FIELDS],
-                pagination: { take },
-            });
+        const { hits, metadata } = await scope.resolve(Modules.SEARCH).search({
+            entity: list,
+            fields: ['id', ...COMPARED_FIELDS],
+            pagination: { take },
+        });
         return {
             count: metadata.count ?? hits.length,
             documents: hits.map(({ document, id }) => ({ ...document, id })),
@@ -174,9 +169,7 @@ async function readDifferences(
     ];
     const held = await readHeld(scope, list, LARGEST_LIST);
     if (held.count > held.documents.length) {
-        throw new Error(
-            `The list "${list}" holds more than can be compared.`,
-        );
+        throw new Error(`The list "${list}" holds more than can be compared.`);
     }
     const heldById = new Map(held.documents.map((one) => [one.id, one]));
     const wantedIds = new Set(documents.map(({ id }) => id));
@@ -204,10 +197,7 @@ async function readAll(
             ? await readPagesToFill(scope, count)
             : []),
     ];
-    if (
-        count >= SMALLEST_COMPARED_LIST &&
-        documents.length < count / 2
-    ) {
+    if (count >= SMALLEST_COMPARED_LIST && documents.length < count / 2) {
         throw Object.assign(
             new MedusaError(
                 MedusaError.Types.UNEXPECTED_STATE,

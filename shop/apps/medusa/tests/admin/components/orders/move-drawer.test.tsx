@@ -1,3 +1,4 @@
+import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderState, PickupTimeState } from '@minomarkt/shared/values/order';
@@ -6,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MoveDrawer } from '~/admin/components/orders/move-drawer';
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
-import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
+
 import { showInDashboard } from './pretend-dashboard.tsx';
 
 const { prompt } = vi.hoisted(() => ({ prompt: vi.fn() }));
@@ -115,9 +116,7 @@ describe('the window to move an order', () => {
             { confirmation: 'code-one' },
         ]);
         const days = ask.mock.calls.map(([address]) => address);
-        expect(days).toContain(
-            `/admin/shop/pickup/days/${day}?order=order_1`,
-        );
+        expect(days).toContain(`/admin/shop/pickup/days/${day}?order=order_1`);
     });
 
     it('asks a second time for a full time', async () => {

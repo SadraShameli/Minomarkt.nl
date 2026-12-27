@@ -2,18 +2,9 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-    type ComponentProps,
-    useEffect,
-    useEffectEvent,
-    useRef,
-} from 'react';
+import { type ComponentProps, useEffect, useEffectEvent, useRef } from 'react';
 
-import {
-    MessageSource,
-    MessageType,
-    showMessage,
-} from '~/components/messages';
+import { MessageSource, MessageType, showMessage } from '~/components/messages';
 import { WaitingLimit } from '~/components/page/waiting';
 import { TOO_SLOW } from '~/components/problem-text/general';
 import { holdPress } from '~/lib/press-guard';
@@ -76,18 +67,12 @@ export function useWaitingLinks(store: CartStore): void {
     const isFollowing = useRef(false);
 
     const follow = useEffectEvent(
-        async (
-            link: HTMLAnchorElement,
-            opensOrder: boolean,
-        ): Promise<void> => {
+        async (link: HTMLAnchorElement, opensOrder: boolean): Promise<void> => {
             const release = holdPress();
             const { hash, pathname, search } = link;
             isFollowing.current = true;
             link.ariaBusy = 'true';
-            const mayLeave = await isInOrder(
-                store,
-                settle(store, opensOrder),
-            );
+            const mayLeave = await isInOrder(store, settle(store, opensOrder));
             isFollowing.current = false;
             link.ariaBusy = null;
             release();

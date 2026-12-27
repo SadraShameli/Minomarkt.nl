@@ -15,6 +15,7 @@ import {
 
 import { throwProblem } from '~/lib/problem';
 import { actorOf } from '~/modules/staff/access/log';
+
 import { logAction } from '../access/log-action.ts';
 import { readIdentity, writeStaffEmail } from './change-email.ts';
 import { withStaffLock } from './staff-lock.ts';

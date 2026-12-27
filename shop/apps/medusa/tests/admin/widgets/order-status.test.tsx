@@ -1,3 +1,4 @@
+import { inventTerm } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { AttentionKind, OrderState } from '@minomarkt/shared/values/order';
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -8,7 +9,7 @@ import OrderHistory from '~/admin/widgets/order-history';
 import OrderNotes from '~/admin/widgets/order-notes';
 import OrderPayments from '~/admin/widgets/order-payments';
 import OrderStatus from '~/admin/widgets/order-status';
-import { inventTerm } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
+
 import { showOrder } from './show-order.tsx';
 
 vi.mock('react-i18next', () => {
@@ -76,7 +77,9 @@ describe('the status of an order', () => {
             state: OrderState.Ready,
             toCollectCents: 1370,
         });
-        expect(await screen.findByText(/order\.toCollect .*13,70/)).toBeTruthy();
+        expect(
+            await screen.findByText(/order\.toCollect .*13,70/),
+        ).toBeTruthy();
     });
 
     it('names no amount when nothing is open', async () => {
@@ -93,7 +96,9 @@ describe('the status of an order', () => {
             heldUntil: '2027-01-09T10:15:00.000Z',
             state: OrderState.WaitingForPayment,
         });
-        expect(await screen.findByText(/order\.heldUntil .*11:15/)).toBeTruthy();
+        expect(
+            await screen.findByText(/order\.heldUntil .*11:15/),
+        ).toBeTruthy();
     });
 });
 

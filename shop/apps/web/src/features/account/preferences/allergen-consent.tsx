@@ -9,12 +9,7 @@ import { useId, useState, useTransition } from 'react';
 import { MessageType, showMessage } from '~/components/messages';
 import { NativeForm } from '~/components/page/native-form';
 import { Button } from '~/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardFooter,
-    CardTitle,
-} from '~/components/ui/card';
+import { Card, CardContent, CardFooter, CardTitle } from '~/components/ui/card';
 import { submitAllergens } from '~/features/dish/allergen-action';
 import { refusalText } from '~/features/dish/allergen-texts';
 import { useVisitor } from '~/features/menu';
@@ -67,9 +62,7 @@ export function AllergenConsentCard({ allergens }: AllergenConsentProps) {
                 showMessage({
                     kind: MessageType.Error,
                     text:
-                        typeof saved === 'string'
-                            ? saved
-                            : refusalText(saved),
+                        typeof saved === 'string' ? saved : refusalText(saved),
                 });
                 return;
             }
@@ -104,11 +97,7 @@ export function AllergenConsentCard({ allergens }: AllergenConsentProps) {
             </CardContent>
             <CardFooter className="grid gap-space-12 min-[481px]:grid-cols-2 desktop:w-fit">
                 <NativeForm
-                    action={answerAllergensWithoutScripts.bind(
-                        null,
-                        yes,
-                        KEPT,
-                    )}
+                    action={answerAllergensWithoutScripts.bind(null, yes, KEPT)}
                     onSend={() => answer(yes)}
                 >
                     <Button

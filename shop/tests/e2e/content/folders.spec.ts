@@ -4,9 +4,7 @@ import { expect, ownName, test } from './content-test.ts';
 const FOLDERS = 'payload-folders';
 const BELOW_ITSELF = 'Een map kan niet in zichzelf staan';
 
-test('a folder never goes into itself or below itself', async ({
-    content,
-}) => {
+test('a folder never goes into itself or below itself', async ({ content }) => {
     const top = await content.make(FOLDERS, { name: ownName('Boven') });
     const middle = await content.make(FOLDERS, {
         folder: top.id,

@@ -1,9 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-    chooseDelivery,
-    DeliveryWay,
-} from '~/workflows/orders/hand-over';
+import { chooseDelivery, DeliveryWay } from '~/workflows/orders/hand-over';
 
 vi.mock('~/workflows/orders/whole-order', () => ({
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),

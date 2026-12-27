@@ -99,11 +99,7 @@ async function findDue(
         },
         TO_MAKE,
     );
-    const moves = await readMovesAhead(
-        scope,
-        orders,
-        MINUTES_BEFORE_PICKUP,
-    );
+    const moves = await readMovesAhead(scope, orders, MINUTES_BEFORE_PICKUP);
     const toCollect = await readToCollect(scope, orders);
     return orders.map((order) =>
         alertOf(

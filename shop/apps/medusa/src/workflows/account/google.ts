@@ -30,10 +30,11 @@ import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 import { throwUnauthorized } from '~/lib/session';
+
 import { readContact } from './contact.ts';
 import { customerIdOf } from './customer-of-identity.ts';
 import { cleanAddress, underAddressLocks } from './email-address.ts';
-import { type FinishSignInInput, finishSignIn } from './finish-sign-in.ts';
+import { finishSignIn, type FinishSignInInput } from './finish-sign-in.ts';
 import { GOOGLE_PROVIDER } from './move-identities.ts';
 import { isOfProvider, readIdentitiesOf } from './password-identity.ts';
 
@@ -89,9 +90,7 @@ export async function startGoogle(
     const { error, location } = await scope
         .resolve(Modules.AUTH)
         .authenticate(GOOGLE_PROVIDER, {});
-    const state = location
-        ? new URL(location).searchParams.get('state')
-        : null;
+    const state = location ? new URL(location).searchParams.get('state') : null;
     if (!location || !state) {
         captureException(
             new Error('Google sign-in did not start', { cause: error }),

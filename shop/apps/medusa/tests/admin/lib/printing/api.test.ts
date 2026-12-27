@@ -2,13 +2,13 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
+import { printing } from '~/admin/i18n/printing';
 import {
     explainPrintProblem,
     forgetShownRequests,
     printAgain,
     readPrintBoard,
 } from '~/admin/lib/printing/api';
-import { printing } from '~/admin/i18n/printing';
 import { PrintRefusal } from '~/modules/printing/refusals';
 
 const ask = vi.fn<typeof fetch>();

@@ -1,7 +1,6 @@
-import { afterEach, beforeEach, expect, it } from 'vitest';
-
 import { readAuthority } from '@minomarkt/infra/local/certificate';
 import { openDoor } from '@minomarkt/infra/local/gateway';
+import { afterEach, beforeEach, expect, it } from 'vitest';
 
 let program: ReturnType<typeof startProgram>;
 let door: Awaited<ReturnType<typeof openDoor>>;

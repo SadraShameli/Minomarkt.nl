@@ -1,6 +1,11 @@
 import type { Term } from '@minomarkt/shared/shapes/choices';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { DepositMode } from '@minomarkt/shared/values/order';
+import {
+    sampleChoice,
+    sampleDish,
+    sampleGroup,
+} from '@minomarkt/web/tests/sample-dish';
 import { describe, expect, it } from 'vitest';
 
 import { KnownGroup } from '~/features/menu-designs/menu/fact';
@@ -12,11 +17,6 @@ import {
     toMenuItem,
 } from '~/features/menu-designs/menu/menu-item';
 
-import {
-    sampleChoice,
-    sampleDish,
-    sampleGroup,
-} from '@minomarkt/web/tests/sample-dish';
 import { sampleItem, sizes } from './sample-item';
 
 const SIZES = sampleGroup(

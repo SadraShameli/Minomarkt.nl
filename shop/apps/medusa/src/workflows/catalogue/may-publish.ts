@@ -4,6 +4,7 @@ import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
 import { throwProblem } from '~/lib/problem';
+
 import type { DishVersion, VersionContent } from './write-version.ts';
 
 export const UNCHECKED_ALLERGENS =
@@ -57,16 +58,14 @@ export async function requirePublishablePackage(
     productIds: readonly string[],
 ): Promise<void> {
     requireDetails(productIds.length === 0 ? ['items'] : []);
-    const dishes = await scope
-        .resolve(Modules.PRODUCT)
-        .listProducts(
-            { id: [...productIds] },
-            {
-                select: ['id', 'status', 'title'],
-                take: productIds.length,
-                withDeleted: true,
-            },
-        );
+    const dishes = await scope.resolve(Modules.PRODUCT).listProducts(
+        { id: [...productIds] },
+        {
+            select: ['id', 'status', 'title'],
+            take: productIds.length,
+            withDeleted: true,
+        },
+    );
     for (const id of productIds) {
         const dish = dishes.find((one) => one.id === id);
         const named = { dish: { id, name: dish?.title ?? id } };

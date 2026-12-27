@@ -9,10 +9,11 @@ import {
     noteFailed,
     noteSent,
     readOutsideCopy,
-    SendResult,
     sendOutsideCopy,
+    SendResult,
 } from '~/lib/outside-copy';
 import { SYSTEM_MODULE } from '~/modules/system/index';
+
 import { pretendClaims } from './pretend-claims.ts';
 
 type Row = Record<string, unknown>;
@@ -176,11 +177,7 @@ describe('sending', () => {
     it('closes a waiting copy when it succeeds', async () => {
         const scope = makeScope();
         await noteFailed(scope, makeSender(), copy.subject, new Error());
-        const result = await sendOutsideCopy(
-            scope,
-            makeSender(),
-            copy.subject,
-        );
+        const result = await sendOutsideCopy(scope, makeSender(), copy.subject);
         expect(result).toBe(SendResult.Done);
         expect(await readOutsideCopy(scope, copy)).toMatchObject({
             fingerprint: 'new',
@@ -325,10 +322,7 @@ describe('the greatest age', () => {
         vi.setSystemTime(minutesLater(15));
         expect(whenClosed).not.toHaveBeenCalled();
         expect(await send()).toBe(SendResult.Closed);
-        expect(whenClosed).toHaveBeenCalledExactlyOnceWith(
-            scope,
-            copy.subject,
-        );
+        expect(whenClosed).toHaveBeenCalledExactlyOnceWith(scope, copy.subject);
         expect(await readOutsideCopy(scope, copy)).toMatchObject({
             error: 'Error',
             failing_since: NOW,
@@ -344,8 +338,7 @@ describe('the greatest age', () => {
     it('counts real time, not the number of tries', async () => {
         const scope = makeScope();
         const sender = makeSender({ maximumAge: { minutes: 15 } });
-        const fail = () =>
-            noteFailed(scope, sender, copy.subject, new Error());
+        const fail = () => noteFailed(scope, sender, copy.subject, new Error());
         for (let attempt = 1; attempt <= 5; attempt += 1) {
             expect(await fail()).toBe(SendResult.Waiting);
         }

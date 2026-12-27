@@ -47,21 +47,17 @@ import {
     type PointsLine,
     readPointsHistory,
 } from '~/workflows/customers/read/points-history';
+
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON, textScreen } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
-import {
-    type ListPlace,
-    readPlace,
-    subjectIn,
-    toList,
-} from '../list-place.ts';
+import { type ListPlace, readPlace, subjectIn, toList } from '../list-place.ts';
 import { countText, toScreen } from '../order-list.ts';
 import { readPage } from '../pages.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
 import {
-    pageOf,
     type PageOf,
+    pageOf,
     type Screen,
     type ScreenButton,
 } from '../screen.ts';
@@ -327,10 +323,7 @@ export function personScreen(
 
 export function customerNotFound(): Screen {
     return {
-        back: [
-            toScreen(ScreenCode.Customer, '‹ Klantaccounts'),
-            HOME_BUTTON,
-        ],
+        back: [toScreen(ScreenCode.Customer, '‹ Klantaccounts'), HOME_BUTTON],
         isPrivate: true,
         isProtected: false,
         sections: [

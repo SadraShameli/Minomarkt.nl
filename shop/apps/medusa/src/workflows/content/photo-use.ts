@@ -8,6 +8,7 @@ import { z } from 'zod';
 
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
+
 import { readOwnerSettings } from '../settings/read/owner-settings.ts';
 
 const Metadata = z
@@ -40,8 +41,7 @@ export type CategoryWithPhoto = z.infer<typeof StoredCategory>;
 export interface PhotoSetting {
     readonly field: 'logo' | 'photo';
     readonly group:
-        | typeof SettingGroup.Company
-        | typeof SettingGroup.Restaurant;
+        typeof SettingGroup.Company | typeof SettingGroup.Restaurant;
     readonly photo: Photo;
     readonly version: string | null;
 }
@@ -112,15 +112,13 @@ export async function findPhoto(
     const [products, categories, details, settings] = await Promise.all([
         readProducts(scope),
         readCategories(scope),
-        scope
-            .resolve<PackagesService>(PACKAGES_MODULE)
-            .listPackageDetails(
-                {},
-                {
-                    select: ['id', 'product_id', 'square_photo'],
-                    take: null,
-                },
-            ),
+        scope.resolve<PackagesService>(PACKAGES_MODULE).listPackageDetails(
+            {},
+            {
+                select: ['id', 'product_id', 'square_photo'],
+                take: null,
+            },
+        ),
         readPhotoSettings(scope),
     ]);
     const titles = new Map(products.map(({ id, title }) => [id, title]));

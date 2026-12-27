@@ -1,11 +1,6 @@
 import type { ExecArgs } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { updateCampaignsWorkflow } from '@medusajs/medusa/core-flows';
-import { DiscountKind } from '@minomarkt/money';
-import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
-import { Channel } from '@minomarkt/shared/values/people';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-
 import {
     type Coupon,
     CouponKind,
@@ -17,6 +12,11 @@ import {
     type DishKey,
 } from '@minomarkt/infra/start-data/data/dishes';
 import { settings } from '@minomarkt/infra/start-data/data/settings';
+import { DiscountKind } from '@minomarkt/money';
+import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
+import { Channel } from '@minomarkt/shared/values/people';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+
 import { CouponWork } from '../workflows/customers/check-coupon-change';
 import {
     type CouponDiscount,
@@ -162,10 +162,7 @@ async function ensureCoupons(
     }
 }
 
-async function endCoupons(
-    container: Container,
-    act: StaffAct,
-): Promise<void> {
+async function endCoupons(container: Container, act: StaffAct): Promise<void> {
     const rows = await readRows(container);
     for (const coupon of coupons) {
         const row = rows.get(coupon.code);

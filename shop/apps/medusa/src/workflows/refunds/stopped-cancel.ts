@@ -7,6 +7,7 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+
 import type { StoppedWork } from '../payments/stopped-work.ts';
 import { wasRefused } from '../payments/sync-refunds.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
@@ -14,10 +15,7 @@ import { freeAndAskMollie, refundAndFinish } from './cancel-order.ts';
 
 const DAYS_TO_LOOK_BACK = 3;
 
-async function find(
-    scope: MedusaContainer,
-    settled: Date,
-): Promise<string[]> {
+async function find(scope: MedusaContainer, settled: Date): Promise<string[]> {
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
     const [requested, cancelled] = await Promise.all([
         orders.listOrderRecords(
@@ -54,10 +52,7 @@ async function find(
     ];
 }
 
-async function finish(
-    scope: MedusaContainer,
-    orderId: string,
-): Promise<void> {
+async function finish(scope: MedusaContainer, orderId: string): Promise<void> {
     if (!(await freeAndAskMollie(scope, orderId))) {
         return;
     }

@@ -19,6 +19,7 @@ import {
 import { printAgain } from '~/workflows/printing/print-receipt';
 import { readPrinting } from '~/workflows/printing/read/printing';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
+
 import {
     actorFrom,
     defineCommand,
@@ -26,10 +27,7 @@ import {
 } from '../shop-runner/define-command.ts';
 import { OrderNumber } from '../shop-runner/order-number.ts';
 
-const CAN_BE_RELEASED: readonly JobState[] = [
-    JobState.Failed,
-    JobState.Held,
-];
+const CAN_BE_RELEASED: readonly JobState[] = [JobState.Failed, JobState.Held];
 
 const StatusInput = z.strictObject({ order: OrderNumber.optional() });
 const AgainInput = z.strictObject({ order: OrderNumber });
@@ -68,10 +66,7 @@ async function refusalOf(
     const isWaiting = jobs.some(
         (job) =>
             isActive(job) &&
-            !(
-                settings.automaticRelease &&
-                CAN_BE_RELEASED.includes(job.state)
-            ),
+            !(settings.automaticRelease && CAN_BE_RELEASED.includes(job.state)),
     );
     return isWaiting ? PrintRefusal.JobActive : null;
 }

@@ -1,10 +1,7 @@
 'use client';
 
 import { cancelWithoutScripts, submitCancel } from './actions';
-import {
-    OrderQuestion,
-    type OrderQuestionButtonProps,
-} from './order-question';
+import { OrderQuestion, type OrderQuestionButtonProps } from './order-question';
 
 export function CancelOrder(props: OrderQuestionButtonProps) {
     return (

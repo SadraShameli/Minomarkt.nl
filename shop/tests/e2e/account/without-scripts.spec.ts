@@ -1,5 +1,6 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 
+import { inventEmail, inventPassword, said } from './account-page.ts';
 import {
     addEarlierOrders,
     BURGER,
@@ -8,7 +9,6 @@ import {
     test,
 } from './customer-orders.ts';
 import { forgetDishOfOrder } from './customer-rows.ts';
-import { inventEmail, inventPassword, said } from './account-page.ts';
 
 const ADDED_ONE = '1 product opnieuw toegevoegd.';
 const LIST = '/account/bestellingen/';
@@ -117,12 +117,12 @@ test('removing the account is asked first and confirmed by mail', async ({
     await account.open('/account/bewerken/');
     const warning = page.getByText('Dit kun je niet ongedaan maken.');
     await expect(warning).toBeHidden();
-    await page
-        .locator('summary', { hasText: 'Account verwijderen' })
-        .click();
+    await page.locator('summary', { hasText: 'Account verwijderen' }).click();
     await expect(warning).toBeVisible();
     await account.button('Account verwijderen').click();
     await expect(
-        page.getByText(said('Pas als je daarop klikt, verwijderen we je account.')),
+        page.getByText(
+            said('Pas als je daarop klikt, verwijderen we je account.'),
+        ),
     ).toBeVisible();
 });

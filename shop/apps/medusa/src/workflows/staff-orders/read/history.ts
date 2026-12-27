@@ -21,13 +21,11 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import {
-    type StateChangeRow,
-    StateReason,
-} from '~/modules/orders/history';
+import { type StateChangeRow, StateReason } from '~/modules/orders/history';
 import { chosenTimeOf } from '~/modules/pickup/times';
 import { PointsCause } from '~/modules/points/service';
 import { LOG_DETAILS } from '~/modules/staff/access/log-details';
+
 import type { LogRow, OrderFacts } from './order-facts.ts';
 import { refundChangedAt } from './refund-moments.ts';
 
@@ -59,9 +57,7 @@ type Who = (person: string | null) => NamedPerson | null;
 
 type When = (at: Date, person: string | null) => Happened;
 
-function withoutUndone(
-    changes: readonly StateChangeRow[],
-): StateChangeRow[] {
+function withoutUndone(changes: readonly StateChangeRow[]): StateChangeRow[] {
     const kept: StateChangeRow[] = [];
     for (const change of changes) {
         if (change.reason === StateReason.Undone) {
@@ -102,8 +98,7 @@ function makeWhen({ changes, logs }: OrderFacts, nameOf: Who): When {
         return {
             at: at.toISOString(),
             person: known,
-            channel:
-                known === null ? Channel.System : channelOf(at, known.id),
+            channel: known === null ? Channel.System : channelOf(at, known.id),
         };
     };
 }
@@ -130,21 +125,19 @@ function noteEntries({ notes }: OrderFacts, when: When): HistoryEntry[] {
 }
 
 function paymentEntries({ money }: OrderFacts, when: When): HistoryEntry[] {
-    const online = money.online.map(
-        (payment): HistoryEntry => ({
-            kind: HistoryKind.Payment,
-            ...when(
-                payment.paid_at ??
-                    payment.ended_at ??
-                    payment.made_at ??
-                    payment.created_at,
-                null,
-            ),
-            method: payment.method,
-            state: payment.state,
-            amountCents: payment.amount_cents,
-        }),
-    );
+    const online = money.online.map((payment): HistoryEntry => ({
+        kind: HistoryKind.Payment,
+        ...when(
+            payment.paid_at ??
+                payment.ended_at ??
+                payment.made_at ??
+                payment.created_at,
+            null,
+        ),
+        method: payment.method,
+        state: payment.state,
+        amountCents: payment.amount_cents,
+    }));
     const cash = money.cash.flatMap((payment): HistoryEntry[] => {
         const shared = {
             kind: HistoryKind.Payment,
@@ -162,10 +155,7 @@ function paymentEntries({ money }: OrderFacts, when: When): HistoryEntry[] {
                 : [
                       {
                           ...shared,
-                          ...when(
-                              payment.taken_back_at,
-                              payment.taken_back_by,
-                          ),
+                          ...when(payment.taken_back_at, payment.taken_back_by),
                           state: PaymentState.Canceled,
                       },
                   ]),
@@ -175,19 +165,17 @@ function paymentEntries({ money }: OrderFacts, when: When): HistoryEntry[] {
 }
 
 function refundEntries({ money }: OrderFacts, when: When): HistoryEntry[] {
-    const refunds = money.refunds.map(
-        (refund): HistoryEntry => ({
-            kind: HistoryKind.Refund,
-            ...when(
-                refundChangedAt(refund),
-                refund.source === RefundSource.Staff ? refund.person : null,
-            ),
-            purpose: refund.purpose,
-            state: refund.state,
-            amountCents: refund.amount_cents,
-            reason: refund.reason ?? '',
-        }),
-    );
+    const refunds = money.refunds.map((refund): HistoryEntry => ({
+        kind: HistoryKind.Refund,
+        ...when(
+            refundChangedAt(refund),
+            refund.source === RefundSource.Staff ? refund.person : null,
+        ),
+        purpose: refund.purpose,
+        state: refund.state,
+        amountCents: refund.amount_cents,
+        reason: refund.reason ?? '',
+    }));
     const chargebacks = money.chargebacks.flatMap((chargeback) => {
         const entry = (day: string, reversed: boolean): HistoryEntry => ({
             kind: HistoryKind.Chargeback,
@@ -282,10 +270,7 @@ function printEntries({ prints }: OrderFacts, when: When): HistoryEntry[] {
     }));
 }
 
-function timeFrom(
-    start: string,
-    { booking }: OrderFacts,
-): ChosenTime | null {
+function timeFrom(start: string, { booking }: OrderFacts): ChosenTime | null {
     if (booking === null) {
         return null;
     }
@@ -309,10 +294,7 @@ function doneEntry(
             ? null
             : { kind: HistoryKind.Change, ...happened, oldCents, newCents };
     }
-    if (
-        action === StaffAction.OrderDelay ||
-        action === StaffAction.OrderMove
-    ) {
+    if (action === StaffAction.OrderDelay || action === StaffAction.OrderMove) {
         const { newStart, oldStart } = LOG_DETAILS[action].parse(log.details);
         const to = newStart === undefined ? null : timeFrom(newStart, facts);
         return to === null
@@ -321,9 +303,7 @@ function doneEntry(
                   kind: HistoryKind.Move,
                   ...happened,
                   from:
-                      oldStart === undefined
-                          ? null
-                          : timeFrom(oldStart, facts),
+                      oldStart === undefined ? null : timeFrom(oldStart, facts),
                   to,
               };
     }

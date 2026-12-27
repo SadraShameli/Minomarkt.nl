@@ -136,9 +136,7 @@ describe('following an order', () => {
         askOrder.mockResolvedValue(RECEIVED);
         render(<FollowOrder first={RECEIVED} order={ORDER} />);
         await pass(LONG);
-        expect(
-            document.querySelector('[aria-live]')?.textContent,
-        ).toBe('');
+        expect(document.querySelector('[aria-live]')?.textContent).toBe('');
         expect(askCart).not.toHaveBeenCalled();
     });
 
@@ -177,10 +175,7 @@ describe('the page without the key in the address', () => {
         expect(JSON.stringify(window.history.state)).toContain(KEY);
         window.history.replaceState({ other: 1 }, '');
         rerender(
-            <FollowOrder
-                first={null}
-                order={{ key: null, number: '1001' }}
-            >
+            <FollowOrder first={null} order={{ key: null, number: '1001' }}>
                 <p>Niet te zien</p>
             </FollowOrder>,
         );

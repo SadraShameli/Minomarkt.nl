@@ -11,6 +11,7 @@ export const messages = {
         },
     },
     notices: {
-        waiting: '{{address}} wacht op bevestiging. Tot dan gaan meldingen naar het oude adres.',
+        waiting:
+            '{{address}} wacht op bevestiging. Tot dan gaan meldingen naar het oude adres.',
     },
 };

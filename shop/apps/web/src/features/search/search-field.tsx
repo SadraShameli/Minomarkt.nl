@@ -26,8 +26,14 @@ export function SearchField({
     loadsAtOnce = false,
     ...props
 }: SearchFieldProps) {
-    const { className, hasFocus, label, look, placeholder, startWord = '' } =
-        props;
+    const {
+        className,
+        hasFocus,
+        label,
+        look,
+        placeholder,
+        startWord = '',
+    } = props;
     const id = useId();
     const input = useRef<HTMLInputElement>(null);
     const isLoading = useRef(false);

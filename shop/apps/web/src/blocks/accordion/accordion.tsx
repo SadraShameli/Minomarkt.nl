@@ -3,10 +3,10 @@ import * as z from 'zod';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import {
+    Accordion as Folds,
     AccordionContent,
     AccordionItem,
     AccordionTrigger,
-    Accordion as Folds,
 } from '~/components/ui/accordion';
 import { unbroken } from '~/lib/unbroken';
 import { actionsOf } from '~/views/parts/actions';

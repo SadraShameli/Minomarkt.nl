@@ -84,8 +84,7 @@ function rangeAcross({ pages, view }: Film, scale: number): Range {
 
     return {
         highest: besideOf(first) - first.left * scale,
-        lowest:
-            view.width - besideOf(last) - (last.left + last.width) * scale,
+        lowest: view.width - besideOf(last) - (last.left + last.width) * scale,
     };
 }
 
@@ -111,10 +110,7 @@ export function limitsOf(film: Film, scale: number) {
     };
 }
 
-export function insideFilm(
-    film: Film,
-    { scale, x, y }: FilmPlace,
-): FilmPlace {
+export function insideFilm(film: Film, { scale, x, y }: FilmPlace): FilmPlace {
     const across = rangeAcross(film, scale);
     const down = rangeDown(film, scale);
 
@@ -148,11 +144,7 @@ export function nearestPage(film: Film, { scale, x }: FilmPlace): number {
     return Math.max(0, distances.indexOf(Math.min(...distances)));
 }
 
-function pageAfterSwipe(
-    film: Film,
-    place: FilmPlace,
-    from: number,
-): number {
+function pageAfterSwipe(film: Film, place: FilmPlace, from: number): number {
     const nearest = nearestPage(film, place);
     const moved = place.x - placeOfPage(film, from, place.scale).x;
     if (nearest !== from || Math.abs(moved) < SWIPE_FROM) {

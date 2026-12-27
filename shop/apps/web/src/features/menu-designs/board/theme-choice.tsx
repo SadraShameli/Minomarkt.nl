@@ -43,8 +43,7 @@ export function ThemeChoice({
             disabled={download.phase === DownloadPhase.Busy}
             onValueChange={(pressed) => {
                 const next = THEMES.find(
-                    (one) =>
-                        one.theme !== theme && pressed.includes(one.theme),
+                    (one) => one.theme !== theme && pressed.includes(one.theme),
                 );
                 if (next) {
                     actions.setTheme(next.theme);

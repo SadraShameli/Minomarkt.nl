@@ -148,8 +148,9 @@ describe('the button', () => {
         act(() => google.drawn?.());
         act(() => vi.advanceTimersByTime(400));
         expect(screen.queryByRole('button')).toBeNull();
-        expect(document.activeElement?.contains(screen.getByTestId('google')))
-            .toBe(true);
+        expect(
+            document.activeElement?.contains(screen.getByTestId('google')),
+        ).toBe(true);
     });
 
     it.each([

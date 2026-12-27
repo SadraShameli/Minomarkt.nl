@@ -1,18 +1,17 @@
-import { cn } from '~/lib/utils';
-
 import type { DesignScreen } from '~/features/menu-designs/designs/design';
-import { SCREEN_FORMATS, type ScreenFormat } from '~/features/menu-designs/format/screen-format';
+import {
+    SCREEN_FORMATS,
+    type ScreenFormat,
+} from '~/features/menu-designs/format/screen-format';
 import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
 import { word } from '~/features/menu-designs/words';
+import { cn } from '~/lib/utils';
+
 import { HalalSeal } from '../halal-seal';
 import { Legend, Subtitle } from '../items';
 import { ShopLogo } from '../photos';
 import { Sheet } from '../sheet';
-import {
-    type ExtraPage,
-    extraPages,
-    type Placement,
-} from './extra-pages';
+import { type ExtraPage, extraPages, type Placement } from './extra-pages';
 import { ExtraSections } from './extra-sections';
 
 const SHEET_LOOKS: Readonly<Record<string, string>> = {

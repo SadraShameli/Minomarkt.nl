@@ -1,18 +1,12 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ActionKey, Id } from '@minomarkt/shared/shapes/basics';
-import {
-    type CartView,
-    LONGEST_AMOUNT,
-} from '@minomarkt/shared/shapes/cart';
+import { type CartView, LONGEST_AMOUNT } from '@minomarkt/shared/shapes/cart';
 
 import { readCookie } from '~/features/consent/choice';
 import { writeCookie } from '~/features/consent/write-cookie';
 import { openPrivatePage } from '~/features/measuring';
 import type { OrderAnswer } from '~/features/menu';
-import {
-    answerInTime,
-    LONGEST_WAIT_FOR_ORDER_MS,
-} from '~/lib/answer-in-time';
+import { answerInTime, LONGEST_WAIT_FOR_ORDER_MS } from '~/lib/answer-in-time';
 
 import { type CartAnswer, isLastDay, type KeptCart } from './cart-answer';
 import {
@@ -297,10 +291,7 @@ export class CartStore {
         );
     }
 
-    public wantPackage(
-        packageKey: Id,
-        pieces: number,
-    ): Promise<OrderAnswer> {
+    public wantPackage(packageKey: Id, pieces: number): Promise<OrderAnswer> {
         return this.wantPieces(packageKey, pieces, (cart) =>
             cart?.packages.find(({ key }) => key === packageKey)?.pieces ===
             pieces
@@ -330,11 +321,7 @@ export class CartStore {
                     this.send((cart) => {
                         wished.alreadyThere ??= amountIn(cart, dishId);
                         this.settleStart(dishId, wished.alreadyThere);
-                        return planDish(
-                            dishId,
-                            this.amountOf(wished),
-                            cart,
-                        );
+                        return planDish(dishId, this.amountOf(wished), cart);
                     }),
             }),
             () => {
@@ -389,9 +376,7 @@ export class CartStore {
 
     private isAddingUnanswered(dishId: Id): boolean {
         const wish = this.unanswered?.wish;
-        return (
-            wish?.kind === WishKind.AddDish && wish.order.dishId === dishId
-        );
+        return wish?.kind === WishKind.AddDish && wish.order.dishId === dishId;
     }
 
     private attemptFor(wish: CartWish, before: CartView | null): Attempt {
@@ -561,11 +546,7 @@ export class CartStore {
         { before, isLeftAlone, problem, wish }: Outcome,
         isReplaced: boolean,
     ): void {
-        if (
-            wish === null ||
-            isLeftAlone ||
-            (problem !== null && isReplaced)
-        ) {
+        if (wish === null || isLeftAlone || (problem !== null && isReplaced)) {
             return;
         }
         if (problem?.code === ProblemCode.CartAlreadyOrdered) {

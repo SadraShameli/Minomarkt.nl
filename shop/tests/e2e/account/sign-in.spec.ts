@@ -1,6 +1,6 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-
 import { FlowTag } from '@minomarkt/tests/flows';
+
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
@@ -27,10 +27,7 @@ test(
         const account = new AccountPage(page, messages);
         const email = inventEmail();
         await account.askLink(email);
-        const link = await account.linkInMail(
-            MessageKind.SignInLinkNew,
-            email,
-        );
+        const link = await account.linkInMail(MessageKind.SignInLinkNew, email);
         for (let visit = 0; visit < 2; visit += 1) {
             await account.open(link);
             await expect(page).toHaveURL(LINK_PAGE);
@@ -101,9 +98,7 @@ test('1.5 after five wrong passwords only a link still works', async ({
     await expect(page.getByText(TOO_MANY)).toBeVisible();
 
     await account.askLink(email);
-    await account.open(
-        await account.linkInMail(MessageKind.SignInLink, email),
-    );
+    await account.open(await account.linkInMail(MessageKind.SignInLink, email));
     await account.button('Inloggen').click();
     await account.expectSignedIn();
 });

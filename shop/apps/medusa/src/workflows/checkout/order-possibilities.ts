@@ -26,6 +26,7 @@ import { chosenTimeOf, TimeRule } from '~/modules/pickup/times';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { readPosition } from '../orders/order-points.ts';
 import {
     readOrderRecord,
@@ -192,14 +193,12 @@ async function refusalOfTime(
         readSettings(SettingGroup.Pickup),
         readSettings(SettingGroup.Hours),
     ]);
-    const state = await scope
-        .resolve<PickupService>(PICKUP_MODULE)
-        .readState({
-            pickup,
-            hours,
-            leaveOut: { orderId },
-            wanted: { rule: TimeRule.Payable, ...time },
-        });
+    const state = await scope.resolve<PickupService>(PICKUP_MODULE).readState({
+        pickup,
+        hours,
+        leaveOut: { orderId },
+        wanted: { rule: TimeRule.Payable, ...time },
+    });
     if (state === PickupTimeState.Free) {
         return null;
     }

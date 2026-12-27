@@ -11,21 +11,14 @@ import {
     type ReleasedAddress,
     startReleasingAddress,
 } from '~/workflows/customers/release-blocked-address';
-import {
-    NothingElse,
-    readAct,
-} from '~/workflows/customers/staff-act';
+import { NothingElse, readAct } from '~/workflows/customers/staff-act';
 import { readBody } from '~/workflows/settings/input';
 
 export async function POST(
     { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,
     response: MedusaResponse<ReleasedAddress>,
 ): Promise<void> {
-    const person = await requireStaff(
-        scope,
-        auth,
-        StaffAction.CustomerCorrect,
-    );
+    const person = await requireStaff(scope, auth, StaffAction.CustomerCorrect);
     response.json(
         await startReleasingAddress(
             scope,

@@ -1,12 +1,11 @@
 import { PayMethod, WayToPay, Weekday } from '@minomarkt/shared/values/order';
+import { facts } from '@minomarkt/web/tests/features/findability/structured-data/facts';
 import { describe, expect, it } from 'vitest';
 
 import {
     type FactSettings,
     orderingFacts,
 } from '~/blocks/ordering-facts/facts-from-settings';
-
-import { facts } from '@minomarkt/web/tests/features/findability/structured-data/facts';
 
 type Days = FactSettings['hours']['groups'][number]['days'];
 
@@ -142,8 +141,8 @@ describe('the practical facts', () => {
     it('take the city when the shopping centre is empty', () => {
         const { company } = settings();
         const address = { ...company.address, locality: '' };
-        expect(
-            textOf('Parkeren', { company: { ...company, address } }),
-        ).toBe('Parkeren is gratis bij Voorbeeldstad.');
+        expect(textOf('Parkeren', { company: { ...company, address } })).toBe(
+            'Parkeren is gratis bij Voorbeeldstad.',
+        );
     });
 });

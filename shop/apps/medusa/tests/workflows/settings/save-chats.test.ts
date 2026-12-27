@@ -133,9 +133,7 @@ describe('the chats of Telegram', () => {
     });
 
     it('refuses a number twice at one bot', async () => {
-        await expect(
-            save(CHAT, { ...CHAT, id: null }),
-        ).rejects.toMatchObject({
+        await expect(save(CHAT, { ...CHAT, id: null })).rejects.toMatchObject({
             code: 'shop:details_missing',
             message: expect.stringContaining('1.chatId'),
         });

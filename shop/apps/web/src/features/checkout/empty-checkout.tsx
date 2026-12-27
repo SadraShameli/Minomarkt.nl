@@ -15,9 +15,7 @@ export function EmptyCheckout({ orderUrl }: { readonly orderUrl: string }) {
                     Voeg eerst producten toe aan je winkelmandje om af te
                     rekenen.
                 </p>
-                <ButtonLink href={orderUrl}>
-                    Eten bestellen
-                </ButtonLink>
+                <ButtonLink href={orderUrl}>Eten bestellen</ButtonLink>
             </div>
             <Enter
                 aria-hidden

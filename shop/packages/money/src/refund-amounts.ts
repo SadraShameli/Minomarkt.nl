@@ -3,10 +3,7 @@ import type {
     LineAmounts,
     RateAmounts,
 } from '@minomarkt/shared/shapes/amounts';
-import {
-    type RefundTarget,
-    RefundWhat,
-} from '@minomarkt/shared/shapes/refund';
+import { type RefundTarget, RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { RefundPurpose } from '@minomarkt/shared/values/order';
 
 import {
@@ -277,9 +274,7 @@ function subtractLines(
             const part = taken.find(
                 (one) => one.lineId === line.lineId && one.part === line.part,
             );
-            return part === undefined
-                ? line
-                : withoutPart(line, part);
+            return part === undefined ? line : withoutPart(line, part);
         })
         .filter((line) => !isEmpty(line));
 }

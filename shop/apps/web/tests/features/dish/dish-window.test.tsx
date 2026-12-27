@@ -2,6 +2,11 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Term } from '@minomarkt/shared/shapes/choices';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { DepositMode } from '@minomarkt/shared/values/order';
+import {
+    sampleChoice,
+    sampleDish,
+    sampleGroup,
+} from '@minomarkt/web/tests/sample-dish';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,8 +17,6 @@ import {
     type OrderActions,
     OrderActionsContext,
 } from '~/features/menu/order-actions';
-
-import { sampleChoice, sampleDish, sampleGroup } from '@minomarkt/web/tests/sample-dish';
 
 const { addDish, reload, visitor } = vi.hoisted(() => ({
     addDish: vi.fn(),

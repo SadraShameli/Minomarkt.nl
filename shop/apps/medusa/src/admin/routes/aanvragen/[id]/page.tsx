@@ -6,12 +6,13 @@ import { type ReactNode, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
-import { LiveKind } from '~/lib/live-change';
 import { askShop } from '~/admin/components/access/ask-shop';
 import { OldContent } from '~/admin/components/old-content';
 import { LIVE_QUERY } from '~/admin/lib/fresh';
 import { useLive } from '~/admin/lib/live';
 import { momentText } from '~/admin/lib/moment-text';
+import { LiveKind } from '~/lib/live-change';
+
 import { RequestActions } from '../parts/actions.tsx';
 import {
     readRequest,
@@ -50,8 +51,7 @@ function useOpened(request: RequestForStaff | undefined) {
             askShop(`${REQUESTS}/${encodeURIComponent(id)}/read`, {
                 method: 'POST',
             }),
-        onSuccess: () =>
-            client.invalidateQueries({ queryKey: REQUESTS_KEY }),
+        onSuccess: () => client.invalidateQueries({ queryKey: REQUESTS_KEY }),
     });
     useEffect(() => {
         if (request === undefined || openedId.current === request.id) {
@@ -166,9 +166,7 @@ export default function RequestPage() {
                     {t('back')}
                 </Link>
                 <div className="flex flex-wrap items-center gap-3">
-                    <Heading>
-                        {senderOf(request) ?? t('unknownSender')}
-                    </Heading>
+                    <Heading>{senderOf(request) ?? t('unknownSender')}</Heading>
                     <Badge size="2xsmall">{t(`forms.${request.form}`)}</Badge>
                     <Badge size="2xsmall">{t(`boxes.${request.box}`)}</Badge>
                     <RequestStatus request={request} />
@@ -176,7 +174,9 @@ export default function RequestPage() {
                 <div className="flex flex-wrap gap-2">
                     {request.email !== null && (
                         <Button asChild size="small">
-                            <a href={`mailto:${encodeURIComponent(request.email)}`}>
+                            <a
+                                href={`mailto:${encodeURIComponent(request.email)}`}
+                            >
                                 {t('one.mail')}
                             </a>
                         </Button>

@@ -135,9 +135,7 @@ describe('the one right address', () => {
         expect(correct('/producten/', { _paged: '40' }, 4)).toBe(
             '/producten/?_paged=4',
         );
-        expect(correct('/producten/', { _paged: '40' }, 1)).toBe(
-            '/producten/',
-        );
+        expect(correct('/producten/', { _paged: '40' }, 1)).toBe('/producten/');
     });
 });
 
@@ -148,8 +146,8 @@ it('reads back every address it writes', () => {
         read('/diet/vegetarisch/', { _product_category: 'pizza' }),
     ];
     for (const selection of selections) {
-        expect(
-            selectionAt(addressOfSelection(selection, BOOK), BOOK),
-        ).toEqual(selection);
+        expect(selectionAt(addressOfSelection(selection, BOOK), BOOK)).toEqual(
+            selection,
+        );
     }
 });

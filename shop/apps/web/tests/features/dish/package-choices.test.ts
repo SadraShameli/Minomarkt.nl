@@ -1,13 +1,12 @@
-import { describe, expect, it } from 'vitest';
-
-import { packageToOrder } from '~/features/dish/package-choices';
-
 import {
     sampleChoice,
     sampleDish,
     sampleGroup,
     samplePackage,
 } from '@minomarkt/web/tests/sample-dish';
+import { describe, expect, it } from 'vitest';
+
+import { packageToOrder } from '~/features/dish/package-choices';
 
 const COLA = sampleDish('cola');
 const PIZZA = sampleDish('pizza', {

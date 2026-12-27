@@ -1,22 +1,19 @@
 import { randomInt, randomUUID } from 'node:crypto';
 
+import {
+    PaymentChoice,
+    type RefundAnswer,
+} from '@minomarkt/infra/local/mollie/store';
 import { addMinutes, dayOf, momentOf } from '@minomarkt/shared/dates';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
 import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
-import {
-    OrderForStaff,
-    PlacedOrder,
-} from '@minomarkt/shared/shapes/order';
+import { OrderForStaff, PlacedOrder } from '@minomarkt/shared/shapes/order';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { RefundPreview, RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import type { Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 
-import {
-    PaymentChoice,
-    type RefundAnswer,
-} from '@minomarkt/infra/local/mollie/store';
 import { dashboard, inDatabase } from '../access/own-staff.ts';
 import type { MolliePage } from '../fixtures/mollie.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
@@ -43,8 +40,10 @@ export interface DeskOrder extends PlacedOrder {
     readonly pickup: ChosenTime;
 }
 
-export interface OrderWish
-    extends Pick<CartWish, 'chooseTime' | 'dishAddresses' | 'packageAddress'> {
+export interface OrderWish extends Pick<
+    CartWish,
+    'chooseTime' | 'dishAddresses' | 'packageAddress'
+> {
     readonly hasEmail?: boolean;
     readonly way?: WayToPay;
 }
@@ -85,10 +84,7 @@ export function linkTo(page: Page, { number }: Pick<DeskOrder, 'number'>) {
     return page.getByRole('link', { name: `Bestelling #${number} openen` });
 }
 
-export function cardOf(
-    page: Page,
-    order: Pick<DeskOrder, 'number'>,
-): Locator {
+export function cardOf(page: Page, order: Pick<DeskOrder, 'number'>): Locator {
     return linkTo(page, order).locator('xpath=ancestor::div[4]');
 }
 
@@ -252,9 +248,7 @@ export class Desk {
         return { previewKey: key, target };
     }
 
-    public async cancel(
-        order: Pick<DeskOrder, 'orderId'>,
-    ): Promise<void> {
+    public async cancel(order: Pick<DeskOrder, 'orderId'>): Promise<void> {
         const { state } = await this.read(order);
         await this.confirmed(`/${order.orderId}/cancel`, { seenState: state });
     }

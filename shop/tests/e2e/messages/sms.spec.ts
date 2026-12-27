@@ -9,12 +9,7 @@ import type { KeptMessage } from '../fixtures/messages.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { ON_SITE_WITHIN_MS, signInAs } from '../settings/settings-page.ts';
 import { switchSmsOff, switchSmsOn } from '../settings/sms-switch.ts';
-import {
-    Inbox,
-    inventCustomer,
-    orderInCash,
-    StaffOrder,
-} from './ordering.ts';
+import { Inbox, inventCustomer, orderInCash, StaffOrder } from './ordering.ts';
 
 const PRIVATE_PAGE = /\/afrekenen\/order-received\/\d+\/\?key=/;
 
@@ -90,7 +85,7 @@ test('with a key of Bird a customer without an address gets everything by SMS', 
     expect(textOf(sent)).toContain(note);
 
     await order.cancel();
-    expect(
-        textOf(await inbox.oneSms(MessageKind.OrderCancelledSms)),
-    ).toContain(`Bestelling ${number}`);
+    expect(textOf(await inbox.oneSms(MessageKind.OrderCancelledSms))).toContain(
+        `Bestelling ${number}`,
+    );
 });

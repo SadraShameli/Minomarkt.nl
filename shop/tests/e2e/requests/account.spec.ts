@@ -188,11 +188,7 @@ test('the newsletter goes along to another address', async ({
 }) => {
     const oldEmail = await account.makeAccount(MessageKind.SignInLinkNew);
     const password = inventPassword();
-    await account.choosePassword(
-        MessageKind.PasswordReset,
-        oldEmail,
-        password,
-    );
+    await account.choosePassword(MessageKind.PasswordReset, oldEmail, password);
     const newEmail = inventEmail();
     await inNewsletterTurn(async () => {
         await setSwitch(account, true);

@@ -86,9 +86,7 @@ async function asOwner(
         : { result: AddressResult.OtherCustomer };
 }
 
-export async function submitAddress(
-    sent: SentAddress,
-): Promise<AddressAnswer> {
+export async function submitAddress(sent: SentAddress): Promise<AddressAnswer> {
     const parsed = SentAddress.safeParse(sent);
     if (!parsed.success) {
         return REFUSED;
@@ -209,17 +207,9 @@ export async function submitAddressWithoutScripts(
 }
 
 export async function removeWithoutScripts(data: FormData): Promise<void> {
-    await goToAddresses(
-        await submitRemoval(chosenFrom(data)),
-        ADDRESS_REMOVED,
-    );
+    await goToAddresses(await submitRemoval(chosenFrom(data)), ADDRESS_REMOVED);
 }
 
-export async function makeDefaultWithoutScripts(
-    data: FormData,
-): Promise<void> {
-    await goToAddresses(
-        await submitDefault(chosenFrom(data)),
-        DEFAULT_CHANGED,
-    );
+export async function makeDefaultWithoutScripts(data: FormData): Promise<void> {
+    await goToAddresses(await submitDefault(chosenFrom(data)), DEFAULT_CHANGED);
 }

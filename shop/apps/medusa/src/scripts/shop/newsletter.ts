@@ -31,6 +31,7 @@ import { prepareTemplate } from '~/workflows/newsletter/prepare-template';
 import { sendSignup } from '~/workflows/newsletter/send-signup';
 import { signup } from '~/workflows/newsletter/signup';
 import { SIGNUP_LABELS } from '~/workflows/requests/request-views';
+
 import {
     type CommandContext,
     defineCommand,

@@ -34,10 +34,7 @@ interface LinkLook {
 }
 
 interface LinkNoticeProps extends LinkLook {
-    readonly act: (
-        previous: LinkAnswer,
-        form: FormData,
-    ) => Promise<LinkAnswer>;
+    readonly act: (previous: LinkAnswer, form: FormData) => Promise<LinkAnswer>;
     readonly button: string;
     readonly fields: Readonly<Record<string, string>>;
 }

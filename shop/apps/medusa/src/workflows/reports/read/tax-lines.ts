@@ -9,6 +9,7 @@ import {
     standingRows,
     type StoredRow,
 } from '~/workflows/place/write-amount-rows';
+
 import type { Period } from './period.ts';
 import { partName, readTaxRows } from './standard/vat.ts';
 import { AMOUNTS, KIND_NAMES } from './tax.ts';
@@ -134,9 +135,7 @@ function addUp(
     lines: readonly ComparedLine[] | undefined,
     column: 'netCents' | 'vatCents',
 ): number | null {
-    return (
-        lines?.reduce((total, line) => total + line[column], 0) ?? null
-    );
+    return lines?.reduce((total, line) => total + line[column], 0) ?? null;
 }
 
 export function layBesideOld(

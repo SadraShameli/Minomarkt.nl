@@ -15,6 +15,7 @@ import { DocumentKind } from '@minomarkt/shared/values/order';
 
 import { lockedTransaction } from '~/lib/locked-transaction';
 import { SmallLock } from '~/lib/locks';
+
 import { Document } from './models/document';
 import { nextNumber, skipNumbers } from './numbering.ts';
 

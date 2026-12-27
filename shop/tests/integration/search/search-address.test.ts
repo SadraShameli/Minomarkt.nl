@@ -1,7 +1,7 @@
-import { afterAll, beforeAll, expect, it } from 'vitest';
-
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { afterAll, beforeAll, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 let shop: StartedShop;

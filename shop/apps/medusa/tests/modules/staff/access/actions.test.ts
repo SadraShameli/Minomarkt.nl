@@ -16,7 +16,8 @@ const CONTRACT = resolve(
     '../../../../../../../specs/001-nextjs-shop/contracts/admin-api.md',
 );
 
-const ROW = /^\| [^|]+ \| `([a-z]+\.[a-z_]+)` \| ([^|]+) \| ([^|]+) \| [^|]+ \| [^|]+ \| ([^|]+) \|/;
+const ROW =
+    /^\| [^|]+ \| `([a-z]+\.[a-z_]+)` \| ([^|]+) \| ([^|]+) \| [^|]+ \| [^|]+ \| ([^|]+) \|/;
 
 const ROLES: Readonly<Record<string, Role>> = {
     Owner: Role.Owner,

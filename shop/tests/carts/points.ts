@@ -5,8 +5,8 @@ import {
     ChoiceKey,
     DiscountKind,
     DishKey,
-    Outcome,
     exampleCarts,
+    Outcome,
 } from './schema.ts';
 
 export const pointsCarts = exampleCarts([
@@ -133,10 +133,7 @@ export const pointsCarts = exampleCarts([
     {
         number: 58,
         proves: 'Points per piece, like an amount',
-        items: [
-            { dish: DishKey.Wine },
-            { dish: DishKey.Fries, pieces: 3 },
-        ],
+        items: [{ dish: DishKey.Wine }, { dish: DishKey.Fries, pieces: 3 }],
         discounts: [{ kind: DiscountKind.Points, points: 100 }],
         steps: [
             'Wine: 1899',
@@ -404,8 +401,7 @@ export const pointsCarts = exampleCarts([
     },
     {
         number: 66,
-        proves:
-            'Points and amount: the other order gives 21% VAT of €2.31 instead of €2.32',
+        proves: 'Points and amount: the other order gives 21% VAT of €2.31 instead of €2.32',
         items: [
             { dish: DishKey.Wine },
             { dish: DishKey.Beer },

@@ -96,9 +96,7 @@ export const endOpenLinks = createStep(
         if (ended) {
             await container
                 .resolve<PeopleService>(PEOPLE_MODULE)
-                .updateOneTimeLinks(
-                    ended.map((id) => ({ id, used_at: null })),
-                );
+                .updateOneTimeLinks(ended.map((id) => ({ id, used_at: null })));
         }
     },
 );

@@ -15,7 +15,7 @@ import { PlainView } from '../plain/plain-view';
 import type { ViewProps } from '../types';
 import { CateringLayer } from './catering-layer';
 import { DishShow } from './dishes/dish-show';
-import { type HomeData, homeBlocks, readHomeData } from './home-data';
+import { homeBlocks, type HomeData, readHomeData } from './home-data';
 import { LayerStack } from './layer-stack';
 import { FIRST_PANEL, LayerPlace, PANEL_MARK } from './layers';
 import { ReviewsLayer } from './reviews-layer';
@@ -90,9 +90,7 @@ function HomeLayers({ home }: { readonly home: HomeData }) {
 export async function HomeView(props: ViewProps) {
     const home = await readHomeData(props.page);
     if (home === null) {
-        captureException(
-            new Error('The home page has no block of its design'),
-        );
+        captureException(new Error('The home page has no block of its design'));
 
         return <PlainView {...props} />;
     }

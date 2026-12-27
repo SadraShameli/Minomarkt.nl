@@ -80,9 +80,8 @@ export async function readMovesAhead(
         );
     return new Map(
         moves.flatMap(({ details, id, subject, time }) => {
-            const { newStart } = LOG_DETAILS[StaffAction.OrderMove].parse(
-                details,
-            );
+            const { newStart } =
+                LOG_DETAILS[StaffAction.OrderMove].parse(details);
             return newStart !== undefined &&
                 new Date(newStart) > addMinutes(time, minutes)
                 ? [[subject, id] as const]

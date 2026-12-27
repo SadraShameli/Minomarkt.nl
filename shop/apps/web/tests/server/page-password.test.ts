@@ -81,12 +81,12 @@ describe('a page behind a password', () => {
 
     it('refuses even the right password after too many tries', async () => {
         startTry.mockResolvedValue({ giveBack, waitSeconds: 300 });
-        await expect(
-            openPage(CLOSED.address, PASSWORD),
-        ).resolves.toMatchObject({
-            code: ProblemCode.TooManyAttempts,
-            values: { waitSeconds: 300 },
-        });
+        await expect(openPage(CLOSED.address, PASSWORD)).resolves.toMatchObject(
+            {
+                code: ProblemCode.TooManyAttempts,
+                values: { waitSeconds: 300 },
+            },
+        );
         expect(jar.size).toBe(0);
     });
 

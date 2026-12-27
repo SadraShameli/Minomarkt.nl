@@ -1,3 +1,11 @@
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { readKey } from '@minomarkt/medusa/src/modules/system/settings/read';
+import { TELEGRAM_MODULE } from '@minomarkt/medusa/src/modules/telegram/index';
+import type { TelegramService } from '@minomarkt/medusa/src/modules/telegram/service';
+import { startSaving } from '@minomarkt/medusa/src/workflows/settings/change-settings';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import {
     BotKey,
@@ -10,14 +18,6 @@ import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { vi } from 'vitest';
 
-import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
-import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
-import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
-import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
-import { readKey } from '@minomarkt/medusa/src/modules/system/settings/read';
-import { TELEGRAM_MODULE } from '@minomarkt/medusa/src/modules/telegram/index';
-import type { TelegramService } from '@minomarkt/medusa/src/modules/telegram/service';
-import { startSaving } from '@minomarkt/medusa/src/workflows/settings/change-settings';
 import {
     inventDish,
     inventOrder,
@@ -159,10 +159,7 @@ async function saveBot(shop: StartedShop, owner: Actor): Promise<string> {
     return secret.value;
 }
 
-async function readNumber(
-    { scope }: StartedShop,
-    id: string,
-): Promise<string> {
+async function readNumber({ scope }: StartedShop, id: string): Promise<string> {
     const [record] = await scope
         .resolve<OrdersService>(ORDERS_MODULE)
         .listOrderRecords(
@@ -176,9 +173,7 @@ function isAnswerTo(
     { chatId, from, onlyFor }: PretendMessage,
     userId: number,
 ): boolean {
-    return (
-        from === null && (chatId === String(userId) || onlyFor === userId)
-    );
+    return from === null && (chatId === String(userId) || onlyFor === userId);
 }
 
 export async function startTelegramShop(
@@ -236,8 +231,9 @@ export async function startTelegramShop(
             press: async (userId, { buttons, id }, start) => {
                 const data = buttons
                     .flat()
-                    .find((button) => button.callback_data?.startsWith(start))
-                    ?.callback_data;
+                    .find((button) =>
+                        button.callback_data?.startsWith(start),
+                    )?.callback_data;
                 if (data === undefined) {
                     throw new Error(`The message has no button ${start}`);
                 }

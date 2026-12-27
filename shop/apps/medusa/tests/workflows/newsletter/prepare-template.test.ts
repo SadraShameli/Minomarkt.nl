@@ -9,10 +9,7 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BrevoResult } from '~/lib/brevo/answers';
-import type {
-    InviteTemplate,
-    NamedTemplate,
-} from '~/lib/brevo/client';
+import type { InviteTemplate, NamedTemplate } from '~/lib/brevo/client';
 import { prepareTemplate } from '~/workflows/newsletter/prepare-template';
 
 const { brevo, saved, state } = vi.hoisted(() => ({
@@ -44,16 +41,13 @@ vi.mock('~/workflows/messages/shop-details', () => ({
         siteUrl: 'https://www.example.test/',
     }),
 }));
-vi.mock(
-    '~/workflows/settings/read/owner-settings',
-    () => ({
-        readOwnerSettings: async () => ({
-            content: { brevoTemplateId: state.storedId },
-            keys: {},
-            version: 'version_1',
-        }),
+vi.mock('~/workflows/settings/read/owner-settings', () => ({
+    readOwnerSettings: async () => ({
+        content: { brevoTemplateId: state.storedId },
+        keys: {},
+        version: 'version_1',
     }),
-);
+}));
 vi.mock('~/workflows/settings/save-settings', () => ({
     saveSettings: createWorkflow(
         'save-settings',

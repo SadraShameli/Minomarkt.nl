@@ -1,5 +1,10 @@
 import { Notice } from '@minomarkt/emails/chat/texts';
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
+import { readRecord } from '@minomarkt/medusa/src/modules/orders/history';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { amountText } from '@minomarkt/shared/amounts';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
@@ -10,11 +15,6 @@ import {
 import { createMollieClient } from '@mollie/api-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { readRecord } from '@minomarkt/medusa/src/modules/orders/history';
-import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
-import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
-import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
-import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { FlowTag } from '../flows.ts';
 import { PretendMollie } from '../money/mollie.ts';
 import { saveMollieKey } from '../money/setup.ts';
@@ -129,9 +129,7 @@ describe(`cancelling a paid order in Telegram ${FlowTag.OrderSteps}`, () => {
             press(STAFF.id, question, '2:c:ox:'),
         ]);
         await soon(async () =>
-            expect(await money.readState(order.id)).toBe(
-                OrderState.Cancelled,
-            ),
+            expect(await money.readState(order.id)).toBe(OrderState.Cancelled),
         );
         await soon(() =>
             expect(telegram.notices).toContainEqual({
@@ -156,11 +154,7 @@ describe(`cancelling a paid order in Telegram ${FlowTag.OrderSteps}`, () => {
                 ORDER_STATE_NAMES[OrderState.Cancelled],
             );
             expect(
-                await readMessages(
-                    money,
-                    order.id,
-                    MessageKind.OrderCancelled,
-                ),
+                await readMessages(money, order.id, MessageKind.OrderCancelled),
             ).toHaveLength(1);
         });
 

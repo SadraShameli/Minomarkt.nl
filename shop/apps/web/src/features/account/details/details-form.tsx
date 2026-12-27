@@ -4,12 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import { useRouter } from 'next/navigation';
-import {
-    useActionState,
-    useEffect,
-    useEffectEvent,
-    useId,
-} from 'react';
+import { useActionState, useEffect, useEffectEvent, useId } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
 import { showMessage } from '~/components/messages';
@@ -70,11 +65,7 @@ interface DetailsFormProps {
     readonly hasSearch: boolean;
 }
 
-export function DetailsForm({
-    account,
-    address,
-    hasSearch,
-}: DetailsFormProps) {
+export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
     const id = useId();
     const router = useRouter();
     const [earlier, action] = useActionState(detailsWithoutScripts, null);
@@ -83,8 +74,7 @@ export function DetailsForm({
         defaultValues: earlier?.entry ?? stored,
         resolver: zodResolver(checkedDetails(account)),
     });
-    const { defaultValues, errors, isSubmitted, isSubmitting } =
-        form.formState;
+    const { defaultValues, errors, isSubmitted, isSubmitting } = form.formState;
     const earlierFaults: DetailsFaults = isSubmitted
         ? {}
         : (earlier?.texts ?? {});
@@ -174,11 +164,7 @@ export function DetailsForm({
                     void form.handleSubmit(save)(event);
                 }}
             >
-                <input
-                    name="owner"
-                    type="hidden"
-                    value={account.customerId}
-                />
+                <input name="owner" type="hidden" value={account.customerId} />
                 <AccountPart>
                     <div>
                         <PartTitle>Account</PartTitle>

@@ -1,4 +1,5 @@
 import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactElement, ReactNode } from 'react';
 import { cloneElement } from 'react';
@@ -6,8 +7,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Offer } from '~/features/cart/welcome/welcome-state';
 import { WelcomeTicket } from '~/features/cart/welcome/welcome-ticket';
-
-import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 
 const { hasOrderedBefore, page } = vi.hoisted(() => ({
     hasOrderedBefore: vi.fn(),
@@ -82,9 +81,7 @@ describe('WelcomeTicket', () => {
     it('shows the code as it is typed, with its conditions', async () => {
         await show();
         expect(
-            screen.getByText(
-                'Wordt automatisch toegepast in je winkelmandje.',
-            ),
+            screen.getByText('Wordt automatisch toegepast in je winkelmandje.'),
         ).toBeDefined();
         expect(screen.getByText('Welkom10')).toBeDefined();
         expect(screen.getAllByRole('listitem')).toHaveLength(3);

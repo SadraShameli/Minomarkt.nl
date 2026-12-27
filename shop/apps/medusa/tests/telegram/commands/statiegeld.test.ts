@@ -13,8 +13,8 @@ import preorders from '~/telegram/commands/preorders';
 import statiegeld from '~/telegram/commands/statiegeld';
 import type { ShopContext } from '~/telegram/context';
 import type { TelegramPart } from '~/telegram/part';
-import { toText } from '~/telegram/screen-text';
 import { toMessage } from '~/telegram/screen';
+import { toText } from '~/telegram/screen-text';
 import {
     readCategories,
     readDeposits,

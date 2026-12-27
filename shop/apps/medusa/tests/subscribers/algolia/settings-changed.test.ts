@@ -1,9 +1,7 @@
 import type { SubscriberArgs } from '@medusajs/framework';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import listener, {
-    config,
-} from '~/subscribers/algolia/settings-changed';
+import listener, { config } from '~/subscribers/algolia/settings-changed';
 
 const { readSettings, sendOutsideCopy } = vi.hoisted(() => ({
     readSettings: vi.fn(),

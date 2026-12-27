@@ -4,11 +4,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import type { ProblemCode } from '@minomarkt/shared/problems';
 import { ActionKey } from '@minomarkt/shared/shapes/basics';
 import type { Actor, StaffPerson } from '@minomarkt/shared/shapes/staff';
-import {
-    ActorKind,
-    Channel,
-    type Role,
-} from '@minomarkt/shared/values/people';
+import { ActorKind, Channel, type Role } from '@minomarkt/shared/values/people';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 
 import { STAFF_MODULE } from '../index.ts';
@@ -66,12 +62,7 @@ function rowKeyOf(
 ): string {
     return createHash('sha256')
         .update(
-            JSON.stringify([
-                action,
-                subject,
-                ActionKey.parse(key),
-                ...outcome,
-            ]),
+            JSON.stringify([action, subject, ActionKey.parse(key), ...outcome]),
         )
         .digest('hex');
 }
@@ -116,8 +107,7 @@ export async function writeLog(
     if (await staff.addLogRow(row)) {
         return true;
     }
-    return entry.result === ActionResult.Done &&
-        (await wasUndone(staff, entry))
+    return entry.result === ActionResult.Done && (await wasUndone(staff, entry))
         ? staff.addLogRow({ ...row, key: rowKeyOf(entry, 'done_again') })
         : false;
 }

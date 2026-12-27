@@ -1,4 +1,5 @@
-import { type RefundPart, refundAmounts } from '@minomarkt/money';
+import { refundAmounts, type RefundPart } from '@minomarkt/money';
+import { ordered, paid, PATH_ORDER } from '@minomarkt/money/tests/orders';
 import type { RateAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { RefundTarget } from '@minomarkt/shared/shapes/refund';
 import {
@@ -11,11 +12,6 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-    ordered,
-    paid,
-    PATH_ORDER,
-} from '@minomarkt/money/tests/orders';
 import type {
     NewAmountRows,
     StoredRow,

@@ -2,6 +2,13 @@ import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
+import {
+    LEFT_OUT,
+    PRETEND_CODE,
+    PRETEND_MENU,
+    PRETEND_PRODUCTS,
+    PRETEND_REFUSALS,
+} from '@minomarkt/medusa/src/lib/google/pretend-names';
 import type { GooglePermission } from '@minomarkt/shared/settings/google';
 import type { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
@@ -12,13 +19,6 @@ import {
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
-import {
-    LEFT_OUT,
-    PRETEND_CODE,
-    PRETEND_MENU,
-    PRETEND_PRODUCTS,
-    PRETEND_REFUSALS,
-} from '@minomarkt/medusa/src/lib/google/pretend-names';
 import { dashboard, inDatabase } from '../access/own-staff.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
@@ -26,8 +26,8 @@ import { dishOf } from '../menu/shop-data.ts';
 import {
     saveGroup,
     sendConfirmed,
-    signInAs,
     type SignedIn,
+    signInAs,
 } from '../settings/settings-page.ts';
 
 export const CLIENT_ID = 'verzonnen-client.example.test';

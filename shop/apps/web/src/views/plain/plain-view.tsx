@@ -49,18 +49,12 @@ export async function PlainView({ page, searchParams }: ViewProps) {
                 bottom={photo ? null : <ClocheAtEdge />}
                 className={photo ? undefined : CLOCHE_OPENING}
                 layout={photo ? OpeningLayout.Framed : OpeningLayout.Plain}
-                photo={
-                    photo && (
-                        <OpeningPhoto photo={photo} title={title} />
-                    )
-                }
+                photo={photo && <OpeningPhoto photo={photo} title={title} />}
                 title={title}
                 trail={trail}
             />
             {(isFilled(shown.text) || shown.blocks.length > 0) && (
-                <Panel
-                    className={cn(sections.length > 0 && CONTENTS_LAYOUT)}
-                >
+                <Panel className={cn(sections.length > 0 && CONTENTS_LAYOUT)}>
                     <Contents sections={sections} />
                     <div className="grid max-w-[800px] min-w-0 max-desktop:not-first:mt-[23px] grid-cols-[minmax(0,1fr)] gap-[46px] wrap-break-word desktop:gap-[72px]">
                         <PageText page={shown} searchParams={searchParams} />

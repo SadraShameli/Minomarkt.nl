@@ -12,10 +12,7 @@ import { requireStaff } from '~/modules/staff/access/require-staff';
 import { readBody } from '~/workflows/settings/input';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import { readOrder } from '~/workflows/staff-orders/read/read-order';
-import {
-    StepBody,
-    takeStep,
-} from '~/workflows/staff-orders/staff-steps';
+import { StepBody, takeStep } from '~/workflows/staff-orders/staff-steps';
 
 export async function POST(
     { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,

@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 
-import { cn } from '~/lib/utils';
-
 import { Legend } from '~/features/menu-designs/kit/items/index';
 import { ShopLogo } from '~/features/menu-designs/kit/photos';
 import { Sheet } from '~/features/menu-designs/kit/sheet';
 import type { Business } from '~/features/menu-designs/menu/business';
 import { word } from '~/features/menu-designs/words';
+import { cn } from '~/lib/utils';
+
 import { CARD, withDots } from './looks';
 
 const TWO_COLUMNS =
@@ -40,12 +40,7 @@ interface CardPageProps {
     readonly title: string;
 }
 
-export function CardPage({
-    aside,
-    business,
-    children,
-    title,
-}: CardPageProps) {
+export function CardPage({ aside, business, children, title }: CardPageProps) {
     return (
         <Sheet className={cn(CARD, 'flex-col gap-[14px] p-[40px]')}>
             <header className={cn(TWO_COLUMNS, 'items-end')}>

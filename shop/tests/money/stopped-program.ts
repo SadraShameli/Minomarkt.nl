@@ -2,7 +2,6 @@ import { writeSync } from 'node:fs';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-
 import { changeContact } from '@minomarkt/medusa/src/workflows/orders/change-contact';
 import { changeOrder } from '@minomarkt/medusa/src/workflows/orders/change-order';
 import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
@@ -12,6 +11,7 @@ import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { refundByHand } from '@minomarkt/medusa/src/workflows/refunds/refund-by-hand';
 import { openScope } from '@minomarkt/medusa/tests/open-scope';
+
 import { MEDUSA_FOLDER } from '../integration/places.ts';
 import {
     type ActionToStop,
@@ -94,9 +94,7 @@ async function carryOut(
     }
 }
 
-const { asked, point, settings } = StoppedProgram.parse(
-    await Bun.stdin.json(),
-);
+const { asked, point, settings } = StoppedProgram.parse(await Bun.stdin.json());
 
 let isStarted = false;
 let writes = 0;

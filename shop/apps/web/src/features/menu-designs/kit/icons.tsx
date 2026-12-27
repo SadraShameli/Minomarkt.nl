@@ -70,11 +70,7 @@ export function KitIcon({ className, name }: KitIconProps) {
                 />
             )}
             {filled !== undefined && (
-                <path
-                    d={filled}
-                    fill="currentColor"
-                    fillRule={fillRule}
-                />
+                <path d={filled} fill="currentColor" fillRule={fillRule} />
             )}
         </svg>
     );

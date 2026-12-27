@@ -11,9 +11,5 @@ export async function POST({
     scope,
 }: AuthenticatedMedusaRequest): Promise<void> {
     const person = await requireStaff(scope, auth, StaffAction.CouponMake);
-    await askMedusaCoupon(
-        scope,
-        { channel: Channel.Dashboard, person },
-        body,
-    );
+    await askMedusaCoupon(scope, { channel: Channel.Dashboard, person }, body);
 }

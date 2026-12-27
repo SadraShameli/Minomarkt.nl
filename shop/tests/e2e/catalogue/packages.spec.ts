@@ -59,11 +59,7 @@ test('scenario 22: the price follows the rule and the dishes, as in the cart', a
     await owner.choose(form, 'Prijsregel', 'Vast bedrag korting');
     await owner.field(form, 'Korting in euro').fill('2.50');
     await showsAmounts(form, ['22,72', '2,50', '20,22']);
-    await owner.choose(
-        form,
-        'Prijsregel',
-        'Prijs van de gerechten samen',
-    );
+    await owner.choose(form, 'Prijsregel', 'Prijs van de gerechten samen');
     await owner
         .field(form, `Aantal van ${dishOf('burger-tractor').name}`)
         .fill('4');

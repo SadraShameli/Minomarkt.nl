@@ -48,11 +48,7 @@ export const googleMap: Block = {
             'De tabel met tijden. De tijden zelf staan in het dashboard onder Instellingen.',
         ),
         shows('showMap', 'Kaart tonen', 'De kaart van Google.'),
-        shows(
-            'showAddress',
-            'Adres tonen',
-            'Het adres in de contactgegevens.',
-        ),
+        shows('showAddress', 'Adres tonen', 'Het adres in de contactgegevens.'),
         shows(
             'showPhone',
             'Telefoon tonen',

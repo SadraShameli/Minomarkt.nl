@@ -131,17 +131,12 @@ export function QuestionsPanel({
                     className="mt-space-14 max-w-none desktop:mt-space-14 desktop:text-18"
                     text={text}
                 />
-                <div
-                    className={cn(withPhoto.list, !photo && TEXT_ONLY.list)}
-                >
+                <div className={cn(withPhoto.list, !photo && TEXT_ONLY.list)}>
                     <QuestionList questions={questions} />
                 </div>
                 {link && (
                     <ArrowLink
-                        className={cn(
-                            'justify-self-start',
-                            withPhoto.link,
-                        )}
+                        className={cn('justify-self-start', withPhoto.link)}
                         link={link}
                     />
                 )}

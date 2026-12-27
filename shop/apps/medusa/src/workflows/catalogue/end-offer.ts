@@ -22,6 +22,7 @@ import {
 
 import { withCatalogueLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
+
 import { logAction } from '../access/log-action.ts';
 import { readDishVariantId } from './dish-variant.ts';
 import {

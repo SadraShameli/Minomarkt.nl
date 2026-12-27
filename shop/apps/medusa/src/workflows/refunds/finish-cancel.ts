@@ -26,15 +26,12 @@ import {
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
 import { throwProblem } from '~/lib/problem';
-import {
-    type OrderRow,
-    readRecord,
-    StepKind,
-} from '~/modules/orders/history';
+import { type OrderRow, readRecord, StepKind } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+
 import {
     NEVER_RECEIVED,
     type OrderAlert,
@@ -48,10 +45,7 @@ import {
 } from '../orders/order-messages.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { changeState } from '../place/change-state.ts';
-import {
-    type OrderMoney,
-    readOrderMoney,
-} from '../place/read-order-money.ts';
+import { type OrderMoney, readOrderMoney } from '../place/read-order-money.ts';
 import {
     type NewAmountRows,
     readLedger,
@@ -113,16 +107,14 @@ async function isCancelledAtMedusa(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<boolean> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'order',
-                fields: ['canceled_at'],
-                filters: { id: orderId },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'order',
+            fields: ['canceled_at'],
+            filters: { id: orderId },
+        },
+        { throwIfKeyNotFound: true },
+    );
     return Boolean(data[0]?.canceled_at);
 }
 
@@ -218,10 +210,7 @@ const tellCancel = createWorkflow(
         );
         raiseOrderAlerts(
             transform({ input, message }, (given): OrderAlert[] => [
-                orderCancelledAlert(
-                    given.message,
-                    cancellationOf(given.input),
-                ),
+                orderCancelledAlert(given.message, cancellationOf(given.input)),
             ]),
         );
         return new WorkflowResponse(input.orderId);

@@ -6,6 +6,7 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
 import type { StoredRow } from '~/workflows/place/write-amount-rows';
+
 import {
     addMoney,
     netOf,
@@ -15,8 +16,8 @@ import {
 } from '../money-facts.ts';
 import { readReportOrders, ReportDate } from '../order-facts.ts';
 import {
-    closedPeriod,
     ClosedKind,
+    closedPeriod,
     daysOf,
     isIn,
     lengthOf,
@@ -151,10 +152,7 @@ export function standardPeriodOf(
     }
 }
 
-function comparedPeriod(
-    comparison: Comparison,
-    period: Period,
-): Period {
+function comparedPeriod(comparison: Comparison, period: Period): Period {
     return comparison === Comparison.Before
         ? periodBefore(period)
         : yearBefore(period);
@@ -163,8 +161,7 @@ function comparedPeriod(
 export function stepOf(period: Period): Step {
     const days = lengthOf(period);
     return (
-        LONGEST_FOR_STEP.find(([longest]) => days <= longest)?.[1] ??
-        Step.Year
+        LONGEST_FOR_STEP.find(([longest]) => days <= longest)?.[1] ?? Step.Year
     );
 }
 
@@ -276,10 +273,7 @@ function dateOrder(
         ...order,
         at,
         day,
-        rows:
-            day === null
-                ? []
-                : ledger.map((row) => ({ at, day, row })),
+        rows: day === null ? [] : ledger.map((row) => ({ at, day, row })),
         split,
     };
 }
@@ -387,9 +381,13 @@ export function comparisonBlocks(
         return [];
     }
     return [
-        tableBlock('Vergelijking', ['Periode', ...columns], [
-            [text('Deze periode'), ...total],
-            [text(COMPARISON_NAMES[compare]), ...earlier],
-        ]),
+        tableBlock(
+            'Vergelijking',
+            ['Periode', ...columns],
+            [
+                [text('Deze periode'), ...total],
+                [text(COMPARISON_NAMES[compare]), ...earlier],
+            ],
+        ),
     ];
 }

@@ -1,5 +1,11 @@
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
+import {
+    sampleChoice,
+    sampleDish,
+    sampleGroup,
+    samplePackage,
+} from '@minomarkt/web/tests/sample-dish';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -9,13 +15,6 @@ import {
     type OrderActions,
     OrderActionsContext,
 } from '~/features/menu/order-actions';
-
-import {
-    sampleChoice,
-    sampleDish,
-    sampleGroup,
-    samplePackage,
-} from '@minomarkt/web/tests/sample-dish';
 
 const { visitor } = vi.hoisted(() => ({
     visitor: {

@@ -8,6 +8,7 @@ import * as z from 'zod';
 
 import { isSameSecret } from '~/lib/same-secret';
 import { throwUnauthorized } from '~/lib/session';
+
 import { requireStaff } from './require-staff.ts';
 
 const SECRET_BYTES = 32;
@@ -63,9 +64,7 @@ function keep(
     data: Session,
     ttl: number,
 ): Promise<void> {
-    return scope
-        .resolve(Modules.CACHING)
-        .set({ data, key, tags: [TAG], ttl });
+    return scope.resolve(Modules.CACHING).set({ data, key, tags: [TAG], ttl });
 }
 
 function readSession(

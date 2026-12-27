@@ -25,7 +25,9 @@ function show() {
     render(
         <QueryClientProvider
             client={
-                new QueryClient({ defaultOptions: { queries: { retry: false } } })
+                new QueryClient({
+                    defaultOptions: { queries: { retry: false } },
+                })
             }
         >
             <MemoryRouter initialEntries={['/orders']}>

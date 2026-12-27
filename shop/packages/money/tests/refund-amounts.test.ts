@@ -12,13 +12,7 @@ import {
     pointsOff,
     randomCart,
 } from './examples.ts';
-import {
-    afterRefund,
-    ordered,
-    paid,
-    PATH_ORDER,
-    refundOf,
-} from './orders.ts';
+import { afterRefund, ordered, paid, PATH_ORDER, refundOf } from './orders.ts';
 import { makeRandom, times } from './random.ts';
 
 const packaged = firstPackage();

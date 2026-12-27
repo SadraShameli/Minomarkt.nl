@@ -6,8 +6,8 @@ import {
 import { Role } from '@minomarkt/shared/values/people';
 import type { Page } from '@playwright/test';
 
-import { AccountPage } from '../account/account-page.ts';
 import { dashboard } from '../access/own-staff.ts';
+import { AccountPage } from '../account/account-page.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { openStore } from '../fixtures/store.ts';
 import { downloadText } from '../reports/report-page.ts';

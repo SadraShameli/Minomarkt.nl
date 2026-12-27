@@ -1,3 +1,10 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { PageAction } from '@minomarkt/infra/local/mollie/page';
+import { startMollie } from '@minomarkt/infra/local/mollie/server';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import {
     AmountRowKind,
     PaymentOutcome,
@@ -5,14 +12,8 @@ import {
     RefundState,
     RefundWay,
 } from '@minomarkt/shared/values/order';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PageAction } from '@minomarkt/infra/local/mollie/page';
-import { startMollie } from '@minomarkt/infra/local/mollie/server';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import {
     createPayment,
     MollieResult,
@@ -24,6 +25,7 @@ import {
     ItemKind,
     ItemState,
 } from '~/workflows/reports/read/mollie';
+
 import { figuresOf, rowsOf, textOf, titlesOf } from './blocks.ts';
 import {
     type PretendOrder,
@@ -122,10 +124,7 @@ const SOLD: PretendOrder = {
 describe('compareWithMollie', () => {
     it('counts what is the same', async () => {
         const id = await paid('molpay_1');
-        const report = await compareWithMollie(
-            shopWith([SOLD], [id]),
-            JANUARY,
-        );
+        const report = await compareWithMollie(shopWith([SOLD], [id]), JANUARY);
         expect(figuresOf(report, 'Gelijk')).toMatchObject({
             Betaling: 1,
             'Betaling, bedrag': 1090,
@@ -159,10 +158,7 @@ describe('compareWithMollie', () => {
 
     it('shows both values when the amount differs', async () => {
         const id = await paid('molpay_1', 1100);
-        const report = await compareWithMollie(
-            shopWith([SOLD], [id]),
-            JANUARY,
-        );
+        const report = await compareWithMollie(shopWith([SOLD], [id]), JANUARY);
         expect(rowsOf(report, 'Ander bedrag of andere stand')).toEqual([
             ['#1001', 'Betaling', id, 1100, 'Betaald', 1090, 'Betaald'],
         ]);
@@ -203,11 +199,7 @@ describe('compareWithMollie', () => {
             { state: RefundState.Requested, way: RefundWay.Online },
             [saleOf(1090), { kind: AmountRowKind.Change, cents: -300 }],
         ],
-        [
-            'Andere dag',
-            null,
-            [{ ...saleOf(1090), bookedOn: '2027-02-01' }],
-        ],
+        ['Andere dag', null, [{ ...saleOf(1090), bookedOn: '2027-02-01' }]],
     ])('gives the reason "%s"', async (reason, refund, rows) => {
         const id = await paid('molpay_1');
         const refunds =
@@ -282,10 +274,7 @@ describe('compareWithMollie', () => {
         const id = await paid('molpay_1');
         await press(`/pay/${id}/actions`, { action: PageAction.Silence });
         await mollie.stop();
-        const report = await compareWithMollie(
-            shopWith([SOLD], [id]),
-            JANUARY,
-        );
+        const report = await compareWithMollie(shopWith([SOLD], [id]), JANUARY);
         mollie = startMollie({ port: 0, file: join(folder, 'state.json') });
         expect(titlesOf(report)).toEqual(['Mollie']);
         expect(textOf(report, 'Mollie')).toContain('Mollie antwoordt niet');

@@ -1,8 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { z } from 'zod';
 
@@ -11,7 +8,11 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
-import { NOT_FINISHED, REFUND_ENDED } from '~/workflows/account/privacy-request';
+import {
+    NOT_FINISHED,
+    REFUND_ENDED,
+} from '~/workflows/account/privacy-request';
+
 import { exportPersonData } from '../erase/index.ts';
 import type { PersonData } from '../erase/source.ts';
 import { type AskedPerson, questionOf } from '../privacy-question.ts';
@@ -62,15 +63,13 @@ export async function readOpenOrderIds(
                 { order_id: [...orderIds], state: [...NOT_FINISHED] },
                 { select: ['id', 'order_id'] },
             ),
-        scope
-            .resolve<PaymentsService>(PAYMENTS_MODULE)
-            .listRefundRecords(
-                {
-                    order_id: [...orderIds],
-                    state: { $nin: [...REFUND_ENDED] },
-                },
-                { select: ['id', 'order_id'] },
-            ),
+        scope.resolve<PaymentsService>(PAYMENTS_MODULE).listRefundRecords(
+            {
+                order_id: [...orderIds],
+                state: { $nin: [...REFUND_ENDED] },
+            },
+            { select: ['id', 'order_id'] },
+        ),
     ]);
     return new Set([...records, ...refunds].map((row) => row.order_id));
 }

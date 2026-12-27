@@ -9,6 +9,7 @@ import {
     type AskedView,
     readAskedReport,
 } from '~/workflows/reports/asked-report';
+
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { toScreen } from '../order-list.ts';
@@ -55,11 +56,7 @@ export function reportScreen(
     view: ReportView,
     { code, folded, page: wanted, rows, sign, subject = '' }: ReportLook,
 ): Screen {
-    const { page, sections, total } = reportSections(
-        view,
-        wanted,
-        REPORT_ROWS,
-    );
+    const { page, sections, total } = reportSections(view, wanted, REPORT_ROWS);
     return {
         back: [
             toScreen(

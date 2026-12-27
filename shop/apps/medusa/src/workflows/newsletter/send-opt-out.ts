@@ -9,6 +9,7 @@ import { SmallLock, underSmallLock } from '~/lib/locks';
 import type { SentCopy } from '~/lib/outside-copy';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
+
 import { raiseAlertAlone } from '../messages/raise-alert.ts';
 import { findCustomers } from './account-consent.ts';
 import { cancelled, started } from './states.ts';

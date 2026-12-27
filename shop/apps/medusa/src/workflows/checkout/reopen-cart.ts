@@ -33,6 +33,11 @@ import { withCartLock } from '~/lib/locks';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { comingOpening } from '~/modules/system/settings/coming-opening';
 import { readSettings } from '~/modules/system/settings/read';
+
+import { readFreePoints } from '../cart-reading/cart-points.ts';
+import { givesCartBack } from '../cart-reading/open-order.ts';
+import { readCartView } from '../cart-reading/read-cart-view.ts';
+import { startCart } from '../cart-reading/start-cart.ts';
 import { codesOf } from '../cart/apply-amounts.ts';
 import {
     checkWithRemembered,
@@ -57,10 +62,6 @@ import {
     type ShopCart,
 } from '../cart/read-cart.ts';
 import { changeNotes, readNotes } from '../cart/write-notes.ts';
-import { readFreePoints } from '../cart-reading/cart-points.ts';
-import { givesCartBack } from '../cart-reading/open-order.ts';
-import { readCartView } from '../cart-reading/read-cart-view.ts';
-import { startCart } from '../cart-reading/start-cart.ts';
 import { findOrderOfCart } from '../hooks/complete-cart.ts';
 import { orderAddresses } from '../orders/order-addresses.ts';
 import { askMollie } from '../payments/settle-payment.ts';
@@ -109,8 +110,7 @@ function isSameLine(one: CartRow, other: CartRow): boolean {
 
 function missingContact(cart: ShopCart, old: ShopCart): CartContact {
     const address = {
-        ...(!cart.firstName &&
-            old.firstName && { first_name: old.firstName }),
+        ...(!cart.firstName && old.firstName && { first_name: old.firstName }),
         ...(!cart.lastName && old.lastName && { last_name: old.lastName }),
         ...(!cart.phone && old.phone && { phone: old.phone }),
     };

@@ -1,7 +1,4 @@
-import {
-    type Account,
-    MessageChoices,
-} from '@minomarkt/shared/shapes/account';
+import { type Account, MessageChoices } from '@minomarkt/shared/shapes/account';
 import { ClockTime, Id } from '@minomarkt/shared/shapes/basics';
 import * as z from 'zod';
 

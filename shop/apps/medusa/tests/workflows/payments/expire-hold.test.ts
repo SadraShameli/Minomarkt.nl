@@ -38,9 +38,9 @@ describe('hasEnded', () => {
 
     it('never ends an order that is received or to be paid later', () => {
         expect(hasEnded({ ...waiting, hold_until: null }, NOW)).toBe(false);
-        expect(
-            hasEnded({ ...waiting, state: OrderState.Received }, NOW),
-        ).toBe(false);
+        expect(hasEnded({ ...waiting, state: OrderState.Received }, NOW)).toBe(
+            false,
+        );
     });
 });
 

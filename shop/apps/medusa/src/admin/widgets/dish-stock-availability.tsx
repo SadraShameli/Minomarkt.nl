@@ -1,9 +1,13 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
-import type { AdminProduct, DetailWidgetProps } from '@medusajs/framework/types';
+import type {
+    AdminProduct,
+    DetailWidgetProps,
+} from '@medusajs/framework/types';
 import { Text } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
+
 import {
     AvailabilitySwitch,
     DeliveryReminder,
@@ -46,9 +50,7 @@ function OnOrOff({ dishId }: { readonly dishId: string }) {
     );
 }
 
-function StockFacts({
-    stock: { free, held },
-}: Pick<DishForStaff, 'stock'>) {
+function StockFacts({ stock: { free, held } }: Pick<DishForStaff, 'stock'>) {
     const { t } = useTranslation('catalogue');
     if (free === null || (held === 0 && free >= 0)) {
         return null;
@@ -93,10 +95,7 @@ function StockForm({ dish }: { readonly dish: DishForStaff }) {
             <OnOrOff dishId={dish.id} />
             <NumberField name="number" />
             <StockFacts stock={dish.stock} />
-            <NumberField
-                name="low_stock_at"
-                textName="details.low_stock_at"
-            />
+            <NumberField name="low_stock_at" textName="details.low_stock_at" />
             <SwitchField name="one_per_order" />
             <SwitchField name="allow_backorder" />
         </FormSection>

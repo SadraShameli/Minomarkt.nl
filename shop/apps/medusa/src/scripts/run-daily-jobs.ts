@@ -1,11 +1,7 @@
 import type { ExecArgs } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 
-import {
-    type JobAnswer,
-    JobOutcome,
-    runJobOnce,
-} from '../lib/jobs/run-job.ts';
+import { type JobAnswer, JobOutcome, runJobOnce } from '../lib/jobs/run-job.ts';
 
 const DAILY_JOBS = [
     { name: 'expire-points', stopsTheRest: true },

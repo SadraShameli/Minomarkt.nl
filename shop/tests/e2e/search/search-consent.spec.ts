@@ -21,9 +21,7 @@ async function searchAndOpenResult(page: Page): Promise<void> {
     const field = new SearchField(page);
     await field.opener.click();
     await field.input.fill('kompas');
-    await field
-        .result('Pizza Kompas')
-        .click({ modifiers: ['ControlOrMeta'] });
+    await field.result('Pizza Kompas').click({ modifiers: ['ControlOrMeta'] });
 }
 
 test('before a yes nothing is counted or kept', async ({ context, page }) => {
@@ -66,8 +64,7 @@ test('after a yes a click is counted and kept for 14 days', async ({
     });
     const clicks = await cookieOf(context, CLICKS_COOKIE);
     expect(decodeURIComponent(clicks?.value ?? '')).toContain('pizza-kompas');
-    const daysLeft =
-        ((clicks?.expires ?? 0) - Date.now() / 1000) / DAY_SECONDS;
+    const daysLeft = ((clicks?.expires ?? 0) - Date.now() / 1000) / DAY_SECONDS;
     expect(Math.round(daysLeft)).toBe(DAYS_KEPT);
 });
 

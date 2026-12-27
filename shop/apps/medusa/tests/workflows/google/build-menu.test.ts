@@ -14,6 +14,7 @@ import {
     type GoogleMenu,
 } from '~/workflows/google/build-menu';
 import { readMenuFault } from '~/workflows/google/menu-fault';
+
 import { makeChoice, makeDish, makeGroup } from '../menu/examples.ts';
 import { makeCategory } from '../search/examples.ts';
 
@@ -96,9 +97,15 @@ describe('the menu for Google', () => {
             ['Dranken', ['cola']],
             ['Pizza', ['c', 'a']],
         ]);
-        expect(Object.keys(namesIn(build([PIZZA, DRINKS], dishes, [
-            { categoryId: 'drinks', dishIds: [] },
-        ])))).toEqual(['Dranken', 'Pizza']);
+        expect(
+            Object.keys(
+                namesIn(
+                    build([PIZZA, DRINKS], dishes, [
+                        { categoryId: 'drinks', dishIds: [] },
+                    ]),
+                ),
+            ),
+        ).toEqual(['Dranken', 'Pizza']);
     });
 
     it('names a category after its parent, unless both are equal', () => {

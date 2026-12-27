@@ -6,6 +6,7 @@ import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { throwProblem } from '~/lib/problem';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
+
 import { readSubjects } from './subjects.ts';
 
 export async function requireSubject(
@@ -61,7 +62,5 @@ export async function readDishVariantId(
     productId: string,
 ): Promise<string> {
     const variantIds = await readDishVariantIds(scope, [productId]);
-    return (
-        variantIds.get(productId) ?? throwProblem(ProblemCode.NotFound, {})
-    );
+    return variantIds.get(productId) ?? throwProblem(ProblemCode.NotFound, {});
 }

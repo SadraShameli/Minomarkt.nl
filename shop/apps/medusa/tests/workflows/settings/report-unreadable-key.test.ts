@@ -1,5 +1,5 @@
-import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
 import { createMedusaContainer } from '@medusajs/framework/utils';
+import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
 import { OutsideService } from '@minomarkt/shared/mode';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -21,8 +21,11 @@ vi.mock('~/workflows/messages/raise-alert', async () => {
         return new sdk.StepResponse(undefined);
     });
     return {
-        raiseAlert: (kind: string, subject: Raised['subject'], values: object) =>
-            raise({ kind, subject, values }),
+        raiseAlert: (
+            kind: string,
+            subject: Raised['subject'],
+            values: object,
+        ) => raise({ kind, subject, values }),
     };
 });
 
@@ -41,7 +44,8 @@ it.each([
     });
     expect(raised[0]?.subject.id).toBe(`${name}:2027-01-09`);
     const values = { ...raised[0]?.values, alert: AlertKind.KeysUnreadable };
-    expect(
-        ALERT_VALUES[AlertKind.KeysUnreadable].parse(values),
-    ).toMatchObject({ fault: 'unreadable', service: name });
+    expect(ALERT_VALUES[AlertKind.KeysUnreadable].parse(values)).toMatchObject({
+        fault: 'unreadable',
+        service: name,
+    });
 });

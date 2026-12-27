@@ -1,9 +1,7 @@
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import {
-    ACTION_NAMES,
-    RESULT_NAMES,
-} from '~/modules/staff/access/log-texts';
+import { ACTION_NAMES, RESULT_NAMES } from '~/modules/staff/access/log-texts';
+
 import { blocks, fields, notices } from './fields/all.ts';
 
 interface GroupText {
@@ -53,8 +51,7 @@ const groups = {
     },
     [SettingGroup.Messages]: {
         title: 'Berichten',
-        explanation:
-            'Welke berichten en meldingen de winkel verstuurt.',
+        explanation: 'Welke berichten en meldingen de winkel verstuurt.',
     },
     [SettingGroup.Telegram]: {
         title: 'Telegram',
@@ -79,8 +76,7 @@ const groups = {
     },
     [SettingGroup.Keys]: {
         title: 'Sleutels van diensten',
-        explanation:
-            'Mollie, Lettermint, Bird, Google Maps en Postcode.eu.',
+        explanation: 'Mollie, Lettermint, Bird, Google Maps en Postcode.eu.',
     },
     [SettingGroup.Running]: {
         title: 'Taken',
@@ -400,7 +396,11 @@ const system = {
 
 const log = {
     all: 'Alles',
-    channels: { dashboard: 'Dashboard', system: 'Winkel zelf', telegram: 'Telegram' },
+    channels: {
+        dashboard: 'Dashboard',
+        system: 'Winkel zelf',
+        telegram: 'Telegram',
+    },
     columns: {
         action: 'Actie',
         channel: 'Kanaal',
@@ -486,8 +486,10 @@ const staff = {
     confirmEmail: {
         button: 'E-mailadres bevestigen',
         done: 'Je nieuwe e-mailadres telt vanaf nu. Gebruik het de volgende keer dat je inlogt.',
-        explanation: 'Bevestig dat je dit e-mailadres wilt gebruiken om in te loggen.',
-        missing: 'Deze link klopt niet. Vraag de eigenaar om je adres opnieuw in te vullen.',
+        explanation:
+            'Bevestig dat je dit e-mailadres wilt gebruiken om in te loggen.',
+        missing:
+            'Deze link klopt niet. Vraag de eigenaar om je adres opnieuw in te vullen.',
         title: 'Nieuw e-mailadres',
     },
     failed: 'De medewerkers kunnen nu niet worden gelezen. Probeer het zo nog eens.',
@@ -497,7 +499,10 @@ const staff = {
             label: 'E-mailadres',
         },
         name: { label: 'Naam' },
-        on: { hint: 'Uit betekent: niet meer inloggen.', label: 'Kan inloggen' },
+        on: {
+            hint: 'Uit betekent: niet meer inloggen.',
+            label: 'Kan inloggen',
+        },
         role: { label: 'Rol' },
         telegramNumbers: {
             fault: 'Een nummer bestaat alleen uit cijfers en hoort bij één persoon.',
@@ -512,7 +517,8 @@ const staff = {
         mailWaits: 'De mail wacht nog',
         open: 'Uitgenodigd tot {{time}}',
     },
-    lastOwner: 'De laatste eigenaar blijft altijd eigenaar. Jezelf kun je niet uitzetten of verwijderen.',
+    lastOwner:
+        'De laatste eigenaar blijft altijd eigenaar. Jezelf kun je niet uitzetten of verwijderen.',
     never: 'Nog nooit',
     no: 'Nee',
     off: 'Uit',
@@ -521,7 +527,8 @@ const staff = {
     roles: { owner: 'Eigenaar', staff: 'Medewerker' },
     save: 'Opslaan',
     title: 'Medewerkers',
-    waitsForEmail: 'Er is een mail gestuurd naar het nieuwe adres. Het telt na bevestiging.',
+    waitsForEmail:
+        'Er is een mail gestuurd naar het nieuwe adres. Het telt na bevestiging.',
     work: {
         invite: 'Nieuwe uitnodiging sturen',
         passwordLink: 'Link voor nieuw wachtwoord sturen',

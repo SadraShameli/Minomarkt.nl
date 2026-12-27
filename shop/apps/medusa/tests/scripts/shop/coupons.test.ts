@@ -13,20 +13,15 @@ const { carryOut, readCoupons, requirePossible } = vi.hoisted(() => ({
 vi.mock('~/workflows/customers/start-coupon', () => ({
     carryOut,
 }));
-vi.mock(
-    '~/workflows/customers/check-coupon-change',
-    async (load) => ({
-        ...(await load<
-            typeof import('~/workflows/customers/check-coupon-change')
-        >()),
-        readCouponNames: async () => new Map(),
-        requirePossible,
-    }),
-);
-vi.mock('~/workflows/customers/read/coupons', async (load) => ({
+vi.mock('~/workflows/customers/check-coupon-change', async (load) => ({
     ...(await load<
-        typeof import('~/workflows/customers/read/coupons')
+        typeof import('~/workflows/customers/check-coupon-change')
     >()),
+    readCouponNames: async () => new Map(),
+    requirePossible,
+}));
+vi.mock('~/workflows/customers/read/coupons', async (load) => ({
+    ...(await load<typeof import('~/workflows/customers/read/coupons')>()),
     readCoupons,
 }));
 

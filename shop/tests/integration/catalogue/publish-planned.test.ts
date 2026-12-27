@@ -1,10 +1,4 @@
 import { ProductStatus } from '@medusajs/framework/utils';
-import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { VatClass } from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { publishPlanned } from '@minomarkt/medusa/src/workflows/catalogue/publish-planned';
@@ -16,6 +10,12 @@ import {
     readDishContent,
     readPackageContent,
 } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
+import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { VatClass } from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { actOf, makeCategory, makeOwner, signIn } from './catalogue.ts';
 

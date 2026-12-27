@@ -1,10 +1,11 @@
+import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ContactDrawer } from '~/admin/components/orders/contact-drawer';
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
-import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
+
 import { showInDashboard } from './pretend-dashboard.tsx';
 
 vi.mock('react-i18next', () => ({

@@ -46,15 +46,8 @@ export async function generateMetadata({
 }
 
 export default async function ShownDishPage({ params }: DishAddress) {
-    const [
-        { address, page },
-        menuAnswer,
-        { orderPage, privacyUrl, shop },
-    ] = await Promise.all([
-        readShownDish(params),
-        readMenu(),
-        readPageFacts(),
-    ]);
+    const [{ address, page }, menuAnswer, { orderPage, privacyUrl, shop }] =
+        await Promise.all([readShownDish(params), readMenu(), readPageFacts()]);
     const menu = answered(menuAnswer);
     const { dish, reviews } = page;
     const firstCategory = menu.categories.find(

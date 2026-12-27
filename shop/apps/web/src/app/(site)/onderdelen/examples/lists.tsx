@@ -2,13 +2,13 @@
 
 import { useSearchParams } from 'next/navigation';
 
-import type { Example } from '../example-list';
-
 import { List, ListResults } from '~/components/page/list';
 import { ListBar } from '~/components/page/list-bar';
 import { ListEmpty } from '~/components/page/list-empty';
 import { ListStatus } from '~/components/page/list-status';
 import { Pager } from '~/components/page/pager';
+
+import type { Example } from '../example-list';
 
 const PAGE = '/onderdelen/';
 const PAGE_SIZE = 4;

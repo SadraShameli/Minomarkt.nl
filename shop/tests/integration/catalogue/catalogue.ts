@@ -8,10 +8,6 @@ import {
     ProductStatus,
 } from '@medusajs/framework/utils';
 import { createProductsWorkflow } from '@medusajs/medusa/core-flows';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { ChoiceKind, TermKind } from '@minomarkt/shared/values/catalogue';
-import { Channel, Role } from '@minomarkt/shared/values/people';
-
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
 import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/service';
@@ -21,6 +17,10 @@ import { actorOf } from '@minomarkt/medusa/src/modules/staff/access/log';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import type { CatalogueAct } from '@minomarkt/medusa/src/workflows/catalogue/staff-work';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { ChoiceKind, TermKind } from '@minomarkt/shared/values/catalogue';
+import { Channel, Role } from '@minomarkt/shared/values/people';
+
 import type { StartedShop } from '../start.ts';
 
 export interface MadeProduct {

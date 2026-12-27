@@ -1,13 +1,12 @@
-import {
-    MessageChannel,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
-
 import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
 import { CustomerOrderMail } from '@minomarkt/emails/layout/order-mail';
 import { withShopName } from '@minomarkt/emails/lib/subject';
 import { beforePickup } from '@minomarkt/emails/lib/useful';
 import { OrderValues } from '@minomarkt/emails/lib/values';
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
 
 export const orderReminder = defineMessage({
     kind: MessageKind.OrderReminder,

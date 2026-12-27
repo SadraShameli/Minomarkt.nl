@@ -66,11 +66,7 @@ export function resultOf(answer: NewsletterAnswer | Refusal): ResultKind {
     }
 }
 
-export function NewsletterResult({
-    result,
-}: {
-    readonly result: ResultKind;
-}) {
+export function NewsletterResult({ result }: { readonly result: ResultKind }) {
     return (
         <NoticePage trail={TRAIL}>
             <NoticeSign

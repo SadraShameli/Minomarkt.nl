@@ -1,10 +1,14 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
-import type { AdminProduct, DetailWidgetProps } from '@medusajs/framework/types';
+import type {
+    AdminProduct,
+    DetailWidgetProps,
+} from '@medusajs/framework/types';
 import { useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { PRODUCT_STATUS } from '~/workflows/catalogue/product-status';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
+
 import {
     detailsOf,
     DishForm,

@@ -112,10 +112,7 @@ async function readUsedCoupons(
                 day: order.day ?? period.from,
                 discountCents: isAlone
                     ? wholeCents
-                    : discountOf(
-                          coupon.orderId,
-                          coupon.promotion?.code ?? '',
-                      ),
+                    : discountOf(coupon.orderId, coupon.promotion?.code ?? ''),
             },
         ];
     });

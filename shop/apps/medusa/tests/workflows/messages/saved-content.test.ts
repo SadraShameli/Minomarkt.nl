@@ -1,9 +1,7 @@
 import { expect, it, vi } from 'vitest';
 
-import {
-    openContent,
-    sealContent,
-} from '~/workflows/messages/saved-content';
+import { openContent, sealContent } from '~/workflows/messages/saved-content';
+
 import { pretendEnvironment } from './pretend-settings.ts';
 
 vi.mock('~/environment', () => ({

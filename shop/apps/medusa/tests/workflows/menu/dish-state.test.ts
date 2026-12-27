@@ -1,10 +1,7 @@
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { expect, it } from 'vitest';
 
-import {
-    availabilityOf,
-    preorderOf,
-} from '~/workflows/menu/dish-state';
+import { availabilityOf, preorderOf } from '~/workflows/menu/dish-state';
 
 const NOW = new Date('2027-01-05T12:00:00.000Z');
 const OPEN = preorderOf('2027-01-09', new Date('2027-01-07T17:00:00.000Z'));

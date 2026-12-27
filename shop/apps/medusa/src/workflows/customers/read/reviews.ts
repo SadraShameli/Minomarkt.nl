@@ -9,6 +9,7 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
+
 import type { ReviewRow } from '../approve-review.ts';
 import { readStaffNames } from './staff-names.ts';
 
@@ -142,7 +143,8 @@ export async function showReviews(
         answer: row.answer,
         answeredAt: row.answered_at?.toISOString() ?? null,
         decidedAt: row.decided_at?.toISOString() ?? null,
-        decidedBy: row.person === null ? null : (people.get(row.person) ?? null),
+        decidedBy:
+            row.person === null ? null : (people.get(row.person) ?? null),
         dish: {
             id: row.dish_id,
             name: dishes.get(row.dish_id) ?? UNKNOWN_DISH,
@@ -189,27 +191,28 @@ export async function readReviews(
     scope: MedusaContainer,
     { dish, page, stars, state }: ReviewQuestion,
 ): Promise<FoundReviews> {
-    const [[rows, total], waiting, approved, refused, dishes] = await Promise.all([
-        reviewsOf(scope).listAndCountReviews(
-            {
-                state,
-                ...(dish !== null && { dish_id: dish }),
-                ...(stars !== null && { stars }),
-            },
-            {
-                order:
-                    state === ReviewState.Waiting
-                        ? { received_at: 'ASC', id: 'ASC' }
-                        : { received_at: 'DESC', id: 'DESC' },
-                skip: (page - 1) * REVIEWS_PER_PAGE,
-                take: REVIEWS_PER_PAGE,
-            },
-        ),
-        countState(scope, ReviewState.Waiting),
-        countState(scope, ReviewState.Approved),
-        countState(scope, ReviewState.Refused),
-        readReviewedDishes(scope),
-    ]);
+    const [[rows, total], waiting, approved, refused, dishes] =
+        await Promise.all([
+            reviewsOf(scope).listAndCountReviews(
+                {
+                    state,
+                    ...(dish !== null && { dish_id: dish }),
+                    ...(stars !== null && { stars }),
+                },
+                {
+                    order:
+                        state === ReviewState.Waiting
+                            ? { received_at: 'ASC', id: 'ASC' }
+                            : { received_at: 'DESC', id: 'DESC' },
+                    skip: (page - 1) * REVIEWS_PER_PAGE,
+                    take: REVIEWS_PER_PAGE,
+                },
+            ),
+            countState(scope, ReviewState.Waiting),
+            countState(scope, ReviewState.Approved),
+            countState(scope, ReviewState.Refused),
+            readReviewedDishes(scope),
+        ]);
     return {
         dishes,
         numbers: {

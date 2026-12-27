@@ -23,12 +23,13 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';
 
-import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
 import { throwProblem } from '~/lib/problem';
 import { actorOf } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
+import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
+
 import { logAction } from '../access/log-action.ts';
 
 const LONGEST_LABEL = 200;

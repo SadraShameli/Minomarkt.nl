@@ -1,9 +1,9 @@
 import type { grillmenuSettings } from '~/content/designs/grillmenu';
-
 import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
 import { extraScreens } from '~/features/menu-designs/kit/overflow/index';
 import { word } from '~/features/menu-designs/words';
-import { DesignKey, DesignPurpose, defineDesign } from '../design';
+
+import { defineDesign, DesignKey, DesignPurpose } from '../design';
 import { GrillMenuBack } from './back';
 import { GrillMenuFront } from './front';
 

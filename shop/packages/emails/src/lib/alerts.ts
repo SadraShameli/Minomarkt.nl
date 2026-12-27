@@ -1,5 +1,3 @@
-import * as z from 'zod';
-
 import {
     Cents,
     Day,
@@ -22,6 +20,7 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { ActorKind, PrivacyKind } from '@minomarkt/shared/values/people';
+import * as z from 'zod';
 
 import { LinkValues, MailDish, MailRequest, ShopOrder } from './values.ts';
 

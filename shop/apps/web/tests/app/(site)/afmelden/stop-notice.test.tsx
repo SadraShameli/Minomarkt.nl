@@ -1,17 +1,9 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { RefusalKind } from '@minomarkt/shared/values/people';
-import {
-    cleanup,
-    fireEvent,
-    render,
-    screen,
-} from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    StopNotice,
-    WrongStopLink,
-} from '~/app/(site)/afmelden/stop-notice';
+import { StopNotice, WrongStopLink } from '~/app/(site)/afmelden/stop-notice';
 
 const { sendRefusal } = vi.hoisted(() => ({ sendRefusal: vi.fn() }));
 

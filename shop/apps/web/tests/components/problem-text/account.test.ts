@@ -170,10 +170,7 @@ describe('the same code at another moment', () => {
 
     it('tells the difference between a used and a dead change', () => {
         const textOf = (code: 'link_expired' | 'link_used') =>
-            accountProblemText(
-                { code, values: {} },
-                AccountMoment.EmailChange,
-            );
+            accountProblemText({ code, values: {} }, AccountMoment.EmailChange);
         expect(textOf('link_used')).toBe(
             'Deze link is al gebruikt. Je e-mailadres staat bij je gegevens.',
         );

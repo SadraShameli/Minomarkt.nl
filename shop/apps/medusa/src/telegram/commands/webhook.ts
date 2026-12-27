@@ -6,6 +6,7 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { requireRole } from '~/modules/staff/access/require-staff';
 import { telegramSetup } from '~/workflows/telegram/telegram-setup';
+
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import type { TelegramPart } from '../part.ts';
@@ -93,10 +94,7 @@ function planScreen(plan: readonly SetupPlan[]): Screen {
             },
             ...plan.map(({ address, bot, chats }) => ({
                 heading: bot,
-                lines: [
-                    address,
-                    `Chats: ${chats.join(', ') || 'geen'}`,
-                ],
+                lines: [address, `Chats: ${chats.join(', ') || 'geen'}`],
             })),
         ],
         sign: Sign.Bot,

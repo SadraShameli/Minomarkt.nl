@@ -8,10 +8,7 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import type { SavedCoupon } from '~/workflows/customers/save-coupon';
-import {
-    NothingElse,
-    readAct,
-} from '~/workflows/customers/staff-act';
+import { NothingElse, readAct } from '~/workflows/customers/staff-act';
 import { startStoppingCoupon } from '~/workflows/customers/start-coupon';
 import { readBody } from '~/workflows/settings/input';
 

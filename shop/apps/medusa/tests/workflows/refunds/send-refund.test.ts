@@ -1,3 +1,4 @@
+import { ordered, PATH_ORDER } from '@minomarkt/money/tests/orders';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     OrderState,
@@ -9,10 +10,6 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-    ordered,
-    PATH_ORDER,
-} from '@minomarkt/money/tests/orders';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { addUpMoney } from '~/workflows/place/read-order-money';
 import type { RefundRow } from '~/workflows/refunds/refund-shares';
@@ -134,13 +131,13 @@ describe('a refund that is in the ledger, but without its answer', () => {
     const { amount_cents: refundCents, id } = refund();
 
     it('is not owed a second time as a difference', () => {
-        expect(money(2500 - refundCents, [2500], [refund()], [id])).toMatchObject(
-            {
-                onTheWayCents: refundCents,
-                openCents: 0,
-                owedDifferenceCents: 0,
-            },
-        );
+        expect(
+            money(2500 - refundCents, [2500], [refund()], [id]),
+        ).toMatchObject({
+            onTheWayCents: refundCents,
+            openCents: 0,
+            owedDifferenceCents: 0,
+        });
     });
 
     it('leaves the next refund with the purpose order', () => {
@@ -171,11 +168,7 @@ describe('divideRefund', () => {
     });
 
     it('pays what a cheaper order is owed first (15)', () => {
-        const { parts } = divideRefund(
-            amount(700),
-            money(1950, [2500]),
-            LINES,
-        );
+        const { parts } = divideRefund(amount(700), money(1950, [2500]), LINES);
         expect(
             parts.map(({ amountCents, purpose }) => [purpose, amountCents]),
         ).toEqual([
@@ -317,11 +310,7 @@ describe('equalRefundWaitsUntil', () => {
         ['itself', { id: 'refrec_a' }],
     ])('does not wait for %s', (_name, changes) => {
         expect(
-            equalRefundWaitsUntil(
-                refund(),
-                [{ ...accepted, ...changes }],
-                NOW,
-            ),
+            equalRefundWaitsUntil(refund(), [{ ...accepted, ...changes }], NOW),
         ).toBeNull();
     });
 });
@@ -386,9 +375,9 @@ describe('stillOwedOf', () => {
             requested_at: new Date('2027-01-09T12:00:00Z'),
         };
         const refused = { ...difference, state: RefundState.Failed };
-        expect(
-            stillOwedOf(failed, [failed, earlier, refused], LINES, 0),
-        ).toBe(550);
+        expect(stillOwedOf(failed, [failed, earlier, refused], LINES, 0)).toBe(
+            550,
+        );
     });
 
     it('is at most the difference that is open now', () => {

@@ -6,6 +6,7 @@ import {
 import { describe, expect, it } from 'vitest';
 
 import { readExtras } from '~/workflows/cart-reading/read-extras';
+
 import { makeDish } from '../menu/examples.ts';
 
 function category(id: string, kind: CategoryKind): Category {
@@ -57,9 +58,7 @@ const fries = dish('fries', 'wraps');
 const dishes = [cola, colaZero, ayran, water, baklava, cake, wrap, fries];
 
 function extrasFor(inCart: readonly string[], menu = dishes): string[] {
-    return readExtras(inCart, { categories, dishes: menu }).map(
-        ({ id }) => id,
-    );
+    return readExtras(inCart, { categories, dishes: menu }).map(({ id }) => id);
 }
 
 describe('the extras of a cart', () => {

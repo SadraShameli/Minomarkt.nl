@@ -10,8 +10,7 @@ export const MAP_COOKIE = 'mino_map';
 export const MAP_ALLOWED = '1';
 
 export type AskedKind =
-    | typeof ConsentKind.Statistics
-    | typeof ConsentKind.Marketing;
+    typeof ConsentKind.Statistics | typeof ConsentKind.Marketing;
 
 export type Choice = Readonly<Record<AskedKind, boolean>>;
 

@@ -1,6 +1,9 @@
 import type { MenuCategory } from '~/features/menu-designs/menu/menu-data';
 import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
-import { type MenuItem, sizeGroups } from '~/features/menu-designs/menu/menu-item';
+import {
+    type MenuItem,
+    sizeGroups,
+} from '~/features/menu-designs/menu/menu-item';
 
 export const COLUMNS = 3;
 const LARGEST_SCALE = 1.6;
@@ -112,8 +115,7 @@ function restOfCategory(
     start: number,
 ): readonly MeasuredBlock[] {
     const next = blocks.findIndex(
-        ({ block }, index) =>
-            index > start && block.kind === BlockKind.Heading,
+        ({ block }, index) => index > start && block.kind === BlockKind.Heading,
     );
     return blocks.slice(start, next === -1 ? undefined : next);
 }

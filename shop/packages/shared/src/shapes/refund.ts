@@ -115,9 +115,7 @@ export const ChangePreview = z.object({
     differenceCents: SignedCents,
     way: z.enum(WayToPay),
     lostPackages: z.array(z.object({ name: z.string(), savingCents: Cents })),
-    refunds: z.array(
-        z.object({ way: z.enum(RefundWay), amountCents: Cents }),
-    ),
+    refunds: z.array(z.object({ way: z.enum(RefundWay), amountCents: Cents })),
 });
 export type ChangePreview = z.infer<typeof ChangePreview>;
 

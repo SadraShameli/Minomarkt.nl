@@ -1,13 +1,13 @@
+import { RefundAnswer } from '@minomarkt/infra/local/mollie/store';
 import {
     OrderState,
     RefundState,
     RefundWay,
 } from '@minomarkt/shared/values/order';
+import { FlowTag } from '@minomarkt/tests/flows';
 import type { Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 
-import { RefundAnswer } from '@minomarkt/infra/local/mollie/store';
-import { FlowTag } from '@minomarkt/tests/flows';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import {
@@ -79,9 +79,7 @@ test(
         await expect(modal).toContainText('Btw 9%');
         await expect(modal).toContainText(REASON);
         await expectAccessible(ownerPage, { within: '[role=dialog]' });
-        await modal
-            .getByRole('button', { name: /^Betaal .* terug$/ })
-            .click();
+        await modal.getByRole('button', { name: /^Betaal .* terug$/ }).click();
         await expect(
             ownerPage.getByText('De terugbetaling staat bij de bestelling.'),
         ).toBeVisible();

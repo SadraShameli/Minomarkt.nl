@@ -1,12 +1,11 @@
-import { ShopMode } from '@minomarkt/shared/mode';
-import { describe, expect, it } from 'vitest';
-
-import { WORKER_STATE } from '@minomarkt/medusa/src/jobs/worker-state';
 import {
     findFault,
     readPagePaths,
     WORKER_STATE_KEY,
 } from '@minomarkt/infra/release/step';
+import { WORKER_STATE } from '@minomarkt/medusa/src/jobs/worker-state';
+import { ShopMode } from '@minomarkt/shared/mode';
+import { describe, expect, it } from 'vitest';
 
 describe('the look at the shop', () => {
     const good = { database: true, mode: ShopMode.Live, redis: true };

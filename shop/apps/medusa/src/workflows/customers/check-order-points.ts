@@ -13,12 +13,10 @@ import { type OrderRow, readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { POINTS_MODULE } from '~/modules/points/index';
-import {
-    PointsCause,
-    type PointsService,
-} from '~/modules/points/service';
+import { PointsCause, type PointsService } from '~/modules/points/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
+
 import { readPosition, settleOrderPoints } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
@@ -37,7 +35,10 @@ const CAUSE_OF_STATE: Readonly<Record<OrderState, PointsCause>> = {
 
 export function causeOfCheck(
     state: OrderState,
-    { hasPending, rulesChangedSince }: {
+    {
+        hasPending,
+        rulesChangedSince,
+    }: {
         readonly hasPending: boolean;
         readonly rulesChangedSince: boolean;
     },

@@ -1,9 +1,9 @@
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { encryptText } from '@minomarkt/medusa/src/modules/system/settings/cipher';
 import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+
 import { type StartedShop, startShop } from '../integration/start.ts';
 import {
     PretendMollie,

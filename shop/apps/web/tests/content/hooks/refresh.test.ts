@@ -28,7 +28,12 @@ function requestOf(context: object = {}): PayloadRequest {
     } as unknown as PayloadRequest;
 }
 
-function change(slug: string, doc: object, previousDoc?: object, req = requestOf()) {
+function change(
+    slug: string,
+    doc: object,
+    previousDoc?: object,
+    req = requestOf(),
+) {
     return refreshAfterChange({
         collection: { slug },
         doc: { id: 1, ...doc },

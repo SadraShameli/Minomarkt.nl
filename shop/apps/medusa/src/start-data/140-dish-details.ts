@@ -5,18 +5,18 @@ import {
     PriceListType,
 } from '@medusajs/framework/utils';
 import { updateProductCategoriesWorkflow } from '@medusajs/medusa/core-flows';
-import { toEuros } from '@minomarkt/money';
-
 import {
     categories,
     type Dish,
-    type DishKey,
     dishes,
+    type DishKey,
     type Offer,
     offers,
 } from '@minomarkt/infra/start-data/data/dishes';
 import type { PhotoKey } from '@minomarkt/infra/start-data/data/photos';
 import type { TermKey } from '@minomarkt/infra/start-data/data/terms';
+import { toEuros } from '@minomarkt/money';
+
 import { readDishVariantId } from '../workflows/catalogue/dish-variant';
 import { readOfferLists } from '../workflows/catalogue/offer-rows';
 import { readLastVersionId } from '../workflows/catalogue/read-version';

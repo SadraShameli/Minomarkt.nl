@@ -41,12 +41,13 @@ scope.register(
             chats
                 .filter((chat) =>
                     Object.entries({ ...chat, ...wanted }).every(
-                        ([name, value]) =>
-                            chat[name as keyof Chat] === value,
+                        ([name, value]) => chat[name as keyof Chat] === value,
                     ),
                 )
                 .map((chat) => ({ ...chat })),
-        updateTelegramChats: async (change: Pick<Chat, 'id' | 'last_fault'>) => {
+        updateTelegramChats: async (
+            change: Pick<Chat, 'id' | 'last_fault'>,
+        ) => {
             const chat = chats.find(({ id }) => id === change.id);
             if (chat) {
                 chat.last_fault = change.last_fault;

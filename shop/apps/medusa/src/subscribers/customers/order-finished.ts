@@ -4,11 +4,7 @@ import { FinderJob, listen } from '~/lib/listen';
 import { releaseWaitingRequests } from '~/workflows/customers/release-waiting-requests';
 
 const listener = listen(
-    [
-        ShopEvent.OrderPickedUp,
-        ShopEvent.OrderEnded,
-        ShopEvent.RefundChanged,
-    ],
+    [ShopEvent.OrderPickedUp, ShopEvent.OrderEnded, ShopEvent.RefundChanged],
     'customers/order-finished',
     async ({ scope }) => {
         await releaseWaitingRequests(scope);

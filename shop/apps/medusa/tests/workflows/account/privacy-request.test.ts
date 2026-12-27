@@ -6,10 +6,7 @@ import {
     Modules,
 } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    PrivacyKind,
-    PrivacyState,
-} from '@minomarkt/shared/values/people';
+import { PrivacyKind, PrivacyState } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readProblem, throwProblem } from '~/lib/problem';

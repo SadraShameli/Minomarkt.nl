@@ -11,10 +11,7 @@ import {
     type SettingsAnswer,
     startRestoring,
 } from '~/workflows/settings/change-settings';
-import {
-    readBody,
-    readGroup,
-} from '~/workflows/settings/input';
+import { readBody, readGroup } from '~/workflows/settings/input';
 
 export async function POST(
     { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,

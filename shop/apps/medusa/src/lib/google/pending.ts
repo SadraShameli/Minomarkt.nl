@@ -2,10 +2,8 @@ import { createHash, randomBytes } from 'node:crypto';
 
 import * as z from 'zod';
 
-import {
-    decryptText,
-    encryptText,
-} from '~/modules/system/settings/cipher';
+import { decryptText, encryptText } from '~/modules/system/settings/cipher';
+
 import { withRedis } from '../redis.ts';
 import { isSameSecret } from '../same-secret.ts';
 

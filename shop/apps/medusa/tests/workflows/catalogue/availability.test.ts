@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    readPairId,
-    stateOfSwitch,
-} from '~/workflows/catalogue/availability';
+import { readPairId, stateOfSwitch } from '~/workflows/catalogue/availability';
 import { nextMidnight } from '~/workflows/catalogue/set-availability';
 
 describe('the next Dutch midnight', () => {
@@ -20,7 +17,11 @@ describe('the next Dutch midnight', () => {
             '2027-10-31T10:00:00Z',
             '2027-10-31T23:00:00.000Z',
         ],
-        ['before a new year', '2027-12-31T20:00:00Z', '2027-12-31T23:00:00.000Z'],
+        [
+            'before a new year',
+            '2027-12-31T20:00:00Z',
+            '2027-12-31T23:00:00.000Z',
+        ],
     ])('%s', (_name, now, midnight) => {
         expect(nextMidnight(new Date(now)).toISOString()).toBe(midnight);
     });

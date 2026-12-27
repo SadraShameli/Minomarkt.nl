@@ -4,11 +4,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PasswordColumn } from '~/features/account/password/password-column';
 
-const { showMessage, submitNewPassword, submitPasswordLink } = vi.hoisted(() => ({
-    showMessage: vi.fn(),
-    submitNewPassword: vi.fn(),
-    submitPasswordLink: vi.fn(),
-}));
+const { showMessage, submitNewPassword, submitPasswordLink } = vi.hoisted(
+    () => ({
+        showMessage: vi.fn(),
+        submitNewPassword: vi.fn(),
+        submitPasswordLink: vi.fn(),
+    }),
+);
 
 vi.mock('~/components/messages', () => ({ showMessage }));
 vi.mock('~/features/account/password/actions', () => ({

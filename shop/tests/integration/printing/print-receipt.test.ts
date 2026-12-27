@@ -1,10 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { JobState, PaperLayout } from '@minomarkt/shared/values/order';
-import { Channel } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import {
     begin,
     claim,
@@ -12,10 +11,6 @@ import {
     finish,
 } from '@minomarkt/medusa/src/modules/printing/job-machine';
 import { PrintRefusal } from '@minomarkt/medusa/src/modules/printing/refusals';
-import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
-import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
-import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
-import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { actorOf } from '@minomarkt/medusa/src/modules/staff/access/log';
 import {
     type ClaimedJob,
@@ -26,6 +21,11 @@ import {
     printAgain,
     printFirst,
 } from '@minomarkt/medusa/src/workflows/printing/print-receipt';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { JobState, PaperLayout } from '@minomarkt/shared/values/order';
+import { Channel } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
 import {
     inventDish,
     type InventedDish,

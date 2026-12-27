@@ -3,6 +3,20 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { Modules } from '@medusajs/framework/utils';
+import { startMollie } from '@minomarkt/infra/local/mollie/server';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
+import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { encryptText } from '@minomarkt/medusa/src/modules/system/settings/cipher';
+import { reopenCart } from '@minomarkt/medusa/src/workflows/checkout/reopen-cart';
+import { expireHold } from '@minomarkt/medusa/src/workflows/payments/expire-hold';
+import { startPayment } from '@minomarkt/medusa/src/workflows/payments/start-payment';
 import { addMinutes } from '@minomarkt/shared/dates';
 import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
 import { ReopenedCart } from '@minomarkt/shared/shapes/cart';
@@ -18,29 +32,10 @@ import { ActorKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
-import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
-import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
-import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
-import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
-import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
-import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
-import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
-import { encryptText } from '@minomarkt/medusa/src/modules/system/settings/cipher';
-import { reopenCart } from '@minomarkt/medusa/src/workflows/checkout/reopen-cart';
-import { expireHold } from '@minomarkt/medusa/src/workflows/payments/expire-hold';
-import { startPayment } from '@minomarkt/medusa/src/workflows/payments/start-payment';
-import { startMollie } from '@minomarkt/infra/local/mollie/server';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { newAddress } from '../account/accounts.ts';
 import { makeDish, Visitor } from '../cart/cart-shop.ts';
 import { inventDish } from '../money/invented-order.ts';
-import {
-    guest,
-    inputFor,
-    newCart,
-    place,
-} from '../money/ordering.ts';
+import { guest, inputFor, newCart, place } from '../money/ordering.ts';
 import { findFreePort } from '../places.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
@@ -198,18 +193,21 @@ describe('the buttons of an order that is not paid', () => {
     it.each([
         ['pay', IDEAL],
         ['way', { way: WayToPay.Cash }],
-    ])('gives the reason of the page at %s when the time is over', async (action, body) => {
-        const order = await newOrder(WayToPay.Online);
-        await expire(order, true);
-        const view = OrderView.parse(await press(order, 'returned'));
-        expect(view.possible.pay).toMatchObject({
-            possible: false,
-            reason: { code: ProblemCode.TimeInvalid },
-        });
-        expect(codeOf(await press(order, action, body))).toBe(
-            ProblemCode.TimeInvalid,
-        );
-    });
+    ])(
+        'gives the reason of the page at %s when the time is over',
+        async (action, body) => {
+            const order = await newOrder(WayToPay.Online);
+            await expire(order, true);
+            const view = OrderView.parse(await press(order, 'returned'));
+            expect(view.possible.pay).toMatchObject({
+                possible: false,
+                reason: { code: ProblemCode.TimeInvalid },
+            });
+            expect(codeOf(await press(order, action, body))).toBe(
+                ProblemCode.TimeInvalid,
+            );
+        },
+    );
 
     it('cancels, also at a second press', async () => {
         const order = await newOrder(WayToPay.Online);
@@ -243,9 +241,7 @@ describe('the buttons of an order that is not paid', () => {
         );
 
         expect(cartId).toBe(customer.cartId);
-        expect(
-            cart.lines.map((line) => [line.dishId, line.pieces]),
-        ).toEqual([
+        expect(cart.lines.map((line) => [line.dishId, line.pieces])).toEqual([
             [toast.productId, 1],
             [dishId, 2],
         ]);
@@ -273,9 +269,7 @@ describe('the buttons of an order that is received', () => {
         expect(codeOf(await press(order, 'cancel'))).toBe(
             ProblemCode.NotPossibleNow,
         );
-        expect((await recordOf(order.orderId)).state).toBe(
-            OrderState.Received,
-        );
+        expect((await recordOf(order.orderId)).state).toBe(OrderState.Received);
     });
 
     it('cannot be paid again once it is paid', async () => {

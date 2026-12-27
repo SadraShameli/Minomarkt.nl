@@ -78,33 +78,31 @@ export async function readCollections(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<PaymentCollection[]> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'order',
-                fields: [
-                    'payment_collections.id',
-                    'payment_collections.status',
-                    'payment_collections.currency_code',
-                    'payment_collections.created_at',
-                    'payment_collections.payments.id',
-                    'payment_collections.payments.provider_id',
-                    'payment_collections.payments.amount',
-                    'payment_collections.payments.captured_at',
-                    'payment_collections.payments.canceled_at',
-                    'payment_collections.payments.captures.id',
-                    'payment_collections.payment_sessions.id',
-                    'payment_collections.payment_sessions.provider_id',
-                    'payment_collections.payment_sessions.status',
-                    'payment_collections.payment_sessions.amount',
-                    'payment_collections.payment_sessions.data',
-                    'payment_collections.payment_sessions.payment.id',
-                ],
-                filters: { id: orderId },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'order',
+            fields: [
+                'payment_collections.id',
+                'payment_collections.status',
+                'payment_collections.currency_code',
+                'payment_collections.created_at',
+                'payment_collections.payments.id',
+                'payment_collections.payments.provider_id',
+                'payment_collections.payments.amount',
+                'payment_collections.payments.captured_at',
+                'payment_collections.payments.canceled_at',
+                'payment_collections.payments.captures.id',
+                'payment_collections.payment_sessions.id',
+                'payment_collections.payment_sessions.provider_id',
+                'payment_collections.payment_sessions.status',
+                'payment_collections.payment_sessions.amount',
+                'payment_collections.payment_sessions.data',
+                'payment_collections.payment_sessions.payment.id',
+            ],
+            filters: { id: orderId },
+        },
+        { throwIfKeyNotFound: true },
+    );
     return Collections.parse(data[0]?.payment_collections ?? []).toSorted(
         (first, second) =>
             second.created_at.getTime() - first.created_at.getTime(),
@@ -178,12 +176,10 @@ async function restoreSession(
         data: session.data ?? {},
         status: session.status,
     });
-    await scope
-        .resolve<PaymentsService>(PAYMENTS_MODULE)
-        .updateMolliePayments({
-            id: attemptId,
-            payment_session_id: attemptSessionId,
-        });
+    await scope.resolve<PaymentsService>(PAYMENTS_MODULE).updateMolliePayments({
+        id: attemptId,
+        payment_session_id: attemptSessionId,
+    });
 }
 
 const saveSession = createStep(

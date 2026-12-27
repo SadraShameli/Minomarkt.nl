@@ -1,9 +1,6 @@
 import { expect, it } from 'vitest';
 
-import {
-    asGoogleFault,
-    GoogleFault,
-} from '~/lib/google/errors';
+import { asGoogleFault, GoogleFault } from '~/lib/google/errors';
 
 it.each([
     [503, GoogleFault.Busy],

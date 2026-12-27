@@ -80,9 +80,7 @@ export function underStockLock<Result>(
     places: readonly StockPlace[],
     work: () => Promise<Result>,
 ): Promise<Result> {
-    const itemIds = [
-        ...new Set(places.map(({ itemId }) => itemId)),
-    ].toSorted();
+    const itemIds = [...new Set(places.map(({ itemId }) => itemId))].toSorted();
     if (itemIds.length === 0) {
         return work();
     }
@@ -109,25 +107,23 @@ export function withAdjustedStock<Result>(
     if (!hasRepository(inventory)) {
         throw new Error('The stock of Medusa has no database of its own.');
     }
-    return inventory.baseRepository_.transaction(
-        async (transactionManager) => {
-            const context: Context = {
-                __type: MedusaContextType,
-                transactionManager,
-            };
-            for (const { itemId, locationId, pieces } of adjustments) {
-                if (pieces !== 0) {
-                    await inventory.adjustInventory(
-                        itemId,
-                        locationId,
-                        pieces,
-                        context,
-                    );
-                }
+    return inventory.baseRepository_.transaction(async (transactionManager) => {
+        const context: Context = {
+            __type: MedusaContextType,
+            transactionManager,
+        };
+        for (const { itemId, locationId, pieces } of adjustments) {
+            if (pieces !== 0) {
+                await inventory.adjustInventory(
+                    itemId,
+                    locationId,
+                    pieces,
+                    context,
+                );
             }
-            return work(inventory, context);
-        },
-    );
+        }
+        return work(inventory, context);
+    });
 }
 
 export async function readStockItems(
@@ -186,13 +182,9 @@ export async function readFreePieces(
     if (places.length === 0) {
         return new Map();
     }
-    const levels = await scope
-        .resolve(Modules.INVENTORY)
-        .listInventoryLevels({
-            inventory_item_id: [
-                ...new Set(places.map(({ itemId }) => itemId)),
-            ],
-        });
+    const levels = await scope.resolve(Modules.INVENTORY).listInventoryLevels({
+        inventory_item_id: [...new Set(places.map(({ itemId }) => itemId))],
+    });
     return new Map(
         levels.map((level) => [
             placeKey({

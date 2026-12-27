@@ -149,11 +149,7 @@ describe('what leaves through the address of the site', () => {
             ],
             reviews: ['googleUrl'],
             newsletter: ['enabled'],
-            messages: [
-                'confirmsByMail',
-                'confirmsBySms',
-                'stockAlertConfirm',
-            ],
+            messages: ['confirmsByMail', 'confirmsBySms', 'stockAlertConfirm'],
             google: [
                 'customerClientId',
                 'measurementId',

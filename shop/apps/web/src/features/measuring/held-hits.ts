@@ -9,8 +9,7 @@ function isHit(address: string): boolean {
     const url = URL.parse(address, window.location.href);
     return (
         url !== null &&
-        (url.pathname.endsWith(HIT_PATH) ||
-            url.hostname.endsWith(CLARITY_HOST))
+        (url.pathname.endsWith(HIT_PATH) || url.hostname.endsWith(CLARITY_HOST))
     );
 }
 

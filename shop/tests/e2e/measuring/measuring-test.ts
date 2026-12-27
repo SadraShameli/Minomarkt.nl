@@ -38,7 +38,8 @@ export const SEARCH_LIST = 'proef_gerechten';
 const SITE = new URL(readSetting('SITE_ADDRESS')).origin;
 const HTML = 'text/html';
 const FLIGHT = 'text/x-component';
-const NOT_A_PAGE = /^\/(?:_next|account\/link\/open|admin|api|internal)(?:\/|$)/;
+const NOT_A_PAGE =
+    /^\/(?:_next|account\/link\/open|admin|api|internal)(?:\/|$)/;
 const SCRIPTS_IN_A_ROW =
     /"\]\)<\/script><script[^>]*>self\.__next_f\.push\(\[1,"/g;
 
@@ -64,8 +65,7 @@ const CONSENT_SETTINGS =
 const EARLY_SETTINGS = /"measurementId":"[^"]*","oldChoiceCookie"/;
 const MAP_SETTINGS = /(\\?")apiKey\1:\1\1,\1coordinates\1/g;
 const SEARCH_SETTINGS = /(\\?")list\1:null,\1prices\1/g;
-const REVIEW_SETTINGS =
-    /(\\?")mayLeave\1:false,\1merchantId\1:\1[^"\\]*\1/g;
+const REVIEW_SETTINGS = /(\\?")mayLeave\1:false,\1merchantId\1:\1[^"\\]*\1/g;
 
 interface SentHit {
     readonly details: unknown;
@@ -106,10 +106,7 @@ function asIfLive(text: string): string {
 
 function pageAsIfLive(html: string, address: string): string {
     const whole = html.replaceAll(SCRIPTS_IN_A_ROW, '');
-    if (
-        whole.search(CONSENT_SETTINGS) === -1 ||
-        !EARLY_SETTINGS.test(whole)
-    ) {
+    if (whole.search(CONSENT_SETTINGS) === -1 || !EARLY_SETTINGS.test(whole)) {
         throw new Error(`${address} has no settings for measuring.`);
     }
     return asIfLive(whole).replace(

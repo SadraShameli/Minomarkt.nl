@@ -11,10 +11,7 @@ import {
     cancelConfirmation,
     useConfirmation,
 } from '~/modules/staff/access/confirm';
-import type {
-    NewLogRow,
-    NewQuestion,
-} from '~/modules/staff/service';
+import type { NewLogRow, NewQuestion } from '~/modules/staff/service';
 
 const NOW = new Date('2027-01-09T12:00:00.000Z');
 

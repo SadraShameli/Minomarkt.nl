@@ -34,15 +34,12 @@ import {
 } from '~/lib/outside-copy';
 import { readProblem } from '~/lib/problem';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { readCatalogue } from '../menu/read-catalogue.ts';
 import { raiseAlertAlone } from '../messages/raise-alert.ts';
 import { buildMenu, countItems, type GoogleMenu } from './build-menu.ts';
 import { MenuFault, readMenuFault, throwMenuFault } from './menu-fault.ts';
-import {
-    type MenuFailure,
-    type MenuRun,
-    MenuRunState,
-} from './menu-run.ts';
+import { type MenuFailure, type MenuRun, MenuRunState } from './menu-run.ts';
 import { readMenuBook } from './read-menu-book.ts';
 
 const LOCATIONS =
@@ -62,9 +59,7 @@ const Location = z.object({
 });
 
 const FoodMenus = z.object({
-    menus: z
-        .array(z.object({ sourceUrl: z.string().optional() }))
-        .default([]),
+    menus: z.array(z.object({ sourceUrl: z.string().optional() })).default([]),
     name: z.string(),
 });
 
@@ -243,9 +238,7 @@ async function runSync(scope: MedusaContainer): Promise<MenuRun> {
     if (accountId === '' || locationId === '') {
         return { state: MenuRunState.Incomplete };
     }
-    const opened = await googleClient(
-        GooglePermission.BusinessProfile,
-    ).then(
+    const opened = await googleClient(GooglePermission.BusinessProfile).then(
         (client) => ({ client }),
         (error: unknown) => ({ error }),
     );

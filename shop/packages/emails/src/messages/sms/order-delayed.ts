@@ -1,13 +1,12 @@
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { greeting, simpleLetters } from '@minomarkt/emails/lib/sms-text';
+import { whilePickupStarts } from '@minomarkt/emails/lib/useful';
+import { SmsValues } from '@minomarkt/emails/lib/values';
 import { ClockTime } from '@minomarkt/shared/shapes/basics';
 import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
-
-import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
-import { greeting, simpleLetters } from '@minomarkt/emails/lib/sms-text';
-import { whilePickupStarts } from '@minomarkt/emails/lib/useful';
-import { SmsValues } from '@minomarkt/emails/lib/values';
 
 export const orderDelayedSms = defineMessage({
     kind: MessageKind.OrderDelayedSms,

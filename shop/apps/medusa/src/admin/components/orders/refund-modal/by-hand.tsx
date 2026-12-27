@@ -1,17 +1,14 @@
 import { Button, Drawer, Input, Label, Text } from '@medusajs/ui';
 import { amountText } from '@minomarkt/shared/amounts';
 import { dayOf } from '@minomarkt/shared/dates';
-import {
-    Day,
-    LONGEST_REASON,
-    Reason,
-} from '@minomarkt/shared/shapes/basics';
+import { Day, LONGEST_REASON, Reason } from '@minomarkt/shared/shapes/basics';
 import { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
+
 import { readCents } from './target.ts';
 
 interface ByHandProps {
@@ -33,12 +30,7 @@ function startAmount(
     return amountText(cents).replace(/[^\d,]/g, '');
 }
 
-export function ByHand({
-    onClose,
-    onRecorded,
-    order,
-    refundId,
-}: ByHandProps) {
+export function ByHand({ onClose, onRecorded, order, refundId }: ByHandProps) {
     const id = useId();
     const [amount, setAmount] = useState(() => startAmount(order, refundId));
     const [day, setDay] = useState(() => dayOf(new Date()));

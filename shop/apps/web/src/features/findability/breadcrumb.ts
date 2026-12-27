@@ -35,8 +35,7 @@ export type BreadcrumbPage =
           readonly above: readonly Crumb[];
           readonly current: Crumb;
           readonly kind:
-              | typeof BreadcrumbKind.Category
-              | typeof BreadcrumbKind.Page;
+              typeof BreadcrumbKind.Category | typeof BreadcrumbKind.Page;
       }
     | {
           readonly articlesPage: Crumb | null;
@@ -55,14 +54,11 @@ export type BreadcrumbPage =
       }
     | {
           readonly current: Crumb;
-          readonly kind:
-              | typeof BreadcrumbKind.Tag
-              | typeof BreadcrumbKind.Term;
+          readonly kind: typeof BreadcrumbKind.Tag | typeof BreadcrumbKind.Term;
       }
     | {
           readonly kind:
-              | typeof BreadcrumbKind.CategoryGroup
-              | typeof BreadcrumbKind.Home;
+              typeof BreadcrumbKind.CategoryGroup | typeof BreadcrumbKind.Home;
       };
 
 export interface Breadcrumb {

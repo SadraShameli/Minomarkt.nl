@@ -1,8 +1,8 @@
 import { cleanPhone } from '@minomarkt/shared/phone';
 import type { ShopStatus } from '@minomarkt/shared/shapes/pickup';
 import {
-    SocialIcon,
     type SiteSettings,
+    SocialIcon,
 } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { GeoCoordinates, ImageObject, PostalAddress } from 'schema-dts';

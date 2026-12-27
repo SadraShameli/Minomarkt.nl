@@ -13,11 +13,7 @@ import { answerInTime } from '~/lib/answer-in-time';
 
 import { accountAddress, AccountSection } from '../frame/sections';
 import { CardPart } from '../sign-in/auth-card';
-import {
-    AUTH_FORM,
-    AUTH_INTRODUCTION,
-    AUTH_LINK,
-} from '../sign-in/auth-look';
+import { AUTH_FORM, AUTH_INTRODUCTION, AUTH_LINK } from '../sign-in/auth-look';
 import { EmailInput } from '../sign-in/email-field';
 import { submitPasswordLink } from './actions';
 import { askFault, AskPasswordEntry } from './schema';

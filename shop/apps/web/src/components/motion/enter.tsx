@@ -14,8 +14,8 @@ import {
 
 import { type EntranceEffect, ENTRANCES, waitOfBeat } from './effects';
 import {
-    EntranceStart,
     enterInTurn,
+    EntranceStart,
     isBelowScreen,
     usePartInView,
     waitForOpening,
@@ -109,9 +109,7 @@ export function Enter({ beat, effect, ref, render, ...props }: EnterProps) {
 
     const rest = (element: HTMLElement): void => {
         element.dataset.entered =
-            isBelowScreen(element) || !isOpen
-                ? Entered.Waiting
-                : Entered.Shown;
+            isBelowScreen(element) || !isOpen ? Entered.Waiting : Entered.Shown;
     };
 
     const follow = (

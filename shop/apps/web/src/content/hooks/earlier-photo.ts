@@ -71,11 +71,7 @@ export const holdReplacedPhoto: CollectionBeforeOperationHook = async ({
     req,
 }) => {
     const asked = UpdateArguments.safeParse(args);
-    if (
-        operation !== 'update' ||
-        req.file === undefined ||
-        !asked.success
-    ) {
+    if (operation !== 'update' || req.file === undefined || !asked.success) {
         return;
     }
     const record = await req.payload.findByID({

@@ -27,6 +27,7 @@ import {
     askConfirmation,
     useConfirmation,
 } from '~/modules/staff/access/confirm';
+
 import { logAction } from '../access/log-action.ts';
 import { readDishVariantId, requireSubject } from './dish-variant.ts';
 import {
@@ -183,80 +184,77 @@ const planDishChange = createStep(
     },
 );
 
-export const saveDish = createWorkflow(
-    'save-dish',
-    (input: SaveDishInput) =>
-        withCatalogueLock(() => {
-            const madeId = when(
-                'new-dish',
-                { input },
-                (data) => data.input.productId === null,
-            ).then(() =>
-                makeProduct(
-                    transform({ input }, ({ input: { change } }) => ({
-                        handle: change.handle,
-                        title: change.title ?? '',
-                    })),
-                ),
-            );
-            const productId = transform(
-                { input, madeId },
-                (data): string => data.input.productId ?? data.madeId ?? '',
-            );
-            ensureDishDetails({ productId });
-            const { isPreorderWithoutStock, plan } = planDishChange({
-                input,
-                productId,
-            });
-            removeOffers(
-                planEndingOffers(
-                    transform({ input, productId }, (data) => ({
-                        priceCents: data.input.change.price_cents,
-                        productId: data.productId,
-                    })),
-                ),
-            );
-            writeDish(plan);
-            const madeIds = writeVersion(
+export const saveDish = createWorkflow('save-dish', (input: SaveDishInput) =>
+    withCatalogueLock(() => {
+        const madeId = when(
+            'new-dish',
+            { input },
+            (data) => data.input.productId === null,
+        ).then(() =>
+            makeProduct(
+                transform({ input }, ({ input: { change } }) => ({
+                    handle: change.handle,
+                    title: change.title ?? '',
+                })),
+            ),
+        );
+        const productId = transform(
+            { input, madeId },
+            (data): string => data.input.productId ?? data.madeId ?? '',
+        );
+        ensureDishDetails({ productId });
+        const { isPreorderWithoutStock, plan } = planDishChange({
+            input,
+            productId,
+        });
+        removeOffers(
+            planEndingOffers(
                 transform({ input, productId }, (data) => ({
-                    person: staffIdOf(data.input.actor),
-                    productIds: [data.productId],
+                    priceCents: data.input.change.price_cents,
+                    productId: data.productId,
+                })),
+            ),
+        );
+        writeDish(plan);
+        const madeIds = writeVersion(
+            transform({ input, productId }, (data) => ({
+                person: staffIdOf(data.input.actor),
+                productIds: [data.productId],
+            })),
+        );
+        when(
+            'dish-changed',
+            { input, plan },
+            (data) =>
+                data.input.productId === null || data.plan.fields.length > 0,
+        ).then(() => {
+            logAction(
+                transform({ input, madeIds, plan, productId }, (data) => ({
+                    action: StaffAction.CatalogueEdit,
+                    channel: data.input.channel,
+                    details: {
+                        fields: [...data.plan.fields],
+                        versionId: data.madeIds[0],
+                        work: CatalogueWork.SaveDish,
+                    },
+                    key: data.input.key,
+                    person: data.input.actor,
+                    result: ActionResult.Done,
+                    subject: data.productId,
                 })),
             );
-            when(
-                'dish-changed',
-                { input, plan },
-                (data) =>
-                    data.input.productId === null ||
-                    data.plan.fields.length > 0,
-            ).then(() => {
-                logAction(
-                    transform({ input, madeIds, plan, productId }, (data) => ({
-                        action: StaffAction.CatalogueEdit,
-                        channel: data.input.channel,
-                        details: {
-                            fields: [...data.plan.fields],
-                            versionId: data.madeIds[0],
-                            work: CatalogueWork.SaveDish,
-                        },
-                        key: data.input.key,
-                        person: data.input.actor,
-                        result: ActionResult.Done,
-                        subject: data.productId,
-                    })),
-                );
-            });
-            return new WorkflowResponse(
-                transform(
-                    { isPreorderWithoutStock, plan, productId },
-                    (data): SavedDish => ({
-                        fields: data.plan.fields,
-                        isPreorderWithoutStock: data.isPreorderWithoutStock,
-                        productId: data.productId,
-                    }),
-                ),
-            );
-        }),
+        });
+        return new WorkflowResponse(
+            transform(
+                { isPreorderWithoutStock, plan, productId },
+                (data): SavedDish => ({
+                    fields: data.plan.fields,
+                    isPreorderWithoutStock: data.isPreorderWithoutStock,
+                    productId: data.productId,
+                }),
+            ),
+        );
+    }),
 );
 
 async function readQuestion(
@@ -299,11 +297,7 @@ async function offerLines(
     scope: MedusaContainer,
     { change, productId }: SaveQuestion,
 ): Promise<string[]> {
-    const ending = await findEndingOffers(
-        scope,
-        productId,
-        change.price_cents,
-    );
+    const ending = await findEndingOffers(scope, productId, change.price_cents);
     return ending.map(
         ({ cents, list }) =>
             `De aanbieding “${list.title}” van ${amountText(cents)} stopt, want de nieuwe prijs is niet hoger.`,

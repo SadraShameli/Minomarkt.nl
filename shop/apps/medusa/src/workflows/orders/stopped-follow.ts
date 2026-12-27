@@ -11,10 +11,7 @@ import {
 import { findUnfollowedMoves } from './follow-move.ts';
 import { finishStoppedWork } from './whole-order.ts';
 
-async function find(
-    scope: MedusaContainer,
-    settled: Date,
-): Promise<string[]> {
+async function find(scope: MedusaContainer, settled: Date): Promise<string[]> {
     const [contacts, moves] = await Promise.all([
         findUnfollowedContacts(
             scope,
@@ -30,10 +27,7 @@ async function find(
     return [...new Set([...contacts, ...moves])];
 }
 
-async function finish(
-    scope: MedusaContainer,
-    orderId: string,
-): Promise<void> {
+async function finish(scope: MedusaContainer, orderId: string): Promise<void> {
     const { contacts, moves } = await readUnfollowed(scope, orderId);
     if (contacts.length + moves.length > 0) {
         await finishStoppedWork(scope).run({ input: { orderId } });

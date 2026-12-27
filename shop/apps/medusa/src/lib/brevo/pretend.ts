@@ -6,7 +6,7 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { type KeptMessage, keepMessage } from '../kept-message.ts';
+import { keepMessage, type KeptMessage } from '../kept-message.ts';
 import {
     answerOf,
     type BrevoAnswer,

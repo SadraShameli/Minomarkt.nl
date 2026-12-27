@@ -9,6 +9,7 @@ import {
     releaseAddress,
     type ReleaseAddressInput,
 } from '~/workflows/messages/release-address';
+
 import { pretendEnvironment } from './pretend-settings.ts';
 
 const { log, releaseAtLettermint } = vi.hoisted(() => ({

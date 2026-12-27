@@ -1,12 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
 import { ProductStatus } from '@medusajs/framework/utils';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { VatClass } from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-
 import { exportDishes } from '@minomarkt/medusa/src/workflows/catalogue/export-dishes';
 import {
     importDishes,
@@ -16,12 +10,18 @@ import {
     ImportResult,
     lookAtImport,
 } from '@minomarkt/medusa/src/workflows/catalogue/look-at-import';
-import { readDishList } from '@minomarkt/medusa/src/workflows/catalogue/read/read-dishes';
-import { readDishChoices } from '@minomarkt/medusa/src/workflows/catalogue/read/read-dish-choices';
 import { readLastVersionId } from '@minomarkt/medusa/src/workflows/catalogue/read-version';
+import { readDishChoices } from '@minomarkt/medusa/src/workflows/catalogue/read/read-dish-choices';
+import { readDishList } from '@minomarkt/medusa/src/workflows/catalogue/read/read-dishes';
 import { saveDish } from '@minomarkt/medusa/src/workflows/catalogue/save-dish';
 import type { DishChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
 import { readDishContent } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { VatClass } from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import {
     actOf,

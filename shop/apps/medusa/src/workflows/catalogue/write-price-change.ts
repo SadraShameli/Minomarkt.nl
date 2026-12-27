@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { PriceChange } from '~/modules/dish/models/price-change';
 import type { DishService } from '~/modules/dish/service';
+
 import { readSubjects, sendDishChanged } from './subjects.ts';
 
 const CURRENCY = 'eur';
@@ -153,10 +154,7 @@ export function inWrittenOrder(one: PriceRow, other: PriceRow): number {
     );
 }
 
-export function priceAt(
-    rows: readonly PriceRow[],
-    moment: Date,
-): Price | null {
+export function priceAt(rows: readonly PriceRow[], moment: Date): Price | null {
     const row = rows
         .filter(
             ({ valid_from, valid_to }) =>
@@ -185,14 +183,12 @@ export function findNewRows(
         valid_from: now,
         valid_to: null,
     };
-    const offerRows = offers.map(
-        ({ from, offerCents, to }): NewPriceRow => ({
-            price_cents: priceCents,
-            offer_cents: offerCents,
-            valid_from: laterOf(from, now),
-            valid_to: to,
-        }),
-    );
+    const offerRows = offers.map(({ from, offerCents, to }): NewPriceRow => ({
+        price_cents: priceCents,
+        offer_cents: offerCents,
+        valid_from: laterOf(from, now),
+        valid_to: to,
+    }));
     const all = [normalRow, ...offerRows];
     const written = (rows: readonly NewPriceRow[]): PriceRow[] =>
         rows.map((row) => ({ ...row, created_at: now }));

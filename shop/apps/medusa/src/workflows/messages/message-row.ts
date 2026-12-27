@@ -1,3 +1,4 @@
+import type { InferTypeOf } from '@medusajs/framework/types';
 import {
     CHAT_MESSAGES,
     type ChatMessage,
@@ -5,7 +6,6 @@ import {
     MESSAGES,
     type SmsMessage,
 } from '@minomarkt/emails';
-import type { InferTypeOf } from '@medusajs/framework/types';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 
 import type { Message } from '~/modules/system/models/message';

@@ -127,8 +127,7 @@ function FilterGroup({ filter, onPress, wished }: FilterGroupProps) {
 }
 
 export function FilterSheet({ count, filters }: FilterSheetProps) {
-    const { choose, isFilterOpen, setFilterOpen, wished } =
-        useCatalogueWish();
+    const { choose, isFilterOpen, setFilterOpen, wished } = useCatalogueWish();
     const { isWaiting, problem } = useList();
     const title = useRef<HTMLHeadingElement>(null);
     const hasChanged = useRef(false);

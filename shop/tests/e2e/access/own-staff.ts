@@ -5,8 +5,8 @@ import type { APIRequestContext, APIResponse, Page } from '@playwright/test';
 import { generateSync } from 'otplib';
 import { z } from 'zod';
 
-import { expect } from '../fixtures/shop.ts';
 import { readSetting } from '../fixtures/settings.ts';
+import { expect } from '../fixtures/shop.ts';
 
 const CODE_TIME = 30_000;
 const SPARE_TIME = 1_000;
@@ -75,7 +75,9 @@ export async function makePerson(
         dashboard('/auth/user/emailpass/register'),
         {
             data: { email, password },
-            headers: { 'x-forwarded-for': `2001:db8:${key.slice(0, 4)}:${key.slice(4, 8)}::1` },
+            headers: {
+                'x-forwarded-for': `2001:db8:${key.slice(0, 4)}:${key.slice(4, 8)}::1`,
+            },
         },
     );
     await jsonOf(registered, Token);
@@ -110,10 +112,10 @@ export async function signInByCall(
         Factor,
     );
     const verified = await jsonOf(
-        await request.post(
-            dashboard(`/auth/mfa/factors/${factor.id}/verify`),
-            { data: { code: generateSync({ secret }) }, headers },
-        ),
+        await request.post(dashboard(`/auth/mfa/factors/${factor.id}/verify`), {
+            data: { code: generateSync({ secret }) },
+            headers,
+        }),
         Token,
     );
     const session = await request.post(dashboard('/auth/session'), {

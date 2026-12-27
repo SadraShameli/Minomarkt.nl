@@ -4,8 +4,10 @@ import { Icon, type IconName } from '~/components/icons';
 import { Button } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
-interface RoundButtonProps
-    extends Omit<ComponentProps<typeof Button>, 'children' | 'className'> {
+interface RoundButtonProps extends Omit<
+    ComponentProps<typeof Button>,
+    'children' | 'className'
+> {
     readonly className?: string;
     readonly icon: IconName;
     readonly label: string;

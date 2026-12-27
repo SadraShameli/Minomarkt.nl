@@ -20,7 +20,10 @@ export function guardFolders({
         },
         hooks: {
             ...collection.hooks,
-            beforeDelete: [onlyEmpty, ...(collection.hooks?.beforeDelete ?? [])],
+            beforeDelete: [
+                onlyEmpty,
+                ...(collection.hooks?.beforeDelete ?? []),
+            ],
             beforeValidate: [
                 notBelowItself,
                 ...(collection.hooks?.beforeValidate ?? []),

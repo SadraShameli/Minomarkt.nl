@@ -1,10 +1,7 @@
 import * as z from 'zod';
 
 import { ShopMap } from '~/components/map/shop-map';
-import {
-    ContactDetails,
-    ContactPart,
-} from '~/components/page/contact-details';
+import { ContactDetails, ContactPart } from '~/components/page/contact-details';
 import { OpeningHours } from '~/components/page/opening-hours';
 import { readSettings } from '~/server/shop';
 import { TextValue, Words } from '~/views/parts/block-values';

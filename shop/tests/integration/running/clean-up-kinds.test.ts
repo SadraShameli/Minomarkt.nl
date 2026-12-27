@@ -1,10 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
-import { addDays, dayOf } from '@minomarkt/shared/dates';
-import { ReportFileState } from '@minomarkt/shared/values/staff-actions';
-import { addHours, subDays, subHours, subYears } from 'date-fns';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
+import { forgetVisitorNumber } from '@minomarkt/medusa/src/workflows/measuring/refuse-measuring';
 import { removeLooseAddresses } from '@minomarkt/medusa/src/workflows/running/clean-up/addresses';
 import { removeOldCarts } from '@minomarkt/medusa/src/workflows/running/clean-up/carts';
 import {
@@ -34,7 +30,11 @@ import {
     removeReportFiles,
     removeSearchWords,
 } from '@minomarkt/medusa/src/workflows/running/clean-up/technical';
-import { forgetVisitorNumber } from '@minomarkt/medusa/src/workflows/measuring/refuse-measuring';
+import { addDays, dayOf } from '@minomarkt/shared/dates';
+import { ReportFileState } from '@minomarkt/shared/values/staff-actions';
+import { addHours, subDays, subHours, subYears } from 'date-fns';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 type Values = Readonly<Record<string, unknown>>;

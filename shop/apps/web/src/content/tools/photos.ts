@@ -41,7 +41,8 @@ async function readPhotos(payload: Payload): Promise<StoredPhoto[]> {
 export async function countPhotos(payload: Payload): Promise<string[]> {
     const photos = await readPhotos(payload);
     const withoutFile = photos.filter(
-        ({ filename }) => !existsSync(join(environment.PHOTOS_FOLDER, filename)),
+        ({ filename }) =>
+            !existsSync(join(environment.PHOTOS_FOLDER, filename)),
     );
     const withoutText = photos.filter(
         ({ alternativeText, onlyDecoration }) =>

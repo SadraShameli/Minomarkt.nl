@@ -1,13 +1,20 @@
 import Image from 'next/image';
 
 import type { classicSettings } from '~/content/designs/classic';
+import type { DesignValues } from '~/features/menu-designs/design-fields';
+import {
+    ItemName,
+    PriceText,
+    SidePrice,
+} from '~/features/menu-designs/kit/items/index';
+import type { MenuCategory } from '~/features/menu-designs/menu/menu-data';
+import {
+    type MenuItem,
+    priceForSize,
+} from '~/features/menu-designs/menu/menu-item';
+import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
-import type { DesignValues } from '~/features/menu-designs/design-fields';
-import { ItemName, PriceText, SidePrice } from '~/features/menu-designs/kit/items/index';
-import type { MenuCategory } from '~/features/menu-designs/menu/menu-data';
-import { type MenuItem, priceForSize } from '~/features/menu-designs/menu/menu-item';
-import { word } from '~/features/menu-designs/words';
 import { BlockKind, type FlowBlock } from './flow';
 
 export type ClassicValues = DesignValues<typeof classicSettings>;

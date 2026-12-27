@@ -99,9 +99,7 @@ function dishDocument(
     return toDocument({
         address: `/product/${dish.address}/`,
         categories: [
-            ...dish.categoryIds.flatMap(
-                (id) => categories.get(id)?.name ?? [],
-            ),
+            ...dish.categoryIds.flatMap((id) => categories.get(id)?.name ?? []),
             ...dish.terms.map(({ name }) => name),
             ...dish.tags.map(({ name }) => name),
         ],
@@ -138,9 +136,7 @@ export function menuDocuments({
     dishes,
     packages,
 }: Menu): ListDocument[] {
-    const byId = new Map(
-        categories.map((category) => [category.id, category]),
-    );
+    const byId = new Map(categories.map((category) => [category.id, category]));
     return [
         ...dishes
             .filter(({ hiddenFromList }) => !hiddenFromList)

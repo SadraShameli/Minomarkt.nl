@@ -46,9 +46,7 @@ async function isOpenNow(scope: MedusaContainer): Promise<boolean> {
     const day = dayOf(now);
     const [hours, otherDays] = await Promise.all([
         readSettings(SettingGroup.Hours),
-        scope
-            .resolve<PickupService>(PICKUP_MODULE)
-            .listPickupDays({ day }),
+        scope.resolve<PickupService>(PICKUP_MODULE).listPickupDays({ day }),
     ]);
     const open = openHoursOf(day, { hours, otherDays });
     const time = timeOf(now);

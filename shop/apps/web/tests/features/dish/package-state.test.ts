@@ -1,6 +1,12 @@
 import type { CartPackage } from '@minomarkt/shared/shapes/cart';
 import type { LineChoice } from '@minomarkt/shared/shapes/choices';
 import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
+import {
+    sampleChoice,
+    sampleDish,
+    sampleGroup,
+    samplePackage,
+} from '@minomarkt/web/tests/sample-dish';
 import { describe, expect, it } from 'vitest';
 
 import { chosenAnswers, pressChoice } from '~/features/dish/choice-state';
@@ -19,13 +25,6 @@ import {
     startPackage,
     withStepState,
 } from '~/features/dish/package-state';
-
-import {
-    sampleChoice,
-    sampleDish,
-    sampleGroup,
-    samplePackage,
-} from '@minomarkt/web/tests/sample-dish';
 
 const SAUCE = sampleGroup(
     'sauce',
@@ -194,7 +193,9 @@ describe('changing a package', () => {
             PARTS,
             {
                 lines: [
-                    orderedLine('first', 'kapsalon', [answer('sauce', 'garlic')]),
+                    orderedLine('first', 'kapsalon', [
+                        answer('sauce', 'garlic'),
+                    ]),
                     orderedLine('second', 'pizza', [answer('size', 'gone')]),
                     orderedLine('third', 'cola'),
                 ],
@@ -242,8 +243,6 @@ describe('changing a package', () => {
         expect(chosenAt(lost, 0)).toEqual(['garlic']);
         expect(chosenAt(lost, 1)).toEqual([]);
         expect(lost.current).toBe(1);
-        expect(
-            firstFaultyStep(choose(lost, 1, 'samba'), 2, []),
-        ).toBeNull();
+        expect(firstFaultyStep(choose(lost, 1, 'samba'), 2, [])).toBeNull();
     });
 });

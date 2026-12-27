@@ -1,18 +1,16 @@
-import * as z from 'zod';
-
-import { LINK_MINUTES, validityText } from '@minomarkt/shared/link-validity';
-import {
-    MessageChannel,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
-import { LinkKind } from '@minomarkt/shared/values/people';
-
 import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
 import { TextLink } from '@minomarkt/emails/layout/blocks';
 import { LinkMail, NOT_ASKED } from '@minomarkt/emails/layout/link-mail';
 import { onSite, PRIVACY_PAGE } from '@minomarkt/emails/lib/addresses';
 import { always, untilExpired } from '@minomarkt/emails/lib/useful';
 import { LinkValues } from '@minomarkt/emails/lib/values';
+import { LINK_MINUTES, validityText } from '@minomarkt/shared/link-validity';
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
+import { LinkKind } from '@minomarkt/shared/values/people';
+import * as z from 'zod';
 
 const EXPIRY = `Deze link verloopt over ${validityText(LINK_MINUTES[LinkKind.SignIn])} en werkt eenmalig.`;
 
@@ -73,8 +71,7 @@ export const signInLinkNew = defineMessage({
             shop={shop}
             smallPrint={
                 <>
-                    {EXPIRY} Door een account aan te maken ga je akkoord met
-                    ons{' '}
+                    {EXPIRY} Door een account aan te maken ga je akkoord met ons{' '}
                     <TextLink href={onSite(PRIVACY_PAGE, shop)}>
                         privacybeleid
                     </TextLink>

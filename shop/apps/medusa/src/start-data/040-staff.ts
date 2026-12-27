@@ -1,12 +1,12 @@
 import { createUsersWorkflow } from '@medusajs/core-flows';
 import type { ExecArgs } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
-
 import {
     staff,
     type StaffKey,
     type StaffMember,
 } from '@minomarkt/infra/start-data/data/customers';
+
 import { STAFF_MODULE } from '../modules/staff';
 import type { StaffService } from '../modules/staff/service';
 import { Account, ensureSignIn, readPassword } from './sign-in';
@@ -23,9 +23,7 @@ async function ensureUser(
     container: Container,
     { email, firstName, lastName }: StaffMember,
 ): Promise<string> {
-    const [known] = await container
-        .resolve(Modules.USER)
-        .listUsers({ email });
+    const [known] = await container.resolve(Modules.USER).listUsers({ email });
     if (known) {
         return known.id;
     }

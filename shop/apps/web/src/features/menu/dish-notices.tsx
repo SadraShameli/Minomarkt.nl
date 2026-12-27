@@ -1,10 +1,7 @@
 'use client';
 
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
-import {
-    DishAvailability,
-    TermKind,
-} from '@minomarkt/shared/values/catalogue';
+import { DishAvailability, TermKind } from '@minomarkt/shared/values/catalogue';
 
 import { Icon, IconName } from '~/components/icons';
 import {

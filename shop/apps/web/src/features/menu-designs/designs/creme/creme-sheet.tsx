@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { cn } from '~/lib/utils';
-
 import { BoardFooter } from '~/features/menu-designs/kit/board-footer';
 import { HalalSeal } from '~/features/menu-designs/kit/halal-seal';
 import { Subtitle } from '~/features/menu-designs/kit/items/index';
@@ -9,6 +7,7 @@ import { DishPhoto, ShopLogo } from '~/features/menu-designs/kit/photos';
 import { Sheet } from '~/features/menu-designs/kit/sheet';
 import type { Business } from '~/features/menu-designs/menu/business';
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
+import { cn } from '~/lib/utils';
 
 export const CremeBody = {
     Columns: 'columns',
@@ -141,12 +140,7 @@ export function CremeSheet({
                         <HalalSeal className={look.seal} />
                     </div>
                 </header>
-                <div
-                    className={cn(
-                        'grid min-h-0 flex-[1_1_0%]',
-                        BODIES[body],
-                    )}
-                >
+                <div className={cn('grid min-h-0 flex-[1_1_0%]', BODIES[body])}>
                     {children}
                 </div>
             </div>

@@ -2,7 +2,7 @@ import type { Field, SanitizedConfig } from 'payload';
 import { describe, expect, it, vi } from 'vitest';
 
 import { link, LinkKind } from '~/content/fields/link';
-import { shopItems, ShopItemKind } from '~/content/fields/shop-items';
+import { ShopItemKind, shopItems } from '~/content/fields/shop-items';
 import { findMissing } from '~/content/hooks/missing-shop-items';
 import type { ShopItemNames } from '~/content/shop-item-names';
 

@@ -1,16 +1,6 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
-import type {
-    AdminOrder,
-    DetailWidgetProps,
-} from '@medusajs/framework/types';
-import {
-    Alert,
-    Button,
-    Container,
-    Heading,
-    Label,
-    Text,
-} from '@medusajs/ui';
+import type { AdminOrder, DetailWidgetProps } from '@medusajs/framework/types';
+import { Alert, Button, Container, Heading, Label, Text } from '@medusajs/ui';
 import type {
     OrderForStaff,
     OrderReceipt,
@@ -22,12 +12,13 @@ import { useTranslation } from 'react-i18next';
 
 import { mayPrint } from '~/modules/printing/job-machine';
 import type { PrintBoard } from '~/workflows/printing/read/board-shape';
+
+import { OldContent } from '../components/old-content.tsx';
 import { JobBadge } from '../components/printing/job-badge.tsx';
 import {
     JobButtons,
     usePrintWork,
 } from '../components/printing/job-buttons.tsx';
-import { OldContent } from '../components/old-content.tsx';
 import { LIVE_QUERY } from '../lib/fresh.ts';
 import { momentText } from '../lib/moment-text.ts';
 import { useOrder } from '../lib/orders/use-order.ts';
@@ -215,10 +206,7 @@ export default function OrderPrints({
             <div className="flex items-center justify-between gap-4 px-6 py-4">
                 <Heading level="h2">{t('order.title')}</Heading>
                 {isReady && order.data.receivedAt !== null && (
-                    <InvoiceDrawer
-                        onMade={readAgain}
-                        orderId={order.data.id}
-                    />
+                    <InvoiceDrawer onMade={readAgain} orderId={order.data.id} />
                 )}
             </div>
             <OldContent className="mx-6 my-4" query={board} />

@@ -1,15 +1,11 @@
 import { RefusalKind } from '@minomarkt/shared/values/people';
 
 import { LinkState } from '~/features/link-notice/link-answer';
-import type {
-    LinkText,
-    LinkTexts,
-} from '~/features/link-notice/link-notice';
+import type { LinkText, LinkTexts } from '~/features/link-notice/link-notice';
 
 import type { StopLink } from './stop-link';
 
-const STILL_SENT =
-    'Berichten over je bestellingen blijf je gewoon ontvangen.';
+const STILL_SENT = 'Berichten over je bestellingen blijf je gewoon ontvangen.';
 
 const FAILED: LinkText = {
     text: 'Deze afmeldlink werkt niet. Neem contact met ons op, dan melden we je voor je af.',

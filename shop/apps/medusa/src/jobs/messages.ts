@@ -15,35 +15,33 @@ const MINUTES_FOR_A_REPORT = 60;
 
 async function readDue(scope: MedusaContainer): Promise<string[]> {
     const now = new Date();
-    const rows = await scope
-        .resolve<SystemService>(SYSTEM_MODULE)
-        .listMessages(
-            {
-                $or: [
-                    {
-                        attempts: 0,
-                        due_at: {
-                            $lte: subMinutes(now, MINUTES_FOR_THE_EVENT),
-                        },
-                        state: MessageState.Open,
+    const rows = await scope.resolve<SystemService>(SYSTEM_MODULE).listMessages(
+        {
+            $or: [
+                {
+                    attempts: 0,
+                    due_at: {
+                        $lte: subMinutes(now, MINUTES_FOR_THE_EVENT),
                     },
-                    {
-                        attempts: { $gt: 0 },
-                        due_at: { $lte: now },
-                        state: MessageState.Open,
-                    },
-                    {
-                        lease_until: { $lte: now },
-                        state: MessageState.Sending,
-                    },
-                ],
-            },
-            {
-                order: { due_at: 'ASC' },
-                select: ['id'],
-                take: MESSAGES_PER_TURN,
-            },
-        );
+                    state: MessageState.Open,
+                },
+                {
+                    attempts: { $gt: 0 },
+                    due_at: { $lte: now },
+                    state: MessageState.Open,
+                },
+                {
+                    lease_until: { $lte: now },
+                    state: MessageState.Sending,
+                },
+            ],
+        },
+        {
+            order: { due_at: 'ASC' },
+            select: ['id'],
+            take: MESSAGES_PER_TURN,
+        },
+    );
     return rows.map(({ id }) => id);
 }
 

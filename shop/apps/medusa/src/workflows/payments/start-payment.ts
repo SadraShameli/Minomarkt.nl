@@ -26,6 +26,7 @@ import {
 } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
+
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { readStateOfNow } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
@@ -124,10 +125,7 @@ const openAttemptStep = createStep(
             readOrderMoney(container, orderId),
             readAttempts(container, orderId),
         ]);
-        if (
-            !PAYABLE_STATES.includes(record.state) ||
-            money.openCents <= 0
-        ) {
+        if (!PAYABLE_STATES.includes(record.state) || money.openCents <= 0) {
             throwProblem(
                 ProblemCode.NotPossibleNow,
                 await readStateOfNow(
@@ -195,13 +193,10 @@ export const startPayment = createWorkflow(
             return opened;
         });
         return new WorkflowResponse(
-            transform(
-                { attempt },
-                (given): StartedPayment => ({
-                    attemptId: given.attempt.attemptId,
-                    payAddress: given.attempt.payAddress,
-                }),
-            ),
+            transform({ attempt }, (given): StartedPayment => ({
+                attemptId: given.attempt.attemptId,
+                payAddress: given.attempt.payAddress,
+            })),
         );
     },
 );

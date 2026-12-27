@@ -21,7 +21,10 @@ import { quotes } from '~/content/collections/quotes';
 import { topics } from '~/content/collections/topics';
 import { unknownAddresses } from '~/content/collections/unknown-addresses';
 import { users } from '~/content/collections/users';
-import { FOLDER_SETTINGS, nameFoldersInDutch } from '~/content/folders/settings';
+import {
+    FOLDER_SETTINGS,
+    nameFoldersInDutch,
+} from '~/content/folders/settings';
 import { unknownErrorInDutch } from '~/content/hooks/unknown-error';
 import { globals, plugins } from '~/content/lists/made';
 import { CONTENT_CONNECTIONS } from '~/database-pool';

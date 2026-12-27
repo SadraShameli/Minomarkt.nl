@@ -74,9 +74,7 @@ const FOUND = [{ name: 'message', value: 'msg_1' }];
 function sentKeys(): (string | null)[] {
     return answer.mock.calls
         .filter(([url]) => url.pathname.endsWith('/send'))
-        .map(([, { headers }]) =>
-            new Headers(headers).get('idempotency-key'),
-        );
+        .map(([, { headers }]) => new Headers(headers).get('idempotency-key'));
 }
 
 async function faultOf(work: Promise<unknown>) {
@@ -179,9 +177,9 @@ describe('sending', () => {
 
     it('stops at a mail without a reply address', async () => {
         const { replyTo: _, ...content } = MAIL.content;
-        await expect(
-            service.send({ ...MAIL, content }),
-        ).rejects.toThrow('replyTo');
+        await expect(service.send({ ...MAIL, content })).rejects.toThrow(
+            'replyTo',
+        );
         expect(answer).not.toHaveBeenCalled();
     });
 });
@@ -208,17 +206,14 @@ describe('an answer of Lettermint', () => {
         [429, {}, { 'retry-after': '40' }, 'too_many', 40],
         [500, {}, {}, 'no_answer', null],
         [503, {}, { 'retry-after': '90' }, 'no_answer', 90],
-    ])(
-        '%i %j is named',
-        async (status, body, headers, name, waitSeconds) => {
-            answer.mockResolvedValue(json(status, body, headers));
-            expect(await faultOf(service.send(MAIL))).toMatchObject({
-                name,
-                status,
-                waitSeconds,
-            });
-        },
-    );
+    ])('%i %j is named', async (status, body, headers, name, waitSeconds) => {
+        answer.mockResolvedValue(json(status, body, headers));
+        expect(await faultOf(service.send(MAIL))).toMatchObject({
+            name,
+            status,
+            waitSeconds,
+        });
+    });
 
     it.each([
         ['no connection', async () => Promise.reject(new Error(RECEIVER))],

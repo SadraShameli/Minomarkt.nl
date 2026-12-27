@@ -18,6 +18,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { throwProblem } from '~/lib/problem';
 import { readSettings } from '~/modules/system/settings/read';
+
 import {
     type CartChange,
     type CartContact,
@@ -136,9 +137,7 @@ const planDetailsStep = createStep(
 export const setDetails = createWorkflow(
     'set-details',
     (input: WorkflowData<SetDetailsInput>) => {
-        const cartId = changeCartOnce(input, () =>
-            planDetailsStep(input),
-        );
+        const cartId = changeCartOnce(input, () => planDetailsStep(input));
         return new WorkflowResponse({ cartId });
     },
 );

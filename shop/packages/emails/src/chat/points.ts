@@ -13,7 +13,9 @@ export const pointsFailed = defineAlert(AlertKind.PointsFailed, {
         ],
         paragraphs: [
             `${
-                'number' in values ? `Bestelling #${values.number}` : 'Een klant'
+                'number' in values
+                    ? `Bestelling #${values.number}`
+                    : 'Een klant'
             }: ‘${POINTS_BOOKING_NAMES[values.booking]}’ is niet gelukt.`,
             'Controleer het puntensaldo van de klant en corrigeer het zo nodig.',
         ],

@@ -91,9 +91,7 @@ export function daysToOffer(
     if (onlyDay !== null) {
         return onlyDay < today ? [] : [onlyDay];
     }
-    return Array.from({ length: daysAhead }, (_, days) =>
-        addDays(today, days),
-    );
+    return Array.from({ length: daysAhead }, (_, days) => addDays(today, days));
 }
 
 export function openHoursOf(

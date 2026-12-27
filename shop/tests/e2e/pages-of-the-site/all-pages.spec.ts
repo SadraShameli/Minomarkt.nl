@@ -178,17 +178,19 @@ test('every link inside the shop works', async ({ page, request }) => {
         for (const link of links) {
             found.set(link, found.get(link) ?? address);
         }
-        const lost = await page.locator('a[href^="#"]').evaluateAll((parts) =>
-            parts
-                .map((part) => part.getAttribute('href') ?? '')
-                .filter(
-                    (href) =>
-                        href.length > 1 &&
-                        document.getElementById(
-                            decodeURIComponent(href.slice(1)),
-                        ) === null,
-                ),
-        );
+        const lost = await page
+            .locator('a[href^="#"]')
+            .evaluateAll((parts) =>
+                parts
+                    .map((part) => part.getAttribute('href') ?? '')
+                    .filter(
+                        (href) =>
+                            href.length > 1 &&
+                            document.getElementById(
+                                decodeURIComponent(href.slice(1)),
+                            ) === null,
+                    ),
+            );
         expect(lost, `places on ${address}`).toEqual([]);
     }
     const broken: string[] = [];

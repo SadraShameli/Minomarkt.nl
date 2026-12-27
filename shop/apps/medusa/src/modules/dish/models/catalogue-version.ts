@@ -11,6 +11,4 @@ export const CatalogueVersion = model
         person: model.text().nullable(),
         saved_at: model.dateTime(),
     })
-    .indexes([
-        { on: ['product_id', 'saved_at'] },
-    ]);
+    .indexes([{ on: ['product_id', 'saved_at'] }]);

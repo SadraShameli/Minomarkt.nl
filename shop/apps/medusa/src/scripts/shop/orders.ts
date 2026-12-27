@@ -13,6 +13,7 @@ import {
     BoardShown,
     readBoard,
 } from '~/workflows/staff-orders/read/board';
+
 import {
     actorFrom,
     type CommandContext,
@@ -45,7 +46,8 @@ function rowOf({
         naam: name || null,
         telefoon: phone || null,
         totaal: amountText(totalCents),
-        'nog te betalen': toCollectCents > 0 ? amountText(toCollectCents) : null,
+        'nog te betalen':
+            toCollectCents > 0 ? amountText(toCollectCents) : null,
     };
 }
 

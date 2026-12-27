@@ -4,6 +4,7 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { refreshSite } from '~/workflows/system/refresh-site';
+
 import {
     actorFrom,
     defineCommand,

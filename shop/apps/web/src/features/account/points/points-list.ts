@@ -34,10 +34,7 @@ export function lastPage(total: OwnPoints['total']): number {
     return Math.max(1, Math.ceil(total / ENTRIES_PER_PAGE));
 }
 
-export function pointsListAddress({
-    kind,
-    page,
-}: PointsQuestion): string {
+export function pointsListAddress({ kind, page }: PointsQuestion): string {
     const value = KINDS.find((entry) => entry.kind === kind)?.value ?? '';
     const parameters = new URLSearchParams([
         ...(value === '' ? [] : [[PointsParameter.Kind, value]]),

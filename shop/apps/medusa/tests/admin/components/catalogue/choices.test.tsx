@@ -9,6 +9,7 @@ import {
     toChosenPhoto,
 } from '~/admin/components/catalogue/photo-choice';
 import { TermChoice } from '~/admin/components/catalogue/term-choice';
+
 import { showWithShop } from '../coupons/show.tsx';
 
 interface ComboboxDouble {

@@ -7,6 +7,7 @@ import {
     toValues,
 } from '~/admin/components/catalogue/choice-group-values';
 import { ChoiceGroupInput } from '~/workflows/catalogue/schemas';
+
 import { group } from './invent-group.ts';
 
 describe('what the form of a choice group sends', () => {

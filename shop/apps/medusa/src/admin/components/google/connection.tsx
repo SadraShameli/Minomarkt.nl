@@ -21,6 +21,7 @@ import {
     GoogleConnectionState,
     PermissionState,
 } from '~/lib/google/permissions';
+
 import { askShop } from '../access/ask-shop.ts';
 
 const CONNECT = '/admin/shop/google/connect';
@@ -44,11 +45,7 @@ function hasState(
     return PERMISSIONS.some((name) => permissions[name] === state);
 }
 
-function Help({
-    connection,
-}: {
-    readonly connection: GoogleConnectionState;
-}) {
+function Help({ connection }: { readonly connection: GoogleConnectionState }) {
     const { t } = useTranslation('google');
     const missing = PERMISSIONS.filter(
         (name) => connection.permissions[name] === PermissionState.Missing,

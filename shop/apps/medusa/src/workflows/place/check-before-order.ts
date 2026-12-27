@@ -28,6 +28,7 @@ import { throwProblem } from '~/lib/problem';
 import { orderPassWorks } from '~/modules/system/order-pass';
 import { comingOpening } from '~/modules/system/settings/coming-opening';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { calculateCart } from '../cart/apply-amounts.ts';
 import { requireLinesToOrder } from '../cart/check-line.ts';
 import { readCart } from '../cart/read-cart.ts';
@@ -106,29 +107,27 @@ async function readStoredCart(
     scope: MedusaContainer,
     cartId: string,
 ): Promise<StoredCart> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'cart',
-                fields: [
-                    'email',
-                    'shipping_address.first_name',
-                    'shipping_address.last_name',
-                    'shipping_address.phone',
-                    'items.id',
-                    'items.title',
-                    'items.quantity',
-                    'items.unit_price',
-                    'items.metadata',
-                    'items.adjustments.amount',
-                    'items.adjustments.code',
-                    'items.adjustments.description',
-                ],
-                filters: { id: cartId },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'cart',
+            fields: [
+                'email',
+                'shipping_address.first_name',
+                'shipping_address.last_name',
+                'shipping_address.phone',
+                'items.id',
+                'items.title',
+                'items.quantity',
+                'items.unit_price',
+                'items.metadata',
+                'items.adjustments.amount',
+                'items.adjustments.code',
+                'items.adjustments.description',
+            ],
+            filters: { id: cartId },
+        },
+        { throwIfKeyNotFound: true },
+    );
     return StoredCart.parse(data[0]);
 }
 
@@ -279,7 +278,9 @@ export function requireDetails({
         },
     );
     if (first !== undefined) {
-        throwProblem(ProblemCode.DetailsMissing, { fields: [first, ...others] });
+        throwProblem(ProblemCode.DetailsMissing, {
+            fields: [first, ...others],
+        });
     }
     if (error) {
         throwProblem(ProblemCode.InvalidEmail, {});
@@ -365,7 +366,8 @@ async function requireSameTotal(
     }
     return {
         actor: input.actor,
-        channel: input.channel === Channel.Dashboard ? input.channel : Channel.Site,
+        channel:
+            input.channel === Channel.Dashboard ? input.channel : Channel.Site,
         way,
         paysOnline: way === WayToPay.Online && totalCents > 0,
         origin: input.origin,
@@ -383,9 +385,7 @@ async function requireSameTotal(
                 choices: row.choices,
                 amounts: line,
                 depositInPriceCents:
-                    depositMode === DepositMode.Included
-                        ? row.depositCents
-                        : 0,
+                    depositMode === DepositMode.Included ? row.depositCents : 0,
             };
         }),
     };

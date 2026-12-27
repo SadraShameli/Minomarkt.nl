@@ -84,9 +84,7 @@ function Member({
                     <Progress
                         aria-label="Voortgang naar je Mino Punten-korting"
                         className="mt-space-12 mb-2"
-                        getAriaValueText={() =>
-                            `${balance} van ${goal} punten`
-                        }
+                        getAriaValueText={() => `${balance} van ${goal} punten`}
                         max={goal}
                         value={Math.max(0, balance)}
                     />

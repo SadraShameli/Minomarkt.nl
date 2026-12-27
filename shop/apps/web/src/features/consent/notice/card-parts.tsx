@@ -1,9 +1,8 @@
 'use client';
 
-import type { ReactNode } from 'react';
-
 import { ConsentKind } from '@minomarkt/shared/values/people';
 import { motion, type MotionValue, useTransform } from 'motion/react';
+import type { ReactNode } from 'react';
 
 import { Basket } from '~/components/drawings/basket';
 import { Cookie } from '~/components/drawings/cookie';
@@ -81,7 +80,10 @@ export function Sheet({
                 transition={openingOf(order)}
             >
                 <div
-                    className={cn('absolute inset-0 bg-primary-400', sheet.look)}
+                    className={cn(
+                        'absolute inset-0 bg-primary-400',
+                        sheet.look,
+                    )}
                 />
             </motion.div>
         </motion.div>
@@ -96,7 +98,13 @@ type WordsProps = {
     readonly label: string;
 };
 
-export function Words({ children, hold, isCurrent, isPassed, label }: WordsProps) {
+export function Words({
+    children,
+    hold,
+    isCurrent,
+    isPassed,
+    label,
+}: WordsProps) {
     return (
         <motion.div
             animate={{

@@ -1,24 +1,17 @@
 import { randomUUID } from 'node:crypto';
 
 import { asValue } from '@medusajs/framework/awilix';
-import {
-    createMedusaContainer,
-    Modules,
-} from '@medusajs/framework/utils';
+import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    refreshSearch,
-    statusOf,
-} from '~/workflows/search/refresh-search';
+import { refreshSearch, statusOf } from '~/workflows/search/refresh-search';
 
 const { raised } = vi.hoisted(() => ({ raised: vi.fn() }));
 
 vi.mock('~/workflows/messages/raise-alert', async () => {
-    const { createStep, StepResponse } = await import(
-        '@medusajs/framework/workflows-sdk'
-    );
+    const { createStep, StepResponse } =
+        await import('@medusajs/framework/workflows-sdk');
     const step = createStep(
         'raise-alert',
         async (input: Record<string, unknown>) => {

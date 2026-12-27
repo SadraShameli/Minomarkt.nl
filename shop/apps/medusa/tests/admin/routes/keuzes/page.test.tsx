@@ -1,11 +1,11 @@
+import { group } from '@minomarkt/medusa/tests/admin/components/catalogue/invent-group';
+import { showWithShop } from '@minomarkt/medusa/tests/admin/components/coupons/show';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { Route, Routes, useNavigate } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ChoiceGroupPage from '~/admin/routes/keuzes/[id]/page';
 import ChoiceGroupsPage from '~/admin/routes/keuzes/page';
-import { group } from '@minomarkt/medusa/tests/admin/components/catalogue/invent-group';
-import { showWithShop } from '@minomarkt/medusa/tests/admin/components/coupons/show';
 
 const { prompt, warning } = vi.hoisted(() => ({
     prompt: vi.fn(),
@@ -66,7 +66,9 @@ function show(role: 'owner' | 'staff' = 'owner') {
 
 async function openGroup(): Promise<void> {
     show();
-    fireEvent.click(await screen.findByRole('link', { name: group.staff_name }));
+    fireEvent.click(
+        await screen.findByRole('link', { name: group.staff_name }),
+    );
     await screen.findByRole('link', { name: 'Verzonnen pizza' });
 }
 

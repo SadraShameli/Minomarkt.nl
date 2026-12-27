@@ -40,7 +40,13 @@ const DISHES: readonly PackedDish[] = [
         name: 'Kapsalon',
         photo: null,
     },
-    { address: 'cola', choiceGroups: [], id: 'cola', name: 'Cola', photo: null },
+    {
+        address: 'cola',
+        choiceGroups: [],
+        id: 'cola',
+        name: 'Cola',
+        photo: null,
+    },
 ];
 
 const OFFERED: Package = {

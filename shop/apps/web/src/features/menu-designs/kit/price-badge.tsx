@@ -11,8 +11,7 @@ interface PriceBadgeProps {
 }
 
 function labelOf(item: MenuItem, hasName: boolean): string {
-    const isLowest =
-        sizesOf(item).length > 1 || dearerSides(item).length > 0;
+    const isLowest = sizesOf(item).length > 1 || dearerSides(item).length > 0;
     const label = [
         hasName ? item.title : '',
         isLowest ? word('price_from') : '',

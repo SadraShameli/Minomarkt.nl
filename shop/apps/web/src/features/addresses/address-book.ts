@@ -42,9 +42,7 @@ export function keepAddressBook(
 
     async function take(): Promise<void> {
         try {
-            const stored = StoredAddressBook.parse(
-                await ask(book === null),
-            );
+            const stored = StoredAddressBook.parse(await ask(book === null));
             book = {
                 live: new Set(stored.live),
                 oldNumbers: new Map(stored.oldNumbers),

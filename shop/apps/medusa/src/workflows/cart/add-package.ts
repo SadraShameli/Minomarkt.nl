@@ -8,6 +8,7 @@ import {
 import type { AddPackageInput } from '@minomarkt/shared/shapes/cart';
 
 import { takeTurns } from '~/lib/do-each';
+
 import {
     addingLines,
     changeCartOnce,
@@ -52,9 +53,7 @@ const planAddedPackage = createStep(
 export const addPackage = createWorkflow(
     'add-package',
     (input: WorkflowData<AddPackageInput>) => {
-        const packageKey = changeCartOnce(input, () =>
-            planAddedPackage(input),
-        );
+        const packageKey = changeCartOnce(input, () => planAddedPackage(input));
         return new WorkflowResponse({ packageKey });
     },
 );

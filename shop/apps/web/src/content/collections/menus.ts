@@ -78,15 +78,17 @@ const ITEM_ROW = {
 
 export const menus: CollectionConfig = {
     access: CONTENT_ACCESS,
-    admin: { defaultColumns: ['title', '_status', 'updatedAt'], useAsTitle: 'title' },
+    admin: {
+        defaultColumns: ['title', '_status', 'updatedAt'],
+        useAsTitle: 'title',
+    },
     disableDuplicate: true,
     fields: [
         {
             admin: { hidden: true },
             hooks: {
                 beforeChange: [
-                    ({ data }) =>
-                        MENU_NAMES[data?.place as MenuPlace] ?? null,
+                    ({ data }) => MENU_NAMES[data?.place as MenuPlace] ?? null,
                 ],
             },
             label: 'Menu',
@@ -122,9 +124,7 @@ export const menus: CollectionConfig = {
                     req,
                     where: {
                         place: { equals: place },
-                        ...(id === undefined
-                            ? {}
-                            : { id: { not_equals: id } }),
+                        ...(id === undefined ? {} : { id: { not_equals: id } }),
                     },
                 });
                 return (

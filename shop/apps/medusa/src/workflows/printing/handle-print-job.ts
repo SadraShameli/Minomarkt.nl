@@ -42,6 +42,7 @@ import {
 import { actorOf } from '~/modules/staff/access/log';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
+
 import { logAction } from '../access/log-action.ts';
 import { refusePrint } from '../documents/receipt-source.ts';
 import { orRefuse } from '../orders/staff-step.ts';

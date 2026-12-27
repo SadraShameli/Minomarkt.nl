@@ -8,10 +8,7 @@ import {
 import { settleDifference } from './settle-difference.ts';
 import { finishStoppedWork } from './whole-order.ts';
 
-async function finish(
-    scope: MedusaContainer,
-    orderId: string,
-): Promise<void> {
+async function finish(scope: MedusaContainer, orderId: string): Promise<void> {
     if ((await readStoppedChanges(scope, orderId)).length === 0) {
         return;
     }

@@ -1,11 +1,8 @@
+import { ledger, PATH_ORDER } from '@minomarkt/money/tests/orders';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { AmountRowKind } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-    ledger,
-    PATH_ORDER,
-} from '@minomarkt/money/tests/orders';
 import { PaymentDecision } from '~/workflows/payments/decide-payment';
 import { alertsOfSettle } from '~/workflows/payments/settle-payment';
 import { rowsToSellAgain } from '~/workflows/place/sell-again';
@@ -45,9 +42,9 @@ describe('alertsOfSettle', () => {
     });
 
     it('tells staff not to collect cash any more (10)', () => {
-        expect(
-            alertsOfSettle(INPUT, { ...PLAN, hadCash: true })[0]?.kind,
-        ).toBe(AlertKind.PaidOnlineAfterAll);
+        expect(alertsOfSettle(INPUT, { ...PLAN, hadCash: true })[0]?.kind).toBe(
+            AlertKind.PaidOnlineAfterAll,
+        );
         expect(alertsOfSettle(INPUT, PLAN)).toEqual([]);
         expect(
             alertsOfSettle(INPUT, { ...PLAN, hadCash: true, isBooked: false }),

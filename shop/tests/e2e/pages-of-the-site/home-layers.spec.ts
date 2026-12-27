@@ -11,8 +11,9 @@ function layersOf(page: Page): Locator {
 
 async function focusedLayer(page: Page): Promise<number> {
     return page.evaluate(() =>
-        [...document.querySelectorAll('[data-layer], [data-site-footer]')]
-            .findIndex((layer) => layer.contains(document.activeElement)),
+        [
+            ...document.querySelectorAll('[data-layer], [data-site-footer]'),
+        ].findIndex((layer) => layer.contains(document.activeElement)),
     );
 }
 
@@ -59,9 +60,8 @@ test('the link to the shop shows the shop', async ({ page }) => {
         .poll(() =>
             hours.evaluate(
                 (table) =>
-                    table
-                        .closest('[data-layer-panel]')
-                        ?.getBoundingClientRect().top,
+                    table.closest('[data-layer-panel]')?.getBoundingClientRect()
+                        .top,
             ),
         )
         .toBeCloseTo(0, 0);
@@ -92,7 +92,11 @@ test.describe('with reduced motion', () => {
             layers.map((layer) => {
                 const { bottom, top } = layer.getBoundingClientRect();
 
-                return { bottom, opacity: getComputedStyle(layer).opacity, top };
+                return {
+                    bottom,
+                    opacity: getComputedStyle(layer).opacity,
+                    top,
+                };
             }),
         );
         expect(places.length).toBeGreaterThan(1);

@@ -46,9 +46,7 @@
     .typeset-legal {
         --typeset-size: 16px;
         --typeset-flow: 12px;
-        --typeset-h2-size: calc(
-            clamp(28px, 2.7vw, 40px) * var(--title-scale)
-        );
+        --typeset-h2-size: calc(clamp(28px, 2.7vw, 40px) * var(--title-scale));
         --typeset-h2-leading: 1.05;
         --typeset-h2-tracking: -0.02em;
         --typeset-h3-size: 18px;
@@ -95,11 +93,7 @@
                 .not-typeset,
                 [data-not-typeset],
                 .typeset-site [data-slot],
-                :is(
-                        .not-typeset,
-                        [data-not-typeset],
-                        .typeset-site [data-slot]
-                    )
+                :is(.not-typeset, [data-not-typeset], .typeset-site [data-slot])
                     *:not(
                         :is(
                                 .not-typeset,
@@ -111,9 +105,7 @@
                     )
             )
         ) {
-        &:where(
-            p, ul, ol, dl, details, pre, h4, h5, h6, .typeset-scroll
-        ) {
+        &:where(p, ul, ol, dl, details, pre, h4, h5, h6, .typeset-scroll) {
             margin-block: var(--typeset-flow) 0;
         }
 
@@ -393,8 +385,7 @@
         }
     }
 
-    .typeset-site:not(.typeset-legal, .typeset-answer)
-        > :where(p:first-child) {
+    .typeset-site:not(.typeset-legal, .typeset-answer) > :where(p:first-child) {
         font-size: 20px;
         font-weight: 700;
         letter-spacing: -0.015em;

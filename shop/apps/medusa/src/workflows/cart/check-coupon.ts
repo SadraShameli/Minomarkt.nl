@@ -30,6 +30,7 @@ import type {
 } from '~/modules/coupons/service';
 import { paidBefore } from '~/modules/orders/paid-before';
 import { decryptText } from '~/modules/system/settings/cipher';
+
 import type { CartRow, ShopCart } from './read-cart.ts';
 
 export const SHOP_COUPONS = 'shop_coupons';
@@ -205,9 +206,7 @@ export async function codeThatStandsAlone(
         return null;
     }
     const coupons = await readCoupons(scope, codes);
-    return (
-        codes.find((code) => coupons.get(code)?.rule.stands_alone) ?? null
-    );
+    return codes.find((code) => coupons.get(code)?.rule.stands_alone) ?? null;
 }
 
 function isNamed(
@@ -249,10 +248,7 @@ function countingLines(
     );
 }
 
-function hasEachList(
-    { rule }: Coupon,
-    lines: readonly CouponLine[],
-): boolean {
+function hasEachList({ rule }: Coupon, lines: readonly CouponLine[]): boolean {
     const { only_categories: categories, only_dishes: dishes } = rule;
     return (
         (dishes.length === 0 ||
@@ -535,8 +531,7 @@ export async function checkCoupons(
         });
         const checked: CheckedCoupon = {
             code,
-            discount:
-                problem === null ? discountOf(coupon, cart.lines) : null,
+            discount: problem === null ? discountOf(coupon, cart.lines) : null,
             problem,
             promotionId: coupon.promotionId,
         };

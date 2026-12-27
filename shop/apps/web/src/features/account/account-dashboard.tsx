@@ -3,11 +3,7 @@ import 'server-only';
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import { redirect } from 'next/navigation';
 
-import {
-    askedPlace,
-    RETURN_PARAMETER,
-    returnAddress,
-} from './frame/sections';
+import { askedPlace, RETURN_PARAMETER, returnAddress } from './frame/sections';
 import { type KnownCustomer, SignedIn } from './frame/signed-in';
 import { Overview } from './overview/overview';
 import { startOwnLists } from './server/own-lists';

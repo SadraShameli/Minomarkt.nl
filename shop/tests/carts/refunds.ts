@@ -6,7 +6,7 @@ import {
     VatDay,
 } from '@minomarkt/shared/values/order';
 
-import { DishKey, ExampleKind, PackageKey, exampleOrders } from './schema.ts';
+import { DishKey, ExampleKind, exampleOrders, PackageKey } from './schema.ts';
 
 export const orderExamples = exampleOrders([
     {
@@ -330,10 +330,7 @@ export const orderExamples = exampleOrders([
         proves: 'Coupon stays below the minimum; difference paid back',
         onlyNew: true,
         order: 48,
-        items: [
-            { dish: DishKey.Soup, pieces: 2 },
-            { dish: DishKey.Fries },
-        ],
+        items: [{ dish: DishKey.Soup, pieces: 2 }, { dish: DishKey.Fries }],
         steps: [
             'Soup: 550 x 2 = 1100',
             'Fries: 333',

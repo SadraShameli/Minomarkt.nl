@@ -2,6 +2,20 @@ import { randomUUID } from 'node:crypto';
 
 import type { SubscriberArgs } from '@medusajs/framework';
 import { Modules, ProductStatus } from '@medusajs/framework/utils';
+import { watchDishes } from '@minomarkt/medusa/src/jobs/offers';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import listener from '@minomarkt/medusa/src/subscribers/catalogue/dish-alerts';
+import { checkDishes } from '@minomarkt/medusa/src/workflows/catalogue/check-dish';
+import { readDishVariantId } from '@minomarkt/medusa/src/workflows/catalogue/dish-variant';
+import { readLastVersionId } from '@minomarkt/medusa/src/workflows/catalogue/read-version';
+import { saveDish } from '@minomarkt/medusa/src/workflows/catalogue/save-dish';
+import { savePackage } from '@minomarkt/medusa/src/workflows/catalogue/save-package';
+import type { DishChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
+import {
+    readDishStock,
+    setDishStock,
+} from '@minomarkt/medusa/src/workflows/catalogue/set-dish-stock';
 import { ShopEvent } from '@minomarkt/shared/events';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import {
@@ -12,20 +26,6 @@ import { VatClass } from '@minomarkt/shared/values/order';
 import { addDays } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { watchDishes } from '@minomarkt/medusa/src/jobs/offers';
-import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
-import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
-import listener from '@minomarkt/medusa/src/subscribers/catalogue/dish-alerts';
-import { checkDishes } from '@minomarkt/medusa/src/workflows/catalogue/check-dish';
-import { readLastVersionId } from '@minomarkt/medusa/src/workflows/catalogue/read-version';
-import { saveDish } from '@minomarkt/medusa/src/workflows/catalogue/save-dish';
-import { savePackage } from '@minomarkt/medusa/src/workflows/catalogue/save-package';
-import type { DishChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
-import { readDishVariantId } from '@minomarkt/medusa/src/workflows/catalogue/dish-variant';
-import {
-    readDishStock,
-    setDishStock,
-} from '@minomarkt/medusa/src/workflows/catalogue/set-dish-stock';
 import { type StartedShop, startShop } from '../start.ts';
 import { actOf, dishesOf, makeCategory, makeOwner } from './catalogue.ts';
 

@@ -1,9 +1,8 @@
 import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { joinCart } from '~/features/cart/server/join-cart';
-
-import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 
 const { cookie, shop } = vi.hoisted(() => ({
     cookie: {

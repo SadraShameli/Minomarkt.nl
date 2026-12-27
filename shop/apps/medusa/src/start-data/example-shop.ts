@@ -1,37 +1,28 @@
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
+import { choiceGroups } from '@minomarkt/infra/start-data/data/choices';
+import { staff } from '@minomarkt/infra/start-data/data/customers';
+import { dishes, type DishKey } from '@minomarkt/infra/start-data/data/dishes';
+import type { Moment } from '@minomarkt/infra/start-data/data/moment';
+import { type PhotoKey, photos } from '@minomarkt/infra/start-data/data/photos';
+import { type TermKey, terms } from '@minomarkt/infra/start-data/data/terms';
 import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { NamedPhoto } from '@minomarkt/shared/shapes/photos';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
-import { choiceGroups } from '@minomarkt/infra/start-data/data/choices';
-import { staff } from '@minomarkt/infra/start-data/data/customers';
-import {
-    type DishKey,
-    dishes,
-} from '@minomarkt/infra/start-data/data/dishes';
-import type { Moment } from '@minomarkt/infra/start-data/data/moment';
-import {
-    photos,
-    type PhotoKey,
-} from '@minomarkt/infra/start-data/data/photos';
-import {
-    type TermKey,
-    terms,
-} from '@minomarkt/infra/start-data/data/terms';
 import { CHOICES_MODULE } from '../modules/choices';
 import type { ChoicesService } from '../modules/choices/service';
 import { DISH_MODULE } from '../modules/dish';
 import type { DishService } from '../modules/dish/service';
 import { STAFF_MODULE } from '../modules/staff';
-import { findMember, toStaffPerson } from '../modules/staff/access/staff-person';
+import {
+    findMember,
+    toStaffPerson,
+} from '../modules/staff/access/staff-person';
 import type { StaffService } from '../modules/staff/service';
 import type { CatalogueAct } from '../workflows/catalogue/staff-work';
 import { askPhotos } from '../workflows/content/ask-photos';
@@ -81,10 +72,12 @@ export async function readOwner(
 export async function readDishIds(
     container: MedusaContainer,
 ): Promise<ReadonlyMap<DishKey, string>> {
-    const products = await container.resolve(Modules.PRODUCT).listProducts(
-        { handle: dishes.map(({ address }) => address) },
-        { select: ['handle', 'id'], take: dishes.length },
-    );
+    const products = await container
+        .resolve(Modules.PRODUCT)
+        .listProducts(
+            { handle: dishes.map(({ address }) => address) },
+            { select: ['handle', 'id'], take: dishes.length },
+        );
     const idOf = new Map(products.map(({ handle, id }) => [handle, id]));
     return new Map(
         dishes.flatMap(({ address, key }) => {

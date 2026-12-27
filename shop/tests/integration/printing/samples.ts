@@ -1,11 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { setTimeout } from 'node:timers/promises';
 
-import type { PrintingSettings } from '@minomarkt/shared/settings/printing';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { Role } from '@minomarkt/shared/values/people';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-
 import { PRINTING_MODULE } from '@minomarkt/medusa/src/modules/printing/index';
 import type {
     NewJob,
@@ -20,6 +15,11 @@ import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
+import type { PrintingSettings } from '@minomarkt/shared/settings/printing';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { Role } from '@minomarkt/shared/values/people';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+
 import { type InventedDish, inventOrder } from '../money/invented-order.ts';
 import type { StartedShop } from '../start.ts';
 
@@ -41,7 +41,10 @@ export async function addStation(
     return { id, key };
 }
 
-export function inventJob(stationId: string, job: Partial<NewJob> = {}): NewJob {
+export function inventJob(
+    stationId: string,
+    job: Partial<NewJob> = {},
+): NewJob {
     return {
         fingerprint: 'content',
         isReleased: true,

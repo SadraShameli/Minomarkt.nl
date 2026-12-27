@@ -9,11 +9,11 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
+import { ReportDate } from '~/workflows/reports/read/order-facts';
 import {
     PeriodChoice,
     type PeriodQuestion,
 } from '~/workflows/reports/read/period';
-import { ReportDate } from '~/workflows/reports/read/order-facts';
 import {
     addUpFigures,
     joinFigures,
@@ -21,6 +21,7 @@ import {
     readOrdersWithMoney,
     readStaffFigures,
 } from '~/workflows/reports/read/staff-figures';
+
 import { barsOf, figuresOf, rowsOf, textOf, titlesOf } from './blocks.ts';
 import {
     DAY,
@@ -105,9 +106,7 @@ const EVERY_STATE: readonly PretendOrder[] = [
         rows: [saleOf(1000), { kind: AmountRowKind.Refund, cents: -1000 }],
         online: ONLINE,
         refunds: [{ cents: 1000 }],
-        bookings: [
-            { day: DAY, starts: '12:00', state: BookingState.Freed },
-        ],
+        bookings: [{ day: DAY, starts: '12:00', state: BookingState.Freed }],
         dishes: [{ name: 'Pizza', pieces: 9 }],
         notes: [{ person: 'staff_1' }],
     },
@@ -197,10 +196,7 @@ describe('the figures of a day with every state', () => {
 
     it('divide the orders over the ways of paying', async () => {
         expect(
-            rowsOf(
-                await report(EVERY_STATE),
-                'Bestelwaarde per betaalmethode',
-            ),
+            rowsOf(await report(EVERY_STATE), 'Bestelwaarde per betaalmethode'),
         ).toEqual([
             ['Betalen bij afhalen', 4, 4000],
             ['iDEAL', 3, 3000],
@@ -362,13 +358,12 @@ describe('the total of all orders', () => {
         '2026-10-31T23:00:00.000Z',
         '2027-01-09T10:00:00.000Z',
     ];
-    const ORDERS: readonly PretendOrder[] = PLACED.flatMap(
-        (placedAt, round) =>
-            EVERY_STATE.map((order) => ({
-                ...order,
-                number: round * EVERY_STATE.length + order.number,
-                placedAt,
-            })),
+    const ORDERS: readonly PretendOrder[] = PLACED.flatMap((placedAt, round) =>
+        EVERY_STATE.map((order) => ({
+            ...order,
+            number: round * EVERY_STATE.length + order.number,
+            placedAt,
+        })),
     );
 
     it('is the same per month as in one time', async () => {

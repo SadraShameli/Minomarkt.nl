@@ -38,9 +38,7 @@ describe('the next attempt', () => {
         for (let attempt = 1; attempt < LAST_ATTEMPT; attempt += 1) {
             moment = nextAttemptAt(attempt, moment) ?? moment;
         }
-        expect(moment.getTime() - NOW.getTime()).toBeLessThan(
-            24 * 60 * 60_000,
-        );
+        expect(moment.getTime() - NOW.getTime()).toBeLessThan(24 * 60 * 60_000);
     });
 });
 

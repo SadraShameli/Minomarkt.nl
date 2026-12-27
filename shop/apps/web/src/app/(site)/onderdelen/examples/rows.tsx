@@ -1,5 +1,3 @@
-import type { Example } from '../example-list';
-
 import { DishPizza } from '~/components/drawings/dish-pizza';
 import { DishWrap } from '~/components/drawings/dish-wrap';
 import { Fries } from '~/components/drawings/fries';
@@ -10,6 +8,8 @@ import { CategoryCards } from '~/components/page/category-cards';
 import { MovingRow } from '~/components/page/moving-row';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { type Step, StepList } from '~/components/page/step-list';
+
+import type { Example } from '../example-list';
 
 const HERE = '#rows';
 

@@ -14,10 +14,10 @@ import { z } from 'zod';
 import { takeTurns, type Turn } from '~/lib/do-each';
 import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
 import { CHOICES_MODULE } from '~/modules/choices/index';
-import type { ChoiceGroup } from '~/modules/choices/models/choice-group';
 import type { Choice } from '~/modules/choices/models/choice';
-import type { DishChoiceGroup } from '~/modules/choices/models/dish-choice-group';
+import type { ChoiceGroup } from '~/modules/choices/models/choice-group';
 import type { DishChoice } from '~/modules/choices/models/dish-choice';
+import type { DishChoiceGroup } from '~/modules/choices/models/dish-choice-group';
 import type { ChoicesService } from '~/modules/choices/service';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishDetails } from '~/modules/dish/models/dish-details';
@@ -27,6 +27,7 @@ import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackageDetails } from '~/modules/packages/models/package-details';
 import type { PackageItem } from '~/modules/packages/models/package-item';
 import type { PackagesService } from '~/modules/packages/service';
+
 import { readVatClasses } from '../catalogue/read-vat-classes.ts';
 import {
     type PriceOfVariant,
@@ -69,9 +70,7 @@ const StoredProduct = z.object({
     description: text,
     handle: z.string(),
     weight: z.coerce.number().nullable(),
-    metadata: z
-        .object({ google_id: z.coerce.string().optional() })
-        .nullish(),
+    metadata: z.object({ google_id: z.coerce.string().optional() }).nullish(),
     type: z.object({ value: z.string() }).nullish(),
     images: manyOf(
         z.object({
@@ -331,9 +330,7 @@ export function variantOf(
     product: StoredProduct,
     dishChoices: StoredCatalogue['dishChoices'],
 ): StoredProduct['variants'][number] | undefined {
-    const ofChoices = new Set(
-        dishChoices.map(({ variant_id }) => variant_id),
-    );
+    const ofChoices = new Set(dishChoices.map(({ variant_id }) => variant_id));
     return product.variants.find(({ id }) => !ofChoices.has(id));
 }
 
@@ -481,21 +478,15 @@ export async function readStoredCatalogue(
     onlyIds: readonly string[] | null = null,
     turn: Turn = takeTurns(),
 ): Promise<StoredCatalogue> {
-    const [
-        rows,
-        stored,
-        categories,
-        ratings,
-        vatClasses,
-        versionMoments,
-    ] = await Promise.all([
-        readSaleRows(scope, draftId, onlyIds, turn),
-        readStoredPackages(scope, onlyIds, turn),
-        turn(() => readCategories(scope)),
-        turn(() => readRatings(scope, onlyIds)),
-        turn(() => readVatClasses(scope, onlyIds)),
-        turn(() => readLastVersions(scope, onlyIds)),
-    ]);
+    const [rows, stored, categories, ratings, vatClasses, versionMoments] =
+        await Promise.all([
+            readSaleRows(scope, draftId, onlyIds, turn),
+            readStoredPackages(scope, onlyIds, turn),
+            turn(() => readCategories(scope)),
+            turn(() => readRatings(scope, onlyIds)),
+            turn(() => readVatClasses(scope, onlyIds)),
+            turn(() => readLastVersions(scope, onlyIds)),
+        ]);
     const [sale, priceMoments] = await Promise.all([
         withPricesAndStock(scope, rows, now, turn),
         turn(() => readLastPrices(scope, dishVariantIdsOf(rows), now)),

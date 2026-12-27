@@ -9,6 +9,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { throwProblem } from '~/lib/problem';
 import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
 import { trimPassword } from '~/modules/old-password/wordpress-hash';
+
 import { customerIdOf } from './customer-of-identity.ts';
 
 export const PASSWORD_PROVIDER = 'emailpass';

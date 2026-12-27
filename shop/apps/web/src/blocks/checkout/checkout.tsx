@@ -9,7 +9,5 @@ const Values = z.object({ text: Words, title: Words });
 export function Checkout({ block }: BlockProps) {
     const { text, title } = Values.parse(block);
 
-    return (
-        <CheckoutScreen introduction={text} title={title || 'Afrekenen'} />
-    );
+    return <CheckoutScreen introduction={text} title={title || 'Afrekenen'} />;
 }

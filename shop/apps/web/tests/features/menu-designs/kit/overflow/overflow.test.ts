@@ -1,17 +1,16 @@
+import {
+    sampleItem,
+    sizes,
+} from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
+import { sampleMenu } from '@minomarkt/web/tests/features/menu-designs/menu/sample-menu';
 import { describe, expect, it } from 'vitest';
 
 import {
     SCREEN_FORMATS,
     type ScreenFormat,
 } from '~/features/menu-designs/format/screen-format';
-import {
-    extraPages,
-    extraScreens,
-} from '~/features/menu-designs/kit/overflow';
+import { extraPages, extraScreens } from '~/features/menu-designs/kit/overflow';
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
-
-import { sampleItem, sizes } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
-import { sampleMenu } from '@minomarkt/web/tests/features/menu-designs/menu/sample-menu';
 
 function dishes(
     name: string,

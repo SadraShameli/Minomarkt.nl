@@ -1,18 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import { DiscountKind } from '@minomarkt/money';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import { PriceRule } from '@minomarkt/shared/values/catalogue';
-import {
-    OrderState,
-    PaymentOutcome,
-    PaymentState,
-    PayState,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
 import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { addCoupon } from '@minomarkt/medusa/src/workflows/cart/add-coupon';
@@ -26,11 +13,24 @@ import {
     startChanging,
 } from '@minomarkt/medusa/src/workflows/staff-orders/confirm-change';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
+import { DiscountKind } from '@minomarkt/money';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { PriceRule } from '@minomarkt/shared/values/catalogue';
+import {
+    OrderState,
+    PaymentOutcome,
+    PaymentState,
+    PayState,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import {
     changePriceRule,
+    type MadePackage,
     makeCoupon,
     makeDish,
-    type MadePackage,
     makePackage,
     unpublish,
 } from '../cart/cart-shop.ts';
@@ -39,13 +39,8 @@ import { makeStaff } from '../customers/invented-owner.ts';
 import { inventStaff, problemOf } from '../money/invented-order.ts';
 import { guest, inputFor, nextTime, place } from '../money/ordering.ts';
 import { type StartedShop, startShop } from '../start.ts';
-import {
-    askerOf,
-    codeOf,
-    type InventedPerson,
-    questionOf,
-} from './asker.ts';
-import { entering, type Entering, PIET, soup } from './entering.ts';
+import { askerOf, codeOf, type InventedPerson, questionOf } from './asker.ts';
+import { type Entering, entering, PIET, soup } from './entering.ts';
 
 let shop: StartedShop;
 let dish: MadeProduct;
@@ -104,12 +99,9 @@ async function payOnline(orderId: string): Promise<void> {
         });
 }
 
-async function cartWith(
-    { itemIds, packageId }: MadePackage,
-): Promise<string> {
+async function cartWith({ itemIds, packageId }: MadePackage): Promise<string> {
     const { scope } = shop;
-    const { cartId } = (await makeCart(scope).run({ input: guest() }))
-        .result;
+    const { cartId } = (await makeCart(scope).run({ input: guest() })).result;
     await addPackage(scope).run({
         input: {
             ...guest(),

@@ -25,9 +25,7 @@ import { startSession } from '../server/start-session';
 import { clearLinkCode, readLinkCode, writeLinkCode } from './link-cookie';
 
 export type LinkAnswer =
-    | { readonly address: string }
-    | { readonly done: string }
-    | Refusal;
+    { readonly address: string } | { readonly done: string } | Refusal;
 
 const BY_HAND =
     'Alle apparaten zijn uitgelogd, maar we konden je oude e-mailadres niet terugzetten. Neem contact met ons op.';

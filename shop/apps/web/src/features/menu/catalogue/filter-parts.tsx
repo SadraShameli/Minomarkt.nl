@@ -47,9 +47,7 @@ export function chosenIn(
         case CatalogueParameter.Ingredients:
             return [...selection.ingredients];
         case CatalogueParameter.Labels:
-            return selection.labels.map(
-                (label) => LABEL_PLACES[label].address,
-            );
+            return selection.labels.map((label) => LABEL_PLACES[label].address);
     }
 }
 
@@ -75,10 +73,7 @@ export function pressOption(
     }
 }
 
-export function FilterButton({
-    className,
-    countClassName,
-}: FilterButtonProps) {
+export function FilterButton({ className, countClassName }: FilterButtonProps) {
     const { chosen, isFilterOpen, setFilterOpen } = useCatalogueWish();
 
     return (

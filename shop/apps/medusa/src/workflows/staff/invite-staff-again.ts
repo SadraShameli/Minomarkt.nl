@@ -20,6 +20,7 @@ import {
 
 import { throwProblem } from '~/lib/problem';
 import { actorOf } from '~/modules/staff/access/log';
+
 import { logAction } from '../access/log-action.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { inviteAddress, inviteMessage } from './invite-staff.ts';

@@ -1,7 +1,6 @@
 import { ConsentKind } from '@minomarkt/shared/values/people';
 
 import type { Choice } from '../choice';
-
 import { startedAfterYes } from '../services';
 
 const inOneSentence = new Intl.ListFormat('nl');

@@ -1,19 +1,3 @@
-import { addDays, dayOf } from '@minomarkt/shared/dates';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { BookingState, OrderState } from '@minomarkt/shared/values/order';
-import {
-    ActorKind,
-    Channel,
-    Role,
-} from '@minomarkt/shared/values/people';
-import {
-    SettingGroup,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
@@ -38,6 +22,18 @@ import {
     stepMany,
     type StepManyBody,
 } from '@minomarkt/medusa/src/workflows/staff-orders/step-many';
+import { addDays, dayOf } from '@minomarkt/shared/dates';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { BookingState, OrderState } from '@minomarkt/shared/values/order';
+import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
+import {
+    SettingGroup,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import {
     inventDish,
     type InventedDish,

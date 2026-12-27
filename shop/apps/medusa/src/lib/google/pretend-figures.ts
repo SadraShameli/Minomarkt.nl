@@ -12,7 +12,10 @@ const FEWEST = 10;
 const Range = z.object({ endDate: Day, startDate: Day });
 
 const AnalyticsQuestion = z.object({
-    requests: z.tuple([z.object({ dateRanges: z.tuple([Range]) })], z.unknown()),
+    requests: z.tuple(
+        [z.object({ dateRanges: z.tuple([Range]) })],
+        z.unknown(),
+    ),
 });
 
 const SearchQuestion = Range.extend({ dimensions: z.array(z.string()) });

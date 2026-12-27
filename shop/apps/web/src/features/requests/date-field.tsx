@@ -1,10 +1,7 @@
 'use client';
 
 import { Popover } from '@base-ui/react/popover';
-import {
-    dayOfTyped,
-    firstRequestDay,
-} from '@minomarkt/shared/request-days';
+import { dayOfTyped, firstRequestDay } from '@minomarkt/shared/request-days';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import { format, parseISO } from 'date-fns';
 import { type ComponentProps, useRef, useState } from 'react';
@@ -20,8 +17,10 @@ import { isQuietFocus } from './quiet-focus';
 const GAP = 8;
 const EDGE = 12;
 
-interface DateFieldProps
-    extends Omit<ComponentProps<typeof Input>, 'onChange' | 'value'> {
+interface DateFieldProps extends Omit<
+    ComponentProps<typeof Input>,
+    'onChange' | 'value'
+> {
     readonly label: string;
     readonly onChange: (typed: string) => void;
     readonly value: string;
@@ -83,9 +82,7 @@ export function DateField({
         window.requestAnimationFrame(() => {
             window.requestAnimationFrame(() => {
                 popup.current
-                    ?.querySelector<HTMLElement>(
-                        'td button[tabindex="0"]',
-                    )
+                    ?.querySelector<HTMLElement>('td button[tabindex="0"]')
                     ?.focus({ preventScroll: true });
             });
         });

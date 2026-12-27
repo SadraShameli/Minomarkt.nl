@@ -124,8 +124,7 @@ function toChoices(
             const groupPrice = stored.prices.get(choice.variant_id);
             const isPriced = ownPrice !== null || groupPrice !== undefined;
             const stock =
-                stored.stock.get(own?.variant_id ?? choice.variant_id) ??
-                null;
+                stored.stock.get(own?.variant_id ?? choice.variant_id) ?? null;
             const termIds = stored.choiceTermIds.get(choice.id) ?? [];
             const linked = terms.filter(({ id }) => termIds.includes(id));
             return {
@@ -205,9 +204,7 @@ function choiceMoments(dishId: string, stored: StoredSale): Date[] {
         ...links,
         ...stored.groups.filter(({ id }) => groupIds.has(id)),
         ...stored.choices.filter(({ group_id }) => groupIds.has(group_id)),
-        ...stored.dishChoices.filter(
-            ({ product_id }) => product_id === dishId,
-        ),
+        ...stored.dishChoices.filter(({ product_id }) => product_id === dishId),
     ]);
 }
 
@@ -525,8 +522,7 @@ function toCategory(
         shortName: metadata?.home_name || name,
         kind: metadata?.kind ?? null,
         text: description ?? '',
-        photo:
-            photoId && photoAddress ? toPhoto(photoId, photoAddress) : null,
+        photo: photoId && photoAddress ? toPhoto(photoId, photoAddress) : null,
         position: rank,
         homePosition: metadata?.home_position ?? null,
         hiddenPlaces: metadata?.hidden_places ?? [],

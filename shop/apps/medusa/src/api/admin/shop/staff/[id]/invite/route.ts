@@ -4,10 +4,10 @@ import type {
 } from '@medusajs/framework/http';
 
 import {
-    type StaffAnswer,
-    StaffWork,
-} from '~/workflows/staff/change-staff';
-import { NoDetails, startStaffChange } from '~/api/admin/shop/staff/start-change';
+    NoDetails,
+    startStaffChange,
+} from '~/api/admin/shop/staff/start-change';
+import { type StaffAnswer, StaffWork } from '~/workflows/staff/change-staff';
 
 export function POST(
     request: AuthenticatedMedusaRequest,

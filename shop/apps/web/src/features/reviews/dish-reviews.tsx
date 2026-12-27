@@ -102,10 +102,7 @@ function Review({ review }: { readonly review: DishReview }) {
                 </strong>
                 {review.realBuyer && (
                     <span className="inline-flex items-center gap-1.5">
-                        <Icon
-                            className="size-size-18"
-                            name={IconName.Check}
-                        />
+                        <Icon className="size-size-18" name={IconName.Check} />
                         Geverifieerde koper
                     </span>
                 )}

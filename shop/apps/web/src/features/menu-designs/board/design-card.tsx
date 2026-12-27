@@ -79,8 +79,7 @@ export function DesignCard({
     if (current === undefined) {
         return null;
     }
-    const isChosen = ({ id }: BoardScreen): boolean =>
-        board.chosenIds.has(id);
+    const isChosen = ({ id }: BoardScreen): boolean => board.chosenIds.has(id);
     const chosenCount = screens.filter(isChosen).length;
     const isWhole = chosenCount === screens.length;
     const isCurrentChosen = isChosen(current);
@@ -144,7 +143,10 @@ export function DesignCard({
                 </h3>
                 <p className="mt-1.25 text-[16.5px] leading-tight">
                     {sizeParts(design).map((part) => (
-                        <span className="inline-block whitespace-pre" key={part}>
+                        <span
+                            className="inline-block whitespace-pre"
+                            key={part}
+                        >
                             {part}{' '}
                         </span>
                     ))}

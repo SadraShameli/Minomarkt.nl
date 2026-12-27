@@ -3,9 +3,7 @@ import { z } from 'zod';
 
 export const AddressNotes = z
     .object({
-        collector: z
-            .object({ name: z.string(), phone: z.string() })
-            .nullish(),
+        collector: z.object({ name: z.string(), phone: z.string() }).nullish(),
     })
     .nullish();
 

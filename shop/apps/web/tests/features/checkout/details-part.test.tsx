@@ -135,9 +135,9 @@ describe('DetailsPart', () => {
         await act(async () => {
             fireEvent.click(screen.getByRole('radio', { name: 'Ander adres' }));
         });
-        expect(
-            screen.getByLabelText<HTMLInputElement>(/Voornaam/).value,
-        ).toBe('');
+        expect(screen.getByLabelText<HTMLInputElement>(/Voornaam/).value).toBe(
+            '',
+        );
         expect(saver.choose).toHaveBeenCalledWith({
             firstName: '',
             lastName: '',

@@ -111,23 +111,16 @@ function oldNumbersOf(
 }
 
 export async function makeAddressBook(): Promise<StoredAddressBook | null> {
-    const [
-        menu,
-        settings,
-        links,
-        pages,
-        articles,
-        redirects,
-        oldRecords,
-    ] = await Promise.all([
-        readMenu(),
-        readSettings(),
-        readPageLinks(),
-        readPages(),
-        readArticles(),
-        readRedirects(),
-        readAddressesOfOldRecords(),
-    ]);
+    const [menu, settings, links, pages, articles, redirects, oldRecords] =
+        await Promise.all([
+            readMenu(),
+            readSettings(),
+            readPageLinks(),
+            readPages(),
+            readArticles(),
+            readRedirects(),
+            readAddressesOfOldRecords(),
+        ]);
     if (isProblem(menu) || isProblem(settings)) {
         return null;
     }

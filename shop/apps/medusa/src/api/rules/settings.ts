@@ -2,6 +2,7 @@ import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { hide } from '~/modules/staff/access/layouts';
+
 import { Access, Method } from './types.ts';
 import type { PartRules } from './types.ts';
 

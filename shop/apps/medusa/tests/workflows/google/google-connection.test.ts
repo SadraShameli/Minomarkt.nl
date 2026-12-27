@@ -1,5 +1,5 @@
-import { createMedusaContainer } from '@medusajs/framework/utils';
 import { asValue } from '@medusajs/framework/awilix';
+import { createMedusaContainer } from '@medusajs/framework/utils';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

@@ -14,7 +14,8 @@ export function keepPresses({
         'button[type="button"], form[method="post" i]:not([action]) [type="submit"], [role="button"], [data-press-waits], [role="checkbox"], [role="radio"], [role="switch"]';
     const FOLLOWERS = 'a[href], [type="submit"]';
     const COUNTING = '[data-slot="button-group"] button';
-    const PRESSABLE = 'a[href], button, input, label, select, summary, textarea';
+    const PRESSABLE =
+        'a[href], button, input, label, select, summary, textarea';
     const SITE_SCRIPTS = '/_next/';
     const LONGEST_WAIT = 20_000;
     const LONGEST_SENDING = 30_000;
@@ -99,10 +100,7 @@ export function keepPresses({
         }
         if (target.closest('[data-reload]') && message.contains(target)) {
             window.location.reload();
-        } else if (
-            target.closest('[data-close]') &&
-            message.contains(target)
-        ) {
+        } else if (target.closest('[data-close]') && message.contains(target)) {
             message.hidden = true;
         }
     };
@@ -147,8 +145,7 @@ export function keepPresses({
     };
 
     const isSliding = ({ effect, playState }: Animation): boolean =>
-        playState === 'running' &&
-        effect?.getTiming().iterations !== Infinity;
+        playState === 'running' && effect?.getTiming().iterations !== Infinity;
 
     const isOnTheWay = (part: Element | null): boolean =>
         part !== null &&

@@ -1,4 +1,12 @@
 import { chatSamples } from '@minomarkt/emails/samples/index';
+import { sendDueMessages } from '@minomarkt/medusa/src/jobs/messages';
+import { watchOrders } from '@minomarkt/medusa/src/jobs/order-alerts';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { TELEGRAM_MODULE } from '@minomarkt/medusa/src/modules/telegram/index';
+import type { TelegramService } from '@minomarkt/medusa/src/modules/telegram/service';
+import { raiseAlertAlone } from '@minomarkt/medusa/src/workflows/messages/raise-alert';
+import { takeStep } from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import {
     AlertKind,
     MessageChannel,
@@ -9,14 +17,6 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { sendDueMessages } from '@minomarkt/medusa/src/jobs/messages';
-import { watchOrders } from '@minomarkt/medusa/src/jobs/order-alerts';
-import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
-import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
-import { TELEGRAM_MODULE } from '@minomarkt/medusa/src/modules/telegram/index';
-import type { TelegramService } from '@minomarkt/medusa/src/modules/telegram/service';
-import { raiseAlertAlone } from '@minomarkt/medusa/src/workflows/messages/raise-alert';
-import { takeStep } from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { FORUM_CHAT } from './pretend/server.ts';
 import {
     READY_CHAT,
@@ -148,9 +148,7 @@ describe('alerts and cards', () => {
                 alertsIn(READY_CHAT, 'De bot is beheerder van Keuken'),
             ).toHaveLength(1),
         );
-        await soon(async () =>
-            expect(await readTopics()).not.toEqual(before),
-        );
+        await soon(async () => expect(await readTopics()).not.toEqual(before));
         const order = await telegramShop.order();
         await soon(() =>
             expect(cardsIn(FORUM_CHAT, order.number)).toMatchObject([

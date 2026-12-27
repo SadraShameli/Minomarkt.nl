@@ -4,10 +4,7 @@ import {
     type ProblemValues,
     type ShopProblem,
 } from '@minomarkt/shared/problems';
-import {
-    CustomerReview,
-    GuestReview,
-} from '@minomarkt/shared/shapes/people';
+import { CustomerReview, GuestReview } from '@minomarkt/shared/shapes/people';
 import type * as z from 'zod';
 
 import { GENERAL_FAULT } from '~/components/problem-text/general';

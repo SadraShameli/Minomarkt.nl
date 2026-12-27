@@ -1,6 +1,5 @@
-import { expect, it } from 'vitest';
-
 import { openBridge } from '@minomarkt/infra/local/bridge';
+import { expect, it } from 'vitest';
 
 const OTHER_ADDRESS = '::1';
 

@@ -1,8 +1,5 @@
 import { RequestForms } from '@minomarkt/shared/shapes/requests';
-import {
-    AlertKind,
-    ChatTopic,
-} from '@minomarkt/shared/values/message-kinds';
+import { AlertKind, ChatTopic } from '@minomarkt/shared/values/message-kinds';
 import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 
 import { DashboardPage } from '../lib/addresses.ts';

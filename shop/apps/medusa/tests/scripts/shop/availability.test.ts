@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import availability from '~/scripts/shop/availability';
+
 import { contextWith, onlyLook } from './person.ts';
 
 const { readAvailability, startSettingAvailability } = vi.hoisted(() => ({
@@ -8,10 +9,9 @@ const { readAvailability, startSettingAvailability } = vi.hoisted(() => ({
     startSettingAvailability: vi.fn(),
 }));
 
-vi.mock(
-    '~/workflows/catalogue/read/read-availability',
-    () => ({ readAvailability }),
-);
+vi.mock('~/workflows/catalogue/read/read-availability', () => ({
+    readAvailability,
+}));
 vi.mock('~/workflows/catalogue/set-availability', () => ({
     startSettingAvailability,
 }));
@@ -47,9 +47,9 @@ describe('availability', () => {
         expect(await list?.run(context, {})).toMatchObject({
             rows: [{ naam: 'Soep', staat: 'uit' }],
         });
-        expect(
-            await list?.run(context, { words: ['pizza'] }),
-        ).toMatchObject({ rows: [{ id: 'prod_1' }] });
+        expect(await list?.run(context, { words: ['pizza'] })).toMatchObject({
+            rows: [{ id: 'prod_1' }],
+        });
     });
 
     it('switches the one dish that is found', async () => {

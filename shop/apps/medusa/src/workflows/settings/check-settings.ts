@@ -29,6 +29,7 @@ import {
     keyOf,
     type SettingRow,
 } from '~/modules/system/settings/row';
+
 import {
     askAlgoliaSearchKey,
     askAlgoliaWriteKey,
@@ -79,10 +80,7 @@ function refuse(fault: DetailFault, ...fields: readonly string[]): never {
     });
 }
 
-function valueOf(
-    { keys, row }: KeySource,
-    name: string,
-): string | null {
+function valueOf({ keys, row }: KeySource, name: string): string | null {
     const typed = keys[name];
     if (typed !== undefined) {
         return typed;
@@ -184,10 +182,9 @@ const checkHours: Check<typeof SettingGroup.Hours> = async ({
         .slice(0, MOST_NAMED_ORDERS)
         .map((id) => numbers.get(id) ?? id);
     const others = outside.length - named.length;
-    const list = [
-        ...named,
-        ...(others > 0 ? [`en nog ${others}`] : []),
-    ].join(', ');
+    const list = [...named, ...(others > 0 ? [`en nog ${others}`] : [])].join(
+        ', ',
+    );
     return [
         `Deze bestellingen vallen buiten de nieuwe tijden: ${list}. Ze blijven staan tot je ze zelf verzet of annuleert.`,
     ];
@@ -298,7 +295,8 @@ const WHAT_STOPS: Readonly<Partial<Record<MessageKind, string>>> = {
         'Klanten kunnen hun e-mailadres dan niet wijzigen.',
     [MessageKind.EmailChangeNotice]:
         'Klanten merken het dan niet als iemand anders hun e-mailadres wijzigt.',
-    [MessageKind.StaffInvite]: 'Nieuwe medewerkers krijgen dan geen uitnodiging.',
+    [MessageKind.StaffInvite]:
+        'Nieuwe medewerkers krijgen dan geen uitnodiging.',
     [MessageKind.StaffPasswordReset]:
         'Medewerkers kunnen dan geen nieuw wachtwoord instellen.',
     [MessageKind.StaffEmailConfirm]:
@@ -434,10 +432,7 @@ const checkErrors: Check<typeof SettingGroup.Errors> = ({ after, before }) =>
           ]
         : [];
 
-const checkRunning: Check<typeof SettingGroup.Running> = ({
-    after,
-    before,
-}) =>
+const checkRunning: Check<typeof SettingGroup.Running> = ({ after, before }) =>
     after.jobsStopped && !before.jobsStopped
         ? [
               'Alle taken stoppen. Herinneringen, rapporten en controles van betalingen wachten tot je ze weer aanzet.',

@@ -9,44 +9,10 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { addMinutes, dayOf } from '@minomarkt/shared/dates';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import {
-    type RefundTarget,
-    RefundWhat,
-} from '@minomarkt/shared/shapes/refund';
-import type { Actor } from '@minomarkt/shared/shapes/staff';
-import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
-import {
-    AmountRowKind,
-    AttentionKind,
-    BookingState,
-    CancelCause,
-    OrderState,
-    PaymentOutcome,
-    PaymentState,
-    PayMethod,
-    RefundPurpose,
-    RefundSource,
-    RefundState,
-    RefundWay,
-} from '@minomarkt/shared/values/order';
-import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
-import { subDays } from 'date-fns';
-import {
-    afterAll,
-    afterEach,
-    beforeAll,
-    describe,
-    expect,
-    it,
-    vi,
-} from 'vitest';
-
+    PaymentChoice,
+    RefundAnswer,
+} from '@minomarkt/infra/local/mollie/store';
 import { withOrderLock } from '@minomarkt/medusa/src/lib/locks';
 import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
 import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
@@ -92,7 +58,41 @@ import {
     readOrdersWithMoney,
 } from '@minomarkt/medusa/src/workflows/reports/read/staff-figures';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
-import { PaymentChoice, RefundAnswer } from '@minomarkt/infra/local/mollie/store';
+import { addMinutes, dayOf } from '@minomarkt/shared/dates';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { type RefundTarget, RefundWhat } from '@minomarkt/shared/shapes/refund';
+import type { Actor } from '@minomarkt/shared/shapes/staff';
+import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
+import {
+    AmountRowKind,
+    AttentionKind,
+    BookingState,
+    CancelCause,
+    OrderState,
+    PaymentOutcome,
+    PaymentState,
+    PayMethod,
+    RefundPurpose,
+    RefundSource,
+    RefundState,
+    RefundWay,
+} from '@minomarkt/shared/values/order';
+import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
+import { subDays } from 'date-fns';
+import {
+    afterAll,
+    afterEach,
+    beforeAll,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
+
 import { askedBy, problemOf } from '../integration/money/invented-order.ts';
 import { changeDishes } from './change.ts';
 import type { PretendMollie } from './mollie.ts';
@@ -129,21 +129,24 @@ const onlyRequestCancel = createWorkflow(
     ) => {
         withOrderLock(input.orderId, () =>
             changeState(
-                transform({ input }, ({ input: { orderId, person, reason } }) => ({
-                    actor: person ?? ({ kind: ActorKind.System } as const),
-                    cause: CancelCause.Customer,
-                    channel:
-                        person === undefined
-                            ? Channel.System
-                            : Channel.Dashboard,
-                    holdUntil: null,
-                    kind: StepKind.Forward,
-                    note: reason,
-                    orderId,
-                    reason: null,
-                    seenState: null,
-                    to: OrderState.CancelRequested,
-                })),
+                transform(
+                    { input },
+                    ({ input: { orderId, person, reason } }) => ({
+                        actor: person ?? ({ kind: ActorKind.System } as const),
+                        cause: CancelCause.Customer,
+                        channel:
+                            person === undefined
+                                ? Channel.System
+                                : Channel.Dashboard,
+                        holdUntil: null,
+                        kind: StepKind.Forward,
+                        note: reason,
+                        orderId,
+                        reason: null,
+                        seenState: null,
+                        to: OrderState.CancelRequested,
+                    }),
+                ),
             ),
         );
         return new WorkflowResponse(input.orderId);
@@ -634,9 +637,9 @@ describe('money check 3: refunds that do not go well', () => {
         await refundPart(orderId);
         const [refund] = await readRefunds(shop, orderId);
         expect(refund?.state).toBe(RefundState.AtMollie);
-        expect(
-            await readAlerts(shop, orderId, AlertKind.RefundFailed),
-        ).toEqual([]);
+        expect(await readAlerts(shop, orderId, AlertKind.RefundFailed)).toEqual(
+            [],
+        );
         await shop.mollie.finishRefund(
             mollieId,
             refund?.mollie_refund_id ?? '',
@@ -658,9 +661,9 @@ describe('money check 3: refunds that do not go well', () => {
             backCents: PART_CENTS,
             onTheWayCents: PART_CENTS,
         });
-        expect(
-            await readAlerts(shop, orderId, AlertKind.RefundFailed),
-        ).toEqual([]);
+        expect(await readAlerts(shop, orderId, AlertKind.RefundFailed)).toEqual(
+            [],
+        );
     });
 
     it('gives the shares back of a refusal that stopped halfway', async () => {

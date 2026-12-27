@@ -46,8 +46,7 @@ export interface OpenedWindow {
 }
 
 type Loaded =
-    | { readonly content: ReactNode }
-    | { readonly showFault: () => void };
+    { readonly content: ReactNode } | { readonly showFault: () => void };
 
 type StartAt = OpenedWindow['startAt'];
 

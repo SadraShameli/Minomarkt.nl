@@ -16,8 +16,6 @@ const COLORS = {
 export function JobBadge({ state }: { readonly state: JobState }) {
     const { t } = useTranslation('printing');
     return (
-        <StatusBadge color={COLORS[state]}>
-            {t(`states.${state}`)}
-        </StatusBadge>
+        <StatusBadge color={COLORS[state]}>{t(`states.${state}`)}</StatusBadge>
     );
 }

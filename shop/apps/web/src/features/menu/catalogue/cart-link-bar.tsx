@@ -1,6 +1,5 @@
 'use client';
 
-
 import { PageBar } from '~/components/frame/page-bar';
 import { ButtonLink } from '~/components/page/button-link';
 

@@ -29,9 +29,7 @@ function post(body: object, customerId?: string): Promise<unknown> {
         auth_context: customerId ? { actor_id: customerId } : undefined,
         body,
     } as unknown as MedusaRequest;
-    return POST(request, response).catch(
-        (error: unknown) => error,
-    );
+    return POST(request, response).catch((error: unknown) => error);
 }
 
 beforeEach(() => {

@@ -180,9 +180,7 @@ describe('what goes to Google', () => {
     });
 
     it('says that a yes to marketing allows advertising', () => {
-        const ads = SERVICES.find(
-            ({ name }) => name === 'Google-advertenties',
-        );
+        const ads = SERVICES.find(({ name }) => name === 'Google-advertenties');
         expect([ads?.kind, ads?.start]).toEqual([
             ConsentKind.Marketing,
             ServiceStart.AfterYes,

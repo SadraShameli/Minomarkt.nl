@@ -4,8 +4,8 @@ import {
     ChoiceKey,
     DiscountKind,
     DishKey,
-    Outcome,
     exampleCarts,
+    Outcome,
 } from './schema.ts';
 
 export const couponCarts = exampleCarts([
@@ -217,10 +217,7 @@ export const couponCarts = exampleCarts([
     {
         number: 22,
         proves: 'Equal prices: cart order decides',
-        items: [
-            { dish: DishKey.Soup },
-            { dish: DishKey.Soup },
-        ],
+        items: [{ dish: DishKey.Soup }, { dish: DishKey.Soup }],
         discounts: [
             { kind: DiscountKind.Percent, code: 'FIFTEEN', value: 1500 },
         ],
@@ -262,10 +259,7 @@ export const couponCarts = exampleCarts([
     {
         number: 23,
         proves: 'Discount in both rates',
-        items: [
-            { dish: DishKey.Soup },
-            { dish: DishKey.Beer },
-        ],
+        items: [{ dish: DishKey.Soup }, { dish: DishKey.Beer }],
         discounts: [{ kind: DiscountKind.Percent, code: 'TEN', value: 1000 }],
         steps: [
             'Soup: 550',
@@ -405,10 +399,7 @@ export const couponCarts = exampleCarts([
     {
         number: 27,
         proves: 'Exactly the minimum counts',
-        items: [
-            { dish: DishKey.Soup, pieces: 2 },
-            { dish: DishKey.MintTea },
-        ],
+        items: [{ dish: DishKey.Soup, pieces: 2 }, { dish: DishKey.MintTea }],
         discounts: [
             {
                 kind: DiscountKind.Percent,
@@ -455,10 +446,7 @@ export const couponCarts = exampleCarts([
     {
         number: 28,
         proves: 'One cent below: refused with coupon_minimum',
-        items: [
-            { dish: DishKey.Soup, pieces: 2 },
-            { dish: DishKey.MintTea },
-        ],
+        items: [{ dish: DishKey.Soup, pieces: 2 }, { dish: DishKey.MintTea }],
         discounts: [
             {
                 kind: DiscountKind.Percent,
@@ -493,10 +481,7 @@ export const couponCarts = exampleCarts([
     {
         number: 29,
         proves: 'Minimum counts with VAT (M15)',
-        items: [
-            { dish: DishKey.Soup },
-            { dish: DishKey.Beer },
-        ],
+        items: [{ dish: DishKey.Soup }, { dish: DishKey.Beer }],
         discounts: [
             {
                 kind: DiscountKind.Percent,
@@ -607,10 +592,7 @@ export const couponCarts = exampleCarts([
     {
         number: 32,
         proves: 'Per piece, not by price: cents move between 21% and 9%',
-        items: [
-            { dish: DishKey.Wine },
-            { dish: DishKey.Fries, pieces: 3 },
-        ],
+        items: [{ dish: DishKey.Wine }, { dish: DishKey.Fries, pieces: 3 }],
         discounts: [
             { kind: DiscountKind.Amount, code: 'FIVE_EURO', value: 500 },
         ],
@@ -652,10 +634,7 @@ export const couponCarts = exampleCarts([
     {
         number: 33,
         proves: 'A line that is too cheap gives its rest to the others',
-        items: [
-            { dish: DishKey.MintTea },
-            { dish: DishKey.Wine },
-        ],
+        items: [{ dish: DishKey.MintTea }, { dish: DishKey.Wine }],
         discounts: [
             { kind: DiscountKind.Amount, code: 'EIGHT_EURO', value: 800 },
         ],
@@ -719,10 +698,7 @@ export const couponCarts = exampleCarts([
     {
         number: 35,
         proves: 'A dish without a price does not count as a piece',
-        items: [
-            { dish: DishKey.Gift },
-            { dish: DishKey.Soup },
-        ],
+        items: [{ dish: DishKey.Gift }, { dish: DishKey.Soup }],
         discounts: [
             { kind: DiscountKind.Amount, code: 'ONE_EURO', value: 100 },
         ],
@@ -1019,8 +995,7 @@ export const couponCarts = exampleCarts([
     },
     {
         number: 43,
-        proves:
-            'Two fixed amounts: the other order gives 21% VAT of €2.32 instead of €2.31. It takes three lines, one of them too cheap; with two lines the order never changes a line',
+        proves: 'Two fixed amounts: the other order gives 21% VAT of €2.32 instead of €2.31. It takes three lines, one of them too cheap; with two lines the order never changes a line',
         items: [
             { dish: DishKey.Wine },
             { dish: DishKey.Beer },
@@ -1078,10 +1053,7 @@ export const couponCarts = exampleCarts([
     {
         number: 44,
         proves: 'The second amount meets what is left',
-        items: [
-            { dish: DishKey.Soup },
-            { dish: DishKey.Beer },
-        ],
+        items: [{ dish: DishKey.Soup }, { dish: DishKey.Beer }],
         discounts: [
             { kind: DiscountKind.Amount, code: 'SIX_EURO', value: 600 },
             { kind: DiscountKind.Amount, code: 'FOUR_EURO', value: 400 },

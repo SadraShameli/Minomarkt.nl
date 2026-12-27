@@ -5,13 +5,7 @@ import type { ShopDetails } from '../define.ts';
 import { onSite } from '../lib/addresses.ts';
 import { dateText } from '../lib/dutch.ts';
 import type { ReceiptValues } from '../lib/receipt-values.ts';
-import {
-    Action,
-    Facts,
-    Paragraph,
-    ReplyHelp,
-    Subheading,
-} from './blocks.tsx';
+import { Action, Facts, Paragraph, ReplyHelp, Subheading } from './blocks.tsx';
 import { CustomerOrderMail } from './order-mail.tsx';
 
 const HUNDREDTHS = 100;
@@ -35,12 +29,16 @@ export function ReceiptMail({ shop, text, title, values }: ReceiptMailProps) {
                         rows={[
                             { label: 'Bonnummer', value: receipt.number },
                             { label: 'Datum', value: dateText(receipt.madeOn) },
-                            ...receipt.rates.map(({ part, vatCents, vatRate }) => ({
-                                label: `Btw ${vatRate / HUNDREDTHS}%${
-                                    part === AmountPart.Deposit ? ' over statiegeld' : ''
-                                }`,
-                                value: amountText(vatCents),
-                            })),
+                            ...receipt.rates.map(
+                                ({ part, vatCents, vatRate }) => ({
+                                    label: `Btw ${vatRate / HUNDREDTHS}%${
+                                        part === AmountPart.Deposit
+                                            ? ' over statiegeld'
+                                            : ''
+                                    }`,
+                                    value: amountText(vatCents),
+                                }),
+                            ),
                             {
                                 label:
                                     receipt.kind === DocumentKind.RefundReceipt

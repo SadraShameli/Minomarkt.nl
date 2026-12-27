@@ -1,15 +1,16 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { startMollie } from '@minomarkt/infra/local/mollie/server';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import {
     PaymentOutcome,
     PaymentState,
     PayMethod,
 } from '@minomarkt/shared/values/order';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { startMollie } from '@minomarkt/infra/local/mollie/server';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import {
     closeOneAttempt,
     lookUpAttempt,
@@ -19,10 +20,8 @@ import {
     saveAnswerOfMollie,
     sendNewAttempt,
 } from '~/workflows/payments/attempts';
-import {
-    isWanted,
-    openAttempt,
-} from '~/workflows/payments/start-payment';
+import { isWanted, openAttempt } from '~/workflows/payments/start-payment';
+
 import { ORDER, pretendPayments, WANTED } from './pretend-payments.ts';
 
 const MINUTE = 60_000;
@@ -64,12 +63,7 @@ afterEach(async () => {
 });
 
 function open(changes: { amountCents?: number; method?: PayMethod } = {}) {
-    return openAttempt(
-        payments.scope,
-        ORDER,
-        { ...WANTED, ...changes },
-        null,
-    );
+    return openAttempt(payments.scope, ORDER, { ...WANTED, ...changes }, null);
 }
 
 function choose(mollieId: string | null, choice: PaymentChoice) {

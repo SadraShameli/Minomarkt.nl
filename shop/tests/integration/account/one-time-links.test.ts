@@ -1,13 +1,13 @@
 import { createHash } from 'node:crypto';
 
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
 import { addMinutes } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { readProblem } from '@minomarkt/medusa/src/lib/problem';
-import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
-import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
 import { type StartedShop, startShop } from '../start.ts';
 
 const ABOUT = { subject: 'cus_invented', target: 'new@example.test' };

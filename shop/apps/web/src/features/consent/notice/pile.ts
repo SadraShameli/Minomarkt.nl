@@ -52,8 +52,7 @@ export function leanTo(
     { height, left, top, width }: DOMRect,
 ): Pick<Pose, 'x' | 'y'> {
     const { downwards, reach, strength } = LEAN;
-    const across =
-        (pointer.clientX - left - width / 2) / (width / 2 + reach);
+    const across = (pointer.clientX - left - width / 2) / (width / 2 + reach);
     const along = (pointer.clientY - top - height / 2) / (height / 2 + reach);
     return Math.max(Math.abs(across), Math.abs(along)) >= 1
         ? { x: 0, y: 0 }

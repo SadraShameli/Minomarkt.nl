@@ -6,6 +6,7 @@ import { type FormEvent, type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CUSTOMERS_KEY } from '~/admin/lib/customers/api';
+
 import {
     type ConfirmedAction,
     useConfirmedAction,
@@ -23,8 +24,7 @@ interface CorrectionDrawerProps {
     readonly title: string;
 }
 
-interface CorrectionFormProps
-    extends Omit<CorrectionDrawerProps, 'children'> {
+interface CorrectionFormProps extends Omit<CorrectionDrawerProps, 'children'> {
     readonly onDone: () => void;
 }
 
@@ -33,12 +33,7 @@ const INPUTS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     phone: { autoComplete: 'off', type: 'tel' },
 };
 
-function CorrectionForm({
-    initial,
-    onDone,
-    send,
-    title,
-}: CorrectionFormProps) {
+function CorrectionForm({ initial, onDone, send, title }: CorrectionFormProps) {
     const { t } = useTranslation('customers');
     const client = useQueryClient();
     const form = useId();
@@ -105,9 +100,7 @@ function CorrectionForm({
                                     size="small"
                                 >
                                     {t(`account.faults.${name}`, {
-                                        defaultValue: t(
-                                            'account.faults.other',
-                                        ),
+                                        defaultValue: t('account.faults.other'),
                                     })}
                                 </Text>
                             )}

@@ -18,6 +18,7 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { REQUESTS_MODULE } from '~/modules/requests/index';
 import type { RequestsService } from '~/modules/requests/service';
+
 import { ConsentText, switchAccountsOn } from './account-consent.ts';
 
 function peopleOf(scope: MedusaContainer): PeopleService {
@@ -106,8 +107,7 @@ async function confirmByCode(
         code,
         kind: LinkKind.Newsletter,
     });
-    const signup =
-        subject === null ? null : await findSignup(scope, subject);
+    const signup = subject === null ? null : await findSignup(scope, subject);
     return signup === null
         ? SignupState.Cancelled
         : underSmallLock(scope, SmallLock.newsletter(signup.email_key), () =>

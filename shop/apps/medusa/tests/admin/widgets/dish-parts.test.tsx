@@ -10,6 +10,7 @@ import DishPhotos from '~/admin/widgets/dish-photos';
 import DishTerms from '~/admin/widgets/dish-terms';
 import DishTexts from '~/admin/widgets/dish-texts';
 import DishVersions from '~/admin/widgets/dish-versions';
+
 import { showWithShop } from '../components/coupons/show.tsx';
 
 interface ComboboxDouble {

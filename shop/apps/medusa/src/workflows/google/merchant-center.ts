@@ -6,21 +6,12 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import type { OAuth2Client } from 'google-auth-library';
 import { z } from 'zod';
 
-import {
-    askGoogle,
-    type GoogleCall,
-    googleClient,
-} from '~/lib/google/client';
-import {
-    GoogleAction,
-    readGoogleFault,
-} from '~/lib/google/errors';
+import { askGoogle, type GoogleCall, googleClient } from '~/lib/google/client';
+import { GoogleAction, readGoogleFault } from '~/lib/google/errors';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
-import {
-    forgetSettings,
-    readSettings,
-} from '~/modules/system/settings/read';
+import { forgetSettings, readSettings } from '~/modules/system/settings/read';
+
 import {
     CONTENT_LANGUAGE,
     FEED_LABEL,
@@ -47,9 +38,7 @@ const WAITS_AS_ASKED = {
     ): Promise<void> => {
         const asked = Number(error.response?.headers.get('retry-after'));
         await wait(
-            asked > 0
-                ? Math.min(asked, LONGEST_WAIT_SECONDS) * 1000
-                : usualMs,
+            asked > 0 ? Math.min(asked, LONGEST_WAIT_SECONDS) * 1000 : usualMs,
         );
     },
     statusCodesToRetry: [
@@ -220,10 +209,7 @@ export async function openMerchant(
     return { accountId, client, dataSource };
 }
 
-function withSource(
-    path: string,
-    { accountId, dataSource }: Merchant,
-): string {
+function withSource(path: string, { accountId, dataSource }: Merchant): string {
     const url = new URL(
         `${MERCHANT_API}/products/v1/accounts/${accountId}/${path}`,
     );

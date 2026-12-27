@@ -1,4 +1,3 @@
-import { SmsFault } from '@minomarkt/emails/lib/alerts';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     createStep,
@@ -7,6 +6,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { SmsFault } from '@minomarkt/emails/lib/alerts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     MessageChannel,
@@ -17,14 +17,11 @@ import { captureException } from '@sentry/bun';
 import { addMinutes } from 'date-fns';
 
 import { throwProblem } from '~/lib/problem';
-import {
-    readSendFault,
-    type SendFault,
-    SendFaultName,
-} from '~/lib/sending';
+import { readSendFault, type SendFault, SendFaultName } from '~/lib/sending';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { isSmsOn } from '~/modules/system/settings/services-on';
+
 import { LAST_ATTEMPT, mayComeTwice, nextAttemptAt } from './backoff.ts';
 import { makeChatMessage, makeMail, makeSms } from './make-sending.ts';
 import {
@@ -33,17 +30,12 @@ import {
     raiseNoSender,
     raiseSmsFailed,
 } from './message-alerts.ts';
-import {
-    isAlert,
-    isSms,
-    messageOf,
-    type MessageRow,
-} from './message-row.ts';
+import { isAlert, isSms, messageOf, type MessageRow } from './message-row.ts';
 import {
     type EarlierSending,
     readSending,
-    sendNow,
     type Sending,
+    sendNow,
 } from './notification.ts';
 import { readOpenChats } from './open-chats.ts';
 import { readUsable, subjectOf } from './person-message.ts';
@@ -160,9 +152,7 @@ function textOf(fault: SendFault | null): string {
     if (fault === null) {
         return UNKNOWN_FAULT;
     }
-    return fault.status === null
-        ? fault.name
-        : `${fault.name} ${fault.status}`;
+    return fault.status === null ? fault.name : `${fault.name} ${fault.status}`;
 }
 
 function nextMoment(
@@ -192,10 +182,9 @@ async function handleFault(
     const fault = readSendFault(cause);
     const error = textOf(fault);
     if (fault === null || fault.name === SendFaultName.Rejected) {
-        captureException(
-            new Error('A message could not be sent', { cause }),
-            { tags: { channel: row.channel, error, kind: row.kind } },
-        );
+        captureException(new Error('A message could not be sent', { cause }), {
+            tags: { channel: row.channel, error, kind: row.kind },
+        });
     }
     if (fault?.name === SendFaultName.HeldBack) {
         await closeNotNeeded(scope, attempt, error);
@@ -316,12 +305,7 @@ async function trySending(
             earlier !== null &&
             mayComeTwice(earlier.firstTriedAt, new Date());
         if (isTooRisky || row.attempts > LAST_ATTEMPT) {
-            await giveUp(
-                scope,
-                attempt,
-                null,
-                row.last_error ?? UNKNOWN_FAULT,
-            );
+            await giveUp(scope, attempt, null, row.last_error ?? UNKNOWN_FAULT);
             return;
         }
         const present = await readPresent(scope, subjectOf(row.subject));
@@ -346,10 +330,7 @@ async function trySending(
     }
 }
 
-async function refuseAgain(
-    scope: MedusaContainer,
-    id: string,
-): Promise<never> {
+async function refuseAgain(scope: MedusaContainer, id: string): Promise<never> {
     const row = await readRow(scope, id);
     if (row === null) {
         return throwProblem(ProblemCode.NotFound, {});
@@ -372,10 +353,7 @@ async function reopen(scope: MedusaContainer, id: string): Promise<void> {
     const values = row?.values
         ? sealContent({ ...openContent(row.values), mayBeSent: false })
         : null;
-    if (
-        values === null ||
-        !(await systemOf(scope).reopenMessage(id, values))
-    ) {
+    if (values === null || !(await systemOf(scope).reopenMessage(id, values))) {
         await refuseAgain(scope, id);
     }
 }

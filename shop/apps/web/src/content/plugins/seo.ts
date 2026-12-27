@@ -45,10 +45,7 @@ export const seo = seoPlugin({
                 ...description.admin,
                 components: {
                     ...description.admin?.components,
-                    afterInput: helpBelow(
-                        'meta.description',
-                        DESCRIPTION_HELP,
-                    ),
+                    afterInput: helpBelow('meta.description', DESCRIPTION_HELP),
                 },
             },
         },

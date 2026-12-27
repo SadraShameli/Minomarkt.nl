@@ -38,6 +38,7 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+
 import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
@@ -477,10 +478,7 @@ const saveAnswer = createStep(
         switch (answer) {
             case RefundAnswer.Accepted: {
                 const isCash = refund.cash_payment_id !== null;
-                const atMedusa = await readAtMedusa(
-                    container,
-                    medusaPaymentId,
-                );
+                const atMedusa = await readAtMedusa(container, medusaPaymentId);
                 const sent = SessionData.safeParse(atMedusa?.data ?? {});
                 await save({
                     state: isCash ? RefundState.Done : RefundState.AtMollie,

@@ -1,7 +1,7 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { type LiveChange, LiveKind } from '~/lib/live-change';
 import { type Heard, listen } from '~/lib/listen';
+import { type LiveChange, LiveKind } from '~/lib/live-change';
 import { announce } from '~/workflows/live/announce';
 
 const SHOWN_EVENTS = [

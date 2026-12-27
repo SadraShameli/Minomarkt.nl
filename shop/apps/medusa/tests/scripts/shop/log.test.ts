@@ -6,8 +6,8 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import log from '~/scripts/shop/log';
 import { WITHOUT_WORD } from '~/scripts/shop-runner/define-command';
+import log from '~/scripts/shop/log';
 
 const { noteLogRead, readLog } = vi.hoisted(() => ({
     noteLogRead: vi.fn(),
@@ -15,9 +15,7 @@ const { noteLogRead, readLog } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/modules/staff/log-overview', async (load) => ({
-    ...(await load<
-        typeof import('~/modules/staff/log-overview')
-    >()),
+    ...(await load<typeof import('~/modules/staff/log-overview')>()),
     noteLogRead,
     readLog,
 }));

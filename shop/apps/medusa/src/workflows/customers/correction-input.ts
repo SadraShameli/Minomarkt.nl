@@ -73,12 +73,7 @@ const Details = z.strictObject({
 });
 
 const Email = z.strictObject({
-    email: z
-        .string()
-        .trim()
-        .toLowerCase()
-        .max(LONGEST_EMAIL)
-        .pipe(z.email()),
+    email: z.string().trim().toLowerCase().max(LONGEST_EMAIL).pipe(z.email()),
     work: z.literal(CorrectionWork.Email),
 });
 

@@ -14,11 +14,9 @@ import voorraad, {
 } from '~/telegram/commands/voorraad';
 import type { ShopContext } from '~/telegram/context';
 import { answerShort, isOnScreen } from '~/telegram/deliver';
-import { toText } from '~/telegram/screen-text';
 import { type Screen, toMessage } from '~/telegram/screen';
-import part, {
-    itemScreen,
-} from '~/telegram/screens/availability-item';
+import { toText } from '~/telegram/screen-text';
+import part, { itemScreen } from '~/telegram/screens/availability-item';
 import { saveArgument } from '~/telegram/session-store';
 import type { AvailabilityItem } from '~/workflows/catalogue/availability';
 import { readAvailability } from '~/workflows/catalogue/read/read-availability';
@@ -37,10 +35,10 @@ vi.mock('~/telegram/session-store', () => ({
 vi.mock('~/telegram/screens/order-actions', () => ({
     keyOfUpdate: () => 'telegram:kitchen:7',
 }));
-vi.mock(
-    '~/workflows/catalogue/read/read-availability',
-    () => ({ readAllAvailability: vi.fn(), readAvailability: vi.fn() }),
-);
+vi.mock('~/workflows/catalogue/read/read-availability', () => ({
+    readAllAvailability: vi.fn(),
+    readAvailability: vi.fn(),
+}));
 vi.mock('~/workflows/catalogue/set-availability', () => ({
     startSettingAvailability: vi.fn(),
 }));

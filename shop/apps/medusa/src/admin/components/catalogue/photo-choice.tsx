@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import type { ChosenPhoto } from '~/workflows/catalogue/schemas';
+
 import { askShop } from '../access/ask-shop.ts';
 import { useSiteAddress } from './catalogue-client.ts';
 import { OrderList } from './order-list.tsx';
@@ -23,9 +24,7 @@ async function findPhotos(question: {
     readonly page: string;
     readonly word?: string;
 }): Promise<z.infer<typeof FoundPhotos>> {
-    const filled = Object.entries(question).filter(
-        ([, value]) => value !== '',
-    );
+    const filled = Object.entries(question).filter(([, value]) => value !== '');
     const asked = await askShop(
         `/admin/shop/photos?${new URLSearchParams(filled)}`,
     );
@@ -150,12 +149,7 @@ export function PhotoButton({ id, onChoose, onSite }: PhotoButtonProps) {
     return (
         <Drawer onOpenChange={setIsOpen} open={isOpen}>
             <Drawer.Trigger asChild>
-                <Button
-                    id={id}
-                    size="small"
-                    type="button"
-                    variant="secondary"
-                >
+                <Button id={id} size="small" type="button" variant="secondary">
                     {t('photos.choose')}
                 </Button>
             </Drawer.Trigger>

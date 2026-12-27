@@ -42,10 +42,7 @@ export const readMetadataFacts = cache(async (): Promise<MetadataFacts> => {
 });
 
 export const readPageFacts = cache(async () => {
-    const [links, shop] = await Promise.all([
-        readPageLinks(),
-        readShopFacts(),
-    ]);
+    const [links, shop] = await Promise.all([readPageLinks(), readShopFacts()]);
     return {
         orderPage: crumbOf(links.order, ORDER_PAGE),
         privacyUrl: links.privacy?.address ?? PRIVACY_ADDRESS,

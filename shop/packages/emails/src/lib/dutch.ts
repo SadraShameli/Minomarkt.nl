@@ -1,10 +1,9 @@
 import { tz } from '@date-fns/tz';
-import { format, parseISO } from 'date-fns';
-import { nl } from 'date-fns/locale';
-
 import { momentOf, SHOP_TIME_ZONE } from '@minomarkt/shared/dates';
 import type { Day, Moment } from '@minomarkt/shared/shapes/basics';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import { format, parseISO } from 'date-fns';
+import { nl } from 'date-fns/locale';
 
 const inDutch = { in: tz(SHOP_TIME_ZONE), locale: nl };
 

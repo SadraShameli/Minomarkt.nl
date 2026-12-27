@@ -2,7 +2,7 @@ import { LimitName } from '@minomarkt/shared/limits';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { describe, expect, it } from 'vitest';
 
-import { afterRefusal, AfterPress } from '~/features/order/press-answer';
+import { AfterPress, afterRefusal } from '~/features/order/press-answer';
 
 describe('after a refused press', () => {
     it('asks again with the same key when no answer came', () => {

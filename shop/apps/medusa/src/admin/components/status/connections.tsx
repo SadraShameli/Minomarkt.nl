@@ -9,12 +9,7 @@ import type {
 } from './read-status.ts';
 
 type ServiceState =
-    | 'good'
-    | 'missing'
-    | 'off'
-    | 'refused'
-    | 'unknown'
-    | 'unreadable';
+    'good' | 'missing' | 'off' | 'refused' | 'unknown' | 'unreadable';
 
 export function stateOf({ answer, isOn, key }: ServiceStatus): ServiceState {
     if (!isOn) {

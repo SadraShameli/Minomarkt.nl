@@ -1,7 +1,7 @@
 import type {
+    ITaxProvider,
     ItemTaxCalculationLine,
     ItemTaxLineDTO,
-    ITaxProvider,
     ShippingTaxCalculationLine,
     TaxCalculationContext,
 } from '@medusajs/framework/types';

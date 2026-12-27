@@ -19,6 +19,7 @@ import { z } from 'zod';
 
 import { PACKAGE_TYPE } from '~/lib/hidden-products';
 import { withCatalogueLock } from '~/lib/locks';
+
 import { logAction } from '../access/log-action.ts';
 import { requireSubject } from './dish-variant.ts';
 import { makeProduct } from './make-product.ts';
@@ -239,13 +240,10 @@ export const savePackage = createWorkflow(
                 );
             });
             return new WorkflowResponse(
-                transform(
-                    { plan, productId },
-                    (data): SavedPackage => ({
-                        fields: data.plan.fields,
-                        productId: data.productId,
-                    }),
-                ),
+                transform({ plan, productId }, (data): SavedPackage => ({
+                    fields: data.plan.fields,
+                    productId: data.productId,
+                })),
             );
         }),
 );

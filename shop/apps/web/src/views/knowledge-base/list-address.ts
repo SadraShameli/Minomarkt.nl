@@ -16,9 +16,7 @@ const CARDS_IN_ROW = 3;
 const PageNumber = z.coerce.number().int().positive().catch(1);
 const Word = z.string().trim().catch('');
 
-type AskedParameters = Readonly<
-    Record<string, string | string[] | undefined>
->;
+type AskedParameters = Readonly<Record<string, string | string[] | undefined>>;
 
 export interface ArticlesQuestion {
     readonly page: number;

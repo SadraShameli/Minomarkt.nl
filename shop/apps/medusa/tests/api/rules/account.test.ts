@@ -94,9 +94,7 @@ describe('the addresses of an account', () => {
         ['orders/:id/again', [LimitName.Reorder, LimitName.ReorderClick]],
         ['privacy', [LimitName.SiteForm]],
     ])('%s counts what the contract names', (address, limits) => {
-        expect(ruleOf('POST', `/store/shop/${address}`)?.limit).toEqual(
-            limits,
-        );
+        expect(ruleOf('POST', `/store/shop/${address}`)?.limit).toEqual(limits);
     });
 
     it('stay closed without a rule', () => {

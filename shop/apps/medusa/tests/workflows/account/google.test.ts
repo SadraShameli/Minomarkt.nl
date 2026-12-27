@@ -5,10 +5,7 @@ import { AccountPlace, GooglePurpose } from '@minomarkt/shared/shapes/sign-in';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readProblem } from '~/lib/problem';
-import {
-    finishGoogle,
-    startGoogle,
-} from '~/workflows/account/google';
+import { finishGoogle, startGoogle } from '~/workflows/account/google';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 

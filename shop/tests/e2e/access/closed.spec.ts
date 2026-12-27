@@ -1,13 +1,13 @@
 import { createHmac } from 'node:crypto';
 
-import type { APIRequestContext } from '@playwright/test';
-
 import { findRule } from '@minomarkt/medusa/src/api/rules/index';
 import { medusaAdmin } from '@minomarkt/medusa/src/api/rules/medusa-admin';
 import { medusaAuth } from '@minomarkt/medusa/src/api/rules/medusa-auth';
 import { medusaStore } from '@minomarkt/medusa/src/api/rules/medusa-store';
-import { expect, test } from '../fixtures/shop.ts';
+import type { APIRequestContext } from '@playwright/test';
+
 import { readSetting } from '../fixtures/settings.ts';
+import { expect, test } from '../fixtures/shop.ts';
 import { dashboard } from './own-staff.ts';
 
 const ONE_PROJECT = 'computer chromium';

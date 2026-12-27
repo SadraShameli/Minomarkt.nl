@@ -155,10 +155,7 @@ function partsOf(address: string): string[] {
     return address.split('/').filter(Boolean);
 }
 
-export function placeOfBar(
-    pathname: string,
-    pages: BarPages,
-): DeliveryPlace {
+export function placeOfBar(pathname: string, pages: BarPages): DeliveryPlace {
     const [first, ...others] = partsOf(pathname);
     if (first === undefined) {
         return DeliveryPlace.Home;

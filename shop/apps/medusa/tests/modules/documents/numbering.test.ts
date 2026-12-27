@@ -1,10 +1,7 @@
 import { DocumentKind } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-    nextNumber,
-    skipNumbers,
-} from '~/modules/documents/numbering';
+import { nextNumber, skipNumbers } from '~/modules/documents/numbering';
 
 const JANUARY = new Date('2027-01-09T12:00:00.000Z');
 

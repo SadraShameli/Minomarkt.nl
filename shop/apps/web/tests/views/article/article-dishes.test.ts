@@ -1,11 +1,10 @@
 import type { Category } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
+import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 import { describe, expect, it } from 'vitest';
 
 import type { RedirectView } from '~/server/content';
 import { articleDishes } from '~/views/article/article-dishes';
-
-import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 
 function category(id: string, ...bestSoldDishIds: string[]): Category {
     return { address: id, bestSoldDishIds, id } as Category;
@@ -76,7 +75,9 @@ describe('the dishes below an article', () => {
             ]),
         ).toEqual(['p1', 'p2', 'p3', 'p4']);
         expect(
-            shown(['p1', 'p2', 'p3', 'p4', 'k1'].map((id) => `/product/${id}/`)),
+            shown(
+                ['p1', 'p2', 'p3', 'p4', 'k1'].map((id) => `/product/${id}/`),
+            ),
         ).toHaveLength(4);
     });
 

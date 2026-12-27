@@ -122,12 +122,12 @@ describe('a group that waits for another', () => {
     });
 
     it('may not wait for itself', () => {
-        expect(
-            problemOf(() => checkCondition(self, waitFor('a'), [])),
-        ).toEqual({
-            code: ProblemCode.ConditionCircle,
-            values: { groups: [self] },
-        });
+        expect(problemOf(() => checkCondition(self, waitFor('a'), []))).toEqual(
+            {
+                code: ProblemCode.ConditionCircle,
+                values: { groups: [self] },
+            },
+        );
     });
 
     it('names every group of a circle', () => {
@@ -156,9 +156,8 @@ describe('a group that waits for another', () => {
     it('needs an answer that exists in that group', () => {
         const condition = { choice_ids: ['gone'], group_id: 'b' };
         expect(
-            problemOf(() =>
-                checkCondition(self, condition, [known('b', null)]),
-            )?.code,
+            problemOf(() => checkCondition(self, condition, [known('b', null)]))
+                ?.code,
         ).toBe(ProblemCode.DetailsMissing);
     });
 

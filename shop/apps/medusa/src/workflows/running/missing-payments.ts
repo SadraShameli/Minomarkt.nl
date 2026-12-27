@@ -4,10 +4,7 @@ import { PaymentState } from '@minomarkt/shared/values/order';
 import { subMinutes } from 'date-fns';
 import { z } from 'zod';
 
-import {
-    MollieResult,
-    readRowsSince,
-} from '~/modules/mollie/client';
+import { MollieResult, readRowsSince } from '~/modules/mollie/client';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 

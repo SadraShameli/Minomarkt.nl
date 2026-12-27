@@ -42,8 +42,7 @@ export const NOTHING_SENT: SignInState = {
 
 export function signInFault(problem: Refusal): SignInFault {
     return {
-        field:
-            problem.code === ProblemCode.SignInFailed ? 'password' : 'email',
+        field: problem.code === ProblemCode.SignInFailed ? 'password' : 'email',
         text:
             accountProblemText(problem, AccountMoment.SignIn) ??
             (problem.code === ProblemCode.InvalidEmail

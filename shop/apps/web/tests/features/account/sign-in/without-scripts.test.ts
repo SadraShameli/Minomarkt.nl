@@ -86,10 +86,7 @@ it.each([
         password: 'verzonnen woord',
         staySignedIn: true,
     });
-    expect(mocks.goWithMessages).toHaveBeenCalledExactlyOnceWith(
-        address,
-        [],
-    );
+    expect(mocks.goWithMessages).toHaveBeenCalledExactlyOnceWith(address, []);
 });
 
 it('stays with the password after a wrong one, and never sends it back', async () => {

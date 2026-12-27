@@ -1,11 +1,10 @@
 import { readFileSync } from 'node:fs';
 
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { describe, expect, it } from 'vitest';
-
 import type { MailOrSmsKind } from '@minomarkt/emails/define';
 import { ENDED_MESSAGES } from '@minomarkt/emails/messages/ended';
 import { MESSAGES } from '@minomarkt/emails/registry';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { describe, expect, it } from 'vitest';
 
 const INVENTORY = new URL(
     '../../../../../specs/001-nextjs-shop/inventory.md',
@@ -13,12 +12,12 @@ const INVENTORY = new URL(
 );
 
 const KIND_OF: Readonly<Record<string, MailOrSmsKind>> = {
-    'Afhaalbevestiging': MessageKind.OrderConfirmed,
+    Afhaalbevestiging: MessageKind.OrderConfirmed,
     'Afhaalbevestiging, contant betalen': MessageKind.OrderConfirmed,
     'Afhaalbevestiging met korting': MessageKind.OrderConfirmed,
-    'Afhaalherinnering': MessageKind.OrderReminder,
+    Afhaalherinnering: MessageKind.OrderReminder,
     'Klaar om op te halen': MessageKind.OrderReady,
-    'Geannuleerd': MessageKind.OrderCancelled,
+    Geannuleerd: MessageKind.OrderCancelled,
     'Geannuleerd, niet betaald': MessageKind.OrderUnpaid,
     'Beoordeling vragen': MessageKind.ReviewRequest,
     'Bestelling ontvangen': MessageKind.OrderReceivedShort,
@@ -26,12 +25,12 @@ const KIND_OF: Readonly<Record<string, MailOrSmsKind>> = {
     'Geannuleerd, standaard': MessageKind.OrderCancelledShort,
     'In de wacht': MessageKind.OrderOnHold,
     'Betaling mislukt': MessageKind.PaymentFailed,
-    'Betaallink': MessageKind.PaymentLink,
+    Betaallink: MessageKind.PaymentLink,
     'Bestelgegevens, betaald': MessageKind.OrderDetails,
-    'Terugbetaald': MessageKind.OrderRefunded,
+    Terugbetaald: MessageKind.OrderRefunded,
     'Gedeeltelijk terugbetaald': MessageKind.OrderPartRefunded,
     'Notitie bij bestelling': MessageKind.OrderNote,
-    'Kassabon': MessageKind.Receipt,
+    Kassabon: MessageKind.Receipt,
     'Kassabon, terugbetaald': MessageKind.ReceiptRefunded,
     'Kassabon, gedeeltelijk terugbetaald': MessageKind.ReceiptPartRefunded,
     'Wachtwoord gewijzigd': MessageKind.PasswordChanged,
@@ -41,7 +40,7 @@ const KIND_OF: Readonly<Record<string, MailOrSmsKind>> = {
     'Nieuw account, eigen wachtwoord': MessageKind.AccountCreated,
     'Nieuw wachtwoord': MessageKind.PasswordReset,
     'E-mailadres bevestigen': MessageKind.EmailConfirm,
-    'Inloglink': MessageKind.SignInLink,
+    Inloglink: MessageKind.SignInLink,
     'Inloglink na afrekenen': MessageKind.SignInLinkCheckout,
     'Maak je account aan': MessageKind.SignInLinkNew,
     'Inloggen op je account': MessageKind.SignInLinkStaff,
@@ -61,16 +60,15 @@ const KIND_OF: Readonly<Record<string, MailOrSmsKind>> = {
     'terugbetaling mislukt': MessageKind.ShopRefundFailed,
     'nieuwsbrief-afmelding verwerken': MessageKind.ShopOptOutFailed,
     'lage voorraad': MessageKind.ShopStockLow,
-    'uitverkocht': MessageKind.ShopStockOut,
-    'nabestelling': MessageKind.ShopStockBelow,
+    uitverkocht: MessageKind.ShopStockOut,
+    nabestelling: MessageKind.ShopStockBelow,
     'betaalmethode ingeschakeld': MessageKind.ShopPaymentWayOn,
     'Mino Punten-boeking mislukt': MessageKind.ShopPointsFailed,
     'Mino Punten-saldo onvoldoende': MessageKind.ShopPointsShort,
     'negatief Mino Punten-saldo': MessageKind.ShopPointsNegative,
     'Mino Punten-boeking overgeslagen': MessageKind.ShopPointsSkipped,
     'E-mailadres handmatig terugzetten': MessageKind.ShopEmailByHand,
-    'WordPress: gegevens opvragen bevestigen':
-        MessageKind.PrivacyConfirmCopy,
+    'WordPress: gegevens opvragen bevestigen': MessageKind.PrivacyConfirmCopy,
     'WordPress: gegevens wissen bevestigen': MessageKind.PrivacyConfirmErase,
     'WordPress: gegevens klaar': MessageKind.PrivacyCopyReady,
     'WordPress: gegevens gewist': MessageKind.PrivacyErased,
@@ -115,9 +113,9 @@ describe('every mail of the old shop', () => {
     it('is a kind or has ended, and never both', () => {
         const names = readNames();
         expect(names).toHaveLength(82);
-        expect(
-            [...Object.keys(KIND_OF), ...ended].toSorted(),
-        ).toEqual(names.toSorted());
+        expect([...Object.keys(KIND_OF), ...ended].toSorted()).toEqual(
+            names.toSorted(),
+        );
     });
 
     it.each(Object.entries(KIND_OF))('%s is made', (_name, kind) => {

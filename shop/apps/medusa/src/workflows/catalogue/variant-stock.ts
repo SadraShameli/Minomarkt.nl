@@ -1,13 +1,11 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
+
 import { type StockPlace, underStockLock } from '../stock/stock-levels.ts';
 
 export interface StockWish {
@@ -99,9 +97,7 @@ export async function readVariantStock(
     );
 }
 
-export function countedStock(
-    stock: VariantStock | undefined,
-): number | null {
+export function countedStock(stock: VariantStock | undefined): number | null {
     return stock?.isCounted ? stock.stock : null;
 }
 
@@ -248,10 +244,7 @@ async function takeStockBack(
 
 export const writeVariantStock = createStep(
     'write-variant-stock',
-    async (
-        { wishes }: { wishes: readonly StockWish[] },
-        { container },
-    ) => {
+    async ({ wishes }: { wishes: readonly StockWish[] }, { container }) => {
         const stored = await readVariantStock(
             container,
             wishes.map(({ variantId }) => variantId),

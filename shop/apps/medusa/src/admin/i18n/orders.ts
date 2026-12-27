@@ -69,7 +69,8 @@ export const orders = {
     },
     byHand: {
         title: 'Zelf terugbetaald vastleggen',
-        explanation: 'Er gaat geen geld via Mollie. Je legt vast wat je zelf hebt teruggegeven.',
+        explanation:
+            'Er gaat geen geld via Mollie. Je legt vast wat je zelf hebt teruggegeven.',
         day: 'Dag waarop je het geld gaf',
         record: 'Vastleggen',
     },
@@ -88,7 +89,8 @@ export const orders = {
     },
     correct: {
         title: 'Stap terugzetten',
-        explanation: 'Van ‘{{from}}’ terug naar ‘{{to}}’. De klant hoort hier niets van.',
+        explanation:
+            'Van ‘{{from}}’ terug naar ‘{{to}}’. De klant hoort hier niets van.',
         confirm: 'Ja, zet terug naar ‘{{to}}’',
         next: 'Verder',
     },
@@ -133,7 +135,8 @@ export const orders = {
     entry: {
         title: 'Bestelling invoeren',
         changeTitle: 'Bestelling #{{number}} wijzigen',
-        ownerOnly: 'Alleen de eigenaar kan een bestelling invoeren of wijzigen.',
+        ownerOnly:
+            'Alleen de eigenaar kan een bestelling invoeren of wijzigen.',
         parts: {
             customer: 'Klant',
             dishes: 'Gerechten',
@@ -221,7 +224,8 @@ export const orders = {
         full: 'vol',
         closed: 'Afhalen is op deze dag gesloten.',
         new: 'Nieuw: {{time}}',
-        notTold: 'De klant krijgt geen automatisch bericht. Geef de nieuwe tijd zelf door.',
+        notTold:
+            'De klant krijgt geen automatisch bericht. Geef de nieuwe tijd zelf door.',
         confirm: 'Verzetten',
         wait: 'We laden de tijden.',
     },
@@ -342,7 +346,8 @@ export const orders = {
         confirmation_used: 'Deze bevestiging is al gebruikt.',
         day_closed: 'Deze dag is gesloten. Kies een andere dag.',
         details_missing: 'Vul alle velden goed in.',
-        general: 'Dat is niet gelukt. Ververs de pagina en probeer het opnieuw.',
+        general:
+            'Dat is niet gelukt. Ververs de pagina en probeer het opnieuw.',
         no_answer:
             'Geen antwoord van de winkel. Kijk eerst hoe de bestelling er nu voor staat.',
         not_allowed: 'Hiervoor heb je eigenaarsrechten nodig',

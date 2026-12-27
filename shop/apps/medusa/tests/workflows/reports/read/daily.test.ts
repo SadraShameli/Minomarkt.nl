@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readEveningReport } from '~/workflows/reports/read/evening';
 import { readMorningReport } from '~/workflows/reports/read/morning';
+
 import { barsOf, figuresOf, rowsOf, textOf, titlesOf } from './blocks.ts';
 import {
     DAY,
@@ -27,10 +28,9 @@ const { readAvailability, readSettings } = vi.hoisted(() => ({
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings,
 }));
-vi.mock(
-    '~/workflows/catalogue/read/read-availability',
-    () => ({ readAvailability }),
-);
+vi.mock('~/workflows/catalogue/read/read-availability', () => ({
+    readAvailability,
+}));
 
 const MORNING = new Date('2027-01-09T08:00:00.000Z');
 const EVENING = new Date('2027-01-09T20:00:00.000Z');
@@ -39,10 +39,7 @@ const SAME_TIME = 'Geboekt tegen 09:00, vergeleken met hetzelfde tijdstip';
 
 const pickupAt = (starts: string, ends: string) => [{ day: DAY, starts, ends }];
 
-function shopWith(
-    orders: readonly PretendOrder[],
-    pickupDay: object = OPEN,
-) {
+function shopWith(orders: readonly PretendOrder[], pickupDay: object = OPEN) {
     const days: Tables = { PickupDays: [{ ...pickupDay }] };
     return pretendShop(joinTables(tablesOf(orders), days));
 }
@@ -133,9 +130,7 @@ describe('the morning report', () => {
             MORNING,
         );
         expect(
-            Object.entries(
-                figuresOf(report, 'Afhalen in de komende twee uur'),
-            ),
+            Object.entries(figuresOf(report, 'Afhalen in de komende twee uur')),
         ).toEqual([
             ['Bestellingen', 4],
             ['#2', '09:00 tot 13:00'],
@@ -172,9 +167,10 @@ describe('the evening report', () => {
                     ],
                     cash: [{ cents: 1234 }],
                     refunds: [{ cents: 234, ofCash: true }],
-                    dishes: ['Ayran', 'Pizza', 'Soep', 'Wrap'].map(
-                        (name) => ({ name, pieces: 1 }),
-                    ),
+                    dishes: ['Ayran', 'Pizza', 'Soep', 'Wrap'].map((name) => ({
+                        name,
+                        pieces: 1,
+                    })),
                 },
                 {
                     number: 2,

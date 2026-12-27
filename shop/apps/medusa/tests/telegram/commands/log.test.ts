@@ -3,10 +3,7 @@ import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    noteLogRead,
-    readLog,
-} from '~/modules/staff/log-overview';
+import { noteLogRead, readLog } from '~/modules/staff/log-overview';
 import { readStaff } from '~/modules/staff/overview';
 import { adminScreen } from '~/telegram/commands/beheer';
 import cache from '~/telegram/commands/cache';
@@ -17,16 +14,11 @@ import { toText } from '~/telegram/screen-text';
 import { statusScreen } from '~/telegram/screens/status';
 import { refreshSite } from '~/workflows/system/refresh-site';
 
-vi.mock(
-    '~/modules/staff/log-overview',
-    async (importOriginal) => ({
-        ...(await importOriginal<
-            typeof import('~/modules/staff/log-overview')
-        >()),
-        noteLogRead: vi.fn(),
-        readLog: vi.fn(),
-    }),
-);
+vi.mock('~/modules/staff/log-overview', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('~/modules/staff/log-overview')>()),
+    noteLogRead: vi.fn(),
+    readLog: vi.fn(),
+}));
 vi.mock('~/modules/staff/overview', () => ({
     readStaff: vi.fn(),
 }));
@@ -135,7 +127,9 @@ describe('/log', () => {
     });
 
     it('keeps the filter on another page', async () => {
-        const handler = log.screens?.find(({ code }) => code === ScreenCode.Log);
+        const handler = log.screens?.find(
+            ({ code }) => code === ScreenCode.Log,
+        );
         const screen = await handler?.open(contextOf('log'), {
             page: 2,
             subject: 'person.staff_2',

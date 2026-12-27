@@ -25,10 +25,7 @@ export type SentCopy = {
 
 export type OutsideSender = {
     service: OutsideCopyService;
-    send: (
-        scope: MedusaContainer,
-        subject: string,
-    ) => Promise<SentCopy | null>;
+    send: (scope: MedusaContainer, subject: string) => Promise<SentCopy | null>;
     waits: readonly [Duration, ...Duration[]];
     maximumAge: Duration | null;
     findMissing?: (
@@ -73,11 +70,7 @@ async function findRow(
     return row ?? null;
 }
 
-function isEmpty({
-    error,
-    next_attempt_at,
-    sent_at,
-}: OutsideCopyRow): boolean {
+function isEmpty({ error, next_attempt_at, sent_at }: OutsideCopyRow): boolean {
     return error === null && next_attempt_at === null && sent_at === null;
 }
 

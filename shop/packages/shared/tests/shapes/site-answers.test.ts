@@ -1,5 +1,3 @@
-import { describe, expect, it } from 'vitest';
-
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     OwnOrderKind,
@@ -9,6 +7,7 @@ import {
 import { PostcodeQuestion } from '@minomarkt/shared/shapes/addresses';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { SearchQuestion } from '@minomarkt/shared/shapes/search';
+import { describe, expect, it } from 'vitest';
 
 describe('isProblem', () => {
     it('tells a refusal from an answer', () => {

@@ -1,5 +1,5 @@
-import { MESSAGES } from '@minomarkt/emails';
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { MESSAGES } from '@minomarkt/emails';
 import {
     MessageChannel,
     MessageKind,
@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { STAFF_MODULE } from '~/modules/staff/index';
 import mails from '~/scripts/shop/mails';
+
 import { contextWith, onlyLook } from './person.ts';
 
 const calls = vi.hoisted(() => ({
@@ -43,9 +44,7 @@ vi.mock('~/modules/bird/service', () => ({
     },
 }));
 vi.mock('~/modules/staff/access/log', async (load) => ({
-    ...(await load<
-        typeof import('~/modules/staff/access/log')
-    >()),
+    ...(await load<typeof import('~/modules/staff/access/log')>()),
     writeLog: calls.writeLog,
 }));
 vi.mock('~/modules/system/settings/read', () => ({
@@ -58,10 +57,9 @@ vi.mock('~/workflows/messages/shop-details', () => ({
 vi.mock('~/workflows/orders/read/customer-order', () => ({
     readCustomerOrder: calls.order,
 }));
-vi.mock(
-    '~/workflows/staff-orders/read/find-record',
-    () => ({ findRecord: calls.record }),
-);
+vi.mock('~/workflows/staff-orders/read/find-record', () => ({
+    findRecord: calls.record,
+}));
 
 const SHOP = {
     address: {
@@ -124,7 +122,9 @@ beforeEach(() => {
 describe('mails list', () => {
     it('holds every mail and SMS of the registry', async () => {
         const kinds = new Set((await listed()).map(({ soort }) => soort));
-        expect(kinds).toEqual(new Set(MESSAGES.entries.map(({ kind }) => kind)));
+        expect(kinds).toEqual(
+            new Set(MESSAGES.entries.map(({ kind }) => kind)),
+        );
     });
 });
 
@@ -152,9 +152,7 @@ describe('mails send', () => {
             only: `${MessageKind.OrderReady}, ${MessageKind.ReviewRequest}`,
             to: TO,
         });
-        expect(
-            new Set(sentMails().map(({ template }) => template)),
-        ).toEqual(
+        expect(new Set(sentMails().map(({ template }) => template))).toEqual(
             new Set([MessageKind.OrderReady, MessageKind.ReviewRequest]),
         );
     });
@@ -275,8 +273,8 @@ describe('mails export', () => {
         expect(files).toHaveLength(
             rows.reduce((sum, row) => sum + (isMail(row) ? 3 : 1), 0),
         );
-        expect(files.filter((file) => file.endsWith('.donker.html'))).toHaveLength(
-            rows.filter(isMail).length,
-        );
+        expect(
+            files.filter((file) => file.endsWith('.donker.html')),
+        ).toHaveLength(rows.filter(isMail).length);
     });
 });

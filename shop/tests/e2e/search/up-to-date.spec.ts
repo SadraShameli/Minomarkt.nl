@@ -78,9 +78,9 @@ for (const [way, leave] of [
 test('a dish that is off stays findable', async ({ page }) => {
     await page.goto('/?s=groentedek');
     await expect(foundCard(page, 'Bak Groentedek')).toBeVisible();
-    await expect(
-        page.getByRole('region', { name: 'Gerechten' }),
-    ).toContainText('Uitverkocht');
+    await expect(page.getByRole('region', { name: 'Gerechten' })).toContainText(
+        'Uitverkocht',
+    );
 });
 
 test('a page follows, and leaves when it goes offline', async ({

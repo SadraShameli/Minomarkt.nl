@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { categories } from '@minomarkt/infra/start-data/data/dishes';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     ChoiceKind,
@@ -11,12 +12,11 @@ import { Role } from '@minomarkt/shared/values/people';
 import type { APIResponse, Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 
-import { categories } from '@minomarkt/infra/start-data/data/dishes';
 import { dashboard } from '../access/own-staff.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
 import { LONGEST_CACHE_MS, ONE_PROJECT } from '../menu/shop-data.ts';
-import { signInAs, type SignedIn } from '../settings/settings-page.ts';
+import { type SignedIn, signInAs } from '../settings/settings-page.ts';
 
 const LOOK_AGAIN_MS = 5000;
 const LONGEST_TEST_MS = 240_000;
@@ -131,9 +131,7 @@ export async function send(
     if (answer.ok()) {
         return answer;
     }
-    const question = Question.safeParse(
-        await answer.json().catch(() => null),
-    );
+    const question = Question.safeParse(await answer.json().catch(() => null));
     return question.success
         ? page.request[method](address, {
               data: { confirmation: question.data.values.code },
@@ -227,11 +225,7 @@ class CatalogueMaker {
     }
 
     public readGroup(id: string): Promise<z.infer<typeof StoredGroup>> {
-        return read(
-            this.page,
-            `/admin/shop/choice-groups/${id}`,
-            StoredGroup,
-        );
+        return read(this.page, `/admin/shop/choice-groups/${id}`, StoredGroup);
     }
 
     public async useGroups(

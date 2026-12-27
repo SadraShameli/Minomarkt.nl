@@ -65,7 +65,9 @@ describe('the texts of the dashboard', () => {
 
     it("say je everywhere, also in Medusa's own pages", async () => {
         const folder = dirname(
-            createRequire(__filename).resolve('@medusajs/dashboard/package.json'),
+            createRequire(__filename).resolve(
+                '@medusajs/dashboard/package.json',
+            ),
         );
         const dutch: Texts = JSON.parse(
             readFileSync(join(folder, 'src/i18n/translations/nl.json'), 'utf8'),

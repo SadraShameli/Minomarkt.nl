@@ -7,13 +7,7 @@ import {
 
 type Replay = ReturnType<typeof replayIntegration>;
 
-const HIDDEN_ATTRIBUTES = [
-    'alt',
-    'aria-label',
-    'href',
-    'placeholder',
-    'title',
-];
+const HIDDEN_ATTRIBUTES = ['alt', 'aria-label', 'href', 'placeholder', 'title'];
 
 export function cleanRecording(event: Event): Event {
     if (event.type !== 'replay_event') {

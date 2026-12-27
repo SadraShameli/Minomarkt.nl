@@ -4,11 +4,9 @@ import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import {
-    ACTION_NAMES,
-    RESULT_NAMES,
-} from '~/modules/staff/access/log-texts';
 import { momentText } from '~/admin/lib/moment-text';
+import { ACTION_NAMES, RESULT_NAMES } from '~/modules/staff/access/log-texts';
+
 import type { LogLine } from './read-log.ts';
 
 const COLUMNS = [
@@ -80,11 +78,16 @@ export function LogTable({ lines }: { readonly lines: readonly LogLine[] }) {
                         return (
                             <Fragment key={line.id}>
                                 <Table.Row>
-                                    <Table.Cell>{momentText(line.time)}</Table.Cell>
                                     <Table.Cell>
-                                        {line.person?.name ?? t('versions.shop')}
+                                        {momentText(line.time)}
                                     </Table.Cell>
-                                    <Table.Cell>{nameOf(line.action)}</Table.Cell>
+                                    <Table.Cell>
+                                        {line.person?.name ??
+                                            t('versions.shop')}
+                                    </Table.Cell>
+                                    <Table.Cell>
+                                        {nameOf(line.action)}
+                                    </Table.Cell>
                                     <Table.Cell>
                                         {line.order !== null && (
                                             <Link
@@ -101,7 +104,8 @@ export function LogTable({ lines }: { readonly lines: readonly LogLine[] }) {
                                     <Table.Cell>
                                         <StatusBadge
                                             color={
-                                                line.result === ActionResult.Done
+                                                line.result ===
+                                                ActionResult.Done
                                                     ? 'green'
                                                     : 'orange'
                                             }
@@ -113,7 +117,9 @@ export function LogTable({ lines }: { readonly lines: readonly LogLine[] }) {
                                         <Button
                                             aria-expanded={isOpen}
                                             onClick={() =>
-                                                setOpenId(isOpen ? null : line.id)
+                                                setOpenId(
+                                                    isOpen ? null : line.id,
+                                                )
                                             }
                                             size="small"
                                             type="button"

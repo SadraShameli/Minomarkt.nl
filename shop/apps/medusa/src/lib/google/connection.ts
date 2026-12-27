@@ -12,10 +12,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { readEnvironment } from '~/environment';
 import { SYSTEM_MODULE } from '~/modules/system/index';
-import type {
-    SettingResult,
-    SystemService,
-} from '~/modules/system/service';
+import type { SettingResult, SystemService } from '~/modules/system/service';
 import { encryptKeys } from '~/modules/system/settings/change';
 import {
     forgetSettings,
@@ -26,12 +23,10 @@ import {
     type KeyAnswer,
     KeyFault as StoredKeyFault,
 } from '~/modules/system/settings/row';
+
 import { describeError } from '../describe-error.ts';
 import { GoogleAction, GoogleFault, throwGoogleFault } from './errors.ts';
-import {
-    type GoogleConnectionState,
-    PermissionState,
-} from './permissions.ts';
+import { type GoogleConnectionState, PermissionState } from './permissions.ts';
 
 const RETURN_PATH = '/admin/shop/google/callback';
 
@@ -131,10 +126,9 @@ function stateOf(
 }
 
 export async function connectionState(): Promise<GoogleConnectionState> {
-    const { clientId, permissions } = await readSettings(
-        SettingGroup.Google,
-        { fresh: true },
-    );
+    const { clientId, permissions } = await readSettings(SettingGroup.Google, {
+        fresh: true,
+    });
     const secret = await readKey(SettingGroup.Google, 'clientSecret');
     const token = await readKey(SettingGroup.Google, 'refreshToken');
     const current =
@@ -210,9 +204,8 @@ async function nameOfConnection(): Promise<string> {
 export async function reportConnection(fault: KeyFault): Promise<void> {
     const service = KeyedService.Google;
     try {
-        const { raiseAlertAlone } = await import(
-            '~/workflows/messages/raise-alert'
-        );
+        const { raiseAlertAlone } =
+            await import('~/workflows/messages/raise-alert');
         await raiseAlertAlone(await readScope()).run({
             input: {
                 kind: AlertKind.KeysUnreadable,

@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import type { FoundPerson } from '~/admin/lib/customers/api';
+
 import { PersonDataTab } from './parts/data.tsx';
 import { GuestPage } from './parts/person.tsx';
 import { PeopleSearch } from './parts/search.tsx';
@@ -54,11 +55,7 @@ export default function PeoplePage() {
                 <Tabs.Trigger value={DATA}>{t('data.title')}</Tabs.Trigger>
             </Tabs.List>
             <Tabs.Content value={SEARCH}>
-                <PeopleSearch
-                    onOpen={open}
-                    onSearch={setWords}
-                    words={words}
-                />
+                <PeopleSearch onOpen={open} onSearch={setWords} words={words} />
             </Tabs.Content>
             <Tabs.Content value={DATA}>
                 <PersonDataTab />

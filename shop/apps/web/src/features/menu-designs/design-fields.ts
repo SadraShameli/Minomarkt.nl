@@ -17,9 +17,7 @@ const SettingKind = {
 export type SettingKind = (typeof SettingKind)[keyof typeof SettingKind];
 
 interface ListSetting {
-    readonly kind:
-        | typeof SettingKind.Categories
-        | typeof SettingKind.Products;
+    readonly kind: typeof SettingKind.Categories | typeof SettingKind.Products;
     readonly label: string;
 }
 
@@ -41,10 +39,7 @@ interface ToggleSetting {
 }
 
 export type DesignSetting =
-    | ImageSetting
-    | ListSetting
-    | TextSetting
-    | ToggleSetting;
+    ImageSetting | ListSetting | TextSetting | ToggleSetting;
 
 export type DesignSettings = Readonly<Record<string, DesignSetting>>;
 

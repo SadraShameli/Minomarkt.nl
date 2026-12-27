@@ -1,20 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
 import { Modules } from '@medusajs/framework/utils';
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
-import { Channel, LinkKind } from '@minomarkt/shared/values/people';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { subMinutes } from 'date-fns';
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    it,
-} from 'vitest';
-
 import { makeForgottenAccounts } from '@minomarkt/medusa/src/jobs/order-accounts';
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
@@ -23,6 +9,13 @@ import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
 import { giveAskedAccount } from '@minomarkt/medusa/src/workflows/account/make-account-from-order';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
+import { Channel, LinkKind } from '@minomarkt/shared/values/people';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { subMinutes } from 'date-fns';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { accountsOf, newAddress } from './accounts.ts';
 

@@ -45,10 +45,7 @@ const config: KnipConfig = {
             project: [`{src,tests}/${CODE}`, '*.{mts,ts}'],
         },
         'apps/render': {
-            entry: [
-                'instrument.ts',
-                'src/server.ts',
-            ],
+            entry: ['instrument.ts', 'src/server.ts'],
             project: [`{src,tests}/${CODE}`, '*.ts'],
         },
         'apps/web': {

@@ -4,14 +4,14 @@ import {
     type PlacedOrder,
 } from '@minomarkt/shared/shapes/order';
 
-import { changeOrderWay } from '~/workflows/checkout/order-actions';
-import { findAskedOrder } from '~/workflows/checkout/read-order-view';
 import { readInput } from '~/api/read-input';
 import {
     actionOf,
     askedOrderOf,
     type VisitorRequest,
 } from '~/api/store/shop/visitor';
+import { changeOrderWay } from '~/workflows/checkout/order-actions';
+import { findAskedOrder } from '~/workflows/checkout/read-order-view';
 
 export async function POST(
     request: VisitorRequest,

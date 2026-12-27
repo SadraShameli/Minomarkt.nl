@@ -66,10 +66,7 @@ const WHOLE_ROUND = '`bun run final-round`';
 const ONLY_FAILED = '`bun run final-round --failed`';
 const NOT_STARTED = 'Nog niet gedraaid.';
 
-function resultOf(
-    { id }: Step,
-    { results }: Round,
-): Result | undefined {
+function resultOf({ id }: Step, { results }: Round): Result | undefined {
     return results.find((result) => result.id === id);
 }
 

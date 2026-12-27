@@ -5,12 +5,12 @@ import type {
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { readInput } from '~/api/read-input';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     JoinTermsBody,
     startJoiningTerms,
 } from '~/workflows/catalogue/join-terms';
-import { readInput } from '~/api/read-input';
 
 export async function POST(
     { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,

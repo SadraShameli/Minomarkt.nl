@@ -16,14 +16,12 @@ import { ActorKind } from '@minomarkt/shared/values/people';
 
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
+
 import type { AccountContact } from '../account/contact.ts';
 import { endSessions } from '../account/customer-token.ts';
 import { putOnAddress } from '../account/email-change.ts';
 import { keepProfile, makeAccount } from '../account/finish-sign-in.ts';
-import {
-    ACCOUNT_LINK_KINDS,
-    endOpenLinks,
-} from '../account/one-time-links.ts';
+import { ACCOUNT_LINK_KINDS, endOpenLinks } from '../account/one-time-links.ts';
 import { findLinkIdentity } from '../account/use-sign-in-link.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { CorrectionWork } from './correction-input.ts';

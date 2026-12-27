@@ -21,8 +21,7 @@ const around = {
 
 function show(row: OrderRow, name?: string): void {
     const example = ORDER_EXAMPLES.find(
-        (one) =>
-            one.row === row && (name === undefined || one.name === name),
+        (one) => one.row === row && (name === undefined || one.name === name),
     );
     if (example === undefined) {
         throw new Error(`No example of row ${row}`);

@@ -1,8 +1,7 @@
 import type { PhotoView } from '~/server/photo';
 
 export type OldPhotoQuestion =
-    | { readonly oldAddress: string }
-    | { readonly oldId: number };
+    { readonly oldAddress: string } | { readonly oldId: number };
 
 export type FindOldPhoto = (
     question: OldPhotoQuestion,

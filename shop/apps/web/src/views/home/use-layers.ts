@@ -122,8 +122,7 @@ export function useLayers(
         }
         const viewport = window.innerHeight;
         const boxes = layers.current.map((layer): LayerBox => {
-            const { bottom, height, top } =
-                layer.panel.getBoundingClientRect();
+            const { bottom, height, top } = layer.panel.getBoundingClientRect();
 
             return {
                 bottom,
@@ -217,10 +216,7 @@ export function useLayers(
     });
 
     const showFocus = useEffectEvent(({ target }: FocusEvent): void => {
-        if (
-            !(target instanceof Element) ||
-            !target.matches(':focus-visible')
-        ) {
+        if (!(target instanceof Element) || !target.matches(':focus-visible')) {
             return;
         }
         const layer = layers.current

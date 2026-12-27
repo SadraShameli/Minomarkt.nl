@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    decryptText,
-    encryptText,
-} from '~/modules/system/settings/cipher';
+import { decryptText, encryptText } from '~/modules/system/settings/cipher';
 
 const MAIN_KEY = 'invented-main-key-with-enough-characters';
 const OTHER_KEY = 'another-main-key-with-enough-characters';
@@ -36,9 +33,7 @@ describe('encryptText and decryptText', () => {
     it('never stores the value itself', () => {
         const stored = encryptText(VALUE, MAIN_KEY);
         expect(stored).not.toContain(VALUE);
-        expect(stored).not.toContain(
-            Buffer.from(VALUE).toString('base64url'),
-        );
+        expect(stored).not.toContain(Buffer.from(VALUE).toString('base64url'));
     });
 
     it('uses a new random start for the same value', () => {

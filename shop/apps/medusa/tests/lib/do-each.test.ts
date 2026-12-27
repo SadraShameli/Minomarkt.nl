@@ -43,9 +43,9 @@ it('lets works of different places share one limit', async () => {
     };
     const inner = async (): Promise<number> =>
         (await turn(() => work(3))) + (await turn(() => work(1)));
-    expect(
-        await Promise.all([inner(), turn(() => work(2)), inner()]),
-    ).toEqual([4, 2, 4]);
+    expect(await Promise.all([inner(), turn(() => work(2)), inner()])).toEqual([
+        4, 2, 4,
+    ]);
     expect(busiest).toBe(2);
 });
 

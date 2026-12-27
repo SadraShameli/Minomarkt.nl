@@ -61,7 +61,10 @@ describe('the documents of pages and articles', () => {
     });
 
     it.each([
-        ['refuses', () => ask.mockResolvedValue(new Response('', { status: 404 }))],
+        [
+            'refuses',
+            () => ask.mockResolvedValue(new Response('', { status: 404 })),
+        ],
         ['is away', () => ask.mockRejectedValue(new Error('No answer'))],
         ['says nonsense', () => ask.mockResolvedValue(Response.json([{}]))],
     ])('stop with an error when the site %s', async (_name, prepare) => {

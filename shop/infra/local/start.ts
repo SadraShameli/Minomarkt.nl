@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { packageManager } from '@minomarkt/shop/package.json';
+
 import { customers, staff } from '../start-data/data/customers.ts';
 import { loadStartData } from '../start-data/run.ts';
 import { bridgeAddress } from './bridge.ts';
@@ -313,9 +314,7 @@ async function runShop({ commit, kind, stop }: Choices): Promise<void> {
                 await RunningProgram.start(program, settings.SITE_KEY),
             );
         }
-        await Promise.all(
-            programs.map((program) => program.waitUntilUp(stop)),
-        );
+        await Promise.all(programs.map((program) => program.waitUntilUp(stop)));
         let isFilled = false;
         if (programs.some(({ isMedusa, isUp }) => isMedusa && isUp)) {
             isFilled = await fillShop(

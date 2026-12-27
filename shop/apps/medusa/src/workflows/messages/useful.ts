@@ -1,5 +1,5 @@
-import type { PresentState } from '@minomarkt/emails';
 import type { MedusaContainer } from '@medusajs/framework/types';
+import type { PresentState } from '@minomarkt/emails';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { BookingState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
@@ -9,6 +9,7 @@ import type { OrdersService } from '~/modules/orders/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { chosenTimeOf } from '~/modules/pickup/times';
+
 import { type Subject, SubjectType } from './person-message.ts';
 
 const WithPickup = z.looseObject({ pickup: ChosenTime.nullable() });

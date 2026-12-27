@@ -1,25 +1,21 @@
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { PayState, WayToPay } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import type { Locator, Page } from '@playwright/test';
 
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { dashboard, readLog } from '../access/own-staff.ts';
-import { expect, test } from '../fixtures/shop.ts';
 import { readSetting } from '../fixtures/settings.ts';
-import {
-    openStore,
-    type ReadyCart,
-    type Store,
-} from '../fixtures/store.ts';
+import { expect, test } from '../fixtures/shop.ts';
+import { openStore, type ReadyCart, type Store } from '../fixtures/store.ts';
 import {
     confirmIn,
     ON_SITE_WITHIN_MS,
     openGroup,
     sendConfirmed,
-    signInAs,
     type SignedIn,
+    signInAs,
 } from './settings-page.ts';
 
 const MENU = '/producten/';
@@ -27,15 +23,11 @@ const CHECKOUT = '/afrekenen/';
 const OFF = 'Online bestellen staat op dit moment uit.';
 const ORDER_BUTTON = /^Bestel(?:len)?\s/;
 const REOPENS_AT = '2035-01-09T12:00';
-const REOPENS =
-    'Je kunt weer bestellen vanaf dinsdag 9 januari om 12:00.';
+const REOPENS = 'Je kunt weer bestellen vanaf dinsdag 9 januari om 12:00.';
 const CART_WORKS_MS = 7 * 24 * 60 * 60 * 1000;
 const ALLOW = 'Eén testbestelling toestaan';
 
-async function giveCart(
-    site: Page,
-    { cartId }: ReadyCart,
-): Promise<void> {
+async function giveCart(site: Page, { cartId }: ReadyCart): Promise<void> {
     const keptUntil = Math.floor((Date.now() + CART_WORKS_MS) / 1000);
     await site.context().addCookies([
         {

@@ -37,7 +37,11 @@ function idsOf(nodes: TextNode[], blocks?: ReturnType<typeof block>[]) {
 describe('the contents of a page', () => {
     it('gives equal titles each their own name', () => {
         expect(
-            idsOf([heading('Bestellen'), heading('Bestellen'), heading('Bestellen')]),
+            idsOf([
+                heading('Bestellen'),
+                heading('Bestellen'),
+                heading('Bestellen'),
+            ]),
         ).toEqual(['bestellen', 'bestellen-2', 'bestellen-3']);
     });
 

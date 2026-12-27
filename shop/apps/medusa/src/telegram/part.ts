@@ -1,7 +1,4 @@
-import type {
-    ActionCode,
-    ScreenCode,
-} from '@minomarkt/emails/chat/buttons';
+import type { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import type { Role } from '@minomarkt/shared/values/people';
 import type { StaffAction } from '@minomarkt/shared/values/staff-actions';
 

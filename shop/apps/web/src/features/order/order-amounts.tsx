@@ -87,12 +87,17 @@ export function OrderAmounts({ view }: { readonly view: OrderView }) {
                 </AmountRow>
             )}
             {coupons.map(({ cents, code }) => (
-                <AmountRow key={code} label={`Kortingscode ${code.toUpperCase()}`}>
+                <AmountRow
+                    key={code}
+                    label={`Kortingscode ${code.toUpperCase()}`}
+                >
                     -{amountText(cents)}
                 </AmountRow>
             ))}
             {pointsCents > 0 && (
-                <AmountRow label="Mino Punten">-{amountText(pointsCents)}</AmountRow>
+                <AmountRow label="Mino Punten">
+                    -{amountText(pointsCents)}
+                </AmountRow>
             )}
             <TotalRow>{amountText(totalCents)}</TotalRow>
             {vat.map(({ cents, rate }) => (
@@ -101,7 +106,9 @@ export function OrderAmounts({ view }: { readonly view: OrderView }) {
                 </AmountRow>
             ))}
             {refundedCents > 0 && (
-                <AmountRow label="Terugbetaald">{amountText(refundedCents)}</AmountRow>
+                <AmountRow label="Terugbetaald">
+                    {amountText(refundedCents)}
+                </AmountRow>
             )}
             {refundOnItsWayCents > 0 && (
                 <AmountRow label="Terugbetaling onderweg">

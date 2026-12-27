@@ -152,11 +152,7 @@ function OrderDish({
     ) : null;
 }
 
-function OrderPackage({
-    children,
-    offered,
-    ...look
-}: OrderPackageProps) {
+function OrderPackage({ children, offered, ...look }: OrderPackageProps) {
     const { addPackage } = useOrderActions();
     const { address, available, id, itemIds, needsChoices } = offered;
 

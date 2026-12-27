@@ -4,11 +4,11 @@ import {
     updateProductsWorkflow,
     updateProductVariantsWorkflow,
 } from '@medusajs/medusa/core-flows';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { comparePrices } from '@minomarkt/medusa/src/jobs/check-prices';
 import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
 import type { DishService } from '@minomarkt/medusa/src/modules/dish/service';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { startShop } from '../integration/start.ts';
 import type { StartedShop } from '../integration/start.ts';
 
@@ -108,9 +108,7 @@ describe('the price history', () => {
 
     it('has a row for a variant that is added later', async () => {
         const { productId } = await makeDish('second-dish');
-        const { result } = await createProductVariantsWorkflow(
-            shop.scope,
-        ).run({
+        const { result } = await createProductVariantsWorkflow(shop.scope).run({
             input: {
                 product_variants: [
                     {

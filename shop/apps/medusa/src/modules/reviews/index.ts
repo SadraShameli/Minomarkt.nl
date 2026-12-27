@@ -1,4 +1,5 @@
 import { Module } from '@medusajs/framework/utils';
+
 import { ReviewsService } from './service';
 
 export const REVIEWS_MODULE = 'reviews';

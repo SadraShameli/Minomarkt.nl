@@ -30,9 +30,7 @@ beforeEach(async () => {
     vi.resetModules();
     search.mockReset().mockResolvedValue(answer(LIST));
     error.mockReset();
-    ({ readSearchList } = await import(
-        '~/workflows/search/read-search-list'
-    ));
+    ({ readSearchList } = await import('~/workflows/search/read-search-list'));
 });
 
 afterEach(() => {

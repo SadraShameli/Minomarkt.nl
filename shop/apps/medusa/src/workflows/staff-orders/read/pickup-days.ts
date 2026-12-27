@@ -98,9 +98,8 @@ export function dayForStaff(
         day,
         opens: open?.opens ?? null,
         times:
-            offered
-                .find((one) => one.day === day)
-                ?.times.map(timeForStaff) ?? [],
+            offered.find((one) => one.day === day)?.times.map(timeForStaff) ??
+            [],
     };
 }
 

@@ -1,7 +1,4 @@
-import {
-    PORTION_PHOTO_SIZES,
-    type PortionsView,
-} from '~/blocks/form/portions';
+import { PORTION_PHOTO_SIZES, type PortionsView } from '~/blocks/form/portions';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';

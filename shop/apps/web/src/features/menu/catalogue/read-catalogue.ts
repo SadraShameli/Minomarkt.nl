@@ -19,8 +19,8 @@ import {
 import { readMenu } from '~/server/shop';
 
 import {
-    categoryGroups,
     type CategoryGroup,
+    categoryGroups,
     type GroupLink,
 } from './category-rows';
 import {
@@ -33,8 +33,8 @@ import {
 import {
     askedPage,
     type AskedParameters,
-    catalogueBook,
     type CatalogueBook,
+    catalogueBook,
     type CataloguePlace,
     rightAddress,
     type Selection,
@@ -81,8 +81,7 @@ export const readCatalogueBase = cache(async () => {
         throw new Error(`The menu gave no answer: ${menu.code}`);
     }
     const orderPage =
-        links.order?.address ??
-        `/${PAGE_LINKS[PageLink.Order].usualAddress}/`;
+        links.order?.address ?? `/${PAGE_LINKS[PageLink.Order].usualAddress}/`;
     const moved = redirects.flatMap(({ from, goal }) =>
         goal.type === 'shop' && goal.kind === ShopItemKind.Category
             ? [{ from, id: goal.id }]

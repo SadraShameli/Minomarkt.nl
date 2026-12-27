@@ -95,10 +95,7 @@ export class MeasurementStore {
 
     async add(name: string, piece: Piece): Promise<void> {
         const file = `${randomBytes(8).toString('hex')}${PIECE}`;
-        await this.#write(
-            join(name, file),
-            await pack(JSON.stringify(piece)),
-        );
+        await this.#write(join(name, file), await pack(JSON.stringify(piece)));
     }
 
     async isFull(): Promise<boolean> {

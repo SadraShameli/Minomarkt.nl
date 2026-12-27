@@ -1,8 +1,3 @@
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { JobState } from '@minomarkt/shared/values/order';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import {
@@ -19,6 +14,11 @@ import {
     stopChangedJobs,
 } from '@minomarkt/medusa/src/workflows/printing/handle-print-job';
 import { printFirst } from '@minomarkt/medusa/src/workflows/printing/print-receipt';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { JobState } from '@minomarkt/shared/values/order';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import {
     inventDish,
     type InventedDish,

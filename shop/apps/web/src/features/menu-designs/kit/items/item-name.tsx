@@ -1,5 +1,6 @@
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 import { word } from '~/features/menu-designs/words';
+
 import { LABEL_WORDS, LabelIcon } from './label-icon';
 
 const FIXED_SPACE = '\u00A0';

@@ -11,6 +11,7 @@ import { WayToPay } from '@minomarkt/shared/values/order';
 
 import { mapInGroups } from '~/lib/do-each';
 import { readOrder } from '~/workflows/staff-orders/read/read-order';
+
 import {
     done,
     ERASED_FIRST_NAME,
@@ -51,8 +52,7 @@ async function eraseContacts(
     await scope
         .resolve(ContainerRegistrationKeys.PG_CONNECTION)
         .transaction(async (database) => {
-            const orders = () =>
-                database('order').whereIn('id', orderIds);
+            const orders = () => database('order').whereIn('id', orderIds);
             const carts = () =>
                 database('cart').whereIn(
                     'id',
@@ -113,7 +113,11 @@ async function eraseContacts(
                 .whereIn('order_id', orderIds)
                 .where('action', 'UPDATE_ORDER_PROPERTIES')
                 .update({ details: '{}', internal_note: null });
-            await carts().update({ ...NO_CUSTOMER, email: null, metadata: null });
+            await carts().update({
+                ...NO_CUSTOMER,
+                email: null,
+                metadata: null,
+            });
             await orders().update({
                 ...NO_CUSTOMER,
                 email: null,
@@ -148,9 +152,11 @@ function exportOrder(order: OrderForStaff): ExportedRecord {
                 .join(', '),
             Betalingen: order.payments
                 .map(({ amountCents, startedAt, state }) =>
-                    [momentText(startedAt), amountText(amountCents), state].join(
-                        ' ',
-                    ),
+                    [
+                        momentText(startedAt),
+                        amountText(amountCents),
+                        state,
+                    ].join(' '),
                 )
                 .join('; '),
             Terugbetalingen: order.refunds
@@ -168,11 +174,7 @@ function exportOrder(order: OrderForStaff): ExportedRecord {
 
 export const orders: PersonSource = {
     erase: async (scope, { orderIds }) => {
-        for (
-            let start = 0;
-            start < orderIds.length;
-            start += ORDERS_AT_ONCE
-        ) {
+        for (let start = 0; start < orderIds.length; start += ORDERS_AT_ONCE) {
             await eraseContacts(
                 scope,
                 orderIds.slice(start, start + ORDERS_AT_ONCE),
@@ -199,4 +201,3 @@ export const orders: PersonSource = {
         'refund',
     ],
 };
-

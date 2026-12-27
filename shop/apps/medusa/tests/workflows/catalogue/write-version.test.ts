@@ -1,8 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -231,9 +228,9 @@ describe('a version of a dish', () => {
 
     it('is taken back when the event cannot be sent', async () => {
         emit.mockRejectedValue(new Error('Invented fault'));
-        await expect(
-            keepVersions(scope, ['prod_1'], null),
-        ).rejects.toThrow('Invented fault');
+        await expect(keepVersions(scope, ['prod_1'], null)).rejects.toThrow(
+            'Invented fault',
+        );
         expect(rows).toEqual([]);
     });
 });

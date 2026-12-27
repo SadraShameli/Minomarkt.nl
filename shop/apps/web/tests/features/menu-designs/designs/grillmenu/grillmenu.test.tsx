@@ -1,4 +1,5 @@
 import type { HoursForSite } from '@minomarkt/shared/shapes/site-settings';
+import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,8 +9,6 @@ import { grillMenu } from '~/features/menu-designs/designs/grillmenu';
 import { openingRows } from '~/features/menu-designs/menu/business';
 import { indexMenu } from '~/features/menu-designs/menu/menu-index';
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
-
-import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
 
 vi.mock('next/image', () => ({
     default: ({ alt }: { alt: string }) => <span aria-label={alt} role="img" />,
@@ -151,8 +150,8 @@ describe('the grill menu', () => {
 
     it.each([0, 1])('keeps the foot of side %i light', (place) => {
         const { container } = show(place);
-        expect(
-            container.querySelector('footer')?.dataset.screenTheme,
-        ).toBe('light');
+        expect(container.querySelector('footer')?.dataset.screenTheme).toBe(
+            'light',
+        );
     });
 });

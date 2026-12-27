@@ -3,11 +3,7 @@ import { amountText } from '@minomarkt/shared/amounts';
 import { Button } from '~/components/ui/button';
 import { Spinner } from '~/components/ui/spinner';
 
-import {
-    type ChosenWay,
-    lastButtonText,
-    type PayPlace,
-} from './ways-to-pay';
+import { type ChosenWay, lastButtonText, type PayPlace } from './ways-to-pay';
 
 export function LastButton({
     chosen,

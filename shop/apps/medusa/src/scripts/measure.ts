@@ -226,7 +226,10 @@ async function showReport(
     const speed = await readSpeed(place, name, values.address);
     if (values.compare !== undefined) {
         const before = await readSpeed(place, values.compare, values.address);
-        showChanges('Addresses', compareAddresses(before, speed).slice(0, rows));
+        showChanges(
+            'Addresses',
+            compareAddresses(before, speed).slice(0, rows),
+        );
         showChanges(
             'Functions, own time per request',
             compareFunctions(before, speed).slice(0, rows),
@@ -249,8 +252,7 @@ async function showReport(
         'Most time with what they call',
         speed.functions
             .toSorted(
-                (one, other) =>
-                    other.totalMilliseconds - one.totalMilliseconds,
+                (one, other) => other.totalMilliseconds - one.totalMilliseconds,
             )
             .slice(0, rows),
     );
@@ -284,7 +286,9 @@ async function exportFile(
     }
     const file = values.to ?? join(tmpdir(), `${name}.cpuprofile`);
     await writeFile(file, content);
-    console.log(`${file} opens in Chrome (DevTools, Performance) or speedscope`);
+    console.log(
+        `${file} opens in Chrome (DevTools, Performance) or speedscope`,
+    );
 }
 
 async function remove(

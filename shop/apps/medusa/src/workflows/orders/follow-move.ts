@@ -25,6 +25,7 @@ import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { MoveKind, StoredMove } from '~/modules/pickup/stored-move';
 import { findUnlogged } from '~/modules/staff/access/log';
+
 import { logAction, type LogActionInput } from '../access/log-action.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
@@ -74,9 +75,7 @@ async function readLastMoves(
                 new Date(one.move.at).getTime() -
                 new Date(other.move.at).getTime(),
         );
-    return [
-        ...new Map(moves.map((move) => [move.orderId, move])).values(),
-    ];
+    return [...new Map(moves.map((move) => [move.orderId, move])).values()];
 }
 
 export async function findUnfollowedMoves(
@@ -87,9 +86,7 @@ export async function findUnfollowedMoves(
     const moves = await readLastMoves(scope, bookings);
     const unlogged = await findUnlogged(
         scope,
-        moves
-            .filter(({ move }) => new Date(move.at) >= since)
-            .map(lineOfMove),
+        moves.filter(({ move }) => new Date(move.at) >= since).map(lineOfMove),
     );
     return unlogged.map(({ subject }) => subject);
 }
@@ -162,12 +159,15 @@ export const followMove = createWorkflow(
             );
         });
         followTaxDay(
-            transform({ found, input }, ({ found: { move }, input: given }) => ({
-                moveId: move.id,
-                orderId: given.orderId,
-                taxDayBefore:
-                    move.kind === MoveKind.Move ? move.taxDayBefore : null,
-            })),
+            transform(
+                { found, input },
+                ({ found: { move }, input: given }) => ({
+                    moveId: move.id,
+                    orderId: given.orderId,
+                    taxDayBefore:
+                        move.kind === MoveKind.Move ? move.taxDayBefore : null,
+                }),
+            ),
         );
         emitEventStep({
             eventName: ShopEvent.OrderChanged,

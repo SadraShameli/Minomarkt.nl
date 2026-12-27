@@ -2,10 +2,7 @@ import type { HoursForSite } from '@minomarkt/shared/shapes/site-settings';
 import { Weekday } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import {
-    openingRows,
-    phoneText,
-} from '~/features/menu-designs/menu/business';
+import { openingRows, phoneText } from '~/features/menu-designs/menu/business';
 
 type Day = HoursForSite['groups'][number]['days'][number];
 

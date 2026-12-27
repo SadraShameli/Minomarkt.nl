@@ -255,8 +255,7 @@ describe('withCatalogueLock', () => {
     });
 
     it('is one lock for the whole catalogue', async () => {
-        work = async () =>
-            locks.holders.has('catalogue') ? 'held' : 'free';
+        work = async () => (locks.holders.has('catalogue') ? 'held' : 'free');
         const { result } = await changeCatalogue(scope).run();
         expect(result).toBe('held');
         expect(locks.holders.size).toBe(0);

@@ -52,9 +52,7 @@ function copyOf(words: readonly string[], folder: string): Copy {
         keepsParents: settings.includes('--parents'),
         sources: paths
             .slice(0, -1)
-            .map((path) =>
-                posix.resolve(from === null ? CONTEXT : '/', path),
-            ),
+            .map((path) => posix.resolve(from === null ? CONTEXT : '/', path)),
         target: isFolder || paths.length > 2 ? `${place}/` : place,
     };
 }
@@ -169,10 +167,10 @@ export class ImageMap {
 
     #placesAt(stage: Stage, path: string): readonly string[] {
         const base = this.#find(stage.base);
-        const places = base === undefined ? [] : [...this.#placesAt(base, path)];
+        const places =
+            base === undefined ? [] : [...this.#placesAt(base, path)];
         for (const copy of stage.copies) {
-            const from =
-                copy.from === null ? undefined : this.#find(copy.from);
+            const from = copy.from === null ? undefined : this.#find(copy.from);
             const candidates =
                 copy.from === null
                     ? isExcluded(path, this.#ignored)
@@ -218,9 +216,7 @@ export class ImageMap {
         }
         return TYPESCRIPT.test(path) &&
             !isExcluded(path.slice(MEDUSA.length), this.#notBuilt)
-            ? [
-                  `${SHOP}/${MEDUSA_BUILD}${builtName(path.slice(MEDUSA.length))}`,
-              ]
+            ? [`${SHOP}/${MEDUSA_BUILD}${builtName(path.slice(MEDUSA.length))}`]
             : [];
     }
 }

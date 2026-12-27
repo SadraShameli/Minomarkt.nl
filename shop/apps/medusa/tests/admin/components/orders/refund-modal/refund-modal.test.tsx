@@ -1,3 +1,4 @@
+import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import type { RefundPreview } from '@minomarkt/shared/shapes/refund';
@@ -8,12 +9,7 @@ import {
     RefundWay,
 } from '@minomarkt/shared/values/order';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import {
-    fireEvent,
-    render,
-    screen,
-    waitFor,
-} from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ByHand } from '~/admin/components/orders/refund-modal/by-hand';
@@ -24,7 +20,6 @@ import {
     targetOf,
 } from '~/admin/components/orders/refund-modal/target';
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
-import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 
 const { prompt } = vi.hoisted(() => ({ prompt: vi.fn() }));
 
@@ -138,9 +133,7 @@ beforeEach(() => {
     ask.mockImplementation(async (address: string, request: RequestInit) => {
         if (address.endsWith('/preview')) {
             const isAll = String(request.body).includes('"all"');
-            return Response.json(
-                (isAll ? null : previews.shift()) ?? PREVIEW,
-            );
+            return Response.json((isAll ? null : previews.shift()) ?? PREVIEW);
         }
         const next = answers.shift() ?? { body: {}, status: 200 };
         return Response.json(next.body, { status: next.status });
@@ -314,8 +307,7 @@ describe('money given back by hand', () => {
                 refundId="refrec_one"
             />,
         );
-        const amount =
-            screen.getByLabelText<HTMLInputElement>('refund.amount');
+        const amount = screen.getByLabelText<HTMLInputElement>('refund.amount');
         expect(amount.value).toBe('10,90');
         fireEvent.change(screen.getByLabelText('refund.reason'), {
             target: { value: 'Contant gegeven' },

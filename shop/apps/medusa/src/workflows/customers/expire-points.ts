@@ -27,6 +27,7 @@ import type { PaymentsService } from '~/modules/payments/service';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { raiseAlertAlone } from '../messages/raise-alert.ts';
 import { checkOrderPoints } from './check-order-points.ts';
 import { readCustomersWithPoints } from './read/points-balances.ts';
@@ -177,8 +178,7 @@ export async function expireAllPoints(
             : [];
     const customersFailed = await countFaults(
         customers,
-        (customerId) =>
-            expirePoints(scope).run({ input: { at, customerId } }),
+        (customerId) => expirePoints(scope).run({ input: { at, customerId } }),
         async (customerId, cause) => {
             report('The points of a customer did not expire', cause);
             if (isBusy(cause)) {

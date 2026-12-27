@@ -49,8 +49,7 @@ function increase(
     return [...to.values()]
         .map((item) => ({
             ...item,
-            quantity:
-                item.quantity - (from.get(item.googleId)?.quantity ?? 0),
+            quantity: item.quantity - (from.get(item.googleId)?.quantity ?? 0),
         }))
         .filter(({ quantity }) => quantity > 0);
 }

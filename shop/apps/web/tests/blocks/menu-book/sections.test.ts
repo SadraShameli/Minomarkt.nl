@@ -1,11 +1,10 @@
+import { MENU } from '@minomarkt/web/tests/features/menu/catalogue/examples';
+import { blockOf, openPage } from '@minomarkt/web/tests/views/page';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { menuSettings } from '~/blocks/menu-book/menu-settings';
 import { readMenuSections } from '~/blocks/menu-book/sections';
 import { cardCategories } from '~/features/menu/card/card-data';
-
-import { MENU } from '@minomarkt/web/tests/features/menu/catalogue/examples';
-import { blockOf, openPage } from '@minomarkt/web/tests/views/page';
 
 const { readMenu, readPageById, readPageLinks } = vi.hoisted(() => ({
     readMenu: vi.fn(),
@@ -15,8 +14,9 @@ const { readMenu, readPageById, readPageLinks } = vi.hoisted(() => ({
 
 vi.mock('~/server/content', () => ({ readPageById, readPageLinks }));
 vi.mock('~/server/shop', () => ({ readMenu }));
-vi.mock('~/features/menu/card', async () =>
-    import('~/features/menu/card/menu-sections'),
+vi.mock(
+    '~/features/menu/card',
+    async () => import('~/features/menu/card/menu-sections'),
 );
 
 const BOOK = blockOf('menu-book', {
@@ -49,10 +49,7 @@ describe('the parts of the menu in the header', () => {
     it.each([
         ['a menu page', () => readPageLinks.mockResolvedValue({ menu: null })],
         ['one menu card', () => showPage()],
-        [
-            'only one menu card',
-            () => showPage(BOOK, { ...BOOK, id: 'second' }),
-        ],
+        ['only one menu card', () => showPage(BOOK, { ...BOOK, id: 'second' })],
         [
             'an answer of the shop',
             () => readMenu.mockResolvedValue({ code: 'busy', values: {} }),

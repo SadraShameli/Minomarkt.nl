@@ -6,10 +6,7 @@ import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    decryptText,
-    encryptText,
-} from '~/modules/system/settings/cipher';
+import { decryptText, encryptText } from '~/modules/system/settings/cipher';
 import { afterSettings } from '~/workflows/settings/after-settings';
 
 const calls = vi.hoisted(() => ({

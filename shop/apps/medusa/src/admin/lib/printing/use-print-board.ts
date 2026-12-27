@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { LIVE_MS, LIVE_QUERY, useIsOld } from '~/admin/lib/fresh';
 import type { PrintBoard } from '~/workflows/printing/read/board-shape';
+
 import {
     BoardFault,
     forgetShownRequests,

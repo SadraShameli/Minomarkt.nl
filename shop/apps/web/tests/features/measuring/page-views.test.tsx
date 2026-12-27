@@ -2,13 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { isSamePage } from '~/features/measuring/page-views';
 
-const { tellFault, startCheckoutAgain, startListsAgain } = vi.hoisted(
-    () => ({
-        tellFault: vi.fn(),
-        startCheckoutAgain: vi.fn(),
-        startListsAgain: vi.fn(),
-    }),
-);
+const { tellFault, startCheckoutAgain, startListsAgain } = vi.hoisted(() => ({
+    tellFault: vi.fn(),
+    startCheckoutAgain: vi.fn(),
+    startListsAgain: vi.fn(),
+}));
 
 vi.mock('~/features/measuring/events', () => ({ startCheckoutAgain }));
 vi.mock('~/features/measuring/list-views', () => ({ startListsAgain }));

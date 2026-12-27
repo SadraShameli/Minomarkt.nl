@@ -1,17 +1,17 @@
 import { amountText } from '@minomarkt/shared/amounts';
 
-import { html, showPage, type Markup } from '../page.ts';
+import { html, type Markup, showPage } from '../page.ts';
 import {
-    PaymentChoice,
-    PaymentMethod,
-    PaymentStatus,
-    RefundAnswer,
-    RefundStatus,
     type Chargeback,
     type Message,
     type MollieStore,
     type Payment,
+    PaymentChoice,
+    PaymentMethod,
+    PaymentStatus,
     type Refund,
+    RefundAnswer,
+    RefundStatus,
     type Refusal,
 } from './store.ts';
 
@@ -125,8 +125,8 @@ function choices(payment: Payment): Markup {
             </li>
             <li>Dubbel gemeld: betaald, en het bericht komt twee keer.</li>
             <li>
-                Geen antwoord: er komt geen bericht, en vragen van de winkel over
-                deze betaling blijven zonder antwoord.
+                Geen antwoord: er komt geen bericht, en vragen van de winkel
+                over deze betaling blijven zonder antwoord.
             </li>
         </ul>`;
 }
@@ -137,23 +137,27 @@ function refundRow(address: string, refund: Refund): Markup {
         <td>${amountText(refund.cents)}</td>
         <td>${REFUND_NAMES[refund.status]}</td>
         <td>
-            ${refund.status === RefundStatus.Queued ||
-            refund.status === RefundStatus.Pending
-                ? button(
-                      address,
-                      PageAction.FinishRefund,
-                      'Teruggestort',
-                      refund.id,
-                  )
-                : null}
-            ${refund.status === RefundStatus.Failed
-                ? null
-                : button(
-                      address,
-                      PageAction.FailRefund,
-                      'Alsnog mislukt',
-                      refund.id,
-                  )}
+            ${
+                refund.status === RefundStatus.Queued ||
+                refund.status === RefundStatus.Pending
+                    ? button(
+                          address,
+                          PageAction.FinishRefund,
+                          'Teruggestort',
+                          refund.id,
+                      )
+                    : null
+            }
+            ${
+                refund.status === RefundStatus.Failed
+                    ? null
+                    : button(
+                          address,
+                          PageAction.FailRefund,
+                          'Alsnog mislukt',
+                          refund.id,
+                      )
+            }
         </td>
     </tr>`;
 }
@@ -163,19 +167,23 @@ function chargebackRow(address: string, chargeback: Chargeback): Markup {
         <td>${chargeback.id}<br />${showMoment(chargeback.createdAt)}</td>
         <td>${amountText(chargeback.cents)}</td>
         <td>
-            ${chargeback.reversedAt
-                ? `Teruggedraaid op ${showMoment(chargeback.reversedAt)}`
-                : 'Teruggehaald door de bank'}
+            ${
+                chargeback.reversedAt
+                    ? `Teruggedraaid op ${showMoment(chargeback.reversedAt)}`
+                    : 'Teruggehaald door de bank'
+            }
         </td>
         <td>
-            ${chargeback.reversedAt
-                ? null
-                : button(
-                      address,
-                      PageAction.ReverseChargeback,
-                      'Terugdraaien',
-                      chargeback.id,
-                  )}
+            ${
+                chargeback.reversedAt
+                    ? null
+                    : button(
+                          address,
+                          PageAction.ReverseChargeback,
+                          'Terugdraaien',
+                          chargeback.id,
+                      )
+            }
         </td>
     </tr>`;
 }
@@ -188,8 +196,7 @@ function messageRow(message: Message): Markup {
                 (attempt) =>
                     html`${showMoment(attempt.at)}: ${attempt.answer}<br />`,
             )}
-            ${message.dueAt &&
-            `Volgende poging: ${showMoment(message.dueAt)}`}
+            ${message.dueAt && `Volgende poging: ${showMoment(message.dueAt)}`}
         </td>
     </tr>`;
 }
@@ -205,9 +212,11 @@ function moneyBack(store: MollieStore, payment: Payment): Markup {
                     ([answer, name]) =>
                         html`<option
                             value="${answer}"
-                            ${answer === payment.refundAnswer
-                                ? 'selected'
-                                : null}
+                            ${
+                                answer === payment.refundAnswer
+                                    ? 'selected'
+                                    : null
+                            }
                         >
                             ${name}
                         </option>`,
@@ -250,27 +259,33 @@ export function showPayment(store: MollieStore, id: string): Response {
         WARNING,
         html`<p>
                 ${STATUS_NAMES[payment.status]},
-                ${payment.method
-                    ? METHOD_NAMES[payment.method]
-                    : 'nog geen betaalwijze'},
+                ${
+                    payment.method
+                        ? METHOD_NAMES[payment.method]
+                        : 'nog geen betaalwijze'
+                },
                 ${id}
             </p>
             ${isUnfinished ? choices(payment) : null}
-            ${payment.status === PaymentStatus.Paid
-                ? moneyBack(store, payment)
-                : null}
+            ${
+                payment.status === PaymentStatus.Paid
+                    ? moneyBack(store, payment)
+                    : null
+            }
             <h2>Antwoorden en berichten</h2>
-            ${payment.silent
-                ? button(
-                      address,
-                      PageAction.Speak,
-                      'Weer antwoorden over deze betaling',
-                  )
-                : button(
-                      address,
-                      PageAction.Silence,
-                      'Niet meer antwoorden over deze betaling',
-                  )}
+            ${
+                payment.silent
+                    ? button(
+                          address,
+                          PageAction.Speak,
+                          'Weer antwoorden over deze betaling',
+                      )
+                    : button(
+                          address,
+                          PageAction.Silence,
+                          'Niet meer antwoorden over deze betaling',
+                      )
+            }
             ${button(
                 address,
                 PageAction.RepeatMessage,
@@ -290,13 +305,19 @@ export function showOverview(store: MollieStore): Response {
     return showPage(
         'Nep-Mollie',
         WARNING,
-        html`${store.silent
-                ? button('/', PageAction.Speak, 'Mollie weer laten antwoorden')
-                : button(
-                      '/',
-                      PageAction.Silence,
-                      'Mollie nergens op laten antwoorden',
-                  )}
+        html`${
+                store.silent
+                    ? button(
+                          '/',
+                          PageAction.Speak,
+                          'Mollie weer laten antwoorden',
+                      )
+                    : button(
+                          '/',
+                          PageAction.Silence,
+                          'Mollie nergens op laten antwoorden',
+                      )
+            }
             <table>
                 <tr>
                     <th>Betaling</th>
@@ -326,9 +347,11 @@ export function showProblem(refusal: Refusal): Response {
         'Dit kan niet',
         WARNING,
         html`<p>
-                ${refusal.status === 404
-                    ? 'Deze betaling, terugbetaling of terughaling is er niet.'
-                    : 'Kijk of de betaling nog in de juiste stand is, en of het bedrag klopt, zoals 5,50, en niet te hoog is.'}
+                ${
+                    refusal.status === 404
+                        ? 'Deze betaling, terugbetaling of terughaling is er niet.'
+                        : 'Kijk of de betaling nog in de juiste stand is, en of het bedrag klopt, zoals 5,50, en niet te hoog is.'
+                }
             </p>
             <p><a href="/">Alle betalingen</a></p>`,
         refusal.status,

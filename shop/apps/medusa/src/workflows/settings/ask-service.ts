@@ -60,9 +60,7 @@ async function ask(
         return ServiceAnswer.NotAsked;
     }
     try {
-        return (await question())
-            ? ServiceAnswer.Good
-            : ServiceAnswer.Refused;
+        return (await question()) ? ServiceAnswer.Good : ServiceAnswer.Refused;
     } catch (error) {
         const status = statusOf(error);
         return status !== null && refusals.includes(status)
@@ -112,9 +110,7 @@ export function askBrevoList(
     }, [HttpStatus.BadRequest, HttpStatus.NotFound]);
 }
 
-export function askLettermintKey(
-    sendingToken: string,
-): Promise<ServiceAnswer> {
+export function askLettermintKey(sendingToken: string): Promise<ServiceAnswer> {
     return ask(async () => {
         await new Lettermint({
             sendingToken,

@@ -1,10 +1,10 @@
-import { DocumentKind } from '@minomarkt/shared/values/order';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { DOCUMENTS_MODULE } from '@minomarkt/medusa/src/modules/documents/index';
 import type { DocumentsService } from '@minomarkt/medusa/src/modules/documents/service';
 import { finishReceipt } from '@minomarkt/print/receipt/build-receipt';
 import { inventReceipt } from '@minomarkt/print/tests/samples';
+import { DocumentKind } from '@minomarkt/shared/values/order';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 const AT_ONCE = 10;

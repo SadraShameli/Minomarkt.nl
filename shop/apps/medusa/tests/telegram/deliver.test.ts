@@ -161,7 +161,11 @@ describe('a tap', () => {
 
     it('changes a screen in a group that only one person sees', async () => {
         await deliver(
-            tap(GROUP, { ...shown, ephemeral_message_id: 9, receiver_user: from }),
+            tap(GROUP, {
+                ...shown,
+                ephemeral_message_id: 9,
+                receiver_user: from,
+            }),
             screen,
         );
         expect(methods()).toEqual(['editEphemeralMessageText']);
@@ -270,7 +274,9 @@ describe('a file', () => {
 describe('closing', () => {
     it('removes a screen', async () => {
         await closeMessage(tap(OWN));
-        await closeMessage(tap(GROUP, { ephemeral_message_id: 9, receiver_user: from }));
+        await closeMessage(
+            tap(GROUP, { ephemeral_message_id: 9, receiver_user: from }),
+        );
         expect(methods()).toEqual(['deleteMessage', 'deleteEphemeralMessage']);
     });
 

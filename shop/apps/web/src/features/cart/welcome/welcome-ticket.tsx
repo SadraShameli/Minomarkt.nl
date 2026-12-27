@@ -33,8 +33,7 @@ const COPY_LABELS: Readonly<Record<CopyState, string>> = {
 
 const MESSAGES: Readonly<Record<WelcomeState, string>> = {
     [WelcomeState.Applied]: 'De welkomstkorting zit al in je winkelmandje.',
-    [WelcomeState.Available]:
-        'Wordt automatisch toegepast in je winkelmandje.',
+    [WelcomeState.Available]: 'Wordt automatisch toegepast in je winkelmandje.',
     [WelcomeState.Used]:
         'De welkomstkorting geldt alleen voor je eerste online bestelling.',
 };
@@ -129,7 +128,10 @@ function LinkOfState({
         case WelcomeState.Applied:
             return (
                 <ArrowLink
-                    link={{ title: 'Bekijk je winkelmandje', url: CART_ADDRESS }}
+                    link={{
+                        title: 'Bekijk je winkelmandje',
+                        url: CART_ADDRESS,
+                    }}
                     prefetch={false}
                 />
             );

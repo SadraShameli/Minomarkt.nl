@@ -8,6 +8,7 @@ import {
     StockFilter,
 } from '~/workflows/reports/read/standard/question';
 import { readStandardReport } from '~/workflows/reports/read/standard/read';
+
 import { rowsOf } from '../blocks.ts';
 import { DAY, pretendShop, tablesOf } from '../pretend-shop.ts';
 
@@ -19,13 +20,10 @@ const { readSettings, readStoredSale } = vi.hoisted(() => ({
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings,
 }));
-vi.mock(
-    '~/workflows/menu/stored-catalogue',
-    async (original) => ({
-        ...(await original<object>()),
-        readStoredSale,
-    }),
-);
+vi.mock('~/workflows/menu/stored-catalogue', async (original) => ({
+    ...(await original<object>()),
+    readStoredSale,
+}));
 
 const NOW = new Date('2027-01-09T13:30:00.000Z');
 const TODAY = { from: DAY, to: DAY };
@@ -53,9 +51,9 @@ function stock(filter: StockFilter = StockFilter.All) {
 }
 
 beforeEach(() => {
-    readSettings.mockReset().mockResolvedValue(
-        OrderingSettings.parse({ lowStockAt: 2 }),
-    );
+    readSettings
+        .mockReset()
+        .mockResolvedValue(OrderingSettings.parse({ lowStockAt: 2 }));
     readStoredSale.mockReset().mockResolvedValue({
         choices: [choice('cheese', 'Kaas'), choice('ham', 'Ham', false)],
         details: [

@@ -1,13 +1,12 @@
-import { DishCard, type Dish } from '@minomarkt/shared/shapes/catalogue';
+import { type Dish, DishCard } from '@minomarkt/shared/shapes/catalogue';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { DepositMode } from '@minomarkt/shared/values/order';
+import { sampleDish, samplePackage } from '@minomarkt/web/tests/sample-dish';
 import { cleanup, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DishPage, packagesWith } from '~/features/dish/page/dish-page';
-
-import { sampleDish, samplePackage } from '@minomarkt/web/tests/sample-dish';
 
 interface RowProps {
     readonly link: { readonly title: string; readonly url: string };

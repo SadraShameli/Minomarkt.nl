@@ -19,11 +19,7 @@ export default async function StopPage({ searchParams }: StopPageProps) {
     const link = StopLink.safeParse(await searchParams);
     return (
         <main>
-            {link.success ? (
-                <StopNotice link={link.data} />
-            ) : (
-                <WrongStopLink />
-            )}
+            {link.success ? <StopNotice link={link.data} /> : <WrongStopLink />}
         </main>
     );
 }

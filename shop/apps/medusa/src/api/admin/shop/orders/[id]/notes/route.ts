@@ -10,10 +10,7 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { actorOf } from '~/modules/staff/access/log';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import { readBody } from '~/workflows/settings/input';
-import {
-    AddNoteBody,
-    writeNote,
-} from '~/workflows/staff-orders/add-note';
+import { AddNoteBody, writeNote } from '~/workflows/staff-orders/add-note';
 import { readOrder } from '~/workflows/staff-orders/read/read-order';
 
 export async function POST(

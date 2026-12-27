@@ -17,10 +17,7 @@ import type { DishService } from '~/modules/dish/service';
 import { DOCUMENTS_MODULE } from '~/modules/documents/index';
 import type { Document } from '~/modules/documents/models/document';
 import type { DocumentsService } from '~/modules/documents/service';
-import type {
-    OrderRow,
-    StateChangeRow,
-} from '~/modules/orders/history';
+import type { OrderRow, StateChangeRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrderNote } from '~/modules/orders/models/order-note';
 import type { OrdersService } from '~/modules/orders/service';
@@ -51,12 +48,13 @@ import {
 } from '~/workflows/messages/message-overview';
 import {
     readUsable,
-    SubjectType,
     subjectText,
+    SubjectType,
 } from '~/workflows/messages/person-message';
 import { AlertPlace } from '~/workflows/messages/raise-alert';
-import { AddressNotes } from '~/workflows/orders/read/collector';
 import { readCustomerOf } from '~/workflows/orders/read-order-points';
+import { AddressNotes } from '~/workflows/orders/read/collector';
+
 import { choicesOf } from './order-lines.ts';
 import { type MoneyRows, readMoneyRows } from './order-money.ts';
 
@@ -117,9 +115,7 @@ export const ProductOfLine = z.object({
     id: z.string(),
     handle: z.string(),
     status: z.string(),
-    metadata: z
-        .object({ google_id: z.coerce.string().optional() })
-        .nullish(),
+    metadata: z.object({ google_id: z.coerce.string().optional() }).nullish(),
     images: rowsOf(
         z.object({
             id: z.string(),
@@ -301,8 +297,7 @@ async function readGetsMessages(
 ): Promise<boolean> {
     const usable = await readUsable(scope, { email, phone: address?.phone });
     return (
-        usable.email !== null ||
-        (usable.phone !== null && (await isSmsOn()))
+        usable.email !== null || (usable.phone !== null && (await isSmsOn()))
     );
 }
 

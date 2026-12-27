@@ -1,10 +1,10 @@
 'use client';
 
-import { cn } from '~/lib/utils';
 import { motion, useScroll, useTransform } from 'motion/react';
 import type { ReactNode } from 'react';
 
 import { useReducedMotion } from '~/components/motion/reduced';
+import { cn } from '~/lib/utils';
 
 const TURN = 50;
 

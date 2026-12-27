@@ -1,6 +1,3 @@
-import type { ReactElement } from 'react';
-import * as z from 'zod';
-
 import {
     type AlertKind,
     type ChatTopic,
@@ -9,6 +6,8 @@ import {
     type ReportKind,
 } from '@minomarkt/shared/values/message-kinds';
 import type { OrderState } from '@minomarkt/shared/values/order';
+import type { ReactElement } from 'react';
+import * as z from 'zod';
 
 export const MessageGroup = {
     Orders: 'Bestellingen',
@@ -36,8 +35,7 @@ export type ChatButtonStyle =
     (typeof ChatButtonStyle)[keyof typeof ChatButtonStyle];
 
 export type ChatButton = { text: string; style?: ChatButtonStyle } & (
-    | { data: string }
-    | { url: string }
+    { data: string } | { url: string }
 );
 
 export type ChatButtons = readonly (readonly ChatButton[])[];
@@ -78,10 +76,7 @@ interface About<Kind> {
 
 interface Checked<Schema extends z.ZodType> {
     values: Schema;
-    isStillUseful: (
-        values: z.output<Schema>,
-        present: PresentState,
-    ) => boolean;
+    isStillUseful: (values: z.output<Schema>, present: PresentState) => boolean;
 }
 
 interface MailInput<Schema extends z.ZodType>

@@ -4,6 +4,7 @@ import { Sign } from '@minomarkt/emails/chat/texts';
 import { Role } from '@minomarkt/shared/values/people';
 
 import { hasRole } from '~/modules/staff/access/require-staff';
+
 import { HOME_BUTTON } from '../answer.ts';
 import { CommandGroup, COMMANDS } from '../command-list.ts';
 import type { ShopContext } from '../context.ts';
@@ -12,8 +13,7 @@ import type { Screen } from '../screen.ts';
 
 function sectionOf(group: CommandGroup, role: Role): Section[] {
     const lines = COMMANDS.filter(
-        (command) =>
-            command.group === group && hasRole({ role }, command.role),
+        (command) => command.group === group && hasRole({ role }, command.role),
     ).map(({ description, usage }) => [code(usage), ` · ${description}`]);
     return lines.length === 0 ? [] : [{ heading: group, lines }];
 }

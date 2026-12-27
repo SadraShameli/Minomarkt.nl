@@ -69,8 +69,11 @@ export function UnderDome({
                 if (!latest) {
                     return;
                 }
-                const { boundingClientRect, intersectionRatio, isIntersecting } =
-                    latest;
+                const {
+                    boundingClientRect,
+                    intersectionRatio,
+                    isIntersecting,
+                } = latest;
                 if (!isIntersecting && boundingClientRect.top > 0) {
                     setCover(Cover.Closed);
                 } else if (intersectionRatio >= VIEW_SHARE) {

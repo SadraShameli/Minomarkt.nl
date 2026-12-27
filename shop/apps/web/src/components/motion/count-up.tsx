@@ -41,9 +41,7 @@ export function formatCount(
 ): string {
     const value = Math.round(end * progress);
 
-    return number.includes('.')
-        ? value.toLocaleString('nl-NL')
-        : String(value);
+    return number.includes('.') ? value.toLocaleString('nl-NL') : String(value);
 }
 
 function slowDown(progress: number): number {
@@ -66,9 +64,7 @@ export function CountUp({ children }: { readonly children: string }) {
             onUpdate: setProgress,
         });
 
-        return [
-            { finish: () => count.complete(), finished: count.finished },
-        ];
+        return [{ finish: () => count.complete(), finished: count.finished }];
     });
 
     if (!counted) {

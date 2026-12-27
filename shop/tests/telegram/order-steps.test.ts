@@ -1,15 +1,15 @@
 import { randomUUID } from 'node:crypto';
 
-import { dayOf, momentOf } from '@minomarkt/shared/dates';
-import { OrderState } from '@minomarkt/shared/values/order';
-import { Channel } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
 import { takeStep } from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
+import { dayOf, momentOf } from '@minomarkt/shared/dates';
+import { OrderState } from '@minomarkt/shared/values/order';
+import { Channel } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { FlowTag } from '../flows.ts';
 import { FORUM_CHAT, type PretendMessage } from './pretend/server.ts';
 import {
@@ -125,9 +125,9 @@ describe(`the steps of an order in Telegram ${FlowTag.OrderSteps}`, () => {
         const before = telegramShop.telegram.notices.length;
         await pressOn(() => cardOf(order), button);
         await soon(() =>
-            expect(
-                telegramShop.telegram.notices.length,
-            ).toBeGreaterThan(before),
+            expect(telegramShop.telegram.notices.length).toBeGreaterThan(
+                before,
+            ),
         );
         await expectState(order, OrderState.Ready);
         await putInThePast(order);

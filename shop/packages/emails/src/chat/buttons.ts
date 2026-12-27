@@ -127,9 +127,7 @@ function oldNumberOf(kind: string, code: string, subject: string) {
     const isAboutOrder = isAction
         ? OLD_ORDER_ACTIONS.has(code)
         : kind.toLowerCase() === 'n' && OLD_ORDER_SCREENS.has(code);
-    return isAboutOrder
-        ? (OLD_ORDER_NUMBER.exec(subject)?.[1] ?? null)
-        : null;
+    return isAboutOrder ? (OLD_ORDER_NUMBER.exec(subject)?.[1] ?? null) : null;
 }
 
 export function readOldButton(data: string): OldButton | null {

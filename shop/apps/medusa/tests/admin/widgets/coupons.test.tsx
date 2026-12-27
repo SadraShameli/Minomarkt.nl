@@ -6,6 +6,7 @@ import type { OpenedCoupon } from '~/admin/components/coupons/read-coupons';
 import CouponDetails from '~/admin/widgets/coupon-details';
 import CouponList from '~/admin/widgets/coupon-list';
 import CouponUse from '~/admin/widgets/coupon-use';
+
 import { inventCoupon } from '../components/coupons/invent-coupon.ts';
 import { showWithShop } from '../components/coupons/show.tsx';
 
@@ -114,9 +115,7 @@ describe('one coupon', () => {
         await screen.findByText('details.title');
         fireEvent.click(buttonNamed('actions.delete'));
         await waitFor(() =>
-            expect(screen.getByTestId('place').textContent).toBe(
-                '/promotions',
-            ),
+            expect(screen.getByTestId('place').textContent).toBe('/promotions'),
         );
     });
 });

@@ -1,10 +1,10 @@
-import type { Example } from '../example-list';
-
 import { HeaderBar } from '~/components/frame/header-bar';
 import type {
     NavigationItem,
     NavigationLink,
 } from '~/components/frame/navigation';
+
+import type { Example } from '../example-list';
 
 const HERE = '/onderdelen/';
 
@@ -91,7 +91,9 @@ export const HeaderExample: Example = function HeaderExample() {
             contactUrl="/contact/"
             items={EXAMPLE_ITEMS}
             logo="Voorbeeldwinkel"
-            render={<div aria-label="Voorbeeld van de bovenbalk" role="group" />}
+            render={
+                <div aria-label="Voorbeeld van de bovenbalk" role="group" />
+            }
             search={null}
             shopName="Voorbeeldwinkel"
             visit={{

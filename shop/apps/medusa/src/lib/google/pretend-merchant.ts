@@ -55,9 +55,7 @@ async function listProducts(): Promise<object> {
     };
 }
 
-export async function answerMerchant(
-    request: Request,
-): Promise<object | null> {
+export async function answerMerchant(request: Request): Promise<object | null> {
     const { hostname, pathname } = new URL(request.url);
     if (hostname !== MERCHANT_HOST) {
         return null;

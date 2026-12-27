@@ -12,10 +12,7 @@ import {
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    NumberField,
-    TextField,
-} from '~/admin/components/settings/fields';
+import { NumberField, TextField } from '~/admin/components/settings/fields';
 import { KeyField } from '~/admin/components/settings/key-field';
 import { ListField } from '~/admin/components/settings/list-field';
 import { SettingsForm } from '~/admin/components/settings/settings-form';
@@ -156,9 +153,7 @@ describe('a form of the settings', () => {
         );
         save();
         await screen.findByText('form.loadNewest');
-        expect(
-            screen.getByLabelText<HTMLInputElement>(DAYS).value,
-        ).toBe('5');
+        expect(screen.getByLabelText<HTMLInputElement>(DAYS).value).toBe('5');
         answerSettings(SettingGroup.Pickup, { version: 'setver_2' });
         ask.mockResolvedValueOnce(
             Response.json({ isFollowedUp: true, version: 'setver_3' }),

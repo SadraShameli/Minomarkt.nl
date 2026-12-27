@@ -18,12 +18,13 @@ import {
 import { z } from 'zod';
 
 import { holdCatalogueLonger, withCatalogueLock } from '~/lib/locks';
+
 import { logAction } from '../access/log-action.ts';
 import { ImportFile, type ImportRow, planImport } from './look-at-import.ts';
-import { readDishChoices } from './read/read-dish-choices.ts';
 import { readLastVersionId } from './read-version.ts';
-import { saveDish } from './save-dish.ts';
+import { readDishChoices } from './read/read-dish-choices.ts';
 import { saveDishChoices } from './save-dish-choices.ts';
+import { saveDish } from './save-dish.ts';
 import type { DishChoicesInput } from './schemas.ts';
 import { setDishStock } from './set-dish-stock.ts';
 import { asStaff, type CatalogueAct, CatalogueWork } from './staff-work.ts';

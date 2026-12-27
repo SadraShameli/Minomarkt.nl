@@ -1,6 +1,11 @@
 import { HalalSeal } from '~/features/menu-designs/kit/halal-seal';
-import { CaptionPlace, DishPhoto, FillingPhoto } from '~/features/menu-designs/kit/photos';
+import {
+    CaptionPlace,
+    DishPhoto,
+    FillingPhoto,
+} from '~/features/menu-designs/kit/photos';
 import { PriceBadge } from '~/features/menu-designs/kit/price-badge';
+
 import { CardColumn, CardDivider, CardPage } from './card-page';
 import { CardSections } from './card-section';
 import { LABEL, QUIET } from './looks';

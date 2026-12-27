@@ -1,6 +1,5 @@
-import { expect, it } from 'vitest';
-
 import { mustChoose } from '@minomarkt/shared/choices/must-choose';
+import { expect, it } from 'vitest';
 
 it.each([
     [[], false],

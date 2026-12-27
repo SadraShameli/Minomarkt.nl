@@ -4,11 +4,11 @@ import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { WITHOUT_WORD } from '~/scripts/shop-runner/define-command';
 import deposits from '~/scripts/shop/deposits';
 import googleMenu from '~/scripts/shop/google-menu';
 import mails from '~/scripts/shop/mails';
 import report from '~/scripts/shop/report';
-import { WITHOUT_WORD } from '~/scripts/shop-runner/define-command';
 import { readDeposits } from '~/workflows/reports/read/deposits';
 
 const calls = vi.hoisted(() => ({
@@ -29,9 +29,7 @@ vi.mock('~/lib/jobs/run-job', () => ({
     runJobOnce: calls.runJobOnce,
 }));
 vi.mock('~/modules/staff/access/log', async (load) => ({
-    ...(await load<
-        typeof import('~/modules/staff/access/log')
-    >()),
+    ...(await load<typeof import('~/modules/staff/access/log')>()),
     writeLog: calls.writeLog,
 }));
 vi.mock('~/workflows/google/sync-google-menu', () => ({
@@ -159,9 +157,9 @@ describe('the command report', () => {
 
     it('says that a report was sent already', async () => {
         calls.runJobOnce.mockResolvedValue({ outcome: 'already_ran' });
-        await expect(
-            report.works.morning?.run(context, {}),
-        ).rejects.toThrow('al gelukt');
+        await expect(report.works.morning?.run(context, {})).rejects.toThrow(
+            'al gelukt',
+        );
     });
 
     it('shows with test the whole report and the chats', async () => {

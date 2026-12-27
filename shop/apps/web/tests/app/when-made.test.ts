@@ -27,7 +27,11 @@ describe('when a page is made', () => {
     });
 
     it.each([
-        ['(checkout)/afrekenen/page.tsx', 'searchParams', 'describeContentPage('],
+        [
+            '(checkout)/afrekenen/page.tsx',
+            'searchParams',
+            'describeContentPage(',
+        ],
         ['(site)/account/page.tsx', 'searchParams', 'readPage('],
         ['(site)/voorraadmelding/page.tsx', 'searchParams', 'readSettings('],
     ])('is known in %s before it asks for data', (file, question, reading) => {

@@ -5,13 +5,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import jobs from '~/scripts/shop/jobs';
 
-const { loadJobs, readJobs, runJobOnce, settings, writeLog } = vi.hoisted(() => ({
-    loadJobs: vi.fn(),
-    readJobs: vi.fn(),
-    runJobOnce: vi.fn(),
-    settings: { jobsStopped: false },
-    writeLog: vi.fn(),
-}));
+const { loadJobs, readJobs, runJobOnce, settings, writeLog } = vi.hoisted(
+    () => ({
+        loadJobs: vi.fn(),
+        readJobs: vi.fn(),
+        runJobOnce: vi.fn(),
+        settings: { jobsStopped: false },
+        writeLog: vi.fn(),
+    }),
+);
 
 vi.mock('~/lib/jobs/run-job', () => ({
     JobOutcome: {
@@ -24,9 +26,7 @@ vi.mock('~/lib/jobs/run-job', () => ({
     runJobOnce,
 }));
 vi.mock('~/modules/staff/access/log', async (load) => ({
-    ...(await load<
-        typeof import('~/modules/staff/access/log')
-    >()),
+    ...(await load<typeof import('~/modules/staff/access/log')>()),
     writeLog,
 }));
 vi.mock('~/modules/system/settings/read', () => ({
@@ -165,9 +165,9 @@ describe('jobs run', () => {
     });
 
     it('names the jobs that exist', async () => {
-        await expect(
-            run?.run(context, { name: 'invented' }),
-        ).rejects.toThrow('sync-payments, clean-up');
+        await expect(run?.run(context, { name: 'invented' })).rejects.toThrow(
+            'sync-payments, clean-up',
+        );
         expect(runJobOnce).not.toHaveBeenCalled();
     });
 

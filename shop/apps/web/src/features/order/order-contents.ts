@@ -66,14 +66,13 @@ function savingOf({ packages }: Contents['amounts'], key: string): Cents {
 }
 
 function identityOf({ lines, savingCents }: Copy): string {
-    const dishes = lines.map(
-        ({ choices, dishId, name, pieceCents, pieces }) =>
-            JSON.stringify([
-                dishId ?? name,
-                pieces,
-                pieceCents,
-                choices.map(({ choiceId, label }) => choiceId ?? label),
-            ]),
+    const dishes = lines.map(({ choices, dishId, name, pieceCents, pieces }) =>
+        JSON.stringify([
+            dishId ?? name,
+            pieces,
+            pieceCents,
+            choices.map(({ choiceId, label }) => choiceId ?? label),
+        ]),
     );
     const ordered = lines[0]?.package;
     return JSON.stringify([

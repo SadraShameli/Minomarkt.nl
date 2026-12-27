@@ -10,6 +10,7 @@ import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
+
 import {
     checkAmounts,
     checkCondition,
@@ -110,10 +111,7 @@ function priceOf(cents: number): NewVariant['prices'] {
     return [{ amount: Number(toEuros(cents)), currency_code: CURRENCY }];
 }
 
-function termIdsOf({
-    allergen_ids,
-    ingredient_id,
-}: ChoiceTerms): string[] {
+function termIdsOf({ allergen_ids, ingredient_id }: ChoiceTerms): string[] {
     return ingredient_id === null
         ? [...allergen_ids]
         : [...allergen_ids, ingredient_id];
@@ -161,7 +159,9 @@ async function readChoiceProduct(
             { handle: HiddenProduct.Choices },
             { relations: ['options'], take: 1 },
         );
-    const option = product?.options.find(({ title }) => title === CHOICE_OPTION);
+    const option = product?.options.find(
+        ({ title }) => title === CHOICE_OPTION,
+    );
     if (!product || !option) {
         throw new Error('The shop has no product for the prices of choices.');
     }

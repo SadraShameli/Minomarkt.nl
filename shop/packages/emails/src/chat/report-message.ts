@@ -56,13 +56,7 @@ export const EVENING_BUTTONS: readonly ChatButton[] = [
 
 function defineReport(
     kind: ReportKind,
-    {
-        audience = ChatAudience.Everyone,
-        buttons,
-        label,
-        place,
-        sign,
-    }: Report,
+    { audience = ChatAudience.Everyone, buttons, label, place, sign }: Report,
 ): ChatMessage {
     const firstPage = (view: ReportView) =>
         reportSections(view, 1, REPORT_ROWS);

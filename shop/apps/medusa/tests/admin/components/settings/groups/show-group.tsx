@@ -50,7 +50,9 @@ export async function showGroup(
     render(
         <QueryClientProvider
             client={
-                new QueryClient({ defaultOptions: { queries: { retry: false } } })
+                new QueryClient({
+                    defaultOptions: { queries: { retry: false } },
+                })
             }
         >
             <MemoryRouter>

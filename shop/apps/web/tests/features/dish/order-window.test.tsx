@@ -107,9 +107,7 @@ describe('focus after closing', () => {
         addOpener('one');
         const opener = addOpener('two');
 
-        expect(focusAfterClosing(opener, { id: 'two', place: 1 })).toBe(
-            opener,
-        );
+        expect(focusAfterClosing(opener, { id: 'two', place: 1 })).toBe(opener);
     });
 
     it('takes the same dish when the button was replaced', () => {
@@ -118,18 +116,14 @@ describe('focus after closing', () => {
         addOpener('one');
         const replaced = addOpener('two');
 
-        expect(focusAfterClosing(gone, { id: 'two', place: 0 })).toBe(
-            replaced,
-        );
+        expect(focusAfterClosing(gone, { id: 'two', place: 0 })).toBe(replaced);
     });
 
     it('takes the nearest button when the dish is gone', () => {
         addOpener('one');
         const nearest = addOpener('three');
 
-        expect(focusAfterClosing(null, { id: 'two', place: 2 })).toBe(
-            nearest,
-        );
+        expect(focusAfterClosing(null, { id: 'two', place: 2 })).toBe(nearest);
     });
 
     it('goes to the page itself without any button', () => {

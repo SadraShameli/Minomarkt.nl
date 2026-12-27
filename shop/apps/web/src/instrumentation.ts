@@ -5,9 +5,8 @@ export const onRequestError: Instrumentation.onRequestError = async (
     ...failure
 ) => {
     if (process.env.NEXT_RUNTIME === 'nodejs') {
-        const { reportRequestError } = await import(
-            '~/features/error-reports/report-request-error'
-        );
+        const { reportRequestError } =
+            await import('~/features/error-reports/report-request-error');
         await reportRequestError(...failure);
     }
 };
@@ -19,8 +18,7 @@ export async function register(): Promise<void> {
     ) {
         return;
     }
-    const { startObserving } = await import(
-        '~/features/error-reports/start-server'
-    );
+    const { startObserving } =
+        await import('~/features/error-reports/start-server');
     await startObserving();
 }

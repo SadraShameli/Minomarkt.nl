@@ -6,9 +6,7 @@ import { useFreshPage } from '~/lib/use-fresh-page';
 const reload = vi.fn();
 
 function comeBack(persisted: boolean): void {
-    window.dispatchEvent(
-        Object.assign(new Event('pageshow'), { persisted }),
-    );
+    window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted }));
 }
 
 beforeEach(() => {

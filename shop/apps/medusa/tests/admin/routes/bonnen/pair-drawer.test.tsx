@@ -8,10 +8,9 @@ const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 const writeText = vi.fn();
 const onPaired = vi.fn(async () => undefined);
 
-vi.mock(
-    '~/admin/components/access/use-confirmed-action',
-    () => ({ useConfirmedAction: () => ({ isRunning: false, run }) }),
-);
+vi.mock('~/admin/components/access/use-confirmed-action', () => ({
+    useConfirmedAction: () => ({ isRunning: false, run }),
+}));
 
 beforeEach(() => {
     vi.clearAllMocks();

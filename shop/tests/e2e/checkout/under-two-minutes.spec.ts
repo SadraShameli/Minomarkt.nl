@@ -15,10 +15,7 @@ test('from the menu to the order at the pace of a person', async ({
     page,
     viewport,
 }) => {
-    test.skip(
-        (viewport?.width ?? 0) >= PHONE_WIDTH,
-        'This is about a phone.',
-    );
+    test.skip((viewport?.width ?? 0) >= PHONE_WIDTH, 'This is about a phone.');
     test.setTimeout(2 * LONGEST_MS);
     const choose = async (part: Locator): Promise<void> => {
         await page.waitForTimeout(CHOICE_MS);

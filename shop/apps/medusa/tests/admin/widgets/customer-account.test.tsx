@@ -19,10 +19,9 @@ vi.mock('~/admin/components/access/ask-shop', () => ({
 vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => staff,
 }));
-vi.mock(
-    '~/admin/components/access/use-confirmed-action',
-    () => ({ useConfirmedAction: () => ({ isRunning: false, run }) }),
-);
+vi.mock('~/admin/components/access/use-confirmed-action', () => ({
+    useConfirmedAction: () => ({ isRunning: false, run }),
+}));
 
 const OFF = { isOn: false, refusedAt: null, since: null };
 

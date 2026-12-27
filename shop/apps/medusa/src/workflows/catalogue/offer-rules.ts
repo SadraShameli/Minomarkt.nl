@@ -13,6 +13,7 @@ import {
 } from '@minomarkt/shared/problems';
 
 import { readProblem, throwProblem } from '~/lib/problem';
+
 import { readDishVariantIds } from './dish-variant.ts';
 import {
     isOver,
@@ -121,10 +122,7 @@ export function isSameDays(one: OfferDays, other: OfferDays): boolean {
     return startsBeforeEnd(one, other) && startsBeforeEnd(other, one);
 }
 
-function requireShape(
-    list: OfferList,
-    prices: readonly OfferPrice[],
-): void {
+function requireShape(list: OfferList, prices: readonly OfferPrice[]): void {
     if (list.type !== PriceListType.SALE) {
         refuseOffer(OfferFault.Type);
     }

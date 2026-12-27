@@ -5,11 +5,7 @@ import { Fragment, useEffect, useRef } from 'react';
 
 import type { MotionStyle } from '~/components/motion/timing';
 import { Photo } from '~/components/photo/photo';
-import {
-    dishItem,
-    measureOpenedCard,
-    watchCard,
-} from '~/features/measuring';
+import { dishItem, measureOpenedCard, watchCard } from '~/features/measuring';
 import {
     canBeOrdered,
     DishPrice,

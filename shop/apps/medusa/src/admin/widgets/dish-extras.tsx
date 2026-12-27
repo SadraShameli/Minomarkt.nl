@@ -1,14 +1,14 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
-import type { AdminProduct, DetailWidgetProps } from '@medusajs/framework/types';
+import type {
+    AdminProduct,
+    DetailWidgetProps,
+} from '@medusajs/framework/types';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { DishChoice } from '../components/catalogue/dish-choice.tsx';
-import {
-    DishForm,
-    DishWidget,
-} from '../components/catalogue/dish-widget.tsx';
+import { DishForm, DishWidget } from '../components/catalogue/dish-widget.tsx';
 import { useCatalogueField } from '../components/catalogue/form-fields.tsx';
 
 const Ids = z.array(Id);
@@ -31,9 +31,7 @@ function ExtrasField({
     );
 }
 
-export default function DishExtras({
-    data,
-}: DetailWidgetProps<AdminProduct>) {
+export default function DishExtras({ data }: DetailWidgetProps<AdminProduct>) {
     const { t } = useTranslation('catalogue');
     const title = t('fields.details.extras.label');
     return (

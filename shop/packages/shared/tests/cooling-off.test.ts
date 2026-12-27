@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { type CoolingOffLine, coolingOff } from '../src/cooling-off.ts';
+import { coolingOff, type CoolingOffLine } from '../src/cooling-off.ts';
 
 const drink = (
     name: string,

@@ -1,6 +1,6 @@
+import { categories, dishes } from '@minomarkt/infra/start-data/data/dishes';
 import type { Locator, Page } from '@playwright/test';
 
-import { categories, dishes } from '@minomarkt/infra/start-data/data/dishes';
 import { expect } from '../fixtures/shop.ts';
 
 type Dish = (typeof dishes)[number];
@@ -68,7 +68,9 @@ export class CatalogueSteps {
     public card(name: string): Locator {
         return this.list
             .locator('[data-slot=card]')
-            .filter({ has: this.page.getByRole('link', { exact: true, name }) });
+            .filter({
+                has: this.page.getByRole('link', { exact: true, name }),
+            });
     }
 
     public async chooseCategory(name: string): Promise<void> {

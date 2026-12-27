@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import {
     begin,
     cancel,
 } from '@minomarkt/medusa/src/modules/printing/job-machine';
 import { PrintRefusal } from '@minomarkt/medusa/src/modules/printing/refusals';
 import type { PrintingService } from '@minomarkt/medusa/src/modules/printing/service';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { addStation, inventJob, printingOf } from './samples.ts';
 

@@ -8,8 +8,8 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
-    EmailUndoResult,
     type EmailUndone,
+    EmailUndoResult,
 } from '@minomarkt/shared/shapes/sign-in';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
@@ -22,11 +22,12 @@ import { personKeys } from '~/lib/person-key';
 import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
+
 import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { sendMovedNewsletter } from '../newsletter/move-newsletter.ts';
-import { type AccountContact, readContact } from './contact.ts';
 import { confirmAddress } from './confirmed-address.ts';
+import { type AccountContact, readContact } from './contact.ts';
 import { endSessions } from './customer-token.ts';
 import { cleanAddress, underAddressLocks } from './email-address.ts';
 import { putOnAddress } from './email-change.ts';

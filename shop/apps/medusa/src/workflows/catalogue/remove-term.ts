@@ -15,14 +15,11 @@ import {
 
 import { withCatalogueLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
+
 import { logAction } from '../access/log-action.ts';
 import { softDeleteTerm } from './join-terms.ts';
 import { readTerm } from './read/read-terms.ts';
-import {
-    asStaff,
-    type CatalogueAct,
-    CatalogueWork,
-} from './staff-work.ts';
+import { asStaff, type CatalogueAct, CatalogueWork } from './staff-work.ts';
 
 export interface RemoveTermInput extends CatalogueAct {
     readonly termId: string;

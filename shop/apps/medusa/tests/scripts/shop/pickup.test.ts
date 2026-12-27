@@ -1,9 +1,10 @@
+import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readProblem } from '~/lib/problem';
 import pickup from '~/scripts/shop/pickup';
-import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
+
 import { contextWith, onlyLook } from './person.ts';
 
 const calls = vi.hoisted(() => ({
@@ -18,29 +19,22 @@ const calls = vi.hoisted(() => ({
 vi.mock('~/workflows/orders/move-order', () => ({
     moveOrder: () => ({ run: calls.move }),
 }));
-vi.mock(
-    '~/workflows/staff-orders/confirm-day',
-    async (load) => ({
-        ...(await load<
-            typeof import('~/workflows/staff-orders/confirm-day')
-        >()),
-        carryOutClosing: calls.carryOutClosing,
-        carryOutReopening: calls.carryOutReopening,
-        closingLines: calls.closingLines,
-        reopeningLines: async () => ['Sluiting opheffen.'],
-    }),
-);
-vi.mock(
-    '~/workflows/staff-orders/move-with-question',
-    () => ({ movingLines: async () => ['Van 18:00 naar 17:30.'] }),
-);
+vi.mock('~/workflows/staff-orders/confirm-day', async (load) => ({
+    ...(await load<typeof import('~/workflows/staff-orders/confirm-day')>()),
+    carryOutClosing: calls.carryOutClosing,
+    carryOutReopening: calls.carryOutReopening,
+    closingLines: calls.closingLines,
+    reopeningLines: async () => ['Sluiting opheffen.'],
+}));
+vi.mock('~/workflows/staff-orders/move-with-question', () => ({
+    movingLines: async () => ['Van 18:00 naar 17:30.'],
+}));
 vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord: async () => ({ order_id: 'order_1042' }),
 }));
-vi.mock(
-    '~/workflows/staff-orders/read/order-in-short',
-    () => ({ readInShort: calls.readInShort }),
-);
+vi.mock('~/workflows/staff-orders/read/order-in-short', () => ({
+    readInShort: calls.readInShort,
+}));
 vi.mock('~/workflows/staff-orders/read/pickup-days', () => ({
     readPickupDay: calls.readPickupDay,
 }));

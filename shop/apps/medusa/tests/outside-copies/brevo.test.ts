@@ -2,10 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { subDays } from 'date-fns';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import brevo, {
-    optOutSubject,
-    pickupSubject,
-} from '~/outside-copies/brevo';
+import brevo, { optOutSubject, pickupSubject } from '~/outside-copies/brevo';
 
 const { alertAboutOptOut, findPickupsToSend, sendOptOut } = vi.hoisted(() => ({
     alertAboutOptOut: vi.fn(),
@@ -55,10 +52,7 @@ describe('the copies for Brevo', () => {
         expect(await brevo.findMissing?.(subDays(now, 3), scope)).toEqual([
             pickupSubject('order_1'),
         ]);
-        expect(findPickupsToSend).toHaveBeenCalledWith(
-            scope,
-            subDays(now, 7),
-        );
+        expect(findPickupsToSend).toHaveBeenCalledWith(scope, subDays(now, 7));
     });
 
     it('know the customer and the address of an opt-out', async () => {

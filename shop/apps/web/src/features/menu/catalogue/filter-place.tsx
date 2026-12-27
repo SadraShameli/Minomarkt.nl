@@ -1,11 +1,6 @@
 'use client';
 
-import {
-    type ComponentType,
-    useEffect,
-    useEffectEvent,
-    useState,
-} from 'react';
+import { type ComponentType, useEffect, useEffectEvent, useState } from 'react';
 
 import { showMissingPart } from '~/components/messages';
 
@@ -14,8 +9,9 @@ import type { FilterSheetProps } from './filter-sheet';
 
 export function FilterPlace(props: FilterSheetProps) {
     const { isFilterOpen, setFilterOpen } = useCatalogueWish();
-    const [Sheet, setSheet] =
-        useState<ComponentType<FilterSheetProps> | null>(null);
+    const [Sheet, setSheet] = useState<ComponentType<FilterSheetProps> | null>(
+        null,
+    );
 
     const load = useEffectEvent(async (): Promise<void> => {
         try {

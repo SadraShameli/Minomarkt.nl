@@ -2,13 +2,12 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { afterEach, beforeEach, expect, it } from 'vitest';
-
 import {
     findMissing,
     homesOfParts,
 } from '@minomarkt/infra/final-round/missing';
 import { FLOWS, FlowTag } from '@minomarkt/tests/flows';
+import { afterEach, beforeEach, expect, it } from 'vitest';
 
 let shop: string;
 

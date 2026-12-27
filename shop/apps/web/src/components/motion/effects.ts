@@ -63,7 +63,8 @@ const Inside = {
     Route: '[data-map-route]',
     SwitchKnob: '[data-slot="switch-thumb"]',
     TableRow: 'tr',
-    WholeField: '[data-field-part], [data-slot="input-group"], label, button, a',
+    WholeField:
+        '[data-field-part], [data-slot="input-group"], label, button, a',
 } as const;
 
 const FIELDS = `${Inside.WholeField}, input:not([type="hidden"]), select, textarea, legend`;
@@ -114,9 +115,7 @@ function drawLine(element: HTMLElement, delay: number): Animation[] {
 }
 
 function moveLetters(element: HTMLElement): Animation[] {
-    const letters = [
-        ...element.querySelectorAll<HTMLElement>(Inside.Letters),
-    ];
+    const letters = [...element.querySelectorAll<HTMLElement>(Inside.Letters)];
     const tops = letters.map((word) => word.parentElement?.offsetTop ?? 0);
     let line = -1;
     let lineTop = Number.NEGATIVE_INFINITY;

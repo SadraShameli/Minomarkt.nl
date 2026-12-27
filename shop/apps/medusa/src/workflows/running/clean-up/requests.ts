@@ -5,12 +5,8 @@ import { subYears } from 'date-fns';
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import { REQUESTS_MODULE } from '~/modules/requests/index';
 import type { RequestsService } from '~/modules/requests/service';
-import {
-    forEachRow,
-    inBatches,
-    ONE_BATCH,
-    ROWS_AT_ONCE,
-} from './batches.ts';
+
+import { forEachRow, inBatches, ONE_BATCH, ROWS_AT_ONCE } from './batches.ts';
 import { KEEP_YEARS } from './periods.ts';
 
 function requestsOf(scope: MedusaContainer): RequestsService {
@@ -57,14 +53,15 @@ export function closeUntouchedRequests(
     );
 }
 
-export function removeClosedRequests(
-    scope: MedusaContainer,
-): Promise<number> {
+export function removeClosedRequests(scope: MedusaContainer): Promise<number> {
     const requests = requestsOf(scope);
     const oldest = subYears(new Date(), KEEP_YEARS.requests);
     return inBatches(
         () =>
-            requests.listFormRequests({ closed_at: { $lt: oldest } }, ONE_BATCH),
+            requests.listFormRequests(
+                { closed_at: { $lt: oldest } },
+                ONE_BATCH,
+            ),
         (ids) => requests.deleteFormRequests(ids),
     );
 }

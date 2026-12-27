@@ -1,5 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
+import { SIGN_IN_LINK_PROVIDER } from '@minomarkt/medusa/src/modules/sign-in-link/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import {
+    askSignInLink,
+    writeTarget,
+} from '@minomarkt/medusa/src/workflows/account/ask-sign-in-link';
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import {
@@ -12,13 +19,6 @@ import {
     vi,
 } from 'vitest';
 
-import { SIGN_IN_LINK_PROVIDER } from '@minomarkt/medusa/src/modules/sign-in-link/service';
-import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
-import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
-import {
-    askSignInLink,
-    writeTarget,
-} from '@minomarkt/medusa/src/workflows/account/ask-sign-in-link';
 import { type StartedShop, startShop } from '../start.ts';
 import { accountsOf, newAddress, OLD_PASSWORD } from './accounts.ts';
 
@@ -43,7 +43,10 @@ function ask(address = email) {
     return post('link', { email: address, returnTo: AccountPlace.Checkout });
 }
 
-async function makeCode(kind: 'claim_orders' | 'sign_in', customerId: string | null) {
+async function makeCode(
+    kind: 'claim_orders' | 'sign_in',
+    customerId: string | null,
+) {
     const { code } = await accounts.people.makeLink({
         kind,
         subject: customerId,

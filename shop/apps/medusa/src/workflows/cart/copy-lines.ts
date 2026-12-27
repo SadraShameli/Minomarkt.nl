@@ -65,12 +65,14 @@ async function copyLines(
         return [];
     }
     const service = scope.resolve(Modules.CART);
-    const stored = z.array(StoredLine).parse(
-        await service.listLineItems(
-            { id: lines.map(({ lineId }) => lineId) },
-            { relations: ['tax_lines'], take: lines.length },
-        ),
-    );
+    const stored = z
+        .array(StoredLine)
+        .parse(
+            await service.listLineItems(
+                { id: lines.map(({ lineId }) => lineId) },
+                { relations: ['tax_lines'], take: lines.length },
+            ),
+        );
     const added = await service.addLineItems(
         cartId,
         lines.map(({ lineId, position }) => {

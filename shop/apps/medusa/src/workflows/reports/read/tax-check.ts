@@ -16,6 +16,7 @@ import {
     moneyForStaff,
     type MoneyRows,
 } from '~/workflows/staff-orders/read/order-money';
+
 import { CHARGEBACK_KINDS, REFUND_KINDS } from './money-facts.ts';
 import type { Period } from './period.ts';
 
@@ -63,8 +64,7 @@ export const CheckedAmount = {
     ChargedBack: 'Wat de bank heeft teruggehaald',
 } as const;
 
-export type CheckedAmount =
-    (typeof CheckedAmount)[keyof typeof CheckedAmount];
+export type CheckedAmount = (typeof CheckedAmount)[keyof typeof CheckedAmount];
 
 export interface TaxDifference {
     readonly expectedCents: number;
@@ -79,15 +79,10 @@ function sumOf(rows: readonly StoredRow[], column: SumColumn): number {
     return rows.reduce((total, row) => total + row[column], 0);
 }
 
-function costOf(
-    { lines, refunds }: MoneyRows,
-    column: 'net' | 'vat',
-): number {
+function costOf({ lines, refunds }: MoneyRows, column: 'net' | 'vat'): number {
     const left = lines.reduce(
         (total, line) =>
-            total +
-            line[`${column}_cents`] -
-            line[`refunded_${column}_cents`],
+            total + line[`${column}_cents`] - line[`refunded_${column}_cents`],
         0,
     );
     const waiting = refunds
@@ -160,11 +155,7 @@ export function checkSources(
         .filter(({ reversed_on }) => reversed_on === null)
         .reduce((total, { amount_cents }) => total + amount_cents, 0);
     return [
-        compare(
-            CheckedAmount.Cost,
-            costCents,
-            sumOf(withoutBank, 'net_cents'),
-        ),
+        compare(CheckedAmount.Cost, costCents, sumOf(withoutBank, 'net_cents')),
         compare(
             CheckedAmount.CostVat,
             costOf(money, 'vat'),

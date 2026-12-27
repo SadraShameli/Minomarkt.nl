@@ -1,10 +1,7 @@
 import type { Field, PayloadRequest, SanitizedConfig } from 'payload';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    markChange,
-    passOnChange,
-} from '~/content/hooks/photo-changed';
+import { markChange, passOnChange } from '~/content/hooks/photo-changed';
 import { hasPhoto, refuseUsedPhoto } from '~/content/hooks/photo-in-use';
 
 const { readPhotoUses, sendNewPhoto } = vi.hoisted(() => ({

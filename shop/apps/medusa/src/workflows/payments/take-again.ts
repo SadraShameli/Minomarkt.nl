@@ -29,11 +29,9 @@ import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { type PickupRules, TimeRule } from '~/modules/pickup/times';
 import { POINTS_MODULE } from '~/modules/points/index';
-import {
-    PointsCause,
-    type PointsService,
-} from '~/modules/points/service';
+import { PointsCause, type PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
 import { readLines } from '../place/save-line-amounts.ts';
@@ -89,9 +87,7 @@ const HeldOrder = z.object({
     id: z.string(),
     display_id: z.number(),
     email: z.string().nullable(),
-    customer: z
-        .object({ id: z.string(), has_account: z.boolean() })
-        .nullish(),
+    customer: z.object({ id: z.string(), has_account: z.boolean() }).nullish(),
     shipping_address: z.object({ phone: z.string().nullable() }).nullish(),
     promotions: z
         .array(z.object({ id: z.string(), code: z.string() }).nullish())
@@ -406,9 +402,7 @@ function alertsOfShortage({
                   subject: {
                       type: SubjectType.Order,
                       id: orderId,
-                      event: String(
-                          pointsShort.needed - pointsShort.available,
-                      ),
+                      event: String(pointsShort.needed - pointsShort.available),
                   },
                   values: { orderId, number: orderNumber, ...pointsShort },
               },

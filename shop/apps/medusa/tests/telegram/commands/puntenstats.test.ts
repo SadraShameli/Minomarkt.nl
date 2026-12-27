@@ -23,15 +23,10 @@ vi.mock('~/telegram/access', () => ({
     AskedKind: { Command: 'command' },
     openPersonal: vi.fn(),
 }));
-vi.mock(
-    '~/workflows/reports/read/points',
-    async (load) => ({
-        ...(await load<
-            typeof import('~/workflows/reports/read/points')
-        >()),
-        readPointsFacts: vi.fn(),
-    }),
-);
+vi.mock('~/workflows/reports/read/points', async (load) => ({
+    ...(await load<typeof import('~/workflows/reports/read/points')>()),
+    readPointsFacts: vi.fn(),
+}));
 
 const FACTS: PointsFacts = {
     below: [],
@@ -168,10 +163,13 @@ describe('/puntenstats', () => {
         expect(openPersonal).toHaveBeenCalledOnce();
     });
 
-    it.each(['0', '366', 'veel'])('explains itself after "%s"', async (words) => {
-        expect(await send(words)).toContain('1 tot en met 365');
-        expect(readPointsFacts).not.toHaveBeenCalled();
-    });
+    it.each(['0', '366', 'veel'])(
+        'explains itself after "%s"',
+        async (words) => {
+            expect(await send(words)).toContain('1 tot en met 365');
+            expect(readPointsFacts).not.toHaveBeenCalled();
+        },
+    );
 
     it('opens the same period again from a button', async () => {
         const screen = await pressed('e90');

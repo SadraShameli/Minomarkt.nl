@@ -21,15 +21,12 @@ import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
+
 import { logAction } from '../access/log-action.ts';
 import { readDishList } from './read/read-dishes.ts';
 import { readPackageList } from './read/read-packages.ts';
 import { dishesWithTerms } from './save-term.ts';
-import {
-    asStaff,
-    type CatalogueAct,
-    CatalogueWork,
-} from './staff-work.ts';
+import { asStaff, type CatalogueAct, CatalogueWork } from './staff-work.ts';
 import { refuseOtherState } from './state-of.ts';
 import { tellDishesChanged } from './tell-dishes.ts';
 
@@ -97,8 +94,7 @@ function placesOf(scope: MedusaContainer, subject: OrderSubject): Places {
                 create: (rows) => packages.createPackageDetails(rows),
                 remove: (ids) => packages.deletePackageDetails(ids),
             },
-            list: async () =>
-                perProduct(await packages.listPackageDetails({})),
+            list: async () => perProduct(await packages.listPackageDetails({})),
             update: (rows) => packages.updatePackageDetails(rows),
         };
     }
@@ -133,10 +129,7 @@ const writeOrder = createStep(
         const places = placesOf(container, subject);
         const stored = await places.list();
         const known = await readIds(container, subject, stored);
-        refuseOtherState(
-            known.toSorted().join(' '),
-            ids.toSorted().join(' '),
-        );
+        refuseOtherState(known.toSorted().join(' '), ids.toSorted().join(' '));
         const wanted = ids.map((id, position) => ({
             id,
             position,

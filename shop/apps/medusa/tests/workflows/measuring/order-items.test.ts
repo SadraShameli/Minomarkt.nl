@@ -8,6 +8,7 @@ import {
     paidLines,
     readPaidOrder,
 } from '~/workflows/measuring/order-items';
+
 import { amountRow, ORDER, PretendOrder } from './pretend-order.ts';
 
 const IDS = new Map([
@@ -52,16 +53,14 @@ function copyOf(key: string, sauceCents = 200): PaidLine[] {
 
 describe('the items of an order', () => {
     it('names a dish as Google knows it, with what one piece cost', () => {
-        expect(orderItems([line({ netCents: 1000, pieces: 3 })], IDS)).toEqual(
-            [
-                {
-                    googleId: '17',
-                    name: 'Invented toast',
-                    priceCents: 333,
-                    quantity: 3,
-                },
-            ],
-        );
+        expect(orderItems([line({ netCents: 1000, pieces: 3 })], IDS)).toEqual([
+            {
+                googleId: '17',
+                name: 'Invented toast',
+                priceCents: 333,
+                quantity: 3,
+            },
+        ]);
     });
 
     it('gives a dish that is gone the id of Medusa', () => {
@@ -82,9 +81,7 @@ describe('the items of an order', () => {
 
     it('keeps copies with another price apart', () => {
         const items = orderItems([...copyOf('a'), ...copyOf('b', 300)], IDS);
-        expect(items.map(({ priceCents }) => priceCents)).toEqual([
-            1200, 1300,
-        ]);
+        expect(items.map(({ priceCents }) => priceCents)).toEqual([1200, 1300]);
     });
 
     it('gives the dishes of a package that is not complete', () => {

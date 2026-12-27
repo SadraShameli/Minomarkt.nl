@@ -110,8 +110,7 @@ export function VisitorProvider({
             if (reading !== lastReading.current) {
                 return;
             }
-            const hasNewAllergens =
-                allergensBefore !== allergenChanges.current;
+            const hasNewAllergens = allergensBefore !== allergenChanges.current;
             const hasNewSaved = savedBefore !== savedChanges.current;
             setKnown((before) =>
                 lists === null
@@ -167,8 +166,7 @@ export function VisitorProvider({
         const avoided = new Set(known.allergens.map(({ id }) => id));
         return terms
             .filter(
-                ({ id, kind }) =>
-                    kind === TermKind.Allergen && avoided.has(id),
+                ({ id, kind }) => kind === TermKind.Allergen && avoided.has(id),
             )
             .map(({ name }) => name);
     }

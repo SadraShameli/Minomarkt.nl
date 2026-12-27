@@ -6,6 +6,7 @@ import {
     valuesOf,
 } from '~/admin/components/catalogue/own-choices';
 import { DishChoicesInput } from '~/workflows/catalogue/schemas';
+
 import { CHOICES } from './sample-choices.ts';
 
 const AS_IN_GROUP = { available: null, label: null, price_cents: null };

@@ -20,6 +20,7 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import { paidBefore } from '~/modules/orders/paid-before';
 import type { OrdersService } from '~/modules/orders/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { orderAddresses } from '../orders/order-addresses.ts';
 import { readCustomerOf } from '../orders/read-order-points.ts';
 import { readStateOfNow } from '../place/change-state.ts';
@@ -79,16 +80,14 @@ export async function requireWelcomeOffer(
     scope: MedusaContainer,
     { email_key: emailKey, order_id: orderId, phone_key: phoneKey }: OrderRow,
 ): Promise<void> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'order',
-                fields: ['promotions.id', 'promotions.code'],
-                filters: { id: orderId },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'order',
+            fields: ['promotions.id', 'promotions.code'],
+            filters: { id: orderId },
+        },
+        { throwIfKeyNotFound: true },
+    );
     const coupons = (OrderWithCoupons.parse(data[0]).promotions ?? []).filter(
         (promotion) => promotion != null,
     );

@@ -1,13 +1,12 @@
-import {
-    MessageChannel,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
-
 import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
 import { OrderHelp, RefundReceipt } from '@minomarkt/emails/layout/blocks';
 import { CustomerOrderMail } from '@minomarkt/emails/layout/order-mail';
 import { always } from '@minomarkt/emails/lib/useful';
 import { OrderValues } from '@minomarkt/emails/lib/values';
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
 
 export const orderRefunded = defineMessage({
     kind: MessageKind.OrderRefunded,

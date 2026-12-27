@@ -5,8 +5,8 @@ import { accountsOf, newAddress } from '../account/accounts.ts';
 import type { MadeProduct } from '../catalogue/catalogue.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import {
-    makeDish,
     type MadePackage,
+    makeDish,
     makePackage,
     Visitor,
 } from './cart-shop.ts';

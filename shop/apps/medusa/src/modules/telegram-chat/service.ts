@@ -205,14 +205,12 @@ async function noteChat(
     try {
         const input = { bot, chat };
         if (isBlocked) {
-            const { reportBlockedChat } = await import(
-                '~/workflows/messages/report-blocked-chat'
-            );
+            const { reportBlockedChat } =
+                await import('~/workflows/messages/report-blocked-chat');
             await reportBlockedChat(container).run({ input });
         } else {
-            const { clearBlockedChat } = await import(
-                '~/workflows/messages/clear-blocked-chat'
-            );
+            const { clearBlockedChat } =
+                await import('~/workflows/messages/clear-blocked-chat');
             await clearBlockedChat(container).run({ input });
         }
     } catch (cause) {

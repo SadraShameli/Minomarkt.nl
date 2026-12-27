@@ -1,8 +1,3 @@
-import { describe, expect, it } from 'vitest';
-
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { OrderState, PayState, WayToPay } from '@minomarkt/shared/values/order';
-
 import { orderContent, type Row } from '@minomarkt/emails/lib/order-content';
 import { MESSAGES } from '@minomarkt/emails/registry';
 import {
@@ -14,10 +9,16 @@ import {
     PART_REFUNDED_LINES,
     PLAIN_LINES,
 } from '@minomarkt/emails/samples/orders';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { OrderState, PayState, WayToPay } from '@minomarkt/shared/values/order';
+import { describe, expect, it } from 'vitest';
+
 import { shop } from '../shop.ts';
 
 function valueOf(rows: readonly Row[], label: string): string | undefined {
-    return rows.find((row) => row.label === label)?.value.replace('\u00A0', ' ');
+    return rows
+        .find((row) => row.label === label)
+        ?.value.replace('\u00A0', ' ');
 }
 
 describe('the order in a mail', () => {

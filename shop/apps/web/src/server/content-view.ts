@@ -16,7 +16,7 @@ import { cartPeriod } from '~/lib/cart-period';
 import { readCartDays } from './cart-days';
 import { addressOf } from './content-address';
 import { showsDrafts } from './drafts';
-import { type PhotoView, photoFromMedia } from './photo';
+import { photoFromMedia, type PhotoView } from './photo';
 import { readServicesOn } from './services-on';
 import { readMenu } from './shop';
 

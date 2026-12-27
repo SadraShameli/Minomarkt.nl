@@ -1,10 +1,6 @@
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { bold, type Line } from '@minomarkt/emails/chat/markup';
-import {
-    ButtonText,
-    shortDayText,
-    Sign,
-} from '@minomarkt/emails/chat/texts';
+import { ButtonText, shortDayText, Sign } from '@minomarkt/emails/chat/texts';
 import { amountText } from '@minomarkt/shared/amounts';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
@@ -18,6 +14,7 @@ import {
     groupOf,
     readBoard,
 } from '~/workflows/staff-orders/read/board';
+
 import { openPersonal } from '../access.ts';
 import type { ShopContext } from '../context.ts';
 import {
@@ -45,10 +42,7 @@ function tabOf(subject: string): BoardShown {
     );
 }
 
-function statesLine(
-    { perState, times }: Board['day'],
-    now: Date,
-): string {
+function statesLine({ perState, times }: Board['day'], now: Date): string {
     const groups = times.flatMap(({ orders }) =>
         orders
             .filter(({ state }) => TO_BE_PICKED_UP.includes(state))
@@ -85,9 +79,7 @@ function timesLine({ times }: Board['day']): Line[] {
     return [
         [
             `${Sign.Time} Gepland afhalen van ${first.start} tot ${last.end}`,
-            ...(busiest
-                ? [`Drukste uur ${busiest[0]} (${busiest[1]})`]
-                : []),
+            ...(busiest ? [`Drukste uur ${busiest[0]} (${busiest[1]})`] : []),
         ].join(BETWEEN),
     ];
 }
@@ -106,12 +98,10 @@ export function todayScreen(
                 TO_BE_PICKED_UP.includes(state) === (tab === BoardShown.Open),
         );
     const { items, page, total } = pageOf(listed, wantedPage);
-    const tabs = Object.values(BoardShown).map(
-        (one): ScreenButton => ({
-            ...toScreen(ScreenCode.Today, TAB_TEXTS[one], one),
-            ...(one === tab && { style: 'primary' }),
-        }),
-    );
+    const tabs = Object.values(BoardShown).map((one): ScreenButton => ({
+        ...toScreen(ScreenCode.Today, TAB_TEXTS[one], one),
+        ...(one === tab && { style: 'primary' }),
+    }));
     const isEmpty = day.count === 0;
     return {
         back: [

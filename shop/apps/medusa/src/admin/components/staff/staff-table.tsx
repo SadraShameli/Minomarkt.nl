@@ -10,6 +10,7 @@ import { MessageState } from '@minomarkt/shared/values/message-kinds';
 import { useTranslation } from 'react-i18next';
 
 import { momentText } from '~/admin/lib/moment-text';
+
 import type { StaffMember } from './read-staff.ts';
 
 const COLUMNS = [
@@ -101,7 +102,10 @@ export function StaffTable({ onWork, ownId, staff }: StaffTableProps) {
                                 <Text size="small" weight="plus">
                                     {member.name}
                                 </Text>
-                                <Text className="text-ui-fg-subtle" size="small">
+                                <Text
+                                    className="text-ui-fg-subtle"
+                                    size="small"
+                                >
                                     {member.email}
                                 </Text>
                             </Table.Cell>
@@ -115,7 +119,11 @@ export function StaffTable({ onWork, ownId, staff }: StaffTableProps) {
                                 {member.telegramNumbers.join(', ')}
                             </Table.Cell>
                             <Table.Cell>
-                                {t(member.secondStepDone ? 'staff.yes' : 'staff.no')}
+                                {t(
+                                    member.secondStepDone
+                                        ? 'staff.yes'
+                                        : 'staff.no',
+                                )}
                             </Table.Cell>
                             <Table.Cell>
                                 {member.lastSignInAt === null

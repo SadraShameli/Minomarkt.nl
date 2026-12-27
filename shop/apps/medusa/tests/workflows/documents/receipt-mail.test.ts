@@ -17,10 +17,9 @@ const { readOrderMoney, readRefundsOfSale } = vi.hoisted(() => ({
 vi.mock('~/workflows/place/read-order-money', () => ({
     readOrderMoney,
 }));
-vi.mock(
-    '~/workflows/order-messages/queue-refund-message',
-    () => ({ readRefundsOfSale }),
-);
+vi.mock('~/workflows/order-messages/queue-refund-message', () => ({
+    readRefundsOfSale,
+}));
 
 const MONEY = { chargedBackCents: 0, paidCents: 1000 };
 
@@ -61,15 +60,14 @@ describe('the mail with a receipt', () => {
             refund({ amount_cents: 400 }),
             MessageKind.ReceiptPartRefunded,
         ],
-    ])('calls a refund the same as its own mail: %s (S10)', async (
-        _,
-        saved,
-        kind,
-    ) => {
-        expect(await kindFor([saved], saved.id)).toBe(kind);
-        expect(
-            refundMessage([saved], saved.id, MONEY)?.kind ===
-                MessageKind.OrderRefunded,
-        ).toBe(kind === MessageKind.ReceiptRefunded);
-    });
+    ])(
+        'calls a refund the same as its own mail: %s (S10)',
+        async (_, saved, kind) => {
+            expect(await kindFor([saved], saved.id)).toBe(kind);
+            expect(
+                refundMessage([saved], saved.id, MONEY)?.kind ===
+                    MessageKind.OrderRefunded,
+            ).toBe(kind === MessageKind.ReceiptRefunded);
+        },
+    );
 });

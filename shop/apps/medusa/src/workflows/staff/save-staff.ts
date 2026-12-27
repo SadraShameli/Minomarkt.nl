@@ -18,6 +18,7 @@ import {
 
 import { throwProblem } from '~/lib/problem';
 import { actorOf } from '~/modules/staff/access/log';
+
 import { logAction } from '../access/log-action.ts';
 import { readIdentity, writeStaffEmail } from './change-email.ts';
 import { saveNumbersStep } from './save-numbers.ts';
@@ -153,13 +154,10 @@ export const saveStaff = createWorkflow(
         const saved = withStaffLock(() => {
             const member = saveMemberStep(input);
             const numbers = saveNumbersStep(
-                transform(
-                    { input },
-                    ({ input: { changes, staffId } }) => ({
-                        staffId,
-                        telegramNumbers: changes.telegramNumbers ?? null,
-                    }),
-                ),
+                transform({ input }, ({ input: { changes, staffId } }) => ({
+                    staffId,
+                    telegramNumbers: changes.telegramNumbers ?? null,
+                })),
             );
             const asked = askEmailStep(input);
             const verification = when(
@@ -176,10 +174,8 @@ export const saveStaff = createWorkflow(
                     })),
                 }),
             );
-            when(
-                'staff-email-is-confirmed-before',
-                { verification },
-                (given) => Boolean(given.verification?.verified_at),
+            when('staff-email-is-confirmed-before', { verification }, (given) =>
+                Boolean(given.verification?.verified_at),
             ).then(() => {
                 useKnownEmailStep(
                     transform({ asked }, (given) => given.asked as AskedEmail),
@@ -194,8 +190,7 @@ export const saveStaff = createWorkflow(
                 saved: { asked, member, numbers, verification },
             }) => ({
                 answer: {
-                    waitsForEmail:
-                        asked !== null && !verification?.verified_at,
+                    waitsForEmail: asked !== null && !verification?.verified_at,
                 },
                 line: {
                     action: StaffAction.StaffChange,

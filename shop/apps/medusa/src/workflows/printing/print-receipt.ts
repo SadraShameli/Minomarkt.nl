@@ -21,13 +21,10 @@ import { z } from 'zod';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
-import {
-    cancel,
-    mayPrint,
-    release,
-} from '~/modules/printing/job-machine';
+import { cancel, mayPrint, release } from '~/modules/printing/job-machine';
 import { PrintRefusal } from '~/modules/printing/refusals';
 import type { NewJob } from '~/modules/printing/service';
+
 import { logAction } from '../access/log-action.ts';
 import { refusePrint } from '../documents/receipt-source.ts';
 import { orRefuse } from '../orders/staff-step.ts';
@@ -63,7 +60,10 @@ const saveJob = createStep(
         const { fingerprint, person, receipt, stationId } = input.job;
         const made = await printing.makeJob({ ...input.job, now });
         if (made.refusal === null) {
-            return new StepResponse({ id: made.id }, made.isNew ? made.id : null);
+            return new StepResponse(
+                { id: made.id },
+                made.isNew ? made.id : null,
+            );
         }
         const mayRelease =
             input.releases &&

@@ -16,6 +16,7 @@ import { personKeys } from '~/lib/person-key';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { MessageRefusal } from '~/modules/people/models/message-refusal';
 import type { PeopleService } from '~/modules/people/service';
+
 import { setNewsletter } from '../newsletter/set-newsletter.ts';
 
 type Refusal = InferTypeOf<typeof MessageRefusal>;
@@ -102,10 +103,7 @@ const saveRefusalsStep = createStep(
         { container },
     ) => {
         const people = peopleOf(container);
-        const { emailKey, rows } = await readRefusals(
-            container,
-            customerId,
-        );
+        const { emailKey, rows } = await readRefusals(container, customerId);
         const allowed = rows.filter(
             ({ kind }) =>
                 kind !== RefusalKind.Newsletter && choices[CHOICE_OF[kind]],

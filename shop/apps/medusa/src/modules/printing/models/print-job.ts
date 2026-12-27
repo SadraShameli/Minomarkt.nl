@@ -1,5 +1,6 @@
 import { model } from '@medusajs/framework/utils';
 import { JobState } from '@minomarkt/shared/values/order';
+
 import { PrintJobEvent } from './print-job-event';
 import { PrintStation } from './print-station';
 

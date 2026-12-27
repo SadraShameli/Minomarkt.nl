@@ -2,14 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { keepMessage } from '~/lib/kept-message';
 import { readSendFault } from '~/lib/sending';
-import {
-    getSmsStatus,
-    postSms,
-} from '~/modules/bird/client';
-import {
-    BirdService,
-    readSmsState,
-} from '~/modules/bird/service';
+import { getSmsStatus, postSms } from '~/modules/bird/client';
+import { BirdService, readSmsState } from '~/modules/bird/service';
 import { readKey } from '~/modules/system/settings/read';
 
 vi.mock('~/lib/kept-message', () => ({ keepMessage: vi.fn() }));

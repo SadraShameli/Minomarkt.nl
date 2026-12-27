@@ -39,10 +39,8 @@ async function setDish(
     wanted: 'off' | 'on',
 ): Promise<void> {
     const saved = await owner.request.post(
-        new URL(
-            '/admin/shop/availability',
-            readSetting('DASHBOARD_ADDRESS'),
-        ).href,
+        new URL('/admin/shop/availability', readSetting('DASHBOARD_ADDRESS'))
+            .href,
         {
             data: {
                 id: await shopIdOf(owner, dishOf(key)),
@@ -105,9 +103,7 @@ test('1.3 quick presses show at once and go out as one change', async ({
     await expect(cart.overview()).toContainText('52,45');
 });
 
-test('1.5 changed choices stay in place and become equal', async ({
-    page,
-}) => {
+test('1.5 changed choices stay in place and become equal', async ({ page }) => {
     const cart = new CartPage(page);
     const steps = new OrderSteps(page);
     const { name } = dishOf('rol-noorderwind');
@@ -252,9 +248,7 @@ test('2.2 and 2.3 signing in joins both carts and their coupons', async ({
     await applyCoupon(guest, COUPON);
     const account = new AccountPage(visitor, messages);
     await account.askLink(email);
-    await account.open(
-        await account.linkInMail(MessageKind.SignInLink, email),
-    );
+    await account.open(await account.linkInMail(MessageKind.SignInLink, email));
     await account.button('Inloggen').click();
     await account.expectSignedIn();
 

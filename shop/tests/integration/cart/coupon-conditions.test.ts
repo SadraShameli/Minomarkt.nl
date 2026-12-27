@@ -1,6 +1,17 @@
 import { randomUUID } from 'node:crypto';
 
 import { Modules, PromotionStatus } from '@medusajs/framework/utils';
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
+import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
+import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CouponConditions } from '@minomarkt/shared/shapes/coupon';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
@@ -16,27 +27,16 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
-import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
-import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
-import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
-import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
-import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
-import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
-import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
-import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
-import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
-import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { accountsOf, newAddress } from '../account/accounts.ts';
 import type { MadeProduct } from '../catalogue/catalogue.ts';
 import { makeCategory } from '../catalogue/catalogue.ts';
 import { makeStaff } from '../customers/invented-owner.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import {
+    type MadePackage,
     makeCoupon,
     makeDish,
     makePackage,
-    type MadePackage,
     putOnOffer,
     saveSetting,
     setCampaign,
@@ -101,18 +101,16 @@ async function newMember(points = 0): Promise<{ email: string; id: string }> {
 
 async function payOrderOf(email: string): Promise<void> {
     const orderId = `order_${randomUUID()}`;
-    await shop.scope
-        .resolve<OrdersService>(ORDERS_MODULE)
-        .createOrderRecords({
-            access_key: randomUUID(),
-            channel: Channel.Site,
-            email_key: personKeys({ email }).emailKey ?? null,
-            order_id: orderId,
-            placed_at: new Date(),
-            state: OrderState.Received,
-            visible_number: 800_001,
-            way_to_pay: WayToPay.Online,
-        });
+    await shop.scope.resolve<OrdersService>(ORDERS_MODULE).createOrderRecords({
+        access_key: randomUUID(),
+        channel: Channel.Site,
+        email_key: personKeys({ email }).emailKey ?? null,
+        order_id: orderId,
+        placed_at: new Date(),
+        state: OrderState.Received,
+        visible_number: 800_001,
+        way_to_pay: WayToPay.Online,
+    });
     await shop.scope
         .resolve<PaymentsService>(PAYMENTS_MODULE)
         .createMolliePayments({

@@ -1,8 +1,7 @@
+import { samplePackage } from '@minomarkt/web/tests/sample-dish';
 import { describe, expect, it, vi } from 'vitest';
 
 import { shownPackages } from '~/blocks/bundle/bundle';
-
-import { samplePackage } from '@minomarkt/web/tests/sample-dish';
 
 vi.mock('~/server/shop', () => ({ readMenu: vi.fn() }));
 

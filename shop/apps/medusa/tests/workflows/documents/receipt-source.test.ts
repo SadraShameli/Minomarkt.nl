@@ -56,7 +56,11 @@ describe('the refund of a difference', () => {
         const only = refund('one', 1090, 0);
         expect(
             totals(
-                ratesOfDifference(only, [only], [changeRow('change', -1090, -90)]),
+                ratesOfDifference(
+                    only,
+                    [only],
+                    [changeRow('change', -1090, -90)],
+                ),
             ),
         ).toEqual([[900, 1090, 90]]);
     });
@@ -81,9 +85,9 @@ describe('the refund of a difference', () => {
             (one) => ratesOfDifference(one, [first, second], rows)[0],
         );
         expect(both.map((rate) => rate?.netCents)).toEqual([333, 757]);
-        expect(
-            both.reduce((sum, rate) => sum + (rate?.vatCents ?? 0), 0),
-        ).toBe(90);
+        expect(both.reduce((sum, rate) => sum + (rate?.vatCents ?? 0), 0)).toBe(
+            90,
+        );
     });
 
     it('does not count a refund that failed', () => {

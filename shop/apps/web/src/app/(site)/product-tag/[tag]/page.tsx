@@ -1,9 +1,6 @@
 import type { Metadata } from 'next';
 
-import {
-    describePlace,
-    PlacePage,
-} from '~/blocks/product-overview/place-page';
+import { describePlace, PlacePage } from '~/blocks/product-overview/place-page';
 import { PlaceKind } from '~/features/menu/catalogue/selection';
 import type { SearchParams } from '~/views/types';
 
@@ -23,10 +20,7 @@ export async function generateMetadata({
     });
 }
 
-export default async function TagPage({
-    params,
-    searchParams,
-}: TagPageProps) {
+export default async function TagPage({ params, searchParams }: TagPageProps) {
     return (
         <PlacePage
             address={decodeURIComponent((await params).tag)}

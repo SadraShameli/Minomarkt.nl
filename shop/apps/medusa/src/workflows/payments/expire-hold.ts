@@ -26,20 +26,14 @@ import { withCartLock } from '~/lib/locks';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type { CouponsService } from '~/modules/coupons/service';
-import {
-    type OrderRow,
-    readRecord,
-    StepKind,
-} from '~/modules/orders/history';
+import { type OrderRow, readRecord, StepKind } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { POINTS_MODULE } from '~/modules/points/index';
-import {
-    PointsCause,
-    type PointsService,
-} from '~/modules/points/service';
+import { PointsCause, type PointsService } from '~/modules/points/service';
+
 import { findOrderOfCart } from '../hooks/complete-cart.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import {
@@ -49,10 +43,7 @@ import {
     raiseOrderAlerts,
     sendAlerts,
 } from '../orders/alerts.ts';
-import {
-    queueUnpaid,
-    readMessageOrderStep,
-} from '../orders/order-messages.ts';
+import { queueUnpaid, readMessageOrderStep } from '../orders/order-messages.ts';
 import { settleOrderPoints } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
@@ -245,8 +236,7 @@ const freeCheckout = createStep(
         await container
             .resolve<PickupService>(PICKUP_MODULE)
             .freeEnded(container, { cartId });
-        const couponService =
-            container.resolve<CouponsService>(COUPONS_MODULE);
+        const couponService = container.resolve<CouponsService>(COUPONS_MODULE);
         const uses = await couponService.listCouponUses({
             id: ended(coupons).map(({ id }) => id),
         });

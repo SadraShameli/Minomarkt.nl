@@ -70,9 +70,7 @@ test('a stopped payment is changed to paying in the shop', async ({
     await expect(order.payButton).toHaveText('Bestelling bevestigen');
     await order.payButton.click();
     await order.says(OrderTitle.Placed);
-    await expect(order.main).toContainText(
-        'als je je bestelling ophaalt.',
-    );
+    await expect(order.main).toContainText('als je je bestelling ophaalt.');
 });
 
 test('a change in the cart after a failed payment opens it again', async ({
@@ -160,9 +158,9 @@ test('nothing of the form changes while the order is placed', async ({
     });
     await checkout.submit.click();
     await expect(checkout.form).toHaveAttribute('aria-busy', 'true');
-    await expect(
-        page.locator('[inert]').getByLabel('Opmerkingen'),
-    ).toHaveCount(1);
+    await expect(page.locator('[inert]').getByLabel('Opmerkingen')).toHaveCount(
+        1,
+    );
     await mollie.answer(PaymentChoice.Paid);
     await new OrderPage(page).says(OrderTitle.Placed);
 });
@@ -218,9 +216,9 @@ test('an order for the shop stays received when paying online stops', async ({
     await order.open(placed);
     await order.link('Nu online betalen').click();
     await expect(order.payButton).toHaveText('Nu betalen');
-    await expect(
-        order.ways.getByRole('radio', { name: Way.Cash }),
-    ).toHaveCount(0);
+    await expect(order.ways.getByRole('radio', { name: Way.Cash })).toHaveCount(
+        0,
+    );
     await order.payWith(Way.Ideal);
     await mollie.answer(PaymentChoice.Canceled);
     await order.says(OrderTitle.Placed);
@@ -231,9 +229,7 @@ test('an order for the shop stays received when paying online stops', async ({
     await mollie.answer(PaymentChoice.Paid);
     await order.says(OrderTitle.Placed);
     await expect(order.link('Nu online betalen')).toHaveCount(0);
-    await expect(order.main).not.toContainText(
-        'Je online betaling loopt nog.',
-    );
+    await expect(order.main).not.toContainText('Je online betaling loopt nog.');
 });
 
 test(
@@ -241,13 +237,11 @@ test(
     {
         annotation: [
             {
-                description:
-                    '3.5, the time is gone: paying-again.test.ts',
+                description: '3.5, the time is gone: paying-again.test.ts',
                 type: 'scenario in another test',
             },
             {
-                description:
-                    '3.6: order-state.test.ts, rows 12 and 13',
+                description: '3.6: order-state.test.ts, rows 12 and 13',
                 type: 'scenario in a unit test',
             },
         ],

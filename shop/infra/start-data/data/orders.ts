@@ -132,7 +132,11 @@ export const orders: readonly Order[] = [
         placedAt: { daysFromNow: 0, time: '12:05' },
         pickupAt: { daysFromNow: 1, time: '17:30' },
         lines: [
-            { dish: 'pizza-zonnewijzer', amount: 1, choices: ['bodem-dun', 'drankje-ja', 'welk-vlierwolk'] },
+            {
+                dish: 'pizza-zonnewijzer',
+                amount: 1,
+                choices: ['bodem-dun', 'drankje-ja', 'welk-vlierwolk'],
+            },
             { dish: 'salade-boomgaard', amount: 1, choices: [] },
         ],
         payment: {
@@ -185,7 +189,11 @@ export const orders: readonly Order[] = [
         placedAt: { daysFromNow: 0, time: '12:20' },
         pickupAt: { daysFromNow: 1, time: '18:15' },
         lines: [
-            { dish: 'pizza-kompas', amount: 1, choices: ['bodem-gevuld', 'beleg-kaas', 'beleg-paprika'] },
+            {
+                dish: 'pizza-kompas',
+                amount: 1,
+                choices: ['bodem-gevuld', 'beleg-kaas', 'beleg-paprika'],
+            },
             { dish: 'limonade-vlierwolk', amount: 3, choices: [] },
         ],
         points: 60,
@@ -202,7 +210,11 @@ export const orders: readonly Order[] = [
         placedAt: { daysFromNow: 0, time: '12:25' },
         pickupAt: { daysFromNow: 1, time: '12:30' },
         lines: [
-            { dish: 'rol-noorderwind', amount: 1, choices: ['saus-peper', 'beleg-ui', 'beleg-paprika'] },
+            {
+                dish: 'rol-noorderwind',
+                amount: 1,
+                choices: ['saus-peper', 'beleg-ui', 'beleg-paprika'],
+            },
             { dish: 'water-bron', amount: 1, choices: [] },
         ],
         payment: cash,
@@ -269,7 +281,14 @@ export const orders: readonly Order[] = [
     {
         ...plain,
         key: 'ontvangen-door-eigenaar',
-        buyer: { guest: { firstName: 'Teun', lastName: 'Telefoon', email: null, phone: '+31200000012' } },
+        buyer: {
+            guest: {
+                firstName: 'Teun',
+                lastName: 'Telefoon',
+                email: null,
+                phone: '+31200000012',
+            },
+        },
         channel: Channel.Dashboard,
         source: OrderSource.Admin,
         placedAt: { daysFromNow: 0, time: '12:45' },
@@ -301,7 +320,10 @@ export const orders: readonly Order[] = [
         payment: paidByIdeal,
         state: OrderState.Preparing,
         payState: PayState.Paid,
-        staffNotes: ['Belt als de parkeerplaats vol is.', 'Extra servetten meegeven.'],
+        staffNotes: [
+            'Belt als de parkeerplaats vol is.',
+            'Extra servetten meegeven.',
+        ],
     },
     {
         ...plain,
@@ -309,7 +331,13 @@ export const orders: readonly Order[] = [
         buyer: { guest: guestWithEmail },
         placedAt: { daysFromNow: 0, time: '12:00' },
         pickupAt: { daysFromNow: 1, time: '12:00' },
-        lines: [{ dish: 'kumpir-wolkenveld', amount: 2, choices: ['topping-mais', 'topping-kool', 'topping-ui'] }],
+        lines: [
+            {
+                dish: 'kumpir-wolkenveld',
+                amount: 2,
+                choices: ['topping-mais', 'topping-kool', 'topping-ui'],
+            },
+        ],
         payment: paidByCard,
         state: OrderState.Ready,
         payState: PayState.Paid,
@@ -334,7 +362,14 @@ export const orders: readonly Order[] = [
     {
         ...plain,
         key: 'staat-klaar-vandaag',
-        buyer: { guest: { firstName: 'Vera', lastName: 'Vandaag', email: 'vera@example.test', phone: '+31600000014' } },
+        buyer: {
+            guest: {
+                firstName: 'Vera',
+                lastName: 'Vandaag',
+                email: 'vera@example.test',
+                phone: '+31600000014',
+            },
+        },
         placedAt: { daysFromNow: 0, time: '12:00' },
         pickupAt: { daysFromNow: 0, time: '20:30' },
         lines: [{ dish: 'rol-tuinhek', amount: 1, choices: ['saus-munt'] }],
@@ -354,7 +389,10 @@ export const orders: readonly Order[] = [
             {
                 package: 'gezin',
                 choices: [
-                    { dish: 'pizza-zonnewijzer', choices: ['bodem-dik', 'beleg-ui'] },
+                    {
+                        dish: 'pizza-zonnewijzer',
+                        choices: ['bodem-dik', 'beleg-ui'],
+                    },
                     { dish: 'pizza-kompas', choices: ['bodem-dun'] },
                 ],
             },
@@ -371,7 +409,11 @@ export const orders: readonly Order[] = [
         placedAt: { daysFromNow: -6, time: '15:00' },
         pickupAt: { daysFromNow: -6, time: '18:30' },
         lines: [
-            { dish: 'schaal-kampvuur', amount: 1, choices: ['schaalsaus-yoghurt', 'schaalsaus-mosterd'] },
+            {
+                dish: 'schaal-kampvuur',
+                amount: 1,
+                choices: ['schaalsaus-yoghurt', 'schaalsaus-mosterd'],
+            },
             { dish: 'yoghurtdrank-sneeuw', amount: 2, choices: [] },
         ],
         coupons: ['welkom'],
@@ -395,7 +437,10 @@ export const orders: readonly Order[] = [
         payState: PayState.PartRefunded,
         refunds: [
             {
-                of: { kind: 'lines', lines: [{ dish: 'burger-tractor', amount: 1 }] },
+                of: {
+                    kind: 'lines',
+                    lines: [{ dish: 'burger-tractor', amount: 1 }],
+                },
                 way: RefundWay.Online,
                 answer: RefundAnswer.Done,
                 reason: 'Verkeerde burger meegegeven',
@@ -444,10 +489,23 @@ export const orders: readonly Order[] = [
         ...plain,
         key: 'uit-de-oude-winkel',
         oldNumber: 90_417,
-        buyer: { guest: { firstName: 'Otto', lastName: 'Oudewinkel', email: 'otto@example.test', phone: '+31200000013' } },
+        buyer: {
+            guest: {
+                firstName: 'Otto',
+                lastName: 'Oudewinkel',
+                email: 'otto@example.test',
+                phone: '+31200000013',
+            },
+        },
         placedAt: { daysFromNow: -45, time: '15:00' },
         pickupAt: { daysFromNow: -45, time: '18:00' },
-        lines: [{ dish: 'pizza-zonnewijzer', amount: 1, choices: ['bodem-dik', 'beleg-ui'] }],
+        lines: [
+            {
+                dish: 'pizza-zonnewijzer',
+                amount: 1,
+                choices: ['bodem-dik', 'beleg-ui'],
+            },
+        ],
         payment: cash,
         state: OrderState.PickedUp,
         payState: PayState.Paid,

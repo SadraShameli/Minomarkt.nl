@@ -9,6 +9,7 @@ import {
     insertProduct,
     openMerchant,
 } from '~/workflows/google/merchant-center';
+
 import { dishesFor, MERCHANT_SETTINGS } from './pretend-merchant.ts';
 
 const calls = vi.hoisted(() => ({
@@ -29,10 +30,7 @@ vi.mock('~/modules/system/settings/read', () => ({
 const READ_AT = new Date('2027-01-09T12:00:00.000Z');
 const send = vi.fn<typeof fetch>();
 const scope = createMedusaContainer();
-scope.register(
-    SYSTEM_MODULE,
-    asValue({ changeSetting: calls.changeSetting }),
-);
+scope.register(SYSTEM_MODULE, asValue({ changeSetting: calls.changeSetting }));
 
 function answer(status: number, body: object = {}, headers = {}): Response {
     return Response.json(body, { headers, status });

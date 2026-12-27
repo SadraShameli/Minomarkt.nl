@@ -7,10 +7,7 @@ import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    GET,
-    POST,
-} from '~/api/admin/shop/tax/rates/route';
+import { GET, POST } from '~/api/admin/shop/tax/rates/route';
 import { findRule } from '~/api/rules/index';
 import { readProblem } from '~/lib/problem';
 
@@ -21,10 +18,9 @@ const calls = vi.hoisted(() => ({
     useConfirmation: vi.fn(),
 }));
 
-vi.mock(
-    '~/modules/staff/access/require-staff',
-    () => ({ requireStaff: calls.requireStaff }),
-);
+vi.mock('~/modules/staff/access/require-staff', () => ({
+    requireStaff: calls.requireStaff,
+}));
 vi.mock('~/modules/staff/access/confirm', () => ({
     askConfirmation: calls.askConfirmation,
     useConfirmation: calls.useConfirmation,
@@ -144,9 +140,7 @@ describe('the VAT percentages', () => {
     ] as const)('are only for the owner with %s', async (method, handler) => {
         calls.requireStaff.mockRejectedValue(new Error('Refused'));
         await expect(ask(handler, NEW_RATE)).rejects.toThrow();
-        expect(calls.requireStaff.mock.calls[0]?.[2]).toBe(
-            StaffAction.TaxRate,
-        );
+        expect(calls.requireStaff.mock.calls[0]?.[2]).toBe(StaffAction.TaxRate);
         expect(findRule(method, '/admin/shop/tax/rates')?.role).toBe(
             Role.Owner,
         );

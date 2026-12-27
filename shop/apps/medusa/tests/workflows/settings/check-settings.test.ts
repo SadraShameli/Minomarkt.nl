@@ -174,9 +174,9 @@ describe('the welcome offer', () => {
     const offer = { enabled: true, promotionId: 'promo_1' };
 
     it('refuses a code that does not exist', async () => {
-        await expect(
-            check(SettingGroup.Welcome, offer),
-        ).rejects.toMatchObject(refusal('promotionId'));
+        await expect(check(SettingGroup.Welcome, offer)).rejects.toMatchObject(
+            refusal('promotionId'),
+        );
     });
 
     it('refuses a code that is off or not marked', async () => {
@@ -204,9 +204,9 @@ describe('the welcome offer', () => {
 describe('keys', () => {
     it('refuses half of Postcode.eu, and takes the stored half', async () => {
         const typed = { postcodeKey: 'invented-key' };
-        await expect(
-            check(SettingGroup.Keys, {}, typed),
-        ).rejects.toMatchObject({ code: 'shop:details_missing' });
+        await expect(check(SettingGroup.Keys, {}, typed)).rejects.toMatchObject(
+            { code: 'shop:details_missing' },
+        );
         store({}, { postcodeSecret: 'invented-secret' });
         expect(await check(SettingGroup.Keys, {}, typed)).toEqual([]);
         expect(calls.askPostcode).toHaveBeenCalledExactlyOnceWith(
@@ -217,9 +217,9 @@ describe('keys', () => {
 
     it('refuses a live key of Mollie in a test shop only', async () => {
         const typed = { mollieKey: 'live_invented' };
-        await expect(
-            check(SettingGroup.Keys, {}, typed),
-        ).rejects.toMatchObject(refusal('mollieKey'));
+        await expect(check(SettingGroup.Keys, {}, typed)).rejects.toMatchObject(
+            refusal('mollieKey'),
+        );
         vi.stubEnv('SHOP_MODE', 'live');
         expect(await check(SettingGroup.Keys, {}, typed)).toEqual([]);
     });

@@ -8,12 +8,9 @@ import {
     type StoredSale,
     variantOf,
 } from '~/workflows/menu/stored-catalogue';
+
 import { count, text } from '../view.ts';
-import {
-    sortedTable,
-    type StandardQuestion,
-    StockFilter,
-} from './question.ts';
+import { sortedTable, type StandardQuestion, StockFilter } from './question.ts';
 
 const COLUMNS = ['Naam', 'Soort', 'Productnummer', 'Stand', 'Aantal'];
 
@@ -45,7 +42,9 @@ function dishRows(stored: StoredSale, lowStockAt: number): StockRow[] {
 
 function choiceRows(stored: StoredSale, lowStockAt: number): StockRow[] {
     const ofChoice = { kind: 'Keuze', lowAt: lowStockAt, productNumber: null };
-    const dishNames = new Map(stored.dishes.map(({ id, title }) => [id, title]));
+    const dishNames = new Map(
+        stored.dishes.map(({ id, title }) => [id, title]),
+    );
     const own = stored.dishChoices.flatMap((dishChoice): StockRow[] => {
         const choice = stored.choices.find(
             ({ id }) => id === dishChoice.choice_id,

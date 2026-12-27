@@ -4,6 +4,7 @@ import type { ChoiceKind } from '@minomarkt/shared/values/catalogue';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
 import { readCatalogue } from '~/workflows/menu/read-catalogue';
+
 import { stateOf } from '../state-of.ts';
 import {
     countedStock,

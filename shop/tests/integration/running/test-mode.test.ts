@@ -6,21 +6,6 @@ import { join, parse } from 'node:path';
 import type { ProviderSendNotificationDTO } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { MailRoute } from '@minomarkt/emails/lib/sender';
-import {
-    mayLeave,
-    OutsideService,
-    readMode,
-    ShopMode,
-} from '@minomarkt/shared/mode';
-import { ErrorsSettings } from '@minomarkt/shared/settings/errors';
-import { GooglePermission } from '@minomarkt/shared/settings/google';
-import { PaymentType } from '@minomarkt/shared/shapes/measuring';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { Channel } from '@minomarkt/shared/values/people';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { NextRequest } from '@minomarkt/web/node_modules/next/server';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-
 import { openBrevo } from '@minomarkt/medusa/src/lib/brevo/client';
 import { pretendBrevo } from '@minomarkt/medusa/src/lib/brevo/pretend';
 import {
@@ -76,8 +61,23 @@ import {
 } from '@minomarkt/medusa/src/workflows/settings/ask-service';
 import { readOwnerSettings } from '@minomarkt/medusa/src/workflows/settings/read/owner-settings';
 import { saveSettings } from '@minomarkt/medusa/src/workflows/settings/save-settings';
-import { proxy } from '@minomarkt/web/src/proxy';
 import { startReports } from '@minomarkt/observing/sentry';
+import {
+    mayLeave,
+    OutsideService,
+    readMode,
+    ShopMode,
+} from '@minomarkt/shared/mode';
+import { ErrorsSettings } from '@minomarkt/shared/settings/errors';
+import { GooglePermission } from '@minomarkt/shared/settings/google';
+import { PaymentType } from '@minomarkt/shared/shapes/measuring';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { Channel } from '@minomarkt/shared/values/people';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { NextRequest } from '@minomarkt/web/node_modules/next/server';
+import { proxy } from '@minomarkt/web/src/proxy';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
 import { makeStaff } from '../customers/invented-owner.ts';
 import { MEDUSA_FOLDER } from '../places.ts';
 import { type StartedShop, startShop } from '../start.ts';
@@ -338,9 +338,13 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
             result: MollieResult.NoAnswer,
         });
         await expectNobody();
-        await save(SettingGroup.Keys, {}, {
-            mollieKey: 'test_inventedinventedinventedinvented',
-        });
+        await save(
+            SettingGroup.Keys,
+            {},
+            {
+                mollieKey: 'test_inventedinventedinventedinvented',
+            },
+        );
         await readPayment('tr_invented');
         await save(SettingGroup.Keys, {}, { mollieKey: LIVE_KEYS.mollieKey });
         await expectOnly(Host.Mollie);
@@ -348,9 +352,7 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
     [OutsideService.Mail]: async () => {
         const mail = new LettermintService();
         await expectOnlyTesters(Host.Lettermint, (to) =>
-            mail.send(
-                mailTo(to === 'tester' ? TESTER.email : CUSTOMER.email),
-            ),
+            mail.send(mailTo(to === 'tester' ? TESTER.email : CUSTOMER.email)),
         );
         expect(await releaseAtLettermint(CUSTOMER.email)).toBe(
             ReleaseResult.HeldBack,
@@ -376,8 +378,7 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
         expect(connection).not.toBeNull();
         for (const call of [
             async () => connection?.api.getMe(),
-            async () =>
-                connection?.api.sendMessage(CUSTOMER.chat, 'Verzonnen'),
+            async () => connection?.api.sendMessage(CUSTOMER.chat, 'Verzonnen'),
             async () =>
                 connection?.api.setWebhook('https://shop.example.test/'),
         ]) {
@@ -555,10 +556,13 @@ describe('a test shop with a copy of the live settings', () => {
         expect(findCallers()).toEqual(Object.keys(CALLERS).toSorted());
     });
 
-    it.each(Object.entries(CASES))('keeps to its limits: %s', async (_, check) => {
-        await outside.takeHosts();
-        await check();
-    });
+    it.each(Object.entries(CASES))(
+        'keeps to its limits: %s',
+        async (_, check) => {
+            await outside.takeHosts();
+            await check();
+        },
+    );
 
     it(
         'reaches nobody with any of its jobs',

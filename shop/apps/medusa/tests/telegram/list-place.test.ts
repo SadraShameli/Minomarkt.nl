@@ -17,7 +17,10 @@ const ULID = '0'.repeat(26);
 describe('the way back to a list', () => {
     it.each([
         ['1042', { code: ScreenCode.Open, page: 3, subject: 'now' }],
-        ['123456789', { code: ScreenCode.Search, page: 2, subject: '~abcdefghijkl' }],
+        [
+            '123456789',
+            { code: ScreenCode.Search, page: 2, subject: '~abcdefghijkl' },
+        ],
         [`cus_${ULID}`, { code: ScreenCode.Customer, page: 1, subject: '' }],
         [
             '123456789',

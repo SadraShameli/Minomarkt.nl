@@ -20,6 +20,7 @@ import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
 import { readConfirmationWays } from '~/modules/system/settings/services-on';
+
 import { findOrderOfCart } from '../hooks/complete-cart.ts';
 import {
     enterOrder,
@@ -147,7 +148,9 @@ async function askToPlace(
             ? 'De klant betaalt bij het afhalen.'
             : 'De klant krijgt een betaallink per e-mail. Tot die betaald is, houden we de afhaaltijd even vast.',
         ...(pickupState === PickupTimeState.Full
-            ? ['Dit tijdstip is vol. Daarna vragen we nog of je toch wilt inplannen.']
+            ? [
+                  'Dit tijdstip is vol. Daarna vragen we nog of je toch wilt inplannen.',
+              ]
             : []),
     ]);
 }

@@ -1,18 +1,11 @@
-import {
-    Alert,
-    Button,
-    Code,
-    Drawer,
-    Input,
-    Label,
-    Text,
-} from '@medusajs/ui';
+import { Alert, Button, Code, Drawer, Input, Label, Text } from '@medusajs/ui';
 import { PaperLayout } from '@minomarkt/shared/values/order';
 import { type FormEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { PairedStation, PRINT_ADDRESSES } from '~/admin/lib/printing/api';
+
 import { PaperSelect } from './receipt-preview.tsx';
 
 const LONGEST_NAME = 80;
@@ -134,15 +127,11 @@ export function PairDrawer({
                             <Input
                                 id={ids.name}
                                 maxLength={LONGEST_NAME}
-                                onChange={({ target }) =>
-                                    setName(target.value)
-                                }
+                                onChange={({ target }) => setName(target.value)}
                                 required
                                 value={name}
                             />
-                            <Label htmlFor={ids.paper}>
-                                {t('pair.paper')}
-                            </Label>
+                            <Label htmlFor={ids.paper}>{t('pair.paper')}</Label>
                             <PaperSelect
                                 id={ids.paper}
                                 onChoose={setPaper}

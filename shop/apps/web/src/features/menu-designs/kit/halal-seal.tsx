@@ -19,10 +19,7 @@ export function HalalSeal({ className }: { readonly className: string }) {
     return (
         <span
             aria-label={word('halal_promise')}
-            className={cn(
-                'inline-block shrink-0 text-kit-heading',
-                className,
-            )}
+            className={cn('inline-block shrink-0 text-kit-heading', className)}
             role="img"
         >
             <svg
@@ -32,11 +29,7 @@ export function HalalSeal({ className }: { readonly className: string }) {
                 <defs>
                     <path d={RIM_PATH} id={rimId} />
                     <mask id={maskId}>
-                        <rect
-                            className="fill-white"
-                            height="200"
-                            width="200"
-                        />
+                        <rect className="fill-white" height="200" width="200" />
                         <text
                             className="fill-black font-halal"
                             fontSize="48"

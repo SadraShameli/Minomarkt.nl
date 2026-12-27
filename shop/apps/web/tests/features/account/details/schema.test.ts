@@ -41,7 +41,12 @@ describe('the details of an account', () => {
 
     it('needs the three names and an address', () => {
         expect(
-            faultsOf({ displayName: ' ', email: '', firstName: '', lastName: '' }),
+            faultsOf({
+                displayName: ' ',
+                email: '',
+                firstName: '',
+                lastName: '',
+            }),
         ).toEqual({
             displayName: 'Weergavenaam is een verplicht veld.',
             email: 'E-mailadres is een verplicht veld.',

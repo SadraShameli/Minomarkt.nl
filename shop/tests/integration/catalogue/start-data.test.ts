@@ -1,10 +1,13 @@
 import { createServer, type Server } from 'node:http';
 
 import { Modules, ProductStatus } from '@medusajs/framework/utils';
-import { PriceRule, TermKind } from '@minomarkt/shared/values/catalogue';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, expect, it, vi } from 'vitest';
-
+import { choiceGroups } from '@minomarkt/infra/start-data/data/choices';
+import { coupons } from '@minomarkt/infra/start-data/data/coupons';
+import { dishes, offers } from '@minomarkt/infra/start-data/data/dishes';
+import { packages } from '@minomarkt/infra/start-data/data/packages';
+import { photos } from '@minomarkt/infra/start-data/data/photos';
+import { settings } from '@minomarkt/infra/start-data/data/settings';
+import { terms } from '@minomarkt/infra/start-data/data/terms';
 import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
 import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
 import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
@@ -29,16 +32,10 @@ import loadCoupons from '@minomarkt/medusa/src/start-data/145-coupons';
 import { readCouponRows } from '@minomarkt/medusa/src/workflows/customers/read/coupon-rows';
 import { readCatalogue } from '@minomarkt/medusa/src/workflows/menu/read-catalogue';
 import { readOwnerSettings } from '@minomarkt/medusa/src/workflows/settings/read/owner-settings';
-import { choiceGroups } from '@minomarkt/infra/start-data/data/choices';
-import { coupons } from '@minomarkt/infra/start-data/data/coupons';
-import {
-    dishes,
-    offers,
-} from '@minomarkt/infra/start-data/data/dishes';
-import { packages } from '@minomarkt/infra/start-data/data/packages';
-import { photos } from '@minomarkt/infra/start-data/data/photos';
-import { settings } from '@minomarkt/infra/start-data/data/settings';
-import { terms } from '@minomarkt/infra/start-data/data/terms';
+import { PriceRule, TermKind } from '@minomarkt/shared/values/catalogue';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, expect, it, vi } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { choicesOf, dishesOf } from './catalogue.ts';
 
@@ -121,9 +118,7 @@ async function countEverything() {
         logs: await scope
             .resolve<StaffService>(STAFF_MODULE)
             .listActionLogs({}, all),
-        offers: await scope
-            .resolve(Modules.PRICING)
-            .listPriceLists({}, all),
+        offers: await scope.resolve(Modules.PRICING).listPriceLists({}, all),
         packageItems: await packagesService.listPackageItems({}, all),
         packages: await packagesService.listPackageDetails({}, all),
         pickupDays: await scope

@@ -12,6 +12,7 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import type { ChoiceGroupForOwner } from '~/workflows/catalogue/read/read-choice-groups';
+
 import type { ControlProps } from '../settings/field-frame.tsx';
 import { type SaveOutcome, useCatalogueSave } from './catalogue-client.ts';
 import { ChoiceForm, ChoiceLine } from './choice-form.tsx';
@@ -135,9 +136,7 @@ function Choices() {
     const fault = faultOf(errors.choices);
 
     function isOpen(key: string, index: number): boolean {
-        return (
-            openKeys.includes(key) || errors.choices?.[index] !== undefined
-        );
+        return openKeys.includes(key) || errors.choices?.[index] !== undefined;
     }
 
     function toggle(key: string): void {

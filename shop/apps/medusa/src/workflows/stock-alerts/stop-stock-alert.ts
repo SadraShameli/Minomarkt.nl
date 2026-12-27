@@ -9,6 +9,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CodeInput } from '@minomarkt/shared/shapes/answers';
 
 import { throwProblem } from '~/lib/problem';
+
 import {
     findAlert,
     peopleOf,

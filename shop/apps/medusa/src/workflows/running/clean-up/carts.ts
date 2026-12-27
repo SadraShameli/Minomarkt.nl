@@ -18,6 +18,7 @@ import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { readSettings } from '~/modules/system/settings/read';
 import { endOfCart, readCartStay } from '~/workflows/cart/cart-end';
+
 import { forEachRow, ROWS_AT_ONCE } from './batches.ts';
 import { linksOf, SideOf } from './module-links.ts';
 
@@ -110,9 +111,7 @@ const removeOldCart = createWorkflow(
         ),
 );
 
-export async function removeOldCarts(
-    scope: MedusaContainer,
-): Promise<number> {
+export async function removeOldCarts(scope: MedusaContainer): Promise<number> {
     const database = scope.resolve(ContainerRegistrationKeys.PG_CONNECTION);
     const { cartDays } = await readSettings(SettingGroup.Ordering);
     const before = subDays(new Date(), cartDays);

@@ -1,3 +1,11 @@
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
+import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
+import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
+import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
+import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
+import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
+import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import { RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
@@ -7,17 +15,9 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
+import { askedBy } from '@minomarkt/tests/integration/money/invented-order';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
-import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
-import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
-import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
-import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
-import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
-import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
-import { askedBy } from '@minomarkt/tests/integration/money/invented-order';
 import { changeDishes } from '../change.ts';
 import type { RealMollie } from '../mollie.ts';
 import { startMoneyShop } from '../setup.ts';

@@ -8,17 +8,11 @@ import { dishOf } from './shop-data.ts';
 const MENU = '/menu/';
 const LANDING_ROOM = 60;
 
-function sectionOf(
-    page: Page,
-    key: Parameters<typeof categoryOf>[0],
-): Locator {
+function sectionOf(page: Page, key: Parameters<typeof categoryOf>[0]): Locator {
     return page.locator(`#menu-${categoryOf(key).address}`);
 }
 
-function guideLink(
-    page: Page,
-    key: Parameters<typeof categoryOf>[0],
-): Locator {
+function guideLink(page: Page, key: Parameters<typeof categoryOf>[0]): Locator {
     return page
         .getByRole('main')
         .getByRole('navigation')

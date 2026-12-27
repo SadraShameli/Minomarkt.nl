@@ -1,9 +1,8 @@
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { RememberOffer } from '~/features/cart/welcome/remember-offer';
-
-import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 
 const { store } = vi.hoisted(() => ({
     store: { change: vi.fn(), read: vi.fn(), settled: vi.fn() },
@@ -21,9 +20,7 @@ let visibility: DocumentVisibilityState;
 
 async function open(): Promise<void> {
     await act(async () => {
-        render(
-            <RememberOffer days={{ cartDays: 2, cartDaysAccount: 7 }} />,
-        );
+        render(<RememberOffer days={{ cartDays: 2, cartDaysAccount: 7 }} />);
         await Promise.resolve();
     });
 }

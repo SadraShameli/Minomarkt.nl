@@ -64,9 +64,7 @@ export async function MenuView({ page, searchParams }: ViewProps) {
                     photos={photosOf(order, PHOTOS_AT_ORDER)}
                 />
             )}
-            {facts && (
-                <MenuFacts block={facts} id={anchors.get(facts.id)} />
-            )}
+            {facts && <MenuFacts block={facts} id={anchors.get(facts.id)} />}
             <Rest
                 blocks={otherBlocks(blocks, [hero, book, order, facts])}
                 page={page}

@@ -113,9 +113,7 @@ export function FieldsExample() {
                         <FieldDescription>
                             Hier sturen we je bevestiging heen.
                         </FieldDescription>
-                        <FieldError>
-                            Vul een geldig e-mailadres in.
-                        </FieldError>
+                        <FieldError>Vul een geldig e-mailadres in.</FieldError>
                     </Field>
                     <Field disabled>
                         <FieldLabel>Klantnummer</FieldLabel>
@@ -194,7 +192,9 @@ export function FieldsExample() {
                         <Checkbox />
                         <FieldContent>
                             <FieldLabel>Ik ga akkoord met de regels</FieldLabel>
-                            <FieldError>Vink dit aan om te bestellen.</FieldError>
+                            <FieldError>
+                                Vink dit aan om te bestellen.
+                            </FieldError>
                         </FieldContent>
                     </Field>
                     <Field disabled orientation="horizontal">

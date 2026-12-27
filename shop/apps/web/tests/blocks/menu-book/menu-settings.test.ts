@@ -1,11 +1,10 @@
 import { CategoryPlace } from '@minomarkt/shared/values/catalogue';
+import { MENU } from '@minomarkt/web/tests/features/menu/catalogue/examples';
+import { blockOf } from '@minomarkt/web/tests/views/page';
 import { describe, expect, it } from 'vitest';
 
 import { menuSettings } from '~/blocks/menu-book/menu-settings';
 import { cardCategories } from '~/features/menu/card/card-data';
-
-import { MENU } from '@minomarkt/web/tests/features/menu/catalogue/examples';
-import { blockOf } from '@minomarkt/web/tests/views/page';
 
 function book(values: Readonly<Record<string, unknown>> = {}) {
     return blockOf('menu-book', values);
@@ -98,9 +97,9 @@ describe('the settings of the menu card', () => {
         ['a category that is gone', row('weg')],
         ['a row without a category', row('')],
     ])('skip %s', (_name, gone) => {
-        expect(
-            shown({ categories: [gone], selectionMode: 'manual' }),
-        ).toEqual(AUTOMATIC);
+        expect(shown({ categories: [gone], selectionMode: 'manual' })).toEqual(
+            AUTOMATIC,
+        );
     });
 
     it('skip a choice group that is gone', () => {

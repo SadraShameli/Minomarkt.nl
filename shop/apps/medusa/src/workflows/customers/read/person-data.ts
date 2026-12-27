@@ -125,10 +125,7 @@ export async function findPersonData(
     const database = scope.resolve(ContainerRegistrationKeys.PG_CONNECTION);
     const readCustomers = async (emails: readonly string[]) =>
         Customers.parse(
-            await database.raw(CUSTOMERS, [
-                customerId ?? '',
-                emails,
-            ] as never),
+            await database.raw(CUSTOMERS, [customerId ?? '', emails] as never),
         ).rows;
     const asked = unique([email?.trim().toLowerCase() ?? '']);
     const first = await readCustomers(asked);

@@ -11,13 +11,14 @@ import {
 import { useState } from 'react';
 import * as z from 'zod';
 
+import { askShop } from '~/admin/components/access/ask-shop';
 import {
     askOrders,
     ORDER_ADDRESSES,
     type OrderRefusal,
     RefusalKind,
 } from '~/admin/lib/orders/api';
-import { askShop } from '~/admin/components/access/ask-shop';
+
 import { type Choice, targetOf } from './target.ts';
 
 export const RefundStep = {
@@ -111,9 +112,7 @@ export function useRefund(
         setQuestion(null);
         if (target !== null) {
             const fresh = await readPreview(target);
-            setStep(
-                fresh === null ? RefundStep.Choose : RefundStep.Reason,
-            );
+            setStep(fresh === null ? RefundStep.Choose : RefundStep.Reason);
             if (fresh === null) {
                 return;
             }

@@ -1,5 +1,8 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
-import type { AdminProduct, DetailWidgetProps } from '@medusajs/framework/types';
+import type {
+    AdminProduct,
+    DetailWidgetProps,
+} from '@medusajs/framework/types';
 import { useTranslation } from 'react-i18next';
 
 import { DishWidget } from '../components/catalogue/dish-widget.tsx';

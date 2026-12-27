@@ -1,15 +1,4 @@
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
-import {
-    MessageChannel,
-    MessageKind,
-    MessageState,
-} from '@minomarkt/shared/values/message-kinds';
-import { OrderState, PointsKind, PointsState } from '@minomarkt/shared/values/order';
-import { LinkKind, ReviewState } from '@minomarkt/shared/values/people';
-import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { z } from 'zod';
-
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
 import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
@@ -37,6 +26,21 @@ import {
     findPersonData,
     type FoundPersonData,
 } from '@minomarkt/medusa/src/workflows/customers/read/person-data';
+import {
+    MessageChannel,
+    MessageKind,
+    MessageState,
+} from '@minomarkt/shared/values/message-kinds';
+import {
+    OrderState,
+    PointsKind,
+    PointsState,
+} from '@minomarkt/shared/values/order';
+import { LinkKind, ReviewState } from '@minomarkt/shared/values/people';
+import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { z } from 'zod';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { makeCustomer, makeOrder } from './invented-people.ts';
 
@@ -369,17 +373,15 @@ async function makeOwnRows(): Promise<void> {
         note: `Voor ${EMAIL.toUpperCase()}`,
         promotion_id: 'promo_invented',
     });
-    await scope
-        .resolve<RequestsService>(REQUESTS_MODULE)
-        .createFormRequests({
-            answers: {},
-            box: RequestBox.Active,
-            email: EMAIL,
-            form: FormKind.Contact,
-            last_touched_at: new Date(),
-            name: FIRST,
-            phone: PHONE,
-        });
+    await scope.resolve<RequestsService>(REQUESTS_MODULE).createFormRequests({
+        answers: {},
+        box: RequestBox.Active,
+        email: EMAIL,
+        form: FormKind.Contact,
+        last_touched_at: new Date(),
+        name: FIRST,
+        phone: PHONE,
+    });
 }
 
 async function makeMessages(): Promise<void> {
@@ -558,7 +560,9 @@ describe('a person', () => {
         const again = await erasePersonData(shop.scope, found.person);
         const brevo = [PersonSourceName.Brevo] as string[];
         expect(
-            again.filter(({ isDone, name }) => !isDone && !brevo.includes(name)),
+            again.filter(
+                ({ isDone, name }) => !isDone && !brevo.includes(name),
+            ),
         ).toEqual([]);
         const { person } = await findPersonData(shop.scope, { email: EMAIL });
         expect(person).toMatchObject({ customerIds: [], orderIds: [] });

@@ -2,8 +2,8 @@ import type { SubscriberArgs } from '@medusajs/framework';
 import { Modules } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import passwordChanged from '~/subscribers/staff-messages/password-changed';
 import password from '~/subscribers/staff-messages/password';
+import passwordChanged from '~/subscribers/staff-messages/password-changed';
 import verification from '~/subscribers/staff-messages/verification';
 
 const calls = vi.hoisted(() => ({
@@ -21,10 +21,9 @@ vi.mock('~/modules/staff/access/staff-person', () => ({
 vi.mock('~/workflows/staff/may-send-password-link', () => ({
     maySendPasswordLink: calls.maySendPasswordLink,
 }));
-vi.mock(
-    '~/workflows/staff-messages/queue-staff-message',
-    () => ({ queueStaffMessage: () => ({ run: calls.queue }) }),
-);
+vi.mock('~/workflows/staff-messages/queue-staff-message', () => ({
+    queueStaffMessage: () => ({ run: calls.queue }),
+}));
 vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: () => ({ run: calls.raise }),
 }));

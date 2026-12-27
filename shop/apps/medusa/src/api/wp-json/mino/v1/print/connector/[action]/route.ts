@@ -4,11 +4,9 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
+import { STATION_HEADER, STATION_KEY_HEADER } from '~/api/rules/printing';
 import { readProblem } from '~/lib/problem';
-import {
-    JOB_REFUSAL_TEXTS,
-    JobRefusal,
-} from '~/modules/printing/job-machine';
+import { JOB_REFUSAL_TEXTS, JobRefusal } from '~/modules/printing/job-machine';
 import {
     type KnownStation,
     requireStation,
@@ -23,10 +21,6 @@ import {
     ShortText,
 } from '~/workflows/printing/connector/lease';
 import { finishLeasedJob } from '~/workflows/printing/connector/result';
-import {
-    STATION_HEADER,
-    STATION_KEY_HEADER,
-} from '~/api/rules/printing';
 
 const Fault = {
     Conflict: { code: 'print_conflict', status: 409 },

@@ -36,8 +36,7 @@ interface LayoutLook {
     readonly trail?: string;
 }
 
-const WAITS_FOR_THE_REST =
-    '[&:not(:has(~[data-opening-end]))]:invisible';
+const WAITS_FOR_THE_REST = '[&:not(:has(~[data-opening-end]))]:invisible';
 
 const LOOKS: Readonly<Record<OpeningLayout, LayoutLook>> = {
     [OpeningLayout.Collage]: {
@@ -128,7 +127,11 @@ function openingBeats({
     };
 }
 
-function SplitActions({ actions }: { readonly actions: readonly PageAction[] }) {
+function SplitActions({
+    actions,
+}: {
+    readonly actions: readonly PageAction[];
+}) {
     return actions.map((action) => (
         <span className="contents" key={action.title}>
             <ActionButton

@@ -119,11 +119,9 @@ export function focusAfterClosing(
         (element) => id !== null && element.getAttribute(OPENER_MARK) === id,
     );
     return (
-        [
-            ...(opener ? [opener] : []),
-            ...ofSameDish,
-            ...nearestFirst,
-        ].find(canHaveFocus) ?? document.querySelector<HTMLElement>('main')
+        [...(opener ? [opener] : []), ...ofSameDish, ...nearestFirst].find(
+            canHaveFocus,
+        ) ?? document.querySelector<HTMLElement>('main')
     );
 }
 
@@ -153,8 +151,7 @@ export function OrderWindow({
         };
     }, [isOpen, opener]);
 
-    const startOf = (): HTMLElement | null =>
-        startAt?.current ?? title.current;
+    const startOf = (): HTMLElement | null => startAt?.current ?? title.current;
 
     const root = {
         onOpenChange: (willOpen: boolean): void => {

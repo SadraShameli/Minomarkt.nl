@@ -1,11 +1,10 @@
+import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
     designAddresses,
     loadDesigns,
 } from '~/features/menu-designs/menu/load-designs';
-
-import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 
 const { readMenu, readMenuDesigns, readSettings } = vi.hoisted(() => ({
     readMenu: vi.fn(),

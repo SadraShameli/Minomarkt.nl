@@ -1,10 +1,10 @@
 'use client';
 
-import { cn } from '~/lib/utils';
 import { type ReactNode, useCallback, useRef } from 'react';
 
 import { type EntranceMoment, usePlayOnEnter } from '~/components/motion/enter';
 import { useMouseArrival } from '~/components/motion/pointer';
+import { cn } from '~/lib/utils';
 
 import { type MovementName, MOVEMENTS } from './motions';
 

@@ -1,13 +1,14 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
-import type { AdminProduct, DetailWidgetProps } from '@medusajs/framework/types';
+import type {
+    AdminProduct,
+    DetailWidgetProps,
+} from '@medusajs/framework/types';
 import { Text } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
-import {
-    DishForm,
-    DishWidget,
-} from '../components/catalogue/dish-widget.tsx';
+
+import { DishForm, DishWidget } from '../components/catalogue/dish-widget.tsx';
 import { CountedTextField } from '../components/catalogue/form-fields.tsx';
 
 const SHOWN_BY_GOOGLE = { description: 160, title: 60 } as const;

@@ -1,10 +1,10 @@
 import type { CartLine } from '@minomarkt/shared/shapes/cart';
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { LineList } from '~/features/cart/page/line-list';
 
-import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { sampleLine } from '../sample-cart';
 
 const { store } = vi.hoisted(() => ({

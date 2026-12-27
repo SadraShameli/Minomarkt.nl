@@ -26,10 +26,8 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
-import {
-    decryptText,
-    encryptText,
-} from '~/modules/system/settings/cipher';
+import { decryptText, encryptText } from '~/modules/system/settings/cipher';
+
 import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlertAlone } from '../messages/raise-alert.ts';
 import { erasePersonData } from './erase/index.ts';
@@ -335,9 +333,7 @@ async function eraseNow(
     }
     const before = SourceStates.parse(request.source_states);
     const finished = new Set(
-        Object.values(PersonSourceName).filter(
-            (name) => before[name]?.isDone,
-        ),
+        Object.values(PersonSourceName).filter((name) => before[name]?.isDone),
     );
     const results = await erasePersonData(scope, plan.person, finished);
     const states: SourceStates = {

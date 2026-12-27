@@ -1,12 +1,3 @@
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import {
-    CancelCause,
-    OrderState,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { stoppedChange } from '@minomarkt/medusa/src/workflows/orders/stopped-change';
 import { finishBeforeAction } from '@minomarkt/medusa/src/workflows/payments/stopped-work';
 import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
@@ -16,6 +7,15 @@ import {
     readFreePieces,
     readStockItems,
 } from '@minomarkt/medusa/src/workflows/stock/stock-levels';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import {
+    CancelCause,
+    OrderState,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { askedBy } from '../integration/money/invented-order.ts';
 import { changeDishes, prepareChange } from './change.ts';
 import type { PretendMollie } from './mollie.ts';
@@ -158,9 +158,9 @@ describe('a change that stops halfway', () => {
             await cancelToZero(dearer);
             await cancelToZero(cheaper);
             expect(await soupsLeft()).toBe(left);
-            expect(
-                await stoppedChange.find(shop.scope, new Date()),
-            ).toEqual([]);
+            expect(await stoppedChange.find(shop.scope, new Date())).toEqual(
+                [],
+            );
         },
         LONG_TEST,
     );

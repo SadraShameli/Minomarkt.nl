@@ -13,10 +13,9 @@ vi.mock('~/workflows/cart/write-notes', () => ({
 vi.mock('~/workflows/cart/set-details', () => ({
     setDetails: () => ({ run }),
 }));
-vi.mock(
-    '~/workflows/cart-reading/read-cart-view',
-    () => ({ readCartView: async () => ({ mark: 'invented' }) }),
-);
+vi.mock('~/workflows/cart-reading/read-cart-view', () => ({
+    readCartView: async () => ({ mark: 'invented' }),
+}));
 vi.mock('~/workflows/checkout/own-cart', () => ({
     requireOwnCart: vi.fn(),
 }));
@@ -65,10 +64,7 @@ describe('saving the details', () => {
     });
 
     it('takes the address of the account of a customer', async () => {
-        await send(
-            { email: 'other@example.test', firstName: 'Sam' },
-            'cus_1',
-        );
+        await send({ email: 'other@example.test', firstName: 'Sam' }, 'cus_1');
         expect(run.mock.calls[0]?.[0].input).toMatchObject({
             actor: { customerId: 'cus_1', kind: 'customer' },
             details: { email: 'account@example.test', firstName: 'Sam' },

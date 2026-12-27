@@ -4,7 +4,6 @@ import { Container, Heading, Text } from '@medusajs/ui';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { LiveKind } from '~/lib/live-change';
 import { AvailabilitySearch } from '~/admin/components/catalogue/availability-search';
 import {
     AVAILABILITY_KEY,
@@ -14,6 +13,7 @@ import {
 import { OffList } from '~/admin/components/catalogue/off-list';
 import { OldContent } from '~/admin/components/old-content';
 import { useLive } from '~/admin/lib/live';
+import { LiveKind } from '~/lib/live-change';
 
 export default function AvailabilityPage() {
     const { t } = useTranslation('catalogue');

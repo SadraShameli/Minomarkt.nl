@@ -234,10 +234,7 @@ export function refundSums({ chargeback, paidCents, refunds }: OrderView) {
     return {
         done,
         hasFailed: refunds.some(({ state }) => state === RefundState.Failed),
-        left: Math.max(
-            0,
-            paidCents - done - (chargeback?.amountCents ?? 0),
-        ),
+        left: Math.max(0, paidCents - done - (chargeback?.amountCents ?? 0)),
         onItsWay: sumOf(
             RefundState.Requested,
             RefundState.Waiting,
@@ -379,10 +376,7 @@ function readyText(view: OrderView): string {
     return isToPayInShop(view) ? `${ready} ${payInShopText(view)}` : ready;
 }
 
-function notPickedUpText(
-    _view: OrderView,
-    { phone }: OrderAround,
-): string {
+function notPickedUpText(_view: OrderView, { phone }: OrderAround): string {
     return `Je hebt deze bestelling niet opgehaald. Bel ons op ${phone} als je vragen hebt.`;
 }
 
@@ -502,9 +496,7 @@ function isMissed(row: OrderRow): boolean {
 }
 
 function isPlaced(row: OrderRow): boolean {
-    return (
-        row >= OrderRow.ReceivedPaid && row <= OrderRow.NotPickedUpUnpaid
-    );
+    return row >= OrderRow.ReceivedPaid && row <= OrderRow.NotPickedUpUnpaid;
 }
 
 function hasSteps(row: OrderRow): boolean {
@@ -653,11 +645,7 @@ function pointsLines(
             isPlaced(row) && !account && !isSignedIn && pointsAreOn,
             OrderExtra.PointsInvitation,
             'Met een account spaar je Mino Punten bij elke bestelling.',
-            buttonIf(
-                true,
-                OrderAction.SignIn,
-                'Inloggen of account aanmaken',
-            ),
+            buttonIf(true, OrderAction.SignIn, 'Inloggen of account aanmaken'),
         ),
     ];
 }

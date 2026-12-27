@@ -46,9 +46,9 @@ describe('the chosen period', () => {
         ['2027-07-09T22:00:00.000Z', '2027-07-10'],
         ['2026-12-31T23:00:00.000Z', '2027-01-01'],
     ])('at %s is about the Dutch day %s', (now, day) => {
-        expect(
-            periodOf({ choice: PeriodChoice.Today }, new Date(now)),
-        ).toEqual({ from: day, to: day });
+        expect(periodOf({ choice: PeriodChoice.Today }, new Date(now))).toEqual(
+            { from: day, to: day },
+        );
     });
 
     it('counts today in 7 and 30 days', () => {
@@ -164,9 +164,10 @@ describe('a closed period', () => {
 
 describe('an earlier period', () => {
     it('is as long and ends the day before', () => {
-        expect(
-            periodBefore({ from: '2027-03-01', to: '2027-03-30' }),
-        ).toEqual({ from: '2027-01-30', to: '2027-02-28' });
+        expect(periodBefore({ from: '2027-03-01', to: '2027-03-30' })).toEqual({
+            from: '2027-01-30',
+            to: '2027-02-28',
+        });
     });
 
     it('has the same weekdays a year before', () => {

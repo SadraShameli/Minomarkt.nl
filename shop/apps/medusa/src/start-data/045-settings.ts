@@ -1,18 +1,18 @@
 import { randomUUID } from 'node:crypto';
 
 import type { ExecArgs } from '@medusajs/framework/types';
-import { dayOf } from '@minomarkt/shared/dates';
-import type { Photo } from '@minomarkt/shared/shapes/catalogue';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { Channel, LinkKind } from '@minomarkt/shared/values/people';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-
 import type { PhotoKey } from '@minomarkt/infra/start-data/data/photos';
 import {
     pickupDays,
     printStation,
     settings,
 } from '@minomarkt/infra/start-data/data/settings';
+import { dayOf } from '@minomarkt/shared/dates';
+import type { Photo } from '@minomarkt/shared/shapes/catalogue';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { Channel, LinkKind } from '@minomarkt/shared/values/people';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+
 import { PEOPLE_MODULE } from '../modules/people';
 import type { PeopleService } from '../modules/people/service';
 import { PICKUP_MODULE } from '../modules/pickup';

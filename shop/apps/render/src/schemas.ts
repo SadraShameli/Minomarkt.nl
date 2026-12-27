@@ -83,8 +83,7 @@ const imageSchema = z
     .refine(hasOneSource, ONE_SOURCE);
 
 export type PageSource =
-    | { kind: 'html'; html: string }
-    | { kind: 'path'; address: URL };
+    { kind: 'html'; html: string } | { kind: 'path'; address: URL };
 
 export interface PdfRequest {
     source: PageSource;

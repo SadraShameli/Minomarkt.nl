@@ -39,9 +39,9 @@ it('shows each entry with its value and the balance below', () => {
     const pending = screen.getByRole('row', { name: /Onderweg/ });
     expect(within(pending).getByText('Bijgeschreven na afhalen')).toBeDefined();
     expect(within(pending).getByText('+12')).toBeDefined();
-    expect(
-        within(pending).getByRole('link').getAttribute('href'),
-    ).toBe('/account/bestelgegevens/1042/');
+    expect(within(pending).getByRole('link').getAttribute('href')).toBe(
+        '/account/bestelgegevens/1042/',
+    );
     const redeemed = screen.getByRole('row', { name: /Ingewisseld/ });
     expect(within(redeemed).getByText('9 januari 2027')).toBeDefined();
     expect(within(redeemed).getByText('–50')).toBeDefined();

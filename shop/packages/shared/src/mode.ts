@@ -23,7 +23,8 @@ export const OutsideService = {
     ErrorReports: 'error-reports',
 } as const;
 
-export type OutsideService = (typeof OutsideService)[keyof typeof OutsideService];
+export type OutsideService =
+    (typeof OutsideService)[keyof typeof OutsideService];
 
 const Permission = {
     Never: 'never',
@@ -38,26 +39,86 @@ type Permission = (typeof Permission)[keyof typeof Permission];
 export const TEST_KEY_PREFIX = 'test_';
 const TEST_INDEX_PREFIX = 'test_';
 
-const PERMISSIONS: Readonly<Record<OutsideService, Readonly<Record<ShopMode, Permission>>>> = {
-    'mollie': { local: Permission.Never, test: Permission.TestKey, live: Permission.Always },
-    'mail': { local: Permission.Never, test: Permission.TestReceiver, live: Permission.Always },
-    'sms': { local: Permission.Never, test: Permission.TestReceiver, live: Permission.Always },
-    'telegram': { local: Permission.Never, test: Permission.TestReceiver, live: Permission.Always },
-    'google': { local: Permission.Never, test: Permission.Never, live: Permission.Always },
-    'brevo': { local: Permission.Never, test: Permission.Never, live: Permission.Always },
-    'merchant-center': { local: Permission.Never, test: Permission.Never, live: Permission.Always },
-    'statistics': { local: Permission.Never, test: Permission.Never, live: Permission.Always },
-    'algolia': { local: Permission.Never, test: Permission.TestIndex, live: Permission.Always },
-    'search-engines': { local: Permission.Never, test: Permission.Never, live: Permission.Always },
-    'key-check': { local: Permission.Never, test: Permission.Always, live: Permission.Always },
-    'google-sign-in': { local: Permission.Never, test: Permission.Always, live: Permission.Always },
-    'address-lookup': { local: Permission.Never, test: Permission.Always, live: Permission.Always },
-    'error-reports': { local: Permission.Never, test: Permission.Never, live: Permission.Always },
+const PERMISSIONS: Readonly<
+    Record<OutsideService, Readonly<Record<ShopMode, Permission>>>
+> = {
+    mollie: {
+        local: Permission.Never,
+        test: Permission.TestKey,
+        live: Permission.Always,
+    },
+    mail: {
+        local: Permission.Never,
+        test: Permission.TestReceiver,
+        live: Permission.Always,
+    },
+    sms: {
+        local: Permission.Never,
+        test: Permission.TestReceiver,
+        live: Permission.Always,
+    },
+    telegram: {
+        local: Permission.Never,
+        test: Permission.TestReceiver,
+        live: Permission.Always,
+    },
+    google: {
+        local: Permission.Never,
+        test: Permission.Never,
+        live: Permission.Always,
+    },
+    brevo: {
+        local: Permission.Never,
+        test: Permission.Never,
+        live: Permission.Always,
+    },
+    'merchant-center': {
+        local: Permission.Never,
+        test: Permission.Never,
+        live: Permission.Always,
+    },
+    statistics: {
+        local: Permission.Never,
+        test: Permission.Never,
+        live: Permission.Always,
+    },
+    algolia: {
+        local: Permission.Never,
+        test: Permission.TestIndex,
+        live: Permission.Always,
+    },
+    'search-engines': {
+        local: Permission.Never,
+        test: Permission.Never,
+        live: Permission.Always,
+    },
+    'key-check': {
+        local: Permission.Never,
+        test: Permission.Always,
+        live: Permission.Always,
+    },
+    'google-sign-in': {
+        local: Permission.Never,
+        test: Permission.Always,
+        live: Permission.Always,
+    },
+    'address-lookup': {
+        local: Permission.Never,
+        test: Permission.Always,
+        live: Permission.Always,
+    },
+    'error-reports': {
+        local: Permission.Never,
+        test: Permission.Never,
+        live: Permission.Always,
+    },
 };
 
 export function readMode(): ShopMode {
     const value = process.env.SHOP_MODE;
-    return Object.values(ShopMode).find((mode) => mode === value) ?? ShopMode.Test;
+    return (
+        Object.values(ShopMode).find((mode) => mode === value) ?? ShopMode.Test
+    );
 }
 
 function isTestReceiver(receiver: string): boolean {

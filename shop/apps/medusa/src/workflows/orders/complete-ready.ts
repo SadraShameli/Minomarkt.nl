@@ -2,10 +2,7 @@ import type {
     FulfillmentWorkflow,
     MedusaContainer,
 } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -103,22 +100,20 @@ async function readFulfilled(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<FulfilledOrder> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'order',
-                fields: [
-                    'fulfillments.canceled_at',
-                    'fulfillments.id',
-                    'items.detail.fulfilled_quantity',
-                    'items.id',
-                    'items.quantity',
-                ],
-                filters: { id: orderId },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'order',
+            fields: [
+                'fulfillments.canceled_at',
+                'fulfillments.id',
+                'items.detail.fulfilled_quantity',
+                'items.id',
+                'items.quantity',
+            ],
+            filters: { id: orderId },
+        },
+        { throwIfKeyNotFound: true },
+    );
     const { fulfillments, items } = OrderToFulfil.parse(data[0]);
     const linked = fulfillments.find(({ canceled_at }) => !canceled_at);
     return {
@@ -165,8 +160,10 @@ async function findUnlinked(
 const findFulfilled = createStep(
     'find-fulfilled',
     async ({ orderId }: { orderId: string }, { container }) => {
-        const { fulfillmentId, isLinked, lineIds, lines } =
-            await readFulfilled(container, orderId);
+        const { fulfillmentId, isLinked, lineIds, lines } = await readFulfilled(
+            container,
+            orderId,
+        );
         return new StepResponse<FulfilledSoFar>({
             fulfillmentId:
                 fulfillmentId ?? (await findUnlinked(container, lineIds)),

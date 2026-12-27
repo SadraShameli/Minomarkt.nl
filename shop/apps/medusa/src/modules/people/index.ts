@@ -1,4 +1,5 @@
 import { Module } from '@medusajs/framework/utils';
+
 import { PeopleService } from './service';
 
 export const PEOPLE_MODULE = 'people';

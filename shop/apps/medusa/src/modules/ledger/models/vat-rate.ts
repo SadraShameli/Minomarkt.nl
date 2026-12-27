@@ -9,6 +9,4 @@ export const VatRate = model
         valid_from: model.text(),
         person: model.text().nullable(),
     })
-    .indexes([
-        { on: ['class', 'valid_from'], unique: true },
-    ]);
+    .indexes([{ on: ['class', 'valid_from'], unique: true }]);

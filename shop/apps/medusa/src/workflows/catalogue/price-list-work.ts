@@ -2,6 +2,7 @@ import type { AuthenticatedMedusaRequest } from '@medusajs/framework/http';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { requireStaff } from '~/modules/staff/access/require-staff';
+
 import { withOfferSentence } from './offer-rules.ts';
 import { asStaff, type CatalogueAct } from './staff-work.ts';
 

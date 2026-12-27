@@ -16,11 +16,7 @@ export async function OrderPage({
     return (
         <main>
             {isShown(answer) ? (
-                <FollowOrder
-                    first={answer}
-                    key={order?.number}
-                    order={order}
-                />
+                <FollowOrder first={answer} key={order?.number} order={order} />
             ) : (
                 <FollowOrder first={null} key={order?.number} order={order}>
                     <OrderHidden

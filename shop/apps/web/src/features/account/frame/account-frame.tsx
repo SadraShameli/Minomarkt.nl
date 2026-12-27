@@ -8,17 +8,12 @@ import { Panel, Panels, type PanelTone } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
 import { AccountDrawing, DrawingShadow } from './account-drawing';
-import {
-    AccountNavigation,
-    AccountTabs,
-    hasTabs,
-} from './account-navigation';
+import { AccountNavigation, AccountTabs, hasTabs } from './account-navigation';
 import { AccountQuestionPlace } from './account-question';
 import { SECTION_LOOKS } from './section-looks';
 import type { AccountSection } from './sections';
 
-export const ACCOUNT_ROOM =
-    '[--account-room:clamp(0px,100svh-590px,300px)]';
+export const ACCOUNT_ROOM = '[--account-room:clamp(0px,100svh-590px,300px)]';
 
 export const ACCOUNT_HEADING =
     'text-[clamp(32px,8.9vw,47px)] leading-[0.88] font-extrabold tracking-[-0.03em] desktop:text-[clamp(40px,5vw,72px)] large-text:text-[min(32px,14vw)]';

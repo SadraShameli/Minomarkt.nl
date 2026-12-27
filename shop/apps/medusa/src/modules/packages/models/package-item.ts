@@ -8,7 +8,4 @@ export const PackageItem = model
         amount: model.number().default(1),
         position: model.number().default(0),
     })
-    .indexes([
-        { on: ['package_id', 'position'] },
-        { on: ['product_id'] },
-    ]);
+    .indexes([{ on: ['package_id', 'position'] }, { on: ['product_id'] }]);

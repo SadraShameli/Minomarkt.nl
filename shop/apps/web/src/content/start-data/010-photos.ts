@@ -1,11 +1,9 @@
 import { join, resolve } from 'node:path';
 
+import { photoFolders, photos } from '@minomarkt/infra/start-data/data/photos';
+
 import { NO_REFRESH } from '~/content/hooks/refresh';
 
-import {
-    photoFolders,
-    photos,
-} from '@minomarkt/infra/start-data/data/photos';
 import { photoAddress } from './finder';
 import { ensure, load } from './tools';
 

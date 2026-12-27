@@ -7,18 +7,6 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { createOrderFulfillmentWorkflow } from '@medusajs/medusa/core-flows';
-import type { Actor } from '@minomarkt/shared/shapes/staff';
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import {
-    CancelCause,
-    OrderState,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
-import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
-import { StaffAction } from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { z } from 'zod';
-
 import { withOrderLock } from '@minomarkt/medusa/src/lib/locks';
 import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
 import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/service';
@@ -49,6 +37,18 @@ import {
     readStockItems,
     withAdjustedStock,
 } from '@minomarkt/medusa/src/workflows/stock/stock-levels';
+import type { Actor } from '@minomarkt/shared/shapes/staff';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import {
+    CancelCause,
+    OrderState,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { z } from 'zod';
+
 import { askedBy } from '../integration/money/invented-order.ts';
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';

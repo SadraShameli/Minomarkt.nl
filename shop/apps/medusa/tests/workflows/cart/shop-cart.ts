@@ -1,7 +1,4 @@
-import type {
-    CartRow,
-    ShopCart,
-} from '~/workflows/cart/read-cart';
+import type { CartRow, ShopCart } from '~/workflows/cart/read-cart';
 import { NEW_NOTES } from '~/workflows/cart/read-cart';
 
 const DISHES = {

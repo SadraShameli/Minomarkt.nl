@@ -1,4 +1,12 @@
 import { Modules } from '@medusajs/framework/utils';
+import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
+import type { DishService } from '@minomarkt/medusa/src/modules/dish/service';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
+import {
+    readOwnAllergens,
+    saveAllergens,
+} from '@minomarkt/medusa/src/workflows/menu/save-allergens';
 import {
     AllergenConsent,
     type OwnAllergens,
@@ -8,14 +16,6 @@ import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
-import type { DishService } from '@minomarkt/medusa/src/modules/dish/service';
-import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
-import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
-import {
-    readOwnAllergens,
-    saveAllergens,
-} from '@minomarkt/medusa/src/workflows/menu/save-allergens';
 import { type StartedShop, startShop } from '../start.ts';
 
 const TEXT = 'Ja, bewaar mijn verzonnen allergenen.';

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { Behaviour } from '@minomarkt/infra/local/printer/page';
 import { momentOf } from '@minomarkt/shared/dates';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import {
@@ -7,9 +8,8 @@ import {
     OrderState,
     PaperLayout,
 } from '@minomarkt/shared/values/order';
-
-import { Behaviour } from '@minomarkt/infra/local/printer/page';
 import { FlowTag } from '@minomarkt/tests/flows';
+
 import {
     choosePrinting,
     expect,

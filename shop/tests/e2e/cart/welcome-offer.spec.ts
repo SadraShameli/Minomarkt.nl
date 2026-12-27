@@ -1,9 +1,9 @@
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { Role } from '@minomarkt/shared/values/people';
-
 import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { coupons } from '@minomarkt/infra/start-data/data/coupons';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { Role } from '@minomarkt/shared/values/people';
 import { FlowTag } from '@minomarkt/tests/flows';
+
 import { AccountPage } from '../account/account-page.ts';
 import { CheckoutPage, Way } from '../checkout/checkout-page.ts';
 import { expect, test } from '../fixtures/shop.ts';
@@ -112,9 +112,9 @@ test.describe('a robot', () => {
         await expect(
             page.getByRole('button', { name: 'Kopieer' }),
         ).toBeHidden();
-        expect(
-            (await context.cookies()).map(({ name }) => name),
-        ).not.toContain(VISIT_COOKIE);
+        expect((await context.cookies()).map(({ name }) => name)).not.toContain(
+            VISIT_COOKIE,
+        );
     });
 });
 

@@ -76,16 +76,46 @@ const customerList = [
         email: 'noor@example.test',
         phone: '+31200000001',
         addresses: [
-            { label: 'Thuis', firstName: 'Noor', lastName: 'Voorbeeld', company: '', street: 'Verzonnenlaan', houseNumber: '1', postcode: '1000 SS', city: 'Proefstad', phone: '+31200000001', isDefault: true },
-            { label: 'Werk', firstName: 'Noor', lastName: 'Voorbeeld', company: 'Proefbedrijf', street: 'Bedachtestraat', houseNumber: '22 b', postcode: '1000 SD', city: 'Proefstad', phone: '+31200000002', isDefault: false },
+            {
+                label: 'Thuis',
+                firstName: 'Noor',
+                lastName: 'Voorbeeld',
+                company: '',
+                street: 'Verzonnenlaan',
+                houseNumber: '1',
+                postcode: '1000 SS',
+                city: 'Proefstad',
+                phone: '+31200000001',
+                isDefault: true,
+            },
+            {
+                label: 'Werk',
+                firstName: 'Noor',
+                lastName: 'Voorbeeld',
+                company: 'Proefbedrijf',
+                street: 'Bedachtestraat',
+                houseNumber: '22 b',
+                postcode: '1000 SD',
+                city: 'Proefstad',
+                phone: '+31200000002',
+                isDefault: false,
+            },
         ],
         points: [
             { points: 400, reason: 'Beginsaldo', expiresAt: null },
-            { points: 60, reason: 'Bedankje dat bijna vervalt', expiresAt: { daysFromNow: 7, time: '23:59' } },
+            {
+                points: 60,
+                reason: 'Bedankje dat bijna vervalt',
+                expiresAt: { daysFromNow: 7, time: '23:59' },
+            },
         ],
         avoidedAllergens: ['mosterd'],
         preferredPickupTime: '18:15',
-        savedDishes: ['pizza-zonnewijzer', 'kumpir-duinpad', 'limonade-vlierwolk'],
+        savedDishes: [
+            'pizza-zonnewijzer',
+            'kumpir-duinpad',
+            'limonade-vlierwolk',
+        ],
         wantsNewsletter: true,
     },
     {
@@ -95,7 +125,13 @@ const customerList = [
         lastName: 'Verzinsel',
         email: 'bram@example.test',
         phone: '+31200000003',
-        points: [{ points: 49, reason: 'Net te weinig om in te wisselen', expiresAt: null }],
+        points: [
+            {
+                points: 49,
+                reason: 'Net te weinig om in te wisselen',
+                expiresAt: null,
+            },
+        ],
         savedDishes: ['burger-tractor'],
         wantsReviewRequests: false,
     },
@@ -132,9 +168,30 @@ export const customers: readonly (Customer & { key: CustomerKey })[] =
     customerList;
 
 const staffList = [
-    { key: 'eigenaar', firstName: 'Eva', lastName: 'Eigenaar', email: 'eigenaar@example.test', role: Role.Owner, isOn: true },
-    { key: 'medewerker', firstName: 'Mees', lastName: 'Medewerker', email: 'medewerker@example.test', role: Role.Staff, isOn: true },
-    { key: 'uit-dienst', firstName: 'Ole', lastName: 'Oud', email: 'uit-dienst@example.test', role: Role.Staff, isOn: false },
+    {
+        key: 'eigenaar',
+        firstName: 'Eva',
+        lastName: 'Eigenaar',
+        email: 'eigenaar@example.test',
+        role: Role.Owner,
+        isOn: true,
+    },
+    {
+        key: 'medewerker',
+        firstName: 'Mees',
+        lastName: 'Medewerker',
+        email: 'medewerker@example.test',
+        role: Role.Staff,
+        isOn: true,
+    },
+    {
+        key: 'uit-dienst',
+        firstName: 'Ole',
+        lastName: 'Oud',
+        email: 'uit-dienst@example.test',
+        role: Role.Staff,
+        isOn: false,
+    },
 ] as const satisfies readonly StaffMember[];
 
 export type StaffKey = (typeof staffList)[number]['key'];

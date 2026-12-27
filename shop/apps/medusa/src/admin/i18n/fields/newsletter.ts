@@ -32,7 +32,9 @@ export const newsletter = {
         },
     },
     notices: {
-        address: 'Webhook-adres voor Brevo. Plak dit bij Brevo en deel het met niemand.',
-        noAddress: 'Het adres verschijnt hier nadat je de eerste keer hebt opgeslagen.',
+        address:
+            'Webhook-adres voor Brevo. Plak dit bij Brevo en deel het met niemand.',
+        noAddress:
+            'Het adres verschijnt hier nadat je de eerste keer hebt opgeslagen.',
     },
 };

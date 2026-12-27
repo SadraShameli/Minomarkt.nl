@@ -1,10 +1,7 @@
 import { NewsletterChange } from '@minomarkt/shared/shapes/account';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import {
-    readPassed,
-    writePassed,
-} from '~/components/messages/passed-message';
+import { readPassed, writePassed } from '~/components/messages/passed-message';
 import { preferencesWithoutScripts } from '~/features/account/preferences/without-scripts';
 
 const mocks = vi.hoisted(() => ({

@@ -1,4 +1,5 @@
 import { pages } from '@minomarkt/infra/start-data/data/pages';
+
 import { expect, test } from '../fixtures/shop.ts';
 
 const livePages = pages.filter(
@@ -25,7 +26,11 @@ for (const { address, state, title } of hiddenPages) {
 }
 
 test('an unknown address answers 404', async ({ page }) => {
-    for (const address of ['/bestaat-nergens/', '/over-ons/niets/', '/a/b/c/']) {
+    for (const address of [
+        '/bestaat-nergens/',
+        '/over-ons/niets/',
+        '/a/b/c/',
+    ]) {
         const answer = await page.request.get(address);
         expect(answer.status(), address).toBe(404);
     }

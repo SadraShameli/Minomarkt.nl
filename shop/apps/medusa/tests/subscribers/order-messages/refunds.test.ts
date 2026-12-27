@@ -5,10 +5,9 @@ import refunds from '~/subscribers/order-messages/refunds';
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 
-vi.mock(
-    '~/workflows/order-messages/queue-refund-message',
-    () => ({ queueRefundMessage: () => ({ run }) }),
-);
+vi.mock('~/workflows/order-messages/queue-refund-message', () => ({
+    queueRefundMessage: () => ({ run }),
+}));
 
 const container = { resolve: () => ({ error: vi.fn() }) };
 

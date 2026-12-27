@@ -65,9 +65,7 @@ export function addAllText({
         return word('card_add');
     }
 
-    return length === 2
-        ? word('card_add_both')
-        : word('card_add_all', length);
+    return length === 2 ? word('card_add_both') : word('card_add_all', length);
 }
 
 export function oneText(design: DesignFacts, isChosen: boolean): string {
@@ -132,10 +130,7 @@ export function downloadTexts({
         new Set(chosen.map(({ design }) => isForTv(design))).size > 1;
 
     return {
-        long: word(
-            'download_some',
-            isMixed ? chosen.length : countOf(chosen),
-        ),
+        long: word('download_some', isMixed ? chosen.length : countOf(chosen)),
         short: word('download_some', chosen.length),
     };
 }

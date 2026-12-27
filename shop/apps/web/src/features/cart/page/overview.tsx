@@ -103,11 +103,7 @@ function CheckoutButton({
         </ButtonLink>
     ) : (
         <>
-            <Button
-                aria-describedby={reasonId}
-                className={className}
-                disabled
-            >
+            <Button aria-describedby={reasonId} className={className} disabled>
                 {TO_CHECKOUT}
             </Button>
             <p className="mt-space-10 font-semibold" id={reasonId}>

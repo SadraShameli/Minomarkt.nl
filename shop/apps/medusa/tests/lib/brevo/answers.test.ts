@@ -1,10 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    answerOf,
-    BrevoResult,
-    unreadable,
-} from '~/lib/brevo/answers';
+import { answerOf, BrevoResult, unreadable } from '~/lib/brevo/answers';
 
 beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2027-01-09T12:00:00Z') });

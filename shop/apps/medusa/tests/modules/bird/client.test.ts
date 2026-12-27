@@ -52,13 +52,13 @@ afterEach(() => {
 
 describe('sending an SMS', () => {
     it.each(['eu1', 'us1'])('goes to the host of %s', async (region) => {
-        answer.mockResolvedValue(Response.json({ id: 'sms_1' }, { status: 202 }));
+        answer.mockResolvedValue(
+            Response.json({ id: 'sms_1' }, { status: 202 }),
+        );
         expect(await postSms(`bk_${region}_invented`, SMS)).toBe('sms_1');
         const url = answer.mock.calls[0]?.[0];
         const init = answer.mock.calls[0]?.[1];
-        expect(url).toBe(
-            `https://${region}.platform.bird.com/v1/sms/messages`,
-        );
+        expect(url).toBe(`https://${region}.platform.bird.com/v1/sms/messages`);
         expect(JSON.parse(String(init?.body))).toEqual({
             category: 'transactional',
             from: SMS.from,
@@ -110,7 +110,9 @@ describe('sending an SMS', () => {
     });
 
     it('waits as long as Bird asks', async () => {
-        answer.mockResolvedValue(problem(429, 'E01003', { 'retry-after': '7' }));
+        answer.mockResolvedValue(
+            problem(429, 'E01003', { 'retry-after': '7' }),
+        );
         expect(await faultOf(postSms(BIRD_KEY, SMS))).toMatchObject({
             waitSeconds: 7,
         });

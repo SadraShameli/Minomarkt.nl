@@ -4,10 +4,7 @@ import {
 } from '@medusajs/framework/utils';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-    CashWay,
-    chooseCashWay,
-} from '~/workflows/payments/cash-payment';
+import { CashWay, chooseCashWay } from '~/workflows/payments/cash-payment';
 import {
     findOpenCollection,
     type PaymentAtMedusa,
@@ -84,16 +81,16 @@ describe('chooseCashWay', () => {
             id: 'paycol_new',
             status: PaymentCollectionStatus.AWAITING,
         });
-        expect(
-            chooseCashWay([difference, paid], 550, []).collectionId,
-        ).toBe('paycol_new');
+        expect(chooseCashWay([difference, paid], 550, []).collectionId).toBe(
+            'paycol_new',
+        );
     });
 
     it('writes only our row after a step was put back (42)', () => {
         const captured = cash({ captured_at: NOW, captures: [{ id: 'c' }] });
-        expect(
-            chooseCashWay([collection([captured])], 2500, []),
-        ).toMatchObject({ paymentId: 'pay_cash', way: CashWay.OwnTable });
+        expect(chooseCashWay([collection([captured])], 2500, [])).toMatchObject(
+            { paymentId: 'pay_cash', way: CashWay.OwnTable },
+        );
     });
 
     it('never uses a payment twice that our table still counts', () => {

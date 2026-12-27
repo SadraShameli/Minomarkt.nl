@@ -9,13 +9,10 @@ const calls = vi.hoisted(() => ({
     syncMenu: vi.fn(),
 }));
 
-vi.mock(
-    '~/workflows/google/compare-products',
-    async (original) => ({
-        ...(await original<object>()),
-        compareProducts: calls.compareProducts,
-    }),
-);
+vi.mock('~/workflows/google/compare-products', async (original) => ({
+    ...(await original<object>()),
+    compareProducts: calls.compareProducts,
+}));
 vi.mock('~/workflows/google/sync-google-menu', () => ({
     syncGoogleMenu: () => ({ run: calls.syncMenu }),
 }));

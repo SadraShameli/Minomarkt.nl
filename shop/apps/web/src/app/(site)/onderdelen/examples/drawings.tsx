@@ -11,7 +11,9 @@ export function DrawingsExample() {
             <ul className="flex flex-wrap items-end gap-space-32">
                 {Object.entries(DRAWINGS).map(
                     ([name, { label, movement, Picture }]) => {
-                        const picture = <Picture className="h-size-120 w-auto" />;
+                        const picture = (
+                            <Picture className="h-size-120 w-auto" />
+                        );
 
                         return (
                             <li

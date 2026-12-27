@@ -9,14 +9,12 @@ import type {
 import { MedusaService } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Day, Moment } from '@minomarkt/shared/shapes/basics';
-import {
-    BookingState,
-    PickupTimeState,
-} from '@minomarkt/shared/values/order';
+import { BookingState, PickupTimeState } from '@minomarkt/shared/values/order';
 
 import { lockedTransaction } from '~/lib/locked-transaction';
 import { SmallLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
+
 import { isHeld, laterEnd, type TimeSpan } from './count.ts';
 import { PickupBooking } from './models/pickup-booking.ts';
 import { PickupDay } from './models/pickup-day.ts';
@@ -26,8 +24,8 @@ import {
     dayOfWanted,
     daysToOffer,
     judgeTime,
-    type OfferedDay,
     offerDays,
+    type OfferedDay,
     openHoursOf,
     type PickupRules,
     type Situation,
@@ -74,8 +72,7 @@ const FOR_CHANGE: FindConfig<BookingRow> = {
 };
 
 export type BookingOwner =
-    | { readonly cartId: string }
-    | { readonly orderId: string };
+    { readonly cartId: string } | { readonly orderId: string };
 
 type OfferedWish = Extract<WantedTime, { rule: typeof TimeRule.Offered }>;
 
@@ -191,9 +188,7 @@ function situationOf(
         now,
         otherDays,
         bookings: bookings
-            .filter(
-                (booking) => booking.id !== own?.id && isHeld(booking, now),
-            )
+            .filter((booking) => booking.id !== own?.id && isHeld(booking, now))
             .map(({ starts_at, ends_at }) => ({
                 startsAt: starts_at,
                 endsAt: ends_at,
@@ -422,17 +417,11 @@ export class PickupService extends MedusaService({
         return this.changeHold(scope, owner, new Date(holdUntil));
     }
 
-    keep(
-        scope: MedusaContainer,
-        owner: BookingOwner,
-    ): Promise<Booking | null> {
+    keep(scope: MedusaContainer, owner: BookingOwner): Promise<Booking | null> {
         return this.changeHold(scope, owner, null);
     }
 
-    free(
-        scope: MedusaContainer,
-        owner: BookingOwner,
-    ): Promise<Booking | null> {
+    free(scope: MedusaContainer, owner: BookingOwner): Promise<Booking | null> {
         return this.changeOwn(scope, owner, async (own, context) =>
             this.markFreed(own, context),
         );

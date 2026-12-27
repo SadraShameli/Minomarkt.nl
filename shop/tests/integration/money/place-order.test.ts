@@ -1,14 +1,4 @@
 import { Modules } from '@medusajs/framework/utils';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    OrderState,
-    PayMethod,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
-import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { repairOrders } from '@minomarkt/medusa/src/jobs/repair-orders';
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
@@ -23,6 +13,16 @@ import {
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import loadCatalogue from '@minomarkt/medusa/src/start-data/020-catalogue';
 import type { OrderCartInput } from '@minomarkt/medusa/src/workflows/place/check-before-order';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import {
+    OrderState,
+    PayMethod,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { crashOrder } from './crashed-order.ts';
 import { findStartDishes } from './invented-order.ts';
@@ -62,10 +62,14 @@ afterAll(() => shop.stop());
 
 describe('placing an order', () => {
     it('gives one order when the button is pressed twice', async () => {
-        const input = await inputFor(shop.scope, await newCart(shop.scope, dishId), {
-            way: WayToPay.Online,
-            method: PayMethod.Ideal,
-        });
+        const input = await inputFor(
+            shop.scope,
+            await newCart(shop.scope, dishId),
+            {
+                way: WayToPay.Online,
+                method: PayMethod.Ideal,
+            },
+        );
         const [first, second] = await Promise.all([
             place(shop.scope, input),
             place(shop.scope, input),
@@ -78,7 +82,10 @@ describe('placing an order', () => {
     });
 
     it('receives an order for the shop at once, for good', async () => {
-        const answer = await place(shop.scope, await inputFor(shop.scope, await newCart(shop.scope, dishId)));
+        const answer = await place(
+            shop.scope,
+            await inputFor(shop.scope, await newCart(shop.scope, dishId)),
+        );
         expect(answer).toMatchObject({
             mustStartPayment: false,
             payAddress: null,
@@ -99,7 +106,10 @@ describe('placing an order', () => {
     });
 
     it('refuses another total and leaves the cart open', async () => {
-        const input = await inputFor(shop.scope, await newCart(shop.scope, dishId));
+        const input = await inputFor(
+            shop.scope,
+            await newCart(shop.scope, dishId),
+        );
         const lower = input.expectedTotalCents - 1;
         expect(await answerOf({ ...input, expectedTotalCents: lower })).toBe(
             ProblemCode.TotalChanged,
@@ -126,8 +136,14 @@ describe('placing an order', () => {
 describe('an order after a crash', () => {
     it('is finished once, over the limit when its place is gone', async () => {
         const chosen = nextTime();
-        const kept = await inputFor(shop.scope, await newCart(shop.scope, dishId));
-        const lost = await inputFor(shop.scope, await newCart(shop.scope, dishId, chosen));
+        const kept = await inputFor(
+            shop.scope,
+            await newCart(shop.scope, dishId),
+        );
+        const lost = await inputFor(
+            shop.scope,
+            await newCart(shop.scope, dishId, chosen),
+        );
         const keptId = await crashOrder(shop.scope, kept);
         const lostId = await crashOrder(shop.scope, lost);
         await pickup.free(shop.scope, { cartId: lost.cartId });
@@ -162,27 +178,36 @@ describe('while ordering is off', () => {
         try {
             const inputs = await Promise.all(
                 [1, 2].map(async () =>
-                    inputFor(shop.scope, await newCart(shop.scope, dishId), { orderPass: PASS }),
+                    inputFor(shop.scope, await newCart(shop.scope, dishId), {
+                        orderPass: PASS,
+                    }),
                 ),
             );
-            const owner = await inputFor(shop.scope, await newCart(shop.scope, dishId), {
-                actor: {
-                    kind: ActorKind.Staff,
-                    staffId: 'staff_invented',
-                    name: 'Eigenaar',
-                    role: Role.Owner,
+            const owner = await inputFor(
+                shop.scope,
+                await newCart(shop.scope, dishId),
+                {
+                    actor: {
+                        kind: ActorKind.Staff,
+                        staffId: 'staff_invented',
+                        name: 'Eigenaar',
+                        role: Role.Owner,
+                    },
+                    channel: Channel.Dashboard,
                 },
-                channel: Channel.Dashboard,
-            });
-            const without = await inputFor(shop.scope, await newCart(shop.scope, dishId));
+            );
+            const without = await inputFor(
+                shop.scope,
+                await newCart(shop.scope, dishId),
+            );
             await saveOrderPass(shop.scope, {
                 codeHash: hashOrderPass(PASS),
                 staffId: 'staff_invented',
             });
             expect(await answerOf(without)).toBe(ProblemCode.OrderingOff);
-            expect((await Promise.all(inputs.map(answerOf))).toSorted()).toEqual(
-                [ProblemCode.OrderingOff, 'placed'],
-            );
+            expect(
+                (await Promise.all(inputs.map(answerOf))).toSorted(),
+            ).toEqual([ProblemCode.OrderingOff, 'placed']);
             expect(await answerOf(owner)).toBe('placed');
         } finally {
             await system.deleteSettings(setting.id);

@@ -38,8 +38,7 @@ export function emptyNotice(
     const hasFilters = chosen.length > 0;
     const isSearched = selection.word !== '';
     const wayOut = {
-        clearLabel:
-            isSearched && !hasFilters ? 'Wis zoekwoord' : 'Wis filters',
+        clearLabel: isSearched && !hasFilters ? 'Wis zoekwoord' : 'Wis filters',
         url: clearedAddress(selection, chosen, book),
     };
     if (!isAnswered) {

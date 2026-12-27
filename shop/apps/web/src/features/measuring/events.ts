@@ -1,3 +1,4 @@
+import type { ShopProblem } from '@minomarkt/shared/problems';
 import type {
     BrowserEvent,
     DeliveryPlace,
@@ -5,20 +6,17 @@ import type {
     ListName,
     MeasuredItem,
 } from '@minomarkt/shared/shapes/measuring';
-import type { ShopProblem } from '@minomarkt/shared/problems';
-import type { FormKind } from '@minomarkt/shared/values/requests';
-
 import { BrowserEventName } from '@minomarkt/shared/shapes/measuring';
 import { ConsentKind } from '@minomarkt/shared/values/people';
+import type { FormKind } from '@minomarkt/shared/values/requests';
 
 import { runsUntilRefused } from '~/features/consent/choice';
 import { measure } from '~/lib/measure';
 
 import type { MeasuredCart } from './items';
-import type { ChosenPayment } from './reasons';
-
 import { cartItems } from './items';
 import { isPrivateAddress } from './private-address';
+import type { ChosenPayment } from './reasons';
 import { paymentTypeOf, rejectReasonOf } from './reasons';
 
 const FORM_WITHOUT_TITLE = 'form';

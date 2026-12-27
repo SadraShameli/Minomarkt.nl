@@ -139,7 +139,9 @@ describe('PreferencesForm', () => {
 
     it('hides the newsletter when the shop has it off', () => {
         show(false);
-        expect(screen.queryByRole('switch', { name: 'Nieuwsbrief' })).toBeNull();
+        expect(
+            screen.queryByRole('switch', { name: 'Nieuwsbrief' }),
+        ).toBeNull();
         expect(screen.getAllByRole('switch')).toHaveLength(2);
     });
 

@@ -169,10 +169,7 @@ function byMostUsed(
     );
 }
 
-function byMostValue(
-    [way, own]: WaySold,
-    [otherWay, other]: WaySold,
-): number {
+function byMostValue([way, own]: WaySold, [otherWay, other]: WaySold): number {
     return (
         other.valueCents - own.valueCents ||
         WAY_NAMES[way].localeCompare(WAY_NAMES[otherWay], 'nl')
@@ -197,9 +194,7 @@ function hourText(startsAt: Date): string {
     return `${clock(hour)} tot ${clock(hour + 1)}`;
 }
 
-function busiestHours(
-    orders: readonly CountedOrder[],
-): StaffFigures['hours'] {
+function busiestHours(orders: readonly CountedOrder[]): StaffFigures['hours'] {
     const perHour = Map.groupBy(
         orders.flatMap(({ pickup }) => pickup ?? []),
         ({ startsAt }) => hourText(startsAt),
@@ -532,11 +527,7 @@ export function notesFigure(notes: number): Figure {
     return figure('Met een opmerking', count(notes));
 }
 
-function timesBlock({
-    firstTime,
-    lastTime,
-    notes,
-}: StaffFigures): ReportBlock {
+function timesBlock({ firstTime, lastTime, notes }: StaffFigures): ReportBlock {
     return figuresBlock('Afhalen', [
         figure(
             'Eerste afhaaltijd',

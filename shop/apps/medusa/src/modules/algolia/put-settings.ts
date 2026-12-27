@@ -1,15 +1,8 @@
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
-import type {
-    Algoliasearch,
-    IndexSettings,
-    SynonymHit,
-} from 'algoliasearch';
+import type { Algoliasearch, IndexSettings, SynonymHit } from 'algoliasearch';
 import { z } from 'zod';
 
-import {
-    Compound,
-    writeCompounds,
-} from '~/workflows/search/compounds';
+import { Compound, writeCompounds } from '~/workflows/search/compounds';
 
 const Fields = z.record(z.string(), z.unknown());
 

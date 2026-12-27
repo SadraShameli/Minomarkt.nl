@@ -47,9 +47,7 @@ export function relatedDishes(
         ...dishes.slice(0, Math.max(0, place)),
     ].filter((other) => isShown(other) && kindOf(other) === kind);
     const companions = companionsOf(kind).map((companion) =>
-        dishes.filter(
-            (other) => isShown(other) && kindOf(other) === companion,
-        ),
+        dishes.filter((other) => isShown(other) && kindOf(other) === companion),
     );
     return [...next, ...inTurn(companions)].slice(0, LONGEST_ROW);
 }

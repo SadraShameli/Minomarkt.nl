@@ -1,4 +1,5 @@
 import { GoogleAction, type GoogleFault } from '~/lib/google/errors';
+
 import type { GoogleMenu } from './build-menu.ts';
 import { type FaultyDish, MenuFault } from './menu-fault.ts';
 
@@ -56,9 +57,7 @@ const ACTION_NAMES: Readonly<Record<string, string>> = {
     [GoogleAction.SignIn]: 'aanmelden',
 };
 
-const FAULT_TEXTS: Readonly<
-    Record<MenuFault, (dish: string) => string>
-> = {
+const FAULT_TEXTS: Readonly<Record<MenuFault, (dish: string) => string>> = {
     [MenuFault.ChoicesTooLong]: (dish) =>
         `De keuzes van ${dish} zijn te lang voor Google.`,
     [MenuFault.LocationWrong]: () =>

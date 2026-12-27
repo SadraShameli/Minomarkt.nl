@@ -20,9 +20,12 @@ export async function changeCategoryMetadata(
     change: CategoryMetadata,
 ): Promise<CategoryMetadata | null> {
     const products = scope.resolve(Modules.PRODUCT);
-    const { metadata: stored } = await products.retrieveProductCategory(categoryId, {
-        select: ['id', 'metadata'],
-    });
+    const { metadata: stored } = await products.retrieveProductCategory(
+        categoryId,
+        {
+            select: ['id', 'metadata'],
+        },
+    );
     const before = stored ?? null;
     await products.updateProductCategories(categoryId, {
         metadata: mergedMetadata(before, change),

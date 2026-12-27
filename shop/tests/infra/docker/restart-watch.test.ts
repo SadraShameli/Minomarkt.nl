@@ -1,5 +1,3 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
 import {
     type MarkStore,
     RESTART_WANTED,
@@ -7,6 +5,7 @@ import {
     ShopProgram,
     startedKey,
 } from '@minomarkt/infra/docker/restart-turn';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const MINUTE = 60_000;
 const ORDER = [ShopProgram.Worker, ShopProgram.Web, ShopProgram.Medusa];

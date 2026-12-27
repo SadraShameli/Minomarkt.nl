@@ -17,25 +17,19 @@ import {
 import { toEuros } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
-import type {
-    CartNotes,
-    HandledAction,
-} from '@minomarkt/shared/shapes/cart';
+import type { CartNotes, HandledAction } from '@minomarkt/shared/shapes/cart';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { withCartLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { CHECKED_LINES } from '../hooks/cart-lines.ts';
 import { laterEndOfCart, readCartStay } from './cart-end.ts';
 import { CHECKED_COUPONS } from './check-coupon.ts';
 import { type AcceptedLine, isSameDish } from './check-line.ts';
-import {
-    LineNotes,
-    NEW_NOTES,
-    type ShopCart,
-} from './read-cart.ts';
+import { LineNotes, NEW_NOTES, type ShopCart } from './read-cart.ts';
 import { changeNotes, readNotes, writeNotes } from './write-notes.ts';
 
 const MOST_REMEMBERED = 50;
@@ -225,7 +219,10 @@ const rewriteLines = createStep(
         await updateLines(container, lines);
         return new StepResponse(
             undefined,
-            before.map(({ id, ...data }): RewrittenLine => ({ data, lineId: id })),
+            before.map(({ id, ...data }): RewrittenLine => ({
+                data,
+                lineId: id,
+            })),
         );
     },
     async (before, { container }) => {

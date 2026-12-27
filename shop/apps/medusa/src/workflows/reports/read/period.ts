@@ -52,9 +52,7 @@ export const PeriodQuestion = z.union([
             PeriodChoice.Total,
         ]),
     }),
-    z
-        .object({ choice: z.literal(PeriodChoice.Own) })
-        .and(OwnPeriod),
+    z.object({ choice: z.literal(PeriodChoice.Own) }).and(OwnPeriod),
 ]);
 export type PeriodQuestion = z.infer<typeof PeriodQuestion>;
 
@@ -121,8 +119,7 @@ export function closedPeriod(kind: ClosedKind, today: Day): Period {
             return movePeriod({ from: today, to: today }, -1);
         case ClosedKind.Week: {
             const daysSinceMonday =
-                (new Date(today).getUTCDay() + DAYS_IN_WEEK - 1) %
-                DAYS_IN_WEEK;
+                (new Date(today).getUTCDay() + DAYS_IN_WEEK - 1) % DAYS_IN_WEEK;
             const monday = addDays(today, -daysSinceMonday);
             return {
                 from: addDays(monday, -DAYS_IN_WEEK),

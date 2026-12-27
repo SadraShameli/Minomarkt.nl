@@ -3,8 +3,8 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import refresh from '~/scripts/shop/refresh';
 import { WITHOUT_WORD } from '~/scripts/shop-runner/define-command';
+import refresh from '~/scripts/shop/refresh';
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 

@@ -14,7 +14,9 @@ export const PointsSettings = z
         enabled: shape.enabled.default(true),
         earnRate: shape.earnRate.multipleOf(0.1).default(1),
         rounding: shape.rounding.default(PointsRounding.Floor),
-        pointValueHundredths: shape.pointValueHundredths.multipleOf(100).default(500),
+        pointValueHundredths: shape.pointValueHundredths
+            .multipleOf(100)
+            .default(500),
         minimumPoints: shape.minimumPoints.default(50),
         maximumKind: shape.maximumKind.default(PointsMaximum.None),
         maximumValue: shape.maximumValue.multipleOf(0.01).default(0),

@@ -9,6 +9,7 @@ import { checkWithRemembered } from '~/workflows/cart/apply-remembered';
 import type { CheckedCoupon } from '~/workflows/cart/check-coupon';
 import { NEW_NOTES } from '~/workflows/cart/read-cart';
 import { notesWithout } from '~/workflows/cart/remove-coupon';
+
 import { cartWith, rowOf } from './shop-cart.ts';
 
 const { refusedCodes, welcome } = vi.hoisted(() => ({
@@ -20,23 +21,18 @@ vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => welcome,
 }));
 
-vi.mock(
-    import('~/workflows/cart/check-coupon'),
-    async (importOriginal) => ({
-        ...(await importOriginal()),
-        checkCoupons: async (_scope, _cart, codes) =>
-            codes.map(
-                (code): CheckedCoupon => ({
-                    code,
-                    discount: null,
-                    problem: refusedCodes.has(code)
-                        ? { code: 'coupon_used', values: { code } }
-                        : null,
-                    promotionId: `promo_${code}`,
-                }),
-            ),
-    }),
-);
+vi.mock(import('~/workflows/cart/check-coupon'), async (importOriginal) => ({
+    ...(await importOriginal()),
+    checkCoupons: async (_scope, _cart, codes) =>
+        codes.map((code): CheckedCoupon => ({
+            code,
+            discount: null,
+            problem: refusedCodes.has(code)
+                ? { code: 'coupon_used', values: { code } }
+                : null,
+            promotionId: `promo_${code}`,
+        })),
+}));
 
 const scope = createMedusaContainer();
 scope.register(

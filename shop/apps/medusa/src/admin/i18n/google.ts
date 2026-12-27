@@ -1,9 +1,6 @@
 import { GooglePermission } from '@minomarkt/shared/settings/google';
 
-import {
-    ConnectionOutcome,
-    PermissionState,
-} from '~/lib/google/permissions';
+import { ConnectionOutcome, PermissionState } from '~/lib/google/permissions';
 import { GoogleDiet } from '~/workflows/google/menu-labels';
 
 const diets = {

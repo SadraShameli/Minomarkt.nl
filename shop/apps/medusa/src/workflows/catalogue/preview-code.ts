@@ -2,10 +2,7 @@ import { addMinutes } from '@minomarkt/shared/dates';
 import { Id, Moment } from '@minomarkt/shared/shapes/basics';
 import { z } from 'zod';
 
-import {
-    decryptText,
-    encryptText,
-} from '~/modules/system/settings/cipher';
+import { decryptText, encryptText } from '~/modules/system/settings/cipher';
 
 const MINUTES_VALID = 60;
 const PURPOSE = 'preview';

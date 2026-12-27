@@ -24,6 +24,7 @@ import {
 } from '~/workflows/catalogue/availability';
 import { readAvailability } from '~/workflows/catalogue/read/read-availability';
 import { startSettingAvailability } from '~/workflows/catalogue/set-availability';
+
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { answerShort, isOnScreen } from '../deliver.ts';
@@ -89,9 +90,7 @@ function isForSale({ state, stock }: AvailabilityItem): boolean {
 }
 
 function placeText({ kind, place }: AvailabilityItem): string {
-    return kind === AvailabilityKind.Dish || place === null
-        ? 'product'
-        : place;
+    return kind === AvailabilityKind.Dish || place === null ? 'product' : place;
 }
 
 export function itemButton(
@@ -210,12 +209,7 @@ export function itemScreen(
     const { id, list, page } = where;
     return {
         back: [
-            toScreen(
-                ScreenCode.Stock,
-                '‹ Terug naar voorraad',
-                list,
-                page,
-            ),
+            toScreen(ScreenCode.Stock, '‹ Terug naar voorraad', list, page),
             toScreen(
                 ScreenCode.StockItem,
                 `${Sign.Refresh} ${ButtonText.Refresh}`,
@@ -243,10 +237,7 @@ export function itemScreen(
 
 function goneScreen(): Screen {
     return {
-        back: [
-            toScreen(ScreenCode.Stock, `${Sign.On} Voorraad`),
-            HOME_BUTTON,
-        ],
+        back: [toScreen(ScreenCode.Stock, `${Sign.On} Voorraad`), HOME_BUTTON],
         isPrivate: true,
         isProtected: false,
         sections: [{ lines: [NOT_IN_THE_LIST] }],

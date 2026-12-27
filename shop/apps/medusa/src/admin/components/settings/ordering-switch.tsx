@@ -16,13 +16,14 @@ import { useTranslation } from 'react-i18next';
 
 import { fromLocal } from '~/admin/lib/local-moment';
 import { momentText } from '~/admin/lib/moment-text';
+
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import { lastChangeOf } from './last-change.ts';
 import {
     readSettings,
     readVersions,
-    type SettingVersion,
     settingsKey,
+    type SettingVersion,
 } from './read-settings.ts';
 
 const STATE_KEY = ['shop', 'ordering-state'] as const;
@@ -100,9 +101,7 @@ export function OrderingSwitch() {
     async function turn(on: boolean): Promise<void> {
         const turned = await run({
             address: '/admin/shop/ordering',
-            body: on
-                ? { on }
-                : { on, reason, reopensAt: fromLocal(reopensAt) },
+            body: on ? { on } : { on, reason, reopensAt: fromLocal(reopensAt) },
             title: t(on ? 'ordering.start' : 'ordering.stop'),
         });
         if (!('isCancelled' in turned)) {

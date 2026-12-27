@@ -145,21 +145,19 @@ async function readDishLines(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<DishLine[]> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'order',
-                fields: [
-                    'items.id',
-                    'items.quantity',
-                    'items.variant_id',
-                    'items.detail.fulfilled_quantity',
-                ],
-                filters: { id: orderId },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'order',
+            fields: [
+                'items.id',
+                'items.quantity',
+                'items.variant_id',
+                'items.detail.fulfilled_quantity',
+            ],
+            filters: { id: orderId },
+        },
+        { throwIfKeyNotFound: true },
+    );
     return DishLines.parse(data[0]?.items ?? []).flatMap((line) =>
         line.variant_id === null
             ? []
@@ -181,11 +179,9 @@ export async function readReservations(
     if (lines.length === 0) {
         return [];
     }
-    const rows = await scope
-        .resolve(Modules.INVENTORY)
-        .listReservationItems({
-            line_item_id: lines.map(({ lineId }) => lineId),
-        });
+    const rows = await scope.resolve(Modules.INVENTORY).listReservationItems({
+        line_item_id: lines.map(({ lineId }) => lineId),
+    });
     return rows.flatMap((row) =>
         row.line_item_id
             ? [
@@ -239,22 +235,20 @@ export async function readUsedPieces(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<UsedPieces[]> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'order',
-                fields: [
-                    'fulfillments.canceled_at',
-                    'fulfillments.location_id',
-                    'fulfillments.items.inventory_item_id',
-                    'fulfillments.items.line_item_id',
-                    'fulfillments.items.quantity',
-                ],
-                filters: { id: orderId },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'order',
+            fields: [
+                'fulfillments.canceled_at',
+                'fulfillments.location_id',
+                'fulfillments.items.inventory_item_id',
+                'fulfillments.items.line_item_id',
+                'fulfillments.items.quantity',
+            ],
+            filters: { id: orderId },
+        },
+        { throwIfKeyNotFound: true },
+    );
     return Fulfillments.parse(data[0]?.fulfillments ?? [])
         .filter(({ canceled_at }) => !canceled_at)
         .flatMap(({ items, location_id }) =>
@@ -316,8 +310,7 @@ const holdDishStockStep = createStep(
                               .createReservationItems(
                                   wanted.map(({ item, lineId, pieces }) => ({
                                       allow_backorder:
-                                          allowBackorder ||
-                                          item.allowBackorder,
+                                          allowBackorder || item.allowBackorder,
                                       inventory_item_id: item.itemId,
                                       line_item_id: lineId,
                                       location_id: item.locationId,
@@ -467,7 +460,14 @@ const moveDishStockStep = createStep(
                 const [first] = ofItem;
                 return first === undefined || extra <= 0
                     ? []
-                    : [takePieces(free, first.item, extra, input.allowBackorder)];
+                    : [
+                          takePieces(
+                              free,
+                              first.item,
+                              extra,
+                              input.allowBackorder,
+                          ),
+                      ];
             });
             try {
                 await saveMoves(container, moves, moved);

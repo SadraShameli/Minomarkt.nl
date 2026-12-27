@@ -17,17 +17,13 @@ const calls = vi.hoisted(() => ({
 vi.mock('~/lib/jobs/run-job', () => ({
     defineJob: (job: object) => Object.assign(async () => {}, { config: job }),
 }));
-vi.mock(
-    '~/workflows/messages/mail-start',
-    async (original) => ({
-        ...(await original<object>()),
-        readMailStart: calls.readMailStart,
-    }),
-);
-vi.mock(
-    '~/workflows/order-messages/queue-refund-message',
-    () => ({ queueRefundMessage: () => ({ run: calls.refund }) }),
-);
+vi.mock('~/workflows/messages/mail-start', async (original) => ({
+    ...(await original<object>()),
+    readMailStart: calls.readMailStart,
+}));
+vi.mock('~/workflows/order-messages/queue-refund-message', () => ({
+    queueRefundMessage: () => ({ run: calls.refund }),
+}));
 vi.mock('~/workflows/order-messages/send-reminders', () => ({
     sendReminders: calls.sendReminders,
 }));

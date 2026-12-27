@@ -244,9 +244,7 @@ export function currentCategories(
                       : address,
             ),
         ),
-    ].filter((address) =>
-        isKnown(book, { address, kind: PlaceKind.Category }),
-    );
+    ].filter((address) => isKnown(book, { address, kind: PlaceKind.Category }));
 }
 
 export function pathOfPlace({ address, kind }: CataloguePlace): string {
@@ -295,8 +293,7 @@ export function selectionOf(
     place: CataloguePlace | null,
     book: CatalogueBook,
 ): Selection {
-    const parameters =
-        asked instanceof URLSearchParams ? asked : { ...asked };
+    const parameters = asked instanceof URLSearchParams ? asked : { ...asked };
     const values = loadValues(parameters);
     const lists = loadLists(parameters);
     const known = (kind: PlaceKind, chosen: readonly string[]): string[] => {
@@ -314,8 +311,7 @@ export function selectionOf(
     return {
         allergens: known(PlaceKind.Allergen, both('allergens')).filter(
             (address) =>
-                place?.kind !== PlaceKind.Allergen ||
-                place.address !== address,
+                place?.kind !== PlaceKind.Allergen || place.address !== address,
         ),
         categories: known(
             PlaceKind.Category,
@@ -336,10 +332,7 @@ export function askedPage(asked: AskedParameters): number {
     return Math.max(1, loadValues({ ...asked }).page);
 }
 
-export function selectionAt(
-    address: string,
-    book: CatalogueBook,
-): Selection {
+export function selectionAt(address: string, book: CatalogueBook): Selection {
     const { pathname, searchParams } = new URL(address, ANY_SITE);
     return selectionOf(searchParams, placeOfPath(pathname, book), book);
 }
@@ -373,8 +366,7 @@ export function addressOfSelection(
     return serialize(own === null ? orderPage : pathOfPlace(own), {
         allergens: [...allergens],
         categories: own?.kind === PlaceKind.Category ? [] : [...categories],
-        ingredients:
-            own?.kind === PlaceKind.Ingredient ? [] : [...ingredients],
+        ingredients: own?.kind === PlaceKind.Ingredient ? [] : [...ingredients],
         labels: labels.map((label) => LABEL_PLACES[label].address),
         page,
         word,
@@ -400,10 +392,7 @@ export function rightAddress(
     pages: number,
 ): string | null {
     const page = Math.min(askedPage(asked.parameters), pages);
-    const right = new URL(
-        addressOfSelection(selection, book, page),
-        ANY_SITE,
-    );
+    const right = new URL(addressOfSelection(selection, book, page), ANY_SITE);
     const names: readonly string[] = Object.values(KEYS);
     const listNames: readonly string[] = Object.values(LIST_KEYS);
     const isRight =

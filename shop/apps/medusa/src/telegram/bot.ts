@@ -7,7 +7,7 @@ import { Bot, type Middleware, type MiddlewareFn } from 'grammy';
 import { readProblem } from '../lib/problem.ts';
 import { admit, limitWork } from './access.ts';
 import { textScreen } from './answer.ts';
-import { type Connection, connectBot } from './connection.ts';
+import { connectBot, type Connection } from './connection.ts';
 import type { ShopContext } from './context.ts';
 import { answerShort, deliver } from './deliver.ts';
 import { isRefused, reportFault } from './faults.ts';

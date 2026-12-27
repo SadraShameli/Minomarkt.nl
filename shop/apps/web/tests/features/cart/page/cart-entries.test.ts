@@ -1,3 +1,4 @@
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -6,7 +7,6 @@ import {
     restoredEntry,
 } from '~/features/cart/page/cart-entries';
 
-import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { sampleLine, samplePackage } from '../sample-cart';
 
 const A = sampleLine('a', { name: 'Wrap', position: 0 });
@@ -35,9 +35,9 @@ describe('the lines of the cart', () => {
         };
         const after = { ...EXAMPLE_CART, lines: [other, C] };
         expect(restoredEntry('old', before, after)).toBe('c');
-        expect(
-            restoredEntry('old', before, { ...after, lines: [other] }),
-        ).toBe('other');
+        expect(restoredEntry('old', before, { ...after, lines: [other] })).toBe(
+            'other',
+        );
         expect(restoredEntry('unknown', before, after)).toBeNull();
     });
 });

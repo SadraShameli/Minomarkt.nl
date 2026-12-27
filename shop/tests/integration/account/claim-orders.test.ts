@@ -1,27 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
 import { Modules } from '@medusajs/framework/utils';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    AmountPart,
-    OrderState,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import {
-    ActorKind,
-    Channel,
-    Role,
-} from '@minomarkt/shared/values/people';
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    it,
-} from 'vitest';
-
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
@@ -40,6 +19,16 @@ import {
     readOrdersToClaim,
     readPointsOfClaim,
 } from '@minomarkt/medusa/src/workflows/account/claim-orders';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import {
+    AmountPart,
+    OrderState,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 let shop: StartedShop;
@@ -70,14 +59,12 @@ async function makeOrder(
     state: OrderState,
     cents: number,
 ): Promise<string> {
-    const { id, items } = await shop.scope
-        .resolve(Modules.ORDER)
-        .createOrders({
-            currency_code: 'eur',
-            customer_id: owner,
-            email: address,
-            items: [{ quantity: 1, title: 'Soep', unit_price: cents / 100 }],
-        });
+    const { id, items } = await shop.scope.resolve(Modules.ORDER).createOrders({
+        currency_code: 'eur',
+        customer_id: owner,
+        email: address,
+        items: [{ quantity: 1, title: 'Soep', unit_price: cents / 100 }],
+    });
     lastNumber += 1;
     const orders = shop.scope.resolve<OrdersService>(ORDERS_MODULE);
     await orders.createOrderRecords({

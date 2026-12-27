@@ -75,10 +75,7 @@ function linkedCategories(links: readonly NavigationLink[]): Set<string> {
             const chosen =
                 new URL(url, ANY_SITE).searchParams.get(CATEGORY_PARAMETER) ??
                 '';
-            return [
-                pathOf(url),
-                ...chosen.split(SEPARATOR).filter(Boolean),
-            ];
+            return [pathOf(url), ...chosen.split(SEPARATOR).filter(Boolean)];
         }),
     );
 }
@@ -143,7 +140,9 @@ function linksOf(
             .map((child) => linkFrom(child, menu.packages));
     const above = linksAt(false);
     const atBottom = linksAt(true);
-    const linked = new Set([...above, ...atBottom].map(({ url }) => pathOf(url)));
+    const linked = new Set(
+        [...above, ...atBottom].map(({ url }) => pathOf(url)),
+    );
     const packages = item.showPackages
         ? menu.packages
               .filter(({ address }) => !linked.has(pathOf(address)))

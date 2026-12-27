@@ -51,10 +51,7 @@ export async function findRequestsWithoutSignup(
     }
     const signups = await scope
         .resolve<PeopleService>(PEOPLE_MODULE)
-        .listNewsletterSignups(
-            { request_id: ids },
-            { select: ['request_id'] },
-        );
+        .listNewsletterSignups({ request_id: ids }, { select: ['request_id'] });
     const found = new Set(signups.map((row) => row.request_id));
     return ids.filter((id) => !found.has(id));
 }

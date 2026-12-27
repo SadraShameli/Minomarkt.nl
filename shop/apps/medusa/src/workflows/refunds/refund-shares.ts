@@ -15,6 +15,7 @@ import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { RefundRecord } from '~/modules/payments/models/refund-record';
 import type { PaymentsService } from '~/modules/payments/service';
+
 import type { LineRow } from '../place/save-line-amounts.ts';
 
 export type RefundRow = InferTypeOf<typeof RefundRecord>;
@@ -84,10 +85,7 @@ export function areSharesRight(
     refunds: readonly RefundRow[],
 ): boolean {
     return lines.every((line) =>
-        isDeepStrictEqual(
-            refundedColumns(line, refunds),
-            refundedOf(line),
-        ),
+        isDeepStrictEqual(refundedColumns(line, refunds), refundedOf(line)),
     );
 }
 

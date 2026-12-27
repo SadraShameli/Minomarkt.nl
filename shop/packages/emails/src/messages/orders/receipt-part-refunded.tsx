@@ -1,12 +1,11 @@
-import {
-    MessageChannel,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
-
 import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
 import { ReceiptMail } from '@minomarkt/emails/layout/receipt-mail';
 import { ReceiptValues } from '@minomarkt/emails/lib/receipt-values';
 import { always } from '@minomarkt/emails/lib/useful';
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
 
 export const receiptPartRefunded = defineMessage({
     kind: MessageKind.ReceiptPartRefunded,

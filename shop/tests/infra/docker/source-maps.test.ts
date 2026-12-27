@@ -18,7 +18,5 @@ it('gives the token of Sentry only as a secret of one step', () => {
 });
 
 it('stops a build that leaves a source map for visitors', () => {
-    expect(image).toContain(
-        `RUN test -z "$(find .next/static -name '*.map')"`,
-    );
+    expect(image).toContain(`RUN test -z "$(find .next/static -name '*.map')"`);
 });

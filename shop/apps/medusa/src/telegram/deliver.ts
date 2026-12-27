@@ -30,9 +30,10 @@ function sourceOf({ callbackQuery }: ShopContext) {
 type Source = NonNullable<ReturnType<typeof sourceOf>>;
 
 function ephemeralIdOf(source: Source): number | null {
-    return ('ephemeral_message_id' in source &&
-        source.ephemeral_message_id) ||
-        null;
+    return (
+        ('ephemeral_message_id' in source && source.ephemeral_message_id) ||
+        null
+    );
 }
 
 async function isPosted(

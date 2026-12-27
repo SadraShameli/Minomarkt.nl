@@ -56,18 +56,15 @@ describe.each([
         const { done, response } = ask(get, { code: 'good' });
         await done;
         expect(read).toHaveBeenCalledWith(scope, 'proef', 'prod_draft');
-        expect(response.set).toHaveBeenCalledWith(
-            'cache-control',
-            'no-store',
-        );
+        expect(response.set).toHaveBeenCalledWith('cache-control', 'no-store');
     });
 
     it('gives "not found" for a draft with a wrong code', async () => {
         checkPreviewCode.mockReturnValue(null);
         read.mockResolvedValue(null);
-        await expect(
-            ask(get, { code: 'wrong' }).done,
-        ).rejects.toMatchObject({ code: 'shop:not_found' });
+        await expect(ask(get, { code: 'wrong' }).done).rejects.toMatchObject({
+            code: 'shop:not_found',
+        });
         expect(read).toHaveBeenCalledWith(scope, 'proef', null);
     });
 });

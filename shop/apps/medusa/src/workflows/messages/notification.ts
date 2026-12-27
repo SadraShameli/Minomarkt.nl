@@ -15,9 +15,7 @@ const SendingState = {
     Success: 'success',
 } as const satisfies Readonly<Record<string, NotificationDTO['status']>>;
 
-type StoredNotifications = InstanceType<
-    (typeof NotificationModule)['service']
->;
+type StoredNotifications = InstanceType<(typeof NotificationModule)['service']>;
 
 export interface EarlierSending {
     readonly firstTriedAt: Date;

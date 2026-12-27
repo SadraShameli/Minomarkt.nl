@@ -6,10 +6,9 @@ import ConfirmEmailPage from '~/admin/routes/verify/page';
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 
-vi.mock(
-    '~/admin/components/access/use-confirmed-action',
-    () => ({ useConfirmedAction: () => ({ isRunning: false, run }) }),
-);
+vi.mock('~/admin/components/access/use-confirmed-action', () => ({
+    useConfirmedAction: () => ({ isRunning: false, run }),
+}));
 
 function open(address: string) {
     render(

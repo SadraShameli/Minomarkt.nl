@@ -54,7 +54,9 @@ const parts: Record<string, unknown> = {
             filters: { customer_id: string; id: string[] };
         }) => ({
             data: filters.id
-                .filter((id) => id === 'order_mine' && filters.customer_id === ME)
+                .filter(
+                    (id) => id === 'order_mine' && filters.customer_id === ME,
+                )
                 .map((id) => ({ id })),
         }),
     },

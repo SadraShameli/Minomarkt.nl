@@ -94,22 +94,20 @@ export const DISHES: Record<DishKey, ExampleDish> = {
     },
 };
 
-export const PACKAGES: Record<
-    PackageKey,
-    { dish: DishKey; pieces: number }[]
-> = {
-    [PackageKey.P1]: [
-        { dish: DishKey.Grill, pieces: 1 },
-        { dish: DishKey.Toast, pieces: 1 },
-        { dish: DishKey.MintTea, pieces: 2 },
-    ],
-    [PackageKey.P2]: [
-        { dish: DishKey.Soup, pieces: 2 },
-        { dish: DishKey.Beer, pieces: 1 },
-    ],
-    [PackageKey.P3]: [
-        { dish: DishKey.Grill, pieces: 1 },
-        { dish: DishKey.Grill, pieces: 1 },
-        { dish: DishKey.Fries, pieces: 1 },
-    ],
-};
+export const PACKAGES: Record<PackageKey, { dish: DishKey; pieces: number }[]> =
+    {
+        [PackageKey.P1]: [
+            { dish: DishKey.Grill, pieces: 1 },
+            { dish: DishKey.Toast, pieces: 1 },
+            { dish: DishKey.MintTea, pieces: 2 },
+        ],
+        [PackageKey.P2]: [
+            { dish: DishKey.Soup, pieces: 2 },
+            { dish: DishKey.Beer, pieces: 1 },
+        ],
+        [PackageKey.P3]: [
+            { dish: DishKey.Grill, pieces: 1 },
+            { dish: DishKey.Grill, pieces: 1 },
+            { dish: DishKey.Fries, pieces: 1 },
+        ],
+    };

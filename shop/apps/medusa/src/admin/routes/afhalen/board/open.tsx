@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { SeveralOrders } from '~/admin/components/orders/several-orders';
+
 import { ChooseReady, Tick, useSelection } from '../hand-over/selection.tsx';
 import {
     BoardFrame,
@@ -95,10 +96,7 @@ export function Open({ onOpen }: BoardTabProps) {
                     </>
                 )}
             </BoardFrame>
-            <SeveralOrders
-                chosen={selection.chosen}
-                onDone={selection.clear}
-            />
+            <SeveralOrders chosen={selection.chosen} onDone={selection.clear} />
         </div>
     );
 }

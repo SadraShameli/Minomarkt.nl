@@ -1,62 +1,62 @@
-"use client"
+'use client';
 
-import * as React from "react"
-import { DayPicker, type ChevronProps } from "react-day-picker"
-import { nl } from "react-day-picker/locale/nl"
-import { cn } from "~/lib/utils"
+import * as React from 'react';
+import { type ChevronProps, DayPicker } from 'react-day-picker';
+import { nl } from 'react-day-picker/locale/nl';
 
-import { Icon, IconName } from "~/components/icons"
+import { Icon, IconName } from '~/components/icons';
+import { cn } from '~/lib/utils';
 
 const stepLook =
-  "grid size-touch cursor-pointer place-items-center rounded-pill transition-[background-color] hover:bg-primary-100 focus-visible:outline-offset-0 aria-disabled:cursor-default aria-disabled:bg-transparent aria-disabled:text-primary-300"
+    'grid size-touch cursor-pointer place-items-center rounded-pill transition-[background-color] hover:bg-primary-100 focus-visible:outline-offset-0 aria-disabled:cursor-default aria-disabled:bg-transparent aria-disabled:text-primary-300';
 
 function CalendarChevron({ orientation }: ChevronProps) {
-  return (
-    <span
-      className={cn(
-        "[&>svg]:size-size-20",
-        orientation === "left" ? "rotate-90" : "-rotate-90"
-      )}
-    >
-      <Icon name={IconName.Chevron} />
-    </span>
-  )
+    return (
+        <span
+            className={cn(
+                '[&>svg]:size-size-20',
+                orientation === 'left' ? 'rotate-90' : '-rotate-90',
+            )}
+        >
+            <Icon name={IconName.Chevron} />
+        </span>
+    );
 }
 
 function Calendar({
-  className,
-  classNames,
-  components,
-  ...props
+    className,
+    classNames,
+    components,
+    ...props
 }: React.ComponentProps<typeof DayPicker>) {
-  return (
-    <DayPicker
-      data-slot="calendar"
-      locale={nl}
-      className={cn(
-        "w-[min(340px,100vw-40px)] bg-white p-space-16 text-17 leading-none font-medium text-primary-950",
-        className
-      )}
-      classNames={{
-        months: "relative",
-        nav: "absolute inset-x-0 top-0 flex justify-between",
-        button_previous: stepLook,
-        button_next: stepLook,
-        month_caption: "mb-2 grid h-touch place-items-center px-touch",
-        caption_label: "text-20 font-extrabold first-letter:uppercase",
-        month_grid: "w-full table-fixed border-collapse",
-        weekdays: "h-9 text-16",
-        weekday: "p-0 text-center font-bold",
-        day: "group/day p-0 pb-0.5",
-        day_button:
-          "mx-auto grid aspect-square w-[min(44px,100%)] cursor-pointer place-items-center rounded-pill transition-[background-color] group-data-today/day:inset-ring-2 group-data-today/day:inset-ring-primary-500 hover:bg-primary-100 focus-visible:outline-offset-0 disabled:cursor-default disabled:bg-transparent disabled:text-primary-300 group-data-selected/day:bg-primary-950 group-data-selected/day:text-white group-data-selected/day:inset-ring-0",
-        hidden: "invisible",
-        ...classNames,
-      }}
-      components={{ Chevron: CalendarChevron, ...components }}
-      {...props}
-    />
-  )
+    return (
+        <DayPicker
+            data-slot="calendar"
+            locale={nl}
+            className={cn(
+                'w-[min(340px,100vw-40px)] bg-white p-space-16 text-17 leading-none font-medium text-primary-950',
+                className,
+            )}
+            classNames={{
+                months: 'relative',
+                nav: 'absolute inset-x-0 top-0 flex justify-between',
+                button_previous: stepLook,
+                button_next: stepLook,
+                month_caption: 'mb-2 grid h-touch place-items-center px-touch',
+                caption_label: 'text-20 font-extrabold first-letter:uppercase',
+                month_grid: 'w-full table-fixed border-collapse',
+                weekdays: 'h-9 text-16',
+                weekday: 'p-0 text-center font-bold',
+                day: 'group/day p-0 pb-0.5',
+                day_button:
+                    'mx-auto grid aspect-square w-[min(44px,100%)] cursor-pointer place-items-center rounded-pill transition-[background-color] group-data-today/day:inset-ring-2 group-data-today/day:inset-ring-primary-500 hover:bg-primary-100 focus-visible:outline-offset-0 disabled:cursor-default disabled:bg-transparent disabled:text-primary-300 group-data-selected/day:bg-primary-950 group-data-selected/day:text-white group-data-selected/day:inset-ring-0',
+                hidden: 'invisible',
+                ...classNames,
+            }}
+            components={{ Chevron: CalendarChevron, ...components }}
+            {...props}
+        />
+    );
 }
 
-export { Calendar }
+export { Calendar };

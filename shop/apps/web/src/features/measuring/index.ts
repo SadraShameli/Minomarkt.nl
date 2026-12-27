@@ -30,12 +30,7 @@ export {
     measureFlash,
     measureOrderedAgain,
 } from './flash';
-export {
-    cartItems,
-    cartLineItem,
-    cartPackageItem,
-    dishItem,
-} from './items';
+export { cartItems, cartLineItem, cartPackageItem, dishItem } from './items';
 export { LinkClicks } from './link-clicks';
 export { measureOpenedCard, startListsAgain, watchCard } from './list-views';
 export { readOrderMeasuring } from './order-measuring';

@@ -13,6 +13,8 @@
 
     @bottom-right {
         content: 'Pagina ' counter(page) ' van ' counter(pages);
-        font: 9pt system-ui, sans-serif;
+        font:
+            9pt system-ui,
+            sans-serif;
     }
 }

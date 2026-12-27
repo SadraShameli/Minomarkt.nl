@@ -23,16 +23,13 @@ export function preorderOf(
         ? null
         : {
               day,
-              orderUntil: (
-                  orderUntil ?? momentOf(day, MIDNIGHT)
-              ).toISOString(),
+              orderUntil: (orderUntil ?? momentOf(day, MIDNIGHT)).toISOString(),
           };
 }
 
 function isPreorderOpen({ day, orderUntil }: Preorder, now: Date): boolean {
     return (
-        now <= new Date(orderUntil) &&
-        now < momentOf(addDays(day, 1), MIDNIGHT)
+        now <= new Date(orderUntil) && now < momentOf(addDays(day, 1), MIDNIGHT)
     );
 }
 

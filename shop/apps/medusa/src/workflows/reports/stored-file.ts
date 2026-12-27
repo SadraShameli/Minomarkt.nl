@@ -12,10 +12,8 @@ import type { StaffActor } from '~/modules/staff/access/log';
 import { hasRole } from '~/modules/staff/access/require-staff';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
-import {
-    decryptText,
-    encryptText,
-} from '~/modules/system/settings/cipher';
+import { decryptText, encryptText } from '~/modules/system/settings/cipher';
+
 import { actionFor } from './asked-report.ts';
 
 const HOURS_KEPT = 24;

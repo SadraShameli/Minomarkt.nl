@@ -63,17 +63,14 @@ export function DrinksBox({ className, items, title }: DrinksBoxProps) {
                         key={key}
                     >
                         <span className="font-bold text-kit-heading tabular-nums">
-                            {drinks[0] && (
-                                <PriceText price={drinks[0].price} />
-                            )}
+                            {drinks[0] && <PriceText price={drinks[0].price} />}
                         </span>
                         <span className="font-medium text-kit-ink">
                             {drinks.map(({ id, title: name }, place) => (
                                 <Fragment key={id}>
                                     <span className="whitespace-nowrap">
                                         {name}
-                                        {place < drinks.length - 1 &&
-                                            SEPARATOR}
+                                        {place < drinks.length - 1 && SEPARATOR}
                                     </span>{' '}
                                 </Fragment>
                             ))}

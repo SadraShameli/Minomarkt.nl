@@ -1,8 +1,7 @@
-import { expect, it } from 'vitest';
-
 import { linesIn, readLines } from '@minomarkt/infra/final-round/lines';
 import { Machine, readMachines } from '@minomarkt/infra/final-round/machines';
 import { receiveCode } from '@minomarkt/infra/final-round/pc';
+import { expect, it } from 'vitest';
 
 const FINAL_ROUND_PC = 'tester@pc.example.test';
 

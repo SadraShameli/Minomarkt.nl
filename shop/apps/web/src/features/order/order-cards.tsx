@@ -20,8 +20,8 @@ import { KeepLink } from './keep-link';
 import { OrderAmounts } from './order-amounts';
 import {
     OrderButtonItems,
-    usableButtons,
     type UsableButton,
+    usableButtons,
 } from './order-buttons';
 import { OrderDrawing } from './order-drawing';
 import { OrderLines } from './order-lines';
@@ -36,8 +36,7 @@ import { CoolingOffNote } from './pay/order-conditions';
 
 const GAP = 'grid grid-cols-[minmax(0,1fr)] gap-3.5 desktop:gap-6';
 
-const CORNERS =
-    'rounded-[24px] desktop:data-[size=default]:rounded-[32px]';
+const CORNERS = 'rounded-[24px] desktop:data-[size=default]:rounded-[32px]';
 
 const MAP =
     'h-size-300 rounded-none desktop:h-size-300 narrow:h-size-300 large-text:h-size-300';
@@ -55,8 +54,7 @@ const POINTS: readonly OrderExtra[] = [
     OrderExtra.PointsTakenOff,
 ];
 
-const COIN =
-    'size-size-52 drop-shadow-[0_10px_9px] drop-shadow-primary-950/26';
+const COIN = 'size-size-52 drop-shadow-[0_10px_9px] drop-shadow-primary-950/26';
 
 interface OrderCardsProps {
     readonly buttons: readonly UsableButton[];
@@ -212,8 +210,7 @@ export function OrderCards({
 }: OrderCardsProps) {
     const points = extras.filter(({ kind }) => POINTS.includes(kind));
     const others = extras.filter(
-        ({ kind }) =>
-            kind !== OrderExtra.TimeChanged && !POINTS.includes(kind),
+        ({ kind }) => kind !== OrderExtra.TimeChanged && !POINTS.includes(kind),
     );
     return (
         <Panel className={cn(GAP, 'content-start')} tone={PanelTone.Light}>

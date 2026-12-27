@@ -11,6 +11,7 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
+
 import { raiseAlert } from './raise-alert.ts';
 
 const KNOWN_FAULTS: ReadonlySet<string | null> = new Set([

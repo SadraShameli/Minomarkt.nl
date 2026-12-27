@@ -3,8 +3,8 @@ import { Modules } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ShopContext } from '~/telegram/context';
-import { oldButtonScreen } from '~/telegram/screens/old-button';
 import { toText } from '~/telegram/screen-text';
+import { oldButtonScreen } from '~/telegram/screens/old-button';
 
 const listOrders = vi.fn(async (): Promise<{ id: string }[]> => []);
 const listOrderRecords = vi.fn(

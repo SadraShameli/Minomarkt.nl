@@ -1,13 +1,6 @@
 import { defineRouteConfig } from '@medusajs/admin-sdk';
 import { DocumentText } from '@medusajs/icons';
-import {
-    Alert,
-    Button,
-    Container,
-    Heading,
-    Tabs,
-    Text,
-} from '@medusajs/ui';
+import { Alert, Button, Container, Heading, Tabs, Text } from '@medusajs/ui';
 import { PrintingSettings } from '@minomarkt/shared/settings/printing';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +10,7 @@ import { momentText } from '~/admin/lib/moment-text';
 import { FileKind, PRINT_ADDRESSES } from '~/admin/lib/printing/api';
 import { JobFilter, showJobs } from '~/admin/lib/printing/show-jobs';
 import { usePrintBoard } from '~/admin/lib/printing/use-print-board';
+
 import { JobList } from './job-list.tsx';
 import { PrintSettings } from './print-settings.tsx';
 import { ReceiptPreview } from './receipt-preview.tsx';
@@ -34,8 +28,7 @@ export default function PrintingPage() {
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const all = board?.jobs ?? [];
     const jobs = showJobs(all, filter, words);
-    const selected =
-        all.find(({ id }) => id === selectedId) ?? jobs[0] ?? null;
+    const selected = all.find(({ id }) => id === selectedId) ?? jobs[0] ?? null;
     const settings = board?.settings ?? PrintingSettings.parse({});
 
     return (
@@ -97,9 +90,7 @@ export default function PrintingPage() {
                     </Text>
                 </Alert>
             )}
-            {board && (
-                <Stations board={board} now={now} onChanged={refetch} />
-            )}
+            {board && <Stations board={board} now={now} onChanged={refetch} />}
             <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <Container
                     className={`overflow-hidden p-0 ${selectedId === null ? '' : 'max-lg:hidden'}`}

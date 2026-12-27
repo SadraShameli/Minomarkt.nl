@@ -11,10 +11,7 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 
 import { actorOf } from '~/modules/staff/access/log';
-import {
-    ACTION_NAMES,
-    RESULT_NAMES,
-} from '~/modules/staff/access/log-texts';
+import { ACTION_NAMES, RESULT_NAMES } from '~/modules/staff/access/log-texts';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import {
     LogFilters,
@@ -25,6 +22,7 @@ import {
 } from '~/modules/staff/log-overview';
 import type { StaffService } from '~/modules/staff/service';
 import { readShopDetails } from '~/workflows/messages/shop-details';
+
 import { withNotice } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { toScreen, wordsOf } from '../order-list.ts';
@@ -75,8 +73,10 @@ function readFilters(subject: string): LogFilters {
 }
 
 function actionName(action: string): string {
-    return new Map<string, string>(Object.entries(ACTION_NAMES)).get(action) ??
-        action;
+    return (
+        new Map<string, string>(Object.entries(ACTION_NAMES)).get(action) ??
+        action
+    );
 }
 
 function logLines({ action, order, person, result, time }: LogLine): Line[] {
@@ -176,13 +176,11 @@ function readMembers(
     scope: MedusaContainer,
     filters: { readonly id?: string } = {},
 ): Promise<Member[]> {
-    return scope
-        .resolve<StaffService>(STAFF_MODULE)
-        .listStaffMembers(filters, {
-            order: { name: 'ASC' },
-            select: ['id', 'name'],
-            take: null,
-        });
+    return scope.resolve<StaffService>(STAFF_MODULE).listStaffMembers(filters, {
+        order: { name: 'ASC' },
+        select: ['id', 'name'],
+        take: null,
+    });
 }
 
 async function nameFilter(

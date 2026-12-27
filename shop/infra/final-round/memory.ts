@@ -50,15 +50,10 @@ export async function askRoom(): Promise<number> {
 
 export function readRoomOfPc(answer: string): number {
     const kibibytes = /^MemTotal:\s+(\d+) kB$/m.exec(answer)?.[1];
-    return roomIn(
-        Number(kibibytes) * KIBIBYTE,
-        readFreeShare('linux', answer),
-    );
+    return roomIn(Number(kibibytes) * KIBIBYTE, readFreeShare('linux', answer));
 }
 
-export function limitsFor(
-    gigabytes: number,
-): Readonly<Record<string, string>> {
+export function limitsFor(gigabytes: number): Readonly<Record<string, string>> {
     const bytes = gigabytes * GIBIBYTE;
     return {
         BUN_JSC_forceRAMSize: String(Math.floor(bytes / 2)),
@@ -79,9 +74,7 @@ export function readProcesses(list: string): readonly ProcessRow[] {
 }
 
 export async function askProcesses(): Promise<readonly ProcessRow[]> {
-    return readProcesses(
-        await $`ps -axo pid=,ppid=,rss=`.quiet().text(),
-    );
+    return readProcesses(await $`ps -axo pid=,ppid=,rss=`.quiet().text());
 }
 
 export function treeOf(

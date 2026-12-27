@@ -2,12 +2,7 @@
 
 import { RequestForms } from '@minomarkt/shared/shapes/requests';
 import type { FormKind } from '@minomarkt/shared/values/requests';
-import {
-    type SubmitEvent,
-    useActionState,
-    useRef,
-    useState,
-} from 'react';
+import { type SubmitEvent, useActionState, useRef, useState } from 'react';
 import { type FieldErrors, useForm } from 'react-hook-form';
 
 import {
@@ -17,10 +12,7 @@ import {
     showMessage,
 } from '~/components/messages';
 import { TOO_SLOW } from '~/components/problem-text/general';
-import {
-    measureFormError,
-    measureGenerateLead,
-} from '~/features/measuring';
+import { measureFormError, measureGenerateLead } from '~/features/measuring';
 import { answerInTime } from '~/lib/answer-in-time';
 import { holdPress } from '~/lib/press-guard';
 

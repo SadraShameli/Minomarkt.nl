@@ -1,5 +1,5 @@
 import { defineJob } from '../lib/jobs/run-job.ts';
-import { SendResult, sendOutsideCopy } from '../lib/outside-copy.ts';
+import { sendOutsideCopy, SendResult } from '../lib/outside-copy.ts';
 import algolia, { FULL_REBUILD } from '../outside-copies/algolia.ts';
 
 const refreshSearchLists = defineJob({

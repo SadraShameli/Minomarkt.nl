@@ -7,6 +7,7 @@ import { isSameSecret } from '~/lib/same-secret';
 import type { OrderRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
+
 import { readCustomerOf } from '../orders/read-order-points.ts';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
 
@@ -51,9 +52,7 @@ export async function findAskedOrder(
     const maySee =
         record !== null &&
         (hasKey || (await isOwner(scope, customerId, record)));
-    return maySee
-        ? record.order_id
-        : throwProblem(ProblemCode.NotFound, {});
+    return maySee ? record.order_id : throwProblem(ProblemCode.NotFound, {});
 }
 
 export async function viewOfOrder(

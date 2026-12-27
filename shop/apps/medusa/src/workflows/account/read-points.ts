@@ -109,9 +109,7 @@ export async function readPoints(
             ),
         })),
         nextExpiry:
-            next === null
-                ? null
-                : { day: dayOf(next.at), points: next.points },
+            next === null ? null : { day: dayOf(next.at), points: next.points },
         pending,
         total: chosen.length,
     };

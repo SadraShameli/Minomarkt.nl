@@ -29,6 +29,7 @@ import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { PointsCause } from '~/modules/points/service';
+
 import { settleCouponUse } from '../customers/settle-coupon-use.ts';
 import {
     type OrderPointsInput,
@@ -88,10 +89,7 @@ function correctionOfFailure(
     refunds: readonly RefundRow[],
     stored: readonly StoredRow[],
 ): Pick<PlannedBooking, 'correctedVat' | 'rows'> {
-    if (
-        refund.state !== RefundState.Failed ||
-        areSharesRight(lines, refunds)
-    ) {
+    if (refund.state !== RefundState.Failed || areSharesRight(lines, refunds)) {
         return { correctedVat: [], rows: [] };
     }
     const whileItCounted = [

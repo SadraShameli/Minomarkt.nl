@@ -1,9 +1,5 @@
 import { toEuros } from '@minomarkt/money';
-import type {
-    Category,
-    Dish,
-    Menu,
-} from '@minomarkt/shared/shapes/catalogue';
+import type { Category, Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import type { MenuItem, MenuLeaf, MenuSection } from 'schema-dts';
@@ -41,18 +37,16 @@ type Diet =
     | 'https://schema.org/VeganDiet'
     | 'https://schema.org/VegetarianDiet';
 
-const DIETS = new Map<string, Diet>(
-    [
-        ['vegetarisch', 'https://schema.org/VegetarianDiet'],
-        ['vegetarian', 'https://schema.org/VegetarianDiet'],
-        ['veganistisch', 'https://schema.org/VeganDiet'],
-        ['vegan', 'https://schema.org/VeganDiet'],
-        ['halal', 'https://schema.org/HalalDiet'],
-        ['glutenvrij', 'https://schema.org/GlutenFreeDiet'],
-        ['gluten-vrij', 'https://schema.org/GlutenFreeDiet'],
-        ['gluten-free', 'https://schema.org/GlutenFreeDiet'],
-    ],
-);
+const DIETS = new Map<string, Diet>([
+    ['vegetarisch', 'https://schema.org/VegetarianDiet'],
+    ['vegetarian', 'https://schema.org/VegetarianDiet'],
+    ['veganistisch', 'https://schema.org/VeganDiet'],
+    ['vegan', 'https://schema.org/VeganDiet'],
+    ['halal', 'https://schema.org/HalalDiet'],
+    ['glutenvrij', 'https://schema.org/GlutenFreeDiet'],
+    ['gluten-vrij', 'https://schema.org/GlutenFreeDiet'],
+    ['gluten-free', 'https://schema.org/GlutenFreeDiet'],
+]);
 
 function dietsOf({ terms }: Dish): Diet[] {
     const diets = terms.flatMap(({ address, kind }) =>
@@ -105,9 +99,7 @@ export function menuNode(
                     .map((dish) => itemOf(one, dish, site)),
             ),
             hasMenuSection: categories
-                .filter(
-                    (child) => child.parentId === id && isShown(child.id),
-                )
+                .filter((child) => child.parentId === id && isShown(child.id))
                 .map(sectionOf),
             image: photoAddress(photo, site),
             name,
@@ -117,8 +109,7 @@ export function menuNode(
     const sections = shown.flatMap(({ id }) =>
         categories
             .filter(
-                (category) =>
-                    category.id === id && !isShown(category.parentId),
+                (category) => category.id === id && !isShown(category.parentId),
             )
             .map(sectionOf),
     );

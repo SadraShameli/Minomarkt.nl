@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { decodeSheet } from '~/admin/components/catalogue/dish-import';
 import DishListActions from '~/admin/widgets/dish-list-actions';
+
 import { showWithShop } from '../components/coupons/show.tsx';
 
 vi.mock('@medusajs/dashboard/components', () => ({ Combobox: () => null }));
@@ -20,9 +21,7 @@ const row = {
 const wrongRow = {
     ...row,
     changes: [],
-    faults: [
-        { column: 'Btw-tarief', fault: 'unknown_name', value: '12%' },
-    ],
+    faults: [{ column: 'Btw-tarief', fault: 'unknown_name', value: '12%' }],
     number: 3,
     result: 'wrong',
 };
@@ -78,9 +77,7 @@ beforeEach(() => {
 describe('the actions above the list of dishes', () => {
     it('are only for the owner', async () => {
         await show('staff');
-        await waitFor(() =>
-            expect(screen.queryByRole('button')).toBeNull(),
-        );
+        await waitFor(() => expect(screen.queryByRole('button')).toBeNull());
         expect(screen.queryByRole('link', { name: 'export' })).toBeNull();
     });
 
@@ -90,9 +87,7 @@ describe('the actions above the list of dishes', () => {
             await screen.findByRole('button', { name: 'newDish.title' }),
         );
         press('newDish.make');
-        expect(screen.getByRole('alert').textContent).toBe(
-            'newDish.nameFirst',
-        );
+        expect(screen.getByRole('alert').textContent).toBe('newDish.nameFirst');
         fireEvent.change(screen.getByLabelText('fields.title.label'), {
             target: { value: 'Verzonnen taart' },
         });

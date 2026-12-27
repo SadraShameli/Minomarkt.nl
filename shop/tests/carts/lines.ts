@@ -40,10 +40,7 @@ export const lineCarts = exampleCarts([
     {
         number: 3,
         proves: 'VAT per line differs from the VAT of the sum',
-        items: [
-            { dish: DishKey.Fries },
-            { dish: DishKey.Fries },
-        ],
+        items: [{ dish: DishKey.Fries }, { dish: DishKey.Fries }],
         steps: [
             'Fries 1: 333',
             'Fries 2: 333',
@@ -173,10 +170,7 @@ export const lineCarts = exampleCarts([
     {
         number: 9,
         proves: 'Two rates, totals per rate',
-        items: [
-            { dish: DishKey.Soup },
-            { dish: DishKey.Beer },
-        ],
+        items: [{ dish: DishKey.Soup }, { dish: DishKey.Beer }],
         steps: [
             'Soup: 550',
             'Beer: 370',
@@ -273,10 +267,7 @@ export const lineCarts = exampleCarts([
     {
         number: 13,
         proves: 'Dish without a price keeps its place',
-        items: [
-            { dish: DishKey.Gift },
-            { dish: DishKey.Soup },
-        ],
+        items: [{ dish: DishKey.Gift }, { dish: DishKey.Soup }],
         steps: [
             'Gift: 0',
             'Soup: 550',

@@ -1,7 +1,7 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { FlowTag } from '@minomarkt/tests/flows';
 import type { Locator, Page } from '@playwright/test';
 
-import { FlowTag } from '@minomarkt/tests/flows';
 import { dishPage } from '../menu/shop-data.ts';
 import {
     addEarlierOrders,

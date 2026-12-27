@@ -2,10 +2,7 @@ import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    giveBackMails,
-    planMails,
-} from '~/workflows/requests/mails';
+import { giveBackMails, planMails } from '~/workflows/requests/mails';
 
 const { counts, state } = vi.hoisted(() => ({
     counts: new Map<string, number>(),

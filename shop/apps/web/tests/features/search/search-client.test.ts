@@ -44,9 +44,7 @@ function makeClient(list: typeof LIST | null = LIST, token?: string) {
 beforeEach(() => {
     liteClient.mockReset().mockReturnValue({ searchForHits });
     searchForHits.mockReset().mockResolvedValue({ results: [THEIR_ANSWER] });
-    askFallback
-        .mockReset()
-        .mockResolvedValue({ hits: [OWN_HIT], list: LIST });
+    askFallback.mockReset().mockResolvedValue({ hits: [OWN_HIT], list: LIST });
 });
 
 afterEach(() => {

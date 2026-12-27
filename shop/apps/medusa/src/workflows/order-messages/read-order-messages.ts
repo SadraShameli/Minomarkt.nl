@@ -1,5 +1,5 @@
-import { MESSAGES } from '@minomarkt/emails';
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { MESSAGES } from '@minomarkt/emails';
 import {
     MessageKind,
     MessageResult,

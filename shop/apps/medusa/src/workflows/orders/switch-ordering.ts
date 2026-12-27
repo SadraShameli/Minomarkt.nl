@@ -30,11 +30,9 @@ import {
     SettingOutcome,
     type SystemService,
 } from '~/modules/system/service';
-import {
-    type Fields,
-    filledContent,
-} from '~/modules/system/settings/change';
+import { type Fields, filledContent } from '~/modules/system/settings/change';
 import { forgetSettings } from '~/modules/system/settings/read';
+
 import { logAction } from '../access/log-action.ts';
 import { idOfActor } from '../place/change-state.ts';
 import { readPeople } from '../settings/read/owner-settings.ts';
@@ -74,10 +72,7 @@ async function refuseSameSwitch(scope: MedusaContainer): Promise<never> {
 
 const switchOrderingStep = createStep(
     'switch-ordering',
-    async (
-        { actor, channel, reason, wanted }: SwitchInput,
-        { container },
-    ) =>
+    async ({ actor, channel, reason, wanted }: SwitchInput, { container }) =>
         orRefuse(
             container,
             {

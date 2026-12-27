@@ -4,6 +4,7 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
+
 import type { PersonQuestion } from './read/person-data.ts';
 
 export const AskedPerson = z.object({
@@ -32,7 +33,5 @@ export function questionOf({
             : refuseContact();
     }
     const phone = cleanPhone(contact);
-    return phone === null
-        ? refuseContact()
-        : { leaveOut, provenPhone: phone };
+    return phone === null ? refuseContact() : { leaveOut, provenPhone: phone };
 }

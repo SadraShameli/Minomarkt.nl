@@ -85,7 +85,10 @@ describe('a text', () => {
 
 describe('an address', () => {
     it.each([
-        ['/afrekenen/order-received/1234/?key=a', '/afrekenen/order-received/*/'],
+        [
+            '/afrekenen/order-received/1234/?key=a',
+            '/afrekenen/order-received/*/',
+        ],
         ['https://shop.example.test/product/soep/#top', '/product/*/'],
         ['/admin/shop/customers/noor-voorbeeld', '/admin/shop/customers/*'],
         ['/product/[slug]', '/product/[slug]'],

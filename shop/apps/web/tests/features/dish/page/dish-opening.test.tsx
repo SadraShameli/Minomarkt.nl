@@ -1,6 +1,11 @@
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import {
+    sampleChoice,
+    sampleDish,
+    sampleGroup,
+} from '@minomarkt/web/tests/sample-dish';
+import {
     act,
     cleanup,
     fireEvent,
@@ -12,16 +17,11 @@ import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { mostPieces } from '~/features/dish/page/direct-order';
-import {
-    DishOpening,
-    isLongOpening,
-} from '~/features/dish/page/dish-opening';
+import { DishOpening, isLongOpening } from '~/features/dish/page/dish-opening';
 import {
     type OrderActions,
     OrderActionsContext,
 } from '~/features/menu/order-actions';
-
-import { sampleChoice, sampleDish, sampleGroup } from '@minomarkt/web/tests/sample-dish';
 
 const { addDish, visitor } = vi.hoisted(() => ({
     addDish: vi.fn(),
@@ -177,9 +177,7 @@ describe('the opening of a dish', () => {
     });
 
     it('changes the large photo and never leaves it empty', async () => {
-        show(
-            sampleDish('Kapsalon', { photos: [photo('one'), photo('two')] }),
-        );
+        show(sampleDish('Kapsalon', { photos: [photo('one'), photo('two')] }));
         const second = screen.getByRole('button', { name: 'Foto 2' });
         const placeOf = (id: string) =>
             document.querySelector(`[data-photo="${id}"]`);
@@ -221,9 +219,7 @@ describe('the opening of a dish', () => {
         show(sampleDish('a', { availability: DishAvailability.SoldOut }), {
             hasStockAlert: true,
         });
-        expect(
-            screen.getByRole('button', { name: 'Mail mij' }),
-        ).toBeDefined();
+        expect(screen.getByRole('button', { name: 'Mail mij' })).toBeDefined();
     });
 });
 

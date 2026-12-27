@@ -5,10 +5,11 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { connectBot } from '~/telegram/connection';
-import { webhookAddress } from '~/telegram/setup';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
+import { connectBot } from '~/telegram/connection';
+import { webhookAddress } from '~/telegram/setup';
+
 import { SYSTEM_MODULE } from '../index.ts';
 import type { SystemService } from '../service.ts';
 import { readSettings } from '../settings/read.ts';

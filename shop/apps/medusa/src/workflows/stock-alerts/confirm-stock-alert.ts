@@ -15,6 +15,7 @@ import { LinkKind } from '@minomarkt/shared/values/people';
 
 import { throwProblem } from '~/lib/problem';
 import { hashLinkCode } from '~/modules/people/link-code';
+
 import { readMenu } from '../menu/read-menu.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { mailDishOf } from './alert-dish.ts';

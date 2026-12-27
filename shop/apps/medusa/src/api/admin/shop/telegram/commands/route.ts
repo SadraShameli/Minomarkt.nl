@@ -15,7 +15,11 @@ export async function POST(
     { auth_context: auth, scope }: AuthenticatedMedusaRequest,
     response: MedusaResponse<TelegramSetupResult>,
 ): Promise<void> {
-    const person = await requireStaff(scope, auth, StaffAction.TelegramCommands);
+    const person = await requireStaff(
+        scope,
+        auth,
+        StaffAction.TelegramCommands,
+    );
     const { result } = await telegramSetup(scope).run({
         input: { person, work: SetupWork.Commands },
     });

@@ -7,24 +7,15 @@ import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import {
-    actorOf,
-    logView,
-} from '~/modules/staff/access/log';
-import {
-    hasRole,
-    requireStaff,
-} from '~/modules/staff/access/require-staff';
+import { actorOf, logView } from '~/modules/staff/access/log';
+import { hasRole, requireStaff } from '~/modules/staff/access/require-staff';
 import {
     askToHandle,
     handleConfirmed,
     type HandledRequests,
     HandleOneBody,
 } from '~/workflows/requests/handle-request';
-import {
-    readAssignees,
-    readRequest,
-} from '~/workflows/requests/read-requests';
+import { readAssignees, readRequest } from '~/workflows/requests/read-requests';
 import { readBody } from '~/workflows/settings/input';
 
 interface OpenedRequest {

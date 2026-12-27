@@ -11,6 +11,7 @@ import {
 import { isReached } from '~/api/limits/count';
 import { throwProblem } from '~/lib/problem';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
+
 import { PASSWORD_PROVIDER } from './change-email.ts';
 import { requireMember, type StaffAct } from './staff-rules.ts';
 
@@ -33,8 +34,9 @@ export async function sendPasswordLink(
     if (!allowed) {
         throwProblem(ProblemCode.TooManyAttempts, { limit, waitSeconds });
     }
-    const { http } = scope.resolve(ContainerRegistrationKeys.CONFIG_MODULE)
-        .projectConfig;
+    const { http } = scope.resolve(
+        ContainerRegistrationKeys.CONFIG_MODULE,
+    ).projectConfig;
     await generateResetPasswordTokenWorkflow(scope).run({
         input: {
             actorType: STAFF_ACTOR,

@@ -5,14 +5,11 @@ import type {
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { readInvites } from '~/api/admin/invites/read-invites';
 import { throwProblem } from '~/lib/problem';
 import { requireStaff } from '~/modules/staff/access/require-staff';
-import {
-    runStaffChange,
-    StaffWork,
-} from '~/workflows/staff/change-staff';
+import { runStaffChange, StaffWork } from '~/workflows/staff/change-staff';
 import { findInvited } from '~/workflows/staff/medusa-staff';
-import { readInvites } from '~/api/admin/invites/read-invites';
 
 export async function POST(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,

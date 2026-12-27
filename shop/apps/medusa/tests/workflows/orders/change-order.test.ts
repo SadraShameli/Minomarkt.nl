@@ -437,12 +437,13 @@ describe('a change of a paid order', () => {
                 newDishes: [{ choices: [], dishId: 'soup', pieces: 1 }],
             }),
         );
-        expect(plan.lines.map(({ dishCents, pieces }) => [dishCents, pieces]))
-            .toEqual([
-                [1950, 1],
-                [550, 2],
-                [700, 1],
-            ]);
+        expect(
+            plan.lines.map(({ dishCents, pieces }) => [dishCents, pieces]),
+        ).toEqual([
+            [1950, 1],
+            [550, 2],
+            [700, 1],
+        ]);
         expect(plan.preview.differenceCents).toBe(1250);
     });
 });
@@ -551,8 +552,9 @@ describe('a change after a refund', () => {
             }),
             facts: { ...facts, ledgerCents: 1950 },
         });
-        expect(problemOf(() => planChange(order, saleWith(), REMOVE_SOUP)))
-            .toBe('refunded_piece_cannot_be_removed');
+        expect(
+            problemOf(() => planChange(order, saleWith(), REMOVE_SOUP)),
+        ).toBe('refunded_piece_cannot_be_removed');
         const plan = planChange(
             order,
             saleWith(),
@@ -839,9 +841,7 @@ describe('packages', () => {
             made += 1;
             return `key_${made}`;
         });
-        expect(
-            added.map(({ metadata }) => metadata.package),
-        ).toMatchObject([
+        expect(added.map(({ metadata }) => metadata.package)).toMatchObject([
             { key: 'key_1' },
             { key: 'key_1' },
             { key: 'key_2' },
@@ -873,14 +873,16 @@ describe('what is refused', () => {
         const change = changeOf({
             lines: PATH_LINES.map(({ id }) => ({ lineId: id, pieces: 0 })),
         });
-        expect(problemOf(() => planChange(orderFor(), saleWith(), change)))
-            .toBe(ProblemCode.CartEmpty);
+        expect(
+            problemOf(() => planChange(orderFor(), saleWith(), change)),
+        ).toBe(ProblemCode.CartEmpty);
     });
 
     it('does not know a line of another order', () => {
         const change = changeOf({ lines: [{ lineId: 'other', pieces: 1 }] });
-        expect(problemOf(() => planChange(orderFor(), saleWith(), change)))
-            .toBe(ProblemCode.NotFound);
+        expect(
+            problemOf(() => planChange(orderFor(), saleWith(), change)),
+        ).toBe(ProblemCode.NotFound);
     });
 
     it('counts the stock that the order holds itself', () => {
@@ -893,8 +895,9 @@ describe('what is refused', () => {
         expect(
             planChange(orderFor(), facts, wanted(2)).preview.differenceCents,
         ).toBe(550);
-        expect(problemOf(() => planChange(orderFor(), facts, wanted(3))))
-            .toBe(ProblemCode.NotEnoughStock);
+        expect(problemOf(() => planChange(orderFor(), facts, wanted(3)))).toBe(
+            ProblemCode.NotEnoughStock,
+        );
     });
 
     it('lets an order that went below stock keep what it has', () => {
@@ -979,9 +982,9 @@ describe('what Medusa gets', () => {
         expect(
             withRealIds(plan.amounts.lines, ids).map(({ lineId }) => lineId),
         ).toEqual(['line_dish', 'item_stew', 'item_gift']);
-        expect(() =>
-            realIds(['line_dish'], plan.lines, []),
-        ).toThrow('Medusa did not add every new line.');
+        expect(() => realIds(['line_dish'], plan.lines, [])).toThrow(
+            'Medusa did not add every new line.',
+        );
     });
 
     it('keeps one line for all deposits', () => {
@@ -1028,12 +1031,14 @@ describe('a deposit inside the price', () => {
         const added = planChange(
             order,
             withDeposit,
-            changeOf({ newDishes: [{ choices: [], dishId: 'dish', pieces: 1 }] }),
+            changeOf({
+                newDishes: [{ choices: [], dishId: 'dish', pieces: 1 }],
+            }),
         );
         expect(added.amounts.depositCents).toBe(55);
-        expect(
-            added.lines.map((line) => line.depositInPriceCents),
-        ).toEqual([15, 25]);
+        expect(added.lines.map((line) => line.depositInPriceCents)).toEqual([
+            15, 25,
+        ]);
     });
 
     it('is read from the sold lines, not from the setting of today', () => {
@@ -1063,9 +1068,9 @@ describe('a deposit inside the price', () => {
             lines: [lineFor('dish', { pieces: 2 })],
         });
         const more = changeOf({ lines: [{ lineId: 'line_dish', pieces: 3 }] });
-        expect(
-            planChange(order, withDeposit, more).amounts.depositCents,
-        ).toBe(0);
+        expect(planChange(order, withDeposit, more).amounts.depositCents).toBe(
+            0,
+        );
     });
 });
 

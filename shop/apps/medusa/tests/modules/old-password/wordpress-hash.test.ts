@@ -16,10 +16,7 @@ const MADE_BY_PHP = [
         'Wachtwöord ñ é',
         '$wp$2y$04$kPFXnlvKtgsVjCN9b26sneigYFPU6RdZ4yiXAf4c8XIN75cf6Cefi',
     ],
-    [
-        LONG,
-        '$wp$2y$04$fC173sIBrFrJ4BuxUz22o.OHKeVfM8IRLxqREBnaaRjH54b7ez9Gm',
-    ],
+    [LONG, '$wp$2y$04$fC173sIBrFrJ4BuxUz22o.OHKeVfM8IRLxqREBnaaRjH54b7ez9Gm'],
 ] as const;
 
 describe('a password of the old shop', () => {
@@ -28,9 +25,12 @@ describe('a password of the old shop', () => {
         expect(await isWordpressPassword(` ${password}\n`, hash)).toBe(true);
     });
 
-    it.each(MADE_BY_PHP)('%s is wrong with one more sign', async (word, hash) => {
-        expect(await isWordpressPassword(`${word}x`, hash)).toBe(false);
-    });
+    it.each(MADE_BY_PHP)(
+        '%s is wrong with one more sign',
+        async (word, hash) => {
+            expect(await isWordpressPassword(`${word}x`, hash)).toBe(false);
+        },
+    );
 
     it.each([
         ['bcrypt without the kind', MADE_BY_PHP[0][1].slice(3)],

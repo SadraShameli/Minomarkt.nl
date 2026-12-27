@@ -7,6 +7,7 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import { EventAnswer } from '~/workflows/measuring/measured-orders';
 import { forgetVisitorNumber } from '~/workflows/measuring/refuse-measuring';
 import { prepareOrderEvent } from '~/workflows/measuring/send-order-event';
+
 import {
     hoursAgo,
     makeRecord,
@@ -83,9 +84,7 @@ describe('refusing to be measured afterwards', () => {
         expect(before.event).not.toBeNull();
 
         await forgetVisitorNumber(order.scope, NOT_CHOSEN.clientId);
-        await expect(
-            prepareOrderEvent(order.scope, pickup),
-        ).resolves.toEqual({
+        await expect(prepareOrderEvent(order.scope, pickup)).resolves.toEqual({
             event: null,
             result: { answer: EventAnswer.Never },
         });

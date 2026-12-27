@@ -52,14 +52,9 @@ export function SellerDetails({ seller }: { readonly seller: Seller }) {
             <CollapsibleContent>
                 <dl className="grid gap-1.5 pt-1">
                     {rows.map(({ label, value }) => (
-                        <div
-                            className="flex flex-wrap gap-x-2"
-                            key={label}
-                        >
+                        <div className="flex flex-wrap gap-x-2" key={label}>
                             <dt>{label}:</dt>
-                            <dd className="font-bold wrap-anywhere">
-                                {value}
-                            </dd>
+                            <dd className="font-bold wrap-anywhere">{value}</dd>
                         </div>
                     ))}
                 </dl>

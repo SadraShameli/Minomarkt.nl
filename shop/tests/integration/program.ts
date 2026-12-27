@@ -97,10 +97,7 @@ export class Program {
     }
 
     private signal(signal: NodeJS.Signals): void {
-        if (
-            this.isRunning(this.process) &&
-            this.process.pid !== undefined
-        ) {
+        if (this.isRunning(this.process) && this.process.pid !== undefined) {
             process.kill(-this.process.pid, signal);
         }
     }

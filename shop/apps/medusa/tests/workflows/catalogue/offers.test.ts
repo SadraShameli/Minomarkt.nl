@@ -4,10 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { wasPriceOf } from '~/workflows/catalogue/offer-overview';
 import type { OfferList } from '~/workflows/catalogue/offer-rows';
-import {
-    isSameDays,
-    sentenceOfOffer,
-} from '~/workflows/catalogue/offer-rules';
+import { isSameDays, sentenceOfOffer } from '~/workflows/catalogue/offer-rules';
 import {
     withListChange,
     withPriceChanges,
@@ -41,7 +38,12 @@ describe('two offers', () => {
     it.each([
         ['without days', [null, null], [null, null], true],
         ['one after the other', [on('01'), on('03')], [on('03'), null], false],
-        ['one inside the other', [on('01'), on('09')], [on('03'), on('04')], true],
+        [
+            'one inside the other',
+            [on('01'), on('09')],
+            [on('03'), on('04')],
+            true,
+        ],
         ['one without a start', [null, on('03')], [on('02'), null], true],
         ['one that ended before', [null, on('01')], [on('02'), null], false],
     ] as const)('%s', (_name, [a, b], [c, d], expected) => {

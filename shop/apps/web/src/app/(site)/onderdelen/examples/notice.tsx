@@ -49,9 +49,7 @@ function PasswordNotice() {
                     action: (
                         <NoticeForm noValidate onSubmit={refuse}>
                             <Field data-invalid={isRefused}>
-                                <FieldLabel>
-                                    Wachtwoord
-                                </FieldLabel>
+                                <FieldLabel>Wachtwoord</FieldLabel>
                                 <Input
                                     aria-describedby={
                                         isRefused

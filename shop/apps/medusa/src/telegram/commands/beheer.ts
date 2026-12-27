@@ -9,6 +9,7 @@ import { Sign } from '@minomarkt/emails/chat/texts';
 import { Role } from '@minomarkt/shared/values/people';
 
 import { readClosings } from '~/workflows/staff-orders/read/pickup-days';
+
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { toScreen } from '../order-list.ts';
@@ -59,9 +60,7 @@ export function adminScreen(closings: number): Screen {
             {
                 lines: [
                     `${Sign.Calendar} ${closings} ${
-                        closings === 1
-                            ? 'afhaalsluiting'
-                            : 'afhaalsluitingen'
+                        closings === 1 ? 'afhaalsluiting' : 'afhaalsluitingen'
                     } gepland`,
                     [
                         italic(

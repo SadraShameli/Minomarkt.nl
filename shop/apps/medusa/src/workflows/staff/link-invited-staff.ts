@@ -66,22 +66,21 @@ export const linkInvitedStaff = createWorkflow(
     'link-invited-staff',
     (input: WorkflowData<LinkInvitedStaffInput>) => {
         const linked = withStaffLock(() => linkStep(input));
-        when(
-            { linked },
-            ({ linked: { staffId } }) => staffId !== null,
-        ).then(() => {
-            logAction(
-                transform({ input, linked }, (given) => ({
-                    action: StaffAction.StaffChange,
-                    channel: Channel.System,
-                    details: { work: 'accept' },
-                    key: `staff-accept:${given.input.userId}`,
-                    person: { kind: ActorKind.System },
-                    result: ActionResult.Done,
-                    subject: given.linked.staffId,
-                })),
-            );
-        });
+        when({ linked }, ({ linked: { staffId } }) => staffId !== null).then(
+            () => {
+                logAction(
+                    transform({ input, linked }, (given) => ({
+                        action: StaffAction.StaffChange,
+                        channel: Channel.System,
+                        details: { work: 'accept' },
+                        key: `staff-accept:${given.input.userId}`,
+                        person: { kind: ActorKind.System },
+                        result: ActionResult.Done,
+                        subject: given.linked.staffId,
+                    })),
+                );
+            },
+        );
         return new WorkflowResponse(linked);
     },
 );

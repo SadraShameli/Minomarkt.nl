@@ -14,6 +14,7 @@ import {
     variantOf,
 } from '~/workflows/menu/stored-catalogue';
 import { readPeople } from '~/workflows/settings/read/owner-settings';
+
 import {
     type Availability,
     type AvailabilityItem,
@@ -155,10 +156,7 @@ function isOff({ item, row }: FoundItem): boolean {
     return stateOfSwitch(row) !== AvailabilityState.On || item.stock === 0;
 }
 
-function findByWords(
-    items: readonly FoundItem[],
-    words: string,
-): FoundItem[] {
+function findByWords(items: readonly FoundItem[], words: string): FoundItem[] {
     const wanted = plain(words);
     if (wanted === '') {
         return [];
@@ -182,16 +180,14 @@ async function readOffSince(
     if (ids.length === 0) {
         return new Map();
     }
-    const rows = await scope
-        .resolve<StaffService>(STAFF_MODULE)
-        .listActionLogs(
-            {
-                action: StaffAction.AvailabilitySet,
-                result: ActionResult.Done,
-                subject: [...ids],
-            },
-            { order: { time: 'ASC' }, select: ['id', 'subject', 'time'] },
-        );
+    const rows = await scope.resolve<StaffService>(STAFF_MODULE).listActionLogs(
+        {
+            action: StaffAction.AvailabilitySet,
+            result: ActionResult.Done,
+            subject: [...ids],
+        },
+        { order: { time: 'ASC' }, select: ['id', 'subject', 'time'] },
+    );
     return new Map(
         rows.flatMap(({ subject, time }): [string, string][] =>
             subject === null ? [] : [[subject, new Date(time).toISOString()]],
@@ -255,9 +251,7 @@ function itemsByName(stored: StoredSale): FoundItem[] {
 export async function readAllAvailability(
     scope: MedusaContainer,
 ): Promise<AvailabilityItem[]> {
-    const items = itemsByName(
-        await readStoredSale(scope, new Date()),
-    );
+    const items = itemsByName(await readStoredSale(scope, new Date()));
     return [...(await describe(scope, items)).values()];
 }
 

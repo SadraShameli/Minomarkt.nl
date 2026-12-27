@@ -1,5 +1,6 @@
 import { model } from '@medusajs/framework/utils';
 import { Role } from '@minomarkt/shared/values/people';
+
 import { StaffAccount } from './staff-account';
 
 export const StaffMember = model

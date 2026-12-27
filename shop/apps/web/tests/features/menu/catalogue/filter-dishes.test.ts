@@ -78,9 +78,9 @@ describe('filtering', () => {
         expect(
             namesFor({ categories: ['kip-pizza-s'], ingredients: ['kip'] }),
         ).toEqual(['pizza-kip']);
-        expect(namesFor({ allergens: ['melk'], categories: ['pizza'] })).toEqual(
-            ['margherita'],
-        );
+        expect(
+            namesFor({ allergens: ['melk'], categories: ['pizza'] }),
+        ).toEqual(['margherita']);
     });
 
     it('wants both labels together', () => {

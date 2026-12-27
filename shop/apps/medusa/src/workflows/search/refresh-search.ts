@@ -1,8 +1,5 @@
 import type { Logger, MedusaContainer } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -16,6 +13,7 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { z } from 'zod';
 
 import { describeError } from '~/lib/describe-error';
+
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { SearchList, TooFewDocuments } from './fill-list.ts';
 

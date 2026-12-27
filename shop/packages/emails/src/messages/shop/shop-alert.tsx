@@ -1,14 +1,3 @@
-import * as z from 'zod';
-
-import { amountText } from '@minomarkt/shared/amounts';
-import {
-    AlertKind,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
-import { LatePayment, OrderState } from '@minomarkt/shared/values/order';
-import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-
 import type { PresentState, ShopDetails } from '@minomarkt/emails/define';
 import { defineAlertMail } from '@minomarkt/emails/layout/alert-mail';
 import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
@@ -29,6 +18,12 @@ import {
     SMS_FAULT_TEXTS,
 } from '@minomarkt/emails/lib/names';
 import { always, whileOrderIs } from '@minomarkt/emails/lib/useful';
+import { amountText } from '@minomarkt/shared/amounts';
+import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { LatePayment, OrderState } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import * as z from 'zod';
 
 function isStillDue(values: DueValues, present: PresentState): boolean {
     return values.alert === AlertKind.OrderDue
@@ -53,9 +48,7 @@ export const shopOrderDue = defineAlertMail({
             href: inDashboard(DashboardPage.Orders, shop, values.orderId),
             text: 'Bestelling bekijken',
         },
-        facts: [
-            { label: 'Afhaalmoment', value: pickupText(values.pickup) },
-        ],
+        facts: [{ label: 'Afhaalmoment', value: pickupText(values.pickup) }],
     }),
     isStillUseful: isStillDue,
 });
@@ -65,7 +58,10 @@ export const shopRefundFailed = defineAlertMail({
     label: 'Terugbetaling mislukt',
     startsOn: true,
     values: ALERT_VALUES[AlertKind.RefundFailed],
-    content: ({ amountCents, cancelRequested, number, orderId, reason }, shop) => ({
+    content: (
+        { amountCents, cancelRequested, number, orderId, reason },
+        shop,
+    ) => ({
         button: {
             href: inDashboard(DashboardPage.Orders, shop, orderId),
             text: 'Bestelling bekijken en handmatig terugbetalen',
@@ -144,9 +140,7 @@ export const shopPaymentLate = defineAlertMail({
             href: inDashboard(DashboardPage.Orders, shop, orderId),
             text: 'Bestelling bekijken',
         },
-        facts: [
-            { label: 'Bedrag', value: amountText(amountCents) },
-        ],
+        facts: [{ label: 'Bedrag', value: amountText(amountCents) }],
         paragraphs: [
             `Er kwam een betaling binnen voor bestelling #${number} die niet vanzelf past.`,
             late === LatePayment.Full
@@ -233,9 +227,7 @@ export const shopPointsSkipped = defineAlertMail({
             href: inDashboard(DashboardPage.Orders, shop, orderId),
             text: 'Bestelling en puntensaldo controleren',
         },
-        facts: [
-            { label: 'Boeking', value: POINTS_BOOKING_NAMES[booking] },
-        ],
+        facts: [{ label: 'Boeking', value: POINTS_BOOKING_NAMES[booking] }],
         paragraphs: [
             `De punten van bestelling #${number} konden niet worden geboekt. Controleer de bestelling en het puntensaldo.`,
         ],
@@ -287,9 +279,7 @@ export const shopPointsNegative = defineAlertMail({
                 ? [{ label: 'Bestelling', value: `#${orderNumber}` }]
                 : []),
         ],
-        paragraphs: [
-            'Een klant heeft een saldo onder nul.',
-        ],
+        paragraphs: ['Een klant heeft een saldo onder nul.'],
         subject: orderNumber
             ? `Negatief Mino Punten-saldo: bestelling #${orderNumber}`
             : 'Negatief Mino Punten-saldo',
@@ -397,7 +387,11 @@ export const shopPaymentWayOn = defineAlertMail({
     values: ALERT_VALUES[AlertKind.PaymentWayOn],
     content: ({ way }, shop) => ({
         button: {
-            href: inDashboard(DashboardPage.Settings, shop, SettingGroup.Ordering),
+            href: inDashboard(
+                DashboardPage.Settings,
+                shop,
+                SettingGroup.Ordering,
+            ),
             text: 'Betaalmethoden bekijken',
         },
         paragraphs: [
@@ -421,7 +415,11 @@ export const shopTelegram = defineAlertMail({
     content: (values, shop) => ({
         ...telegramText(values),
         button: {
-            href: inDashboard(DashboardPage.Settings, shop, SettingGroup.Telegram),
+            href: inDashboard(
+                DashboardPage.Settings,
+                shop,
+                SettingGroup.Telegram,
+            ),
             text: 'Instellingen openen',
         },
     }),
@@ -430,11 +428,7 @@ export const shopTelegram = defineAlertMail({
 
 function setupPage(values: SetupValues, shop: ShopDetails): string {
     if (values.alert === AlertKind.OrderingStillOff) {
-        return inDashboard(
-            DashboardPage.Settings,
-            shop,
-            SettingGroup.Ordering,
-        );
+        return inDashboard(DashboardPage.Settings, shop, SettingGroup.Ordering);
     }
     return values.alert === AlertKind.KeysUnreadable
         ? inDashboard(

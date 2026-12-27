@@ -167,10 +167,7 @@ function adviceFor(word: string, active: readonly string[]): string {
         : 'Probeer een ander woord of wis de filters.';
 }
 
-export function packagesView(
-    menu: Menu,
-    asked: AskedParameters,
-): PackagesView {
+export function packagesView(menu: Menu, asked: AskedParameters): PackagesView {
     const values = load({ ...asked });
     const word = cleanWord(values.word);
     const dishes = new Map(menu.dishes.map((dish) => [dish.id, dish]));

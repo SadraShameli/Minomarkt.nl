@@ -1,5 +1,6 @@
 import { model } from '@medusajs/framework/utils';
 import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
+
 import { Choice } from './choice.ts';
 import { DishChoiceGroup } from './dish-choice-group.ts';
 

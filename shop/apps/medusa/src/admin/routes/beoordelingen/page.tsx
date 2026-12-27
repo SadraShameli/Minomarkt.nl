@@ -6,12 +6,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
-import { LiveKind } from '~/lib/live-change';
 import { Fault, Line } from '~/admin/components/customers/block';
 import { Pages } from '~/admin/components/customers/pages';
 import { OldContent } from '~/admin/components/old-content';
 import { LIVE_QUERY } from '~/admin/lib/fresh';
 import { useLive } from '~/admin/lib/live';
+import { LiveKind } from '~/lib/live-change';
+
 import { readReviews, REVIEWS_KEY } from './parts/read.ts';
 import { Review } from './parts/review.tsx';
 
@@ -25,7 +26,10 @@ const TABS = [
 ] as const;
 
 interface FilterProps {
-    readonly choices: readonly { readonly text: string; readonly value: string }[];
+    readonly choices: readonly {
+        readonly text: string;
+        readonly value: string;
+    }[];
     readonly label: string;
     readonly onChoose: (value: string | null) => void;
     readonly value: string | null;
@@ -65,10 +69,7 @@ export default function ReviewsPage() {
     const page = Math.max(1, Math.trunc(Number(question.get('page')) || 1));
     const query = useQuery({
         queryFn: ({ client: known, queryKey }) =>
-            readReviews(
-                question,
-                known.getQueryData(queryKey) !== undefined,
-            ),
+            readReviews(question, known.getQueryData(queryKey) !== undefined),
         queryKey: [...REVIEWS_KEY, question.toString()],
         ...LIVE_QUERY,
     });

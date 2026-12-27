@@ -3,10 +3,7 @@ import { JobState, PaperLayout } from '@minomarkt/shared/values/order';
 import { subMinutes } from 'date-fns';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    type Job,
-    JOB_MESSAGES,
-} from '~/modules/printing/job-machine';
+import { type Job, JOB_MESSAGES } from '~/modules/printing/job-machine';
 import type { JobChange } from '~/modules/printing/service';
 import { claimNextJob } from '~/workflows/printing/connector/claim';
 
@@ -60,9 +57,9 @@ async function claimWith(
             updated_at: subMinutes(new Date(), minutes),
         },
     ]);
-    await expect(
-        claimNextJob({} as MedusaContainer, STATION),
-    ).rejects.toThrow('No waiting receipt can be read.');
+    await expect(claimNextJob({} as MedusaContainer, STATION)).rejects.toThrow(
+        'No waiting receipt can be read.',
+    );
     const [call] = printing.changeJob.mock.calls as [string, JobChange][];
     return call?.[1].step ?? null;
 }

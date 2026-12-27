@@ -20,6 +20,7 @@ import { z } from 'zod';
 import { withCatalogueLock } from '~/lib/locks';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
+
 import { logAction } from '../access/log-action.ts';
 import { dishesWithGroups } from './affected-dishes.ts';
 import { refuseField } from './product-fields.ts';
@@ -29,11 +30,7 @@ import {
     type StoredTerm,
 } from './read/read-terms.ts';
 import { TermInput } from './schemas.ts';
-import {
-    asStaff,
-    type CatalogueAct,
-    CatalogueWork,
-} from './staff-work.ts';
+import { asStaff, type CatalogueAct, CatalogueWork } from './staff-work.ts';
 import { requireSameState } from './state-of.ts';
 import { tellDishesChanged } from './tell-dishes.ts';
 
@@ -134,12 +131,7 @@ const writeTerm = createStep(
     async ({ target, wanted }: SaveTermInput, { container }) => {
         const dishes = container.resolve<DishService>(DISH_MODULE);
         if (target.termId === null) {
-            await requireFreeAddress(
-                dishes,
-                target.kind,
-                wanted.address,
-                null,
-            );
+            await requireFreeAddress(dishes, target.kind, wanted.address, null);
             const made = await makeTerm(dishes, target.kind, wanted);
             return new StepResponse<WrittenTerm, UndoTerm>(made, {
                 before: null,

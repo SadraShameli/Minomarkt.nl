@@ -11,8 +11,8 @@ import * as z from 'zod';
 
 import { ORDERS_MODULE } from '../orders/index.ts';
 import type { OrdersService } from '../orders/service.ts';
-import { writeLog } from './access/log.ts';
 import { LoggedAction } from './access/log-details.ts';
+import { writeLog } from './access/log.ts';
 import type { StaffReader } from './overview.ts';
 
 const START_OF_DAY = '00:00';
@@ -23,7 +23,10 @@ export const LogFilters = z
         action: z.enum(LoggedAction),
         channel: z.enum(Channel),
         from: Day,
-        order: z.string().trim().regex(/^#?\d{1,12}$/),
+        order: z
+            .string()
+            .trim()
+            .regex(/^#?\d{1,12}$/),
         person: Id,
         result: z.enum(ActionResult),
         until: Day,

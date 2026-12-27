@@ -7,8 +7,8 @@ import {
     stateLabel,
     stepToTake,
 } from '~/features/account/orders/order-summary';
-import { OrderRow } from '~/features/order/order-state';
 import { ORDER_EXAMPLES } from '~/features/order/order-examples';
+import { OrderRow } from '~/features/order/order-state';
 
 const around = {
     isSignedIn: true,

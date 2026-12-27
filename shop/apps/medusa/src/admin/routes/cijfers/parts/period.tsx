@@ -1,14 +1,14 @@
 import { useTranslation } from 'react-i18next';
 
-import { PeriodChoice } from '~/workflows/reports/read/period';
 import { Downloads } from '~/admin/components/reports/downloads';
 import { Choice } from '~/admin/components/reports/fields';
 import {
-    ownPeriodOf,
     OwnPeriodFields,
+    ownPeriodOf,
 } from '~/admin/components/reports/own-period';
 import { Report } from '~/admin/components/reports/report';
 import { useQuestion } from '~/admin/components/reports/use-question';
+import { PeriodChoice } from '~/workflows/reports/read/period';
 
 const CHOICES = [
     PeriodChoice.Days7,
@@ -25,8 +25,7 @@ export function ChosenPeriod() {
         PeriodChoice.Days7;
     const own = ownPeriodOf(question);
     const isComplete = choice !== PeriodChoice.Own || own !== null;
-    const query =
-        choice === PeriodChoice.Own ? { choice, ...own } : { choice };
+    const query = choice === PeriodChoice.Own ? { choice, ...own } : { choice };
     return (
         <>
             <div className="flex flex-wrap items-end justify-between gap-3">

@@ -1,13 +1,9 @@
-import {
-    AlertKind,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
-
 import { defineAlertMail } from '@minomarkt/emails/layout/alert-mail';
 import { onSite } from '@minomarkt/emails/lib/addresses';
 import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
 import { momentText } from '@minomarkt/emails/lib/dutch';
 import { untilExpired } from '@minomarkt/emails/lib/useful';
+import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 
 export const shopMailboxConfirm = defineAlertMail({
     kind: MessageKind.ShopMailboxConfirm,

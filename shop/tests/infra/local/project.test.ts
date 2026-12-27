@@ -1,6 +1,5 @@
-import { describe, expect, it } from 'vitest';
-
 import { type Network, subnetFor } from '@minomarkt/infra/local/project';
+import { describe, expect, it } from 'vitest';
 
 const PROJECT = 'shop-verzonnen';
 const SMALL = /^10\.213\.\d{1,3}\.\d{1,3}\/28$/;

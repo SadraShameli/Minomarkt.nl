@@ -16,6 +16,7 @@ import {
 
 import { throwProblem } from '~/lib/problem';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
+
 import { runStaffChange, StaffWork } from './change-staff.ts';
 import type { NewStaff } from './staff-input.ts';
 import { staffOf } from './staff-rules.ts';

@@ -1,10 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import {
-    endThisSession,
-    isEnded,
-} from '~/modules/people/access/ended-session';
+import { endThisSession, isEnded } from '~/modules/people/access/ended-session';
 
 const NOW = new Date('2027-01-09T12:00:00Z');
 const kept = new Map<string, unknown>();

@@ -18,10 +18,7 @@ interface ShownPackage {
     readonly shownPackage: Package;
 }
 
-function stateOf(
-    { available }: Package,
-    dishes: readonly Dish[],
-): OfferState {
+function stateOf({ available }: Package, dishes: readonly Dish[]): OfferState {
     if (!available) {
         return OfferState.OutOfStock;
     }

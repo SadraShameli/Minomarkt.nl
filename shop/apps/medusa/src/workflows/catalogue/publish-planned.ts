@@ -12,6 +12,7 @@ import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
+
 import { raiseAlertAlone } from '../messages/raise-alert.ts';
 import { sentenceOf } from './product-guard.ts';
 import { readLastVersionId } from './read-version.ts';
@@ -40,10 +41,7 @@ type PublishResult = (typeof PublishResult)[keyof typeof PublishResult];
 
 export type PublishedPlanned = Readonly<Record<PublishResult, number>>;
 
-async function readDue(
-    scope: MedusaContainer,
-    now: Date,
-): Promise<Subject[]> {
+async function readDue(scope: MedusaContainer, now: Date): Promise<Subject[]> {
     const due = { publish_at: { $lte: now } };
     const [dishes, packages] = await Promise.all([
         scope

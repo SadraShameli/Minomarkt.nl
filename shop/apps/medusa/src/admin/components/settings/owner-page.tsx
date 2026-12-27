@@ -26,6 +26,8 @@ function Refused({ address }: Pick<OwnerPageProps, 'address'>) {
 
 export function OwnerPage({ address, children }: OwnerPageProps) {
     return (
-        <OwnerOnly instead={<Refused address={address} />}>{children}</OwnerOnly>
+        <OwnerOnly instead={<Refused address={address} />}>
+            {children}
+        </OwnerOnly>
     );
 }

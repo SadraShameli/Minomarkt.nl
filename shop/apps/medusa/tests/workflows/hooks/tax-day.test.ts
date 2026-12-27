@@ -7,10 +7,7 @@ import { LEDGER_MODULE } from '~/modules/ledger/index';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import { VatContext } from '~/modules/vat/service';
-import {
-    readVatOfCart,
-    readVatOfOrder,
-} from '~/workflows/hooks/tax-day';
+import { readVatOfCart, readVatOfOrder } from '~/workflows/hooks/tax-day';
 
 const { ordering } = vi.hoisted(() => ({ ordering: { vatDay: '' } }));
 
@@ -35,8 +32,7 @@ function makeScope({
     const parts: Record<string, unknown> = {
         [ContainerRegistrationKeys.QUERY]: {
             graph: async ({ entity }: { entity: string }) => ({
-                data:
-                    entity === 'cart' ? [{ metadata }] : [{ id: 'prod_dep' }],
+                data: entity === 'cart' ? [{ metadata }] : [{ id: 'prod_dep' }],
             }),
         },
         [LEDGER_MODULE]: {

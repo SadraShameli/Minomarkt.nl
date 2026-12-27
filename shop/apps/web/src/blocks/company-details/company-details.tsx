@@ -1,9 +1,6 @@
 import * as z from 'zod';
 
-import {
-    ContactDetails,
-    ContactPart,
-} from '~/components/page/contact-details';
+import { ContactDetails, ContactPart } from '~/components/page/contact-details';
 import { readSettings } from '~/server/shop';
 import { actionsOf } from '~/views/parts/actions';
 import { LinkValue, Words } from '~/views/parts/block-values';

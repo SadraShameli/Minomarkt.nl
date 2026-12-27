@@ -1,5 +1,3 @@
-import { parseISO } from 'date-fns';
-
 import { amountText } from '@minomarkt/shared/amounts';
 import { timeOf } from '@minomarkt/shared/dates';
 import {
@@ -8,6 +6,7 @@ import {
     type ProblemValues,
     type ShopProblem,
 } from '@minomarkt/shared/problems';
+import { parseISO } from 'date-fns';
 
 import { shortMomentText } from '../chat/texts.ts';
 import { ORDER_STATE_NAMES } from './names.ts';
@@ -72,8 +71,7 @@ export const PROBLEM_TEXTS: ProblemTexts = {
     [ProblemCode.ConfirmationExpired]: () =>
         'Deze bevestiging is verlopen. Er is niets veranderd.',
     [ProblemCode.AlreadyDone]: (now) => `Dit was al gedaan.${whoAndWhen(now)}`,
-    [ProblemCode.NotPossibleNow]: (now) =>
-        `Dit kan nu niet.${whoAndWhen(now)}`,
+    [ProblemCode.NotPossibleNow]: (now) => `Dit kan nu niet.${whoAndWhen(now)}`,
     [ProblemCode.ChangedMeanwhile]: ({ start, ...now }) =>
         start === null
             ? `Dit is intussen veranderd.${whoAndWhen(now)}`
@@ -116,6 +114,8 @@ export const PROBLEM_TEXTS: ProblemTexts = {
 };
 
 export function problemText({ code, values }: ShopProblem): string {
-    const write = PROBLEM_TEXTS[code] as (known: ShopProblem['values']) => string;
+    const write = PROBLEM_TEXTS[code] as (
+        known: ShopProblem['values'],
+    ) => string;
     return write(values);
 }

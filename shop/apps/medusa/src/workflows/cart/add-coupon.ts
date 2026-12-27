@@ -9,6 +9,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { AddCouponInput } from '@minomarkt/shared/shapes/cart';
 
 import { throwProblem } from '~/lib/problem';
+
 import { codesOf } from './apply-amounts.ts';
 import { isOnCart, readRememberedCode } from './apply-remembered.ts';
 import { changeCartOnce, changeOf, REFRESH } from './change-cart.ts';
@@ -39,10 +40,7 @@ const planAddedCoupon = createStep(
         }
         const standsAlone = lonely !== null;
         const staying = standsAlone ? [] : present;
-        const checked = await checkCoupons(container, cart, [
-            ...staying,
-            code,
-        ]);
+        const checked = await checkCoupons(container, cart, [...staying, code]);
         const added = checked.find((coupon) => coupon.code === code);
         if (added?.problem && (standsAlone || !staysOnCart(added))) {
             throwProblem(added.problem.code, added.problem.values);

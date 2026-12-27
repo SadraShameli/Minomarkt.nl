@@ -1,11 +1,10 @@
+import { generateFileData } from '@minomarkt/web/node_modules/payload/dist/uploads/generateFileData.js';
 import type { PayloadRequest } from 'payload';
 import sharp from 'sharp';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 
 import { media } from '~/content/collections/media';
 import { refuseInDutch } from '~/content/hooks/refuse-file';
-
-import { generateFileData } from '@minomarkt/web/node_modules/payload/dist/uploads/generateFileData.js';
 
 const { folder } = await vi.hoisted(async () => {
     const { mkdtempSync } = await import('node:fs');

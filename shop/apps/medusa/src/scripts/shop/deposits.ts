@@ -1,10 +1,8 @@
 import { ReportBlockKind } from '@minomarkt/shared/shapes/report';
 import { z } from 'zod';
 
-import {
-    DISH_COLUMNS,
-    readDeposits,
-} from '~/workflows/reports/read/deposits';
+import { DISH_COLUMNS, readDeposits } from '~/workflows/reports/read/deposits';
+
 import {
     defineCommand,
     defineWork,

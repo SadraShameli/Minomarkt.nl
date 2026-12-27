@@ -22,8 +22,7 @@ export async function readVisitorLists(): Promise<VisitorLists | null> {
         readOwnAllergens(),
     ]);
     const hasEnded = [saved, own].some(
-        (answer) =>
-            isProblem(answer) && answer.code === ProblemCode.NotAllowed,
+        (answer) => isProblem(answer) && answer.code === ProblemCode.NotAllowed,
     );
     return hasEnded
         ? null

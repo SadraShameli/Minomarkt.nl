@@ -16,6 +16,7 @@ import {
 } from '~/workflows/staff-orders/confirm-cancel';
 import type { Asker } from '~/workflows/staff-orders/confirmation';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
+
 import { TRY_CANCEL_AGAIN } from '../card.ts';
 import { questionScreen, resultScreen } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
@@ -98,11 +99,7 @@ async function carryOut(
     );
     return resultScreen(
         cancelText(order),
-        toScreen(
-            ScreenCode.Order,
-            `Bestelling #${order.number}`,
-            order.number,
-        ),
+        toScreen(ScreenCode.Order, `Bestelling #${order.number}`, order.number),
     );
 }
 

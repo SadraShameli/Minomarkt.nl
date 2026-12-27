@@ -1,23 +1,28 @@
 import {
+    defineMessage,
+    MessageGroup,
+    type ShopDetails,
+} from '@minomarkt/emails/define';
+import { CustomerOrderMail } from '@minomarkt/emails/layout/order-mail';
+import { pickupTextWithoutYear } from '@minomarkt/emails/lib/dutch';
+import { withShopName } from '@minomarkt/emails/lib/subject';
+import { whileOrderIs } from '@minomarkt/emails/lib/useful';
+import { type CustomerOrder, OrderValues } from '@minomarkt/emails/lib/values';
+import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import { LatePayment } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 
-import { defineMessage, MessageGroup, type ShopDetails } from '@minomarkt/emails/define';
-import { CustomerOrderMail } from '@minomarkt/emails/layout/order-mail';
-import { pickupTextWithoutYear } from '@minomarkt/emails/lib/dutch';
-import { withShopName } from '@minomarkt/emails/lib/subject';
-import { whileOrderIs } from '@minomarkt/emails/lib/useful';
-import { type CustomerOrder, OrderValues } from '@minomarkt/emails/lib/values';
-
 function subjectOf({ late, number, pickup }: CustomerOrder): string {
     if (late === LatePayment.Over) {
         return `Bestelling #${number} betaald, bel ons voor een nieuw afhaalmoment`;
     }
 
-    const moment = pickup ? pickupTextWithoutYear(pickup) : 'Nog niet ingepland';
+    const moment = pickup
+        ? pickupTextWithoutYear(pickup)
+        : 'Nog niet ingepland';
     return `Bestelling #${number} ontvangen, klaar op ${moment}`;
 }
 

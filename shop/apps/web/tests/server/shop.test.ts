@@ -19,13 +19,13 @@ import {
     findAddress,
     makeCart,
     orderAgain,
+    OwnDataKind,
     placeOrder,
     readCart,
     readCustomerOfSession,
     readDish,
     readMenu,
     readOrder,
-    OwnDataKind,
     readPrivacyFile,
     readReceipt,
     readStatus,
@@ -37,23 +37,16 @@ import {
     signInWithPassword,
 } from '~/server/shop';
 
-const {
-    earlier,
-    incoming,
-    keepAs,
-    KEY,
-    readHeaders,
-    readSession,
-    SITE_KEY,
-} = vi.hoisted(() => ({
-    earlier: [] as unknown[],
-    incoming: new Map<string, string>(),
-    keepAs: vi.fn(),
-    KEY: 'pk_invented',
-    readHeaders: vi.fn(),
-    readSession: vi.fn(),
-    SITE_KEY: 'invented-key-of-this-test-only-1',
-}));
+const { earlier, incoming, keepAs, KEY, readHeaders, readSession, SITE_KEY } =
+    vi.hoisted(() => ({
+        earlier: [] as unknown[],
+        incoming: new Map<string, string>(),
+        keepAs: vi.fn(),
+        KEY: 'pk_invented',
+        readHeaders: vi.fn(),
+        readSession: vi.fn(),
+        SITE_KEY: 'invented-key-of-this-test-only-1',
+    }));
 
 vi.mock('~/environment', () => ({
     environment: {
@@ -324,9 +317,7 @@ describe('what belongs to one visitor', () => {
     });
 
     it('asks the status with a pass afresh', async () => {
-        ask.mockResolvedValue(
-            Response.json({ ...STATUS, orderingOn: true }),
-        );
+        ask.mockResolvedValue(Response.json({ ...STATUS, orderingOn: true }));
         await expect(readStatus('pass')).resolves.toMatchObject({
             orderingOn: true,
         });
@@ -362,9 +353,7 @@ describe('an address', () => {
 
     it('holds the key of an order, and the body that of the action', async () => {
         await cancelOrder({ key: SECRET, number: '1001' }, ACTION);
-        expect(lastAddress()).toBe(
-            `${PLACE}/orders/1001/cancel?key=${SECRET}`,
-        );
+        expect(lastAddress()).toBe(`${PLACE}/orders/1001/cancel?key=${SECRET}`);
         expect(lastBody()).toEqual(ACTION);
     });
 

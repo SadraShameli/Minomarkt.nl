@@ -1,6 +1,11 @@
-import { CategoryGroups, Facts, Legend } from '~/features/menu-designs/kit/items/index';
+import {
+    CategoryGroups,
+    Facts,
+    Legend,
+} from '~/features/menu-designs/kit/items/index';
 import { FillingPhoto } from '~/features/menu-designs/kit/photos';
 import { KnownGroup } from '~/features/menu-designs/menu/fact';
+
 import { CremeBody, CremeColumn, CremeSheet } from './creme-sheet';
 import type { ScreenProps } from './placement';
 import { rowsOfKind, spreadKinds } from './spread-kinds';

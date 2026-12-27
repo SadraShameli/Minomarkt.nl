@@ -1,3 +1,4 @@
+import { inventTerm } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import type {
     Choice,
     ChoiceAnswers,
@@ -13,7 +14,6 @@ import {
     answersFromOrder,
     startAnswers,
 } from '~/admin/components/orders/order-form/draft';
-import { inventTerm } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (key: string) => key }),
@@ -116,9 +116,10 @@ describe('the choices of a dish', () => {
     it('keeps a choice that is off closed and names an allergen', () => {
         render(<Form onAnswers={vi.fn()} />);
         fireEvent.click(screen.getByRole('radio', { name: 'Dik' }));
-        expect(
-            screen.getByRole('checkbox', { name: 'Op' }),
-        ).toHaveProperty('disabled', true);
+        expect(screen.getByRole('checkbox', { name: 'Op' })).toHaveProperty(
+            'disabled',
+            true,
+        );
         fireEvent.click(screen.getByRole('checkbox', { name: 'Knoflook' }));
         expect(screen.getByRole('alert').textContent).toBe(
             'Let op: Pizza Voorbeeld bevat Melk.',

@@ -4,10 +4,7 @@ import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
 } from '@medusajs/framework/http';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { z } from 'zod';
 
 import { describeError } from '~/lib/describe-error';
@@ -35,9 +32,7 @@ export async function GET(
     function pass(notice: unknown): void {
         const finished = Finished.safeParse(notice);
         if (finished.success) {
-            response.write(
-                `data: ${JSON.stringify(finished.data.result)}\n\n`,
-            );
+            response.write(`data: ${JSON.stringify(finished.data.result)}\n\n`);
         }
     }
 
@@ -77,7 +72,7 @@ export async function GET(
     }
     response.writeHead(200, {
         'Cache-Control': 'no-store, no-transform',
-        'Connection': 'keep-alive',
+        Connection: 'keep-alive',
         'Content-Type': 'text/event-stream',
         'X-Accel-Buffering': 'no',
     });

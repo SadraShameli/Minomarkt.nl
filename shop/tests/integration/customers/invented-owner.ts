@@ -1,13 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { Role } from '@minomarkt/shared/values/people';
-
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { Role } from '@minomarkt/shared/values/people';
 
 export async function makeStaff(
     scope: MedusaContainer,

@@ -1,9 +1,9 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     KeyedService,
     KeyFault,
     type SmsFault,
 } from '@minomarkt/emails/lib/alerts';
-import type { MedusaContainer } from '@medusajs/framework/types';
 import { dayOf } from '@minomarkt/shared/dates';
 import {
     AlertKind,
@@ -13,7 +13,8 @@ import {
 import { SendFaultName } from '~/lib/sending';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
-import { type MessageRow, messageOf } from './message-row.ts';
+
+import { messageOf, type MessageRow } from './message-row.ts';
 import { type Subject, subjectOf, SubjectType } from './person-message.ts';
 import {
     type AlertInput,
@@ -34,10 +35,7 @@ const KEY_FAULTS: ReadonlyMap<SendFaultName, KeyFault> = new Map([
     [SendFaultName.NoCredit, KeyFault.NoCredit],
 ]);
 
-async function raise(
-    scope: MedusaContainer,
-    input: AlertInput,
-): Promise<void> {
+async function raise(scope: MedusaContainer, input: AlertInput): Promise<void> {
     await raiseAlertAlone(scope).run({ input });
 }
 

@@ -37,8 +37,7 @@ const BUSY: ShopProblem = { code: ProblemCode.Busy, values: {} };
 const NO_ANSWER: OrderAnswer = { kept: undefined, problem: BUSY };
 const DISH = { id: 'dish_1', name: 'Kapsalon' };
 
-const submit =
-    vi.fn<(sent: typeof SENT) => Promise<OrderAnswer | null>>();
+const submit = vi.fn<(sent: typeof SENT) => Promise<OrderAnswer | null>>();
 
 beforeEach(() => {
     vi.useFakeTimers();

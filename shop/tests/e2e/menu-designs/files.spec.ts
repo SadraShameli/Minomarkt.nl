@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 
+import { FlowTag } from '@minomarkt/tests/flows';
 import type { Download, Page } from '@playwright/test';
 
-import { FlowTag } from '@minomarkt/tests/flows';
 import { expect, test } from '../fixtures/shop.ts';
 import { ONE_PROJECT } from '../menu/shop-data.ts';
 import { BoardSteps, DESIGN, fileName, ready } from './board-steps.ts';
@@ -229,9 +229,7 @@ test.describe('from the render service', () => {
     test('3.3 two pages are one PDF of the right paper', async ({ page }) => {
         const board = new BoardSteps(page);
         const { address } = DESIGN.Table;
-        await board.open(
-            `?selection=${address}:grill,${address}:kapsalon`,
-        );
+        await board.open(`?selection=${address}:grill,${address}:kapsalon`);
         const download = await saved(
             page,
             () => board.downloadButton("Download 2 pagina's").click(),

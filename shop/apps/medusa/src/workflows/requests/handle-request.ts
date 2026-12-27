@@ -36,14 +36,11 @@ import {
     askConfirmation,
     useConfirmation,
 } from '~/modules/staff/access/confirm';
-import {
-    actorOf,
-    writeLog,
-    writeRefused,
-} from '~/modules/staff/access/log';
+import { actorOf, writeLog, writeRefused } from '~/modules/staff/access/log';
 import { findMember } from '~/modules/staff/access/staff-person';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
+
 import { logAction } from '../access/log-action.ts';
 import { cancelSignups, eraseSignups } from '../newsletter/end-signups.ts';
 import { startSignup } from '../newsletter/signup.ts';
@@ -229,11 +226,7 @@ const changeRequestStep = createStep(
         return requests.underLock(
             SmallLock.request(requestId),
             async (context) => {
-                const request = await findChangeable(
-                    container,
-                    input,
-                    context,
-                );
+                const request = await findChangeable(container, input, context);
                 const now = new Date();
                 const revision = request.revision + 1;
                 await requests.updateFormRequests(
@@ -320,7 +313,14 @@ const deleteRequestStep = createStep(
 );
 
 function lineOf(
-    { action, assignTo, channel, person, requestId, revision }: HandleRequestInput,
+    {
+        action,
+        assignTo,
+        channel,
+        person,
+        requestId,
+        revision,
+    }: HandleRequestInput,
     { form }: HandledRequest,
 ) {
     return {
@@ -454,7 +454,9 @@ async function questionLine(
 ): Promise<string> {
     if (isMany) {
         const count =
-            requests.length === 1 ? '1 aanvraag' : `${requests.length} aanvragen`;
+            requests.length === 1
+                ? '1 aanvraag'
+                : `${requests.length} aanvragen`;
         return action === RequestAction.Delete
             ? `${count} definitief verwijderen. Je kunt dit daarna niet herstellen.`
             : `${count}: ${ACTION_LABELS[action]}`;

@@ -33,8 +33,8 @@ import {
     pathAmounts,
     refundOf,
 } from './orders.ts';
-import { makeRandom, times } from './random.ts';
 import { checkRandomOrder } from './random-orders.ts';
+import { makeRandom, times } from './random.ts';
 
 function change(
     lines: readonly ChangedLine[],
@@ -362,10 +362,7 @@ describe('a change after a refund', () => {
 
         for (const pieces of [1, 2, 3]) {
             const { lines } = refundPieces(ordered(old), 'soup', pieces);
-            const { amounts, differenceCents } = change(
-                lines,
-                input(soups),
-            );
+            const { amounts, differenceCents } = change(lines, input(soups));
             expect(differenceCents).toBe(0);
             expect(amounts.coupons).toEqual(old.coupons);
         }
@@ -391,10 +388,7 @@ describe('openRows', () => {
     const more = ledger(
         'change',
         'more',
-        change(
-            ordered(PATH_ORDER),
-            cart([PATH_DISH, order('soup', 2)]),
-        ).rows,
+        change(ordered(PATH_ORDER), cart([PATH_DISH, order('soup', 2)])).rows,
     );
 
     it('path 13: takes back an unpaid difference, twice when needed', () => {

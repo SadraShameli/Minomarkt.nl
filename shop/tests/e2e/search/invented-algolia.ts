@@ -1,7 +1,6 @@
+import { dishes } from '@minomarkt/infra/start-data/data/dishes';
 import type { Page, Request, Route } from '@playwright/test';
 import { z } from 'zod';
-
-import { dishes } from '@minomarkt/infra/start-data/data/dishes';
 
 const ADDRESS = /^https:\/\/[^/]*(?:algolia\.(?:net|io)|algolianet\.com)\//;
 const EVENTS = 'insights.';
@@ -125,7 +124,10 @@ export class InventedAlgolia {
         const request = route.request();
         if (new URL(request.url()).hostname.startsWith(EVENTS)) {
             this.events.push(...Events.parse(request.postDataJSON()).events);
-            await route.fulfill({ headers: OPEN_TO_ALL, json: { status: 200 } });
+            await route.fulfill({
+                headers: OPEN_TO_ALL,
+                json: { status: 200 },
+            });
             return;
         }
         const [question] = Questions.parse(request.postDataJSON()).requests;

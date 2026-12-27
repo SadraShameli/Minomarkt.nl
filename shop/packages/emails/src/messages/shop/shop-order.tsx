@@ -1,15 +1,14 @@
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { ShopOrderMail } from '@minomarkt/emails/layout/order-mail';
+import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
+import { always, whileOrderIs } from '@minomarkt/emails/lib/useful';
+import { fullName } from '@minomarkt/emails/lib/values';
 import {
     AlertKind,
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
-
-import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
-import { ShopOrderMail } from '@minomarkt/emails/layout/order-mail';
-import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
-import { always, whileOrderIs } from '@minomarkt/emails/lib/useful';
-import { fullName } from '@minomarkt/emails/lib/values';
 
 export const shopOrderNew = defineMessage({
     kind: MessageKind.ShopOrderNew,

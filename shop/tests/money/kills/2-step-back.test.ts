@@ -1,12 +1,3 @@
-import {
-    BookingState,
-    OrderState,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
-import { StaffAction } from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
 import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
@@ -14,15 +5,24 @@ import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
 import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
 import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
+import {
+    BookingState,
+    OrderState,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { askedBy } from '@minomarkt/tests/integration/money/invented-order';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import type { PretendMollie } from '../mollie.ts';
 import { startPretendMoneyShop } from '../setup.ts';
 import type { MoneyShop } from '../shop.ts';
 import { StoppedAction } from '../stop-at.ts';
 import {
     LONG_TEST,
-    type StoppedCase,
     stopBeforeEveryWrite,
+    type StoppedCase,
 } from './every-write.ts';
 import {
     countNotes,

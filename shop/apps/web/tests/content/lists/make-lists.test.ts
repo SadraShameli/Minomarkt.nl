@@ -21,7 +21,10 @@ function write(file: string, text = ''): void {
 }
 
 function writePiece(file: string, slug: string): void {
-    write(file, `export const piece = {\n    fields: [],\n    slug: '${slug}',\n};\n`);
+    write(
+        file,
+        `export const piece = {\n    fields: [],\n    slug: '${slug}',\n};\n`,
+    );
 }
 
 function writeBlock(name: string, slug = name): void {

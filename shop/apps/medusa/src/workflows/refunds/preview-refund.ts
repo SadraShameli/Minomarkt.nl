@@ -23,17 +23,12 @@ import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { POINTS_MODULE } from '~/modules/points/index';
-import {
-    PointsCause,
-    type PointsService,
-} from '~/modules/points/service';
+import { PointsCause, type PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { readPosition, readTarget } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
-import {
-    type OrderMoney,
-    readOrderMoney,
-} from '../place/read-order-money.ts';
+import { type OrderMoney, readOrderMoney } from '../place/read-order-money.ts';
 import type { LineRow } from '../place/save-line-amounts.ts';
 import {
     choiceReservationId,
@@ -146,10 +141,12 @@ export async function readPointsChange(
         return { pointsGivenBack: 0, pointsTakenOff: 0 };
     }
     const position = readPosition(
-        await scope.resolve<PointsService>(POINTS_MODULE).listPointsEntries(
-            { customer_id: input.customerId, order_id: orderId },
-            { order: { created_at: 'ASC', id: 'ASC' } },
-        ),
+        await scope
+            .resolve<PointsService>(POINTS_MODULE)
+            .listPointsEntries(
+                { customer_id: input.customerId, order_id: orderId },
+                { order: { created_at: 'ASC', id: 'ASC' } },
+            ),
     );
     const target = readTarget(
         { ...input, refundedCents: input.refundedCents + orderCents },
@@ -162,10 +159,7 @@ export async function readPointsChange(
         ),
         pointsTakenOff: Math.max(
             0,
-            position.earned +
-                position.pending -
-                target.earned -
-                target.pending,
+            position.earned + position.pending - target.earned - target.pending,
         ),
     };
 }
@@ -217,9 +211,11 @@ async function readMessages(
 }
 
 function keyOf(preview: Omit<RefundPreview, 'key'>, facts: object): string {
-    const payments = preview.payments.map(
-        ({ amountCents, method, way }) => ({ amountCents, method, way }),
-    );
+    const payments = preview.payments.map(({ amountCents, method, way }) => ({
+        amountCents,
+        method,
+        way,
+    }));
     return createHash('sha256')
         .update(JSON.stringify([{ ...preview, payments }, facts]))
         .digest('hex');

@@ -9,8 +9,8 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import { readBody } from '~/workflows/settings/input';
 import {
-    ReopenDayBody,
     type DayForStaff,
+    ReopenDayBody,
     startReopeningDay,
 } from '~/workflows/staff-orders/confirm-day';
 

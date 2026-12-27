@@ -22,13 +22,11 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem, throwProblem } from '~/lib/problem';
-import {
-    readLastChange,
-    readRecord,
-} from '~/modules/orders/history';
+import { readLastChange, readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { writeRefused } from '~/modules/staff/access/log';
+
 import { logAction } from '../access/log-action.ts';
 import { idOfActor, readStateOfNow } from '../place/change-state.ts';
 import {
@@ -39,10 +37,7 @@ import {
 } from './follow-contact.ts';
 import { withWholeOrder } from './whole-order.ts';
 
-function changedFields(
-    before: ContactInput,
-    after: ContactInput,
-): string[] {
+function changedFields(before: ContactInput, after: ContactInput): string[] {
     const fields = ['firstName', 'lastName', 'phone', 'email'] as const;
     return fields.filter((field) => before[field] !== after[field]);
 }

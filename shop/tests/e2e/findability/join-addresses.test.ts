@@ -5,9 +5,9 @@ import {
     Answer,
     describeAnswer,
     joinSources,
-    printedCodesIn,
     locationsIn,
     newAtSwitch,
+    printedCodesIn,
     publicAddress,
     redirectsIn,
     RedirectTable,
@@ -36,11 +36,17 @@ describe('an address for the list', () => {
                 '/menu/?utm_source=qr&utm_medium=tas',
                 '/producten/?_product_search&_paged=2',
             ].map(publicAddress),
-        ).toEqual(['/menu/', '/menu/?utm_source=qr&utm_medium=tas', '/producten/']);
+        ).toEqual([
+            '/menu/',
+            '/menu/?utm_source=qr&utm_medium=tas',
+            '/producten/',
+        ]);
     });
 
     it('is no photo', () => {
-        expect(publicAddress('/wp-content/uploads/2025/03/foto.jpg')).toBeNull();
+        expect(
+            publicAddress('/wp-content/uploads/2025/03/foto.jpg'),
+        ).toBeNull();
     });
 
     it.each([
@@ -95,10 +101,7 @@ describe('the sources', () => {
         ]).toEqual([
             ['/menu/', [Source.Links, Source.SearchConsole]],
             ['/oud/', [Source.Redirects]],
-            [
-                '/welkom/?utm_source=qr&utm_medium=flyer',
-                [Source.PrintedCodes],
-            ],
+            ['/welkom/?utm_source=qr&utm_medium=flyer', [Source.PrintedCodes]],
         ]);
     });
 });
@@ -144,13 +147,15 @@ describe('the answer of an address', () => {
 
     it('has to be the one of the plan', () => {
         const planned = new Map([['/oud/', '/nieuw/']]);
-        const listed = (goesTo: string) => [describeAnswer('/oud/', [], goesTo)];
+        const listed = (goesTo: string) => [
+            describeAnswer('/oud/', [], goesTo),
+        ];
         expect(() =>
             requireSameRedirects(planned, listed('/nieuw/')),
         ).not.toThrow();
-        expect(() =>
-            requireSameRedirects(planned, listed('/anders/')),
-        ).toThrow('/oud/');
+        expect(() => requireSameRedirects(planned, listed('/anders/'))).toThrow(
+            '/oud/',
+        );
     });
 });
 
@@ -178,8 +183,7 @@ describe('the list in git', () => {
         expect(
             addresses.filter(
                 ({ answer, because }) =>
-                    (answer === Answer.Gone) !==
-                    (because === REMOVED_BY_OWNER),
+                    (answer === Answer.Gone) !== (because === REMOVED_BY_OWNER),
             ),
         ).toEqual([]);
     });

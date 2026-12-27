@@ -1,8 +1,8 @@
 import { setTimeout as wait } from 'node:timers/promises';
 
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import type { ShopProblem } from '@minomarkt/shared/problems';
 
-import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import type { Program } from '../integration/program.ts';
 
 const LONGEST_WAIT = 45_000;

@@ -8,7 +8,6 @@ import {
 } from '@minomarkt/shared/mode';
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { environment } from './environment';
 import { answerFor } from '~/features/addresses';
 import { keepWelcomeVisit } from '~/features/cart/welcome/keep-visit';
 import { isPrivateAddress } from '~/features/measuring/private-address';
@@ -19,6 +18,8 @@ import {
     POLICY_HEADER,
 } from '~/lib/checkout-policy';
 import { visitorAddress } from '~/lib/visitor-address';
+
+import { environment } from './environment';
 
 const INTERNAL_PATH = '/internal';
 

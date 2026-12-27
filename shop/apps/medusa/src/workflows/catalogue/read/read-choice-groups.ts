@@ -1,8 +1,5 @@
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { type ChoiceKind, TermKind } from '@minomarkt/shared/values/catalogue';
@@ -10,9 +7,10 @@ import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 import { CHOICES_MODULE } from '~/modules/choices/index';
-import type { ChoiceGroup } from '~/modules/choices/models/choice-group';
 import type { Choice } from '~/modules/choices/models/choice';
+import type { ChoiceGroup } from '~/modules/choices/models/choice-group';
 import type { ChoicesService } from '~/modules/choices/service';
+
 import type { KnownGroup } from '../choice-group-rules.ts';
 import { stateOf } from '../state-of.ts';
 import {
@@ -31,7 +29,9 @@ type ChoiceRow = InferTypeOf<typeof Choice>;
 const ChoiceTerms = z.array(
     z.object({
         dish_terms: z
-            .array(z.object({ id: z.string(), kind: z.enum(TermKind) }).nullable())
+            .array(
+                z.object({ id: z.string(), kind: z.enum(TermKind) }).nullable(),
+            )
             .nullish()
             .transform((terms) =>
                 (terms ?? []).filter((term) => term !== null),
@@ -215,10 +215,12 @@ export async function readDishesOfGroup(
     if (rows.length === 0) {
         return [];
     }
-    const dishes = await scope.resolve(Modules.PRODUCT).listProducts(
-        { id: rows.map(({ product_id }) => product_id) },
-        { order: { title: 'ASC' }, select: ['id', 'title'], take: null },
-    );
+    const dishes = await scope
+        .resolve(Modules.PRODUCT)
+        .listProducts(
+            { id: rows.map(({ product_id }) => product_id) },
+            { order: { title: 'ASC' }, select: ['id', 'title'], take: null },
+        );
     return dishes.map(({ id, title }) => ({ id, name: title }));
 }
 

@@ -111,10 +111,7 @@ export function testPage(test: TestReceipt, paper: PaperLayout): string {
 }
 
 export function withStylesheet(page: string, css: string): string {
-    return page.replace(
-        HEAD_END,
-        () => `<style>${css}</style>${HEAD_END}`,
-    );
+    return page.replace(HEAD_END, () => `<style>${css}</style>${HEAD_END}`);
 }
 
 export function withPrintWindow(page: string): string {

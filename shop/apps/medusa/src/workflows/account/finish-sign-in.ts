@@ -28,6 +28,7 @@ import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { findMember } from '~/modules/staff/access/staff-person';
+
 import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { codeForNewPassword, confirmAddress } from './confirmed-address.ts';

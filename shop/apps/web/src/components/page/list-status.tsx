@@ -32,11 +32,7 @@ export function ListStatus({
                 className,
             )}
         >
-            <p
-                aria-busy={isWaiting}
-                className={WAITING_FADE}
-                role="status"
-            >
+            <p aria-busy={isWaiting} className={WAITING_FADE} role="status">
                 {unbroken(count)}
             </p>
             {isClearShown && (

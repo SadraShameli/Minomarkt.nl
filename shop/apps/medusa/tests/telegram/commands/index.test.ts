@@ -6,34 +6,23 @@ import { Composer } from 'grammy';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requireLowestRole } from '~/telegram/access';
+import { COMMANDS } from '~/telegram/command-list';
+import hulp, { helpScreen } from '~/telegram/commands/hulp';
 import {
     findCommand,
     joinParts,
     nearestCommand,
 } from '~/telegram/commands/index';
-import hulp, {
-    helpScreen,
-} from '~/telegram/commands/hulp';
-import menu, {
-    type MenuFigures,
-    menuScreen,
-} from '~/telegram/commands/menu';
-import { COMMANDS } from '~/telegram/command-list';
+import menu, { type MenuFigures, menuScreen } from '~/telegram/commands/menu';
 import type { ShopContext } from '~/telegram/context';
-import {
-    answerShort,
-    closeMessage,
-    deliver,
-} from '~/telegram/deliver';
+import { answerShort, closeMessage, deliver } from '~/telegram/deliver';
 import { workOfParts } from '~/telegram/handlers';
-import { toText } from '~/telegram/screen-text';
 import type { Screen } from '~/telegram/screen';
+import { toText } from '~/telegram/screen-text';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 vi.mock('~/telegram/access', async (importOriginal) => ({
-    ...(await importOriginal<
-        typeof import('~/telegram/access')
-    >()),
+    ...(await importOriginal<typeof import('~/telegram/access')>()),
     requireLowestRole: vi.fn(),
 }));
 vi.mock('~/telegram/deliver', () => ({
@@ -100,9 +89,7 @@ describe('a command', () => {
     it('is found by its old name, with a hint', async () => {
         expect(await type('pending')).toContain('Gebruik voortaan /open.');
         for (const command of COMMANDS) {
-            for (const name of 'oldNames' in command
-                ? command.oldNames
-                : []) {
+            for (const name of 'oldNames' in command ? command.oldNames : []) {
                 expect(findCommand(name)).toEqual({
                     about: command,
                     oldName: name,

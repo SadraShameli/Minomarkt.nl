@@ -87,7 +87,11 @@ describe('where an order came from', () => {
 
     it.each([
         ['/?utm_source=qr', OrderSource.QrCode, ''],
-        ['/menukaart/?utm_source=QR&utm_medium=tafel', OrderSource.QrCode, 'tafel'],
+        [
+            '/menukaart/?utm_source=QR&utm_medium=tafel',
+            OrderSource.QrCode,
+            'tafel',
+        ],
         ['/?gclid=invented', OrderSource.GoogleAds, ''],
         [
             '/?utm_source=google&utm_medium=maps&gclid=invented',
@@ -115,19 +119,11 @@ describe('where an order came from', () => {
         ],
         ['https://www.bing.com/', OrderSource.SearchEngine, 'bing'],
         ['https://duckduckgo.com/', OrderSource.SearchEngine, 'duckduckgo'],
-        [
-            'https://l.instagram.com/',
-            OrderSource.Instagram,
-            'l.instagram.com',
-        ],
+        ['https://l.instagram.com/', OrderSource.Instagram, 'l.instagram.com'],
         ['https://facebook.com/', OrderSource.Facebook, 'facebook.com'],
         ['https://fb.me/x', OrderSource.Facebook, 'fb.me'],
         ['https://www.tiktok.com/', OrderSource.TikTok, 'www.tiktok.com'],
-        [
-            'https://notfacebook.com/',
-            OrderSource.Referral,
-            'notfacebook.com',
-        ],
+        ['https://notfacebook.com/', OrderSource.Referral, 'notfacebook.com'],
         [
             'https://news.example.test/private/page?name=invented',
             OrderSource.Referral,
@@ -169,9 +165,7 @@ describe('the cookie of a visit', () => {
         openPage('/menukaart/', 'https://accounts.google.com/');
         expect(readOrderOrigin(browser.cookie).detail).toBe('google');
         openPage('/?utm_source=qr');
-        expect(readOrderOrigin(browser.cookie).source).toBe(
-            OrderSource.QrCode,
-        );
+        expect(readOrderOrigin(browser.cookie).source).toBe(OrderSource.QrCode);
     });
 
     it('is not written on a private page', () => {
@@ -207,8 +201,6 @@ describe('the cookie of a visit', () => {
         for (const listener of listeners) {
             listener();
         }
-        expect(readOrderOrigin(browser.cookie).source).toBe(
-            OrderSource.QrCode,
-        );
+        expect(readOrderOrigin(browser.cookie).source).toBe(OrderSource.QrCode);
     });
 });

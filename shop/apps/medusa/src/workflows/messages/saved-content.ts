@@ -1,10 +1,7 @@
 import { ShopDetails } from '@minomarkt/emails';
 import { z } from 'zod';
 
-import {
-    decryptText,
-    encryptText,
-} from '~/modules/system/settings/cipher';
+import { decryptText, encryptText } from '~/modules/system/settings/cipher';
 
 const SavedContent = z.object({
     mayBeSent: z.boolean().default(false),

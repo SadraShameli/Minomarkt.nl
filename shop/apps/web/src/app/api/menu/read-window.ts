@@ -8,16 +8,8 @@ import type {
     PackagePage,
 } from '@minomarkt/shared/shapes/catalogue';
 
-import {
-    DishForWindow,
-    PackageForWindow,
-} from '~/features/dish/window-shapes';
-import {
-    readDish,
-    readMenu,
-    readPackage,
-    readSettings,
-} from '~/server/shop';
+import { DishForWindow, PackageForWindow } from '~/features/dish/window-shapes';
+import { readDish, readMenu, readPackage, readSettings } from '~/server/shop';
 
 const NOT_FOUND: ShopProblem = { code: ProblemCode.NotFound, values: {} };
 

@@ -8,10 +8,7 @@ import { SHOP_FOLDER } from '../places.ts';
 const OWN_PROGRAM = 'own_program';
 const PRINTER = 'printer';
 
-type Reach =
-    | OutsideService
-    | typeof OWN_PROGRAM
-    | typeof PRINTER;
+type Reach = OutsideService | typeof OWN_PROGRAM | typeof PRINTER;
 
 const OPENS_A_CALL =
     /(?<![\w.])fetch\(|\b(?:algoliasearch|createMollieClient|insightsClient|liteClient)\(|new (?:Api|Bot|BrevoClient|Lettermint|OAuth2Client)\b|createElement\('script'\)|<Script\b|<APIProvider\b|import\('search-insights'\)/;
@@ -30,8 +27,7 @@ export const CALLERS: Readonly<Record<string, Reach>> = {
         OutsideService.Statistics,
     'apps/medusa/src/modules/lettermint/service.ts': OutsideService.Mail,
     'apps/medusa/src/modules/mollie/client.ts': OutsideService.Mollie,
-    'apps/medusa/src/modules/telegram-chat/service.ts':
-        OutsideService.Telegram,
+    'apps/medusa/src/modules/telegram-chat/service.ts': OutsideService.Telegram,
     'apps/medusa/src/subscribers/site/refresh.ts': OWN_PROGRAM,
     'apps/medusa/src/telegram/bot.ts': OutsideService.Telegram,
     'apps/medusa/src/telegram/connection.ts': OutsideService.Telegram,

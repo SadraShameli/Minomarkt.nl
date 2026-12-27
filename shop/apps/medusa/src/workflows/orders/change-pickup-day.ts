@@ -23,13 +23,17 @@ import type {
     PickupService,
     StoredDay,
 } from '~/modules/pickup/service';
+
 import { idOfActor } from '../place/change-state.ts';
 import { readPeople } from '../settings/read/owner-settings.ts';
 import { type AskedAction, orRefuse } from './staff-step.ts';
 
 const LAST_DAY_AHEAD = 365;
 
-export const CHANGED_SETTING = { fields: ['otherDays'], group: SettingGroup.Hours };
+export const CHANGED_SETTING = {
+    fields: ['otherDays'],
+    group: SettingGroup.Hours,
+};
 
 export interface DayChange extends ActorInput {
     readonly closing: { readonly reason: string } | null;

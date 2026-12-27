@@ -61,13 +61,7 @@ function Times({
     );
 }
 
-export function Pickup({
-    chosen,
-    day,
-    onChoose,
-    onDay,
-    orderId,
-}: PickupProps) {
+export function Pickup({ chosen, day, onChoose, onDay, orderId }: PickupProps) {
     const id = useId();
     const today = dayOf(new Date());
     const { t } = useTranslation('orders');

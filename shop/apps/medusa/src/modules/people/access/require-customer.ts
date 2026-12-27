@@ -3,6 +3,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 
 import { isIssuedAfter, throwUnauthorized } from '~/lib/session';
+
 import { PEOPLE_MODULE } from '../index.ts';
 import type { PeopleService } from '../service.ts';
 import { isEnded } from './ended-session.ts';
@@ -27,7 +28,10 @@ async function findCustomer(
         isEnded(scope, auth),
         scope
             .resolve(Modules.CUSTOMER)
-            .listCustomers({ id: customerId }, { select: ['id', 'email'], take: 1 }),
+            .listCustomers(
+                { id: customerId },
+                { select: ['id', 'email'], take: 1 },
+            ),
         scope
             .resolve<PeopleService>(PEOPLE_MODULE)
             .listCustomerProfiles(

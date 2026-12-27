@@ -1,10 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import { DiscountKind } from '@minomarkt/money';
-import { CouponUseState } from '@minomarkt/shared/values/order';
-import { Channel } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
 import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
@@ -17,6 +12,11 @@ import {
     readCoupons,
 } from '@minomarkt/medusa/src/workflows/customers/read/coupons';
 import { runSaveCoupon } from '@minomarkt/medusa/src/workflows/customers/save-coupon';
+import { DiscountKind } from '@minomarkt/money';
+import { CouponUseState } from '@minomarkt/shared/values/order';
+import { Channel } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { makeStaff } from './invented-owner.ts';
 import { makeOrder } from './invented-people.ts';

@@ -100,9 +100,7 @@ describe('messages of the cart', () => {
                 removed: [{ key: 'one', name: 'Kapsalon', position: 0 }],
             }),
         );
-        expect(textsOf(back)).toEqual([
-            'Kapsalon toegevoegd aan winkelmandje',
-        ]);
+        expect(textsOf(back)).toEqual(['Kapsalon toegevoegd aan winkelmandje']);
         expect(textsOf(back, { ...FACTS, isCartPage: true })).toEqual([]);
     });
 
@@ -135,9 +133,9 @@ describe('messages of the cart', () => {
         expect(
             textsOf(event({ code: 'welkom', kind: 'add_coupon' }, after)),
         ).toEqual([text]);
-        expect(
-            textsOf(event({ kind: 'remember_welcome' }, after)),
-        ).toEqual([text]);
+        expect(textsOf(event({ kind: 'remember_welcome' }, after))).toEqual([
+            text,
+        ]);
         expect(
             textsOf(event({ kind: 'remember_welcome' }, after, after)),
         ).toEqual([]);
@@ -202,9 +200,9 @@ describe('messages of the cart', () => {
         [80, 'Je Mino Punten-korting is toegepast.'],
         [0, 'Je Mino Punten-korting is verwijderd.'],
     ])('tells about %i points', (points, text) => {
-        expect(
-            textsOf(event({ kind: 'set_points', points }, cart())),
-        ).toEqual([text]);
+        expect(textsOf(event({ kind: 'set_points', points }, cart()))).toEqual([
+            text,
+        ]);
     });
 
     it('tells what a code that stands alone took out', () => {
@@ -266,9 +264,7 @@ describe('messages of the cart', () => {
             kind: 'add_dish',
             order: { ...ORDER, pieces: 1 },
         } as const;
-        expect(
-            messagesOf({ ...event(wish, cart()), problem }, FACTS),
-        ).toEqual({
+        expect(messagesOf({ ...event(wish, cart()), problem }, FACTS)).toEqual({
             confirmations: [],
             standing: [
                 { kind: 'error', text: 'Maximaal 50 kg per bestelling.' },

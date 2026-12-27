@@ -1,4 +1,16 @@
 import { Modules, ProductStatus } from '@medusajs/framework/utils';
+import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
+import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
+import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
+import { readLastVersionId } from '@minomarkt/medusa/src/workflows/catalogue/read-version';
+import { calculatePackage } from '@minomarkt/medusa/src/workflows/catalogue/read/read-packages';
+import {
+    type SavedPackage,
+    savePackage,
+} from '@minomarkt/medusa/src/workflows/catalogue/save-package';
+import type { PackageChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
+import { readPackageContent } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
+import { readCatalogue } from '@minomarkt/medusa/src/workflows/menu/read-catalogue';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
@@ -6,18 +18,6 @@ import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
-import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
-import { calculatePackage } from '@minomarkt/medusa/src/workflows/catalogue/read/read-packages';
-import { readLastVersionId } from '@minomarkt/medusa/src/workflows/catalogue/read-version';
-import {
-    savePackage,
-    type SavedPackage,
-} from '@minomarkt/medusa/src/workflows/catalogue/save-package';
-import type { PackageChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
-import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
-import { readPackageContent } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
-import { readCatalogue } from '@minomarkt/medusa/src/workflows/menu/read-catalogue';
 import { type StartedShop, startShop } from '../start.ts';
 import {
     actOf,
@@ -171,8 +171,7 @@ describe('saving a package', () => {
 
     it('leaves nothing behind when it is refused', async () => {
         const products = shop.scope.resolve(Modules.PRODUCT);
-        const packages =
-            shop.scope.resolve<PackagesService>(PACKAGES_MODULE);
+        const packages = shop.scope.resolve<PackagesService>(PACKAGES_MODULE);
         const count = async () => [
             (await products.listProducts({}, { take: null })).length,
             (await packages.listPackageDetails({})).length,
@@ -232,7 +231,11 @@ describe('the price of a package', () => {
             { discountCents: 9000, rule: PriceRule.FixedDiscount },
             0,
         ],
-        ['its own price', { priceCents: 2250, rule: PriceRule.FixedPrice }, 2250],
+        [
+            'its own price',
+            { priceCents: 2250, rule: PriceRule.FixedPrice },
+            2250,
+        ],
     ])('is %s, while editing and on the site', async (_name, price, cents) => {
         const calculated = await calculatePackage(shop.scope, {
             items: items(),

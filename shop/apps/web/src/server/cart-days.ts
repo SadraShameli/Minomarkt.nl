@@ -8,7 +8,5 @@ import { readSettings } from './shop';
 
 export async function readCartDays(): Promise<CartDays> {
     const settings = await readSettings();
-    return isProblem(settings)
-        ? OrderingSettings.parse({})
-        : settings.ordering;
+    return isProblem(settings) ? OrderingSettings.parse({}) : settings.ordering;
 }

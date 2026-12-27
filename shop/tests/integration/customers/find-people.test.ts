@@ -1,11 +1,11 @@
-import { OrderState } from '@minomarkt/shared/values/order';
-import { ActorKind } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import {
     findPeople,
     MOST_PEOPLE,
 } from '@minomarkt/medusa/src/workflows/customers/read/find-people';
+import { OrderState } from '@minomarkt/shared/values/order';
+import { ActorKind } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { makeCustomer, makeOrder } from './invented-people.ts';
 

@@ -1,7 +1,6 @@
+import { dishes } from '@minomarkt/infra/start-data/data/dishes';
 import { SQL } from 'bun';
 import { z } from 'zod';
-
-import { dishes } from '@minomarkt/infra/start-data/data/dishes';
 
 const FEW_PORTIONS = 20;
 

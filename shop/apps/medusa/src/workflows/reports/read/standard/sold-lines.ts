@@ -5,6 +5,7 @@ import { AmountPart } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
 import { choicesOf } from '~/workflows/staff-orders/read/order-lines';
+
 import type { Period } from '../period.ts';
 import {
     type DatedOrder,
@@ -52,10 +53,7 @@ export interface SoldLine extends DatedStep {
     readonly productNumber: string | null;
 }
 
-type DishFacts = Pick<
-    SoldLine,
-    'categories' | 'dishKey' | 'productNumber'
->;
+type DishFacts = Pick<SoldLine, 'categories' | 'dishKey' | 'productNumber'>;
 
 function goodsOf({ money }: DatedOrder) {
     return money.lines.filter(
@@ -117,9 +115,7 @@ async function readDishFacts(
     const productIds = [...items.values()].flatMap(
         ({ product_id }) => product_id ?? [],
     );
-    const categories = await readCategoriesOf(scope, [
-        ...new Set(productIds),
-    ]);
+    const categories = await readCategoriesOf(scope, [...new Set(productIds)]);
     return (lineId, name) => {
         const item = items.get(lineId);
         const productId = item?.product_id ?? null;
@@ -170,10 +166,7 @@ export function piecesOf(lines: readonly SoldLine[]): number {
 }
 
 export function netSalesOf(lines: readonly SoldLine[]): number {
-    return lines.reduce(
-        (total, { netSalesCents }) => total + netSalesCents,
-        0,
-    );
+    return lines.reduce((total, { netSalesCents }) => total + netSalesCents, 0);
 }
 
 export function ordersOf(lines: readonly SoldLine[]): number {

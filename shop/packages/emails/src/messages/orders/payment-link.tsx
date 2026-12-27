@@ -1,18 +1,16 @@
-import * as z from 'zod';
-
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { Action, OrderHelp } from '@minomarkt/emails/layout/blocks';
+import { CustomerOrderMail } from '@minomarkt/emails/layout/order-mail';
+import { LinkAddress, onSite } from '@minomarkt/emails/lib/addresses';
+import { whileOrderIs } from '@minomarkt/emails/lib/useful';
+import { OrderValues } from '@minomarkt/emails/lib/values';
 import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
-
-import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
-import { Action, OrderHelp } from '@minomarkt/emails/layout/blocks';
-import { CustomerOrderMail } from '@minomarkt/emails/layout/order-mail';
-import { onSite, LinkAddress } from '@minomarkt/emails/lib/addresses';
-import { whileOrderIs } from '@minomarkt/emails/lib/useful';
-import { OrderValues } from '@minomarkt/emails/lib/values';
+import * as z from 'zod';
 
 export const paymentLink = defineMessage({
     kind: MessageKind.PaymentLink,
@@ -38,9 +36,7 @@ export const paymentLink = defineMessage({
             }
             title={`Details voor bestelling #${order.number}`}
         >
-            <Action href={onSite(payAddress, shop)}>
-                Bestelling betalen
-            </Action>
+            <Action href={onSite(payAddress, shop)}>Bestelling betalen</Action>
         </CustomerOrderMail>
     ),
     isStillUseful: whileOrderIs(

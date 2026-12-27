@@ -2,20 +2,16 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import outsideCopies, {
-    sendOutsideCopies,
-} from '~/jobs/outside-copies';
+import outsideCopies, { sendOutsideCopies } from '~/jobs/outside-copies';
 import {
     defineOutsideCopy,
     noteFailed,
     type OutsideSender,
 } from '~/lib/outside-copy';
 import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { JobTurn, WaitingCopies } from '~/modules/system/service';
+
 import { pretendClaims } from '../lib/pretend-claims.ts';
-import type {
-    JobTurn,
-    WaitingCopies,
-} from '~/modules/system/service';
 
 interface Row {
     attempts: number;

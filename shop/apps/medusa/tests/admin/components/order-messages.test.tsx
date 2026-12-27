@@ -4,12 +4,7 @@ import {
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import {
-    fireEvent,
-    render,
-    screen,
-    waitFor,
-} from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OrderMessages } from '~/admin/components/order-messages';

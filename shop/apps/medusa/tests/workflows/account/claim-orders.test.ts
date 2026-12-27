@@ -43,9 +43,9 @@ beforeEach(() => {
 
 describe('the orders that can be added', () => {
     it('are those without an account, oldest first', async () => {
-        expect(await readOrdersToClaim(scope, ` ${EMAIL.toUpperCase()}`)).toEqual(
-            ['order_1', 'order_3'],
-        );
+        expect(
+            await readOrdersToClaim(scope, ` ${EMAIL.toUpperCase()}`),
+        ).toEqual(['order_1', 'order_3']);
         expect(listOrderRecords.mock.calls[0]?.[0]).toEqual({
             email_key: personKeys({ email: EMAIL }).emailKey,
         });

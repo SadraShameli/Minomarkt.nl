@@ -5,6 +5,7 @@ import { SignupState } from '@minomarkt/shared/values/requests';
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
+
 import { cancelled, OPEN_STATES } from './states.ts';
 
 export type WhoseSignups =

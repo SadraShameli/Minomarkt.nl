@@ -24,13 +24,10 @@ vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: () => ({ run: raise }),
 }));
 
-vi.mock(
-    '~/workflows/search/refresh-search',
-    async (importOriginal) => ({
-        ...(await importOriginal<object>()),
-        refreshSearch: () => ({ run: refresh }),
-    }),
-);
+vi.mock('~/workflows/search/refresh-search', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    refreshSearch: () => ({ run: refresh }),
+}));
 
 const NOW = new Date('2027-01-09T12:00:00.000Z');
 const LAST = new Date('2027-01-09T11:55:00.000Z');
@@ -77,9 +74,9 @@ describe('the turn of every 5 minutes', () => {
 
     it('starts no full rebuild when Algolia is away', async () => {
         reindex.mockRejectedValue(new Error('No answer'));
-        await expect(
-            algolia.send(scope, CHANGED_DOCUMENTS),
-        ).rejects.toThrow('No answer');
+        await expect(algolia.send(scope, CHANGED_DOCUMENTS)).rejects.toThrow(
+            'No answer',
+        );
         expect(refresh).not.toHaveBeenCalled();
         expect(raise).not.toHaveBeenCalled();
     });
@@ -88,24 +85,27 @@ describe('the turn of every 5 minutes', () => {
         ['dishes', MedusaError.Types.NOT_ALLOWED],
         ['site', MedusaError.Types.NOT_ALLOWED],
         ['site', MedusaError.Types.NOT_FOUND],
-    ])('makes a missing list "%s" again, with one warning', async (list, type) => {
-        reindex.mockImplementation(async ({ index }) => {
-            if (index === list) {
-                throw new MedusaError(type, 'No version');
-            }
-        });
-        await algolia.send(scope, CHANGED_DOCUMENTS);
-        expect(refresh).toHaveBeenCalledTimes(1);
-        expect(warn).toHaveBeenCalledExactlyOnceWith(
-            expect.stringContaining(list),
-        );
-    });
+    ])(
+        'makes a missing list "%s" again, with one warning',
+        async (list, type) => {
+            reindex.mockImplementation(async ({ index }) => {
+                if (index === list) {
+                    throw new MedusaError(type, 'No version');
+                }
+            });
+            await algolia.send(scope, CHANGED_DOCUMENTS);
+            expect(refresh).toHaveBeenCalledTimes(1);
+            expect(warn).toHaveBeenCalledExactlyOnceWith(
+                expect.stringContaining(list),
+            );
+        },
+    );
 
     it('goes on with the other list after a fault', async () => {
         reindex.mockRejectedValueOnce(new Error('No answer'));
-        await expect(
-            algolia.send(scope, CHANGED_DOCUMENTS),
-        ).rejects.toThrow('No answer');
+        await expect(algolia.send(scope, CHANGED_DOCUMENTS)).rejects.toThrow(
+            'No answer',
+        );
         expect(reindex).toHaveBeenCalledTimes(2);
     });
 
@@ -119,9 +119,9 @@ describe('the turn of every 5 minutes', () => {
             sent_at: LAST,
         });
         reindex.mockRejectedValue(new Error('No answer'));
-        await expect(
-            algolia.send(scope, CHANGED_DOCUMENTS),
-        ).rejects.toThrow('No answer');
+        await expect(algolia.send(scope, CHANGED_DOCUMENTS)).rejects.toThrow(
+            'No answer',
+        );
         expect(raise).toHaveBeenCalledTimes(alerts);
         if (alerts > 0) {
             expect(raise).toHaveBeenCalledWith({

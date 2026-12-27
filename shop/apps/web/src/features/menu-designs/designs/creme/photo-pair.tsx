@@ -1,7 +1,6 @@
-import { cn } from '~/lib/utils';
-
 import { CaptionPlace, DishPhoto } from '~/features/menu-designs/kit/photos';
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
+import { cn } from '~/lib/utils';
 
 interface PhotoPairProps {
     readonly isStaggered?: boolean;

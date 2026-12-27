@@ -1,3 +1,4 @@
+import { ledger, PATH_ORDER } from '@minomarkt/money/tests/orders';
 import {
     AmountRowKind,
     CancelCause,
@@ -6,14 +7,7 @@ import {
 import { ActorKind, Role } from '@minomarkt/shared/values/people';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-    ledger,
-    PATH_ORDER,
-} from '@minomarkt/money/tests/orders';
-import {
-    NEVER_RECEIVED,
-    orderCancelledAlert,
-} from '~/workflows/orders/alerts';
+import { NEVER_RECEIVED, orderCancelledAlert } from '~/workflows/orders/alerts';
 import { unpaidKey } from '~/workflows/orders/order-messages';
 import { mayCancel } from '~/workflows/refunds/cancel-order';
 import {
@@ -88,11 +82,7 @@ describe('messageOfCancel', () => {
         'says "not paid" for an order that was never received (%s)',
         (cause) => {
             expect(
-                messageOfCancel(
-                    cause,
-                    { received_at: null },
-                    { paidCents: 0 },
-                ),
+                messageOfCancel(cause, { received_at: null }, { paidCents: 0 }),
             ).toBe(CancelMessage.Unpaid);
         },
     );

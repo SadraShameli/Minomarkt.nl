@@ -1,11 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import {
-    PointsKind,
-    PointsState,
-} from '@minomarkt/shared/values/order';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import {
     PointsCause,
@@ -16,6 +10,9 @@ import {
     PointsListQuestion,
     readPointsList,
 } from '@minomarkt/medusa/src/workflows/customers/read/points-list';
+import { PointsKind, PointsState } from '@minomarkt/shared/values/order';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { makeCustomer } from './invented-people.ts';
 
@@ -61,10 +58,7 @@ async function ask(filter: PointsFilter) {
 beforeAll(async () => {
     shop = await startShop();
     points = shop.scope.resolve<PointsService>(POINTS_MODULE);
-    rich = await customerWith(
-        [200, PointsState.Final],
-        [99, PointsState.Void],
-    );
+    rich = await customerWith([200, PointsState.Final], [99, PointsState.Void]);
     negative = await customerWith([-20, PointsState.Final]);
     waiting = await customerWith([15, PointsState.Pending]);
 });

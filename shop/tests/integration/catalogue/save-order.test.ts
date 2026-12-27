@@ -1,9 +1,4 @@
 import { ProductStatus } from '@medusajs/framework/utils';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { TermKind, VersionSubject } from '@minomarkt/shared/values/catalogue';
-import { afterAll, beforeAll, expect, it, vi } from 'vitest';
-
 import { readDishList } from '@minomarkt/medusa/src/workflows/catalogue/read/read-dishes';
 import { readTermList } from '@minomarkt/medusa/src/workflows/catalogue/read/read-terms';
 import {
@@ -11,6 +6,11 @@ import {
     type SaveOrderBody,
 } from '@minomarkt/medusa/src/workflows/catalogue/save-order';
 import { readMenu } from '@minomarkt/medusa/src/workflows/menu/read-menu';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { TermKind, VersionSubject } from '@minomarkt/shared/values/catalogue';
+import { afterAll, beforeAll, expect, it, vi } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import {
     actOf,

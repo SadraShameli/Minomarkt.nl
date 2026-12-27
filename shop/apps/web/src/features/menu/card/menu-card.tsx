@@ -136,9 +136,7 @@ export function MenuCard({ anchor, categories }: MenuCardProps) {
             id={anchor}
             ref={card}
         >
-            {shown.length > 0 && (
-                <MenuSide categories={shown} guide={guide} />
-            )}
+            {shown.length > 0 && <MenuSide categories={shown} guide={guide} />}
             <MeasureResults
                 filters={{ [FilterName.MenuLabel]: state.labels }}
                 results={shown

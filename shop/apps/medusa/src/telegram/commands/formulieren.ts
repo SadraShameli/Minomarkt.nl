@@ -10,10 +10,7 @@ import {
     showRequests,
 } from '../screens/request.ts';
 
-function otherDaysText(
-    typed: string,
-    { days }: RequestList,
-): string | null {
+function otherDaysText(typed: string, { days }: RequestList): string | null {
     if (typed === '' || Number(typed) === (days ?? 0)) {
         return null;
     }

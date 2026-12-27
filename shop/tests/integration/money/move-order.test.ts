@@ -4,31 +4,17 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { addDays, dayOf } from '@minomarkt/shared/dates';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
-import type { MoveOrderInput } from '@minomarkt/shared/shapes/order';
-import {
-    AmountRowKind,
-    BookingState,
-    VatClass,
-    VatDay,
-} from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
 import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { encryptKeys } from '@minomarkt/medusa/src/modules/system/settings/change';
 import {
     forgetSettings,
     readSettings,
 } from '@minomarkt/medusa/src/modules/system/settings/read';
-import { encryptKeys } from '@minomarkt/medusa/src/modules/system/settings/change';
 import { closeDay } from '@minomarkt/medusa/src/workflows/orders/close-day';
 import { delayOrder } from '@minomarkt/medusa/src/workflows/orders/delay-order';
 import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
@@ -39,6 +25,20 @@ import {
 } from '@minomarkt/medusa/src/workflows/orders/switch-ordering';
 import { readOrderMoney } from '@minomarkt/medusa/src/workflows/place/read-order-money';
 import { readLines } from '@minomarkt/medusa/src/workflows/place/save-line-amounts';
+import { addDays, dayOf } from '@minomarkt/shared/dates';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { MoveOrderInput } from '@minomarkt/shared/shapes/order';
+import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import {
+    AmountRowKind,
+    BookingState,
+    VatClass,
+    VatDay,
+} from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import {
     askedBy,
@@ -342,12 +342,13 @@ describe('the switch of ordering', () => {
             values: { person: 'Noor' },
         });
         const fresh = { fresh: true };
-        expect(await readSettings(SettingGroup.Ordering, fresh)).toMatchObject(
-            { enabled: false },
-        );
+        expect(await readSettings(SettingGroup.Ordering, fresh)).toMatchObject({
+            enabled: false,
+        });
         await startOrdering(shop.scope).run({ input: askedBy(noor) });
-        expect(await readSettings(SettingGroup.Ordering, fresh)).toMatchObject(
-            { enabled: true, reopensAt: null },
-        );
+        expect(await readSettings(SettingGroup.Ordering, fresh)).toMatchObject({
+            enabled: true,
+            reopensAt: null,
+        });
     });
 });

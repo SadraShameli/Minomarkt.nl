@@ -1,7 +1,7 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { FlowTag } from '@minomarkt/tests/flows';
 import type { Locator, Page } from '@playwright/test';
 
-import { FlowTag } from '@minomarkt/tests/flows';
 import { AccountPage } from '../account/account-page.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
@@ -36,9 +36,7 @@ function savedAddresses(page: Page): Promise<(string | null)[]> {
     return page
         .getByRole('main')
         .locator('[data-saved-tile]:not([data-leaving]) :is(h2, h3) a')
-        .evaluateAll((links) =>
-            links.map((link) => link.getAttribute('href')),
-        );
+        .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
 }
 
 test('a visitor without an account sees no hearts', async ({ page }) => {

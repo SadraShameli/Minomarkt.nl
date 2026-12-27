@@ -1,7 +1,6 @@
+import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import { Section } from 'react-email';
 import type * as z from 'zod';
-
-import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 
 import {
     defineMessage,
@@ -43,10 +42,7 @@ export interface AlertContent extends AlertText {
 
 interface AlertMailInput<Schema extends z.ZodType> {
     content: (values: z.output<Schema>, shop: ShopDetails) => AlertContent;
-    isStillUseful: (
-        values: z.output<Schema>,
-        present: PresentState,
-    ) => boolean;
+    isStillUseful: (values: z.output<Schema>, present: PresentState) => boolean;
     kind: MailOrSmsKind;
     label: string;
     startsOn: boolean;

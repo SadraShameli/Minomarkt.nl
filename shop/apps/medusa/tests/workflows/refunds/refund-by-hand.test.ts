@@ -1,7 +1,7 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { RefundByHandInput } from '@minomarkt/shared/shapes/refund';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
-import type { MedusaContainer } from '@medusajs/framework/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readProblem } from '~/lib/problem';

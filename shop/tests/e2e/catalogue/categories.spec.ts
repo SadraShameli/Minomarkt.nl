@@ -46,9 +46,9 @@ test('the owner sets where a category stands, and its text in Google', async ({
     await owner.field(form, 'Plek op de homepage').fill('0');
     await owner.save(form);
     await expect(form).toContainText('Vul 1 of hoger in, of laat dit leeg.');
-    await expect(
-        owner.field(form, 'Korte naam op de homepage'),
-    ).toHaveValue('Verzonnen');
+    await expect(owner.field(form, 'Korte naam op de homepage')).toHaveValue(
+        'Verzonnen',
+    );
 
     const title = ownName('Verzonnen titel');
     await owner.field(form, 'Plek op de homepage').fill('9');

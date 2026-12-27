@@ -58,16 +58,19 @@ describe('the result of the link', () => {
         ['done', 'Je bent aangemeld'],
         ['failed', 'Aanmelden niet gelukt'],
         ['waiting', 'Even geduld'],
-    ] as const)('shows %s, with the form only after a failure', (kind, title) => {
-        render(<NewsletterResult result={kind} />);
-        expect(screen.getByRole('heading', { name: title })).toBeDefined();
-        const again = screen.queryByRole('link', {
-            name: /Opnieuw.aanmelden/,
-        });
-        expect(again?.getAttribute('href') ?? null).toBe(
-            kind === 'failed' ? '#footer-newsletter' : null,
-        );
-    });
+    ] as const)(
+        'shows %s, with the form only after a failure',
+        (kind, title) => {
+            render(<NewsletterResult result={kind} />);
+            expect(screen.getByRole('heading', { name: title })).toBeDefined();
+            const again = screen.queryByRole('link', {
+                name: /Opnieuw.aanmelden/,
+            });
+            expect(again?.getAttribute('href') ?? null).toBe(
+                kind === 'failed' ? '#footer-newsletter' : null,
+            );
+        },
+    );
 });
 
 describe('the page after the link', () => {

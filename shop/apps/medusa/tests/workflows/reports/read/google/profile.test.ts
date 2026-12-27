@@ -75,7 +75,11 @@ describe('the figures of the business profile', () => {
     });
 
     it('add the four kinds of views', async () => {
-        const days = { '2027-01-04': '1', '2027-01-05': '1', '2027-01-06': '1' };
+        const days = {
+            '2027-01-04': '1',
+            '2027-01-05': '1',
+            '2027-01-06': '1',
+        };
         answerWith({
             BUSINESS_IMPRESSIONS_DESKTOP_MAPS: days,
             BUSINESS_IMPRESSIONS_DESKTOP_SEARCH: days,

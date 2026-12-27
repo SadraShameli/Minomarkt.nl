@@ -56,11 +56,7 @@ export default async function SavedDishesPage({
     return (
         <SignedIn address={savedListAddress(question)}>
             {(known) => (
-                <SavedDishes
-                    {...known}
-                    question={question}
-                    reading={reading}
-                />
+                <SavedDishes {...known} question={question} reading={reading} />
             )}
         </SignedIn>
     );

@@ -1,19 +1,14 @@
 import type { SubscriberArgs } from '@medusajs/framework';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import listener, {
-    config,
-} from '~/subscribers/algolia/dish-changed';
+import listener, { config } from '~/subscribers/algolia/dish-changed';
 
 const { followDishes } = vi.hoisted(() => ({ followDishes: vi.fn() }));
 
-vi.mock(
-    '~/workflows/search/fill-list',
-    async (importOriginal) => ({
-        ...(await importOriginal<object>()),
-        followDishes,
-    }),
-);
+vi.mock('~/workflows/search/fill-list', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    followDishes,
+}));
 
 const UPSERT = { action: 'upsert', documents: [{ id: 'dish_a' }] };
 const GONE = { action: 'delete', filters: { id: ['dish_b'] } };

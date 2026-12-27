@@ -1,4 +1,5 @@
 import { model } from '@medusajs/framework/utils';
+
 import { TelegramChat } from './telegram-chat';
 
 export const TelegramCard = model

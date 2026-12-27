@@ -39,17 +39,14 @@ export function CollectBox({ privacyUrl }: { readonly privacyUrl: string }) {
                             checked={value}
                             id={ID}
                             onBlur={onBlur}
-                            onCheckedChange={(isChecked) =>
-                                onChange(isChecked)
-                            }
+                            onCheckedChange={(isChecked) => onChange(isChecked)}
                         />
                         <FieldContent>
                             <FieldLabel>
                                 <span>
                                     Ik begrijp dat ik mijn bestelling zelf moet
                                     ophalen. Wij bezorgen niet. Door je
-                                    bestelling te plaatsen ga je akkoord met
-                                    ons{' '}
+                                    bestelling te plaatsen ga je akkoord met ons{' '}
                                     <a
                                         className="font-bold link-line-always"
                                         href={privacyUrl}

@@ -2,11 +2,7 @@ import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { showMessage } from '~/components/messages';
-import {
-    Waiting,
-    WaitingLimit,
-    WaitingPart,
-} from '~/components/page/waiting';
+import { Waiting, WaitingLimit, WaitingPart } from '~/components/page/waiting';
 import { TOO_SLOW } from '~/components/problem-text/general';
 
 vi.mock('~/components/messages', () => ({

@@ -1,15 +1,9 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
-import type {
-    AdminOrder,
-    DetailWidgetProps,
-} from '@medusajs/framework/types';
+import type { AdminOrder, DetailWidgetProps } from '@medusajs/framework/types';
 import { Badge, Heading, Table, Text } from '@medusajs/ui';
 import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
-import type {
-    OrderForStaff,
-    OrderLine,
-} from '@minomarkt/shared/shapes/order';
+import type { OrderForStaff, OrderLine } from '@minomarkt/shared/shapes/order';
 import { AmountPart } from '@minomarkt/shared/values/order';
 import { useTranslation } from 'react-i18next';
 

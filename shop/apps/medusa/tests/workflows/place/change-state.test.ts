@@ -83,9 +83,9 @@ describe('judgeStep', () => {
         for (const state of STATES) {
             expect(judge(state, state)).toBe(ProblemCode.AlreadyDone);
         }
-        expect(
-            judge(OrderState.Cancelled, OrderState.CancelRequested),
-        ).toBe(ProblemCode.AlreadyDone);
+        expect(judge(OrderState.Cancelled, OrderState.CancelRequested)).toBe(
+            ProblemCode.AlreadyDone,
+        );
     });
 
     it('refuses when the person saw another state', () => {
@@ -122,8 +122,7 @@ describe('columnsAfterStep', () => {
     it('notes the first time an order is received', () => {
         const first = { ...RECORD, received_at: null };
         expect(
-            columnsAfterStep(first, OrderState.Received, NOW, null)
-                .received_at,
+            columnsAfterStep(first, OrderState.Received, NOW, null).received_at,
         ).toBe(NOW);
     });
 });

@@ -1,9 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 
+import { chooseSubnet } from '@minomarkt/infra/local/project';
 import { RedisClient } from 'bun';
 
-import { chooseSubnet } from '@minomarkt/infra/local/project';
 import { findFreePort, LOCALHOST, SHOP_FOLDER } from './places.ts';
 import { runCommand, type Settings } from './run-command.ts';
 

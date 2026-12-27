@@ -1,14 +1,13 @@
-import {
-    MessageChannel,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
-
 import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
 import { Greeting, Paragraph, TextLink } from '@minomarkt/emails/layout/blocks';
 import { Mail } from '@minomarkt/emails/layout/layout';
 import { ACCOUNT_PAGE, onSite } from '@minomarkt/emails/lib/addresses';
 import { always } from '@minomarkt/emails/lib/useful';
 import { PersonValues } from '@minomarkt/emails/lib/values';
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
 
 export const accountCreated = defineMessage({
     kind: MessageKind.AccountCreated,

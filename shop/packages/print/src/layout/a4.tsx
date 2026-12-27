@@ -16,7 +16,8 @@ import { InvoiceHeading } from './invoice.tsx';
 import { RefundHeading } from './refund.tsx';
 import { VatTable } from './vat-table.tsx';
 
-const CELL = 'border-b border-dark-50 px-[2mm] py-[3mm] align-top wrap-anywhere';
+const CELL =
+    'border-b border-dark-50 px-[2mm] py-[3mm] align-top wrap-anywhere';
 const HEADING = `${CELL} text-[9pt] font-semibold text-dark-450`;
 const AMOUNT = 'w-[30mm] text-right whitespace-nowrap tabular-nums';
 const TOTAL =
@@ -144,7 +145,9 @@ export function A4Receipt({ receipt }: { readonly receipt: Receipt }) {
                         <td className={TOTAL} colSpan={2}>
                             {totalLabel(receipt)}
                         </td>
-                        <td className={`${TOTAL} whitespace-nowrap tabular-nums`}>
+                        <td
+                            className={`${TOTAL} whitespace-nowrap tabular-nums`}
+                        >
                             {amountText(total.netCents)}
                         </td>
                     </tr>

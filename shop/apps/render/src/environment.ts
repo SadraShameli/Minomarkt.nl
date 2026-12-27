@@ -24,9 +24,7 @@ export function readEnvironment(
         const names = new Set(
             result.error.issues.map((issue) => issue.path.join('.')),
         );
-        throw new Error(
-            `Missing or wrong settings: ${[...names].join(', ')}`,
-        );
+        throw new Error(`Missing or wrong settings: ${[...names].join(', ')}`);
     }
     return {
         chromiumPath: result.data.CHROMIUM_PATH || null,

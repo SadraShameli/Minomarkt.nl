@@ -51,7 +51,8 @@ export const medusaStore: PartRules = {
             methods: [Method.Post],
         },
         {
-            address: '/store/payment-collections/:id/payment-sessions/:session_id',
+            address:
+                '/store/payment-collections/:id/payment-sessions/:session_id',
             methods: [Method.Post],
         },
         { address: '/store/payment-providers', methods: [Method.Get] },

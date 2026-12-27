@@ -1,7 +1,4 @@
-import type {
-    MedusaRequest,
-    MedusaResponse,
-} from '@medusajs/framework/http';
+import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST } from '~/api/wp-json/mollie/v1/webhook/route';
@@ -47,13 +44,16 @@ describe('POST /wp-json/mollie/v1/webhook', () => {
         });
     });
 
-    it.each([{ id: 'invented' }, { id: 'tr_../x' }, { id: `tr_${'a'.repeat(62)}` }, {}, undefined])(
-        'answers the same for %j, and saves nothing',
-        async (body) => {
-            expect(await post(body)).toBe(200);
-            expect(run).not.toHaveBeenCalled();
-        },
-    );
+    it.each([
+        { id: 'invented' },
+        { id: 'tr_../x' },
+        { id: `tr_${'a'.repeat(62)}` },
+        {},
+        undefined,
+    ])('answers the same for %j, and saves nothing', async (body) => {
+        expect(await post(body)).toBe(200);
+        expect(run).not.toHaveBeenCalled();
+    });
 
     it('stops made-up numbers, and Mollie may send a real one again', async () => {
         countAttempt.mockResolvedValue({ allowed: false });

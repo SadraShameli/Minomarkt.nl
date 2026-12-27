@@ -1,5 +1,3 @@
-import { describe, expect, it } from 'vitest';
-
 import { OrderState, PayState } from '@minomarkt/shared/values/order';
 import {
     CORRECT_STEPS,
@@ -8,6 +6,7 @@ import {
     payState,
     TO_BE_PICKED_UP,
 } from '@minomarkt/shared/values/order-steps';
+import { describe, expect, it } from 'vitest';
 
 type Step = readonly [from: OrderState, to: OrderState];
 

@@ -1,8 +1,5 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
-import type {
-    AdminOrder,
-    DetailWidgetProps,
-} from '@medusajs/framework/types';
+import type { AdminOrder, DetailWidgetProps } from '@medusajs/framework/types';
 
 import { OrderMessages } from '../components/order-messages.tsx';
 

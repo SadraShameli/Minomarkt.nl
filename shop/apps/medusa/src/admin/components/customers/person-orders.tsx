@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 
 import type { PersonOrder } from '~/admin/lib/customers/api';
 import { momentText } from '~/admin/lib/moment-text';
+
 import { StateBadge } from '../orders/state-badge.tsx';
 import { Line, PersonBlock } from './block.tsx';
 import { Pages } from './pages.tsx';
@@ -19,13 +20,13 @@ function OrdersTable({ orders }: { readonly orders: readonly PersonOrder[] }) {
             <Table>
                 <Table.Header>
                     <Table.Row>
-                        {(['number', 'state', 'placedAt', 'total'] as const).map(
-                            (name) => (
-                                <Table.HeaderCell key={name}>
-                                    {t(`orders.columns.${name}`)}
-                                </Table.HeaderCell>
-                            ),
-                        )}
+                        {(
+                            ['number', 'state', 'placedAt', 'total'] as const
+                        ).map((name) => (
+                            <Table.HeaderCell key={name}>
+                                {t(`orders.columns.${name}`)}
+                            </Table.HeaderCell>
+                        ))}
                     </Table.Row>
                 </Table.Header>
                 <Table.Body>

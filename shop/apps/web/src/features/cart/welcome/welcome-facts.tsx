@@ -46,12 +46,7 @@ function WithDeliveryLink({
     return (
         <span {...{ [DELIVERY_PLACE_MARK]: DeliveryPlace.Welcome }}>
             {before}
-            <a
-                className="font-bold"
-                href={url}
-                rel="noopener"
-                target="_blank"
-            >
+            <a className="font-bold" href={url} rel="noopener" target="_blank">
                 <span className="link-line-always">{DELIVERY_SERVICE}</span>
             </a>
             {after.join(DELIVERY_SERVICE)}

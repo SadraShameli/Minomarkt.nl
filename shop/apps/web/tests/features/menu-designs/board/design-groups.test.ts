@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    cardsPerRow,
-    evenRows,
-} from '~/features/menu-designs/board/screens';
+import { cardsPerRow, evenRows } from '~/features/menu-designs/board/screens';
 import { DesignPurpose } from '~/features/menu-designs/designs/design';
 
 const PHONE = 350;

@@ -5,10 +5,7 @@ const STORAGE_NAME = 'mino-form-draft';
 const LONGEST_KEPT_MS = 60 * 60 * 1000;
 const SECRET = /password/i;
 
-const DraftValues = z.record(
-    z.string(),
-    z.union([z.string(), z.boolean()]),
-);
+const DraftValues = z.record(z.string(), z.union([z.string(), z.boolean()]));
 export type DraftValues = z.infer<typeof DraftValues>;
 
 const Draft = z.object({

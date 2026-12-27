@@ -23,6 +23,7 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { StockAlert } from '~/modules/people/models/stock-alert';
 import type { PeopleService } from '~/modules/people/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { queueMessage } from '../messages/queue-message.ts';
 import { mailDishOf } from '../stock-alerts/alert-dish.ts';
 import { readMenu } from './read-menu.ts';
@@ -197,29 +198,27 @@ export const askStockAlert = createWorkflow(
             email: wish.email,
             isConfirmed: alert.isConfirmed,
         });
-        when({ mayMail }, (given) => given.mayMail).then(
-            () => {
-                const link = makeLinkStep({
-                    alertId: alert.id,
-                    email: wish.email,
-                });
-                queueMessage(
-                    transform(
-                        { alert, dish, link, wish },
-                        ({ alert, dish, link, wish }) => ({
-                            key: `account:${MessageKind.StockAlertConfirm}:${link.id}`,
-                            kind: MessageKind.StockAlertConfirm,
-                            receiver: wish.email,
-                            subject: { id: alert.id, type: 'stock_alert' },
-                            values: {
-                                address: `${CONFIRM_PAGE}?${new URLSearchParams({ code: link.code })}`,
-                                dish,
-                                expiresAt: link.expiresAt,
-                            },
-                        }),
-                    ),
-                );
-            },
-        );
+        when({ mayMail }, (given) => given.mayMail).then(() => {
+            const link = makeLinkStep({
+                alertId: alert.id,
+                email: wish.email,
+            });
+            queueMessage(
+                transform(
+                    { alert, dish, link, wish },
+                    ({ alert, dish, link, wish }) => ({
+                        key: `account:${MessageKind.StockAlertConfirm}:${link.id}`,
+                        kind: MessageKind.StockAlertConfirm,
+                        receiver: wish.email,
+                        subject: { id: alert.id, type: 'stock_alert' },
+                        values: {
+                            address: `${CONFIRM_PAGE}?${new URLSearchParams({ code: link.code })}`,
+                            dish,
+                            expiresAt: link.expiresAt,
+                        },
+                    }),
+                ),
+            );
+        });
     },
 );

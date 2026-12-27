@@ -277,9 +277,7 @@ test('a redirect to a page that is not live gives the error page', async ({
     await untilStatus(request, `/${old}/`, 404);
 });
 
-test('a redirect that comes back to itself is refused', async ({
-    content,
-}) => {
+test('a redirect that comes back to itself is refused', async ({ content }) => {
     const [one, other] = [ownAddress(), ownAddress()];
     await content.make('redirects', {
         from: `/${one}/`,

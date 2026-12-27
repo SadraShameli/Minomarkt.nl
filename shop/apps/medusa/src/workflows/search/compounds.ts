@@ -6,6 +6,7 @@ import type {
 import { z } from 'zod';
 
 import { openAlgolia } from '~/modules/algolia/client';
+
 import { isShortPart, MEATS, PARTS, splitWord } from './dish-words.ts';
 import { SYNONYMS } from './synonyms.ts';
 
@@ -115,9 +116,7 @@ async function change(
     await client.waitForAppTask({ taskID });
 }
 
-function remove({
-    objectID,
-}: DictionaryEntry): BatchDictionaryEntriesRequest {
+function remove({ objectID }: DictionaryEntry): BatchDictionaryEntriesRequest {
     return { action: 'deleteEntry', body: { objectID } };
 }
 

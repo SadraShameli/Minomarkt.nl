@@ -1,7 +1,4 @@
-import {
-    SHOP_EVENT_CONTENT,
-    ShopEvent,
-} from '@minomarkt/shared/events';
+import { SHOP_EVENT_CONTENT, ShopEvent } from '@minomarkt/shared/events';
 import { revalidateTag } from 'next/cache';
 import * as z from 'zod';
 

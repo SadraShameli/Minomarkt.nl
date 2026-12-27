@@ -19,8 +19,7 @@ function headerBottom(column: DOMRect): number {
             .filter((header) => header.checkVisibility())
             .map((header) => header.getBoundingClientRect())
             .filter(
-                ({ left, right }) =>
-                    left < column.right && right > column.left,
+                ({ left, right }) => left < column.right && right > column.left,
             )
             .map(({ bottom }) => bottom),
     );
@@ -54,9 +53,7 @@ function bringIntoView(
     const box = row.getBoundingClientRect();
     const top = headerBottom(box) + GAP;
     const bottom =
-        window.innerHeight -
-        Math.max(floorOfBars(row), keyboardHeight()) -
-        GAP;
+        window.innerHeight - Math.max(floorOfBars(row), keyboardHeight()) - GAP;
     if (box.top >= top && box.bottom <= bottom) {
         return;
     }

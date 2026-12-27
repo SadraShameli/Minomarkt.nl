@@ -31,10 +31,7 @@ export async function POST(
 ): Promise<void> {
     const { state } = await zodValidator(LinkInput, request.body);
     const code = await makeContentCode(request, state);
-    const address = new URL(
-        '/staff/callback',
-        readEnvironment().SITE_ADDRESS,
-    );
+    const address = new URL('/staff/callback', readEnvironment().SITE_ADDRESS);
     address.search = new URLSearchParams({ code, state }).toString();
     response.set('cache-control', 'no-store').json({ address: address.href });
 }

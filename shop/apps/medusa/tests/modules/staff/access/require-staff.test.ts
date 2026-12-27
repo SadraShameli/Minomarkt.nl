@@ -115,9 +115,9 @@ async function problemOf(work: Promise<unknown>) {
 describe('requireStaff', () => {
     it('gives the person as the database knows them', async () => {
         expect(await requireStaff(scope, AUTH)).toEqual(PERSON);
-        expect(
-            await requireStaff(scope, AUTH, StaffAction.OrderStep),
-        ).toEqual(PERSON);
+        expect(await requireStaff(scope, AUTH, StaffAction.OrderStep)).toEqual(
+            PERSON,
+        );
         expect(rows).toEqual([]);
     });
 
@@ -138,9 +138,9 @@ describe('requireStaff', () => {
         await expect(requireStaff(scope, auth)).rejects.toMatchObject(
             UNAUTHORIZED,
         );
-        await expect(
-            requireStaffSettingUp(scope, auth),
-        ).rejects.toMatchObject(UNAUTHORIZED);
+        await expect(requireStaffSettingUp(scope, auth)).rejects.toMatchObject(
+            UNAUTHORIZED,
+        );
     });
 
     it('notes the last sign-in once per session', async () => {
@@ -218,10 +218,7 @@ describe('requireStaff', () => {
 
     it('lets an owner do the actions of staff and owner', async () => {
         members = [{ ...MEMBER, role: Role.Owner }];
-        for (const action of [
-            StaffAction.OrderRefund,
-            StaffAction.OrderStep,
-        ]) {
+        for (const action of [StaffAction.OrderRefund, StaffAction.OrderStep]) {
             const person = await requireStaff(scope, AUTH, action);
             expect(person.role).toBe(Role.Owner);
         }

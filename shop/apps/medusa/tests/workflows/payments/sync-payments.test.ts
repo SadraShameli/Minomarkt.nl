@@ -1,3 +1,4 @@
+import { ordered, PATH_ORDER } from '@minomarkt/money/tests/orders';
 import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import {
     AmountRowKind,
@@ -6,19 +7,9 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-    ordered,
-    PATH_ORDER,
-} from '@minomarkt/money/tests/orders';
 import { RefundStatus } from '~/modules/mollie/schemas';
-import {
-    refundedColumns,
-    type RefundRow,
-} from '~/workflows/refunds/refund-shares';
 import { splitOutsideRefund } from '~/workflows/payments/sync-outside';
 import { startOfLists } from '~/workflows/payments/sync-payments';
-import type { LineRow } from '~/workflows/place/save-line-amounts';
-import type { StoredRow } from '~/workflows/place/write-amount-rows';
 import {
     endOfRefund,
     givenWithoutRows,
@@ -26,6 +17,12 @@ import {
     unfinishedFailures,
     wasRefused,
 } from '~/workflows/payments/sync-refunds';
+import type { LineRow } from '~/workflows/place/save-line-amounts';
+import type { StoredRow } from '~/workflows/place/write-amount-rows';
+import {
+    refundedColumns,
+    type RefundRow,
+} from '~/workflows/refunds/refund-shares';
 
 vi.mock('~/modules/system/settings/read', () => ({
     readKey: vi.fn(),
@@ -146,9 +143,9 @@ describe('unfinishedFailures', () => {
     });
 
     it('finds a refusal whose shares still count as given back (22)', () => {
-        expect(
-            unfinishedFailures([withShare], [], [line([counted])]),
-        ).toEqual([withShare]);
+        expect(unfinishedFailures([withShare], [], [line([counted])])).toEqual([
+            withShare,
+        ]);
     });
 
     it('leaves a failure that is finished', () => {

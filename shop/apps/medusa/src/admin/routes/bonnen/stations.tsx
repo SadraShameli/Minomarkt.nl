@@ -8,14 +8,15 @@ import {
 } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 
-import type {
-    PrintBoard,
-    PrintStationView,
-} from '~/workflows/printing/read/board-shape';
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { PRINT_ADDRESSES } from '~/admin/lib/printing/api';
 import { isOnline } from '~/admin/lib/printing/show-jobs';
+import type {
+    PrintBoard,
+    PrintStationView,
+} from '~/workflows/printing/read/board-shape';
+
 import { PairDrawer } from './pair-drawer.tsx';
 
 interface StationsProps {

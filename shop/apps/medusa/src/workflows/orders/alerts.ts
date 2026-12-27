@@ -8,10 +8,7 @@ import type { ShopOrder } from '@minomarkt/emails/lib/values';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 
 import { SubjectType } from '../messages/person-message.ts';
-import {
-    type AlertSubject,
-    raiseAlertAlone,
-} from '../messages/raise-alert.ts';
+import { type AlertSubject, raiseAlertAlone } from '../messages/raise-alert.ts';
 
 type OrderAlertKind =
     | typeof AlertKind.Chargeback

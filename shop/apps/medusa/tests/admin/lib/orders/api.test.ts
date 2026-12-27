@@ -109,9 +109,9 @@ describe('refusalOf', () => {
 
     it('has one general sentence for the rest', () => {
         expect(refusalOf(null).key).toBe('problems.general');
-        expect(
-            refusalOf({ code: ProblemCode.CartEmpty, values: {} }).key,
-        ).toBe('problems.general');
+        expect(refusalOf({ code: ProblemCode.CartEmpty, values: {} }).key).toBe(
+            'problems.general',
+        );
     });
 });
 

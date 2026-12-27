@@ -1,5 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
+import {
+    PointsCause,
+    type PointsService,
+} from '@minomarkt/medusa/src/modules/points/service';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     PointsExpiry,
@@ -8,12 +14,6 @@ import {
 } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { readProblem } from '@minomarkt/medusa/src/lib/problem';
-import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
-import {
-    PointsCause,
-    type PointsService,
-} from '@minomarkt/medusa/src/modules/points/service';
 import { type StartedShop, startShop } from '../start.ts';
 
 const NEVER = { enabled: true, expiry: PointsExpiry.Never, expiryDays: 365 };
@@ -299,10 +299,7 @@ describe('every booking', () => {
     it('is written once per key, also at the same moment', async () => {
         const customerId = newId('cus');
         const key = newId('key');
-        await Promise.all([
-            add(customerId, 50, key),
-            add(customerId, 50, key),
-        ]);
+        await Promise.all([add(customerId, 50, key), add(customerId, 50, key)]);
         expect(
             await points.listPointsEntries({ customer_id: customerId }),
         ).toHaveLength(1);
@@ -340,9 +337,9 @@ describe('expire', () => {
             expiry: ROLLING,
         });
         await hold(customerId, 30);
-        expect(
-            await points.expiringBy(customerId, AFTER_EXPIRY, ROLLING),
-        ).toBe(70);
+        expect(await points.expiringBy(customerId, AFTER_EXPIRY, ROLLING)).toBe(
+            70,
+        );
         const night = {
             customerId,
             key: newId('expire'),

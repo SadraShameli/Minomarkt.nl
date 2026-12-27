@@ -21,9 +21,7 @@ vi.mock('~/server/shop', () => ({ lookAtLink }));
 
 function open(query: string) {
     return GET(
-        new NextRequest(
-            `http://web.internal:3000/account/link/open?${query}`,
-        ),
+        new NextRequest(`http://web.internal:3000/account/link/open?${query}`),
     );
 }
 

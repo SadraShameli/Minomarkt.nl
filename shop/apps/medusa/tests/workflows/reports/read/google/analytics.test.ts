@@ -20,7 +20,12 @@ vi.mock('~/modules/system/settings/read', () => ({
 const DAY = { from: '2027-01-08', to: '2027-01-08' };
 const send = vi.fn<typeof fetch>();
 
-function visit(source: string, medium: string, campaign: string, count: string) {
+function visit(
+    source: string,
+    medium: string,
+    campaign: string,
+    count: string,
+) {
     return {
         dimensionValues: [source, medium, campaign].map((value) => ({
             value,
@@ -67,7 +72,11 @@ describe('the visitors', () => {
     it('are counted, with the visits of each channel', async () => {
         answerWith({
             reports: [
-                { rows: [{ metricValues: [{ value: '40' }, { value: '55' }] }] },
+                {
+                    rows: [
+                        { metricValues: [{ value: '40' }, { value: '55' }] },
+                    ],
+                },
                 {
                     rows: [
                         visit('google', 'organic', '(organic)', '30'),

@@ -38,7 +38,10 @@ interface DetailsPartProps {
     readonly waysToConfirm: ConfirmationWays;
 }
 
-function emailHint({ confirmsByMail, confirmsBySms }: ConfirmationWays): string {
+function emailHint({
+    confirmsByMail,
+    confirmsBySms,
+}: ConfirmationWays): string {
     const purpose = confirmsByMail
         ? 'Voor je bevestiging.'
         : 'Voor berichten over je bestelling.';
@@ -89,9 +92,7 @@ function DetailField({
                 aria-required={required}
                 id={id}
             />
-            {hint && (
-                <FieldDescription id={hintId}>{hint}</FieldDescription>
-            )}
+            {hint && <FieldDescription id={hintId}>{hint}</FieldDescription>}
             <FieldError id={faultId(field)}>{fault}</FieldError>
         </Field>
     );
@@ -112,9 +113,7 @@ export function DetailsPart({
     });
     const address = accountEmail ?? email.trim();
     const showsReviewNotice =
-        mayAskReview &&
-        address !== '' &&
-        EmailEntry.safeParse(address).success;
+        mayAskReview && address !== '' && EmailEntry.safeParse(address).success;
 
     const noteReviewNotice = useEffectEvent(() => {
         saver.choose({ reviewNoticeShown: true });

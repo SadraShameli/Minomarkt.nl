@@ -1,3 +1,5 @@
+import { settings } from '@minomarkt/infra/start-data/data/settings';
+import { MenuRunState } from '@minomarkt/medusa/src/workflows/google/menu-run';
 import { GooglePermission } from '@minomarkt/shared/settings/google';
 import {
     AlertKind,
@@ -12,8 +14,6 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import type { Page } from '@playwright/test';
 
-import { MenuRunState } from '@minomarkt/medusa/src/workflows/google/menu-run';
-import { settings } from '@minomarkt/infra/start-data/data/settings';
 import { dashboard, readLog } from '../access/own-staff.ts';
 import {
     expectSaved,
@@ -41,9 +41,7 @@ async function expectStates(
     states: Readonly<Record<string, number>>,
 ): Promise<void> {
     for (const [state, times] of Object.entries(states)) {
-        await expect(page.getByText(state, { exact: true })).toHaveCount(
-            times,
-        );
+        await expect(page.getByText(state, { exact: true })).toHaveCount(times);
     }
 }
 

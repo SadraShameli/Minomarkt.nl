@@ -1,14 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import { WayToPay } from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
 import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
 import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
@@ -16,19 +8,19 @@ import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
 import { startChanging } from '@minomarkt/medusa/src/workflows/staff-orders/confirm-change';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { WayToPay } from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { accountsOf, newAddress } from '../account/accounts.ts';
 import { makeCoupon, makeDish } from '../cart/cart-shop.ts';
 import { type MadeProduct, makeTerm } from '../catalogue/catalogue.ts';
 import { inventStaff, problemOf } from '../money/invented-order.ts';
 import { fillTime, nextTime } from '../money/ordering.ts';
 import { type StartedShop, startShop } from '../start.ts';
-import {
-    askerOf,
-    codeOf,
-    type InventedPerson,
-    questionOf,
-} from './asker.ts';
-import { entering, type Entering, PIET, soup } from './entering.ts';
+import { askerOf, codeOf, type InventedPerson, questionOf } from './asker.ts';
+import { type Entering, entering, PIET, soup } from './entering.ts';
 
 const POINTS = 100;
 const WORTH_CENTS = 500;
@@ -96,7 +88,9 @@ afterAll(() => shop.stop());
 
 describe('entering an order for a guest', () => {
     it('asks once with the total, and places it once', async () => {
-        const { body } = await desk.previewed(desk.wanted({ dishes: dishes() }));
+        const { body } = await desk.previewed(
+            desk.wanted({ dishes: dishes() }),
+        );
         const problem = await problemOf(desk.send(body));
         expect(questionOf(problem).lines.join(' ')).toContain(
             'De klant betaalt bij het afhalen.',
@@ -113,7 +107,9 @@ describe('entering an order for a guest', () => {
     });
 
     it('gives the first order again when its answer was lost', async () => {
-        const { body } = await desk.previewed(desk.wanted({ dishes: dishes() }));
+        const { body } = await desk.previewed(
+            desk.wanted({ dishes: dishes() }),
+        );
         const draft = { ...body, key: randomUUID() };
         const orderId = await desk.confirmed(
             codeOf(await problemOf(desk.send(draft))),
@@ -131,9 +127,7 @@ describe('entering an order for a guest', () => {
         );
         const first = codeOf(await problemOf(desk.send(body)));
         const second = await problemOf(desk.send(first));
-        expect(questionOf(second).lines.join(' ')).toContain(
-            'Toch inplannen?',
-        );
+        expect(questionOf(second).lines.join(' ')).toContain('Toch inplannen?');
         expect(await desk.confirmed(codeOf(second))).not.toBe('');
     });
 
@@ -151,7 +145,9 @@ describe('entering an order for a guest', () => {
     });
 
     it('refuses a total that nobody saw', async () => {
-        const { body } = await desk.previewed(desk.wanted({ dishes: dishes() }));
+        const { body } = await desk.previewed(
+            desk.wanted({ dishes: dishes() }),
+        );
         const lower = { ...body, expectedTotalCents: 1 };
         expect((await problemOf(desk.send(lower)))?.code).toBe(
             ProblemCode.TotalChanged,
@@ -193,9 +189,9 @@ describe('a coupon', () => {
             couponCode: 'BESTAATNIET',
             dishes: dishes(),
         });
-        expect(
-            (await problemOf(desk.look(unknown)))?.code,
-        ).toBe(ProblemCode.CouponUnknown);
+        expect((await problemOf(desk.look(unknown)))?.code).toBe(
+            ProblemCode.CouponUnknown,
+        );
     });
 });
 
@@ -238,9 +234,9 @@ describe('entering an order for a customer', () => {
             customerId,
             dishes: [soup(nuts.productId, 1)],
         });
-        expect(
-            (await problemOf(desk.look(order)))?.code,
-        ).toBe(ProblemCode.HasYourAllergen);
+        expect((await problemOf(desk.look(order)))?.code).toBe(
+            ProblemCode.HasYourAllergen,
+        );
     });
 });
 

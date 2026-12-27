@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { expectAccessible, walkWithTab } from '../fixtures/accessibility.ts';
-import { chooseBefore, noticeOf, NOTHING } from '../measuring/visit.ts';
+import { chooseBefore, NOTHING, noticeOf } from '../measuring/visit.ts';
 
 const PARTS_PAGE = '/onderdelen/';
 const FRAME_PAGE = '/contact/';

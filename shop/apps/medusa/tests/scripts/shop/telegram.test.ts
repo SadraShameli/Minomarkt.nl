@@ -10,9 +10,7 @@ import { readSetupPlan } from '~/telegram/setup';
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 
 vi.mock('~/modules/system/status/chats', async (load) => ({
-    ...(await load<
-        typeof import('~/modules/system/status/chats')
-    >()),
+    ...(await load<typeof import('~/modules/system/status/chats')>()),
     readTelegramStatus: vi.fn(),
 }));
 vi.mock('~/telegram/setup', async (load) => ({

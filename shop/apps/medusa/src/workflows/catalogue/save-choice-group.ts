@@ -22,9 +22,10 @@ import { z } from 'zod';
 
 import { withCatalogueLock } from '~/lib/locks';
 import { CHOICES_MODULE } from '~/modules/choices/index';
-import type { ChoiceGroup } from '~/modules/choices/models/choice-group';
 import type { Choice } from '~/modules/choices/models/choice';
+import type { ChoiceGroup } from '~/modules/choices/models/choice-group';
 import type { ChoicesService } from '~/modules/choices/service';
+
 import { logAction } from '../access/log-action.ts';
 import { dishesWithGroups } from './affected-dishes.ts';
 import { dropVariants } from './drop-variants.ts';
@@ -156,7 +157,10 @@ const writeGroupStep = createStep(
             if (!variantId) {
                 throw new Error('A choice has no variant for its price.');
             }
-            return { isNew: row.isNew, row: toChoiceRow(group.id, row, variantId) };
+            return {
+                isNew: row.isNew,
+                row: toChoiceRow(group.id, row, variantId),
+            };
         });
         try {
             await (isNew
@@ -278,13 +282,10 @@ export const saveChoiceGroup = createWorkflow(
                 );
             });
             return new WorkflowResponse(
-                transform(
-                    { plan },
-                    (data): SavedChoiceGroup => ({
-                        fields: data.plan.fields,
-                        groupId: data.plan.group.id,
-                    }),
-                ),
+                transform({ plan }, (data): SavedChoiceGroup => ({
+                    fields: data.plan.fields,
+                    groupId: data.plan.group.id,
+                })),
             );
         }),
 );

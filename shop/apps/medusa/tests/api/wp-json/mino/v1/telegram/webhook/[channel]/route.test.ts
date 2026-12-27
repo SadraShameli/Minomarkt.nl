@@ -10,17 +10,13 @@ const { readBots, readKey, run } = vi.hoisted(() => ({
     run: vi.fn(),
 }));
 
-vi.mock(
-    '~/modules/system/settings/read',
-    () => ({ readKey }),
-);
+vi.mock('~/modules/system/settings/read', () => ({ readKey }));
 vi.mock('~/telegram/connection', () => ({
     readBots,
 }));
-vi.mock(
-    '~/workflows/telegram/save-telegram-update',
-    () => ({ saveTelegramUpdate: () => ({ run }) }),
-);
+vi.mock('~/workflows/telegram/save-telegram-update', () => ({
+    saveTelegramUpdate: () => ({ run }),
+}));
 
 const SECRET = 'invented-secret';
 const UPDATE = { message: { text: '/open' }, update_id: 7 };

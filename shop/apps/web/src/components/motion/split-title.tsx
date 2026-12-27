@@ -36,8 +36,7 @@ export function SplitWords({ children }: { readonly children: ReactNode }) {
 
 export interface SplitTitleProps extends Omit<EnterProps, 'effect'> {
     readonly effect?:
-        | typeof EntranceEffect.Heading
-        | typeof EntranceEffect.Title;
+        typeof EntranceEffect.Heading | typeof EntranceEffect.Title;
 }
 
 export function SplitTitle({

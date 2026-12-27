@@ -13,10 +13,11 @@ import {
 } from '~/workflows/customers/coupon-input';
 import { startMakingCoupon } from '~/workflows/customers/start-coupon';
 import { readBody } from '~/workflows/settings/input';
+
 import { showQuestion } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
 import type { Screen } from '../screen.ts';
-import { type Answers, answerOf, type Form } from './base.ts';
+import { answerOf, type Answers, type Form } from './base.ts';
 import { type DiscountValue, FieldKind } from './values.ts';
 
 const LONGEST_CODE = 32;
@@ -71,8 +72,7 @@ const DISCOUNT = {
 
 const TIMES = {
     check: isAboveZero,
-    example:
-        'Vul het maximum voor alle klanten samen in, bijvoorbeeld 100.',
+    example: 'Vul het maximum voor alle klanten samen in, bijvoorbeeld 100.',
     isOptional: true,
     key: 'times',
     kind: FieldKind.Whole,

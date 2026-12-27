@@ -10,8 +10,8 @@ import { AmountPart, RefundWay } from '@minomarkt/shared/values/order';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { moneyBackText } from '~/workflows/staff-orders/refund-text';
 import { momentText } from '~/admin/lib/moment-text';
+import { moneyBackText } from '~/workflows/staff-orders/refund-text';
 
 const HUNDREDTHS = 100;
 

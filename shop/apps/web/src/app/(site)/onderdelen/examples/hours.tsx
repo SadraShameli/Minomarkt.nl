@@ -1,10 +1,7 @@
 import type { DayHours } from '@minomarkt/shared/shapes/pickup';
 import { Weekday } from '@minomarkt/shared/values/order';
 
-import {
-    ContactDetails,
-    ContactPart,
-} from '~/components/page/contact-details';
+import { ContactDetails, ContactPart } from '~/components/page/contact-details';
 import { OpeningHours } from '~/components/page/opening-hours';
 import { OpeningStatus } from '~/components/page/opening-status';
 

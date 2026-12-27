@@ -11,11 +11,13 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { takeTurns, type Turn } from '~/lib/do-each';
 import { readSettings } from '~/modules/system/settings/read';
-import { type CalculatedCart, calculateCart } from '../cart/apply-amounts.ts';
+
+import { calculateCart, type CalculatedCart } from '../cart/apply-amounts.ts';
 import { readWelcomeCode, wantsPoints } from '../cart/apply-remembered.ts';
+import { endOfCart } from '../cart/cart-end.ts';
 import {
-    type CheckedCoupon,
     checkCoupons,
+    type CheckedCoupon,
     codeThatStandsAlone,
     staysOnCart,
 } from '../cart/check-coupon.ts';
@@ -24,7 +26,6 @@ import {
     type SaleNow,
     saleOf,
 } from '../cart/check-line.ts';
-import { endOfCart } from '../cart/cart-end.ts';
 import { readCart, type ShopCart } from '../cart/read-cart.ts';
 import { offerPickup } from '../checkout/read-pickup-for-cart.ts';
 import { readRatings } from '../menu/menu-history.ts';
@@ -89,8 +90,7 @@ function countOf(rows: ShopCart['lines']): number {
         .filter((row) => row.package === null)
         .reduce((sum, { pieces }) => sum + pieces, 0);
     return (
-        loose +
-        packagesIn(rows).reduce((sum, copies) => sum + copies.length, 0)
+        loose + packagesIn(rows).reduce((sum, copies) => sum + copies.length, 0)
     );
 }
 

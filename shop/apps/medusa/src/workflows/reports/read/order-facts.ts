@@ -19,10 +19,11 @@ import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
-import { SubjectType, subjectText } from '~/workflows/messages/person-message';
+import { subjectText, SubjectType } from '~/workflows/messages/person-message';
 import { AlertPlace } from '~/workflows/messages/raise-alert';
 import { bookingOfNow } from '~/workflows/staff-orders/read/order-facts';
 import type { MoneyToCount } from '~/workflows/staff-orders/read/order-money';
+
 import { isIn, momentsOf, monthsOf, type Period } from './period.ts';
 import { ReportDate } from './report-date.ts';
 
@@ -125,9 +126,7 @@ async function readIdsByBooking(
     return unique(rows.map(({ order_id }) => order_id));
 }
 
-async function readMonthsWithOrders(
-    scope: MedusaContainer,
-): Promise<Period[]> {
+async function readMonthsWithOrders(scope: MedusaContainer): Promise<Period[]> {
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
     const end = (direction: 'ASC' | 'DESC') =>
         orders.listOrderRecords(

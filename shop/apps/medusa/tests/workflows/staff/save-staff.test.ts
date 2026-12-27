@@ -2,10 +2,11 @@ import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { savedStateOfMember } from '~/modules/staff/overview';
-import { requireMember } from '~/workflows/staff/staff-rules';
 import { removeStaff } from '~/workflows/staff/remove-staff';
 import { saveStaff } from '~/workflows/staff/save-staff';
 import type { StaffChanges } from '~/workflows/staff/staff-input';
+import { requireMember } from '~/workflows/staff/staff-rules';
+
 import { flows } from './pretend-flows.ts';
 import {
     ACT,
@@ -96,9 +97,9 @@ describe('changing staff', () => {
     it('keeps the last owner', async () => {
         shop.members.push(memberRow('staff_second', { role: Role.Owner }));
         Object.assign(memberOf(OWNER.id) ?? {}, { on: false });
-        await expect(
-            save('staff_second', { on: false }),
-        ).rejects.toMatchObject({ code: 'shop:not_possible_now' });
+        await expect(save('staff_second', { on: false })).rejects.toMatchObject(
+            { code: 'shop:not_possible_now' },
+        );
         await expect(remove('staff_second')).rejects.toMatchObject({
             code: 'shop:not_possible_now',
         });

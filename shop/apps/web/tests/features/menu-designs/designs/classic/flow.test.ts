@@ -1,4 +1,8 @@
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
+import {
+    sampleItem,
+    sizes,
+} from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -15,8 +19,6 @@ import {
     type MenuIndex,
 } from '~/features/menu-designs/menu/menu-index';
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
-
-import { sampleItem, sizes } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
 
 const DISH = 40;
 const HEADING = 30;
@@ -141,11 +143,7 @@ describe('the columns of Classic', () => {
         const menu = menuOf({ Dranken: dishes('d', 8) });
         const screens = flowBlocks(measure(menu), HEADING + 2 * (12 + DISH), 1);
         expect(screens.map((columns) => columns.length)).toEqual([3, 3]);
-        expect(screens[1]?.[0]?.map(nameOf)).toEqual([
-            'continued',
-            'd7',
-            'd8',
-        ]);
+        expect(screens[1]?.[0]?.map(nameOf)).toEqual(['continued', 'd7', 'd8']);
     });
 });
 

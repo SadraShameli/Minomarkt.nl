@@ -59,9 +59,30 @@ const groupList = [
         shownWhen: null,
         position: 1,
         choices: [
-            { ...plain, key: 'bodem-dun', label: 'Dun', isDefault: true, allergens: ['gluten'] },
-            { ...plain, key: 'bodem-dik', label: 'Dik', shortText: 'Luchtig en hoog', priceCents: 110, allergens: ['gluten'] },
-            { ...plain, key: 'bodem-gevuld', label: 'Gevulde rand', shortText: 'Met kaas in de rand', priceCents: 235, allergens: ['gluten', 'melk'], ingredient: 'kaas' },
+            {
+                ...plain,
+                key: 'bodem-dun',
+                label: 'Dun',
+                isDefault: true,
+                allergens: ['gluten'],
+            },
+            {
+                ...plain,
+                key: 'bodem-dik',
+                label: 'Dik',
+                shortText: 'Luchtig en hoog',
+                priceCents: 110,
+                allergens: ['gluten'],
+            },
+            {
+                ...plain,
+                key: 'bodem-gevuld',
+                label: 'Gevulde rand',
+                shortText: 'Met kaas in de rand',
+                priceCents: 235,
+                allergens: ['gluten', 'melk'],
+                ingredient: 'kaas',
+            },
         ],
     },
     {
@@ -76,8 +97,18 @@ const groupList = [
         shownWhen: null,
         position: 2,
         choices: [
-            { ...plain, key: 'saus-munt', label: 'Muntsaus', allergens: ['melk'] },
-            { ...plain, key: 'saus-peper', label: 'Pepersaus', shortText: 'Pittig' },
+            {
+                ...plain,
+                key: 'saus-munt',
+                label: 'Muntsaus',
+                allergens: ['melk'],
+            },
+            {
+                ...plain,
+                key: 'saus-peper',
+                label: 'Pepersaus',
+                shortText: 'Pittig',
+            },
             { ...plain, key: 'saus-geen', label: 'Zonder saus' },
         ],
     },
@@ -93,9 +124,25 @@ const groupList = [
         shownWhen: null,
         position: 3,
         choices: [
-            { ...plain, key: 'schaalsaus-yoghurt', label: 'Yoghurtsaus', allergens: ['melk'] },
-            { ...plain, key: 'schaalsaus-tomaat', label: 'Tomatensaus', ingredient: 'tomaat' },
-            { ...plain, key: 'schaalsaus-mosterd', label: 'Mosterdsaus', priceCents: 45, allergens: ['mosterd'] },
+            {
+                ...plain,
+                key: 'schaalsaus-yoghurt',
+                label: 'Yoghurtsaus',
+                allergens: ['melk'],
+            },
+            {
+                ...plain,
+                key: 'schaalsaus-tomaat',
+                label: 'Tomatensaus',
+                ingredient: 'tomaat',
+            },
+            {
+                ...plain,
+                key: 'schaalsaus-mosterd',
+                label: 'Mosterdsaus',
+                priceCents: 45,
+                allergens: ['mosterd'],
+            },
         ],
     },
     {
@@ -110,10 +157,37 @@ const groupList = [
         shownWhen: null,
         position: 4,
         choices: [
-            { ...plain, key: 'beleg-kaas', label: 'Kaas', priceCents: 130, allergens: ['melk'], ingredient: 'kaas' },
-            { ...plain, key: 'beleg-ui', label: 'Ui', priceCents: 55, ingredient: 'ui' },
-            { ...plain, key: 'beleg-paprika', label: 'Paprika', priceCents: 85, stock: 12, ingredient: 'paprika' },
-            { ...plain, key: 'beleg-champignon', label: 'Champignons', priceCents: 95, availability: Availability.OffUntilTomorrow, ingredient: 'champignon' },
+            {
+                ...plain,
+                key: 'beleg-kaas',
+                label: 'Kaas',
+                priceCents: 130,
+                allergens: ['melk'],
+                ingredient: 'kaas',
+            },
+            {
+                ...plain,
+                key: 'beleg-ui',
+                label: 'Ui',
+                priceCents: 55,
+                ingredient: 'ui',
+            },
+            {
+                ...plain,
+                key: 'beleg-paprika',
+                label: 'Paprika',
+                priceCents: 85,
+                stock: 12,
+                ingredient: 'paprika',
+            },
+            {
+                ...plain,
+                key: 'beleg-champignon',
+                label: 'Champignons',
+                priceCents: 95,
+                availability: Availability.OffUntilTomorrow,
+                ingredient: 'champignon',
+            },
         ],
     },
     {
@@ -129,9 +203,19 @@ const groupList = [
         position: 5,
         choices: [
             { ...plain, key: 'topping-mais', label: 'Mais', isDefault: true },
-            { ...plain, key: 'topping-olijf', label: 'Olijven', isDefault: true },
+            {
+                ...plain,
+                key: 'topping-olijf',
+                label: 'Olijven',
+                isDefault: true,
+            },
             { ...plain, key: 'topping-kool', label: 'Rode kool' },
-            { ...plain, key: 'topping-ui', label: 'Gebakken ui', ingredient: 'ui' },
+            {
+                ...plain,
+                key: 'topping-ui',
+                label: 'Gebakken ui',
+                ingredient: 'ui',
+            },
         ],
     },
     {
@@ -146,8 +230,18 @@ const groupList = [
         shownWhen: null,
         position: 6,
         choices: [
-            { ...plain, key: 'drankje-nee', label: 'Nee, dank je', isDefault: true },
-            { ...plain, key: 'drankje-ja', label: 'Ja, graag', priceCents: 215 },
+            {
+                ...plain,
+                key: 'drankje-nee',
+                label: 'Nee, dank je',
+                isDefault: true,
+            },
+            {
+                ...plain,
+                key: 'drankje-ja',
+                label: 'Ja, graag',
+                priceCents: 215,
+            },
         ],
     },
     {
@@ -164,7 +258,13 @@ const groupList = [
         choices: [
             { ...plain, key: 'welk-vlierwolk', label: 'Limonade Vlierwolk' },
             { ...plain, key: 'welk-bron', label: 'Bronwater' },
-            { ...plain, key: 'welk-sneeuw', label: 'Yoghurtdrank Sneeuw', availability: Availability.Off, allergens: ['melk'] },
+            {
+                ...plain,
+                key: 'welk-sneeuw',
+                label: 'Yoghurtdrank Sneeuw',
+                availability: Availability.Off,
+                allergens: ['melk'],
+            },
         ],
     },
 ] as const satisfies readonly ChoiceGroup[];

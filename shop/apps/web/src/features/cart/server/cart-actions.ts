@@ -145,11 +145,7 @@ export async function submitChangedPackage(
                 cancelsOrder,
                 key: input.key,
                 send: (cartId, moved) =>
-                    changePackage(
-                        cartId,
-                        moved.packageKey(packageKey),
-                        input,
-                    ),
+                    changePackage(cartId, moved.packageKey(packageKey), input),
             }),
     );
 }
@@ -233,9 +229,7 @@ export async function submitPoints(
     );
 }
 
-export async function submitWelcome(
-    sent: ActionInput,
-): Promise<CartAnswer> {
+export async function submitWelcome(sent: ActionInput): Promise<CartAnswer> {
     return withInput(ActionInput, sent, (input) =>
         changeCart({
             keepsOrder: true,

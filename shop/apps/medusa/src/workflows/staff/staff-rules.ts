@@ -9,6 +9,7 @@ import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffMember } from '~/modules/staff/models/staff-member';
 import { savedStateOfMember } from '~/modules/staff/overview';
 import type { StaffService } from '~/modules/staff/service';
+
 import { refuseOtherState } from '../catalogue/state-of.ts';
 
 export interface StaffAct {

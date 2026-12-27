@@ -23,10 +23,7 @@ import {
     forgetEach,
     type Forgotten,
 } from '~/telegram/forget';
-import {
-    forgetShown,
-    readShownTooLong,
-} from '~/telegram/session-store';
+import { forgetShown, readShownTooLong } from '~/telegram/session-store';
 
 const MESSAGES_PER_TURN = 500;
 

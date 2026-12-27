@@ -57,9 +57,11 @@ export const keys = {
         lettermintMissing:
             'De Lettermint-sleutel ontbreekt. Er gaan geen e-mails uit.',
         mollieLive: 'Dit is een echte sleutel.',
-        mollieNotUsed: 'Dit is een echte sleutel. Ingesteld, wordt hier niet gebruikt.',
+        mollieNotUsed:
+            'Dit is een echte sleutel. Ingesteld, wordt hier niet gebruikt.',
         mollieTest: 'Dit is een testsleutel. Klanten betalen niet echt.',
-        postcodeBoth: 'Vul de sleutel en het geheim allebei in, of geen van beide.',
+        postcodeBoth:
+            'Vul de sleutel en het geheim allebei in, of geen van beide.',
         postcodeOff:
             'Adressen zoeken staat uit zolang de sleutel en het geheim leeg zijn. Klanten vullen straat en plaats dan zelf in. Vul je ze in, dan volgen de site en het privacybeleid vanzelf.',
     },

@@ -40,11 +40,7 @@ interface MessagesProps {
     readonly onChoose: (choice: Partial<MessageChoices>) => void;
 }
 
-export function Messages({
-    choices,
-    isNewsletterOn,
-    onChoose,
-}: MessagesProps) {
+export function Messages({ choices, isNewsletterOn, onChoose }: MessagesProps) {
     return (
         <AccountPart>
             <PartTitle>Communicatie</PartTitle>

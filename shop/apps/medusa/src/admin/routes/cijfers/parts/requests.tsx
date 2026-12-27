@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Downloads } from '~/admin/components/reports/downloads';
 import { Choice } from '~/admin/components/reports/fields';
 import {
-    ownPeriodOf,
     OwnPeriodFields,
+    ownPeriodOf,
 } from '~/admin/components/reports/own-period';
 import {
     type ReportQuery,
@@ -22,11 +22,7 @@ const DEPOSITS = '/admin/shop/figures/requests/deposits';
 interface RequestedProps {
     readonly children?: ReactNode;
     readonly name:
-        | 'deposits'
-        | 'points'
-        | 'preorders'
-        | 'reviews'
-        | 'search-words';
+        'deposits' | 'points' | 'preorders' | 'reviews' | 'search-words';
     readonly query: ReportQuery;
 }
 
@@ -34,9 +30,7 @@ export function Requested({ children, name, query }: RequestedProps) {
     return (
         <>
             <div className="flex flex-wrap items-end justify-between gap-3">
-                <div className="flex flex-wrap items-end gap-3">
-                    {children}
-                </div>
+                <div className="flex flex-wrap items-end gap-3">{children}</div>
                 <Downloads query={{ ...query, report: name }} />
             </div>
             <Report

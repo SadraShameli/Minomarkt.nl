@@ -88,7 +88,10 @@ export function AccountNavigation({
                             <NavigationMenuItem key={target}>
                                 <NavigationMenuLink
                                     aria-current={mark}
-                                    className={cn(LINK, isChosen && CHOSEN_LINK)}
+                                    className={cn(
+                                        LINK,
+                                        isChosen && CHOSEN_LINK,
+                                    )}
                                     render={
                                         <Link href={accountAddress(target)} />
                                     }

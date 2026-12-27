@@ -1,8 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { z } from 'zod';
 
 import { CHOICES_MODULE } from '~/modules/choices/index';

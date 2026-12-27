@@ -1,5 +1,10 @@
 import { Modules } from '@medusajs/framework/utils';
 import { updateProductVariantsWorkflow } from '@medusajs/medusa/core-flows';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { expireHolds } from '@minomarkt/medusa/src/jobs/expire-holds';
+import { changeWayOfPaying } from '@minomarkt/medusa/src/workflows/payments/change-way-of-paying';
+import { retryPayment } from '@minomarkt/medusa/src/workflows/payments/retry-payment';
+import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     AmountRowKind,
@@ -11,11 +16,6 @@ import {
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import { expireHolds } from '@minomarkt/medusa/src/jobs/expire-holds';
-import { changeWayOfPaying } from '@minomarkt/medusa/src/workflows/payments/change-way-of-paying';
-import { retryPayment } from '@minomarkt/medusa/src/workflows/payments/retry-payment';
-import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import type { RealMollie } from '../mollie.ts';
 import { startMoneyShop } from '../setup.ts';
 import type { MoneyShop, TestDish, TestOrder } from '../shop.ts';

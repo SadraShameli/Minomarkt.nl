@@ -8,8 +8,7 @@ export const photoGallery: Block = {
     fields: forPages('photo-gallery', [
         {
             admin: {
-                description:
-                    "De kop boven de foto's. Leeg: er staat geen kop.",
+                description: "De kop boven de foto's. Leeg: er staat geen kop.",
             },
             label: 'Titel',
             name: 'title',

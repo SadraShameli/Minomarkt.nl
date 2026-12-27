@@ -33,8 +33,8 @@ export type Variant = {
 };
 
 const GSM_CHARACTERS = new Set(
-    '@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?'
-        + '¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà',
+    '@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?' +
+        '¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà',
 );
 const GSM_DOUBLE_CHARACTERS = new Set('\f^{}\\[~]|€');
 
@@ -174,11 +174,15 @@ function mailLook(address: string, look: Look): string {
 function shownMessage(shown: Shown): string {
     const parts = [`<h3>${escape(channelName(shown.channel))}</h3>`];
     if (shown.subject) {
-        parts.push(`<p>Onderwerp: <strong>${escape(shown.subject)}</strong></p>`);
+        parts.push(
+            `<p>Onderwerp: <strong>${escape(shown.subject)}</strong></p>`,
+        );
     }
     if (shown.htmlAddress) {
         const address = shown.htmlAddress;
-        parts.push(...Object.values(Look).map((look) => mailLook(address, look)));
+        parts.push(
+            ...Object.values(Look).map((look) => mailLook(address, look)),
+        );
         parts.push('<h4>Gewone tekst</h4>');
     }
     if (shown.channel === MessageChannel.Sms) {

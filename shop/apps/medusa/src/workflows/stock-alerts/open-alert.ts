@@ -36,10 +36,7 @@ export async function findAlert(
     scope: MedusaContainer,
     id: string,
 ): Promise<StockAlertRow | null> {
-    const [alert] = await peopleOf(scope).listStockAlerts(
-        { id },
-        { take: 1 },
-    );
+    const [alert] = await peopleOf(scope).listStockAlerts({ id }, { take: 1 });
     return alert ?? null;
 }
 

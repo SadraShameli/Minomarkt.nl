@@ -1,5 +1,6 @@
 import type { ShopDetails } from '@minomarkt/emails/define';
 import { renderMail } from '@minomarkt/emails/render';
+
 import { newsletterConfirm } from './newsletter-confirm.tsx';
 
 const NAME = 'Mino nieuwsbrief bevestigen';

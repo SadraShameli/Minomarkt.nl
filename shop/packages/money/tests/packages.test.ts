@@ -142,12 +142,10 @@ describe('vatOfSaving', () => {
     const rates = [900, 2100];
 
     it('counts on the exact share when nothing moves', () => {
-        const divided = divideSaving(
-            184,
-            divideAmount(184, prices),
-            prices,
-            [true, true],
-        );
+        const divided = divideSaving(184, divideAmount(184, prices), prices, [
+            true,
+            true,
+        ]);
         expect([...vatOfSaving(184, prices, divided, rates)]).toEqual([
             [900, 11],
             [2100, 8],

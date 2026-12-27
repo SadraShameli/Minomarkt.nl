@@ -6,12 +6,7 @@ import type { Page } from '@playwright/test';
 import { inDatabase } from '../access/own-staff.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import {
-    downloadText,
-    findOrder,
-    readView,
-    rowsOf,
-} from './report-page.ts';
+import { downloadText, findOrder, readView, rowsOf } from './report-page.ts';
 
 const TODAY = dayOf(new Date());
 const TOTAL = 'Totaal, grondslag en btw om aan te geven';
@@ -187,9 +182,7 @@ test('a difference is shown with its order and in every file', async ({
         const days = `from=${addDays(TODAY, -30)}&to=${TODAY}`;
         await ownerPage.goto(`/app/btw?kind=own&${days}`);
         await expect(
-            ownerPage
-                .getByRole('link', { name: `#${changed.number}` })
-                .first(),
+            ownerPage.getByRole('link', { name: `#${changed.number}` }).first(),
         ).toBeVisible();
         const table = await downloadText(ownerPage, 'Tabel');
         expect(table.text.split('\n')[0]).toContain('Let op');

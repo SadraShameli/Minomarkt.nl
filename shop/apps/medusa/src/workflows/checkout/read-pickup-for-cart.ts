@@ -1,10 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    ClockTime,
-    type Day,
-    type Id,
-} from '@minomarkt/shared/shapes/basics';
+import { ClockTime, type Day, type Id } from '@minomarkt/shared/shapes/basics';
 import { CartNotes } from '@minomarkt/shared/shapes/cart';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import type { ChosenTime, PickupDay } from '@minomarkt/shared/shapes/pickup';
@@ -22,6 +18,7 @@ import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { chosenTimeOf, type OfferedDay } from '~/modules/pickup/times';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { type AskedCart, requireOwnCart } from './own-cart.ts';
 
 const CART_FIELDS = [
@@ -200,7 +197,9 @@ export async function offerPickup(
         held,
         start,
         problem:
-            start === null ? { code: ProblemCode.NoTimeLeft, values: {} } : null,
+            start === null
+                ? { code: ProblemCode.NoTimeLeft, values: {} }
+                : null,
     };
 }
 

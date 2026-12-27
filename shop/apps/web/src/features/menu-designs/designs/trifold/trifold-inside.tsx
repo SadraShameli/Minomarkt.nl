@@ -1,10 +1,19 @@
 import { DarkPanel, SideTitleBox } from '~/features/menu-designs/kit/boxes';
-import { ChipList, Facts, ItemList, Legend } from '~/features/menu-designs/kit/items/index';
-import { KnownGroup, PIZZA_FACT_GROUPS } from '~/features/menu-designs/menu/fact';
+import {
+    ChipList,
+    Facts,
+    ItemList,
+    Legend,
+} from '~/features/menu-designs/kit/items/index';
+import {
+    KnownGroup,
+    PIZZA_FACT_GROUPS,
+} from '~/features/menu-designs/menu/fact';
 import { optionValues } from '~/features/menu-designs/menu/menu-item';
 import { word } from '~/features/menu-designs/words';
+
 import { MenuColumn } from './menu-column';
-import { type TrifoldSideProps, TrifoldSheet } from './trifold-sheet';
+import { TrifoldSheet, type TrifoldSideProps } from './trifold-sheet';
 
 const LETTERS = [
     '[--kit-box-title-size:25px] [--kit-kind-size:25px]',

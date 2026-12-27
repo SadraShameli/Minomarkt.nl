@@ -35,11 +35,7 @@ export function optional() {
 }
 
 function required(name: AddressText) {
-    return z
-        .string()
-        .trim()
-        .min(1, missing(name))
-        .max(LONGEST_NAME, TOO_LONG);
+    return z.string().trim().min(1, missing(name)).max(LONGEST_NAME, TOO_LONG);
 }
 
 export function cleanPostcode(typed: string): string {

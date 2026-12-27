@@ -1,6 +1,6 @@
+import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { type CartView, POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { CartSubject } from '@minomarkt/shared/values/order';
 
 import { MessageType, type ScreenMessage } from '~/components/messages';
@@ -108,10 +108,9 @@ function restored(
     facts: MessageFacts,
 ): ScreenMessage[] {
     const name = before?.removed.find(({ key }) => key === removedKey)?.name;
-    const back = [
-        ...(after?.packages ?? []),
-        ...(after?.lines ?? []),
-    ].find((ordered) => ordered.name === name);
+    const back = [...(after?.packages ?? []), ...(after?.lines ?? [])].find(
+        (ordered) => ordered.name === name,
+    );
     return facts.isCartPage ? [] : added(back, 1, facts);
 }
 
@@ -242,6 +241,11 @@ export function messagesOf(
         confirmations: [],
         standing: isShownAtField
             ? []
-            : [{ kind: MessageType.Error, text: refusedWishText(wish, problem) }],
+            : [
+                  {
+                      kind: MessageType.Error,
+                      text: refusedWishText(wish, problem),
+                  },
+              ],
     };
 }

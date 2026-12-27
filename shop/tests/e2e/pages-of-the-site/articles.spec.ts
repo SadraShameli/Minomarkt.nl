@@ -1,6 +1,6 @@
+import { articles, topics } from '@minomarkt/infra/start-data/data/pages';
 import type { Page } from '@playwright/test';
 
-import { articles, topics } from '@minomarkt/infra/start-data/data/pages';
 import { expect, test } from '../fixtures/shop.ts';
 
 const ADDRESS = '/kennisbank/';

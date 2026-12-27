@@ -1,5 +1,18 @@
 import { randomUUID } from 'node:crypto';
 
+import { DOCUMENTS_MODULE } from '@minomarkt/medusa/src/modules/documents/index';
+import type { DocumentsService } from '@minomarkt/medusa/src/modules/documents/service';
+import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
+import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { PrintRefusal } from '@minomarkt/medusa/src/modules/printing/refusals';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
+import { documentFor } from '@minomarkt/medusa/src/workflows/documents/make-document';
 import { dayOf } from '@minomarkt/shared/dates';
 import type { Buyer } from '@minomarkt/shared/shapes/receipt';
 import {
@@ -16,19 +29,6 @@ import {
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { DOCUMENTS_MODULE } from '@minomarkt/medusa/src/modules/documents/index';
-import type { DocumentsService } from '@minomarkt/medusa/src/modules/documents/service';
-import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
-import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
-import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
-import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
-import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
-import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
-import { PrintRefusal } from '@minomarkt/medusa/src/modules/printing/refusals';
-import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
-import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
-import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
-import { documentFor } from '@minomarkt/medusa/src/workflows/documents/make-document';
 import {
     inventDish,
     type InventedDish,
@@ -319,8 +319,8 @@ describe('an invoice', () => {
             orderId,
             await giveBack(orderId, RefundPurpose.Order, 200, 17),
         );
-        expect(
-            refund?.content.belongsTo.map(({ number }) => number),
-        ).toContain(invoice?.number);
+        expect(refund?.content.belongsTo.map(({ number }) => number)).toContain(
+            invoice?.number,
+        );
     });
 });

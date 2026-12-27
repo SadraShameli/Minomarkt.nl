@@ -10,10 +10,7 @@ const SCROLLER = '[data-slot=navigation-menu-content]';
 const EMPTY_TEXT =
     'Geen gerechten gevonden. Probeer een ander woord, zoals döner of pizza.';
 
-type HeaderSearchFormProps = Pick<
-    SearchData,
-    'favourites' | 'list' | 'prices'
->;
+type HeaderSearchFormProps = Pick<SearchData, 'favourites' | 'list' | 'prices'>;
 
 export function HeaderSearchForm(data: HeaderSearchFormProps) {
     const scroller = useRef<HTMLElement | null>(null);

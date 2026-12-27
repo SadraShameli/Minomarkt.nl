@@ -245,9 +245,9 @@ describe('without a proof', () => {
         await noteStart('192.0.2.2');
         pass(5 * SECOND);
         for (const visitor of [VISITOR, null]) {
-            expect(
-                await judgeRequest({ input: makeInput(), visitor }),
-            ).toEqual(doubtful);
+            expect(await judgeRequest({ input: makeInput(), visitor })).toEqual(
+                doubtful,
+            );
         }
     });
 

@@ -51,9 +51,7 @@ async function addToNewCart({
     return answer;
 }
 
-async function addToCart(
-    asked: AskedAgain,
-): Promise<OrderedAgain | Refusal> {
+async function addToCart(asked: AskedAgain): Promise<OrderedAgain | Refusal> {
     const visitor = await readCartOfVisitor();
     if (visitor === null) {
         return addToNewCart(asked);

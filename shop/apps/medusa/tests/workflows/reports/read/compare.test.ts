@@ -11,6 +11,7 @@ import {
 } from '~/workflows/reports/read/period';
 import { readStaffFigures } from '~/workflows/reports/read/staff-figures';
 import { cents, count } from '~/workflows/reports/read/view';
+
 import { rowsOf, titlesOf } from './blocks.ts';
 import {
     type PretendOrder,
@@ -121,15 +122,7 @@ describe('a line of the comparison', () => {
             [{ label: 'Gisteren', sold: { orders: 0, valueCents: 0 } }],
         );
         expect(block).toMatchObject({
-            rows: [
-                [
-                    { value: 'Gisteren' },
-                    count(0),
-                    count(2),
-                    cents(0),
-                    null,
-                ],
-            ],
+            rows: [[{ value: 'Gisteren' }, count(0), count(2), cents(0), null]],
         });
     });
 });

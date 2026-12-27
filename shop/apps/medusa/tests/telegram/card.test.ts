@@ -13,6 +13,7 @@ import {
 } from '~/telegram/card';
 import { toText } from '~/telegram/screen-text';
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
+
 import {
     at,
     inventBooking,
@@ -56,9 +57,9 @@ function orderIn(
 
 function buttonsOf(state: OrderState, now = BEFORE): string[] {
     const { rows = [] } = cardOf(orderIn(state), now);
-    return rows.flat().map((button) =>
-        'data' in button ? button.data : button.text,
-    );
+    return rows
+        .flat()
+        .map((button) => ('data' in button ? button.data : button.text));
 }
 
 describe('the card of an open order', () => {
@@ -206,8 +207,7 @@ describe('the screen that a person opens', () => {
         });
         const screen = orderScreen(order, BEFORE);
         expect(screen.isPrivate).toBe(true);
-        const [, activity = ''] =
-            toText(screen).split('Recente activiteit\n');
+        const [, activity = ''] = toText(screen).split('Recente activiteit\n');
         expect(activity.split('\n\n')[0]?.split('\n')).toHaveLength(3);
         expect(activity).toContain('Klaar voor afhalen');
     });

@@ -28,9 +28,7 @@ test('scenario 1: staff find a guest by a part of the phone number', async ({
     await page.goto(dashboard('/app/klantgegevens'));
     await page.getByLabel(FIELD).fill(digits);
     await page.getByLabel(FIELD).press('Enter');
-    const result = page
-        .getByRole('listitem')
-        .filter({ hasText: guest.phone });
+    const result = page.getByRole('listitem').filter({ hasText: guest.phone });
     await expect(result).toContainText('gast');
     await expect(result).toContainText('1 bestelling');
     await result.getByRole('button').press('Enter');

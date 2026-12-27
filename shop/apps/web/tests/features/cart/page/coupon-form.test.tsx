@@ -1,10 +1,9 @@
 import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CouponForm } from '~/features/cart/page/coupon-form';
-
-import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 
 const { change } = vi.hoisted(() => ({ change: vi.fn() }));
 

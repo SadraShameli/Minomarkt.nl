@@ -13,11 +13,7 @@ const HINT_MINUTES = 75;
 
 type Rules = Pick<
     ShopStatus,
-    | 'daysAhead'
-    | 'leadMinutes'
-    | 'orderingOn'
-    | 'reopensAt'
-    | 'slotMinutes'
+    'daysAhead' | 'leadMinutes' | 'orderingOn' | 'reopensAt' | 'slotMinutes'
 >;
 
 export function openingWithHint(

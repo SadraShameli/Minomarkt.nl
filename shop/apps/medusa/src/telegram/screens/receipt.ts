@@ -13,10 +13,7 @@ import {
     shortMomentText,
     Sign,
 } from '@minomarkt/emails/chat/texts';
-import {
-    DashboardPage,
-    inDashboard,
-} from '@minomarkt/emails/lib/addresses';
+import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
 import { PRINT_TEXTS } from '@minomarkt/emails/lib/order-texts';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
@@ -41,6 +38,7 @@ import type { PrintJobView } from '~/workflows/printing/read/board-shape';
 import { readPrinting } from '~/workflows/printing/read/printing';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import { readInShort } from '~/workflows/staff-orders/read/order-in-short';
+
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
@@ -143,9 +141,7 @@ export function receiptScreen(
     page = 1,
 ): Screen {
     const { number, state } = order;
-    const isUncertain = jobs.some(
-        (job) => job.state === JobState.Uncertain,
-    );
+    const isUncertain = jobs.some((job) => job.state === JobState.Uncertain);
     const lines: Line[] =
         jobs.length === 0
             ? [`${Sign.Empty} Van deze bestelling is nog geen bon afgedrukt.`]

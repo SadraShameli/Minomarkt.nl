@@ -1,3 +1,14 @@
+import { SendFaultName } from '@minomarkt/medusa/src/lib/sending';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
+import loadCatalogue from '@minomarkt/medusa/src/start-data/020-catalogue';
+import {
+    readMessages,
+    readMessagesOfOrder,
+} from '@minomarkt/medusa/src/workflows/messages/message-overview';
 import { ShopMode } from '@minomarkt/shared/mode';
 import {
     AlertKind,
@@ -10,19 +21,8 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { addDays } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { SendFaultName } from '@minomarkt/medusa/src/lib/sending';
-import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
-import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
-import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
-import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
-import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
-import loadCatalogue from '@minomarkt/medusa/src/start-data/020-catalogue';
-import {
-    readMessages,
-    readMessagesOfOrder,
-} from '@minomarkt/medusa/src/workflows/messages/message-overview';
-import { inputFor, newCart, place } from '../money/ordering.ts';
 import { findStartDishes } from '../money/invented-order.ts';
+import { inputFor, newCart, place } from '../money/ordering.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
 const RECEIVER = 'anna@example.test';
@@ -71,47 +71,51 @@ async function confirmationOf(orderId: string) {
 }
 
 describe('the mail service gives no way in', () => {
-    it('goes on with ordering, and the message waits and is shown', async () => {
-        const first = await order();
-        await vi.waitFor(async () => {
-            expect(await confirmationOf(first)).toMatchObject({
-                attempts: 1,
-                channel: MessageChannel.Email,
-                last_error: SendFaultName.KeyMissing,
-                receiver: RECEIVER,
+    it(
+        'goes on with ordering, and the message waits and is shown',
+        async () => {
+            const first = await order();
+            await vi.waitFor(async () => {
+                expect(await confirmationOf(first)).toMatchObject({
+                    attempts: 1,
+                    channel: MessageChannel.Email,
+                    last_error: SendFaultName.KeyMissing,
+                    receiver: RECEIVER,
+                    state: MessageState.Open,
+                });
+            }, WITHIN);
+            const waiting = await confirmationOf(first);
+            expect(waiting?.due_at.getTime()).toBeGreaterThan(Date.now());
+            expect(waiting?.values).not.toBeNull();
+
+            const second = await order();
+            const records = await shop.scope
+                .resolve<OrdersService>(ORDERS_MODULE)
+                .listOrderRecords({ order_id: [first, second] });
+            expect(records.map(({ state }) => state)).toEqual([
+                OrderState.Received,
+                OrderState.Received,
+            ]);
+
+            const shown = {
+                error: SendFaultName.KeyMissing,
+                id: waiting?.id,
                 state: MessageState.Open,
-            });
-        }, WITHIN);
-        const waiting = await confirmationOf(first);
-        expect(waiting?.due_at.getTime()).toBeGreaterThan(Date.now());
-        expect(waiting?.values).not.toBeNull();
-
-        const second = await order();
-        const records = await shop.scope
-            .resolve<OrdersService>(ORDERS_MODULE)
-            .listOrderRecords({ order_id: [first, second] });
-        expect(records.map(({ state }) => state)).toEqual([
-            OrderState.Received,
-            OrderState.Received,
-        ]);
-
-        const shown = {
-            error: SendFaultName.KeyMissing,
-            id: waiting?.id,
-            state: MessageState.Open,
-        };
-        expect(await readMessagesOfOrder(shop.scope, first)).toContainEqual(
-            expect.objectContaining(shown),
-        );
-        expect(
-            await system.listMessages({ kind: AlertKind.KeysUnreadable }),
-        ).toContainEqual(expect.objectContaining({ place: 'dashboard' }));
-        const now = new Date();
-        const { messages } = await readMessages(
-            shop.scope,
-            MessageState.Open,
-            { from: addDays(now, -1), until: addDays(now, 1) },
-        );
-        expect(messages).toContainEqual(expect.objectContaining(shown));
-    }, LONGEST_TEST_MS);
+            };
+            expect(await readMessagesOfOrder(shop.scope, first)).toContainEqual(
+                expect.objectContaining(shown),
+            );
+            expect(
+                await system.listMessages({ kind: AlertKind.KeysUnreadable }),
+            ).toContainEqual(expect.objectContaining({ place: 'dashboard' }));
+            const now = new Date();
+            const { messages } = await readMessages(
+                shop.scope,
+                MessageState.Open,
+                { from: addDays(now, -1), until: addDays(now, 1) },
+            );
+            expect(messages).toContainEqual(expect.objectContaining(shown));
+        },
+        LONGEST_TEST_MS,
+    );
 });

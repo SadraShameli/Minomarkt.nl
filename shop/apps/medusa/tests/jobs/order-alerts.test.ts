@@ -3,14 +3,7 @@ import { momentOf } from '@minomarkt/shared/dates';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { addMinutes, subMinutes } from 'date-fns';
-import {
-    afterEach,
-    beforeEach,
-    describe,
-    expect,
-    it,
-    vi,
-} from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { watchOrders } from '~/jobs/order-alerts';
 import { ORDERS_MODULE } from '~/modules/orders/index';
@@ -41,13 +34,10 @@ vi.mock('~/workflows/staff-orders/read/order-money', () => ({
 vi.mock('~/workflows/telegram/repair-cards', () => ({
     repairCards: () => ({ run: calls.repair }),
 }));
-vi.mock(
-    '~/workflows/messages/raise-alert',
-    async (original) => ({
-        ...(await original<object>()),
-        raiseAlertAlone: () => ({ run: calls.raise }),
-    }),
-);
+vi.mock('~/workflows/messages/raise-alert', async (original) => ({
+    ...(await original<object>()),
+    raiseAlertAlone: () => ({ run: calls.raise }),
+}));
 
 type Range = Readonly<Record<'$gt' | '$gte' | '$lt' | '$lte', Date>>;
 
@@ -88,7 +78,9 @@ const PARTS: Readonly<Record<string, unknown>> = {
     [STAFF_MODULE]: { listActionLogs: async () => moves },
     [SYSTEM_MODULE]: {
         listMessages: async ({ key }: { key: string[] }) =>
-            keys.filter((one) => key.includes(one)).map((one) => ({ key: one })),
+            keys
+                .filter((one) => key.includes(one))
+                .map((one) => ({ key: one })),
     },
 };
 

@@ -5,7 +5,10 @@ import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
 
-import { type GoogleRating, googleRating } from '~/blocks/counter/google-rating';
+import {
+    type GoogleRating,
+    googleRating,
+} from '~/blocks/counter/google-rating';
 import { DrawingName } from '~/components/drawings/names';
 import type { PageAction } from '~/components/page/page-actions';
 import type { Step } from '~/components/page/step-list';

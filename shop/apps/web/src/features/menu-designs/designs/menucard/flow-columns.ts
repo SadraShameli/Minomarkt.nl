@@ -1,4 +1,5 @@
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
+
 import type { CardSection } from './sections';
 
 const TITLE_ROWS = 1.6;
@@ -13,10 +14,7 @@ function rowsOfItem({ description }: MenuItem): number {
 }
 
 function rowsOf({ items }: CardSection): number {
-    return items.reduce(
-        (total, item) => total + rowsOfItem(item),
-        TITLE_ROWS,
-    );
+    return items.reduce((total, item) => total + rowsOfItem(item), TITLE_ROWS);
 }
 
 function countUntil(

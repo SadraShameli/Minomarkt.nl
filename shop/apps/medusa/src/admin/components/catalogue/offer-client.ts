@@ -5,6 +5,7 @@ import {
     DishPriceHistory,
     OfferForOwner,
 } from '~/workflows/catalogue/offer-shapes';
+
 import { readFromShop } from './catalogue-client.ts';
 
 const Offers = z.object({ offers: z.array(OfferForOwner) });

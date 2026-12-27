@@ -2,9 +2,7 @@ import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import HiddenButtons, {
-    CLOSED_PAGES,
-} from '~/admin/widgets/hidden-buttons';
+import HiddenButtons, { CLOSED_PAGES } from '~/admin/widgets/hidden-buttons';
 import SecondStepReason from '~/admin/widgets/second-step-reason';
 import { findRule } from '~/api/rules/index';
 

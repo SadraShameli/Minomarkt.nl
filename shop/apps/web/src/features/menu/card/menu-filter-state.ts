@@ -30,8 +30,7 @@ export const MENU_FILTER_PARSERS = {
             const asked = splitValues(values.join(','));
             return LABELS.filter((label) => asked.includes(label));
         },
-        serialize: (labels) =>
-            labels.length === 0 ? [] : [labels.join(',')],
+        serialize: (labels) => (labels.length === 0 ? [] : [labels.join(',')]),
     }).withDefault([]),
     word: parseAsString.withDefault(''),
 };

@@ -2,12 +2,12 @@
 
 This repository is public. gitleaks looks at every push, on this computer before it leaves and on GitHub after it. It names the file, the line and the kind, never the value.
 
-| File | What it is |
-| --- | --- |
-| `gitleaks.toml` | The rules, on top of gitleaks' own rules for keys, and the exceptions |
-| `pre-push` | The search. It looks only at the commits that `origin` does not have yet, or with `--all-files` at every file |
-| `install.ts` | Puts both in the git folder that all branches and worktrees share |
-| `.github/workflows/secret-search.yml` | The same search on GitHub |
+| File                                  | What it is                                                                                                    |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `gitleaks.toml`                       | The rules, on top of gitleaks' own rules for keys, and the exceptions                                         |
+| `pre-push`                            | The search. It looks only at the commits that `origin` does not have yet, or with `--all-files` at every file |
+| `install.ts`                          | Puts both in the git folder that all branches and worktrees share                                             |
+| `.github/workflows/secret-search.yml` | The same search on GitHub                                                                                     |
 
 ## Install
 
@@ -38,22 +38,22 @@ SHOP_PRIVATE_WORDS="$(cat path/outside/the/repository.txt)" bun shop/infra/secre
 
 Every example is invented.
 
-| Rule | Example |
-| --- | --- |
-| gitleaks' own rules | A key of Mollie, Google, GitHub or Sentry, or a private key |
-| `private-network-address` | `100.101.102.103` |
-| `private-network-name` | `kassa.invented-name.ts.net` |
-| `internet-address` | `45.67.89.123` |
-| `internet-address-v6` | `2a02:1234:5678::9` |
-| `ssh-target` | `ssh beheer@server.invented-name.nl` |
-| `ssh-host` | The line `HostName server.invented-name.nl` |
-| `dutch-phone-number` | `06 98 76 54 32` |
-| `email-address` | `jan@invented-name.nl` |
-| `export-file` | A file called `shop.sql.gz`, `klanten.xlsx` or `orders-2026-12-26.json` |
-| `database-export` | `COPY public.customer (id, email) FROM stdin;` as a line |
-| `order-list` | `ordernummer;naam;telefoon` as the first line of a table |
-| `turnover` | `omzet december: € 1.234` |
-| `private-word` | Every word of the private list |
+| Rule                      | Example                                                                 |
+| ------------------------- | ----------------------------------------------------------------------- |
+| gitleaks' own rules       | A key of Mollie, Google, GitHub or Sentry, or a private key             |
+| `private-network-address` | `100.101.102.103`                                                       |
+| `private-network-name`    | `kassa.invented-name.ts.net`                                            |
+| `internet-address`        | `45.67.89.123`                                                          |
+| `internet-address-v6`     | `2a02:1234:5678::9`                                                     |
+| `ssh-target`              | `ssh beheer@server.invented-name.nl`                                    |
+| `ssh-host`                | The line `HostName server.invented-name.nl`                             |
+| `dutch-phone-number`      | `06 98 76 54 32`                                                        |
+| `email-address`           | `jan@invented-name.nl`                                                  |
+| `export-file`             | A file called `shop.sql.gz`, `klanten.xlsx` or `orders-2026-12-26.json` |
+| `database-export`         | `COPY public.customer (id, email) FROM stdin;` as a line                |
+| `order-list`              | `ordernummer;naam;telefoon` as the first line of a table                |
+| `turnover`                | `omzet december: € 1.234`                                               |
+| `private-word`            | Every word of the private list                                          |
 
 ## Invented values that may be used
 
@@ -73,11 +73,11 @@ Every example is invented.
 
 These four places have been public for years, and the current shop is frozen until the new one replaces it. Each exception counts for one kind of value in one file, so anything else there is still found.
 
-| Place | What it is |
-| --- | --- |
-| `composer.json`, line 8 | Email address of the maker, as Composer asks for it |
+| Place                                    | What it is                                                                        |
+| ---------------------------------------- | --------------------------------------------------------------------------------- |
+| `composer.json`, line 8                  | Email address of the maker, as Composer asks for it                               |
 | `docs/google-access.md`, lines 14 and 64 | Name of the account that programs use at Google. It opens nothing without its key |
-| `docs/seo/google-presence.md`, line 35 | WhatsApp number that the shop itself shows on Google |
+| `docs/seo/google-presence.md`, line 35   | WhatsApp number that the shop itself shows on Google                              |
 
 In the new shop only `apps/medusa/tests/api/limits/visitor.test.ts` has one: it tests how the address that a computer gives itself is shortened, so that form has to stand there.
 

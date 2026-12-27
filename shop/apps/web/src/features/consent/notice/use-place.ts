@@ -170,10 +170,7 @@ export function usePlace(
             setPlace(current);
         };
         const turnToOrder = (): void => {
-            if (
-                !current.isShown ||
-                !window.matchMedia(BESIDE_QUERY).matches
-            ) {
+            if (!current.isShown || !window.matchMedia(BESIDE_QUERY).matches) {
                 change({ isBesideOrder: true });
                 return;
             }

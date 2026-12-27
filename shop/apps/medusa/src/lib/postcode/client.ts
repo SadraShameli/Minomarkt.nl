@@ -10,6 +10,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 
 import { readKey } from '~/modules/system/settings/read';
+
 import { throwProblem } from '../problem.ts';
 import { PostcodeAnswer } from './schemas.ts';
 
@@ -21,11 +22,7 @@ const DUTCH_POSTCODE = /^\d{4}[A-Z]{2}$/;
 const SPACES = /\s+/g;
 const NOT_A_DIGIT = /\D/g;
 
-function readPlace({
-    addition,
-    number,
-    postcode,
-}: PostcodeQuestion): string[] {
+function readPlace({ addition, number, postcode }: PostcodeQuestion): string[] {
     const code = postcode.replace(SPACES, '').toUpperCase();
     if (!DUTCH_POSTCODE.test(code)) {
         return throwProblem(ProblemCode.PostcodeInvalid, {});

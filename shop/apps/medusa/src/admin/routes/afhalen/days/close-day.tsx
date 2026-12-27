@@ -13,6 +13,7 @@ import {
     refusalOf,
 } from '~/admin/lib/orders/api';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
+
 import type { BoardTabProps } from '../board/board-frame.tsx';
 import { AffectedOrders } from './affected-orders.tsx';
 
@@ -41,10 +42,7 @@ export function CloseDay({ day: first, onClose, onOpen }: CloseDayProps) {
     const { refresh } = useOrderAnswer();
     const { t } = useTranslation('orders');
 
-    function refuse(
-        problem: ShopProblem | null,
-        isUnanswered: boolean,
-    ): void {
+    function refuse(problem: ShopProblem | null, isUnanswered: boolean): void {
         refresh();
         if (problem?.code === ProblemCode.AlreadyDone) {
             setClosedAlready(day);

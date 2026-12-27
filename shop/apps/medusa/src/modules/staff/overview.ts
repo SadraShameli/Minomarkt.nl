@@ -7,6 +7,7 @@ import {
 import { type Channel, Role } from '@minomarkt/shared/values/people';
 
 import { stateOf } from '~/workflows/catalogue/state-of';
+
 import { SYSTEM_MODULE } from '../system/index.ts';
 import type { SystemService } from '../system/service.ts';
 import { logView, type StaffActor } from './access/log.ts';
@@ -117,34 +118,31 @@ export async function readStaff(
         );
     await logView(scope, { channel, person, screen: SCREEN, subject: SCREEN });
     const overview = await Promise.all(
-        members.map(
-            async (member): Promise<StaffOverview> => ({
-                email: member.email,
-                id: member.id,
-                invitation:
-                    member.user_id === null
-                        ? await readInvitation(scope, member)
-                        : null,
-                lastSignInAt: member.last_sign_in_at
-                    ? new Date(member.last_sign_in_at).toISOString()
+        members.map(async (member): Promise<StaffOverview> => ({
+            email: member.email,
+            id: member.id,
+            invitation:
+                member.user_id === null
+                    ? await readInvitation(scope, member)
                     : null,
-                name: member.name,
-                on: member.on,
-                role: member.role,
-                savedState: savedStateOfMember(member),
-                secondStepDone:
-                    member.user_id !== null &&
-                    (await hasSecondStep(scope, member.user_id)),
-                telegramNumbers: member.accounts.map(
-                    ({ telegram_user_id }) => telegram_user_id,
-                ),
-                userId: member.user_id,
-            }),
-        ),
+            lastSignInAt: member.last_sign_in_at
+                ? new Date(member.last_sign_in_at).toISOString()
+                : null,
+            name: member.name,
+            on: member.on,
+            role: member.role,
+            savedState: savedStateOfMember(member),
+            secondStepDone:
+                member.user_id !== null &&
+                (await hasSecondStep(scope, member.user_id)),
+            telegramNumbers: member.accounts.map(
+                ({ telegram_user_id }) => telegram_user_id,
+            ),
+            userId: member.user_id,
+        })),
     );
     return overview.toSorted(
         (one, other) =>
-            Number(other.role === Role.Owner) -
-            Number(one.role === Role.Owner),
+            Number(other.role === Role.Owner) - Number(one.role === Role.Owner),
     );
 }

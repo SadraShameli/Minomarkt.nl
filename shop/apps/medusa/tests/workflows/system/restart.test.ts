@@ -1,12 +1,12 @@
 import { createMedusaContainer } from '@medusajs/framework/utils';
-import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
 import {
     RESTART_WANTED as WATCHED_MARK,
     ShopProgram,
     startedKey,
 } from '@minomarkt/infra/docker/restart-turn';
+import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
 import {
     readRestart,
     restart,
@@ -91,9 +91,7 @@ describe('a restart', () => {
     it('writes the mark that every program looks at', async () => {
         await press();
         expect(RESTART_WANTED).toBe(WATCHED_MARK);
-        expect(
-            JSON.parse(redis.marks.get(RESTART_WANTED) ?? '{}'),
-        ).toEqual({
+        expect(JSON.parse(redis.marks.get(RESTART_WANTED) ?? '{}')).toEqual({
             id: expect.any(String),
             order: [ShopProgram.Worker, ShopProgram.Web, ShopProgram.Medusa],
         });

@@ -12,11 +12,7 @@ import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CodeInput } from '@minomarkt/shared/shapes/answers';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
-import {
-    ActorKind,
-    Channel,
-    LinkKind,
-} from '@minomarkt/shared/values/people';
+import { ActorKind, Channel, LinkKind } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
     SettingGroup,
@@ -33,6 +29,7 @@ import {
     type SystemService,
 } from '~/modules/system/service';
 import { forgetSettings } from '~/modules/system/settings/read';
+
 import { logAction } from '../access/log-action.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 

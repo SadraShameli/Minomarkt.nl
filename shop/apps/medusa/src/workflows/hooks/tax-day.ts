@@ -42,16 +42,14 @@ async function readTaxDayOfCart(
     if (!(await countsPickupDay())) {
         return today;
     }
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'cart',
-                fields: ['metadata'],
-                filters: { id: cartId },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'cart',
+            fields: ['metadata'],
+            filters: { id: cartId },
+        },
+        { throwIfKeyNotFound: true },
+    );
     const { shop } = NotesOfCart.parse(data[0]?.metadata ?? {});
     return shop?.pickup?.day ?? today;
 }

@@ -17,10 +17,7 @@ interface OrderAgainButtonProps extends Pick<
     readonly order: OrderAccess;
 }
 
-export function OrderAgainButton({
-    order,
-    ...button
-}: OrderAgainButtonProps) {
+export function OrderAgainButton({ order, ...button }: OrderAgainButtonProps) {
     const ordered = { fromLink: false, order };
     const { isBusy, orderAgain } = useOrderAgain(ordered);
     useFreshPage();

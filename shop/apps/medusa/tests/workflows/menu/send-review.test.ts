@@ -63,7 +63,10 @@ beforeEach(() => {
         DISH_MODULE,
         asValue({ listDishDetails: async () => [{ product_id: 'dish' }] }),
     );
-    scope.register(ORDERS_MODULE, asValue({ listOrderRecords: async () => [] }));
+    scope.register(
+        ORDERS_MODULE,
+        asValue({ listOrderRecords: async () => [] }),
+    );
     scope.register(PEOPLE_MODULE, asValue({}));
     scope.register(REVIEWS_MODULE, asValue(calls));
     scope.register(

@@ -1,4 +1,5 @@
 import { Module } from '@medusajs/framework/utils';
+
 import { PrintingService } from './service';
 
 export const PRINTING_MODULE = 'printing';

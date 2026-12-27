@@ -2,11 +2,8 @@ import type { QueryKey } from '@tanstack/react-query';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useEffectEvent, useSyncExternalStore } from 'react';
 
-import {
-    LIVE_ADDRESS,
-    LiveChange,
-    type LiveKind,
-} from '~/lib/live-change';
+import { LIVE_ADDRESS, LiveChange, type LiveKind } from '~/lib/live-change';
+
 import { LIVE_MS } from './fresh.ts';
 
 const CONNECT_AGAIN_MS = 10_000;

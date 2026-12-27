@@ -127,9 +127,7 @@ export function FollowOrder({
     readonly first: ShownOrder | null;
     readonly order: AskedOrder | null;
 }) {
-    const [seen, setSeen] = useState(
-        first && order ? { first, order } : null,
-    );
+    const [seen, setSeen] = useState(first && order ? { first, order } : null);
     if (seen === null && first && order) {
         setSeen({ first, order });
     }

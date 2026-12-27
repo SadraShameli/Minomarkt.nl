@@ -67,11 +67,8 @@ describe('the states of a signup', () => {
 
     it('waits longer when Brevo asks for it, never shorter', () => {
         const wait = (seconds: number) =>
-            answered(
-                claimAfter(2),
-                answer(BrevoResult.TryAgain, seconds),
-                NOW,
-            ).next_attempt_at;
+            answered(claimAfter(2), answer(BrevoResult.TryAgain, seconds), NOW)
+                .next_attempt_at;
         expect(wait(900)).toEqual(later(900));
         expect(wait(5)).toEqual(later(120));
     });

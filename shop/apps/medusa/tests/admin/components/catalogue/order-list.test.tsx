@@ -2,10 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-    moveTo,
-    OrderList,
-} from '~/admin/components/catalogue/order-list';
+import { moveTo, OrderList } from '~/admin/components/catalogue/order-list';
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({

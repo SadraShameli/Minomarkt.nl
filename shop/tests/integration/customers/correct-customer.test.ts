@@ -1,16 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
 import { Modules } from '@medusajs/framework/utils';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { Channel } from '@minomarkt/shared/values/people';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
@@ -27,6 +17,16 @@ import {
     askCorrection,
     confirmCorrection,
 } from '@minomarkt/medusa/src/workflows/customers/start-correcting';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { Channel } from '@minomarkt/shared/values/people';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
 import { accountsOf, newAddress } from '../account/accounts.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import { makeStaff, problemOf, questionOf } from './invented-owner.ts';
@@ -113,11 +113,7 @@ async function seenOf(id: string): Promise<string> {
     return address === undefined ? 'unknown' : savedStateOfAddress(address);
 }
 
-async function save(
-    name: string,
-    isDefault = false,
-    id: string | null = null,
-) {
+async function save(name: string, isDefault = false, id: string | null = null) {
     return correct({
         address: {
             ...ADDRESS,
@@ -230,9 +226,9 @@ describe('correcting an account', () => {
             email_key: personKeys({ email: next }).emailKey ?? '',
         });
         expect(signups.map(({ state }) => state)).toEqual(['confirming']);
-        expect(
-            (await accounts.profileOf(customerId))?.newsletter_consent,
-        ).toBe(false);
+        expect((await accounts.profileOf(customerId))?.newsletter_consent).toBe(
+            false,
+        );
     });
 
     it('refuses an address in use, also when it was free before', async () => {

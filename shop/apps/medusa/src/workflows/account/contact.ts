@@ -3,6 +3,7 @@ import { Modules } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 
 import { throwProblem } from '~/lib/problem';
+
 import { cleanAddress } from './email-address.ts';
 
 export interface AccountContact {

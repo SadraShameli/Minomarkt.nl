@@ -1,7 +1,4 @@
-import {
-    AlertKind,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
+import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind } from '@minomarkt/shared/values/people';
 
 import type { MailMessage, MailOrSmsKind, ShopDetails } from '../define.ts';

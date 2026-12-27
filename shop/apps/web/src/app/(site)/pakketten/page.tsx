@@ -97,10 +97,7 @@ export default async function PackagesPage({
     searchParams,
 }: PackagesPageProps) {
     const [{ menu, photo, texts, view }, { orderPage, shop }] =
-        await Promise.all([
-            readPackagesPage(searchParams),
-            readPageFacts(),
-        ]);
+        await Promise.all([readPackagesPage(searchParams), readPageFacts()]);
     const breadcrumb = breadcrumbOf(
         {
             above: [],

@@ -16,10 +16,7 @@ const NO_POINTS =
     'Je Mino Punten kunnen op dit moment niet worden ingewisseld.';
 
 const TEXTS: readonly [ShopProblem, string][] = [
-    [
-        { code: 'dish_off', values: { dish } },
-        'Kapsalon is niet beschikbaar.',
-    ],
+    [{ code: 'dish_off', values: { dish } }, 'Kapsalon is niet beschikbaar.'],
     [
         { code: 'choice_off', values: { choice, dish, group } },
         'Je keuze bij Saus is niet meer beschikbaar. Kies iets anders.',
@@ -182,9 +179,7 @@ describe('the texts of the cart', () => {
                     dish,
                 },
             }),
-        ).toBe(
-            'Knoflooksaus bevat allergenen die je wilt vermijden: Melk.',
-        );
+        ).toBe('Knoflooksaus bevat allergenen die je wilt vermijden: Melk.');
     });
 
     it('says that nothing is left', () => {

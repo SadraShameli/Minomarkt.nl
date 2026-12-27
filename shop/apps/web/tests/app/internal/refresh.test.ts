@@ -46,7 +46,12 @@ describe('refreshing', () => {
             packageIds: ['p'],
         };
         await ask({ content, event: 'shop.dish.changed' });
-        expect(cleared()).toEqual(['menu', 'dish:d', 'package:p', 'category:c']);
+        expect(cleared()).toEqual([
+            'menu',
+            'dish:d',
+            'package:p',
+            'category:c',
+        ]);
     });
 
     it.each([

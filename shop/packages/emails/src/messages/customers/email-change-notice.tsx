@@ -1,18 +1,16 @@
-import * as z from 'zod';
-
-import { LONGEST_EMAIL } from '@minomarkt/shared/shapes/basics';
-import { LINK_MINUTES, validityText } from '@minomarkt/shared/link-validity';
-import {
-    MessageChannel,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
-import { LinkKind } from '@minomarkt/shared/values/people';
-
 import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
 import { LinkMail } from '@minomarkt/emails/layout/link-mail';
 import { onSite } from '@minomarkt/emails/lib/addresses';
 import { untilExpired } from '@minomarkt/emails/lib/useful';
 import { LinkValues } from '@minomarkt/emails/lib/values';
+import { LINK_MINUTES, validityText } from '@minomarkt/shared/link-validity';
+import { LONGEST_EMAIL } from '@minomarkt/shared/shapes/basics';
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
+import { LinkKind } from '@minomarkt/shared/values/people';
+import * as z from 'zod';
 
 export const emailChangeNotice = defineMessage({
     kind: MessageKind.EmailChangeNotice,

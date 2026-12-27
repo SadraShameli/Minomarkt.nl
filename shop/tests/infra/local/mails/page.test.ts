@@ -1,7 +1,6 @@
 import { Look, mailInLook } from '@minomarkt/emails/lib/look';
-import { describe, expect, it } from 'vitest';
-
 import { smsLength } from '@minomarkt/infra/local/mails/page';
+import { describe, expect, it } from 'vitest';
 
 describe('smsLength', () => {
     it.each([

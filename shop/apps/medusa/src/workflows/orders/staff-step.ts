@@ -20,6 +20,7 @@ import { StepKind } from '~/modules/orders/history';
 import { STAFF_ACTIONS } from '~/modules/staff/access/actions';
 import { writeRefused } from '~/modules/staff/access/log';
 import { hasRole } from '~/modules/staff/access/require-staff';
+
 import { logAction } from '../access/log-action.ts';
 import { changeState, readAllowedStep } from '../place/change-state.ts';
 import { readLineOfStep } from './log-step.ts';
@@ -36,9 +37,7 @@ export interface AskedStaffStep extends OrderStepInput {
     readonly to: OrderState;
 }
 
-type StepEvent =
-    | typeof ShopEvent.OrderChanged
-    | typeof ShopEvent.OrderPickedUp;
+type StepEvent = typeof ShopEvent.OrderChanged | typeof ShopEvent.OrderPickedUp;
 
 function mayDo(actor: Actor, action: StaffAction): boolean {
     return (

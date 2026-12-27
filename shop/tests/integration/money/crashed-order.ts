@@ -7,8 +7,6 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { completeCartWorkflow } from '@medusajs/medusa/core-flows';
-import { addMinutes } from '@minomarkt/shared/dates';
-
 import { withCartLock } from '@minomarkt/medusa/src/lib/locks';
 import {
     checkBeforeOrder,
@@ -17,6 +15,7 @@ import {
 } from '@minomarkt/medusa/src/workflows/place/check-before-order';
 import { openPaymentSession } from '@minomarkt/medusa/src/workflows/place/payment-session';
 import { savePlacing } from '@minomarkt/medusa/src/workflows/place/placing';
+import { addMinutes } from '@minomarkt/shared/dates';
 
 const MINUTES_AGO = 6;
 

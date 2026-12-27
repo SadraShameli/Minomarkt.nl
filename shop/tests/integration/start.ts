@@ -1,11 +1,11 @@
+import { WorkerMode } from '@minomarkt/medusa/src/environment';
+import {
+    type OpenedScope,
+    openScope,
+} from '@minomarkt/medusa/tests/open-scope';
 import type { ShopMode } from '@minomarkt/shared/mode';
 import { inject } from 'vitest';
 
-import { WorkerMode } from '@minomarkt/medusa/src/environment';
-import {
-    openScope,
-    type OpenedScope,
-} from '@minomarkt/medusa/tests/open-scope';
 import { copyPreparedDatabase, emptyRedis } from './databases.ts';
 import { MEDUSA_FOLDER } from './places.ts';
 import { Program } from './program.ts';
@@ -18,10 +18,7 @@ export interface ShopChoices {
 }
 
 export interface StartedShop {
-    readonly ask: (
-        path: string,
-        request?: RequestInit,
-    ) => Promise<Response>;
+    readonly ask: (path: string, request?: RequestInit) => Promise<Response>;
     readonly publishableKey: string;
     readonly scope: OpenedScope['scope'];
     readonly server: Program;
@@ -30,9 +27,7 @@ export interface StartedShop {
     readonly worker: Program;
 }
 
-async function stopAll(
-    parts: readonly (() => Promise<void>)[],
-): Promise<void> {
+async function stopAll(parts: readonly (() => Promise<void>)[]): Promise<void> {
     const results = await Promise.allSettled(parts.map((stop) => stop()));
     const faults = results.flatMap((result) =>
         result.status === 'rejected' ? [result.reason] : [],

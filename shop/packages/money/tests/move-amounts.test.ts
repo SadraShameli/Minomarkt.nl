@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { calculateAmounts } from '../src/calculate-amounts.ts';
-import { giveBackRefund, moveAmounts } from '../src/move-amounts.ts';
 import { oppositeRows, subtractRows } from '../src/columns.ts';
+import { giveBackRefund, moveAmounts } from '../src/move-amounts.ts';
 import { refundAmounts } from '../src/refund-amounts.ts';
 import { cart, order } from './examples.ts';
 import {
@@ -148,11 +148,7 @@ describe('giveBackRefund', () => {
         const last = refundAmounts(refundOf(failed.lines));
         expect(
             subtractRows(
-                [
-                    ...moved.saleRows,
-                    ...failed.reversedRows,
-                    ...failed.saleRows,
-                ],
+                [...moved.saleRows, ...failed.reversedRows, ...failed.saleRows],
                 oppositeRows(last.parts.flatMap(({ rows }) => rows)),
             ),
         ).toEqual([]);

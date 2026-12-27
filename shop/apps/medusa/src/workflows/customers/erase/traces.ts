@@ -98,9 +98,11 @@ export const traces: PersonSource = {
                 `delete from "search_word" where ${typed.sql}`,
                 typed.values,
             ),
-            await change(scope, 'delete from "report_file" where "state" <> ?', [
-                ReportFileState.Working,
-            ]),
+            await change(
+                scope,
+                'delete from "report_file" where "state" <> ?',
+                [ReportFileState.Working],
+            ),
         ];
         return done(counts.reduce((sum, count) => sum + count, 0));
     },

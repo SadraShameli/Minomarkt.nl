@@ -2,12 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { test } from '../content/content-test.ts';
 import { expect } from '../fixtures/shop.ts';
-import {
-    LONGEST_FOLLOWING,
-    ONE_PROJECT,
-    onSite,
-    openOnce,
-} from './look.ts';
+import { LONGEST_FOLLOWING, ONE_PROJECT, onSite, openOnce } from './look.ts';
 
 const PHOTO = '/wp-content/uploads/proefkeuken/pizza-zonnewijzer';
 
@@ -31,7 +26,11 @@ test('the owner sees an unknown address with its number of times, without what s
         });
     }
     await expect(async () => {
-        const kept = await content.find('unknown-addresses', 'address', address);
+        const kept = await content.find(
+            'unknown-addresses',
+            'address',
+            address,
+        );
         expect(kept).toMatchObject({ address, times: 2 });
         expect(JSON.stringify(kept)).not.toMatch(/geheim|example\.test/);
         await content.ask('DELETE', `/unknown-addresses/${kept.id}`);

@@ -53,7 +53,10 @@ async function dayBlocks(
         figuresBlock('Opmerkingen', [notesFigure(figures.notes)]),
         figuresBlock('Afsluiten', [
             ...cashFigures(figures),
-            figure('Bestellingen die nog open staan', count(figures.openOrders)),
+            figure(
+                'Bestellingen die nog open staan',
+                count(figures.openOrders),
+            ),
         ]),
         dishesBlock(figures, MOST_DISHES),
         waysBlock(figures),

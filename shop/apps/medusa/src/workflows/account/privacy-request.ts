@@ -1,8 +1,5 @@
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -21,10 +18,7 @@ import type {
     PrivacyAsked,
     PrivacyInput,
 } from '@minomarkt/shared/shapes/privacy';
-import {
-    AlertKind,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
+import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, RefundState } from '@minomarkt/shared/values/order';
 import {
     LinkKind,
@@ -42,6 +36,7 @@ import type { PaymentsService } from '~/modules/payments/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PrivacyRequest } from '~/modules/people/models/privacy-request';
 import type { PeopleService } from '~/modules/people/service';
+
 import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { allowAccountMail } from './allow-mail.ts';

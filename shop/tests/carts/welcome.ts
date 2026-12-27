@@ -1,15 +1,12 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 
-import { DiscountKind, DishKey, Outcome, exampleCarts } from './schema.ts';
+import { DiscountKind, DishKey, exampleCarts, Outcome } from './schema.ts';
 
 export const welcomeCarts = exampleCarts([
     {
         number: 47,
         proves: 'Not there yet at €14.33',
-        items: [
-            { dish: DishKey.Soup, pieces: 2 },
-            { dish: DishKey.Fries },
-        ],
+        items: [{ dish: DishKey.Soup, pieces: 2 }, { dish: DishKey.Fries }],
         discounts: [
             {
                 kind: DiscountKind.Percent,
@@ -106,10 +103,7 @@ export const welcomeCarts = exampleCarts([
     {
         number: 49,
         proves: 'Goes away and stays remembered',
-        items: [
-            { dish: DishKey.Soup, pieces: 2 },
-            { dish: DishKey.Fries },
-        ],
+        items: [{ dish: DishKey.Soup, pieces: 2 }, { dish: DishKey.Fries }],
         removed: [{ dish: DishKey.MintTea }],
         discounts: [
             {

@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    dishLabelOf,
-    labelOf,
-} from '~/workflows/google/menu-labels';
 import { readMenuFault } from '~/workflows/google/menu-fault';
+import { dishLabelOf, labelOf } from '~/workflows/google/menu-labels';
 
 const LONG = 'pizza '.repeat(200);
 

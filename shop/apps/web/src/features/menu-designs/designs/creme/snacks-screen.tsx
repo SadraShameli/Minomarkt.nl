@@ -1,5 +1,10 @@
 import { ItemBox } from '~/features/menu-designs/kit/boxes';
-import { ItemList, Legend, SectionTitle } from '~/features/menu-designs/kit/items/index';
+import {
+    ItemList,
+    Legend,
+    SectionTitle,
+} from '~/features/menu-designs/kit/items/index';
+
 import { CremeBody, CremeColumn, CremeSheet } from './creme-sheet';
 import { PhotoPair } from './photo-pair';
 import type { ScreenProps } from './placement';
@@ -37,9 +42,7 @@ export function SnacksScreen({
                     title={menu.title(middle)}
                 />
                 <ItemList items={menu.items(middle, boxed)} />
-                <PhotoPair
-                    items={menu.itemsById(values.creme_snacks_photos)}
-                />
+                <PhotoPair items={menu.itemsById(values.creme_snacks_photos)} />
             </CremeColumn>
             <CremeColumn>
                 <SectionTitle

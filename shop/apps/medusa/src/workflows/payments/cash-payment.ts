@@ -17,6 +17,7 @@ import type { Actor } from '@minomarkt/shared/shapes/staff';
 
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+
 import { idOfActor } from '../place/change-state.ts';
 import { CASH_PROVIDER_ID } from '../place/payment-session.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
@@ -66,9 +67,7 @@ export function isOpenCash(payment: PaymentAtMedusa): boolean {
     );
 }
 
-function findOpenCash(
-    collections: readonly PaymentCollection[],
-): OpenCash[] {
+function findOpenCash(collections: readonly PaymentCollection[]): OpenCash[] {
     return collections.flatMap(({ id, payments }) =>
         payments
             .filter(isOpenCash)
@@ -248,8 +247,9 @@ export function collectCash(
     input: WorkflowData<CollectCashInput>,
 ): WorkflowData<CashPlan> {
     const plan = planCash(input);
-    const person = transform({ input }, (given) =>
-        idOfActor(given.input.actor) ?? undefined,
+    const person = transform(
+        { input },
+        (given) => idOfActor(given.input.actor) ?? undefined,
     );
     when(
         'cash-was-agreed',
@@ -290,9 +290,7 @@ export function collectCash(
             transform({ input, marked, plan }, (given) => ({
                 ...given.input,
                 amountCents: given.plan.amountCents,
-                paymentId: required(
-                    given.plan.paymentId ?? given.marked?.id,
-                ),
+                paymentId: required(given.plan.paymentId ?? given.marked?.id),
             })),
         );
     });

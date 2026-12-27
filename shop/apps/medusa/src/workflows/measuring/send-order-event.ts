@@ -31,6 +31,7 @@ import {
 } from '~/modules/google-analytics/schemas';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+
 import { OtherWay, wayPaid } from '../reports/read/order-facts.ts';
 import {
     EventAnswer,
@@ -70,10 +71,7 @@ type Prepared =
     | { readonly event: OrderEvent; readonly result: null }
     | { readonly event: null; readonly result: EventResult };
 
-export function orderEventSubject({
-    event,
-    orderId,
-}: OrderEventInput): string {
+export function orderEventSubject({ event, orderId }: OrderEventInput): string {
     return `${orderId}:${event}`;
 }
 
@@ -228,7 +226,5 @@ const trackOrderEventStep = createStep(
 export const sendOrderEvent = createWorkflow(
     'send-order-event',
     (input: WorkflowData<OrderEventInput>) =>
-        new WorkflowResponse(
-            trackOrderEventStep(prepareOrderEventStep(input)),
-        ),
+        new WorkflowResponse(trackOrderEventStep(prepareOrderEventStep(input))),
 );

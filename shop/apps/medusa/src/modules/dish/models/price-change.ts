@@ -9,6 +9,4 @@ export const PriceChange = model
         valid_from: model.dateTime(),
         valid_to: model.dateTime().nullable(),
     })
-    .indexes([
-        { on: ['variant_id', 'valid_from'] },
-    ]);
+    .indexes([{ on: ['variant_id', 'valid_from'] }]);

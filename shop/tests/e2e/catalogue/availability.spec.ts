@@ -1,6 +1,6 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
-
 import { FlowTag } from '@minomarkt/tests/flows';
+
 import { dashboard } from '../access/own-staff.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import {
@@ -124,9 +124,7 @@ test('scenario 3: a choice that is off is off for every dish with its group', as
     await screen.open(PAGE);
     await search(screen, 'Bosuisaus');
     const found = rowOf(screen, 'Gevonden', `Keuze in ${group.staffName}`);
-    await found
-        .getByRole('button', { exact: true, name: 'Uitzetten' })
-        .click();
+    await found.getByRole('button', { exact: true, name: 'Uitzetten' }).click();
     await expect(screen.says('Bosuisaus staat uit.')).toBeVisible();
     for (const visitor of visitors) {
         await visitor.offers(group.title, 'Bosuisaus', false);
@@ -169,9 +167,7 @@ test('scenario 5: a button from before another change says so', async ({
         });
         await route.fallback();
     });
-    await found
-        .getByRole('button', { exact: true, name: 'Uitzetten' })
-        .click();
+    await found.getByRole('button', { exact: true, name: 'Uitzetten' }).click();
     await expect(
         screen.says('Iemand anders was je voor: dit was al gedaan.'),
     ).toBeVisible();

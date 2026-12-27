@@ -8,10 +8,8 @@ import {
     statusOf,
 } from '~/admin/routes/aanvragen/parts/read';
 import { RequestsTable } from '~/admin/routes/aanvragen/parts/table';
-import {
-    MANY_ACTIONS,
-    RequestView,
-} from '~/workflows/requests/request-views';
+import { MANY_ACTIONS, RequestView } from '~/workflows/requests/request-views';
+
 import { inventRequest } from './invent-request.ts';
 
 const onOpen = vi.fn();
@@ -27,7 +25,11 @@ beforeAll(() => {
     );
 });
 
-function show(view: RequestView, isOwner: boolean, requests = [inventRequest()]) {
+function show(
+    view: RequestView,
+    isOwner: boolean,
+    requests = [inventRequest()],
+) {
     render(
         <RequestsTable
             filters={null}

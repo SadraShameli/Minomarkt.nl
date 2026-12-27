@@ -1,15 +1,23 @@
 import { Modules } from '@medusajs/framework/utils';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { Role } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-
 import { readDishChoices } from '@minomarkt/medusa/src/workflows/catalogue/read/read-dish-choices';
 import { saveDishChoices } from '@minomarkt/medusa/src/workflows/catalogue/save-dish-choices';
 import type { DishChoicesInput } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
 import { readVariantStock } from '@minomarkt/medusa/src/workflows/catalogue/variant-stock';
 import { readDishContent } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
 import { readCatalogue } from '@minomarkt/medusa/src/workflows/menu/read-catalogue';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { Role } from '@minomarkt/shared/values/people';
+import {
+    afterAll,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import {
     actOf,
@@ -33,10 +41,7 @@ let group: MadeGroup;
 let firstId: string;
 let secondId: string;
 
-function own(
-    choiceId: string,
-    more: Partial<WantedChoice> = {},
-): WantedChoice {
+function own(choiceId: string, more: Partial<WantedChoice> = {}): WantedChoice {
     return {
         available: null,
         choice_id: choiceId,
@@ -167,9 +172,9 @@ describe('the choices of one dish', () => {
             product_id: dishId,
         });
         const variantId = choice?.variant_id ?? '';
-        const place = (
-            await readVariantStock(shop.scope, [variantId])
-        ).get(variantId);
+        const place = (await readVariantStock(shop.scope, [variantId])).get(
+            variantId,
+        );
         await shop.scope
             .resolve(Modules.INVENTORY)
             .adjustInventory(place?.itemId ?? '', place?.locationId ?? '', -2);

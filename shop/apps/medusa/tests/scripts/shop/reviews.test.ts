@@ -14,9 +14,7 @@ const calls = vi.hoisted(() => ({
 }));
 
 vi.mock('~/modules/staff/access/log', async (load) => ({
-    ...(await load<
-        typeof import('~/modules/staff/access/log')
-    >()),
+    ...(await load<typeof import('~/modules/staff/access/log')>()),
     writeLog: calls.writeLog,
 }));
 vi.mock('~/modules/system/settings/read', () => ({
@@ -25,18 +23,15 @@ vi.mock('~/modules/system/settings/read', () => ({
 vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord: async () => ({ order_id: 'order_1', visible_number: 1042 }),
 }));
-vi.mock(
-    '~/workflows/review-requests/send-review-requests',
-    async (load) => ({
-        ...(await load<
-            typeof import('~/workflows/review-requests/send-review-requests')
-        >()),
-        judgeReviewRequest: calls.judgeReviewRequest,
-        judgeReviewRequests: calls.judgeReviewRequests,
-        sendReviewRequest: calls.sendReviewRequest,
-        sendReviewRequests: calls.sendReviewRequests,
-    }),
-);
+vi.mock('~/workflows/review-requests/send-review-requests', async (load) => ({
+    ...(await load<
+        typeof import('~/workflows/review-requests/send-review-requests')
+    >()),
+    judgeReviewRequest: calls.judgeReviewRequest,
+    judgeReviewRequests: calls.judgeReviewRequests,
+    sendReviewRequest: calls.sendReviewRequest,
+    sendReviewRequests: calls.sendReviewRequests,
+}));
 
 const context = {
     page: 1,
@@ -131,7 +126,10 @@ describe('reviews request', () => {
     });
 
     it('sends for one order', async () => {
-        calls.sendReviewRequest.mockResolvedValue({ skip: null, state: 'sent' });
+        calls.sendReviewRequest.mockResolvedValue({
+            skip: null,
+            state: 'sent',
+        });
         expect(await request?.run(context, { order: '1042' })).toEqual({
             lines: ['#1042: Verstuurd'],
         });

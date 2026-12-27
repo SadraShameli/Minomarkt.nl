@@ -1,5 +1,5 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
 import { asValue } from '@medusajs/framework/awilix';
+import type { MedusaContainer } from '@medusajs/framework/types';
 import { createMedusaContainer } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,6 +14,7 @@ import {
 } from '~/workflows/messages/block-address';
 import type { MessageRow } from '~/workflows/messages/message-row';
 import { sealContent } from '~/workflows/messages/saved-content';
+
 import { makeRow } from './pretend-road.ts';
 import {
     KEY,
@@ -134,10 +135,7 @@ beforeEach(() => {
                 complete?: boolean;
                 id: string;
             }) => {
-                claimed.set(
-                    values.id,
-                    values.complete ? 'complete' : 'failed',
-                );
+                claimed.set(values.id, values.complete ? 'complete' : 'failed');
             },
             updateMessages: async ({ id, ...values }: Partial<MessageRow>) => {
                 Object.assign(rows.find((row) => row.id === id) ?? {}, values);

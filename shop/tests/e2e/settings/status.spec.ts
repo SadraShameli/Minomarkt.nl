@@ -14,8 +14,8 @@ import { openStore } from '../fixtures/store.ts';
 import {
     confirmIn,
     sendConfirmed,
-    signInAs,
     type SignedIn,
+    signInAs,
 } from './settings-page.ts';
 import { switchSmsOff, switchSmsOn } from './sms-switch.ts';
 
@@ -251,9 +251,7 @@ test.describe('the page Status', () => {
             await forgetSending(contact.phone);
             const pressedAt = new Date().toISOString();
             await openStatus(page);
-            await lineOn(page)
-                .getByRole('button', { name: TRY_AGAIN })
-                .click();
+            await lineOn(page).getByRole('button', { name: TRY_AGAIN }).click();
             await expect(lineOn(page)).toHaveCount(0);
             await expect
                 .poll(async () =>
@@ -272,16 +270,14 @@ test.describe('the page Status', () => {
     test('measures slow pages and removes the measurement', async () => {
         const { page } = owner;
         await openStatus(page);
-        await expect(page.getByLabel('Hoe lang, in minuten')).toHaveValue(
-            '15',
-        );
+        await expect(page.getByLabel('Hoe lang, in minuten')).toHaveValue('15');
         await page
             .getByLabel('Alleen langzamer dan, in milliseconden')
             .fill('5');
+        await page.getByLabel('Deel van de aanvragen, in procent').fill('100');
         await page
-            .getByLabel('Deel van de aanvragen, in procent')
-            .fill('100');
-        await page.getByRole('button', { exact: true, name: 'Starten' }).click();
+            .getByRole('button', { exact: true, name: 'Starten' })
+            .click();
         await expect(page.getByText(/^De meting loopt tot/)).toBeVisible();
         await expect(
             page.getByText('Alleen aanvragen langzamer dan 5 ms.'),
@@ -295,7 +291,9 @@ test.describe('the page Status', () => {
             await openStatus(page);
             await expect(line).toBeVisible({ timeout: 2000 });
         }).toPass({ timeout: FRESH_WITHIN_MS });
-        await page.getByRole('button', { exact: true, name: 'Stoppen' }).click();
+        await page
+            .getByRole('button', { exact: true, name: 'Stoppen' })
+            .click();
         await expect(
             page.getByRole('button', { exact: true, name: 'Starten' }),
         ).toBeVisible();

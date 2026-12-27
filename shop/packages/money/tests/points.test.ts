@@ -109,9 +109,9 @@ describe('pointsSpent', () => {
 
 describe('pointsAfterRefund', () => {
     it('follows the refunded part of the total', () => {
-        expect(
-            pointsAfterRefund({ earned: 18, spent: 50 }, 1854, 173),
-        ).toEqual({ earned: 16, spent: 45 });
+        expect(pointsAfterRefund({ earned: 18, spent: 50 }, 1854, 173)).toEqual(
+            { earned: 16, spent: 45 },
+        );
         expect(pointsAfterRefund({ earned: 8, spent: 0 }, 828, 300)).toEqual({
             earned: 5,
             spent: 0,

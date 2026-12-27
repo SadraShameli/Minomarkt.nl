@@ -1,13 +1,7 @@
 import * as z from 'zod';
 
 import { ActorKind, BlockReason, SignInWay } from '../values/people.ts';
-import {
-    Day,
-    Id,
-    LONGEST_EMAIL,
-    LONGEST_NAME,
-    Moment,
-} from './basics.ts';
+import { Day, Id, LONGEST_EMAIL, LONGEST_NAME, Moment } from './basics.ts';
 
 export const Contact = z.object({
     firstName: z.string(),
@@ -21,12 +15,7 @@ export const ContactInput = z.object({
     firstName: z.string().trim().min(1).max(LONGEST_NAME),
     lastName: z.string().trim().max(LONGEST_NAME),
     phone: z.string().trim().min(1).max(50),
-    email: z
-        .string()
-        .trim()
-        .max(LONGEST_EMAIL)
-        .pipe(z.email())
-        .nullable(),
+    email: z.string().trim().max(LONGEST_EMAIL).pipe(z.email()).nullable(),
 });
 export type ContactInput = z.infer<typeof ContactInput>;
 

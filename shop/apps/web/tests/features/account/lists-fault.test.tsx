@@ -122,10 +122,9 @@ describe('a list of the account that cannot be read', () => {
         expect(screen.getByRole('link', RETRY).getAttribute('href')).toContain(
             '2',
         );
-        expect(replaceMessages).toHaveBeenLastCalledWith(
-            expect.anything(),
-            [expect.objectContaining({ kind: 'error' })],
-        );
+        expect(replaceMessages).toHaveBeenLastCalledWith(expect.anything(), [
+            expect.objectContaining({ kind: 'error' }),
+        ]);
     });
 
     it('keeps the points, with the balance of the account', () => {
@@ -136,9 +135,9 @@ describe('a list of the account that cannot be read', () => {
 
         expect(screen.getByText('Geen regels gevonden')).toBeDefined();
         expect(screen.queryByRole('link', RETRY)).toBeNull();
-        expect(
-            screen.getByRole('heading', { level: 1 }).textContent,
-        ).toContain('120');
+        expect(screen.getByRole('heading', { level: 1 }).textContent).toContain(
+            '120',
+        );
     });
 
     it('keeps the saved dishes', () => {

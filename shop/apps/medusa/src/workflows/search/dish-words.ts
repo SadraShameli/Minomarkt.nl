@@ -1,8 +1,6 @@
 import { SYNONYMS } from './synonyms.ts';
 
-export const MEATS: Readonly<
-    Record<string, readonly [string, ...string[]]>
-> = {
+export const MEATS: Readonly<Record<string, readonly [string, ...string[]]>> = {
     kip: ['kip', 'kippen'],
     kalkoen: ['kalkoen'],
     kalf: ['kalfs'],

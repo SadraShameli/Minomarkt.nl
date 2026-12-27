@@ -1,3 +1,8 @@
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
+import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { runCommand } from '@minomarkt/medusa/src/scripts/shop-runner/runner';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Role } from '@minomarkt/shared/values/people';
 import {
@@ -6,11 +11,6 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
-import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
-import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
-import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
-import { runCommand } from '@minomarkt/medusa/src/scripts/shop-runner/runner';
 import { type StartedShop, startShop } from '../start.ts';
 import { makeStaff } from './invented-owner.ts';
 import { makeCustomer, makeOrder } from './invented-people.ts';
@@ -85,9 +85,9 @@ describe('commands with a person in them', () => {
 
     it('asks for words or a number, not both and not neither', async () => {
         for (const words of [[], ['Noor', `id=${customerId}`]]) {
-            await expect(
-                run('customers', ...words, by(owner)),
-            ).rejects.toThrow('id=');
+            await expect(run('customers', ...words, by(owner))).rejects.toThrow(
+                'id=',
+            );
         }
     });
 });
@@ -162,9 +162,9 @@ describe('points correct', () => {
 describe('points expire and figures', () => {
     it('says first what would happen, then does it and logs it', async () => {
         expect(await run('points', 'expire', 'test')).toMatch(/vervallen/);
-        expect(
-            await run('points', 'expire', by(owner), 'confirm'),
-        ).toContain('Vandaag zijn');
+        expect(await run('points', 'expire', by(owner), 'confirm')).toContain(
+            'Vandaag zijn',
+        );
         expect(await logs(StaffAction.JobRun, 'expire-points')).toHaveLength(1);
     });
 
@@ -181,9 +181,7 @@ describe('points expire and figures', () => {
         const shown = await run('points', 'figures', 'days=7', by(owner));
         expect(shown).toContain('Mino Punten');
         expect(shown).toContain(NAME);
-        await expect(
-            run('points', 'figures', by(member)),
-        ).rejects.toThrow();
+        await expect(run('points', 'figures', by(member))).rejects.toThrow();
     });
 });
 
@@ -206,8 +204,6 @@ describe('coupons', () => {
         const listed = await run('coupons', 'list');
         expect(listed).toContain(`OPDRACHT${number}`);
         expect(listed).toContain('Keer in totaal: 100.');
-        await expect(
-            run(...make, by(owner), 'confirm'),
-        ).rejects.toThrow();
+        await expect(run(...make, by(owner), 'confirm')).rejects.toThrow();
     });
 });

@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-
+import { newsletterTemplate } from '@minomarkt/emails/messages/customers/newsletter-template';
+import { shop } from '@minomarkt/emails/tests/shop';
+import { writtenMail } from '@minomarkt/emails/tests/written';
 import {
     LINK_MINUTES,
     PRIVACY_FILE_MINUTES,
@@ -7,10 +8,7 @@ import {
 } from '@minomarkt/shared/link-validity';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
-
-import { newsletterTemplate } from '@minomarkt/emails/messages/customers/newsletter-template';
-import { shop } from '@minomarkt/emails/tests/shop';
-import { writtenMail } from '@minomarkt/emails/tests/written';
+import { describe, expect, it } from 'vitest';
 
 describe('mails about forms, privacy and stock', () => {
     it.each([

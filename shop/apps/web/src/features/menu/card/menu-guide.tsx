@@ -10,11 +10,7 @@ import { ScrollArea } from '~/components/ui/scroll-area';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import {
-    GLIDE_AREA,
-    GLIDES_FROM,
-    GLIDING_MARKER,
-} from '../catalogue/gliding';
+import { GLIDE_AREA, GLIDES_FROM, GLIDING_MARKER } from '../catalogue/gliding';
 import { showInside } from '../show-inside';
 import type { CardCategory } from './card-data';
 import { CALM_FADE } from './use-calm-change';
@@ -107,11 +103,7 @@ function GuideLink({
     );
 }
 
-export function MenuGuide({
-    categories,
-    guide,
-    onOpenIndex,
-}: MenuGuideProps) {
+export function MenuGuide({ categories, guide, onOpenIndex }: MenuGuideProps) {
     const row = useActiveInView(guide.active);
 
     return (
@@ -148,10 +140,7 @@ export function MenuGuide({
                     ref={row}
                 >
                     {categories.map((category) => (
-                        <li
-                            className="flex-none snap-start"
-                            key={category.id}
-                        >
+                        <li className="flex-none snap-start" key={category.id}>
                             <GuideLink
                                 category={category}
                                 className="flex h-size-48 rounded-pill px-3.5 text-[16px] whitespace-nowrap transition-colors duration-300 hover:bg-(--guide-soft) aria-current:bg-(--guide-ink) aria-current:text-(--guide-color) supports-[anchor-scope:--chosen]:aria-current:bg-transparent desktop:px-5 desktop:text-[18px]"
@@ -190,11 +179,7 @@ export function MenuSide({ categories, guide }: GuideProps) {
                     render={<nav />}
                 >
                     <ul
-                        className={cn(
-                            'grid gap-[3px]',
-                            GLIDE_AREA,
-                            CALM_FADE,
-                        )}
+                        className={cn('grid gap-[3px]', GLIDE_AREA, CALM_FADE)}
                         ref={rows}
                     >
                         {categories.map((category) => (

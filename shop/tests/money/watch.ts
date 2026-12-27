@@ -1,9 +1,4 @@
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
-import type { OrderState } from '@minomarkt/shared/values/order';
-import { expect } from 'vitest';
-
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
@@ -19,6 +14,14 @@ import {
     type OrderMoney,
     readOrderMoney,
 } from '@minomarkt/medusa/src/workflows/place/read-order-money';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type {
+    AlertKind,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
+import type { OrderState } from '@minomarkt/shared/values/order';
+import { expect } from 'vitest';
+
 import type { MoneyShop } from './shop.ts';
 import { waitFor } from './together.ts';
 

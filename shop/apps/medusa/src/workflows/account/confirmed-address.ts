@@ -12,6 +12,7 @@ import { LinkKind } from '@minomarkt/shared/values/people';
 import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
+
 import { cleanAddress, isConfirmed } from './email-address.ts';
 import {
     GOOGLE_PROVIDER,

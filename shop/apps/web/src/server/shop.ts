@@ -186,8 +186,7 @@ class Refused extends Error {
 
 function isGone(error: unknown): boolean {
     return (
-        error instanceof Refused &&
-        error.refusal.code === ProblemCode.NotFound
+        error instanceof Refused && error.refusal.code === ProblemCode.NotFound
     );
 }
 
@@ -372,10 +371,7 @@ function tell<Shape extends z.ZodType>(
     shape: Shape,
     parts: Readonly<Record<string, string>> = {},
 ): ShopAnswer<z.output<Shape>> {
-    return askForVisitor(
-        { address, body, method: Method.Post, parts },
-        shape,
-    );
+    return askForVisitor({ address, body, method: Method.Post, parts }, shape);
 }
 
 function askAboutStaff<Shape extends z.ZodType>(
@@ -551,10 +547,7 @@ export function addCoupon(id: Id, input: Sent<AddCouponInput, 'cartId'>) {
     return tell(`${OWN}/cart/:id/coupon`, input, CartView, { id });
 }
 
-export function removeCoupon(
-    id: Id,
-    input: Sent<RemoveCouponInput, 'cartId'>,
-) {
+export function removeCoupon(id: Id, input: Sent<RemoveCouponInput, 'cartId'>) {
     return tell(`${OWN}/cart/:id/coupon/remove`, input, CartView, { id });
 }
 
@@ -874,10 +867,7 @@ export function readCustomerOfSession(token: string) {
 }
 
 export function readAddresses() {
-    return askForVisitor(
-        { address: `${CUSTOMER}/addresses` },
-        AddressesAnswer,
-    );
+    return askForVisitor({ address: `${CUSTOMER}/addresses` }, AddressesAnswer);
 }
 
 export function addAddress(input: AddressInput) {

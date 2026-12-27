@@ -24,17 +24,11 @@ export async function MissingCategories() {
     if (cards.length === 0 || order?.address == null) {
         return null;
     }
-    const item = menus.main.find(
-        ({ link }) => link.address === order.address,
-    );
+    const item = menus.main.find(({ link }) => link.address === order.address);
 
     return (
         <Panel>
-            <Reveal
-                className={HEADING}
-                id={TITLE_ID}
-                render={<h2 />}
-            >
+            <Reveal className={HEADING} id={TITLE_ID} render={<h2 />}>
                 <Words>{item?.link.text || order.name}</Words>
             </Reveal>
             <div className="mt-5 mb-3.5 desktop:mt-10 desktop:mb-7">

@@ -11,8 +11,7 @@ interface WindowRoot<Details extends { readonly isCanceled: boolean }> {
     readonly actionsRef?: RefObject<WindowActions | null> | undefined;
     readonly defaultOpen?: boolean | undefined;
     readonly onOpenChange?:
-        | ((open: boolean, details: Details) => void)
-        | undefined;
+        ((open: boolean, details: Details) => void) | undefined;
     readonly open?: boolean | undefined;
 }
 

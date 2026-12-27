@@ -118,7 +118,16 @@ describe('the orders of a customer', () => {
         ['pizza', ['order_1002', 'order_1003']],
         ['PIZZA salami', ['order_1002']],
         ['#1003', ['order_1003']],
-        ['100', ['order_1005', 'order_1002', 'order_1004', 'order_1003', 'order_1001']],
+        [
+            '100',
+            [
+                'order_1005',
+                'order_1002',
+                'order_1004',
+                'order_1003',
+                'order_1001',
+            ],
+        ],
         ['creme', ['order_1005']],
         ['soep', []],
     ])('are found with "%s"', async (search, found) => {

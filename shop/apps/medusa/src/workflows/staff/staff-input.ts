@@ -1,7 +1,4 @@
-import {
-    LONGEST_EMAIL,
-    LONGEST_NAME,
-} from '@minomarkt/shared/shapes/basics';
+import { LONGEST_EMAIL, LONGEST_NAME } from '@minomarkt/shared/shapes/basics';
 import { TelegramNumber } from '@minomarkt/shared/shapes/staff';
 import { Role } from '@minomarkt/shared/values/people';
 import * as z from 'zod';

@@ -18,11 +18,7 @@ import {
     askConfirmation,
     useConfirmation,
 } from '~/modules/staff/access/confirm';
-import {
-    actorOf,
-    writeLog,
-    writeRefused,
-} from '~/modules/staff/access/log';
+import { actorOf, writeLog, writeRefused } from '~/modules/staff/access/log';
 import { SettingOutcome } from '~/modules/system/service';
 import {
     checkContent,
@@ -33,6 +29,7 @@ import {
     KeyTexts,
     putBack,
 } from '~/modules/system/settings/change';
+
 import { changeMailbox } from '../shop-mailbox/change-mailbox.ts';
 import { afterSettings } from './after-settings.ts';
 import { checkSettings } from './check-settings.ts';

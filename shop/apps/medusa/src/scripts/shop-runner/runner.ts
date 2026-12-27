@@ -8,17 +8,12 @@ import { z } from 'zod';
 
 import { loadNamedFiles } from '~/lib/load-folder';
 import { readProblem } from '~/lib/problem';
-import {
-    Confirm,
-    STAFF_ACTIONS,
-} from '~/modules/staff/access/actions';
+import { Confirm, STAFF_ACTIONS } from '~/modules/staff/access/actions';
 import { requireRole } from '~/modules/staff/access/require-staff';
-import {
-    findMember,
-    toStaffPerson,
-} from '~/modules/staff/access/staff-person';
+import { findMember, toStaffPerson } from '~/modules/staff/access/staff-person';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
+
 import {
     type Command,
     type CommandAnswer,
@@ -171,9 +166,7 @@ function readInput({ input: schema }: CommandWork, given: Asked['input']) {
     const faults = input.error.issues.flatMap((issue) =>
         issue.code === 'unrecognized_keys'
             ? issue.keys.map((key) =>
-                  key === 'words'
-                      ? [given.words].flat().join(' ')
-                      : `${key}=`,
+                  key === 'words' ? [given.words].flat().join(' ') : `${key}=`,
               )
             : [`${issue.path.join('.')}=`],
     );
@@ -198,9 +191,7 @@ async function findPerson(
 function needsPerson(work: CommandWork, isTest: boolean): boolean {
     const isPersonal =
         work.action !== undefined && STAFF_ACTIONS[work.action].personalData;
-    return (
-        isPersonal || (work.changes && !work.withoutPerson && !isTest)
-    );
+    return isPersonal || (work.changes && !work.withoutPerson && !isTest);
 }
 
 async function readPerson(

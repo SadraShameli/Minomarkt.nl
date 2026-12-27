@@ -1,8 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import { addMinutes } from '@minomarkt/shared/dates';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { isActive } from '@minomarkt/medusa/src/modules/printing/job-machine';
@@ -10,6 +7,9 @@ import { ACTIVE_ON_BOARD } from '@minomarkt/medusa/src/modules/printing/service'
 import { catchUpPrinting } from '@minomarkt/medusa/src/workflows/printing/print-receipt';
 import { PrintBoard } from '@minomarkt/medusa/src/workflows/printing/read/board-shape';
 import { readPrinting } from '@minomarkt/medusa/src/workflows/printing/read/printing';
+import { addMinutes } from '@minomarkt/shared/dates';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
 import {
     inventDish,
     type InventedDish,
@@ -77,15 +77,15 @@ describe('the board', () => {
             inventJob(stationId, { orderId: broken }),
         );
         const board = PrintBoard.parse(await readPrinting(shop.scope));
-        expect(
-            board.jobs.find((job) => job.orderId === orderId),
-        ).toMatchObject({
-            order: {
-                customerName: 'Verzonnen Klant',
-                totalCents: SOUP_CENTS,
+        expect(board.jobs.find((job) => job.orderId === orderId)).toMatchObject(
+            {
+                order: {
+                    customerName: 'Verzonnen Klant',
+                    totalCents: SOUP_CENTS,
+                },
+                steps: [{ state: 'held' }],
             },
-            steps: [{ state: 'held' }],
-        });
+        );
         expect(
             board.jobs.find((job) => job.orderId === broken)?.order,
         ).toBeNull();

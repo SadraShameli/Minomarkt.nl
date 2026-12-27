@@ -23,6 +23,7 @@ import {
 import type { PointsEntry } from '~/modules/points/models/points-entry';
 import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { momentsOf, type Period } from './period.ts';
 import {
     buildReport,
@@ -174,10 +175,7 @@ function expiriesOf(
     };
 }
 
-function totalsPerKind(
-    entries: readonly Entry[],
-    period: Period,
-): KindTotal[] {
+function totalsPerKind(entries: readonly Entry[], period: Period): KindTotal[] {
     const { from, until } = momentsOf(period);
     const booked = entries.filter(
         ({ created_at, state }) =>
@@ -307,10 +305,12 @@ export async function readPointsFacts(
     const period = { from: addDays(today, 1 - days), to: today };
     const [settings, entries] = await Promise.all([
         readSettings(SettingGroup.Points),
-        scope.resolve<PointsService>(POINTS_MODULE).listPointsEntries(
-            { state: [PointsState.Final, PointsState.Held] },
-            { order: { created_at: 'ASC', id: 'ASC' } },
-        ),
+        scope
+            .resolve<PointsService>(POINTS_MODULE)
+            .listPointsEntries(
+                { state: [PointsState.Final, PointsState.Held] },
+                { order: { created_at: 'ASC', id: 'ASC' } },
+            ),
     ]);
     const balances = balancesOf(entries);
     const top = balances

@@ -194,16 +194,8 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
     ['POST', `${ORDER}/withdraw`, [LimitName.SiteForm]],
     ['GET', '/store/shop/requests/challenge', [LimitName.FormStart]],
     ['POST', '/store/shop/requests/start', [LimitName.FormStart]],
-    [
-        'POST',
-        `${ACCOUNT}/sign-in`,
-        [LimitName.LoginIp, LimitName.LoginUser],
-    ],
-    [
-        'POST',
-        '/auth/user/emailpass',
-        [LimitName.LoginIp, LimitName.LoginUser],
-    ],
+    ['POST', `${ACCOUNT}/sign-in`, [LimitName.LoginIp, LimitName.LoginUser]],
+    ['POST', '/auth/user/emailpass', [LimitName.LoginIp, LimitName.LoginUser]],
     ['POST', `${ACCOUNT}/password/change`, [LimitName.LoginUser]],
     [
         'POST',
@@ -278,9 +270,9 @@ const AUTOMATIC: readonly LimitName[] = [
 
 describe('the limits of every address', () => {
     it.each(EXPECTED)('%s %s has %j', (method, address, limits) => {
-        expect([...(findRule(method, address)?.limit ?? [])].toSorted()).toEqual(
-            [...limits].toSorted(),
-        );
+        expect(
+            [...(findRule(method, address)?.limit ?? [])].toSorted(),
+        ).toEqual([...limits].toSorted());
     });
 
     it('has a place for each of the 34 limits that count by address', () => {
@@ -369,9 +361,9 @@ describe('who is counted', () => {
             body: { email: 'other@example.test' },
             customerId: 'cus_1',
         });
-        expect(
-            countOf(LimitName.MagicLinkEmail, 'customer@example.test'),
-        ).toBe(1);
+        expect(countOf(LimitName.MagicLinkEmail, 'customer@example.test')).toBe(
+            1,
+        );
     });
 
     it('counts a change of address for the customer and the new address', async () => {
@@ -397,7 +389,10 @@ describe('who is counted', () => {
             role: Access.StaffSignIn,
         };
         await ask(reset, {
-            body: { email: 'made@example.test', identifier: 'staff@example.test' },
+            body: {
+                email: 'made@example.test',
+                identifier: 'staff@example.test',
+            },
         });
         expect(
             countOf(LimitName.LostPasswordIdentifier, 'staff@example.test'),
@@ -576,7 +571,10 @@ describe('order again', () => {
     });
 
     it('never gives the cart of a guest to the next one behind the same address', async () => {
-        const first = await ask(rule, { address: `${address}?key=right`, body });
+        const first = await ask(rule, {
+            address: `${address}?key=right`,
+            body,
+        });
         first.response.status(200).json({ cartId: 'cart_1' });
         const next = await ask(rule, {
             address: `${address}?key=wrong`,
@@ -745,8 +743,7 @@ describe('a busy counter', () => {
     it('may search orders 60 times a minute, as a list of people', async () => {
         const rule = findRule('GET', '/admin/shop/orders/search');
         expect(
-            rule &&
-                limitsOf({ request: requestOf(rule, {}), rule }),
+            rule && limitsOf({ request: requestOf(rule, {}), rule }),
         ).toEqual([LimitName.AdminPersonList]);
     });
 });

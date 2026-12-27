@@ -16,12 +16,10 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { REQUESTS_MODULE } from '~/modules/requests/index';
 import type { FormRequestEvent } from '~/modules/requests/models/form-request-event';
-import type {
-    BoxCount,
-    RequestsService,
-} from '~/modules/requests/service';
+import type { BoxCount, RequestsService } from '~/modules/requests/service';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
+
 import { RequestNote } from './request-notes.ts';
 import {
     countsAsUnread,
@@ -41,11 +39,7 @@ const COUNTRY_OR_ZERO = /^(?:\+31|0031)0?|^0/;
 const NO_ACCESS = 'geen toegang meer';
 
 export const RequestQuestion = z.object({
-    days: z.coerce
-        .number()
-        .pipe(z.literal(PERIODS))
-        .nullable()
-        .default(null),
+    days: z.coerce.number().pipe(z.literal(PERIODS)).nullable().default(null),
     form: z.enum(FormKind).nullable().default(null),
     page: z.coerce.number().int().positive().default(1),
     view: z.enum(RequestView).default(RequestView.Inbox),

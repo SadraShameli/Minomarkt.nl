@@ -8,6 +8,7 @@ import { OrderActions } from '~/admin/components/orders/order-actions';
 import { OrderCard } from '~/admin/components/orders/order-card';
 import type { OpenWindow } from '~/admin/components/orders/order-windows';
 import type { BoardAnswer } from '~/admin/lib/orders/answers';
+
 import type { BoardQuery } from './use-board.ts';
 
 const WAITING_CARDS = 3;

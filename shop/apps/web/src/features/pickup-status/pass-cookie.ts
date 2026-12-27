@@ -16,10 +16,7 @@ export async function readPassCode(): Promise<string | null> {
     return store.get(PASS_COOKIE.name)?.value || null;
 }
 
-export async function keepPassCode(
-    code: string,
-    until: Moment,
-): Promise<void> {
+export async function keepPassCode(code: string, until: Moment): Promise<void> {
     const store = await cookies();
     store.set({ ...PASS_COOKIE, expires: new Date(until), value: code });
 }

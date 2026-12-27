@@ -42,13 +42,9 @@ export type SentPayment = z.infer<typeof SentPayment>;
 const SentPress = ActionInput.extend({ order: AskedOrder });
 
 export type PaymentAnswer =
-    | { readonly next: string }
-    | { readonly problem: ShopProblem }
-    | null;
+    { readonly next: string } | { readonly problem: ShopProblem } | null;
 
-export async function askOrder(
-    sent: AskedOrder,
-): Promise<ShownOrder | null> {
+export async function askOrder(sent: AskedOrder): Promise<ShownOrder | null> {
     const order = AskedOrder.safeParse(sent);
     if (!order.success) {
         return null;
@@ -57,9 +53,7 @@ export async function askOrder(
     return isShown(answer) ? answer : null;
 }
 
-export async function claimReviewQuestion(
-    sent: AskedOrder,
-): Promise<boolean> {
+export async function claimReviewQuestion(sent: AskedOrder): Promise<boolean> {
     const order = AskedOrder.safeParse(sent);
     if (!order.success) {
         return false;
@@ -68,9 +62,7 @@ export async function claimReviewQuestion(
     return !isProblem(answer) && answer.ask;
 }
 
-export async function submitPayment(
-    sent: SentPayment,
-): Promise<PaymentAnswer> {
+export async function submitPayment(sent: SentPayment): Promise<PaymentAnswer> {
     const input = SentPayment.safeParse(sent);
     if (!input.success) {
         return null;
@@ -120,9 +112,7 @@ export async function submitCancel(sent: OrderPress): Promise<PressAnswer> {
     return isProblem(answer) ? afterRefusal(answer) : LOOK_AGAIN;
 }
 
-export async function submitWithdrawal(
-    sent: OrderPress,
-): Promise<PressAnswer> {
+export async function submitWithdrawal(sent: OrderPress): Promise<PressAnswer> {
     const press = SentPress.safeParse(sent);
     if (!press.success) {
         return LOOK_AGAIN;

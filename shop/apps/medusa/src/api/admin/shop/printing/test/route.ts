@@ -3,13 +3,13 @@ import type {
     MedusaResponse,
 } from '@medusajs/framework/http';
 
+import { sendFile } from '~/api/send-file';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     FileQuestion,
     renderTest,
 } from '~/workflows/documents/render-document';
 import { readBody } from '~/workflows/settings/input';
-import { sendFile } from '~/api/send-file';
 
 export async function GET(
     { auth_context: auth, query, scope }: AuthenticatedMedusaRequest,

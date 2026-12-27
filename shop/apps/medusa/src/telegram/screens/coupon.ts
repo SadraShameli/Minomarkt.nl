@@ -5,11 +5,7 @@ import {
     writeButton,
 } from '@minomarkt/emails/chat/buttons';
 import { code, type Line } from '@minomarkt/emails/chat/markup';
-import {
-    ButtonText,
-    shortDayText,
-    Sign,
-} from '@minomarkt/emails/chat/texts';
+import { ButtonText, shortDayText, Sign } from '@minomarkt/emails/chat/texts';
 import { amountText } from '@minomarkt/shared/amounts';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -26,15 +22,11 @@ import {
     readCoupons,
 } from '~/workflows/customers/read/coupons';
 import { startStoppingCoupon } from '~/workflows/customers/start-coupon';
+
 import { HOME_BUTTON } from '../answer.ts';
 import { resultScreen, showQuestion } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
-import {
-    type ListPlace,
-    readPlace,
-    subjectIn,
-    toList,
-} from '../list-place.ts';
+import { type ListPlace, readPlace, subjectIn, toList } from '../list-place.ts';
 import { toScreen } from '../order-list.ts';
 import { readPage } from '../pages.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
@@ -179,8 +171,7 @@ export function couponScreen(
     place: ListPlace | null = null,
 ): Screen {
     const { conditions, coupon, id, isWelcomeNow, state } = found;
-    const canStop =
-        CAN_STOP.has(state) && !isWelcomeNow && !coupon.isWelcome;
+    const canStop = CAN_STOP.has(state) && !isWelcomeNow && !coupon.isWelcome;
     return {
         back: [
             place === null ? COUPONS_BUTTON : toList(place),

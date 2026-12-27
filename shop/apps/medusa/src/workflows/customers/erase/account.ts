@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
+
 import {
     done,
     lines,
@@ -64,11 +65,13 @@ async function findIdentities(
             ),
         ),
     ]);
-    const loose = sameAddress.flat().filter(
-        ({ app_metadata: metadata }) =>
-            !belongsToOthers(metadata) &&
-            !Actors.parse(metadata)?.[CUSTOMER_KEY],
-    );
+    const loose = sameAddress
+        .flat()
+        .filter(
+            ({ app_metadata: metadata }) =>
+                !belongsToOthers(metadata) &&
+                !Actors.parse(metadata)?.[CUSTOMER_KEY],
+        );
     const all = [...linked.flat(), ...loose];
     return [...new Map(all.map((one) => [one.id, one])).values()];
 }
@@ -108,7 +111,10 @@ async function eraseHiddenRows(
                     links.map((link) => link.account_holder_id),
                 )
                 .delete();
-            for (const table of ['customer_address', 'customer_group_customer']) {
+            for (const table of [
+                'customer_address',
+                'customer_group_customer',
+            ]) {
                 await database(table)
                     .whereIn('customer_id', customerIds)
                     .delete();

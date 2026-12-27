@@ -1,8 +1,4 @@
-import type {
-    Context,
-    DAL,
-    InferTypeOf,
-} from '@medusajs/framework/types';
+import type { Context, DAL, InferTypeOf } from '@medusajs/framework/types';
 import { MedusaService } from '@medusajs/framework/utils';
 
 import { OrderLineAmount } from './models/order-line-amount.ts';
@@ -22,12 +18,7 @@ type NewNote = Pick<
 
 export type StateColumns = Pick<
     InferTypeOf<typeof OrderRecord>,
-    | 'ended_at'
-    | 'hold_until'
-    | 'id'
-    | 'picked_up_at'
-    | 'received_at'
-    | 'state'
+    'ended_at' | 'hold_until' | 'id' | 'picked_up_at' | 'received_at' | 'state'
 >;
 
 export class OrdersService extends MedusaService({

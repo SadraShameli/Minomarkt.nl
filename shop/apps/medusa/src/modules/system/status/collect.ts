@@ -12,6 +12,7 @@ import {
 } from '~/workflows/messages/message-overview';
 import { AlertPlace } from '~/workflows/messages/raise-alert';
 import { ServiceAnswer } from '~/workflows/settings/ask-service';
+
 import { readSettings } from '../settings/read.ts';
 import {
     BotConnection,
@@ -24,12 +25,7 @@ import {
     readConnections,
     Service,
 } from './connections.ts';
-import {
-    isDaily,
-    JobHealth,
-    type JobStatus,
-    readJobStatus,
-} from './jobs.ts';
+import { isDaily, JobHealth, type JobStatus, readJobStatus } from './jobs.ts';
 import { type Part, readPart } from './part.ts';
 import { type PrinterStatus, readPrinterStatus } from './printers.ts';
 
@@ -112,10 +108,7 @@ async function readMessagesStatus(
     };
 }
 
-function about(
-    concern: Concern,
-    subject: string | null = null,
-): Attention {
+function about(concern: Concern, subject: string | null = null): Attention {
     return { concern, subject };
 }
 
@@ -176,14 +169,15 @@ async function collect(scope: MedusaContainer): Promise<ShopHealth> {
         readSettings(SettingGroup.Running, fresh),
         readSettings(SettingGroup.Company, fresh),
     ]);
-    const [jobs, messages, telegram, printers, connections] =
-        await Promise.all([
+    const [jobs, messages, telegram, printers, connections] = await Promise.all(
+        [
             readPart(() => readJobStatus(scope, isStopped)),
             readPart(() => readMessagesStatus(scope)),
             readPart(() => readTelegramStatus(scope)),
             readPart(() => readPrinterStatus(scope)),
             readPart(() => readConnections(scope)),
-        ]);
+        ],
+    );
     return {
         attention: [
             ...(isStopped ? [about(Concern.JobsStopped)] : []),
@@ -226,8 +220,10 @@ async function collect(scope: MedusaContainer): Promise<ShopHealth> {
     };
 }
 
-let kept: { readonly status: Promise<ShopHealth>; readonly until: number } | null =
-    null;
+let kept: {
+    readonly status: Promise<ShopHealth>;
+    readonly until: number;
+} | null = null;
 
 export function forgetStatus(): void {
     kept = null;

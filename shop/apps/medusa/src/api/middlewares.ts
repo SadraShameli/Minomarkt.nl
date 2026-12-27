@@ -35,15 +35,11 @@ import {
     type SignedInCustomer,
 } from '../modules/people/access/require-customer.ts';
 import {
-    actorOf,
-    logView,
-    writeRefused,
-} from '../modules/staff/access/log.ts';
-import {
     LOG_DETAILS,
     LoggedAction,
     LogSubject,
 } from '../modules/staff/access/log-details.ts';
+import { actorOf, logView, writeRefused } from '../modules/staff/access/log.ts';
 import {
     hasRole,
     noteAdmitted,
@@ -168,8 +164,9 @@ function readWho(
 }
 
 function readToken({ headers, scope }: Call): AuthContext | null {
-    const { http } = scope.resolve(ContainerRegistrationKeys.CONFIG_MODULE)
-        .projectConfig;
+    const { http } = scope.resolve(
+        ContainerRegistrationKeys.CONFIG_MODULE,
+    ).projectConfig;
     return getAuthContextFromJwtToken(
         headers.authorization,
         http.jwtSecret ?? '',
@@ -485,8 +482,5 @@ export function answerError(
 
 export default defineMiddlewares({
     errorHandler: answerError,
-    routes: [
-        { matcher: '/', middlewares: [guard] },
-        ...bodyRoutes(RULES),
-    ],
+    routes: [{ matcher: '/', middlewares: [guard] }, ...bodyRoutes(RULES)],
 });

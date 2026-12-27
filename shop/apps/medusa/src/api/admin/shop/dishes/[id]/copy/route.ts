@@ -5,13 +5,13 @@ import type {
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { readInput } from '~/api/read-input';
 import { ACTION_KEY_HEADER, makeOnce } from '~/lib/make-once';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     type CopiedDish,
     startCopyingDish,
 } from '~/workflows/catalogue/copy-dish';
-import { readInput } from '~/api/read-input';
 
 export async function POST(
     { auth_context: auth, headers, params, scope }: AuthenticatedMedusaRequest,

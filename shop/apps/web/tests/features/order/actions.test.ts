@@ -96,10 +96,10 @@ describe('paying an order', () => {
         await expect(
             submitPayment({ ...online, method: null }),
         ).resolves.toEqual({ next: PRIVATE_PAGE });
-        expect(doors.changeWayOfPaying).toHaveBeenCalledExactlyOnceWith(
-            ORDER,
-            { key: PRESS, way: WayToPay.Cash },
-        );
+        expect(doors.changeWayOfPaying).toHaveBeenCalledExactlyOnceWith(ORDER, {
+            key: PRESS,
+            way: WayToPay.Cash,
+        });
         expect(doors.retryPayment).not.toHaveBeenCalled();
     });
 
@@ -230,18 +230,17 @@ describe('changing an order', () => {
     it.each([
         ['cancelling', submitCancel, doors.cancelOrder],
         ['withdrawing', submitWithdrawal, doors.askWithdrawal],
-    ])('shows the new state after %s, also when it is too late', async (
-        _,
-        submit,
-        door,
-    ) => {
-        door.mockResolvedValueOnce({ number: '1001' });
-        await expect(submit(press)).resolves.toEqual(lookAgain);
-        door.mockResolvedValueOnce({
-            code: ProblemCode.NotPossibleNow,
-            values: { at: null, person: null, state: null },
-        });
-        await expect(submit(press)).resolves.toEqual(lookAgain);
-        expect(door).toHaveBeenCalledWith(ORDER, { key: PRESS });
-    });
+    ])(
+        'shows the new state after %s, also when it is too late',
+        async (_, submit, door) => {
+            door.mockResolvedValueOnce({ number: '1001' });
+            await expect(submit(press)).resolves.toEqual(lookAgain);
+            door.mockResolvedValueOnce({
+                code: ProblemCode.NotPossibleNow,
+                values: { at: null, person: null, state: null },
+            });
+            await expect(submit(press)).resolves.toEqual(lookAgain);
+            expect(door).toHaveBeenCalledWith(ORDER, { key: PRESS });
+        },
+    );
 });

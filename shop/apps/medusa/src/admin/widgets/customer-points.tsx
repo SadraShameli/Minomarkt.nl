@@ -65,7 +65,8 @@ export default function CustomerPoints({
                         name={
                             [contact.firstName, contact.lastName]
                                 .filter(Boolean)
-                                .join(' ') || (contact.email ?? '')
+                                .join(' ') ||
+                            (contact.email ?? '')
                         }
                     />
                 )

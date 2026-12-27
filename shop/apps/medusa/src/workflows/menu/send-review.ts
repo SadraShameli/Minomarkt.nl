@@ -203,8 +203,7 @@ const readReviewerNameStep = createStep(
             }),
         ]);
         return new StepResponse<string | null>(
-            [profile?.display_name, data[0]?.first_name].find(Boolean) ??
-                null,
+            [profile?.display_name, data[0]?.first_name].find(Boolean) ?? null,
         );
     },
 );

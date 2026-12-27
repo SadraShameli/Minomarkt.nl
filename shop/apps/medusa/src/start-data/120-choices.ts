@@ -1,15 +1,12 @@
 import type { ExecArgs } from '@medusajs/framework/types';
-
 import {
     Availability,
     type ChoiceGroup,
     choiceGroups,
 } from '@minomarkt/infra/start-data/data/choices';
-import {
-    type Dish,
-    dishes,
-} from '@minomarkt/infra/start-data/data/dishes';
+import { type Dish, dishes } from '@minomarkt/infra/start-data/data/dishes';
 import type { TermKey } from '@minomarkt/infra/start-data/data/terms';
+
 import { AvailabilityState } from '../workflows/catalogue/availability';
 import { stateOfChoices } from '../workflows/catalogue/read/read-dish-choices';
 import { saveChoiceGroup } from '../workflows/catalogue/save-choice-group';

@@ -181,9 +181,7 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
                 }}
             />
             <Field className="text-white" invalid={fault !== null}>
-                <FieldLabel className="sr-only">
-                    Kortingscode
-                </FieldLabel>
+                <FieldLabel className="sr-only">Kortingscode</FieldLabel>
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 large-text:grid-cols-1">
                     <Input
                         aria-describedby={

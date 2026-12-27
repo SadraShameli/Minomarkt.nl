@@ -1,9 +1,6 @@
 import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    createMedusaContainer,
-    Modules,
-} from '@medusajs/framework/utils';
+import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
 import { readPointsRules } from '@minomarkt/money';
 import { PointsSettings } from '@minomarkt/shared/settings/points';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
@@ -21,6 +18,7 @@ import {
 } from '~/workflows/cart/apply-amounts';
 import type { CheckedCoupon } from '~/workflows/cart/check-coupon';
 import { NEW_NOTES } from '~/workflows/cart/read-cart';
+
 import { cartWith, rowOf } from './shop-cart.ts';
 
 const SETTINGS: AmountSettings = {
@@ -127,7 +125,10 @@ describe('the amounts of a cart', () => {
                 priceCents: 200,
             },
         ];
-        const cart = cartWith([rowOf('grill', 1, { choices }), rowOf('fries', 3)]);
+        const cart = cartWith([
+            rowOf('grill', 1, { choices }),
+            rowOf('fries', 3),
+        ]);
         expect(amountsOf(cart, [], SETTINGS).total.netCents).toBe(2444);
     });
 
@@ -186,9 +187,9 @@ describe('the amounts of a cart', () => {
         expect(
             amountsOf(cartWith([grill, soup]), [], SETTINGS).packages,
         ).toEqual([{ key: 'copy_1', savingCents: 180 }]);
-        expect(
-            amountsOf(cartWith([grill]), [], SETTINGS).packages,
-        ).toEqual([{ key: 'copy_1', savingCents: 0 }]);
+        expect(amountsOf(cartWith([grill]), [], SETTINGS).packages).toEqual([
+            { key: 'copy_1', savingCents: 0 },
+        ]);
         const lost = amountsOf(
             cartWith([grill, soup], { lostPackageKeys: ['copy_1'] }),
             [],
@@ -292,10 +293,7 @@ describe('a line with another price than today', () => {
                 price: { percentHundredths: 1000, rule: PriceRule.Percent },
             },
         };
-        expect(changedPrices([same, cheaper, other])).toEqual([
-            cheaper,
-            other,
-        ]);
+        expect(changedPrices([same, cheaper, other])).toEqual([cheaper, other]);
     });
 });
 

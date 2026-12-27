@@ -1,5 +1,10 @@
 import { Modules } from '@medusajs/framework/utils';
 import { Notice } from '@minomarkt/emails/chat/texts';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { COMMANDS } from '@minomarkt/medusa/src/telegram/command-list';
+import { readAsText } from '@minomarkt/medusa/src/telegram/read-as-text';
+import { readCoupons } from '@minomarkt/medusa/src/workflows/customers/read/coupons';
 import { Role } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
@@ -8,11 +13,6 @@ import {
 import { subMinutes } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
-import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
-import { COMMANDS } from '@minomarkt/medusa/src/telegram/command-list';
-import { readAsText } from '@minomarkt/medusa/src/telegram/read-as-text';
-import { readCoupons } from '@minomarkt/medusa/src/workflows/customers/read/coupons';
 import { FORUM_CHAT } from './pretend/server.ts';
 import {
     OWNER,
@@ -74,11 +74,7 @@ describe('every command', () => {
     );
 
     it('stays private in a group', async () => {
-        const answer = await telegramShop.say(
-            STAFF.id,
-            '/zoek',
-            FORUM_CHAT,
-        );
+        const answer = await telegramShop.say(STAFF.id, '/zoek', FORUM_CHAT);
         expect(answer).toMatchObject({
             isProtected: true,
             onlyFor: STAFF.id,

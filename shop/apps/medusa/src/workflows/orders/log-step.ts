@@ -10,12 +10,10 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import {
-    readLastChange,
-    type StateChangeRow,
-} from '~/modules/orders/history';
+import { readLastChange, type StateChangeRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
+
 import type { LogActionInput } from '../access/log-action.ts';
 import { readActorOfChange } from '../place/change-state.ts';
 
@@ -41,8 +39,7 @@ const STAFF_STEPS: readonly OrderState[] = [
 ];
 
 type StepAction =
-    | typeof StaffAction.OrderCorrectStep
-    | typeof StaffAction.OrderStep;
+    typeof StaffAction.OrderCorrectStep | typeof StaffAction.OrderStep;
 
 type Step = Pick<StateChangeRow, 'from_state' | 'to_state'>;
 

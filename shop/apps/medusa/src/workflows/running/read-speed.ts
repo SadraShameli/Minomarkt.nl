@@ -20,6 +20,7 @@ import { readEnvironment } from '~/environment';
 import { PRINTING_MODULE } from '~/modules/printing/index';
 import type { PrintingService } from '~/modules/printing/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { readJobs } from '../messages/message-overview.ts';
 
 export const USUAL_ROWS = 15;
@@ -120,8 +121,7 @@ export function summariseAddresses(
             };
         })
         .toSorted(
-            (one, other) =>
-                other.slowestMilliseconds - one.slowestMilliseconds,
+            (one, other) => other.slowestMilliseconds - one.slowestMilliseconds,
         );
 }
 

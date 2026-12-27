@@ -44,11 +44,7 @@ const system = {
 };
 const scope = { resolve: () => system } as unknown as MedusaContainer;
 
-function runAt(
-    job: string,
-    started: string,
-    complete: boolean,
-): LastJobRun {
+function runAt(job: string, started: string, complete: boolean): LastJobRun {
     const moment = new Date(started);
     return {
         complete,

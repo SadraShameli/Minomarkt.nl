@@ -5,10 +5,7 @@ import {
     OrderChangeStatus,
     OrderChangeType,
 } from '@medusajs/framework/utils';
-import {
-    LineAmounts,
-    RateAmounts,
-} from '@minomarkt/shared/shapes/amounts';
+import { LineAmounts, RateAmounts } from '@minomarkt/shared/shapes/amounts';
 import { Cents, Day, Id } from '@minomarkt/shared/shapes/basics';
 import { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import { ChangeOrderInput } from '@minomarkt/shared/shapes/order';

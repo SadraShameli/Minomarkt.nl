@@ -163,7 +163,10 @@ export function MenuResults({
             >
                 <p
                     aria-busy={isWaiting}
-                    className={cn(WAITING_FADE, hasFailed && 'text-primary-800')}
+                    className={cn(
+                        WAITING_FADE,
+                        hasFailed && 'text-primary-800',
+                    )}
                     role="status"
                 >
                     {hasFailed

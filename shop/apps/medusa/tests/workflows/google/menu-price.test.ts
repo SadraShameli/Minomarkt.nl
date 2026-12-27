@@ -4,10 +4,8 @@ import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
 import { describe, expect, it } from 'vitest';
 
 import { readMenuFault } from '~/workflows/google/menu-fault';
-import {
-    menuPricesOf,
-    moneyOf,
-} from '~/workflows/google/menu-price';
+import { menuPricesOf, moneyOf } from '~/workflows/google/menu-price';
+
 import { makeChoice, makeDish, makeGroup } from '../menu/examples.ts';
 
 function groupWith(

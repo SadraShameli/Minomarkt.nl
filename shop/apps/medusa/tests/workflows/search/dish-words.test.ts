@@ -133,9 +133,12 @@ describe('the extra words of a name', () => {
 });
 
 describe('the extra words of a text', () => {
-    it.each(TEXTS)('gives "%s" the words of the current shop', (text, words) => {
-        expect(allOf(wordsOfText(text))).toEqual(listed(words));
-    });
+    it.each(TEXTS)(
+        'gives "%s" the words of the current shop',
+        (text, words) => {
+            expect(allOf(wordsOfText(text))).toEqual(listed(words));
+        },
+    );
 
     it('joins no meat with a dish', () => {
         expect(allOf(wordsOfText('Broodje met kip'))).not.toContain(

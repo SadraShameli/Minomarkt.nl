@@ -28,11 +28,7 @@ export function PhotoField({ name }: { readonly name: string }) {
                             src={onSite(photo.address)}
                         />
                     )}
-                    <PhotoButton
-                        id={id}
-                        onChoose={onChange}
-                        onSite={onSite}
-                    />
+                    <PhotoButton id={id} onChoose={onChange} onSite={onSite} />
                     {photo !== null && (
                         <Button
                             onClick={() => onChange(null)}

@@ -1,11 +1,11 @@
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { z } from 'zod';
-
 import {
     DIGITS_OF_PHONE,
     EMAIL_OF_ORDER,
 } from '@minomarkt/medusa/src/workflows/customers/read/person-rows';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { z } from 'zod';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 const Plan = z.object({

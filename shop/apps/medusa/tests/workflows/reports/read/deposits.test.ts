@@ -12,6 +12,7 @@ import {
     type DepositQuestion,
     readDeposits,
 } from '~/workflows/reports/read/deposits';
+
 import { figuresOf, NAMES_WHAT_COUNTS, rowsOf } from './blocks.ts';
 import { DAY, pretendShop, tablesOf } from './pretend-shop.ts';
 
@@ -23,10 +24,9 @@ const { readMedusaPrices, readSettings } = vi.hoisted(() => ({
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings,
 }));
-vi.mock(
-    '~/workflows/catalogue/write-price-change',
-    () => ({ readMedusaPrices }),
-);
+vi.mock('~/workflows/catalogue/write-price-change', () => ({
+    readMedusaPrices,
+}));
 
 const NOW = new Date('2027-01-09T13:30:00.000Z');
 const TODAY = { from: DAY, to: DAY };
@@ -67,30 +67,32 @@ const SHOP = pretendShop(
             detail('new_drink', 25),
             detail('ayran', 0),
         ],
-        DishChoiceGroups: [
-            { product_id: 'cola' },
-            { product_id: 'cola' },
-        ],
+        DishChoiceGroups: [{ product_id: 'cola' }, { product_id: 'cola' }],
         DishChoices: PRODUCTS.map(({ id }) => ({
             product_id: id,
             variant_id: `${id}_own_stock`,
         })),
-        AmountRows: tablesOf([
-            {
-                number: 1,
-                rows: [
-                    { kind: AmountRowKind.Sale, cents: 40, part: Deposit },
-                    { kind: AmountRowKind.Sale, cents: 1234 },
-                    { kind: AmountRowKind.Refund, cents: -15, part: Deposit },
-                    {
-                        kind: AmountRowKind.Refund,
-                        cents: -25,
-                        part: Deposit,
-                        bookedOn: '2027-01-10',
-                    },
-                ],
-            },
-        ]).AmountRows ?? [],
+        AmountRows:
+            tablesOf([
+                {
+                    number: 1,
+                    rows: [
+                        { kind: AmountRowKind.Sale, cents: 40, part: Deposit },
+                        { kind: AmountRowKind.Sale, cents: 1234 },
+                        {
+                            kind: AmountRowKind.Refund,
+                            cents: -15,
+                            part: Deposit,
+                        },
+                        {
+                            kind: AmountRowKind.Refund,
+                            cents: -25,
+                            part: Deposit,
+                            bookedOn: '2027-01-10',
+                        },
+                    ],
+                },
+            ]).AmountRows ?? [],
     },
     ({ entity }) => (entity === 'product' ? PRODUCTS : CATEGORIES),
 );
@@ -177,9 +179,7 @@ describe('the deposits report', () => {
 
     it('adds up what was sold and given back in a period', async () => {
         const today = await report({ period: TODAY });
-        expect(
-            figuresOf(today, 'Verkocht op boekdag: 9 jan 2027'),
-        ).toEqual({
+        expect(figuresOf(today, 'Verkocht op boekdag: 9 jan 2027')).toEqual({
             'Statiegeld verkocht': 40,
             'Statiegeld teruggegeven': 15,
             'Btw over statiegeld': 0,

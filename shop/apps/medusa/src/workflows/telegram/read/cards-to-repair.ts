@@ -24,14 +24,8 @@ import type { StaffService } from '~/modules/staff/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { isSmsOn } from '~/modules/system/settings/services-on';
-import {
-    type OpenChat,
-    readOpenChats,
-} from '~/workflows/messages/open-chats';
-import {
-    subjectOf,
-    SubjectType,
-} from '~/workflows/messages/person-message';
+import { type OpenChat, readOpenChats } from '~/workflows/messages/open-chats';
+import { subjectOf, SubjectType } from '~/workflows/messages/person-message';
 import { AlertPlace } from '~/workflows/messages/raise-alert';
 
 const HOURS_BACK = 24;
@@ -101,47 +95,48 @@ async function readChanged(
         { updated_at: { $gte: since } },
         { select: ['mollie_payment_id'], take: null },
     );
-    const [changes, notes, actions, refunds, paid, alerts] =
-        await Promise.all([
-            orders.listOrderStateChanges(
-                { changed_at: { $gte: since } },
-                { select: ['order_id'], take: null },
-            ),
-            orders.listOrderNotes(
-                { created_at: { $gte: since } },
-                { select: ['order_id'], take: null },
-            ),
-            scope.resolve<StaffService>(STAFF_MODULE).listActionLogs(
+    const [changes, notes, actions, refunds, paid, alerts] = await Promise.all([
+        orders.listOrderStateChanges(
+            { changed_at: { $gte: since } },
+            { select: ['order_id'], take: null },
+        ),
+        orders.listOrderNotes(
+            { created_at: { $gte: since } },
+            { select: ['order_id'], take: null },
+        ),
+        scope
+            .resolve<StaffService>(STAFF_MODULE)
+            .listActionLogs(
                 { result: ActionResult.Done, time: { $gte: since } },
                 { select: ['subject'], take: null },
             ),
-            payments.listRefundRecords(
-                { updated_at: { $gte: since } },
-                { select: ['order_id'], take: null },
-            ),
-            payments.listMolliePayments(
-                {
-                    $or: [
-                        { updated_at: { $gte: since } },
-                        {
-                            id: chargebacks.map(
-                                (chargeback) => chargeback.mollie_payment_id,
-                            ),
-                        },
-                    ],
-                },
-                { select: ['order_id'], take: null },
-            ),
-            scope.resolve<SystemService>(SYSTEM_MODULE).listMessages(
-                {
-                    due_at: { $gte: since },
-                    kind: [...ALERTS_ON_THE_CARD],
-                    place: AlertPlace.Dashboard,
-                    state: MessageState.Sent,
-                },
-                { select: ['subject'], take: null },
-            ),
-        ]);
+        payments.listRefundRecords(
+            { updated_at: { $gte: since } },
+            { select: ['order_id'], take: null },
+        ),
+        payments.listMolliePayments(
+            {
+                $or: [
+                    { updated_at: { $gte: since } },
+                    {
+                        id: chargebacks.map(
+                            (chargeback) => chargeback.mollie_payment_id,
+                        ),
+                    },
+                ],
+            },
+            { select: ['order_id'], take: null },
+        ),
+        scope.resolve<SystemService>(SYSTEM_MODULE).listMessages(
+            {
+                due_at: { $gte: since },
+                kind: [...ALERTS_ON_THE_CARD],
+                place: AlertPlace.Dashboard,
+                state: MessageState.Sent,
+            },
+            { select: ['subject'], take: null },
+        ),
+    ]);
     return [
         ...[...changes, ...notes, ...refunds, ...paid].map(
             ({ order_id }) => order_id,
@@ -186,10 +181,12 @@ async function readOfChangedCustomers(
     if (profiles.length === 0) {
         return [];
     }
-    const orders = await scope.resolve(Modules.ORDER).listOrders(
-        { customer_id: profiles.map(({ customer_id }) => customer_id) },
-        { select: ['id'], take: null },
-    );
+    const orders = await scope
+        .resolve(Modules.ORDER)
+        .listOrders(
+            { customer_id: profiles.map(({ customer_id }) => customer_id) },
+            { select: ['id'], take: null },
+        );
     return orders.map(({ id }) => id);
 }
 

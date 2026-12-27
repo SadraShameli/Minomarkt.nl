@@ -26,6 +26,7 @@ import { useTranslation } from 'react-i18next';
 
 import { isErasedAddress } from '~/workflows/customers/coupon-input';
 import { erasedText } from '~/workflows/customers/coupon-lines';
+
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import { CALM_WHEN_WRONG, FieldFrame } from '../settings/field-frame.tsx';
 import {
@@ -253,12 +254,7 @@ function DishFields() {
     );
 }
 
-function CouponForm({
-    coupon,
-    onClose,
-    onEdited,
-    onSaved,
-}: CouponFormProps) {
+function CouponForm({ coupon, onClose, onEdited, onSaved }: CouponFormProps) {
     const { t } = useTranslation('coupons');
     const queryClient = useQueryClient();
     const { isRunning, run } = useConfirmedAction();
@@ -373,11 +369,7 @@ function CouponForm({
                     <LongTextField maxLength={LONGEST_NOTE} name="note" />
                 </Drawer.Body>
                 <Drawer.Footer>
-                    <Button
-                        onClick={onClose}
-                        type="button"
-                        variant="secondary"
-                    >
+                    <Button onClick={onClose} type="button" variant="secondary">
                         {t('form.cancel')}
                     </Button>
                     <Button isLoading={isRunning} type="submit">

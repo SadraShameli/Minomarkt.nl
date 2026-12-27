@@ -2,13 +2,12 @@ import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, expect, it } from 'vitest';
-
 import {
     keepSettings,
     prepareSettings,
     readKept,
 } from '@minomarkt/infra/local/settings';
+import { afterEach, beforeEach, expect, it } from 'vitest';
 
 let folder: string;
 let file: string;

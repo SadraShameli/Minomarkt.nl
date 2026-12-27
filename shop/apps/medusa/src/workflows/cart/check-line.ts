@@ -12,10 +12,7 @@ import type {
     ChoiceAnswers,
     LineChoices,
 } from '@minomarkt/shared/shapes/choices';
-import {
-    DishAvailability,
-    TermKind,
-} from '@minomarkt/shared/values/catalogue';
+import { DishAvailability, TermKind } from '@minomarkt/shared/values/catalogue';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { takeTurns } from '~/lib/do-each';
@@ -23,13 +20,14 @@ import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { readSettings } from '~/modules/system/settings/read';
+
+import { isOrderable } from '../menu/dish-state.ts';
 import {
     assemblePackages,
     assembleSale,
     type SaleDish,
     type SalePackage,
 } from '../menu/read-catalogue.ts';
-import { isOrderable } from '../menu/dish-state.ts';
 import {
     readStoredPackages,
     readStoredSale,
@@ -75,16 +73,17 @@ export interface LineChange {
     readonly wanted: readonly WantedLine[];
 }
 
-export interface ShopNow
-    extends Pick<LineChange, 'allergenIdsToAvoid' | 'limits' | 'sale'> {
+export interface ShopNow extends Pick<
+    LineChange,
+    'allergenIdsToAvoid' | 'limits' | 'sale'
+> {
     readonly packages: readonly SalePackage[];
 }
 
 type PlacedLine = Pick<CartRow, 'choices' | 'dishId' | 'name' | 'pieces'>;
 
 type LineCheck =
-    | { readonly line: AcceptedLine }
-    | { readonly problem: ShopProblem };
+    { readonly line: AcceptedLine } | { readonly problem: ShopProblem };
 
 export type LinesCheck =
     | { readonly lines: readonly AcceptedLine[] }
@@ -104,7 +103,9 @@ export function isSameDish(
     other: Pick<AcceptedLine, 'choices' | 'dishId' | 'package'>,
 ): boolean {
     const chosenIn = (choices: LineChoices): Set<string> =>
-        new Set(choices.map(({ choiceId, groupId }) => `${groupId}:${choiceId}`));
+        new Set(
+            choices.map(({ choiceId, groupId }) => `${groupId}:${choiceId}`),
+        );
     return (
         one.package === null &&
         other.package === null &&
@@ -123,10 +124,7 @@ function whyNotOrderable(dish: SaleDish): ShopProblem | null {
         return null;
     }
     const { availability, preorder, stock } = dish;
-    if (
-        availability === DishAvailability.PreorderClosed &&
-        preorder !== null
-    ) {
+    if (availability === DishAvailability.PreorderClosed && preorder !== null) {
         return {
             code: ProblemCode.PreorderTooLate,
             values: { deadline: preorder.orderUntil, dish: namedOf(dish) },
@@ -212,12 +210,22 @@ function stockNeededBy(
     return found === undefined
         ? []
         : [
-              { item: { id: dishId, name }, pieces, variantId: found.variantId },
+              {
+                  item: { id: dishId, name },
+                  pieces,
+                  variantId: found.variantId,
+              },
               ...choices.flatMap(({ choiceId, label }) => {
                   const variantId = found.choiceVariantIds.get(choiceId);
                   return variantId === undefined
                       ? []
-                      : [{ item: { id: choiceId, name: label }, pieces, variantId }];
+                      : [
+                            {
+                                item: { id: choiceId, name: label },
+                                pieces,
+                                variantId,
+                            },
+                        ];
               }),
           ];
 }
@@ -481,9 +489,7 @@ export function requireLinesNow(
     });
 }
 
-function dishIdsOf(
-    lines: readonly { readonly dishId: string }[],
-): string[] {
+function dishIdsOf(lines: readonly { readonly dishId: string }[]): string[] {
     return [...new Set(lines.map(({ dishId }) => dishId))];
 }
 

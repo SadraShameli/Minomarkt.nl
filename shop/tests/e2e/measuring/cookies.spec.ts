@@ -99,10 +99,7 @@ test('a visit through the whole shop stores only what is in the list', async ({
     await searchInHeader(page, 'burger');
     await page.getByRole('option', { name: FOUND_DISH.name }).click();
     await note();
-    await makeAccount(
-        { messages, page, services },
-        MessageKind.SignInLinkNew,
-    );
+    await makeAccount({ messages, page, services }, MessageKind.SignInLinkNew);
     await note();
     await page.goto('/menu-tv/');
     await note();
@@ -127,38 +124,35 @@ test('an order of a guest stores only what is in the list', async ({
     expect(withoutLine(await readStored(context, page), list)).toEqual([]);
 });
 
-realTest(
-    "Mollie's card fields store nothing",
-    async ({ context, page }) => {
-        realTest.skip(
-            process.env.SHOP_MODE !== ShopMode.Test,
-            'Only a shop in test mode loads the card fields of the real Mollie.',
-        );
-        realTest.slow();
-        const main = await openCheckout(page);
-        const before = await readStored(context, page);
-        await main.getByRole('radio', { exact: true, name: 'Kaart' }).click();
-        const fields = page.locator(MOLLIE_FRAME).locator('visible=true');
-        await expect(fields).toHaveCount(CARD_FIELDS);
-        for (const field of await fields.all()) {
-            await field
-                .contentFrame()
-                .getByRole('textbox')
-                .first()
-                .pressSequentially(CARD_NUMBER);
+realTest("Mollie's card fields store nothing", async ({ context, page }) => {
+    realTest.skip(
+        process.env.SHOP_MODE !== ShopMode.Test,
+        'Only a shop in test mode loads the card fields of the real Mollie.',
+    );
+    realTest.slow();
+    const main = await openCheckout(page);
+    const before = await readStored(context, page);
+    await main.getByRole('radio', { exact: true, name: 'Kaart' }).click();
+    const fields = page.locator(MOLLIE_FRAME).locator('visible=true');
+    await expect(fields).toHaveCount(CARD_FIELDS);
+    for (const field of await fields.all()) {
+        await field
+            .contentFrame()
+            .getByRole('textbox')
+            .first()
+            .pressSequentially(CARD_NUMBER);
+    }
+    await page.waitForTimeout(SETTLED_MS);
+    const after = await readStored(context, page);
+    expect(after.toSorted()).toEqual(before.toSorted());
+    for (const frame of page.frames()) {
+        if (new URL(frame.url(), page.url()).host.endsWith('mollie.com')) {
+            const kept = await frame.evaluate(() => [
+                document.cookie,
+                ...Object.keys(window.localStorage),
+                ...Object.keys(window.sessionStorage),
+            ]);
+            expect(kept.filter(Boolean), frame.url()).toEqual([]);
         }
-        await page.waitForTimeout(SETTLED_MS);
-        const after = await readStored(context, page);
-        expect(after.toSorted()).toEqual(before.toSorted());
-        for (const frame of page.frames()) {
-            if (new URL(frame.url(), page.url()).host.endsWith('mollie.com')) {
-                const kept = await frame.evaluate(() => [
-                    document.cookie,
-                    ...Object.keys(window.localStorage),
-                    ...Object.keys(window.sessionStorage),
-                ]);
-                expect(kept.filter(Boolean), frame.url()).toEqual([]);
-            }
-        }
-    },
-);
+    }
+});

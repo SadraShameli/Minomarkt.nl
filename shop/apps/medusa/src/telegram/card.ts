@@ -248,8 +248,10 @@ export function orderScreen(
     };
 }
 
-export interface ForgottenOrder
-    extends Pick<OrderForStaff, 'number' | 'state'> {
+export interface ForgottenOrder extends Pick<
+    OrderForStaff,
+    'number' | 'state'
+> {
     readonly totalCents: number;
 }
 
@@ -297,9 +299,6 @@ export function readMark(fingerprint: string | null): CardMark | null {
 
 export const FORGOTTEN_MARK = writeMark({ mark: FORGOTTEN, state: FORGOTTEN });
 
-export function messageOfCard(
-    order: OrderForStaff,
-    now: Date,
-): ScreenMessage {
+export function messageOfCard(order: OrderForStaff, now: Date): ScreenMessage {
     return toMessage(cardOf(order, now));
 }

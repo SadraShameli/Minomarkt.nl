@@ -10,9 +10,10 @@ import type { OrdersService } from '~/modules/orders/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { chosenTimeOf } from '~/modules/pickup/times';
+
 import {
-    type BookingRow,
     bookingOfNow,
+    type BookingRow,
     MedusaOrder,
     type NoteRow,
 } from './order-facts.ts';
@@ -106,14 +107,18 @@ export async function readInShort(
             ],
             filters: { id: orderIds },
         }),
-        scope.resolve<PickupService>(PICKUP_MODULE).listPickupBookings(
-            { order_id: orderIds },
-            { order: { created_at: 'DESC', id: 'DESC' } },
-        ),
-        scope.resolve<OrdersService>(ORDERS_MODULE).listOrderNotes(
-            { order_id: orderIds },
-            { order: { created_at: 'ASC', id: 'ASC' } },
-        ),
+        scope
+            .resolve<PickupService>(PICKUP_MODULE)
+            .listPickupBookings(
+                { order_id: orderIds },
+                { order: { created_at: 'DESC', id: 'DESC' } },
+            ),
+        scope
+            .resolve<OrdersService>(ORDERS_MODULE)
+            .listOrderNotes(
+                { order_id: orderIds },
+                { order: { created_at: 'ASC', id: 'ASC' } },
+            ),
     ]);
     const addresses = new Map(
         z

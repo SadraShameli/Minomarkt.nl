@@ -1,7 +1,7 @@
+import { readPeopleOfOrders } from '@minomarkt/medusa/src/workflows/reports/read/standard/people';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { readPeopleOfOrders } from '@minomarkt/medusa/src/workflows/reports/read/standard/people';
 import {
     type InventedOrder,
     makeCustomer,
@@ -43,9 +43,7 @@ describe('who ordered before', () => {
             isFirst: false,
             personId: people.get(first)?.personId,
         });
-        expect(people.get(second)?.personId).toBe(
-            people.get(first)?.personId,
-        );
+        expect(people.get(second)?.personId).toBe(people.get(first)?.personId);
         expect(people.get(first)?.isFirst).toBe(true);
         expect(people.get(other)?.isFirst).toBe(true);
         expect(people.size).toBe(4);

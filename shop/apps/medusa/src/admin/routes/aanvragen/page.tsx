@@ -14,12 +14,13 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
-import { LiveKind } from '~/lib/live-change';
-import { RequestView } from '~/workflows/requests/request-views';
 import { useStaff } from '~/admin/components/access/use-staff';
 import { OldContent } from '~/admin/components/old-content';
 import { LIVE_QUERY } from '~/admin/lib/fresh';
 import { useLive } from '~/admin/lib/live';
+import { LiveKind } from '~/lib/live-change';
+import { RequestView } from '~/workflows/requests/request-views';
+
 import { useHandleMany } from './parts/actions.tsx';
 import { readRequests, REQUESTS_KEY } from './parts/read.ts';
 import { RequestsTable } from './parts/table.tsx';
@@ -28,7 +29,10 @@ const ALL = 'all';
 const PERIODS = ['7', '30', '90'] as const;
 
 interface ChoiceProps {
-    readonly choices: readonly { readonly text: string; readonly value: string }[];
+    readonly choices: readonly {
+        readonly text: string;
+        readonly value: string;
+    }[];
     readonly label: string;
     readonly onChoose: (value: string) => void;
     readonly value: string;
@@ -66,10 +70,7 @@ export default function RequestsPage() {
     const query = useQuery({
         placeholderData: keepPreviousData,
         queryFn: ({ client, queryKey }) =>
-            readRequests(
-                question,
-                client.getQueryData(queryKey) !== undefined,
-            ),
+            readRequests(question, client.getQueryData(queryKey) !== undefined),
         queryKey: [...REQUESTS_KEY, 'list', question.toString()],
         ...LIVE_QUERY,
     });

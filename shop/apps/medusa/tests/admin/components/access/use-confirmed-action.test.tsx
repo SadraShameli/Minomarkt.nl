@@ -11,10 +11,9 @@ const { prompt, warning } = vi.hoisted(() => ({
 
 vi.mock('@medusajs/ui', () => ({ toast: { warning } }));
 
-vi.mock(
-    '~/admin/components/access/ask-question',
-    () => ({ askQuestion: prompt }),
-);
+vi.mock('~/admin/components/access/ask-question', () => ({
+    askQuestion: prompt,
+}));
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (key: string) => key }),

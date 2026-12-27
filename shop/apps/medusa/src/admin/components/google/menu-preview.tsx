@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { GoogleDiet, SPICY } from '~/workflows/google/menu-labels';
+
 import { askShop } from '../access/ask-shop.ts';
 
 const MENU = '/admin/shop/google/menu';
@@ -90,10 +91,7 @@ function DishRow({ item }: { readonly item: Item }) {
         <li className="flex flex-col gap-y-1 px-6 py-3">
             <PriceLine option={item} />
             {options.map((option) => (
-                <PriceLine
-                    key={option.labels[0].displayName}
-                    option={option}
-                />
+                <PriceLine key={option.labels[0].displayName} option={option} />
             ))}
             {description !== '' && (
                 <Text className="text-ui-fg-subtle" size="small">

@@ -2,9 +2,10 @@ import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { linkLostInvitations } from '~/jobs/invitations';
-import { inviteStaffAgain } from '~/workflows/staff/invite-staff-again';
 import { inviteStaff } from '~/workflows/staff/invite-staff';
+import { inviteStaffAgain } from '~/workflows/staff/invite-staff-again';
 import { linkInvitedStaff } from '~/workflows/staff/link-invited-staff';
+
 import { flows } from './pretend-flows.ts';
 import {
     ACT,
@@ -106,7 +107,9 @@ describe('inviting staff', () => {
     });
 
     it('sends an ended invitation again with a new link', async () => {
-        shop.members.push(memberRow('staff_new', { email: NEW, user_id: null }));
+        shop.members.push(
+            memberRow('staff_new', { email: NEW, user_id: null }),
+        );
         shop.invites.push({ email: NEW, id: INVITE.id });
         const { result } = await inviteStaffAgain(shop.scope).run({
             input: { ...ACT, staffId: 'staff_new' },
@@ -124,7 +127,9 @@ describe('inviting staff', () => {
 
 describe('an accepted invitation', () => {
     beforeEach(() => {
-        shop.members.push(memberRow('staff_new', { email: NEW, user_id: null }));
+        shop.members.push(
+            memberRow('staff_new', { email: NEW, user_id: null }),
+        );
         shop.users.push({ email: NEW, id: 'user_new' });
     });
 

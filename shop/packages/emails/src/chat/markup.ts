@@ -129,9 +129,7 @@ function writeSection(
     writer: Writer,
 ): string {
     const top =
-        heading === undefined
-            ? ''
-            : writeLine([bold(heading)], room, writer);
+        heading === undefined ? '' : writeLine([bold(heading)], room, writer);
     const between =
         top === '' || lines.length === 0 ? '' : room.take(BETWEEN_LINES);
     const body = writeLines(lines, room, writer);

@@ -40,10 +40,7 @@ describe('a question in the dashboard', () => {
             () =>
                 fireEvent.click(screen.getByRole('button', { name: 'Terug' })),
         ],
-        [
-            'Escape',
-            () => fireEvent.keyDown(document.body, { key: 'Escape' }),
-        ],
+        ['Escape', () => fireEvent.keyDown(document.body, { key: 'Escape' })],
     ])('is refused with %s', async (_name, leave) => {
         const { answer } = await ask();
         leave();

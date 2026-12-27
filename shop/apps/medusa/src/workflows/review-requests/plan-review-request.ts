@@ -19,6 +19,7 @@ import type { OrdersService } from '~/modules/orders/service';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
 
 const MINUTES_PER_HOUR = 60;
@@ -46,8 +47,7 @@ async function readDueMoment(
         readCustomerOrder(scope, orderId),
         readSettings(SettingGroup.Reviews),
     ]);
-    const end =
-        pickup === null ? pickedUpAt : momentOf(pickup.day, pickup.end);
+    const end = pickup === null ? pickedUpAt : momentOf(pickup.day, pickup.end);
     return addMinutes(end, delayHours * MINUTES_PER_HOUR);
 }
 

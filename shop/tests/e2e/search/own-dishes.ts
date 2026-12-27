@@ -63,9 +63,7 @@ class OwnDishes {
     }
 
     public async remove(id: string): Promise<void> {
-        const answer = await this.owner.request.delete(
-            `/admin/products/${id}`,
-        );
+        const answer = await this.owner.request.delete(`/admin/products/${id}`);
         expect(answer.ok()).toBe(true);
         this.made.splice(this.made.indexOf(id), 1);
     }

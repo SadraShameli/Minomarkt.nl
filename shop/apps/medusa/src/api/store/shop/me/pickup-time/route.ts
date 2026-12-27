@@ -5,9 +5,9 @@ import type {
 import { PreferredTime } from '@minomarkt/shared/shapes/account';
 import { ActorKind } from '@minomarkt/shared/values/people';
 
+import { readInput } from '~/api/read-input';
 import { requireCustomer } from '~/modules/people/access/require-customer';
 import { savePickupTime } from '~/workflows/account/save-pickup-time';
-import { readInput } from '~/api/read-input';
 
 export async function POST(
     { auth_context, body, scope }: AuthenticatedMedusaRequest<unknown>,

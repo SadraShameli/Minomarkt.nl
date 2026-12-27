@@ -57,7 +57,12 @@ afterEach(() => {
 describe('the script before everything', () => {
     it.each([
         ['nothing chosen', '', 'granted', 'denied'],
-        ['a yes to both', saved(['statistics', 'marketing']), 'granted', 'granted'],
+        [
+            'a yes to both',
+            saved(['statistics', 'marketing']),
+            'granted',
+            'granted',
+        ],
         ['only statistics', saved(['statistics']), 'granted', 'denied'],
         ['only marketing', saved(['marketing']), 'denied', 'granted'],
         ['a refusal', saved([]), 'denied', 'denied'],

@@ -28,6 +28,7 @@ import {
 } from '~/workflows/customers/read/coupons';
 import { logFault } from '~/workflows/customers/staff-act';
 import { carryOut } from '~/workflows/customers/start-coupon';
+
 import {
     type CommandContext,
     defineCommand,
@@ -74,7 +75,11 @@ const NewCoupon = z
                               `${amount.replace(PERCENT_AT_END, '')}%`,
                           )
                         : toDiscount(
-                              read('amount', { kind: FieldKind.Amount }, amount),
+                              read(
+                                  'amount',
+                                  { kind: FieldKind.Amount },
+                                  amount,
+                              ),
                           ),
                 lastDay: read(
                     'until',
@@ -152,7 +157,8 @@ export default defineCommand({
                     ),
                 };
             },
-            summary: 'Toont de kortingscodes met staat en gebruik, 20 per pagina',
+            summary:
+                'Toont de kortingscodes met staat en gebruik, 20 per pagina',
         }),
         make: defineWork({
             action: StaffAction.CouponMake,

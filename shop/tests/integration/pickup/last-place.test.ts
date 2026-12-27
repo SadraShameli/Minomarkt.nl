@@ -1,26 +1,8 @@
 import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
-import {
-    addDays,
-    addMinutes,
-    dayOf,
-    momentOf,
-} from '@minomarkt/shared/dates';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import { HoursSettings } from '@minomarkt/shared/settings/hours';
-import { PickupSettings } from '@minomarkt/shared/settings/pickup';
-import {
-    BookingState,
-    PickupTimeState,
-} from '@minomarkt/shared/values/order';
-import { Channel } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
-import {
-    PICKUP_MODULE,
-} from '@minomarkt/medusa/src/modules/pickup/index';
+import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type {
     Booking,
     PickupService,
@@ -31,6 +13,14 @@ import {
     type MoveNote,
 } from '@minomarkt/medusa/src/modules/pickup/stored-move';
 import { TimeRule } from '@minomarkt/medusa/src/modules/pickup/times';
+import { addDays, addMinutes, dayOf, momentOf } from '@minomarkt/shared/dates';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { HoursSettings } from '@minomarkt/shared/settings/hours';
+import { PickupSettings } from '@minomarkt/shared/settings/pickup';
+import { BookingState, PickupTimeState } from '@minomarkt/shared/values/order';
+import { Channel } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 const rules = {
@@ -175,9 +165,9 @@ describe.each([
         );
         expect(problems).toContain(undefined);
         expect(problems).toContain(ProblemCode.TimeFull);
-        expect(
-            await pickup.listPickupBookings({ day: target }),
-        ).toHaveLength(1);
+        expect(await pickup.listPickupBookings({ day: target })).toHaveLength(
+            1,
+        );
     });
 
     it('never frees a hold that is renewed on another day', async () => {

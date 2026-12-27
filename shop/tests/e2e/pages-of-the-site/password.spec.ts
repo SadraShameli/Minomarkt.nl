@@ -29,9 +29,9 @@ function collectAnswers(page: Page): Promise<string>[] {
 test('refuses a wrong word and gives nothing away', async ({ page }) => {
     const answers = collectAnswers(page);
     await page.goto(ADDRESS);
-    await expect(
-        page.getByRole('heading', { level: 1 }),
-    ).toHaveText('Deze pagina is beveiligd');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        'Deze pagina is beveiligd',
+    );
 
     await send(page, 'verkeerd');
     await expect(page.getByRole('alert')).toContainText(

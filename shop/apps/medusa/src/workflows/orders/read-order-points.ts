@@ -14,6 +14,7 @@ import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import type { PointsCause } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { depositOf, readLineRows } from '../place/save-line-amounts.ts';
 import { readRows, standingRows } from '../place/write-amount-rows.ts';
 import type { OrderPointsInput } from './order-points.ts';
@@ -27,16 +28,14 @@ export async function readCustomerOf(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<string | null> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'order',
-                fields: ['customer_id', 'customer.has_account'],
-                filters: { id: orderId },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'order',
+            fields: ['customer_id', 'customer.has_account'],
+            filters: { id: orderId },
+        },
+        { throwIfKeyNotFound: true },
+    );
     const order = data[0];
     return order?.customer?.has_account ? (order.customer_id ?? null) : null;
 }

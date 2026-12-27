@@ -1,9 +1,10 @@
+import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { WITHOUT_WORD } from '~/scripts/shop-runner/define-command';
 import orders from '~/scripts/shop/orders';
 import preorders from '~/scripts/shop/preorders';
-import { WITHOUT_WORD } from '~/scripts/shop-runner/define-command';
-import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
+
 import { contextWith } from './person.ts';
 
 const { logView, readBoard } = vi.hoisted(() => ({
@@ -12,9 +13,7 @@ const { logView, readBoard } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/modules/staff/access/log', async (load) => ({
-    ...(await load<
-        typeof import('~/modules/staff/access/log')
-    >()),
+    ...(await load<typeof import('~/modules/staff/access/log')>()),
     logView,
 }));
 vi.mock('~/workflows/staff-orders/read/board', () => ({

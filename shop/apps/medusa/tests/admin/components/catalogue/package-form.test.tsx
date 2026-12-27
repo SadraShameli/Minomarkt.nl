@@ -7,6 +7,7 @@ import {
     valuesOf,
 } from '~/admin/components/catalogue/package-form';
 import type { PackageForStaff } from '~/workflows/catalogue/read/read-packages';
+
 import { showWithShop } from '../coupons/show.tsx';
 
 const { warning } = vi.hoisted(() => ({ warning: vi.fn() }));

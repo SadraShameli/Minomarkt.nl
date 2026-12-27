@@ -119,7 +119,10 @@ describe('the mail of a refund', () => {
 describe('the address of a refund receipt', () => {
     it('keeps the key of the order and names the receipt', () => {
         expect(
-            receiptAddress('/afrekenen/order-received/1042/?key=a%2Bb', 'doc_1'),
+            receiptAddress(
+                '/afrekenen/order-received/1042/?key=a%2Bb',
+                'doc_1',
+            ),
         ).toBe('/afrekenen/order-received/1042/bon/?key=a%2Bb&document=doc_1');
     });
 });

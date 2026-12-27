@@ -1,14 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    OrderState,
-    PointsKind,
-    PointsState,
-} from '@minomarkt/shared/values/order';
-import { ActorKind, BlockReason } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
@@ -21,6 +12,15 @@ import {
 import { readPerson } from '@minomarkt/medusa/src/workflows/customers/read/person';
 import { readPersonOrders } from '@minomarkt/medusa/src/workflows/customers/read/person-orders';
 import { readPointsHistory } from '@minomarkt/medusa/src/workflows/customers/read/points-history';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import {
+    OrderState,
+    PointsKind,
+    PointsState,
+} from '@minomarkt/shared/values/order';
+import { ActorKind, BlockReason } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { makeCustomer, makeOrder } from './invented-people.ts';
 

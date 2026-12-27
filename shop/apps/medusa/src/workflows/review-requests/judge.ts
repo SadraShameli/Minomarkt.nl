@@ -9,6 +9,7 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
+
 import { readUsable } from '../messages/person-message.ts';
 import type { CustomerOrder } from '../orders/read/customer-order.ts';
 import { refusesReviews } from './refuses-reviews.ts';
@@ -33,9 +34,7 @@ export const FINAL_STATES = {
     [ReviewSkip.HandedOverTogether]: ReviewRequestState.HandedOverTogether,
     [ReviewSkip.NoConsent]: ReviewRequestState.NoConsent,
     [ReviewSkip.Stopped]: ReviewRequestState.Stopped,
-} as const satisfies Readonly<
-    Partial<Record<ReviewSkip, ReviewRequestState>>
->;
+} as const satisfies Readonly<Partial<Record<ReviewSkip, ReviewRequestState>>>;
 
 export interface OrderToJudge {
     readonly now: Date;

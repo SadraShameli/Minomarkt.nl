@@ -1,7 +1,4 @@
-import {
-    type Conversation,
-    createConversation,
-} from '@grammyjs/conversations';
+import { type Conversation, createConversation } from '@grammyjs/conversations';
 import {
     bold,
     italic,
@@ -13,6 +10,7 @@ import { Notice, Sign } from '@minomarkt/emails/chat/texts';
 import type { Context, MiddlewareFn } from 'grammy';
 
 import { readProblem } from '~/lib/problem';
+
 import { AskedKind } from '../access.ts';
 import { isOwnChat } from '../answer.ts';
 import { resultScreen } from '../confirm.ts';
@@ -20,10 +18,7 @@ import type { ShopContext } from '../context.ts';
 import { answerShort, deliver } from '../deliver.ts';
 import { isRefused, reportFault } from '../faults.ts';
 import type { Screen } from '../screen.ts';
-import {
-    FORM_WORKS_FOR_IN_MS,
-    removeOldForm,
-} from '../session-store.ts';
+import { FORM_WORKS_FOR_IN_MS, removeOldForm } from '../session-store.ts';
 import {
     type AskedField,
     type FieldKind,
@@ -139,21 +134,17 @@ async function sendQuestion(
         return false;
     }
     try {
-        await context.api.sendMessage(
-            userId,
-            questionText(form, step, fault),
-            {
-                link_preview_options: { is_disabled: true },
-                parse_mode: 'HTML',
-                reply_markup: {
-                    force_reply: true,
-                    input_field_placeholder: form.fields[step]?.example.slice(
-                        0,
-                        LONGEST_EXAMPLE,
-                    ),
-                },
+        await context.api.sendMessage(userId, questionText(form, step, fault), {
+            link_preview_options: { is_disabled: true },
+            parse_mode: 'HTML',
+            reply_markup: {
+                force_reply: true,
+                input_field_placeholder: form.fields[step]?.example.slice(
+                    0,
+                    LONGEST_EXAMPLE,
+                ),
             },
-        );
+        });
         return true;
     } catch (error) {
         if (isRefused(error)) {
@@ -172,9 +163,7 @@ async function hear(talk: Talk): Promise<Heard> {
     if (text.startsWith('/')) {
         return { kind: Heard.Command };
     }
-    return isStopWord(text)
-        ? { kind: Heard.Stop }
-        : { kind: Heard.Text, text };
+    return isStopWord(text) ? { kind: Heard.Stop } : { kind: Heard.Text, text };
 }
 
 function invalidText(field: FormField): string {
@@ -305,10 +294,7 @@ export async function openForm(
     return null;
 }
 
-export const endOldForm: MiddlewareFn<ShopContext> = async (
-    context,
-    next,
-) => {
+export const endOldForm: MiddlewareFn<ShopContext> = async (context, next) => {
     const { asked, bot, scope } = context.shop;
     if (
         asked.kind === AskedKind.Text &&

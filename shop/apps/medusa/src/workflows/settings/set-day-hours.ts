@@ -23,7 +23,6 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
 import { throwProblem } from '~/lib/problem';
 import { isHeld } from '~/modules/pickup/count';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
@@ -32,6 +31,8 @@ import { chosenTimeOf } from '~/modules/pickup/times';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
+import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
+
 import { logAction } from '../access/log-action.ts';
 import {
     CHANGED_SETTING,
@@ -41,15 +42,15 @@ import {
 import { orRefuse } from '../orders/staff-step.ts';
 import { idOfActor } from '../place/change-state.ts';
 import {
+    type DayForStaff,
+    readDayForStaff,
+} from '../staff-orders/confirm-day.ts';
+import {
     type Asker,
     Confirmed,
     orderLine,
     readConfirmed,
 } from '../staff-orders/confirmation.ts';
-import {
-    type DayForStaff,
-    readDayForStaff,
-} from '../staff-orders/confirm-day.ts';
 import { readShortToCollect } from '../staff-orders/read/to-tell.ts';
 import { fitsHours } from './fits-hours.ts';
 
@@ -98,7 +99,10 @@ export function dayWithHours(
 ): StoredDay | null {
     const opens = hours?.opens ?? null;
     const closes = hours?.closes ?? null;
-    if ((stored?.opens ?? null) === opens && (stored?.closes ?? null) === closes) {
+    if (
+        (stored?.opens ?? null) === opens &&
+        (stored?.closes ?? null) === closes
+    ) {
         return stored;
     }
     if (stored?.closed) {

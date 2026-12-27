@@ -5,6 +5,7 @@ import { POINTS_BOOKING_NAMES } from '@minomarkt/emails/lib/names';
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsService } from '~/modules/points/service';
+
 import { readNumbers } from '../read/points-history.ts';
 import {
     done,

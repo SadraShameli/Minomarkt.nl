@@ -1,14 +1,13 @@
-import {
-    MessageChannel,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
-
 import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
 import { Greeting, Paragraph } from '@minomarkt/emails/layout/blocks';
 import { Mail } from '@minomarkt/emails/layout/layout';
 import { withShopName } from '@minomarkt/emails/lib/subject';
 import { always } from '@minomarkt/emails/lib/useful';
 import { PersonValues } from '@minomarkt/emails/lib/values';
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
 
 export const passwordChanged = defineMessage({
     kind: MessageKind.PasswordChanged,

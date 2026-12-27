@@ -33,14 +33,12 @@ import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { readProblem, throwProblem } from '~/lib/problem';
-import {
-    readLastChange,
-    readRecord,
-} from '~/modules/orders/history';
+import { readLastChange, readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PointsCause } from '~/modules/points/service';
 import { writeLog } from '~/modules/staff/access/log';
+
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { readStateOfNow } from '../place/change-state.ts';
@@ -60,11 +58,7 @@ import { readMessageOrderStep } from './order-messages.ts';
 import { settleOrderPoints } from './order-points.ts';
 import { readOrderPoints } from './read-order-points.ts';
 import { recordCash } from './record-cash.ts';
-import {
-    finishStaffStep,
-    orRefuse,
-    requireStaffStep,
-} from './staff-step.ts';
+import { finishStaffStep, orRefuse, requireStaffStep } from './staff-step.ts';
 
 export interface HandOverOne extends OrderStepInput {
     readonly together: boolean;
@@ -240,10 +234,7 @@ const readPointsOfPickup = createStep(
         ),
 );
 
-function deliver(
-    orderId: string,
-    plan: WorkflowData<HandOverPlan>,
-): void {
+function deliver(orderId: string, plan: WorkflowData<HandOverPlan>): void {
     when(
         'order-is-delivered-first-time',
         { plan },

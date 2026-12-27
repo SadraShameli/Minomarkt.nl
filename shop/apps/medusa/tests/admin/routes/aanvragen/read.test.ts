@@ -1,9 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    readRequest,
-    readRequests,
-} from '~/admin/routes/aanvragen/parts/read';
+import { readRequest, readRequests } from '~/admin/routes/aanvragen/parts/read';
+
 import { inventRequest } from './invent-request.ts';
 
 const ask = vi.fn();

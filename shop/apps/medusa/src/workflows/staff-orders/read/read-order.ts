@@ -13,6 +13,7 @@ import { chosenTimeOf } from '~/modules/pickup/times';
 import { PointsCause } from '~/modules/points/service';
 import { collectorOf } from '~/workflows/orders/read/collector';
 import { depositOf } from '~/workflows/place/save-line-amounts';
+
 import { attentionOf, lateOf } from './attention.ts';
 import { findRecord } from './find-record.ts';
 import { historyOf } from './history.ts';
@@ -39,9 +40,7 @@ function totalOf(entries: readonly PointsRow[]): number {
     return entries.reduce((sum, { points }) => sum + points, 0);
 }
 
-function pointsOfOrder(
-    oldestFirst: readonly PointsRow[],
-): PointsOfOrder {
+function pointsOfOrder(oldestFirst: readonly PointsRow[]): PointsOfOrder {
     const counting = oldestFirst.filter(
         ({ state }) => state !== PointsState.Void,
     );

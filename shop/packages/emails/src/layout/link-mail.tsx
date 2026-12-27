@@ -4,7 +4,8 @@ import type { ShopDetails } from '../define.ts';
 import { Action, Greeting, Paragraph, SmallPrint } from './blocks.tsx';
 import { Mail } from './layout.tsx';
 
-export const NOT_ASKED = 'Heb je dit niet aangevraagd? Dan hoef je niets te doen.';
+export const NOT_ASKED =
+    'Heb je dit niet aangevraagd? Dan hoef je niets te doen.';
 
 interface LinkMailProps {
     button: string;

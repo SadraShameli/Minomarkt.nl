@@ -9,6 +9,7 @@ import {
     requirePublishableDish,
 } from '~/workflows/catalogue/may-publish';
 import type { DishVersion } from '~/workflows/catalogue/write-version';
+
 import { dish } from './examples.ts';
 
 const published = { ...dish, status: ProductStatus.PUBLISHED };

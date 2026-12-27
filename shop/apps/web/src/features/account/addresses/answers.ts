@@ -16,10 +16,7 @@ export type AddressAnswer =
           readonly texts: FaultTexts;
       }
     | {
-          readonly result: Exclude<
-              AddressResult,
-              typeof AddressResult.Faults
-          >;
+          readonly result: Exclude<AddressResult, typeof AddressResult.Faults>;
       };
 
 export const ADDRESS_REMOVED = 'Adres verwijderd.';

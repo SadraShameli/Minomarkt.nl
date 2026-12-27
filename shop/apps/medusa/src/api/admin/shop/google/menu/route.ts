@@ -6,10 +6,7 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import type { GoogleMenu } from '~/workflows/google/build-menu';
-import {
-    menuRunText,
-    MenuRunState,
-} from '~/workflows/google/menu-run';
+import { MenuRunState, menuRunText } from '~/workflows/google/menu-run';
 import { syncGoogleMenu } from '~/workflows/google/sync-google-menu';
 
 export interface GoogleMenuAnswer {

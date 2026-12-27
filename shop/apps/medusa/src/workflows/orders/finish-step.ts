@@ -19,6 +19,7 @@ import { type StateChangeRow, StateReason } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { findUnlogged } from '~/modules/staff/access/log';
+
 import { logAction } from '../access/log-action.ts';
 import { isFromThisShop } from '../messages/mail-start.ts';
 import { completeReady, isReadyComplete } from './complete-ready.ts';
@@ -32,8 +33,7 @@ const StoppedStepKind = {
     Ready: 'ready',
     ReadyBack: 'ready_back',
 } as const;
-type StoppedStepKind =
-    (typeof StoppedStepKind)[keyof typeof StoppedStepKind];
+type StoppedStepKind = (typeof StoppedStepKind)[keyof typeof StoppedStepKind];
 
 export interface StoppedStep extends StepOfFulfillment {
     readonly kind: StoppedStepKind;
@@ -58,21 +58,19 @@ const Fulfillments = z.array(
 );
 
 async function readOpenFulfillment(scope: MedusaContainer, orderId: string) {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'order',
-                fields: [
-                    'fulfillments.canceled_at',
-                    'fulfillments.created_at',
-                    'fulfillments.delivered_at',
-                    'fulfillments.id',
-                ],
-                filters: { id: orderId },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'order',
+            fields: [
+                'fulfillments.canceled_at',
+                'fulfillments.created_at',
+                'fulfillments.delivered_at',
+                'fulfillments.id',
+            ],
+            filters: { id: orderId },
+        },
+        { throwIfKeyNotFound: true },
+    );
     return Fulfillments.parse(data[0]?.fulfillments ?? []).find(
         ({ canceled_at }) => !canceled_at,
     );
@@ -140,9 +138,7 @@ export async function findStoppedSteps(
             { order: { changed_at: 'ASC', id: 'ASC' }, take: null },
         );
     const last = [
-        ...new Map(
-            changes.map((change) => [change.order_id, change]),
-        ).values(),
+        ...new Map(changes.map((change) => [change.order_id, change])).values(),
     ].filter(
         ({ changed_at, created_at, reason }) =>
             reason !== StateReason.Undone &&

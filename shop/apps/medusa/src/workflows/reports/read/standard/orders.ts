@@ -1,8 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    ORDER_STATE_NAMES,
-    SOURCE_NAMES,
-} from '@minomarkt/emails/lib/names';
+import { ORDER_STATE_NAMES, SOURCE_NAMES } from '@minomarkt/emails/lib/names';
 import type { ReportBlock, ReportValue } from '@minomarkt/shared/shapes/report';
 import { AmountPart } from '@minomarkt/shared/values/order';
 
@@ -10,11 +7,7 @@ import type { Period } from '../period.ts';
 import { WAY_NAMES } from '../staff-figures.ts';
 import { cents, count, day as dayValue, text } from '../view.ts';
 import { readCouponsOfOrders } from './coupon-codes.ts';
-import {
-    ERASED_CUSTOMER,
-    readContacts,
-    readPeopleOfOrders,
-} from './people.ts';
+import { ERASED_CUSTOMER, readContacts, readPeopleOfOrders } from './people.ts';
 import {
     comparisonBlocks,
     courseBlock,
@@ -75,10 +68,8 @@ export async function ordersReport(
     { compare, date, sort }: StandardQuestion,
     period: Period,
 ): Promise<ReportBlock[]> {
-    const [orders, earlier] = await readWithCompared(
-        compare,
-        period,
-        (asked) => readDatedOrders(scope, date, asked),
+    const [orders, earlier] = await readWithCompared(compare, period, (asked) =>
+        readDatedOrders(scope, date, asked),
     );
     const orderIds = orders.map(({ record }) => record.order_id);
     const [contacts, people, coupons] = await Promise.all([

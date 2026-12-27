@@ -1,5 +1,13 @@
 import { randomUUID } from 'node:crypto';
 
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
+import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import {
+    AskedCorrection,
+    startCorrectingPoints,
+} from '@minomarkt/medusa/src/workflows/customers/correct-points';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { PointsKind } from '@minomarkt/shared/values/order';
@@ -11,14 +19,6 @@ import {
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 
-import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
-import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
-import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
-import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
-import {
-    AskedCorrection,
-    startCorrectingPoints,
-} from '@minomarkt/medusa/src/workflows/customers/correct-points';
 import { type StartedShop, startShop } from '../start.ts';
 import { makeStaff, problemOf, questionOf } from './invented-owner.ts';
 import { makeCustomer, makeOrder } from './invented-people.ts';
@@ -29,7 +29,10 @@ let owner: StaffPerson;
 let customerId: string;
 let number = 0;
 
-function ask(changes: Partial<z.input<typeof AskedCorrection>>, person = owner) {
+function ask(
+    changes: Partial<z.input<typeof AskedCorrection>>,
+    person = owner,
+) {
     return startCorrectingPoints(
         shop.scope,
         { channel: Channel.Dashboard, person },
@@ -118,10 +121,7 @@ describe('correcting points', () => {
             questionOf(ask({ points: 30 })),
             questionOf(ask({ points: 20 }, second)),
         ]);
-        await Promise.all([
-            confirm(first.code),
-            confirm(other.code, second),
-        ]);
+        await Promise.all([confirm(first.code), confirm(other.code, second)]);
         expect(await rows()).toHaveLength(2);
         expect((await points.readBalance(customerId)).balance).toBe(50);
     });

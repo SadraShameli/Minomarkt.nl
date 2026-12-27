@@ -1,3 +1,9 @@
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { LinkMail } from '@minomarkt/emails/layout/link-mail';
+import { onDashboard } from '@minomarkt/emails/lib/addresses';
+import { withShopName } from '@minomarkt/emails/lib/subject';
+import { untilExpired } from '@minomarkt/emails/lib/useful';
+import { PersonalLinkValues } from '@minomarkt/emails/lib/values';
 import {
     STAFF_INVITE_MINUTES,
     validityText,
@@ -6,13 +12,6 @@ import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
-
-import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
-import { LinkMail } from '@minomarkt/emails/layout/link-mail';
-import { onDashboard } from '@minomarkt/emails/lib/addresses';
-import { withShopName } from '@minomarkt/emails/lib/subject';
-import { untilExpired } from '@minomarkt/emails/lib/useful';
-import { PersonalLinkValues } from '@minomarkt/emails/lib/values';
 
 export const staffInvite = defineMessage({
     kind: MessageKind.StaffInvite,

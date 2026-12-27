@@ -12,6 +12,7 @@ import {
     sendReminders,
 } from '~/workflows/order-messages/send-reminders';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
+
 import {
     defineCommand,
     defineWork,
@@ -70,7 +71,8 @@ export default defineCommand({
                 }
                 return {
                     lines: found.map(
-                        ({ number }) => `#${number} zou een herinnering krijgen.`,
+                        ({ number }) =>
+                            `#${number} zou een herinnering krijgen.`,
                     ),
                 };
             },

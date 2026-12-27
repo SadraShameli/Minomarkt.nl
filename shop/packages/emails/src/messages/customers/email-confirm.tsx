@@ -1,17 +1,15 @@
-import * as z from 'zod';
-
-import { LONGEST_EMAIL } from '@minomarkt/shared/shapes/basics';
-import {
-    MessageChannel,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
-
 import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
 import { Paragraph } from '@minomarkt/emails/layout/blocks';
 import { LinkMail, NOT_ASKED } from '@minomarkt/emails/layout/link-mail';
 import { onSite } from '@minomarkt/emails/lib/addresses';
 import { untilExpired } from '@minomarkt/emails/lib/useful';
 import { PersonalLinkValues } from '@minomarkt/emails/lib/values';
+import { LONGEST_EMAIL } from '@minomarkt/shared/shapes/basics';
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
+import * as z from 'zod';
 
 export const emailConfirm = defineMessage({
     kind: MessageKind.EmailConfirm,

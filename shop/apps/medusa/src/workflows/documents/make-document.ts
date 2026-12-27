@@ -19,6 +19,7 @@ import type {
     StoredDocument,
 } from '~/modules/documents/service';
 import { PrintRefusal } from '~/modules/printing/refusals';
+
 import { withWholeOrder } from '../orders/whole-order.ts';
 import {
     readReceivedOrder,

@@ -1,8 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { vi } from 'vitest';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
@@ -66,9 +63,9 @@ export function makeRoad() {
     const blocked = new Set<string>();
     const bookings: { ends_at: Date; starts_at: Date }[] = [];
     const order = { state: 'ready', visible_number: 1042 };
-    const provider = vi.fn<
-        (sent: SentToProvider) => Promise<string | null>
-    >(async () => 'service-1');
+    const provider = vi.fn<(sent: SentToProvider) => Promise<string | null>>(
+        async () => 'service-1',
+    );
     const logger = { error: vi.fn(), warn: vi.fn() };
 
     const system = {
@@ -153,9 +150,7 @@ export function makeRoad() {
             notifications.filter(
                 (one) => one.idempotency_key === wanted.idempotency_key,
             ),
-        updateNotifications: async (
-            values: Partial<PretendNotification>,
-        ) => {
+        updateNotifications: async (values: Partial<PretendNotification>) => {
             Object.assign(
                 notifications.find(({ id }) => id === values.id) ?? {},
                 values,

@@ -19,12 +19,12 @@ describe('the address for password programs', () => {
         );
     });
 
-    it.each([
-        '/.well-known/change-password',
-        '/.well-known/change-password/',
-    ])('is reached at once at %s', async (path) => {
-        const response = await proxy(new NextRequest(`${SITE}${path}`));
-        expect(response.headers.get('x-middleware-next')).toBe('1');
-        expect(response.headers.get('location')).toBeNull();
-    });
+    it.each(['/.well-known/change-password', '/.well-known/change-password/'])(
+        'is reached at once at %s',
+        async (path) => {
+            const response = await proxy(new NextRequest(`${SITE}${path}`));
+            expect(response.headers.get('x-middleware-next')).toBe('1');
+            expect(response.headers.get('location')).toBeNull();
+        },
+    );
 });

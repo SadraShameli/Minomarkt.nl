@@ -36,7 +36,9 @@ const failWhen = createStep('fail-when', async (fails: boolean) => {
 
 const makeTest = createWorkflow(
     'test-make-link',
-    (input: WorkflowData<{ fails: boolean; link: NewLink<AccountLinkKind> }>) => {
+    (
+        input: WorkflowData<{ fails: boolean; link: NewLink<AccountLinkKind> }>,
+    ) => {
         const made = makeOneTimeLink(input.link);
         failWhen(input.fails);
         return new WorkflowResponse(made);

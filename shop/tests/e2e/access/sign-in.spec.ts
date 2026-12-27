@@ -2,8 +2,8 @@ import { Role } from '@minomarkt/shared/values/people';
 import type { Page } from '@playwright/test';
 import { generateSync } from 'otplib';
 
-import { expect, test } from '../fixtures/shop.ts';
 import { readSetting } from '../fixtures/settings.ts';
+import { expect, test } from '../fixtures/shop.ts';
 import {
     dashboard,
     doConfirmed,
@@ -54,9 +54,7 @@ test('a new person sets up a second step and signs in with it', async ({
     const withCode = await newVisitor();
     await fillPassword(withCode, person);
     const field = withCode.locator('input').first();
-    await expect(
-        withCode.getByText('Vul de code van 6 cijfers'),
-    ).toBeVisible();
+    await expect(withCode.getByText('Vul de code van 6 cijfers')).toBeVisible();
     await field.fill(await nextCode(withCode, secret));
     await expect(withCode).toHaveURL(ORDERS);
 

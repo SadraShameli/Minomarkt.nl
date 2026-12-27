@@ -23,10 +23,7 @@ import {
     requireRemovableProduct,
     withSentence,
 } from '~/workflows/catalogue/product-guard';
-import {
-    asStaff,
-    CatalogueWork,
-} from '~/workflows/catalogue/staff-work';
+import { asStaff, CatalogueWork } from '~/workflows/catalogue/staff-work';
 
 async function carryOut(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,

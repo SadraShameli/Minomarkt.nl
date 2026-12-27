@@ -8,8 +8,7 @@ import { actorOf, type StaffActor } from '~/modules/staff/access/log';
 export type Row = Readonly<Record<string, boolean | number | string | null>>;
 
 export type CommandAnswer =
-    | { readonly lines: readonly string[] }
-    | { readonly rows: readonly Row[] };
+    { readonly lines: readonly string[] } | { readonly rows: readonly Row[] };
 
 export interface CommandContext {
     readonly page: number;
@@ -41,8 +40,7 @@ interface ChangingWork<Input> extends AnyWork {
 }
 
 type WorkInput<Schema extends z.ZodType> = { readonly input: Schema } & (
-    | ChangingWork<z.output<Schema>>
-    | ReadingWork<z.output<Schema>>
+    ChangingWork<z.output<Schema>> | ReadingWork<z.output<Schema>>
 );
 
 export type CommandWork = AnyWork & {

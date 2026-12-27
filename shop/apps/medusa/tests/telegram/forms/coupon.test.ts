@@ -3,10 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ShopContext } from '~/telegram/context';
 import { couponForm, couponOf } from '~/telegram/forms/coupon';
 import { toText } from '~/telegram/screen-text';
-import {
-    couponScreen,
-    couponsScreen,
-} from '~/telegram/screens/coupon';
+import { couponScreen, couponsScreen } from '~/telegram/screens/coupon';
 import type { CouponForStaff } from '~/workflows/customers/read/coupons';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));

@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
 import { OfferForOwner } from '~/workflows/catalogue/offer-shapes';
+
 import {
     CATALOGUE_KEY,
     readFromShop,
@@ -49,14 +50,10 @@ function faultNameOf(field: string): string {
     return field.split(NAME_BORDER, 1)[0] ?? '';
 }
 
-export function wrongOfferFields(
-    wrong: readonly WrongField[],
-): WrongField[] {
+export function wrongOfferFields(wrong: readonly WrongField[]): WrongField[] {
     return wrong.flatMap(({ isEmpty, name }) => {
         const field = FIELD_OF_FAULT[faultNameOf(name)];
-        return field === undefined
-            ? []
-            : [{ isEmpty, name: `offer.${field}` }];
+        return field === undefined ? [] : [{ isEmpty, name: `offer.${field}` }];
     });
 }
 

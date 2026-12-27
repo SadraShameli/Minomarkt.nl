@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { Line, PersonBlock } from '~/admin/components/customers/block';
 import { PersonContact } from '~/admin/components/customers/person-contact';
 import { PersonOrders } from '~/admin/components/customers/person-orders';
+
 import { GuestData } from './data.tsx';
 
 export function GuestPage({

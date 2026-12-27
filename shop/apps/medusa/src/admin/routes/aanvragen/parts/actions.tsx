@@ -7,6 +7,7 @@ import { z } from 'zod';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+
 import { REQUESTS, senderOf } from './read.ts';
 
 const Handled = z.object({
@@ -41,9 +42,7 @@ export function useHandleMany(onDone: () => Promise<unknown>) {
             const { changed, skipped } = Handled.parse(asked.answer);
             const names = skipped.map(({ id }) => {
                 const request = requests.find((one) => one.id === id);
-                return (
-                    (request && senderOf(request)) ?? t('unknownSender')
-                );
+                return (request && senderOf(request)) ?? t('unknownSender');
             });
             const done = t('changed', { count: changed.length });
             if (names.length === 0) {

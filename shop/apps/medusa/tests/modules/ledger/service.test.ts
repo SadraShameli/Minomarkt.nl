@@ -87,11 +87,10 @@ describe('the ledger', () => {
         ]);
     });
 
-    it.each([
-        'updateAmountRows',
-        'softDeleteAmountRows',
-        'restoreAmountRows',
-    ])('has no %s', (name) => {
-        expect(name in LedgerService.prototype).toBe(false);
-    });
+    it.each(['updateAmountRows', 'softDeleteAmountRows', 'restoreAmountRows'])(
+        'has no %s',
+        (name) => {
+            expect(name in LedgerService.prototype).toBe(false);
+        },
+    );
 });

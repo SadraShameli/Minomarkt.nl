@@ -16,10 +16,7 @@ import {
     type StepKind,
 } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
-import type {
-    OrdersService,
-    StateColumns,
-} from '~/modules/orders/service';
+import type { OrdersService, StateColumns } from '~/modules/orders/service';
 import { actorOf } from '~/modules/staff/access/log';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';

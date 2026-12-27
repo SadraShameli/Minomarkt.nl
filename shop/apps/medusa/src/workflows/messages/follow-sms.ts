@@ -1,6 +1,6 @@
-import { SmsFault } from '@minomarkt/emails/lib/alerts';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { SmsFault } from '@minomarkt/emails/lib/alerts';
 import {
     MessageChannel,
     MessageState,
@@ -12,6 +12,7 @@ import { readSendFault } from '~/lib/sending';
 import { readSmsState, SmsState } from '~/modules/bird/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
+
 import { raiseSmsFailed } from './message-alerts.ts';
 import type { MessageRow } from './message-row.ts';
 
@@ -45,18 +46,16 @@ async function followOne(
 }
 
 export async function followSms(scope: MedusaContainer): Promise<number> {
-    const rows = await scope
-        .resolve<SystemService>(SYSTEM_MODULE)
-        .listMessages(
-            {
-                channel: MessageChannel.Sms,
-                result: null,
-                sent_at: { $gte: subMinutes(new Date(), FOLLOWED_MINUTES) },
-                service_number: { $ne: null },
-                state: MessageState.Sent,
-            },
-            { order: { sent_at: 'ASC' }, take: SMS_AT_ONCE },
-        );
+    const rows = await scope.resolve<SystemService>(SYSTEM_MODULE).listMessages(
+        {
+            channel: MessageChannel.Sms,
+            result: null,
+            sent_at: { $gte: subMinutes(new Date(), FOLLOWED_MINUTES) },
+            service_number: { $ne: null },
+            state: MessageState.Sent,
+        },
+        { order: { sent_at: 'ASC' }, take: SMS_AT_ONCE },
+    );
     for (const row of rows) {
         try {
             await followOne(scope, row);

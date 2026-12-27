@@ -90,9 +90,9 @@ describe.each([MessageKind.OrderReadySms, MessageKind.OrderDelayedSms])(
     '%s, for everyone',
     (kind) => {
         it('goes by SMS, also next to an address', () => {
-            expect(routeOf(kind, { email: EMAIL, phone: '0612345678' })).toEqual(
-                { channel: 'sms', kind, receiver: PHONE },
-            );
+            expect(
+                routeOf(kind, { email: EMAIL, phone: '0612345678' }),
+            ).toEqual({ channel: 'sms', kind, receiver: PHONE });
         });
     },
 );

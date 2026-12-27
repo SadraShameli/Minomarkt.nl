@@ -65,10 +65,7 @@ function usePasswordLink(email: string) {
     return { ask, isAsking };
 }
 
-type PasswordFormProps = Pick<
-    Account,
-    'customerId' | 'email' | 'hasPassword'
->;
+type PasswordFormProps = Pick<Account, 'customerId' | 'email' | 'hasPassword'>;
 
 function FirstPassword({ email }: Pick<Account, 'email'>) {
     const { ask, isAsking } = usePasswordLink(email);

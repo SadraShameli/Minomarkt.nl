@@ -79,9 +79,7 @@ describe('a step', () => {
             ...asked,
             seenState: 'received',
         });
-        expect(said()).toBe(
-            'Bestelling #1042 staat nu op ‘In voorbereiding’.',
-        );
+        expect(said()).toBe('Bestelling #1042 staat nu op ‘In voorbereiding’.');
     });
 
     it('hands over, also after "not picked up"', async () => {

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DishChoicesForm } from '~/admin/components/catalogue/dish-choices-form';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
+
 import { showWithShop } from '../coupons/show.tsx';
 import { CHOICES } from './sample-choices.ts';
 

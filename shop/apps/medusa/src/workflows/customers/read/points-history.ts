@@ -9,6 +9,7 @@ import type { OrdersService } from '~/modules/orders/service';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsEntry } from '~/modules/points/models/points-entry';
 import type { PointsService } from '~/modules/points/service';
+
 import { readStaffNames } from './staff-names.ts';
 
 export const POINTS_PER_PAGE = 20;

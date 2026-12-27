@@ -1,17 +1,16 @@
-import { describe, expect, it } from 'vitest';
-
+import { ALERT_MAILS, ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
+import { messages } from '@minomarkt/emails/messages/index';
+import { MESSAGES } from '@minomarkt/emails/registry';
+import { samples } from '@minomarkt/emails/samples/index';
+import { alertSamples } from '@minomarkt/emails/samples/shop';
 import { MessagesSettings } from '@minomarkt/shared/settings/messages';
 import {
     AlertKind,
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
+import { describe, expect, it } from 'vitest';
 
-import { ALERT_MAILS, ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
-import { messages } from '@minomarkt/emails/messages/index';
-import { MESSAGES } from '@minomarkt/emails/registry';
-import { samples } from '@minomarkt/emails/samples/index';
-import { alertSamples } from '@minomarkt/emails/samples/shop';
 import { shop } from '../shop.ts';
 
 const kinds = Object.values(MessageKind).filter(
@@ -68,7 +67,9 @@ describe('alerts', () => {
         (alert) => {
             const mail = ALERT_MAILS[alert];
             for (const { values } of alertSamples[alert]) {
-                expect(ALERT_VALUES[alert].safeParse(values).success).toBe(true);
+                expect(ALERT_VALUES[alert].safeParse(values).success).toBe(
+                    true,
+                );
                 if (mail !== null) {
                     const { success } =
                         MESSAGES.find(mail).values.safeParse(values);

@@ -16,6 +16,7 @@ import {
 } from '@minomarkt/shared/values/people';
 
 import { throwProblem } from '~/lib/problem';
+
 import { hashLinkCode, makeLinkCode } from './link-code.ts';
 import { BlockedAddress } from './models/blocked-address.ts';
 import { CustomerProfile } from './models/customer-profile.ts';

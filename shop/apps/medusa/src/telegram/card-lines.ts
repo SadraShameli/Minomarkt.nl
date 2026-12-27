@@ -96,9 +96,7 @@ export function customerNoteLines({
         .map(({ text }) => [`${Sign.Note} `, bold(shorten(text))]);
 }
 
-export function shopNoteLines({
-    notes,
-}: Pick<OrderForStaff, 'notes'>): Line[] {
+export function shopNoteLines({ notes }: Pick<OrderForStaff, 'notes'>): Line[] {
     return notes
         .filter(
             ({ fromCustomer, person, visibleToCustomer }) =>
@@ -161,10 +159,7 @@ export function extraLines({
     method,
     origin,
     way,
-}: Pick<
-    OrderForStaff,
-    'collector' | 'method' | 'origin' | 'way'
->): Line[] {
+}: Pick<OrderForStaff, 'collector' | 'method' | 'origin' | 'way'>): Line[] {
     const name =
         method === null
             ? way === WayToPay.Cash
@@ -191,9 +186,7 @@ function messageName(
     entry: Extract<HistoryEntry, { kind: typeof HistoryKind.Message }>,
 ): string {
     const all = [...MESSAGES.entries, ...CHAT_MESSAGES.entries];
-    return (
-        all.find(({ kind }) => kind === entry.message)?.label ?? 'Bericht'
-    );
+    return all.find(({ kind }) => kind === entry.message)?.label ?? 'Bericht';
 }
 
 export function historyText(entry: HistoryEntry): string {

@@ -33,7 +33,8 @@ const packageList = [
         name: 'Pakket Tandem',
         address: 'pakket-tandem',
         subtitle: 'Voor twee',
-        description: 'Twee burgers en twee blikjes. Handig voor een avond samen.',
+        description:
+            'Twee burgers en twee blikjes. Handig voor een avond samen.',
         photo: 'pakket-duo',
         squarePhoto: 'pakket-duo-vierkant',
         state: PublishState.Published,
@@ -51,7 +52,8 @@ const packageList = [
         name: 'Pakket Keukentafel',
         address: 'pakket-keukentafel',
         subtitle: 'Voor vier',
-        description: "Twee pizza's, een salade en vier blikjes. Iedereen aan tafel.",
+        description:
+            "Twee pizza's, een salade en vier blikjes. Iedereen aan tafel.",
         photo: 'pakket-gezin',
         squarePhoto: null,
         state: PublishState.Published,
@@ -71,7 +73,8 @@ const packageList = [
         name: 'Pakket Bankje',
         address: 'pakket-bankje',
         subtitle: 'Voor onderweg',
-        description: 'Een rol en ijsthee, met een tas. Eet het op waar je wilt.',
+        description:
+            'Een rol en ijsthee, met een tas. Eet het op waar je wilt.',
         photo: 'pakket-lunch',
         squarePhoto: null,
         state: PublishState.Published,
@@ -90,7 +93,8 @@ const packageList = [
         name: 'Pakket Slinger',
         address: 'pakket-slinger',
         subtitle: 'Voor een klein feest',
-        description: 'Twee schalen en vier stukken taart. Zonder korting, wel makkelijk.',
+        description:
+            'Twee schalen en vier stukken taart. Zonder korting, wel makkelijk.',
         photo: 'pakket-feest',
         squarePhoto: null,
         state: PublishState.Published,

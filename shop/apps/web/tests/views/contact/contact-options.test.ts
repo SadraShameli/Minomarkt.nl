@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { DrawingName } from '~/components/drawings';
-import {
-    contactOptions,
-    otherActions,
-} from '~/views/contact/contact-options';
+import { contactOptions, otherActions } from '~/views/contact/contact-options';
 
 const ROUTE = 'https://route.example.test/';
 const CHAT = 'https://chat.example.test/';
@@ -70,11 +67,10 @@ describe('contactOptions', () => {
     });
 
     it('takes the text of the owner’s own phone button', () => {
-        const [phone] = contactOptions(
-            { ...COMPANY, socials: [] },
-            ROUTE,
-            [WRITE, CALL],
-        );
+        const [phone] = contactOptions({ ...COMPANY, socials: [] }, ROUTE, [
+            WRITE,
+            CALL,
+        ]);
         expect(phone?.title).toBe('Even bellen');
     });
 });

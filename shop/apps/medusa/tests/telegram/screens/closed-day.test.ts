@@ -13,14 +13,13 @@ import { pickupScreen } from '~/telegram/commands/afhalen';
 import sluiten from '~/telegram/commands/sluiten';
 import type { ShopContext } from '~/telegram/context';
 import { toText } from '~/telegram/screen-text';
-import closedDay, {
-    closedDayScreen,
-} from '~/telegram/screens/closed-day';
+import closedDay, { closedDayScreen } from '~/telegram/screens/closed-day';
 import {
     askToClose,
     carryOutReopening,
 } from '~/workflows/staff-orders/confirm-day';
 import { readPickupDay } from '~/workflows/staff-orders/read/pickup-days';
+
 import { inventShort } from '../invent-short.ts';
 
 vi.mock('~/telegram/access', () => ({
@@ -29,22 +28,17 @@ vi.mock('~/telegram/access', () => ({
     requireLowestRole: vi.fn(),
 }));
 
-vi.mock(
-    '~/workflows/staff-orders/confirm-day',
-    async () => {
-        const { CloseDayInput } = await import(
-            '@minomarkt/shared/shapes/pickup'
-        );
-        return {
-            askToClose: vi.fn(),
-            askToReopen: vi.fn(),
-            carryOutClosing: vi.fn(),
-            carryOutReopening: vi.fn(),
-            ClosingReason: CloseDayInput.shape.reason,
-            readDayForStaff: vi.fn(),
-        };
-    },
-);
+vi.mock('~/workflows/staff-orders/confirm-day', async () => {
+    const { CloseDayInput } = await import('@minomarkt/shared/shapes/pickup');
+    return {
+        askToClose: vi.fn(),
+        askToReopen: vi.fn(),
+        carryOutClosing: vi.fn(),
+        carryOutReopening: vi.fn(),
+        ClosingReason: CloseDayInput.shape.reason,
+        readDayForStaff: vi.fn(),
+    };
+});
 
 vi.mock('~/workflows/staff-orders/read/pickup-days', () => ({
     readClosings: vi.fn(),
@@ -128,9 +122,7 @@ describe('the orders of a closed day', () => {
     });
 
     it('gives staff no moving or reopening', () => {
-        const text = toText(
-            closedDayScreen({ day: closed, toTell }, staff, 1),
-        );
+        const text = toText(closedDayScreen({ day: closed, toTell }, staff, 1));
         expect(text).toContain('[Contact]');
         expect(text).not.toContain('Verzetten');
         expect(text).not.toContain('Heropenen');

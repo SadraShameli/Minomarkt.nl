@@ -8,10 +8,7 @@ import { join, resolve } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-const script = resolve(
-    import.meta.dirname,
-    '../../../infra/docker/health.sh',
-);
+const script = resolve(import.meta.dirname, '../../../infra/docker/health.sh');
 const SITE_KEY = 'invented';
 const PAGES = ['/', '/producten/', '/cart/', '/afrekenen/'];
 
@@ -99,9 +96,7 @@ describe('a new site', () => {
         const settings = { PORT: `${await open()}` };
         expect(await check('web', settings)).toBe(0);
         expect(urls()).toEqual(['/internal/alive', ...PAGES]);
-        expect(asked[1]?.headers['x-forwarded-host']).toBe(
-            'shop.example.test',
-        );
+        expect(asked[1]?.headers['x-forwarded-host']).toBe('shop.example.test');
 
         asked = [];
         expect(await check('web', settings)).toBe(0);

@@ -1,5 +1,3 @@
-import { describe, expect, it } from 'vitest';
-
 import {
     checkChoices,
     choicePriceCents,
@@ -11,6 +9,7 @@ import type {
     ChoiceGroup,
     Term,
 } from '@minomarkt/shared/shapes/choices';
+import { describe, expect, it } from 'vitest';
 
 const milk: Term = {
     id: 'milk',
@@ -75,19 +74,20 @@ const sauces = [choice('garlic'), choice('chili'), choice('curry')];
 
 describe('answers of a group', () => {
     it('gives name, price and id of an answer', () => {
-        expect(check([group('sauce', sauces)], [answer('sauce', 'chili')]))
-            .toEqual({
-                choices: [
-                    {
-                        groupId: 'sauce',
-                        groupTitle: 'Title sauce',
-                        choiceId: 'chili',
-                        label: 'Label chili',
-                        priceCents: 50,
-                    },
-                ],
-                problems: [],
-            });
+        expect(
+            check([group('sauce', sauces)], [answer('sauce', 'chili')]),
+        ).toEqual({
+            choices: [
+                {
+                    groupId: 'sauce',
+                    groupTitle: 'Title sauce',
+                    choiceId: 'chili',
+                    label: 'Label chili',
+                    priceCents: 50,
+                },
+            ],
+            problems: [],
+        });
     });
 
     it('keeps the first answer of a single group', () => {
@@ -120,7 +120,10 @@ describe('answers of a group', () => {
     });
 
     it('gives the same order whatever was chosen first', () => {
-        const groups = [group('sauce', sauces), group('bread', [choice('pita')])];
+        const groups = [
+            group('sauce', sauces),
+            group('bread', [choice('pita')]),
+        ];
 
         expect(
             check(groups, [
@@ -260,8 +263,7 @@ describe('answers that are not possible', () => {
 
     it('gives the id of an answer that is gone', () => {
         expect(
-            check([group('sauce', sauces)], [answer('sauce', 'gone')])
-                .problems,
+            check([group('sauce', sauces)], [answer('sauce', 'gone')]).problems,
         ).toEqual([
             {
                 groupId: 'sauce',
@@ -278,7 +280,9 @@ describe('answers that are not possible', () => {
     });
 
     it('refuses an answer with an allergen to avoid', () => {
-        const groups = [group('sauce', [choice('garlic', { allergens: [milk] })])];
+        const groups = [
+            group('sauce', [choice('garlic', { allergens: [milk] })]),
+        ];
         const answers = [answer('sauce', 'garlic')];
 
         expect(check(groups, answers, ['nuts']).problems).toEqual([]);
@@ -369,10 +373,7 @@ describe('groups that show after an answer', () => {
 
     it('does not open a group by an answer that is refused', () => {
         const result = check(
-            [
-                group('menu', [choice('yes', { available: false })]),
-                drink,
-            ],
+            [group('menu', [choice('yes', { available: false })]), drink],
             [answer('menu', 'yes')],
         );
 

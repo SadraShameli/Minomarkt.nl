@@ -21,13 +21,11 @@ import { POINTS_MODULE } from '~/modules/points/index';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 
-const { money, readRefusalToTakeAgain, refusalOfWelcome } = vi.hoisted(
-    () => ({
-        money: { current: {} as Record<string, unknown> },
-        readRefusalToTakeAgain: vi.fn(),
-        refusalOfWelcome: vi.fn(),
-    }),
-);
+const { money, readRefusalToTakeAgain, refusalOfWelcome } = vi.hoisted(() => ({
+    money: { current: {} as Record<string, unknown> },
+    readRefusalToTakeAgain: vi.fn(),
+    refusalOfWelcome: vi.fn(),
+}));
 
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async (group: SettingGroup) => Settings[group].parse({}),
@@ -42,14 +40,11 @@ vi.mock('~/workflows/menu/line-allergens', () => ({
 vi.mock('~/workflows/place/read-order-money', () => ({
     readOrderMoney: async () => money.current,
 }));
-vi.mock(
-    '~/workflows/checkout/order-possibilities',
-    async (original) => ({
-        ...(await original<object>()),
-        readRefusalToTakeAgain,
-        refusalOfWelcome,
-    }),
-);
+vi.mock('~/workflows/checkout/order-possibilities', async (original) => ({
+    ...(await original<object>()),
+    readRefusalToTakeAgain,
+    refusalOfWelcome,
+}));
 
 const DAY = '2027-01-09';
 const PLACED = momentOf(DAY, '17:00');

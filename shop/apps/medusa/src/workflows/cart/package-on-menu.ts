@@ -14,6 +14,7 @@ import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import { takeTurns, type Turn } from '~/lib/do-each';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
+
 import { toPackagePrice } from '../menu/read-catalogue.ts';
 
 type Contents = PackageLine['items'];

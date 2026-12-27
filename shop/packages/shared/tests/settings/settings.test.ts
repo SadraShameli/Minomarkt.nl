@@ -1,5 +1,3 @@
-import { describe, expect, it } from 'vitest';
-
 import { SettingKeys, Settings } from '@minomarkt/shared/settings/groups';
 import {
     BotKey,
@@ -16,6 +14,7 @@ import {
 } from '@minomarkt/shared/shapes/site-settings';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { describe, expect, it } from 'vitest';
 
 const groups = Object.values(SettingGroup);
 

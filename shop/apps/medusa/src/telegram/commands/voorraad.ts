@@ -9,6 +9,7 @@ import {
     readAllAvailability,
     readAvailability,
 } from '~/workflows/catalogue/read/read-availability';
+
 import { HOME_BUTTON, textScreen } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { toScreen, wordsOf } from '../order-list.ts';
@@ -162,9 +163,7 @@ export async function searchStock(context: ShopContext): Promise<Screen> {
         .trim()
         .slice(0, LONGEST_WORDS);
     const subject =
-        words === ''
-            ? ONLY_OFF
-            : await saveArgument(context.shop.scope, words);
+        words === '' ? ONLY_OFF : await saveArgument(context.shop.scope, words);
     return openList(context, { page: 1, subject });
 }
 
@@ -174,9 +173,7 @@ const part: TelegramPart = {
         open: searchStock,
         screen: ScreenCode.Stock,
     },
-    screens: [
-        { code: ScreenCode.Stock, open: openList, role: Role.Staff },
-    ],
+    screens: [{ code: ScreenCode.Stock, open: openList, role: Role.Staff }],
 };
 
 export default part;

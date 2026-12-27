@@ -4,11 +4,7 @@ import {
     ScreenCode,
     writeButton,
 } from '@minomarkt/emails/chat/buttons';
-import {
-    ButtonText,
-    shortDayText,
-    Sign,
-} from '@minomarkt/emails/chat/texts';
+import { ButtonText, shortDayText, Sign } from '@minomarkt/emails/chat/texts';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Day } from '@minomarkt/shared/shapes/basics';
@@ -26,6 +22,7 @@ import {
 } from '~/workflows/staff-orders/confirm-day';
 import { readPickupDay } from '~/workflows/staff-orders/read/pickup-days';
 import type { OrderToTell } from '~/workflows/staff-orders/read/to-tell';
+
 import { openPersonal, requireLowestRole } from '../access.ts';
 import { orQuestion, resultScreen } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
@@ -103,9 +100,7 @@ export function closedDayScreen(
             isProtected: true,
             sections: [
                 {
-                    lines: [
-                        'Er is geen actieve sluiting voor deze afhaaldag.',
-                    ],
+                    lines: ['Er is geen actieve sluiting voor deze afhaaldag.'],
                 },
             ],
             sign: Sign.Calendar,
@@ -170,10 +165,7 @@ export function closedDayScreen(
     };
 }
 
-async function show(
-    context: ShopContext,
-    pressed: Pressed,
-): Promise<Screen> {
+async function show(context: ShopContext, pressed: Pressed): Promise<Screen> {
     const day = pressedDay(pressed);
     const { shop } = context;
     await openPersonal(shop, ScreenCode.ClosedDayOrders, day);

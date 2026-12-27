@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
+import { removeOldCarts } from '@minomarkt/medusa/src/workflows/running/clean-up/carts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { differenceInHours } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { removeOldCarts } from '@minomarkt/medusa/src/workflows/running/clean-up/carts';
 import { accountsOf, newAddress } from '../account/accounts.ts';
 import type { MadeProduct } from '../catalogue/catalogue.ts';
 import { type StartedShop, startShop } from '../start.ts';

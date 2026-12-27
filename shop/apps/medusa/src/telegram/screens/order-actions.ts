@@ -17,6 +17,7 @@ import { notPickedUp } from '~/workflows/orders/not-picked-up';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import { takeStep } from '~/workflows/staff-orders/staff-steps';
 import { syncCard } from '~/workflows/telegram/sync-card';
+
 import type { ShopContext } from '../context.ts';
 import { answerShort, isOnScreen } from '../deliver.ts';
 import { reportFault } from '../faults.ts';
@@ -138,14 +139,16 @@ const part: TelegramPart = {
             start: (context, { subject }) => {
                 const [number, seconds] = readSubject(DelaySubject, subject);
                 return changeOrder(context, number, async (input) => {
-                    const { result } = await delayOrder(
-                        context.shop.scope,
-                    ).run({
-                        input: {
-                            ...input,
-                            seenStart: new Date(seconds * 1000).toISOString(),
+                    const { result } = await delayOrder(context.shop.scope).run(
+                        {
+                            input: {
+                                ...input,
+                                seenStart: new Date(
+                                    seconds * 1000,
+                                ).toISOString(),
+                            },
                         },
-                    });
+                    );
                     const moved = `De afhaaltijd van bestelling #${number} is verzet naar ${timeOf(new Date(result.newStart))}.`;
                     return result.isTold ? moved : `${moved} ${CALL_CUSTOMER}`;
                 });

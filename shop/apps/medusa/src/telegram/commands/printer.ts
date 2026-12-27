@@ -18,6 +18,7 @@ import type {
     PrintStationView,
 } from '~/workflows/printing/read/board-shape';
 import { readBoard } from '~/workflows/printing/read/printing';
+
 import { HOME_BUTTON } from '../answer.ts';
 import { resultScreen } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
@@ -49,14 +50,14 @@ function stationLine({ lastSeenAt, message, name }: PrintStationView): Line {
 
 function jobLine(job: PrintJobView): Line {
     return `${isActive(job) ? Sign.Open : Sign.Printer} ${
-        job.order === null
-            ? 'Bestelling niet te lezen'
-            : `#${job.order.number}`
+        job.order === null ? 'Bestelling niet te lezen' : `#${job.order.number}`
     }${BETWEEN}${jobText(job)}`;
 }
 
-export interface PrinterPage
-    extends Pick<PrintBoard, 'jobs' | 'stations' | 'waiting'> {
+export interface PrinterPage extends Pick<
+    PrintBoard,
+    'jobs' | 'stations' | 'waiting'
+> {
     readonly page: number;
     readonly total: number;
 }

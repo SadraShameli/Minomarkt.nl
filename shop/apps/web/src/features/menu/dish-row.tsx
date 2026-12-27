@@ -9,11 +9,10 @@ import { cn } from '~/lib/utils';
 import { DishCard } from './dish-card';
 import { RowTitle } from './row-title';
 
-interface DishRowProps
-    extends Pick<
-        MovingRowProps,
-        'linkClassName' | 'textClassName' | 'trackClassName'
-    > {
+interface DishRowProps extends Pick<
+    MovingRowProps,
+    'linkClassName' | 'textClassName' | 'trackClassName'
+> {
     readonly depositMode: DepositMode;
     readonly dishes: readonly DishCardShape[];
     readonly link?: PageLink;

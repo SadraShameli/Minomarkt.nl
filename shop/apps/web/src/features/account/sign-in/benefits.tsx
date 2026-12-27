@@ -30,9 +30,7 @@ const BENEFITS = [
 export function Benefits({ showsPoints }: { readonly showsPoints: boolean }) {
     return (
         <Panel>
-            <SplitTitle
-                className={cn(ACCOUNT_HEADING, 'mb-5 desktop:mb-26')}
-            >
+            <SplitTitle className={cn(ACCOUNT_HEADING, 'mb-5 desktop:mb-26')}>
                 Met een account
             </SplitTitle>
             <ul className="grid gap-[11px] desktop:auto-cols-fr desktop:grid-flow-col desktop:gap-5">

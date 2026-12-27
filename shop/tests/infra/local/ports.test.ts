@@ -1,14 +1,13 @@
 import { once } from 'node:events';
 import { createServer } from 'node:net';
 
-import { expect, it } from 'vitest';
-
 import {
     choosePorts,
     isFree,
     PORT_NAMES,
     PortProblem,
 } from '@minomarkt/infra/local/ports';
+import { expect, it } from 'vitest';
 
 const everythingFree = () => Promise.resolve(true);
 
@@ -74,9 +73,7 @@ it.each(['127.0.0.1', '::'])(
         await once(server, 'listening');
         const address = server.address();
         const port =
-            typeof address === 'object' && address !== null
-                ? address.port
-                : 0;
+            typeof address === 'object' && address !== null ? address.port : 0;
 
         expect(await isFree(port)).toBe(false);
         server.close();

@@ -1,11 +1,10 @@
+import type { CartDays } from '@minomarkt/shared/cart-days';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { ConsentKind } from '@minomarkt/shared/values/people';
 
-import type { CartDays } from '@minomarkt/shared/cart-days';
 import { cartPeriod } from '~/lib/cart-period';
 
 import type { AskedKind } from './choice';
-
 import { CHOICE_COOKIE, MAP_COOKIE, OLD_CHOICE_COOKIE } from './choice';
 
 export const ServiceStart = {
@@ -351,9 +350,7 @@ function storedBy(kind: AskedKind, place: StorePlace): string[] {
 
 export function cookiesToClear(kind: AskedKind): (string | RegExp)[] {
     return storedBy(kind, StorePlace.Cookie).map((name) =>
-        name.endsWith(ANY_ENDING)
-            ? new RegExp(`^${name.slice(0, -1)}`)
-            : name,
+        name.endsWith(ANY_ENDING) ? new RegExp(`^${name.slice(0, -1)}`) : name,
     );
 }
 

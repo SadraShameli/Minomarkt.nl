@@ -13,9 +13,7 @@ const HOUR_IN_SECONDS = 3600;
 const PretendCode = z
     .string()
     .transform((code) => code.split(LEFT_OUT))
-    .pipe(
-        z.tuple([z.literal(PRETEND_CODE)], z.enum(GooglePermission)),
-    )
+    .pipe(z.tuple([z.literal(PRETEND_CODE)], z.enum(GooglePermission)))
     .transform(([, ...leftOut]) => leftOut);
 
 function answer(body: object, status = 200): Response {
@@ -53,7 +51,8 @@ export async function askPretendGoogle(
         return answerToken(new URLSearchParams(await request.text()));
     }
     const found =
-        (await answerFigures(request)) ?? (await answerMenu(request)) ??
+        (await answerFigures(request)) ??
+        (await answerMenu(request)) ??
         (await answerMerchant(request));
     return found === null
         ? answer({ error: { code: 404, status: 'NOT_FOUND' } }, 404)

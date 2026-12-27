@@ -77,10 +77,7 @@ export function pointsSteps(settings: PointsForSite): PointsStep[] {
     return [
         {
             drawing: DrawingName.Coin,
-            text: sentences(
-                earningText(settings),
-                'Statiegeld telt niet mee.',
-            ),
+            text: sentences(earningText(settings), 'Statiegeld telt niet mee.'),
             title: 'Spaar bij elke bestelling',
         },
         {

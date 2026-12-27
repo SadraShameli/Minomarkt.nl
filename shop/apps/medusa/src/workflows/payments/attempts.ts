@@ -16,14 +16,12 @@ import {
     MollieResult,
     readPayment,
 } from '~/modules/mollie/client';
-import {
-    type PaymentAtMollie,
-    payKey,
-} from '~/modules/mollie/schemas';
+import { payKey, type PaymentAtMollie } from '~/modules/mollie/schemas';
 import type { OrderRow } from '~/modules/orders/history';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { MolliePayment } from '~/modules/payments/models/mollie-payment';
 import type { PaymentsService } from '~/modules/payments/service';
+
 import { orderAddresses } from '../orders/order-addresses.ts';
 
 const ATTEMPT_ID = 'molpay';

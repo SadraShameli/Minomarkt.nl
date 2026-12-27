@@ -2,6 +2,7 @@ import { Container, Heading, Text } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 
 import { momentText } from '~/admin/lib/moment-text';
+
 import { OldContent } from '../old-content.tsx';
 import { SystemActions } from '../settings/system-actions.tsx';
 import { Attention } from './attention.tsx';
@@ -10,7 +11,11 @@ import { Connections } from './connections.tsx';
 import { Jobs } from './jobs.tsx';
 import { Alerts, FailedMessages, MessageCounts } from './messages.tsx';
 import { Printers } from './printers.tsx';
-import { LOOK_EVERY_MS, type ShopStatus, useShopStatus } from './read-status.ts';
+import {
+    LOOK_EVERY_MS,
+    type ShopStatus,
+    useShopStatus,
+} from './read-status.ts';
 import { Speed } from './speed.tsx';
 import { Telegram } from './telegram.tsx';
 

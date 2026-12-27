@@ -83,10 +83,7 @@ export function conditionLines(
             names,
         ),
         ...addressLine(conditions.allowedEmails),
-        ...numberLine(
-            'Voor hoogstens zoveel stuks',
-            conditions.maximumPieces,
-        ),
+        ...numberLine('Voor hoogstens zoveel stuks', conditions.maximumPieces),
         ...numberLine('Keer per persoon', conditions.timesPerPerson),
         ...numberLine('Keer in totaal', conditions.timesInTotal),
         ...(startsOn ? [`Geldig vanaf: ${dayText(startsOn)}.`] : []),

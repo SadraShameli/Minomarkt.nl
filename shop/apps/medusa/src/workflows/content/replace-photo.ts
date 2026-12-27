@@ -23,6 +23,7 @@ import { z } from 'zod';
 
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
+
 import { changeCategoryMetadata } from '../catalogue/category-metadata.ts';
 import { writeVersion } from '../catalogue/write-version.ts';
 import { VERSION_FOLLOWS } from '../hooks/products.ts';

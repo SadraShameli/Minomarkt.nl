@@ -1,9 +1,6 @@
 import { setTimeout as wait } from 'node:timers/promises';
 
-import type {
-    MedusaRequest,
-    MedusaResponse,
-} from '@medusajs/framework/http';
+import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { startReports } from '@minomarkt/observing/sentry';
 import { ErrorsSettings } from '@minomarkt/shared/settings/errors';
 import { Role } from '@minomarkt/shared/values/people';

@@ -9,7 +9,5 @@ const DRAWINGS_BY_WORD = [
 
 export function drawingOfBenefit(benefit: string): DrawingName | null {
     const text = benefit.toLowerCase();
-    return (
-        DRAWINGS_BY_WORD.find(([word]) => text.includes(word))?.[1] ?? null
-    );
+    return DRAWINGS_BY_WORD.find(([word]) => text.includes(word))?.[1] ?? null;
 }

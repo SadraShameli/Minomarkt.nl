@@ -5,10 +5,7 @@ import {
     updateProductVariantsWorkflow,
 } from '@medusajs/medusa/core-flows';
 
-import {
-    keepPrices,
-    takeBackPrices,
-} from '../catalogue/write-price-change.ts';
+import { keepPrices, takeBackPrices } from '../catalogue/write-price-change.ts';
 import type { WrittenPrices } from '../catalogue/write-price-change.ts';
 
 interface ChangedVariants {

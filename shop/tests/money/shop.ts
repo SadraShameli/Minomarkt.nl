@@ -10,24 +10,8 @@ import {
     createInventoryLevelsWorkflow,
     createProductsWorkflow,
 } from '@medusajs/medusa/core-flows';
-import { toEuros } from '@minomarkt/money';
-import { addDays, dayOf } from '@minomarkt/shared/dates';
-import type { RateAmounts } from '@minomarkt/shared/shapes/amounts';
-import type { DishOrder } from '@minomarkt/shared/shapes/cart';
-import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
-import type { Actor } from '@minomarkt/shared/shapes/staff';
-import { ChoiceKind, PriceRule } from '@minomarkt/shared/values/catalogue';
-import {
-    PaymentOutcome,
-    PayMethod,
-    RefundState,
-    VatClass,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
-import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
-import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
 import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
 import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/service';
 import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
@@ -55,7 +39,6 @@ import { makeCart } from '@minomarkt/medusa/src/workflows/cart/make-cart';
 import { readCart } from '@minomarkt/medusa/src/workflows/cart/read-cart';
 import { setDetails } from '@minomarkt/medusa/src/workflows/cart/set-details';
 import { setPoints } from '@minomarkt/medusa/src/workflows/cart/set-points';
-import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
 import { startPayment } from '@minomarkt/medusa/src/workflows/payments/start-payment';
 import type { OrderCartInput } from '@minomarkt/medusa/src/workflows/place/check-before-order';
 import { placeOrder } from '@minomarkt/medusa/src/workflows/place/place-order';
@@ -68,7 +51,24 @@ import {
     readRows,
     standingRows,
 } from '@minomarkt/medusa/src/workflows/place/write-amount-rows';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { toEuros } from '@minomarkt/money';
+import { addDays, dayOf } from '@minomarkt/shared/dates';
+import type { RateAmounts } from '@minomarkt/shared/shapes/amounts';
+import type { DishOrder } from '@minomarkt/shared/shapes/cart';
+import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
+import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import type { Actor } from '@minomarkt/shared/shapes/staff';
+import { ChoiceKind, PriceRule } from '@minomarkt/shared/values/catalogue';
+import {
+    PaymentOutcome,
+    PayMethod,
+    RefundState,
+    VatClass,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
+import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+
 import { inventStaff } from '../integration/money/invented-order.ts';
 import type { StartedShop } from '../integration/start.ts';
 import type { TestMollie } from './mollie.ts';
@@ -343,9 +343,9 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
                 has_account: true,
             });
         if (points > 0) {
-            await this.scope.resolve<PointsService>(POINTS_MODULE).add(
-                this.scope,
-                {
+            await this.scope
+                .resolve<PointsService>(POINTS_MODULE)
+                .add(this.scope, {
                     customerId: id,
                     expiresAt: null,
                     key: randomUUID(),
@@ -353,8 +353,7 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
                     person: 'user_invented',
                     points,
                     reason: 'Verzonnen',
-                },
-            );
+                });
         }
         return id;
     }
@@ -519,10 +518,7 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
     }
 
     public async pay(orderId: string): Promise<string> {
-        const mollieId = await this.answerPayment(
-            orderId,
-            PaymentChoice.Paid,
-        );
+        const mollieId = await this.answerPayment(orderId, PaymentChoice.Paid);
         await this.sendMessage(mollieId);
         return mollieId;
     }

@@ -12,8 +12,8 @@ import { PayChoice } from './pay-choice';
 import { type Seller, SellerDetails } from './seller-details';
 import {
     type ChosenWay,
-    type PayPlace,
     payOptions,
+    type PayPlace,
     type WaysThatAreOn,
 } from './ways-to-pay';
 

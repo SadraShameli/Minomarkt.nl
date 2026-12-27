@@ -1,8 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -40,6 +37,7 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { POINTS_MODULE } from '~/modules/points/index';
 import { PointsCause, type PointsService } from '~/modules/points/service';
+
 import { logAction } from '../access/log-action.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import {
@@ -140,11 +138,7 @@ export const readPointsStep = createStep(
     'read-points-of-claimed-order',
     async (orderId: string, { container }) =>
         new StepResponse(
-            await readOrderPoints(
-                container,
-                orderId,
-                PointsCause.OrderClaimed,
-            ),
+            await readOrderPoints(container, orderId, PointsCause.OrderClaimed),
         ),
 );
 
@@ -329,7 +323,10 @@ async function claimOnce(
 
 export async function claimOrders(
     scope: MedusaContainer,
-    { customerId, key }: { readonly customerId: string; readonly key: ActionKey },
+    {
+        customerId,
+        key,
+    }: { readonly customerId: string; readonly key: ActionKey },
 ): Promise<ClaimedOrders> {
     const { email } = await scope
         .resolve(Modules.CUSTOMER)

@@ -19,8 +19,9 @@ import {
 } from '@medusajs/medusa/core-flows';
 import { ProblemCode } from '@minomarkt/shared/problems';
 
-import { refuseOtherState, stateOf } from '~/workflows/catalogue/state-of';
 import { throwProblem } from '~/lib/problem';
+import { refuseOtherState, stateOf } from '~/workflows/catalogue/state-of';
+
 import {
     CorrectionWork,
     type CustomerAddressInput,

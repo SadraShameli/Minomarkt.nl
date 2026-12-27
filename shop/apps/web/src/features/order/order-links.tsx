@@ -63,12 +63,7 @@ export function ArrowLabel({ children }: { readonly children: string }) {
 
 export function OrderLink({ link }: { readonly link: PageLink }) {
     return (
-        <ButtonLink
-            as="a"
-            size="link"
-            variant="link"
-            {...linkTarget(link)}
-        >
+        <ButtonLink as="a" size="link" variant="link" {...linkTarget(link)}>
             <ArrowLabel>{link.title}</ArrowLabel>
         </ButtonLink>
     );

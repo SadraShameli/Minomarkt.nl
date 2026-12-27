@@ -1,9 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
-import { z } from 'zod';
-
 import {
     findUnhealthy,
     ImageProgram,
@@ -12,6 +9,9 @@ import {
 import { describePrograms } from '@minomarkt/infra/local/programs';
 import type { LocalSettings } from '@minomarkt/infra/local/settings';
 import { SHOP_FOLDER } from '@minomarkt/tests/integration/places';
+import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
+
 import { findService } from '../release/read-compose.ts';
 
 const COMMIT = 'a'.repeat(40);

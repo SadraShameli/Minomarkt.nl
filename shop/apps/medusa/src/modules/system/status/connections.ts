@@ -21,10 +21,11 @@ import {
     askPostcode,
     ServiceAnswer,
 } from '~/workflows/settings/ask-service';
+
 import { SYSTEM_MODULE } from '../index.ts';
 import type { SystemService } from '../service.ts';
 import { readKey, readSettings } from '../settings/read.ts';
-import { type KeyGroup, KeyFault } from '../settings/row.ts';
+import { KeyFault, type KeyGroup } from '../settings/row.ts';
 import { inTime } from './part.ts';
 
 export const Service = {

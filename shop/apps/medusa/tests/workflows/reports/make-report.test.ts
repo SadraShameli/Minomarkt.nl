@@ -11,10 +11,7 @@ import { readProblem } from '~/lib/problem';
 import { AskedReport } from '~/workflows/reports/asked-report';
 import { makeReport } from '~/workflows/reports/make-report';
 import { readCheckedTax } from '~/workflows/reports/make-tax-report';
-import {
-    count,
-    tableBlock,
-} from '~/workflows/reports/read/view';
+import { count, tableBlock } from '~/workflows/reports/read/view';
 
 const known = vi.hoisted(() => ({
     askRender: vi.fn(),
@@ -121,9 +118,9 @@ describe('making a file', () => {
 
     it('as a table works without the render service', async () => {
         known.askRender.mockRejectedValue(new Error('offline'));
-        await expect(
-            make(ReportFileType.Csv, FIGURES),
-        ).resolves.toHaveProperty('file');
+        await expect(make(ReportFileType.Csv, FIGURES)).resolves.toHaveProperty(
+            'file',
+        );
         expect(known.askRender).not.toHaveBeenCalled();
     });
 

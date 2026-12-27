@@ -106,7 +106,9 @@ export function ChangesWindow({
                     <AlertDialogAction onClick={onAgree}>
                         {buttonText}
                     </AlertDialogAction>
-                    <AlertDialogCancel>Terug naar je bestelling</AlertDialogCancel>
+                    <AlertDialogCancel>
+                        Terug naar je bestelling
+                    </AlertDialogCancel>
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>

@@ -8,19 +8,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { dayOf } from '@minomarkt/shared/dates';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    BookingState,
-    OrderState,
-    PaymentOutcome,
-    PaymentState,
-    PayMethod,
-} from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
-import { subMinutes } from 'date-fns';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
+import { startMollie } from '@minomarkt/infra/local/mollie/server';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
@@ -35,7 +23,19 @@ import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-u
 import { recordCash } from '@minomarkt/medusa/src/workflows/orders/record-cash';
 import { startPayment } from '@minomarkt/medusa/src/workflows/payments/start-payment';
 import { readOrderMoney } from '@minomarkt/medusa/src/workflows/place/read-order-money';
-import { startMollie } from '@minomarkt/infra/local/mollie/server';
+import { dayOf } from '@minomarkt/shared/dates';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import {
+    BookingState,
+    OrderState,
+    PaymentOutcome,
+    PaymentState,
+    PayMethod,
+} from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
+import { subMinutes } from 'date-fns';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { askedBy, inventStaff, problemOf } from './invented-order.ts';
 import {
@@ -203,9 +203,9 @@ describe('handing over', () => {
             { isDone: true, problem: null },
             { isDone: false, problem: { code: ProblemCode.NotPossibleNow } },
         ]);
-        expect(
-            (await recordOf(today.orderId))?.handed_over_together,
-        ).toBe(true);
+        expect((await recordOf(today.orderId))?.handed_over_together).toBe(
+            true,
+        );
     });
 });
 

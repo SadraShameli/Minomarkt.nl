@@ -104,7 +104,10 @@ function describe(
         description: shared.description,
         openGraph:
             article === undefined
-                ? { ...openGraph, ...(isDish ? {} : { type: 'website' as const }) }
+                ? {
+                      ...openGraph,
+                      ...(isDish ? {} : { type: 'website' as const }),
+                  }
                 : {
                       ...openGraph,
                       modifiedTime: article.changed,

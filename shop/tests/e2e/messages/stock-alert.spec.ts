@@ -107,11 +107,7 @@ test.describe('a stock alert', () => {
             await expect(page.getByText('Kijk in je e-mail.')).toBeVisible();
 
             await page.goto(
-                await linkIn(
-                    messages,
-                    MessageKind.StockAlertConfirm,
-                    receiver,
-                ),
+                await linkIn(messages, MessageKind.StockAlertConfirm, receiver),
             );
             await page.getByRole('button', { name: 'Bevestigen' }).click();
             await expect(

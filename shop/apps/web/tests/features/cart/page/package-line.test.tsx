@@ -68,9 +68,9 @@ describe('PackageLine', () => {
     it('keeps the price per package while the amount changes', () => {
         cart.wishedPieces.set('copy', 3);
         const { textContent } = show();
-        expect(
-            screen.getByRole<HTMLInputElement>('spinbutton').value,
-        ).toBe('3');
+        expect(screen.getByRole<HTMLInputElement>('spinbutton').value).toBe(
+            '3',
+        );
         expect(textContent).toContain(`${amountText(2700)} per stuk`);
     });
 

@@ -2,18 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { addMinutes } from '@minomarkt/shared/dates';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    BookingState,
-    OrderState,
-    PaymentState,
-    PayMethod,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
+import { startMollie } from '@minomarkt/infra/local/mollie/server';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
@@ -30,8 +20,18 @@ import { retryPayment } from '@minomarkt/medusa/src/workflows/payments/retry-pay
 import { askMollie } from '@minomarkt/medusa/src/workflows/payments/settle-payment';
 import { startPayment } from '@minomarkt/medusa/src/workflows/payments/start-payment';
 import { readOrderMoney } from '@minomarkt/medusa/src/workflows/place/read-order-money';
-import { startMollie } from '@minomarkt/infra/local/mollie/server';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { addMinutes } from '@minomarkt/shared/dates';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import {
+    BookingState,
+    OrderState,
+    PaymentState,
+    PayMethod,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { findFreePort } from '../places.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import { inventDish } from './invented-order.ts';
@@ -182,9 +182,10 @@ describe('paying again', () => {
         const second = await retry(orderId);
         expect(second).toEqual(first);
         expect(first.payAddress).not.toBeNull();
-        expect(
-            (await attemptsOf(orderId)).map(({ state }) => state),
-        ).toEqual([PaymentState.Open, PaymentState.Failed]);
+        expect((await attemptsOf(orderId)).map(({ state }) => state)).toEqual([
+            PaymentState.Open,
+            PaymentState.Failed,
+        ]);
     });
 
     it('asks nothing more when the payment came in meanwhile', async () => {
@@ -215,9 +216,7 @@ describe('paying again', () => {
         expect(await problemOf(payInTheShop(orderId))).toBe(
             ProblemCode.TimeFull,
         );
-        expect((await recordOf(orderId)).state).toBe(
-            OrderState.PaymentExpired,
-        );
+        expect((await recordOf(orderId)).state).toBe(OrderState.PaymentExpired);
     });
 });
 

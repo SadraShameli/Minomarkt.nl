@@ -2,10 +2,8 @@ import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { ReportBlock } from '@minomarkt/shared/shapes/report';
 import * as z from 'zod';
 
-import {
-    GoogleFault,
-    readGoogleFault,
-} from '~/lib/google/errors';
+import { GoogleFault, readGoogleFault } from '~/lib/google/errors';
+
 import type { Period } from '../period.ts';
 import { textBlock } from '../view.ts';
 

@@ -4,10 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import TaxPage from '~/admin/routes/btw/page';
-import {
-    TaxPeriod,
-    taxPeriodOf,
-} from '~/admin/routes/btw/parts/tax-period';
+import { TaxPeriod, taxPeriodOf } from '~/admin/routes/btw/parts/tax-period';
 
 const known = vi.hoisted(() => ({ askShop: vi.fn(), isOwner: true }));
 

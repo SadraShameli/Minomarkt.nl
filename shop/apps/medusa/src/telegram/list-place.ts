@@ -40,9 +40,7 @@ interface OpenedFromList {
 }
 
 export function subjectIn(id: string, place: ListPlace | null): string {
-    return place === null
-        ? id
-        : [id, place.code, place.subject].join(PIECE);
+    return place === null ? id : [id, place.code, place.subject].join(PIECE);
 }
 
 export function readPlace({ page, subject }: Pressed): OpenedFromList {

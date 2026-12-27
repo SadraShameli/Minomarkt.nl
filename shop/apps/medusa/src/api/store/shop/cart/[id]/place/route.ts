@@ -7,18 +7,15 @@ import {
 } from '@minomarkt/shared/shapes/order';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 
-import { throwProblem } from '~/lib/problem';
-import { originOf } from '~/workflows/account/order-origin';
-import { orderAndPay } from '~/workflows/checkout/order-and-pay';
 import { readInput } from '~/api/read-input';
-import {
-    actionOf,
-    type VisitorRequest,
-} from '~/api/store/shop/visitor';
 import {
     answerWithCart,
     requireCartOfVisitor,
 } from '~/api/store/shop/cart/answer-with-cart';
+import { actionOf, type VisitorRequest } from '~/api/store/shop/visitor';
+import { throwProblem } from '~/lib/problem';
+import { originOf } from '~/workflows/account/order-origin';
+import { orderAndPay } from '~/workflows/checkout/order-and-pay';
 
 function requireTime(pickup: unknown): void {
     if (pickup === undefined || pickup === null) {

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import choices from '~/scripts/shop/choices';
+
 import { contextWith, onlyLook } from './person.ts';
 
 const { checkChoiceStock, findWrongChoices, writeLog } = vi.hoisted(() => ({
@@ -10,9 +11,7 @@ const { checkChoiceStock, findWrongChoices, writeLog } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/modules/staff/access/log', async (load) => ({
-    ...(await load<
-        typeof import('~/modules/staff/access/log')
-    >()),
+    ...(await load<typeof import('~/modules/staff/access/log')>()),
     writeLog,
 }));
 vi.mock('~/workflows/catalogue/check-choice-stock', () => ({

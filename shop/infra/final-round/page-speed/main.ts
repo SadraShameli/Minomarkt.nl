@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { keptFolder } from '@minomarkt/infra/local/kept';
+
 import {
     comparePages,
     isSameSetup,
@@ -106,9 +107,7 @@ async function compareWithToday(): Promise<void> {
             `Deze computer of browser is een andere dan die van de huidige winkel. Deze uitslag telt niet. ${TAKE_AGAIN}`,
         );
     }
-    const slower = compared.filter(
-        ({ verdict }) => verdict === Verdict.Slower,
-    );
+    const slower = compared.filter(({ verdict }) => verdict === Verdict.Slower);
     if (slower.length > 0) {
         throw new Error(
             `Langzamer dan de huidige winkel: ${slower.map(({ page, visit }) => `${addresses[page]} (${VISIT_NAMES[visit]})`).join(', ')}`,

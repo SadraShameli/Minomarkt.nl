@@ -31,7 +31,9 @@ export function projectName(): string {
     if (chosen) {
         return chosen;
     }
-    return `shop-${basename(worktree).toLowerCase().replaceAll(/[^a-z0-9_-]+/g, '-')}`;
+    return `shop-${basename(worktree)
+        .toLowerCase()
+        .replaceAll(/[^a-z0-9_-]+/g, '-')}`;
 }
 
 function subnetAt(place: number): string {
@@ -40,7 +42,9 @@ function subnetAt(place: number): string {
 }
 
 function firstPlaceOf(project: string): number {
-    return createHash('sha256').update(project).digest().readUInt32BE() % RANGES;
+    return (
+        createHash('sha256').update(project).digest().readUInt32BE() % RANGES
+    );
 }
 
 function bordersOf(subnet: string): readonly [first: number, last: number] {

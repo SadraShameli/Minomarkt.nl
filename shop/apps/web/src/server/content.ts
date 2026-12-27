@@ -2,13 +2,10 @@ import 'server-only';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { MovedAddress } from '@minomarkt/shared/shapes/moved-address';
-import type {
-    PhotoList,
-    PhotoQuestion,
-} from '@minomarkt/shared/shapes/photos';
-import { subDays } from 'date-fns';
+import type { PhotoList, PhotoQuestion } from '@minomarkt/shared/shapes/photos';
 import type { SearchPage } from '@minomarkt/shared/shapes/search';
 import type { SiteCleanUp } from '@minomarkt/shared/shapes/site-clean-up';
+import { subDays } from 'date-fns';
 import {
     flattenAllFields,
     getPayload,
@@ -116,8 +113,7 @@ const SearchTexts = z
     .object({ description: Words, outOfGoogle: Tick, title: Words })
     .nullish()
     .transform(
-        (texts) =>
-            texts ?? { description: '', outOfGoogle: false, title: '' },
+        (texts) => texts ?? { description: '', outOfGoogle: false, title: '' },
     );
 
 const PageRow = z.object({
@@ -392,8 +388,7 @@ export interface FoundContent {
 }
 
 export type Draft =
-    | { readonly article: ArticleView }
-    | { readonly page: OpenPage };
+    { readonly article: ArticleView } | { readonly page: OpenPage };
 
 interface ListQuestion {
     readonly collection: string;
@@ -480,9 +475,7 @@ function wordsIn(text: unknown): string[] {
         .object({ root: z.looseObject({ type: z.string() }) })
         .nullish()
         .parse(text);
-    return written
-        ? plainText(written.root).split(/\s+/).filter(Boolean)
-        : [];
+    return written ? plainText(written.root).split(/\s+/).filter(Boolean) : [];
 }
 
 function startOf(words: readonly string[]): string {
@@ -545,31 +538,31 @@ async function openPageOf(
     };
 }
 
-const readPublicPage = cache(async (
-    summary: PageSummary,
-): Promise<OpenPage | null> => {
-    const { id } = summary;
-    const tags = [pageCacheName(id)];
-    const [page] = await readKept(`page ${id}`, tags, (payload) =>
-        findAll(payload, {
-            collection: 'pages',
-            select: PAGE_PARTS,
-            where: {
-                and: [
-                    PUBLISHED,
-                    { id: { equals: id } },
-                    {
-                        or: [
-                            { password: { exists: false } },
-                            { password: { equals: '' } },
-                        ],
-                    },
-                ],
-            },
-        }),
-    );
-    return page === undefined ? null : openPageOf(summary, page);
-});
+const readPublicPage = cache(
+    async (summary: PageSummary): Promise<OpenPage | null> => {
+        const { id } = summary;
+        const tags = [pageCacheName(id)];
+        const [page] = await readKept(`page ${id}`, tags, (payload) =>
+            findAll(payload, {
+                collection: 'pages',
+                select: PAGE_PARTS,
+                where: {
+                    and: [
+                        PUBLISHED,
+                        { id: { equals: id } },
+                        {
+                            or: [
+                                { password: { exists: false } },
+                                { password: { equals: '' } },
+                            ],
+                        },
+                    ],
+                },
+            }),
+        );
+        return page === undefined ? null : openPageOf(summary, page);
+    },
+);
 
 async function findLivePage(id: Id, select: SelectType) {
     const payload = await getPayload({ config, cron: true });
@@ -849,10 +842,7 @@ export async function readGlobal<Shape extends z.ZodType>(
 
 const NO_RECORD = { relationTo: null, value: null } as const;
 
-function goalOf({
-    from,
-    to,
-}: z.output<typeof RedirectRow>): RedirectGoal {
+function goalOf({ from, to }: z.output<typeof RedirectRow>): RedirectGoal {
     if (to.type === RedirectTarget.Gone) {
         return { type: 'gone' };
     }

@@ -5,10 +5,7 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import type {
-    GoogleMenu,
-    GoogleMenuItem,
-} from '~/workflows/google/build-menu';
+import type { GoogleMenu, GoogleMenuItem } from '~/workflows/google/build-menu';
 import { NANOS_PER_CENT } from '~/workflows/google/menu-price';
 import {
     type MenuRun,
@@ -16,6 +13,7 @@ import {
     menuRunText,
 } from '~/workflows/google/menu-run';
 import { syncGoogleMenu } from '~/workflows/google/sync-google-menu';
+
 import {
     type CommandContext,
     defineCommand,
@@ -30,7 +28,10 @@ const SUBJECT = 'google-menu';
 
 type Option = Pick<GoogleMenuItem, 'attributes' | 'labels'>;
 
-function optionText({ attributes: { price }, labels: [label] }: Option): string {
+function optionText({
+    attributes: { price },
+    labels: [label],
+}: Option): string {
     const cents =
         Number(price.units) * CENTS_IN_EURO + price.nanos / NANOS_PER_CENT;
     return `${label.displayName}: ${amountText(cents)}`;
@@ -94,7 +95,9 @@ export default defineCommand({
                 if (run.state !== MenuRunState.Preview) {
                     throw new Error(menuRunText(run));
                 }
-                return { lines: [menuRunText(run), '', ...menuLines(run.menu)] };
+                return {
+                    lines: [menuRunText(run), '', ...menuLines(run.menu)],
+                };
             },
         }),
     },

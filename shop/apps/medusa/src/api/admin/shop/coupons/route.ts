@@ -7,12 +7,12 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import { CouponInput } from '~/workflows/customers/coupon-input';
-import type { SavedCoupon } from '~/workflows/customers/save-coupon';
 import {
     CouponQuestion,
     type FoundCoupons,
     readCoupons,
 } from '~/workflows/customers/read/coupons';
+import type { SavedCoupon } from '~/workflows/customers/save-coupon';
 import { readAct } from '~/workflows/customers/staff-act';
 import { startMakingCoupon } from '~/workflows/customers/start-coupon';
 import { readBody } from '~/workflows/settings/input';

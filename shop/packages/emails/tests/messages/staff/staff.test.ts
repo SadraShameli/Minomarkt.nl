@@ -1,14 +1,12 @@
-import { describe, expect, it } from 'vitest';
-
-import {
-    MessageChannel,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
-
 import type { MailOrSmsKind } from '@minomarkt/emails/define';
 import { MESSAGES } from '@minomarkt/emails/registry';
 import { renderMail } from '@minomarkt/emails/render';
 import { shop } from '@minomarkt/emails/tests/shop';
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
+import { describe, expect, it } from 'vitest';
 
 const expiresAt = '2030-01-09T12:00:00.000Z';
 const person = { expiresAt, firstName: 'Verzonnen' };

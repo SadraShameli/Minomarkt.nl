@@ -14,19 +14,14 @@ import {
     type SearchSuggestionsProps,
 } from '~/features/search/search-suggestions';
 
-const {
-    followSearchClicks,
-    measureSearch,
-    noteClicked,
-    noteShown,
-    search,
-} = vi.hoisted(() => ({
-    followSearchClicks: vi.fn(),
-    measureSearch: vi.fn(),
-    noteClicked: vi.fn(),
-    noteShown: vi.fn(),
-    search: vi.fn(),
-}));
+const { followSearchClicks, measureSearch, noteClicked, noteShown, search } =
+    vi.hoisted(() => ({
+        followSearchClicks: vi.fn(),
+        measureSearch: vi.fn(),
+        noteClicked: vi.fn(),
+        noteShown: vi.fn(),
+        search: vi.fn(),
+    }));
 
 vi.mock('~/features/search/search-client', () => ({
     HITS_IN_FIELD: 8,
@@ -125,9 +120,7 @@ afterEach(() => {
 describe('the field with suggestions', () => {
     it('shows groups with price and marked letters', async () => {
         await type(show(), 'kip');
-        expect(
-            screen.getByRole('group', { name: 'Gerechten' }),
-        ).toBeDefined();
+        expect(screen.getByRole('group', { name: 'Gerechten' })).toBeDefined();
         const [dish, page] = screen.getAllByRole('option');
         expect(dish?.textContent).toContain('€9,50');
         expect(dish?.getAttribute('href')).toBe('#wrap-kip');

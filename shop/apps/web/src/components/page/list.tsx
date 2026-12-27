@@ -201,7 +201,10 @@ export function List({
     return (
         <ListContext value={state}>
             <div
-                className={cn('scroll-mt-[90px] desktop:scroll-mt-29', className)}
+                className={cn(
+                    'scroll-mt-[90px] desktop:scroll-mt-29',
+                    className,
+                )}
                 data-slot="list"
                 ref={root}
                 {...props}

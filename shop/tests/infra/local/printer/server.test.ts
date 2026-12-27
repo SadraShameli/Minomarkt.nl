@@ -2,10 +2,10 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, expect, it } from 'vitest';
 
 import { Behaviour } from '@minomarkt/infra/local/printer/page';
 import { startPrinter } from '@minomarkt/infra/local/printer/server';
+import { afterEach, beforeEach, expect, it } from 'vitest';
 
 const PRINT_JOB = 0x02;
 const PRINTER_ATTRIBUTES = 0x0b;

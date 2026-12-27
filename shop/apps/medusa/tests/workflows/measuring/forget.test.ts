@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { forgetMeasuring } from '~/workflows/measuring/forget';
+
 import { NOT_CHOSEN, YES } from './pretend-order.ts';
 import { pretendRecords, type Row } from './pretend-records.ts';
 
@@ -63,9 +64,9 @@ describe('forgetting what was measured of orders', () => {
 
     it('is content with a token that Algolia does not know', async () => {
         deleteUserToken.mockRejectedValue({ status: 404 });
-        await expect(
-            forgetMeasuring(orders().scope, ['one']),
-        ).resolves.toEqual({ isForgotten: true, status: null });
+        await expect(forgetMeasuring(orders().scope, ['one'])).resolves.toEqual(
+            { isForgotten: true, status: null },
+        );
     });
 
     it('keeps the token for another try when Algolia fails', async () => {

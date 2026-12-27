@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { couponsReport } from '~/workflows/reports/read/standard/coupons';
 import { customersReport } from '~/workflows/reports/read/standard/customers';
 import { StandardQuestion } from '~/workflows/reports/read/standard/question';
+
 import { rowsOf } from '../blocks.ts';
 import {
     DAY,
@@ -61,10 +62,7 @@ describe('the customers report', () => {
         }),
         {
             ...order(3, '2027-01-09T11:00:00.000Z', { phone_key: 'phone_2' }),
-            rows: [
-                saleOf(1000),
-                { kind: AmountRowKind.Refund, cents: -400 },
-            ],
+            rows: [saleOf(1000), { kind: AmountRowKind.Refund, cents: -400 }],
         },
         order(4, '2027-01-09T09:00:00.000Z', { email_key: 'mail_4' }, 1234),
         order(5, '2027-01-09T09:00:00.000Z', { email_key: 'mail_5' }, 500),
@@ -183,18 +181,24 @@ describe('the coupons report', () => {
         {
             number: 1,
             rows: [saleOf(900)],
-            dishes: [{ name: 'Pizza', pieces: 1, cents: 900, couponCents: 100 }],
+            dishes: [
+                { name: 'Pizza', pieces: 1, cents: 900, couponCents: 100 },
+            ],
         },
         {
             number: 2,
             rows: [saleOf(700)],
-            dishes: [{ name: 'Pizza', pieces: 1, cents: 700, couponCents: 300 }],
+            dishes: [
+                { name: 'Pizza', pieces: 1, cents: 700, couponCents: 300 },
+            ],
         },
         {
             number: 3,
             state: OrderState.Cancelled,
             rows: [saleOf(900)],
-            dishes: [{ name: 'Pizza', pieces: 1, cents: 900, couponCents: 100 }],
+            dishes: [
+                { name: 'Pizza', pieces: 1, cents: 900, couponCents: 100 },
+            ],
         },
     ];
 

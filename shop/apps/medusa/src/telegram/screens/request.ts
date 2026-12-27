@@ -15,8 +15,8 @@ import {
 import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
-    type RequestForStaff,
     RequestForms,
+    type RequestForStaff,
 } from '@minomarkt/shared/shapes/requests';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
@@ -43,10 +43,8 @@ import {
     RequestQuestion,
     REQUESTS_PER_PAGE,
 } from '~/workflows/requests/read-requests';
-import {
-    ACTION_LABELS,
-    RequestView,
-} from '~/workflows/requests/request-views';
+import { ACTION_LABELS, RequestView } from '~/workflows/requests/request-views';
+
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON, textScreen } from '../answer.ts';
 import { resultScreen, showQuestion } from '../confirm.ts';
@@ -157,7 +155,10 @@ async function readChosenForms(
 ): Promise<readonly FormKind[]> {
     const chats = await scope
         .resolve<TelegramService>(TELEGRAM_MODULE)
-        .listTelegramChats({ on: true }, { select: ['id', 'forms'], take: null });
+        .listTelegramChats(
+            { on: true },
+            { select: ['id', 'forms'], take: null },
+        );
     const chosen = new Set(chats.flatMap(({ forms }) => forms));
     return Object.values(FormKind).filter((form) => chosen.has(form));
 }
@@ -294,9 +295,7 @@ function requestsScreen(
         ),
         pages: { code: ScreenCode.Requests, page, subject, total },
         rows: [
-            DAYS.map((one) =>
-                choice(daysText(one), { days: one, view }, list),
-            ),
+            DAYS.map((one) => choice(daysText(one), { days: one, view }, list)),
             ...FOLDERS.map((views) =>
                 views.map((one) =>
                     choice(VIEW_NAMES[one], { days, view: one }, list),
@@ -354,9 +353,7 @@ function changeRows(request: RequestForStaff): ScreenButton[][] {
     return [
         possibleActions.filter((action) => !isWork(action)),
         possibleActions.filter(isWork),
-    ].map((actions) =>
-        actions.map((action) => changeButton(action, request)),
-    );
+    ].map((actions) => actions.map((action) => changeButton(action, request)));
 }
 
 function requestScreen(
@@ -444,10 +441,7 @@ function requestScreen(
 
 function requestNotFound(): Screen {
     return {
-        back: [
-            toScreen(ScreenCode.Requests, '‹ Formulieren'),
-            HOME_BUTTON,
-        ],
+        back: [toScreen(ScreenCode.Requests, '‹ Formulieren'), HOME_BUTTON],
         isPrivate: true,
         isProtected: false,
         sections: [
@@ -537,7 +531,10 @@ function showPeople(
             text: name,
         }));
         return {
-            back: [toScreen(ScreenCode.Request, ButtonText.Back, id), HOME_BUTTON],
+            back: [
+                toScreen(ScreenCode.Request, ButtonText.Back, id),
+                HOME_BUTTON,
+            ],
             isPrivate: true,
             isProtected: false,
             items: buttons,
@@ -577,9 +574,7 @@ async function askChange(
 ): Promise<Screen> {
     const change = await readChange(scope, subject);
     if (change === null) {
-        return textScreen(
-            'Deze knop is verlopen. Stuur /formulieren opnieuw.',
-        );
+        return textScreen('Deze knop is verlopen. Stuur /formulieren opnieuw.');
     }
     const { action, assignTo, id, revision } = change;
     return orNotFound(async () => {

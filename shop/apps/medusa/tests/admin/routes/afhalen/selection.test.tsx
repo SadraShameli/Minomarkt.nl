@@ -1,11 +1,11 @@
+import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
+import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Open } from '~/admin/routes/afhalen/board/open';
-import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
-import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 
 const { live, prompt } = vi.hoisted(() => ({
     live: { refresh: (): void => undefined },

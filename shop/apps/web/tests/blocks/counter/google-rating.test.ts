@@ -1,8 +1,7 @@
+import { blockOf } from '@minomarkt/web/tests/views/page';
 import { describe, expect, it } from 'vitest';
 
 import { googleRating } from '~/blocks/counter/google-rating';
-
-import { blockOf } from '@minomarkt/web/tests/views/page';
 
 const FULL = 37.67;
 const EMPTY = 2.33;

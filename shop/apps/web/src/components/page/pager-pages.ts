@@ -16,7 +16,10 @@ const NARROW_PLACES = 5;
 const EDGE_PLACES = 2;
 
 function range(first: number, last: number): number[] {
-    return Array.from({ length: last - first + 1 }, (_, place) => first + place);
+    return Array.from(
+        { length: last - first + 1 },
+        (_, place) => first + place,
+    );
 }
 
 function pagesIn(places: number, current: number, total: number): number[] {

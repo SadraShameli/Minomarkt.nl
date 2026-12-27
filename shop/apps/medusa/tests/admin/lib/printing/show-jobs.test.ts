@@ -1,3 +1,4 @@
+import { inventJob } from '@minomarkt/medusa/tests/admin/routes/bonnen/invent-job';
 import { JobState } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
@@ -7,7 +8,6 @@ import {
     JobFilter,
     showJobs,
 } from '~/admin/lib/printing/show-jobs';
-import { inventJob } from '@minomarkt/medusa/tests/admin/routes/bonnen/invent-job';
 
 const HELD = inventJob({ id: 'held' });
 const FAILED = inventJob({ id: 'failed', state: JobState.Failed });
@@ -54,9 +54,9 @@ describe('the list of print jobs', () => {
             HELD,
             { ...early, order: early.order && { ...early.order, pickup } },
         ];
-        expect(
-            showJobs(jobs, JobFilter.Queue, '').map(({ id }) => id),
-        ).toEqual(['early', 'held', 'broken']);
+        expect(showJobs(jobs, JobFilter.Queue, '').map(({ id }) => id)).toEqual(
+            ['early', 'held', 'broken'],
+        );
     });
 });
 

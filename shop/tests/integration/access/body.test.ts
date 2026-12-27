@@ -8,13 +8,10 @@ import { join } from 'node:path';
 
 import { configManager } from '@medusajs/framework/config';
 import { ApiLoader } from '@medusajs/framework/http';
+import { bodyRoutes } from '@minomarkt/medusa/src/api/middlewares';
+import { Access, Method } from '@minomarkt/medusa/src/api/rules/types';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { bodyRoutes } from '@minomarkt/medusa/src/api/middlewares';
-import {
-    Access,
-    Method,
-} from '@minomarkt/medusa/src/api/rules/types';
 import { LOCALHOST } from '../places.ts';
 
 type LoaderChoices = ConstructorParameters<typeof ApiLoader>[0];

@@ -23,9 +23,7 @@ describe('filledParts', () => {
             [CheckoutPart.Payment]: true,
         });
         expect(
-            filledParts({ ...FILLED_IN, firstName: ' ' })[
-                CheckoutPart.Details
-            ],
+            filledParts({ ...FILLED_IN, firstName: ' ' })[CheckoutPart.Details],
         ).toBe(false);
         expect(
             filledParts({ ...FILLED_IN, phone: '123' })[CheckoutPart.Details],

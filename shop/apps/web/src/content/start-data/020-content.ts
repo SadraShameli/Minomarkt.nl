@@ -6,6 +6,7 @@ import {
     quotes,
     topics,
 } from '@minomarkt/infra/start-data/data/pages';
+
 import { makeRecordFinder, pageAddressOf } from './finder';
 import { dateOf, ensure, ensureInState, load, textOf } from './tools';
 

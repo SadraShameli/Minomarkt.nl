@@ -1,5 +1,9 @@
-import * as z from 'zod';
-
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { LinkAddress, onSite } from '@minomarkt/emails/lib/addresses';
+import { shortPickupText } from '@minomarkt/emails/lib/dutch';
+import { greeting, simpleLetters } from '@minomarkt/emails/lib/sms-text';
+import { whileOrderIs } from '@minomarkt/emails/lib/useful';
+import { SmsValues } from '@minomarkt/emails/lib/values';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import {
     MessageChannel,
@@ -7,13 +11,7 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { LatePayment } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
-
-import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
-import { LinkAddress, onSite } from '@minomarkt/emails/lib/addresses';
-import { shortPickupText } from '@minomarkt/emails/lib/dutch';
-import { greeting, simpleLetters } from '@minomarkt/emails/lib/sms-text';
-import { whileOrderIs } from '@minomarkt/emails/lib/useful';
-import { SmsValues } from '@minomarkt/emails/lib/values';
+import * as z from 'zod';
 
 export const orderConfirmedSms = defineMessage({
     kind: MessageKind.OrderConfirmedSms,

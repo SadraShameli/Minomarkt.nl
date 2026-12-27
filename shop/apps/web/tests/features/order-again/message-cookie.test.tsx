@@ -45,12 +45,11 @@ it.each(['', 'geen json', '{"text":"x"}', '[1]'])(
 
 it('fits in a cookie and keeps the first sentences', () => {
     expect(messageCookie([])).toBeNull();
-    const many = Array.from({ length: 40 }, (_, place) =>
-        `${place} ${'€'.repeat(20)}`,
+    const many = Array.from(
+        { length: 40 },
+        (_, place) => `${place} ${'€'.repeat(20)}`,
     );
     const value = messageCookie(many)?.value ?? '';
     expect(encodeURIComponent(value).length).toBeLessThanOrEqual(3000);
-    expect(JSON.parse(value)).toEqual(
-        many.slice(0, JSON.parse(value).length),
-    );
+    expect(JSON.parse(value)).toEqual(many.slice(0, JSON.parse(value).length));
 });

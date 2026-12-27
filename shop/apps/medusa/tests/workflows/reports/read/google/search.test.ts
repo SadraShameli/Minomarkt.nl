@@ -48,9 +48,7 @@ describe('the figures of Google search', () => {
                 rows: [row('2027-01-07', 3), row('2027-01-06', 8)],
             }),
         );
-        expect(await searchSource.readLastDay('2027-01-09')).toBe(
-            '2027-01-07',
-        );
+        expect(await searchSource.readLastDay('2027-01-09')).toBe('2027-01-07');
         expect(sentBodies()).toEqual([
             {
                 dimensions: ['date'],

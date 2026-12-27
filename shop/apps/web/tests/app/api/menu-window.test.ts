@@ -1,14 +1,10 @@
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { DepositMode } from '@minomarkt/shared/values/order';
+import { sampleDish, samplePackage } from '@minomarkt/web/tests/sample-dish';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    readDishWindow,
-    readPackageWindow,
-} from '~/app/api/menu/read-window';
+import { readDishWindow, readPackageWindow } from '~/app/api/menu/read-window';
 import { WindowDish } from '~/features/dish/window-shapes';
-
-import { sampleDish, samplePackage } from '@minomarkt/web/tests/sample-dish';
 
 const shop = vi.hoisted(() => ({
     readDish: vi.fn(),

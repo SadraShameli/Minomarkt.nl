@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    LONGEST_WAIT,
-    type Turn,
-    waitsOf,
-} from '~/components/motion/timing';
+import { LONGEST_WAIT, type Turn, waitsOf } from '~/components/motion/timing';
 
 function turn(step: number, isImmediate = false): Turn {
     return { isImmediate, step };

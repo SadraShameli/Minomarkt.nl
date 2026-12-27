@@ -38,9 +38,7 @@ describe('a legal text', () => {
 
     it('keeps the place of words that follow a setting', () => {
         expect(
-            nodesOf(
-                '<p>Je mandje <span data-block="cart-period"></span>.</p>',
-            ),
+            nodesOf('<p>Je mandje <span data-block="cart-period"></span>.</p>'),
         ).toMatchObject([
             {
                 children: [
@@ -104,7 +102,12 @@ describe('a legal text', () => {
         expect(
             nodesOf('<div data-block="consent-switches"></div>'),
         ).toMatchObject([
-            { fields: { anchor: 'toestemming', blockType: 'consent-switches' } },
+            {
+                fields: {
+                    anchor: 'toestemming',
+                    blockType: 'consent-switches',
+                },
+            },
         ]);
     });
 

@@ -1,5 +1,8 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
-import type { AdminProduct, DetailWidgetProps } from '@medusajs/framework/types';
+import type {
+    AdminProduct,
+    DetailWidgetProps,
+} from '@medusajs/framework/types';
 import {
     Button,
     Container,
@@ -19,6 +22,7 @@ import {
     OfferState,
 } from '~/workflows/catalogue/offer-shapes';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
+
 import type { Refuse } from '../components/access/use-confirmed-action.tsx';
 import {
     type SaveOutcome,
@@ -40,10 +44,7 @@ import { momentText } from '../lib/moment-text.ts';
 const OFFERS = '/admin/shop/offers';
 
 const COLORS: Readonly<
-    Record<
-        OfferForOwner['state'],
-        ComponentProps<typeof StatusBadge>['color']
-    >
+    Record<OfferForOwner['state'], ComponentProps<typeof StatusBadge>['color']>
 > = { draft: 'grey', ended: 'grey', planned: 'blue', running: 'green' };
 
 interface OfferValues {
@@ -320,9 +321,7 @@ function DishOffers({ dish: { dish, id } }: { readonly dish: DishForStaff }) {
                                 offer={offer}
                                 onChange={() =>
                                     setOpenForm(
-                                        openForm === offer.id
-                                            ? null
-                                            : offer.id,
+                                        openForm === offer.id ? null : offer.id,
                                     )
                                 }
                             />

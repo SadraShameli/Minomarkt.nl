@@ -27,8 +27,7 @@ export const DownloadPhase = {
     Stopped: 'stopped',
 } as const;
 
-export type DownloadPhase =
-    (typeof DownloadPhase)[keyof typeof DownloadPhase];
+export type DownloadPhase = (typeof DownloadPhase)[keyof typeof DownloadPhase];
 
 export const ScreenProgress = {
     Busy: 'busy',
@@ -143,9 +142,7 @@ export function chosenValue<Value>(
     inMemory: null | string,
     { parse, start }: KeptChoice<Value>,
 ): Value {
-    return (
-        inAddress ?? (inMemory === null ? null : parse(inMemory)) ?? start
-    );
+    return inAddress ?? (inMemory === null ? null : parse(inMemory)) ?? start;
 }
 
 export function forAddress<Value>(

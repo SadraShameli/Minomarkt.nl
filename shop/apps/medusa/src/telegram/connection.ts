@@ -10,11 +10,7 @@ import { Api, type ApiClientOptions, type Transformer } from 'grammy';
 import { z } from 'zod';
 
 import { readEnvironment } from '../environment.ts';
-import {
-    faultNamed,
-    SendFaultName,
-    throwSendFault,
-} from '../lib/sending.ts';
+import { faultNamed, SendFaultName, throwSendFault } from '../lib/sending.ts';
 import { readKey, readSettings } from '../modules/system/settings/read.ts';
 
 const LONGEST_ANSWER_SECONDS = 10;

@@ -6,40 +6,19 @@
         "noEmit": false,
         "outDir": ".medusa/server",
         "paths": {
-            "@minomarkt/infra/*": [
-                "../../infra/*"
-            ],
-            "@minomarkt/medusa/*": [
-                "./*"
-            ],
-            "@minomarkt/money/src/*": [
-                "../../packages/money/src/*"
-            ],
-            "@minomarkt/money/tests/*": [
-                "../../packages/money/tests/*"
-            ],
-            "@minomarkt/print/tests/*": [
-                "../../packages/print/tests/*"
-            ],
-            "@minomarkt/tests/*": [
-                "../../tests/*"
-            ],
-            "~/*": [
-                "./src/*",
-                "./src/*.ts"
-            ]
+            "@minomarkt/infra/*": ["../../infra/*"],
+            "@minomarkt/medusa/*": ["./*"],
+            "@minomarkt/money/src/*": ["../../packages/money/src/*"],
+            "@minomarkt/money/tests/*": ["../../packages/money/tests/*"],
+            "@minomarkt/print/tests/*": ["../../packages/print/tests/*"],
+            "@minomarkt/tests/*": ["../../tests/*"],
+            "~/*": ["./src/*", "./src/*.ts"]
         },
         "rewriteRelativeImportExtensions": true,
         "rootDir": ".",
         "verbatimModuleSyntax": false
     },
-    "include": [
-        "*.ts",
-        "*.mts",
-        "src",
-        "tests",
-        ".medusa/types"
-    ],
+    "include": ["*.ts", "*.mts", "src", "tests", ".medusa/types"],
     "exclude": [
         "node_modules",
         ".medusa/server",

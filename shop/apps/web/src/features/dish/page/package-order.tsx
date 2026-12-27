@@ -20,9 +20,7 @@ export function PackageOrder({
 
     return mayOrder && offered.priceCents !== null ? (
         <OrderButton className={className} offered={offered}>
-            {isShort && !offered.needsChoices
-                ? 'In winkelmandje'
-                : undefined}
+            {isShort && !offered.needsChoices ? 'In winkelmandje' : undefined}
         </OrderButton>
     ) : (
         <OrderPageLink className={className} variant="dark">

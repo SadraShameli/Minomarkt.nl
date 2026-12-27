@@ -118,8 +118,7 @@ export function Choices({
     return (
         <div className="flex flex-col gap-y-4">
             {visibleGroups(dish.choiceGroups, answers).map((group) => {
-                const Group =
-                    group.kind === ChoiceKind.Single ? OneOf : ManyOf;
+                const Group = group.kind === ChoiceKind.Single ? OneOf : ManyOf;
                 return (
                     <div className="flex flex-col gap-y-2" key={group.id}>
                         <Text size="small" weight="plus">

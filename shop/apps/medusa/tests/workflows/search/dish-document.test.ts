@@ -1,11 +1,9 @@
 import type { Term } from '@minomarkt/shared/shapes/choices';
-import {
-    DishAvailability,
-    TermKind,
-} from '@minomarkt/shared/values/catalogue';
+import { DishAvailability, TermKind } from '@minomarkt/shared/values/catalogue';
 import { describe, expect, it } from 'vitest';
 
 import { menuDocuments } from '~/workflows/search/dish-document';
+
 import { makeDish } from '../menu/examples.ts';
 import { makeCategory, makeMenu, makePackage } from './examples.ts';
 
@@ -42,7 +40,9 @@ describe('the documents of the menu', () => {
                             makeTerm(TermKind.Allergen, 'Gluten'),
                             makeTerm(TermKind.Diet, 'Halal'),
                         ],
-                        tags: [{ id: 'tag', name: 'Pittig', address: 'pittig' }],
+                        tags: [
+                            { id: 'tag', name: 'Pittig', address: 'pittig' },
+                        ],
                         salesRank: 3,
                     }),
                 ],

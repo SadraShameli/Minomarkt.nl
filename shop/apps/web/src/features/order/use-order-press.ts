@@ -1,10 +1,7 @@
 import { useRef, useState } from 'react';
 
 import { showMessage } from '~/components/messages';
-import {
-    answerInTime,
-    LONGEST_WAIT_FOR_ORDER_MS,
-} from '~/lib/answer-in-time';
+import { answerInTime, LONGEST_WAIT_FOR_ORDER_MS } from '~/lib/answer-in-time';
 import { useFreshPage } from '~/lib/use-fresh-page';
 
 import type { AskedOrder } from './order-address';

@@ -1,14 +1,14 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type {
-    PersonData,
-    PersonSource,
-} from '~/workflows/customers/erase/source';
 import {
     erasePersonData,
     PERSON_SOURCES,
 } from '~/workflows/customers/erase/index';
+import type {
+    PersonData,
+    PersonSource,
+} from '~/workflows/customers/erase/source';
 
 const { asked, captureException, sourceNamed } = vi.hoisted(() => {
     const asked = { calls: [] as string[], failing: new Set<string>() };

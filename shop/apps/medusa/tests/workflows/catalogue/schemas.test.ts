@@ -28,9 +28,9 @@ describe('a change of a dish', () => {
         expect(DishChange.parse({ price_cents: 950 })).toEqual({
             price_cents: 950,
         });
-        expect(
-            DishChange.parse({ details: { hidden: true } }),
-        ).toEqual({ details: { hidden: true } });
+        expect(DishChange.parse({ details: { hidden: true } })).toEqual({
+            details: { hidden: true },
+        });
     });
 
     it('reads an empty text as no text', () => {
@@ -47,7 +47,9 @@ describe('a change of a dish', () => {
 
     it('writes a moment as the versions do', () => {
         expect(
-            DishChange.parse({ details: { publish_at: '2027-01-09T10:00:00Z' } }),
+            DishChange.parse({
+                details: { publish_at: '2027-01-09T10:00:00Z' },
+            }),
         ).toEqual({ details: { publish_at: '2027-01-09T10:00:00.000Z' } });
     });
 
@@ -84,9 +86,9 @@ describe('a body that may be a confirmation', () => {
 
     it('takes a confirmation only by itself', () => {
         expect(pathsOf({ confirmation: 'code' })).toBeUndefined();
-        expect(
-            pathsOf({ confirmation: 'code', title: 'Soep' }),
-        ).toHaveLength(1);
+        expect(pathsOf({ confirmation: 'code', title: 'Soep' })).toHaveLength(
+            1,
+        );
     });
 });
 

@@ -23,7 +23,11 @@ describe('SMS', () => {
     it.each([
         ['with a key', SET, true],
         ['without a key', MISSING, false],
-        ['with a key that cannot be read, so its alert is seen', UNREADABLE, true],
+        [
+            'with a key that cannot be read, so its alert is seen',
+            UNREADABLE,
+            true,
+        ],
     ])('%s', async (_, key, isOn) => {
         calls.readKey.mockResolvedValue(key);
         expect(await isSmsOn()).toBe(isOn);
@@ -59,8 +63,9 @@ describe('the address search', () => {
         ['only the secret', MISSING, SET, false],
         ['nothing', MISSING, MISSING, false],
     ])('with %s', async (_, key, secret, isOn) => {
-        calls.readKey.mockImplementation(async (_group: string, name: string) =>
-            name === 'postcodeKey' ? key : secret,
+        calls.readKey.mockImplementation(
+            async (_group: string, name: string) =>
+                name === 'postcodeKey' ? key : secret,
         );
         expect(await isAddressSearchOn()).toBe(isOn);
     });

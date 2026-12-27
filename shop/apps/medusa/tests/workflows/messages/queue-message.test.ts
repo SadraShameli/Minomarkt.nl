@@ -1,10 +1,10 @@
-import { samples } from '@minomarkt/emails/samples/index';
 import {
     createStep,
     createWorkflow,
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { samples } from '@minomarkt/emails/samples/index';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,6 +14,7 @@ import {
     type QueueMessageInput,
 } from '~/workflows/messages/queue-message';
 import { openContent } from '~/workflows/messages/saved-content';
+
 import { CHATS, makePretend, type Pretend } from './pretend-scope.ts';
 import {
     KEY,

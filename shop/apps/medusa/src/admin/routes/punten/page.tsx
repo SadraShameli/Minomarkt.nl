@@ -15,13 +15,14 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 
-import { PointsFilter } from '~/workflows/customers/points-filter';
 import { askShop } from '~/admin/components/access/ask-shop';
 import { Fault, Line, PersonBlock } from '~/admin/components/customers/block';
 import { Pages } from '~/admin/components/customers/pages';
 import { PointsTable } from '~/admin/components/customers/points-table';
 import { dayText } from '~/admin/components/customers/texts';
 import { CUSTOMERS_KEY } from '~/admin/lib/customers/api';
+import { PointsFilter } from '~/workflows/customers/points-filter';
+
 import { CorrectPoints } from './parts/correct.tsx';
 
 const PER_PAGE = 20;
@@ -169,9 +170,7 @@ export default function PointsPage() {
             </Tabs>
             {isPending && <Line>{t('loading')}</Line>}
             {isError && <Fault onRetry={() => void refetch()} />}
-            {data?.customers.length === 0 && (
-                <Line>{t('points.nobody')}</Line>
-            )}
+            {data?.customers.length === 0 && <Line>{t('points.nobody')}</Line>}
             {data && data.customers.length > 0 && (
                 <>
                     <div className="overflow-x-auto">

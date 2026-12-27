@@ -33,21 +33,15 @@ import { AccountFrame } from '../frame/account-frame';
 import { accountAddress, AccountSection } from '../frame/sections';
 import { SignOutOnPhone } from '../frame/sign-out';
 
-const [
-    BACK_BEAT,
-    TITLE_BEAT,
-    DATE_BEAT,
-    TEXT_BEAT,
-    MOMENT_BEAT,
-    STEPS_BEAT,
-] = beatsOf([
-    EntranceEffect.Rise,
-    EntranceEffect.Title,
-    EntranceEffect.Rise,
-    EntranceEffect.Rise,
-    EntranceEffect.Card,
-    EntranceEffect.Rise,
-]);
+const [BACK_BEAT, TITLE_BEAT, DATE_BEAT, TEXT_BEAT, MOMENT_BEAT, STEPS_BEAT] =
+    beatsOf([
+        EntranceEffect.Rise,
+        EntranceEffect.Title,
+        EntranceEffect.Rise,
+        EntranceEffect.Rise,
+        EntranceEffect.Card,
+        EntranceEffect.Rise,
+    ]);
 
 const CARD =
     'min-w-0 rounded-[24px] bg-white px-4 pt-[18px] pb-5 has-[>h2:only-child]:hidden desktop:rounded-[32px] desktop:px-8 desktop:pt-7 desktop:pb-8';
@@ -308,7 +302,9 @@ export function OrderPage({ around, order, showsPoints }: OrderPageProps) {
                     <div className="grid min-w-0 gap-[11px] desktop:gap-5 narrow:grid-cols-2 narrow:items-start narrow:*:only:col-span-full">
                         <OrderCard>
                             <OrderAmounts view={order} />
-                            <PointsLines lines={state.extras.filter(isPoints)} />
+                            <PointsLines
+                                lines={state.extras.filter(isPoints)}
+                            />
                             <div className="mt-space-20">
                                 <OrderButtons
                                     access={access}

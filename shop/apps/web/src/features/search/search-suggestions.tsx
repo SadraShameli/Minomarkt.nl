@@ -31,9 +31,9 @@ import { cn } from '~/lib/utils';
 
 import { ClearButton, FieldLook, inputLook, SearchSign } from './field-look';
 import { searchAddress } from './page/search-address';
-import type { ListAtAlgolia } from './server/search-algolia';
 import { followSearchClicks, type SearchClicks } from './search-clicks';
 import { HITS_IN_FIELD, makeSearchClient } from './search-client';
+import type { ListAtAlgolia } from './server/search-algolia';
 import {
     groupSuggestions,
     type Suggestion,
@@ -199,12 +199,10 @@ function SuggestionField({
             showAnswer();
         }
         if (!isPanel && window.matchMedia(PHONE).matches) {
-            input.current
-                ?.closest('[data-slot=search-field]')
-                ?.scrollIntoView({
-                    behavior: hasReducedMotion() ? 'instant' : 'smooth',
-                    block: 'start',
-                });
+            input.current?.closest('[data-slot=search-field]')?.scrollIntoView({
+                behavior: hasReducedMotion() ? 'instant' : 'smooth',
+                block: 'start',
+            });
         }
     }
 
@@ -228,17 +226,16 @@ function SuggestionField({
             look={isPanel ? SuggestionLook.Panel : SuggestionLook.Field}
             onChoose={choose}
             prices={prices}
-            resultsAddress={asked === '' ? null : searchAddress({ word: asked })}
+            resultsAddress={
+                asked === '' ? null : searchAddress({ word: asked })
+            }
             scroller={scroller}
         />
     );
 
     return (
         <div
-            className={cn(
-                'relative max-md:scroll-mt-below-100',
-                className,
-            )}
+            className={cn('relative max-md:scroll-mt-below-100', className)}
             data-slot="search-field"
         >
             <label className="sr-only" htmlFor={id}>
@@ -266,8 +263,7 @@ function SuggestionField({
                 }}
                 open={
                     isPanel ||
-                    (isOpen &&
-                        (groups.length > 0 || hasNothing || isWaiting))
+                    (isOpen && (groups.length > 0 || hasNothing || isWaiting))
                 }
                 openOnInputClick={false}
                 value={null}

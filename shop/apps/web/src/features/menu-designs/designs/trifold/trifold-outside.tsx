@@ -1,13 +1,9 @@
+import { PhotoFrame, ShopLogo } from '~/features/menu-designs/kit/photos';
 import { cn } from '~/lib/utils';
 
-import { PhotoFrame, ShopLogo } from '~/features/menu-designs/kit/photos';
 import { MenuColumn } from './menu-column';
 import { OrderPanel } from './order-panel';
-import {
-    PANEL,
-    type TrifoldSideProps,
-    TrifoldSheet,
-} from './trifold-sheet';
+import { PANEL, TrifoldSheet, type TrifoldSideProps } from './trifold-sheet';
 
 function CoverPanel({
     menu: { business },

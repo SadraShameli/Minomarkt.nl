@@ -19,10 +19,7 @@ import {
 
 const JOB = 'offers';
 
-async function readLastTurn(
-    scope: MedusaContainer,
-    now: Date,
-): Promise<Date> {
+async function readLastTurn(scope: MedusaContainer, now: Date): Promise<Date> {
     const [last] = await scope
         .resolve<SystemService>(SYSTEM_MODULE)
         .listJobRuns(

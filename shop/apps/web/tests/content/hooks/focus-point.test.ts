@@ -5,7 +5,11 @@ import { keepOnlyFocusPoint } from '~/content/hooks/focus-point';
 
 type HookArguments = Parameters<typeof keepOnlyFocusPoint>[0];
 
-const CROP = { crop: { x: 0, y: 0 }, heightInPixels: '20', widthInPixels: '20' };
+const CROP = {
+    crop: { x: 0, y: 0 },
+    heightInPixels: '20',
+    widthInPixels: '20',
+};
 
 function run(query: object, file?: object) {
     const req = { file, query } as unknown as PayloadRequest;

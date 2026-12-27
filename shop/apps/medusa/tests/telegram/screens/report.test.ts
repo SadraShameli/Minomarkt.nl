@@ -13,15 +13,12 @@ import { toMessage } from '~/telegram/screen';
 import { reportScreen } from '~/telegram/screens/report';
 import { readAskedReport } from '~/workflows/reports/asked-report';
 
-vi.mock(
-    '~/workflows/reports/asked-report',
-    async (importOriginal) => ({
-        ...(await importOriginal<
-            typeof import('~/workflows/reports/asked-report')
-        >()),
-        readAskedReport: vi.fn(),
-    }),
-);
+vi.mock('~/workflows/reports/asked-report', async (importOriginal) => ({
+    ...(await importOriginal<
+        typeof import('~/workflows/reports/asked-report')
+    >()),
+    readAskedReport: vi.fn(),
+}));
 vi.mock('~/workflows/messages/shop-details', () => ({
     readShopDetails: async () => ({
         dashboardUrl: 'https://dashboard.example.test/app',
@@ -78,15 +75,18 @@ describe('a report in Telegram', () => {
     it.each([
         [ReportKind.Morning, ochtend, 'morning'],
         [ReportKind.Evening, avond, 'evening'],
-    ])('%s: the job and the command show the same', async (kind, part, report) => {
-        const { text } = await open(part);
-        expect(CHAT_MESSAGES.find(kind).write(view, shop).text).toBe(text);
-        expect(readAskedReport).toHaveBeenCalledWith(
-            context.shop.scope,
-            { report },
-            expect.any(Date),
-        );
-    });
+    ])(
+        '%s: the job and the command show the same',
+        async (kind, part, report) => {
+            const { text } = await open(part);
+            expect(CHAT_MESSAGES.find(kind).write(view, shop).text).toBe(text);
+            expect(readAskedReport).toHaveBeenCalledWith(
+                context.shop.scope,
+                { report },
+                expect.any(Date),
+            );
+        },
+    );
 
     it('names the date on every page', async () => {
         for (const page of [1, 2]) {
@@ -102,9 +102,7 @@ describe('a report in Telegram', () => {
             view,
             shop,
         );
-        expect(buttons[0]).toEqual([
-            { data: '2:s:mr::2', text: 'Volgende ›' },
-        ]);
+        expect(buttons[0]).toEqual([{ data: '2:s:mr::2', text: 'Volgende ›' }]);
     });
 
     it.each([

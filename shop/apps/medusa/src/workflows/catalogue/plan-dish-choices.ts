@@ -3,6 +3,7 @@ import { Modules } from '@medusajs/framework/utils';
 
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
+
 import { refuseField } from './product-fields.ts';
 import type { DishChoicesInput } from './schemas.ts';
 import {

@@ -45,13 +45,10 @@ export function inNewsletterTurn(work: () => Promise<void>): Promise<void> {
     return withLocalRedis(async (redis) => {
         const mine = randomUUID();
         await expect
-            .poll(
-                () => redis.set(TURN, mine, 'NX', 'EX', TURN_SECONDS),
-                {
-                    intervals: [LOOK_AGAIN_MS],
-                    timeout: TURN_SECONDS * 1000,
-                },
-            )
+            .poll(() => redis.set(TURN, mine, 'NX', 'EX', TURN_SECONDS), {
+                intervals: [LOOK_AGAIN_MS],
+                timeout: TURN_SECONDS * 1000,
+            })
             .toBe('OK');
         try {
             await work();

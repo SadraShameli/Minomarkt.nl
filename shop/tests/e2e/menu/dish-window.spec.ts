@@ -13,7 +13,7 @@ const WAIT_MS = 1500;
 const WAYS_TO_CLOSE: Readonly<
     Record<string, (steps: OrderSteps) => Promise<unknown>>
 > = {
-    'Escape': ({ page }) => page.keyboard.press('Escape'),
+    Escape: ({ page }) => page.keyboard.press('Escape'),
     'the back button': ({ page }) => page.goBack(),
     'the cross': ({ close }) => close.click(),
 };
@@ -101,9 +101,7 @@ test('closes when a phone swipes it down', async ({ page, viewport }) => {
     await steps.isGone();
 });
 
-test('a dish without choices goes straight into the cart', async ({
-    page,
-}) => {
+test('a dish without choices goes straight into the cart', async ({ page }) => {
     const steps = new OrderSteps(page);
     await page.goto(dishPage('burger-moestuin'));
     await page
@@ -220,12 +218,10 @@ test.describe('with reduced motion', () => {
         await steps.open(dishPage('pizza-kompas'));
         const moving = await steps.window.evaluate(
             (dialog) =>
-                dialog
-                    .getAnimations({ subtree: true })
-                    .filter(({ effect }) => {
-                        const { duration } = effect?.getTiming() ?? {};
-                        return Number(duration) > 1;
-                    }).length,
+                dialog.getAnimations({ subtree: true }).filter(({ effect }) => {
+                    const { duration } = effect?.getTiming() ?? {};
+                    return Number(duration) > 1;
+                }).length,
         );
         expect(moving).toBe(0);
         await steps.close.click();

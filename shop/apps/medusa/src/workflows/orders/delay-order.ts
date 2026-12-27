@@ -12,6 +12,7 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { MoveKind } from '~/modules/pickup/stored-move';
 import { TimeRule } from '~/modules/pickup/times';
+
 import { DELAY_MINUTES, followMove } from './follow-move.ts';
 import {
     moveBooking,

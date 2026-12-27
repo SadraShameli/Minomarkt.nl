@@ -17,6 +17,7 @@ import {
 import { z } from 'zod';
 
 import { withCatalogueLock } from '~/lib/locks';
+
 import { logAction } from '../access/log-action.ts';
 import { requireSubject } from './dish-variant.ts';
 import { dropVariants } from './drop-variants.ts';
@@ -118,13 +119,10 @@ export const saveDishChoices = createWorkflow(
                     productIds: [data.input.productId],
                 })),
             );
-            const saved = transform(
-                { plan },
-                (data): SavedDishChoices => ({
-                    choiceIds: data.plan.changedChoiceIds,
-                    groupIds: data.plan.changedGroupIds,
-                }),
-            );
+            const saved = transform({ plan }, (data): SavedDishChoices => ({
+                choiceIds: data.plan.changedChoiceIds,
+                groupIds: data.plan.changedGroupIds,
+            }));
             when(
                 'choices-changed',
                 { saved },

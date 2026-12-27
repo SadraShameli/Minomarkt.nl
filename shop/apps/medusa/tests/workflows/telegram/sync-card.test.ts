@@ -14,6 +14,7 @@ import {
     readOrder,
 } from '~/workflows/staff-orders/read/read-order';
 import { syncCards } from '~/workflows/telegram/sync-card';
+
 import {
     at,
     inventChange,
@@ -44,15 +45,12 @@ vi.mock('~/workflows/messages/clear-blocked-chat', () => ({
 vi.mock('~/workflows/messages/report-blocked-chat', () => ({
     reportBlockedChat: () => ({ run: report }),
 }));
-vi.mock(
-    '~/workflows/staff-orders/read/read-order',
-    async (importOriginal) => ({
-        ...(await importOriginal<
-            typeof import('~/workflows/staff-orders/read/read-order')
-        >()),
-        readOrder: vi.fn(),
-    }),
-);
+vi.mock('~/workflows/staff-orders/read/read-order', async (importOriginal) => ({
+    ...(await importOriginal<
+        typeof import('~/workflows/staff-orders/read/read-order')
+    >()),
+    readOrder: vi.fn(),
+}));
 
 interface Card {
     chat_id: string;

@@ -1,7 +1,7 @@
 import { TermKind } from '@minomarkt/shared/values/catalogue';
+import { FlowTag } from '@minomarkt/tests/flows';
 import type { Page } from '@playwright/test';
 
-import { FlowTag } from '@minomarkt/tests/flows';
 import { CheckoutPage } from '../checkout/checkout-page.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
@@ -9,8 +9,8 @@ import {
     type CataloguePage,
     changeWholeShop,
     expect,
-    ownName,
     type OwnGroup,
+    ownName,
     sitePage,
     test,
 } from '../pages/catalogue.ts';
@@ -122,12 +122,12 @@ test('scenario 18: the answer that belongs to an ingredient starts as chosen', a
     await owner.openDish(dish);
     const { form } = await openAnswers(owner, group);
     const answers = form.getByRole('listitem');
-    await expect(
-        answers.filter({ hasText: HERBS }).last(),
-    ).toContainText('Vooraf gekozen');
-    await expect(
-        answers.filter({ hasText: SMOKE }).last(),
-    ).not.toContainText('Vooraf gekozen');
+    await expect(answers.filter({ hasText: HERBS }).last()).toContainText(
+        'Vooraf gekozen',
+    );
+    await expect(answers.filter({ hasText: SMOKE }).last()).not.toContainText(
+        'Vooraf gekozen',
+    );
     const visitor = await onSite(sitePage(dish));
     await visitor.offers(group.title, HERBS, true);
     await expect(visitor.steps.choice(group.title, HERBS)).toBeChecked();

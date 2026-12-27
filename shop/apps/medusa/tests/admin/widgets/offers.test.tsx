@@ -5,6 +5,7 @@ import { expect, it } from 'vitest';
 import OfferCheck from '~/admin/widgets/offer-check';
 import OfferHistory from '~/admin/widgets/offer-history';
 import type { OfferForOwner } from '~/workflows/catalogue/offer-shapes';
+
 import { showWithShop } from '../components/coupons/show.tsx';
 
 const LIST = { id: 'plist_1' } as AdminPriceList;
@@ -106,12 +107,15 @@ it('says that a list is empty', async () => {
     expect(await screen.findByText('offerList.empty')).toBeDefined();
 });
 
-it.each([OfferCheck, OfferHistory])('says that reading failed', async (Widget) => {
-    showWithShop(<Widget data={LIST} />, () =>
-        Response.json({}, { status: 500 }),
-    );
-    expect(await screen.findByText('form.failed')).toBeDefined();
-});
+it.each([OfferCheck, OfferHistory])(
+    'says that reading failed',
+    async (Widget) => {
+        showWithShop(<Widget data={LIST} />, () =>
+            Response.json({}, { status: 500 }),
+        );
+        expect(await screen.findByText('form.failed')).toBeDefined();
+    },
+);
 
 it('shows the newest prices, and all of them when asked', async () => {
     const asked = showWithShop(<OfferHistory data={LIST} />, () => ({
@@ -123,9 +127,7 @@ it('shows the newest prices, and all of them when asked', async () => {
     expect(asked[0]?.address).toBe('/admin/shop/price-history?list=plist_1');
     const lines = within(dish).getAllByRole('listitem');
     expect(lines).toHaveLength(5);
-    expect(lines[0]?.textContent).toBe(
-        'priceHistory.offerpriceHistory.fromTo',
-    );
+    expect(lines[0]?.textContent).toBe('priceHistory.offerpriceHistory.fromTo');
     expect(lines[1]?.textContent).toBe('priceHistory.pricepriceHistory.from');
     fireEvent.click(screen.getByRole('button', { name: 'priceHistory.all' }));
     expect(within(dish).getAllByRole('listitem')).toHaveLength(7);

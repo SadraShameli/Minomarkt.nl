@@ -1,14 +1,11 @@
-import {
-    ProblemCode,
-    ShopProblem,
-} from '@minomarkt/shared/problems';
+import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
 import type { Buyer } from '@minomarkt/shared/shapes/receipt';
 import type { PaperLayout } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
 
-import { PrintBoard } from '~/workflows/printing/read/board-shape';
 import { askShop } from '~/admin/components/access/ask-shop';
 import { printing } from '~/admin/i18n/printing';
+import { PrintBoard } from '~/workflows/printing/read/board-shape';
 
 const PRINTING = '/admin/shop/printing';
 const ORDERS = '/admin/shop/orders';
@@ -97,9 +94,7 @@ function hasText(code: string): code is keyof typeof printing.problems {
     return Object.hasOwn(printing.problems, code);
 }
 
-export function explainPrintProblem(
-    problem: ShopProblem | null,
-): PrintProblem {
+export function explainPrintProblem(problem: ShopProblem | null): PrintProblem {
     if (problem === null) {
         return { key: 'problems.general', values: {} };
     }
@@ -199,9 +194,7 @@ export async function printAgain(
     return asked;
 }
 
-export function forgetShownRequests({
-    jobs,
-}: Pick<PrintBoard, 'jobs'>): void {
+export function forgetShownRequests({ jobs }: Pick<PrintBoard, 'jobs'>): void {
     for (const { orderId, requestId } of jobs) {
         if (waiting.get(orderId) === requestId) {
             waiting.delete(orderId);
@@ -244,8 +237,7 @@ export async function downloadFile(
         };
     }
     const [, name = 'bon'] =
-        FILE_NAME.exec(response.headers.get('content-disposition') ?? '') ??
-        [];
+        FILE_NAME.exec(response.headers.get('content-disposition') ?? '') ?? [];
     const file = URL.createObjectURL(await response.blob());
     const link = document.createElement('a');
     link.download = name;

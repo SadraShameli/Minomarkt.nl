@@ -28,6 +28,7 @@ import { readLastChange } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { type StaffActor, writeRefused } from '~/modules/staff/access/log';
+
 import { logAction } from '../access/log-action.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import {
@@ -132,9 +133,7 @@ async function contentOf(
                 smsValues: { ...sms, unpaid: true },
                 values: {
                     order,
-                    payAddress: order.possible.pay.possible
-                        ? payAddress
-                        : null,
+                    payAddress: order.possible.pay.possible ? payAddress : null,
                 },
             };
         case MessageKind.PaymentLink:
@@ -165,11 +164,7 @@ async function contentOf(
         case MessageKind.ReceiptRefunded:
             return {
                 kind,
-                values: await receiptValues(
-                    scope,
-                    order,
-                    RECEIPT_KINDS[kind],
-                ),
+                values: await receiptValues(scope, order, RECEIPT_KINDS[kind]),
             };
     }
 }
@@ -240,10 +235,7 @@ interface NoteToSave {
 
 const saveCustomerNote = createStep(
     'save-note-to-customer',
-    async (
-        { input: { actor, orderId }, note }: NoteToSave,
-        { container },
-    ) => {
+    async ({ input: { actor, orderId }, note }: NoteToSave, { container }) => {
         if (note === null) {
             return new StepResponse(false, null);
         }

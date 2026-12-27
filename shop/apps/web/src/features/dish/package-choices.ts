@@ -4,8 +4,10 @@ import type { Dish, Package } from '@minomarkt/shared/shapes/catalogue';
 
 export type DishInPackage = Pick<Dish, 'choiceGroups' | 'id'>;
 
-export interface PackageToOrder
-    extends Pick<Package, 'address' | 'available' | 'id' | 'priceCents'> {
+export interface PackageToOrder extends Pick<
+    Package,
+    'address' | 'available' | 'id' | 'priceCents'
+> {
     readonly itemIds: readonly Id[];
     readonly needsChoices: boolean;
 }

@@ -1,16 +1,18 @@
 import 'server-only';
 
+import { dayOf } from '@minomarkt/shared/dates';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
-import { dayOf } from '@minomarkt/shared/dates';
 import { captureException } from '@sentry/nextjs';
 import { unstable_rethrow } from 'next/navigation';
 import { cache } from 'react';
 import * as z from 'zod';
 
 import { SLOTS } from '~/app/(site)/slots';
+import { routeAddress } from '~/components/map/shop-map';
+import { pickupSummary } from '~/components/page/opening-text';
 import { MenuPlace } from '~/content/collections/menus';
 import { LinkKind } from '~/content/fields/link';
 import {
@@ -24,8 +26,6 @@ import {
     readPageLinks,
 } from '~/server/content';
 import { addressOf } from '~/server/content-address';
-import { routeAddress } from '~/components/map/shop-map';
-import { pickupSummary } from '~/components/page/opening-text';
 import { readMenu, readSettings, readStatus } from '~/server/shop';
 
 import { type HeaderMenu, navigationOf } from './navigation';
@@ -175,10 +175,7 @@ function headerMenuOf({
     };
 }
 
-function pagesOf(
-    links: PageLinksView | null,
-    phone: string,
-): PageAddresses {
+function pagesOf(links: PageLinksView | null, phone: string): PageAddresses {
     if (links === null) {
         return USUAL_ADDRESSES;
     }
@@ -195,25 +192,17 @@ function pagesOf(
 }
 
 export const readFrame = cache(async (): Promise<FrameData> => {
-    const [
-        settings,
-        status,
-        menu,
-        menus,
-        sections,
-        pageLinks,
-        choices,
-        logos,
-    ] = await Promise.all([
-        askOrNull(readSettings),
-        askOrNull(readStatus),
-        askOrNull(readMenu),
-        readOrNull(readMenus),
-        readOrNull(async () => (await SLOTS.menuSections?.()) ?? []),
-        readOrNull(readPageLinks),
-        readOrNull(() => readGlobal('footer', FooterChoices)),
-        readOrNull(readLogos),
-    ]);
+    const [settings, status, menu, menus, sections, pageLinks, choices, logos] =
+        await Promise.all([
+            askOrNull(readSettings),
+            askOrNull(readStatus),
+            askOrNull(readMenu),
+            readOrNull(readMenus),
+            readOrNull(async () => (await SLOTS.menuSections?.()) ?? []),
+            readOrNull(readPageLinks),
+            readOrNull(() => readGlobal('footer', FooterChoices)),
+            readOrNull(readLogos),
+        ]);
     const company = settings?.company ?? null;
     const pages = pagesOf(pageLinks, company?.phone ?? '');
     const isOrderingOn = settings?.ordering.enabled ?? true;

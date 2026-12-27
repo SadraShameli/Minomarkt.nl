@@ -2,10 +2,7 @@
 
 import { useMemo, useState, useSyncExternalStore } from 'react';
 
-import type {
-    DesignSettings,
-    DesignValues,
-} from '~/features/menu-designs';
+import type { DesignSettings, DesignValues } from '~/features/menu-designs';
 import type {
     DesignKey,
     DesignScreen,
@@ -44,8 +41,11 @@ export function PrintSheets(props: PrintSheetsProps) {
 }
 
 function Sheets({ asked, designKey, menu, theme, values }: PrintSheetsProps) {
-    const { format, MeasuredScreens, screens: makeScreens } =
-        DESIGNS[designKey];
+    const {
+        format,
+        MeasuredScreens,
+        screens: makeScreens,
+    } = DESIGNS[designKey];
     const source = useMemo(
         () => ({ menu: indexMenu(menu), values }),
         [menu, values],

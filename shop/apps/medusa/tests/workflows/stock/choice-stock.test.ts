@@ -11,17 +11,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readProblem } from '~/lib/problem';
 import {
     freeChoiceStock,
-    giveBackChoiceStock,
     type GiveBackChoiceStock,
-    holdChoiceStock,
+    giveBackChoiceStock,
     type HoldChoiceStock,
+    holdChoiceStock,
     type OrderStock,
     useChoiceStock,
 } from '~/workflows/stock/choice-stock';
-import {
-    mergeChanges,
-    stockAlerts,
-} from '~/workflows/stock/report-stock';
+import { mergeChanges, stockAlerts } from '~/workflows/stock/report-stock';
+
 import {
     CHOICE,
     CHOICE_VARIANT,

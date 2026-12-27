@@ -112,15 +112,13 @@ describe('readTarget', () => {
     it('counts an order with nothing to pay as not paid', () => {
         const free = { totalCents: 0, pointsDiscountCents: 2500 };
         expect(target(free)).toEqual({ earned: 0, pending: 0, spent: 500 });
-        expect(
-            target({ ...free, state: OrderState.NotPickedUp }).spent,
-        ).toBe(0);
+        expect(target({ ...free, state: OrderState.NotPickedUp }).spent).toBe(
+            0,
+        );
     });
 
     it('earns nothing on the deposit', () => {
-        expect(
-            target({ totalCents: 2380, depositCents: 30 }).pending,
-        ).toBe(23);
+        expect(target({ totalCents: 2380, depositCents: 30 }).pending).toBe(23);
     });
 
     it('follows a refund of a part, to a whole point', () => {

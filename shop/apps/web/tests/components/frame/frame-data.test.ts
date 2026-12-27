@@ -149,7 +149,9 @@ describe('readFrame', () => {
             main: [
                 {
                     ...itemTo('/producten/'),
-                    children: [{ atBottom: false, link: pizza.link, photo: null }],
+                    children: [
+                        { atBottom: false, link: pizza.link, photo: null },
+                    ],
                     showPackages: true,
                 },
             ],
@@ -240,9 +242,7 @@ describe('readFrame', () => {
 
     it('shows its own large logo, or else the one of the header', async () => {
         const own = { address: '/rand.webp', alternativeText: '', id: '7' };
-        content.readGlobal.mockResolvedValue(
-            choicesWith({ largeLogo: own }),
-        );
+        content.readGlobal.mockResolvedValue(choicesWith({ largeLogo: own }));
         expect((await readFrame()).footer.largeLogo).toEqual(own);
         vi.resetModules();
         content.readGlobal.mockResolvedValue(choicesWith());

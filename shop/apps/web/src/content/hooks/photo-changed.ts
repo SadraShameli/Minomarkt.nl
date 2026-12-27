@@ -78,10 +78,7 @@ export async function passOnPhoto(
     return true;
 }
 
-export const passOnChange: CollectionAfterChangeHook = async ({
-    doc,
-    req,
-}) =>
+export const passOnChange: CollectionAfterChangeHook = async ({ doc, req }) =>
     doc.waitsForShop === true && (await passOnPhoto(req.payload, doc.id, req))
         ? { ...doc, waitsForShop: false }
         : doc;

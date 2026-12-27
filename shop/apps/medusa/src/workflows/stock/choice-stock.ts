@@ -10,6 +10,7 @@ import { z } from 'zod';
 
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
+
 import { reportStock } from './report-stock.ts';
 import {
     addFreePieces,
@@ -142,21 +143,19 @@ export async function readStockLines(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<StockLine[]> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'order',
-                fields: [
-                    'items.id',
-                    'items.metadata',
-                    'items.product_id',
-                    'items.quantity',
-                ],
-                filters: { id: orderId },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'order',
+            fields: [
+                'items.id',
+                'items.metadata',
+                'items.product_id',
+                'items.quantity',
+            ],
+            filters: { id: orderId },
+        },
+        { throwIfKeyNotFound: true },
+    );
     return OrderLines.parse(data[0]?.items ?? []).flatMap((line) =>
         line.product_id === null
             ? []
@@ -247,9 +246,7 @@ async function saveHold(
     target: ChoiceHold,
 ): Promise<void> {
     const isEmpty =
-        target.held === 0 &&
-        target.used === 0 &&
-        target.givenBack.length === 0;
+        target.held === 0 && target.used === 0 && target.givenBack.length === 0;
     const content = {
         allow_backorder: true,
         metadata: { givenBack: target.givenBack, used: target.used },
@@ -302,9 +299,7 @@ async function restoreHolds(
     scope: MedusaContainer,
     previous: readonly ChoiceHold[],
 ): Promise<void> {
-    const stored = await readHolds(scope, [
-        ...new Set(previous.map(lineIdOf)),
-    ]);
+    const stored = await readHolds(scope, [...new Set(previous.map(lineIdOf))]);
     for (const hold of previous) {
         await saveHold(scope, stored.get(hold.externalId), hold);
     }
@@ -331,9 +326,7 @@ async function putHoldsBack(
     scope: MedusaContainer,
     previous: readonly ChoiceHold[],
 ): Promise<void> {
-    await underStockLock(scope, previous, () =>
-        restoreHolds(scope, previous),
-    );
+    await underStockLock(scope, previous, () => restoreHolds(scope, previous));
 }
 
 async function changeHolds(

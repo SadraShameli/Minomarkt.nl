@@ -16,13 +16,13 @@ import type { Context, MiddlewareFn } from 'grammy';
 
 import { countAttempt } from '../api/limits/count.ts';
 import { throwProblem } from '../lib/problem.ts';
+import { LoggedAction } from '../modules/staff/access/log-details.ts';
 import {
     actorOf,
     logView,
     writeLog,
     writeRefused,
 } from '../modules/staff/access/log.ts';
-import { LoggedAction } from '../modules/staff/access/log-details.ts';
 import { hasRole } from '../modules/staff/access/require-staff.ts';
 import { readTelegramPerson } from '../modules/staff/access/telegram-person.ts';
 import { TelegramRefusal } from '../modules/staff/access/telegram-refusal.ts';
@@ -217,8 +217,7 @@ function workOf(asked: Asked): string | null {
     if (asked.kind === AskedKind.Command) {
         return `/${asked.name}`;
     }
-    const button =
-        asked.kind === AskedKind.Tap ? readButton(asked.data) : null;
+    const button = asked.kind === AskedKind.Tap ? readButton(asked.data) : null;
     return button?.kind === ButtonKind.Action ||
         button?.kind === ButtonKind.Confirm
         ? button.code

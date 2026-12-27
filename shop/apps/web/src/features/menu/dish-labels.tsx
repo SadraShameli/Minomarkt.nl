@@ -233,12 +233,7 @@ export function DishLabels({
     return (
         <ul className={cn('flex flex-wrap gap-2', className)}>
             {labels.map((label) => (
-                <Badge
-                    key={label}
-                    render={<li />}
-                    size="lg"
-                    variant="strong"
-                >
+                <Badge key={label} render={<li />} size="lg" variant="strong">
                     {LABELS[label].icon}
                     {LABELS[label].text}
                 </Badge>

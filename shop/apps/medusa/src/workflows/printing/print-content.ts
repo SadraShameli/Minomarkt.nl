@@ -7,6 +7,7 @@ import { DocumentKind } from '@minomarkt/shared/values/order';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { mayPrint } from '~/modules/printing/job-machine';
+
 import { documentFor } from '../documents/make-document.ts';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
 

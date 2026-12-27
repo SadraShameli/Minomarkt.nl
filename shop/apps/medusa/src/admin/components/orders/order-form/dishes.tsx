@@ -1,11 +1,12 @@
-import { Trash } from '@medusajs/icons';
 import { Combobox } from '@medusajs/dashboard/components';
+import { Trash } from '@medusajs/icons';
 import { IconButton, Input, Text } from '@medusajs/ui';
 import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { OrderMenu } from '~/workflows/staff-orders/shapes';
+
 import { Choices } from './choices.tsx';
 import {
     canBeOrdered,
@@ -118,8 +119,8 @@ function LineContent({
                 <li className="flex flex-col gap-y-2" key={id}>
                     <Text size="small">
                         {pieces}×{' '}
-                        {menu.dishes.find((dish) => dish.id === dishId)
-                            ?.name ?? t('entry.dishGone')}
+                        {menu.dishes.find((dish) => dish.id === dishId)?.name ??
+                            t('entry.dishGone')}
                     </Text>
                     {choicesOf(
                         dishId,
@@ -154,9 +155,7 @@ export function Dishes({
             : menu.packages.find(({ id }) => id === line.packageId)?.name) ??
         t('entry.dishGone');
     const replace = (after: DraftLine) =>
-        onChange(
-            lines.map((line) => (line.key === after.key ? after : line)),
-        );
+        onChange(lines.map((line) => (line.key === after.key ? after : line)));
 
     function add(id: string | undefined): void {
         const dish = menu.dishes.find((one) => one.id === id);

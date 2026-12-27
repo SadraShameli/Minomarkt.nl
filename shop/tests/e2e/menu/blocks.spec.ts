@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
+import { packages } from '@minomarkt/infra/start-data/data/packages';
 import type { Page } from '@playwright/test';
 
-import { packages } from '@minomarkt/infra/start-data/data/packages';
 import { expect, test } from '../content/content-test.ts';
 import type { ContentAdmin } from '../pages/content.ts';
 import {
@@ -73,9 +73,9 @@ test('chosen dishes stand in their order, without the ones that are off', async 
         title: 'Vandaag gekozen',
     });
     await page.goto(address);
-    await expect(
-        block(page).getByRole('heading', { level: 2 }),
-    ).toHaveText('Vandaag gekozen');
+    await expect(block(page).getByRole('heading', { level: 2 })).toHaveText(
+        'Vandaag gekozen',
+    );
     await expect(block(page)).toContainText('Verzonnen tekst onder de kop.');
     await expect(block(page).getByRole('heading', { level: 3 })).toHaveText([
         dishOf('taart-honingraat').name,
@@ -173,9 +173,10 @@ test('the packages page shows the four fields of the owner', async ({
         });
         await lookUntil(`Pakketten ${mark}`);
         await expect(page.getByText(`Verzonnen tekst ${mark}`)).toBeVisible();
-        await expect(
-            page.locator('meta[name="description"]'),
-        ).toHaveAttribute('content', `Verzonnen omschrijving ${mark}`);
+        await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+            'content',
+            `Verzonnen omschrijving ${mark}`,
+        );
         const opening = page.locator('[data-slot=panels] > section').first();
         const duoPhoto = await opening
             .getByRole('img')
@@ -188,9 +189,10 @@ test('the packages page shows the four fields of the owner', async ({
         );
         const own = await opening.getByRole('img').first().getAttribute('src');
         const fileIn = (address: string | null) =>
-            new URL(address ?? '', 'https://site.example.test').searchParams.get(
-                'url',
-            );
+            new URL(
+                address ?? '',
+                'https://site.example.test',
+            ).searchParams.get('url');
         expect(fileIn(duoPhoto)).toBe(fileIn(own));
 
         await save({

@@ -1,16 +1,16 @@
-import { AlertKind } from '@minomarkt/shared/values/message-kinds';
-import type { Page } from '@playwright/test';
-
-import { MenuFault } from '@minomarkt/medusa/src/workflows/google/menu-fault';
-import {
-    type MenuRun,
-    menuRunText,
-    MenuRunState,
-} from '@minomarkt/medusa/src/workflows/google/menu-run';
 import {
     categories,
     type CategoryKey,
 } from '@minomarkt/infra/start-data/data/dishes';
+import { MenuFault } from '@minomarkt/medusa/src/workflows/google/menu-fault';
+import {
+    type MenuRun,
+    MenuRunState,
+    menuRunText,
+} from '@minomarkt/medusa/src/workflows/google/menu-run';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
+import type { Page } from '@playwright/test';
+
 import { dashboard } from '../access/own-staff.ts';
 import { dishOf } from '../menu/shop-data.ts';
 import { ContentAdmin } from '../pages/content.ts';
@@ -81,9 +81,7 @@ async function makeReady(google: GoogleShop): Promise<void> {
     await google.connect();
 }
 
-async function takeMenuPageAway(
-    ownerPage: Page,
-): Promise<() => Promise<void>> {
+async function takeMenuPageAway(ownerPage: Page): Promise<() => Promise<void>> {
     const content = new ContentAdmin(ownerPage);
     await content.signIn();
     const save = async (menu: unknown): Promise<void> => {
@@ -120,9 +118,7 @@ test.describe('the menu on Google', () => {
                 price: { nanos: 630_000_000, units: '4' },
                 spiciness: 'MEDIUM',
             },
-            labels: [
-                { description: spicy.shortText, displayName: spicy.name },
-            ],
+            labels: [{ description: spicy.shortText, displayName: spicy.name }],
         });
         const { attributes } = itemOf(sent, 'limonade-vlierwolk');
         expect(attributes.dietaryRestriction.toSorted()).toEqual([
@@ -173,9 +169,7 @@ test.describe('the menu on Google', () => {
         ] as const) {
             expect(itemsNamed(sent, dishOf(key).name), key).toEqual([]);
         }
-        expect(itemsNamed(sent, dishOf('bak-groentedek').name)).toHaveLength(
-            1,
-        );
+        expect(itemsNamed(sent, dishOf('bak-groentedek').name)).toHaveLength(1);
     });
 
     for (const [name, menus, fault] of [

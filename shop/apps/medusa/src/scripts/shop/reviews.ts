@@ -20,6 +20,7 @@ import {
     sendReviewRequests,
 } from '~/workflows/review-requests/send-review-requests';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
+
 import {
     type CommandAnswer,
     defineCommand,
@@ -60,9 +61,7 @@ async function requireMail(): Promise<void> {
     }
 }
 
-async function withLinkNote(
-    lines: readonly string[],
-): Promise<CommandAnswer> {
+async function withLinkNote(lines: readonly string[]): Promise<CommandAnswer> {
     const { googleUrl } = await readSettings(SettingGroup.Reviews, {
         fresh: true,
     });

@@ -12,6 +12,7 @@ import {
     type OfferForOwner,
     OfferState,
 } from '~/workflows/catalogue/offer-shapes';
+
 import { useOffersOfList } from '../components/catalogue/offer-client.ts';
 
 const COLUMNS = ['dish', 'price', 'offer', 'saving', 'was'] as const;

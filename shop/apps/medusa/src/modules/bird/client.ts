@@ -8,6 +8,7 @@ import {
     throwSendFault,
     type WrittenFault,
 } from '~/lib/sending';
+
 import {
     AcceptedSms,
     BirdProblem,
@@ -101,7 +102,10 @@ function nameOf(status: number, code: string | null): SendFaultName {
     return status >= 500 ? SendFaultName.NoAnswer : SendFaultName.Rejected;
 }
 
-function smsFault({ body, response: { headers, status } }: Answer): WrittenFault {
+function smsFault({
+    body,
+    response: { headers, status },
+}: Answer): WrittenFault {
     const problem = BirdProblem.safeParse(body);
     const wait = headers.get('retry-after') ?? '';
     return faultNamed(

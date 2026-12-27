@@ -13,8 +13,7 @@ export const FieldKind = {
 export type FieldKind = (typeof FieldKind)[keyof typeof FieldKind];
 
 export type DiscountValue =
-    | { readonly amountCents: number }
-    | { readonly percent: number };
+    { readonly amountCents: number } | { readonly percent: number };
 
 export interface FieldValues {
     readonly [FieldKind.Amount]: number;
@@ -78,11 +77,7 @@ export function isStopWord(text: string): boolean {
     return STOP_WORDS.has(text.trim().toLowerCase());
 }
 
-function existingDay(
-    year: number,
-    month: number,
-    day: number,
-): Day | null {
+function existingDay(year: number, month: number, day: number): Day | null {
     const date = new Date(Date.UTC(year, month - 1, day));
     return date.getUTCMonth() === month - 1 && date.getUTCDate() === day
         ? date.toISOString().slice(0, 10)

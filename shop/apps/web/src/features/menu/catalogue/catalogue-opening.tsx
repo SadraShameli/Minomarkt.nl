@@ -1,5 +1,5 @@
-import type { ShopStatus } from '@minomarkt/shared/shapes/pickup';
 import { DeliveryPlace } from '@minomarkt/shared/shapes/measuring';
+import type { ShopStatus } from '@minomarkt/shared/shapes/pickup';
 
 import { type DrawingName, DRAWINGS } from '~/components/drawings';
 import { Icon, IconName } from '~/components/icons';

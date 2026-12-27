@@ -80,9 +80,7 @@ function oneScreen(
             : screens.includes(screen);
     const isWished =
         wished === null || (wished.length === 1 && wished[0] === screen);
-    return isKnown && isWished
-        ? { ...look, address, screens: [screen] }
-        : null;
+    return isKnown && isWished ? { ...look, address, screens: [screen] } : null;
 }
 
 export function findMenuFile(

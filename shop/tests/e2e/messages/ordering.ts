@@ -1,5 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 
+import type { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { momentOf } from '@minomarkt/shared/dates';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { RefundPreview, RefundWhat } from '@minomarkt/shared/shapes/refund';
@@ -11,7 +12,6 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
-import type { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { dashboard } from '../access/own-staff.ts';
 import type { KeptMessage, KeptMessages } from '../fixtures/messages.ts';
 import type { MolliePage } from '../fixtures/mollie.ts';
@@ -95,9 +95,7 @@ async function placeOrder(
         .getByRole('radio', { name: way })
         .check({ force: true });
     await page.getByRole('checkbox', { name: /zelf moet ophalen/ }).check();
-    await page
-        .getByRole('button', { name: /^Bestellen en betalen/ })
-        .click();
+    await page.getByRole('button', { name: /^Bestellen en betalen/ }).click();
 }
 
 async function numberOnPage(page: Page): Promise<string> {

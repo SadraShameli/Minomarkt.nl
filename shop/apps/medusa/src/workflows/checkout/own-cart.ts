@@ -12,9 +12,7 @@ export interface AskedCart {
 }
 
 const Owned = z.object({
-    customer: z
-        .object({ id: z.string(), has_account: z.boolean() })
-        .nullish(),
+    customer: z.object({ id: z.string(), has_account: z.boolean() }).nullish(),
 });
 
 export async function requireOwnCart(

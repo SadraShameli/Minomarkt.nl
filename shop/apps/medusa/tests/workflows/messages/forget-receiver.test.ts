@@ -9,6 +9,7 @@ import { forgetReceiver } from '~/workflows/messages/forget-receiver';
 import type { MessageRow } from '~/workflows/messages/message-row';
 import { peopleIn } from '~/workflows/messages/people-in-content';
 import { sealContent } from '~/workflows/messages/saved-content';
+
 import { makeRow } from './pretend-road.ts';
 import { KEY, pretendEnvironment } from './pretend-settings.ts';
 
@@ -232,9 +233,7 @@ describe('forgetting an address that is not proven', () => {
 
 describe('forgetting by age', () => {
     it('goes on until nothing old is left', async () => {
-        forgetOldMessages
-            .mockResolvedValueOnce(500)
-            .mockResolvedValueOnce(20);
+        forgetOldMessages.mockResolvedValueOnce(500).mockResolvedValueOnce(20);
         const before = new Date('2026-10-11T00:00:00.000Z');
         const { result } = await forgetReceiver(scope).run({
             input: { before },

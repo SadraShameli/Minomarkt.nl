@@ -50,10 +50,7 @@ export function DetailsExample() {
                     </span>
                 ))}
             </Enter>
-            <SplitTitle
-                className="text-48 font-extrabold"
-                render={<h3 />}
-            >
+            <SplitTitle className="text-48 font-extrabold" render={<h3 />}>
                 <CountUp>1.250</CountUp>
                 punten gespaard
             </SplitTitle>
@@ -73,9 +70,7 @@ export function DetailsExample() {
                 <RevealPart movement={RevealMovement.Rise} time={800}>
                     Een lijn die zichzelf tekent
                 </RevealPart>
-                <span
-                    className={`${LINE_DRAWS} block h-px bg-primary-700`}
-                />
+                <span className={`${LINE_DRAWS} block h-px bg-primary-700`} />
             </Reveal>
             <ul className="flex flex-wrap gap-space-24">
                 {REVEALS.map((moving) => (

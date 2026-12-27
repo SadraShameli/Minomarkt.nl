@@ -17,6 +17,7 @@ import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 import { withRedis } from '~/lib/redis';
+
 import { logAction } from '../access/log-action.ts';
 import type { SystemActInput } from './refresh-site.ts';
 
@@ -109,10 +110,7 @@ const markRestartStep = createStep(
         if (id) {
             await withRedis(async (redis) => {
                 const text = await redis.get(RESTART_WANTED);
-                if (
-                    text !== null &&
-                    Mark.parse(JSON.parse(text)).id === id
-                ) {
+                if (text !== null && Mark.parse(JSON.parse(text)).id === id) {
                     await redis.del(RESTART_WANTED);
                 }
             });
@@ -127,10 +125,7 @@ export const restart = createWorkflow(
         logAction(
             transform(
                 { input, marked },
-                ({
-                    input: { actor, channel, key },
-                    marked: { programs },
-                }) => ({
+                ({ input: { actor, channel, key }, marked: { programs } }) => ({
                     action: StaffAction.SystemRestart,
                     channel,
                     details: { programs },

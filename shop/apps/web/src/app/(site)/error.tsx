@@ -27,8 +27,7 @@ function useShopPhone(): ShopPhone | null {
     const [phone, setPhone] = useState<ShopPhone | null>(null);
 
     useEffect(() => {
-        const link =
-            document.querySelector<HTMLAnchorElement>(PHONE_IN_FOOTER);
+        const link = document.querySelector<HTMLAnchorElement>(PHONE_IN_FOOTER);
         const shown = link?.textContent.trim() ?? '';
         if (link && shown !== '') {
             setPhone({ address: link.href, shown });

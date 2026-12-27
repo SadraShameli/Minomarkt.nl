@@ -8,8 +8,8 @@ import {
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import { ReviewState } from '@minomarkt/shared/values/people';
 
-import { Review } from './models/review.ts';
 import { ReviewRequest } from './models/review-request.ts';
+import { Review } from './models/review.ts';
 
 export interface ReviewDecision {
     readonly id: string;

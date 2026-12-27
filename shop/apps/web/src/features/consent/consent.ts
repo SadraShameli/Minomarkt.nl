@@ -12,7 +12,6 @@ import {
 import { connectMeasure } from '~/lib/measure';
 
 import type { AskedKind, Choice, Consent } from './choice';
-
 import {
     CHOICE_COOKIE,
     CHOICE_REVISION,

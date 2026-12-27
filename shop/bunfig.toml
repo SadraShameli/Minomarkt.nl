@@ -40,11 +40,7 @@ typeAware = true
 
 [lint.rules]
 "for-direction" = "error"
-"id-match" = [
-    "error",
-    "^(?!NEXT_PUBLIC_)",
-    { properties = true },
-]
+"id-match" = ["error", "^(?!NEXT_PUBLIC_)", { properties = true }]
 "no-async-promise-executor" = "error"
 "no-case-declarations" = "error"
 "no-compare-neg-zero" = "error"
@@ -180,10 +176,7 @@ typeAware = true
 "@typescript-eslint/no-unsafe-return" = "error"
 "@typescript-eslint/no-unsafe-unary-minus" = "error"
 "@typescript-eslint/no-unused-expressions" = "error"
-"@typescript-eslint/no-unused-vars" = [
-    "error",
-    { argsIgnorePattern = "^_" },
-]
+"@typescript-eslint/no-unused-vars" = ["error", { argsIgnorePattern = "^_" }]
 "@typescript-eslint/no-useless-constructor" = "error"
 "@typescript-eslint/no-useless-default-assignment" = "error"
 "@typescript-eslint/no-wrapper-object-types" = "error"
@@ -293,7 +286,11 @@ typeAware = true
 "unicorn/explicit-timer-delay" = "error"
 "unicorn/filename-case" = [
     "error",
-    { case = "kebabCase", ignore = ["^\\[.+\\]", "\\.d\\.ts$", "^Migration\\d+"] },
+    { case = "kebabCase", ignore = [
+        "^\\[.+\\]",
+        "\\.d\\.ts$",
+        "^Migration\\d+",
+    ] },
 ]
 "unicorn/import-style" = "error"
 "unicorn/max-nested-calls" = "error"
@@ -421,12 +418,7 @@ files = ["apps/web/src/**"]
 [lint.overrides.rules]
 "no-restricted-imports" = [
     "error",
-    { paths = [
-        { name = "payload", importNames = ["getPayload"], message = "Read content through server/content.ts." },
-    ], patterns = [
-        { regex = "^\\.\\.(?:/|$)", message = "Write ~/ for another folder of the site." },
-        { regex = "^(?:@medusajs/|pg$|pg/)", message = "The site never reaches Medusa's code or database. Ask through server/shop.ts." },
-    ] },
+    { paths = [{ name = "payload", importNames = ["getPayload"], message = "Read content through server/content.ts." }], patterns = [{ regex = "^\\.\\.(?:/|$)", message = "Write ~/ for another folder of the site." }, { regex = "^(?:@medusajs/|pg$|pg/)", message = "The site never reaches Medusa's code or database. Ask through server/shop.ts." }] },
 ]
 "no-restricted-properties" = [
     "error",
@@ -497,10 +489,7 @@ files = [
 ]
 
 [[lint.overrides]]
-files = [
-    "apps/web/src/server/session.ts",
-    "apps/web/src/features/consent/**",
-]
+files = ["apps/web/src/server/session.ts", "apps/web/src/features/consent/**"]
 
 [lint.overrides.rules]
 "no-restricted-syntax" = [

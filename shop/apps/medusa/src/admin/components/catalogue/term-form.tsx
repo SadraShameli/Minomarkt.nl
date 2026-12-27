@@ -18,6 +18,7 @@ import { Link } from 'react-router-dom';
 import { z } from 'zod';
 
 import type { TermForOwner } from '~/workflows/catalogue/read/read-terms';
+
 import {
     CATALOGUE_KEY,
     readFromShop,
@@ -55,11 +56,7 @@ function readTerm(id: string): Promise<TermForOwner> {
     return readFromShop(termAddress(id), Term);
 }
 
-function wantedOf({
-    address,
-    description,
-    name,
-}: TermForOwner) {
+function wantedOf({ address, description, name }: TermForOwner) {
     return { address, description, name };
 }
 
@@ -105,7 +102,11 @@ function NewTerm({
     );
 }
 
-function TermUse({ term: { choices, dishes } }: { readonly term: TermForOwner }) {
+function TermUse({
+    term: { choices, dishes },
+}: {
+    readonly term: TermForOwner;
+}) {
     const { t } = useTranslation('catalogue');
 
     return (

@@ -4,14 +4,7 @@ import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
 import { momentOf } from '@minomarkt/shared/dates';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { addHours, addMinutes, subHours, subMinutes } from 'date-fns';
-import {
-    afterEach,
-    beforeEach,
-    describe,
-    expect,
-    it,
-    vi,
-} from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import { PEOPLE_MODULE } from '~/modules/people/index';
@@ -149,26 +142,20 @@ describe('the reminder', () => {
     it.each([
         ['spring', '2027-03-28', '05:30', '2027-03-27T23:30:00.000Z'],
         ['autumn', '2027-10-31', '05:30', '2027-10-31T00:30:00.000Z'],
-    ])(
-        'counts real hours in %s',
-        async (_season, day, time, moment) => {
-            startsAt = momentOf(day, time);
-            placedAt = subHours(startsAt, 24);
-            const due = new Date(moment);
-            expect(await turnAt(subMinutes(due, 1))).toBe(0);
-            expect(await turnAt(due)).toBe(1);
-        },
-    );
+    ])('counts real hours in %s', async (_season, day, time, moment) => {
+        startsAt = momentOf(day, time);
+        placedAt = subHours(startsAt, 24);
+        const due = new Date(moment);
+        expect(await turnAt(subMinutes(due, 1))).toBe(0);
+        expect(await turnAt(due)).toBe(1);
+    });
 
     it('goes out again after a move to more than 4 hours away', async () => {
         await turnAt(subHours(START, 4));
         moveTo('log_far', addHours(START, 24));
         expect(await turnAt(subHours(START, 3))).toBe(0);
         expect(await turnAt(addHours(START, 20))).toBe(1);
-        expect(keys).toEqual([
-            FIRST,
-            'order:order_1:order_reminder:log_far',
-        ]);
+        expect(keys).toEqual([FIRST, 'order:order_1:order_reminder:log_far']);
     });
 
     it('is not repeated after a move nearby or a delay', async () => {

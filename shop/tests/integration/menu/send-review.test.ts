@@ -3,6 +3,20 @@ import {
     Modules,
     ProductStatus,
 } from '@medusajs/framework/utils';
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
+import type { DishService } from '@minomarkt/medusa/src/modules/dish/service';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
+import { REVIEWS_MODULE } from '@minomarkt/medusa/src/modules/reviews/index';
+import type { ReviewsService } from '@minomarkt/medusa/src/modules/reviews/service';
+import {
+    type Reviewer,
+    sendReview,
+} from '@minomarkt/medusa/src/workflows/menu/send-review';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
@@ -21,20 +35,6 @@ import {
     vi,
 } from 'vitest';
 
-import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
-import { readProblem } from '@minomarkt/medusa/src/lib/problem';
-import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
-import type { DishService } from '@minomarkt/medusa/src/modules/dish/service';
-import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
-import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
-import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
-import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
-import { REVIEWS_MODULE } from '@minomarkt/medusa/src/modules/reviews/index';
-import type { ReviewsService } from '@minomarkt/medusa/src/modules/reviews/service';
-import {
-    type Reviewer,
-    sendReview,
-} from '@minomarkt/medusa/src/workflows/menu/send-review';
 import { type StartedShop, startShop } from '../start.ts';
 
 const GUEST: Reviewer = {
@@ -100,18 +100,16 @@ async function makeOrder({
             unit_price: 10,
         })),
     });
-    await shop.scope
-        .resolve<OrdersService>(ORDERS_MODULE)
-        .createOrderRecords({
-            access_key: key,
-            channel: Channel.Site,
-            order_id: order.id,
-            picked_up_at: state === OrderState.PickedUp ? new Date() : null,
-            placed_at: new Date(),
-            state,
-            visible_number: number,
-            way_to_pay: WayToPay.Cash,
-        });
+    await shop.scope.resolve<OrdersService>(ORDERS_MODULE).createOrderRecords({
+        access_key: key,
+        channel: Channel.Site,
+        order_id: order.id,
+        picked_up_at: state === OrderState.PickedUp ? new Date() : null,
+        placed_at: new Date(),
+        state,
+        visible_number: number,
+        way_to_pay: WayToPay.Cash,
+    });
     return { key, lineIds: (order.items ?? []).map(({ id }) => id) };
 }
 
@@ -288,9 +286,7 @@ describe('send-review', () => {
                 title: 'Verzonnen keuze',
             });
         dishId = product.id;
-        const error: unknown = await send().catch(
-            (thrown: unknown) => thrown,
-        );
+        const error: unknown = await send().catch((thrown: unknown) => thrown);
         expect(readProblem(error)?.code).toBe(ProblemCode.NotFound);
         expect(await reviewsOf(dishId)).toEqual([]);
     });

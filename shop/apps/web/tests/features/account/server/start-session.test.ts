@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { enterSession, startSession } from '~/features/account/server/start-session';
+import {
+    enterSession,
+    startSession,
+} from '~/features/account/server/start-session';
 
 const { joinCart, store, writeSession } = vi.hoisted(() => ({
     joinCart: vi.fn(),

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { throwProblem } from '~/lib/problem';
 import print from '~/scripts/shop/print';
+
 import { contextWith, onlyLook } from './person.ts';
 
 const { findRecord, printAgain, readPrinting } = vi.hoisted(() => ({

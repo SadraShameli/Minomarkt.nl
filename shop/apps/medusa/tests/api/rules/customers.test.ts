@@ -71,11 +71,7 @@ describe('the addresses of customers', () => {
 });
 
 function hiddenFor(zone: string, role: Role): string[] {
-    const { default_configuration: stored } = layoutFor(
-        LAYOUTS,
-        zone,
-        role,
-    );
+    const { default_configuration: stored } = layoutFor(LAYOUTS, zone, role);
     return Object.entries(stored?.configuration.widgets ?? {})
         .filter(([, { hidden }]) => hidden)
         .map(([id]) => id);

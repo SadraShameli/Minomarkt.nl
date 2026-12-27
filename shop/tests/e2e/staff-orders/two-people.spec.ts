@@ -1,7 +1,7 @@
-import { OrderState } from '@minomarkt/shared/values/order';
-
 import { RefundAnswer } from '@minomarkt/infra/local/mollie/store';
+import { OrderState } from '@minomarkt/shared/values/order';
 import { FlowTag } from '@minomarkt/tests/flows';
+
 import {
     agree,
     expect,
@@ -162,17 +162,15 @@ test('scenario 30: five orders are cancelled, and one refund is refused', async 
     );
     await expect(question(staffPage)).toContainText('In totaal');
     await agree(staffPage, 'Annuleren…');
-    await expect(
-        staffPage.getByText('4 bestellingen bijgewerkt.'),
-    ).toBeVisible({ timeout: 60_000 });
+    await expect(staffPage.getByText('4 bestellingen bijgewerkt.')).toBeVisible(
+        { timeout: 60_000 },
+    );
     await expect(
         staffPage
             .getByRole('listitem')
             .filter({ hasText: `#${number}: Annuleren loopt.` }),
     ).toBeVisible();
-    expect((await desk.read(refused)).state).toBe(
-        OrderState.CancelRequested,
-    );
+    expect((await desk.read(refused)).state).toBe(OrderState.CancelRequested);
     for (const order of others) {
         expect((await desk.read(order)).state).toBe(OrderState.Cancelled);
     }

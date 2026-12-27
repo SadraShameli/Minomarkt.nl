@@ -2,11 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { findRule, makeFinder } from '~/api/rules/index';
 import { Access, Method } from '~/api/rules/types';
-import type {
-    Address,
-    ClosedAddress,
-    Rule,
-} from '~/api/rules/types';
+import type { Address, ClosedAddress, Rule } from '~/api/rules/types';
 
 function open(method: Method, address: Address): Rule {
     return { address, method, role: Access.Owner };
@@ -22,10 +18,7 @@ const closed: readonly ClosedAddress[] = [
     { address: '/admin/products/:product_id', methods: [Method.Post] },
 ];
 
-const find = makeFinder([
-    { closed, rules: [user, all] },
-    { rules: [one, me] },
-]);
+const find = makeFinder([{ closed, rules: [user, all] }, { rules: [one, me] }]);
 
 describe('makeFinder', () => {
     it.each([
@@ -59,9 +52,9 @@ describe('makeFinder', () => {
 
     it('stops when two rules open one address', () => {
         const again = open(Method.Post, '/admin/products/:product');
-        expect(() => makeFinder([{ rules: [one] }, { rules: [again] }])).toThrow(
-            'Two rules open POST /admin/products/:product',
-        );
+        expect(() =>
+            makeFinder([{ rules: [one] }, { rules: [again] }]),
+        ).toThrow('Two rules open POST /admin/products/:product');
     });
 
     it('lets two methods share an address', () => {

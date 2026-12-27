@@ -103,7 +103,9 @@ export async function readLeftOpen(
     const rows = await serviceOf(scope).listTelegramUpdates(
         {
             handled_at: null,
-            received_at: { $lte: subMinutes(new Date(), MINUTES_FOR_THE_EVENT) },
+            received_at: {
+                $lte: subMinutes(new Date(), MINUTES_FOR_THE_EVENT),
+            },
         },
         {
             order: { received_at: 'ASC' },

@@ -55,8 +55,7 @@ const server = Bun.serve({
         '/image': {
             POST: withKey((request) =>
                 answerFile(request, {
-                    make: (wanted, signal) =>
-                        browser.makeImage(wanted, signal),
+                    make: (wanted, signal) => browser.makeImage(wanted, signal),
                     read: readImageRequest,
                     type: 'image/png',
                 }),

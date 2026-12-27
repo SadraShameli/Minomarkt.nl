@@ -4,10 +4,7 @@ import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import { SignupState } from '@minomarkt/shared/values/requests';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    BrevoResult,
-    ContactStanding,
-} from '~/lib/brevo/answers';
+import { BrevoResult, ContactStanding } from '~/lib/brevo/answers';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import { attemptSignup } from '~/workflows/newsletter/send-signup';
 import { started } from '~/workflows/newsletter/states';
@@ -155,9 +152,9 @@ describe('sending a signup', () => {
         confirmed = ['gast-1@example.test', 'gast-2@example.test'];
         await attemptSignup(scope, add(1));
         expect(brevo.addToList).not.toHaveBeenCalled();
-        expect(
-            await attemptSignup(scope, add(2, { request_id: null })),
-        ).toBe(SignupState.Accepted);
+        expect(await attemptSignup(scope, add(2, { request_id: null }))).toBe(
+            SignupState.Accepted,
+        );
         expect(brevo.addToList).toHaveBeenCalledOnce();
     });
 
@@ -167,9 +164,9 @@ describe('sending a signup', () => {
             ok: true,
             value: ContactStanding.Unsubscribed,
         });
-        expect(
-            await attemptSignup(scope, add(1, { request_id: null })),
-        ).toBe(SignupState.Confirming);
+        expect(await attemptSignup(scope, add(1, { request_id: null }))).toBe(
+            SignupState.Confirming,
+        );
     });
 
     it.each([
@@ -201,9 +198,7 @@ describe('sending a signup', () => {
     it('sends an address no fourth mail on one day', async () => {
         for (let turn = 0; turn < 4; turn += 1) {
             const id = add(turn, { contact: 'gast@example.test' });
-            expect(await attemptSignup(scope, id)).toBe(
-                SignupState.Confirming,
-            );
+            expect(await attemptSignup(scope, id)).toBe(SignupState.Confirming);
         }
         expect(brevo.invite).toHaveBeenCalledTimes(3);
     });
@@ -272,8 +267,6 @@ describe('sending a signup', () => {
 
     it('stops when the request left the inbox', async () => {
         isInInbox = false;
-        expect(await attemptSignup(scope, add(1))).toBe(
-            SignupState.Cancelled,
-        );
+        expect(await attemptSignup(scope, add(1))).toBe(SignupState.Cancelled);
     });
 });

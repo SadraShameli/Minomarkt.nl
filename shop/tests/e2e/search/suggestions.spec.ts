@@ -41,9 +41,9 @@ test('there are never more than eight results', async ({ page }) => {
     await expect(field.spoken).toHaveText(`${MOST_RESULTS} resultaten`);
 });
 
-test('the arrows and Enter open a result, with keys only', async ({
-    page,
-}, { project }) => {
+test('the arrows and Enter open a result, with keys only', async ({ page }, {
+    project,
+}) => {
     test.skip(project.name !== ONE_PROJECT, 'Keys are tried once.');
     const field = new SearchField(page);
     await page.goto('/contact/');
@@ -112,9 +112,7 @@ test('all results open the search page with the word', async ({ page }) => {
     const field = new SearchField(page);
     await field.openInHeader();
     await field.input.pressSequentially('pizza');
-    await page
-        .getByRole('link', { name: 'Alle resultaten bekijken' })
-        .click();
+    await page.getByRole('link', { name: 'Alle resultaten bekijken' }).click();
     await expect(page).toHaveURL(/\/\?s=pizza$/);
 });
 

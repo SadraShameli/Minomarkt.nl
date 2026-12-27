@@ -1,3 +1,4 @@
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -11,8 +12,6 @@ import {
     readToldCoupons,
     readVisit,
 } from '~/features/cart/server/cart-cookie';
-
-import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 
 const { store } = vi.hoisted(() => ({
     store: { get: vi.fn(), set: vi.fn() },

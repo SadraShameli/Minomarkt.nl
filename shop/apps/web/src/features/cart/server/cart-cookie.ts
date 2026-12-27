@@ -83,9 +83,7 @@ export async function forgetVisit(): Promise<void> {
     store.set({ ...VISIT, maxAge: 0, value: '' });
 }
 
-export async function keepToldCoupons(
-    codes: readonly string[],
-): Promise<void> {
+export async function keepToldCoupons(codes: readonly string[]): Promise<void> {
     const store = await cookies();
     store.set({
         ...TOLD,

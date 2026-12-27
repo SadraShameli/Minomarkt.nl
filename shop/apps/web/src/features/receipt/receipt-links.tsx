@@ -23,7 +23,9 @@ function linksOf(receipts: OrderView['receipts']): ShownLink[] {
     const newestOf = (kind: DocumentKind) =>
         receipts
             .filter((receipt) => receipt.kind === kind)
-            .toSorted((one, other) => other.madeOn.localeCompare(one.madeOn))[0];
+            .toSorted((one, other) =>
+                other.madeOn.localeCompare(one.madeOn),
+            )[0];
     const invoice = newestOf(DocumentKind.Invoice);
     const refunds = receipts.filter(
         ({ kind }) => kind === DocumentKind.RefundReceipt,

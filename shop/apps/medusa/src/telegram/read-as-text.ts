@@ -15,8 +15,8 @@ import {
 } from './commands/index.ts';
 import type { ShopContext } from './context.ts';
 import { type Form, questionSections } from './forms/base.ts';
-import type { Screen } from './screen.ts';
 import { toText } from './screen-text.ts';
+import type { Screen } from './screen.ts';
 
 const NOBODY = 'server';
 const NO_TOKEN = '0:nothing-goes-out';

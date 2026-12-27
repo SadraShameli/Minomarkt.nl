@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { keepMessage } from '~/lib/kept-message';
 import { readSendFault } from '~/lib/sending';
-import { TelegramChatService } from '~/modules/telegram-chat/service';
 import { readKey } from '~/modules/system/settings/read';
+import { TelegramChatService } from '~/modules/telegram-chat/service';
 
 const { answer, clear, place, report } = vi.hoisted(() => ({
     place: {} as { TELEGRAM_API_ROOT?: string },
@@ -293,7 +293,9 @@ describe('the modes', () => {
         answer.mockResolvedValue(sent());
         expect(await service.send(ALERT)).toEqual({ id: '55' });
         expect(keepMessage).toHaveBeenCalledOnce();
-        expect(answer.mock.calls[0]?.[0]).toMatch(/^http:\/\/127\.0\.0\.1:5001\//);
+        expect(answer.mock.calls[0]?.[0]).toMatch(
+            /^http:\/\/127\.0\.0\.1:5001\//,
+        );
         delete place.TELEGRAM_API_ROOT;
     });
 

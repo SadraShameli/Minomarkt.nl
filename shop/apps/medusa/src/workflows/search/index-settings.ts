@@ -1,6 +1,7 @@
 import type { IndexSettings, SynonymHit } from 'algoliasearch';
 
 import type { AlgoliaOptions } from '~/modules/algolia/put-settings';
+
 import { COMPOUNDS } from './compounds.ts';
 import { SYNONYMS } from './synonyms.ts';
 
@@ -68,9 +69,7 @@ function synonymHits(): SynonymHit[] {
         return isOneWord(term) && corrections.length > 0
             ? [
                   {
-                      objectID: [term, ...found]
-                          .join('-')
-                          .replaceAll(' ', '-'),
+                      objectID: [term, ...found].join('-').replaceAll(' ', '-'),
                       type: 'altCorrection1' as const,
                       word: term,
                       corrections,

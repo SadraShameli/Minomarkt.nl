@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { PlaceKind } from '~/features/menu/catalogue/selection';
-import {
-    findPlace,
-    placeTexts,
-} from '~/features/menu/catalogue/term-texts';
+import { findPlace, placeTexts } from '~/features/menu/catalogue/term-texts';
 
 import { BOOK, MENU } from './examples';
 
@@ -52,11 +49,14 @@ describe('the texts of a place', () => {
             'Drinken bestellen',
             /ons assortiment drinken.*Proefstad/,
         ],
-    ])('has the standard ones for %s %s', (kind, address, title, heading, text) => {
-        const texts = textsFor(kind, address);
-        expect(texts).toMatchObject({ heading, title });
-        expect(texts?.text).toMatch(text);
-    });
+    ])(
+        'has the standard ones for %s %s',
+        (kind, address, title, heading, text) => {
+            const texts = textsFor(kind, address);
+            expect(texts).toMatchObject({ heading, title });
+            expect(texts?.text).toMatch(text);
+        },
+    );
 
     it('uses what the owner wrote', () => {
         const menu = {

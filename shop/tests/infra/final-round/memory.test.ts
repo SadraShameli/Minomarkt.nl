@@ -1,5 +1,3 @@
-import { describe, expect, it } from 'vitest';
-
 import {
     bytesOf,
     GIBIBYTE,
@@ -10,6 +8,7 @@ import {
     roomIn,
     treeOf,
 } from '@minomarkt/infra/final-round/memory';
+import { describe, expect, it } from 'vitest';
 
 const PC = 'MemTotal:       33554432 kB\nMemAvailable:   25165824 kB\n';
 

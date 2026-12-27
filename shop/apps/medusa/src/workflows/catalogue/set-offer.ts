@@ -30,6 +30,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 
 import { withCatalogueLock } from '~/lib/locks';
+
 import { logAction } from '../access/log-action.ts';
 import {
     type OfferList,
@@ -101,7 +102,14 @@ function wholeCents(amount: number): Cents | null {
 
 export function withListChange(
     before: OfferList,
-    { ends_at, rules, starts_at, status, title, type }: AdminUpdatePriceListType,
+    {
+        ends_at,
+        rules,
+        starts_at,
+        status,
+        title,
+        type,
+    }: AdminUpdatePriceListType,
 ): OfferList {
     return {
         endsAt: ends_at === undefined ? before.endsAt : toMoment(ends_at),
@@ -224,12 +232,7 @@ const planOffer = createStep(
             ),
         ];
         if (isAboutPrice(input)) {
-            await requireOffer(
-                container,
-                after.list,
-                after.prices,
-                new Date(),
-            );
+            await requireOffer(container, after.list, after.prices, new Date());
         }
         const dishes = await readDishesOfVariants(container, variantIds);
         return new StepResponse({
@@ -274,9 +277,7 @@ export const setOffer = createWorkflow('set-offer', (input: SetOfferInput) =>
         ).then(() => {
             updatePriceListsWorkflow.runAsStep({
                 input: transform({ input, listId }, (data) => ({
-                    price_lists_data: [
-                        { ...data.input.list, id: data.listId },
-                    ],
+                    price_lists_data: [{ ...data.input.list, id: data.listId }],
                 })),
             });
         });
@@ -285,9 +286,7 @@ export const setOffer = createWorkflow('set-offer', (input: SetOfferInput) =>
             { input, plan },
             (data) =>
                 data.input.listId !== null &&
-                Object.values(data.plan.prices).some(
-                    (rows) => rows.length > 0,
-                ),
+                Object.values(data.plan.prices).some((rows) => rows.length > 0),
         ).then(() =>
             batchPriceListPricesWorkflow.runAsStep({
                 input: transform({ listId, plan }, (data) => ({
@@ -322,18 +321,15 @@ export const setOffer = createWorkflow('set-offer', (input: SetOfferInput) =>
             })),
         );
         return new WorkflowResponse(
-            transform(
-                { listId, written },
-                (data): OfferWritten => ({
-                    createdPriceIds: (data.written?.created ?? []).map(
-                        ({ id }) => id,
-                    ),
-                    listId: data.listId,
-                    updatedPriceIds: (data.written?.updated ?? []).map(
-                        ({ id }) => id,
-                    ),
-                }),
-            ),
+            transform({ listId, written }, (data): OfferWritten => ({
+                createdPriceIds: (data.written?.created ?? []).map(
+                    ({ id }) => id,
+                ),
+                listId: data.listId,
+                updatedPriceIds: (data.written?.updated ?? []).map(
+                    ({ id }) => id,
+                ),
+            })),
         );
     }),
 );

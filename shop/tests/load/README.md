@@ -17,11 +17,11 @@ export default forEachPerson((shop, person) => {
 
 ## What the base does
 
-| Part | Does |
-| --- | --- |
-| `forEachPerson(steps)` | 50 people start at the same moment. Each one has an own address, because the shop counts attempts per visitor |
-| `shop.read`, `shop.send` | Ask an address under `/store/shop` with the keys of the site. The first text is the name in the result. `expected` lists the answers that are right: a refusal, such as the last place that is gone, is an answer too, so name its number |
-| `optionsFor({ people, rounds, longest, thresholds })` | Other numbers, and own limits such as `{ http_req_duration: ['p(95)<320'] }` |
+| Part                                                  | Does                                                                                                                                                                                                                                      |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `forEachPerson(steps)`                                | 50 people start at the same moment. Each one has an own address, because the shop counts attempts per visitor                                                                                                                             |
+| `shop.read`, `shop.send`                              | Ask an address under `/store/shop` with the keys of the site. The first text is the name in the result. `expected` lists the answers that are right: a refusal, such as the last place that is gone, is an answer too, so name its number |
+| `optionsFor({ people, rounds, longest, thresholds })` | Other numbers, and own limits such as `{ http_req_duration: ['p(95)<320'] }`                                                                                                                                                              |
 
 ## When a run is red
 

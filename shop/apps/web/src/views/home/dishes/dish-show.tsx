@@ -19,8 +19,8 @@ import { hasReducedMotion } from '~/components/motion/reduced';
 import type { MotionStyle } from '~/components/motion/timing';
 import { StepButtons } from '~/components/page/step-buttons';
 import { cn } from '~/lib/utils';
-
 import { followFinger, isSwiped } from '~/views/parts/swipe';
+
 import type { DishGroup, HomeDish } from '../dish-groups';
 import { type CategoryChoice, DishCategories } from './dish-categories';
 import { DishDots } from './dish-dots';
@@ -49,8 +49,10 @@ interface Slide {
     readonly id: string;
 }
 
-interface DishShowProps
-    extends Omit<ComponentProps<'section'>, 'children' | 'title'> {
+interface DishShowProps extends Omit<
+    ComponentProps<'section'>,
+    'children' | 'title'
+> {
     readonly depositMode: DepositMode;
     readonly groups: readonly [DishGroup, ...DishGroup[]];
     readonly title: string;
@@ -249,10 +251,7 @@ export function DishShow({
             event.preventDefault();
             const before = Math.abs(pushed);
             pushed += deltaX;
-            if (
-                before < TRACKPAD_REACH &&
-                Math.abs(pushed) >= TRACKPAD_REACH
-            ) {
+            if (before < TRACKPAD_REACH && Math.abs(pushed) >= TRACKPAD_REACH) {
                 stepAcross(Math.sign(pushed));
             }
             window.clearTimeout(quiet);

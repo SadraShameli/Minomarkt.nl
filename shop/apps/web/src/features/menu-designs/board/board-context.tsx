@@ -16,11 +16,7 @@ import {
 import { MessageType, showMessage } from '~/components/messages';
 
 import type { DesignSettings } from '../design-fields';
-import type {
-    Design,
-    DesignScreen,
-    DesignSource,
-} from '../designs/design';
+import type { Design, DesignScreen, DesignSource } from '../designs/design';
 import { DESIGNS } from '../designs/registry';
 import type { FileType } from '../format/file-type';
 import type { ScreenTheme } from '../format/screen-format';
@@ -197,11 +193,7 @@ export function BoardProvider({
     const [query, setQuery] = useQueryStates(BOARD_PARSERS);
     const [viewed, setViewed] = useState<ViewedScreens | null>(null);
     const download = useSyncExternalStore(job.subscribe, job.read, job.read);
-    const theme = chosenValue(
-        query.theme,
-        useMemory(MemoryName.Theme),
-        THEME,
-    );
+    const theme = chosenValue(query.theme, useMemory(MemoryName.Theme), THEME);
     const printKinds = chosenValue(
         query.print,
         useMemory(MemoryName.Print),
@@ -245,10 +237,7 @@ export function BoardProvider({
             selection: withScreens(past.selection, ids),
         }));
     };
-    const offerBack = (
-        screens: readonly BoardScreen[],
-        text: string,
-    ): void => {
+    const offerBack = (screens: readonly BoardScreen[], text: string): void => {
         const ids = screens.map(({ id }) => id);
         showMessage({
             kind: MessageType.Success,

@@ -17,6 +17,7 @@ import {
     type ListChange,
     SearchList,
 } from '~/workflows/search/fill-list';
+
 import { makeDish } from '../menu/examples.ts';
 import { makeCategory, makeMenu, makePackage } from './examples.ts';
 
@@ -29,13 +30,10 @@ vi.mock('~/workflows/menu/read-catalogue', () => ({
     readCatalogue,
 }));
 
-vi.mock(
-    '~/workflows/search/page-documents',
-    async (importOriginal) => ({
-        ...(await importOriginal<object>()),
-        readPageDocuments,
-    }),
-);
+vi.mock('~/workflows/search/page-documents', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    readPageDocuments,
+}));
 
 const SINCE = { since: new Date('2027-01-09T12:00:00.000Z') };
 const search = vi.fn();
@@ -102,9 +100,7 @@ async function fill(
 
 function sentIds(changes: readonly ListChange[]): string[] {
     return changes.flatMap((change) =>
-        change.action === 'upsert'
-            ? change.documents.map(({ id }) => id)
-            : [],
+        change.action === 'upsert' ? change.documents.map(({ id }) => id) : [],
     );
 }
 
@@ -158,9 +154,12 @@ describe('following a change', () => {
 
 describe('a full rebuild', () => {
     it('gives everything, sorted by id', async () => {
-        await expect(
-            fill(SearchList.Site).then(sentIds),
-        ).resolves.toEqual(['dish_a', 'dish_b', 'pack_c', 'page:1']);
+        await expect(fill(SearchList.Site).then(sentIds)).resolves.toEqual([
+            'dish_a',
+            'dish_b',
+            'pack_c',
+            'page:1',
+        ]);
     });
 
     it('gives the list "dishes" no pages', async () => {
@@ -201,9 +200,11 @@ describe('a full rebuild', () => {
 
     it('starts with the dishes when the site is not up yet', async () => {
         readPageDocuments.mockRejectedValue(new Error('No answer'));
-        await expect(
-            fill(SearchList.Site).then(sentIds),
-        ).resolves.toEqual(['dish_a', 'dish_b', 'pack_c']);
+        await expect(fill(SearchList.Site).then(sentIds)).resolves.toEqual([
+            'dish_a',
+            'dish_b',
+            'pack_c',
+        ]);
         expect(error).toHaveBeenCalledTimes(1);
     });
 
@@ -283,9 +284,9 @@ describe('a partial rebuild', () => {
 
     it('stops when the list cannot be read whole', async () => {
         hold([], 1001);
-        await expect(
-            fill(SearchList.Site, { catchup: SINCE }),
-        ).rejects.toThrow('more than can be compared');
+        await expect(fill(SearchList.Site, { catchup: SINCE })).rejects.toThrow(
+            'more than can be compared',
+        );
     });
 });
 

@@ -1,7 +1,4 @@
-import type {
-    MedusaContainer,
-    SearchOptions,
-} from '@medusajs/framework/types';
+import type { MedusaContainer, SearchOptions } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import {
     FoundKind,

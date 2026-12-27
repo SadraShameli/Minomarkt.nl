@@ -5,6 +5,7 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 
 import { describeError } from '~/lib/describe-error';
 import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
+
 import { removeLooseAddresses } from './addresses.ts';
 import { removeOldCarts } from './carts.ts';
 import {
@@ -110,8 +111,8 @@ export async function cleanUp(
             counts[name] = await cleanUpKind(scope);
         } catch (fault) {
             faults.push(fault);
-            await reportFailure(scope, name, fault).catch(
-                (cause: unknown) => faults.push(cause),
+            await reportFailure(scope, name, fault).catch((cause: unknown) =>
+                faults.push(cause),
             );
         }
     }

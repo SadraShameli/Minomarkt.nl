@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
 import { claimSchema } from '~/printing/contracts.ts';
+
 import { inventOrder, inventReceipt, PAPER, SOUP } from '../samples.ts';
 
 const COLUMNS = 48;
@@ -69,8 +70,8 @@ describe('the data for the connector', () => {
                 }),
             ),
         );
-        expect(Math.max(...lines.map(({ length }) => length))).toBeLessThanOrEqual(
-            COLUMNS,
-        );
+        expect(
+            Math.max(...lines.map(({ length }) => length)),
+        ).toBeLessThanOrEqual(COLUMNS);
     });
 });

@@ -10,10 +10,6 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
-import {
-    EnteredPreview,
-    type OrderMenu,
-} from '~/workflows/staff-orders/shapes';
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { readContact } from '~/admin/components/orders/contact-fields';
@@ -42,6 +38,10 @@ import { type PersonPage, usePerson } from '~/admin/lib/customers/api';
 import { askOrders, ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { useLatest } from '~/admin/lib/orders/use-latest';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
+import {
+    EnteredPreview,
+    type OrderMenu,
+} from '~/workflows/staff-orders/shapes';
 
 interface Draft {
     readonly customer: CustomerDraft;
@@ -143,9 +143,7 @@ function PreviewOf({
                 ))}
             </ul>
             <AmountFacts amounts={amounts} />
-            {pickup !== null && (
-                <Text size="small">{pickupText(pickup)}</Text>
-            )}
+            {pickup !== null && <Text size="small">{pickupText(pickup)}</Text>}
             {pickupState === PickupTimeState.Full && (
                 <Text size="small" weight="plus">
                     {t('entry.fullTime')}

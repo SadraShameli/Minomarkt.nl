@@ -1,7 +1,7 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import type { PrintingService } from '@minomarkt/medusa/src/modules/printing/service';
 import { requireStation } from '@minomarkt/medusa/src/modules/staff/access/print-station';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { addStation, printingOf } from './samples.ts';
 

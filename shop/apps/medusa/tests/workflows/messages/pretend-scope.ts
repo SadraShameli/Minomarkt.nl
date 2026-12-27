@@ -10,10 +10,7 @@ import { vi } from 'vitest';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import { SYSTEM_MODULE } from '~/modules/system/index';
-import type {
-    AddedMessage,
-    NewMessage,
-} from '~/modules/system/service';
+import type { AddedMessage, NewMessage } from '~/modules/system/service';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 
 export interface PretendChat {
@@ -42,9 +39,27 @@ export const CHATS: readonly PretendChat[] = [
         id: 'tgchat_group',
         last_fault: null,
     },
-    { bot: 'kitchen', chat_id: '1001', forms: [], id: 'tgchat_owner', last_fault: null },
-    { bot: 'kitchen', chat_id: '1002', forms: [], id: 'tgchat_staff', last_fault: null },
-    { bot: 'off', chat_id: '1001', forms: [], id: 'tgchat_bot_off', last_fault: null },
+    {
+        bot: 'kitchen',
+        chat_id: '1001',
+        forms: [],
+        id: 'tgchat_owner',
+        last_fault: null,
+    },
+    {
+        bot: 'kitchen',
+        chat_id: '1002',
+        forms: [],
+        id: 'tgchat_staff',
+        last_fault: null,
+    },
+    {
+        bot: 'off',
+        chat_id: '1001',
+        forms: [],
+        id: 'tgchat_bot_off',
+        last_fault: null,
+    },
 ];
 
 export function makePretend(): Pretend {

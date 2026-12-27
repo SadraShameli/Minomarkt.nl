@@ -163,8 +163,7 @@ describe('a dish', () => {
             related_new_tab: true,
         };
         const read = (values: Parameters<typeof makeDetails>[1]) =>
-            readOne({ details: [makeDetails('pizza', values)] })
-                ?.relatedButton;
+            readOne({ details: [makeDetails('pizza', values)] })?.relatedButton;
         expect(read(button)).toEqual({
             address: '/menu/',
             opensNewTab: true,
@@ -231,10 +230,7 @@ describe('a dish', () => {
                 },
             ],
         });
-        expect(dish?.labels).toEqual([
-            DishLabel.Vegetarian,
-            DishLabel.Spicy,
-        ]);
+        expect(dish?.labels).toEqual([DishLabel.Vegetarian, DishLabel.Spicy]);
     });
 });
 
@@ -352,10 +348,14 @@ describe('the choices of a dish', () => {
 
     it.each([
         ['switched off at the dish', { available: false }, []],
-        ['out of its own stock', { variant_id: 'own-variant' }, [
-            ['garlic-variant', 5],
-            ['own-variant', 0],
-        ]],
+        [
+            'out of its own stock',
+            { variant_id: 'own-variant' },
+            [
+                ['garlic-variant', 5],
+                ['own-variant', 0],
+            ],
+        ],
         ['out of stock everywhere', {}, [['garlic-variant', 0]]],
     ] satisfies [string, object, [string, number][]][])(
         'switch the dish off when the only answer is %s',

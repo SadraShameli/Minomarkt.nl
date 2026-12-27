@@ -5,9 +5,7 @@ import { sendDueMessages } from '~/jobs/messages';
 
 const { followSms, run } = vi.hoisted(() => ({
     followSms: vi.fn(),
-    run: vi.fn<
-        (options: { input: { messageId: string } }) => Promise<void>
-    >(),
+    run: vi.fn<(options: { input: { messageId: string } }) => Promise<void>>(),
 }));
 
 vi.mock('~/lib/jobs/run-job', () => ({

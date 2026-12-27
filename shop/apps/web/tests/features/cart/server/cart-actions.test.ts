@@ -1,4 +1,5 @@
 import type { CartPackage, CartView } from '@minomarkt/shared/shapes/cart';
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { refusalText } from '~/features/cart/refusal-text';
@@ -14,7 +15,6 @@ import {
 import { loadCart } from '~/features/cart/server/load-cart';
 import { DirectOrderField } from '~/features/menu/direct-order-field';
 
-import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { sampleLine, samplePackage } from '../sample-cart';
 
 const { cookie, goWithMessages, shop } = vi.hoisted(() => ({
@@ -165,10 +165,7 @@ it('makes the cookie follow every change of the cart', async () => {
     shop.addDish.mockResolvedValue(CHANGED);
     cookie.endOf.mockReturnValue(200);
     expect((await submitDish(DISH)).kept?.keptUntil).toBe(200);
-    expect(cookie.keepCart).toHaveBeenCalledExactlyOnceWith(
-        'cart_1',
-        CHANGED,
-    );
+    expect(cookie.keepCart).toHaveBeenCalledExactlyOnceWith('cart_1', CHANGED);
 });
 
 describe('a dish that is ordered without scripts', () => {
@@ -240,11 +237,10 @@ describe('a cart that was ordered', () => {
                 key: `${KEY}-reopen`,
             },
         );
-        expect(shop.changeLine).toHaveBeenLastCalledWith(
-            'cart_2',
-            'new_1',
-            { key: KEY, pieces: 3 },
-        );
+        expect(shop.changeLine).toHaveBeenLastCalledWith('cart_2', 'new_1', {
+            key: KEY,
+            pieces: 3,
+        });
         expect(answer.kept).toEqual({ cart: CHANGED, keptUntil: 200 });
     });
 
@@ -261,11 +257,9 @@ describe('a cart that was ordered', () => {
         const [newKey] = REOPENED.cart.packages.map(
             ({ key }: CartPackage) => key,
         );
-        expect(shop.removePackage).toHaveBeenLastCalledWith(
-            'cart_2',
-            newKey,
-            { key: KEY },
-        );
+        expect(shop.removePackage).toHaveBeenLastCalledWith('cart_2', newKey, {
+            key: KEY,
+        });
     });
 
     it('is not opened while it is being paid', async () => {
@@ -374,10 +368,9 @@ describe('a visit to the welcome page', () => {
         });
         shop.addDish.mockResolvedValue(CHANGED);
         await submitDish(DISH);
-        expect(shop.rememberWelcome).toHaveBeenCalledExactlyOnceWith(
-            'cart_9',
-            { key: VISIT },
-        );
+        expect(shop.rememberWelcome).toHaveBeenCalledExactlyOnceWith('cart_9', {
+            key: VISIT,
+        });
         expect(shop.rememberWelcome).toHaveBeenCalledBefore(shop.addDish);
         expect(cookie.forgetVisit).toHaveBeenCalledOnce();
     });
@@ -385,10 +378,9 @@ describe('a visit to the welcome page', () => {
     it('counts once when the script tells it as well', async () => {
         shop.readCart.mockResolvedValue(CHANGED);
         expect((await submitWelcome({ key: KEY })).kept?.cart).toBe(CHANGED);
-        expect(shop.rememberWelcome).toHaveBeenCalledExactlyOnceWith(
-            'cart_1',
-            { key: VISIT },
-        );
+        expect(shop.rememberWelcome).toHaveBeenCalledExactlyOnceWith('cart_1', {
+            key: VISIT,
+        });
     });
 
     it('makes no cart by itself', async () => {

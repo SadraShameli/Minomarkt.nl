@@ -180,10 +180,18 @@ describe('the page of staff', () => {
 
 describe('what an owner can do with a person', () => {
     it.each([
-        [COOK, 'staff_owner', ['change', 'passwordLink', 'secondStep', 'remove']],
+        [
+            COOK,
+            'staff_owner',
+            ['change', 'passwordLink', 'secondStep', 'remove'],
+        ],
         [COOK, COOK.id, ['change', 'passwordLink']],
         [INVITED, 'staff_owner', ['change', 'invite', 'remove']],
-        [{ ...COOK, on: false }, 'staff_owner', ['change', 'secondStep', 'remove']],
+        [
+            { ...COOK, on: false },
+            'staff_owner',
+            ['change', 'secondStep', 'remove'],
+        ],
     ])('fits the person', (member, ownId, works) => {
         expect(worksOf(member, ownId)).toEqual(works);
     });

@@ -3,13 +3,7 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { DishLabel } from '@minomarkt/shared/values/catalogue';
 import { useQueryStates } from 'nuqs';
-import {
-    useEffect,
-    useEffectEvent,
-    useMemo,
-    useRef,
-    useState,
-} from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
 import { measureTypedWord } from '~/features/measuring';
 import { answerInTime } from '~/lib/answer-in-time';

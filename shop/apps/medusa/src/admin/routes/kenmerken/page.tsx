@@ -13,7 +13,6 @@ import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
-import type { ListedTerm } from '~/workflows/catalogue/read/read-terms';
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import {
     useCatalogueSave,
@@ -22,6 +21,7 @@ import {
 import { OrderList } from '~/admin/components/catalogue/order-list';
 import { SaveBar } from '~/admin/components/catalogue/save-bar';
 import { TermDrawer } from '~/admin/components/catalogue/term-form';
+import type { ListedTerm } from '~/workflows/catalogue/read/read-terms';
 
 const KINDS = Object.values(TermKind);
 
@@ -43,11 +43,7 @@ function TermRow({
             <Text as="span" className="block" size="small" weight="plus">
                 {name}
             </Text>
-            <Text
-                as="span"
-                className="block text-ui-fg-subtle"
-                size="small"
-            >
+            <Text as="span" className="block text-ui-fg-subtle" size="small">
                 {t('terms.usedBy', { choices: choiceCount, dishes: dishCount })}
             </Text>
         </button>
@@ -159,8 +155,7 @@ function Terms() {
     const { t } = useTranslation('catalogue');
     const { data, isError } = useTerms();
     const kind =
-        KINDS.find((one) => one === question.get('soort')) ??
-        TermKind.Allergen;
+        KINDS.find((one) => one === question.get('soort')) ?? TermKind.Allergen;
     const terms = data?.filter((term) => term.kind === kind);
 
     function close(): void {

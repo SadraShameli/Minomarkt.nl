@@ -69,12 +69,7 @@ export function ButtonsExample() {
                 </Button>
             </div>
             <div className={ROW}>
-                <ButtonLink
-                    as="a"
-                    href="#buttons"
-                    size="link"
-                    variant="link"
-                >
+                <ButtonLink as="a" href="#buttons" size="link" variant="link">
                     <span className="link-line">Bekijk alle gerechten</span>
                     <Icon name={IconName.Arrow} />
                 </ButtonLink>

@@ -1,14 +1,11 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
-import { VatClass } from '@minomarkt/shared/values/order';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { HiddenProduct } from '@minomarkt/medusa/src/lib/hidden-products';
 import makeShopBase from '@minomarkt/medusa/src/migration-scripts/shop-base';
 import { MOLLIE_PROVIDER_ID } from '@minomarkt/medusa/src/modules/mollie/index';
+import { VatClass } from '@minomarkt/shared/values/order';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 const BASE = {
@@ -171,9 +168,7 @@ describe('the first set-up of a shop', () => {
         const [location] = await shop.scope
             .resolve(Modules.STOCK_LOCATION)
             .listStockLocations();
-        const [region] = await shop.scope
-            .resolve(Modules.REGION)
-            .listRegions();
+        const [region] = await shop.scope.resolve(Modules.REGION).listRegions();
         expect(otherChannels).toEqual([]);
         expect(await read(shop.scope, 'sales_channel')).toEqual([
             expect.objectContaining({
@@ -184,9 +179,7 @@ describe('the first set-up of a shop', () => {
         ]);
         expect(await read(shop.scope, 'api_key')).toEqual([
             expect.objectContaining({
-                sales_channels: [
-                    expect.objectContaining({ id: channel?.id }),
-                ],
+                sales_channels: [expect.objectContaining({ id: channel?.id })],
                 type: 'publishable',
             }),
         ]);

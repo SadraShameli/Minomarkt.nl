@@ -3,6 +3,7 @@ import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { sendStockAlerts } from '~/workflows/stock-alerts/send-stock-alerts';
+
 import { makeDish } from '../menu/examples.ts';
 import { alertRow, InventedPeople, scopeWith } from './people.ts';
 

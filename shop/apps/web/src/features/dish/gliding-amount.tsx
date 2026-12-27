@@ -23,11 +23,10 @@ export function GlidingAmount({ cents }: { readonly cents: Cents }) {
         const to = element.offsetWidth;
         widthBefore.current = to;
         if (from !== null && from !== to && !hasReducedMotion()) {
-            play(
-                element,
-                [{ width: `${from}px` }, { width: `${to}px` }],
-                { delay: 0, duration: GLIDE_MS },
-            );
+            play(element, [{ width: `${from}px` }, { width: `${to}px` }], {
+                delay: 0,
+                duration: GLIDE_MS,
+            });
         }
     }, [text]);
 

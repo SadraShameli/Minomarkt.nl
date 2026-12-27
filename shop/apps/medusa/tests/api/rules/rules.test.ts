@@ -26,7 +26,10 @@ function readRoutes(folder: string): readonly string[] {
                 .split(sep)
                 .map((segment) => segment.replace(/^\[(\w+)\]$/, ':$1'))
                 .join('/');
-            const code = readFileSync(join(entry.parentPath, entry.name), 'utf8');
+            const code = readFileSync(
+                join(entry.parentPath, entry.name),
+                'utf8',
+            );
             const methods = [...code.matchAll(HANDLER)].map(
                 ([, method]) => method ?? '',
             );
@@ -86,9 +89,9 @@ describe("the lists of Medusa's own addresses", () => {
 
     it('names each address once', () => {
         const rows = [...open, ...closed];
-        expect(rows.filter((row, place) => rows.indexOf(row) !== place)).toEqual(
-            [],
-        );
+        expect(
+            rows.filter((row, place) => rows.indexOf(row) !== place),
+        ).toEqual([]);
     });
 });
 

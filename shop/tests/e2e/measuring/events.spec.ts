@@ -1,8 +1,8 @@
+import { customers } from '@minomarkt/infra/start-data/data/customers';
 import { BrowserEventName } from '@minomarkt/shared/shapes/measuring';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { Locator, Page } from '@playwright/test';
 
-import { customers } from '@minomarkt/infra/start-data/data/customers';
 import { AccountPage } from '../account/account-page.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { dishOf, dishPage, packageOf } from '../menu/shop-data.ts';

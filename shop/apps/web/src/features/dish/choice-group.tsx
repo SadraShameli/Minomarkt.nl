@@ -101,9 +101,8 @@ export function firstControl(
     groupId: Id,
 ): HTMLElement | null {
     return (
-        groupIn(within, groupId)?.querySelector<HTMLElement>(
-            POSSIBLE_CHOICE,
-        ) ?? null
+        groupIn(within, groupId)?.querySelector<HTMLElement>(POSSIBLE_CHOICE) ??
+        null
     );
 }
 
@@ -148,9 +147,7 @@ function ruleOf(
     choices: readonly Choice[],
 ): string {
     const hasLimit =
-        kind === ChoiceKind.Multiple &&
-        maximum > 0 &&
-        maximum < choices.length;
+        kind === ChoiceKind.Multiple && maximum > 0 && maximum < choices.length;
     return `${required ? 'Verplicht' : 'Optioneel'}${hasLimit ? `, maximaal ${maximum}` : ''}`;
 }
 
@@ -282,12 +279,7 @@ function layoutOf(
     );
 }
 
-function ChoiceGroup({
-    avoidedIds,
-    group,
-    onPress,
-    state,
-}: ChoiceGroupProps) {
+function ChoiceGroup({ avoidedIds, group, onPress, state }: ChoiceGroupProps) {
     const id = useId();
     const choices = group.choices.filter(({ available }) => available);
     const chosenIds = answersOf(state.answers, group.id);

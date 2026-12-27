@@ -6,12 +6,9 @@ import { routeAddress, ShopMap } from '~/components/map/shop-map';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
-import {
-    ContactDetails,
-    ContactPart,
-} from '~/components/page/contact-details';
-import { type PageAction, PageActions } from '~/components/page/page-actions';
+import { ContactDetails, ContactPart } from '~/components/page/contact-details';
 import { OpeningStatus } from '~/components/page/opening-status';
+import { type PageAction, PageActions } from '~/components/page/page-actions';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import type { TrailLink } from '~/components/page/trail';
@@ -87,11 +84,7 @@ async function ContactOpening({
         readStatus().then(answerOrNull),
     ]);
     const options = settings
-        ? contactOptions(
-              settings.company,
-              routeAddress(settings.keys),
-              actions,
-          )
+        ? contactOptions(settings.company, routeAddress(settings.keys), actions)
         : [];
     const links = settings ? otherActions(actions) : actions;
     const statuses =
@@ -209,7 +202,9 @@ function VisitPanel({
                             hours={visit.hours}
                         />
                     </div>
-                    {visit.hasMap && <ShopMap className="desktop:self-center" />}
+                    {visit.hasMap && (
+                        <ShopMap className="desktop:self-center" />
+                    )}
                 </>
             )}
             {company && <CompanyPart block={company} />}
@@ -266,17 +261,11 @@ export async function ContactView({ page, searchParams }: ViewProps) {
         <Panels>
             <ContactOpening
                 opening={openingOf(hero, page)}
-                optionsTitle={
-                    company ? CompanyValues.parse(company).title : ''
-                }
+                optionsTitle={company ? CompanyValues.parse(company).title : ''}
                 trail={trail}
             />
             {(visit || company) && (
-                <VisitPanel
-                    company={company}
-                    id={idOf(map)}
-                    visit={visit}
-                />
+                <VisitPanel company={company} id={idOf(map)} visit={visit} />
             )}
             {form && <MessagePanel block={form} id={idOf(form)} />}
             <Rest

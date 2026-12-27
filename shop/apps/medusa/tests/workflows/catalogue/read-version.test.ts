@@ -5,6 +5,7 @@ import {
     type DishChoiceRow,
     putChoicesBack,
 } from '~/workflows/catalogue/write-dish-choices';
+
 import { dish } from './examples.ts';
 
 const row: DishChoiceRow = {

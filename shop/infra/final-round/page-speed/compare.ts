@@ -18,9 +18,7 @@ const SMALLEST_NOISE = {
 
 type SpeedMeasure = keyof typeof SMALLEST_NOISE;
 
-const SPEED_MEASURES = Object.keys(
-    SMALLEST_NOISE,
-) as readonly SpeedMeasure[];
+const SPEED_MEASURES = Object.keys(SMALLEST_NOISE) as readonly SpeedMeasure[];
 
 export const Verdict = {
     Faster: 'sneller',
@@ -124,8 +122,7 @@ export function comparePages(
 ): readonly ComparedPage[] {
     return today.pages.map((before) => {
         const now = newShop.pages.find(
-            ({ page, visit }) =>
-                page === before.page && visit === before.visit,
+            ({ page, visit }) => page === before.page && visit === before.visit,
         );
         if (now === undefined) {
             throw new Error(`The new shop has no ${before.page}.`);

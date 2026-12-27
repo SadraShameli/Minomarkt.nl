@@ -1,10 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import {
     calculateAmounts,
     type Discount,
@@ -24,6 +21,7 @@ import { z } from 'zod';
 
 import { HiddenProduct } from '~/lib/hidden-products';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { checkWithRemembered, wantsPoints } from './apply-remembered.ts';
 import { type CheckedCoupon, staysOnCart } from './check-coupon.ts';
 import {

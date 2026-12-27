@@ -1,10 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
-import {
-    BookingState,
-    PaymentOutcome,
-} from '@minomarkt/shared/values/order';
+import { BookingState, PaymentOutcome } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
@@ -13,30 +10,21 @@ import type { OrderRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
-import type {
-    Booking,
-    PickupService,
-} from '~/modules/pickup/service';
-import type {
-    BoardJob,
-    JobsForBoard,
-} from '~/modules/printing/service';
+import type { Booking, PickupService } from '~/modules/pickup/service';
+import type { BoardJob, JobsForBoard } from '~/modules/printing/service';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
 import { readSettings } from '~/modules/system/settings/read';
+import { orderedLineOf } from '~/workflows/place/save-line-amounts';
 import { addColumns } from '~/workflows/staff-orders/read/order-lines';
 import {
-    type MoneyRows,
     moneyForStaff,
+    type MoneyRows,
     readMoneyRows,
 } from '~/workflows/staff-orders/read/order-money';
-import { orderedLineOf } from '~/workflows/place/save-line-amounts';
+
 import { printingOf, settingsThatWork } from '../print-settings.ts';
-import type {
-    PrintBoard,
-    PrintedOrder,
-    PrintJobView,
-} from './board-shape.ts';
+import type { PrintBoard, PrintedOrder, PrintJobView } from './board-shape.ts';
 
 const text = z.string().nullish();
 
@@ -166,7 +154,10 @@ async function readPeople(
             ? []
             : await scope
                   .resolve<StaffService>(STAFF_MODULE)
-                  .listStaffMembers({ id: [...ids] }, { select: ['id', 'name'] });
+                  .listStaffMembers(
+                      { id: [...ids] },
+                      { select: ['id', 'name'] },
+                  );
     return new Map(members.map(({ id, name }) => [id, { id, name }]));
 }
 

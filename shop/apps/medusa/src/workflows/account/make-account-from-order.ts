@@ -24,17 +24,14 @@ import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { queueMessage } from '../messages/queue-message.ts';
 import { settleOrderPoints } from '../orders/order-points.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { allowAccountMail } from './allow-mail.ts';
 import { writeTarget } from './ask-sign-in-link.ts';
 import { readPointsStep } from './claim-orders.ts';
-import {
-    cleanAddress,
-    isUsable,
-    underAddressLocks,
-} from './email-address.ts';
+import { cleanAddress, isUsable, underAddressLocks } from './email-address.ts';
 import { findCustomerId, keepProfile, makeAccount } from './finish-sign-in.ts';
 import { makeOneTimeLink } from './one-time-links.ts';
 import { findLinkIdentity } from './use-sign-in-link.ts';
@@ -83,7 +80,9 @@ async function isStillAsked(
         orderId,
     );
     return (
-        wants_account && received_at !== null && !ENDED_BY_CANCEL.includes(state)
+        wants_account &&
+        received_at !== null &&
+        !ENDED_BY_CANCEL.includes(state)
     );
 }
 

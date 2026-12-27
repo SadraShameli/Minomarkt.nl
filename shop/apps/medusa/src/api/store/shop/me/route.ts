@@ -2,16 +2,13 @@ import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
 } from '@medusajs/framework/http';
-import {
-    type Account,
-    DetailsInput,
-} from '@minomarkt/shared/shapes/account';
+import { type Account, DetailsInput } from '@minomarkt/shared/shapes/account';
 import { ActorKind } from '@minomarkt/shared/values/people';
 
+import { readInput } from '~/api/read-input';
 import { requireCustomer } from '~/modules/people/access/require-customer';
 import { readAccount } from '~/workflows/account/read-account';
 import { saveDetails } from '~/workflows/account/save-details';
-import { readInput } from '~/api/read-input';
 
 export async function GET(
     { auth_context, scope }: AuthenticatedMedusaRequest,

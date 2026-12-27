@@ -1,3 +1,10 @@
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
+import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
+import { readOrderMoney } from '@minomarkt/medusa/src/workflows/place/read-order-money';
+import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
+import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     CancelCause,
@@ -11,13 +18,6 @@ import {
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
-import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
-import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
-import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
-import { readOrderMoney } from '@minomarkt/medusa/src/workflows/place/read-order-money';
-import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
-import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import { type StartedShop, startShop } from '../start.ts';
 import { askedBy, inventStaff, problemOf } from './invented-order.ts';
 import {
@@ -124,9 +124,9 @@ describe('correct-step', () => {
     });
 
     it('is refused for staff, and after money was given back', async () => {
-        expect(
-            (await problemOf(back(OrderState.PickedUp, sam)))?.code,
-        ).toBe(ProblemCode.NotAllowed);
+        expect((await problemOf(back(OrderState.PickedUp, sam)))?.code).toBe(
+            ProblemCode.NotAllowed,
+        );
         const payments = shop.scope.resolve<PaymentsService>(PAYMENTS_MODULE);
         const [cash] = await payments.listCashPayments({
             order_id: order.orderId,

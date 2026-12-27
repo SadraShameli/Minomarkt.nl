@@ -70,9 +70,7 @@ const planRemovedLine = createStep(
 export const removeLine = createWorkflow(
     'remove-line',
     (input: WorkflowData<RemoveLineInput>) => {
-        const removedKey = changeCartOnce(input, () =>
-            planRemovedLine(input),
-        );
+        const removedKey = changeCartOnce(input, () => planRemovedLine(input));
         return new WorkflowResponse({ removedKey });
     },
 );

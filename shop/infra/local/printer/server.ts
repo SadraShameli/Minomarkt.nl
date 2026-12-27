@@ -1,8 +1,9 @@
-import type { BunRequest } from 'bun';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import net from 'node:net';
 import { join } from 'node:path';
+
+import type { BunRequest } from 'bun';
 import { z } from 'zod';
 
 import { keptFolder } from '../kept.ts';
@@ -10,10 +11,10 @@ import { goTo } from '../page.ts';
 import {
     Behaviour,
     Protocol,
+    type Receipt,
     receiptSchema,
     showReceipts,
     showText,
-    type Receipt,
 } from './page.ts';
 
 const HOST = '127.0.0.1';

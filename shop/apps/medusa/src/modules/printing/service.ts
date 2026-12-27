@@ -374,10 +374,7 @@ export class PrintingService extends MedusaService({
     }
 
     private inTransaction<Result>(
-        work: (
-            context: Context,
-            manager: SqlEntityManager,
-        ) => Promise<Result>,
+        work: (context: Context, manager: SqlEntityManager) => Promise<Result>,
     ): Promise<Result> {
         return this.baseRepository_.transaction<SqlEntityManager>((manager) =>
             work({ transactionManager: manager }, manager),

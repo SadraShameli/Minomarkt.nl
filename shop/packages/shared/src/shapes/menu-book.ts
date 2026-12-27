@@ -9,8 +9,7 @@ export const MenuBookState = {
     SeveralBlocks: 'several_blocks',
 } as const;
 
-export type MenuBookState =
-    (typeof MenuBookState)[keyof typeof MenuBookState];
+export type MenuBookState = (typeof MenuBookState)[keyof typeof MenuBookState];
 
 export const MenuBookAnswer = z.discriminatedUnion('state', [
     z.object({ state: z.literal(MenuBookState.NoBlock) }),
@@ -18,9 +17,7 @@ export const MenuBookAnswer = z.discriminatedUnion('state', [
     z.object({ state: z.literal(MenuBookState.SeveralBlocks) }),
     z.object({
         address: z.string().startsWith('/'),
-        categories: z.array(
-            z.object({ categoryId: Id, dishIds: z.array(Id) }),
-        ),
+        categories: z.array(z.object({ categoryId: Id, dishIds: z.array(Id) })),
         state: z.literal(MenuBookState.Ready),
         title: z.string(),
     }),

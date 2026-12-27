@@ -7,16 +7,19 @@ import {
     createProductCategoriesWorkflow,
     updateProductCategoriesWorkflow,
 } from '@medusajs/medusa/core-flows';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { CategoryKind, CategoryPlace } from '@minomarkt/shared/values/catalogue';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-
 import listener from '@minomarkt/medusa/src/subscribers/catalogue/category-upkeep';
 import { changeCategoryMetadata } from '@minomarkt/medusa/src/workflows/catalogue/category-metadata';
 import { readCategory } from '@minomarkt/medusa/src/workflows/catalogue/read/read-category';
 import { saveCategory } from '@minomarkt/medusa/src/workflows/catalogue/save-category';
 import type { CategoryInput } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import {
+    CategoryKind,
+    CategoryPlace,
+} from '@minomarkt/shared/values/catalogue';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { actOf, makeCategory, makeOwner, problemOf } from './catalogue.ts';
 

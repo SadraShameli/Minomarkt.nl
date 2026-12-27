@@ -113,7 +113,9 @@ describe('the details of who orders', () => {
         expect(problemOf({ last_name: 'a'.repeat(101) }, null)).toEqual({
             code: 'details_missing',
             values: {
-                fields: [{ field: 'lastName', fault: 'too_long', maximum: 100 }],
+                fields: [
+                    { field: 'lastName', fault: 'too_long', maximum: 100 },
+                ],
             },
         });
     });

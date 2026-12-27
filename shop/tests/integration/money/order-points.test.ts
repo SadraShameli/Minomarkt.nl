@@ -7,18 +7,6 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { PointsSettings } from '@minomarkt/shared/settings/points';
-import { AlertKind } from '@minomarkt/shared/values/message-kinds';
-import { OrderState } from '@minomarkt/shared/values/order';
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    it,
-} from 'vitest';
-
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import {
     PointsCause,
@@ -28,6 +16,11 @@ import {
     type OrderPointsInput,
     settleOrderPoints,
 } from '@minomarkt/medusa/src/workflows/orders/order-points';
+import { PointsSettings } from '@minomarkt/shared/settings/points';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
+import { OrderState } from '@minomarkt/shared/values/order';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 interface SettleInput {

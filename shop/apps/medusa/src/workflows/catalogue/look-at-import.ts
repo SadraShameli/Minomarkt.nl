@@ -7,6 +7,7 @@ import { z } from 'zod';
 
 import { mapInGroups } from '~/lib/do-each';
 import { readProblem, throwProblem } from '~/lib/problem';
+
 import { readPhotoOfNow } from '../content/ask-photos.ts';
 import {
     cleanCell,
@@ -33,11 +34,7 @@ import {
 } from './schemas.ts';
 import { DishStockBody } from './set-dish-stock.ts';
 import { stateOf } from './state-of.ts';
-import {
-    checkPreorder,
-    planDish,
-    requireFreeNumber,
-} from './write-dish.ts';
+import { checkPreorder, planDish, requireFreeNumber } from './write-dish.ts';
 
 const LARGEST_FILE = 2 * 1024 * 1024;
 const MOST_ROWS = 1000;
@@ -264,8 +261,7 @@ export function readRow(
         }
         if (
             cleanCell(cell) === from ||
-            (field === STOCK_FIELD &&
-                cleanCell(cell) === seenStockIn(cells))
+            (field === STOCK_FIELD && cleanCell(cell) === seenStockIn(cells))
         ) {
             continue;
         }
@@ -493,8 +489,7 @@ async function planRow(
                           version,
                       })),
             ],
-            result:
-                sheet === null ? ImportResult.New : ImportResult.Changed,
+            result: sheet === null ? ImportResult.New : ImportResult.Changed,
         },
         row: {
             change,

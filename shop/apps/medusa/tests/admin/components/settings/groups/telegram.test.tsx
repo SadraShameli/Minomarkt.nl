@@ -59,8 +59,6 @@ describe('Telegram', () => {
                 : answer?.(address, init),
         );
         await shown;
-        expect(
-            await screen.findByText('notices.telegram.name'),
-        ).toBeTruthy();
+        expect(await screen.findByText('notices.telegram.name')).toBeTruthy();
     });
 });

@@ -5,38 +5,31 @@ import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { throwProblem } from '~/lib/problem';
-import bestelling, {
-    chooseScreen,
-} from '~/telegram/commands/bestelling';
+import bestelling, { chooseScreen } from '~/telegram/commands/bestelling';
 import notities from '~/telegram/commands/notities';
 import zoek from '~/telegram/commands/zoek';
 import type { ShopContext } from '~/telegram/context';
-import { toText } from '~/telegram/screen-text';
 import { toMessage } from '~/telegram/screen';
-import {
-    readArgument,
-    saveArgument,
-} from '~/telegram/session-store';
+import { toText } from '~/telegram/screen-text';
+import { readArgument, saveArgument } from '~/telegram/session-store';
 import { readAvailability } from '~/workflows/catalogue/read/read-availability';
 import { findPeople } from '~/workflows/customers/read/find-people';
-import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import { findOrders } from '~/workflows/staff-orders/read/find-orders';
+import { findRecord } from '~/workflows/staff-orders/read/find-record';
+
 import { inventShort } from '../invent-short.ts';
 
 vi.mock('~/telegram/access', async (importOriginal) => ({
-    ...(await importOriginal<
-        typeof import('~/telegram/access')
-    >()),
+    ...(await importOriginal<typeof import('~/telegram/access')>()),
     openPersonal: vi.fn(),
 }));
 vi.mock('~/telegram/session-store', () => ({
     readArgument: vi.fn(),
     saveArgument: vi.fn(),
 }));
-vi.mock(
-    '~/workflows/catalogue/read/read-availability',
-    () => ({ readAvailability: vi.fn() }),
-);
+vi.mock('~/workflows/catalogue/read/read-availability', () => ({
+    readAvailability: vi.fn(),
+}));
 vi.mock('~/workflows/customers/read/find-people', () => ({
     findPeople: vi.fn(),
 }));

@@ -30,6 +30,7 @@ import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { findUnlogged } from '~/modules/staff/access/log';
+
 import { logAction, type LogActionInput } from '../access/log-action.ts';
 import { readActorOfChange } from '../place/change-state.ts';
 import { DAYS_TO_LOOK_BACK } from './finish-step.ts';
@@ -86,21 +87,19 @@ export async function readContact(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<ContactInput> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'order',
-                fields: [
-                    'email',
-                    'shipping_address.first_name',
-                    'shipping_address.last_name',
-                    'shipping_address.phone',
-                ],
-                filters: { id: orderId },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'order',
+            fields: [
+                'email',
+                'shipping_address.first_name',
+                'shipping_address.last_name',
+                'shipping_address.phone',
+            ],
+            filters: { id: orderId },
+        },
+        { throwIfKeyNotFound: true },
+    );
     const { email, shipping_address: address } = StoredContact.parse(data[0]);
     return {
         firstName: address.first_name ?? '',

@@ -13,9 +13,7 @@ export interface MenuSectionPlace {
 
 function meatsIn(text: string): string[] {
     const words = text.toLowerCase().split(BETWEEN_WORDS);
-    return MEATS.filter((meat) =>
-        words.some((word) => word.startsWith(meat)),
-    );
+    return MEATS.filter((meat) => words.some((word) => word.startsWith(meat)));
 }
 
 function photoOf(section: string, dishes: readonly Dish[]): Photo | null {

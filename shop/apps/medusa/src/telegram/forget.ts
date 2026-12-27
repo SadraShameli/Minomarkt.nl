@@ -1,7 +1,7 @@
 import { Notice } from '@minomarkt/emails/chat/texts';
 import { type Api, InputFile } from 'grammy';
 
-import { type Connection, connectBot } from './connection.ts';
+import { connectBot, type Connection } from './connection.ts';
 import { isRefused, reportFault } from './faults.ts';
 import { type ScreenMessage, toMessage } from './screen.ts';
 

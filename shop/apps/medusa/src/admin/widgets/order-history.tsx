@@ -1,8 +1,5 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
-import type {
-    AdminOrder,
-    DetailWidgetProps,
-} from '@medusajs/framework/types';
+import type { AdminOrder, DetailWidgetProps } from '@medusajs/framework/types';
 import { Button, Text } from '@medusajs/ui';
 import { CHANNEL_NAMES } from '@minomarkt/emails/lib/names';
 import { historyText } from '@minomarkt/emails/lib/order-texts';
@@ -40,11 +37,7 @@ function Entry({ entry }: { readonly entry: HistoryEntry }) {
     );
 }
 
-function History({
-    history,
-}: {
-    readonly history: readonly HistoryEntry[];
-}) {
+function History({ history }: { readonly history: readonly HistoryEntry[] }) {
     const [isWhole, setIsWhole] = useState(false);
     const { t } = useTranslation('orders');
     const shown = isWhole ? history : history.slice(0, FIRST_SHOWN);

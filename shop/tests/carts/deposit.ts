@@ -1,7 +1,7 @@
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import { DepositMode, PointsMaximum } from '@minomarkt/shared/values/order';
 
-import { DiscountKind, DishKey, PackageKey, exampleCarts } from './schema.ts';
+import { DiscountKind, DishKey, exampleCarts, PackageKey } from './schema.ts';
 
 export const depositCarts = exampleCarts([
     {
@@ -28,10 +28,7 @@ export const depositCarts = exampleCarts([
     {
         number: 89,
         proves: 'Discount leaves the deposit alone',
-        items: [
-            { dish: DishKey.Beer, pieces: 6 },
-            { dish: DishKey.Soup },
-        ],
+        items: [{ dish: DishKey.Beer, pieces: 6 }, { dish: DishKey.Soup }],
         discounts: [{ kind: DiscountKind.Percent, code: 'TEN', value: 1000 }],
         depositMode: DepositMode.Separate,
         steps: [
@@ -202,10 +199,7 @@ export const depositCarts = exampleCarts([
                 rule: PriceRule.Percent,
                 value: 1000,
                 copies: [
-                    [
-                        { dish: DishKey.Soup, pieces: 2 },
-                        { dish: DishKey.Beer },
-                    ],
+                    [{ dish: DishKey.Soup, pieces: 2 }, { dish: DishKey.Beer }],
                 ],
             },
         ],

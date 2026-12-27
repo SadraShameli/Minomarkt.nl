@@ -1,7 +1,4 @@
-import type {
-    Amounts,
-    LineAmounts,
-} from '@minomarkt/shared/shapes/amounts';
+import type { Amounts, LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import { AmountPart, DepositMode } from '@minomarkt/shared/values/order';
 
@@ -9,8 +6,8 @@ import { NO_AMOUNTS, sumColumns, sumPerRate } from './columns.ts';
 import {
     type Discount,
     DiscountKind,
-    type GivenDiscount,
     giveDiscounts,
+    type GivenDiscount,
     type PricedLine,
     type UsedParts,
 } from './discounts.ts';
@@ -151,10 +148,7 @@ function savePackages(
             divided,
             vatRates,
         )) {
-            vatPerRate.set(
-                vatRate,
-                (vatPerRate.get(vatRate) ?? 0) + vatCents,
-            );
+            vatPerRate.set(vatRate, (vatPerRate.get(vatRate) ?? 0) + vatCents);
         }
     }
 
@@ -224,11 +218,7 @@ function depositLines(lines: readonly AmountsLine[]): LineAmounts[] {
 
 export function calculateGoods(input: AmountsRest): GoodsAmounts {
     const { lines } = input;
-    const given = giveDiscounts(
-        lines,
-        readDiscounts(input),
-        input.usedParts,
-    );
+    const given = giveDiscounts(lines, readDiscounts(input), input.usedParts);
     const coupons = given.filter(({ code }) => code !== POINTS_DISCOUNT);
     const spent = given.filter(({ code }) => code === POINTS_DISCOUNT);
 

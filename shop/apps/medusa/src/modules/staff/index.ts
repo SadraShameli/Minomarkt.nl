@@ -1,4 +1,5 @@
 import { Module } from '@medusajs/framework/utils';
+
 import { StaffService } from './service';
 
 export const STAFF_MODULE = 'staff';

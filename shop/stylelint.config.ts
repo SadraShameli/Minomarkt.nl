@@ -76,10 +76,7 @@ const config: Config = {
         'selector-max-id': 0,
         'selector-pseudo-class-no-unknown': true,
         'selector-pseudo-element-no-unknown': true,
-        'selector-type-no-unknown': [
-            true,
-            { ignore: ['custom-elements'] },
-        ],
+        'selector-type-no-unknown': [true, { ignore: ['custom-elements'] }],
         'string-no-newline': true,
         'unit-no-unknown': true,
     },

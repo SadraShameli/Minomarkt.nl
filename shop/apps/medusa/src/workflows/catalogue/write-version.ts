@@ -16,6 +16,7 @@ import type { CatalogueVersion } from '~/modules/dish/models/catalogue-version';
 import type { DishService } from '~/modules/dish/service';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
+
 import { readVatClasses } from './read-vat-classes.ts';
 import { readSubjects, sendDishChanged } from './subjects.ts';
 import type { Subject } from './subjects.ts';
@@ -105,16 +106,14 @@ async function readProduct(
     scope: MedusaContainer,
     productId: string,
 ): Promise<StoredProduct> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'product',
-                fields: PRODUCT_FIELDS,
-                filters: { id: productId },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'product',
+            fields: PRODUCT_FIELDS,
+            filters: { id: productId },
+        },
+        { throwIfKeyNotFound: true },
+    );
     return StoredProduct.parse(data[0]);
 }
 

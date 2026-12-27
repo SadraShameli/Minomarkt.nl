@@ -4,11 +4,11 @@ import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
+import { staff } from '@minomarkt/infra/start-data/data/customers';
 import type { APIRequestContext, APIResponse } from '@playwright/test';
 import { generateSync } from 'otplib';
 import { z } from 'zod';
 
-import { staff } from '@minomarkt/infra/start-data/data/customers';
 import { OUTPUT_FOLDER, readSetting } from './settings.ts';
 
 export const StaffPerson = {

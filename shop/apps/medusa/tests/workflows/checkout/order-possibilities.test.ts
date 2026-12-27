@@ -2,8 +2,8 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { momentOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
 import { Settings } from '@minomarkt/shared/settings/groups';
+import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
 import {
     CoolingOff,
     OrderState,
@@ -218,11 +218,7 @@ function makeScope({
 }
 
 function refusalOf(order: Partial<OrderToTakeAgain>, shop: Shop = {}) {
-    return readRefusalToTakeAgain(
-        makeScope(shop),
-        { ...ORDER, ...order },
-        NOW,
-    );
+    return readRefusalToTakeAgain(makeScope(shop), { ...ORDER, ...order }, NOW);
 }
 
 describe('taking an expired order again', () => {

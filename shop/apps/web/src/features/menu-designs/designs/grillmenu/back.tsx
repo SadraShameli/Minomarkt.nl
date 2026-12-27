@@ -1,18 +1,26 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 
 import type { grillmenuSettings } from '~/content/designs/grillmenu';
-import { cn } from '~/lib/utils';
-
 import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
 import { HalalSeal } from '~/features/menu-designs/kit/halal-seal';
-import { GroupedItems, Legend, SectionTitle } from '~/features/menu-designs/kit/items/index';
+import {
+    GroupedItems,
+    Legend,
+    SectionTitle,
+} from '~/features/menu-designs/kit/items/index';
 import { OpeningHours } from '~/features/menu-designs/kit/opening-hours';
-import { DishPhoto, FillingPhoto, ShopLogo } from '~/features/menu-designs/kit/photos';
+import {
+    DishPhoto,
+    FillingPhoto,
+    ShopLogo,
+} from '~/features/menu-designs/kit/photos';
 import { PriceBadge } from '~/features/menu-designs/kit/price-badge';
 import { Sheet } from '~/features/menu-designs/kit/sheet';
 import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 import { word } from '~/features/menu-designs/words';
+import { cn } from '~/lib/utils';
+
 import type { DesignSource } from '../design';
 import { sectionsOf } from './balance';
 import { LABEL, LINE, SHEET, STRONG } from './looks';

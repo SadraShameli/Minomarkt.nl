@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import type { TextNode, TextView } from '~/server/content';
 import { consentPlace, splitIntroduction } from '~/views/legal/legal-document';
 
-
 const ITALIC = 2;
 
 function words(text: string, format = 0): TextNode {

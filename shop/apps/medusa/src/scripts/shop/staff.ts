@@ -1,17 +1,10 @@
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import {
-    readStaff,
-    type StaffOverview,
-} from '~/modules/staff/overview';
+import { readStaff, type StaffOverview } from '~/modules/staff/overview';
 import { ROLE_NAMES } from '~/workflows/staff/change-staff';
-import {
-    makeOwner,
-    NewOwner,
-    OwnerWork,
-    planOwner,
-} from '../make-owner.ts';
+
+import { makeOwner, NewOwner, OwnerWork, planOwner } from '../make-owner.ts';
 import {
     actorFrom,
     defineCommand,
@@ -30,8 +23,7 @@ const PLANNED: Readonly<Record<OwnerWork, string>> = {
 };
 
 const DONE: Readonly<Record<OwnerWork, string>> = {
-    [OwnerWork.Invited]:
-        'De eigenaar is uitgenodigd. Open deze link één keer:',
+    [OwnerWork.Invited]: 'De eigenaar is uitgenodigd. Open deze link één keer:',
     [OwnerWork.Made]: 'Deze persoon is nu eigenaar. Inloggen kan hier:',
     [OwnerWork.Reset]:
         'De tweede stap staat uit en alle sessies zijn gestopt. Inloggen kan hier:',

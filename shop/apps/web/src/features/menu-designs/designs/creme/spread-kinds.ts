@@ -33,10 +33,10 @@ export function spreadKinds(
     count: number,
 ): Id[][] {
     const filled = kinds.filter(({ rows }) => rows > 0);
-    const columns = Array.from(
-        { length: count },
-        (): FilledColumn => ({ ids: new Set(), rows: 0 }),
-    );
+    const columns = Array.from({ length: count }, (): FilledColumn => ({
+        ids: new Set(),
+        rows: 0,
+    }));
     for (const { id, rows } of filled.toSorted(
         (one, other) => other.rows - one.rows,
     )) {

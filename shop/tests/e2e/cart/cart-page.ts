@@ -1,15 +1,10 @@
-import type { Locator, Page } from '@playwright/test';
-
 import type { dishes } from '@minomarkt/infra/start-data/data/dishes';
 import type { packages } from '@minomarkt/infra/start-data/data/packages';
+import type { Locator, Page } from '@playwright/test';
+
 import { expect } from '../fixtures/shop.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
-import {
-    dishOf,
-    dishPage,
-    packageOf,
-    packagePage,
-} from '../menu/shop-data.ts';
+import { dishOf, dishPage, packageOf, packagePage } from '../menu/shop-data.ts';
 
 export type DishKey = (typeof dishes)[number]['key'];
 export type PackageKey = (typeof packages)[number]['key'];

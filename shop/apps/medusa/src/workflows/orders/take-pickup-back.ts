@@ -17,6 +17,7 @@ import type { PaymentsService } from '~/modules/payments/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { PointsCause } from '~/modules/points/service';
+
 import { requireLastChange } from './log-step.ts';
 import { settleOrderPoints } from './order-points.ts';
 import { readOrderPoints } from './read-order-points.ts';
@@ -53,10 +54,7 @@ const takeCashBack = createStep(
             taken_back_by: person,
             taken_back_reason: note?.text ?? null,
         });
-        return new StepResponse<string | null, string | null>(
-            cash.id,
-            cash.id,
-        );
+        return new StepResponse<string | null, string | null>(cash.id, cash.id);
     },
     async (cashId, { container }) => {
         if (cashId) {

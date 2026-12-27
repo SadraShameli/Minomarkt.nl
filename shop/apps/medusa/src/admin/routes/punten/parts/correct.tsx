@@ -9,10 +9,7 @@ import { z } from 'zod';
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { CALM_WHEN_WRONG } from '~/admin/components/settings/field-frame';
-import {
-    CUSTOMER_ADDRESSES,
-    CUSTOMERS_KEY,
-} from '~/admin/lib/customers/api';
+import { CUSTOMER_ADDRESSES, CUSTOMERS_KEY } from '~/admin/lib/customers/api';
 
 const EMPTY = { expiresOn: '', order: '', points: '', reason: '' };
 

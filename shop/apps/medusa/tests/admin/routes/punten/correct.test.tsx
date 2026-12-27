@@ -13,10 +13,9 @@ const { run, staff } = vi.hoisted(() => ({
 vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => staff,
 }));
-vi.mock(
-    '~/admin/components/access/use-confirmed-action',
-    () => ({ useConfirmedAction: () => ({ isRunning: false, run }) }),
-);
+vi.mock('~/admin/components/access/use-confirmed-action', () => ({
+    useConfirmedAction: () => ({ isRunning: false, run }),
+}));
 
 function show(): void {
     render(

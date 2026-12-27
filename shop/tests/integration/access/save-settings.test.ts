@@ -1,9 +1,4 @@
 import { Modules } from '@medusajs/framework/utils';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { Channel, Role } from '@minomarkt/shared/values/people';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
@@ -20,6 +15,11 @@ import {
 } from '@minomarkt/medusa/src/workflows/settings/read/owner-settings';
 import { restoreSettings } from '@minomarkt/medusa/src/workflows/settings/restore-settings';
 import { saveSettings } from '@minomarkt/medusa/src/workflows/settings/save-settings';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { Channel, Role } from '@minomarkt/shared/values/people';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 let shop: StartedShop;

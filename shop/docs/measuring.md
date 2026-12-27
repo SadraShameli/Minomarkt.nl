@@ -6,12 +6,12 @@ This file is public. Never write an id of an account, container, property or tag
 
 ## How it works
 
-| Step | What |
-| --- | --- |
-| 1 | A small script in the head tells Google what the visitor chose, before anything else loads |
-| 2 | Tag Manager loads, only on the live shop, not on a private address, and not when both statistics and marketing are refused |
-| 3 | The site puts its events in `dataLayer`; the container sends them on to Google Analytics |
-| 4 | Medusa sends `order_placed` and `purchase` straight to Google Analytics. They never pass the container |
+| Step | What                                                                                                                       |
+| ---- | -------------------------------------------------------------------------------------------------------------------------- |
+| 1    | A small script in the head tells Google what the visitor chose, before anything else loads                                 |
+| 2    | Tag Manager loads, only on the live shop, not on a private address, and not when both statistics and marketing are refused |
+| 3    | The site puts its events in `dataLayer`; the container sends them on to Google Analytics                                   |
+| 4    | Medusa sends `order_placed` and `purchase` straight to Google Analytics. They never pass the container                     |
 
 On a computer of the builders and on the test copy nothing leaves. So the container can only be seen at work on the live shop, in the preview of Tag Manager.
 
@@ -19,41 +19,41 @@ On a computer of the builders and on the test copy nothing leaves. So the contai
 
 ### Variables
 
-| Variable | Kind | Reads |
-| --- | --- | --- |
-| Measurement id | Constant | The id of the web stream |
-| One per detail below, such as `reason` or `facet_name` | Data layer variable, version 2 | The detail with the same name |
-| Click URL, Click Element, Scroll Depth Threshold, Page Hostname | Built in | |
+| Variable                                                        | Kind                           | Reads                         |
+| --------------------------------------------------------------- | ------------------------------ | ----------------------------- |
+| Measurement id                                                  | Constant                       | The id of the web stream      |
+| One per detail below, such as `reason` or `facet_name`          | Data layer variable, version 2 | The detail with the same name |
+| Click URL, Click Element, Scroll Depth Threshold, Page Hostname | Built in                       |                               |
 
 ### Tags for the site's own events
 
 One Google tag starts on every page. Next to it one Google Analytics event tag per event, or one tag for several events that passes on the name. Each fires on a custom event with exactly the name in this table. In a shop event the option to send e-commerce data from the data layer is on; the site empties `ecommerce` before each one.
 
-| Event | Shop event | Details that must be passed on |
-| --- | --- | --- |
-| `view_item_list` | Yes | `item_list_name`, and items with `index` and `item_list_name` |
-| `select_item` | Yes | Same, with one item |
-| `view_item` | Yes | `currency`, `value`, items |
-| `add_to_cart` | Yes | Same |
-| `remove_from_cart` | Yes | Same |
-| `view_cart` | Yes | Same |
-| `begin_checkout` | Yes | Same |
-| `add_payment_info` | Yes | Same, with `payment_type` |
-| `add_to_wishlist` | Yes | Same, with one item |
-| `remove_from_wishlist` | Yes | Same. See the note below |
-| `checkout_rejected` | No | `reason` |
-| `select_pickup_slot` | No | None |
-| `coupon_applied` | No | None |
-| `coupon_rejected` | No | None |
-| `filter_menu` | No | `facet_name`, `facet_value` |
-| `search` | No | `search_term` |
-| `login` | No | None |
-| `sign_up` | No | None |
-| `review_submit` | No | None |
-| `generate_lead` | No | `form_id`, `form_name` |
-| `form_error` | No | `form_id`, `form_name` |
-| `delivery_click` | No | `placement` |
-| `web_vital` | No | `metric_name`, `metric_id`, `metric_delta`, `metric_value`, `metric_rating`, `navigation_type`, `page_type`, `device_type` |
+| Event                  | Shop event | Details that must be passed on                                                                                             |
+| ---------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `view_item_list`       | Yes        | `item_list_name`, and items with `index` and `item_list_name`                                                              |
+| `select_item`          | Yes        | Same, with one item                                                                                                        |
+| `view_item`            | Yes        | `currency`, `value`, items                                                                                                 |
+| `add_to_cart`          | Yes        | Same                                                                                                                       |
+| `remove_from_cart`     | Yes        | Same                                                                                                                       |
+| `view_cart`            | Yes        | Same                                                                                                                       |
+| `begin_checkout`       | Yes        | Same                                                                                                                       |
+| `add_payment_info`     | Yes        | Same, with `payment_type`                                                                                                  |
+| `add_to_wishlist`      | Yes        | Same, with one item                                                                                                        |
+| `remove_from_wishlist` | Yes        | Same. See the note below                                                                                                   |
+| `checkout_rejected`    | No         | `reason`                                                                                                                   |
+| `select_pickup_slot`   | No         | None                                                                                                                       |
+| `coupon_applied`       | No         | None                                                                                                                       |
+| `coupon_rejected`      | No         | None                                                                                                                       |
+| `filter_menu`          | No         | `facet_name`, `facet_value`                                                                                                |
+| `search`               | No         | `search_term`                                                                                                              |
+| `login`                | No         | None                                                                                                                       |
+| `sign_up`              | No         | None                                                                                                                       |
+| `review_submit`        | No         | None                                                                                                                       |
+| `generate_lead`        | No         | `form_id`, `form_name`                                                                                                     |
+| `form_error`           | No         | `form_id`, `form_name`                                                                                                     |
+| `delivery_click`       | No         | `placement`                                                                                                                |
+| `web_vital`            | No         | `metric_name`, `metric_id`, `metric_delta`, `metric_value`, `metric_rating`, `navigation_type`, `page_type`, `device_type` |
 
 An item holds `item_id`, `item_name`, `price` and `quantity`. A package is one item with an id that starts with `bundle_`.
 
@@ -61,10 +61,10 @@ Google leaves the items out of `remove_from_wishlist`, because that name is not 
 
 ### Tags that the container makes itself
 
-| Event | Trigger | Detail |
-| --- | --- | --- |
-| `contact_click` | Click on a link | `contact_method`: `phone` for `tel:`, `email` for `mailto:`, `whatsapp` for a WhatsApp address, `directions` for a route at Google Maps. Compare the four words with the tag before you change anything |
-| `scroll_depth` | Scroll depth, vertical, at 25, 50, 75 and 100 percent | `percent_scrolled` |
+| Event           | Trigger                                               | Detail                                                                                                                                                                                                  |
+| --------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `contact_click` | Click on a link                                       | `contact_method`: `phone` for `tel:`, `email` for `mailto:`, `whatsapp` for a WhatsApp address, `directions` for a route at Google Maps. Compare the four words with the tag before you change anything |
+| `scroll_depth`  | Scroll depth, vertical, at 25, 50, 75 and 100 percent | `percent_scrolled`                                                                                                                                                                                      |
 
 ### Clarity
 
@@ -72,11 +72,11 @@ The tag of Clarity fires on the custom event `cmplz_event_statistics`, and on no
 
 ### Consent
 
-| Kind of tag | In the consent settings of the tag |
-| --- | --- |
-| Google tag and Google Analytics events | Google's built-in check on `analytics_storage` |
-| Clarity | The trigger above is the check |
-| An ad tag, later | `ad_storage`, `ad_user_data` and `ad_personalization` |
+| Kind of tag                            | In the consent settings of the tag                    |
+| -------------------------------------- | ----------------------------------------------------- |
+| Google tag and Google Analytics events | Google's built-in check on `analytics_storage`        |
+| Clarity                                | The trigger above is the check                        |
+| An ad tag, later                       | `ad_storage`, `ad_user_data` and `ad_personalization` |
 
 The site sets every signal itself. No tag or template in the container may set the default or change it.
 
@@ -93,20 +93,20 @@ Google's own tag counts the first page, and each later page when the address cha
 
 ## Settings of Google Analytics
 
-| Setting | Wanted |
-| --- | --- |
-| Time zone and currency of the property | Netherlands, euro |
-| Keeping event data | 14 months |
-| Google signals | Off |
-| Sharing data with Google, all kinds | Off |
-| User id | Not used |
-| Detailed location and device data | Off |
-| Personalising ads | Off in every region |
-| Link with Google Ads | **None** |
-| Data processing terms | Accepted |
-| Secret for the Measurement Protocol | One, for the server. It stands only in the dashboard, under Instellingen |
-| Key events | `purchase`, `generate_lead`, `contact_click` |
-| Own dimensions | One per detail that a report uses. Google shows a detail only from the day its dimension was made |
+| Setting                                | Wanted                                                                                            |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Time zone and currency of the property | Netherlands, euro                                                                                 |
+| Keeping event data                     | 14 months                                                                                         |
+| Google signals                         | Off                                                                                               |
+| Sharing data with Google, all kinds    | Off                                                                                               |
+| User id                                | Not used                                                                                          |
+| Detailed location and device data      | Off                                                                                               |
+| Personalising ads                      | Off in every region                                                                               |
+| Link with Google Ads                   | **None**                                                                                          |
+| Data processing terms                  | Accepted                                                                                          |
+| Secret for the Measurement Protocol    | One, for the server. It stands only in the dashboard, under Instellingen                          |
+| Key events                             | `purchase`, `generate_lead`, `contact_click`                                                      |
+| Own dimensions                         | One per detail that a report uses. Google shows a detail only from the day its dimension was made |
 
 Under Enhanced measurement, write down what is on before the switch and leave it so until the comparison below is finished. A change there changes the figures of one period and not of the other.
 
@@ -146,12 +146,12 @@ Keep the four numbers and both shares outside this repository, with the owner.
 
 **What to look at when it is lower**
 
-| Look at | Because |
-| --- | --- |
-| Days with ordering switched off, holidays, an offer in one of the periods | The periods are then not equal |
-| Orders in the dashboard for the same days | The dashboard counts every order, Google only those of visitors who did not refuse. When the dashboard shows no fall, the measuring changed and not the shop |
-| The number of refusals: orders with the origin "Onbekend" | The new notice asks for a choice without one filled in, so more people may refuse |
-| `begin_checkout`, `add_payment_info` and `checkout_rejected` with `reason` | They show the step where visitors stop |
+| Look at                                                                    | Because                                                                                                                                                      |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Days with ordering switched off, holidays, an offer in one of the periods  | The periods are then not equal                                                                                                                               |
+| Orders in the dashboard for the same days                                  | The dashboard counts every order, Google only those of visitors who did not refuse. When the dashboard shows no fall, the measuring changed and not the shop |
+| The number of refusals: orders with the origin "Onbekend"                  | The new notice asks for a choice without one filled in, so more people may refuse                                                                            |
+| `begin_checkout`, `add_payment_info` and `checkout_rejected` with `reason` | They show the step where visitors stop                                                                                                                       |
 
 ## What waits for the owner's word
 

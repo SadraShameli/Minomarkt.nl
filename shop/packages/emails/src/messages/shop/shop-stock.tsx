@@ -1,12 +1,8 @@
-import {
-    AlertKind,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
-
 import { defineAlertMail } from '@minomarkt/emails/layout/alert-mail';
 import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
 import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
 import { always } from '@minomarkt/emails/lib/useful';
+import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 
 export const shopStockLow = defineAlertMail({
     kind: MessageKind.ShopStockLow,
@@ -19,9 +15,7 @@ export const shopStockLow = defineAlertMail({
             text: 'Gerecht bekijken',
         },
         dish,
-        paragraphs: [
-            `Er zijn nog ${left} stuks van ${dish.name}.`,
-        ],
+        paragraphs: [`Er zijn nog ${left} stuks van ${dish.name}.`],
         title: `Bijna op: ${dish.name}`,
     }),
     isStillUseful: always,

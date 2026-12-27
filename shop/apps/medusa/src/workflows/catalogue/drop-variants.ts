@@ -33,22 +33,26 @@ export function dropVariants(
     input: WorkflowData<{ variantIds: readonly string[] }>,
 ): void {
     const sorted = sortVariantsByHeld(input);
-    when('variants-free', { sorted }, (data) => data.sorted.free.length > 0).then(
-        () => {
-            deleteProductVariantsWorkflow.runAsStep({
-                input: { ids: sorted.free },
-            });
-        },
-    );
-    when('variants-held', { sorted }, (data) => data.sorted.held.length > 0).then(
-        () => {
-            removeRemoteLinkStep({
-                [Modules.PRODUCT]: {
-                    product_variant_id: sorted.held,
-                    variant_id: sorted.held,
-                },
-            }).config({ name: 'unlink-held-variants' });
-            deleteProductVariantsStep(sorted.held);
-        },
-    );
+    when(
+        'variants-free',
+        { sorted },
+        (data) => data.sorted.free.length > 0,
+    ).then(() => {
+        deleteProductVariantsWorkflow.runAsStep({
+            input: { ids: sorted.free },
+        });
+    });
+    when(
+        'variants-held',
+        { sorted },
+        (data) => data.sorted.held.length > 0,
+    ).then(() => {
+        removeRemoteLinkStep({
+            [Modules.PRODUCT]: {
+                product_variant_id: sorted.held,
+                variant_id: sorted.held,
+            },
+        }).config({ name: 'unlink-held-variants' });
+        deleteProductVariantsStep(sorted.held);
+    });
 }

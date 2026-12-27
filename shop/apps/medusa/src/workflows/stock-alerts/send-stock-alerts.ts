@@ -1,4 +1,3 @@
-import type { MailDish } from '@minomarkt/emails/lib/values';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     createStep,
@@ -9,6 +8,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import type { MailDish } from '@minomarkt/emails/lib/values';
 import {
     MessageKind,
     MessageResult,
@@ -46,10 +46,7 @@ const OPEN = {
 
 const prepareStep = createStep(
     'prepare-stock-alert',
-    async (
-        { alertId, dish, dishAddress }: AlertToSend,
-        { container },
-    ) => {
+    async ({ alertId, dish, dishAddress }: AlertToSend, { container }) => {
         const alert = await findAlert(container, alertId);
         if (
             !alert?.confirmed_at ||
@@ -76,10 +73,7 @@ const prepareStep = createStep(
 const saveResultStep = createStep(
     'save-stock-alert-result',
     async (
-        {
-            alertId,
-            answer,
-        }: { alertId: string; answer: QueueAnswer | null },
+        { alertId, answer }: { alertId: string; answer: QueueAnswer | null },
         { container },
     ) => {
         if (answer === null || answer === MESSAGE_OFF) {

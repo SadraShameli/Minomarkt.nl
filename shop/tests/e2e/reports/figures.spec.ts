@@ -6,8 +6,8 @@ import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 import { inDatabase } from '../access/own-staff.ts';
 import { takeSteps } from '../customers/invented.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
-import { expect, test } from '../fixtures/shop.ts';
 import { readSetting } from '../fixtures/settings.ts';
+import { expect, test } from '../fixtures/shop.ts';
 import { openStore } from '../fixtures/store.ts';
 import {
     downloadText,
@@ -99,9 +99,7 @@ test('the owner chooses a period with its comparison', async ({
     await expect(
         ownerPage.getByRole('heading', { name: 'Vergelijking' }),
     ).toBeVisible();
-    await expect(
-        ownerPage.getByText('De 7 dagen ervoor'),
-    ).toBeVisible();
+    await expect(ownerPage.getByText('De 7 dagen ervoor')).toBeVisible();
     await expectAccessible(ownerPage, { within: 'main' });
 });
 
@@ -167,9 +165,7 @@ test('scenario 15: only the person who asked gets the file with all orders', asy
         .locator('..');
     await form.getByLabel('Van', { exact: true }).fill(`${year - 1}-01-01`);
     await form.getByLabel('Tot en met').fill(`${year}-12-31`);
-    await form
-        .getByRole('button', { name: 'Bestellingen downloaden' })
-        .click();
+    await form.getByRole('button', { name: 'Bestellingen downloaden' }).click();
     const link = ownerPage.getByRole('link', { name: 'Downloaden' });
     await expect(link).toBeVisible({ timeout: BACKGROUND_TIME });
     const address = (await link.getAttribute('href')) ?? '';

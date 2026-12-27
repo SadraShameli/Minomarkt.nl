@@ -58,8 +58,6 @@ export function mostDrawn(drawings: readonly DrawingName[]): DrawingName {
     for (const drawing of drawings.slice(0, MOST_COUNTED)) {
         counts.set(drawing, (counts.get(drawing) ?? 0) + 1);
     }
-    const [most] = [...counts].toSorted(
-        ([, one], [, other]) => other - one,
-    );
+    const [most] = [...counts].toSorted(([, one], [, other]) => other - one);
     return most?.[0] ?? DrawingName.Bag;
 }

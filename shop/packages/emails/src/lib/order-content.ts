@@ -134,8 +134,8 @@ function contentRows(order: MailOrder): ContentRow[] {
 
         const inPackage = lines.filter((one) => one.package?.key === part.key);
         const saving =
-            amounts.packages.find(({ key }) => key === part.key)
-                ?.savingCents ?? 0;
+            amounts.packages.find(({ key }) => key === part.key)?.savingCents ??
+            0;
         const gross = sum(
             inPackage.flatMap(goodsOf).map(({ grossCents }) => grossCents),
         );
@@ -162,7 +162,10 @@ function discountRows({ amounts }: MailOrder): Row[] {
     const { pointsCents } = amounts.total;
 
     return pointsCents > 0
-        ? [...coupons, { label: 'Mino Punten', value: amountText(-pointsCents) }]
+        ? [
+              ...coupons,
+              { label: 'Mino Punten', value: amountText(-pointsCents) },
+          ]
         : coupons;
 }
 
@@ -240,15 +243,19 @@ function factRows(order: MailOrder): Row[] {
     const { amounts, collector, contact, state } = order;
     const paid = paidOn(order);
     const refunded = refundedOf(order);
-    const included =
-        separateDeposit(order) === 0 ? amounts.depositCents : 0;
+    const included = separateDeposit(order) === 0 ? amounts.depositCents : 0;
 
     return [
         { label: 'Ontvangst', value: 'Afhalen in winkel' },
         { label: 'Naam afhaler', value: collector?.name || fullName(contact) },
         { label: 'Contacttelefoon', value: collector?.phone || contact.phone },
         { label: 'Geplaatst op', value: momentText(order.placedAt) },
-        { label: 'Bestelstatus', value: (isForShop(order) ? ORDER_STATE_NAMES : CUSTOMER_STATE_NAMES)[state] },
+        {
+            label: 'Bestelstatus',
+            value: (isForShop(order)
+                ? ORDER_STATE_NAMES
+                : CUSTOMER_STATE_NAMES)[state],
+        },
         { label: 'Betaald op', value: paid ? momentText(paid) : '' },
         {
             label: 'Toegepaste kortingen',
@@ -276,7 +283,9 @@ function vatText({ amounts, lines }: MailOrder): string {
             const refunded = sum(
                 lines
                     .filter((line) =>
-                        goodsOf(line).some((goods) => goods.vatRate === vatRate),
+                        goodsOf(line).some(
+                            (goods) => goods.vatRate === vatRate,
+                        ),
                     )
                     .map((line) => line.refunded.vatCents),
             );

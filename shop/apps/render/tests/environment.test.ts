@@ -23,15 +23,18 @@ describe('readEnvironment', () => {
         });
     });
 
-    it.each([undefined, ''])('goes on when the optional ones are %j', (none) => {
-        const environment = readEnvironment({
-            ...complete,
-            CHROMIUM_PATH: none,
-            SHOP_COMMIT: none,
-        });
-        expect(environment.chromiumPath).toBeNull();
-        expect(environment.commit).toBeNull();
-    });
+    it.each([undefined, ''])(
+        'goes on when the optional ones are %j',
+        (none) => {
+            const environment = readEnvironment({
+                ...complete,
+                CHROMIUM_PATH: none,
+                SHOP_COMMIT: none,
+            });
+            expect(environment.chromiumPath).toBeNull();
+            expect(environment.commit).toBeNull();
+        },
+    );
 
     it.each(['RENDER_PORT', 'SITE_KEY', 'SITE_URL'])(
         'stops with the name of a missing %s',

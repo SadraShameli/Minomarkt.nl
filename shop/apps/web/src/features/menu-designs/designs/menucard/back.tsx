@@ -1,14 +1,18 @@
 import type { ReactNode } from 'react';
 
-import { cn } from '~/lib/utils';
-
 import { HalalSeal } from '~/features/menu-designs/kit/halal-seal';
 import { KitIcon, KitIconName } from '~/features/menu-designs/kit/icons';
 import { Legend } from '~/features/menu-designs/kit/items/index';
 import { OpeningHours } from '~/features/menu-designs/kit/opening-hours';
-import { CaptionPlace, DishPhoto, ShopLogo } from '~/features/menu-designs/kit/photos';
+import {
+    CaptionPlace,
+    DishPhoto,
+    ShopLogo,
+} from '~/features/menu-designs/kit/photos';
 import { Sheet } from '~/features/menu-designs/kit/sheet';
 import { word } from '~/features/menu-designs/words';
+import { cn } from '~/lib/utils';
+
 import { CardSections, SplitSections } from './card-section';
 import { CARD, LABEL, QUIET, STRONG, withDots } from './looks';
 import { sectionsOf } from './sections';

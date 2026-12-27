@@ -1,5 +1,5 @@
-import type { MailMessage, ShopDetails, SmsMessage } from '@minomarkt/emails';
 import type { MedusaContainer } from '@medusajs/framework/types';
+import type { MailMessage, ShopDetails, SmsMessage } from '@minomarkt/emails';
 import {
     MessageChannel,
     MessageResult,
@@ -10,6 +10,7 @@ import { personKeys } from '~/lib/person-key';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import type { NewMessage } from '~/modules/system/service';
+
 import { type Contact, type Usable, usableOf } from './channels.ts';
 import { peopleIn } from './people-in-content.ts';
 import { sealContent } from './saved-content.ts';

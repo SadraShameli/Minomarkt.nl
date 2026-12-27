@@ -1,10 +1,3 @@
-import {
-    CHAT_MESSAGES,
-    ChatAudience,
-    MESSAGES,
-    type ShopDetails,
-} from '@minomarkt/emails';
-import { ALERT_MAILS, ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     createStep,
@@ -13,6 +6,13 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import {
+    CHAT_MESSAGES,
+    ChatAudience,
+    MESSAGES,
+    type ShopDetails,
+} from '@minomarkt/emails';
+import { ALERT_MAILS, ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
 import type { MessagesSettings } from '@minomarkt/shared/settings/messages';
 import {
     AlertKind,
@@ -26,6 +26,7 @@ import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
 import type { NewMessage } from '~/modules/system/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { isChatAlertOn, isMessageOn } from './message-switches.ts';
 import { type OpenChat, readOpenChats } from './open-chats.ts';
 import { peopleIn } from './people-in-content.ts';

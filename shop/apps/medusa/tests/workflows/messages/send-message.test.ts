@@ -4,20 +4,14 @@ import { captureException } from '@sentry/bun';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { personKeys } from '~/lib/person-key';
-import {
-    faultNamed,
-    SendFaultName,
-    throwSendFault,
-} from '~/lib/sending';
+import { faultNamed, SendFaultName, throwSendFault } from '~/lib/sending';
 import type { MessageRow } from '~/workflows/messages/message-row';
-import {
-    openContent,
-    sealContent,
-} from '~/workflows/messages/saved-content';
+import { openContent, sealContent } from '~/workflows/messages/saved-content';
 import {
     sendMessageAgain,
     sendOneMessage,
 } from '~/workflows/messages/send-message';
+
 import { makeRoad, makeRow, type Road } from './pretend-road.ts';
 import {
     KEY,
@@ -60,7 +54,9 @@ vi.mock('@minomarkt/emails', async (load) => {
         CHAT_MESSAGES: emails.makeRegistry([
             emails.defineChatMessage({
                 audience: emails.ChatAudience.Everyone,
-                buttons: () => [[{ text: 'Open', url: 'https://example.test' }]],
+                buttons: () => [
+                    [{ text: 'Open', url: 'https://example.test' }],
+                ],
                 isProtected: false,
                 isSilent: false,
                 isStillUseful: () => true,
@@ -259,11 +255,17 @@ describe('a message that waited while the pickup time changed', () => {
             road.order.state = 'received';
             addMail({
                 kind,
-                values: sealContent({ shop, sms: null, values: valuesOf(kind) }),
+                values: sealContent({
+                    shop,
+                    sms: null,
+                    values: valuesOf(kind),
+                }),
             });
             expect(await send()).toBe('sent');
-            const { html, text } = road.provider.mock.calls[0]?.[0]
-                .content as { html: string; text: string };
+            const { html, text } = road.provider.mock.calls[0]?.[0].content as {
+                html: string;
+                text: string;
+            };
             expect(html).toMatch(PRESENT_TIME);
             expect(text).toMatch(PRESENT_TIME);
             expect(text).not.toMatch(EARLIER_TIME);
@@ -332,9 +334,7 @@ describe('a worker that stopped', () => {
             status: 'pending',
         });
         expect(await send()).toBe('sent');
-        expect(road.provider.mock.calls[0]?.[0].idempotency_key).toBe(
-            row.key,
-        );
+        expect(road.provider.mock.calls[0]?.[0].idempotency_key).toBe(row.key);
     });
 
     it('after sending: the next one only closes', async () => {

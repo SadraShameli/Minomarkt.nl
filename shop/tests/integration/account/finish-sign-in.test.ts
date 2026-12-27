@@ -1,19 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
 import { getAuthContextFromJwtToken } from '@medusajs/framework/http';
-import { SignInWay } from '@minomarkt/shared/values/people';
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    it,
-} from 'vitest';
-
 import { requireCustomer } from '@minomarkt/medusa/src/modules/people/access/require-customer';
 import { underAddressLocks } from '@minomarkt/medusa/src/workflows/account/email-address';
 import { finishSignIn } from '@minomarkt/medusa/src/workflows/account/finish-sign-in';
+import { SignInWay } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { accountsOf, newAddress, problemOf } from './accounts.ts';
 
@@ -29,10 +22,7 @@ async function identityOfLink(): Promise<string> {
     return authIdentity?.id ?? '';
 }
 
-async function finish(
-    authIdentityId: string,
-    way: SignInWay = SignInWay.Link,
-) {
+async function finish(authIdentityId: string, way: SignInWay = SignInWay.Link) {
     const { result } = await finishSignIn(shop.scope).run({
         input: {
             authIdentityId,
@@ -138,9 +128,7 @@ describe('the end of every way to sign in', () => {
             body: { email, password: 'geheim-woord' },
         });
         expect(
-            await problemOf(
-                finish(authIdentity?.id ?? '', SignInWay.Password),
-            ),
+            await problemOf(finish(authIdentity?.id ?? '', SignInWay.Password)),
         ).toBe('sign_in_failed');
         expect(await accounts.accountsWith(email)).toEqual([]);
     });
@@ -164,9 +152,10 @@ describe('the end of every way to sign in', () => {
                 ),
             ),
         );
-        expect(
-            answers.map(({ newAccount }) => newAccount).toSorted(),
-        ).toEqual([false, true]);
+        expect(answers.map(({ newAccount }) => newAccount).toSorted()).toEqual([
+            false,
+            true,
+        ]);
         expect(await accounts.accountsWith(email)).toHaveLength(1);
     });
 

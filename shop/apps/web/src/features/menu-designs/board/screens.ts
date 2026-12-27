@@ -132,9 +132,7 @@ export function toBoard(
         designs,
         groups: Object.values(DesignPurpose)
             .map((purpose) => ({
-                designs: designs.filter(
-                    (design) => design.purpose === purpose,
-                ),
+                designs: designs.filter((design) => design.purpose === purpose),
                 purpose,
             }))
             .filter((group) => group.designs.length > 0),

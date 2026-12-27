@@ -16,12 +16,9 @@ import type { Chargeback } from '~/modules/payments/models/chargeback';
 import type { MolliePayment } from '~/modules/payments/models/mollie-payment';
 import type { RefundRecord } from '~/modules/payments/models/refund-record';
 import type { PaymentsService } from '~/modules/payments/service';
+
 import { readLines } from './save-line-amounts.ts';
-import {
-    readRows,
-    standingRows,
-    type StoredRow,
-} from './write-amount-rows.ts';
+import { readRows, standingRows, type StoredRow } from './write-amount-rows.ts';
 
 type MollieRow = Pick<
     InferTypeOf<typeof MolliePayment>,
@@ -138,11 +135,7 @@ export function idsOfBookedRefunds(
         .map(({ source_id: sourceId }) => sourceId.split(':')[0] ?? sourceId);
 }
 
-function owedByLedger({
-    ledgerCents,
-    state,
-    totalCents,
-}: MoneyFacts): number {
+function owedByLedger({ ledgerCents, state, totalCents }: MoneyFacts): number {
     if (ledgerCents !== null) {
         return ledgerCents;
     }

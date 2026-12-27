@@ -44,7 +44,9 @@ describe('before a choice', () => {
         const answers = screen.getAllByRole('button', { name: /^(Aan|Uit)$/ });
         expect(answers).toHaveLength(4);
         expect(
-            answers.filter((answer) => answer.getAttribute('aria-pressed') === 'true'),
+            answers.filter(
+                (answer) => answer.getAttribute('aria-pressed') === 'true',
+            ),
         ).toEqual([]);
         expect(screen.queryAllByRole('switch')).toEqual([]);
     });

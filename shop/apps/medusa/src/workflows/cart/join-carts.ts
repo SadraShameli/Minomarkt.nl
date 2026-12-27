@@ -9,15 +9,13 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type {
-    CartNotes,
-    JoinCartsInput,
-} from '@minomarkt/shared/shapes/cart';
+import type { CartNotes, JoinCartsInput } from '@minomarkt/shared/shapes/cart';
 import { z } from 'zod';
 
 import { takeTurns } from '~/lib/do-each';
 import { withCartLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
+
 import { codesOf } from './apply-amounts.ts';
 import {
     answerOnce,
@@ -73,8 +71,7 @@ export function joinNotes(
         discountOrder: [
             ...new Set([...guest.discountOrder, ...account.discountOrder]),
         ],
-        rememberedWelcome:
-            guest.rememberedWelcome || account.rememberedWelcome,
+        rememberedWelcome: guest.rememberedWelcome || account.rememberedWelcome,
         removedLines: [
             ...account.removedLines,
             ...guest.removedLines.map((removed) => ({
@@ -87,8 +84,7 @@ export function joinNotes(
             })),
         ],
         pickupConfirmed: false,
-        reviewNoticeShown:
-            guest.reviewNoticeShown || account.reviewNoticeShown,
+        reviewNoticeShown: guest.reviewNoticeShown || account.reviewNoticeShown,
         reviewRefused: guest.reviewRefused || account.reviewRefused,
         measuring: guest.measuring ?? account.measuring,
         note: guest.note || account.note,
@@ -180,14 +176,14 @@ const planJoinedCarts = createStep(
         requireOwnCart(guest, customerId);
         if (account !== null) {
             const change = joining(account, guest);
-            const lonely = await codeThatStandsAlone(
-                container,
-                codesOf(guest),
-            );
+            const lonely = await codeThatStandsAlone(container, codesOf(guest));
             return new StepResponse(
                 lonely === null
                     ? change
-                    : { ...change, notes: { ...change.notes, pointsWanted: 0 } },
+                    : {
+                          ...change,
+                          notes: { ...change.notes, pointsWanted: 0 },
+                      },
             );
         }
         if (guest.customer !== null) {

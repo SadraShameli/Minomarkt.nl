@@ -89,11 +89,7 @@ function useHasScripts(): boolean {
 function OpeningLink(props: ComponentProps<'a'>) {
     const hasScripts = useHasScripts();
     return (
-        <a
-            data-press-waits=""
-            {...props}
-            {...(hasScripts ? {} : PLAIN_LINK)}
-        />
+        <a data-press-waits="" {...props} {...(hasScripts ? {} : PLAIN_LINK)} />
     );
 }
 

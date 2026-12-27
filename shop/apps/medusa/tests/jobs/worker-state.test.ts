@@ -1,9 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import writeWorkerState, {
-    config,
-    WORKER_STATE,
-} from '~/jobs/worker-state';
+import writeWorkerState, { config, WORKER_STATE } from '~/jobs/worker-state';
 
 const { set, writeErrorSettings } = vi.hoisted(() => ({
     set: vi.fn(),

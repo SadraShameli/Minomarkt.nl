@@ -1,11 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { throwGoogleFault } from '~/lib/google/errors';
-import {
-    type MenuRun,
-    menuRunText,
-} from '~/workflows/google/menu-run';
+import { type MenuRun, menuRunText } from '~/workflows/google/menu-run';
 import { syncGoogleMenu } from '~/workflows/google/sync-google-menu';
+
 import { makeDish } from '../menu/examples.ts';
 import { makeCategory } from '../search/examples.ts';
 import { type CopyRow, scopeWithCopies } from './pretend-copies.ts';

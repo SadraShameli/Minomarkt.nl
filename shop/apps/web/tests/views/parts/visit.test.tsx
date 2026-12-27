@@ -1,3 +1,4 @@
+import { facts } from '@minomarkt/web/tests/features/findability/structured-data/facts';
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,7 +9,6 @@ import {
     VisitWords,
 } from '~/views/parts/visit';
 
-import { facts } from '@minomarkt/web/tests/features/findability/structured-data/facts';
 import { blockOf, textOf } from '../page';
 
 const { readSettings, readStatus } = vi.hoisted(() => ({

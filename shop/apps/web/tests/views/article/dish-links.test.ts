@@ -21,7 +21,10 @@ function list(tag: 'ol' | 'ul', ...children: TextNode[]): TextNode {
 }
 
 function linked(...children: TextNode[]): TextNode[] {
-    const { root } = linkDishNames({ root: { children, type: 'root' } }, DISHES);
+    const { root } = linkDishNames(
+        { root: { children, type: 'root' } },
+        DISHES,
+    );
     return root.children ?? [];
 }
 

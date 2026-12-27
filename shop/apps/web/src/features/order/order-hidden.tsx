@@ -49,10 +49,7 @@ export function OrderHidden({
     const [first, second] =
         reason === Unseen.Hidden
             ? [contactLink(pages), shoppingLink(pages)]
-            : [
-                  { title: 'Probeer opnieuw', url: address },
-                  contactLink(pages),
-              ];
+            : [{ title: 'Probeer opnieuw', url: address }, contactLink(pages)];
     return (
         <Panels>
             <Panel tone={PanelTone.Sand}>

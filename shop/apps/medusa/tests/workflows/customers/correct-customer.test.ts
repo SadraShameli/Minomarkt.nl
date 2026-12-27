@@ -34,7 +34,13 @@ describe('one default address', () => {
         ['the first one', [], null, false, true],
         ['a second one', [HOME], null, false, false],
         ['a chosen one', [HOME], null, true, true],
-        ['the default that is saved without the mark', [HOME, WORK], 'home', false, true],
+        [
+            'the default that is saved without the mark',
+            [HOME, WORK],
+            'home',
+            false,
+            true,
+        ],
         ['another one', [HOME, WORK], 'work', false, false],
     ])('is kept for %s', (_, addresses, id, isWanted, isDefault) => {
         expect(isDefaultAfterSaving(addresses, id, isWanted)).toBe(isDefault);

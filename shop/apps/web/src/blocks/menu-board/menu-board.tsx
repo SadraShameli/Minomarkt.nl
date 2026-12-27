@@ -41,10 +41,7 @@ function ScreenAtEdge() {
             data-drawing-area=""
             effect={EntranceEffect.Drawing}
         >
-            <MovingDrawing
-                className="block"
-                movement={MovementName.MenuScreen}
-            >
+            <MovingDrawing className="block" movement={MovementName.MenuScreen}>
                 <MenuScreen className="block h-auto w-full overflow-visible" />
             </MovingDrawing>
         </Enter>

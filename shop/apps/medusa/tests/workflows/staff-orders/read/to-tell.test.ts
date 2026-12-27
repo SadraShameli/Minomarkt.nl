@@ -1,10 +1,7 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { describe, expect, it } from 'vitest';
 
-import {
-    affectedOrders,
-    isTold,
-} from '~/workflows/staff-orders/read/to-tell';
+import { affectedOrders, isTold } from '~/workflows/staff-orders/read/to-tell';
 
 const DAY = '2027-01-09';
 const at = (time: string): Date => new Date(`2027-01-08T${time}:00Z`);

@@ -8,6 +8,7 @@ import type { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { throwProblem } from '~/lib/problem';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
+
 import { readPeople } from '../settings/read/owner-settings.ts';
 import { VersionContent } from './write-version.ts';
 

@@ -8,6 +8,7 @@ import {
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
+
 import type { CategoryInput } from '../schemas.ts';
 import { stateOf } from '../state-of.ts';
 
@@ -58,8 +59,11 @@ export function fieldsOfCategory(
     metadata: StoredCategory['metadata'],
     name: string,
 ): CategoryInput {
-    const { photo_address: address, photo_id, ...stored } =
-        StoredFields.parse(metadata ?? {});
+    const {
+        photo_address: address,
+        photo_id,
+        ...stored
+    } = StoredFields.parse(metadata ?? {});
     return {
         hidden_places: stored.hidden_places,
         home_name: hasNewName(metadata, name) ? null : stored.home_name,

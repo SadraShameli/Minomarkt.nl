@@ -4,6 +4,7 @@ import { useController, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { fromLocal, toLocal } from '~/admin/lib/local-moment';
+
 import {
     CALM_WHEN_WRONG,
     type ControlProps,
@@ -118,10 +119,7 @@ export function CountedTextField({
     );
 }
 
-export function LongTextField({
-    name,
-    ...texts
-}: FieldProps & OwnTextProps) {
+export function LongTextField({ name, ...texts }: FieldProps & OwnTextProps) {
     const { frame, onBlur, onChange, ref, value } = useCatalogueField(
         name,
         texts,

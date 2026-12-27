@@ -9,7 +9,6 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import type { MoneyRows } from '~/workflows/staff-orders/read/order-money';
 import {
     type OrderQuestion,
     OtherWay,
@@ -18,6 +17,8 @@ import {
     type ReportOrder,
     wayPaid,
 } from '~/workflows/reports/read/order-facts';
+import type { MoneyRows } from '~/workflows/staff-orders/read/order-money';
+
 import {
     DAY,
     idOf,
@@ -116,10 +117,7 @@ describe('the orders of a report', () => {
         const orders = [{ number: 1, bookings: [] }, { number: 2 }];
         await expect(numbers(orders)).resolves.toEqual([2]);
         const all = await read(orders, { period: null });
-        expect(all.map(({ pickup }) => pickup === null)).toEqual([
-            true,
-            false,
-        ]);
+        expect(all.map(({ pickup }) => pickup === null)).toEqual([true, false]);
     });
 
     it('are found by the Dutch day they were placed', async () => {

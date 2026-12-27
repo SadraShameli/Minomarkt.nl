@@ -107,8 +107,7 @@ function Tile({
             <span
                 className={cn(
                     'relative min-w-0',
-                    !isLarge &&
-                        'desktop:mt-26 desktop:self-start narrow:mt-18',
+                    !isLarge && 'desktop:mt-26 desktop:self-start narrow:mt-18',
                     bodyClass,
                 )}
             >

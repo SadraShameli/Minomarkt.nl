@@ -12,11 +12,12 @@ import type { RequestAction } from '@minomarkt/shared/values/requests';
 import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { momentText } from '~/admin/lib/moment-text';
 import {
     MANY_ACTIONS,
     type RequestView,
 } from '~/workflows/requests/request-views';
-import { momentText } from '~/admin/lib/moment-text';
+
 import { previewOf, senderOf } from './read.ts';
 import { RequestStatus } from './status.tsx';
 

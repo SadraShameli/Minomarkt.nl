@@ -1,7 +1,7 @@
 import iconv from 'iconv-lite';
 import { z } from 'zod';
 
-import { html, showPage, type Markup } from '../page.ts';
+import { html, type Markup, showPage } from '../page.ts';
 
 const WARNING = 'NIET ECHT: dit is een nep-printer';
 

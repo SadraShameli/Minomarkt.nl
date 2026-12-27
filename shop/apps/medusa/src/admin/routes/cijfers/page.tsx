@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useStaff } from '~/admin/components/access/use-staff';
 import { StoredFile } from '~/admin/components/reports/downloads';
 import { useQuestion } from '~/admin/components/reports/use-question';
+
 import { OrderExport } from './parts/order-export.tsx';
 import { OwnerFigures } from './parts/owner.tsx';
 import { ChosenPeriod } from './parts/period.tsx';
@@ -63,8 +64,7 @@ export default function FiguresPage() {
         return null;
     }
     const tabs = TABS.filter(({ isForStaff }) => isOwner || isForStaff);
-    const shown =
-        tabs.find(({ name }) => name === valueOf('tab')) ?? tabs[0];
+    const shown = tabs.find(({ name }) => name === valueOf('tab')) ?? tabs[0];
     return (
         <div className="flex flex-col gap-y-3">
             <Container className="flex flex-col gap-y-4">

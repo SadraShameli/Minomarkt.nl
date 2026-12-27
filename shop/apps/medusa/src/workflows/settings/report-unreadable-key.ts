@@ -15,20 +15,19 @@ export interface UnreadableKey {
     readonly service: OutsideService;
 }
 
-const KEYED_SERVICES: Readonly<
-    Partial<Record<OutsideService, KeyedService>>
-> = {
-    [OutsideService.AddressLookup]: KeyedService.Postcode,
-    [OutsideService.Algolia]: KeyedService.Algolia,
-    [OutsideService.Brevo]: KeyedService.Brevo,
-    [OutsideService.Google]: KeyedService.Google,
-    [OutsideService.GoogleSignIn]: KeyedService.Google,
-    [OutsideService.Mail]: KeyedService.Lettermint,
-    [OutsideService.Mollie]: KeyedService.Mollie,
-    [OutsideService.Sms]: KeyedService.Bird,
-    [OutsideService.Statistics]: KeyedService.Google,
-    [OutsideService.Telegram]: KeyedService.Telegram,
-};
+const KEYED_SERVICES: Readonly<Partial<Record<OutsideService, KeyedService>>> =
+    {
+        [OutsideService.AddressLookup]: KeyedService.Postcode,
+        [OutsideService.Algolia]: KeyedService.Algolia,
+        [OutsideService.Brevo]: KeyedService.Brevo,
+        [OutsideService.Google]: KeyedService.Google,
+        [OutsideService.GoogleSignIn]: KeyedService.Google,
+        [OutsideService.Mail]: KeyedService.Lettermint,
+        [OutsideService.Mollie]: KeyedService.Mollie,
+        [OutsideService.Sms]: KeyedService.Bird,
+        [OutsideService.Statistics]: KeyedService.Google,
+        [OutsideService.Telegram]: KeyedService.Telegram,
+    };
 
 function keyedServiceOf(service: OutsideService): KeyedService {
     const keyed = KEYED_SERVICES[service];

@@ -1,13 +1,3 @@
-import { addMinutes } from '@minomarkt/shared/dates';
-import { RefundWhat } from '@minomarkt/shared/shapes/refund';
-import {
-    CancelCause,
-    OrderState,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
 import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
@@ -17,7 +7,17 @@ import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-orde
 import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
 import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
+import { addMinutes } from '@minomarkt/shared/dates';
+import { RefundWhat } from '@minomarkt/shared/shapes/refund';
+import {
+    CancelCause,
+    OrderState,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
 import { askedBy } from '@minomarkt/tests/integration/money/invented-order';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { prepareChange } from '../change.ts';
 import type { PretendMollie } from '../mollie.ts';
 import { startPretendMoneyShop } from '../setup.ts';

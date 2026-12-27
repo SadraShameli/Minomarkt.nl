@@ -1,6 +1,6 @@
+import { WorkerMode } from '@minomarkt/medusa/src/environment';
 import { ShopMode } from '@minomarkt/shared/mode';
 
-import { WorkerMode } from '@minomarkt/medusa/src/environment';
 import { LOCALHOST } from './places.ts';
 import type { Settings } from './run-command.ts';
 

@@ -38,10 +38,9 @@ vi.mock('~/workflows/messages/person-message', () => ({
     readUsable: calls.usable,
     SubjectType: { Customer: 'customer', Order: 'order' },
 }));
-vi.mock(
-    '~/workflows/review-requests/plan-review-request',
-    () => ({ planReviewRequest: () => ({ run: calls.plan }) }),
-);
+vi.mock('~/workflows/review-requests/plan-review-request', () => ({
+    planReviewRequest: () => ({ run: calls.plan }),
+}));
 vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
@@ -169,15 +168,13 @@ beforeEach(() => {
             }) =>
                 requests.filter(
                     (row) =>
-                        (orderId === undefined ||
-                            has(orderId, row.order_id)) &&
+                        (orderId === undefined || has(orderId, row.order_id)) &&
                         (state === undefined || has(state, row.state)) &&
                         (due === undefined ||
                             (row.due_at >= due.$gte &&
                                 row.due_at <= due.$lte)) &&
                         (sent === undefined ||
-                            (row.sent_at !== null &&
-                                row.sent_at >= sent.$gte)),
+                            (row.sent_at !== null && row.sent_at >= sent.$gte)),
                 ),
             updateReviewRequests: async (
                 changes: Partial<Request> & { id: string },
@@ -307,8 +304,7 @@ describe('a customer who is not asked', () => {
         [
             ReviewSkip.NoAddress,
             ReviewRequestState.NoAddress,
-            () =>
-                calls.usable.mockResolvedValue({ email: null, phone: null }),
+            () => calls.usable.mockResolvedValue({ email: null, phone: null }),
         ],
         [
             ReviewSkip.HandedOverTogether,

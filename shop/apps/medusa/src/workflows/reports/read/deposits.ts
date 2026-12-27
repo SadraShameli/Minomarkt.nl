@@ -20,6 +20,7 @@ import {
     readMedusaPrices,
 } from '~/workflows/catalogue/write-price-change';
 import { offerNow } from '~/workflows/menu/dish-price';
+
 import { BACK_KINDS } from './money-facts.ts';
 import type { Period } from './period.ts';
 import {
@@ -84,7 +85,9 @@ function queryOf(scope: MedusaContainer) {
     return scope.resolve(ContainerRegistrationKeys.QUERY);
 }
 
-export async function readCategories(scope: MedusaContainer): Promise<Category[]> {
+export async function readCategories(
+    scope: MedusaContainer,
+): Promise<Category[]> {
     const { data } = await queryOf(scope).graph({
         entity: 'product_category',
         fields: ['id', 'handle', 'name'],
@@ -116,10 +119,7 @@ async function readProducts(scope: MedusaContainer): Promise<Product[]> {
         );
 }
 
-function priceNow(
-    price: PriceOfVariant | undefined,
-    now: Date,
-): number | null {
+function priceNow(price: PriceOfVariant | undefined, now: Date): number | null {
     return price === undefined
         ? null
         : (offerNow(price, [], now)?.priceCents ?? price.priceCents);
@@ -133,11 +133,9 @@ async function readDishes(
     const ofDishes = { product_id: products.map(({ id }) => id) };
     const choices = scope.resolve<ChoicesService>(CHOICES_MODULE);
     const [details, groups, dishChoices] = await Promise.all([
-        scope
-            .resolve<DishService>(DISH_MODULE)
-            .listDishDetails(ofDishes, {
-                select: ['id', 'product_id', 'deposit_cents'],
-            }),
+        scope.resolve<DishService>(DISH_MODULE).listDishDetails(ofDishes, {
+            select: ['id', 'product_id', 'deposit_cents'],
+        }),
         choices.listDishChoiceGroups(ofDishes, {
             select: ['id', 'product_id'],
         }),
@@ -306,6 +304,7 @@ export async function readDeposits(
         date: DateName.Now,
         madeAt: now,
         period: null,
-        title: category === null ? 'Statiegeld' : `Statiegeld · ${category.name}`,
+        title:
+            category === null ? 'Statiegeld' : `Statiegeld · ${category.name}`,
     });
 }

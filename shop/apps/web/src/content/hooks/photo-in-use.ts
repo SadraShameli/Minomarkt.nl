@@ -88,10 +88,7 @@ export function hasPhoto(
             const value = valueOf(siblings, field.name);
             if (field.type === 'richText') {
                 isFound = isInText(valueOf(value, 'root'), id, config);
-            } else if (
-                field.type === 'upload' &&
-                field.relationTo === MEDIA
-            ) {
+            } else if (field.type === 'upload' && field.relationTo === MEDIA) {
                 isFound = [value].flat().some((one) => isThis(one, id));
             }
             return isFound;

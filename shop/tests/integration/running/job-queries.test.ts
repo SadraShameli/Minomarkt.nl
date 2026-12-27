@@ -1,12 +1,9 @@
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
+import { readUnfinishedOrders } from '@minomarkt/medusa/src/workflows/place/unfinished-orders';
 import { subMinutes } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { readUnfinishedOrders } from '@minomarkt/medusa/src/workflows/place/unfinished-orders';
 import { type StartedShop, startShop } from '../start.ts';
 
 const Plan = z.object({
@@ -223,13 +220,11 @@ async function makeOrder(metadata: Record<string, unknown> | null) {
 }
 
 async function planOf(query: string): Promise<string> {
-    const found: unknown = await database().transaction(
-        async (transaction) => {
-            await transaction.raw('set local enable_seqscan = off');
-            await transaction.raw('set local enable_sort = off');
-            return transaction.raw(`explain ${query}`);
-        },
-    );
+    const found: unknown = await database().transaction(async (transaction) => {
+        await transaction.raw('set local enable_seqscan = off');
+        await transaction.raw('set local enable_sort = off');
+        return transaction.raw(`explain ${query}`);
+    });
     return Plan.parse(found)
         .rows.map((row) => row['QUERY PLAN'])
         .join(' ');
@@ -261,14 +256,11 @@ describe('what the jobs read every few minutes', () => {
         await database()('order')
             .where({ id: cancelled })
             .update({ status: 'canceled' });
+        expect(await readUnfinishedOrders(shop.scope, new Date())).toEqual([
+            unfinished,
+        ]);
         expect(
-            await readUnfinishedOrders(shop.scope, new Date()),
-        ).toEqual([unfinished]);
-        expect(
-            await readUnfinishedOrders(
-                shop.scope,
-                subMinutes(new Date(), 11),
-            ),
+            await readUnfinishedOrders(shop.scope, subMinutes(new Date(), 11)),
         ).toEqual([]);
     });
 });

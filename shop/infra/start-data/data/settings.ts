@@ -88,9 +88,21 @@ export const settings: SettingChanges = {
             longitude: 4,
         },
         socials: [
-            { name: 'Instagram', icon: SocialIcon.Instagram, url: 'https://instagram.example.test/proefkeuken' },
-            { name: 'Facebook', icon: SocialIcon.Facebook, url: 'https://facebook.example.test/proefkeuken' },
-            { name: 'WhatsApp', icon: SocialIcon.WhatsApp, url: 'https://whatsapp.example.test/proefkeuken' },
+            {
+                name: 'Instagram',
+                icon: SocialIcon.Instagram,
+                url: 'https://instagram.example.test/proefkeuken',
+            },
+            {
+                name: 'Facebook',
+                icon: SocialIcon.Facebook,
+                url: 'https://facebook.example.test/proefkeuken',
+            },
+            {
+                name: 'WhatsApp',
+                icon: SocialIcon.WhatsApp,
+                url: 'https://whatsapp.example.test/proefkeuken',
+            },
         ],
         logo: 'logo-proefkeuken',
     },
@@ -119,8 +131,20 @@ export const settings: SettingChanges = {
 };
 
 export const pickupDays: readonly PickupDay[] = [
-    { daysFromNow: 5, isClosed: true, opens: null, closes: null, reason: 'Schoonmaak van de proefkeuken' },
-    { daysFromNow: 6, isClosed: false, opens: '14:00', closes: '18:00', reason: 'Kortere dag' },
+    {
+        daysFromNow: 5,
+        isClosed: true,
+        opens: null,
+        closes: null,
+        reason: 'Schoonmaak van de proefkeuken',
+    },
+    {
+        daysFromNow: 6,
+        isClosed: false,
+        opens: '14:00',
+        closes: '18:00',
+        reason: 'Kortere dag',
+    },
 ];
 
 export const printStation: PrintStation = {
@@ -129,7 +153,31 @@ export const printStation: PrintStation = {
 };
 
 export const telegramChats: readonly TelegramChat[] = [
-    { chatId: '-1000000000001', label: 'Proefkeuken', topics: Object.values(ChatTopic), events: Object.values(ChatEvent), forms: Object.values(FormKind), isSilent: false, isOn: true },
-    { chatId: '-1000000000002', label: 'Stille chat', topics: [ChatTopic.Reports], events: [], forms: [], isSilent: true, isOn: true },
-    { chatId: '-1000000000003', label: 'Chat die uit staat', topics: [ChatTopic.Orders], events: [ChatEvent.Received], forms: [FormKind.Contact], isSilent: false, isOn: false },
+    {
+        chatId: '-1000000000001',
+        label: 'Proefkeuken',
+        topics: Object.values(ChatTopic),
+        events: Object.values(ChatEvent),
+        forms: Object.values(FormKind),
+        isSilent: false,
+        isOn: true,
+    },
+    {
+        chatId: '-1000000000002',
+        label: 'Stille chat',
+        topics: [ChatTopic.Reports],
+        events: [],
+        forms: [],
+        isSilent: true,
+        isOn: true,
+    },
+    {
+        chatId: '-1000000000003',
+        label: 'Chat die uit staat',
+        topics: [ChatTopic.Orders],
+        events: [ChatEvent.Received],
+        forms: [FormKind.Contact],
+        isSilent: false,
+        isOn: false,
+    },
 ];

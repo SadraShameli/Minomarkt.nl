@@ -3,6 +3,7 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { startMakingCoupon } from '~/workflows/customers/start-coupon';
+
 import { resultScreen } from '../confirm.ts';
 import { openForm } from '../forms/base.ts';
 import { couponForm } from '../forms/coupon.ts';
@@ -17,10 +18,7 @@ const part: TelegramPart = {
         {
             action: StaffAction.CouponMake,
             afterConfirming: {
-                confirm: async (
-                    { shop: { person, scope } },
-                    confirmation,
-                ) => {
+                confirm: async ({ shop: { person, scope } }, confirmation) => {
                     await startMakingCoupon(
                         scope,
                         { channel: Channel.Telegram, person },

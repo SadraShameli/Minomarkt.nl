@@ -96,9 +96,7 @@ function sale(dishId: string, pieces: number): Order {
     return { lines: [{ dishId, pieces }] };
 }
 
-async function ranksOf(
-    ...orders: Order[]
-): Promise<Record<string, number>> {
+async function ranksOf(...orders: Order[]): Promise<Record<string, number>> {
     return Object.fromEntries(await readSalesRanks(makeScope(orders), NOW));
 }
 
@@ -125,9 +123,9 @@ describe('the sales rank', () => {
         OrderState.Ready,
         OrderState.PickedUp,
     ])('counts an order that is %s', async (state) => {
-        await expect(
-            ranksOf({ ...sale('soup', 1), state }),
-        ).resolves.toEqual({ soup: 1 });
+        await expect(ranksOf({ ...sale('soup', 1), state })).resolves.toEqual({
+            soup: 1,
+        });
     });
 
     it.each([
@@ -163,9 +161,11 @@ describe('the sales rank', () => {
     it('counts the same copy key in two orders twice', async () => {
         const copy = { key: 'copy_1', packageId: 'feast' };
         const order = { lines: [{ dishId: 'pizza', pieces: 1, copy }] };
-        await expect(
-            ranksOf(order, order, sale('wrap', 1)),
-        ).resolves.toEqual({ feast: 1, pizza: 1, wrap: 3 });
+        await expect(ranksOf(order, order, sale('wrap', 1))).resolves.toEqual({
+            feast: 1,
+            pizza: 1,
+            wrap: 3,
+        });
     });
 
     it('leaves out deposits and what is no longer in the shop', async () => {

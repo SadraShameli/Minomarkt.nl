@@ -15,11 +15,7 @@ import type { PageLink } from '~/components/page/arrow-link';
 import type { TrailLink } from '~/components/page/trail';
 import { HOME_ADDRESS } from '~/content/fields/address';
 import { PAGE_LINKS } from '~/content/page-link-list';
-import {
-    type ContentBlock,
-    readPage,
-    readPageLinks,
-} from '~/server/content';
+import { type ContentBlock, readPage, readPageLinks } from '~/server/content';
 import { readMenu, readSettings } from '~/server/shop';
 import { type HomeSteps, stepsOf } from '~/views/home/home-data';
 import { actionOf } from '~/views/parts/actions';

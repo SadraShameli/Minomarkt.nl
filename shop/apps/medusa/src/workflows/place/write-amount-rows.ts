@@ -9,6 +9,7 @@ import { AmountRowKind } from '@minomarkt/shared/values/order';
 import { LEDGER_MODULE } from '~/modules/ledger/index';
 import type { AmountRow } from '~/modules/ledger/models/amount-row';
 import type { LedgerService } from '~/modules/ledger/service';
+
 import { readTaxDayOfOrder } from '../hooks/tax-day.ts';
 import { readLines } from './save-line-amounts.ts';
 
@@ -86,9 +87,9 @@ export function ledgerRowOf(row: StoredRow): LedgerRow {
     };
 }
 
-export function standingRows<
-    Row extends Pick<StoredRow, 'kind' | 'source_id'>,
->(rows: readonly Row[]): Row[] {
+export function standingRows<Row extends Pick<StoredRow, 'kind' | 'source_id'>>(
+    rows: readonly Row[],
+): Row[] {
     const keyOf = (row: Row): string => `${row.kind}:${row.source_id}`;
     const keys = new Set(rows.map(keyOf));
     return rows.filter(
@@ -112,8 +113,7 @@ export async function readRows(
 
 function isOfSource(row: StoredRow, sourceId: string): boolean {
     return (
-        row.source_id === sourceId ||
-        row.source_id.startsWith(`${sourceId}:`)
+        row.source_id === sourceId || row.source_id.startsWith(`${sourceId}:`)
     );
 }
 

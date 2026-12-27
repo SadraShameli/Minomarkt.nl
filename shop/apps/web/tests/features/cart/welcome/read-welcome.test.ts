@@ -1,11 +1,10 @@
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
+import { EXAMPLE_SETTINGS } from '@minomarkt/web/tests/features/order/example-settings';
+import { sampleDish } from '@minomarkt/web/tests/sample-dish';
+import { blockOf, openPage, textOf } from '@minomarkt/web/tests/views/page';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readWelcome } from '~/features/cart/welcome/read-welcome';
-
-import { sampleDish } from '@minomarkt/web/tests/sample-dish';
-import { blockOf, openPage, textOf } from '@minomarkt/web/tests/views/page';
-import { EXAMPLE_SETTINGS } from '@minomarkt/web/tests/features/order/example-settings';
 
 const { content, shop } = vi.hoisted(() => ({
     content: { readPage: vi.fn(), readPageLinks: vi.fn() },

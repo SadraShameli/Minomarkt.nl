@@ -84,7 +84,11 @@ async function findGoneStations(scope: MedusaContainer): Promise<Work[]> {
         { on: false },
         { select: ['id'] },
     );
-    return gone.map(({ id }) => () => stopJobsOfStation(scope, id));
+    return gone.map(
+        ({ id }) =>
+            () =>
+                stopJobsOfStation(scope, id),
+    );
 }
 
 async function findRefunds(
@@ -136,13 +140,11 @@ async function findRefunds(
             return isComplete ? [] : [refund];
         }),
     );
-    return missing
-        .flat()
-        .map(
-            ({ id, order_id: orderId }) =>
-                () =>
-                    makeRefundReceipt(scope, orderId, id),
-        );
+    return missing.flat().map(
+        ({ id, order_id: orderId }) =>
+            () =>
+                makeRefundReceipt(scope, orderId, id),
+    );
 }
 
 async function findMails(

@@ -5,8 +5,7 @@ import type { JobAnswer } from '~/lib/jobs/run-job';
 import runDailyJobs from '~/scripts/run-daily-jobs';
 
 const { runJobOnce } = vi.hoisted(() => ({
-    runJobOnce:
-        vi.fn<(scope: unknown, name: string) => Promise<JobAnswer>>(),
+    runJobOnce: vi.fn<(scope: unknown, name: string) => Promise<JobAnswer>>(),
 }));
 
 vi.mock('~/lib/jobs/run-job', () => ({

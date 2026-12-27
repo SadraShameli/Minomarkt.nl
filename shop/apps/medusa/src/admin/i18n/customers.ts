@@ -59,8 +59,7 @@ export const customers = {
     data: {
         callFirst:
             'Vraagt een klant zonder account om zijn gegevens? Bel het nummer eerst zelf terug, zodat je weet dat het van deze klant is.',
-        checked:
-            'Ik heb gecontroleerd dat dit nummer van deze klant is.',
+        checked: 'Ik heb gecontroleerd dat dit nummer van deze klant is.',
         chooseOrders:
             'Bestellingen van deze persoon. Haal het vinkje weg bij een bestelling van iemand anders.',
         compareFirst:
@@ -280,7 +279,8 @@ export const customers = {
             reason: 'Waarvoor?',
         },
         hints: {
-            expiresOn: 'Niet verplicht. Zonder dag vervallen deze punten nooit.',
+            expiresOn:
+                'Niet verplicht. Zonder dag vervallen deze punten nooit.',
             order: 'Niet verplicht.',
             points: 'Gebruik een min om punten af te trekken, zoals -50.',
             reason: 'Alleen het team ziet dit.',

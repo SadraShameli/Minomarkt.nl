@@ -69,9 +69,7 @@ export function inOrderOfDiscounts(discounts: readonly Discount[]): Discount[] {
     );
 }
 
-function dearestFirst<Line extends PricedLine>(
-    lines: readonly Line[],
-): Line[] {
+function dearestFirst<Line extends PricedLine>(lines: readonly Line[]): Line[] {
     return lines.toSorted(
         (first, second) => second.pieceCents - first.pieceCents,
     );
@@ -202,17 +200,9 @@ function amountsOf(
 ): number[] {
     switch (discount.kind) {
         case DiscountKind.PerProduct:
-            return amountPerProduct(
-                lines,
-                discount.amountCents,
-                maximumParts,
-            );
+            return amountPerProduct(lines, discount.amountCents, maximumParts);
         case DiscountKind.Percent:
-            return percentage(
-                lines,
-                discount.percentHundredths,
-                maximumParts,
-            );
+            return percentage(lines, discount.percentHundredths, maximumParts);
         case DiscountKind.Fixed:
             return fixedAmount(lines, discount.amountCents);
     }

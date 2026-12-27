@@ -159,7 +159,10 @@ export const ChoiceGroupInput = z.strictObject({
     position: Position.optional(),
     required: z.boolean(),
     shown_when: z
-        .strictObject({ choice_ids: Ids.pipe(z.array(Id).min(1)), group_id: Id })
+        .strictObject({
+            choice_ids: Ids.pipe(z.array(Id).min(1)),
+            group_id: Id,
+        })
         .nullable(),
     staff_name: Line,
     title: Line,

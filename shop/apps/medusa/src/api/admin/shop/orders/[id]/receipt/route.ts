@@ -6,6 +6,7 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { sendFile } from '~/api/send-file';
 import { actorOf } from '~/modules/staff/access/log';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
@@ -13,7 +14,6 @@ import {
     ReceiptQuestion,
 } from '~/workflows/documents/render-document';
 import { readBody } from '~/workflows/settings/input';
-import { sendFile } from '~/api/send-file';
 
 export async function GET(
     { auth_context: auth, params, query, scope }: AuthenticatedMedusaRequest,

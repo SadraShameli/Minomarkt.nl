@@ -2,9 +2,9 @@ import { AmountRowKind } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
 import {
+    cartOf,
     EXAMPLE_CARTS,
     EXAMPLE_ORDERS,
-    cartOf,
     expectedRates,
     inOneOrder,
     newAmounts,

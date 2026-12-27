@@ -6,6 +6,15 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Downloads } from '~/admin/components/reports/downloads';
+import { Choice } from '~/admin/components/reports/fields';
+import {
+    OwnPeriodFields,
+    ownPeriodOf,
+} from '~/admin/components/reports/own-period';
+import { useReport } from '~/admin/components/reports/read-report';
+import { Report } from '~/admin/components/reports/report';
+import { useQuestion } from '~/admin/components/reports/use-question';
 import { ReportDate } from '~/workflows/reports/read/report-date';
 import {
     Comparison,
@@ -13,15 +22,6 @@ import {
     StandardReport,
     StockFilter,
 } from '~/workflows/reports/read/standard/choices';
-import { Downloads } from '~/admin/components/reports/downloads';
-import { Choice } from '~/admin/components/reports/fields';
-import {
-    ownPeriodOf,
-    OwnPeriodFields,
-} from '~/admin/components/reports/own-period';
-import { useReport } from '~/admin/components/reports/read-report';
-import { Report } from '~/admin/components/reports/report';
-import { useQuestion } from '~/admin/components/reports/use-question';
 
 const NONE = 'none';
 const OWN = 'own';

@@ -2,8 +2,6 @@
 
 import { useState } from 'react';
 
-import type { Example } from '../example-list';
-
 import {
     Accordion,
     AccordionContent,
@@ -47,6 +45,8 @@ import {
     PaginationPrevious,
 } from '~/components/ui/pagination';
 import { ScrollArea } from '~/components/ui/scroll-area';
+
+import type { Example } from '../example-list';
 
 const HERE = '#navigation';
 

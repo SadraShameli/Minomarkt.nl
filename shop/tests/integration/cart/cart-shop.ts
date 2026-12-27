@@ -9,6 +9,17 @@ import {
     ProductStatus,
 } from '@medusajs/framework/utils';
 import { createPriceListsWorkflow } from '@medusajs/medusa/core-flows';
+import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
+import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
+import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { makeSession } from '@minomarkt/medusa/src/workflows/account/customer-token';
+import {
+    type CouponDiscount,
+    CouponInput,
+} from '@minomarkt/medusa/src/workflows/customers/coupon-input';
+import { startMakingCoupon } from '@minomarkt/medusa/src/workflows/customers/start-coupon';
 import { DiscountKind } from '@minomarkt/money';
 import { ShopProblem } from '@minomarkt/shared/problems';
 import { CartAnswer, CartView } from '@minomarkt/shared/shapes/cart';
@@ -20,17 +31,6 @@ import { Channel } from '@minomarkt/shared/values/people';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { subHours } from 'date-fns';
 
-import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
-import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
-import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
-import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
-import { makeSession } from '@minomarkt/medusa/src/workflows/account/customer-token';
-import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
-import {
-    type CouponDiscount,
-    CouponInput,
-} from '@minomarkt/medusa/src/workflows/customers/coupon-input';
-import { startMakingCoupon } from '@minomarkt/medusa/src/workflows/customers/start-coupon';
 import {
     dishesOf,
     type MadeProduct,
@@ -394,7 +394,10 @@ export async function passHours(
             ...metadata,
             shop: {
                 ...metadata.shop,
-                keptUntil: subHours(metadata.shop.keptUntil, hours).toISOString(),
+                keptUntil: subHours(
+                    metadata.shop.keptUntil,
+                    hours,
+                ).toISOString(),
             },
         },
         updated_at: subHours(updated_at, hours),

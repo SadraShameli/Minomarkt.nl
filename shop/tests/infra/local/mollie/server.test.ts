@@ -1,8 +1,6 @@
-import { createMollieClient } from '@mollie/api-client';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { PageAction } from '@minomarkt/infra/local/mollie/page';
 import { startMollie } from '@minomarkt/infra/local/mollie/server';
@@ -10,6 +8,8 @@ import {
     PaymentChoice,
     RefundAnswer,
 } from '@minomarkt/infra/local/mollie/store';
+import { createMollieClient } from '@mollie/api-client';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const MINUTE = 60_000;
 const SHOP = 'https://localhost:1/afrekenen/';
@@ -178,9 +178,9 @@ describe('making and reading payments', () => {
         await expect(
             client('live_invented').payments.page(),
         ).rejects.toMatchObject({ statusCode: 401 });
-        await expect(
-            client().payments.get('tr_unknown'),
-        ).rejects.toMatchObject({ statusCode: 404 });
+        await expect(client().payments.get('tr_unknown')).rejects.toMatchObject(
+            { statusCode: 404 },
+        );
     });
 
     it('lists every payment once, newest first', async () => {

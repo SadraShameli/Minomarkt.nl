@@ -24,7 +24,11 @@ export function Printers({
                         {printer.name} ({t(`status.papers.${printer.paper}`)})
                     </Text>
                     <StatusBadge color={printer.isOnline ? 'green' : 'orange'}>
-                        {t(printer.isOnline ? 'status.online' : 'status.silent')}
+                        {t(
+                            printer.isOnline
+                                ? 'status.online'
+                                : 'status.silent',
+                        )}
                     </StatusBadge>
                     <Text size="small">
                         {t('status.lastSeen', {

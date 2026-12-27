@@ -1,22 +1,15 @@
 import { randomUUID } from 'node:crypto';
 
 import { Modules } from '@medusajs/framework/utils';
-import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
-import { Channel, LinkKind } from '@minomarkt/shared/values/people';
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    it,
-} from 'vitest';
-import { z } from 'zod';
-
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { writeTarget } from '@minomarkt/medusa/src/workflows/account/ask-sign-in-link';
 import { inviteStaff } from '@minomarkt/medusa/src/workflows/staff/invite-staff';
+import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
+import { Channel, LinkKind } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { z } from 'zod';
+
 import { makeOwner } from '../catalogue/catalogue.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import { accountsOf, newAddress, OLD_PASSWORD } from './accounts.ts';

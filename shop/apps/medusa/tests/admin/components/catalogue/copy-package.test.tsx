@@ -1,12 +1,10 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
-import {
-    copyOf,
-    CopyPackage,
-} from '~/admin/components/catalogue/copy-package';
+import { copyOf, CopyPackage } from '~/admin/components/catalogue/copy-package';
 import type { PackageForStaff } from '~/workflows/catalogue/read/read-packages';
 import { NewPackage } from '~/workflows/catalogue/save-package';
+
 import { showWithShop } from '../coupons/show.tsx';
 
 vi.mock('@medusajs/dashboard/components', () => ({ Combobox: () => null }));

@@ -126,10 +126,7 @@ export function filterDishes(
     );
 }
 
-export function sliceOf(
-    dishes: readonly Dish[],
-    askedPage: number,
-): DishSlice {
+export function sliceOf(dishes: readonly Dish[], askedPage: number): DishSlice {
     const pages = Math.max(1, Math.ceil(dishes.length / DISHES_PER_PAGE));
     const page = Math.min(pages, Math.max(1, askedPage));
     const start = (page - 1) * DISHES_PER_PAGE;

@@ -1,3 +1,9 @@
+import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
+import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
+import { addCoupon } from '@minomarkt/medusa/src/workflows/cart/add-coupon';
+import { addDish } from '@minomarkt/medusa/src/workflows/cart/add-dish';
+import { addPackage } from '@minomarkt/medusa/src/workflows/cart/add-package';
+import { setPoints } from '@minomarkt/medusa/src/workflows/cart/set-points';
 import type { DishOrder } from '@minomarkt/shared/shapes/cart';
 import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
@@ -11,12 +17,6 @@ import {
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
-import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
-import { addCoupon } from '@minomarkt/medusa/src/workflows/cart/add-coupon';
-import { addDish } from '@minomarkt/medusa/src/workflows/cart/add-dish';
-import { addPackage } from '@minomarkt/medusa/src/workflows/cart/add-package';
-import { setPoints } from '@minomarkt/medusa/src/workflows/cart/set-points';
 import {
     CHOICE_GROUPS,
     CHOICES,

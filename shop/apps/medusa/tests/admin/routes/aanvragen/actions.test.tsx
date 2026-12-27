@@ -6,6 +6,7 @@ import {
     RequestActions,
     useHandleMany,
 } from '~/admin/routes/aanvragen/parts/actions';
+
 import { inventRequest } from './invent-request.ts';
 
 const { run, staff, toast } = vi.hoisted(() => ({
@@ -21,10 +22,9 @@ vi.mock('@medusajs/ui', async (load) => ({
 vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => staff,
 }));
-vi.mock(
-    '~/admin/components/access/use-confirmed-action',
-    () => ({ useConfirmedAction: () => ({ isRunning: false, run }) }),
-);
+vi.mock('~/admin/components/access/use-confirmed-action', () => ({
+    useConfirmedAction: () => ({ isRunning: false, run }),
+}));
 
 const onDone = vi.fn(async () => undefined);
 
@@ -109,7 +109,10 @@ describe('several requests at once', () => {
             inventRequest({ id: 'formreq_2', name: 'Sem' }),
         ];
         return (
-            <button onClick={() => void handle('trash', requests)} type="button">
+            <button
+                onClick={() => void handle('trash', requests)}
+                type="button"
+            >
                 go
             </button>
         );

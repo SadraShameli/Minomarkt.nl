@@ -18,10 +18,7 @@ export interface WatchedPart {
     readonly isLate: boolean;
 }
 
-export type WatchPart = (
-    element: HTMLElement,
-    part: WatchedPart,
-) => () => void;
+export type WatchPart = (element: HTMLElement, part: WatchedPart) => () => void;
 
 export const LayerWatch = createContext<WatchPart | null>(null);
 

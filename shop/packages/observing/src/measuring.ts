@@ -9,8 +9,8 @@ import { z } from 'zod';
 
 import { cleanAddress } from './clean.ts';
 import {
-    Measuring,
     MeasurementStore,
+    Measuring,
     newName,
     type Piece,
 } from './measurement-store.ts';
@@ -98,8 +98,7 @@ async function readNow(redisAddress: string): Promise<Measuring | null> {
     const text = await withRedis(redisAddress, (redis) =>
         redis.get(MEASURING_KEY),
     );
-    const measuring =
-        text === null ? null : Measuring.parse(JSON.parse(text));
+    const measuring = text === null ? null : Measuring.parse(JSON.parse(text));
     return measuring && measuring.endsAt > new Date().toISOString()
         ? measuring
         : null;

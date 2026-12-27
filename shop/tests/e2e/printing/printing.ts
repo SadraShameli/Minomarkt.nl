@@ -6,6 +6,9 @@ import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
+import { readAuthority } from '@minomarkt/infra/local/certificate';
+import type { Behaviour } from '@minomarkt/infra/local/printer/page';
+import { startPrinter } from '@minomarkt/infra/local/printer/server';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import {
     JobState,
@@ -15,9 +18,6 @@ import {
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
-import { readAuthority } from '@minomarkt/infra/local/certificate';
-import type { Behaviour } from '@minomarkt/infra/local/printer/page';
-import { startPrinter } from '@minomarkt/infra/local/printer/server';
 import { OUTPUT_FOLDER, readSetting } from '../fixtures/settings.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
 

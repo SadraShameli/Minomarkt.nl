@@ -5,10 +5,9 @@ import { dirname, join } from 'node:path';
 import { waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import LayoutFirst, {
-    PAGE_OF_ZONE,
-} from '~/admin/widgets/layout-first';
+import LayoutFirst, { PAGE_OF_ZONE } from '~/admin/widgets/layout-first';
 import { LAYOUTS } from '~/api/rules/index';
+
 import { showInDashboard } from '../components/orders/pretend-dashboard.tsx';
 
 const hooks = join(

@@ -103,7 +103,10 @@ function byPhone(digits: string): OrderFilter {
     };
 }
 
-function join(filters: readonly OrderFilter[], word: 'and' | 'or'): OrderFilter {
+function join(
+    filters: readonly OrderFilter[],
+    word: 'and' | 'or',
+): OrderFilter {
     return {
         sql: `(${filters.map(({ sql }) => sql).join(` ${word} `)})`,
         values: filters.flatMap(({ values }) => values),

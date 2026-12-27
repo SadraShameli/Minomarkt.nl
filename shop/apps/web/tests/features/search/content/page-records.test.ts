@@ -1,10 +1,7 @@
 import type { FlattenedField } from 'payload';
 import { describe, expect, it } from 'vitest';
 
-import {
-    mayBeFound,
-    pageRecord,
-} from '~/features/search/content/page-records';
+import { mayBeFound, pageRecord } from '~/features/search/content/page-records';
 
 const FIELDS: Readonly<Record<string, readonly unknown[]>> = {
     accordion: [

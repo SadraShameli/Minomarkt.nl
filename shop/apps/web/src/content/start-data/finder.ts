@@ -1,9 +1,3 @@
-import { Menu } from '@minomarkt/shared/shapes/catalogue';
-import type { Payload } from 'payload';
-
-import { ShopItemKind } from '~/content/fields/shop-items';
-import { environment } from '~/environment';
-
 import { choiceGroups } from '@minomarkt/infra/start-data/data/choices';
 import { categories, dishes } from '@minomarkt/infra/start-data/data/dishes';
 import { packages } from '@minomarkt/infra/start-data/data/packages';
@@ -18,6 +12,12 @@ import {
     topics,
 } from '@minomarkt/infra/start-data/data/pages';
 import { photos } from '@minomarkt/infra/start-data/data/photos';
+import { Menu } from '@minomarkt/shared/shapes/catalogue';
+import type { Payload } from 'payload';
+
+import { ShopItemKind } from '~/content/fields/shop-items';
+import { environment } from '~/environment';
+
 import { findOne, tellSkipped } from './tools';
 
 const LONGEST_ANSWER_MS = 30_000;

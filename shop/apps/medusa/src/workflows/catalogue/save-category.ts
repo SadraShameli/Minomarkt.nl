@@ -18,16 +18,13 @@ import {
 import { z } from 'zod';
 
 import { withCatalogueLock } from '~/lib/locks';
+
 import { logAction } from '../access/log-action.ts';
 import { dishesLinkedTo } from './affected-dishes.ts';
 import { mergedMetadata } from './category-metadata.ts';
 import { readStoredCategory } from './read/read-category.ts';
 import { CategoryInput } from './schemas.ts';
-import {
-    asStaff,
-    type CatalogueAct,
-    CatalogueWork,
-} from './staff-work.ts';
+import { asStaff, type CatalogueAct, CatalogueWork } from './staff-work.ts';
 import { requireSameState } from './state-of.ts';
 import { readSubjects, sendDishChanged } from './subjects.ts';
 

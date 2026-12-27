@@ -12,8 +12,8 @@ const manager = { execute: vi.fn(async () => []) };
 const repository = {
     transaction: (work: (given: unknown) => Promise<unknown>) => work(manager),
 } as unknown as DAL.RepositoryService;
-const redisLock = vi.fn(
-    async (_key: string, work: () => Promise<unknown>) => work(),
+const redisLock = vi.fn(async (_key: string, work: () => Promise<unknown>) =>
+    work(),
 );
 const scope = {
     resolve: () => ({ execute: redisLock }),

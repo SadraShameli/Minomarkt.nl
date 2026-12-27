@@ -10,19 +10,14 @@ const CARD = 'rounded-corner-28 bg-primary-100 p-space-24';
 const LINE = 'flex gap-space-24 border-b border-primary-200 py-space-16';
 const FIELD = 'rounded-corner-12 border border-input px-space-16 py-space-10';
 
-const [
-    TITLE_BEAT,
-    TEXT_BEAT,
-    FIRST_CARD_BEAT,
-    SECOND_CARD_BEAT,
-    MARK_BEAT,
-] = beatsOf([
-    EntranceEffect.Title,
-    EntranceEffect.Rise,
-    EntranceEffect.Card,
-    EntranceEffect.Card,
-    EntranceEffect.Pop,
-]);
+const [TITLE_BEAT, TEXT_BEAT, FIRST_CARD_BEAT, SECOND_CARD_BEAT, MARK_BEAT] =
+    beatsOf([
+        EntranceEffect.Title,
+        EntranceEffect.Rise,
+        EntranceEffect.Card,
+        EntranceEffect.Card,
+        EntranceEffect.Pop,
+    ]);
 
 const DISHES = [
     { name: 'Broodje kip', prices: ['€7,50', '€9,50'] },
@@ -105,10 +100,7 @@ export function EntrancesExample() {
         <div className="flex flex-col gap-space-72">
             <FirstScreen />
             <Shown effect="title">
-                <SplitTitle
-                    className="text-48 font-extrabold"
-                    render={<h4 />}
-                >
+                <SplitTitle className="text-48 font-extrabold" render={<h4 />}>
                     Een lange titel die over meer dan een regel uit zijn regels
                     omhoog komt
                 </SplitTitle>

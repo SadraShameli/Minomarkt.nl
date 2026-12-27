@@ -1,7 +1,7 @@
+import { CHAT_MESSAGES } from '@minomarkt/emails/registry';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { describe, expect, it } from 'vitest';
 
-import { CHAT_MESSAGES } from '@minomarkt/emails/registry';
 import { writtenAlert } from './written.ts';
 
 const DISH = 'Pizza Voorbeeld';

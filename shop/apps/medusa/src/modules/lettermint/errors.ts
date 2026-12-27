@@ -11,11 +11,7 @@ import {
 } from 'lettermint';
 import { z } from 'zod';
 
-import {
-    faultNamed,
-    SendFaultName,
-    type WrittenFault,
-} from '~/lib/sending';
+import { faultNamed, SendFaultName, type WrittenFault } from '~/lib/sending';
 
 const RECEIVER_FIELD = /^to(?:\.|$)/;
 
@@ -40,8 +36,7 @@ export function readKeyConflict(error: unknown): KeyConflict | null {
     const details = RepeatedKey.safeParse(error.details);
     const isSpent =
         details.success &&
-        (details.data.outcome_unknown ||
-            details.data.reason !== STILL_RUNNING);
+        (details.data.outcome_unknown || details.data.reason !== STILL_RUNNING);
     return isSpent ? KeyConflict.KeyIsSpent : KeyConflict.StillRunning;
 }
 

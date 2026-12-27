@@ -3,11 +3,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { momentText } from '~/admin/lib/moment-text';
-import {
-    Restored,
-    useCatalogueSave,
-    useVersions,
-} from './catalogue-client.ts';
+
+import { Restored, useCatalogueSave, useVersions } from './catalogue-client.ts';
 
 const FIRST_SHOWN = 5;
 
@@ -81,7 +78,10 @@ export function VersionList({ productId }: VersionListProps) {
                                 <Text size="small" weight="plus">
                                     {momentText(time)}
                                 </Text>
-                                <Text className="text-ui-fg-subtle" size="small">
+                                <Text
+                                    className="text-ui-fg-subtle"
+                                    size="small"
+                                >
                                     {person?.name ?? t('versions.noPerson')}
                                 </Text>
                                 {fields.length > 0 && (

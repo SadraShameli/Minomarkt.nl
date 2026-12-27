@@ -1,22 +1,4 @@
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
-import {
-    AmountPart,
-    BookingState,
-    OrderState,
-    PaymentOutcome,
-    PaymentState,
-    PayMethod,
-    PayState,
-    RefundSource,
-    RefundWay,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
-import { Channel } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
@@ -34,6 +16,21 @@ import {
     byPickup,
 } from '@minomarkt/medusa/src/workflows/staff-orders/read/order-search';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
+import {
+    AmountPart,
+    BookingState,
+    OrderState,
+    PaymentOutcome,
+    PaymentState,
+    PayMethod,
+    PayState,
+    RefundSource,
+    RefundWay,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { Channel } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 interface Invented {
@@ -131,15 +128,13 @@ async function place(given: Invented): Promise<void> {
         vat_rate: 900,
     });
     const startsAt = new Date(given.startsAt);
-    await scope
-        .resolve<PickupService>(PICKUP_MODULE)
-        .createPickupBookings({
-            day: given.startsAt.slice(0, 10),
-            ends_at: new Date(startsAt.getTime() + 15 * 60_000),
-            order_id: order.id,
-            starts_at: startsAt,
-            state: BookingState.Active,
-        });
+    await scope.resolve<PickupService>(PICKUP_MODULE).createPickupBookings({
+        day: given.startsAt.slice(0, 10),
+        ends_at: new Date(startsAt.getTime() + 15 * 60_000),
+        order_id: order.id,
+        starts_at: startsAt,
+        state: BookingState.Active,
+    });
     if (given.isPaid) {
         await scope
             .resolve<PaymentsService>(PAYMENTS_MODULE)
@@ -191,7 +186,11 @@ describe('findOrders', () => {
         ['one character of a name', { words: 'v' }, [CASH, PAID, OLD]],
         ['a dish', { dish: 'stoof' }, [OLD]],
         ['a sign of a pattern', { dish: '100%' }, [PAID]],
-        ['the Dutch day of ordering', { orderedOn: '2027-01-09' }, [CASH, PAID]],
+        [
+            'the Dutch day of ordering',
+            { orderedOn: '2027-01-09' },
+            [CASH, PAID],
+        ],
         ['a pickup day', { pickupDay: '2026-05-01' }, [OLD]],
         ['a pickup time', { pickupTime: '18:15' }, [CASH]],
         ['a state', { state: OrderState.PickedUp }, [OLD]],
@@ -204,7 +203,14 @@ describe('findOrders', () => {
     it.each([
         [{ dish: 'soep', words: 'voorbeeld' }, [PAID]],
         [{ payState: PayState.ToPay, pickupDay: '2027-01-09' }, [CASH]],
-        [{ orderedOn: '2027-01-09', state: OrderState.Received, words: 'sem' }, [PAID]],
+        [
+            {
+                orderedOn: '2027-01-09',
+                state: OrderState.Received,
+                words: 'sem',
+            },
+            [PAID],
+        ],
         [{ dish: 'soep', words: 'noor' }, []],
     ])('joins filters %#', async (question, numbers) => {
         expect(await find(question)).toEqual(numbers);

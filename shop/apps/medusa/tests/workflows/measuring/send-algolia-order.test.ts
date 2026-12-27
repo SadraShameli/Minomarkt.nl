@@ -2,9 +2,10 @@ import { MeasuringChoice } from '@minomarkt/shared/values/people';
 import { captureException } from '@sentry/bun';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SendResult, sendOutsideCopy } from '~/lib/outside-copy';
+import { sendOutsideCopy, SendResult } from '~/lib/outside-copy';
 import algoliaOrders from '~/outside-copies/algolia_orders';
 import { algoliaEvents } from '~/workflows/measuring/send-algolia-order';
+
 import {
     amountRow,
     hoursAgo,
@@ -16,13 +17,14 @@ import {
     YES,
 } from './pretend-order.ts';
 
-const { insightsClient, pushEvents, readSearchList, readSettings } =
-    vi.hoisted(() => ({
+const { insightsClient, pushEvents, readSearchList, readSettings } = vi.hoisted(
+    () => ({
         insightsClient: vi.fn(),
         pushEvents: vi.fn(),
         readSearchList: vi.fn(),
         readSettings: vi.fn(),
-    }));
+    }),
+);
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 vi.mock('algoliasearch', () => ({ insightsClient }));
@@ -113,7 +115,11 @@ describe('an order for Algolia', () => {
         await send();
         expect(pushEvents.mock.calls[0]?.[0]).toMatchObject({
             events: [
-                { userToken: expect.stringMatching(/^anonymous-[\da-f-]{36}$/) },
+                {
+                    userToken: expect.stringMatching(
+                        /^anonymous-[\da-f-]{36}$/,
+                    ),
+                },
             ],
         });
         expect(JSON.stringify(pushEvents.mock.calls)).not.toContain('1042');

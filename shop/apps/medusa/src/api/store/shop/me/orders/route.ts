@@ -7,9 +7,9 @@ import {
     OwnOrdersQuestion,
 } from '@minomarkt/shared/shapes/account';
 
+import { readInput } from '~/api/read-input';
 import { requireCustomer } from '~/modules/people/access/require-customer';
 import { readOrders } from '~/workflows/account/read-orders';
-import { readInput } from '~/api/read-input';
 
 export async function GET(
     { auth_context, query, scope }: AuthenticatedMedusaRequest,

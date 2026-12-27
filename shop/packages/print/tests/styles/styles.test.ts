@@ -3,12 +3,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { DocumentKind, PaperLayout } from '@minomarkt/shared/values/order';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { receiptPage } from '@minomarkt/print/layout/render';
 import { compileStyles } from '@minomarkt/print/styles/compile';
 import { STYLESHEETS } from '@minomarkt/print/styles/stylesheets';
+import { DocumentKind, PaperLayout } from '@minomarkt/shared/values/order';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { inventOrder, inventReceipt, SOUP } from '../samples.ts';
 
 let folder: string;
@@ -48,7 +48,10 @@ describe('the compiled stylesheets', () => {
     it.each(Object.values(PaperLayout))(
         'of %s start with the page and ask for nothing',
         async (paper) => {
-            const css = await readFile(join(folder, STYLESHEETS[paper]), 'utf8');
+            const css = await readFile(
+                join(folder, STYLESHEETS[paper]),
+                'utf8',
+            );
             expect(css).toMatch(/^@page\s*\{/);
             expect(css).not.toMatch(/@import|url\(|@font-face/);
         },
@@ -57,7 +60,10 @@ describe('the compiled stylesheets', () => {
     it.each(Object.values(PaperLayout))(
         'of %s know every class of the layout',
         async (paper) => {
-            const css = await readFile(join(folder, STYLESHEETS[paper]), 'utf8');
+            const css = await readFile(
+                join(folder, STYLESHEETS[paper]),
+                'utf8',
+            );
             const missing = [...classesOf(paper)].filter(
                 (name) => !css.includes(asSelector(name)),
             );

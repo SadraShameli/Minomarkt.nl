@@ -30,8 +30,10 @@ export interface OwnOrder extends PlacedOrder {
     readonly pickup: ChosenTime;
 }
 
-export interface OrderWish
-    extends Pick<CartWish, 'chooseTime' | 'dishAddresses' | 'packageAddress'> {
+export interface OrderWish extends Pick<
+    CartWish,
+    'chooseTime' | 'dishAddresses' | 'packageAddress'
+> {
     readonly phone?: string;
     readonly way?: WayToPay;
 }
@@ -97,9 +99,7 @@ export class CustomerOrders {
         };
     }
 
-    public async pickUp({
-        orderId,
-    }: Pick<OwnOrder, 'orderId'>): Promise<void> {
+    public async pickUp({ orderId }: Pick<OwnOrder, 'orderId'>): Promise<void> {
         for (const [place, to] of STEPS.slice(1).entries()) {
             await forgetSharedLimits();
             const step = await this.staff.request.post(
@@ -163,7 +163,9 @@ export async function addEarlierOrders(
 
 export async function countOrders(page: Page): Promise<number> {
     await page.goto(ORDERS_IN_LIST);
-    const status = page.getByRole('main').getByText(/^\d+\s+bestelling(?:en)?$/);
+    const status = page
+        .getByRole('main')
+        .getByText(/^\d+\s+bestelling(?:en)?$/);
     await expect(status.first()).toBeVisible();
     return Number.parseInt((await status.first().textContent()) ?? '', 10);
 }

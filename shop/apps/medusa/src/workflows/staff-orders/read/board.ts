@@ -1,10 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { addMinutes, dayOf, momentOf } from '@minomarkt/shared/dates';
-import type {
-    Cents,
-    ClockTime,
-    Moment,
-} from '@minomarkt/shared/shapes/basics';
+import type { Cents, ClockTime, Moment } from '@minomarkt/shared/shapes/basics';
 import { Day } from '@minomarkt/shared/shapes/basics';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { OrderState, PayState } from '@minomarkt/shared/values/order';
@@ -20,6 +16,7 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
+
 import { bookingOfNow } from './order-facts.ts';
 import { readInShort } from './order-in-short.ts';
 
@@ -200,9 +197,7 @@ export function boardOfDay(
     }
     return {
         averageCents:
-            counted.length === 0
-                ? 0
-                : Math.round(totalCents / counted.length),
+            counted.length === 0 ? 0 : Math.round(totalCents / counted.length),
         count: ofDay.length,
         day,
         perState,
@@ -217,7 +212,9 @@ export function boardOfOpen(
     now: Date,
 ): OpenBoard {
     const listed = byTime(
-        orders.filter((order) => isOpen(order) && isInFilter(order, filter, now)),
+        orders.filter(
+            (order) => isOpen(order) && isInFilter(order, filter, now),
+        ),
     );
     const groups = Map.groupBy(listed, (order) => groupOf(order, now));
     return {

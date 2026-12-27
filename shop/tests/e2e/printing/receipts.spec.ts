@@ -17,8 +17,7 @@ test('a receipt can be downloaded on both papers with one number (scenario 17)',
         const page = await staffPage.request.get(
             `${address}?kind=html&paper=${paper}`,
         );
-        const [number = ''] =
-            /BON-\d{4}-\d{5}/.exec(await page.text()) ?? [];
+        const [number = ''] = /BON-\d{4}-\d{5}/.exec(await page.text()) ?? [];
         numbers.push(number);
         for (const [kind, start] of [
             ['pdf', '%PDF'],
@@ -50,9 +49,7 @@ test('a company gets one invoice (scenario 19)', async ({ staffPage }) => {
     const order = await findOrder(staffPage, isPickedUp);
     const company = `Voorbeeld ${randomUUID().slice(0, 8)} B.V.`;
     const make = async (): Promise<void> => {
-        await staffPage
-            .getByRole('button', { name: 'Factuur maken…' })
-            .click();
+        await staffPage.getByRole('button', { name: 'Factuur maken…' }).click();
         const drawer = staffPage.getByRole('dialog');
         await drawer.getByLabel('Bedrijfsnaam').fill(company);
         await drawer.getByLabel('Straat en huisnummer').fill('Voorbeeldweg 2');

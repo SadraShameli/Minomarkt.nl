@@ -1,7 +1,7 @@
 import { searchconsole } from '@googleapis/searchconsole';
 import { addDays } from '@minomarkt/shared/dates';
-import { Day } from '@minomarkt/shared/shapes/basics';
 import { GooglePermission } from '@minomarkt/shared/settings/google';
+import { Day } from '@minomarkt/shared/shapes/basics';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';
 
@@ -12,6 +12,7 @@ import {
     throwGoogleFault,
 } from '~/lib/google/errors';
 import { readSettings } from '~/modules/system/settings/read';
+
 import type { Period } from '../period.ts';
 import {
     type GoogleSource,
@@ -34,9 +35,7 @@ const counts = {
 };
 
 const answerOf = <Row extends z.ZodType>(row: Row) =>
-    z
-        .object({ rows: z.array(row).default([]) })
-        .transform(({ rows }) => rows);
+    z.object({ rows: z.array(row).default([]) }).transform(({ rows }) => rows);
 
 const Totals = answerOf(z.object(counts));
 const Days = answerOf(z.object({ ...counts, keys: z.tuple([Day]) }));
@@ -60,9 +59,7 @@ async function askSearch<Shape extends z.ZodType>(
         }).searchanalytics.query(
             {
                 requestBody: {
-                    dimensions: question.dimension
-                        ? [question.dimension]
-                        : [],
+                    dimensions: question.dimension ? [question.dimension] : [],
                     endDate: to,
                     rowLimit: question.most,
                     startDate: from,

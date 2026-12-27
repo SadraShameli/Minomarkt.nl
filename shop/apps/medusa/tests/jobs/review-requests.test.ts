@@ -7,23 +7,19 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 
 const { plan, send } = vi.hoisted(() => ({
-    plan: vi.fn<
-        (options: { input: { orderId: string } }) => Promise<void>
-    >(),
+    plan: vi.fn<(options: { input: { orderId: string } }) => Promise<void>>(),
     send: vi.fn(),
 }));
 
 vi.mock('~/lib/jobs/run-job', () => ({
     defineJob: (job: object) => Object.assign(async () => {}, { config: job }),
 }));
-vi.mock(
-    '~/workflows/review-requests/plan-review-request',
-    () => ({ planReviewRequest: () => ({ run: plan }) }),
-);
-vi.mock(
-    '~/workflows/review-requests/send-review-requests',
-    () => ({ sendReviewRequests: send }),
-);
+vi.mock('~/workflows/review-requests/plan-review-request', () => ({
+    planReviewRequest: () => ({ run: plan }),
+}));
+vi.mock('~/workflows/review-requests/send-review-requests', () => ({
+    sendReviewRequests: send,
+}));
 
 const listOrderRecords = vi.fn();
 const listReviewRequests = vi.fn();

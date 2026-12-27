@@ -1,3 +1,4 @@
+import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { OrderState, PayState } from '@minomarkt/shared/values/order';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
@@ -6,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useLive } from '~/admin/lib/live';
 import OrderSearch from '~/admin/widgets/order-search';
-import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
+
 import { showInDashboard } from '../components/orders/pretend-dashboard.tsx';
 
 const { staff } = vi.hoisted(() => ({

@@ -17,11 +17,8 @@ import {
     askConfirmation,
     useConfirmation,
 } from '~/modules/staff/access/confirm';
-import {
-    actorOf,
-    writeLog,
-    writeRefused,
-} from '~/modules/staff/access/log';
+import { actorOf, writeLog, writeRefused } from '~/modules/staff/access/log';
+
 import { resetSecondStep } from '../access/reset-second-step.ts';
 import { inviteStaffAgain } from './invite-staff-again.ts';
 import { inviteStaff } from './invite-staff.ts';
@@ -89,9 +86,7 @@ function linesOfSave({ name, on, role }: Member, changes: StaffChanges) {
         ...(changes.on === false && on
             ? [`${name} kan niet meer inloggen.`]
             : []),
-        ...(changes.on === true && !on
-            ? [`${name} kan weer inloggen.`]
-            : []),
+        ...(changes.on === true && !on ? [`${name} kan weer inloggen.`] : []),
         ...(changes.email === undefined
             ? []
             : [
@@ -118,7 +113,9 @@ async function linesOf(
                 `${name} krijgt een nieuwe link op ${email}. De oude link stopt.`,
             ];
         case StaffWork.PasswordLink:
-            return [`${name} krijgt een link voor een nieuw wachtwoord op ${email}.`];
+            return [
+                `${name} krijgt een link voor een nieuw wachtwoord op ${email}.`,
+            ];
         case StaffWork.Remove:
             return [
                 `${name} kan niet meer inloggen en niets meer doen in Telegram.`,

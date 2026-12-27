@@ -197,9 +197,7 @@ describe('the sitemap', () => {
         expect(
             all.filter((address) => address === '/product-tag/pittig/'),
         ).toHaveLength(1);
-        expect((await entry('/product-tag/pittig/'))?.lastModified).toBe(
-            LATER,
-        );
+        expect((await entry('/product-tag/pittig/'))?.lastModified).toBe(LATER);
     });
 
     it('has the page with all packages, with its own photo', async () => {
@@ -229,7 +227,10 @@ describe('the sitemap', () => {
     });
 
     it('leaves out what the owner keeps out of Google', async () => {
-        showPages(page('/contact/'), page('/bedankt/', { isOutOfGoogle: true }));
+        showPages(
+            page('/contact/'),
+            page('/bedankt/', { isOutOfGoogle: true }),
+        );
         readers.readArticles.mockResolvedValue([
             { address: '/kennisbank/deeg/', isOutOfGoogle: true, photo: null },
         ]);

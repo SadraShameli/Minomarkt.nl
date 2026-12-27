@@ -10,6 +10,7 @@ import {
     type SettingsAnswer,
     startSaving,
 } from '~/workflows/settings/change-settings';
+import { readBody, readGroup } from '~/workflows/settings/input';
 import {
     type OwnerFacts,
     readOwnerFacts,
@@ -18,7 +19,6 @@ import {
     type OwnerSettings,
     readOwnerSettings,
 } from '~/workflows/settings/read/owner-settings';
-import { readBody, readGroup } from '~/workflows/settings/input';
 
 export async function GET(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,

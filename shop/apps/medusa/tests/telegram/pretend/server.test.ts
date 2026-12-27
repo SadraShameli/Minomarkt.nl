@@ -1,11 +1,10 @@
-import { Api } from 'grammy';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-
 import {
     checkText,
     FORUM_CHAT,
     startTelegram,
 } from '@minomarkt/tests/telegram/pretend/server';
+import { Api } from 'grammy';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const TOKEN = '7:invented-token';
 
@@ -135,8 +134,6 @@ describe('the rules of Telegram', () => {
     );
 
     it('count without tags', () => {
-        expect(() =>
-            checkText(`<b>${'&amp;'.repeat(4096)}</b>`),
-        ).not.toThrow();
+        expect(() => checkText(`<b>${'&amp;'.repeat(4096)}</b>`)).not.toThrow();
     });
 });

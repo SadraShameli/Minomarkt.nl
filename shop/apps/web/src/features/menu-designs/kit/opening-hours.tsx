@@ -11,10 +11,7 @@ interface OpeningHoursProps {
     readonly isStacked?: boolean;
 }
 
-export function OpeningHours({
-    groups,
-    isStacked = false,
-}: OpeningHoursProps) {
+export function OpeningHours({ groups, isStacked = false }: OpeningHoursProps) {
     if (groups.length === 0) {
         return null;
     }

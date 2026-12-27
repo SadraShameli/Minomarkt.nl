@@ -13,14 +13,15 @@ const STEP = 130;
 
 const LINE = { strokeLinejoin: 'round', strokeWidth: 3 } as const;
 
-export function GoogleStars({ widths }: { readonly widths: readonly number[] }) {
+export function GoogleStars({
+    widths,
+}: {
+    readonly widths: readonly number[];
+}) {
     const id = useId();
 
     return (
-        <LayerReveal
-            className="mb-space-14 flex gap-[5px]"
-            render={<span />}
-        >
+        <LayerReveal className="mb-space-14 flex gap-[5px]" render={<span />}>
             {widths.map((width, place) => {
                 const wait = FIRST_WAIT + place * STEP;
                 const star: MotionStyle = { '--star-wait': `${wait}ms` };

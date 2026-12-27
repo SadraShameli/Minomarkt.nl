@@ -14,7 +14,9 @@ vi.mock('~/features/account/frame/actions', () => ({
 
 describe('the navigation of the account', () => {
     it('has five links and marks the page', () => {
-        render(<AccountNavigation section={AccountSection.Order} showsPoints />);
+        render(
+            <AccountNavigation section={AccountSection.Order} showsPoints />,
+        );
         const navigation = screen.getByRole('navigation', {
             name: 'Accountnavigatie',
         });

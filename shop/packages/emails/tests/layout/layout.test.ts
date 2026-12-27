@@ -1,11 +1,10 @@
-import { describe, expect, it } from 'vitest';
-
-import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
-import { type ColorName, COLORS } from '@minomarkt/theme/colors';
-
 import { messages } from '@minomarkt/emails/messages/index';
 import { type RenderedMail, renderMail } from '@minomarkt/emails/render';
 import { samples } from '@minomarkt/emails/samples/index';
+import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
+import { type ColorName, COLORS } from '@minomarkt/theme/colors';
+import { describe, expect, it } from 'vitest';
+
 import { shop } from '../shop.ts';
 
 const LEAST_CONTRAST = 4.5;

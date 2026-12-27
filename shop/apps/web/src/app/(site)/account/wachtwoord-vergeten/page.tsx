@@ -1,10 +1,7 @@
 import type { Metadata } from 'next';
 
 import { PasswordPage } from '~/features/account/password/password-page';
-import {
-    UNDO_PARAMETER,
-    undoneText,
-} from '~/features/account/password/undone';
+import { UNDO_PARAMETER, undoneText } from '~/features/account/password/undone';
 
 const OLD_KEY = 'key';
 

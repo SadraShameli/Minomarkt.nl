@@ -14,7 +14,10 @@ export const ordering = {
         shopping: 'Bestellen',
     },
     fields: {
-        cartDays: { fault: 'Vul 1 of meer in.', label: 'Winkelwagen bewaren (dagen)' },
+        cartDays: {
+            fault: 'Vul 1 of meer in.',
+            label: 'Winkelwagen bewaren (dagen)',
+        },
         cartDaysAccount: {
             fault: 'Vul minstens evenveel dagen in als zonder account.',
             label: 'Winkelwagen bewaren met een account (dagen)',
@@ -32,7 +35,10 @@ export const ordering = {
             fault: 'Vul 0 of meer in.',
             label: 'Melding bij lage voorraad vanaf',
         },
-        maxItems: { fault: 'Vul 1 of meer in.', label: 'Artikelen per bestelling' },
+        maxItems: {
+            fault: 'Vul 1 of meer in.',
+            label: 'Artikelen per bestelling',
+        },
         maxPerDish: {
             fault: 'Vul 1 of meer in, en niet meer dan het totaal per bestelling.',
             label: 'Aantal van één gerecht',

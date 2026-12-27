@@ -1,8 +1,5 @@
 import type { MessagesSettings } from '@minomarkt/shared/settings/messages';
-import {
-    AlertKind,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
+import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 
 const GOES_WITH_ITS_BUTTON: ReadonlySet<string> = new Set([
     AlertKind.Withdrawal,

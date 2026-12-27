@@ -7,8 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import { readKey } from '~/modules/system/settings/read';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
-import { setupScreen } from '~/telegram/commands/webhook';
 import { COMMANDS } from '~/telegram/command-list';
+import { setupScreen } from '~/telegram/commands/webhook';
 import { connectBot } from '~/telegram/connection';
 import { toText } from '~/telegram/screen-text';
 import {
@@ -210,7 +210,11 @@ describe('setting up a bot', () => {
         const report = await setUpBot(scope, BOT, SetupWork.Connection);
         expect(named('setWebhook')).toEqual([
             {
-                allowed_updates: ['message', 'callback_query', 'my_chat_member'],
+                allowed_updates: [
+                    'message',
+                    'callback_query',
+                    'my_chat_member',
+                ],
                 secret_token: 'secret',
                 url: ADDRESS,
             },
@@ -236,7 +240,9 @@ describe('setting up a bot', () => {
             [{ chat_id: GROUP, type: 'chat_member', user_id: 1001 }, 33],
             [{ chat_id: '1001', type: 'chat' }, 33],
         ]);
-        expect(named('deleteMyCommands').map(({ scope: place }) => place)).toEqual(
+        expect(
+            named('deleteMyCommands').map(({ scope: place }) => place),
+        ).toEqual(
             [1002, 1003].map((user_id) => ({
                 chat_id: GROUP,
                 type: 'chat_member',

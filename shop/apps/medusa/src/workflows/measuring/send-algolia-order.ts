@@ -24,6 +24,7 @@ import { z } from 'zod';
 
 import { fingerprintOf } from '~/lib/outside-copy';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { readSearchList } from '../search/read-search-list.ts';
 import {
     EventAnswer,
@@ -34,11 +35,7 @@ import {
     readRecord,
     wasSent,
 } from './measured-orders.ts';
-import {
-    centsPerPiece,
-    type PaidLine,
-    readPaidOrder,
-} from './order-items.ts';
+import { centsPerPiece, type PaidLine, readPaidOrder } from './order-items.ts';
 
 const PURCHASE = {
     eventName: 'Order Completed',
@@ -50,7 +47,11 @@ const NAMELESS_TOKEN_START = 'anonymous-';
 export const VISITOR_TOKEN = /^[\w=/+-]{1,128}$/;
 const QUERY_NUMBER = /^[0-9a-f]{32}$/;
 const MOST_LINES = 20;
-export const INSIGHTS_TIMES = { connect: 2000, read: 5000, write: 5000 } as const;
+export const INSIGHTS_TIMES = {
+    connect: 2000,
+    read: 5000,
+    write: 5000,
+} as const;
 
 const REFUSED_FOR_GOOD: ReadonlySet<number> = new Set([
     400, 404, 405, 413, 422,
@@ -115,8 +116,7 @@ function clickedLines(
 function inParts<Entry>(entries: readonly Entry[]): Entry[][] {
     return Array.from(
         { length: Math.ceil(entries.length / MOST_LINES) },
-        (_, part) =>
-            entries.slice(part * MOST_LINES, (part + 1) * MOST_LINES),
+        (_, part) => entries.slice(part * MOST_LINES, (part + 1) * MOST_LINES),
     );
 }
 

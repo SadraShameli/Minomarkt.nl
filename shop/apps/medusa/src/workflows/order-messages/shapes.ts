@@ -1,7 +1,4 @@
-import {
-    ActionKey,
-    LONGEST_NOTE,
-} from '@minomarkt/shared/shapes/basics';
+import { ActionKey, LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
 import {
     MessageChannel,
     MessageKind,
@@ -37,9 +34,7 @@ export const SendOrderMessageBody = z.union([
 
 export type SendOrderMessageBody = z.infer<typeof SendOrderMessageBody>;
 
-const Way = z
-    .enum([MessageChannel.Email, MessageChannel.Sms])
-    .nullable();
+const Way = z.enum([MessageChannel.Email, MessageChannel.Sms]).nullable();
 
 export type Way = z.infer<typeof Way>;
 

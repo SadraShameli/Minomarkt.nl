@@ -17,10 +17,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type { CouponsService } from '~/modules/coupons/service';
 import { comingOpening } from '~/modules/system/settings/coming-opening';
-import {
-    readKey,
-    readSettings,
-} from '~/modules/system/settings/read';
+import { readKey, readSettings } from '~/modules/system/settings/read';
 import {
     isAddressSearchOn,
     isSmsOn,

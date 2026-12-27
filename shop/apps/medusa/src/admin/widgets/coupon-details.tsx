@@ -1,6 +1,9 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import { SectionRow } from '@medusajs/dashboard/components';
-import type { AdminPromotion, DetailWidgetProps } from '@medusajs/framework/types';
+import type {
+    AdminPromotion,
+    DetailWidgetProps,
+} from '@medusajs/framework/types';
 import { Button, Container, Heading, Text, toast } from '@medusajs/ui';
 import { dateText, dayText } from '@minomarkt/emails/lib/dutch';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -9,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { CouponState } from '~/workflows/customers/coupon-state';
+
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import {
     type ConfirmedAction,
@@ -137,7 +141,11 @@ function Actions({
 function Details({ id }: { readonly id: string }) {
     const { t } = useTranslation('coupons');
     const [isChanging, setIsChanging] = useState(false);
-    const { data: coupon, isError, refetch } = useQuery({
+    const {
+        data: coupon,
+        isError,
+        refetch,
+    } = useQuery({
         queryFn: () => readCoupon(id, 1),
         queryKey: [...COUPONS_KEY, id, 1],
     });

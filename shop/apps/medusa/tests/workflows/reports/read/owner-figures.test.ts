@@ -11,10 +11,8 @@ import {
     readOwnerFigures,
     readOwnerFiguresWithFaults,
 } from '~/workflows/reports/read/owner-figures';
-import {
-    ClosedKind,
-    type Period,
-} from '~/workflows/reports/read/period';
+import { ClosedKind, type Period } from '~/workflows/reports/read/period';
+
 import { blockOf, figuresOf, rowsOf, textOf, titlesOf } from './blocks.ts';
 
 const calls = vi.hoisted(() => {
@@ -33,10 +31,9 @@ const calls = vi.hoisted(() => {
 });
 
 vi.mock('@sentry/bun', () => ({ captureException: calls.captureException }));
-vi.mock(
-    '~/workflows/reports/read/google/analytics',
-    () => ({ analyticsSource: { ...calls.visits, name: 'analytics' } }),
-);
+vi.mock('~/workflows/reports/read/google/analytics', () => ({
+    analyticsSource: { ...calls.visits, name: 'analytics' },
+}));
 vi.mock('~/workflows/reports/read/google/search', () => ({
     searchSource: { ...calls.search, name: 'search' },
 }));

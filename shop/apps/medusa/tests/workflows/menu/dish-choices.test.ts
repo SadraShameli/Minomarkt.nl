@@ -7,6 +7,7 @@ import {
     priceDependsOnChoice,
     withStartAnswer,
 } from '~/workflows/menu/dish-choices';
+
 import { makeChoice, makeGroup } from './examples.ts';
 
 function startOf(group: ReturnType<typeof makeGroup>, ...own: string[]) {
@@ -116,8 +117,8 @@ describe('what a required group does to the dish', () => {
                 shownWhen: { choiceIds: ['yes'], groupId: 'other' },
             }),
         ).toBe(false);
-        expect(
-            lacks({ choices: [small], minimum: 2, required: true }),
-        ).toBe(true);
+        expect(lacks({ choices: [small], minimum: 2, required: true })).toBe(
+            true,
+        );
     });
 });

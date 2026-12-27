@@ -58,8 +58,7 @@ export const RedirectTable = {
     Today: '### The 22 redirects of today',
 } as const;
 
-export type RedirectTable =
-    (typeof RedirectTable)[keyof typeof RedirectTable];
+export type RedirectTable = (typeof RedirectTable)[keyof typeof RedirectTable];
 
 const LOCATION = /<loc>([^<]+)<\/loc>/g;
 const SITEMAP = /\.xml$/;

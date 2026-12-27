@@ -1,3 +1,9 @@
+import { receiptPage } from '@minomarkt/print/layout/render';
+import {
+    finishReceipt,
+    forgetPersonOf,
+    withPresent,
+} from '@minomarkt/print/receipt/build-receipt';
 import { Receipt } from '@minomarkt/shared/shapes/receipt';
 import {
     DocumentKind,
@@ -6,12 +12,6 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { receiptPage } from '@minomarkt/print/layout/render';
-import {
-    finishReceipt,
-    forgetPersonOf,
-    withPresent,
-} from '@minomarkt/print/receipt/build-receipt';
 import { DRINK, inventOrder, SOUP } from '../samples.ts';
 import stored from './stored-receipts.json';
 
@@ -30,11 +30,14 @@ describe.each(stored)('a stored $kind from the first day', (old) => {
         expect(finishReceipt(Receipt.parse(old)).data).toEqual(old.data);
     });
 
-    it.each(PAPERS)('is printed on %s without a word about open money', (paper) => {
-        const page = receiptPage(Receipt.parse(old), paper);
-        expect(page).toContain(old.number);
-        expect(page).not.toMatch(/Al betaald|Nog te betalen|onderweg/);
-    });
+    it.each(PAPERS)(
+        'is printed on %s without a word about open money',
+        (paper) => {
+            const page = receiptPage(Receipt.parse(old), paper);
+            expect(page).toContain(old.number);
+            expect(page).not.toMatch(/Al betaald|Nog te betalen|onderweg/);
+        },
+    );
 
     it('can still forget who ordered', () => {
         expect(forgetPersonOf(Receipt.parse(old))).toMatchObject({

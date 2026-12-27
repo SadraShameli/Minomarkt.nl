@@ -25,12 +25,7 @@ interface Props extends Pick<ComponentProps<typeof Table>, 'variant'> {
     readonly shopHours: readonly DayHours[];
 }
 
-export function OpeningHours({
-    now,
-    pickupHours,
-    shopHours,
-    variant,
-}: Props) {
+export function OpeningHours({ now, pickupHours, shopHours, variant }: Props) {
     const moment = useClock() ?? new Date(now);
     const today = weekdayOf(dayOf(moment));
     const rows = hoursRows(pickupHours, shopHours);

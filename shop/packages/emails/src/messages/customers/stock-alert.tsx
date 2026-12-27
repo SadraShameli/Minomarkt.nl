@@ -1,13 +1,8 @@
-import * as z from 'zod';
-
-import { LINK_MINUTES, validityText } from '@minomarkt/shared/link-validity';
 import {
-    MessageChannel,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
-import { LinkKind } from '@minomarkt/shared/values/people';
-
-import { defineMessage, MessageGroup, type ShopDetails } from '@minomarkt/emails/define';
+    defineMessage,
+    MessageGroup,
+    type ShopDetails,
+} from '@minomarkt/emails/define';
 import {
     Action,
     Dish,
@@ -16,10 +11,17 @@ import {
     TextLink,
 } from '@minomarkt/emails/layout/blocks';
 import { Mail } from '@minomarkt/emails/layout/layout';
-import { onSite, LinkAddress } from '@minomarkt/emails/lib/addresses';
+import { LinkAddress, onSite } from '@minomarkt/emails/lib/addresses';
 import { withShopName } from '@minomarkt/emails/lib/subject';
 import { always, untilExpired } from '@minomarkt/emails/lib/useful';
 import { LinkValues, MailDish } from '@minomarkt/emails/lib/values';
+import { LINK_MINUTES, validityText } from '@minomarkt/shared/link-validity';
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
+import { LinkKind } from '@minomarkt/shared/values/people';
+import * as z from 'zod';
 
 const StopValues = z.object({
     dish: MailDish,
@@ -48,10 +50,18 @@ export const stockAlertConfirm = defineMessage({
     label: 'Voorraadmelding bevestigen',
     startsOn: false,
     values: LinkValues.extend({ dish: MailDish }),
-    subject: ({ dish }, shop) => withShopName(`Bevestig je voorraadmelding: ${dish.name}`, shop),
+    subject: ({ dish }, shop) =>
+        withShopName(`Bevestig je voorraadmelding: ${dish.name}`, shop),
     body: ({ address, dish }, shop) => (
-        <Mail preview="Wil je een bericht als dit gerecht er weer is? Bevestig dan je e-mailadres." shop={shop} title="Bevestig je voorraadmelding">
-            <Paragraph>Wil je een bericht als dit gerecht er weer is? Bevestig dan je e-mailadres.</Paragraph>
+        <Mail
+            preview="Wil je een bericht als dit gerecht er weer is? Bevestig dan je e-mailadres."
+            shop={shop}
+            title="Bevestig je voorraadmelding"
+        >
+            <Paragraph>
+                Wil je een bericht als dit gerecht er weer is? Bevestig dan je
+                e-mailadres.
+            </Paragraph>
             <Dish dish={dish} shop={shop} />
             <Action href={onSite(address, shop)}>Bevestigen</Action>
             <SmallPrint>
@@ -75,10 +85,17 @@ export const stockAlertConfirmed = defineMessage({
     label: 'Voorraadmelding bevestigd',
     startsOn: false,
     values: StopValues,
-    subject: ({ dish }, shop) => withShopName(`Je voorraadmelding staat aan: ${dish.name}`, shop),
+    subject: ({ dish }, shop) =>
+        withShopName(`Je voorraadmelding staat aan: ${dish.name}`, shop),
     body: ({ dish, stopAddress }, shop) => (
-        <Mail preview="We sturen je een bericht zodra dit gerecht weer te bestellen is." shop={shop} title="Je voorraadmelding staat aan">
-            <Paragraph>We sturen je een bericht zodra dit gerecht weer te bestellen is.</Paragraph>
+        <Mail
+            preview="We sturen je een bericht zodra dit gerecht weer te bestellen is."
+            shop={shop}
+            title="Je voorraadmelding staat aan"
+        >
+            <Paragraph>
+                We sturen je een bericht zodra dit gerecht weer te bestellen is.
+            </Paragraph>
             <Dish dish={dish} shop={shop} />
             <StopStockAlert shop={shop} stopAddress={stopAddress} />
         </Mail>
@@ -93,10 +110,17 @@ export const stockAlertBack = defineMessage({
     label: 'Weer op voorraad',
     startsOn: false,
     values: StopValues.extend({ dishAddress: LinkAddress }),
-    subject: ({ dish }, shop) => withShopName(`Weer te bestellen: ${dish.name}`, shop),
+    subject: ({ dish }, shop) =>
+        withShopName(`Weer te bestellen: ${dish.name}`, shop),
     body: ({ dish, dishAddress, stopAddress }, shop) => (
-        <Mail preview="Goed nieuws: dit gerecht is weer te bestellen." shop={shop} title="Weer te bestellen">
-            <Paragraph>Goed nieuws: dit gerecht is weer te bestellen.</Paragraph>
+        <Mail
+            preview="Goed nieuws: dit gerecht is weer te bestellen."
+            shop={shop}
+            title="Weer te bestellen"
+        >
+            <Paragraph>
+                Goed nieuws: dit gerecht is weer te bestellen.
+            </Paragraph>
             <Dish dish={dish} shop={shop} />
             <Action href={onSite(dishAddress, shop)}>Gerecht bekijken</Action>
             <StopStockAlert shop={shop} stopAddress={stopAddress} />

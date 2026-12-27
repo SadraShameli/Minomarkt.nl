@@ -1,9 +1,9 @@
-import type { Page } from '@playwright/test';
-
 import {
     REPORT_SETTINGS_MARK,
     REPORTS_ADDRESS,
 } from '@minomarkt/web/src/features/error-reports/mark';
+import type { Page } from '@playwright/test';
+
 import { expect, test } from '../fixtures/shop.ts';
 
 const REPORTS = 'https://errors.example.test';

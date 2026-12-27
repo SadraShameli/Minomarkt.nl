@@ -4,17 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PageSpeed } from '~/features/measuring/page-speed';
 
-const {
-    consentListeners,
-    measureWebVital,
-    page,
-    reporters,
-} = vi.hoisted(() => ({
-    consentListeners: new Set<() => void>(),
-    measureWebVital: vi.fn(),
-    page: { deviceType: '', isOpen: true, pageType: '' },
-    reporters: new Set<(vital: unknown) => void>(),
-}));
+const { consentListeners, measureWebVital, page, reporters } = vi.hoisted(
+    () => ({
+        consentListeners: new Set<() => void>(),
+        measureWebVital: vi.fn(),
+        page: { deviceType: '', isOpen: true, pageType: '' },
+        reporters: new Set<(vital: unknown) => void>(),
+    }),
+);
 
 vi.mock('next/web-vitals', () => ({
     useReportWebVitals: (report: (vital: unknown) => void) => {

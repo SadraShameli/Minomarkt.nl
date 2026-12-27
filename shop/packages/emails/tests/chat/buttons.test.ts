@@ -1,5 +1,3 @@
-import { describe, expect, it } from 'vitest';
-
 import {
     ActionCode,
     type ButtonContent,
@@ -10,6 +8,7 @@ import {
     ScreenCode,
     writeButton,
 } from '@minomarkt/emails/chat/buttons';
+import { describe, expect, it } from 'vitest';
 
 const SIGN = 'abcdEFGH0123_-xy';
 const SHORT_SIGN = '0123abcd';

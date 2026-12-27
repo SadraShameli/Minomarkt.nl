@@ -66,9 +66,7 @@ beforeEach(() => {
     vi.stubGlobal('navigator', { onLine: true });
     vi.stubGlobal('fetch', ask);
     vi.spyOn(console, 'error').mockReturnValue();
-    ask.mockImplementation((address) =>
-        Promise.resolve(new Response(address)),
-    );
+    ask.mockImplementation((address) => Promise.resolve(new Response(address)));
 });
 
 afterEach(() => {
@@ -180,10 +178,7 @@ describe('the download of the menu designs', () => {
             ScreenProgress.Done,
         ]);
         expect(saveFile).toHaveBeenCalledTimes(1);
-        expect(toldTexts().map(([kind]) => kind)).toEqual([
-            'error',
-            'success',
-        ]);
+        expect(toldTexts().map(([kind]) => kind)).toEqual(['error', 'success']);
 
         ask.mockClear();
         ask.mockResolvedValue(new Response('ready'));

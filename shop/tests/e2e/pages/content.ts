@@ -1,8 +1,8 @@
 import type { APIResponse, Page } from '@playwright/test';
 import { z } from 'zod';
 
-import { expect } from '../fixtures/shop.ts';
 import { readSetting } from '../fixtures/settings.ts';
+import { expect } from '../fixtures/shop.ts';
 
 const LONGEST_SIGN_IN = 30_000;
 

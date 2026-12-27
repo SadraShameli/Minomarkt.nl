@@ -1,8 +1,7 @@
+import { blockOf, textOf } from '@minomarkt/web/tests/views/page';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { questionsOf } from '~/blocks/accordion/questions-of';
-
-import { blockOf, textOf } from '@minomarkt/web/tests/views/page';
 
 const { readQuestions } = vi.hoisted(() => ({ readQuestions: vi.fn() }));
 
@@ -43,17 +42,15 @@ describe('the questions of a block', () => {
         const items = [
             { answer: textOf('Van 12:00.'), id: 'a', question: 'Hoe laat?' },
         ];
-        expect(await questionsOf(accordion({ items, useQuestions: false })))
-            .toEqual(items);
+        expect(
+            await questionsOf(accordion({ items, useQuestions: false })),
+        ).toEqual(items);
         expect(readQuestions).not.toHaveBeenCalled();
     });
 
     it('takes every question of the chosen groups', async () => {
         expect(await idsOf({ groups: [PAYING] })).toEqual(['2']);
-        expect(await idsOf({ groups: [PAYING, ORDERING] })).toEqual([
-            '1',
-            '2',
-        ]);
+        expect(await idsOf({ groups: [PAYING, ORDERING] })).toEqual(['1', '2']);
     });
 
     it('takes every question without a chosen group', async () => {

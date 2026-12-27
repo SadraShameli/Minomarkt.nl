@@ -1,11 +1,10 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { AmountLines } from '~/features/cart/page/amount-lines';
-
-import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 
 vi.mock('~/features/cart/cart-provider', () => ({
     useCart: () => ({ changesDishes: false, isWaiting: false }),
@@ -56,9 +55,7 @@ const PARTS_TOGETHER: CartView = {
             ],
         },
     ),
-    coupons: [
-        { code: 'zomer10', pieces: 2, savingCents: 270, welcome: false },
-    ],
+    coupons: [{ code: 'zomer10', pieces: 2, savingCents: 270, welcome: false }],
 };
 
 function rows(container: HTMLElement): string[] {
@@ -82,9 +79,7 @@ describe('AmountLines', () => {
     });
 
     it('leaves out what is not there', () => {
-        const { container } = render(
-            <AmountLines cart={EXAMPLE_CART} />,
-        );
+        const { container } = render(<AmountLines cart={EXAMPLE_CART} />);
         expect(rows(container)).toEqual([
             `Subtotaal: ${amountText(0)}`,
             `Totaal: ${amountText(0)}`,

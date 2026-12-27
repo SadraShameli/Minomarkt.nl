@@ -72,10 +72,7 @@ export function MenuIndex({
                         aria-label="Sluiten"
                         className="grid size-size-48 flex-none place-items-center rounded-full bg-primary-300 transition-colors hover:bg-primary-400 focus-visible:rounded-full"
                     >
-                        <Icon
-                            className="size-size-22"
-                            name={IconName.Close}
-                        />
+                        <Icon className="size-size-22" name={IconName.Close} />
                     </SheetClose>
                 </SheetHeader>
                 <SheetBody className="px-5 pb-5 desktop:px-10 desktop:pb-10">

@@ -20,6 +20,7 @@ import { ActorKind, LinkKind } from '@minomarkt/shared/values/people';
 import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
+
 import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { countAccountMail } from './allow-mail.ts';

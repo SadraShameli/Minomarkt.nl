@@ -10,9 +10,7 @@ export async function readPackage(
     draftId: string | null = null,
 ): Promise<PackagePage | null> {
     const { dishes, packages } = await readCatalogue(scope, draftId);
-    const found = packages.find(
-        (candidate) => candidate.address === address,
-    );
+    const found = packages.find((candidate) => candidate.address === address);
     return found
         ? {
               package: found,

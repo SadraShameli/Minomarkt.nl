@@ -1,7 +1,7 @@
 import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
 import {
-    type GoogleStartInput,
     GooglePurpose,
+    type GoogleStartInput,
 } from '@minomarkt/shared/shapes/sign-in';
 
 import {

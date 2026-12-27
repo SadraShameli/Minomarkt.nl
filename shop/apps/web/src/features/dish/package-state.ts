@@ -1,5 +1,5 @@
-import { mustChoose } from '@minomarkt/shared/choices/must-choose';
 import { priceOfPiece } from '@minomarkt/money';
+import { mustChoose } from '@minomarkt/shared/choices/must-choose';
 import type { Cents, Id } from '@minomarkt/shared/shapes/basics';
 import type { CartPackage, PackageOrder } from '@minomarkt/shared/shapes/cart';
 import type { Package, PackageItem } from '@minomarkt/shared/shapes/catalogue';
@@ -64,9 +64,9 @@ export function partsOf(
         });
 }
 
-function choicesPerItem(
-    { lines }: Pick<CartPackage, 'lines'>,
-): Map<Id, LineChoices> {
+function choicesPerItem({
+    lines,
+}: Pick<CartPackage, 'lines'>): Map<Id, LineChoices> {
     return new Map(lines.map(({ choices, itemId }) => [itemId, choices]));
 }
 
@@ -264,9 +264,7 @@ export function mostPackages(
         0,
     );
     const rooms = [...needed].map(([dishId, pieces]) =>
-        Math.floor(
-            (maxPerDish - (piecesPerDish.get(dishId) ?? 0)) / pieces,
-        ),
+        Math.floor((maxPerDish - (piecesPerDish.get(dishId) ?? 0)) / pieces),
     );
     return perPackage === 0
         ? 1
@@ -282,8 +280,7 @@ export function itemsToOrder(
 ): PackageOrder['items'] {
     return parts.map(({ item }) => ({
         choices:
-            steps.find((step) => step.item.id === item.id)?.state.answers ??
-            [],
+            steps.find((step) => step.item.id === item.id)?.state.answers ?? [],
         itemId: item.id,
     }));
 }

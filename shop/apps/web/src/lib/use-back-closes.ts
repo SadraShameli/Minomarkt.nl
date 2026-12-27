@@ -44,9 +44,7 @@ function unmarked(state: unknown): object {
 }
 
 function isAtWindow(): boolean {
-    return (
-        Reflect.get(asObject(window.history.state), WINDOW_MARK) === true
-    );
+    return Reflect.get(asObject(window.history.state), WINDOW_MARK) === true;
 }
 
 function keepScrollPlace(): void {
@@ -133,8 +131,7 @@ function changeAddress(
         url: url ? new URL(url, href).href : href,
     };
     const isPushed =
-        change === AddressChange.Push ||
-        changed?.change === AddressChange.Push;
+        change === AddressChange.Push || changed?.change === AddressChange.Push;
     changed = {
         ...address,
         change: isPushed ? AddressChange.Push : AddressChange.Replace,

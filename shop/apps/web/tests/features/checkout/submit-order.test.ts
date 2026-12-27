@@ -24,8 +24,7 @@ vi.mock('~/features/pickup-status/pass-cookie', () => ({
 }));
 vi.mock('~/server/shop', () => ({
     placeOrder,
-    readSettings: () =>
-        Promise.resolve({ google: { measurementId: '' } }),
+    readSettings: () => Promise.resolve({ google: { measurementId: '' } }),
 }));
 
 const ADDRESS = '/afrekenen/order-received/1/?key=abc';

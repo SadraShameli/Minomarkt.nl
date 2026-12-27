@@ -16,6 +16,7 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { readSettings } from '~/modules/system/settings/read';
+
 import { readDishPhotos } from '../messages/dish-photos.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import type { StockChange } from './stock-levels.ts';
@@ -133,16 +134,14 @@ async function readOrderNumber(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<string> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'order',
-                fields: ['custom_display_id', 'display_id'],
-                filters: { id: orderId },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'order',
+            fields: ['custom_display_id', 'display_id'],
+            filters: { id: orderId },
+        },
+        { throwIfKeyNotFound: true },
+    );
     return String(data[0]?.custom_display_id ?? data[0]?.display_id);
 }
 

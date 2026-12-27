@@ -1,7 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 
-import { noteStart } from '~/workflows/requests/judge';
 import { readVisitor } from '~/api/limits/visitor';
+import { noteStart } from '~/workflows/requests/judge';
 
 const RECEIVED = { received: true } as const;
 

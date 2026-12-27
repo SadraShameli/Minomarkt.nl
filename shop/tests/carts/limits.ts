@@ -1,7 +1,7 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
 
-import { DishKey, PackageKey, exampleCarts } from './schema.ts';
+import { DishKey, exampleCarts, PackageKey } from './schema.ts';
 
 export const limitCarts = exampleCarts([
     {
@@ -205,10 +205,7 @@ export const limitCarts = exampleCarts([
     {
         number: 102,
         proves: 'One pickup day for the whole order',
-        items: [
-            { dish: DishKey.Feast },
-            { dish: DishKey.Soup },
-        ],
+        items: [{ dish: DishKey.Feast }, { dish: DishKey.Soup }],
         steps: [
             'Feast: 2400',
             'Soup: 550',

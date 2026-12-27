@@ -61,9 +61,7 @@ export function PasswordView({ address }: { readonly address: string }) {
                                 value={address}
                             />
                             <Field data-invalid={isRefused || undefined}>
-                                <FieldLabel>
-                                    Wachtwoord
-                                </FieldLabel>
+                                <FieldLabel>Wachtwoord</FieldLabel>
                                 <Input
                                     aria-describedby={
                                         isRefused ? FAULT : undefined

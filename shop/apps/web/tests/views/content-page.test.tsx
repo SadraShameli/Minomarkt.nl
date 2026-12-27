@@ -58,8 +58,7 @@ beforeEach(() => {
 });
 
 describe('a page of Payload', () => {
-    const show = () =>
-        ContentPage({ address: '/x/', searchParams: NO_SEARCH });
+    const show = () => ContentPage({ address: '/x/', searchParams: NO_SEARCH });
 
     it('shows the missing page at the address of the proxy', async () => {
         await ContentPage({ address: '/~/', searchParams: NO_SEARCH });
@@ -176,10 +175,7 @@ describe('what Google reads', () => {
         door.readPage.mockResolvedValue(
             openPage({ blocks: [blockOf('menu-board')] }),
         );
-        const { robots } = await describeContentPage(
-            '/menu-tv/',
-            NO_SEARCH,
-        );
+        const { robots } = await describeContentPage('/menu-tv/', NO_SEARCH);
         expect(robots).toMatchObject({ index: false });
     });
 

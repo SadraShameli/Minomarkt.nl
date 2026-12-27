@@ -20,10 +20,8 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
-import {
-    handOverTogether,
-    requireReadyForToday,
-} from '../orders/hand-over.ts';
+
+import { handOverTogether, requireReadyForToday } from '../orders/hand-over.ts';
 import { requireTimePassed } from '../orders/not-picked-up.ts';
 import { readAllowedStep } from '../place/change-state.ts';
 import {

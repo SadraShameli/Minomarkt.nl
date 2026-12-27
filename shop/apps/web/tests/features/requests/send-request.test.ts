@@ -6,11 +6,7 @@ import {
     submitRequest,
     submitWithoutScripts,
 } from '~/features/requests/send-request';
-import {
-    NOT_SENT,
-    outcomeOf,
-    WAITING_TEXT,
-} from '~/features/requests/texts';
+import { NOT_SENT, outcomeOf, WAITING_TEXT } from '~/features/requests/texts';
 
 const { page, sendRequest, signUpForNewsletter } = vi.hoisted(() => ({
     page: { address: '' },

@@ -2,10 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
-import {
-    DetailFault,
-    ProblemCode,
-} from '@minomarkt/shared/problems';
+import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind, SignInWay } from '@minomarkt/shared/values/people';
@@ -15,13 +12,14 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
 import { throwProblem } from '~/lib/problem';
 import {
     askConfirmation,
     useConfirmation,
 } from '~/modules/staff/access/confirm';
 import { readSettings } from '~/modules/system/settings/read';
+import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
+
 import { type AccountContact, readContact } from '../account/contact.ts';
 import { cleanAddress, underAddressLocks } from '../account/email-address.ts';
 import { readLinkSubjects } from '../account/email-undo.ts';
@@ -50,10 +48,7 @@ import {
     type CustomerAddressInput,
 } from './correction-input.ts';
 import { type OpenedPerson, readPerson } from './read/person.ts';
-import {
-    requirePasswordMail,
-    sendPasswordLink,
-} from './send-password-link.ts';
+import { requirePasswordMail, sendPasswordLink } from './send-password-link.ts';
 import { signOutEverywhere } from './sign-out-everywhere.ts';
 import {
     type Confirmed,
@@ -79,10 +74,7 @@ type AddressLine = Partial<
     >
 >;
 
-type Work<Kind extends CorrectionWork> = Extract<
-    Correction,
-    { work: Kind }
->;
+type Work<Kind extends CorrectionWork> = Extract<Correction, { work: Kind }>;
 
 export interface CorrectedCustomer {
     readonly customerId: string;
@@ -494,9 +486,16 @@ export function askCorrection(
             customerId,
             seenEmail: person.contact.email,
         };
-        return askConfirmation(scope, act.person, action, { ...content }, lines, {
-            subject: customerId,
-        });
+        return askConfirmation(
+            scope,
+            act.person,
+            action,
+            { ...content },
+            lines,
+            {
+                subject: customerId,
+            },
+        );
     });
 }
 
@@ -511,7 +510,9 @@ function isAsked(
     { addressId, works }: AskedCorrection,
 ): boolean {
     const ofAddress =
-        'addressId' in correction ? (correction.addressId ?? undefined) : undefined;
+        'addressId' in correction
+            ? (correction.addressId ?? undefined)
+            : undefined;
     return (
         customerId === askedId &&
         works.includes(correction.work) &&

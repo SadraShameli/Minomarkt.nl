@@ -1,7 +1,7 @@
 import type { Condition, Field, SelectField } from 'payload';
 import { describe, expect, it, vi } from 'vitest';
 
-import { menus, MenuPlace } from '~/content/collections/menus';
+import { MenuPlace, menus } from '~/content/collections/menus';
 import { LinkKind } from '~/content/fields/link';
 
 vi.mock('~/environment', () => ({ environment: {} }));
@@ -83,15 +83,18 @@ describe('the place of a menu', () => {
 });
 
 describe('the fields of an item', () => {
-    it.each(['photo', 'description', 'overviewText', 'showPackages', 'children'])(
-        'show %s in the main menu only',
-        (name) => {
-            const field = findField(items, name);
-            expect(isShown(field, MenuPlace.Main)).toBe(true);
-            expect(isShown(field, MenuPlace.Footer)).toBe(false);
-            expect(isShown(field, MenuPlace.Legal)).toBe(false);
-        },
-    );
+    it.each([
+        'photo',
+        'description',
+        'overviewText',
+        'showPackages',
+        'children',
+    ])('show %s in the main menu only', (name) => {
+        const field = findField(items, name);
+        expect(isShown(field, MenuPlace.Main)).toBe(true);
+        expect(isShown(field, MenuPlace.Footer)).toBe(false);
+        expect(isShown(field, MenuPlace.Legal)).toBe(false);
+    });
 
     it('offer menu sections only for a link to a page', () => {
         const field = findField(items, 'showMenuSections');

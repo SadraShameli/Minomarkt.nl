@@ -82,7 +82,11 @@ function makeBot(): Bot<ShopContext> {
     });
     made.use(
         conversations({
-            storage: { getStorageKey: () => '1001', type: 'key', adapter: memory },
+            storage: {
+                getStorageKey: () => '1001',
+                type: 'key',
+                adapter: memory,
+            },
         }),
         formsMiddleware([form]),
     );
@@ -192,8 +196,8 @@ describe('a form', () => {
     });
 
     it('shows why the work was refused', async () => {
-        finish.mockImplementation(
-            async (): Promise<Screen> => throwProblem(ProblemCode.Busy, {}),
+        finish.mockImplementation(async (): Promise<Screen> =>
+            throwProblem(ProblemCode.Busy, {}),
         );
         await type('/coupon');
         await type('ZOMER10');

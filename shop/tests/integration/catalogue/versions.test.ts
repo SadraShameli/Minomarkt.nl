@@ -2,19 +2,12 @@ import { once } from 'node:events';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import {
     updateProductsWorkflow,
     updateProductVariantsWorkflow,
 } from '@medusajs/medusa/core-flows';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { PriceRule, VersionSubject } from '@minomarkt/shared/values/catalogue';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
+import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
 import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
 import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
 import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
@@ -23,12 +16,16 @@ import {
     readVersions,
 } from '@minomarkt/medusa/src/workflows/catalogue/read-version';
 import { restoreVersion } from '@minomarkt/medusa/src/workflows/catalogue/restore-version';
-import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
 import {
     keepVersions,
     readDishContent,
     readPackageContent,
 } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { PriceRule, VersionSubject } from '@minomarkt/shared/values/catalogue';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { LOCALHOST } from '../places.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import {
@@ -159,10 +156,7 @@ describe('restoring a dish', () => {
         const { scope } = shop;
         const link = scope.resolve(ContainerRegistrationKeys.LINK);
         const { productId, variantId } = await makeProduct(scope, 9.5);
-        const [first, second] = [
-            await makeTerm(scope),
-            await makeTerm(scope),
-        ];
+        const [first, second] = [await makeTerm(scope), await makeTerm(scope)];
         const sauces = await makeGroup(scope, [0.5, 0.75]);
         const drinks = await makeGroup(scope, [2]);
         const [sauce = '', otherSauce = ''] = sauces.choiceIds;
@@ -310,11 +304,7 @@ describe('restoring a dish', () => {
             .resolve(Modules.PRODUCT)
             .deleteProductCategories([categoryId]);
 
-        const { gone } = await restore(
-            productId,
-            earlier,
-            VersionSubject.Dish,
-        );
+        const { gone } = await restore(productId, earlier, VersionSubject.Dish);
 
         expect(gone.map(({ id }) => id).toSorted()).toEqual(
             [categoryId, group.groupId, termId].toSorted(),
@@ -379,11 +369,7 @@ describe('restoring a dish', () => {
         await changeProduct(productId, 'Met foto', GONE_PHOTO);
         const earlier = await keep(productId);
         await changeProduct(productId, 'Andere foto', '7');
-        const { gone } = await restore(
-            productId,
-            earlier,
-            VersionSubject.Dish,
-        );
+        const { gone } = await restore(productId, earlier, VersionSubject.Dish);
         expect(gone).toEqual([
             {
                 id: GONE_PHOTO,

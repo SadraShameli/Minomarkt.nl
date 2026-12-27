@@ -44,9 +44,9 @@ const PACKAGE = {
 
 describe('what came of ordering again', () => {
     it('counts the pieces that were added', () => {
-        expect(againMessages({ ...NOTHING, added: [KAPSALON, AYRAN] })).toEqual([
-            { kind: 'success', text: '3 producten opnieuw toegevoegd.' },
-        ]);
+        expect(againMessages({ ...NOTHING, added: [KAPSALON, AYRAN] })).toEqual(
+            [{ kind: 'success', text: '3 producten opnieuw toegevoegd.' }],
+        );
         expect(againMessages({ ...NOTHING, added: [AYRAN] })).toEqual([
             { kind: 'success', text: '1 product opnieuw toegevoegd.' },
         ]);

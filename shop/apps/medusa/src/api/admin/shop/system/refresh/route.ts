@@ -15,10 +15,7 @@ import {
 import { actorOf } from '~/modules/staff/access/log';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import { readBody } from '~/workflows/settings/input';
-import {
-    type Refreshed,
-    refreshSite,
-} from '~/workflows/system/refresh-site';
+import { type Refreshed, refreshSite } from '~/workflows/system/refresh-site';
 
 const Body = z.strictObject({
     confirmation: z.string().min(1).max(200).optional(),

@@ -27,7 +27,6 @@ import { useIsMobile } from '~/lib/use-mobile';
 import { cn } from '~/lib/utils';
 
 import type { AskedKind, Choice } from '../choice';
-
 import { type Answers, KindChoice } from '../kind-choice';
 import {
     CardDrawing,
@@ -39,13 +38,7 @@ import {
     Steps,
     Words,
 } from './card-parts';
-import {
-    BEHIND,
-    followFinger,
-    isSwiped,
-    leanTo,
-    startsSwipe,
-} from './pile';
+import { BEHIND, followFinger, isSwiped, leanTo, startsSwipe } from './pile';
 import {
     chosenText,
     KIND_EXPLANATIONS,
@@ -176,10 +169,7 @@ export function ConsentNotice({
             isPanned.current = false;
         }, CLICK_MS);
         const isStopped = event.type === 'pointercancel';
-        release(
-            isStopped ? 0 : info.offset.x,
-            isStopped ? 0 : info.velocity.x,
-        );
+        release(isStopped ? 0 : info.offset.x, isStopped ? 0 : info.velocity.x);
     };
 
     const leave = useEffectEvent((event: KeyboardEvent): void => {
@@ -239,7 +229,8 @@ export function ConsentNotice({
                 aria-modal="false"
                 className={cn(
                     'fixed right-4 bottom-[max(calc(16px+env(safe-area-inset-bottom,0px)),var(--toast-floor,0px))] z-55 w-[min(25rem,calc(100vw-32px))] text-[16px] leading-[1.375] transition-[bottom] duration-400 ease-soft short:text-[15px] short:leading-[1.3] motion-reduce:transition-none max-desktop:[:root:has([data-slot=toast])_&]:invisible desktop:right-6 desktop:w-105 desktop:text-[17px] desktop:leading-[1.4] desktop:max-[1100px]:w-95 desktop:max-[1100px]:text-[16px] print:hidden',
-                    isBesideOrder && 'min-[1001px]:right-auto min-[1001px]:left-6',
+                    isBesideOrder &&
+                        'min-[1001px]:right-auto min-[1001px]:left-6',
                     !isShown && 'invisible',
                 )}
                 data-consent-notice=""

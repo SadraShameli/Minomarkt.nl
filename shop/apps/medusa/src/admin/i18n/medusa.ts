@@ -31,8 +31,7 @@ export const medusaTexts = {
     },
     categories: {
         create: {
-            hint:
-                'Maak een nieuwe categorie aan om je producten te organiseren.',
+            hint: 'Maak een nieuwe categorie aan om je producten te organiseren.',
         },
         delete: {
             confirmation:
@@ -49,8 +48,7 @@ export const medusaTexts = {
     },
     customerGroups: {
         create: {
-            hint:
-                'Maak een nieuwe klantengroep aan om je klanten te segmenteren.',
+            hint: 'Maak een nieuwe klantengroep aan om je klanten te segmenteren.',
         },
         customers: {
             remove: {
@@ -78,8 +76,7 @@ export const medusaTexts = {
             },
         },
         groups: {
-            remove:
-                'Weet je zeker dat je de klant uit de klantengroep "{{name}}" wilt verwijderen?',
+            remove: 'Weet je zeker dat je de klant uit de klantengroep "{{name}}" wilt verwijderen?',
             removeMany:
                 'Weet je zeker dat je de klant uit de volgende klantengroepen wilt verwijderen: {{groups}}?',
         },
@@ -219,12 +216,10 @@ export const medusaTexts = {
             noteHint: 'Je kunt vrij typen als je iets wilt specificeren.',
             placeholders: {
                 noReturnShippingOptions: {
-                    hint:
-                        'Er zijn geen retourverzendopties aangemaakt voor de locatie. Je kunt er een aanmaken bij <LinkComponent>Locatie & Verzending</LinkComponent>.',
+                    hint: 'Er zijn geen retourverzendopties aangemaakt voor de locatie. Je kunt er een aanmaken bij <LinkComponent>Locatie & Verzending</LinkComponent>.',
                 },
                 outboundShippingOptions: {
-                    hint:
-                        'Er zijn geen uitgaande verzendopties aangemaakt voor de locatie. Je kunt er een aanmaken bij <LinkComponent>Locatie & Verzending</LinkComponent>.',
+                    hint: 'Er zijn geen uitgaande verzendopties aangemaakt voor de locatie. Je kunt er een aanmaken bij <LinkComponent>Locatie & Verzending</LinkComponent>.',
                 },
             },
             receive: {
@@ -269,8 +264,7 @@ export const medusaTexts = {
     },
     productTypes: {
         create: {
-            hint:
-                'Maak een nieuw producttype aan om je producten te categoriseren.',
+            hint: 'Maak een nieuw producttype aan om je producten te categoriseren.',
         },
         delete: {
             confirmation:
@@ -282,10 +276,8 @@ export const medusaTexts = {
         create: {
             variants: {
                 productVariants: {
-                    hint:
-                        'Deze rangschikking beïnvloedt de volgorde van varianten in je winkel.',
-                    tip:
-                        'Varianten die niet zijn aangevinkt, worden niet aangemaakt. Je kunt later altijd varianten aanmaken en bewerken, maar deze lijst past bij de variaties in je productopties.',
+                    hint: 'Deze rangschikking beïnvloedt de volgorde van varianten in je winkel.',
+                    tip: 'Varianten die niet zijn aangevinkt, worden niet aangemaakt. Je kunt later altijd varianten aanmaken en bewerken, maar deze lijst past bij de variaties in je productopties.',
                 },
                 selectValuesHint:
                     'Selecteer welke waarden je wilt gebruiken voor elke optie',
@@ -306,20 +298,17 @@ export const medusaTexts = {
         },
         fields: {
             description: {
-                hint:
-                    'Geef je product een korte en duidelijke beschrijving.<0/>120-160 tekens is de aanbevolen lengte voor zoekmachines.',
+                hint: 'Geef je product een korte en duidelijke beschrijving.<0/>120-160 tekens is de aanbevolen lengte voor zoekmachines.',
             },
             handle: {
                 tooltip:
                     'De handle wordt gebruikt om naar het product te verwijzen in je winkel. Als niet opgegeven, wordt de handle gegenereerd op basis van de producttitel.',
             },
             title: {
-                hint:
-                    'Geef je product een korte en duidelijke titel.<0/>50-60 tekens is de aanbevolen lengte voor zoekmachines.',
+                hint: 'Geef je product een korte en duidelijke titel.<0/>50-60 tekens is de aanbevolen lengte voor zoekmachines.',
             },
             variants: {
-                hint:
-                    'Varianten die niet zijn aangevinkt, worden niet aangemaakt. Deze rangschikking beïnvloedt hoe de varianten in je winkel worden gerangschikt.',
+                hint: 'Varianten die niet zijn aangevinkt, worden niet aangemaakt. Deze rangschikking beïnvloedt hoe de varianten in je winkel worden gerangschikt.',
             },
         },
         import: {
@@ -405,8 +394,7 @@ export const medusaTexts = {
     },
     resetPassword: {
         expiredTokenTitle: 'Je resettoken is verlopen',
-        hint:
-            'Voer hieronder je e-mail in en we sturen je instructies om je wachtwoord te resetten.',
+        hint: 'Voer hieronder je e-mail in en we sturen je instructies om je wachtwoord te resetten.',
         invalidLinkHint: 'Probeer je wachtwoord opnieuw te resetten.',
         invalidLinkTitle: 'Je resetlink is ongeldig',
         invalidTokenTitle: 'Je resettoken is ongeldig',
@@ -428,8 +416,7 @@ export const medusaTexts = {
     },
     shippingOptionTypes: {
         create: {
-            hint:
-                'Maak een nieuw verzendoptietype aan om je verzendopties te categoriseren.',
+            hint: 'Maak een nieuw verzendoptietype aan om je verzendopties te categoriseren.',
         },
         delete: {
             confirmation:
@@ -497,8 +484,7 @@ export const medusaTexts = {
             },
         },
         list: {
-            hint:
-                'Beheer de btw die je klanten in rekening brengt, per land en regio.',
+            hint: 'Beheer de btw die je klanten in rekening brengt, per land en regio.',
         },
         taxRates: {
             delete: {

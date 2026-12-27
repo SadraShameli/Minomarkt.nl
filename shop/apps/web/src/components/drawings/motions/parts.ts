@@ -57,9 +57,7 @@ export function whenEnded(animation: Animation, done: () => void): void {
 }
 
 export function partsOf(drawing: SVGSVGElement, name: string): SVGElement[] {
-    return [
-        ...drawing.querySelectorAll<SVGElement>(`[data-part="${name}"]`),
-    ];
+    return [...drawing.querySelectorAll<SVGElement>(`[data-part="${name}"]`)];
 }
 
 export function moveWhole(

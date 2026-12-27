@@ -1,9 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -12,18 +9,6 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { completeCartWorkflow } from '@medusajs/medusa/core-flows';
-import { addDays, addMinutes, dayOf } from '@minomarkt/shared/dates';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { CartNotes } from '@minomarkt/shared/shapes/cart';
-import {
-    AmountPart,
-    LatePayment,
-    OrderState,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
-import { Channel } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { withOrderLock } from '@minomarkt/medusa/src/lib/locks';
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
@@ -44,6 +29,18 @@ import {
     takeAgain,
     type TakeAgainInput,
 } from '@minomarkt/medusa/src/workflows/payments/take-again';
+import { addDays, addMinutes, dayOf } from '@minomarkt/shared/dates';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { CartNotes } from '@minomarkt/shared/shapes/cart';
+import {
+    AmountPart,
+    LatePayment,
+    OrderState,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { Channel } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 interface TryInput extends TakeAgainInput {
@@ -412,9 +409,7 @@ describe('taking everything again for an order', () => {
         expect(await problemOf(again(input(orderId)))).toBe(
             ProblemCode.CouponUsed,
         );
-        expect(countsOf(await readHolds(shop.scope, owner))).toEqual([
-            0, 0, 0,
-        ]);
+        expect(countsOf(await readHolds(shop.scope, owner))).toEqual([0, 0, 0]);
     });
 
     it('goes over every limit for a late payment and says so', async () => {
@@ -437,9 +432,7 @@ describe('taking everything again for an order', () => {
             late: LatePayment.Full,
             pointsShort: { needed: POINTS, available: POINTS - 40 },
         });
-        expect(countsOf(await readHolds(shop.scope, owner))).toEqual([
-            1, 1, 1,
-        ]);
+        expect(countsOf(await readHolds(shop.scope, owner))).toEqual([1, 1, 1]);
     });
 
     it('skips a coupon that was deleted, only for a late payment', async () => {
@@ -454,9 +447,7 @@ describe('taking everything again for an order', () => {
             ProblemCode.CouponUnknown,
         );
         await again(input(orderId, { mayGoOver: true }));
-        expect(countsOf(await readHolds(shop.scope, owner))).toEqual([
-            1, 0, 1,
-        ]);
+        expect(countsOf(await readHolds(shop.scope, owner))).toEqual([1, 0, 1]);
     });
 
     it('gives back only what it took when a later step fails', async () => {
@@ -469,9 +460,7 @@ describe('taking everything again for an order', () => {
         await expect(again(input(orderId, { fails: true }))).rejects.toThrow(
             'Invented fault',
         );
-        expect(countsOf(await readHolds(shop.scope, owner))).toEqual([
-            0, 0, 0,
-        ]);
+        expect(countsOf(await readHolds(shop.scope, owner))).toEqual([0, 0, 0]);
         await again(input(orderId));
         const before = await readHolds(shop.scope, owner);
         await expect(

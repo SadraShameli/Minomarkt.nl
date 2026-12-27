@@ -1,11 +1,4 @@
-import {
-    Button,
-    Container,
-    Heading,
-    Input,
-    Switch,
-    Text,
-} from '@medusajs/ui';
+import { Button, Container, Heading, Input, Switch, Text } from '@medusajs/ui';
 import { dayText } from '@minomarkt/emails/lib/dutch';
 import { dayOf } from '@minomarkt/shared/dates';
 import { LONGEST_SHORT_REASON } from '@minomarkt/shared/shapes/basics';
@@ -19,6 +12,7 @@ import {
     type ConfirmedAction,
     useConfirmedAction,
 } from '~/admin/components/access/use-confirmed-action';
+
 import { FieldFrame } from '../field-frame.tsx';
 
 const DAYS = '/admin/shop/pickup/days';

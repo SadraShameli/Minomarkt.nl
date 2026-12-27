@@ -67,15 +67,13 @@ export const menuDesigns: CollectionConfig = {
             name: 'on',
             type: 'checkbox',
         },
-        ...designs.map(
-            ({ fields, label, slug }): GroupField => ({
-                admin: { condition: (data) => data[DESIGN_FIELD] === slug },
-                fields,
-                label,
-                name: slug,
-                type: 'group',
-            }),
-        ),
+        ...designs.map(({ fields, label, slug }): GroupField => ({
+            admin: { condition: (data) => data[DESIGN_FIELD] === slug },
+            fields,
+            label,
+            name: slug,
+            type: 'group',
+        })),
         oldRecord(),
     ],
     labels: { plural: 'Menu-ontwerpen', singular: 'Menu-ontwerp' },

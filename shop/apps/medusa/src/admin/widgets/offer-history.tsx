@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { DishPriceHistory } from '~/workflows/catalogue/offer-shapes';
+
 import { usePriceHistory } from '../components/catalogue/offer-client.ts';
 import { momentText } from '../lib/moment-text.ts';
 

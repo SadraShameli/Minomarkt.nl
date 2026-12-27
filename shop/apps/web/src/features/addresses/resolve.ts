@@ -114,10 +114,7 @@ export function resolveAddress(
         }
         if (goal !== undefined) {
             isTemporary ||= temporary.has(path);
-            place = addParameters(
-                new URL(goal, ANY_SITE),
-                place.searchParams,
-            );
+            place = addParameters(new URL(goal, ANY_SITE), place.searchParams);
             continue;
         }
         if (isWordPressPath(path)) {

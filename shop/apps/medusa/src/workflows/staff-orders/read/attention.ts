@@ -82,11 +82,9 @@ export function attentionOf(facts: OrderFacts): Attention[] {
         alerts.findLast((alert) => alert.kind === kind);
     const triedAgain = new Set(refunds.map((refund) => refund.retry_of));
     const failedRefunds = refunds.filter(
-        ({ id, state }) =>
-            state === RefundState.Failed && !triedAgain.has(id),
+        ({ id, state }) => state === RefundState.Failed && !triedAgain.has(id),
     );
-    const backCents =
-        failedRefunds.length === 0 ? moneyBackCents(facts) : 0;
+    const backCents = failedRefunds.length === 0 ? moneyBackCents(facts) : 0;
     const pointsShort = alertOf(AlertKind.PointsShort);
     const notReached = alertOf(AlertKind.SmsFailed);
     const isTold = notes.some(
@@ -147,8 +145,6 @@ export function attentionOf(facts: OrderFacts): Attention[] {
         ...(!isFinished && alertOf(AlertKind.WelcomeTwice)
             ? [pointOf(AttentionKind.WelcomeTwice)]
             : []),
-        ...(notReached && !isTold
-            ? [pointOf(AttentionKind.CallCustomer)]
-            : []),
+        ...(notReached && !isTold ? [pointOf(AttentionKind.CallCustomer)] : []),
     ];
 }

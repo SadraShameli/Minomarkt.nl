@@ -3,25 +3,25 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as z from 'zod';
 
 import {
+    noteUnknownAddress,
     readAddressesOfOldRecords,
     readArticle,
     readArticles,
     readDraft,
     readGlobal,
     readMenuDesigns,
-    noteUnknownAddress,
     readMenus,
+    readOldPhoto,
     readPage,
     readPageById,
     readPageLinks,
     readPages,
-    readOldPhoto,
-    redirectToShopItem,
     readQuestions,
     readRedirects,
     readSearchPages,
     readSite,
     readTopics,
+    redirectToShopItem,
     searchContent,
 } from '~/server/content';
 
@@ -460,7 +460,10 @@ describe('a text', () => {
         });
         const list = {
             children: [
-                { children: [{ text: 'Altijd', type: 'text' }], type: 'listitem' },
+                {
+                    children: [{ text: 'Altijd', type: 'text' }],
+                    type: 'listitem',
+                },
                 line(mark, 'Soms'),
             ],
             type: 'list',
@@ -543,9 +546,7 @@ describe('articles', () => {
             title: 'Zoektitel',
         };
         stored.articles = [{ ...ARTICLE, meta, summary: 'Kort' }];
-        await expect(
-            readArticle('/kennisbank/kebab/'),
-        ).resolves.toMatchObject({
+        await expect(readArticle('/kennisbank/kebab/')).resolves.toMatchObject({
             isOutOfGoogle: true,
             searchDescription: '',
             searchTitle: 'Zoektitel',

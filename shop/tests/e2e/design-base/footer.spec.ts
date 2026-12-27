@@ -13,9 +13,7 @@ test('gives a partner without a link a picture only', async ({ page }) => {
     const footer = footerOf(page);
     await expect(footer.getByRole('link', { name: 'DHL' })).toBeVisible();
     await expect(footer.getByRole('img', { name: 'Partner' })).toBeVisible();
-    await expect(footer.getByRole('link', { name: 'Partner' })).toHaveCount(
-        0,
-    );
+    await expect(footer.getByRole('link', { name: 'Partner' })).toHaveCount(0);
 });
 
 test('opens WhatsApp in a new tab', async ({ page }) => {

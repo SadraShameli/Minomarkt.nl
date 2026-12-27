@@ -23,7 +23,9 @@ export default function GlobalError({ error }: Fault) {
             <body>
                 <title>Er ging iets mis</title>
                 <main className="mx-auto flex min-h-dvh max-w-prose flex-col items-center justify-center gap-space-24 px-space-20 text-center">
-                    <h1 className="text-32 font-extrabold desktop:text-48">{GENERAL_FAULT}</h1>
+                    <h1 className="text-32 font-extrabold desktop:text-48">
+                        {GENERAL_FAULT}
+                    </h1>
                     <Button onClick={() => window.location.reload()}>
                         Opnieuw proberen
                     </Button>

@@ -1,8 +1,8 @@
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { Feed, type Item } from 'feed';
 
-import { isPrivateAddress } from '~/features/measuring';
 import { environment } from '~/environment';
+import { isPrivateAddress } from '~/features/measuring';
 import { type ArticleSummary, readArticles, readSite } from '~/server/content';
 import type { PhotoView } from '~/server/photo';
 
@@ -63,9 +63,10 @@ function itemOf({
 function lastChange(articles: readonly ArticleSummary[]): Date | undefined {
     return articles
         .map(({ updatedAt }) => new Date(updatedAt))
-        .reduce<
-            Date | undefined
-        >((last, moment) => (last && last > moment ? last : moment), undefined);
+        .reduce<Date | undefined>(
+            (last, moment) => (last && last > moment ? last : moment),
+            undefined,
+        );
 }
 
 export async function GET(): Promise<Response> {

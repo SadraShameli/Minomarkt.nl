@@ -1,14 +1,22 @@
 import { randomUUID } from 'node:crypto';
 
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import {
     createWorkflow,
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { checkChoiceStock } from '@minomarkt/medusa/src/workflows/catalogue/check-choice-stock';
+import {
+    countedStock,
+    readVariantStock,
+    type StockWish,
+    writeVariantStock,
+} from '@minomarkt/medusa/src/workflows/catalogue/variant-stock';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
     AmountPart,
@@ -27,17 +35,6 @@ import {
     vi,
 } from 'vitest';
 
-import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
-import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
-import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
-import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
-import { checkChoiceStock } from '@minomarkt/medusa/src/workflows/catalogue/check-choice-stock';
-import {
-    countedStock,
-    readVariantStock,
-    type StockWish,
-    writeVariantStock,
-} from '@minomarkt/medusa/src/workflows/catalogue/variant-stock';
 import { type StartedShop, startShop } from '../start.ts';
 import { choicesOf, makeGroup, makeProduct } from './catalogue.ts';
 

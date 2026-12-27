@@ -1,3 +1,6 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import {
     CHAT_MESSAGES,
     type MailOrSmsKind,
@@ -5,9 +8,6 @@ import {
     MESSAGES,
 } from '@minomarkt/emails';
 import { SmsFault } from '@minomarkt/emails/lib/alerts';
-import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import type { MessagesSettings } from '@minomarkt/shared/settings/messages';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import {
@@ -21,12 +21,10 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { SYSTEM_MODULE } from '~/modules/system/index';
-import type {
-    NewMessage,
-    SystemService,
-} from '~/modules/system/service';
+import type { NewMessage, SystemService } from '~/modules/system/service';
 import { readSettings } from '~/modules/system/settings/read';
 import { isSmsOn } from '~/modules/system/settings/services-on';
+
 import {
     chooseChannel,
     type Contact,
@@ -110,16 +108,14 @@ async function readContact(
     if (!hasContact(type)) {
         throw new Error(`Name the receiver of a message about a ${type}`);
     }
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: type,
-                fields: [...FIELDS_WITH_CONTACT[type]],
-                filters: { id },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: type,
+            fields: [...FIELDS_WITH_CONTACT[type]],
+            filters: { id },
+        },
+        { throwIfKeyNotFound: true },
+    );
     const found = FoundContact.parse(data[0]);
     return {
         email: found.email,
@@ -140,9 +136,7 @@ async function contactFor(
     if (receiver !== undefined) {
         return { email: receiver, phone: receiver };
     }
-    return mailbox === null
-        ? readContact(scope, subject)
-        : { email: mailbox };
+    return mailbox === null ? readContact(scope, subject) : { email: mailbox };
 }
 
 interface Prepared {
@@ -240,10 +234,7 @@ async function prepareForPerson(
     };
 }
 
-async function isChatOn(
-    scope: MedusaContainer,
-    id: string,
-): Promise<boolean> {
+async function isChatOn(scope: MedusaContainer, id: string): Promise<boolean> {
     return (await readOpenChats(scope)).some((chat) => chat.id === id);
 }
 

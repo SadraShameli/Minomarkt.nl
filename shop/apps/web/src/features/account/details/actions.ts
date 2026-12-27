@@ -212,8 +212,6 @@ export async function submitPasswordChange(
     return { received: true };
 }
 
-export async function submitGoogleEnd(
-    owner: Id,
-): Promise<Received | Refusal> {
+export async function submitGoogleEnd(owner: Id): Promise<Received | Refusal> {
     return (await requireOwner(owner)) ?? disconnectGoogle();
 }

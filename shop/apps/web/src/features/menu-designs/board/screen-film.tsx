@@ -102,9 +102,7 @@ function isSamePlace(one: FilmPlace, other: FilmPlace): boolean {
 
 function pageUnder(target: EventTarget): null | number {
     const page =
-        target instanceof Element
-            ? target.closest<HTMLElement>(PAGE)
-            : null;
+        target instanceof Element ? target.closest<HTMLElement>(PAGE) : null;
 
     return page ? Number(page.dataset.filmPage) : null;
 }
@@ -173,11 +171,7 @@ export function ScreenFilm({
         }
     };
 
-    const moveTo = (
-        place: FilmPlace,
-        index: number,
-        time = MOVE_MS,
-    ): void => {
+    const moveTo = (place: FilmPlace, index: number, time = MOVE_MS): void => {
         if (!zoomer.current) {
             return;
         }
@@ -339,9 +333,7 @@ export function ScreenFilm({
         const { left, top } = currentTarget.getBoundingClientRect();
         enlargedAt.current = timeStamp;
         zoomTo(
-            window.matchMedia(PHONE_QUERY).matches
-                ? PHONE_ZOOM
-                : COMPUTER_ZOOM,
+            window.matchMedia(PHONE_QUERY).matches ? PHONE_ZOOM : COMPUTER_ZOOM,
             { x: clientX - left, y: clientY - top },
         );
     };

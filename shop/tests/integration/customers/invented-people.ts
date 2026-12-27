@@ -1,11 +1,10 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
-import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
-import { Channel } from '@minomarkt/shared/values/people';
-
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
+import { Channel } from '@minomarkt/shared/values/people';
 
 export interface InventedOrder {
     readonly customerId?: string;

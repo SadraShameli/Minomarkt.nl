@@ -1,13 +1,12 @@
 import { fileURLToPath } from 'node:url';
 
-import type { MessageChannel } from '@minomarkt/shared/values/message-kinds';
-import { expect } from '@playwright/test';
-import type { z } from 'zod';
-
 import {
     type keptMessageSchema,
     readKept,
 } from '@minomarkt/infra/local/mails/server';
+import type { MessageChannel } from '@minomarkt/shared/values/message-kinds';
+import { expect } from '@playwright/test';
+import type { z } from 'zod';
 
 export type KeptMessage = z.infer<typeof keptMessageSchema>;
 

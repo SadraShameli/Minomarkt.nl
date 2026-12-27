@@ -47,8 +47,7 @@ export function ownAddress(condition?: Condition): Field {
         required: true,
         type: 'text',
         validate: (value: unknown) =>
-            (typeof value === 'string' && isOwnAddress(value)) ||
-            WRONG_ADDRESS,
+            (typeof value === 'string' && isOwnAddress(value)) || WRONG_ADDRESS,
     };
 }
 

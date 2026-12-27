@@ -39,9 +39,7 @@ const planAddedDish = createStep(
 export const addDish = createWorkflow(
     'add-dish',
     (input: WorkflowData<AddDishInput>) => {
-        const lineId = changeCartOnce(input, () =>
-            planAddedDish(input),
-        );
+        const lineId = changeCartOnce(input, () => planAddedDish(input));
         return new WorkflowResponse({ lineId });
     },
 );

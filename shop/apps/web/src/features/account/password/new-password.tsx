@@ -64,9 +64,7 @@ export function NewPasswordForm({
 
     return (
         <CardPart>
-            <p className={AUTH_INTRODUCTION}>
-                {wholeEmailWord(introduction)}
-            </p>
+            <p className={AUTH_INTRODUCTION}>{wholeEmailWord(introduction)}</p>
             <form
                 action={newPasswordWithoutScripts}
                 aria-busy={isSubmitting}

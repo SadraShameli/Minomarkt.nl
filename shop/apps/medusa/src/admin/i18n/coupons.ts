@@ -129,7 +129,8 @@ export const coupons = {
     form: {
         cancel: 'Annuleren',
         changeTitle: 'Kortingscode wijzigen',
-        choicesFailed: 'De gerechten en categorieën konden niet worden gelezen.',
+        choicesFailed:
+            'De gerechten en categorieën konden niet worden gelezen.',
         empty: 'Leeg laten betekent: geen voorwaarde.',
         erased: 'Er staat ook {{addresses}} in deze lijst. Die blijft meetellen.',
         leave: 'Sluiten',

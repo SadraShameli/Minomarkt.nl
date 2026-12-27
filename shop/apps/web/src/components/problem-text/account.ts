@@ -1,8 +1,4 @@
-import {
-    LimitName,
-    LIMITS,
-    LimitText,
-} from '@minomarkt/shared/limits';
+import { LimitName, LIMITS, LimitText } from '@minomarkt/shared/limits';
 import {
     MailLimitPeriod,
     ProblemCode,

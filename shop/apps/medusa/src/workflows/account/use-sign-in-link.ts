@@ -19,11 +19,9 @@ import { captureException } from '@sentry/bun';
 
 import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
-import type {
-    OpenLink,
-    PeopleService,
-} from '~/modules/people/service';
+import type { OpenLink, PeopleService } from '~/modules/people/service';
 import { SIGN_IN_LINK_PROVIDER } from '~/modules/sign-in-link/service';
+
 import { readTarget } from './ask-sign-in-link.ts';
 import { claimOrders } from './claim-orders.ts';
 import { codeForNewPassword, confirmAddress } from './confirmed-address.ts';

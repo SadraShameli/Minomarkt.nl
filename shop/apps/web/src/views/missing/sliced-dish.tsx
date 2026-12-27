@@ -198,8 +198,7 @@ export function SlicedDish() {
     const fixed = left.filter((slice) => !loose.has(slice));
 
     const isBusy = (): boolean =>
-        isServing.current ||
-        (roller.current?.getAnimations().length ?? 0) > 0;
+        isServing.current || (roller.current?.getAnimations().length ?? 0) > 0;
 
     const lift = (slice: number) => {
         setLoose((before) => {
@@ -244,10 +243,7 @@ export function SlicedDish() {
         setLeft(ALL_SLICES);
         setLoose(new Map());
         setStatus(
-            slicesLeftText(
-                SLICE_COUNT,
-                (DISHES[dish.place] ?? DISHES[0]).name,
-            ),
+            slicesLeftText(SLICE_COUNT, (DISHES[dish.place] ?? DISHES[0]).name),
         );
         isServing.current = false;
     };
@@ -272,11 +268,7 @@ export function SlicedDish() {
         });
 
     const hover = (event: PointerEvent) => {
-        if (
-            event.pointerType !== 'mouse' ||
-            isBusy() ||
-            hasReducedMotion()
-        ) {
+        if (event.pointerType !== 'mouse' || isBusy() || hasReducedMotion()) {
             return;
         }
         isTouched.current = true;

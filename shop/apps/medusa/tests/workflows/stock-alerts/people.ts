@@ -38,9 +38,7 @@ export function alertRow(changes: Partial<AlertRow> = {}): AlertRow {
 export class InventedPeople {
     public rows: AlertRow[] = [];
 
-    public async listStockAlerts(
-        filters: AlertFilters,
-    ): Promise<AlertRow[]> {
+    public async listStockAlerts(filters: AlertFilters): Promise<AlertRow[]> {
         return this.rows.filter(
             (row) =>
                 (filters.id === undefined || row.id === filters.id) &&

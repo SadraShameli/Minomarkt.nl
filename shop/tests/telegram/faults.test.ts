@@ -1,10 +1,10 @@
 import { Notice } from '@minomarkt/emails/chat/texts';
-import { AlertKind } from '@minomarkt/shared/values/message-kinds';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { TELEGRAM_MODULE } from '@minomarkt/medusa/src/modules/telegram/index';
 import type { TelegramService } from '@minomarkt/medusa/src/modules/telegram/service';
 import { repairCards } from '@minomarkt/medusa/src/workflows/telegram/repair-cards';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { FORUM_CHAT } from './pretend/server.ts';
 import {
     OWNER,
@@ -97,8 +97,7 @@ describe('Telegram that does not work along', () => {
             expect(
                 [...telegramShop.telegram.messages.values()].filter(
                     ({ chatId, text }) =>
-                        chatId === FORUM_CHAT &&
-                        text.includes('Nooit geopend'),
+                        chatId === FORUM_CHAT && text.includes('Nooit geopend'),
                 ),
             ).toHaveLength(1),
         );

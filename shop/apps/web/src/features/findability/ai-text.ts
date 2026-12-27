@@ -4,11 +4,7 @@ import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 
 import { hoursRows } from '~/components/page/opening-text';
-import {
-    payOptions,
-    wayInSentence,
-    wayOf,
-} from '~/features/order';
+import { payOptions, wayInSentence, wayOf } from '~/features/order';
 import { pickupWindowText } from '~/features/pickup-status/order-hint';
 import { addressOf } from '~/server/content-address';
 

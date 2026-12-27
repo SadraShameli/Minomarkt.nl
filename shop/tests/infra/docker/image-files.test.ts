@@ -63,9 +63,7 @@ function faultsOf(
 }
 
 function foundIn(text: string, pattern: RegExp): readonly string[] {
-    return [...text.matchAll(pattern)].map(
-        ([whole, part]) => part ?? whole,
-    );
+    return [...text.matchAll(pattern)].map(([whole, part]) => part ?? whole);
 }
 
 describe('every file that a program needs is in its image', () => {
@@ -89,7 +87,9 @@ describe('every file that a program needs is in its image', () => {
     });
 
     it('what is built has all its sources', () => {
-        const sources = filesOf('{apps,packages}/*/{scripts,src}/**/*.{ts,tsx}');
+        const sources = filesOf(
+            '{apps,packages}/*/{scripts,src}/**/*.{ts,tsx}',
+        );
         expect(
             faultsOf(new ImageMap(SHOP, SHOP_FILE, BUILD_STAGE), sources),
         ).toEqual([]);
@@ -108,7 +108,10 @@ describe('every start is one of those above', () => {
     it('in the Dockerfiles and the scripts', () => {
         const texts = [
             ...[SHOP_FILE, RENDER_FILE].map(
-                (file) => read(file).split(/\nFROM /).at(-1) ?? '',
+                (file) =>
+                    read(file)
+                        .split(/\nFROM /)
+                        .at(-1) ?? '',
             ),
             ...filesOf('infra/docker/*.sh').map(read),
         ]
@@ -149,8 +152,9 @@ describe('every start is one of those above', () => {
         const names = foundIn(table, MEDUSA_SCRIPT);
         expect(names).toContain('after-restore');
         for (const name of names) {
-            expect(existsSync(join(SHOP, `apps/medusa/src/scripts/${name}.ts`)))
-                .toBe(true);
+            expect(
+                existsSync(join(SHOP, `apps/medusa/src/scripts/${name}.ts`)),
+            ).toBe(true);
         }
     });
 });
@@ -171,9 +175,9 @@ describe('every script that is named stands in an image', () => {
             foundIn([...commands, read('infra/running.md')].join('\n'), SCRIPT),
         );
         expect(named).toContain('start.sh');
-        expect([...named].filter((name) => placesOf(name).length === 0)).toEqual(
-            [],
-        );
+        expect(
+            [...named].filter((name) => placesOf(name).length === 0),
+        ).toEqual([]);
     });
 });
 

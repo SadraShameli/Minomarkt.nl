@@ -61,8 +61,15 @@ export function suggestionsFrom(hits: readonly unknown[]): Suggestion[] {
         if (!read.success) {
             return [];
         }
-        const { _highlightResult, excerpt, group, image, objectID, title, url } =
-            read.data;
+        const {
+            _highlightResult,
+            excerpt,
+            group,
+            image,
+            objectID,
+            title,
+            url,
+        } = read.data;
         return [
             {
                 address: url,
@@ -116,9 +123,7 @@ export function cutOfList(
     const lastTop = Math.max(
         ...rows.map(({ top }) => top).filter((top) => top < rowEnd),
     );
-    const loneTitle = titles.find(
-        ({ top }) => top < rowEnd && top > lastTop,
-    );
+    const loneTitle = titles.find(({ top }) => top < rowEnd && top > lastTop);
     const isLone = Number.isFinite(lastTop) && loneTitle !== undefined;
     return Math.max(0, Math.ceil(end - (isLone ? loneTitle.top : rowEnd)));
 }

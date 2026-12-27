@@ -108,7 +108,8 @@ describe('starting and stopping', () => {
 describe('removing', () => {
     it('asks first and says that measuring stops', async () => {
         await removeSpeed(SCOPE, OWNER, 'two', {});
-        const [, , , content, lines] = calls.askConfirmation.mock.calls[0] ?? [];
+        const [, , , content, lines] =
+            calls.askConfirmation.mock.calls[0] ?? [];
         expect(content).toEqual({ names: ['two'] });
         expect(lines).toContain('Het meten stopt dan ook.');
         expect(calls.removeMeasurement).not.toHaveBeenCalled();

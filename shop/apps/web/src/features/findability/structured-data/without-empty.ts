@@ -14,9 +14,9 @@ function isEmpty(value: unknown): boolean {
     );
 }
 
-export function withoutEmpty<
-    const Node extends { readonly '@type': string },
->(node: Node): WithoutEmpty<Node> {
+export function withoutEmpty<const Node extends { readonly '@type': string }>(
+    node: Node,
+): WithoutEmpty<Node> {
     return Object.fromEntries(
         Object.entries(node).filter(([, value]) => !isEmpty(value)),
     ) as WithoutEmpty<Node>;

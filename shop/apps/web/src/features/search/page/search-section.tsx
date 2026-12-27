@@ -18,7 +18,10 @@ import { Pager } from '~/components/page/pager';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { DishCard, PackageRow, RowTitle } from '~/features/menu';
 import { cn } from '~/lib/utils';
-import { type ArticleCardFacts, ArticleCards } from '~/views/parts/article-card';
+import {
+    type ArticleCardFacts,
+    ArticleCards,
+} from '~/views/parts/article-card';
 
 import { pageOf, type ResultPage, searchAddress } from './search-address';
 import { SearchPages } from './search-pages';

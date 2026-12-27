@@ -1,10 +1,10 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Amounts } from '@minomarkt/shared/shapes/amounts';
 import type {
     Dish,
     Package,
     PackageLine,
 } from '@minomarkt/shared/shapes/catalogue';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     DishAvailability,
     PriceRule,
@@ -17,14 +17,15 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { amountsOf } from '~/workflows/cart/apply-amounts';
-import type { CartRow } from '~/workflows/cart/read-cart';
 import {
     type LineFacts,
     toCartLines,
     toCartPackages,
 } from '~/workflows/cart-reading/cart-lines';
 import { limitProblems } from '~/workflows/cart-reading/cart-problems';
+import { amountsOf } from '~/workflows/cart/apply-amounts';
+import type { CartRow } from '~/workflows/cart/read-cart';
+
 import { cartWith, rowOf } from '../cart/shop-cart.ts';
 import { makeChoice, makeDish, makeGroup } from '../menu/examples.ts';
 
@@ -123,9 +124,7 @@ const LUNCH = {
 describe('a line', () => {
     it('has its place, price per piece, total and deposit', () => {
         const [line] = toCartLines(
-            factsFor([
-                rowOf('toast', 3, { depositCents: 15, position: 4 }),
-            ]),
+            factsFor([rowOf('toast', 3, { depositCents: 15, position: 4 })]),
         );
         expect(line).toMatchObject({
             depositCents: 45,
@@ -175,9 +174,7 @@ describe('a line', () => {
                 makeDish('fries'),
             ]),
         );
-        expect(
-            lines.map((line) => [line.hasChoices, line.preorder]),
-        ).toEqual([
+        expect(lines.map((line) => [line.hasChoices, line.preorder])).toEqual([
             [true, preorder],
             [false, null],
             [false, null],
@@ -320,9 +317,9 @@ describe('a package', () => {
                 ({ problems }) => problems.map(({ code }) => code),
             );
         expect(codesWith([])).toEqual([ProblemCode.PackageGone]);
-        expect(
-            codesWith([{ ...LUNCH, items: LUNCH.items.slice(1) }]),
-        ).toEqual([ProblemCode.PackageIncomplete]);
+        expect(codesWith([{ ...LUNCH, items: LUNCH.items.slice(1) }])).toEqual([
+            ProblemCode.PackageIncomplete,
+        ]);
         expect(toCartPackages(factsFor(rows))[0]?.maximumPieces).toBe(2);
     });
 });

@@ -48,7 +48,10 @@ export function OrderingGroup() {
                         closed={[DepositMode.Separate]}
                         name="depositMode"
                     />
-                    <ChoiceField choices={Object.values(VatDay)} name="vatDay" />
+                    <ChoiceField
+                        choices={Object.values(VatDay)}
+                        name="vatDay"
+                    />
                 </Block>
                 <PayingBlock />
                 <Block name="ordering.limits">

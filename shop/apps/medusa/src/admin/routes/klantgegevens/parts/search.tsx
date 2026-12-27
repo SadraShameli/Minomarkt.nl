@@ -1,4 +1,12 @@
-import { Badge, Button, Container, Heading, Input, Label, Text } from '@medusajs/ui';
+import {
+    Badge,
+    Button,
+    Container,
+    Heading,
+    Input,
+    Label,
+    Text,
+} from '@medusajs/ui';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { useQuery } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';

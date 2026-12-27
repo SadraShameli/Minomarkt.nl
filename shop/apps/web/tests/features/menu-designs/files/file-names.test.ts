@@ -53,11 +53,14 @@ describe('the name of a menu file', () => {
                             theme,
                             type,
                         });
-                        const file = { address, screens: [screen], theme, type };
+                        const file = {
+                            address,
+                            screens: [screen],
+                            theme,
+                            type,
+                        };
                         expect(find(name), name).toEqual(file);
-                        expect(find(name, [screen], theme), name).toEqual(
-                            file,
-                        );
+                        expect(find(name, [screen], theme), name).toEqual(file);
                     }
                 }
             }

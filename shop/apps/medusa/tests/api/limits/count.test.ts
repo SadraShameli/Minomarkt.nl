@@ -1,11 +1,7 @@
 import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    countAttempt,
-    giveBackAttempt,
-    isReached,
-} from '~/api/limits/count';
+import { countAttempt, giveBackAttempt, isReached } from '~/api/limits/count';
 import { visitorOf } from '~/api/limits/visitor';
 
 const { captureException, redis, rows } = vi.hoisted(() => {

@@ -1,14 +1,10 @@
-import type { ChatButton } from '@minomarkt/emails/define';
-import {
-    bold,
-    type Section,
-    writeHtml,
-} from '@minomarkt/emails/chat/markup';
 import {
     ButtonKind,
     type ScreenCode,
     writeButton,
 } from '@minomarkt/emails/chat/buttons';
+import { bold, type Section, writeHtml } from '@minomarkt/emails/chat/markup';
+import type { ChatButton } from '@minomarkt/emails/define';
 import { InlineKeyboard } from 'grammy';
 import type { InlineKeyboardButton } from 'grammy/types';
 

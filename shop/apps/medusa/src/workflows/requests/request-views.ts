@@ -98,7 +98,12 @@ export interface RequestPosition {
 
 export function isPossible(
     action: RequestAction,
-    { assigned_to: assignedTo, box, closed_at: closedAt, read }: RequestPosition,
+    {
+        assigned_to: assignedTo,
+        box,
+        closed_at: closedAt,
+        read,
+    }: RequestPosition,
 ): boolean {
     const isInInbox = box === RequestBox.Active;
     switch (action) {

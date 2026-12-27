@@ -1,21 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
 import { Modules, PromotionStatus } from '@medusajs/framework/utils';
-import { DiscountKind } from '@minomarkt/money';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { CouponUseState } from '@minomarkt/shared/values/order';
-import { Channel } from '@minomarkt/shared/values/people';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-
-import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
-import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
 import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { SHOP_COUPONS } from '@minomarkt/medusa/src/workflows/cart/check-coupon';
 import { CouponInput } from '@minomarkt/medusa/src/workflows/customers/coupon-input';
 import {
@@ -30,6 +19,17 @@ import {
     startMakingCoupon,
     startStoppingCoupon,
 } from '@minomarkt/medusa/src/workflows/customers/start-coupon';
+import { DiscountKind } from '@minomarkt/money';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { CouponUseState } from '@minomarkt/shared/values/order';
+import { Channel } from '@minomarkt/shared/values/people';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { makeStaff, problemOf, questionOf } from './invented-owner.ts';
 
@@ -159,11 +159,7 @@ describe('making a coupon', () => {
             startMakingCoupon(shop.scope, act(), coupon),
         );
         const theirs = await questionOf(
-            startMakingCoupon(
-                shop.scope,
-                { ...act(), person: other },
-                coupon,
-            ),
+            startMakingCoupon(shop.scope, { ...act(), person: other }, coupon),
         );
         const answers = await Promise.all([
             problemOf(

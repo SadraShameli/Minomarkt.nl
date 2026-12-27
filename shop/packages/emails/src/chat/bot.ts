@@ -1,7 +1,7 @@
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { type TelegramValues, telegramText } from '../lib/alert-texts.ts';
+import { telegramText, type TelegramValues } from '../lib/alert-texts.ts';
 import { defineAlert, type Told, toSettings } from './alert.ts';
 
 function tell(values: TelegramValues): Told {

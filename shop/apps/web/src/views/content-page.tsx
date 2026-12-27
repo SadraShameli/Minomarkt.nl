@@ -11,8 +11,8 @@ import {
     missingMetadata,
     topicMetadata,
 } from '~/features/findability';
-import { MISSING_PAGE } from '~/lib/missing-page';
 import { askedPage } from '~/features/menu/catalogue/selection';
+import { MISSING_PAGE } from '~/lib/missing-page';
 import {
     type OpenPage,
     type PageView,
@@ -31,8 +31,8 @@ import { wordsOf } from './parts/page-words';
 import { PasswordView } from './password/password-view';
 import type { SearchParams } from './types';
 
-const MissingView = dynamic(async () =>
-    (await import('./missing/missing-view')).MissingView,
+const MissingView = dynamic(
+    async () => (await import('./missing/missing-view')).MissingView,
 );
 
 const MENU_BOARD = 'menu-board';

@@ -4,6 +4,7 @@ import {
     CategoryKind,
     DishAvailability,
 } from '@minomarkt/shared/values/catalogue';
+import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -11,8 +12,6 @@ import {
     readSearchCategories,
     readSearchData,
 } from '~/features/search/search-data';
-
-import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 
 const { readMenu, readPage, readPageLinks } = vi.hoisted(() => ({
     readMenu: vi.fn(),

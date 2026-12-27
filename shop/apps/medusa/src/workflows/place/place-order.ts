@@ -24,6 +24,7 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+
 import { writeNotes } from '../cart/write-notes.ts';
 import { findOrderOfCart, type StartOfOrder } from '../hooks/complete-cart.ts';
 import { orderAddresses } from '../orders/order-addresses.ts';
@@ -139,9 +140,7 @@ const orderCart = createWorkflow(
                 cartId: data.input.cartId,
                 orderId: data.order.id,
                 isRepair: false,
-                orderPass: data.checked.needsPass
-                    ? data.input.orderPass
-                    : null,
+                orderPass: data.checked.needsPass ? data.input.orderPass : null,
             })),
         });
         return new WorkflowResponse(order.id);

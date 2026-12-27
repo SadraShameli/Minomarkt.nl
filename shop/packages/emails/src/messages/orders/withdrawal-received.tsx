@@ -1,11 +1,3 @@
-import * as z from 'zod';
-
-import { Moment } from '@minomarkt/shared/shapes/basics';
-import {
-    MessageChannel,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
-
 import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
 import { Facts, Greeting, Paragraph } from '@minomarkt/emails/layout/blocks';
 import { Mail } from '@minomarkt/emails/layout/layout';
@@ -13,6 +5,12 @@ import { momentText } from '@minomarkt/emails/lib/dutch';
 import { withShopName } from '@minomarkt/emails/lib/subject';
 import { always } from '@minomarkt/emails/lib/useful';
 import { PersonValues } from '@minomarkt/emails/lib/values';
+import { Moment } from '@minomarkt/shared/shapes/basics';
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
+import * as z from 'zod';
 
 const TEXT = 'We hebben je verzoek om deze bestelling te herroepen ontvangen.';
 

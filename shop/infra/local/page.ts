@@ -22,7 +22,8 @@ function write(part: Part): string {
 export function html(strings: TemplateStringsArray, ...parts: Part[]): Markup {
     return new Markup(
         strings.reduce(
-            (text, next, index) => text + write(parts[index - 1] ?? null) + next,
+            (text, next, index) =>
+                text + write(parts[index - 1] ?? null) + next,
         ),
     );
 }

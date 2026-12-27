@@ -26,12 +26,7 @@ import {
     RESULTS,
     type Step,
 } from './parts.ts';
-import {
-    LOST_CONNECTION,
-    logOnMac,
-    PC_RESULTS,
-    RoundPc,
-} from './pc.ts';
+import { logOnMac, LOST_CONNECTION, PC_RESULTS, RoundPc } from './pc.ts';
 import {
     chooseNext,
     machinesFor,
@@ -70,9 +65,7 @@ function keepComputerAwake(): void {
 
 function readResults(file: string): readonly Result[] {
     return existsSync(file)
-        ? z
-              .array(resultSchema)
-              .parse(JSON.parse(readFileSync(file, 'utf8')))
+        ? z.array(resultSchema).parse(JSON.parse(readFileSync(file, 'utf8')))
         : [];
 }
 
@@ -182,9 +175,7 @@ class FinalRound {
             const isNeeded =
                 job.phase === Phase.Prepare ||
                 (job.phase === Phase.Images && wantsShop);
-            const own = isNeeded
-                ? job
-                : wanted.find(({ id }) => id === job.id);
+            const own = isNeeded ? job : wanted.find(({ id }) => id === job.id);
             return own === undefined ? [] : [own];
         });
     }

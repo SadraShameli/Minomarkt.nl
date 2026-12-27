@@ -1,4 +1,11 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import {
+    at,
+    inventChange,
+    inventFacts,
+    ORDER,
+    SAM,
+} from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { Channel, Role } from '@minomarkt/shared/values/people';
@@ -14,13 +21,6 @@ import { toText } from '~/telegram/screen-text';
 import { writeNote } from '~/workflows/staff-orders/add-note';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
-import {
-    at,
-    inventChange,
-    inventFacts,
-    ORDER,
-    SAM,
-} from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 
 vi.mock('~/workflows/staff-orders/add-note', () => ({
     writeNote: vi.fn(),
@@ -31,9 +31,7 @@ vi.mock('~/workflows/staff-orders/read/find-record', () => ({
 }));
 
 vi.mock('~/telegram/forms/base', async (importOriginal) => ({
-    ...(await importOriginal<
-        typeof import('~/telegram/forms/base')
-    >()),
+    ...(await importOriginal<typeof import('~/telegram/forms/base')>()),
     openForm: vi.fn(async () => null),
 }));
 
@@ -125,9 +123,7 @@ describe('/notities', () => {
     it('shows notes of staff and the lines of the shop itself', () => {
         const order = assembleOrder(
             inventFacts({
-                changes: [
-                    inventChange(null, OrderState.Received, '10:03'),
-                ],
+                changes: [inventChange(null, OrderState.Received, '10:03')],
                 notes: [
                     note('Belt terug'),
                     note('Graag heet', { from_customer: true, person: null }),

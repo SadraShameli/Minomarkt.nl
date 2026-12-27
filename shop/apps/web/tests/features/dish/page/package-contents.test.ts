@@ -1,4 +1,5 @@
 import { CategoryKind } from '@minomarkt/shared/values/catalogue';
+import { sampleDish, samplePackage } from '@minomarkt/web/tests/sample-dish';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -6,8 +7,6 @@ import {
     packedDishes,
     textAfterContents,
 } from '~/features/dish/page/package-contents';
-
-import { sampleDish, samplePackage } from '@minomarkt/web/tests/sample-dish';
 
 const CATEGORIES = [
     ...Object.values(CategoryKind).map((kind) => ({ id: kind, kind })),
@@ -39,7 +38,12 @@ describe('the drawings of a package', () => {
         ['ayran', CategoryKind.Drinks, 1, 'ayran: 1 ayran'],
         ['fanta', CategoryKind.Drinks, 2, 'can: 2 dranken'],
         ['wrap-kip', CategoryKind.Wraps, 1, 'dish-wrap: 1 wrap'],
-        ['broodje-kip', CategoryKind.Wraps, 2, 'dish-wrap: 2 wraps of broodjes'],
+        [
+            'broodje-kip',
+            CategoryKind.Wraps,
+            2,
+            'dish-wrap: 2 wraps of broodjes',
+        ],
         ['iets-anders', 'other', 2, 'dish-platter: 2 gerechten'],
     ])('draws %s', (address, category, pieces, expected) => {
         expect(drawn(address, category, pieces)).toEqual([expected]);

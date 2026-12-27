@@ -21,11 +21,7 @@ import {
 } from '../frame/sections';
 import { DEAD_LINKS } from '../link/link-address';
 import { submitNewPassword, submitPasswordLink } from './actions';
-import {
-    LINK_SENT,
-    LINK_SENT_BEFORE,
-    PASSWORD_CHANGED,
-} from './link-texts';
+import { LINK_SENT, LINK_SENT_BEFORE, PASSWORD_CHANGED } from './link-texts';
 import { askFault, AskPasswordEntry, NewPasswordEntry } from './schema';
 
 export interface AskState {
@@ -52,9 +48,7 @@ export async function askPasswordWithoutScripts(
     };
 }
 
-export async function newPasswordWithoutScripts(
-    data: FormData,
-): Promise<void> {
+export async function newPasswordWithoutScripts(data: FormData): Promise<void> {
     const entry = NewPasswordEntry.safeParse({
         password: readText(data, 'password'),
         repeated: readText(data, 'repeated'),
@@ -89,9 +83,7 @@ function answerToLink(answer: object | Refusal): PassedMessage[] {
         : refusalMessages(answer, AccountMoment.SetPassword);
 }
 
-export async function passwordLinkWithoutScripts(
-    email: string,
-): Promise<void> {
+export async function passwordLinkWithoutScripts(email: string): Promise<void> {
     await goWithMessages(
         accountAddress(AccountSection.Details),
         answerToLink(await submitPasswordLink({ email })),

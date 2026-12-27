@@ -21,9 +21,7 @@ function windowReader<Answer>(
     const kept = new Map<string, Kept<Answer>>();
 
     async function ask(address: string): Promise<Answer> {
-        const response = await fetch(
-            `${place}/${encodeURIComponent(address)}`,
-        );
+        const response = await fetch(`${place}/${encodeURIComponent(address)}`);
         if (!response.ok) {
             throw new Error(`The window got status ${response.status}.`);
         }

@@ -98,10 +98,7 @@ async function informationOf(page: OpenPage) {
     };
 }
 
-async function ownNodes(
-    page: OpenPage,
-    shop: ShopFacts,
-): Promise<Thing[]> {
+async function ownNodes(page: OpenPage, shop: ShopFacts): Promise<Thing[]> {
     const { address, photo, title } = page;
     const information = await informationOf(page);
     const { description } = information;

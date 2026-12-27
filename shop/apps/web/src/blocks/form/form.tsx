@@ -37,9 +37,7 @@ const UNNAMED = 'form';
 
 export async function readPrivacyUrl(): Promise<string> {
     const { privacy } = await readPageLinks();
-    return (
-        privacy?.address ?? `/${PAGE_LINKS[PageLink.Privacy].usualAddress}/`
-    );
+    return privacy?.address ?? `/${PAGE_LINKS[PageLink.Privacy].usualAddress}/`;
 }
 
 export async function FormCard({

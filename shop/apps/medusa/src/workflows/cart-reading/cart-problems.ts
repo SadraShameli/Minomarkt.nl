@@ -99,9 +99,7 @@ export function problemsOfPackage(
 ): ShopProblem[] {
     const ordered = first?.lines[0]?.package;
     const problem =
-        ordered === undefined
-            ? null
-            : problemOfCopy(ordered, packages);
+        ordered === undefined ? null : problemOfCopy(ordered, packages);
     return problem === null ? [] : [problem];
 }
 

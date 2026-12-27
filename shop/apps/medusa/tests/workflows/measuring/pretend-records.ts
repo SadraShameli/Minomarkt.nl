@@ -4,6 +4,7 @@ import { createMedusaContainer } from '@medusajs/framework/utils';
 import { vi } from 'vitest';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
+
 import { makeRecord } from './pretend-order.ts';
 
 export type Row = Record<string, unknown>;

@@ -1,5 +1,3 @@
-import { describe, expect, it } from 'vitest';
-
 import {
     bold,
     code,
@@ -9,6 +7,7 @@ import {
     writeHtml,
     writePlain,
 } from '@minomarkt/emails/chat/markup';
+import { describe, expect, it } from 'vitest';
 
 const END = '\n<i>…ingekort</i>';
 
@@ -71,9 +70,7 @@ describe('writing', () => {
 
 describe('a text that is too long', () => {
     it('stays whole at exactly the limit, counted without tags', () => {
-        const html = writeHtml([
-            { lines: [[bold('&'.repeat(LONGEST_TEXT))]] },
-        ]);
+        const html = writeHtml([{ lines: [[bold('&'.repeat(LONGEST_TEXT))]] }]);
         expect(visible(html)).toHaveLength(LONGEST_TEXT);
         expect(html).not.toContain('ingekort');
     });

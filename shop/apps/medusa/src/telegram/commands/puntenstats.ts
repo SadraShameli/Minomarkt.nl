@@ -1,10 +1,6 @@
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { bold, type Line } from '@minomarkt/emails/chat/markup';
-import {
-    ButtonText,
-    shortDayText,
-    Sign,
-} from '@minomarkt/emails/chat/texts';
+import { ButtonText, shortDayText, Sign } from '@minomarkt/emails/chat/texts';
 import { valueText } from '@minomarkt/emails/lib/report-value';
 import { amountText } from '@minomarkt/shared/amounts';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
@@ -22,6 +18,7 @@ import {
     readPointsFacts,
 } from '~/workflows/reports/read/points';
 import { count, periodText } from '~/workflows/reports/read/view';
+
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
@@ -146,12 +143,10 @@ export function pointsScreen(facts: PointsFacts, days: number): Screen {
                 : [
                       {
                           heading: 'Klanten met de meeste punten',
-                          lines: top.map(
-                              ({ customerId, points }): Line => [
-                                  `${Sign.Customer} ${shortName(facts, customerId)}${BETWEEN}`,
-                                  bold(numberText(points)),
-                              ],
-                          ),
+                          lines: top.map(({ customerId, points }): Line => [
+                              `${Sign.Customer} ${shortName(facts, customerId)}${BETWEEN}`,
+                              bold(numberText(points)),
+                          ]),
                       },
                   ]),
         ],

@@ -8,12 +8,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    answerError,
-    bodyRoutes,
-    guard,
-    readVisit,
-} from '~/api/middlewares';
+import { answerError, bodyRoutes, guard, readVisit } from '~/api/middlewares';
 import { Access, Method } from '~/api/rules/types';
 import type { Address, Rule } from '~/api/rules/types';
 import { throwProblem } from '~/lib/problem';
@@ -170,9 +165,7 @@ describe('the address', () => {
         ['GET', '//admin//orders'],
         ['GET', '/admin/orders/'],
     ])('reads %s %s as the list of orders', (method, path) => {
-        expect(readVisit({ method, path }).rule?.address).toBe(
-            '/admin/orders',
-        );
+        expect(readVisit({ method, path }).rule?.address).toBe('/admin/orders');
     });
 
     it.each([

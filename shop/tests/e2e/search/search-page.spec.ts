@@ -49,9 +49,7 @@ test('a chosen kind stands alone, and in the address', async ({ page }) => {
         kinds.getByRole('link', { name: 'Kennisbank' }),
     ).toHaveAttribute('aria-current', 'true');
     await page.goBack();
-    await expect(
-        page.getByRole('region', { name: 'Gerechten' }),
-    ).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Gerechten' })).toBeVisible();
 });
 
 test('without a word it asks what you look for', async ({ page }) => {
@@ -95,10 +93,9 @@ test.describe('words that type themselves', () => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.goto('/?s=');
         await page.waitForTimeout(LONGEST_TYPING_MS / 2);
-        await expect(page.locator('main input[name=s][type=search]')).toHaveAttribute(
-            'placeholder',
-            'Zoeken',
-        );
+        await expect(
+            page.locator('main input[name=s][type=search]'),
+        ).toHaveAttribute('placeholder', 'Zoeken');
     });
 });
 
@@ -113,9 +110,7 @@ test('nothing found gives another way on', async ({ page }) => {
     await expect(
         page.getByRole('heading', { name: 'Favorieten' }),
     ).toBeVisible();
-    await expect(
-        page.getByRole('list', { name: 'Categorieën' }),
-    ).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Categorieën' })).toBeVisible();
 });
 
 test('signs alone find nothing, and code stays text', async ({ page }) => {
@@ -179,7 +174,9 @@ test('many dishes come in pages, and page 9 is the last one', async ({
         'The dishes belong to the whole shop, so one browser makes them.',
     );
     test.setTimeout(4 * LONGEST_FOLLOWING_MS);
-    const word = `proefhap${randomUUID().replaceAll(/[^a-f]/g, '').slice(0, 8)}`;
+    const word = `proefhap${randomUUID()
+        .replaceAll(/[^a-f]/g, '')
+        .slice(0, 8)}`;
     for (let number = 1; number <= MORE_THAN_A_PAGE; number += 1) {
         await ownDishes.make({ name: `${word} ${number}` });
     }

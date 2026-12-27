@@ -13,11 +13,7 @@ import { cn } from '~/lib/utils';
 import type { AskedOrder } from './order-address';
 import { OrderButtonItems, type UsableButton } from './order-buttons';
 import { OrderDrawing } from './order-drawing';
-import {
-    OrderExtra,
-    type OrderStateView,
-    OrderTone,
-} from './order-state';
+import { OrderExtra, type OrderStateView, OrderTone } from './order-state';
 
 export const OPENING_TEXT =
     'mt-3 max-w-[33em] text-pretty short:mt-[9px] short:text-[16px] short:leading-[1.35] smallest:mt-1.5 smallest:leading-[1.3] desktop:mt-[clamp(14px,2.5svh,22px)] desktop:text-[20px]';
@@ -40,14 +36,15 @@ const DRAWING =
 const PICTURE =
     'h-[62px] w-auto desktop:h-auto desktop:w-[clamp(150px,min(19vw,32svh),280px)]';
 
-const [TITLE_BEAT, TEXT_BEAT, ACTIONS_BEAT, FACTS_BEAT, DRAWING_BEAT] =
-    beatsOf([
+const [TITLE_BEAT, TEXT_BEAT, ACTIONS_BEAT, FACTS_BEAT, DRAWING_BEAT] = beatsOf(
+    [
         EntranceEffect.Title,
         EntranceEffect.Rise,
         EntranceEffect.Rise,
         EntranceEffect.Card,
         EntranceEffect.Drawing,
-    ]);
+    ],
+);
 
 interface OrderOpeningProps {
     readonly buttons: readonly UsableButton[];
@@ -82,10 +79,7 @@ function Fact({
     );
 }
 
-function Facts({
-    state,
-    view,
-}: Pick<OrderOpeningProps, 'state' | 'view'>) {
+function Facts({ state, view }: Pick<OrderOpeningProps, 'state' | 'view'>) {
     const { number, pickup, placedAt } = view;
     const change = state.extras.find(
         ({ kind }) => kind === OrderExtra.TimeChanged,

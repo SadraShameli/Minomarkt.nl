@@ -15,14 +15,9 @@ import formulieren from '~/telegram/commands/formulieren';
 import type { ShopContext } from '~/telegram/context';
 import type { Screen } from '~/telegram/screen';
 import { toText } from '~/telegram/screen-text';
-import part, {
-    listOfDays,
-} from '~/telegram/screens/request';
+import part, { listOfDays } from '~/telegram/screens/request';
 import { askToHandle } from '~/workflows/requests/handle-request';
-import {
-    readRequest,
-    readRequests,
-} from '~/workflows/requests/read-requests';
+import { readRequest, readRequests } from '~/workflows/requests/read-requests';
 
 const saved = vi.hoisted(() => new Map<string, string>());
 
@@ -50,20 +45,17 @@ vi.mock('~/workflows/requests/handle-request', () => ({
     askToHandle: vi.fn(),
     handleConfirmed: vi.fn(),
 }));
-vi.mock(
-    '~/workflows/requests/read-requests',
-    async (importOriginal) => ({
-        ...(await importOriginal<
-            typeof import('~/workflows/requests/read-requests')
-        >()),
-        readAssignees: async () => [
-            { id: 'staff_1', name: 'Eva' },
-            { id: 'staff_2', name: 'Bram' },
-        ],
-        readRequest: vi.fn(),
-        readRequests: vi.fn(),
-    }),
-);
+vi.mock('~/workflows/requests/read-requests', async (importOriginal) => ({
+    ...(await importOriginal<
+        typeof import('~/workflows/requests/read-requests')
+    >()),
+    readAssignees: async () => [
+        { id: 'staff_1', name: 'Eva' },
+        { id: 'staff_2', name: 'Bram' },
+    ],
+    readRequest: vi.fn(),
+    readRequests: vi.fn(),
+}));
 
 const ID = `formreq_${'0'.repeat(26)}`;
 const request: RequestForStaff = {
@@ -196,12 +188,7 @@ describe('/formulieren', () => {
             /1\. Cateringaanvraag[^\n]*\n[^\n]*2\. Contact/,
         );
         expect(first.pages).toMatchObject({ subject: 'inbox.30', total: 4 });
-        const last = await open(
-            ScreenCode.Requests,
-            'inbox.30',
-            Role.Staff,
-            4,
-        );
+        const last = await open(ScreenCode.Requests, 'inbox.30', Role.Staff, 4);
         expect(last.items).toHaveLength(4);
         expect(JSON.stringify(last.items)).toContain('catering_24');
         expect(
@@ -299,8 +286,7 @@ describe('a change', () => {
     it('assigns to the chosen member of staff', async () => {
         const screen = await open(ScreenCode.RequestPeople, ID);
         const [, bram] = screen.items ?? [];
-        const button =
-            bram && 'data' in bram ? readButton(bram.data) : null;
+        const button = bram && 'data' in bram ? readButton(bram.data) : null;
         await start(button && 'subject' in button ? button.subject : '');
         expect(askToHandle).toHaveBeenCalledWith(
             expect.anything(),

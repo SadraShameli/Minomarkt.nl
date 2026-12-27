@@ -22,7 +22,11 @@ function check(cart: object | null, customerId: string | null) {
 describe('whose cart it is', () => {
     it.each([
         ['a guest', { customer: null }, null],
-        ['a known guest', { customer: { ...ACCOUNT, has_account: false } }, null],
+        [
+            'a known guest',
+            { customer: { ...ACCOUNT, has_account: false } },
+            null,
+        ],
         ['its customer', { customer: ACCOUNT }, 'cus_1'],
     ])('is open for %s', async (_name, cart, customerId) => {
         expect(await check(cart, customerId)).toBe('own');

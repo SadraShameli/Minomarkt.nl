@@ -27,20 +27,13 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 
 import { readProblem } from '~/lib/problem';
 import { readOrder } from '~/workflows/staff-orders/read/read-order';
+
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
+import { customerNoteLines, historyText, timingLines } from '../card-lines.ts';
 import { isFinished } from '../card.ts';
-import {
-    customerNoteLines,
-    historyText,
-    timingLines,
-} from '../card-lines.ts';
 import type { ShopContext } from '../context.ts';
-import {
-    type ListPlace,
-    listPlaceOn,
-    toOrder,
-} from '../list-place.ts';
+import { type ListPlace, listPlaceOn, toOrder } from '../list-place.ts';
 import {
     orderListLine,
     readNumbered,

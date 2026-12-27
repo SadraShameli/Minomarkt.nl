@@ -1,5 +1,5 @@
-import { SmsFault } from '@minomarkt/emails/lib/alerts';
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { SmsFault } from '@minomarkt/emails/lib/alerts';
 import {
     MessageChannel,
     type MessageKind,
@@ -11,6 +11,7 @@ import { personKeys } from '~/lib/person-key';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { isSmsOn } from '~/modules/system/settings/services-on';
+
 import { hasSmsKind, keyForKind, SMS_WITHOUT_ADDRESS } from './channels.ts';
 import { raiseSmsFailed } from './message-alerts.ts';
 import type { MessageRow } from './message-row.ts';

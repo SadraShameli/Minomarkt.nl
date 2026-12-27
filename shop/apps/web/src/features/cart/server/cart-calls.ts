@@ -76,10 +76,7 @@ function isBusy(answer: object): boolean {
     return 'code' in answer && answer.code === ProblemCode.Busy;
 }
 
-function refusedAt(
-    { keptUntil }: CartOfVisitor,
-    refusal: Refusal,
-): CartAnswer {
+function refusedAt({ keptUntil }: CartOfVisitor, refusal: Refusal): CartAnswer {
     const { cart } = refusal;
     return {
         kept: cart && { cart, keptUntil },

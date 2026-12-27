@@ -47,8 +47,7 @@ describe('the files of a download', () => {
                 pages: '1,2',
             },
             {
-                address:
-                    '/menu-bestanden/menu-blad.pdf?screens=1&theme=light',
+                address: '/menu-bestanden/menu-blad.pdf?screens=1&theme=light',
                 name: 'menu-blad.pdf',
                 pages: '1',
             },

@@ -37,9 +37,7 @@ async function readFieldsOf(): Promise<FieldsOf> {
     const { blocks } = await import('~/content/lists/made');
     return (slug) => {
         const block = blocks.find((one) => one.slug === slug);
-        return (
-            block && flattenAllFields({ cache: true, fields: block.fields })
-        );
+        return block && flattenAllFields({ cache: true, fields: block.fields });
     };
 }
 

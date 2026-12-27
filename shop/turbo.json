@@ -4,15 +4,8 @@
     "ui": "stream",
     "tasks": {
         "build": {
-            "dependsOn": [
-                "make-files",
-                "^make-files"
-            ],
-            "outputs": [
-                ".medusa/server/**",
-                ".next/**",
-                "!.next/cache/**"
-            ]
+            "dependsOn": ["make-files", "^make-files"],
+            "outputs": [".medusa/server/**", ".next/**", "!.next/cache/**"]
         },
         "dev": {
             "cache": false,
@@ -20,19 +13,14 @@
         },
         "make-files": {
             "cache": false,
-            "dependsOn": [
-                "^make-files"
-            ]
+            "dependsOn": ["^make-files"]
         },
         "start": {
             "cache": false,
             "persistent": true
         },
         "typecheck": {
-            "dependsOn": [
-                "make-files",
-                "^make-files"
-            ]
+            "dependsOn": ["make-files", "^make-files"]
         }
     }
 }

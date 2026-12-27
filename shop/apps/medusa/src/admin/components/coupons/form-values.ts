@@ -4,6 +4,7 @@ import {
     CouponInput,
     isErasedAddress,
 } from '~/workflows/customers/coupon-input';
+
 import type { CouponForStaff } from './read-coupons.ts';
 
 const DECIMAL = /^\d+(?:[.,]\d{1,2})?$/;

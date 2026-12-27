@@ -39,10 +39,7 @@ export const medusaAuth: PartRules = {
         },
         {
             address: '/auth/user/emailpass',
-            limit: [
-                LimitName.LoginIp,
-                LimitName.LoginUser,
-            ],
+            limit: [LimitName.LoginIp, LimitName.LoginUser],
             method: Method.Post,
             role: Access.StaffSignIn,
         },
@@ -54,10 +51,7 @@ export const medusaAuth: PartRules = {
         },
         {
             address: '/auth/user/emailpass/reset-password',
-            limit: [
-                LimitName.LostPasswordIp,
-                LimitName.LostPasswordIdentifier,
-            ],
+            limit: [LimitName.LostPasswordIp, LimitName.LostPasswordIdentifier],
             method: Method.Post,
             role: Access.StaffSignIn,
         },

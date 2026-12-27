@@ -1,5 +1,5 @@
-import { KeyFault } from '~/modules/system/settings/row';
 import { fingerprintOfClient } from '~/lib/google/connection';
+import { KeyFault } from '~/modules/system/settings/row';
 
 export const pretendEnvironment = {
     DASHBOARD_ADDRESS: 'https://dashboard.example.test',

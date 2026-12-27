@@ -2,8 +2,8 @@ import {
     AmountPart,
     OrderState,
     PaymentOutcome,
-    PayMethod,
     PaymentState,
+    PayMethod,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { Channel, MeasuringChoice } from '@minomarkt/shared/values/people';
@@ -11,7 +11,7 @@ import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SendResult, sendOutsideCopy } from '~/lib/outside-copy';
+import { sendOutsideCopy, SendResult } from '~/lib/outside-copy';
 import {
     AdConsent,
     GoogleFault,
@@ -20,6 +20,7 @@ import {
     throwFault,
 } from '~/modules/google-analytics/schemas';
 import googleAnalytics from '~/outside-copies/google_analytics';
+
 import {
     amountRow,
     hoursAgo,

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
 import { extraPages } from '~/features/menu-designs/kit/overflow/index';
+
 import type { DesignScreen } from '../design';
 import { ExtraScreen } from './extra-screen';
 import { GrillScreen } from './grill-screen';
@@ -46,14 +47,12 @@ export function cremeScreens(source: CremeSource): DesignScreen[] {
             show: (props) => <PizzaScreen {...props} />,
             typedTitle: values.creme_classic_title,
         },
-        ...placement.trios.map(
-            (trio): PlannedScreen => ({
-                categoryIds: trio.columns.flat(),
-                key: trio.key,
-                show: (props) => <TrioScreen {...props} trio={trio} />,
-                typedTitle: trio.title,
-            }),
-        ),
+        ...placement.trios.map((trio): PlannedScreen => ({
+            categoryIds: trio.columns.flat(),
+            key: trio.key,
+            show: (props) => <TrioScreen {...props} trio={trio} />,
+            typedTitle: trio.title,
+        })),
         {
             categoryIds: [
                 ...values.creme_grill_left_categories,

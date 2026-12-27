@@ -4,6 +4,7 @@ import {
     readSearchWords,
     SearchWordsQuestion,
 } from '~/workflows/reports/read/search-words';
+
 import { rowsOf, textOf, titlesOf } from './blocks.ts';
 import { DAY, pretendShop } from './pretend-shop.ts';
 
@@ -25,11 +26,7 @@ function report(searched: readonly Searched[], days = 30) {
         ...row,
         updated_at: new Date(Date.UTC(2027, 0, 9, 0, place)),
     }));
-    return readSearchWords(
-        pretendShop({ SearchWords: rows }),
-        { days },
-        NOW,
-    );
+    return readSearchWords(pretendShop({ SearchWords: rows }), { days }, NOW);
 }
 
 describe('the search words', () => {
@@ -63,9 +60,7 @@ describe('the search words', () => {
             { words: 'PIZZA', times: 2 },
             { words: 'pizza', times: 1 },
         ]);
-        expect(rowsOf(words, 'Meest gezocht')).toEqual([
-            ['pizza', 3, 3, DAY],
-        ]);
+        expect(rowsOf(words, 'Meest gezocht')).toEqual([['pizza', 3, 3, DAY]]);
     });
 
     it('leave out older days and never show a visitor', async () => {

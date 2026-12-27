@@ -12,9 +12,7 @@ vi.mock('~/components/messages/pass-messages', () => mocks);
 vi.mock('~/features/order-again/actions', () => mocks);
 
 const ORDER = { key: 'order-key', number: '1042' };
-const MESSAGES = [
-    { kind: 'success', text: '1 product opnieuw toegevoegd.' },
-];
+const MESSAGES = [{ kind: 'success', text: '1 product opnieuw toegevoegd.' }];
 
 beforeEach(() => {
     vi.resetAllMocks();

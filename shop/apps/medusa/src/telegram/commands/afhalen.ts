@@ -11,11 +11,7 @@ import {
     type Line,
     type Section,
 } from '@minomarkt/emails/chat/markup';
-import {
-    ButtonText,
-    shortDayText,
-    Sign,
-} from '@minomarkt/emails/chat/texts';
+import { ButtonText, shortDayText, Sign } from '@minomarkt/emails/chat/texts';
 import { worthOfPoints } from '@minomarkt/money';
 import { amountText } from '@minomarkt/shared/amounts';
 import { addDays } from '@minomarkt/shared/dates';
@@ -32,6 +28,7 @@ import {
     readClosings,
     readPickupDay,
 } from '~/workflows/staff-orders/read/pickup-days';
+
 import { HOME_BUTTON, withNotice } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { readDay } from '../forms/values.ts';
@@ -44,11 +41,7 @@ import {
     type ScreenButton,
 } from '../screen.ts';
 import { shortenName } from '../screens/availability-item.ts';
-import {
-    closingText,
-    type Viewer,
-    viewerOf,
-} from '../screens/closed-day.ts';
+import { closingText, type Viewer, viewerOf } from '../screens/closed-day.ts';
 import { CLOSE_EXAMPLE } from './sluiten.ts';
 
 const RATE = new Intl.NumberFormat('nl-NL');

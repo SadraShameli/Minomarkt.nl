@@ -2,10 +2,10 @@ import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import type { NewsletterAnswer } from '@minomarkt/shared/shapes/newsletter';
 import { FormKind, SignupState } from '@minomarkt/shared/values/requests';
 
+import { readVisitor } from '~/api/limits/visitor';
 import { startSignup } from '~/workflows/newsletter/signup';
 import { checkRequest } from '~/workflows/requests/check-request';
 import { takeRequest } from '~/workflows/requests/take-request';
-import { readVisitor } from '~/api/limits/visitor';
 
 export async function POST(
     request: MedusaRequest,

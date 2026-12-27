@@ -1,7 +1,5 @@
 import type { MailMessage, SmsMessage } from '../define.ts';
-import {
-    accountCreatedSetPassword,
-} from './customers/account-created-set-password.tsx';
+import { accountCreatedSetPassword } from './customers/account-created-set-password.tsx';
 import { accountCreated } from './customers/account-created.tsx';
 import { emailChangeConfirm } from './customers/email-change-confirm.tsx';
 import { emailChangeNotice } from './customers/email-change-notice.tsx';

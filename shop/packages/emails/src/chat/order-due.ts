@@ -1,7 +1,4 @@
-import {
-    AlertKind,
-    ChatTopic,
-} from '@minomarkt/shared/values/message-kinds';
+import { AlertKind, ChatTopic } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 
 import { whileOrderIs } from '../lib/useful.ts';

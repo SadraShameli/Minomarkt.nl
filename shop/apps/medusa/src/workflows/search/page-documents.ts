@@ -6,6 +6,7 @@ import {
 import { z } from 'zod';
 
 import { readEnvironment } from '~/environment';
+
 import {
     contentOf,
     type ListDocument,
@@ -47,5 +48,8 @@ export async function readPageDocuments(): Promise<ListDocument[]> {
     if (!answer.ok) {
         throw new Error(`The site gave no pages: ${answer.status}.`);
     }
-    return z.array(SearchPage).parse(await answer.json()).map(toDocument);
+    return z
+        .array(SearchPage)
+        .parse(await answer.json())
+        .map(toDocument);
 }

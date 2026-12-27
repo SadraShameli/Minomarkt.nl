@@ -24,16 +24,14 @@ import { type PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import {
-    encryptKeys,
-    type Fields,
-} from '~/modules/system/settings/change';
+import { encryptKeys, type Fields } from '~/modules/system/settings/change';
 import {
     KeyFault,
     keyOf,
     type SettingRow,
 } from '~/modules/system/settings/row';
 import { SetupFault } from '~/telegram/setup';
+
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { telegramSetup } from '../telegram/telegram-setup.ts';
 import { readSettingRow } from './read/owner-settings.ts';
@@ -146,9 +144,7 @@ const makeSecretsStep = createStep(
                         Object.fromEntries(
                             secrets.map((name) => [
                                 name,
-                                randomBytes(SECRET_BYTES).toString(
-                                    'base64url',
-                                ),
+                                randomBytes(SECRET_BYTES).toString('base64url'),
                             ]),
                         ),
                     ),
@@ -172,8 +168,7 @@ const setUpBotsStep = createStep(
                 input: { bot, person: input.saved.person },
             });
             const failed = result.bots.find(
-                ({ fault }) =>
-                    fault !== null && fault !== SetupFault.HeldBack,
+                ({ fault }) => fault !== null && fault !== SetupFault.HeldBack,
             );
             if (failed) {
                 throw new Error(
@@ -214,10 +209,7 @@ const reportWaysStep = createStep(
 
 const writeAddressStep = createStep(
     'write-address-to-location',
-    async (
-        { after, fields, group }: AfterSettingsInput,
-        { container },
-    ) => {
+    async ({ after, fields, group }: AfterSettingsInput, { container }) => {
         if (group !== SettingGroup.Company || !fields.includes('address')) {
             return new StepResponse(null);
         }
@@ -228,8 +220,7 @@ const writeAddressStep = createStep(
         if (!locationId) {
             throw new Error('The shop has no stock location');
         }
-        const { city, postcode, street } =
-            CompanySettings.parse(after).address;
+        const { city, postcode, street } = CompanySettings.parse(after).address;
         await updateStockLocationsWorkflow(container).run({
             input: {
                 selector: { id: locationId },

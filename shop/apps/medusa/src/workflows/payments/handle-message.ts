@@ -7,6 +7,7 @@ import { throwProblem } from '~/lib/problem';
 import { MollieResult, readPayment } from '~/modules/mollie/client';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+
 import type { AttemptRow } from './attempts.ts';
 import { settlePayment } from './settle-payment.ts';
 

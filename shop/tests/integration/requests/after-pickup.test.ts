@@ -1,4 +1,20 @@
 import { Modules } from '@medusajs/framework/utils';
+import { pretendBrevo } from '@minomarkt/medusa/src/lib/brevo/pretend';
+import {
+    readOutsideCopy,
+    sendOutsideCopy,
+} from '@minomarkt/medusa/src/lib/outside-copy';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
+import brevo, {
+    pickupSubject,
+} from '@minomarkt/medusa/src/outside-copies/brevo';
+import { setNewsletter } from '@minomarkt/medusa/src/workflows/newsletter/set-newsletter';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 import {
@@ -16,22 +32,6 @@ import {
     vi,
 } from 'vitest';
 
-import { pretendBrevo } from '@minomarkt/medusa/src/lib/brevo/pretend';
-import {
-    readOutsideCopy,
-    sendOutsideCopy,
-} from '@minomarkt/medusa/src/lib/outside-copy';
-import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
-import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
-import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
-import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
-import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
-import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
-import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
-import brevo, {
-    pickupSubject,
-} from '@minomarkt/medusa/src/outside-copies/brevo';
-import { setNewsletter } from '@minomarkt/medusa/src/workflows/newsletter/set-newsletter';
 import { type StartedShop, startShop } from '../start.ts';
 
 let shop: StartedShop;
@@ -66,21 +66,19 @@ async function addOrder(
         customer_id: customerId,
         items: [{ quantity: 1, title: 'Verzonnen gerecht', unit_price: 10 }],
     });
-    await shop.scope
-        .resolve<OrdersService>(ORDERS_MODULE)
-        .createOrderRecords({
-            access_key: `invented-pickup-${number}`,
-            channel: Channel.Site,
-            order_id: id,
-            picked_up_at:
-                state === OrderState.PickedUp
-                    ? subMinutes(new Date(), minutesAgo)
-                    : null,
-            placed_at: new Date('2027-01-08T23:30:00Z'),
-            state,
-            visible_number: 90_000 + number,
-            way_to_pay: WayToPay.Cash,
-        });
+    await shop.scope.resolve<OrdersService>(ORDERS_MODULE).createOrderRecords({
+        access_key: `invented-pickup-${number}`,
+        channel: Channel.Site,
+        order_id: id,
+        picked_up_at:
+            state === OrderState.PickedUp
+                ? subMinutes(new Date(), minutesAgo)
+                : null,
+        placed_at: new Date('2027-01-08T23:30:00Z'),
+        state,
+        visible_number: 90_000 + number,
+        way_to_pay: WayToPay.Cash,
+    });
     return id;
 }
 
@@ -95,9 +93,7 @@ function rowOf(orderId: string) {
     });
 }
 
-async function whileNewsletterIsOff(
-    work: () => Promise<void>,
-): Promise<void> {
+async function whileNewsletterIsOff(work: () => Promise<void>): Promise<void> {
     const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
     const { id } = await system.createSettings({
         content: { enabled: false },

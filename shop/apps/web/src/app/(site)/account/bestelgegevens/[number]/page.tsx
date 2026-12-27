@@ -8,10 +8,7 @@ import {
     type KnownCustomer,
     SignedIn,
 } from '~/features/account/frame/signed-in';
-import {
-    OrderNotFound,
-    OrderPage,
-} from '~/features/account/orders/order-page';
+import { OrderNotFound, OrderPage } from '~/features/account/orders/order-page';
 import { aroundCustomer } from '~/features/account/orders/order-summary';
 import { whenSignedIn } from '~/features/account/server/when-signed-in';
 import { readOrder } from '~/server/shop';

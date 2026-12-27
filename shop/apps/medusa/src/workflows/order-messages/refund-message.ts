@@ -10,16 +10,11 @@ const OPEN_STATES: readonly RefundState[] = [
 
 export type SavedRefund = Pick<
     RefundRow,
-    | 'amount_cents'
-    | 'id'
-    | 'purpose'
-    | 'requested_at'
-    | 'state'
+    'amount_cents' | 'id' | 'purpose' | 'requested_at' | 'state'
 >;
 
 export type RefundKind =
-    | typeof MessageKind.OrderPartRefunded
-    | typeof MessageKind.OrderRefunded;
+    typeof MessageKind.OrderPartRefunded | typeof MessageKind.OrderRefunded;
 
 export interface RefundMessage {
     readonly actionId: string;
@@ -49,9 +44,7 @@ export function refundMessage(
     const action = refunds
         .filter((other) => momentOf(other) === moment)
         .toSorted((one, other) => one.id.localeCompare(other.id));
-    const accepted = action.filter(
-        ({ state }) => state !== RefundState.Failed,
-    );
+    const accepted = action.filter(({ state }) => state !== RefundState.Failed);
     const [first] = action;
     if (
         !first ||

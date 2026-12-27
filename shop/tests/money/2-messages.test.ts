@@ -1,3 +1,16 @@
+import { PageAction } from '@minomarkt/infra/local/mollie/page';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
+import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
+import { PRINTING_MODULE } from '@minomarkt/medusa/src/modules/printing/index';
+import type { PrintingService } from '@minomarkt/medusa/src/modules/printing/service';
+import { retryPayment } from '@minomarkt/medusa/src/workflows/payments/retry-payment';
+import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
+import { placeOrder } from '@minomarkt/medusa/src/workflows/place/place-order';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     AmountRowKind,
@@ -12,19 +25,6 @@ import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { createMollieClient } from '@mollie/api-client';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
-import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
-import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
-import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
-import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
-import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
-import { PRINTING_MODULE } from '@minomarkt/medusa/src/modules/printing/index';
-import type { PrintingService } from '@minomarkt/medusa/src/modules/printing/service';
-import { retryPayment } from '@minomarkt/medusa/src/workflows/payments/retry-payment';
-import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
-import { placeOrder } from '@minomarkt/medusa/src/workflows/place/place-order';
-import { PageAction } from '@minomarkt/infra/local/mollie/page';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, NewCart, TestDish } from './shop.ts';
@@ -296,8 +296,9 @@ describe('money check 2: messages of Mollie', () => {
             () => payments().listMollieMessages({ mollie_id: MADE_UP }),
             ([message]) => message?.handled_at !== null,
         );
-        expect(await payments().listMolliePayments({ mollie_id: MADE_UP }))
-            .toEqual([]);
+        expect(
+            await payments().listMolliePayments({ mollie_id: MADE_UP }),
+        ).toEqual([]);
         expect(await shop.readState(orderId)).toBe(
             OrderState.WaitingForPayment,
         );

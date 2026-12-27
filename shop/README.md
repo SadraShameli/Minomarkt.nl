@@ -2,24 +2,24 @@
 
 The site for customers (Next.js, with Payload for the pages) and the shop system behind it (Medusa, with its dashboard for staff). Everything runs on Bun.
 
-| Read | For |
-| --- | --- |
-| [CLAUDE.md](CLAUDE.md) | The rules for code in this folder |
-| [building.md](../specs/001-nextjs-shop/building.md) | How an agent builds and reports |
-| [plan.md](../specs/001-nextjs-shop/plan.md) | How it fits together, and the folder tree |
-| [contracts/](../specs/001-nextjs-shop/contracts/) | What the parts agree on |
-| [roadmap.md](../specs/001-nextjs-shop/roadmap.md) | Who builds what, and who owns which file |
+| Read                                                | For                                       |
+| --------------------------------------------------- | ----------------------------------------- |
+| [CLAUDE.md](CLAUDE.md)                              | The rules for code in this folder         |
+| [building.md](../specs/001-nextjs-shop/building.md) | How an agent builds and reports           |
+| [plan.md](../specs/001-nextjs-shop/plan.md)         | How it fits together, and the folder tree |
+| [contracts/](../specs/001-nextjs-shop/contracts/)   | What the parts agree on                   |
+| [roadmap.md](../specs/001-nextjs-shop/roadmap.md)   | Who builds what, and who owns which file  |
 
 ## Folders
 
-| Folder | Holds |
-| --- | --- |
-| `apps/web` | The site, with Payload inside it |
-| `apps/medusa` | The shop system: server, worker and dashboard from the same code |
-| `apps/render` | Makes PDF files and images |
-| `packages/` | What the apps share: types, money, theme, messages, printing |
-| `tests/` | Browser tests, example carts, load tests |
-| `infra/` | Local start, invented data, images, the final round |
+| Folder                                                        | Holds                                                                                               |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `apps/web`                                                    | The site, with Payload inside it                                                                    |
+| `apps/medusa`                                                 | The shop system: server, worker and dashboard from the same code                                    |
+| `apps/render`                                                 | Makes PDF files and images                                                                          |
+| `packages/`                                                   | What the apps share: types, money, theme, messages, printing                                        |
+| `tests/`                                                      | Browser tests, example carts, load tests                                                            |
+| `infra/`                                                      | Local start, invented data, images, the final round                                                 |
 | `docker-compose.dokploy.yml`, `docker-compose.production.yml` | The shop on the server. Dokploy builds and starts it from these, see [running.md](infra/running.md) |
 
 ## Start
@@ -28,13 +28,13 @@ Needed: Bun 1.5.0 and Docker, which must be running. `mkcert` is optional: with 
 
 Run from `shop/`:
 
-| Command | Does |
-| --- | --- |
-| `bun install` | Installs all parts |
-| `bun run local` | Starts the databases, Medusa, the worker, the site and the render service, with invented data. The screen shows the addresses, and a staff member and a customer to sign in with |
-| `bun run local:empty` | The same with tables and settings, but no dishes, customers or orders |
-| `bun run mails` | Shows every mail, SMS and Telegram text, and the messages that the local shop kept |
-| `bun run printer` | A pretend printer for the print connector |
+| Command               | Does                                                                                                                                                                             |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun install`         | Installs all parts                                                                                                                                                               |
+| `bun run local`       | Starts the databases, Medusa, the worker, the site and the render service, with invented data. The screen shows the addresses, and a staff member and a customer to sign in with |
+| `bun run local:empty` | The same with tables and settings, but no dishes, customers or orders                                                                                                            |
+| `bun run mails`       | Shows every mail, SMS and Telegram text, and the messages that the local shop kept                                                                                               |
+| `bun run printer`     | A pretend printer for the print connector                                                                                                                                        |
 
 An agent starts the shop only when its brief says so, because everyone on this computer shares it.
 
@@ -50,18 +50,18 @@ Locally nothing goes outside: messages are kept on the computer, and a pretend M
 
 ## When a start fails
 
-| What you see | What to do |
-| --- | --- |
-| Docker is not running, or another version of Bun | Start Docker, or install Bun 1.5.0, and start again |
-| The start stopped halfway | Start again. It goes on where it was; nothing has to be cleaned by hand |
-| A program names a setting and stops | That setting is missing or wrong in `.env.local`. Compare the names with `.env.example`. The value is never shown |
-| The shop refuses the pretend Mollie | It works only with `SHOP_MODE=local` |
-| A port is taken by another program | Ports are chosen once and kept in `.env.local`. Stop the other program, or remove the port's line there and start again |
-| A loader of invented data is named as missing | That part is not merged yet. The start goes on without it |
-| One program stops, the others run | Its last lines are on the screen with its name. Repair that and start again |
-| The browser warns about the certificate | Without `mkcert` that happens once. Accept it for `localhost` |
-| You cannot stay signed in | Open the `https://localhost` address from the screen, not the port of the program itself |
-| A package is not found | Run `bun install` in `shop/`, not in a folder below it |
+| What you see                                     | What to do                                                                                                              |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Docker is not running, or another version of Bun | Start Docker, or install Bun 1.5.0, and start again                                                                     |
+| The start stopped halfway                        | Start again. It goes on where it was; nothing has to be cleaned by hand                                                 |
+| A program names a setting and stops              | That setting is missing or wrong in `.env.local`. Compare the names with `.env.example`. The value is never shown       |
+| The shop refuses the pretend Mollie              | It works only with `SHOP_MODE=local`                                                                                    |
+| A port is taken by another program               | Ports are chosen once and kept in `.env.local`. Stop the other program, or remove the port's line there and start again |
+| A loader of invented data is named as missing    | That part is not merged yet. The start goes on without it                                                               |
+| One program stops, the others run                | Its last lines are on the screen with its name. Repair that and start again                                             |
+| The browser warns about the certificate          | Without `mkcert` that happens once. Accept it for `localhost`                                                           |
+| You cannot stay signed in                        | Open the `https://localhost` address from the screen, not the port of the program itself                                |
+| A package is not found                           | Run `bun install` in `shop/`, not in a folder below it                                                                  |
 
 Still stuck: report the program's name and its last lines, without keys or addresses. Do not remove databases, containers or volumes: others use them.
 
@@ -69,21 +69,21 @@ Still stuck: report the program's name and its last lines, without keys or addre
 
 Tests, lint, format, type check and builds are blocked until every line of the shop is written and merged. Then the lead opens the final round, `bun run final-round`, on the owner's word. What it checks is in [quickstart.md](../specs/001-nextjs-shop/quickstart.md#the-final-round).
 
-| Command | Does |
-| --- | --- |
-| `bun install --frozen-lockfile` | First of all, in a new folder: the round itself needs its packages. The round repeats it as its first step |
-| `bun run final-round` | The whole round, from the beginning |
-| `bun run final-round --failed` | Only what is red or did not run yet |
-| `bun run final-round --done <step> "what you saw"` | Ticks a step that a person checks. The report names these steps |
+| Command                                            | Does                                                                                                       |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `bun install --frozen-lockfile`                    | First of all, in a new folder: the round itself needs its packages. The round repeats it as its first step |
+| `bun run final-round`                              | The whole round, from the beginning                                                                        |
+| `bun run final-round --failed`                     | Only what is red or did not run yet                                                                        |
+| `bun run final-round --done <step> "what you saw"` | Ticks a step that a person checks. The report names these steps                                            |
 
 The report stands in `.local/final-round/report.md`, in Dutch. The round is green only when everything passed in one go on one version.
 
 **Where it runs.** On the owner's Mac, and on the owner's PC when it takes part. Never on the server, and nothing is built at GitHub. Settings in `.env.local`, never in git:
 
-| Setting | Means |
-| --- | --- |
-| `FINAL_ROUND_MACHINES` | `mac` (without a setting), `pc,mac` or `pc`. With `mac` everything runs on the Mac alone. The example carts need the Mac |
-| `FINAL_ROUND_PC` | `<user>@<address>` of the PC on the private network |
+| Setting                 | Means                                                                                                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FINAL_ROUND_MACHINES`  | `mac` (without a setting), `pc,mac` or `pc`. With `mac` everything runs on the Mac alone. The example carts need the Mac                                      |
+| `FINAL_ROUND_PC`        | `<user>@<address>` of the PC on the private network                                                                                                           |
 | `FINAL_ROUND_PC_FOLDER` | The folder in the home of that user, `minomarkt-final-round` without a setting. The round empties it at every start, and refuses a folder that is not its own |
 
 Before the round, on the Mac:

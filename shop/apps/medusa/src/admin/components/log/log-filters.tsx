@@ -3,10 +3,8 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
-    ACTION_NAMES,
-    RESULT_NAMES,
-} from '~/modules/staff/access/log-texts';
+import { ACTION_NAMES, RESULT_NAMES } from '~/modules/staff/access/log-texts';
+
 import { useStaffList } from '../staff/read-staff.ts';
 import type { LogFilter } from './read-log.ts';
 

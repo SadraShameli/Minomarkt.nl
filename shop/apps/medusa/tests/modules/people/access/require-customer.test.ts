@@ -142,6 +142,8 @@ describe('a session that was signed out', () => {
 
     it('works until then', async () => {
         const { scope } = makeScope();
-        expect((await readCustomer(scope, numbered))?.customerId).toBe(CUSTOMER);
+        expect((await readCustomer(scope, numbered))?.customerId).toBe(
+            CUSTOMER,
+        );
     });
 });

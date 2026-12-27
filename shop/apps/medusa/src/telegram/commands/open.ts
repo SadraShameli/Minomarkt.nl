@@ -12,6 +12,7 @@ import {
     BoardShown,
     readBoard,
 } from '~/workflows/staff-orders/read/board';
+
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
@@ -79,12 +80,10 @@ export function openScreen(
     const isNow = filter === BoardFilter.Now;
     const tabs = Object.values(BoardFilter)
         .filter((tab) => tab !== BoardFilter.All)
-        .map(
-            (tab): ScreenButton => ({
-                ...toScreen(ScreenCode.Open, FILTER_TEXTS[tab], tab),
-                ...(tab === filter && { style: 'primary' }),
-            }),
-        );
+        .map((tab): ScreenButton => ({
+            ...toScreen(ScreenCode.Open, FILTER_TEXTS[tab], tab),
+            ...(tab === filter && { style: 'primary' }),
+        }));
     return {
         back: [
             HOME_BUTTON,

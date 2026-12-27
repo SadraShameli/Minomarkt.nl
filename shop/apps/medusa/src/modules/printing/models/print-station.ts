@@ -1,5 +1,6 @@
 import { model } from '@medusajs/framework/utils';
 import { PaperLayout } from '@minomarkt/shared/values/order';
+
 import { PrintJob } from './print-job';
 
 export const PrintStation = model.define('print_station', {

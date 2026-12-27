@@ -12,11 +12,7 @@ import { NativeForm } from '~/components/page/native-form';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import { AccountMoment } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
-import {
-    Item,
-    ItemActions,
-    ItemContent,
-} from '~/components/ui/item';
+import { Item, ItemActions, ItemContent } from '~/components/ui/item';
 import { answerInTime } from '~/lib/answer-in-time';
 
 import { followRefusal, showFault } from '../details/follow-refusal';

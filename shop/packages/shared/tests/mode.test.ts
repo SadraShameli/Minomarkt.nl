@@ -4,7 +4,11 @@ import { mayLeave, OutsideService, readMode, ShopMode } from '../src/mode.ts';
 
 const RECEIVERS = 'staff@example.test, +31600000000,-1000000000001';
 
-type Case = readonly [service: OutsideService, receiver: string | undefined, leaves: boolean];
+type Case = readonly [
+    service: OutsideService,
+    receiver: string | undefined,
+    leaves: boolean,
+];
 
 const services = Object.values(OutsideService);
 
@@ -50,10 +54,13 @@ describe('readMode', () => {
         expect(readMode()).toBe(mode);
     });
 
-    it.each([undefined, '', 'production', 'LIVE'])('is test for %s', (value) => {
-        vi.stubEnv('SHOP_MODE', value);
-        expect(readMode()).toBe(ShopMode.Test);
-    });
+    it.each([undefined, '', 'production', 'LIVE'])(
+        'is test for %s',
+        (value) => {
+            vi.stubEnv('SHOP_MODE', value);
+            expect(readMode()).toBe(ShopMode.Test);
+        },
+    );
 });
 
 describe('mayLeave in local', () => {
@@ -65,23 +72,36 @@ describe('mayLeave in local', () => {
     });
 });
 
-describe.each([ShopMode.Test, undefined])('mayLeave with the mode %s', (mode) => {
-    it.each(testCases)('answers for %s to %s: %s', (service, receiver, leaves) => {
-        vi.stubEnv('SHOP_MODE', mode);
-        expect(mayLeave(service, receiver)).toBe(leaves);
-    });
+describe.each([ShopMode.Test, undefined])(
+    'mayLeave with the mode %s',
+    (mode) => {
+        it.each(testCases)(
+            'answers for %s to %s: %s',
+            (service, receiver, leaves) => {
+                vi.stubEnv('SHOP_MODE', mode);
+                expect(mayLeave(service, receiver)).toBe(leaves);
+            },
+        );
 
-    it('has a case for every service', () => {
-        expect(new Set(testCases.map(([service]) => service))).toEqual(new Set(services));
-    });
+        it('has a case for every service', () => {
+            expect(new Set(testCases.map(([service]) => service))).toEqual(
+                new Set(services),
+            );
+        });
 
-    it.each([undefined, '', ' , '])('sends to nobody when the receivers are %s', (receivers) => {
-        vi.stubEnv('SHOP_MODE', mode);
-        vi.stubEnv('TEST_RECEIVERS', receivers);
-        expect(mayLeave(OutsideService.Mail, 'staff@example.test')).toBe(false);
-        expect(mayLeave(OutsideService.Mail, '')).toBe(false);
-    });
-});
+        it.each([undefined, '', ' , '])(
+            'sends to nobody when the receivers are %s',
+            (receivers) => {
+                vi.stubEnv('SHOP_MODE', mode);
+                vi.stubEnv('TEST_RECEIVERS', receivers);
+                expect(
+                    mayLeave(OutsideService.Mail, 'staff@example.test'),
+                ).toBe(false);
+                expect(mayLeave(OutsideService.Mail, '')).toBe(false);
+            },
+        );
+    },
+);
 
 describe('mayLeave in live', () => {
     it.each(services)('lets %s out', (service) => {

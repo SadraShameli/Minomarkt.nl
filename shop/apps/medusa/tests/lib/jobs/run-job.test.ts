@@ -3,11 +3,7 @@ import { MedusaError, Modules } from '@medusajs/framework/utils';
 import { captureException } from '@sentry/bun';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    defineJob,
-    JobOutcome,
-    runJobOnce,
-} from '~/lib/jobs/run-job';
+import { defineJob, JobOutcome, runJobOnce } from '~/lib/jobs/run-job';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { JobTurn } from '~/modules/system/service';
 
@@ -53,12 +49,7 @@ let scope: MedusaContainer;
 
 function makeSystem() {
     return {
-        claimJobRun: async ({
-            isAlone,
-            job,
-            repeatsFailed,
-            turn,
-        }: JobTurn) => {
+        claimJobRun: async ({ isAlone, job, repeatsFailed, turn }: JobTurn) => {
             const found = runs.find(
                 (run) => run.job === job && run.turn === turn,
             );

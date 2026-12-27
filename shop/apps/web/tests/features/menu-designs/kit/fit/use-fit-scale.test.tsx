@@ -43,12 +43,12 @@ describe('a sheet that fits its letters', () => {
                 <div data-fit-own data-testid="box" />
             </Sheet>,
         );
-        expect(
-            sheetOf(container).style.getPropertyValue('--kit-fit'),
-        ).toBe('1');
-        expect(
-            getByTestId('box').style.getPropertyValue('--kit-fit'),
-        ).toBe('0.4');
+        expect(sheetOf(container).style.getPropertyValue('--kit-fit')).toBe(
+            '1',
+        );
+        expect(getByTestId('box').style.getPropertyValue('--kit-fit')).toBe(
+            '0.4',
+        );
     });
 
     it('says that it is ready once the fonts are there', () => {

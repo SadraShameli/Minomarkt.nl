@@ -30,10 +30,7 @@ import { addressOf } from '~/server/content-address';
 import { readMenu } from '~/server/shop';
 
 import { drawingOfDish } from './page/dish-drawing';
-import {
-    type ListAtAlgolia,
-    readListAtAlgolia,
-} from './server/search-algolia';
+import { type ListAtAlgolia, readListAtAlgolia } from './server/search-algolia';
 import type { Suggestion } from './suggestion-groups';
 import type { SuggestionPrices } from './suggestion-list';
 

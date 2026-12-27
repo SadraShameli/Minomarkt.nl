@@ -1,8 +1,3 @@
-import {
-    MessageChannel,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
-
 import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
 import { Paragraph } from '@minomarkt/emails/layout/blocks';
 import { LinkMail, NOT_ASKED } from '@minomarkt/emails/layout/link-mail';
@@ -10,6 +5,10 @@ import { onSite } from '@minomarkt/emails/lib/addresses';
 import { withShopName } from '@minomarkt/emails/lib/subject';
 import { untilExpired } from '@minomarkt/emails/lib/useful';
 import { LinkValues } from '@minomarkt/emails/lib/values';
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
 
 export const privacyConfirmCopy = defineMessage({
     kind: MessageKind.PrivacyConfirmCopy,

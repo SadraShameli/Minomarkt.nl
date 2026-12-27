@@ -5,9 +5,8 @@ import {
 } from '@minomarkt/shared/shapes/refusals';
 import * as z from 'zod';
 
-import { sendRefusal } from '~/server/shop';
-
 import { NEVER_KEPT, refuse } from '~/app/api/requests/refuse';
+import { sendRefusal } from '~/server/shop';
 
 const Status = { NoContent: 204, NotGood: 400 } as const;
 

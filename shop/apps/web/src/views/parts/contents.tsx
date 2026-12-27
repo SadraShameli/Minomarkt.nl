@@ -6,7 +6,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon, IconName } from '~/components/icons';
 import { EntranceEffect, play } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
-import { hasReducedMotion, useReducedMotion } from '~/components/motion/reduced';
+import {
+    hasReducedMotion,
+    useReducedMotion,
+} from '~/components/motion/reduced';
 import { Easing } from '~/components/motion/timing';
 import {
     Collapsible,
@@ -218,9 +221,7 @@ export function Contents({
                                 <li key={id}>
                                     <a
                                         aria-current={
-                                            id === activeId
-                                                ? 'true'
-                                                : undefined
+                                            id === activeId ? 'true' : undefined
                                         }
                                         className="relative flex min-h-touch items-center rounded-corner-18 px-3 py-2 text-17 leading-tight font-medium text-balance transition-colors hover:bg-primary-200 focus-visible:-outline-offset-3 desktop:px-4 desktop:aria-[current]:bg-transparent desktop:aria-[current]:text-white desktop:aria-[current]:focus-visible:outline-primary-300 low:min-h-9 low:py-1 low:text-[16px] low:leading-[1.2] lowest:min-h-7.5 lowest:py-0.75 lowest:text-[15px] lowest:leading-[1.15]"
                                         href={`#${id}`}

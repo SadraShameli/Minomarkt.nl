@@ -88,9 +88,9 @@ describe('the VAT provider', () => {
         ['no rule', makeLine('soup')],
         ['a rule of another class', makeLine('soup', 'zero')],
     ])('stops at a dish with %s', async (_name, line) => {
-        await expect(
-            provider.getTaxLines([line], [], context),
-        ).rejects.toThrow('Product soup has no VAT class.');
+        await expect(provider.getTaxLines([line], [], context)).rejects.toThrow(
+            'Product soup has no VAT class.',
+        );
     });
 
     it('stops when nobody passed the percentages', async () => {

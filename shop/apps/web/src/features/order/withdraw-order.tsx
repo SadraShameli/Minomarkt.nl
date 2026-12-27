@@ -1,10 +1,7 @@
 'use client';
 
 import { submitWithdrawal, withdrawWithoutScripts } from './actions';
-import {
-    OrderQuestion,
-    type OrderQuestionButtonProps,
-} from './order-question';
+import { OrderQuestion, type OrderQuestionButtonProps } from './order-question';
 
 export function WithdrawOrder(props: OrderQuestionButtonProps) {
     return (

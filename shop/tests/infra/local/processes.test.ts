@@ -1,8 +1,6 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { afterAll, afterEach, expect, it, vi } from 'vitest';
-
 import {
     CommandProblem,
     handOver,
@@ -10,6 +8,7 @@ import {
     takeOver,
     tellLastLines,
 } from '@minomarkt/infra/local/processes';
+import { afterAll, afterEach, expect, it, vi } from 'vitest';
 
 const { folder } = await vi.hoisted(async () => {
     const { mkdtempSync } = await import('node:fs');

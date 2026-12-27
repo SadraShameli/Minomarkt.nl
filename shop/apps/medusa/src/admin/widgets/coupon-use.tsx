@@ -1,5 +1,8 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
-import type { AdminPromotion, DetailWidgetProps } from '@medusajs/framework/types';
+import type {
+    AdminPromotion,
+    DetailWidgetProps,
+} from '@medusajs/framework/types';
 import { Button, Container, Heading, Text } from '@medusajs/ui';
 import { momentText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
@@ -54,7 +57,11 @@ function UseRow({
 function Uses({ id }: { readonly id: string }) {
     const { t } = useTranslation('coupons');
     const [page, setPage] = useState(1);
-    const { data: coupon, isError, refetch } = useQuery({
+    const {
+        data: coupon,
+        isError,
+        refetch,
+    } = useQuery({
         placeholderData: keepPreviousData,
         queryFn: () => readCoupon(id, page),
         queryKey: [...COUPONS_KEY, id, page],

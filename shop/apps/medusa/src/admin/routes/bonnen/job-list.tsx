@@ -11,17 +11,17 @@ import { PayState } from '@minomarkt/shared/values/order';
 import { createContext, useContext, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { StateBadge } from '~/admin/components/orders/state-badge';
+import { JobBadge } from '~/admin/components/printing/job-badge';
+import { JobButtons } from '~/admin/components/printing/job-buttons';
+import { momentText } from '~/admin/lib/moment-text';
+import { ageText } from '~/admin/lib/printing/show-jobs';
 import { isActive } from '~/modules/printing/job-machine';
 import type {
     PrintedOrder,
     PrintJobView,
     PrintStationView,
 } from '~/workflows/printing/read/board-shape';
-import { StateBadge } from '~/admin/components/orders/state-badge';
-import { JobBadge } from '~/admin/components/printing/job-badge';
-import { JobButtons } from '~/admin/components/printing/job-buttons';
-import { momentText } from '~/admin/lib/moment-text';
-import { ageText } from '~/admin/lib/printing/show-jobs';
 
 const column = createDataTableColumnHelper<PrintJobView>();
 
@@ -147,7 +147,8 @@ function PickupCell({ job }: CellProps) {
                 </StatusBadge>
             )}
             <Text size="xsmall">
-                {station?.name ?? t('stations.none')} · {t(`papers.${job.paper}`)}
+                {station?.name ?? t('stations.none')} ·{' '}
+                {t(`papers.${job.paper}`)}
             </Text>
         </div>
     );
@@ -165,9 +166,7 @@ function StateCell({ job }: CellProps) {
                 </time>
                 {job.attempt > 0 && ` · ${t('board.attempt')} ${job.attempt}`}
             </Text>
-            <Text size="xsmall">
-                {job.message}
-            </Text>
+            <Text size="xsmall">{job.message}</Text>
             <JobButtons job={job} settings={settings} />
         </div>
     );

@@ -74,7 +74,11 @@ export class ImportFollower {
             this.#faults.add(`${start} is started, and is not in the image`);
         }
         const waiting = [start];
-        for (let path = waiting.pop(); path !== undefined; path = waiting.pop()) {
+        for (
+            let path = waiting.pop();
+            path !== undefined;
+            path = waiting.pop()
+        ) {
             if (!this.#seen.has(path) && CODE.has(extname(path))) {
                 this.#seen.add(path);
                 waiting.push(...this.#lookAt(path));
@@ -155,11 +159,7 @@ export class ImportFollower {
     }
 
     #nearest(path: string, name: string): string | null {
-        for (
-            let folder = dirname(path);
-            ;
-            folder = dirname(folder)
-        ) {
+        for (let folder = dirname(path); ; folder = dirname(folder)) {
             const file = join(folder, name);
             if (existsSync(join(this.#shop, file))) {
                 return file;
@@ -176,10 +176,9 @@ export class ImportFollower {
             dependencies = {},
             devDependencies = {},
             name: ownName,
-        } =
-            manifest === null
-                ? {}
-                : readJson<Manifest>(join(this.#shop, manifest));
+        } = manifest === null
+            ? {}
+            : readJson<Manifest>(join(this.#shop, manifest));
         const isThere =
             manifest !== null && this.#image.placesOf(manifest).length > 0;
         const isKnown =

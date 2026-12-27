@@ -136,8 +136,7 @@ function placeOrder(shop, { cartId, order, refusals }) {
     const again = place();
     isRight(again, {
         'pressing twice gives the same order': (answer) =>
-            answer.status === DONE &&
-            answer.json().orderId === placed.orderId,
+            answer.status === DONE && answer.json().orderId === placed.orderId,
     });
     const [, key] = placed.address.split('?key=');
     const seen = shop

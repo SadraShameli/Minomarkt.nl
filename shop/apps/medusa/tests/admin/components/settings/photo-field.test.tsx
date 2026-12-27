@@ -35,9 +35,9 @@ describe('choosing a photo', () => {
         fireEvent.click(screen.getByRole('button', { name: 'photos.choose' }));
         const nameless = await screen.findByText('photos.needsText');
         expect(nameless.closest('button')?.disabled).toBe(true);
-        expect(
-            screen.getByAltText('Verzonnen logo').getAttribute('src'),
-        ).toBe('https://example.test/api/media/file/logo.png');
+        expect(screen.getByAltText('Verzonnen logo').getAttribute('src')).toBe(
+            'https://example.test/api/media/file/logo.png',
+        );
         fireEvent.click(screen.getByText('Verzonnen logo'));
         expect(await savedBody()).toMatchObject({ content: { photo: LOGO } });
     });

@@ -56,10 +56,10 @@ export const catalogue = {
                 details_missing: 'Controleer de prijs en de datums.',
                 double: 'In deze dagen loopt al de aanbieding "{{offer}}".',
                 end: 'Het einde moet na het begin liggen.',
-                noPrice: 'Dit gerecht heeft nog geen gewone prijs. Vul die eerst in.',
+                noPrice:
+                    'Dit gerecht heeft nog geen gewone prijs. Vul die eerst in.',
                 shared: 'Deze aanbieding geldt ook voor {{names}}. Pas het begin en einde aan bij de hele aanbieding.',
-                tooHigh:
-                    'De aanbieding moet lager zijn dan de gewone prijs.',
+                tooHigh: 'De aanbieding moet lager zijn dan de gewone prijs.',
             },
             shared: 'Deze aanbieding geldt ook voor {{names}}. Begin en einde pas je daar aan.',
             states: {
@@ -109,7 +109,8 @@ export const catalogue = {
             },
             failed: 'We weten nu niet of dit gerecht aan staat. Ververs de pagina.',
             held: 'Open bestellingen houden er {{count}} vast. Er zijn er nog {{free}} vrij.',
-            noneLeft: 'De voorraad is op. De eigenaar kan het aantal aanpassen.',
+            noneLeft:
+                'De voorraad is op. De eigenaar kan het aantal aanpassen.',
             offSince: 'Uit sinds {{moment}}.',
             offSinceBy: 'Uit sinds {{moment}}, door {{name}}.',
             onAgain: 'Gaat vanzelf weer aan op {{moment}}.',
@@ -175,8 +176,7 @@ export const catalogue = {
             no: 'Nee',
             yes: 'Ja',
         },
-        photos:
-            "De eerste foto is de hoofdfoto. De omschrijving van een foto pas je aan bij Foto's op de site.",
+        photos: "De eerste foto is de hoofdfoto. De omschrijving van een foto pas je aan bij Foto's op de site.",
         terms: {
             allergen: 'Allergenen',
             diet: 'Diëten',
@@ -583,7 +583,8 @@ export const catalogue = {
         price: {
             dishes: 'Gerechten samen',
             failed: 'De prijs is nu niet te berekenen. Probeer het opnieuw, of controleer of alle gerechten nog bestaan.',
-            noAmount: 'Vul de korting of de prijs in, dan zie je wat klanten betalen.',
+            noAmount:
+                'Vul de korting of de prijs in, dan zie je wat klanten betalen.',
             noDishes: 'Kies eerst een gerecht, dan zie je wat klanten betalen.',
             noPrice: 'Een van deze gerechten heeft nog geen prijs.',
             saving: 'Korting',

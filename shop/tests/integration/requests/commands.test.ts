@@ -1,3 +1,10 @@
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
+import { REQUESTS_MODULE } from '@minomarkt/medusa/src/modules/requests/index';
+import type { RequestsService } from '@minomarkt/medusa/src/modules/requests/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { runCommand } from '@minomarkt/medusa/src/scripts/shop-runner/runner';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Role } from '@minomarkt/shared/values/people';
 import {
@@ -12,13 +19,6 @@ import {
 import { subDays } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
-import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
-import { REQUESTS_MODULE } from '@minomarkt/medusa/src/modules/requests/index';
-import type { RequestsService } from '@minomarkt/medusa/src/modules/requests/service';
-import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
-import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
-import { runCommand } from '@minomarkt/medusa/src/scripts/shop-runner/runner';
 import { makeStaff } from '../customers/invented-owner.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
@@ -119,9 +119,9 @@ describe('requests', () => {
         );
         expect(shown).toContain('Map: Inbox');
         expect(shown).toContain('Verzonnen vraag');
-        expect(
-            await logs(StaffAction.PersonView, 'formreq_new'),
-        ).toHaveLength(1);
+        expect(await logs(StaffAction.PersonView, 'formreq_new')).toHaveLength(
+            1,
+        );
         await expect(
             run('requests', 'show', 'id=unknown', by(member)),
         ).rejects.toThrow();
@@ -137,9 +137,7 @@ describe('newsletter signups', () => {
         expect(looked).not.toContain('@');
         expect(await stateOf(id)).toBeUndefined();
         await expect(run(...command, by(owner))).rejects.toThrow('confirm');
-        await expect(
-            run(...command, by(member), 'confirm'),
-        ).rejects.toThrow();
+        await expect(run(...command, by(member), 'confirm')).rejects.toThrow();
         expect(await run(...command, by(owner), 'confirm')).toContain(
             'Wacht op klik',
         );

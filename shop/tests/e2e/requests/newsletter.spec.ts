@@ -2,8 +2,8 @@ import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
-
 import { FlowTag } from '@minomarkt/tests/flows';
+
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
@@ -148,9 +148,7 @@ test.describe('without scripts', () => {
     }) => {
         await page.goto('/contact/');
         await signUp(page, 'gast');
-        const email = page
-            .getByRole('contentinfo')
-            .getByLabel('E-mailadres');
+        const email = page.getByRole('contentinfo').getByLabel('E-mailadres');
         await expect(email).toHaveValue('gast');
         await expect(
             page.getByText('Vul een geldig e-mailadres in.'),

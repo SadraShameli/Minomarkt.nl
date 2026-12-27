@@ -1,10 +1,6 @@
 'use client';
 
-import {
-    Waiting,
-    WaitingPart,
-    WaitingShape,
-} from '~/components/page/waiting';
+import { Waiting, WaitingPart, WaitingShape } from '~/components/page/waiting';
 import { Badge } from '~/components/ui/badge';
 
 import { useCart } from './cart-provider';

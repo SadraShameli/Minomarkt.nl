@@ -1,5 +1,3 @@
-import { describe, expect, it } from 'vitest';
-
 import { Machine } from '@minomarkt/infra/final-round/machines';
 import { type Job, Phase } from '@minomarkt/infra/final-round/parts';
 import {
@@ -9,6 +7,7 @@ import {
     waitsForRoom,
     whyNowhere,
 } from '@minomarkt/infra/final-round/plan';
+import { describe, expect, it } from 'vitest';
 
 function jobOf(id: string, own: Partial<Job> = {}): Job {
     return {

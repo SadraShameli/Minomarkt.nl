@@ -3,6 +3,7 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
+
 import { STAFF_MODULE } from '../index.ts';
 import type { StaffService } from '../service.ts';
 import { findMember, toStaffPerson } from './staff-person.ts';

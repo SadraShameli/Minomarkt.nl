@@ -7,16 +7,14 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import {
-    type CartRow,
-    NEW_NOTES,
-} from '~/workflows/cart/read-cart';
+import { type CartRow, NEW_NOTES } from '~/workflows/cart/read-cart';
 import {
     isBeingPaid,
     movedLines,
     refilling,
     withLostNames,
 } from '~/workflows/checkout/reopen-cart';
+
 import { cartWith, rowOf } from '../cart/shop-cart.ts';
 
 const PICKUP = { day: '2027-01-09', end: '17:15', start: '17:00' };

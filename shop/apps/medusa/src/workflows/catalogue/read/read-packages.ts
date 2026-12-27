@@ -10,13 +10,14 @@ import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import { PriceRule, VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
 
+import { PACKAGE_TYPE } from '~/lib/hidden-products';
 import { throwProblem } from '~/lib/problem';
 import { offerNow } from '~/workflows/menu/dish-price';
 import { toPackagePrice } from '~/workflows/menu/read-catalogue';
+
 import { readDishVariantIds, requireSubject } from '../dish-variant.ts';
 import { readLastVersionId } from '../read-version.ts';
 import { PackageInput } from '../schemas.ts';
-import { PACKAGE_TYPE } from '~/lib/hidden-products';
 import { readMedusaPrices } from '../write-price-change.ts';
 import { type PackageVersion, readPackageContent } from '../write-version.ts';
 
@@ -123,11 +124,7 @@ async function readDishCents(
         throwProblem(ProblemCode.NotFound, {});
     }
     const now = new Date();
-    const prices = await readMedusaPrices(
-        scope,
-        [...variantIds.values()],
-        now,
-    );
+    const prices = await readMedusaPrices(scope, [...variantIds.values()], now);
     return new Map(
         [...variantIds].flatMap(([dishId, variantId]): [string, Cents][] => {
             const price = prices.get(variantId);

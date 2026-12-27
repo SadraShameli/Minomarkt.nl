@@ -43,7 +43,9 @@ it('refuses a code that was changed', () => {
     const middle = code.length - 10;
     const other = code[middle] === 'A' ? 'B' : 'A';
     expect(
-        checkPreviewCode(code.slice(0, middle) + other + code.slice(middle + 1)),
+        checkPreviewCode(
+            code.slice(0, middle) + other + code.slice(middle + 1),
+        ),
     ).toBeNull();
     expect(checkPreviewCode('')).toBeNull();
     expect(checkPreviewCode('invented')).toBeNull();

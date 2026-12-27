@@ -15,7 +15,5 @@ export async function POST(
     response: MedusaResponse<SpeedMeasurement>,
 ): Promise<void> {
     const person = await requireStaff(scope, auth, StaffAction.SpeedMeasure);
-    response.json(
-        await startSpeed(scope, person, readBody(MeasureBody, body)),
-    );
+    response.json(await startSpeed(scope, person, readBody(MeasureBody, body)));
 }

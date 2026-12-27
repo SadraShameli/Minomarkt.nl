@@ -12,10 +12,7 @@ import { useFreshPage } from '~/lib/use-fresh-page';
 
 import { submitPayment } from './actions';
 import type { AskedOrder } from './order-address';
-import {
-    CARD_NOT_POSSIBLE,
-    type CardFieldsHandle,
-} from './pay/card-fields';
+import { CARD_NOT_POSSIBLE, type CardFieldsHandle } from './pay/card-fields';
 import type { CardSettings } from './pay/mollie-script';
 import { PayPart } from './pay/pay-part';
 import type { Seller } from './pay/seller-details';

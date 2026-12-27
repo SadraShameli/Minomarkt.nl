@@ -6,7 +6,10 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { OrderBagBack } from '~/components/drawings/order-bag-back';
 import { OrderBagFront } from '~/components/drawings/order-bag-front';
 import { useMouseArrival } from '~/components/motion/pointer';
-import { hasReducedMotion, useReducedMotion } from '~/components/motion/reduced';
+import {
+    hasReducedMotion,
+    useReducedMotion,
+} from '~/components/motion/reduced';
 import type { MotionStyle } from '~/components/motion/timing';
 import { cn } from '~/lib/utils';
 

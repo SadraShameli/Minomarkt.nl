@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { readProblem } from '~/lib/problem';
 import { NEW_NOTES } from '~/workflows/cart/read-cart';
 import { planDetails } from '~/workflows/cart/set-details';
+
 import { cartWith, rowOf } from './shop-cart.ts';
 
 const NOW = new Date('2026-12-30T12:00:00.000Z');
@@ -78,12 +79,8 @@ describe('calculating again', () => {
             day: string,
             chosen: typeof cart = cart,
         ) =>
-            planDetails(
-                chosen,
-                { pickup: { ...SATURDAY, day } },
-                ordering,
-                NOW,
-            ).refresh;
+            planDetails(chosen, { pickup: { ...SATURDAY, day } }, ordering, NOW)
+                .refresh;
         expect(refreshOf(ORDERING, SATURDAY.day)).toBeNull();
         expect(refreshOf(BY_PICKUP_DAY, SATURDAY.day)).toEqual({
             newVat: true,

@@ -1,10 +1,4 @@
 import { Modules } from '@medusajs/framework/utils';
-import type { Photo } from '@minomarkt/shared/shapes/catalogue';
-import { PriceRule } from '@minomarkt/shared/values/catalogue';
-import { Role } from '@minomarkt/shared/values/people';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-
 import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
 import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
@@ -13,6 +7,12 @@ import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { findPhoto } from '@minomarkt/medusa/src/workflows/content/photo-use';
 import { replacePhoto } from '@minomarkt/medusa/src/workflows/content/replace-photo';
+import type { Photo } from '@minomarkt/shared/shapes/catalogue';
+import { PriceRule } from '@minomarkt/shared/values/catalogue';
+import { Role } from '@minomarkt/shared/values/people';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 const OLD: Photo = {

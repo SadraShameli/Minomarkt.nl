@@ -37,7 +37,13 @@ function menuBook({ categories, ...rest }: Block<'menu-book'>): Values {
     return {
         ...rest,
         categories: categories.map(
-            ({ category, dishes, hasChoiceColumn, hasExtraChoices, isTall }) => {
+            ({
+                category,
+                dishes,
+                hasChoiceColumn,
+                hasExtraChoices,
+                isTall,
+            }) => {
                 const [first, ...others] =
                     inventedDishes.find((dish) =>
                         dish.categories.includes(category),

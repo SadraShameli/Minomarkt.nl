@@ -1,4 +1,5 @@
 import { FlowTag } from '@minomarkt/tests/flows';
+
 import { siteAddress } from '../pages/content.ts';
 import { expect, ownName, test } from './content-test.ts';
 
@@ -20,7 +21,10 @@ test(
             return visitor.getByRole('heading', { level: 1 }).innerText();
         };
         await expect.poll(readTitle, { timeout: AT_ONCE_MS }).toBe(before);
-        await content.change('pages', id, { _status: 'published', title: after });
+        await content.change('pages', id, {
+            _status: 'published',
+            title: after,
+        });
         await expect.poll(readTitle, { timeout: AT_ONCE_MS }).toBe(after);
     },
 );
@@ -37,9 +41,7 @@ test('a page that goes offline or is deleted is gone at the next visit', async (
         });
         const status = async () =>
             (
-                await visitor.request.get(
-                    siteAddress(`/${String(address)}/`),
-                )
+                await visitor.request.get(siteAddress(`/${String(address)}/`))
             ).status();
         await expect.poll(status, { timeout: AT_ONCE_MS }).toBe(200);
         if (leave === 'offline') {

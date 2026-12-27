@@ -1,3 +1,4 @@
+import { pages, siteTexts } from '@minomarkt/infra/start-data/data/pages';
 import { expect, it, vi } from 'vitest';
 
 import { blocks, designs, globals } from '~/content/lists/made';
@@ -8,11 +9,6 @@ import {
 } from '~/content/start-data/block-names';
 import type { Finder } from '~/content/start-data/finder';
 import { fill } from '~/content/start-data/values';
-
-import {
-    pages,
-    siteTexts,
-} from '@minomarkt/infra/start-data/data/pages';
 
 vi.mock('~/content/start-data/tools', () => ({
     textOf: (...paragraphs: string[]) => ({ paragraphs }),

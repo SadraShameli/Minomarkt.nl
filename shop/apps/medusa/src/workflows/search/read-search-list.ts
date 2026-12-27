@@ -46,9 +46,7 @@ async function readName(scope: MedusaContainer): Promise<string | null> {
     }
 }
 
-export function readSearchList(
-    scope: MedusaContainer,
-): Promise<string | null> {
+export function readSearchList(scope: MedusaContainer): Promise<string | null> {
     if (kept === null || kept.until <= Date.now()) {
         kept = { name: readName(scope), until: Date.now() + KEEP_MS };
     }

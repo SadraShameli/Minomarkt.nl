@@ -111,15 +111,15 @@ export const printing = {
         already_done_by: 'Al vrijgegeven door {{person}}',
         busy: 'Iemand anders is hier net mee bezig. Probeer het zo nog eens.',
         details_missing: 'Vul alle verplichte velden in.',
-        general: 'Dat is niet gelukt. Vernieuw de wachtrij en probeer het opnieuw.',
+        general:
+            'Dat is niet gelukt. Vernieuw de wachtrij en probeer het opnieuw.',
         invalid_answer:
             'De printserver gaf geen geldig antwoord. Vernieuw de pagina.',
         no_answer:
             'Een eerdere afdrukaanvraag is nog niet bevestigd. Vernieuw eerst de wachtrij.',
         not_allowed: 'Dit mag je niet doen.',
         not_found: 'Deze printtaak of bestelling bestaat niet meer.',
-        not_possible_now:
-            'De printtaak is gewijzigd. Vernieuw de wachtrij.',
+        not_possible_now: 'De printtaak is gewijzigd. Vernieuw de wachtrij.',
         session_expired:
             'Sessie verlopen. Vernieuw deze pagina en log opnieuw in.',
         too_many_attempts:
@@ -143,8 +143,7 @@ export const printing = {
         order_not_printable: 'Deze bestelling mag niet worden afgedrukt.',
         other_printer:
             'Een herpoging gebruikt dezelfde printer en hetzelfde bonformaat.',
-        other_request:
-            'Deze aanvraagcode hoort bij een andere printopdracht.',
+        other_request: 'Deze aanvraagcode hoort bij een andere printopdracht.',
         render_failed:
             'De bon kon niet worden gemaakt. Probeer het opnieuw of kies het andere formaat.',
     },

@@ -26,8 +26,7 @@ export function showInside(chosen: HTMLElement, isSmooth: boolean): void {
         own.right > room.right;
     if (isCut) {
         view.scrollBy({
-            behavior:
-                isSmooth && !hasReducedMotion() ? 'smooth' : 'instant',
+            behavior: isSmooth && !hasReducedMotion() ? 'smooth' : 'instant',
             left: own.left - room.left - (room.width - own.width) / 2,
             top: own.top - room.top - (room.height - own.height) / 2,
         });

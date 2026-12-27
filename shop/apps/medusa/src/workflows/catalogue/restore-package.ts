@@ -9,6 +9,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
 import { throwProblem } from '~/lib/problem';
+
 import { findGoneDishes } from './gone-parts.ts';
 import { photosOfNow, squarePhotoOfNow } from './photos-of-now.ts';
 import { onlyLater } from './product-fields.ts';
@@ -81,13 +82,10 @@ export const restorePackage = createWorkflow(
         const planned = planPackageRestore(input);
         writePackage(planned.plan);
         return new WorkflowResponse(
-            transform(
-                { planned },
-                (data): RestoredParts => ({
-                    fields: data.planned.plan.fields,
-                    gone: data.planned.gone,
-                }),
-            ),
+            transform({ planned }, (data): RestoredParts => ({
+                fields: data.planned.plan.fields,
+                gone: data.planned.gone,
+            })),
         );
     },
 );

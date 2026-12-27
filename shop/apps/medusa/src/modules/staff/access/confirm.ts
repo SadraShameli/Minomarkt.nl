@@ -11,6 +11,7 @@ import {
 import * as z from 'zod';
 
 import { throwProblem } from '~/lib/problem';
+
 import { STAFF_MODULE } from '../index.ts';
 import type { StaffService } from '../service.ts';
 import { actorOf, writeLog, writeRefused } from './log.ts';
@@ -109,8 +110,7 @@ async function refuse(
         return throwProblem(ProblemCode.NotAllowed, {});
     }
     const asked = action ?? AnyAction.parse(question.action);
-    const isTheirs =
-        question.person === person.id && question.action === asked;
+    const isTheirs = question.person === person.id && question.action === asked;
     const isExpired = isTheirs && question.used_at === null;
     const problem = !isTheirs
         ? ProblemCode.NotAllowed

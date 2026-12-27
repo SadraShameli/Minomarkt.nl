@@ -77,7 +77,8 @@ export function attentionText(
     { amountCents, kind, points }: Attention,
     { late, refunds }: Pick<OrderForStaff, 'late' | 'refunds'>,
 ): string | null {
-    const amount = amountCents === null ? 'Een bedrag' : amountText(amountCents);
+    const amount =
+        amountCents === null ? 'Een bedrag' : amountText(amountCents);
     switch (kind) {
         case AttentionKind.CallCustomer:
             return 'Bel de klant: een sms is niet aangekomen.';

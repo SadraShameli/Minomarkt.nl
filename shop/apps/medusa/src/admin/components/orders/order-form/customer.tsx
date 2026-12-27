@@ -10,6 +10,7 @@ import {
     findPeople,
     type FoundPerson,
 } from '~/admin/lib/customers/api';
+
 import { ContactFields, type ContactTexts } from '../contact-fields.tsx';
 
 const FEWEST_LETTERS = 2;
@@ -86,9 +87,7 @@ function Search({
                 {data !== undefined && data.length > 0 && (
                     <ul className="flex flex-col gap-y-2">
                         {data.map((person) => (
-                            <li
-                                key={`${person.customerId}:${person.guestKey}`}
-                            >
+                            <li key={`${person.customerId}:${person.guestKey}`}>
                                 <Button
                                     className="w-full justify-start"
                                     onClick={() => {

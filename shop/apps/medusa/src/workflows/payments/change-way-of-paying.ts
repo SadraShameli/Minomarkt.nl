@@ -23,6 +23,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { requireWayThatIsOn } from '../cart/set-details.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { receiveOrder } from '../place/finish-order.ts';
@@ -66,7 +67,9 @@ const planChange = createStep(
             await readSettings(SettingGroup.Ordering),
         );
         await requireWelcomeOffer(container, record);
-        return new StepResponse({ hasLostHold: hasLostHold(record, new Date()) });
+        return new StepResponse({
+            hasLostHold: hasLostHold(record, new Date()),
+        });
     },
 );
 

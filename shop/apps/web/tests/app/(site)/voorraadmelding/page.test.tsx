@@ -33,10 +33,7 @@ afterEach(() => {
 describe('the page behind the link in the stock mail', () => {
     it.each([
         ['is on', { messages: { stockAlertConfirm: true } }],
-        [
-            'gives no answer',
-            { code: ProblemCode.Busy, values: {} },
-        ],
+        ['gives no answer', { code: ProblemCode.Busy, values: {} }],
     ])('shows the button when the shop %s', async (_name, settings) => {
         readSettings.mockResolvedValue(settings);
         render(await open());

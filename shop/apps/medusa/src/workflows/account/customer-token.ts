@@ -40,8 +40,9 @@ export async function makeSession(
     scope: MedusaContainer,
     { customerId, staySignedIn }: NewSession,
 ): Promise<Session> {
-    const { http } = scope.resolve(ContainerRegistrationKeys.CONFIG_MODULE)
-        .projectConfig;
+    const { http } = scope.resolve(
+        ContainerRegistrationKeys.CONFIG_MODULE,
+    ).projectConfig;
     const [profile] = await scope
         .resolve<PeopleService>(PEOPLE_MODULE)
         .listCustomerProfiles({ customer_id: customerId }, { take: 1 });

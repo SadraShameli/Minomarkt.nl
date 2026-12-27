@@ -4,6 +4,7 @@ import type {
 } from '@medusajs/framework/http';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { readInput } from '~/api/read-input';
 import { ACTION_KEY_HEADER, makeOnce } from '~/lib/make-once';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
@@ -15,7 +16,6 @@ import {
     startSavingGroup,
 } from '~/workflows/catalogue/save-choice-group';
 import { ChoiceGroupInput } from '~/workflows/catalogue/schemas';
-import { readInput } from '~/api/read-input';
 
 export async function GET(
     { auth_context: auth, scope }: AuthenticatedMedusaRequest,

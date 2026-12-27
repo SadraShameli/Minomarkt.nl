@@ -17,9 +17,7 @@ function screensOf(
 ): readonly DesignScreen[] {
     const values = readDesignValues(trifoldSettings, stored, {
         categoryIds: new Set(menu.categories.map(({ id }) => id)),
-        dishIds: new Set(
-            menu.categories.flatMap(({ itemIds }) => itemIds),
-        ),
+        dishIds: new Set(menu.categories.flatMap(({ itemIds }) => itemIds)),
     });
     return trifold.screens?.({ menu, values }) ?? [];
 }
@@ -46,11 +44,11 @@ describe('trifold', () => {
             ),
         );
 
-        expect(screensOf(menu).map(({ key }) => key).slice(0, 3)).toEqual([
-            'buitenkant',
-            'binnenkant',
-            'meer-1',
-        ]);
+        expect(
+            screensOf(menu)
+                .map(({ key }) => key)
+                .slice(0, 3),
+        ).toEqual(['buitenkant', 'binnenkant', 'meer-1']);
     });
 
     it('shows how to order, with the code of the delivery service', () => {

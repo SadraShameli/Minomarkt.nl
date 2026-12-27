@@ -1,17 +1,15 @@
-import { describe, expect, it } from 'vitest';
-
+import type { MailOrSmsKind, ShopDetails } from '@minomarkt/emails/define';
+import { countParts, MOST_PARTS } from '@minomarkt/emails/lib/sms-text';
+import { MESSAGES } from '@minomarkt/emails/registry';
+import { samples } from '@minomarkt/emails/samples/index';
+import { shop as example } from '@minomarkt/emails/tests/shop';
 import { LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
 import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
-
-import type { MailOrSmsKind, ShopDetails } from '@minomarkt/emails/define';
-import { countParts, MOST_PARTS } from '@minomarkt/emails/lib/sms-text';
-import { MESSAGES } from '@minomarkt/emails/registry';
-import { samples } from '@minomarkt/emails/samples/index';
-import { shop as example } from '@minomarkt/emails/tests/shop';
+import { describe, expect, it } from 'vitest';
 
 const shop: ShopDetails = { ...example, name: 'Mino Grill & Toast' };
 
@@ -85,7 +83,11 @@ describe('the SMS texts', () => {
     it.each([...NAMED, MessageKind.OrderConfirmedSms])(
         '%s never needs more than three parts',
         (kind) => {
-            for (const name of ['n'.repeat(40), 'ë'.repeat(200), 'Шш'.repeat(20)]) {
+            for (const name of [
+                'n'.repeat(40),
+                'ë'.repeat(200),
+                'Шш'.repeat(20),
+            ]) {
                 const change = { address: LONG_LINK, name };
                 expect(countParts(write(kind, change))).toBeLessThanOrEqual(
                     MOST_PARTS,
@@ -117,9 +119,7 @@ describe('the SMS texts', () => {
     it.each(['a', 'ш', '😀'])(
         'shortens a note of the longest size made of %s and says so',
         (letter) => {
-            const note = letter
-                .repeat(LONGEST_NOTE)
-                .slice(0, LONGEST_NOTE);
+            const note = letter.repeat(LONGEST_NOTE).slice(0, LONGEST_NOTE);
             const text = write(MessageKind.OrderNoteSms, { note });
             expect(countParts(text)).toBeLessThanOrEqual(MOST_PARTS);
             expect(text).toMatch(/\.\.\. Bel ons voor de rest: \+31200000000$/);

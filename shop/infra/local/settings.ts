@@ -40,10 +40,7 @@ function keysOf(kept: Readonly<Record<string, string>>) {
     return {
         POSTGRES_PASSWORD: made('POSTGRES_PASSWORD', KEY_BYTES),
         MEDUSA_DATABASE_PASSWORD: made('MEDUSA_DATABASE_PASSWORD', KEY_BYTES),
-        PAYLOAD_DATABASE_PASSWORD: made(
-            'PAYLOAD_DATABASE_PASSWORD',
-            KEY_BYTES,
-        ),
+        PAYLOAD_DATABASE_PASSWORD: made('PAYLOAD_DATABASE_PASSWORD', KEY_BYTES),
         SITE_KEY: made('SITE_KEY', KEY_BYTES),
         SETTINGS_KEY: made('SETTINGS_KEY', KEY_BYTES),
         PERSON_KEY: made('PERSON_KEY', KEY_BYTES),
@@ -54,10 +51,7 @@ function keysOf(kept: Readonly<Record<string, string>>) {
         ALTCHA_SECRET: made('ALTCHA_SECRET', KEY_BYTES),
         LOCAL_OWNER_PASSWORD: made('LOCAL_OWNER_PASSWORD', SIGN_IN_BYTES),
         LOCAL_STAFF_PASSWORD: made('LOCAL_STAFF_PASSWORD', SIGN_IN_BYTES),
-        LOCAL_CUSTOMER_PASSWORD: made(
-            'LOCAL_CUSTOMER_PASSWORD',
-            SIGN_IN_BYTES,
-        ),
+        LOCAL_CUSTOMER_PASSWORD: made('LOCAL_CUSTOMER_PASSWORD', SIGN_IN_BYTES),
     };
 }
 
@@ -81,7 +75,8 @@ export async function keepSettings(
         if (known.test(text)) {
             text = text.replace(known, () => line);
         } else {
-            const start = text === '' || text.endsWith('\n') ? text : `${text}\n`;
+            const start =
+                text === '' || text.endsWith('\n') ? text : `${text}\n`;
             text = `${start}${line}\n`;
         }
     }

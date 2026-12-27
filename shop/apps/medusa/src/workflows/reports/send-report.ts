@@ -1,16 +1,17 @@
-import { CHAT_MESSAGES } from '@minomarkt/emails';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     createWorkflow,
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { CHAT_MESSAGES } from '@minomarkt/emails';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
 import type { ReportKind } from '@minomarkt/shared/values/message-kinds';
 
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
+
 import { readOpenChats } from '../messages/open-chats.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { chatsForAudience } from '../messages/raise-alert.ts';

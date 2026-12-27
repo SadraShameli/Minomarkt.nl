@@ -1,7 +1,7 @@
+import { pages } from '@minomarkt/infra/start-data/data/pages';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { Page } from '@playwright/test';
 
-import { pages } from '@minomarkt/infra/start-data/data/pages';
 import {
     addEarlierOrders,
     expect,
@@ -191,10 +191,9 @@ test('every page fits a small screen and text twice as large', async ({
                 () => document.documentElement.scrollWidth - innerWidth,
             );
             expect(extra, `${address} at ${width}`).toBeLessThanOrEqual(0);
-            expect(
-                await partsOutside(page),
-                `${address} at ${width}`,
-            ).toEqual([]);
+            expect(await partsOutside(page), `${address} at ${width}`).toEqual(
+                [],
+            );
         }
     }
 });

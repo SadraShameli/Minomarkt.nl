@@ -5,11 +5,12 @@ import {
     createMedusaContainer,
     Modules,
 } from '@medusajs/framework/utils';
+import { pretendClaims } from '@minomarkt/medusa/tests/lib/pretend-claims';
 import {
     AmountPart,
     OrderState,
-    PayMethod,
     PaymentState,
+    PayMethod,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { Channel, MeasuringChoice } from '@minomarkt/shared/values/people';
@@ -18,7 +19,6 @@ import { vi } from 'vitest';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import { SYSTEM_MODULE } from '~/modules/system/index';
-import { pretendClaims } from '@minomarkt/medusa/tests/lib/pretend-claims';
 
 type Row = Record<string, unknown>;
 

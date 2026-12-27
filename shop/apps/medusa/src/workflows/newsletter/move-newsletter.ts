@@ -13,6 +13,7 @@ import type { PeopleService } from '~/modules/people/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import brevo, { optOutSubject } from '~/outside-copies/brevo';
+
 import { saveConsent } from './account-consent.ts';
 import { cancelSignups } from './end-signups.ts';
 import { keepOptOutAddress } from './send-opt-out.ts';

@@ -11,10 +11,7 @@ import type {
 } from '@minomarkt/shared/shapes/cart';
 import { createContext, useContext } from 'react';
 
-export type DishChange = Pick<
-    ChangeLineInput,
-    'lineId' | 'pieces' | 'choices'
->;
+export type DishChange = Pick<ChangeLineInput, 'lineId' | 'pieces' | 'choices'>;
 
 export type PackageChange = Pick<
     ChangePackageInput,

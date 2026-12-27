@@ -1,17 +1,18 @@
 import { randomUUID } from 'node:crypto';
 
 import { Modules } from '@medusajs/framework/utils';
-
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
 import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { makeSession } from '@minomarkt/medusa/src/workflows/account/customer-token';
+
 import type { StartedShop } from '../start.ts';
 
 export const OLD_PASSWORD = 'geheim-woord';
-const OLD_HASH = '$wp$2y$04$H4uWTDmo1E2W024siEQPQ./Vxi/yh0U1PjhsryUy9dOVTYYGUN9ZG';
+const OLD_HASH =
+    '$wp$2y$04$H4uWTDmo1E2W024siEQPQ./Vxi/yh0U1PjhsryUy9dOVTYYGUN9ZG';
 
 export function newAddress(): string {
     return `noor-${randomUUID()}@example.test`;
@@ -121,8 +122,7 @@ export function accountsOf(shop: StartedShop) {
             return identities
                 .flatMap(({ provider_identities }) =>
                     (provider_identities ?? []).map(
-                        ({ entity_id, provider }) =>
-                            `${provider}:${entity_id}`,
+                        ({ entity_id, provider }) => `${provider}:${entity_id}`,
                     ),
                 )
                 .toSorted();

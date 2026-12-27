@@ -3,7 +3,6 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { type ComponentType, useEffect, useRef } from 'react';
 
-import type { DrawingName } from '~/components/drawings/names';
 import { Ayran } from '~/components/drawings/ayran';
 import { Bag } from '~/components/drawings/bag';
 import { Burger } from '~/components/drawings/burger';
@@ -20,12 +19,16 @@ import { Kapsalon } from '~/components/drawings/kapsalon';
 import { Kumpir } from '~/components/drawings/kumpir';
 import { Magnifier as Handle } from '~/components/drawings/magnifier';
 import { MagnifierShine } from '~/components/drawings/magnifier-shine';
+import type { DrawingName } from '~/components/drawings/names';
 import { Nuggets } from '~/components/drawings/nuggets';
 import { Salad } from '~/components/drawings/salad';
 import { TurkishPizza } from '~/components/drawings/turkish-pizza';
 import { Wings } from '~/components/drawings/wings';
 import { play } from '~/components/motion/effects';
-import { hasReducedMotion, useReducedMotion } from '~/components/motion/reduced';
+import {
+    hasReducedMotion,
+    useReducedMotion,
+} from '~/components/motion/reduced';
 import { Easing } from '~/components/motion/timing';
 
 const PICTURES: Partial<Record<DrawingName, ComponentType<DrawingProps>>> = {

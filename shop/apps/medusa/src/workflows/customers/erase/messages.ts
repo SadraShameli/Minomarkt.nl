@@ -4,6 +4,7 @@ import { CHANNEL_NAMES } from '@minomarkt/emails/lib/names';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { forgetReceiver } from '~/workflows/messages/forget-receiver';
+
 import { keysOf } from './people.ts';
 import {
     done,

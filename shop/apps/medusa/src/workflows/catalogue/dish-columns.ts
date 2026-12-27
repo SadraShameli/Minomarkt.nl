@@ -49,10 +49,12 @@ interface Unread {
 
 type Parsed<Value> = Unread | { readonly found: Value };
 
-export type ReadCell = Unread | {
-    readonly cell: string;
-    readonly found: unknown;
-};
+export type ReadCell =
+    | Unread
+    | {
+          readonly cell: string;
+          readonly found: unknown;
+      };
 
 export interface DishColumn {
     readonly cellOf: (sheet: DishSheet, books: NameBooks) => string;

@@ -1,17 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { SignupState } from '@minomarkt/shared/values/requests';
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    it,
-} from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { type StartedShop, startShop } from '../start.ts';
 import { accountsOf, newAddress, OLD_PASSWORD } from './accounts.ts';
 
@@ -217,9 +210,9 @@ describe('the newsletter of an account that changes its address', () => {
         expect(await signupsOf(newEmail)).toEqual([
             expect.objectContaining({ state: SignupState.Confirming }),
         ]);
-        expect(
-            (await accounts.profileOf(customerId))?.newsletter_consent,
-        ).toBe(false);
+        expect((await accounts.profileOf(customerId))?.newsletter_consent).toBe(
+            false,
+        );
     });
 
     it('goes on later when Brevo is silent', async () => {
@@ -296,9 +289,9 @@ describe('"this was not me"', () => {
             target: newEmail,
         });
         await undo(undoCode);
-        expect(
-            await accounts.post('privacy/confirm', { code }),
-        ).toMatchObject({ answer: { code: 'link_used' } });
+        expect(await accounts.post('privacy/confirm', { code })).toMatchObject({
+            answer: { code: 'link_used' },
+        });
     });
 
     it('cancels a change that was not confirmed yet', async () => {

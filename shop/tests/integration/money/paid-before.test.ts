@@ -1,5 +1,14 @@
 import { randomUUID } from 'node:crypto';
 
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import {
+    type EarlierPerson,
+    findPaidBefore,
+    paidBefore,
+} from '@minomarkt/medusa/src/modules/orders/paid-before';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import {
     OrderState,
     PaymentOutcome,
@@ -13,15 +22,6 @@ import {
 import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
-import {
-    type EarlierPerson,
-    findPaidBefore,
-    paidBefore,
-} from '@minomarkt/medusa/src/modules/orders/paid-before';
-import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
-import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
-import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { type StartedShop, startShop } from '../start.ts';
 
 let shop: StartedShop;
@@ -38,9 +38,10 @@ function newPerson(): EarlierPerson & { emailKey: string; phoneKey: string } {
     };
 }
 
-async function makeOrder(
-    keys: { email_key?: string; phone_key?: string },
-): Promise<string> {
+async function makeOrder(keys: {
+    email_key?: string;
+    phone_key?: string;
+}): Promise<string> {
     const orderId = `order_${randomUUID()}`;
     lastNumber += 1;
     await orders.createOrderRecords({
@@ -56,10 +57,7 @@ async function makeOrder(
     return orderId;
 }
 
-async function pay(
-    orderId: string,
-    outcome: PaymentOutcome,
-): Promise<string> {
+async function pay(orderId: string, outcome: PaymentOutcome): Promise<string> {
     const { id } = await payments.createMolliePayments({
         order_id: orderId,
         amount_cents: 2500,

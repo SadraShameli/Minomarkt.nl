@@ -25,10 +25,9 @@ vi.mock('~/modules/staff/access/log', () => ({
 vi.mock('~/modules/staff/access/require-staff', () => ({
     requireStaff: async () => ({ id: 'staff_1', role: Role.Staff }),
 }));
-vi.mock(
-    '~/workflows/customers/read/account-details',
-    () => ({ readAccountDetails: vi.fn() }),
-);
+vi.mock('~/workflows/customers/read/account-details', () => ({
+    readAccountDetails: vi.fn(),
+}));
 vi.mock('~/workflows/customers/read/data-preview', () => ({
     previewPersonData: calls.previewPersonData,
 }));
@@ -38,14 +37,12 @@ vi.mock('~/workflows/customers/read/find-people', () => ({
 vi.mock('~/workflows/customers/read/person', () => ({
     readPerson: calls.readPerson,
 }));
-vi.mock(
-    '~/workflows/customers/read/person-orders',
-    () => ({ readPersonOrders: calls.readPersonOrders }),
-);
-vi.mock(
-    '~/workflows/customers/read/points-history',
-    () => ({ readPointsHistory: calls.readPointsHistory }),
-);
+vi.mock('~/workflows/customers/read/person-orders', () => ({
+    readPersonOrders: calls.readPersonOrders,
+}));
+vi.mock('~/workflows/customers/read/points-history', () => ({
+    readPointsHistory: calls.readPointsHistory,
+}));
 
 const json = vi.fn();
 
@@ -100,11 +97,14 @@ describe('finding people', () => {
     it.each([
         [[{ count: 1, title: 'Account' }], 1],
         [[], 0],
-    ])('writes a line without orders when something is kept', async (parts, lines) => {
-        calls.previewPersonData.mockResolvedValue({ orders: [], parts });
-        await ask({ contact: 'noor@example.test' });
-        expect(calls.logView).toHaveBeenCalledTimes(lines);
-    });
+    ])(
+        'writes a line without orders when something is kept',
+        async (parts, lines) => {
+            calls.previewPersonData.mockResolvedValue({ orders: [], parts });
+            await ask({ contact: 'noor@example.test' });
+            expect(calls.logView).toHaveBeenCalledTimes(lines);
+        },
+    );
 
     it('writes a line for an opened guest, with only the key', async () => {
         calls.readPerson.mockResolvedValue({

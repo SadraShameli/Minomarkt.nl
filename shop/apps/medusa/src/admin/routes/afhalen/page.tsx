@@ -10,6 +10,7 @@ import {
     type OpenWindow,
     OrderWindows,
 } from '~/admin/components/orders/order-windows';
+
 import { Open } from './board/open.tsx';
 import { Today } from './board/today.tsx';
 import { Days } from './days/days.tsx';

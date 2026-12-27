@@ -88,9 +88,9 @@ describe('the words of the menu board', () => {
         expect(shareText({ design: TV, screens: TV.screens })).toBe(
             'alle 3 schermen',
         );
-        expect(
-            shareText({ design: TV, screens: first ? [first] : [] }),
-        ).toBe('1 van 3 schermen');
+        expect(shareText({ design: TV, screens: first ? [first] : [] })).toBe(
+            '1 van 3 schermen',
+        );
         expect(shareText({ design: SHEET, screens: SHEET.screens })).toBe(
             '1 pagina',
         );
@@ -125,10 +125,7 @@ describe('the words of the menu board', () => {
             'je hebt in korte tijd veel bestanden gemaakt. Probeer het later opnieuw.',
         ],
         [{ reason: FaultReason.Offline }, 'er is geen internet.'],
-        [
-            { reason: FaultReason.Other },
-            'het bestand kon niet worden gemaakt.',
-        ],
+        [{ reason: FaultReason.Other }, 'het bestand kon niet worden gemaakt.'],
         [{ reason: FaultReason.Photo }, 'een foto laadt niet.'],
         [
             { photo: 'Kapsalon', reason: FaultReason.Photo },

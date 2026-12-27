@@ -94,9 +94,7 @@ test('3.2 dishes in a package count too', async ({ page }) => {
     await cart.open();
     const line = cart.dish('limonade-vlierwolk');
     await cart.setAmount(line, MOST_OF_DISH - 1);
-    await expect(
-        cart.message(dishText('limonade-vlierwolk')),
-    ).toBeVisible();
+    await expect(cart.message(dishText('limonade-vlierwolk'))).toBeVisible();
     await expect(cart.amount(line)).toHaveValue('1');
     await cart.setAmount(line, MOST_OF_DISH - 2);
     await cart.holds(MOST_OF_DISH - 1);
@@ -119,8 +117,6 @@ test('3.1 an undo over the limit is refused and changes nothing', async ({
     await other.addDish('limonade-vlierwolk');
     await page.bringToFront();
     await undo.click();
-    await expect(
-        cart.message(dishText('limonade-vlierwolk')),
-    ).toBeVisible();
+    await expect(cart.message(dishText('limonade-vlierwolk'))).toBeVisible();
     await cart.holds(2);
 });

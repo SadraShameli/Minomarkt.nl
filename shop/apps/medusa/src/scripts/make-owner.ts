@@ -127,10 +127,7 @@ async function saveOwner(
     });
 }
 
-export async function planOwner(
-    scope: MedusaContainer,
-    wanted: NewOwner,
-) {
+export async function planOwner(scope: MedusaContainer, wanted: NewOwner) {
     const owners = await listOwners(scope);
     const [owner] = owners;
     if (owners.length > 1 || (owner && owner.email !== wanted.email)) {

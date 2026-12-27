@@ -53,8 +53,7 @@ export type EventResult =
       }
     | {
           readonly answer:
-              | typeof EventAnswer.TryAgain
-              | typeof EventAnswer.Wrong;
+              typeof EventAnswer.TryAgain | typeof EventAnswer.Wrong;
           readonly status?: number;
       };
 

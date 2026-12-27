@@ -1,16 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import { AlertKind } from '@minomarkt/shared/values/message-kinds';
-import {
-    AmountPart,
-    PointsExpiry,
-    PointsKind,
-    PointsState,
-} from '@minomarkt/shared/values/order';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { subDays } from 'date-fns';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
@@ -22,6 +11,17 @@ import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
 import { expireAllPoints } from '@minomarkt/medusa/src/workflows/customers/expire-points';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
+import {
+    AmountPart,
+    PointsExpiry,
+    PointsKind,
+    PointsState,
+} from '@minomarkt/shared/values/order';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { subDays } from 'date-fns';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { makeCustomer, makeOrder } from './invented-people.ts';
 

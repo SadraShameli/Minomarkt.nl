@@ -72,10 +72,7 @@ export function useDishScroll(
         restart: (newCount) => {
             const before = read();
             count.current = newCount;
-            runway.current?.style.setProperty(
-                '--dish-count',
-                String(newCount),
-            );
+            runway.current?.style.setProperty('--dish-count', String(newCount));
             moveBy(scrollToStart(before, read().height));
             settle();
         },

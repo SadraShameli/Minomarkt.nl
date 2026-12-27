@@ -1,8 +1,4 @@
-import {
-    type AlertText,
-    dueText,
-    type DueValues,
-} from '../lib/alert-texts.ts';
+import { type AlertText, dueText, type DueValues } from '../lib/alert-texts.ts';
 import { shortDayText } from './texts.ts';
 
 export function withPickup(values: DueValues): AlertText {

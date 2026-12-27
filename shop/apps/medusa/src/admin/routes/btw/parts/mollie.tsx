@@ -3,12 +3,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { Period } from '~/workflows/reports/read/period';
-import {
-    addressOf,
-    REPORTS_KEY,
-} from '~/admin/components/reports/read-report';
+import { addressOf, REPORTS_KEY } from '~/admin/components/reports/read-report';
 import { Report } from '~/admin/components/reports/report';
+import type { Period } from '~/workflows/reports/read/period';
 
 const ADDRESS = '/admin/shop/tax/mollie';
 
@@ -17,9 +14,7 @@ export function Mollie({ period }: { readonly period: Period | null }) {
     const client = useQueryClient();
     const [asked, setAsked] = useState<Period | null>(null);
     const isShown =
-        asked !== null &&
-        asked.from === period?.from &&
-        asked.to === period.to;
+        asked !== null && asked.from === period?.from && asked.to === period.to;
 
     async function compare(): Promise<void> {
         setAsked(period);

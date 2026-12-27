@@ -4,11 +4,7 @@ import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 
-import {
-    type OrderAround,
-    orderState,
-    OrderTone,
-} from '~/features/order';
+import { type OrderAround, orderState, OrderTone } from '~/features/order';
 
 const MOST_PHOTOS = 3;
 

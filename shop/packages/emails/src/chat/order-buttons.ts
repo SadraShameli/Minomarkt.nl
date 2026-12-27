@@ -79,8 +79,7 @@ export function delayButtons({
     if (!isInTheKitchen || pickup === null) {
         return [];
     }
-    const start =
-        momentOf(pickup.day, pickup.start).getTime() / MILLISECONDS;
+    const start = momentOf(pickup.day, pickup.start).getTime() / MILLISECONDS;
     return [
         {
             data: writeButton({

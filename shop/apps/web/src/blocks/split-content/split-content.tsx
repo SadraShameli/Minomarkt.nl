@@ -34,9 +34,7 @@ export function SplitContent({ block }: BlockProps) {
             {facts.length > 0 && (
                 <Facts
                     facts={facts}
-                    item={
-                        <Enter effect={EntranceEffect.Pop} render={<li />} />
-                    }
+                    item={<Enter effect={EntranceEffect.Pop} render={<li />} />}
                 />
             )}
         </Section>

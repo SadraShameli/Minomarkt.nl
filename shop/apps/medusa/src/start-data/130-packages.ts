@@ -1,8 +1,5 @@
 import type { ExecArgs } from '@medusajs/framework/types';
 import { Modules, ProductStatus } from '@medusajs/framework/utils';
-import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
-import { PriceRule } from '@minomarkt/shared/values/catalogue';
-
 import {
     type DishKey,
     PublishState,
@@ -12,6 +9,9 @@ import {
     packages,
 } from '@minomarkt/infra/start-data/data/packages';
 import type { PhotoKey } from '@minomarkt/infra/start-data/data/photos';
+import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
+import { PriceRule } from '@minomarkt/shared/values/catalogue';
+
 import { readLastVersionId } from '../workflows/catalogue/read-version';
 import { savePackage } from '../workflows/catalogue/save-package';
 import type { PackageChange } from '../workflows/catalogue/schemas';
@@ -105,10 +105,12 @@ export default async function loadPackages({
 }: ExecArgs): Promise<void> {
     const dishIds = await readDishIds(container);
     const photos = await readPhotos(container);
-    const products = await container.resolve(Modules.PRODUCT).listProducts(
-        { handle: packages.map(({ address }) => address) },
-        { select: ['handle', 'id'], take: packages.length },
-    );
+    const products = await container
+        .resolve(Modules.PRODUCT)
+        .listProducts(
+            { handle: packages.map(({ address }) => address) },
+            { select: ['handle', 'id'], take: packages.length },
+        );
     for (const one of packages) {
         const known = products.find(({ handle }) => handle === one.address);
         const shown = describePhotos(one, photos);

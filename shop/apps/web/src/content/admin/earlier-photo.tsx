@@ -1,11 +1,6 @@
 'use client';
 
-import {
-    Button,
-    toast,
-    useDocumentInfo,
-    usePayloadAPI,
-} from '@payloadcms/ui';
+import { Button, toast, useDocumentInfo, usePayloadAPI } from '@payloadcms/ui';
 import { useState } from 'react';
 import * as z from 'zod';
 
@@ -77,9 +72,6 @@ function LastEarlierPhoto({ id }: { readonly id: number | string }) {
 export function EarlierPhoto() {
     const { id, savedDocumentData } = useDocumentInfo();
     return id === undefined ? null : (
-        <LastEarlierPhoto
-            id={id}
-            key={String(savedDocumentData?.updatedAt)}
-        />
+        <LastEarlierPhoto id={id} key={String(savedDocumentData?.updatedAt)} />
     );
 }

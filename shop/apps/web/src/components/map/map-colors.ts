@@ -60,10 +60,7 @@ export const MAP_STYLES: google.maps.MapTypeStyle[] = [
     {
         featureType: 'road',
         elementType: 'geometry.stroke',
-        stylers: [
-            { color: COLORS['primary-200'] },
-            { weight: 0.5 },
-        ],
+        stylers: [{ color: COLORS['primary-200'] }, { weight: 0.5 }],
     },
     {
         featureType: 'road',
@@ -94,10 +91,7 @@ export const MAP_STYLES: google.maps.MapTypeStyle[] = [
     {
         featureType: 'administrative',
         elementType: 'geometry.stroke',
-        stylers: [
-            { color: COLORS['primary-500'] },
-            { weight: 0.5 },
-        ],
+        stylers: [{ color: COLORS['primary-500'] }, { weight: 0.5 }],
     },
     {
         featureType: 'administrative.locality',

@@ -53,9 +53,11 @@ beforeEach(() => {
                     : [],
         },
         [TELEGRAM_MODULE]: {
-            listTelegramChats: async (wanted: { bot: string; chat_id: string }) =>
-                wanted.bot === BOT &&
-                [KITCHEN, LINKED].includes(wanted.chat_id)
+            listTelegramChats: async (wanted: {
+                bot: string;
+                chat_id: string;
+            }) =>
+                wanted.bot === BOT && [KITCHEN, LINKED].includes(wanted.chat_id)
                     ? [{ id: 'tgchat_invented' }]
                     : [],
         },

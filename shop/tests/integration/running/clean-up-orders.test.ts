@@ -1,4 +1,17 @@
 import { Modules } from '@medusajs/framework/utils';
+import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
+import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
+import {
+    PointsCause,
+    type PointsService,
+} from '@minomarkt/medusa/src/modules/points/service';
+import { removeOldOrders } from '@minomarkt/medusa/src/workflows/running/clean-up/orders';
+import { firstDayOfBooks } from '@minomarkt/medusa/src/workflows/running/clean-up/periods';
 import { momentOf } from '@minomarkt/shared/dates';
 import {
     AmountPart,
@@ -17,19 +30,6 @@ import {
 import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
-import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
-import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
-import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
-import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
-import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
-import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
-import {
-    PointsCause,
-    type PointsService,
-} from '@minomarkt/medusa/src/modules/points/service';
-import { removeOldOrders } from '@minomarkt/medusa/src/workflows/running/clean-up/orders';
-import { firstDayOfBooks } from '@minomarkt/medusa/src/workflows/running/clean-up/periods';
 import { type StartedShop, startShop } from '../start.ts';
 
 const CUSTOMER = 'cus_invented';

@@ -6,7 +6,6 @@ import { Icon, IconName } from '~/components/icons';
 import { ToggleGroup, ToggleGroupItem } from '~/components/ui/toggle-group';
 
 import type { AskedKind } from './choice';
-
 import { NOTICE_TEXTS } from './notice/texts';
 
 const Answer = { On: 'on', Off: 'off' } as const;

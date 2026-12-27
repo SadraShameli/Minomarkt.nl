@@ -10,11 +10,11 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { packageSaving } from '@minomarkt/money';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
-import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
 import {
     type OrderAgainInput,
     OrderedAgain,
 } from '@minomarkt/shared/shapes/checkout';
+import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
 import type { MeasuredItem } from '@minomarkt/shared/shapes/measuring';
 import type { OrderAgain, OrderLine } from '@minomarkt/shared/shapes/order';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
@@ -26,6 +26,9 @@ import { withCartLock } from '~/lib/locks';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { comingOpening } from '~/modules/system/settings/coming-opening';
 import { readSettings } from '~/modules/system/settings/read';
+
+import { readCartView } from '../cart-reading/read-cart-view.ts';
+import { startCart } from '../cart-reading/start-cart.ts';
 import { againWhenShort } from '../cart/again-when-short.ts';
 import { answerOnce } from '../cart/change-cart.ts';
 import {
@@ -37,8 +40,6 @@ import {
 } from '../cart/check-line.ts';
 import { linesOfCopy, newCopyKey } from '../cart/package-lines.ts';
 import { readOpenCart, type ShopCart } from '../cart/read-cart.ts';
-import { readCartView } from '../cart-reading/read-cart-view.ts';
-import { startCart } from '../cart-reading/start-cart.ts';
 import { requireOwnCart } from '../checkout/own-cart.ts';
 import {
     type AskedOrder,
@@ -85,7 +86,9 @@ interface AgainInCart {
     readonly lines: readonly OrderLine[];
 }
 
-async function problemOf(work: () => Promise<void>): Promise<ShopProblem | null> {
+async function problemOf(
+    work: () => Promise<void>,
+): Promise<ShopProblem | null> {
     try {
         await work();
         return null;

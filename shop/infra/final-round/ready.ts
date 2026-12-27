@@ -11,11 +11,7 @@ import { Machine } from './machines.ts';
 import { askRoom, GIBIBYTE } from './memory.ts';
 import { SHOP_FOLDER } from './missing.ts';
 import { MACHINE_SETTING } from './order.ts';
-import {
-    describeJobs,
-    MOLLIE_NAMES,
-    RELEASE_SETTINGS,
-} from './parts.ts';
+import { describeJobs, MOLLIE_NAMES, RELEASE_SETTINGS } from './parts.ts';
 import { roomFor } from './plan.ts';
 
 const LEAST_DOCKER_MEMORY = 7 * GIBIBYTE;

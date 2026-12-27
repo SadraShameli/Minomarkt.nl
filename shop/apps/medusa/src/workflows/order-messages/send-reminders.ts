@@ -19,6 +19,7 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
+
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import {
@@ -121,11 +122,7 @@ export async function findReminders(
     }
     const [orders, moves] = await Promise.all([
         withoutRefusal(scope, ahead),
-        readMovesAhead(
-            scope,
-            ahead,
-            HOURS_BEFORE_PICKUP * MINUTES_PER_HOUR,
-        ),
+        readMovesAhead(scope, ahead, HOURS_BEFORE_PICKUP * MINUTES_PER_HOUR),
     ]);
     const reminders = orders.map(
         ({ record: { order_id: id, visible_number: number } }) => ({

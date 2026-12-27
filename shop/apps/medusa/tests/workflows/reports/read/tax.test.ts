@@ -12,10 +12,9 @@ import {
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Period } from '~/workflows/reports/read/period';
-import {
-    readTax,
-} from '~/workflows/reports/read/tax';
+import { readTax } from '~/workflows/reports/read/tax';
 import { CheckedAmount } from '~/workflows/reports/read/tax-check';
+
 import {
     figuresOf,
     NAMES_WHAT_COUNTS,
@@ -233,9 +232,7 @@ describe('the tax report', () => {
             rows: [low(1090, vatCents, { bookedOn: taxDay, vatRate: rate })],
         }));
         const quarter = await report(orders, QUARTER);
-        expect(
-            rowsOf(quarter, TOTAL).map((row) => [row[1], row[8]]),
-        ).toEqual([
+        expect(rowsOf(quarter, TOTAL).map((row) => [row[1], row[8]])).toEqual([
             [9, 90],
             [10, 99],
             [null, 189],
@@ -262,7 +259,9 @@ describe('the tax report', () => {
         const cheaper = await report([
             {
                 number: 1,
-                dishes: [{ name: 'Pizza', pieces: 1, cents: 1090, vatCents: 90 }],
+                dishes: [
+                    { name: 'Pizza', pieces: 1, cents: 1090, vatCents: 90 },
+                ],
                 online: [{ cents: 2300 }],
                 refunds: [{ cents: 1210, purpose: RefundPurpose.Difference }],
                 rows: [
@@ -400,10 +399,15 @@ describe('the check of the tax report', () => {
     });
 
     it('finds VAT that differs while the amount is right', async () => {
-        const { differences } = await checked(withRows([low(1090, 89), {
-            ...low(1210, 210),
-            vatRate: 2100,
-        }]));
+        const { differences } = await checked(
+            withRows([
+                low(1090, 89),
+                {
+                    ...low(1210, 210),
+                    vatRate: 2100,
+                },
+            ]),
+        );
         expect(differences.map(({ what }) => what)).toEqual([
             CheckedAmount.CostVat,
         ]);

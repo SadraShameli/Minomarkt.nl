@@ -10,10 +10,8 @@ import {
     findWrongChoices,
 } from '~/workflows/catalogue/check-choice-stock';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
-import {
-    defineCommand,
-    defineWork,
-} from '../shop-runner/define-command.ts';
+
+import { defineCommand, defineWork } from '../shop-runner/define-command.ts';
 import { logWork } from '../shop-runner/log-work.ts';
 import { numbersOf, OrderNumber } from '../shop-runner/order-number.ts';
 

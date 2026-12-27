@@ -1,4 +1,5 @@
 import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
+
 import type { MoneyShop } from '../shop.ts';
 import {
     type ActionToStop,

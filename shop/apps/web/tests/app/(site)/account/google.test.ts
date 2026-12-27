@@ -4,19 +4,14 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 import { GET } from '~/app/(site)/account/google/route';
 
-const {
-    SITE,
-    finishGoogle,
-    startSession,
-    takeGoogleStart,
-    writeLinkCode,
-} = vi.hoisted(() => ({
-    SITE: 'https://shop.example.test',
-    finishGoogle: vi.fn(),
-    startSession: vi.fn(),
-    takeGoogleStart: vi.fn(),
-    writeLinkCode: vi.fn(),
-}));
+const { SITE, finishGoogle, startSession, takeGoogleStart, writeLinkCode } =
+    vi.hoisted(() => ({
+        SITE: 'https://shop.example.test',
+        finishGoogle: vi.fn(),
+        startSession: vi.fn(),
+        takeGoogleStart: vi.fn(),
+        writeLinkCode: vi.fn(),
+    }));
 
 vi.mock('~/environment', () => ({ environment: { SITE_ADDRESS: SITE } }));
 vi.mock('~/features/account/google/state-cookie', () => ({
@@ -81,11 +76,7 @@ it('asks a new password when an unproven one was removed', async () => {
 it.each([
     ['without the cookie', null, 'code=invented&state=state-1'],
     ['with the state of another browser', START, 'code=x&state=state-2'],
-    [
-        'after stopping at Google',
-        START,
-        'error=access_denied&state=state-1',
-    ],
+    ['after stopping at Google', START, 'error=access_denied&state=state-1'],
 ])('signs nobody in %s', async (_name, start, query) => {
     takeGoogleStart.mockResolvedValue(start);
     expect(await comeBack(query)).toContain('google=sign_in_failed');

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { AvailabilityItem } from '~/workflows/catalogue/availability';
+
 import { AvailabilityList } from './off-list.tsx';
 
 interface AvailabilitySearchProps {

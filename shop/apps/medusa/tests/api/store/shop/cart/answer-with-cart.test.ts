@@ -15,10 +15,7 @@ const { readCartView, requireOwnCart } = vi.hoisted(() => ({
 vi.mock('~/workflows/cart/write-notes', () => ({
     readNotes: async () => ({ discountOrder: ['ZOMER'] }),
 }));
-vi.mock(
-    '~/workflows/cart-reading/read-cart-view',
-    () => ({ readCartView }),
-);
+vi.mock('~/workflows/cart-reading/read-cart-view', () => ({ readCartView }));
 vi.mock('~/workflows/checkout/own-cart', () => ({
     requireOwnCart,
 }));

@@ -14,14 +14,15 @@ import { z } from 'zod';
 import { logView } from '~/modules/staff/access/log';
 import type { FoundPerson } from '~/workflows/customers/read/find-people';
 import {
-    openPerson,
     OpenPerson,
+    openPerson,
     type PersonPage,
     SearchPeople,
     searchPeople,
 } from '~/workflows/customers/read/people-question';
 import type { PersonOrder } from '~/workflows/customers/read/person-orders';
 import type { PointsLine } from '~/workflows/customers/read/points-history';
+
 import {
     actorFrom,
     type CommandContext,

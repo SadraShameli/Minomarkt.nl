@@ -45,8 +45,16 @@ describe('titles', () => {
     });
 
     it.each([
-        ['a dish', dishTitle({ name: 'Pizza', searchTitle: '' }, 'Stad'), 'Pizza bestellen in Stad'],
-        ['a page', pageTitle({ name: 'Kip & rijst', searchTitle: '' }), 'Kip & rijst'],
+        [
+            'a dish',
+            dishTitle({ name: 'Pizza', searchTitle: '' }, 'Stad'),
+            'Pizza bestellen in Stad',
+        ],
+        [
+            'a page',
+            pageTitle({ name: 'Kip & rijst', searchTitle: '' }),
+            'Kip & rijst',
+        ],
         ['a search', searchPageTitle('pizza'), 'Zoekresultaten voor “pizza”'],
         ['no page', missingPageTitle(), 'Pagina niet gevonden'],
     ])('makes the title of %s', (_name, title, start) => {
@@ -94,14 +102,16 @@ describe('the description of a dish', () => {
     });
 
     it('is cut between words beyond 160 signs', () => {
-        const room =
-            LONGEST_DESCRIPTION - `Pizza Test.  ${PICKUP}`.length;
+        const room = LONGEST_DESCRIPTION - `Pizza Test.  ${PICKUP}`.length;
         const exact = `${'a'.repeat(room - 3)} b.`;
         const whole = dishDescription({ ...dish, text: exact }, place);
         expect(whole).toBe(`Pizza Test. ${exact} ${PICKUP}`);
         expect(whole).toHaveLength(LONGEST_DESCRIPTION);
         expect(
-            dishDescription({ ...dish, text: `kaas, ${'a'.repeat(room)}` }, place),
+            dishDescription(
+                { ...dish, text: `kaas, ${'a'.repeat(room)}` },
+                place,
+            ),
         ).toBe(`Pizza Test. kaas… ${PICKUP}`);
     });
 

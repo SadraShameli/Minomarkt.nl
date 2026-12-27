@@ -1,7 +1,7 @@
 import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
-import { shopItems, ShopItemKind } from '~/content/fields/shop-items';
+import { ShopItemKind, shopItems } from '~/content/fields/shop-items';
 import { forPages } from '~/content/page-fields';
 
 export const bundle: Block = {

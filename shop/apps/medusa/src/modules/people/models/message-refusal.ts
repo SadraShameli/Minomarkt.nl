@@ -10,7 +10,4 @@ export const MessageRefusal = model
         stop_key: model.text().nullable(),
         time: model.dateTime(),
     })
-    .indexes([
-        { on: ['email_key', 'kind'] },
-        { on: ['phone_key', 'kind'] },
-    ]);
+    .indexes([{ on: ['email_key', 'kind'] }, { on: ['phone_key', 'kind'] }]);

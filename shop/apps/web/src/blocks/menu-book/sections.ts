@@ -2,7 +2,7 @@ import 'server-only';
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 
-import { menuSections, type MenuSectionPlace } from '~/features/menu/card';
+import { type MenuSectionPlace, menuSections } from '~/features/menu/card';
 import {
     type ContentBlock,
     type OpenPage,

@@ -19,9 +19,7 @@ function cleanConsole(output: LogOutput): void {
 }
 
 function cleanStream(stream: LogStream): void {
-    const write = stream.write.bind(stream) as (
-        ...parts: unknown[]
-    ) => boolean;
+    const write = stream.write.bind(stream) as (...parts: unknown[]) => boolean;
     stream.write = (text: unknown, ...rest: unknown[]) =>
         write(typeof text === 'string' ? cleanLogLine(text) : text, ...rest);
 }

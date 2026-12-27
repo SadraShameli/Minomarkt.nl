@@ -1,108 +1,103 @@
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "~/lib/utils"
+import { cva, type VariantProps } from 'class-variance-authority';
+
+import { cn } from '~/lib/utils';
 
 function Empty({
-  className,
-  variant = "default",
-  ...props
-}: React.ComponentProps<"div"> & { variant?: "default" | "white" }) {
-  return (
-    <div
-      data-slot="empty"
-      className={cn(
-        "w-full min-w-0 rounded-[28px] px-5 py-6.5 text-primary-950 desktop:rounded-[44px] desktop:p-14",
-        variant === "white" ? "bg-white" : "bg-primary-100",
-        className
-      )}
-      {...props}
-    />
-  )
+    className,
+    variant = 'default',
+    ...props
+}: React.ComponentProps<'div'> & { variant?: 'default' | 'white' }) {
+    return (
+        <div
+            data-slot="empty"
+            className={cn(
+                'w-full min-w-0 rounded-[28px] px-5 py-6.5 text-primary-950 desktop:rounded-[44px] desktop:p-14',
+                variant === 'white' ? 'bg-white' : 'bg-primary-100',
+                className,
+            )}
+            {...props}
+        />
+    );
 }
 
-function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="empty-header"
-      className={className}
-      {...props}
-    />
-  )
+function EmptyHeader({ className, ...props }: React.ComponentProps<'div'>) {
+    return <div data-slot="empty-header" className={className} {...props} />;
 }
 
 const emptyMediaVariants = cva(
-  "mb-space-14 w-fit [&_svg]:pointer-events-none",
-  {
-    variants: {
-      variant: {
-        default: "",
-        icon: "grid size-10 place-items-center rounded-pill bg-primary-950 text-white [&_svg]:size-size-22",
-      },
+    'mb-space-14 w-fit [&_svg]:pointer-events-none',
+    {
+        variants: {
+            variant: {
+                default: '',
+                icon: 'grid size-10 place-items-center rounded-pill bg-primary-950 text-white [&_svg]:size-size-22',
+            },
+        },
+        defaultVariants: {
+            variant: 'default',
+        },
     },
-    defaultVariants: {
-      variant: "default",
-    },
-  }
-)
+);
 
 function EmptyMedia({
-  className,
-  variant = "default",
-  ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof emptyMediaVariants>) {
-  return (
-    <div
-      data-slot="empty-icon"
-      data-variant={variant}
-      className={cn(emptyMediaVariants({ variant, className }))}
-      {...props}
-    />
-  )
+    className,
+    variant = 'default',
+    ...props
+}: React.ComponentProps<'div'> & VariantProps<typeof emptyMediaVariants>) {
+    return (
+        <div
+            data-slot="empty-icon"
+            data-variant={variant}
+            className={cn(emptyMediaVariants({ variant, className }))}
+            {...props}
+        />
+    );
 }
 
-function EmptyTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="empty-title"
-      className={cn(
-        "text-[calc(clamp(32px,3.6vw,52px)*var(--title-scale))] leading-none font-extrabold tracking-[-0.03em] text-balance",
-        className
-      )}
-      {...props}
-    />
-  )
+function EmptyTitle({ className, ...props }: React.ComponentProps<'div'>) {
+    return (
+        <div
+            data-slot="empty-title"
+            className={cn(
+                'text-[calc(clamp(32px,3.6vw,52px)*var(--title-scale))] leading-none font-extrabold tracking-[-0.03em] text-balance',
+                className,
+            )}
+            {...props}
+        />
+    );
 }
 
-function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
-  return (
-    <div
-      data-slot="empty-description"
-      className={cn(
-        "mt-space-14 text-pretty [&_a:not([data-slot=button])]:font-bold [&_a:not([data-slot=button])]:link-line-always",
-        className
-      )}
-      {...props}
-    />
-  )
+function EmptyDescription({ className, ...props }: React.ComponentProps<'p'>) {
+    return (
+        <div
+            data-slot="empty-description"
+            className={cn(
+                'mt-space-14 text-pretty [&_a:not([data-slot=button])]:font-bold [&_a:not([data-slot=button])]:link-line-always',
+                className,
+            )}
+            {...props}
+        />
+    );
 }
 
-function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="empty-content"
-      className={cn(
-        "mt-space-24 flex flex-wrap items-center gap-space-14",
-        className
-      )}
-      {...props}
-    />
-  )
+function EmptyContent({ className, ...props }: React.ComponentProps<'div'>) {
+    return (
+        <div
+            data-slot="empty-content"
+            className={cn(
+                'mt-space-24 flex flex-wrap items-center gap-space-14',
+                className,
+            )}
+            {...props}
+        />
+    );
 }
 
 export {
-  Empty,
-  EmptyHeader,
-  EmptyTitle,
-  EmptyDescription,
-  EmptyContent,
-  EmptyMedia,
-}
+    Empty,
+    EmptyHeader,
+    EmptyTitle,
+    EmptyDescription,
+    EmptyContent,
+    EmptyMedia,
+};

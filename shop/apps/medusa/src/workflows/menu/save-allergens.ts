@@ -17,10 +17,8 @@ import type { ActorKind } from '@minomarkt/shared/values/people';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
-import type {
-    PeopleService,
-    ProfileRow,
-} from '~/modules/people/service';
+import type { PeopleService, ProfileRow } from '~/modules/people/service';
+
 import { toTerm } from './read-catalogue.ts';
 
 type KeptAllergens = Pick<
@@ -71,10 +69,7 @@ function listAllergens(scope: MedusaContainer, ids: readonly string[]) {
 export function consentOf({
     allergens,
     allergens_consent_at: agreedAt,
-}: Pick<
-    KeptAllergens,
-    'allergens' | 'allergens_consent_at'
->): AllergenConsent {
+}: Pick<KeptAllergens, 'allergens' | 'allergens_consent_at'>): AllergenConsent {
     if (agreedAt !== null) {
         return AllergenConsent.Given;
     }

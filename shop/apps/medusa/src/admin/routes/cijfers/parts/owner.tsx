@@ -1,17 +1,16 @@
 import { useTranslation } from 'react-i18next';
 
-import { ClosedKind } from '~/workflows/reports/read/period';
 import { Downloads } from '~/admin/components/reports/downloads';
 import { Choice } from '~/admin/components/reports/fields';
 import { Report } from '~/admin/components/reports/report';
 import { useQuestion } from '~/admin/components/reports/use-question';
+import { ClosedKind } from '~/workflows/reports/read/period';
 
 export function OwnerFigures() {
     const { t } = useTranslation('reports');
     const { change, valueOf } = useQuestion();
     const kinds = Object.values(ClosedKind);
-    const kind =
-        kinds.find((one) => one === valueOf('kind')) ?? ClosedKind.Day;
+    const kind = kinds.find((one) => one === valueOf('kind')) ?? ClosedKind.Day;
     return (
         <>
             <div className="flex flex-wrap items-end justify-between gap-3">

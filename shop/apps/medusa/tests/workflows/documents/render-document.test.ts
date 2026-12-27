@@ -1,4 +1,9 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import {
+    inventOrder,
+    inventReceipt,
+    SOUP,
+} from '@minomarkt/print/tests/samples';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     DocumentKind,
@@ -8,11 +13,6 @@ import {
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    inventOrder,
-    inventReceipt,
-    SOUP,
-} from '@minomarkt/print/tests/samples';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { PrintRefusal } from '~/modules/printing/refusals';
 import {
@@ -71,18 +71,15 @@ vi.mock('~/workflows/staff-orders/read/find-record', () => ({
 vi.mock('~/workflows/documents/make-document', () => ({
     documentFor: known.documentFor,
 }));
-vi.mock(
-    '~/workflows/documents/receipt-source',
-    async () => ({
-        readSeller: async () => ({ name: 'Voorbeeldzaak' }),
-        refusePrint: (state: string) =>
-            throwProblem(ProblemCode.NotPossibleNow, {
-                at: null,
-                person: null,
-                state,
-            }),
-    }),
-);
+vi.mock('~/workflows/documents/receipt-source', async () => ({
+    readSeller: async () => ({ name: 'Voorbeeldzaak' }),
+    refusePrint: (state: string) =>
+        throwProblem(ProblemCode.NotPossibleNow, {
+            at: null,
+            person: null,
+            state,
+        }),
+}));
 
 function orderIn(state: OrderState) {
     return { ...inventOrder([SOUP]), state };
@@ -138,9 +135,7 @@ describe('the file of a receipt', () => {
 
     it('names the person only while the order is open', async () => {
         const open = await download(FileKind.Html);
-        known.readCustomerOrder.mockResolvedValue(
-            orderIn(OrderState.PickedUp),
-        );
+        known.readCustomerOrder.mockResolvedValue(orderIn(OrderState.PickedUp));
         const closed = await download(FileKind.Html);
         expect(open.content).toContain('Sam Voorbeeld');
         expect(closed.content).not.toContain('Sam Voorbeeld');

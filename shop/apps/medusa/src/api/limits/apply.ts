@@ -274,7 +274,11 @@ function messageOnSignInPage(
     return { message: isSignIn ? SIGN_IN_TEXT : GENERAL_TEXT };
 }
 
-function refuse(call: LimitedCall, limit: LimitName, waitSeconds: number): void {
+function refuse(
+    call: LimitedCall,
+    limit: LimitName,
+    waitSeconds: number,
+): void {
     call.response.set('Retry-After', String(waitSeconds));
     send(call, TOO_MANY, {
         ...messageOnSignInPage(call, limit),

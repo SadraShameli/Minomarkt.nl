@@ -65,8 +65,7 @@ export function editedPageOf(
         links.find((link) => linked.get(link) === id) ??
         links.find(
             (link) =>
-                !linked.has(link) &&
-                PAGE_LINKS[link].usualAddress === address,
+                !linked.has(link) && PAGE_LINKS[link].usualAddress === address,
         ) ??
         null
     );

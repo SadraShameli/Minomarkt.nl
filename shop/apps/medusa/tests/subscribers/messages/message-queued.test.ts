@@ -1,9 +1,7 @@
 import type { SubscriberArgs } from '@medusajs/framework';
 import { expect, it, vi } from 'vitest';
 
-import listener, {
-    config,
-} from '~/subscribers/messages/message-queued';
+import listener, { config } from '~/subscribers/messages/message-queued';
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 

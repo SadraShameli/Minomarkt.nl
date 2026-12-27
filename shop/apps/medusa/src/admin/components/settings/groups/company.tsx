@@ -14,11 +14,7 @@ function CompanyBlock() {
     const vat = useSettingValue('vat');
     return (
         <Block name="company.company">
-            <Notice
-                isWarning
-                name="legalNameMissing"
-                when={legalName === ''}
-            />
+            <Notice isWarning name="legalNameMissing" when={legalName === ''} />
             <Notice isWarning name="vatMissing" when={vat === ''} />
             <TextField name="legalName" />
             <TextField name="kvk" />

@@ -55,7 +55,11 @@ const listener = listen(
             },
         });
     },
-    { foundBy: { none: 'the password is changed; only the notice is missing' } },
+    {
+        foundBy: {
+            none: 'the password is changed; only the notice is missing',
+        },
+    },
 );
 
 export default listener;

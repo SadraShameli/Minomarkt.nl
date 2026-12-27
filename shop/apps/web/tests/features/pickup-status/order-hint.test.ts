@@ -9,8 +9,7 @@ import {
 } from '~/features/pickup-status/order-hint';
 
 const FIXED_SPACE = /\u00A0/g;
-const FOR_TODAY =
-    'Nu open tot 21:00. Vandaag afhalen? Bestel dan voor 20:15.';
+const FOR_TODAY = 'Nu open tot 21:00. Vandaag afhalen? Bestel dan voor 20:15.';
 const FOR_TOMORROW = 'Afhalen van 12:00 tot 21:00. Bestel nu voor morgen.';
 const CLOSED_TOMORROW: OtherDay = {
     closed: true,

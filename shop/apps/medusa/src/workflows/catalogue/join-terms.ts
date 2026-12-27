@@ -27,6 +27,7 @@ import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
+
 import { logAction } from '../access/log-action.ts';
 import { refuseField } from './product-fields.ts';
 import { readStoredTerm, readTermUse } from './read/read-terms.ts';

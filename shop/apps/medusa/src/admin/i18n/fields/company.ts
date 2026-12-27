@@ -72,7 +72,6 @@ export const company = {
     notices: {
         legalNameMissing:
             'De naam bij de KvK ontbreekt. Bonnen, facturen en juridische teksten kloppen pas als die is ingevuld.',
-        vatMissing:
-            'Het btw-nummer ontbreekt. Dat hoort op elke bon te staan.',
+        vatMissing: 'Het btw-nummer ontbreekt. Dat hoort op elke bon te staan.',
     },
 };

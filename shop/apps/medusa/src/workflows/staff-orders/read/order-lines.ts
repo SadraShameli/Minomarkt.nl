@@ -15,12 +15,10 @@ import {
     orderedLineOf,
 } from '~/workflows/place/save-line-amounts';
 import { withCodes } from '~/workflows/refunds/coded-lines';
+
 import type { MedusaOrder, OrderFacts, ProductOfLine } from './order-facts.ts';
 
-type LineFacts = Pick<
-    OrderFacts,
-    'allergens' | 'money' | 'order' | 'products'
->;
+type LineFacts = Pick<OrderFacts, 'allergens' | 'money' | 'order' | 'products'>;
 
 type Item = MedusaOrder['items'][number];
 
@@ -51,8 +49,11 @@ function couponsOf(item: Item | undefined): LineAmounts['coupons'] {
 }
 
 function amountsOfRow(row: LineRow, item: Item | undefined): LineAmounts {
-    const { refunded: _refunded, refundedPieces: _pieces, ...amounts } =
-        orderedLineOf(row);
+    const {
+        refunded: _refunded,
+        refundedPieces: _pieces,
+        ...amounts
+    } = orderedLineOf(row);
     return {
         ...amounts,
         coupons: row.part === AmountPart.Goods ? couponsOf(item) : [],
@@ -134,11 +135,7 @@ export function amountsOfRemovedLines({
                     amount > 0,
             ),
     );
-    return withCodes(
-        removed.map(orderedLineOf),
-        new Map(),
-        money.refunds,
-    ).map(
+    return withCodes(removed.map(orderedLineOf), new Map(), money.refunds).map(
         ({
             refunded: _refunded,
             refundedCoupons: _refundedCoupons,
@@ -154,8 +151,7 @@ function packagesOf(lines: readonly OrderLine[]): Amounts['packages'] {
         if (copy) {
             savings.set(
                 copy.key,
-                (savings.get(copy.key) ?? 0) +
-                    addColumns(amounts).packageCents,
+                (savings.get(copy.key) ?? 0) + addColumns(amounts).packageCents,
             );
         }
     }

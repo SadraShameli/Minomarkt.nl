@@ -79,8 +79,7 @@ function start(req: PayloadRequest, names: readonly string[]): void {
 }
 
 function namesOf(slug: string, id: number | string): string[] {
-    const own =
-        slug === 'pages' ? pageCacheName(String(id)) : OWN_NAMES[slug];
+    const own = slug === 'pages' ? pageCacheName(String(id)) : OWN_NAMES[slug];
     return own === undefined ? [CacheName.Content] : [CacheName.Content, own];
 }
 
@@ -91,8 +90,7 @@ export const refreshAfterChange: CollectionAfterChangeHook = ({
     req,
 }) => {
     const isOnlyDraft =
-        doc._status === DRAFT &&
-        (previousDoc?._status ?? DRAFT) === DRAFT;
+        doc._status === DRAFT && (previousDoc?._status ?? DRAFT) === DRAFT;
     if (!isOnlyDraft) {
         start(req, namesOf(collection.slug, doc.id));
     }

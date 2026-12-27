@@ -1,8 +1,5 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
-import type {
-    AdminOrder,
-    DetailWidgetProps,
-} from '@medusajs/framework/types';
+import type { AdminOrder, DetailWidgetProps } from '@medusajs/framework/types';
 import { InlineTip, Text } from '@medusajs/ui';
 import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { attentionText } from '@minomarkt/emails/lib/order-texts';
@@ -13,6 +10,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { LiveKind } from '~/lib/live-change';
+
 import { OldContent } from '../components/old-content.tsx';
 import { OrderActions } from '../components/orders/order-actions.tsx';
 import { OrderSection } from '../components/orders/order-section.tsx';

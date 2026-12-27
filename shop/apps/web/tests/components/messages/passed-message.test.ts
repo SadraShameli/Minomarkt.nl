@@ -1,9 +1,6 @@
 import { expect, it } from 'vitest';
 
-import {
-    readPassed,
-    writePassed,
-} from '~/components/messages/passed-message';
+import { readPassed, writePassed } from '~/components/messages/passed-message';
 
 const DONE = { kind: 'success', text: '1 product toegevoegd.' } as const;
 

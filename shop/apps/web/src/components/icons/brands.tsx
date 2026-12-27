@@ -2,6 +2,7 @@ import {
     siFacebook,
     siGoogle,
     siInstagram,
+    type SimpleIcon,
     siPinterest,
     siReddit,
     siSnapchat,
@@ -12,7 +13,6 @@ import {
     siWhatsapp,
     siX,
     siYoutube,
-    type SimpleIcon,
 } from 'simple-icons';
 
 export const BrandName = {

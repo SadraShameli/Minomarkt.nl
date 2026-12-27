@@ -39,7 +39,10 @@ describe('our own search', () => {
         });
         expect(search).toHaveBeenCalledTimes(1);
         expect(search).toHaveBeenCalledWith(
-            expect.objectContaining({ entity: 'dishes', filters: { q: 'kip' } }),
+            expect.objectContaining({
+                entity: 'dishes',
+                filters: { q: 'kip' },
+            }),
         );
     });
 

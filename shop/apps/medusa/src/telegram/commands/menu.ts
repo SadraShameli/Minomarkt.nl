@@ -23,6 +23,7 @@ import {
     readBoard,
 } from '~/workflows/staff-orders/read/board';
 import { readPickupDay } from '~/workflows/staff-orders/read/pickup-days';
+
 import type { ShopContext } from '../context.ts';
 import type { TelegramPart } from '../part.ts';
 import type { Screen, ScreenButton } from '../screen.ts';
@@ -49,10 +50,7 @@ function to(code: ScreenCode, text: string, subject = ''): ScreenButton {
 function hoursLine({ closed, closes, opens }: MenuFigures['today']): Line {
     return closed || opens === null || closes === null
         ? [`${Sign.Locked} `, bold('Vandaag is afhalen gesloten.')]
-        : [
-              `${Sign.Time} Afhaaltijden vandaag: `,
-              bold(`${opens}–${closes}`),
-          ];
+        : [`${Sign.Time} Afhaaltijden vandaag: `, bold(`${opens}–${closes}`)];
 }
 
 function lateLines({ groups }: Board['open']): Line[] {
@@ -161,9 +159,7 @@ export function menuScreen(
     };
 }
 
-async function open({
-    shop: { person, scope },
-}: ShopContext): Promise<Screen> {
+async function open({ shop: { person, scope } }: ShopContext): Promise<Screen> {
     const now = new Date();
     const [board, today, { off }] = await Promise.all([
         readBoard(scope, {

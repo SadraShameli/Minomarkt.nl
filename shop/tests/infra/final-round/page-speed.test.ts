@@ -1,5 +1,3 @@
-import { describe, expect, it } from 'vitest';
-
 import {
     comparePages,
     isSameSetup,
@@ -13,6 +11,7 @@ import {
     Session,
     Visit,
 } from '@minomarkt/infra/final-round/page-speed/shapes';
+import { describe, expect, it } from 'vitest';
 
 const READING: Reading = {
     bytes: 500_000,

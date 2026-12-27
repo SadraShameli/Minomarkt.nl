@@ -1,4 +1,21 @@
 import { Modules } from '@medusajs/framework/utils';
+import { sendWaitingSignups } from '@minomarkt/medusa/src/jobs/newsletter-signups';
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
+import { REQUESTS_MODULE } from '@minomarkt/medusa/src/modules/requests/index';
+import type { RequestsService } from '@minomarkt/medusa/src/modules/requests/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
+import { confirmSignup } from '@minomarkt/medusa/src/workflows/newsletter/confirm-signup';
+import { forgetContact } from '@minomarkt/medusa/src/workflows/newsletter/forget-contact';
+import { startSignup } from '@minomarkt/medusa/src/workflows/newsletter/signup';
+import {
+    eraseRequestsOfPerson,
+    findRequestsOfPerson,
+} from '@minomarkt/medusa/src/workflows/requests/person-requests';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { LinkKind, RefusalKind } from '@minomarkt/shared/values/people';
 import {
@@ -9,23 +26,6 @@ import {
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
-import { readProblem } from '@minomarkt/medusa/src/lib/problem';
-import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
-import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
-import { REQUESTS_MODULE } from '@minomarkt/medusa/src/modules/requests/index';
-import type { RequestsService } from '@minomarkt/medusa/src/modules/requests/service';
-import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
-import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
-import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
-import { sendWaitingSignups } from '@minomarkt/medusa/src/jobs/newsletter-signups';
-import { confirmSignup } from '@minomarkt/medusa/src/workflows/newsletter/confirm-signup';
-import { forgetContact } from '@minomarkt/medusa/src/workflows/newsletter/forget-contact';
-import { startSignup } from '@minomarkt/medusa/src/workflows/newsletter/signup';
-import {
-    eraseRequestsOfPerson,
-    findRequestsOfPerson,
-} from '@minomarkt/medusa/src/workflows/requests/person-requests';
 import { type StartedShop, startShop } from '../start.ts';
 
 let shop: StartedShop;
@@ -74,9 +74,7 @@ async function confirm(code: string): Promise<SignupState> {
     return result.state;
 }
 
-async function whileNewsletterIsOff(
-    work: () => Promise<void>,
-): Promise<void> {
+async function whileNewsletterIsOff(work: () => Promise<void>): Promise<void> {
     const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
     const { id } = await system.createSettings({
         content: { enabled: false },

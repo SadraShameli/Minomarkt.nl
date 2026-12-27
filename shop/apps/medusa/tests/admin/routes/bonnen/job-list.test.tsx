@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { JobList } from '~/admin/routes/bonnen/job-list';
 import type { PrintJobView } from '~/workflows/printing/read/board-shape';
+
 import { inventBoard, inventJob } from './invent-job.ts';
 
 const { ask, run } = vi.hoisted(() => ({ ask: vi.fn(), run: vi.fn() }));
@@ -17,10 +18,9 @@ const { ask, run } = vi.hoisted(() => ({ ask: vi.fn(), run: vi.fn() }));
 vi.mock('~/admin/components/access/ask-shop', () => ({
     askShop: ask,
 }));
-vi.mock(
-    '~/admin/components/access/use-confirmed-action',
-    () => ({ useConfirmedAction: () => ({ isRunning: false, run }) }),
-);
+vi.mock('~/admin/components/access/use-confirmed-action', () => ({
+    useConfirmedAction: () => ({ isRunning: false, run }),
+}));
 
 const client = new QueryClient();
 const onSelect = vi.fn();
@@ -66,7 +66,11 @@ describe('a job in the list', () => {
     });
 
     it.each([
-        ['a difference', { openCents: 340, toCollectCents: 340 }, 'board.toPay'],
+        [
+            'a difference',
+            { openCents: 340, toCollectCents: 340 },
+            'board.toPay',
+        ],
         ['money that goes back', { openCents: -200 }, 'board.toReturn'],
     ])('names %s', (_name, changes, text) => {
         const { order } = inventJob();
@@ -156,9 +160,7 @@ describe('a job in the list', () => {
             name: '#1234 Sam Voorbeeld',
         });
         name.focus();
-        rerender(
-            list(inventJob(), 'station_1', '2027-01-09T14:30:05.000Z'),
-        );
+        rerender(list(inventJob(), 'station_1', '2027-01-09T14:30:05.000Z'));
         expect(document.activeElement).toBe(name);
         expect(name.isConnected).toBe(true);
     });

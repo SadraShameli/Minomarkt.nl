@@ -1,7 +1,7 @@
-import { expect, it } from 'vitest';
-
 import { CONNECTIONS } from '@minomarkt/medusa/src/database-pool';
 import { CONTENT_CONNECTIONS } from '@minomarkt/web/src/database-pool';
+import { expect, it } from 'vitest';
+
 import { findService } from './read-compose.ts';
 
 const KEPT_FOR_POSTGRES = 3;
@@ -18,7 +18,5 @@ it('all programs fit in PostgreSQL during a release', () => {
 
     expect(
         programs + secondCopy + oneCommand + SHORT_QUESTIONS,
-    ).toBeLessThanOrEqual(
-        Number(setting?.split('=')[1]) - KEPT_FOR_POSTGRES,
-    );
+    ).toBeLessThanOrEqual(Number(setting?.split('=')[1]) - KEPT_FOR_POSTGRES);
 });

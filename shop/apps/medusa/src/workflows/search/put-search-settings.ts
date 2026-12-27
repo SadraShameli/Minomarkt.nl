@@ -3,6 +3,7 @@ import { Modules } from '@medusajs/framework/utils';
 
 import { openAlgolia } from '~/modules/algolia/client';
 import { putSettings } from '~/modules/algolia/put-settings';
+
 import { SearchList } from './fill-list.ts';
 import { readSearchList } from './read-search-list.ts';
 

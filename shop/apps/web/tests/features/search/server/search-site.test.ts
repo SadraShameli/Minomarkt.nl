@@ -113,19 +113,16 @@ describe('searching with Algolia', () => {
         );
     });
 
-    it.each(['', '  ', '!?', '...'])(
-        'asks nothing for "%s"',
-        async (word) => {
-            await expect(searchSite(word)).resolves.toEqual({
-                articleIds: [],
-                dishIds: [],
-                packageIds: [],
-                pageIds: [],
-            });
-            expect(searchForHits).not.toHaveBeenCalled();
-            expect(searchShop).not.toHaveBeenCalled();
-        },
-    );
+    it.each(['', '  ', '!?', '...'])('asks nothing for "%s"', async (word) => {
+        await expect(searchSite(word)).resolves.toEqual({
+            articleIds: [],
+            dishIds: [],
+            packageIds: [],
+            pageIds: [],
+        });
+        expect(searchForHits).not.toHaveBeenCalled();
+        expect(searchShop).not.toHaveBeenCalled();
+    });
 });
 
 describe('our own search takes over', () => {

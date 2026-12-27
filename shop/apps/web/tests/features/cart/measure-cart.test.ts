@@ -54,10 +54,13 @@ function change(
     measureCartEvent({ after, before, problem, wish });
     const quantitiesOf = (measure: typeof measuring.measureAddToCart) =>
         (measure.mock.lastCall?.[0] ?? []).map(
-            ({ googleId, quantity }: { googleId: string; quantity: number }) => [
+            ({
                 googleId,
                 quantity,
-            ],
+            }: {
+                googleId: string;
+                quantity: number;
+            }) => [googleId, quantity],
         );
     return {
         added: quantitiesOf(measuring.measureAddToCart),

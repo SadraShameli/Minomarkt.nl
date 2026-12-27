@@ -1,13 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import {
-    AmountPart,
-    OrderState,
-    PointsKind,
-    PointsState,
-} from '@minomarkt/shared/values/order';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
@@ -16,6 +8,14 @@ import {
     type PointsService,
 } from '@minomarkt/medusa/src/modules/points/service';
 import { checkOrderPoints } from '@minomarkt/medusa/src/workflows/customers/check-order-points';
+import {
+    AmountPart,
+    OrderState,
+    PointsKind,
+    PointsState,
+} from '@minomarkt/shared/values/order';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { makeCustomer, makeOrder } from './invented-people.ts';
 

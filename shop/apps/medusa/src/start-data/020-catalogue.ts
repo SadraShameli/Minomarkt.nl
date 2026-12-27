@@ -10,21 +10,21 @@ import {
     Modules,
     ProductStatus,
 } from '@medusajs/framework/utils';
-import { toEuros } from '@minomarkt/money';
-import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
-import { VatClass } from '@minomarkt/shared/values/order';
-
 import { Availability } from '@minomarkt/infra/start-data/data/choices';
 import {
     categories,
     type CategoryKey,
     type Dish,
-    type DishKey,
     dishes,
+    type DishKey,
     PublishState,
     type TagKey,
     tags,
 } from '@minomarkt/infra/start-data/data/dishes';
+import { toEuros } from '@minomarkt/money';
+import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
+import { VatClass } from '@minomarkt/shared/values/order';
+
 import { DISH_MODULE } from '../modules/dish';
 import type { DishService } from '../modules/dish/service';
 import { dateOf, pick, readDishIds } from './example-shop';
@@ -165,10 +165,12 @@ async function ensureDishes(
     container: Container,
     places: Places,
 ): Promise<void> {
-    const known = await container.resolve(Modules.PRODUCT).listProducts(
-        { handle: dishes.map(({ address }) => address) },
-        { select: ['handle'], take: dishes.length },
-    );
+    const known = await container
+        .resolve(Modules.PRODUCT)
+        .listProducts(
+            { handle: dishes.map(({ address }) => address) },
+            { select: ['handle'], take: dishes.length },
+        );
     const handles = new Set(known.map(({ handle }) => handle));
     const missing = dishes.filter(({ address }) => !handles.has(address));
     if (missing.length > 0) {

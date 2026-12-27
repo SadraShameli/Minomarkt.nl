@@ -18,12 +18,10 @@ import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { TimeRule } from '~/modules/pickup/times';
 import { POINTS_MODULE } from '~/modules/points/index';
-import {
-    PointsCause,
-    type PointsService,
-} from '~/modules/points/service';
+import { PointsCause, type PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
-import { type CalculatedCart, calculateCart } from '../cart/apply-amounts.ts';
+
+import { calculateCart, type CalculatedCart } from '../cart/apply-amounts.ts';
 import { readCart, type ShopCart } from '../cart/read-cart.ts';
 import {
     type HoldOwner,

@@ -6,8 +6,5 @@
             "~/printing/*": ["../print/src/printing/*"]
         }
     },
-    "include": [
-        "src",
-        "tests"
-    ]
+    "include": ["src", "tests"]
 }

@@ -11,11 +11,7 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { OrderPageLink } from '~/components/page/order-page-link';
 import { Parts } from '~/components/page/parts';
-import {
-    differenceText,
-    type OrderAround,
-    orderState,
-} from '~/features/order';
+import { differenceText, type OrderAround, orderState } from '~/features/order';
 import { dateText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
@@ -189,9 +185,7 @@ function NoOrders({ beat }: FirstCardProps) {
         <FirstCard beat={beat} className={NEW}>
             <div className={BODY}>
                 <h2 className={TITLE}>Nog geen bestellingen</h2>
-                <OrderPageLink className={ACTION}>
-                    Eten bestellen
-                </OrderPageLink>
+                <OrderPageLink className={ACTION}>Eten bestellen</OrderPageLink>
             </div>
             <AccountDrawing
                 className={BURGER}

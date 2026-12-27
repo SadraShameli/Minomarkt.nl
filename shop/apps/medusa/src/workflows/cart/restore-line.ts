@@ -12,6 +12,7 @@ import type {
 } from '@minomarkt/shared/shapes/cart';
 
 import { throwProblem } from '~/lib/problem';
+
 import { addingLines, changeCartOnce, changeOf } from './change-cart.ts';
 import { answersFrom, requireLines } from './check-line.ts';
 import { readOpenCart } from './read-cart.ts';
@@ -66,9 +67,7 @@ const planRestoredLine = createStep(
 export const restoreLine = createWorkflow(
     'restore-line',
     (input: WorkflowData<RestoreLineInput>) => {
-        const lineId = changeCartOnce(input, () =>
-            planRestoredLine(input),
-        );
+        const lineId = changeCartOnce(input, () => planRestoredLine(input));
         return new WorkflowResponse({ lineId });
     },
 );

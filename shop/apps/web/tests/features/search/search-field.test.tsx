@@ -52,17 +52,13 @@ it('loads the suggestions when someone comes near', async () => {
     fireEvent.change(field, { target: { value: 'kip' } });
     expect(screen.queryByText(/focus/)).toBeNull();
     fireEvent.pointerEnter(field);
-    await expect(
-        screen.findByText('kip without focus'),
-    ).resolves.toBeDefined();
+    await expect(screen.findByText('kip without focus')).resolves.toBeDefined();
 });
 
 it('keeps word and focus when the suggestions take over', async () => {
     render(<SearchField {...usual} startWord="pizza" />);
     screen.getByLabelText('Zoek een gerecht').focus();
-    await expect(
-        screen.findByText('pizza with focus'),
-    ).resolves.toBeDefined();
+    await expect(screen.findByText('pizza with focus')).resolves.toBeDefined();
 });
 
 it('has a button that clears a word, before the suggestions are there', async () => {

@@ -55,9 +55,7 @@ const IDS = [
 ] as const satisfies readonly (readonly [DishKey, string])[];
 
 const Made = z.object({ id: z.string() });
-const Again = z
-    .array(z.object({ next_attempt_at: z.coerce.date() }))
-    .length(1);
+const Again = z.array(z.object({ next_attempt_at: z.coerce.date() })).length(1);
 
 async function sendAll(google: GoogleShop): Promise<void> {
     await google.fillIn();
@@ -238,9 +236,7 @@ test.describe('the dishes in Merchant Center', () => {
                 return row?.next_attempt_at ?? new Date(0);
             });
         const daysLeft = async () =>
-            Math.round(
-                ((await readAgain()).getTime() - Date.now()) / DAY_MS,
-            );
+            Math.round(((await readAgain()).getTime() - Date.now()) / DAY_MS);
         expect(await daysLeft()).toBe(DAYS_AT_GOOGLE);
         await google.forgetProduct(await sentProduct(google, DISH));
         await google.runJob();

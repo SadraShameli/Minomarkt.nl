@@ -64,7 +64,9 @@ export class BoardSteps {
         return this.card(design)
             .locator('[data-slot="carousel-item"] > button')
             .evaluateAll((buttons) =>
-                buttons.map((button) => button.getAttribute('aria-label') ?? ''),
+                buttons.map(
+                    (button) => button.getAttribute('aria-label') ?? '',
+                ),
             );
     }
 
@@ -115,9 +117,7 @@ export class BoardSteps {
 
     public async choosePrintKind(name: 'PDF' | 'PNG'): Promise<void> {
         await this.unfoldReceipt();
-        await this.receipt
-            .getByRole('button', { exact: true, name })
-            .click();
+        await this.receipt.getByRole('button', { exact: true, name }).click();
     }
 
     public downloadButton(name: RegExp | string = /^Download/): Locator {

@@ -9,16 +9,14 @@ import {
 } from '../access/own-staff.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { openStore } from '../fixtures/store.ts';
-import { signInAs, type SignedIn } from './settings-page.ts';
+import { type SignedIn, signInAs } from './settings-page.ts';
 
 const LOG = '/admin/shop/log';
 const STAFF = '/admin/shop/staff';
 
 function openLog(page: Page, question: Readonly<Record<string, string>>) {
     return page.goto(
-        dashboard(
-            `/app/settings/logboek?${new URLSearchParams(question)}`,
-        ),
+        dashboard(`/app/settings/logboek?${new URLSearchParams(question)}`),
     );
 }
 
@@ -59,10 +57,9 @@ test.describe('the log', () => {
         const cancelled = await askQuestion(page, '/admin/shop/ordering', {
             on: false,
         });
-        await page.request.post(
-            dashboard('/admin/shop/confirmations/cancel'),
-            { data: { code: cancelled.code } },
-        );
+        await page.request.post(dashboard('/admin/shop/confirmations/cancel'), {
+            data: { code: cancelled.code },
+        });
         const late = await askQuestion(page, '/admin/shop/system/restart');
         await inDatabase(
             (sql) =>
@@ -76,11 +73,7 @@ test.describe('the log', () => {
 
         for (const [result, action, shown] of [
             ['refused', 'Medewerker gewijzigd', 'Geweigerd'],
-            [
-                'cancelled',
-                'Online bestellen aan- of uitgezet',
-                'Geannuleerd',
-            ],
+            ['cancelled', 'Online bestellen aan- of uitgezet', 'Geannuleerd'],
             ['expired', 'Programma’s opnieuw gestart', 'Verlopen'],
             ['done', 'Klantgegevens bekeken', 'Gelukt'],
         ] as const) {

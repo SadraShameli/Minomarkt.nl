@@ -45,6 +45,7 @@ import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { PrintRefusal } from '~/modules/printing/refusals';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { readShopDetails } from '../messages/shop-details.ts';
 import {
     type CustomerOrder,
@@ -206,9 +207,7 @@ async function readChangedLines(
         );
     });
     const [before, after] = receipts.slice(Math.max(0, place - 1), place + 1);
-    return before && after
-        ? linesOfChange(before.content, after.content)
-        : [];
+    return before && after ? linesOfChange(before.content, after.content) : [];
 }
 
 async function nameShares(

@@ -2,10 +2,7 @@ import type { OrderedLine } from '@minomarkt/money';
 import { AmountPart, VatClass } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import {
-    closedDay,
-    reopenedDay,
-} from '~/workflows/orders/change-pickup-day';
+import { closedDay, reopenedDay } from '~/workflows/orders/change-pickup-day';
 import { newRates } from '~/workflows/orders/move-tax-day';
 
 const DAY = '2027-01-02';

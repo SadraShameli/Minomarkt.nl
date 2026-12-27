@@ -16,6 +16,7 @@ import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
+
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
@@ -55,10 +56,9 @@ async function isQueued(
     orderId: string,
     { actionId }: RefundMessage,
 ): Promise<boolean> {
-    const key = [
-        MessageKind.OrderPartRefunded,
-        MessageKind.OrderRefunded,
-    ].map((kind) => refundMessageKey(orderId, kind, actionId));
+    const key = [MessageKind.OrderPartRefunded, MessageKind.OrderRefunded].map(
+        (kind) => refundMessageKey(orderId, kind, actionId),
+    );
     const queued = await scope
         .resolve<SystemService>(SYSTEM_MODULE)
         .listMessages({ key }, { select: ['id'], take: 1 });

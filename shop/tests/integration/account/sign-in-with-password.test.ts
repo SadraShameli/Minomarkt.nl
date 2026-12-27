@@ -6,19 +6,12 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    it,
-} from 'vitest';
-
-import {
     findPassword,
     moveOldPassword,
     type RightPassword,
 } from '@minomarkt/medusa/src/workflows/account/password-identity';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { accountsOf, newAddress, OLD_PASSWORD } from './accounts.ts';
 

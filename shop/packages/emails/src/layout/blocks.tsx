@@ -1,3 +1,6 @@
+import { amountText } from '@minomarkt/shared/amounts';
+import type { Photo } from '@minomarkt/shared/shapes/catalogue';
+import type { Contact } from '@minomarkt/shared/shapes/people';
 import { Fragment, type ReactNode } from 'react';
 import {
     Button,
@@ -10,16 +13,13 @@ import {
     Text,
 } from 'react-email';
 
-import { amountText } from '@minomarkt/shared/amounts';
-import type { Photo } from '@minomarkt/shared/shapes/catalogue';
-import type { Contact } from '@minomarkt/shared/shapes/people';
-
 import type { ShopDetails } from '../define.ts';
 import { type LinkAddress, onSite } from '../lib/addresses.ts';
 import { photoAddress } from '../lib/photo-address.ts';
 import { fullName, type MailDish } from '../lib/values.ts';
 
-export const LETTERS = 'break-words font-mail text-primary-950 dark:text-primary-50';
+export const LETTERS =
+    'break-words font-mail text-primary-950 dark:text-primary-50';
 export const QUIET = 'font-mail text-primary-900 dark:text-primary-300';
 export const ON_CARD = 'font-mail text-primary-900 dark:text-primary-50';
 export const LINE =
@@ -74,10 +74,7 @@ export function SmallPrint({ children }: Children) {
     );
 }
 
-export function Title({
-    children,
-    line,
-}: Children & { line?: ReactNode }) {
+export function Title({ children, line }: Children & { line?: ReactNode }) {
     return (
         <>
             <Heading
@@ -328,7 +325,8 @@ export function OrderHelp({ shop }: { shop: ShopDetails }) {
     return (
         <LastParagraph>
             Als je hulp nodig hebt met je bestelling, neem dan contact met ons
-            op via <TextLink href={`mailto:${shop.email}`}>{shop.email}</TextLink>.
+            op via{' '}
+            <TextLink href={`mailto:${shop.email}`}>{shop.email}</TextLink>.
         </LastParagraph>
     );
 }

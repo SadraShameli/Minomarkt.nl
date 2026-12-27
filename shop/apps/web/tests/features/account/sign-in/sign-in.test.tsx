@@ -189,8 +189,6 @@ it('shows the title and text of the page', () => {
             returnTo={AccountPlace.Dashboard}
         />,
     );
-    expect(
-        screen.getByRole('heading', { name: 'Welkom terug' }),
-    ).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Welkom terug' })).toBeDefined();
     expect(screen.getByText('Fijn dat je er weer bent.')).toBeDefined();
 });

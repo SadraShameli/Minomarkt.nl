@@ -1,11 +1,11 @@
 import { createCustomersWorkflow } from '@medusajs/core-flows';
 import type { ExecArgs } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
-
 import {
     type Customer,
     customers,
 } from '@minomarkt/infra/start-data/data/customers';
+
 import { PEOPLE_MODULE } from '../modules/people';
 import type { PeopleService } from '../modules/people/service';
 import { readDishIds } from './example-shop';
@@ -72,9 +72,7 @@ async function ensureProfile(
         customer_id: customerId,
         newsletter_consent: customer.wantsNewsletter,
         newsletter_consent_at: customer.wantsNewsletter ? new Date() : null,
-        newsletter_consent_text: customer.wantsNewsletter
-            ? CONSENT_TEXT
-            : null,
+        newsletter_consent_text: customer.wantsNewsletter ? CONSENT_TEXT : null,
         preferred_pickup_time: customer.preferredPickupTime,
         refused_measuring: customer.refusesMeasuring,
     });

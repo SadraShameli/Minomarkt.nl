@@ -15,6 +15,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 
 import { withCatalogueLock } from '~/lib/locks';
+
 import { logAction } from '../access/log-action.ts';
 import { requireSubject } from './dish-variant.ts';
 import { makeProduct } from './make-product.ts';
@@ -25,17 +26,17 @@ import {
     staffIdOf,
 } from './staff-work.ts';
 import {
-    type DishPlan,
-    ensureDishDetails,
-    planDish,
-    writeDish,
-} from './write-dish.ts';
-import {
     type DishChoiceRows,
     onlyOwnValues,
     readDishChoiceRows,
     writeDishChoices,
 } from './write-dish-choices.ts';
+import {
+    type DishPlan,
+    ensureDishDetails,
+    planDish,
+    writeDish,
+} from './write-dish.ts';
 import {
     type DishVersion,
     readDishContent,
@@ -139,10 +140,9 @@ export const copyDish = createWorkflow('copy-dish', (input: CopyDishInput) =>
             })),
         );
         return new WorkflowResponse(
-            transform(
-                { copyId },
-                (data): CopiedDish => ({ productId: data.copyId }),
-            ),
+            transform({ copyId }, (data): CopiedDish => ({
+                productId: data.copyId,
+            })),
         );
     }),
 );

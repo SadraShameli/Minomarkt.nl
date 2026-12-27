@@ -243,9 +243,7 @@ export function avoidAllergens(
     const lostGroupIds: Id[] = [];
     let hasChanged = false;
     const answers = state.answers.flatMap((answer) => {
-        const group = dish.choiceGroups.find(
-            ({ id }) => id === answer.groupId,
-        );
+        const group = dish.choiceGroups.find(({ id }) => id === answer.groupId);
         const dropped = (group?.choices ?? []).filter(
             (choice) =>
                 answer.choiceIds.includes(choice.id) &&

@@ -33,10 +33,7 @@ export async function compileStyles(folder: URL): Promise<void> {
     await mkdir(folder, { recursive: true });
     for (const name of Object.values(STYLESHEETS)) {
         const source = new URL(name, import.meta.url);
-        await writeFile(
-            new URL(name, folder),
-            await compileStylesheet(source),
-        );
+        await writeFile(new URL(name, folder), await compileStylesheet(source));
     }
 }
 

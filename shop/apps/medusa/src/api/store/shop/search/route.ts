@@ -16,8 +16,6 @@ export async function GET(
     response
         .set('cache-control', 'no-store')
         .json(
-            question.success
-                ? await searchShop(scope, question.data)
-                : NOTHING,
+            question.success ? await searchShop(scope, question.data) : NOTHING,
         );
 }

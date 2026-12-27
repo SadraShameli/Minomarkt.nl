@@ -4,11 +4,7 @@ export interface TextOfDish {
     readonly shortText: string;
 }
 
-export function dishText({
-    ingredients,
-    name,
-    shortText,
-}: TextOfDish): string {
+export function dishText({ ingredients, name, shortText }: TextOfDish): string {
     const text = shortText.trim();
     if (text !== '') {
         return text;

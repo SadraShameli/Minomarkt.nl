@@ -3,6 +3,7 @@ import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { hide, inOrder } from '~/modules/staff/access/layouts';
+
 import { Access, Method } from './types.ts';
 import type { Address, PartRules, StaffRule } from './types.ts';
 
@@ -160,11 +161,7 @@ export const customers: PartRules = {
             StaffAction.CouponStop,
         ),
         ownerRow(Method.Post, '/admin/promotions', StaffAction.CouponMake),
-        ownerRow(
-            Method.Post,
-            '/admin/promotions/:id',
-            StaffAction.CouponMake,
-        ),
+        ownerRow(Method.Post, '/admin/promotions/:id', StaffAction.CouponMake),
         ownerRow(
             Method.Delete,
             '/admin/promotions/:id',

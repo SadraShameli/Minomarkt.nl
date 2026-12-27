@@ -67,7 +67,10 @@
         --kit-fit-unit: calc(var(--kit-unit) * var(--kit-fit, 1));
         --kit-name-letters: max(
             var(--kit-name-min),
-            var(--kit-item-size, calc(var(--kit-name-start, 28) * var(--kit-unit))) *
+            var(
+                    --kit-item-size,
+                    calc(var(--kit-name-start, 28) * var(--kit-unit))
+                ) *
                 var(--kit-fit, 1)
         );
         --kit-price-column: calc(

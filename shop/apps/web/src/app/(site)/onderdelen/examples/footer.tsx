@@ -22,7 +22,11 @@ const COMPANY: CompanyForSite = {
     logo: null,
     phone: '0200001234',
     socials: [
-        { icon: 'instagram', name: 'Instagram', url: 'https://a.example.test/' },
+        {
+            icon: 'instagram',
+            name: 'Instagram',
+            url: 'https://a.example.test/',
+        },
         { icon: 'facebook', name: 'Facebook', url: 'https://b.example.test/' },
         { icon: 'whatsapp', name: 'WhatsApp', url: 'https://c.example.test/' },
     ],

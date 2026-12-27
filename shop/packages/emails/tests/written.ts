@@ -16,7 +16,10 @@ export function sampleValues(kind: MailOrSmsKind, name?: string): unknown {
     return found.values;
 }
 
-export function writtenMail(kind: MailOrSmsKind, name?: string): Promise<RenderedMail> {
+export function writtenMail(
+    kind: MailOrSmsKind,
+    name?: string,
+): Promise<RenderedMail> {
     const message = MESSAGES.find(kind);
     if (message.channel !== MessageChannel.Email) {
         throw new Error(`${kind} is not a mail`);

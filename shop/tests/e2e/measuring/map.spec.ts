@@ -36,8 +36,7 @@ async function openShopPage(page: Page): Promise<void> {
 function optionsOf(page: Page) {
     return page.evaluate(() => {
         const map = Reflect.get(window, 'pretendMap') as
-            | { readonly options: Readonly<Record<string, unknown>> }
-            | undefined;
+            { readonly options: Readonly<Record<string, unknown>> } | undefined;
         return map === undefined
             ? null
             : {

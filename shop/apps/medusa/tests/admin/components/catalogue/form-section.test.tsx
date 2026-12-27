@@ -14,6 +14,7 @@ import {
     TextField,
 } from '~/admin/components/catalogue/form-fields';
 import { FormSection } from '~/admin/components/catalogue/form-section';
+
 import { showWithShop } from '../coupons/show.tsx';
 
 const { success, warning } = vi.hoisted(() => ({
@@ -254,9 +255,7 @@ describe('a form while the shop goes on', () => {
         expect(field('title').value).toBe('Halverwege');
         press('form.save');
         await waitFor(() => expect(asked).toHaveLength(1));
-        expect(changesOf(asked)).toEqual([
-            { change: { title: 'Halverwege' } },
-        ]);
+        expect(changesOf(asked)).toEqual([{ change: { title: 'Halverwege' } }]);
     });
 });
 

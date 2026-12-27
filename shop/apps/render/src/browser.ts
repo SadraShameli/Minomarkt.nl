@@ -74,10 +74,7 @@ export class PageBrowser {
         });
     }
 
-    makeImage(
-        request: ImageRequest,
-        signal: AbortSignal,
-    ): Promise<Uint8Array> {
+    makeImage(request: ImageRequest, signal: AbortSignal): Promise<Uint8Array> {
         const { widthPx, heightPx } = request.size;
         const look: PageLook = {
             height: heightPx ?? 1,
@@ -234,29 +231,21 @@ export class PageBrowser {
                 this.#current = null;
             }
         };
-        started.ready.then(
-            (browser) => {
-                browser.once('disconnected', forget);
-                browser.process()?.once('exit', (code, reason) => {
-                    if (!started.isEnding) {
-                        console.error(
-                            `Chrome ended by itself: ${reason ?? code}`,
-                        );
-                    }
-                });
-            },
-            forget,
-        );
+        started.ready.then((browser) => {
+            browser.once('disconnected', forget);
+            browser.process()?.once('exit', (code, reason) => {
+                if (!started.isEnding) {
+                    console.error(`Chrome ended by itself: ${reason ?? code}`);
+                }
+            });
+        }, forget);
         this.#current = started;
         return started;
     }
 
     async #giveBack(started: StartedBrowser): Promise<void> {
         started.busy -= 1;
-        if (
-            started.busy > 0 ||
-            started.files < RENDER_LIMITS.filesPerBrowser
-        ) {
+        if (started.busy > 0 || started.files < RENDER_LIMITS.filesPerBrowser) {
             return;
         }
         if (this.#current === started) {
@@ -364,14 +353,11 @@ async function fitPaper(page: Page, widthMm: number): Promise<number> {
     const pixelsHigh = (await contentHeight(page)) + 1;
     const heightMm = pixelsHigh / PIXELS_PER_MILLIMETRE;
     requirePaperHeight(heightMm);
-    await page.evaluate(
-        (rule) => {
-            const sheet = new CSSStyleSheet();
-            sheet.replaceSync(rule);
-            document.adoptedStyleSheets.push(sheet);
-        },
-        `@page { margin: 0; size: ${widthMm}mm ${heightMm}mm; }`,
-    );
+    await page.evaluate((rule) => {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(rule);
+        document.adoptedStyleSheets.push(sheet);
+    }, `@page { margin: 0; size: ${widthMm}mm ${heightMm}mm; }`);
     return heightMm;
 }
 

@@ -7,6 +7,28 @@ import {
     Modules,
     PromotionStatus,
 } from '@medusajs/framework/utils';
+import { startMollie } from '@minomarkt/infra/local/mollie/server';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
+import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
+import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { encryptText } from '@minomarkt/medusa/src/modules/system/settings/cipher';
+import { makeSession } from '@minomarkt/medusa/src/workflows/account/customer-token';
+import { readCartView } from '@minomarkt/medusa/src/workflows/cart-reading/read-cart-view';
+import {
+    subjectText,
+    SubjectType,
+} from '@minomarkt/medusa/src/workflows/messages/person-message';
+import { expireHold } from '@minomarkt/medusa/src/workflows/payments/expire-hold';
+import { startPayment } from '@minomarkt/medusa/src/workflows/payments/start-payment';
+import { removeOldCarts } from '@minomarkt/medusa/src/workflows/running/clean-up/carts';
 import { addMinutes } from '@minomarkt/shared/dates';
 import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
 import { ReopenedCart } from '@minomarkt/shared/shapes/cart';
@@ -31,28 +53,6 @@ import {
     vi,
 } from 'vitest';
 
-import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
-import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
-import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
-import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
-import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
-import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
-import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
-import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
-import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
-import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
-import { encryptText } from '@minomarkt/medusa/src/modules/system/settings/cipher';
-import { readCartView } from '@minomarkt/medusa/src/workflows/cart-reading/read-cart-view';
-import { makeSession } from '@minomarkt/medusa/src/workflows/account/customer-token';
-import {
-    SubjectType,
-    subjectText,
-} from '@minomarkt/medusa/src/workflows/messages/person-message';
-import { expireHold } from '@minomarkt/medusa/src/workflows/payments/expire-hold';
-import { startPayment } from '@minomarkt/medusa/src/workflows/payments/start-payment';
-import { removeOldCarts } from '@minomarkt/medusa/src/workflows/running/clean-up/carts';
-import { startMollie } from '@minomarkt/infra/local/mollie/server';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { accountsOf, newAddress } from '../account/accounts.ts';
 import {
     makeCoupon,
@@ -65,12 +65,7 @@ import {
 } from '../cart/cart-shop.ts';
 import type { MadeProduct } from '../catalogue/catalogue.ts';
 import { makeStaff } from '../customers/invented-owner.ts';
-import {
-    guest,
-    inputFor,
-    nextTime,
-    place,
-} from '../money/ordering.ts';
+import { guest, inputFor, nextTime, place } from '../money/ordering.ts';
 import { findFreePort } from '../places.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
@@ -196,10 +191,7 @@ async function press(
     return response.json();
 }
 
-async function reopened(
-    order: Ordered,
-    asked: Asked = {},
-) {
+async function reopened(order: Ordered, asked: Asked = {}) {
     return ReopenedCart.parse(await press(order, asked));
 }
 
@@ -225,11 +217,9 @@ async function chooseAtMollie(
 }
 
 function messagesAbout({ orderId }: Ordered) {
-    return shop.scope
-        .resolve<SystemService>(SYSTEM_MODULE)
-        .listMessages({
-            subject: subjectText({ id: orderId, type: SubjectType.Order }),
-        });
+    return shop.scope.resolve<SystemService>(SYSTEM_MODULE).listMessages({
+        subject: subjectText({ id: orderId, type: SubjectType.Order }),
+    });
 }
 
 beforeAll(async () => {
@@ -480,12 +470,10 @@ describe('what comes along', () => {
         await fill(visitor);
         await visitor.change('coupon', { code: coupon.code });
         const order = await orderOf(visitor);
-        await shop.scope
-            .resolve(Modules.PROMOTION)
-            .updatePromotions({
-                id: coupon.id,
-                status: PromotionStatus.INACTIVE,
-            });
+        await shop.scope.resolve(Modules.PROMOTION).updatePromotions({
+            id: coupon.id,
+            status: PromotionStatus.INACTIVE,
+        });
         const { cart, cartId } = await reopened(order);
         expect(cart.coupons).toEqual([]);
         expect(cart.changes.map(({ name }) => name)).toEqual([coupon.code]);

@@ -29,6 +29,7 @@ import {
     useConfirmation,
 } from '~/modules/staff/access/confirm';
 import { actorOf } from '~/modules/staff/access/log';
+
 import { logAction } from '../access/log-action.ts';
 import { sealPlan } from './erase-person.ts';
 import { AskedPerson, questionOf } from './privacy-question.ts';

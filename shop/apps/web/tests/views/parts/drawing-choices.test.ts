@@ -32,12 +32,7 @@ describe('the drawings of a block', () => {
     it.each([
         ['map-pin', null, DrawingName.Bag, null],
         ['info', null, DrawingName.Wheat, DrawingName.Cloche],
-        [
-            'user',
-            DrawingName.Dinner,
-            DrawingName.Cloche,
-            DrawingName.Dinner,
-        ],
+        ['user', DrawingName.Dinner, DrawingName.Cloche, DrawingName.Dinner],
         ['clock', DrawingName.Grill, DrawingName.Grill, DrawingName.Clock],
         ['heart', null, null, null],
         ['', null, null, null],

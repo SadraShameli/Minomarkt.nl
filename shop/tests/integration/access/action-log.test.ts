@@ -1,8 +1,4 @@
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import { Channel, Role } from '@minomarkt/shared/values/people';
-import { ActionResult } from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import {
     actorOf,
     type LogEntry,
@@ -11,6 +7,10 @@ import {
 import { LoggedAction } from '@minomarkt/medusa/src/modules/staff/access/log-details';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { Channel, Role } from '@minomarkt/shared/values/people';
+import { ActionResult } from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 const ENTRY: LogEntry = {

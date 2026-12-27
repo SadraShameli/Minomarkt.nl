@@ -2,6 +2,7 @@ import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { hide, inOrder } from '~/modules/staff/access/layouts';
+
 import { Access, Method } from './types.ts';
 import type { Address, PartRules, StaffRule } from './types.ts';
 
@@ -62,11 +63,7 @@ export const staffOrders: PartRules = {
                     'order-prints',
                     'order-history',
                 ),
-                ...inOrder(
-                    'order-payments',
-                    'order-customer',
-                    'order-notes',
-                ),
+                ...inOrder('order-payments', 'order-customer', 'order-notes'),
             },
             zone: 'order.details',
         },

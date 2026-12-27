@@ -59,24 +59,18 @@ export function withStartAnswer(
     };
 }
 
-export function priceDependsOnChoice(
-    groups: readonly ChoiceGroup[],
-): boolean {
+export function priceDependsOnChoice(groups: readonly ChoiceGroup[]): boolean {
     return groups
         .filter(({ required }) => required)
         .some(
             (group) =>
                 new Set(
-                    availableChoices(group).map(
-                        ({ priceCents }) => priceCents,
-                    ),
+                    availableChoices(group).map(({ priceCents }) => priceCents),
                 ).size > 1,
         );
 }
 
-export function lacksRequiredAnswer(
-    groups: readonly ChoiceGroup[],
-): boolean {
+export function lacksRequiredAnswer(groups: readonly ChoiceGroup[]): boolean {
     return groups.some(
         (group) =>
             group.required &&

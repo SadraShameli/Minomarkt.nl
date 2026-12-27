@@ -2,10 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ReportKind } from '@minomarkt/shared/values/message-kinds';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    reportsOf,
-    sendOwnerFigures,
-} from '~/jobs/google-figures';
+import { reportsOf, sendOwnerFigures } from '~/jobs/google-figures';
 
 const known = vi.hoisted(() => ({
     readOwnerFiguresWithFaults: vi.fn(),

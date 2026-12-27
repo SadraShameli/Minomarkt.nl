@@ -4,10 +4,6 @@ import { readSearchData } from './search-data';
 export async function HeaderSearch() {
     const { favourites, list, prices } = await readSearchData();
     return (
-        <HeaderSearchForm
-            favourites={favourites}
-            list={list}
-            prices={prices}
-        />
+        <HeaderSearchForm favourites={favourites} list={list} prices={prices} />
     );
 }

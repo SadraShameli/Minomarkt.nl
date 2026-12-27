@@ -38,7 +38,12 @@ function stackAt(firstBottom: number): LayerBox[] {
 
 describe.each(SCREENS)('on %s', (_, shape, viewport, expected) => {
     const looksAt = (firstBottom: number) =>
-        layerLooks({ boxes: stackAt(firstBottom), full: FULL, shape, viewport });
+        layerLooks({
+            boxes: stackAt(firstBottom),
+            full: FULL,
+            shape,
+            viewport,
+        });
 
     it('shows only the first layer at the start, with its corners', () => {
         const [first, second] = looksAt(FULL);
@@ -85,8 +90,16 @@ describe('a part of a layer', () => {
         ['below the screen', { top: 901 }, false],
         ['behind the layer above', { edge: 600, top: 500 }, false],
         ['above the screen, scrolled past', { top: -50 }, true],
-        ['late, with much of the layer above', { edge: 200, isLate: true, top: 400 }, null],
-        ['late, with little of the layer above', { edge: 170, isLate: true, top: 400 }, true],
+        [
+            'late, with much of the layer above',
+            { edge: 200, isLate: true, top: 400 },
+            null,
+        ],
+        [
+            'late, with little of the layer above',
+            { edge: 170, isLate: true, top: 400 },
+            true,
+        ],
     ])('that is %s', (_, place, isRevealed) => {
         expect(isPartRevealed({ ...part, ...place })).toBe(isRevealed);
     });

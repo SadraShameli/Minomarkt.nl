@@ -12,11 +12,7 @@ import {
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import {
-    isCurrent,
-    type NavigationItem,
-    PanelLayout,
-} from './navigation';
+import { isCurrent, type NavigationItem, PanelLayout } from './navigation';
 import { PanelPictures, usePanelPictures } from './panel-pictures';
 
 export interface ShopVisit {

@@ -53,7 +53,10 @@ beforeEach(() => {
     vi.resetAllMocks();
     place.mockResolvedValue({ ...PLACED, mustStartPayment: true });
     start.mockResolvedValue({
-        result: { attemptId: 'molpay_1', payAddress: 'https://pay.example.test' },
+        result: {
+            attemptId: 'molpay_1',
+            payAddress: 'https://pay.example.test',
+        },
     });
 });
 

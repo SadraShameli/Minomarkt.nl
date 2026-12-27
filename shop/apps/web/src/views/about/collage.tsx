@@ -1,14 +1,13 @@
-import { Photo } from '~/components/photo/photo';
-import { cn } from '~/lib/utils';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
+import { Photo } from '~/components/photo/photo';
 import { unbroken } from '~/lib/unbroken';
+import { cn } from '~/lib/utils';
 
 import { PanelTitle } from '../parts/panel-title';
 import type { PageGallery } from '../parts/photo-strip';
 
-const FRAME =
-    'relative overflow-clip rounded-[28px] desktop:rounded-[44px]';
+const FRAME = 'relative overflow-clip rounded-[28px] desktop:rounded-[44px]';
 const MIDDLE =
     'col-span-full mt-[11px] h-[54vw] desktop:mt-0 desktop:h-[270px] desktop:self-start desktop:[grid-area:2/2] narrow:aspect-4/3 narrow:h-auto narrow:[grid-area:1/2]';
 const SIDE =

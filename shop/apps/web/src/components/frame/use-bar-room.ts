@@ -145,8 +145,7 @@ function pageEnds(edge: BarEdge | null): Region[] {
     const footer = document.querySelector(FOOTER);
     const top =
         edge?.footerTop() ?? footer?.getBoundingClientRect().top ?? null;
-    const ends =
-        top === null ? [] : [footerRegion(top, innerHeight)];
+    const ends = top === null ? [] : [footerRegion(top, innerHeight)];
     const held = edge?.heldHeight() ?? 0;
 
     return held > 0

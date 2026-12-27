@@ -4,8 +4,8 @@ import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import screen from '~/scripts/shop/screen';
 import { WITHOUT_WORD } from '~/scripts/shop-runner/define-command';
+import screen from '~/scripts/shop/screen';
 import { requireLowestRole } from '~/telegram/access';
 import { joinParts, readParts } from '~/telegram/commands/index';
 import { openForm } from '~/telegram/forms/base';
@@ -19,9 +19,7 @@ vi.mock('~/telegram/access', () => ({
     requireLowestRole: vi.fn(),
 }));
 vi.mock('~/telegram/commands/index', async (load) => ({
-    ...(await load<
-        typeof import('~/telegram/commands/index')
-    >()),
+    ...(await load<typeof import('~/telegram/commands/index')>()),
     readParts: vi.fn(),
 }));
 

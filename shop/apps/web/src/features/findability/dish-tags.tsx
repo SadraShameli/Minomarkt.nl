@@ -1,11 +1,7 @@
 import { toEuros } from '@minomarkt/money';
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 
-import {
-    lowestPrice,
-    OfferState,
-    stateOfDish,
-} from './structured-data/offer';
+import { lowestPrice, OfferState, stateOfDish } from './structured-data/offer';
 import { CURRENCY } from './structured-data/shop-facts';
 
 const STATE_WORDS: Readonly<Record<OfferState, string>> = {

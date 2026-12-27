@@ -10,6 +10,7 @@ import googleProvider from '@medusajs/medusa/auth-google';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { readEnvironment } from '~/environment';
+
 import { readKey, readSettings } from '../system/settings/read.ts';
 
 const RETURN_PAGE = '/account/google/';

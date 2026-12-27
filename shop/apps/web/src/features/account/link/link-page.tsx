@@ -76,10 +76,7 @@ async function DeadLink({
     readonly moment: LinkMoment;
     readonly problem: ShopProblem;
 }) {
-    const reason = accountProblemText(
-        problem,
-        moment ?? AccountMoment.Privacy,
-    );
+    const reason = accountProblemText(problem, moment ?? AccountMoment.Privacy);
     const text = reason ?? GENERAL_FAULT;
 
     if (moment === AccountMoment.SignIn) {
@@ -112,9 +109,7 @@ async function DeadLink({
                             href={way.address}
                             key={way.address}
                         >
-                            <span className="link-line-always">
-                                {way.text}
-                            </span>
+                            <span className="link-line-always">{way.text}</span>
                         </Link>
                     ))}
                 </div>

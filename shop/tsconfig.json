@@ -7,11 +7,7 @@
         "forceConsistentCasingInFileNames": true,
         "isolatedModules": true,
         "jsx": "react-jsx",
-        "lib": [
-            "DOM",
-            "DOM.Iterable",
-            "ESNext"
-        ],
+        "lib": ["DOM", "DOM.Iterable", "ESNext"],
         "module": "ESNext",
         "moduleDetection": "force",
         "moduleResolution": "Bundler",
@@ -23,65 +19,28 @@
         "noUnusedLocals": true,
         "noUnusedParameters": true,
         "paths": {
-            "@minomarkt/emails/tests/*": [
-                "./packages/emails/tests/*"
-            ],
-            "@minomarkt/infra/*": [
-                "./infra/*"
-            ],
-            "@minomarkt/medusa/*": [
-                "./apps/medusa/*"
-            ],
-            "@minomarkt/money/tests/*": [
-                "./packages/money/tests/*"
-            ],
-            "@minomarkt/observing/*": [
-                "./packages/observing/src/*"
-            ],
-            "@minomarkt/print/receipt/*": [
-                "./packages/print/src/receipt/*"
-            ],
-            "@minomarkt/print/src/*": [
-                "./packages/print/src/*"
-            ],
-            "@minomarkt/print/tests/*": [
-                "./packages/print/tests/*"
-            ],
-            "@minomarkt/render/*": [
-                "./apps/render/*"
-            ],
-            "@minomarkt/shop/package.json": [
-                "./package.json"
-            ],
-            "@minomarkt/tests/*": [
-                "./tests/*"
-            ],
-            "@minomarkt/web/*": [
-                "./apps/web/*"
-            ],
+            "@minomarkt/emails/tests/*": ["./packages/emails/tests/*"],
+            "@minomarkt/infra/*": ["./infra/*"],
+            "@minomarkt/medusa/*": ["./apps/medusa/*"],
+            "@minomarkt/money/tests/*": ["./packages/money/tests/*"],
+            "@minomarkt/observing/*": ["./packages/observing/src/*"],
+            "@minomarkt/print/receipt/*": ["./packages/print/src/receipt/*"],
+            "@minomarkt/print/src/*": ["./packages/print/src/*"],
+            "@minomarkt/print/tests/*": ["./packages/print/tests/*"],
+            "@minomarkt/render/*": ["./apps/render/*"],
+            "@minomarkt/shop/package.json": ["./package.json"],
+            "@minomarkt/tests/*": ["./tests/*"],
+            "@minomarkt/web/*": ["./apps/web/*"],
             "~/printing/*": ["./packages/print/src/printing/*"],
-            "~/*": [
-                "./apps/medusa/src/*",
-                "./apps/web/src/*"
-            ]
+            "~/*": ["./apps/medusa/src/*", "./apps/web/src/*"]
         },
         "resolveJsonModule": true,
         "skipLibCheck": true,
         "strict": true,
         "target": "ESNext",
-        "types": [
-            "bun"
-        ],
+        "types": ["bun"],
         "verbatimModuleSyntax": true
     },
-    "include": [
-        "*.ts",
-        "infra",
-        "lint",
-        "tests",
-        "apps/medusa/src/start-data"
-    ],
-    "exclude": [
-        "node_modules"
-    ]
+    "include": ["*.ts", "infra", "lint", "tests", "apps/medusa/src/start-data"],
+    "exclude": ["node_modules"]
 }

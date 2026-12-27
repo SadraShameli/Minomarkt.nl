@@ -20,10 +20,7 @@ export function googleRating(block: ContentBlock): GoogleRating | null {
         : {
               label: `${numberText(figure.number)} ${figure.text}`,
               starWidths: STARS.map((star) => {
-                  const filled = Math.min(
-                      1,
-                      Math.max(0, figure.number - star),
-                  );
+                  const filled = Math.min(1, Math.max(0, figure.number - star));
                   return Number((STAR_LEFT + STAR_WIDTH * filled).toFixed(2));
               }),
           };

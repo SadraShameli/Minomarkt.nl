@@ -15,9 +15,7 @@ vi.mock('~/components/motion/fold-content', () => ({
 const CART_DAYS = { cartDays: 3, cartDaysAccount: 10 };
 
 function foldOf(name: string): HTMLElement {
-    const fold = document.querySelector<HTMLElement>(
-        `[data-fold="${name}"]`,
-    );
+    const fold = document.querySelector<HTMLElement>(`[data-fold="${name}"]`);
     if (!fold) {
         throw new Error(`No fold for ${name}`);
     }

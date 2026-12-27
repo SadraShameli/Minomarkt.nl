@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Stations } from '~/admin/routes/bonnen/stations';
 import type { PrintBoard } from '~/workflows/printing/read/board-shape';
+
 import { inventBoard } from './invent-job.ts';
 
 const { staff } = vi.hoisted(() => ({
@@ -12,12 +13,9 @@ const { staff } = vi.hoisted(() => ({
 vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => staff,
 }));
-vi.mock(
-    '~/admin/components/access/use-confirmed-action',
-    () => ({
-        useConfirmedAction: () => ({ isRunning: false, run: vi.fn() }),
-    }),
-);
+vi.mock('~/admin/components/access/use-confirmed-action', () => ({
+    useConfirmedAction: () => ({ isRunning: false, run: vi.fn() }),
+}));
 
 const SEEN = new Date('2027-01-09T14:29:50.000Z');
 

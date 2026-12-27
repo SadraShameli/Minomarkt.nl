@@ -23,12 +23,10 @@ import {
     type SaleNow,
     type WantedLine,
 } from '~/workflows/cart/check-line';
-import {
-    type CartRow,
-    NEW_NOTES,
-} from '~/workflows/cart/read-cart';
+import { type CartRow, NEW_NOTES } from '~/workflows/cart/read-cart';
 import { rememberRemoved } from '~/workflows/cart/remove-line';
 import { notesAfterRestoring } from '~/workflows/cart/restore-line';
+
 import { cartWith, rowOf } from './shop-cart.ts';
 
 const NOW = new Date('2027-01-09T12:00:00.000Z');
@@ -308,9 +306,9 @@ describe('the stock', () => {
 
 describe('the whole cart', () => {
     it('keeps to the limits when something is added', () => {
-        expect(
-            check([want('soup')], {}, [rowOf('soup', 20)]),
-        ).toMatchObject({ problem: { code: 'too_many_of_dish' } });
+        expect(check([want('soup')], {}, [rowOf('soup', 20)])).toMatchObject({
+            problem: { code: 'too_many_of_dish' },
+        });
     });
 
     it('may get other choices above a limit that was lowered', () => {
@@ -319,7 +317,10 @@ describe('the whole cart', () => {
                 [want('grill', 5, ['garlic'])],
                 {
                     leavingIds: ['line_grill'],
-                    limits: OrderingSettings.parse({ maxItems: 3, maxPerDish: 3 }),
+                    limits: OrderingSettings.parse({
+                        maxItems: 3,
+                        maxPerDish: 3,
+                    }),
                 },
                 [rowOf('grill', 5)],
             ),

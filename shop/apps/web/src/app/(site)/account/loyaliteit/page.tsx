@@ -1,5 +1,5 @@
-import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { PointsQuestion } from '@minomarkt/shared/shapes/account';
+import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
 import type { Metadata } from 'next';
 

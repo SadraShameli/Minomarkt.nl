@@ -101,7 +101,11 @@ const adaptToFold: AdaptConverters = (converters) => ({
     paragraph: adaptWith(converters.paragraph, isFirstLevel, markPart),
 });
 
-function Folds({ questions }: { readonly questions: readonly ShownQuestion[] }) {
+function Folds({
+    questions,
+}: {
+    readonly questions: readonly ShownQuestion[];
+}) {
     return (
         <FoldCards className="mt-3.5 desktop:mt-4.5" data-not-typeset="">
             {questions.map(({ answer, id, question }) => (

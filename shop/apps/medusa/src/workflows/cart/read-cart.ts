@@ -9,10 +9,7 @@ import { choicePriceCents } from '@minomarkt/shared/choices/check-choices';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { CartNotes } from '@minomarkt/shared/shapes/cart';
 import { PackageLine } from '@minomarkt/shared/shapes/catalogue';
-import {
-    type LineChoice,
-    LineChoices,
-} from '@minomarkt/shared/shapes/choices';
+import { type LineChoice, LineChoices } from '@minomarkt/shared/shapes/choices';
 import { z } from 'zod';
 
 import { takeTurns, type Turn } from '~/lib/do-each';
@@ -21,6 +18,7 @@ import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
+
 import { type PackagesNow, readPackagesNow } from './package-on-menu.ts';
 
 const HUNDREDTHS = 100;

@@ -3,10 +3,7 @@ import { CategoryKind } from '@minomarkt/shared/values/catalogue';
 import { describe, expect, it } from 'vitest';
 
 import { DrawingName } from '~/components/drawings';
-import {
-    drawingOfDish,
-    mostDrawn,
-} from '~/features/search/page/dish-drawing';
+import { drawingOfDish, mostDrawn } from '~/features/search/page/dish-drawing';
 
 function categoryOf(
     kind: CategoryKind | null,

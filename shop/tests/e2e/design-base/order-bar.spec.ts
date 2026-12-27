@@ -75,9 +75,7 @@ for (const address of SELLING_PAGES) {
     test(`is right along the first page of ${address}`, async ({ page }) => {
         await page.goto(address);
         const first = page
-            .locator(
-                'main a[href^="/product/"], main a[href^="/pakketten/"]',
-            )
+            .locator('main a[href^="/product/"], main a[href^="/pakketten/"]')
             .first();
         await page.goto((await first.getAttribute('href')) ?? address);
         await walkAlong(page);
@@ -136,9 +134,7 @@ test('stays away on a lying phone', async ({ page }) => {
     await expect(shownBar(page)).toHaveCount(0);
 });
 
-test('shows after 3 seconds when the scripts do not come', async ({
-    page,
-}) => {
+test('shows after 3 seconds when the scripts do not come', async ({ page }) => {
     await page.route(/\.js(\?|$)/, (route) => route.abort());
     await page.goto('/contact/', { waitUntil: 'commit' });
     await expect(page.locator('[data-messages-above]')).toBeVisible({

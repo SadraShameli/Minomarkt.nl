@@ -24,10 +24,7 @@ export interface FileFrame {
     readonly warning: string | null;
 }
 
-type Block<Kind extends ReportBlockKind> = Extract<
-    ReportBlock,
-    { kind: Kind }
->;
+type Block<Kind extends ReportBlockKind> = Extract<ReportBlock, { kind: Kind }>;
 
 function Cell({ value }: { readonly value: ReportCell }) {
     return (

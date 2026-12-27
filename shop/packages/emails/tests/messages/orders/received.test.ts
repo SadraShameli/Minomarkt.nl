@@ -1,10 +1,8 @@
-import { describe, expect, it } from 'vitest';
-
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { OrderState } from '@minomarkt/shared/values/order';
-
 import { MESSAGES } from '@minomarkt/emails/registry';
 import { sampleValues, writtenMail } from '@minomarkt/emails/tests/written';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { OrderState } from '@minomarkt/shared/values/order';
+import { describe, expect, it } from 'vitest';
 
 const ROWS = [
     [

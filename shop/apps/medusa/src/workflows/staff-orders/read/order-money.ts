@@ -168,9 +168,7 @@ export function moneyForStaff(
         payState: payStateOf(rows),
         toCollectCents: Math.max(
             0,
-            TO_BE_PICKED_UP.includes(state)
-                ? money.openCents
-                : owedAfterAll,
+            TO_BE_PICKED_UP.includes(state) ? money.openCents : owedAfterAll,
         ),
     };
 }

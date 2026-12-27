@@ -14,6 +14,7 @@ import type { PickupService } from '~/modules/pickup/service';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { readOrdersToClaim } from './claim-orders.ts';
 import { isConfirmed } from './email-address.ts';
 import { GOOGLE_PROVIDER } from './move-identities.ts';
@@ -61,7 +62,9 @@ async function findNextOrder(
         .listPickupBookings(
             {
                 order_id: coming.map(({ orderId }) => orderId),
-                starts_at: { $gte: addMinutes(new Date(), -MINUTES_OF_PATIENCE) },
+                starts_at: {
+                    $gte: addMinutes(new Date(), -MINUTES_OF_PATIENCE),
+                },
                 state: BookingState.Active,
             },
             { order: { starts_at: 'ASC' }, take: 1 },

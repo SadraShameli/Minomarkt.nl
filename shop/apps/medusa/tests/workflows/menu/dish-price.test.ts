@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { PriceRow } from '~/workflows/catalogue/write-price-change';
-import {
-    offerNow,
-    wasPriceCents,
-} from '~/workflows/menu/dish-price';
+import { offerNow, wasPriceCents } from '~/workflows/menu/dish-price';
 
 const NOW = new Date('2027-03-01T12:00:00.000Z');
 
@@ -80,9 +77,7 @@ describe('the offer of now', () => {
     const rows = [makeRow(90, 1000), makeRow(5, 1000, 800, -5)];
 
     it('has price, "was" price and end', () => {
-        const offers = [
-            { from: daysAgo(5), offerCents: 800, to: daysAgo(-5) },
-        ];
+        const offers = [{ from: daysAgo(5), offerCents: 800, to: daysAgo(-5) }];
         expect(offerNow({ offers, priceCents: 1000 }, rows, NOW)).toEqual({
             endsAt: daysAgo(-5).toISOString(),
             priceCents: 800,

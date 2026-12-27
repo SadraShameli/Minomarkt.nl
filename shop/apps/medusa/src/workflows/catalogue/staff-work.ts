@@ -10,11 +10,8 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem } from '~/lib/problem';
-import {
-    actorOf,
-    writeLog,
-    writeRefused,
-} from '~/modules/staff/access/log';
+import { actorOf, writeLog, writeRefused } from '~/modules/staff/access/log';
+
 import type { GonePart } from './gone-parts.ts';
 
 export const CatalogueWork = {
@@ -36,8 +33,7 @@ export const CatalogueWork = {
     SetOffer: 'set-offer',
 } as const;
 
-export type CatalogueWork =
-    (typeof CatalogueWork)[keyof typeof CatalogueWork];
+export type CatalogueWork = (typeof CatalogueWork)[keyof typeof CatalogueWork];
 
 type CatalogueAction =
     | typeof StaffAction.AvailabilitySet

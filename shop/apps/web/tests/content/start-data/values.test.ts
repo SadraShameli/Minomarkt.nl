@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { button } from '~/content/fields/button';
 import { photo } from '~/content/fields/photo';
-import { shopItems, ShopItemKind } from '~/content/fields/shop-items';
+import { ShopItemKind, shopItems } from '~/content/fields/shop-items';
 import type { Finder } from '~/content/start-data/finder';
 import { fill } from '~/content/start-data/values';
 
@@ -12,8 +12,7 @@ vi.mock('~/content/start-data/tools', () => ({
 }));
 
 const finder: Finder = {
-    record: (collection, key) =>
-        Promise.resolve(`${collection}/${key}`.length),
+    record: (collection, key) => Promise.resolve(`${collection}/${key}`.length),
     shopItem: (kind, key) => `${kind}:${key}`,
 };
 

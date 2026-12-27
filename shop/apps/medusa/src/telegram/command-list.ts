@@ -129,7 +129,8 @@ export const COMMANDS = [
         usage: '/avond',
     },
     {
-        description: 'Bekijk omzet en bestelcijfers over de beschikbare periodes.',
+        description:
+            'Bekijk omzet en bestelcijfers over de beschikbare periodes.',
         group: CommandGroup.Reports,
         name: 'cijfers',
         oldNames: ['stats'],
@@ -198,7 +199,8 @@ export const COMMANDS = [
         usage: '/punten klant [punten] [reden]',
     },
     {
-        description: 'Bekijk recente kortingscodes of maak een nieuwe code aan.',
+        description:
+            'Bekijk recente kortingscodes of maak een nieuwe code aan.',
         group: CommandGroup.Management,
         name: 'coupon',
         role: Role.Owner,

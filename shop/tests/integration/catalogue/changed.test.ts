@@ -5,12 +5,12 @@ import {
     deleteProductsWorkflow,
     updateProductsWorkflow,
 } from '@medusajs/medusa/core-flows';
-import { SHOP_EVENT_CONTENT, ShopEvent } from '@minomarkt/shared/events';
-import { afterAll, beforeAll, expect, it, vi } from 'vitest';
-
 import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
 import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
 import listener from '@minomarkt/medusa/src/subscribers/catalogue/changed';
+import { SHOP_EVENT_CONTENT, ShopEvent } from '@minomarkt/shared/events';
+import { afterAll, beforeAll, expect, it, vi } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import {
     choicesOf,
@@ -44,7 +44,9 @@ async function hear(name: string, id: string) {
 }
 
 function changed(categoryIds: readonly string[] = []) {
-    return [{ categoryIds, dishIds: [dish.productId], packageIds: [packageId] }];
+    return [
+        { categoryIds, dishIds: [dish.productId], packageIds: [packageId] },
+    ];
 }
 
 beforeAll(async () => {

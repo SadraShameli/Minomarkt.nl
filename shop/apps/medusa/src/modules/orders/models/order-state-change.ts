@@ -14,7 +14,4 @@ export const OrderStateChange = model
         cause: model.enum(CancelCause).nullable(),
         reason: model.text().nullable(),
     })
-    .indexes([
-        { on: ['order_id', 'changed_at'] },
-        { on: ['changed_at'] },
-    ]);
+    .indexes([{ on: ['order_id', 'changed_at'] }, { on: ['changed_at'] }]);

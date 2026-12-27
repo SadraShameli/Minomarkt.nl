@@ -19,9 +19,7 @@ async function faultOf(answer: Response): Promise<AskFault> {
     if (answer.status === TOO_MANY) {
         return { reason: FaultReason.Limit };
     }
-    const told = PhotoFault.safeParse(
-        await answer.json().catch(() => null),
-    );
+    const told = PhotoFault.safeParse(await answer.json().catch(() => null));
 
     return told.success
         ? { photo: told.data.photo, reason: FaultReason.Photo }

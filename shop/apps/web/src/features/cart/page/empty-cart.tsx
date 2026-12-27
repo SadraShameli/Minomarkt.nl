@@ -39,9 +39,7 @@ export function EmptyCart({ orderUrl }: { readonly orderUrl: string }) {
                     effect={EntranceEffect.Rise}
                     render={<EmptyContent />}
                 >
-                    <ButtonLink href={orderUrl}>
-                        Eten bestellen
-                    </ButtonLink>
+                    <ButtonLink href={orderUrl}>Eten bestellen</ButtonLink>
                 </Enter>
             </div>
             <Enter

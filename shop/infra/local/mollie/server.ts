@@ -1,28 +1,24 @@
-import type { BunRequest } from 'bun';
 import { join } from 'node:path';
+
+import type { BunRequest } from 'bun';
 import { z } from 'zod';
 
 import { readAuthority } from '../certificate.ts';
 import { keptFolder } from '../kept.ts';
 import { goTo } from '../page.ts';
+import { PageAction, showOverview, showPayment, showProblem } from './page.ts';
 import {
-    PageAction,
-    showOverview,
-    showPayment,
-    showProblem,
-} from './page.ts';
-import {
+    type Chargeback,
+    type Message,
     MollieStore,
+    type Payment,
     PaymentChoice,
     PaymentMethod,
     PaymentStatus,
-    Refusal,
+    type Refund,
     RefundAnswer,
     RefundStatus,
-    type Chargeback,
-    type Message,
-    type Payment,
-    type Refund,
+    Refusal,
 } from './store.ts';
 
 const MESSAGE_TIME = 15_000;
@@ -457,9 +453,7 @@ export function startMollie(settings: Settings): PretendMollie {
             const shown = rows.slice(start, start + limit);
             const pageLink = (row: Row | undefined) =>
                 row
-                    ? link(
-                          `${origin}${pathname}?from=${row.id}&limit=${limit}`,
-                      )
+                    ? link(`${origin}${pathname}?from=${row.id}&limit=${limit}`)
                     : null;
             return {
                 status: 200,

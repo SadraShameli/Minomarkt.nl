@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
-
-import { Amounts, LineAmounts, RateAmounts } from '@minomarkt/shared/shapes/amounts';
+import {
+    Amounts,
+    LineAmounts,
+    RateAmounts,
+} from '@minomarkt/shared/shapes/amounts';
 import { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import { CouponConditions } from '@minomarkt/shared/shapes/coupon';
 import {
@@ -18,6 +20,7 @@ import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { receiptDataSchema } from '@minomarkt/shared/shapes/receipt';
 import { SendRefundInput } from '@minomarkt/shared/shapes/refund';
 import { RequestForms, RequestInput } from '@minomarkt/shared/shapes/requests';
+import { describe, expect, it } from 'vitest';
 
 const noConditions = {
     minimumCents: null,

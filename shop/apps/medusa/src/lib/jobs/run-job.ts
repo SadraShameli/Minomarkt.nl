@@ -12,6 +12,7 @@ import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { readSettings } from '~/modules/system/settings/read';
 import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
+
 import { describeError } from '../describe-error.ts';
 import { loadFolder } from '../load-folder.ts';
 import { readProblem } from '../problem.ts';
@@ -53,8 +54,7 @@ export type JobAnswer =
     | { readonly outcome: typeof JobOutcome.Failed; readonly error: string }
     | {
           readonly outcome:
-              | typeof JobOutcome.AlreadyRan
-              | typeof JobOutcome.Unknown;
+              typeof JobOutcome.AlreadyRan | typeof JobOutcome.Unknown;
       };
 
 export type Job = {
@@ -171,11 +171,7 @@ async function runTurn(
     try {
         result = (await measureJob(job, () => work(scope))) ?? null;
     } catch (fault) {
-        const error = await noteFailure(
-            scope,
-            { id, job, times, turn },
-            fault,
-        );
+        const error = await noteFailure(scope, { id, job, times, turn }, fault);
         return { outcome: JobOutcome.Failed, error };
     }
     await system.updateJobRuns({

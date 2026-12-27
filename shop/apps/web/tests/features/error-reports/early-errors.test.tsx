@@ -1,9 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import {
-    reportErrors,
-    tellMove,
-} from '~/features/error-reports/early-errors';
+import { reportErrors, tellMove } from '~/features/error-reports/early-errors';
 import { REPORT_SETTINGS_MARK } from '~/features/error-reports/mark';
 
 const { move, startInBrowser } = vi.hoisted(() => ({

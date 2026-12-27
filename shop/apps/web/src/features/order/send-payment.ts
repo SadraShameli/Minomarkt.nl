@@ -54,8 +54,7 @@ export async function sendPayment(
             return {
                 after: AfterPaying.Stay,
                 mayHavePaid: false,
-                text:
-                    checkoutProblemTexts(problem)?.[0]?.text ?? GENERAL_FAULT,
+                text: checkoutProblemTexts(problem)?.[0]?.text ?? GENERAL_FAULT,
             };
         case ProblemCode.TooManyAttempts:
             return {

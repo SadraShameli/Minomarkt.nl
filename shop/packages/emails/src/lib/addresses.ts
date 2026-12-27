@@ -1,6 +1,5 @@
-import * as z from 'zod';
-
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import * as z from 'zod';
 
 import type { ShopDetails } from '../define.ts';
 
@@ -46,6 +45,7 @@ export function inDashboard(
     shop: ShopDetails,
     part?: Id,
 ): string {
-    const address = part === undefined ? page : `${page}/${encodeURIComponent(part)}`;
+    const address =
+        part === undefined ? page : `${page}/${encodeURIComponent(part)}`;
     return onDashboard(address, shop);
 }

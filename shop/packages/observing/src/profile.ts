@@ -258,7 +258,10 @@ export function readHottestPath(profile: Profile): readonly PathStep[] {
         const [hottest] = current.children
             .flatMap((id) => byId.get(id) ?? [])
             .toSorted((one, two) => totalOf(two) - totalOf(one));
-        if (hottest === undefined || totalOf(hottest) / whole < SMALLEST_SHARE) {
+        if (
+            hottest === undefined ||
+            totalOf(hottest) / whole < SMALLEST_SHARE
+        ) {
             break;
         }
         steps.push({

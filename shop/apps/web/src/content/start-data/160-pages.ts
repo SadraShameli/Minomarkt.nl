@@ -1,14 +1,3 @@
-import { Role } from '@minomarkt/shared/values/people';
-import type { Payload, TypedUser } from 'payload';
-
-import { findRefusal } from '~/content/fields/address';
-import { LinkKind } from '~/content/fields/link';
-import { NO_REFRESH } from '~/content/hooks/refresh';
-import { blocks, globals } from '~/content/lists/made';
-import { MadeBy, RedirectPeriod, RedirectTarget } from '~/content/redirect-values';
-import { STAFF_STRATEGY } from '~/content/sign-in/strategy';
-import { placeLegalTexts } from '~/content/tools/legal-texts';
-
 import {
     type Page,
     type PageBlock,
@@ -18,17 +7,27 @@ import {
     siteTexts,
     unknownAddresses,
 } from '@minomarkt/infra/start-data/data/pages';
+import { Role } from '@minomarkt/shared/values/people';
+import type { Payload, TypedUser } from 'payload';
+
+import { findRefusal } from '~/content/fields/address';
+import { LinkKind } from '~/content/fields/link';
+import { NO_REFRESH } from '~/content/hooks/refresh';
+import { blocks, globals } from '~/content/lists/made';
+import {
+    MadeBy,
+    RedirectPeriod,
+    RedirectTarget,
+} from '~/content/redirect-values';
+import { STAFF_STRATEGY } from '~/content/sign-in/strategy';
+import { placeLegalTexts } from '~/content/tools/legal-texts';
+
 import {
     namesOfBlock,
     namesOfFooter,
     namesOfPackagesPage,
 } from './block-names';
-import {
-    type Finder,
-    makeFinder,
-    orSkip,
-    pageAddressOf,
-} from './finder';
+import { type Finder, makeFinder, orSkip, pageAddressOf } from './finder';
 import {
     dateOf,
     ensure,
@@ -53,11 +52,7 @@ const GLOBALS = {
     site: siteTexts.site,
 } as const;
 
-async function blockValues(
-    shown: PageBlock,
-    title: string,
-    finder: Finder,
-) {
+async function blockValues(shown: PageBlock, title: string, finder: Finder) {
     const slug = shown.block;
     const what = `blok ${slug} op ${title}`;
     const block = blocks.find((one) => one.slug === slug);
@@ -65,7 +60,9 @@ async function blockValues(
         tellSkipped(`${what}, want dat blok is er nog niet`);
         return null;
     }
-    const filled = await orSkip(what, () => fill(block.fields, namesOfBlock(shown), finder));
+    const filled = await orSkip(what, () =>
+        fill(block.fields, namesOfBlock(shown), finder),
+    );
     if (filled !== null && filled.left.length > 0) {
         tellSkipped(`${filled.left.join(', ')} van ${what}, zonder veld`);
     }

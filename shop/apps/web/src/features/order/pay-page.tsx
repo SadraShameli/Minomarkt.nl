@@ -20,9 +20,7 @@ export async function PayPage({
 }) {
     const pages = await readShopPages();
     if (order === null) {
-        return (
-            <OrderHidden address="" pages={pages} reason={Unseen.Hidden} />
-        );
+        return <OrderHidden address="" pages={pages} reason={Unseen.Hidden} />;
     }
     const [view, settings] = await Promise.all([
         readReturned(order),

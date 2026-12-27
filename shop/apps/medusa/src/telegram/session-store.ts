@@ -59,10 +59,7 @@ function serviceOf(scope: MedusaContainer): TelegramService {
     return scope.resolve<TelegramService>(TELEGRAM_MODULE);
 }
 
-async function read(
-    scope: MedusaContainer,
-    key: string,
-): Promise<unknown> {
+async function read(scope: MedusaContainer, key: string): Promise<unknown> {
     const [row] = await serviceOf(scope).listTelegramSessions(
         { expires_at: { $gt: new Date() }, key },
         { select: ['id', 'content'], take: 1 },

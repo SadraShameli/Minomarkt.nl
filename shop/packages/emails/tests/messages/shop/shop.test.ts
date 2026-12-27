@@ -1,19 +1,17 @@
-import { describe, expect, it } from 'vitest';
-
+import { MessageGroup } from '@minomarkt/emails/define';
+import { ALERT_MAILS } from '@minomarkt/emails/lib/alerts';
+import { messages } from '@minomarkt/emails/messages/index';
+import { MESSAGES } from '@minomarkt/emails/registry';
+import { renderMail } from '@minomarkt/emails/render';
+import { samples } from '@minomarkt/emails/samples/index';
+import { shop } from '@minomarkt/emails/tests/shop';
+import { sampleValues, writtenMail } from '@minomarkt/emails/tests/written';
 import {
     AlertKind,
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
-
-import { MessageGroup } from '@minomarkt/emails/define';
-import { ALERT_MAILS } from '@minomarkt/emails/lib/alerts';
-import { messages } from '@minomarkt/emails/messages/index';
-import { MESSAGES } from '@minomarkt/emails/registry';
-import { samples } from '@minomarkt/emails/samples/index';
-import { renderMail } from '@minomarkt/emails/render';
-import { shop } from '@minomarkt/emails/tests/shop';
-import { sampleValues, writtenMail } from '@minomarkt/emails/tests/written';
+import { describe, expect, it } from 'vitest';
 
 const OFF: ReadonlySet<string> = new Set([
     MessageKind.ShopFormNewsletter,
@@ -89,7 +87,10 @@ describe('mails to the shop', () => {
         [MessageKind.ShopRefundFailed, 'betaal het bedrag zo nodig zelf terug'],
         [MessageKind.ShopStockOut, 'uit op Thuisbezorgd'],
         [MessageKind.ShopStockBelow, 'Bel de klant als het niet meer lukt'],
-        [MessageKind.ShopPointsShort, 'nodig 120 punten, beschikbaar 80 punten'],
+        [
+            MessageKind.ShopPointsShort,
+            'nodig 120 punten, beschikbaar 80 punten',
+        ],
         [MessageKind.ShopOptOutFailed, 'Haal het adres daar zelf van de lijst'],
         [MessageKind.ShopPaymentWayOn, 'Heb jij dit niet gedaan?'],
         [MessageKind.ShopSmsFailed, 'Bel de klant'],

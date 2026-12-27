@@ -131,14 +131,12 @@ test('6.2 a street that the browser filled in gives its number away', async ({
             )?.set?.call(input, 'Verzonnenlaan 12a');
             input.dispatchEvent(new Event('input', { bubbles: true }));
         });
-        await expect(field(page, 'Straat')).toHaveValue(
-            'Verzonnenlaan',
-            { timeout: SHORT_WAIT_MS },
-        );
-        await expect(field(page, 'Nummer en toevoeging')).toHaveValue(
-            '12a',
-            { timeout: SHORT_WAIT_MS },
-        );
+        await expect(field(page, 'Straat')).toHaveValue('Verzonnenlaan', {
+            timeout: SHORT_WAIT_MS,
+        });
+        await expect(field(page, 'Nummer en toevoeging')).toHaveValue('12a', {
+            timeout: SHORT_WAIT_MS,
+        });
     }).toPass();
 });
 

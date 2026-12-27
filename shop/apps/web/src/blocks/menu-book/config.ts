@@ -1,11 +1,7 @@
 import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
-import {
-    shopItem,
-    ShopItemKind,
-    shopItems,
-} from '~/content/fields/shop-items';
+import { shopItem, ShopItemKind, shopItems } from '~/content/fields/shop-items';
 import { forPages } from '~/content/page-fields';
 
 import { SelectionMode } from './menu-settings';
@@ -55,8 +51,7 @@ export const menuBook: Block = {
                     name: 'columnGroup',
                 }),
                 shopItems({
-                    description:
-                        'Staan bij de categorie, bijvoorbeeld sauzen.',
+                    description: 'Staan bij de categorie, bijvoorbeeld sauzen.',
                     kind: ShopItemKind.ChoiceGroup,
                     label: 'Extra keuzes',
                     name: 'extraGroups',

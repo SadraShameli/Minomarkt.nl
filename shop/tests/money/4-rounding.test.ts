@@ -1,14 +1,3 @@
-import type { AmountColumns } from '@minomarkt/shared/shapes/amounts';
-import { RefundWhat } from '@minomarkt/shared/shapes/refund';
-import {
-    AmountPart,
-    AmountRowKind,
-    OrderState,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
 import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
@@ -20,6 +9,17 @@ import {
 import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
 import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
+import type { AmountColumns } from '@minomarkt/shared/shapes/amounts';
+import { RefundWhat } from '@minomarkt/shared/shapes/refund';
+import {
+    AmountPart,
+    AmountRowKind,
+    OrderState,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import {
     cartOf,
     EXAMPLE_CARTS,
@@ -192,7 +192,9 @@ async function changeExample(orderId: string, { items, order }: ExampleChange) {
         })),
         newDishes: await Promise.all(
             now
-                .filter(({ dish }) => !before.some((line) => line.dish === dish))
+                .filter(
+                    ({ dish }) => !before.some((line) => line.dish === dish),
+                )
                 .map((line) => examples.dishOrder(cart, line)),
         ),
     });
@@ -253,9 +255,9 @@ describe('money check 4: rounding and VAT of a real order', () => {
             expect(preview.pointsGivenBack).toBe(
                 refund.expected.pointsGivenBack,
             );
-            expect(
-                await rowsOf(orderId, AmountRowKind.Refund, known),
-            ).toEqual(refund.expected.rows);
+            expect(await rowsOf(orderId, AmountRowKind.Refund, known)).toEqual(
+                refund.expected.rows,
+            );
             await shop.checkMoney(orderId);
         },
         LONG_TEST,

@@ -1,14 +1,12 @@
-import * as z from 'zod';
-
-import {
-    MessageChannel,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
-
 import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
 import { Greeting, Paragraph } from '@minomarkt/emails/layout/blocks';
 import { Mail } from '@minomarkt/emails/layout/layout';
 import { always } from '@minomarkt/emails/lib/useful';
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
+import * as z from 'zod';
 
 export const formReceipt = defineMessage({
     kind: MessageKind.FormReceipt,

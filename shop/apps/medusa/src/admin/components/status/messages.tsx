@@ -6,12 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import { momentText } from '~/admin/lib/moment-text';
+
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
-import {
-    type Messages,
-    type ShopMessage,
-    STATUS_KEY,
-} from './read-status.ts';
+import { type Messages, type ShopMessage, STATUS_KEY } from './read-status.ts';
 
 const ORDER = 'order';
 const SHOWN_STATES: readonly MessageState[] = [

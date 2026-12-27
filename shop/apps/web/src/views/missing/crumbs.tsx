@@ -43,18 +43,12 @@ function fall(crumb: Element, from: Point, size: number): Animation {
                 easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)',
                 offset: 0.3,
                 opacity: 1,
-                translate: at(
-                    x + drift * 0.45,
-                    y - between(0.02, 0.1) * size,
-                ),
+                translate: at(x + drift * 0.45, y - between(0.02, 0.1) * size),
             },
             {
                 opacity: 0,
                 rotate: `${between(-TURN, TURN)}deg`,
-                translate: at(
-                    x + drift,
-                    y + between(FALL * 0.6, FALL) * size,
-                ),
+                translate: at(x + drift, y + between(FALL * 0.6, FALL) * size),
             },
         ],
         { duration: between(LONGEST_FALL_MS * 0.75, LONGEST_FALL_MS) },

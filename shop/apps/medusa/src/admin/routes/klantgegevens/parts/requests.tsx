@@ -6,12 +6,12 @@ import { useTranslation } from 'react-i18next';
 
 import { Block, Fault, Line } from '~/admin/components/customers/block';
 import { Pages } from '~/admin/components/customers/pages';
+import { OldContent } from '~/admin/components/old-content';
 import {
     PRIVACY_KEY,
     type PrivacyRequestForStaff,
     readPrivacyRequests,
 } from '~/admin/lib/customers/data-api';
-import { OldContent } from '~/admin/components/old-content';
 import { LIVE_QUERY } from '~/admin/lib/fresh';
 import { momentText } from '~/admin/lib/moment-text';
 

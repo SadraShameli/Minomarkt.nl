@@ -1,10 +1,9 @@
 import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { CartNotices } from '~/features/cart/page/cart-notices';
-
-import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 
 vi.mock('~/features/menu', () =>
     vi.importActual('~/features/menu/availability-badge'),

@@ -12,6 +12,7 @@ import type { DishService } from '~/modules/dish/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { readMessages } from '~/workflows/account/save-messages';
+
 import { readAddresses, savedStateOfAddress } from '../correct-address.ts';
 import type { CustomerAddressInput } from '../correction-input.ts';
 
@@ -21,8 +22,10 @@ export interface MessageChoice {
     readonly since: Moment | null;
 }
 
-export interface BookedAddress
-    extends Omit<CustomerAddressInput, 'is_default_shipping'> {
+export interface BookedAddress extends Omit<
+    CustomerAddressInput,
+    'is_default_shipping'
+> {
     readonly id: string;
     readonly isDefault: boolean;
     readonly savedState: string;
@@ -79,10 +82,12 @@ async function readSavedDishes(
     if (saved.length === 0) {
         return [];
     }
-    const products = await scope.resolve(Modules.PRODUCT).listProducts(
-        { id: saved.map((row) => row.dish_id) },
-        { select: ['id', 'title'], take: saved.length },
-    );
+    const products = await scope
+        .resolve(Modules.PRODUCT)
+        .listProducts(
+            { id: saved.map((row) => row.dish_id) },
+            { select: ['id', 'title'], take: saved.length },
+        );
     const names = new Map(products.map(({ id, title }) => [id, title]));
     return saved.flatMap(({ dish_id: id }) => {
         const name = names.get(id);
@@ -134,12 +139,15 @@ export async function readAccountDetails(
     const people = scope.resolve<PeopleService>(PEOPLE_MODULE);
     const [[profile], addresses, choices, refusedAt, savedDishes] =
         await Promise.all([
-        people.listCustomerProfiles({ customer_id: customerId }, { take: 1 }),
-        readAddressBook(scope, customerId),
-        readMessages(scope, customerId),
-        readRefusedAt(people, contact),
-        readSavedDishes(scope, people, customerId),
-    ]);
+            people.listCustomerProfiles(
+                { customer_id: customerId },
+                { take: 1 },
+            ),
+            readAddressBook(scope, customerId),
+            readMessages(scope, customerId),
+            readRefusedAt(people, contact),
+            readSavedDishes(scope, people, customerId),
+        ]);
     const choiceOf = (
         isOn: boolean,
         kind: RefusalKind,

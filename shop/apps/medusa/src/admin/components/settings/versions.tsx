@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { momentText } from '~/admin/lib/moment-text';
+
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import {
     addressOf,
@@ -136,9 +137,7 @@ function VersionList({ current, group, onRestored }: VersionsProps) {
         <ul className="flex flex-col gap-y-6">
             {data.map((version) => (
                 <li className="flex flex-col gap-y-2" key={version.id}>
-                    <Heading level="h3">
-                        {momentText(version.time)}
-                    </Heading>
+                    <Heading level="h3">{momentText(version.time)}</Heading>
                     <Text size="small">
                         {version.person?.name ?? t('versions.shop')}
                     </Text>

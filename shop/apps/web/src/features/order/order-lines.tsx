@@ -162,7 +162,9 @@ function PackageRows({ ordered }: { readonly ordered: OrderedCopies }) {
         <>
             <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-space-12 pt-4 pb-2 desktop:items-center desktop:gap-x-7 desktop:pt-6 desktop:pb-2.5">
                 <div>
-                    <h3 className={cn(TITLE, 'text-[19px] desktop:text-[28px]')}>
+                    <h3
+                        className={cn(TITLE, 'text-[19px] desktop:text-[28px]')}
+                    >
                         {copies}× {name}
                     </h3>
                     <p className={UNIT}>

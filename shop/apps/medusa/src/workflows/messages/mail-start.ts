@@ -7,6 +7,7 @@ import { subMinutes } from 'date-fns';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { isMessageOn } from './message-switches.ts';
 
 const MOVED_WITHIN_MINUTES = 1;

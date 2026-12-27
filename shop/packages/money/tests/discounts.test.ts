@@ -8,11 +8,7 @@ import {
     type PricedLine,
 } from '../src/discounts.ts';
 
-const line = (
-    lineId: string,
-    pieceCents: number,
-    pieces = 1,
-): PricedLine => ({
+const line = (lineId: string, pieceCents: number, pieces = 1): PricedLine => ({
     lineId,
     pieceCents,
     pieces,

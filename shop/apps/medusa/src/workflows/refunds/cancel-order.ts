@@ -16,14 +16,11 @@ import { ActorKind } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem, throwProblem } from '~/lib/problem';
-import {
-    readLastChange,
-    readRecord,
-    StepKind,
-} from '~/modules/orders/history';
+import { readLastChange, readRecord, StepKind } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { writeRefused } from '~/modules/staff/access/log';
+
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { askMollie } from '../payments/settle-payment.ts';
 import {
@@ -34,11 +31,7 @@ import {
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { finishCancel } from './finish-cancel.ts';
 import { freeCancelled } from './free-cancelled.ts';
-import {
-    RefundAnswer,
-    sendRefund,
-    type SentRefund,
-} from './send-refund.ts';
+import { RefundAnswer, sendRefund, type SentRefund } from './send-refund.ts';
 
 type RefundReason = Pick<
     Parameters<typeof sendRefund>[1],

@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    checkLimits,
-    type LimitedLine,
-} from '~/workflows/cart/check-limits';
+import { checkLimits, type LimitedLine } from '~/workflows/cart/check-limits';
 
 const LIMITS = { maxItems: 100, maxPerDish: 20, maxWeightKg: 50 };
 

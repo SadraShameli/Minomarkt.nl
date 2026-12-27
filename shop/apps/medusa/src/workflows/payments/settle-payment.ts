@@ -34,6 +34,7 @@ import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { PointsCause } from '~/modules/points/service';
+
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
@@ -65,8 +66,8 @@ import {
     PaymentDecision,
 } from './decide-payment.ts';
 import {
-    attemptOnSession,
     type AttemptOnSession,
+    attemptOnSession,
     canTakePayment,
     readCollections,
 } from './medusa-payments.ts';
@@ -449,14 +450,12 @@ function bookAtMedusa(
     input: WorkflowData<SettlePaymentInput>,
     plan: WorkflowData<SettlePlan>,
 ) {
-    when(
-        'payment-is-booked',
-        { plan },
-        (given) => given.plan.isBooked,
-    ).then(() => {
-        closeOthers(input);
-        closeCash.runAsStep({ input: { orderId: input.orderId } });
-    });
+    when('payment-is-booked', { plan }, (given) => given.plan.isBooked).then(
+        () => {
+            closeOthers(input);
+            closeCash.runAsStep({ input: { orderId: input.orderId } });
+        },
+    );
     return when(
         'medusa-takes-the-payment',
         { plan },
@@ -489,9 +488,9 @@ function tellAboutAttempt(
                         : MessageKind.PaymentFailed,
             })),
         );
-        queueMessage(
-            transform({ told }, (given) => given.told.message),
-        ).config({ name: 'queue-message-of-attempt' });
+        queueMessage(transform({ told }, (given) => given.told.message)).config(
+            { name: 'queue-message-of-attempt' },
+        );
         raiseOrderAlerts(told.alerts).config({ name: 'raise-order-failed' });
     });
 }

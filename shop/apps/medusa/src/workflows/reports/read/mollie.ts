@@ -27,6 +27,7 @@ import {
     type MoneyRows,
     readMoneyRows,
 } from '~/workflows/staff-orders/read/order-money';
+
 import { netOf } from './money-facts.ts';
 import { isIn, momentsOf, type Period } from './period.ts';
 import {
@@ -110,10 +111,7 @@ const NOTHING_HAPPENED: readonly ItemState[] = [
     ItemState.Failed,
 ];
 
-function add<Row>(
-    rows: readonly Row[],
-    centsOf: (row: Row) => number,
-): number {
+function add<Row>(rows: readonly Row[], centsOf: (row: Row) => number): number {
     return rows.reduce((total, row) => total + centsOf(row), 0);
 }
 
@@ -343,8 +341,7 @@ interface OrderDifference {
 }
 
 function onlineOf(money: MoneyRows, period: Period | null): number {
-    const isCounted = (at: Day): boolean =>
-        period === null || isIn(at, period);
+    const isCounted = (at: Day): boolean => period === null || isIn(at, period);
     const cashIds = new Set(
         money.cash
             .filter(({ taken_back_at }) => taken_back_at === null)
@@ -465,8 +462,7 @@ async function compareLedger(
                 ledgerCents,
                 mollieCents,
                 orderId,
-                reason:
-                    ledgerCents === mollieCents ? null : reasonOf(money),
+                reason: ledgerCents === mollieCents ? null : reasonOf(money),
             },
         ];
     });
@@ -584,10 +580,7 @@ export async function compareWithMollie(
         figuresBlock('Online omzet', [
             figure('Geboekt', cents(ledgerCents)),
             figure('Bij Mollie', cents(mollieCents + unknownCents)),
-            figure(
-                'Verschil',
-                cents(ledgerCents - mollieCents - unknownCents),
-            ),
+            figure('Verschil', cents(ledgerCents - mollieCents - unknownCents)),
         ]),
         tableBlock(
             'Verschil per bestelling',

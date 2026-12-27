@@ -1,11 +1,12 @@
 import { addDays } from '@minomarkt/shared/dates';
-import type { Day } from '@minomarkt/shared/shapes/basics';
 import { GooglePermission } from '@minomarkt/shared/settings/google';
+import type { Day } from '@minomarkt/shared/shapes/basics';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';
 
 import { askGoogle, googleClient } from '~/lib/google/client';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { daysOf, type Period } from '../period.ts';
 import {
     type GoogleSource,

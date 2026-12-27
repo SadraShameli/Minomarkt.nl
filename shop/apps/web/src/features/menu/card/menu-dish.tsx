@@ -131,9 +131,7 @@ export function MenuDish({ dish, layout }: MenuDishProps) {
                         prefetch={false}
                         ref={link}
                     >
-                        <span className="link-line">
-                            {unbroken(dish.name)}
-                        </span>
+                        <span className="link-line">{unbroken(dish.name)}</span>
                     </Link>
                     {dish.labels.map((label) => {
                         const { icon, text } = LABELS[label];

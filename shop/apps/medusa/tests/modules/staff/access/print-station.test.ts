@@ -101,9 +101,7 @@ describe('requireOwnJob', () => {
     it.each(['job_elsewhere', 'job_waiting', 'job_unknown'])(
         'refuses %s',
         async (job) => {
-            const fault = await faultOf(
-                requireOwnJob(scope, KITCHEN.id, job),
-            );
+            const fault = await faultOf(requireOwnJob(scope, KITCHEN.id, job));
             expect(readProblem(fault)?.code).toBe(ProblemCode.NotPossibleNow);
         },
     );

@@ -110,7 +110,9 @@ export function detailRows(content: ReceiptContent): ReceiptRow[] {
     ].filter(isFilled);
 }
 
-export function buyerRows({ buyer }: Pick<ReceiptContent, 'buyer'>): ReceiptRow[] {
+export function buyerRows({
+    buyer,
+}: Pick<ReceiptContent, 'buyer'>): ReceiptRow[] {
     return buyer === null
         ? []
         : [

@@ -1,7 +1,4 @@
-import {
-    DetailFault,
-    ProblemCode,
-} from '@minomarkt/shared/problems';
+import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { describe, expect, it } from 'vitest';
 
 import { GENERAL_FAULT } from '~/components/problem-text/general';

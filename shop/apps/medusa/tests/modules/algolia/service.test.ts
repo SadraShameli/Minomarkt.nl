@@ -387,9 +387,9 @@ describe('reading', () => {
 describe('a refusing Algolia', () => {
     it('calls a missing list not found, so Medusa asks again', async () => {
         client.searchSingleIndex.mockRejectedValue(refusal(404));
-        await expect(
-            makeProvider().search(makeQuery()),
-        ).rejects.toMatchObject({ type: MedusaError.Types.NOT_FOUND });
+        await expect(makeProvider().search(makeQuery())).rejects.toMatchObject({
+            type: MedusaError.Types.NOT_FOUND,
+        });
     });
 
     it('keeps the number of "too many", so Medusa waits', async () => {

@@ -102,9 +102,7 @@ test('two terms become one, on every dish', async ({ make, onSite, owner }) => {
         `${goes.name} verdwijnt en wordt overal ${stays.name}.`,
     );
     await owner.answer('Samenvoegen');
-    await expect(
-        owner.says('De kenmerken zijn samengevoegd.'),
-    ).toBeVisible();
+    await expect(owner.says('De kenmerken zijn samengevoegd.')).toBeVisible();
     await expect(drawer).toContainText(dish.name);
     await (await onSite(sitePage(dish))).shows(stays.name);
 });

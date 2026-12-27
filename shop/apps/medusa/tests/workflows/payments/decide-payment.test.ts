@@ -56,9 +56,9 @@ describe('a paid payment', () => {
             payment: { ...PAID, amountCents: 550 },
         };
         expect(decide(difference)).toBe(PaymentDecision.Book);
-        expect(
-            decide({ ...difference, orderState: OrderState.PickedUp }),
-        ).toBe(PaymentDecision.Book);
+        expect(decide({ ...difference, orderState: OrderState.PickedUp })).toBe(
+            PaymentDecision.Book,
+        );
     });
 
     it('sells again what was reversed (34)', () => {

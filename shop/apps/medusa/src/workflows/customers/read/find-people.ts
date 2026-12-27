@@ -112,8 +112,7 @@ export function toFoundPerson(row: PersonRow): FoundPerson {
         contact: {
             email: row.email || null,
             ...(first.firstName || first.lastName ? first : second),
-            phone:
-                (account ? phones : phones.toReversed()).find(Boolean) ?? '',
+            phone: (account ? phones : phones.toReversed()).find(Boolean) ?? '',
         },
         customerId: row.customer_id,
         customerSince: account

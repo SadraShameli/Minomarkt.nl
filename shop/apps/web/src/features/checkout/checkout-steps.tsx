@@ -12,8 +12,8 @@ import { useCheckoutParts } from './checkout-parts';
 import {
     CHECKOUT_STEPS,
     CheckoutPart,
-    partsDone,
     type PartMarks,
+    partsDone,
 } from './steps-done';
 
 const PAY_PAGE = 'order-pay';

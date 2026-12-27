@@ -5,6 +5,7 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { startCorrectingPoints } from '~/workflows/customers/correct-points';
 import { findAccountId } from '~/workflows/customers/read/find-account';
+
 import { HOME_BUTTON } from '../answer.ts';
 import { resultScreen } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
@@ -39,8 +40,7 @@ const USAGE: Screen = {
 };
 
 async function open(context: ShopContext): Promise<Screen | null> {
-    const [asked = '', amount = '', ...others] =
-        wordsOf(context).split(/\s+/);
+    const [asked = '', amount = '', ...others] = wordsOf(context).split(/\s+/);
     if (asked === '') {
         return USAGE;
     }

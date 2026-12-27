@@ -83,21 +83,13 @@ function OpenFilters() {
 function show(change: Partial<Selection>, isOpen = false): void {
     const selection = { ...EVERYTHING, ...change };
     render(
-        <CatalogueWishProvider
-            book={BOOK}
-            groups={[]}
-            selection={selection}
-        >
+        <CatalogueWishProvider book={BOOK} groups={[]} selection={selection}>
             {isOpen && <OpenFilters />}
             <FilterButton />
             <ChosenFilters hasDishes />
             <FilterSheet
                 count="Toon 3 gerechten"
-                filters={catalogueFilters(
-                    listedDishes(MENU),
-                    selection,
-                    MENU,
-                )}
+                filters={catalogueFilters(listedDishes(MENU), selection, MENU)}
             />
         </CatalogueWishProvider>,
     );

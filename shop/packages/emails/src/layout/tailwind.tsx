@@ -1,7 +1,6 @@
+import { colorsAsTheme } from '@minomarkt/theme/colors';
 import type { ReactNode } from 'react';
 import { pixelBasedPreset, Tailwind } from 'react-email';
-
-import { colorsAsTheme } from '@minomarkt/theme/colors';
 
 const COLORS = colorsAsTheme();
 

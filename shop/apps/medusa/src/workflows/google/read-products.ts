@@ -4,11 +4,9 @@ import type { Category, Menu } from '@minomarkt/shared/shapes/catalogue';
 import { z } from 'zod';
 
 import { readEnvironment } from '~/environment';
+
 import { assembleCatalogue } from '../menu/read-catalogue.ts';
-import {
-    readStoredCatalogue,
-    variantOf,
-} from '../menu/stored-catalogue.ts';
+import { readStoredCatalogue, variantOf } from '../menu/stored-catalogue.ts';
 import {
     buildProduct,
     type GoogleProduct,

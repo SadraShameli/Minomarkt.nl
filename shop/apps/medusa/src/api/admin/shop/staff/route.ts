@@ -7,15 +7,10 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { actorOf } from '~/modules/staff/access/log';
 import { requireStaff } from '~/modules/staff/access/require-staff';
-import {
-    readStaff,
-    type StaffOverview,
-} from '~/modules/staff/overview';
-import {
-    type StaffAnswer,
-    StaffWork,
-} from '~/workflows/staff/change-staff';
+import { readStaff, type StaffOverview } from '~/modules/staff/overview';
+import { type StaffAnswer, StaffWork } from '~/workflows/staff/change-staff';
 import { NewStaff } from '~/workflows/staff/staff-input';
+
 import { startStaffChange } from './start-change.ts';
 
 export async function GET(
@@ -36,8 +31,14 @@ export function POST(
     response: MedusaResponse<StaffAnswer>,
 ): Promise<void> {
     const work = StaffWork.Invite;
-    return startStaffChange(request, response, { work }, NewStaff, (wanted) => ({
-        wanted,
-        work,
-    }));
+    return startStaffChange(
+        request,
+        response,
+        { work },
+        NewStaff,
+        (wanted) => ({
+            wanted,
+            work,
+        }),
+    );
 }

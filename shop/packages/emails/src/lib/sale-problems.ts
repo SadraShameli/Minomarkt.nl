@@ -15,7 +15,8 @@ function pieces(count: number): string {
 }
 
 export const SALE_PROBLEM_TEXTS = {
-    [ProblemCode.CartEmpty]: () => 'Er staan geen gerechten in deze bestelling.',
+    [ProblemCode.CartEmpty]: () =>
+        'Er staan geen gerechten in deze bestelling.',
     [ProblemCode.InvalidPhone]: () => 'Dit telefoonnummer klopt niet.',
     [ProblemCode.InvalidEmail]: () => 'Dit e-mailadres klopt niet.',
     [ProblemCode.TimeFull]: ({ day, end, start }) =>
@@ -48,7 +49,8 @@ export const SALE_PROBLEM_TEXTS = {
     [ProblemCode.PackageIncomplete]: ({ package: { name } }) =>
         `Het pakket ${name} is niet compleet.`,
     [ProblemCode.DishGone]: ({ dish }) => `${dish.name} bestaat niet meer.`,
-    [ProblemCode.LineGone]: () => 'Dit gerecht staat niet meer in de bestelling.',
+    [ProblemCode.LineGone]: () =>
+        'Dit gerecht staat niet meer in de bestelling.',
     [ProblemCode.PackageGone]: () =>
         'Dit pakket staat niet meer in de bestelling.',
     [ProblemCode.TooManyItems]: ({ maximum }) =>

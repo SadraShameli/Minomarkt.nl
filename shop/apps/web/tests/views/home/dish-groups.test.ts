@@ -67,8 +67,9 @@ function groupsOf(
 describe('the groups of dishes on the home page', () => {
     it('start with the favourites in the chosen order', () => {
         const dishes = [dish('a'), dish('b'), dish('c')];
-        expect(groupsOf({ categories: [], dishes }, ['c', 'a', 'x', 'c']))
-            .toEqual([['Favorieten', ['c', 'a']]]);
+        expect(
+            groupsOf({ categories: [], dishes }, ['c', 'a', 'x', 'c']),
+        ).toEqual([['Favorieten', ['c', 'a']]]);
     });
 
     it('leave out what is off, sold out, hidden or without photo', () => {
@@ -96,9 +97,9 @@ describe('the groups of dishes on the home page', () => {
                 position: place,
             }),
         );
-        expect(
-            groupsOf({ categories: [category('burgers')], dishes }),
-        ).toEqual([['Kort burgers', ['1', '2', '3', '4', '5', '6']]]);
+        expect(groupsOf({ categories: [category('burgers')], dishes })).toEqual(
+            [['Kort burgers', ['1', '2', '3', '4', '5', '6']]],
+        );
     });
 
     it('follow the place on the home page, then the menu', () => {
@@ -107,12 +108,17 @@ describe('the groups of dishes on the home page', () => {
         const categories = names.map((id, position) =>
             category(id, { homePosition: places[position], position }),
         );
-        const dishes = names.map((id) => dish(`dish-${id}`, {
-            categoryIds: [id],
-        }));
-        expect(
-            groupsOf({ categories, dishes }).map(([name]) => name),
-        ).toEqual(['Kort d', 'Kort b', 'Kort a', 'Kort c']);
+        const dishes = names.map((id) =>
+            dish(`dish-${id}`, {
+                categoryIds: [id],
+            }),
+        );
+        expect(groupsOf({ categories, dishes }).map(([name]) => name)).toEqual([
+            'Kort d',
+            'Kort b',
+            'Kort a',
+            'Kort c',
+        ]);
     });
 
     it('leave out a category that is hidden here or has no dishes', () => {

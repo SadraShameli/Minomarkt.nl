@@ -89,9 +89,7 @@ function textNow(
     if (time < today.closes) {
         return `Nu open tot ${today.closes}`;
     }
-    return tomorrow
-        ? `Morgen open ${rangeText(tomorrow)}`
-        : 'Nu gesloten';
+    return tomorrow ? `Morgen open ${rangeText(tomorrow)}` : 'Nu gesloten';
 }
 
 export function openingAt(hours: OpeningDays, moment: Date): OpeningNow {

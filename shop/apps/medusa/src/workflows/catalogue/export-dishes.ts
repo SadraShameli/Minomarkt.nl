@@ -7,6 +7,7 @@ import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
+
 import { toTable } from '../reports/table-file.ts';
 import {
     DISH_COLUMNS,
@@ -100,11 +101,7 @@ function stockCell(sheet: DishSheet, books: NameBooks): string {
 export async function exportDishes(scope: MedusaContainer): Promise<string> {
     const { books, sheets } = await readSheets(scope);
     return toTable([
-        [
-            ID_TITLE,
-            ...DISH_COLUMNS.map(({ title }) => title),
-            SEEN_STOCK_TITLE,
-        ],
+        [ID_TITLE, ...DISH_COLUMNS.map(({ title }) => title), SEEN_STOCK_TITLE],
         ...sheets.map((sheet) => [
             sheet.id,
             ...DISH_COLUMNS.map(({ cellOf }) => cellOf(sheet, books)),

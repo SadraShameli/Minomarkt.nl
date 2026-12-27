@@ -1,10 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-    OrderNotFound,
-    OrderPage,
-} from '~/features/account/orders/order-page';
+import { OrderNotFound, OrderPage } from '~/features/account/orders/order-page';
 import { ORDER_EXAMPLES } from '~/features/order/order-examples';
 import { type OrderButton, orderState } from '~/features/order/order-state';
 

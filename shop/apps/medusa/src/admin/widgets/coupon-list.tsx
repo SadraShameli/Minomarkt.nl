@@ -17,11 +17,12 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { CouponState } from '~/workflows/customers/coupon-state';
+
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import { CouponDrawer } from '../components/coupons/form.tsx';
 import {
-    COUPONS_KEY,
     type CouponForStaff,
+    COUPONS_KEY,
     readCoupons,
 } from '../components/coupons/read-coupons.ts';
 import { CouponStateBadge } from '../components/coupons/state-badge.tsx';
@@ -177,25 +178,18 @@ function Coupons() {
                                 size="small"
                                 value={question.get('state') ?? ALL}
                             >
-                                <Select.Trigger
-                                    aria-label={t('filters.state')}
-                                >
+                                <Select.Trigger aria-label={t('filters.state')}>
                                     <Select.Value />
                                 </Select.Trigger>
                                 <Select.Content>
                                     <Select.Item value={ALL}>
                                         {t('filters.all')}
                                     </Select.Item>
-                                    {Object.values(CouponState).map(
-                                        (state) => (
-                                            <Select.Item
-                                                key={state}
-                                                value={state}
-                                            >
-                                                {t(`filters.states.${state}`)}
-                                            </Select.Item>
-                                        ),
-                                    )}
+                                    {Object.values(CouponState).map((state) => (
+                                        <Select.Item key={state} value={state}>
+                                            {t(`filters.states.${state}`)}
+                                        </Select.Item>
+                                    ))}
                                 </Select.Content>
                             </Select>
                         </div>

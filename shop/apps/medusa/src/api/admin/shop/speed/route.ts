@@ -15,7 +15,5 @@ export async function GET(
     response: MedusaResponse<ShownMeasurements>,
 ): Promise<void> {
     await requireStaff(scope, auth, StaffAction.SpeedMeasure);
-    response
-        .set('cache-control', 'no-store')
-        .json(await showMeasurements());
+    response.set('cache-control', 'no-store').json(await showMeasurements());
 }

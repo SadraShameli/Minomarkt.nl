@@ -30,18 +30,36 @@ function hooksOf(slug: string, kind: string): Hook[] {
 }
 
 const payload = {
-    count: async ({ collection, where }: { collection: string; where: Data }) => ({
+    count: async ({
+        collection,
+        where,
+    }: {
+        collection: string;
+        where: Data;
+    }) => ({
         totalDocs: rows(collection).filter((row) =>
             Object.entries(where).every(
                 ([name, rule]) => row[name] === (rule as Data).equals,
             ),
         ).length,
     }),
-    create: async ({ collection, data }: { collection: string; data: Data }) => {
+    create: async ({
+        collection,
+        data,
+    }: {
+        collection: string;
+        data: Data;
+    }) => {
         await saveRedirect(data);
         rows(collection).push({ ...data, id: rows(collection).length + 1 });
     },
-    find: async ({ collection, where }: { collection: string; where: Data }) => ({
+    find: async ({
+        collection,
+        where,
+    }: {
+        collection: string;
+        where: Data;
+    }) => ({
         docs: rows(collection).filter(
             ({ from }) => from === (where.from as Data).equals,
         ),
@@ -49,7 +67,11 @@ const payload = {
     findByID: async ({ collection, id }: { collection: string; id: number }) =>
         rows(collection).find((row) => row.id === id) ?? null,
     findVersions: async () => ({ docs: versions }),
-    update: async ({ collection, data, id }: {
+    update: async ({
+        collection,
+        data,
+        id,
+    }: {
         collection: string;
         data: Data;
         id: number;
@@ -120,9 +142,10 @@ beforeEach(async () => {
     versions = [];
     const names = ['pages', 'articles', 'topics', 'menus', 'redirects'];
     config = await movedAddresses({
-        collections: names.map(
-            (slug): CollectionConfig => ({ fields: [], slug }),
-        ),
+        collections: names.map((slug): CollectionConfig => ({
+            fields: [],
+            slug,
+        })),
     } as unknown as Config);
 });
 

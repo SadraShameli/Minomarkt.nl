@@ -56,9 +56,7 @@ describe('adding earlier orders', () => {
     it('sends a link first when the address is not confirmed', async () => {
         submitClaim.mockResolvedValue({ linkSent: true });
         showClaim(false);
-        fireEvent.click(
-            screen.getByRole('button', { name: 'Stuur de link' }),
-        );
+        fireEvent.click(screen.getByRole('button', { name: 'Stuur de link' }));
         await screen.findByText(/Je ontvangt binnen een minuut/);
         expect(screen.queryByRole('button')).toBeNull();
         expect(refresh).not.toHaveBeenCalled();

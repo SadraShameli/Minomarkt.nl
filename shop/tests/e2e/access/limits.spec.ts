@@ -4,8 +4,8 @@ import { Role } from '@minomarkt/shared/values/people';
 import type { APIRequestContext } from '@playwright/test';
 
 import { AccountPage } from '../account/account-page.ts';
-import { expect, test } from '../fixtures/shop.ts';
 import { readSetting } from '../fixtures/settings.ts';
+import { expect, test } from '../fixtures/shop.ts';
 import { dashboard, fillPassword, makePerson } from './own-staff.ts';
 
 const SIGN_IN = dashboard('/auth/user/emailpass');
@@ -124,7 +124,10 @@ test('a customer reads the same sentence', async ({ messages, page }) => {
     const button = page
         .getByRole('main')
         .getByRole('button', { exact: true, name: 'Inloggen' });
-    await account.typePassword(`${randomUUID()}@example.test`, 'verkeerd-woord');
+    await account.typePassword(
+        `${randomUUID()}@example.test`,
+        'verkeerd-woord',
+    );
     for (let turn = 0; turn <= TRIES; turn += 1) {
         await account.passwordField().fill('verkeerd-woord');
         await button.click();

@@ -1,10 +1,3 @@
-import { RequestForms } from '@minomarkt/shared/shapes/requests';
-import {
-    AlertKind,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
-import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
-
 import type { ShopDetails } from '@minomarkt/emails/define';
 import {
     type AlertContent,
@@ -20,6 +13,9 @@ import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
 import { momentText } from '@minomarkt/emails/lib/dutch';
 import { always } from '@minomarkt/emails/lib/useful';
 import type { MailRequest } from '@minomarkt/emails/lib/values';
+import { RequestForms } from '@minomarkt/shared/shapes/requests';
+import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 
 function formContent(
     request: MailRequest,
@@ -90,8 +86,7 @@ export const shopFormNewsletter = defineAlertMail({
     label: 'Aanmelding voor de nieuwsbrief',
     startsOn: false,
     values: ALERT_VALUES[AlertKind.RequestNew],
-    content: ({ request }, shop) => formContent(request, shop, 
-        request.box === RequestBox.Doubtful,
-    ),
+    content: ({ request }, shop) =>
+        formContent(request, shop, request.box === RequestBox.Doubtful),
     isStillUseful: always,
 });

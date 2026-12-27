@@ -9,12 +9,8 @@ export type SpeedReport = Parameters<
 >[0];
 
 type Report = ErrorReport | SpeedReport;
-type Failure = NonNullable<
-    NonNullable<Report['exception']>['values']
->[number];
-type Frame = NonNullable<
-    NonNullable<Failure['stacktrace']>['frames']
->[number];
+type Failure = NonNullable<NonNullable<Report['exception']>['values']>[number];
+type Frame = NonNullable<NonNullable<Failure['stacktrace']>['frames']>[number];
 type Span = NonNullable<Report['spans']>[number];
 
 const LONGEST_TEXT = 1000;

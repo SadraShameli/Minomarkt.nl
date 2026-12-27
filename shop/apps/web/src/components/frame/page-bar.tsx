@@ -2,7 +2,10 @@ import type { ComponentProps } from 'react';
 
 import { Bar } from './order-bar';
 
-export function PageBar({ holds = true, ...props }: ComponentProps<typeof Bar>) {
+export function PageBar({
+    holds = true,
+    ...props
+}: ComponentProps<typeof Bar>) {
     return <Bar data-page-bar holds={holds} {...props} />;
 }
 

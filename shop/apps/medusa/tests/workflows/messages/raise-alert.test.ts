@@ -1,5 +1,5 @@
-import { alertSamples } from '@minomarkt/emails/samples/shop';
 import type * as Emails from '@minomarkt/emails';
+import { alertSamples } from '@minomarkt/emails/samples/shop';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,6 +8,7 @@ import {
     raiseAlertAlone,
 } from '~/workflows/messages/raise-alert';
 import { openContent } from '~/workflows/messages/saved-content';
+
 import { CHATS, makePretend, type Pretend } from './pretend-scope.ts';
 import { pretendEnvironment, pretendSettings } from './pretend-settings.ts';
 
@@ -24,9 +25,8 @@ vi.mock('~/modules/system/settings/read', () => ({
 vi.mock('@minomarkt/emails', async (load) => {
     const emails = await load<typeof Emails>();
     const { ALERT_VALUES } = await import('@minomarkt/emails/lib/alerts');
-    const { AlertKind: Kinds } = await import(
-        '@minomarkt/shared/values/message-kinds'
-    );
+    const { AlertKind: Kinds } =
+        await import('@minomarkt/shared/values/message-kinds');
     const owners = new Set<string>([Kinds.EraseFailed, Kinds.FiguresDiffer]);
     return {
         ...emails,
@@ -139,13 +139,14 @@ describe('raiseAlert', () => {
         });
     });
 
-    it.each([AlertKind.OrderNew, AlertKind.OrderCancelled, AlertKind.WelcomeTwice])(
-        'leaves %s to the card in a chat',
-        async (kind) => {
-            await raise(inputOf(kind));
-            expect(places()).not.toContain('tgchat_group');
-        },
-    );
+    it.each([
+        AlertKind.OrderNew,
+        AlertKind.OrderCancelled,
+        AlertKind.WelcomeTwice,
+    ])('leaves %s to the card in a chat', async (kind) => {
+        await raise(inputOf(kind));
+        expect(places()).not.toContain('tgchat_group');
+    });
 
     it('tells only owners what is only for them', async () => {
         await raise(inputOf(AlertKind.EraseFailed));
@@ -161,14 +162,11 @@ describe('raiseAlert', () => {
     it.each([
         ['email', false],
         ['sms', true],
-    ])(
-        'mails about a failed message by %s: %s',
-        async (channel, isMailed) => {
-            const input = inputOf(AlertKind.MessageFailed);
-            await raise({ ...input, values: { ...input.values, channel } });
-            expect(places().includes('mailbox')).toBe(isMailed);
-        },
-    );
+    ])('mails about a failed message by %s: %s', async (channel, isMailed) => {
+        const input = inputOf(AlertKind.MessageFailed);
+        await raise({ ...input, values: { ...input.values, channel } });
+        expect(places().includes('mailbox')).toBe(isMailed);
+    });
 
     it('passes over a blocked chat only in the alert about it', async () => {
         shop.chats.splice(

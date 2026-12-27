@@ -1,8 +1,8 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { CodeInput, type Received } from '@minomarkt/shared/shapes/answers';
 
-import { confirmStockAlert } from '~/workflows/stock-alerts/confirm-stock-alert';
 import { readInput } from '~/api/read-input';
+import { confirmStockAlert } from '~/workflows/stock-alerts/confirm-stock-alert';
 
 export async function POST(
     { body, scope }: MedusaRequest<unknown>,

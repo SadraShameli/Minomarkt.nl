@@ -2,8 +2,8 @@ import { ShopMode } from '@minomarkt/shared/mode';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
-import { expect, test } from '../fixtures/shop.ts';
 import { readSetting } from '../fixtures/settings.ts';
+import { expect, test } from '../fixtures/shop.ts';
 
 const GOOGLE_SETTINGS = '/admin/shop/settings/google';
 const PROJECT = 'computer chromium';

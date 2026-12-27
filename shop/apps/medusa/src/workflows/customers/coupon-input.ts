@@ -1,8 +1,5 @@
 import { DiscountKind } from '@minomarkt/money';
-import {
-    Day,
-    LONGEST_NOTE,
-} from '@minomarkt/shared/shapes/basics';
+import { Day, LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
 import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import { CouponConditions } from '@minomarkt/shared/shapes/coupon';
 import { z } from 'zod';
@@ -60,31 +57,29 @@ export const CouponInput = z
         note: z.string().trim().max(LONGEST_NOTE).default(''),
         startsOn: Day.nullable(),
     })
-    .superRefine(
-        ({ conditions, discount, endsOn, startsOn }, { addIssue }) => {
-            const refuse = (...path: (number | string)[]): void =>
-                addIssue({ code: 'custom', path });
-            if (conditions.minimumCents === 0) {
-                refuse('conditions', 'minimumCents');
+    .superRefine(({ conditions, discount, endsOn, startsOn }, { addIssue }) => {
+        const refuse = (...path: (number | string)[]): void =>
+            addIssue({ code: 'custom', path });
+        if (conditions.minimumCents === 0) {
+            refuse('conditions', 'minimumCents');
+        }
+        if (conditions.maximumCents === 0) {
+            refuse('conditions', 'maximumCents');
+        }
+        if (
+            discount.kind === DiscountKind.Fixed &&
+            conditions.maximumPieces !== null
+        ) {
+            refuse('conditions', 'maximumPieces');
+        }
+        for (const [place, entry] of conditions.allowedEmails.entries()) {
+            if (!isAddress(entry)) {
+                refuse('conditions', 'allowedEmails', place);
             }
-            if (conditions.maximumCents === 0) {
-                refuse('conditions', 'maximumCents');
-            }
-            if (
-                discount.kind === DiscountKind.Fixed &&
-                conditions.maximumPieces !== null
-            ) {
-                refuse('conditions', 'maximumPieces');
-            }
-            for (const [place, entry] of conditions.allowedEmails.entries()) {
-                if (!isAddress(entry)) {
-                    refuse('conditions', 'allowedEmails', place);
-                }
-            }
-            if (startsOn !== null && endsOn !== null && endsOn < startsOn) {
-                refuse('endsOn');
-            }
-        },
-    );
+        }
+        if (startsOn !== null && endsOn !== null && endsOn < startsOn) {
+            refuse('endsOn');
+        }
+    });
 
 export type CouponInput = z.infer<typeof CouponInput>;

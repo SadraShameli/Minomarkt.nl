@@ -4,7 +4,6 @@ import { Button, Container, Heading, Table, Text } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import type { ListedGroup } from '~/workflows/catalogue/read/read-choice-groups';
 import {
     CHOICE_GROUPS,
     CHOICES_PAGE,
@@ -12,6 +11,7 @@ import {
     useChoiceGroups,
 } from '~/admin/components/catalogue/choice-group-client';
 import { OwnerPage } from '~/admin/components/settings/owner-page';
+import type { ListedGroup } from '~/workflows/catalogue/read/read-choice-groups';
 
 const COLUMNS = ['staffName', 'title', 'choices', 'dishes'] as const;
 

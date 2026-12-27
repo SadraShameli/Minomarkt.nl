@@ -109,19 +109,18 @@ test('the old filters of the menu card and packages still work', async ({
         page.getByRole('button', { name: 'Vegetarisch' }),
     ).toHaveAttribute('aria-pressed', 'true');
     await page.goto('/menu/?_menu_search=kompas');
-    await expect(
-        page.getByRole('main').getByRole('searchbox'),
-    ).toHaveValue('kompas');
+    await expect(page.getByRole('main').getByRole('searchbox')).toHaveValue(
+        'kompas',
+    );
     for (const search of [
         '_bundle_search=tandem',
         `_bundle_category=${BURGERS}`,
     ]) {
         await page.goto(`/pakketten/?${search}`);
         await expect(
-            page.getByRole('region', { name: 'Pakketten' }).getByRole(
-                'heading',
-                { level: 2 },
-            ),
+            page
+                .getByRole('region', { name: 'Pakketten' })
+                .getByRole('heading', { level: 2 }),
         ).toHaveText([packageOf('duo').name]);
     }
 });

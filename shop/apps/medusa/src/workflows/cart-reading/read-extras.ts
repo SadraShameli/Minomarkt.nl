@@ -1,7 +1,4 @@
-import {
-    type Category,
-    DishCard,
-} from '@minomarkt/shared/shapes/catalogue';
+import { type Category, DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { CategoryKind } from '@minomarkt/shared/values/catalogue';
 
 import { isOrderable } from '../menu/dish-state.ts';
@@ -47,10 +44,7 @@ function extraKindOf(
         : ExtraKind.Dessert;
 }
 
-function drinksAndDesserts({
-    categories,
-    dishes,
-}: MenuForExtras): CardDish[] {
+function drinksAndDesserts({ categories, dishes }: MenuForExtras): CardDish[] {
     const kinds = new Map(categories.map(({ id, kind }) => [id, kind]));
     const perKind = Map.groupBy(dishes, (dish) => extraKindOf(dish, kinds));
     perKind.delete(null);

@@ -5,20 +5,17 @@ import type {
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import { type CartAnswer, JoinCartsInput } from '@minomarkt/shared/shapes/cart';
 
-import { requireCustomer } from '~/modules/people/access/require-customer';
-import {
-    findCartOfAccount,
-    joinCarts,
-} from '~/workflows/cart/join-carts';
-import { readNotes } from '~/workflows/cart/write-notes';
-import { readCartView } from '~/workflows/cart-reading/read-cart-view';
 import { readInput } from '~/api/read-input';
-import { fieldsOf } from '~/api/store/shop/visitor';
 import {
     answerWithCart,
     fromVisitor,
     requireCartOfVisitor,
 } from '~/api/store/shop/cart/answer-with-cart';
+import { fieldsOf } from '~/api/store/shop/visitor';
+import { requireCustomer } from '~/modules/people/access/require-customer';
+import { readCartView } from '~/workflows/cart-reading/read-cart-view';
+import { findCartOfAccount, joinCarts } from '~/workflows/cart/join-carts';
+import { readNotes } from '~/workflows/cart/write-notes';
 
 export async function POST(
     request: AuthenticatedMedusaRequest<unknown>,

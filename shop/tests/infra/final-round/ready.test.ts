@@ -1,7 +1,6 @@
+import { type Facts, findObstacles } from '@minomarkt/infra/final-round/ready';
 import { packageManager } from '@minomarkt/shop/package.json';
 import { expect, it } from 'vitest';
-
-import { type Facts, findObstacles } from '@minomarkt/infra/final-round/ready';
 
 const GIBIBYTE = 1024 ** 3;
 const READY: Facts = {

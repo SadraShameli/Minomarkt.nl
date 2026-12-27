@@ -12,10 +12,7 @@ import { MailSent } from '../sign-in/mail-sent';
 import { AskPassword, BackToSignIn } from './ask-password';
 import { PASSWORD_CHANGED } from './link-texts';
 import { NewPasswordForm } from './new-password';
-import {
-    askPasswordWithoutScripts,
-    type AskState,
-} from './without-scripts';
+import { askPasswordWithoutScripts, type AskState } from './without-scripts';
 
 const NOTHING_ASKED: AskState = { email: '', fault: null, isSent: false };
 
@@ -71,11 +68,7 @@ interface PasswordColumnProps {
     readonly undone: string | null;
 }
 
-export function PasswordColumn({
-    email,
-    reason,
-    undone,
-}: PasswordColumnProps) {
+export function PasswordColumn({ email, reason, undone }: PasswordColumnProps) {
     const [deadLink, setDeadLink] = useState(reason);
     const [asked, askAction] = useActionState(
         askPasswordWithoutScripts,

@@ -8,11 +8,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
-import {
-    ActorKind,
-    type Channel,
-    Role,
-} from '@minomarkt/shared/values/people';
+import { ActorKind, type Channel, Role } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
     StaffAction,
@@ -23,6 +19,7 @@ import {
     releaseAtLettermint,
     ReleaseResult,
 } from '~/modules/lettermint/service';
+
 import { logAction } from '../access/log-action.ts';
 import { endBlocks, putBlocksBack } from './blocked-addresses.ts';
 

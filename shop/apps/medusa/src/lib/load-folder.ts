@@ -21,8 +21,7 @@ export async function loadNamedFiles(folder: string): Promise<NamedFile[]> {
     const names = entries
         .map(({ name }) => name)
         .filter(
-            (name) =>
-                PROGRAM_FILE.test(name) && !isExcludedResourceFile(name),
+            (name) => PROGRAM_FILE.test(name) && !isExcludedResourceFile(name),
         )
         .toSorted();
     const loaded: NamedFile[] = [];

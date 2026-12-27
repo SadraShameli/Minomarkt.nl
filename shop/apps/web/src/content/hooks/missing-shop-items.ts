@@ -70,16 +70,12 @@ export function findMissing(
             if (siblings === ref || valueOf(siblings, 'blockType')) {
                 block = siblings as object;
             }
-            const isShown = conditionOf(field)?.(
-                search.data,
-                siblings ?? {},
-                {
-                    blockData: block,
-                    operation: 'update',
-                    path: parentPath.split('.').filter(Boolean),
-                    user: search.user,
-                },
-            );
+            const isShown = conditionOf(field)?.(search.data, siblings ?? {}, {
+                blockData: block,
+                operation: 'update',
+                path: parentPath.split('.').filter(Boolean),
+                user: search.user,
+            });
             if (isShown === false) {
                 next?.();
                 return;

@@ -172,9 +172,7 @@ async function keepFirstAnswer(
     }
 }
 
-async function orRefusalScreen(
-    work: () => Promise<Screen>,
-): Promise<Screen> {
+async function orRefusalScreen(work: () => Promise<Screen>): Promise<Screen> {
     try {
         return await work();
     } catch (error) {
@@ -216,11 +214,7 @@ export async function confirmWork(
     }
     if ('confirm' in afterConfirming) {
         return orRefusalScreen(() =>
-            afterConfirming.confirm(
-                context,
-                secret,
-                question?.subject ?? null,
-            ),
+            afterConfirming.confirm(context, secret, question?.subject ?? null),
         );
     }
     const { action, carryOut } = afterConfirming;

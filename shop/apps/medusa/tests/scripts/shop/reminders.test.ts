@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import reminders from '~/scripts/shop/reminders';
+
 import { contextWith, onlyLook } from './person.ts';
 
 const calls = vi.hoisted(() => ({
@@ -16,9 +17,7 @@ vi.mock('~/jobs/order-alerts', () => ({
     findOrderAlerts: calls.findOrderAlerts,
 }));
 vi.mock('~/modules/staff/access/log', async (load) => ({
-    ...(await load<
-        typeof import('~/modules/staff/access/log')
-    >()),
+    ...(await load<typeof import('~/modules/staff/access/log')>()),
     writeLog: calls.writeLog,
 }));
 vi.mock('~/scripts/shop-runner/start-job', () => ({

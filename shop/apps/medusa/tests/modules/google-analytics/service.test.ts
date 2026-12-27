@@ -98,9 +98,7 @@ describe('an event for Google Analytics', () => {
             client_id: EVENT.actor_id,
             timestamp_micros: EVENT.properties.timestamp_micros,
             consent: EVENT.properties.consent,
-            events: [
-                { name: 'order_placed', params: EVENT.properties.params },
-            ],
+            events: [{ name: 'order_placed', params: EVENT.properties.params }],
         });
     });
 

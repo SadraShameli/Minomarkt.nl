@@ -8,11 +8,7 @@ import { ListBar } from '~/components/page/list-bar';
 import { cn } from '~/lib/utils';
 
 import { showListStart, useCatalogueWish } from './catalogue-wish';
-import {
-    addressOfSelection,
-    CatalogueParameter,
-    isFixed,
-} from './selection';
+import { addressOfSelection, CatalogueParameter, isFixed } from './selection';
 
 export const SEARCH_LABEL = 'Zoek een gerecht';
 
@@ -20,7 +16,11 @@ const ANY_SITE = 'https://shop.example.test';
 const LEAST_KEYBOARD = 100;
 const FIELD = 'input[type=search]';
 
-export function CatalogueSearch({ className }: { readonly className?: string }) {
+export function CatalogueSearch({
+    className,
+}: {
+    readonly className?: string;
+}) {
     const { book, isAsking, shown, wished } = useCatalogueWish();
     const keepsCategories = isAsking || isFixed(wished);
     const { pathname, searchParams } = new URL(

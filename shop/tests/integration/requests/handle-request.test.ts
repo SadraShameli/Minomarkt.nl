@@ -1,15 +1,3 @@
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { Channel, Role } from '@minomarkt/shared/values/people';
-import {
-    FormKind,
-    RequestAction,
-    RequestBox,
-    SignupState,
-} from '@minomarkt/shared/values/requests';
-import { ActionResult } from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
 import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
@@ -23,6 +11,18 @@ import {
     openRequest,
 } from '@minomarkt/medusa/src/workflows/requests/handle-request';
 import { possibleActions } from '@minomarkt/medusa/src/workflows/requests/request-views';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { Channel, Role } from '@minomarkt/shared/values/people';
+import {
+    FormKind,
+    RequestAction,
+    RequestBox,
+    SignupState,
+} from '@minomarkt/shared/values/requests';
+import { ActionResult } from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 let shop: StartedShop;
@@ -58,11 +58,7 @@ async function problemOf(work: Promise<unknown>) {
 async function ask(
     action: RequestAction,
     ids: readonly string[],
-    {
-        assignTo = null as string | null,
-        person = owner,
-        revision = 1,
-    } = {},
+    { assignTo = null as string | null, person = owner, revision = 1 } = {},
 ): Promise<string> {
     const problem = await problemOf(
         askToHandle(shop.scope, person, {
@@ -102,9 +98,7 @@ beforeAll(async () => {
             name,
             removed_at: name === 'removed' ? new Date() : null,
             role:
-                name === 'owner' || name === 'other'
-                    ? Role.Owner
-                    : Role.Staff,
+                name === 'owner' || name === 'other' ? Role.Owner : Role.Staff,
         })),
     );
     owner = {
@@ -238,9 +232,9 @@ describe('handling a request', () => {
         expect(stopped?.state).toBe(SignupState.Cancelled);
         await handle(RequestAction.Delete, id, { revision: 3 });
         expect(await read(id)).toBeUndefined();
-        expect(
-            await people.listNewsletterSignups({ request_id: id }),
-        ).toEqual([]);
+        expect(await people.listNewsletterSignups({ request_id: id })).toEqual(
+            [],
+        );
         expect(
             await requests.listFormRequestEvents({ request_id: id }),
         ).toEqual([]);

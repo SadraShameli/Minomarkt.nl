@@ -1,10 +1,8 @@
-import { describe, expect, it } from 'vitest';
-
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-
 import { messages } from '@minomarkt/emails/messages/index';
 import { samples } from '@minomarkt/emails/samples/index';
 import { writtenMail } from '@minomarkt/emails/tests/written';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { describe, expect, it } from 'vitest';
 
 const RECEIPT =
     'https://example.test/afrekenen/order-received/1042/bon/?key=voorbeeld';

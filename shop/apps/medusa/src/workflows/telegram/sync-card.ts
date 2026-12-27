@@ -27,6 +27,7 @@ import {
 import { connectBot } from '~/telegram/connection';
 import { isRefused, reportFault } from '~/telegram/faults';
 import type { ScreenMessage } from '~/telegram/screen';
+
 import { clearBlockedChat } from '../messages/clear-blocked-chat.ts';
 import { type OpenChat, readOpenChats } from '../messages/open-chats.ts';
 import { reportBlockedChat } from '../messages/report-blocked-chat.ts';
@@ -52,9 +53,7 @@ const CardOutcome = {
 
 type CardOutcome = (typeof CardOutcome)[keyof typeof CardOutcome];
 
-type Card = Awaited<
-    ReturnType<TelegramService['listTelegramCards']>
->[number];
+type Card = Awaited<ReturnType<TelegramService['listTelegramCards']>>[number];
 
 function telegramOf(scope: MedusaContainer): TelegramService {
     return scope.resolve<TelegramService>(TELEGRAM_MODULE);

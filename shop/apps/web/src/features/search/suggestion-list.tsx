@@ -156,10 +156,7 @@ function WaitingRows({ look }: { readonly look: SuggestionLook }) {
     return (
         <div aria-hidden className={looks.group}>
             {WAITING_ROWS.map((width) => (
-                <div
-                    className={cn('flex items-center', looks.row)}
-                    key={width}
-                >
+                <div className={cn('flex items-center', looks.row)} key={width}>
                     <Skeleton className={cn('flex-none', looks.photo)} />
                     <Skeleton className={cn('h-4 max-w-full', width)} />
                 </div>

@@ -39,10 +39,7 @@ export function useConfirmedAction() {
     const [isRunning, setIsRunning] = useState(false);
     const { t } = useTranslation('access');
 
-    function explain(
-        problem: ShopProblem | null,
-        isUnanswered: boolean,
-    ): void {
+    function explain(problem: ShopProblem | null, isUnanswered: boolean): void {
         const general = t('problems.general');
         const names =
             problem?.code === ProblemCode.StillUsed

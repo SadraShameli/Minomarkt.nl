@@ -12,15 +12,11 @@ import {
     readQuestion,
     useConfirmation,
 } from '~/modules/staff/access/confirm';
-import {
-    askFirst,
-    cancelWork,
-    confirmWork,
-} from '~/telegram/confirm';
+import { askFirst, cancelWork, confirmWork } from '~/telegram/confirm';
 import type { ShopContext } from '~/telegram/context';
 import { answerShort } from '~/telegram/deliver';
-import { toText } from '~/telegram/screen-text';
 import type { Screen } from '~/telegram/screen';
+import { toText } from '~/telegram/screen-text';
 
 vi.mock('~/modules/staff/access/confirm', () => ({
     askConfirmation: vi.fn(),

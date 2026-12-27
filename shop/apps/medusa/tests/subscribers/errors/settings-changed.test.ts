@@ -3,9 +3,7 @@ import { ShopEvent } from '@minomarkt/shared/events';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import listener, {
-    config,
-} from '~/subscribers/errors/settings-changed';
+import listener, { config } from '~/subscribers/errors/settings-changed';
 
 const { writeErrorSettings } = vi.hoisted(() => ({
     writeErrorSettings: vi.fn(),

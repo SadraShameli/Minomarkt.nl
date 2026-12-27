@@ -1,3 +1,5 @@
+import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
+import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
@@ -5,8 +7,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ChangeOrderPage from '~/admin/routes/bestelling-invoeren/[id]/page';
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
-import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
-import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 
 const { prompt, staff } = vi.hoisted(() => ({
     prompt: vi.fn(),
@@ -94,9 +94,8 @@ beforeEach(() => {
 describe('changing an order', () => {
     it('keeps what was typed after a refusal, and looks again', async () => {
         show();
-        const pieces = await screen.findByLabelText<HTMLInputElement>(
-            'entry.pieces Soep',
-        );
+        const pieces =
+            await screen.findByLabelText<HTMLInputElement>('entry.pieces Soep');
         fireEvent.change(pieces, { target: { value: '3' } });
         fireEvent.click(
             screen.getByRole('button', { name: 'entry.checkChange' }),

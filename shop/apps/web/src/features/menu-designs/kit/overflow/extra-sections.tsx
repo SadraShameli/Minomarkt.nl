@@ -1,4 +1,5 @@
 import { word } from '~/features/menu-designs/words';
+
 import { DrinksBox } from '../drinks';
 import { GroupedItems, SectionTitle } from '../items';
 import type { ExtraColumn } from './pack-columns';
@@ -8,10 +9,7 @@ interface ExtraSectionsProps {
     readonly drinksClassName?: string;
 }
 
-export function ExtraSections({
-    column,
-    drinksClassName,
-}: ExtraSectionsProps) {
+export function ExtraSections({ column, drinksClassName }: ExtraSectionsProps) {
     return column.map(({ categoryId, isContinued, isDrinks, items, title }) =>
         isDrinks ? (
             <DrinksBox

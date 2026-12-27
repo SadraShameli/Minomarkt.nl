@@ -12,9 +12,7 @@ function ReportedBlock({
     name,
 }: FailedBlock & { readonly error: unknown }) {
     useEffect(() => {
-        reportError(
-            new Error(`The block ${name} failed`, { cause: error }),
-        );
+        reportError(new Error(`The block ${name} failed`, { cause: error }));
     }, [error, name]);
 
     return null;

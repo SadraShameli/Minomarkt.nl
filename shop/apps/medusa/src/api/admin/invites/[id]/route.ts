@@ -8,6 +8,7 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { throwProblem } from '~/lib/problem';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import { removeInvitation } from '~/workflows/staff/medusa-staff';
+
 import { readInvites } from '../read-invites.ts';
 
 export async function GET(

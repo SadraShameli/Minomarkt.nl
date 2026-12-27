@@ -18,11 +18,7 @@ function shownFilterButton(): HTMLElement | undefined {
     ].find(({ offsetWidth }) => offsetWidth > 0);
 }
 
-export function ChosenFilters({
-    hasDishes,
-}: {
-    readonly hasDishes: boolean;
-}) {
+export function ChosenFilters({ hasDishes }: { readonly hasDishes: boolean }) {
     const { book, choose, chosen } = useCatalogueWish();
     const list = useRef<HTMLUListElement>(null);
     const owedPlace = useRef<number | null>(null);

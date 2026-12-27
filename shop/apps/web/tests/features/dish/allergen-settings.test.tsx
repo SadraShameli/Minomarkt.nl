@@ -15,10 +15,7 @@ import {
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { AllergenSettings } from '~/features/dish/allergen-settings';
-import {
-    CONSENT_NOTE,
-    CONSENT_QUESTION,
-} from '~/features/dish/allergen-texts';
+import { CONSENT_NOTE, CONSENT_QUESTION } from '~/features/dish/allergen-texts';
 
 const { keepAllergens, showMessage, submitAllergens } = vi.hoisted(() => ({
     keepAllergens: vi.fn(),

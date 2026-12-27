@@ -9,6 +9,7 @@ import { z } from 'zod';
 
 import type { DishGroupForOwner } from '~/workflows/catalogue/read/read-dish-choices';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
+
 import {
     CATALOGUE_KEY,
     dishAddress,
@@ -49,27 +50,25 @@ const GroupToAdd = z
         staff_name: z.string(),
         title: z.string(),
     })
-    .transform(
-        ({ choices, staff_name, ...group }): DishGroupForOwner => ({
-            ...group,
-            choices: choices.map(({ available, id, label, price_cents }) => ({
-                id,
-                isAvailableInGroup: available,
-                isStartAnswer: false,
-                labelInGroup: label,
-                own: {
-                    available: null,
-                    held: 0,
-                    label: null,
-                    offUntil: null,
-                    priceCents: null,
-                    stock: null,
-                },
-                priceCentsInGroup: price_cents,
-            })),
-            staffName: staff_name,
-        }),
-    );
+    .transform(({ choices, staff_name, ...group }): DishGroupForOwner => ({
+        ...group,
+        choices: choices.map(({ available, id, label, price_cents }) => ({
+            id,
+            isAvailableInGroup: available,
+            isStartAnswer: false,
+            labelInGroup: label,
+            own: {
+                available: null,
+                held: 0,
+                label: null,
+                offUntil: null,
+                priceCents: null,
+                stock: null,
+            },
+            priceCentsInGroup: price_cents,
+        })),
+        staffName: staff_name,
+    }));
 
 const GroupIds = z.array(z.string());
 
@@ -101,10 +100,7 @@ function ChoiceGroups({
     const opened = groups.find(({ id }) => id === openId);
 
     async function readGroup(id: string): Promise<DishGroupForOwner> {
-        const group = await readFromShop(
-            `${GROUPS_ADDRESS}/${id}`,
-            GroupToAdd,
-        );
+        const group = await readFromShop(`${GROUPS_ADDRESS}/${id}`, GroupToAdd);
         setAdded((before) => [...before, group]);
         return group;
     }
@@ -161,9 +157,7 @@ function ChoiceGroups({
                             aria-label={t('dishChoices.answersOf', {
                                 name: staffName,
                             })}
-                            onClick={() =>
-                                setOpenId(id === openId ? null : id)
-                            }
+                            onClick={() => setOpenId(id === openId ? null : id)}
                             size="small"
                             type="button"
                             variant="secondary"

@@ -3,17 +3,14 @@ import { Alert, Button, Container, Heading, Text, toast } from '@medusajs/ui';
 import { ProblemCode, type ProblemValues } from '@minomarkt/shared/problems';
 import { SettingKeys, Settings } from '@minomarkt/shared/settings/groups';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import {
-    type QueryKey,
-    useQuery,
-    useQueryClient,
-} from '@tanstack/react-query';
+import { type QueryKey, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useMemo, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { momentText } from '~/admin/lib/moment-text';
+
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import {
     addressOf,
@@ -149,9 +146,7 @@ function LoadedForm({ children, group, loaded, onSaved }: LoadedFormProps) {
         if (saved.problem.code === ProblemCode.DetailsMissing) {
             for (const { fault, field } of saved.problem.values.fields) {
                 form.setError(
-                    isKey(group, field)
-                        ? `keys.${field}`
-                        : `content.${field}`,
+                    isKey(group, field) ? `keys.${field}` : `content.${field}`,
                     { type: fault },
                 );
             }
@@ -215,7 +210,11 @@ function LoadedForm({ children, group, loaded, onSaved }: LoadedFormProps) {
                             onRestored={onSaved}
                         />
                         <Button isLoading={isRunning} type="submit">
-                            {t(clash === null ? 'form.save' : 'form.saveAnyway')}
+                            {t(
+                                clash === null
+                                    ? 'form.save'
+                                    : 'form.saveAnyway',
+                            )}
                         </Button>
                     </div>
                 </form>
@@ -224,8 +223,10 @@ function LoadedForm({ children, group, loaded, onSaved }: LoadedFormProps) {
     );
 }
 
-interface SettingsFormProps
-    extends Pick<LoadedFormProps, 'children' | 'group'> {
+interface SettingsFormProps extends Pick<
+    LoadedFormProps,
+    'children' | 'group'
+> {
     readonly alsoReads?: QueryKey;
 }
 

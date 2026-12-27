@@ -2,15 +2,14 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { ShopMode } from '@minomarkt/shared/mode';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-
 import type { Work } from '@minomarkt/infra/local/processes';
 import {
     findLoaders,
     loadStartData,
     tellSite,
 } from '@minomarkt/infra/start-data/run';
+import { ShopMode } from '@minomarkt/shared/mode';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 const MEDUSA = 'apps/medusa/src/start-data';
 const WEB = 'apps/web/src/content/start-data';
@@ -260,10 +259,6 @@ it('finds the loaders of this part in the real shop', () => {
     const names = findLoaders().ready.map(({ name }) => name);
 
     expect(names).toEqual(
-        expect.arrayContaining([
-            '020-catalogue',
-            '030-customers',
-            '040-staff',
-        ]),
+        expect.arrayContaining(['020-catalogue', '030-customers', '040-staff']),
     );
 });

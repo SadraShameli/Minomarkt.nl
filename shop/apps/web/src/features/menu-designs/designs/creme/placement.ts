@@ -1,8 +1,8 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 
 import type { cremeSettings } from '~/content/designs/creme';
-
 import type { Placement } from '~/features/menu-designs/kit/overflow/index';
+
 import type { DesignSource } from '../design';
 
 export type CremeSource = DesignSource<typeof cremeSettings>;
@@ -67,8 +67,7 @@ function withDrinks(
     const last = trios.findLast(({ columns }) =>
         columns.some((column) => column.length > 0),
     );
-    const free =
-        last?.columns.findIndex((column) => column.length === 0) ?? -1;
+    const free = last?.columns.findIndex((column) => column.length === 0) ?? -1;
     return free === -1
         ? trios
         : trios.map((trio) =>

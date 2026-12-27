@@ -5,6 +5,7 @@ import type {
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { readInput } from '~/api/read-input';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     OfferChangeBody,
@@ -13,7 +14,6 @@ import {
     startEndingOffer,
 } from '~/workflows/catalogue/offer-overview';
 import type { OfferForOwner } from '~/workflows/catalogue/offer-shapes';
-import { readInput } from '~/api/read-input';
 
 export async function GET(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,

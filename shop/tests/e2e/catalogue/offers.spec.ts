@@ -1,6 +1,6 @@
+import { FlowTag } from '@minomarkt/tests/flows';
 import { z } from 'zod';
 
-import { FlowTag } from '@minomarkt/tests/flows';
 import { dashboard, inDatabase } from '../access/own-staff.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import {
@@ -79,9 +79,7 @@ test(
 
         await offer.getByRole('button', { name: 'Stoppen' }).click();
         await owner.answer('Stoppen');
-        await expect(
-            owner.says('De aanbieding is gestopt.'),
-        ).toBeVisible();
+        await expect(owner.says('De aanbieding is gestopt.')).toBeVisible();
         await expect(offer).toHaveCount(0);
         await visitor.becomes(() =>
             expect(
@@ -126,9 +124,7 @@ test('scenario 24: an offer begins and ends by itself', async ({
     await visitor.shows('8,88');
     await waitUntil(start + LASTS_MS);
     await visitor.becomes(() =>
-        expect(visitor.page.getByRole('main').getByText('8,88')).toHaveCount(
-            0,
-        ),
+        expect(visitor.page.getByRole('main').getByText('8,88')).toHaveCount(0),
     );
     await visitor.shows('11,11');
 });
@@ -200,9 +196,9 @@ test('scenario 34: a price list with five dishes counts whole or not at all', as
     await expect(check).toHaveCount(FIVE);
     for (const { name } of dishes) {
         await expect(check.filter({ hasText: name })).toContainText('8,88');
-        await expect(
-            owner.page.getByRole('region', { name }),
-        ).toContainText(/Aanbieding €\s*8,88, gewone prijs €\s*11,11/);
+        await expect(owner.page.getByRole('region', { name })).toContainText(
+            /Aanbieding €\s*8,88, gewone prijs €\s*11,11/,
+        );
     }
 });
 
@@ -220,9 +216,7 @@ test('scenario 35: groups, amounts and overrides are refused, and the text stays
     await drawer.getByRole('radio', { name: /Overschrijving/ }).click();
     await owner.save(drawer);
     await expect(
-        owner.says(
-            'Kies het type aanbieding. Een overschrijving kan niet.',
-        ),
+        owner.says('Kies het type aanbieding. Een overschrijving kan niet.'),
     ).toBeVisible();
     await expect(drawer.locator('input[name="title"]')).toHaveValue(typed);
 
@@ -245,9 +239,7 @@ test('scenario 35: groups, amounts and overrides are refused, and the text stays
             prices: [{ ...price, min_quantity: 3 }],
         }),
     );
-    expect((await refusalOf(forMany)).message).toContain(
-        'zonder aantallen',
-    );
+    expect((await refusalOf(forMany)).message).toContain('zonder aantallen');
     const stored = await page.request.get(dashboard(`${LISTS}/${id}`));
     expect(await stored.json()).toMatchObject({
         price_list: { title, type: 'sale' },

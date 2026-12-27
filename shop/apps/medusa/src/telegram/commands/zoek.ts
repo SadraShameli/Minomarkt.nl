@@ -18,6 +18,7 @@ import {
     findOrders,
     OrderQuestion,
 } from '~/workflows/staff-orders/read/find-orders';
+
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON, textScreen } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
@@ -113,11 +114,7 @@ function resultSections(
             },
         ];
     }
-    if (
-        shown.length === 0 &&
-        people.length === 0 &&
-        dishes.length === 0
-    ) {
+    if (shown.length === 0 && people.length === 0 && dishes.length === 0) {
         return [
             {
                 lines: [
@@ -223,9 +220,7 @@ async function search(
     const [orders, people, { found: dishes }] = await Promise.all([
         readFound(shop, words, page),
         isForOwner ? findPeople(shop.scope, words) : [],
-        words === ''
-            ? { found: [] }
-            : readAvailability(shop.scope, { words }),
+        words === '' ? { found: [] } : readAvailability(shop.scope, { words }),
     ]);
     return searchScreen({
         dishes,

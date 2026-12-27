@@ -1,12 +1,12 @@
 import Image from 'next/image';
 
 import type { MotionStyle } from '~/components/motion/timing';
-import { cn } from '~/lib/utils';
-
 import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
 import { BoardFooter } from '~/features/menu-designs/kit/board-footer';
 import { Legend } from '~/features/menu-designs/kit/items/index';
 import type { Business } from '~/features/menu-designs/menu/business';
+import { cn } from '~/lib/utils';
+
 import { BlockView, type ClassicValues } from './block-view';
 import { COLUMNS, type ScreenColumns } from './flow';
 
@@ -61,7 +61,10 @@ export function ClassicScreen({
                 </>
             )}
             <div
-                className={cn('relative flex min-h-0 flex-1', SCALED_SIDE_PRICE)}
+                className={cn(
+                    'relative flex min-h-0 flex-1',
+                    SCALED_SIDE_PRICE,
+                )}
                 style={{
                     ...style,
                     gap: COLUMN_GAP,

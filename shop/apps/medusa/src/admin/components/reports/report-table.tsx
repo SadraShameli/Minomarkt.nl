@@ -140,9 +140,9 @@ export function ReportTable({ block, hidden, sorting }: ReportTableProps) {
                                 <Table.Row key={line}>
                                     {shown.map(({ column, place }) => (
                                         <Table.Cell
-                                            className={
-                                                looksOf(row[place] ?? null)
-                                            }
+                                            className={looksOf(
+                                                row[place] ?? null,
+                                            )}
                                             key={place}
                                         >
                                             <Cell

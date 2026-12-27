@@ -13,6 +13,7 @@ import type { Day } from '@minomarkt/shared/shapes/basics';
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
+
 import { kindOf } from '../cart/check-coupon.ts';
 import { readBody } from '../settings/input.ts';
 import { CouponWork, savedStateOf } from './check-coupon-change.ts';
@@ -50,9 +51,7 @@ const MedusaMethod = z.looseObject({
 
 const MedusaPromotion = z.looseObject({
     application_method: MedusaMethod.optional(),
-    campaign: z
-        .looseObject({ ends_at: Moment, starts_at: Moment })
-        .optional(),
+    campaign: z.looseObject({ ends_at: Moment, starts_at: Moment }).optional(),
     code: z.string().optional(),
     status: z.enum(PromotionStatus).optional(),
 });
@@ -102,9 +101,7 @@ export function unknownFieldsOf(promotion: MedusaPromotion): string[] {
     return named
         .filter(
             ([name, value]) =>
-                !KNOWN.has(name) &&
-                !isEmpty(value) &&
-                HARMLESS[name] !== value,
+                !KNOWN.has(name) && !isEmpty(value) && HARMLESS[name] !== value,
         )
         .map(([name]) => name);
 }

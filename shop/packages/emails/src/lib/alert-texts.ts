@@ -10,10 +10,7 @@ import {
     SentBackCause,
 } from './alerts.ts';
 import { dateText, dayText, momentText } from './dutch.ts';
-import {
-    KEY_FAULT_TEXTS,
-    SERVICE_NAMES,
-} from './names.ts';
+import { KEY_FAULT_TEXTS, SERVICE_NAMES } from './names.ts';
 
 export interface AlertText {
     title: string;

@@ -61,6 +61,7 @@ export const points = {
         },
     },
     notices: {
-        onlyNew: 'Een wijziging telt voor nieuwe bestellingen. Bestellingen die er al zijn veranderen niet.',
+        onlyNew:
+            'Een wijziging telt voor nieuwe bestellingen. Bestellingen die er al zijn veranderen niet.',
     },
 };

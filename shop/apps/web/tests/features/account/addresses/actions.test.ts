@@ -81,10 +81,9 @@ describe('saving an address', () => {
         expect(shop.changeAddress).not.toHaveBeenCalled();
 
         await send({ is_default_shipping: true });
-        expect(shop.changeAddress).toHaveBeenCalledExactlyOnceWith(
-            'cuaddr_1',
-            { is_default_shipping: true },
-        );
+        expect(shop.changeAddress).toHaveBeenCalledExactlyOnceWith('cuaddr_1', {
+            is_default_shipping: true,
+        });
 
         await send({ address_2: '2' });
         expect(shop.addAddress).toHaveBeenCalledOnce();

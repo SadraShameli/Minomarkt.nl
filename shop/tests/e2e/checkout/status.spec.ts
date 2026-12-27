@@ -1,12 +1,8 @@
-import {
-    addDays,
-    dayOf,
-    momentOf,
-} from '@minomarkt/shared/dates';
+import { pickupDays } from '@minomarkt/infra/start-data/data/settings';
+import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
 import type { Locator, Page } from '@playwright/test';
 
-import { pickupDays } from '@minomarkt/infra/start-data/data/settings';
 import { expect, test } from '../fixtures/shop.ts';
 
 const ORDER_PAGE = '/producten/';
@@ -50,11 +46,7 @@ async function goAt(
     await page.goto(address);
 }
 
-async function openAt(
-    page: Page,
-    day: Day,
-    time: ClockTime,
-): Promise<Locator> {
+async function openAt(page: Page, day: Day, time: ClockTime): Promise<Locator> {
     await goAt(page, ORDER_PAGE, day, time);
     return statusOf(page);
 }
@@ -64,10 +56,7 @@ test('the order page says until when to order', async ({ page }) => {
     const moments = [
         ['11:59', 'Vandaag open van 12:00 tot 21:00'],
         ['14:00', 'Nu open tot 21:00'],
-        [
-            '19:00',
-            'Nu open tot 21:00. Vandaag afhalen? Bestel dan voor 20:15.',
-        ],
+        ['19:00', 'Nu open tot 21:00. Vandaag afhalen? Bestel dan voor 20:15.'],
         ['20:15', FOR_TOMORROW],
         ['21:00', FOR_TOMORROW],
     ] as const;
@@ -102,16 +91,24 @@ test('the hint starts at 19:00 and not before', async ({ page }) => {
 test('a closed day is named, also on the evening before', async ({ page }) => {
     const closed = inventedDay(true);
     const evening = addDays(closed, -1);
-    await expect(await openAt(page, evening, '20:30')).toHaveText('Nu open tot 21:00');
-    await expect(await openAt(page, evening, '21:00')).toHaveText('Nu gesloten');
-    await expect(await openAt(page, closed, '14:00')).toHaveText('Vandaag gesloten');
+    await expect(await openAt(page, evening, '20:30')).toHaveText(
+        'Nu open tot 21:00',
+    );
+    await expect(await openAt(page, evening, '21:00')).toHaveText(
+        'Nu gesloten',
+    );
+    await expect(await openAt(page, closed, '14:00')).toHaveText(
+        'Vandaag gesloten',
+    );
 });
 
 test('the hint counts with the hours of a day with other hours', async ({
     page,
 }) => {
     const shorter = inventedDay(false);
-    await expect(await openAt(page, shorter, '13:59')).toHaveText('Vandaag open van 14:00 tot 18:00');
+    await expect(await openAt(page, shorter, '13:59')).toHaveText(
+        'Vandaag open van 14:00 tot 18:00',
+    );
     await expect(await openAt(page, shorter, '16:00')).toHaveText(
         'Nu open tot 18:00. Vandaag afhalen? Bestel dan voor 17:15.',
     );
@@ -153,8 +150,12 @@ for (const [name, day] of [
     test(`opening keeps its time when ${name} time starts`, async ({
         page,
     }) => {
-        await expect(await openAt(page, day, '11:59')).toContainText('Vandaag open van 12:00 tot 21:00');
-        await expect(await openAt(page, day, '12:00')).toContainText('Nu open tot 21:00');
+        await expect(await openAt(page, day, '11:59')).toContainText(
+            'Vandaag open van 12:00 tot 21:00',
+        );
+        await expect(await openAt(page, day, '12:00')).toContainText(
+            'Nu open tot 21:00',
+        );
     });
 }
 

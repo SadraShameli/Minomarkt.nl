@@ -8,6 +8,9 @@ import {
     defineMessage,
     MessageGroup,
 } from '@minomarkt/emails';
+import { answer } from '@minomarkt/infra/local/mails/server';
+import type { Contents } from '@minomarkt/infra/local/mails/server';
+import { settings } from '@minomarkt/infra/start-data/data/settings';
 import {
     AlertKind,
     ChatTopic,
@@ -17,10 +20,6 @@ import {
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
-
-import { answer } from '@minomarkt/infra/local/mails/server';
-import type { Contents } from '@minomarkt/infra/local/mails/server';
-import { settings } from '@minomarkt/infra/start-data/data/settings';
 
 let root: string;
 let contents: Contents;

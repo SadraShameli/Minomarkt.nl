@@ -11,7 +11,6 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
 import { throwProblem } from '~/lib/problem';
 import { LEDGER_MODULE } from '~/modules/ledger/index';
 import type { LedgerService } from '~/modules/ledger/service';
@@ -21,6 +20,7 @@ import {
 } from '~/modules/staff/access/confirm';
 import { actorOf } from '~/modules/staff/access/log';
 import { requireStaff } from '~/modules/staff/access/require-staff';
+import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
 import { shortDayText } from '~/workflows/reports/read/view';
 import { readBody } from '~/workflows/settings/input';
 import { setVatRate } from '~/workflows/vat/set-vat-rate';

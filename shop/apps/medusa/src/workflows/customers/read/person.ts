@@ -16,6 +16,7 @@ import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsService } from '~/modules/points/service';
 import { SIGN_IN_LINK_PROVIDER } from '~/modules/sign-in-link/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { toFoundPerson } from './find-people.ts';
 import { readPersonRow } from './person-rows.ts';
 

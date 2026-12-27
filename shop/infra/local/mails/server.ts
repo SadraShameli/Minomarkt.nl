@@ -184,7 +184,10 @@ function mail(html: string, address: URL): Response {
 }
 
 function notFound(): Response {
-    return page(messagePage('Niet gevonden', 'Dit bericht is er niet.', []), 404);
+    return page(
+        messagePage('Niet gevonden', 'Dit bericht is er niet.', []),
+        404,
+    );
 }
 
 function templateAddress(
@@ -216,10 +219,7 @@ function keptView({ file, message }: KeptFile): KeptLink {
     };
 }
 
-function findTemplate(
-    contents: Contents,
-    address: URL,
-): Template | undefined {
+function findTemplate(contents: Contents, address: URL): Template | undefined {
     const channel = address.searchParams.get('kanaal');
     const kind = address.searchParams.get('soort');
     return templatesOf(contents).find(
@@ -354,10 +354,7 @@ if (import.meta.main) {
         port: 0,
         fetch: (request) => answer(request),
         error: (error) =>
-            page(
-                messagePage('Er ging iets mis', faultText(error), []),
-                500,
-            ),
+            page(messagePage('Er ging iets mis', faultText(error), []), 500),
     });
     console.log(`Alle berichten: ${server.url}`);
 }

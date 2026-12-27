@@ -12,6 +12,7 @@ import { subMinutes } from 'date-fns';
 import { describeError } from '~/lib/describe-error';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
+
 import { runErasing } from './erase-person.ts';
 import { exportPerson } from './export-person.ts';
 

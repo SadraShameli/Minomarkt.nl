@@ -23,10 +23,7 @@ import {
 import { PointsQuestion, readPointsFigures } from './read/points.ts';
 import { readPreorders } from './read/preorders.ts';
 import { readReviewFigures } from './read/reviews.ts';
-import {
-    readSearchWords,
-    SearchWordsQuestion,
-} from './read/search-words.ts';
+import { readSearchWords, SearchWordsQuestion } from './read/search-words.ts';
 import { readStaffFigures } from './read/staff-figures.ts';
 import {
     standardPeriodOf,

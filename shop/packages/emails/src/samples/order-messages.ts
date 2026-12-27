@@ -204,10 +204,7 @@ export const orderSamples: Samples<MailOrSmsKind> = {
             name: 'Gewoon',
             values: {
                 order: partRefunded,
-                receipt: inventReceipt(
-                    PART_REFUND,
-                    DocumentKind.RefundReceipt,
-                ),
+                receipt: inventReceipt(PART_REFUND, DocumentKind.RefundReceipt),
                 receiptAddress,
             },
         },

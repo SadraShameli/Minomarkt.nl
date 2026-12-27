@@ -10,14 +10,8 @@ import * as z from 'zod';
 
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import { readBody } from '~/workflows/settings/input';
-import {
-    runStaffChange,
-    StaffWork,
-} from '~/workflows/staff/change-staff';
-import {
-    findMemberOfUser,
-    removeUser,
-} from '~/workflows/staff/medusa-staff';
+import { runStaffChange, StaffWork } from '~/workflows/staff/change-staff';
+import { findMemberOfUser, removeUser } from '~/workflows/staff/medusa-staff';
 
 const NamePart = z.string().trim().max(LONGEST_NAME).nullish();
 const UserName = z.object({ first_name: NamePart, last_name: NamePart });

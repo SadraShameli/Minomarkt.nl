@@ -7,6 +7,7 @@ import type { Package } from '@minomarkt/shared/shapes/catalogue';
 
 import { takeTurns, type Turn } from '~/lib/do-each';
 import { throwProblem } from '~/lib/problem';
+
 import {
     assemblePackages,
     assembleSale,
@@ -59,10 +60,7 @@ function likenessOf({ lines }: PackageCopy): string {
 
 function copiesIn({ lines }: Pick<ShopCart, 'lines'>): PackageCopy[] {
     return [
-        ...Map.groupBy(
-            lines.filter(isPackaged),
-            ({ package: { key } }) => key,
-        ),
+        ...Map.groupBy(lines.filter(isPackaged), ({ package: { key } }) => key),
     ].map(([key, ofCopy]) => ({ key, lines: ofCopy }));
 }
 

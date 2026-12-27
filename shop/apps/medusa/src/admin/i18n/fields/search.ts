@@ -16,6 +16,7 @@ export const search = {
     notices: {
         ownSearch:
             'Zonder Algolia zoekt de winkel zelf, dus zoeken blijft altijd werken.',
-        rebuild: 'Met een andere application of sleutel wordt de zoeklijst één keer helemaal opnieuw gemaakt.',
+        rebuild:
+            'Met een andere application of sleutel wordt de zoeklijst één keer helemaal opnieuw gemaakt.',
     },
 };

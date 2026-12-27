@@ -1,8 +1,8 @@
 'use client';
 
 import { amountText } from '@minomarkt/shared/amounts';
-import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
 import Link from 'next/link';
 
 import { Waiting, WaitingPart } from '~/components/page/waiting';
@@ -75,7 +75,10 @@ function DishInPackage({
                     {isGone ? (
                         words
                     ) : (
-                        <Link className={DISH_LINK} href={`/product/${address}/`}>
+                        <Link
+                            className={DISH_LINK}
+                            href={`/product/${address}/`}
+                        >
                             {words}
                         </Link>
                     )}

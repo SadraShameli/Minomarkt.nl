@@ -19,6 +19,7 @@ import type { VatClass } from '@minomarkt/shared/values/order';
 
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
+
 import { readDishVariantId } from './dish-variant.ts';
 import { requireDetails, requirePublishableDish } from './may-publish.ts';
 import {
@@ -249,12 +250,7 @@ export async function planDish(
         weight,
     });
     return {
-        ...(await planVat(
-            scope,
-            productId,
-            before.vat_class,
-            after.vat_class,
-        )),
+        ...(await planVat(scope, productId, before.vat_class, after.vat_class)),
         addedTerms: after.term_ids
             .filter((id) => !before.term_ids.includes(id))
             .map((id) => termLink(productId, id)),
@@ -309,17 +305,17 @@ const writeDishDetails = createStep(
 
 export function writeDish(plan: DishPlan | WorkflowData<DishPlan>): void {
     writeProduct(plan.product);
-    when('variant-changed', { plan }, (data) => data.plan.variant !== null).then(
-        () => {
-            updateProductVariantsWorkflow.runAsStep({
-                input: transform({ plan }, (data) => ({
-                    product_variants: data.plan.variant
-                        ? [data.plan.variant]
-                        : [],
-                })),
-            });
-        },
-    );
+    when(
+        'variant-changed',
+        { plan },
+        (data) => data.plan.variant !== null,
+    ).then(() => {
+        updateProductVariantsWorkflow.runAsStep({
+            input: transform({ plan }, (data) => ({
+                product_variants: data.plan.variant ? [data.plan.variant] : [],
+            })),
+        });
+    });
     deleteTaxRateRulesStep(plan.oldVatRules);
     when('vat-chosen', { plan }, (data) => data.plan.vatRules.length > 0).then(
         () => {

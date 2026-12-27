@@ -102,11 +102,7 @@ test('a password and an address that change are told to who had them', async ({
     const account = new AccountPage(page, messages);
     const oldEmail = await account.makeAccount(MessageKind.SignInLinkNew);
     const password = inventPassword();
-    await account.choosePassword(
-        MessageKind.PasswordReset,
-        oldEmail,
-        password,
-    );
+    await account.choosePassword(MessageKind.PasswordReset, oldEmail, password);
     const reset = await mailTo(messages, MessageKind.PasswordReset, oldEmail);
     expectValidity(reset, LinkKind.SetPassword);
     expectNoPersonInLinks(reset, oldEmail);

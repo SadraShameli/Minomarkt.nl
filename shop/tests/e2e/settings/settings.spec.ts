@@ -3,10 +3,10 @@ import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { Weekday } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { FlowTag } from '@minomarkt/tests/flows';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
-import { FlowTag } from '@minomarkt/tests/flows';
 import { dashboard, readLog } from '../access/own-staff.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
@@ -20,8 +20,8 @@ import {
     save,
     saveGroup,
     sendConfirmed,
-    signInAs,
     type SignedIn,
+    signInAs,
 } from './settings-page.ts';
 
 const CHANGED = [
@@ -46,10 +46,7 @@ function closingTime(page: Page, { day }: ChosenTime) {
 
 test.describe('the settings of the shop', () => {
     let owner: SignedIn;
-    let earlier: ReadonlyMap<
-        SettingGroup,
-        Readonly<Record<string, unknown>>
-    >;
+    let earlier: ReadonlyMap<SettingGroup, Readonly<Record<string, unknown>>>;
 
     test.beforeEach(async ({ newVisitor, request }) => {
         owner = await signInAs(Role.Owner, { newVisitor, request });
@@ -74,11 +71,7 @@ test.describe('the settings of the shop', () => {
                     JSON.stringify(value) !== JSON.stringify(now[field]),
             );
             if (changed.length > 0) {
-                await saveGroup(
-                    owner.page,
-                    group,
-                    Object.fromEntries(changed),
-                );
+                await saveGroup(owner.page, group, Object.fromEntries(changed));
             }
         }
     });
@@ -96,9 +89,7 @@ test.describe('the settings of the shop', () => {
         }
         await expectAccessible(page, { within: 'main' });
         await openGroup(page, SettingGroup.Company);
-        const { address } = WithPlace.parse(
-            earlier.get(SettingGroup.Company),
-        );
+        const { address } = WithPlace.parse(earlier.get(SettingGroup.Company));
         await expect(page.getByLabel(PLACE)).toHaveValue(address.locality);
         await expectAccessible(page, { within: 'main' });
     });
@@ -184,9 +175,7 @@ test.describe('the settings of the shop', () => {
         await days.fill('3');
         await save(page);
         await expectSaved(page);
-        await expect
-            .poll(async () => (await store.status()).daysAhead)
-            .toBe(3);
+        await expect.poll(async () => (await store.status()).daysAhead).toBe(3);
         await store.close();
     });
 

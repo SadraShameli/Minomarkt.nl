@@ -1,5 +1,8 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
-import type { AdminProduct, DetailWidgetProps } from '@medusajs/framework/types';
+import type {
+    AdminProduct,
+    DetailWidgetProps,
+} from '@medusajs/framework/types';
 import { amountText } from '@minomarkt/shared/amounts';
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';
@@ -7,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 import { DEPOSITS_IN_CENTS } from '~/workflows/catalogue/schemas';
+
 import {
     detailsOf,
     DishForm,

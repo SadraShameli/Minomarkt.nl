@@ -1,8 +1,5 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
-import type {
-    AdminOrder,
-    DetailWidgetProps,
-} from '@medusajs/framework/types';
+import type { AdminOrder, DetailWidgetProps } from '@medusajs/framework/types';
 import { Button, Text } from '@medusajs/ui';
 import { dayText } from '@minomarkt/emails/lib/dutch';
 import { PAY_METHOD_NAMES } from '@minomarkt/emails/lib/names';
@@ -117,9 +114,7 @@ function RefundRow({ refund }: { readonly refund: Refund }) {
             <Text className="text-ui-fg-subtle" size="small">
                 {[
                     momentText(at),
-                    ...(isOutside
-                        ? []
-                        : [person?.name ?? t('order.system')]),
+                    ...(isOutside ? [] : [person?.name ?? t('order.system')]),
                 ].join(BETWEEN)}
             </Text>
         </Row>
@@ -143,9 +138,7 @@ function Payments({ order }: { readonly order: OrderForStaff }) {
                     ].join(BETWEEN)}
                 >
                     {payment.purpose === PaymentPurpose.Difference && (
-                        <Text size="small">
-                            {t('refundStates.difference')}
-                        </Text>
+                        <Text size="small">{t('refundStates.difference')}</Text>
                     )}
                     <Text className="text-ui-fg-subtle" size="small">
                         {[
@@ -161,27 +154,29 @@ function Payments({ order }: { readonly order: OrderForStaff }) {
                     </Text>
                 </Row>
             ))}
-            {cash.map(({ amountCents, id, person, receivedAt, takenBackAt }) => (
-                <Row
-                    amount={amountText(amountCents)}
-                    key={id}
-                    title={t('order.cash')}
-                >
-                    <Text className="text-ui-fg-subtle" size="small">
-                        {[
-                            momentText(receivedAt),
-                            person?.name ?? t('order.system'),
-                        ].join(BETWEEN)}
-                    </Text>
-                    {takenBackAt !== null && (
-                        <Text size="small">
-                            {t('order.cashTakenBack', {
-                                time: momentText(takenBackAt),
-                            })}
+            {cash.map(
+                ({ amountCents, id, person, receivedAt, takenBackAt }) => (
+                    <Row
+                        amount={amountText(amountCents)}
+                        key={id}
+                        title={t('order.cash')}
+                    >
+                        <Text className="text-ui-fg-subtle" size="small">
+                            {[
+                                momentText(receivedAt),
+                                person?.name ?? t('order.system'),
+                            ].join(BETWEEN)}
                         </Text>
-                    )}
-                </Row>
-            ))}
+                        {takenBackAt !== null && (
+                            <Text size="small">
+                                {t('order.cashTakenBack', {
+                                    time: momentText(takenBackAt),
+                                })}
+                            </Text>
+                        )}
+                    </Row>
+                ),
+            )}
             {refunds.map((refund) => (
                 <RefundRow key={refund.id} refund={refund} />
             ))}
@@ -220,10 +215,7 @@ function MoneyButtons({ order }: { readonly order: OrderForStaff }) {
                 (action) => {
                     const reason = whyNotNow(action, order, now);
                     return (
-                        <div
-                            className="flex items-center gap-x-2"
-                            key={action}
-                        >
+                        <div className="flex items-center gap-x-2" key={action}>
                             <Button
                                 disabled={reason !== null}
                                 onClick={() =>

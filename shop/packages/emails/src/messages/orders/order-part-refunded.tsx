@@ -1,17 +1,15 @@
-import * as z from 'zod';
-
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { OrderHelp, RefundReceipt } from '@minomarkt/emails/layout/blocks';
+import { CustomerOrderMail } from '@minomarkt/emails/layout/order-mail';
+import { always } from '@minomarkt/emails/lib/useful';
+import { OrderValues } from '@minomarkt/emails/lib/values';
 import { amountText } from '@minomarkt/shared/amounts';
 import { Cents } from '@minomarkt/shared/shapes/basics';
 import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
-
-import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
-import { OrderHelp, RefundReceipt } from '@minomarkt/emails/layout/blocks';
-import { CustomerOrderMail } from '@minomarkt/emails/layout/order-mail';
-import { always } from '@minomarkt/emails/lib/useful';
-import { OrderValues } from '@minomarkt/emails/lib/values';
+import * as z from 'zod';
 
 export const orderPartRefunded = defineMessage({
     kind: MessageKind.OrderPartRefunded,

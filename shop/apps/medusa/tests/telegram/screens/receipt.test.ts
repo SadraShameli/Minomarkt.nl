@@ -11,9 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
-import printer, {
-    printerScreen,
-} from '~/telegram/commands/printer';
+import printer, { printerScreen } from '~/telegram/commands/printer';
 import type { ShopContext } from '~/telegram/context';
 import {
     answerFirst,
@@ -30,6 +28,7 @@ import { downloadReceipt } from '~/workflows/documents/render-document';
 import { printAgain } from '~/workflows/printing/print-receipt';
 import type { PrintJobView } from '~/workflows/printing/read/board-shape';
 import { readPrinting } from '~/workflows/printing/read/printing';
+
 import { inventShort } from '../invent-short.ts';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
@@ -74,10 +73,9 @@ vi.mock('~/workflows/staff-orders/read/find-record', () => ({
             ? throwProblem(ProblemCode.NotFound, {})
             : { order_id: 'order_1042' },
 }));
-vi.mock(
-    '~/workflows/staff-orders/read/order-in-short',
-    () => ({ readInShort: async () => [inventShort(1042)] }),
-);
+vi.mock('~/workflows/staff-orders/read/order-in-short', () => ({
+    readInShort: async () => [inventShort(1042)],
+}));
 
 const PAGE = 'https://dashboard.example.test/app/bonnen';
 const CHANGED = '2027-01-09T16:00:00.000Z';

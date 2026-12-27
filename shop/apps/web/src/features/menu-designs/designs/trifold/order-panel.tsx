@@ -1,5 +1,3 @@
-import { cn } from '~/lib/utils';
-
 import { DrinksBox } from '~/features/menu-designs/kit/drinks';
 import { HalalSeal } from '~/features/menu-designs/kit/halal-seal';
 import { KitIcon, KitIconName } from '~/features/menu-designs/kit/icons';
@@ -7,6 +5,8 @@ import { OpeningHours } from '~/features/menu-designs/kit/opening-hours';
 import { QrCode } from '~/features/menu-designs/kit/qr-code';
 import type { Business } from '~/features/menu-designs/menu/business';
 import { word } from '~/features/menu-designs/words';
+import { cn } from '~/lib/utils';
+
 import type { TrifoldValues } from './inside-layout';
 import { PANEL, TITLE, type TrifoldSideProps } from './trifold-sheet';
 

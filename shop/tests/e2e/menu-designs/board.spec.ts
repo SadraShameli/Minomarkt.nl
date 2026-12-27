@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
+import { FlowTag } from '@minomarkt/tests/flows';
 import type { Page } from '@playwright/test';
 
-import { FlowTag } from '@minomarkt/tests/flows';
 import { expect } from '../fixtures/shop.ts';
 import {
     LONGEST_FOLLOWING_MS,
@@ -53,9 +53,7 @@ test(
         }
         await expect(board.card(DESIGN.Creme)).toContainText('1920 × 1080');
         await expect(board.card(DESIGN.MenuCard)).toContainText('A4 staand');
-        await expect(board.card(DESIGN.Trifold)).toContainText(
-            'A4 gevouwen',
-        );
+        await expect(board.card(DESIGN.Trifold)).toContainText('A4 gevouwen');
         await expect(board.card(DESIGN.Trifold)).toContainText(
             'Het hele menu staat erop.',
         );
@@ -75,10 +73,7 @@ test('1.2 a changed price is on the designs a minute later', async ({
     const untilItShows = (price: string): Promise<void> =>
         expect(async () => {
             await board.open();
-            const screen = await board.goToScreen(
-                DESIGN.Creme,
-                /winkeltje/i,
-            );
+            const screen = await board.goToScreen(DESIGN.Creme, /winkeltje/i);
             await expect(screen).toContainText(name, { timeout: 1000 });
             await expect(screen).toContainText(price, { timeout: 1000 });
         }).toPass({
@@ -129,9 +124,7 @@ test('screens far away are not drawn yet', async ({ page }) => {
     const board = new BoardSteps(page);
     await board.open();
     const drawn = (): Promise<number> =>
-        page
-            .locator('[data-design] [data-screen-format]')
-            .count();
+        page.locator('[data-design] [data-screen-format]').count();
     const names = await board.screenNames(DESIGN.Creme);
     await board.card(DESIGN.Creme).scrollIntoViewIfNeeded();
     await expect.poll(drawn).toBeGreaterThan(0);
@@ -269,9 +262,7 @@ test('2.1 and 2.2 dark counts everywhere and is remembered', async ({
     await expect.poll(themes).toEqual(['dark']);
     await board.view(DESIGN.Classic);
     await expect(
-        board.viewer.locator(
-            '[data-screen-format][data-screen-theme="light"]',
-        ),
+        board.viewer.locator('[data-screen-format][data-screen-theme="light"]'),
     ).toHaveCount(0);
     await page.keyboard.press('Escape');
 

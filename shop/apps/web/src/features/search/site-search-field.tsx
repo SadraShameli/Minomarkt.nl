@@ -7,7 +7,5 @@ export async function SiteSearchField({
     readonly className?: string;
 }) {
     const { list, prices } = await readSearchData();
-    return (
-        <SiteSearchForm className={className} list={list} prices={prices} />
-    );
+    return <SiteSearchForm className={className} list={list} prices={prices} />;
 }

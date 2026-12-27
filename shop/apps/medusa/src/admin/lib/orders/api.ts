@@ -101,9 +101,7 @@ function hasText(code: string): code is keyof typeof orders.problems {
     return Object.hasOwn(orders.problems, code);
 }
 
-function explain(
-    problem: ShopProblem,
-): Pick<OrderRefusal, 'key' | 'values'> {
+function explain(problem: ShopProblem): Pick<OrderRefusal, 'key' | 'values'> {
     switch (problem.code) {
         case ProblemCode.AlreadyDone: {
             const values = stateText(problem.values);

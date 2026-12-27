@@ -54,9 +54,9 @@ describe('the address of the list of articles', () => {
                 _paged: '2',
             }),
         ).toEqual({ page: 2, topic: 'koken', word: 'halal' });
-        expect(
-            askedArticles({ _kb_search: ['a', 'b'], _paged: '-1' }),
-        ).toEqual({ page: 1, topic: '', word: '' });
+        expect(askedArticles({ _kb_search: ['a', 'b'], _paged: '-1' })).toEqual(
+            { page: 1, topic: '', word: '' },
+        );
     });
 
     it('writes only what is chosen', () => {
@@ -90,13 +90,13 @@ describe('the list of articles', () => {
 
     it('offers topics with articles, the largest first', () => {
         const { choices } = listFor({ _kb_category: 'koken' });
-        expect(
-            choices.map(({ isActive, label }) => [label, isActive]),
-        ).toEqual([
-            ['Alles', false],
-            ['Samen eten', false],
-            ['Koken', true],
-        ]);
+        expect(choices.map(({ isActive, label }) => [label, isActive])).toEqual(
+            [
+                ['Alles', false],
+                ['Samen eten', false],
+                ['Koken', true],
+            ],
+        );
         expect(choices[1]?.url).toBe(`${ADDRESS}?_kb_category=samen-eten`);
     });
 
@@ -115,9 +115,7 @@ describe('the list of articles', () => {
     });
 
     it('turns off a topic that has nothing with the word', () => {
-        const { choices } = listFor({ _kb_search: 'x' }, [
-            article(1, cooking),
-        ]);
+        const { choices } = listFor({ _kb_search: 'x' }, [article(1, cooking)]);
         expect(
             choices.map(({ isAvailable, label }) => [label, isAvailable]),
         ).toEqual([

@@ -26,6 +26,7 @@ import type { StaffService } from '~/modules/staff/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { addBlock, endBlocks } from './blocked-addresses.ts';
 import { hasSmsKind } from './channels.ts';
 import { raiseMessageFailed } from './message-alerts.ts';
@@ -239,8 +240,7 @@ async function handleSuppressed(
         await blockReceiver(
             scope,
             recipient,
-            BLOCKS_BY_SUPPRESSION.get(reason ?? '') ??
-                BlockReason.DoesNotExist,
+            BLOCKS_BY_SUPPRESSION.get(reason ?? '') ?? BlockReason.DoesNotExist,
             at,
         );
     }
@@ -286,9 +286,7 @@ async function handleReport(
                 await blockReceiver(
                     scope,
                     recipient,
-                    isBounce
-                        ? BlockReason.DoesNotExist
-                        : BlockReason.Complaint,
+                    isBounce ? BlockReason.DoesNotExist : BlockReason.Complaint,
                     at,
                 );
             }

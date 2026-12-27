@@ -33,7 +33,10 @@ describe('askShop', () => {
     });
 
     it.each([
-        ['502 of the proxy', () => new Response('Bad gateway', { status: 502 })],
+        [
+            '502 of the proxy',
+            () => new Response('Bad gateway', { status: 502 }),
+        ],
         [
             'an answer that breaks off',
             () =>

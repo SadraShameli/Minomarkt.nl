@@ -95,13 +95,8 @@ export function CatalogueBar({ drawing, rows }: CatalogueBarProps) {
                         >
                             {drawing}
                         </span>
-                        <span
-                            className={cn(isLong && 'max-[411px]:w-min')}
-                        >
-                            {name.replaceAll(
-                                SPACE_BEFORE_LAST_WORD,
-                                '\u00A0',
-                            )}
+                        <span className={cn(isLong && 'max-[411px]:w-min')}>
+                            {name.replaceAll(SPACE_BEFORE_LAST_WORD, '\u00A0')}
                         </span>
                         <Icon
                             className="hidden h-auto w-full rotate-180 min-[375px]:block"

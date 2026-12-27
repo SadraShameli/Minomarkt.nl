@@ -1,3 +1,10 @@
+import {
+    amountsOfRefund,
+    forgetPersonOf,
+    linesOfChange,
+    withoutPerson,
+    withPresent,
+} from '@minomarkt/print/receipt/build-receipt';
 import { Receipt } from '@minomarkt/shared/shapes/receipt';
 import {
     DocumentKind,
@@ -6,13 +13,6 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import {
-    amountsOfRefund,
-    forgetPersonOf,
-    linesOfChange,
-    withoutPerson,
-    withPresent,
-} from '@minomarkt/print/receipt/build-receipt';
 import {
     addColumns,
     DRINK,
@@ -95,10 +95,14 @@ describe('a receipt', () => {
             },
         );
         const { fees, items } = inventReceipt(inventOrder([inPackage])).data;
-        expect(valueOf(fees, 'Pakketkorting Voorbeeldpakket')).toContain('2,00');
+        expect(valueOf(fees, 'Pakketkorting Voorbeeldpakket')).toContain(
+            '2,00',
+        );
         expect(valueOf(fees, 'Kortingscode PROEF10')).toContain('2,00');
         expect(valueOf(fees, 'Mino Punten')).toContain('1,00');
-        expect(fees.filter(({ label }) => label.includes('POINTS'))).toEqual([]);
+        expect(fees.filter(({ label }) => label.includes('POINTS'))).toEqual(
+            [],
+        );
         expect(items[0]?.meta).toEqual([
             { key: 'Pakket', value: 'Voorbeeldpakket' },
         ]);
@@ -272,9 +276,7 @@ describe('a refund receipt', () => {
             ...inventReceipt(order, {
                 kind: DocumentKind.RefundReceipt,
                 number: 'TERUG-2027-00001',
-                belongsTo: [
-                    { number: PAPER.number, madeOn: PAPER.madeOn },
-                ],
+                belongsTo: [{ number: PAPER.number, madeOn: PAPER.madeOn }],
             }),
             ...amounts,
         };
@@ -292,9 +294,9 @@ describe('a refund receipt', () => {
             'Teruggegeven in de winkel',
         );
         expect(valueOf(rows, 'Betaalstatus')).toBeUndefined();
-        expect(
-            valueOf(rows, 'Hoort bij')?.replaceAll('\n', ' ').trim(),
-        ).toBe('BON-2027-00001 van 9 januari 2027');
+        expect(valueOf(rows, 'Hoort bij')?.replaceAll('\n', ' ').trim()).toBe(
+            'BON-2027-00001 van 9 januari 2027',
+        );
         expect(i18n.totalLabel).toBe('Totaal terugbetaald');
     });
 

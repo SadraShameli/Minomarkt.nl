@@ -5,6 +5,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import OrderPrints from '~/admin/widgets/order-prints';
+
 import { inventBoard } from '../routes/bonnen/invent-job.ts';
 
 const known = vi.hoisted(() => ({
@@ -18,12 +19,9 @@ const known = vi.hoisted(() => ({
 vi.mock('~/admin/lib/orders/use-order', () => ({
     useOrder: known.useOrder,
 }));
-vi.mock(
-    '~/admin/components/access/use-confirmed-action',
-    () => ({
-        useConfirmedAction: () => ({ isRunning: false, run: vi.fn() }),
-    }),
-);
+vi.mock('~/admin/components/access/use-confirmed-action', () => ({
+    useConfirmedAction: () => ({ isRunning: false, run: vi.fn() }),
+}));
 vi.mock('~/admin/lib/printing/api', async (load) => ({
     ...(await load<object>()),
     downloadFile: known.downloadFile,
@@ -79,9 +77,7 @@ describe('the prints of an order', () => {
             screen.getByRole('button', { name: 'order.printAgain' }),
         );
         await waitFor(() => {
-            expect(known.printAgain).toHaveBeenCalledExactlyOnceWith(
-                'order_1',
-            );
+            expect(known.printAgain).toHaveBeenCalledExactlyOnceWith('order_1');
         });
     });
 

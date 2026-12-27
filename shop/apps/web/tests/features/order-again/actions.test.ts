@@ -26,9 +26,7 @@ const ASKED = {
 };
 const DONE = {
     again: {
-        added: [
-            { googleId: '1', name: 'Ayran', priceCents: 200, quantity: 2 },
-        ],
+        added: [{ googleId: '1', name: 'Ayran', priceCents: 200, quantity: 2 }],
         separated: [],
         skipped: [],
     },

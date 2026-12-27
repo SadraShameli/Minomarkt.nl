@@ -1,13 +1,12 @@
-import {
-    MessageChannel,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
-
 import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
 import { ReceiptMail } from '@minomarkt/emails/layout/receipt-mail';
 import { ReceiptValues } from '@minomarkt/emails/lib/receipt-values';
 import { withShopName } from '@minomarkt/emails/lib/subject';
 import { always } from '@minomarkt/emails/lib/useful';
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
 
 export const receipt = defineMessage({
     kind: MessageKind.Receipt,

@@ -12,7 +12,7 @@ import { faultText } from '../board/board-words';
 import { word } from '../words';
 import { askFile, faultFrom } from './ask-file';
 import { bundleName, bundleOf, type ReadyFile } from './bundle';
-import { type FileToMake, filesToMake } from './files-to-make';
+import { filesToMake, type FileToMake } from './files-to-make';
 import { saveFile } from './save-file';
 
 const IDLE: DownloadState = {
@@ -28,9 +28,7 @@ interface Delivery {
 }
 
 function idsOf(files: readonly Pick<FileToMake, 'screens'>[]): Set<string> {
-    return new Set(
-        files.flatMap(({ screens }) => screens.map(({ id }) => id)),
-    );
+    return new Set(files.flatMap(({ screens }) => screens.map(({ id }) => id)));
 }
 
 async function deliver(ready: readonly ReadyFile[]): Promise<Delivery> {
@@ -54,10 +52,7 @@ function tell(
     { count, name }: Delivery,
 ): void {
     if (phase === DownloadPhase.Failed) {
-        const lines = [
-            word('screen_capture_failed'),
-            ...faults.map(faultText),
-        ];
+        const lines = [word('screen_capture_failed'), ...faults.map(faultText)];
         showMessage({
             kind: MessageType.Error,
             lines,

@@ -11,11 +11,7 @@ import {
 
 const FIXED_SPACE = /\u00A0/g;
 
-function hours(
-    weekday: Weekday,
-    opens = '12:00',
-    closes = '21:00',
-): DayHours {
+function hours(weekday: Weekday, opens = '12:00', closes = '21:00'): DayHours {
     return { closed: false, closes, opens, weekday };
 }
 
@@ -46,9 +42,7 @@ describe('openingAt', () => {
 
     it('knows a closed day', () => {
         const days = EVERY_DAY.map((day) =>
-            day.weekday === Weekday.Wednesday
-                ? { ...day, closed: true }
-                : day,
+            day.weekday === Weekday.Wednesday ? { ...day, closed: true } : day,
         );
         expect(textAt('2027-01-13T12:00:00Z', days)).toBe('Vandaag gesloten');
         expect(textAt('2027-01-12T20:30:00Z', days)).toBe('Nu gesloten');
@@ -117,13 +111,13 @@ describe('pickupSummary', () => {
 describe('hoursRows', () => {
     it('joins equal days that follow each other', () => {
         const shop = EVERY_DAY.map((day) =>
-            day.weekday === Weekday.Saturday
-                ? { ...day, opens: '10:00' }
-                : day,
+            day.weekday === Weekday.Saturday ? { ...day, opens: '10:00' } : day,
         );
-        expect(
-            hoursRows(EVERY_DAY, shop).map(({ label }) => label),
-        ).toEqual(['Maandag t/m vrijdag', 'Zaterdag', 'Zondag']);
+        expect(hoursRows(EVERY_DAY, shop).map(({ label }) => label)).toEqual([
+            'Maandag t/m vrijdag',
+            'Zaterdag',
+            'Zondag',
+        ]);
     });
 
     it('leaves out a day without hours and names a closed one', () => {

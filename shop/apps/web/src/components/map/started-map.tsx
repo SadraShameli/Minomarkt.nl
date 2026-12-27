@@ -83,9 +83,7 @@ type GoogleMapProps = Pick<
 };
 
 function GoogleMap({ center, name, onDrawn, placeId, zoom }: GoogleMapProps) {
-    const [hasMouse] = useState(
-        () => window.matchMedia(FINE_POINTER).matches,
-    );
+    const [hasMouse] = useState(() => window.matchMedia(FINE_POINTER).matches);
 
     return (
         <Map

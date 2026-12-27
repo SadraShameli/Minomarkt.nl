@@ -9,9 +9,7 @@ const LONG_LOAD = 120_000;
 const files = readdirSync(SOURCE, { encoding: 'utf8', recursive: true })
     .filter((name) => name.endsWith('.ts') && !name.startsWith('admin'))
     .filter((name) =>
-        /\bcreateWorkflow[(<]/.test(
-            readFileSync(join(SOURCE, name), 'utf8'),
-        ),
+        /\bcreateWorkflow[(<]/.test(readFileSync(join(SOURCE, name), 'utf8')),
     )
     .toSorted();
 

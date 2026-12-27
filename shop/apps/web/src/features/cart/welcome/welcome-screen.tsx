@@ -50,9 +50,7 @@ export async function WelcomeScreen({
             {offer && (
                 <Panel aria-label={`${amount} korting`} tone={PanelTone.Light}>
                     <WelcomeTicket offer={offer} order={order} />
-                    {welcome.remembers && (
-                        <RememberOffer days={welcome.days} />
-                    )}
+                    {welcome.remembers && <RememberOffer days={welcome.days} />}
                 </Panel>
             )}
             {favourites && favourites.dishes.length > 0 && (

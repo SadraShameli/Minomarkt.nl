@@ -1,12 +1,4 @@
 import { Modules } from '@medusajs/framework/utils';
-import { LinkKind } from '@minomarkt/shared/values/people';
-import { SignupState } from '@minomarkt/shared/values/requests';
-import {
-    OutsideCopyService,
-    SettingGroup,
-} from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import {
     readOutsideCopy,
     sendOutsideCopy,
@@ -22,6 +14,14 @@ import brevo, {
 } from '@minomarkt/medusa/src/outside-copies/brevo';
 import { confirmSignup } from '@minomarkt/medusa/src/workflows/newsletter/confirm-signup';
 import { setNewsletter } from '@minomarkt/medusa/src/workflows/newsletter/set-newsletter';
+import { LinkKind } from '@minomarkt/shared/values/people';
+import { SignupState } from '@minomarkt/shared/values/requests';
+import {
+    OutsideCopyService,
+    SettingGroup,
+} from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 const SECRET = 'invented-webhook-secret';
@@ -85,9 +85,7 @@ function acceptForm(email: string) {
 }
 
 async function changeEmail(id: string, email: string): Promise<void> {
-    await shop.scope
-        .resolve(Modules.CUSTOMER)
-        .updateCustomers(id, { email });
+    await shop.scope.resolve(Modules.CUSTOMER).updateCustomers(id, { email });
 }
 
 function refusalsOf(email: string) {
@@ -169,13 +167,16 @@ describe('the switch in the account', () => {
             signupId: (await signupsOf(old))[0]?.id ?? '',
         });
         expect((await signupsOf(old))[0]?.contact).toBe(old);
-        expect(
-            await sendOutsideCopy(shop.scope, brevo, subject),
-        ).toBe('waiting');
+        expect(await sendOutsideCopy(shop.scope, brevo, subject)).toBe(
+            'waiting',
+        );
         await brevo.whenClosed?.(shop.scope, subject);
         const alerts = await shop.scope
             .resolve<SystemService>(SYSTEM_MODULE)
-            .listMessages({ kind: 'opt_out_failed', subject: `customer:${id}` });
+            .listMessages({
+                kind: 'opt_out_failed',
+                subject: `customer:${id}`,
+            });
         expect(alerts).not.toEqual([]);
         expect((await signupsOf(old))[0]?.contact).toBeNull();
     });
@@ -204,9 +205,7 @@ describe('the switch in the account', () => {
             customerId: id,
             signupId: waiting?.id ?? '',
         });
-        expect(
-            await sendOutsideCopy(shop.scope, brevo, subject),
-        ).toBe('done');
+        expect(await sendOutsideCopy(shop.scope, brevo, subject)).toBe('done');
     });
 
     it('ends a signup of a form that was accepted before', async () => {
@@ -241,9 +240,7 @@ describe('the switch in the account', () => {
             customerId: id,
             signupId: (await signupsOf(email))[0]?.id ?? '',
         });
-        expect(
-            await sendOutsideCopy(shop.scope, brevo, subject),
-        ).toBe('done');
+        expect(await sendOutsideCopy(shop.scope, brevo, subject)).toBe('done');
     });
 
     it('ends an open invitation when it goes off', async () => {
@@ -265,9 +262,7 @@ describe('a message of Brevo', () => {
         expect((await tell([event, event])).status).toBe(200);
         expect((await profileOf(id))?.newsletter_consent).toBe(false);
         expect(await refusalsOf(email)).toHaveLength(1);
-        expect((await signupsOf(email))[0]?.state).toBe(
-            SignupState.Cancelled,
-        );
+        expect((await signupsOf(email))[0]?.state).toBe(SignupState.Cancelled);
     });
 
     it('is refused with a wrong secret', async () => {

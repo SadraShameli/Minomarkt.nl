@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
 import { JobState, OrderState } from '@minomarkt/shared/values/order';
-
 import { FlowTag } from '@minomarkt/tests/flows';
+
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import {
     expect,
@@ -77,9 +77,7 @@ test(
         expect(second.ok()).toBe(false);
 
         await staffPage.goto('/app/bonnen');
-        await staffPage
-            .getByPlaceholder(/Zoek op bestelnummer/)
-            .fill(jobId);
+        await staffPage.getByPlaceholder(/Zoek op bestelnummer/).fill(jobId);
         const row = staffPage.getByRole('row', {
             name: new RegExp(`#${order.number}`),
         });

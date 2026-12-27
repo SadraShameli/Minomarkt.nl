@@ -1,8 +1,5 @@
 import type { Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
-import type {
-    Choice,
-    ChoiceGroup,
-} from '@minomarkt/shared/shapes/choices';
+import type { Choice, ChoiceGroup } from '@minomarkt/shared/shapes/choices';
 import {
     CategoryPlace,
     ChoiceKind,
@@ -11,8 +8,8 @@ import {
 import { describe, expect, it } from 'vitest';
 
 import {
-    type CardCategory,
     cardCategories,
+    type CardCategory,
     cardPanels,
     CategoryLayout,
     type ChosenCategory,

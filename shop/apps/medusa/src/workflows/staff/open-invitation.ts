@@ -26,11 +26,9 @@ export async function findInvitedAddress(
 ): Promise<string | null> {
     const [invite, identity] = await Promise.all([
         scope.resolve(Modules.USER).validateInviteToken(token),
-        scope
-            .resolve(Modules.AUTH)
-            .retrieveAuthIdentity(authIdentityId, {
-                relations: ['provider_identities'],
-            }),
+        scope.resolve(Modules.AUTH).retrieveAuthIdentity(authIdentityId, {
+            relations: ['provider_identities'],
+        }),
     ]);
     const email = invite.email.toLowerCase();
     const isOwn =

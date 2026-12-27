@@ -82,7 +82,9 @@
                 Verwijder de onderwerpen van de groep
             </button>
             <button id="remove" type="button">Haal de bot uit de groep</button>
-            <button id="add" type="button">Zet de bot terug als beheerder</button>
+            <button id="add" type="button">
+                Zet de bot terug als beheerder
+            </button>
         </form>
         <p id="notice" role="status"></p>
         <main id="chats"></main>
@@ -251,8 +253,7 @@
                 chats.replaceChildren(
                     ...state.chats
                         .filter(
-                            (id) =>
-                                id.startsWith('-') || id === person.value,
+                            (id) => id.startsWith('-') || id === person.value,
                         )
                         .map((id) => chatOf(id, state)),
                 );

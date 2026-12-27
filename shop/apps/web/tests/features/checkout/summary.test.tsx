@@ -94,7 +94,9 @@ describe('Summary', () => {
     });
 
     it('changes together with the cart', () => {
-        const { container, rerender } = render(<Summary cart={CART} faults={[]} />);
+        const { container, rerender } = render(
+            <Summary cart={CART} faults={[]} />,
+        );
         rerender(
             <Summary
                 cart={{

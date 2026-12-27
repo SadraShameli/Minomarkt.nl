@@ -70,9 +70,7 @@ test('staff read the list of points but correct nothing', async ({
         request,
     });
     await page.goto(dashboard('/app/punten?filter=negative'));
-    await expect(
-        page.getByRole('link', { name: account.name }),
-    ).toBeVisible();
+    await expect(page.getByRole('link', { name: account.name })).toBeVisible();
     await expect(
         page.getByRole('button', { name: 'Punten corrigeren…' }),
     ).toHaveCount(0);

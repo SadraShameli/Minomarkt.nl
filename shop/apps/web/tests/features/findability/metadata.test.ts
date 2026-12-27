@@ -253,7 +253,11 @@ describe('what stays out of search engines', () => {
         ['a cart, account, password or preview', closedMetadata('Winkelmand')],
         [
             'a private address',
-            contentPageMetadata({ ...page, address: '/winkelmail/' }, '', facts),
+            contentPageMetadata(
+                { ...page, address: '/winkelmail/' },
+                '',
+                facts,
+            ),
         ],
     ])('tells it for %s', (_name, metadata) => {
         expect(metadata.robots).toMatchObject({ index: false });

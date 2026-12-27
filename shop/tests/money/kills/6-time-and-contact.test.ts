@@ -1,21 +1,4 @@
 import { Modules } from '@medusajs/framework/utils';
-import { addDays, dayOf } from '@minomarkt/shared/dates';
-import type { Day } from '@minomarkt/shared/shapes/basics';
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import {
-    BookingState,
-    OrderState,
-    VatClass,
-    VatDay,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
-import {
-    SettingGroup,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
 import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
@@ -35,7 +18,24 @@ import { readUnfollowed } from '@minomarkt/medusa/src/workflows/orders/finish-fo
 import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
 import { readLines } from '@minomarkt/medusa/src/workflows/place/save-line-amounts';
 import { setVatRate } from '@minomarkt/medusa/src/workflows/vat/set-vat-rate';
+import { addDays, dayOf } from '@minomarkt/shared/dates';
+import type { Day } from '@minomarkt/shared/shapes/basics';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import {
+    BookingState,
+    OrderState,
+    VatClass,
+    VatDay,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
+import {
+    SettingGroup,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
 import { askedBy } from '@minomarkt/tests/integration/money/invented-order';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import type { PretendMollie } from '../mollie.ts';
 import { startPretendMoneyShop } from '../setup.ts';
 import type { MoneyShop, TestDish } from '../shop.ts';

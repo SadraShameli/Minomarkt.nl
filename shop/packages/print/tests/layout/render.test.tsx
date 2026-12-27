@@ -1,6 +1,3 @@
-import { DocumentKind, PaperLayout } from '@minomarkt/shared/values/order';
-import { describe, expect, it } from 'vitest';
-
 import {
     receiptFileName,
     receiptPage,
@@ -8,6 +5,9 @@ import {
     withPrintWindow,
     withStylesheet,
 } from '@minomarkt/print/layout/render';
+import { DocumentKind, PaperLayout } from '@minomarkt/shared/values/order';
+import { describe, expect, it } from 'vitest';
+
 import {
     inventAmounts,
     inventLine,
@@ -53,9 +53,12 @@ describe.each(PAPERS)('a receipt on %s', (paper) => {
     it('names what is still to be paid under the total', () => {
         const page = receiptPage(
             inventReceipt(
-                inventOrder([inventLine('Soep', [inventAmounts('a', 1090, 90)])], {
-                    openCents: 340,
-                }),
+                inventOrder(
+                    [inventLine('Soep', [inventAmounts('a', 1090, 90)])],
+                    {
+                        openCents: 340,
+                    },
+                ),
             ),
             paper,
         );

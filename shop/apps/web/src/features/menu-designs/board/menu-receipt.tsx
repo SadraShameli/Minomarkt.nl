@@ -67,8 +67,7 @@ function useFooterInView(): boolean {
             return;
         }
         const observer = new IntersectionObserver(
-            (entries) =>
-                setIsInView(entries.at(-1)?.isIntersecting ?? false),
+            (entries) => setIsInView(entries.at(-1)?.isIntersecting ?? false),
             { rootMargin: FOOTER_EDGE },
         );
         observer.observe(footer);

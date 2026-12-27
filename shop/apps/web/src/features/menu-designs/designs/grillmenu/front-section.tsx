@@ -1,5 +1,11 @@
-import { ItemList, Legend, SectionTitle, SizeHeader } from '~/features/menu-designs/kit/items/index';
+import {
+    ItemList,
+    Legend,
+    SectionTitle,
+    SizeHeader,
+} from '~/features/menu-designs/kit/items/index';
 import { sizeColumns } from '~/features/menu-designs/menu/menu-item';
+
 import type { Section } from './balance';
 
 interface FrontSectionProps {
@@ -19,9 +25,7 @@ export function FrontSection({ section: { items, name } }: FrontSectionProps) {
     );
 }
 
-export function RaisedSection({
-    section: { items, name },
-}: FrontSectionProps) {
+export function RaisedSection({ section: { items, name } }: FrontSectionProps) {
     const columns = sizeColumns(items);
     const half = Math.ceil(items.length / 2);
 

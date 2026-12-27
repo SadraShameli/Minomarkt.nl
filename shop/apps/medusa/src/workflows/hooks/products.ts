@@ -7,15 +7,9 @@ import {
 } from '@medusajs/medusa/core-flows';
 import { z } from 'zod';
 
-import {
-    keepPrices,
-    takeBackPrices,
-} from '../catalogue/write-price-change.ts';
+import { keepPrices, takeBackPrices } from '../catalogue/write-price-change.ts';
 import type { WrittenPrices } from '../catalogue/write-price-change.ts';
-import {
-    keepVersions,
-    takeBackVersions,
-} from '../catalogue/write-version.ts';
+import { keepVersions, takeBackVersions } from '../catalogue/write-version.ts';
 import type { WrittenVersions } from '../catalogue/write-version.ts';
 
 export const VERSION_FOLLOWS = { shop_version_follows: true } as const;

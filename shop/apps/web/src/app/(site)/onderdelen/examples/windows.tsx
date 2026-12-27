@@ -1,7 +1,5 @@
 'use client';
 
-import type { Example } from '../example-list';
-
 import {
     AlertDialog,
     AlertDialogCancel,
@@ -54,6 +52,8 @@ import {
     SheetTitle,
     SheetTrigger,
 } from '~/components/ui/sheet';
+
+import type { Example } from '../example-list';
 
 const DISHES = ['Pizza', 'Kapsalon', 'Turkse pizza', 'Wrap', 'Salade'] as const;
 

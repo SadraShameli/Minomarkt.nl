@@ -80,9 +80,7 @@ export const Dish = DishCard.extend({
     description: z.string(),
     usage: z.string(),
     photos: z.array(Photo),
-    tags: z.array(
-        z.object({ id: Id, name: z.string(), address: z.string() }),
-    ),
+    tags: z.array(z.object({ id: Id, name: z.string(), address: z.string() })),
     choiceGroups: z.array(ChoiceGroup),
     productNumber: z.string().nullable(),
     weightGrams: z.int().nonnegative().nullable(),

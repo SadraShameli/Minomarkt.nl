@@ -13,6 +13,7 @@ import { lockedTransaction } from '~/lib/locked-transaction';
 import { SmallLock } from '~/lib/locks';
 import type { personKeys } from '~/lib/person-key';
 import { throwProblem } from '~/lib/problem';
+
 import { CouponRule } from './models/coupon-rule.ts';
 import { CouponUse } from './models/coupon-use.ts';
 
@@ -108,15 +109,16 @@ export class CouponsService extends MedusaService({ CouponRule, CouponUse }) {
         }
         const places = promotionIds.map(() => '?').join(', ');
         const rows: CountedUses[] =
-            await this.baseRepository_.transaction<SqlEntityManager>((manager) =>
-                manager.execute<CountedUses[]>(
-                    `select "promotion_id", count(*)::int as "uses"
+            await this.baseRepository_.transaction<SqlEntityManager>(
+                (manager) =>
+                    manager.execute<CountedUses[]>(
+                        `select "promotion_id", count(*)::int as "uses"
                     from "coupon_use"
                     where "promotion_id" in (${places})
                         and "state" <> ? and "deleted_at" is null
                     group by "promotion_id"`,
-                    [...promotionIds, CouponUseState.GivenBack],
-                ),
+                        [...promotionIds, CouponUseState.GivenBack],
+                    ),
             );
         return new Map(rows.map((row) => [row.promotion_id, row.uses]));
     }

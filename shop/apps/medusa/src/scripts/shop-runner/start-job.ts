@@ -1,10 +1,7 @@
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 
-import {
-    type JobAnswer,
-    JobOutcome,
-    runJobOnce,
-} from '~/lib/jobs/run-job';
+import { type JobAnswer, JobOutcome, runJobOnce } from '~/lib/jobs/run-job';
+
 import type { CommandAnswer, CommandContext } from './define-command.ts';
 import { logWork } from './log-work.ts';
 

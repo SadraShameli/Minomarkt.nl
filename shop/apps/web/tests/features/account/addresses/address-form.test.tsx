@@ -64,9 +64,7 @@ beforeEach(() => {
 });
 
 function show(hasSearch = true): void {
-    render(
-        <AddressForm address={null} hasSearch={hasSearch} owner="cus_1" />,
-    );
+    render(<AddressForm address={null} hasSearch={hasSearch} owner="cus_1" />);
 }
 
 afterEach(() => {

@@ -29,9 +29,7 @@ const PLACES = {
 let scripts: HTMLScriptElement[] = [];
 
 async function open(settings = SETTINGS) {
-    const { openCardForm } = await import(
-        '~/features/order/pay/mollie-script'
-    );
+    const { openCardForm } = await import('~/features/order/pay/mollie-script');
     return openCardForm(settings);
 }
 
@@ -102,9 +100,8 @@ describe('the script of Mollie', () => {
     });
 
     it('waits no longer than 10 seconds', async () => {
-        const { openCardForm } = await import(
-            '~/features/order/pay/mollie-script'
-        );
+        const { openCardForm } =
+            await import('~/features/order/pay/mollie-script');
         vi.useFakeTimers();
         const failed = expect(openCardForm(SETTINGS)).rejects.toThrow();
         await vi.advanceTimersByTimeAsync(10_000);

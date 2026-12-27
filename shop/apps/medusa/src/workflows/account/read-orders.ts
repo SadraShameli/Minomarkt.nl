@@ -10,6 +10,7 @@ import { OrderState } from '@minomarkt/shared/values/order';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
+
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
 
 const PER_PAGE = 10;
@@ -125,10 +126,7 @@ export async function readOrders(
     customerId: string,
     { kind, page, search }: OwnOrdersQuestion,
 ): Promise<OwnOrders> {
-    const found = findOwnOrders(
-        await readOwnOrders(scope, customerId),
-        search,
-    );
+    const found = findOwnOrders(await readOwnOrders(scope, customerId), search);
     const ofKind = (wanted: OwnOrderKind) =>
         found.filter((order) => order.kind === wanted);
     const open = ofKind(OwnOrderKind.Open);

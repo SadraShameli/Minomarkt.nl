@@ -1,22 +1,5 @@
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
-import { addDays, addMinutes, dayOf } from '@minomarkt/shared/dates';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { Day } from '@minomarkt/shared/shapes/basics';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
-import { PriceRule } from '@minomarkt/shared/values/catalogue';
-import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
-import {
-    BookingState,
-    CouponUseState,
-    OrderState,
-    VatClass,
-    VatDay,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
-import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { endUnpaidOrders } from '@minomarkt/medusa/src/jobs/end-unpaid';
 import { expireHolds } from '@minomarkt/medusa/src/jobs/expire-holds';
 import { repairOrders } from '@minomarkt/medusa/src/jobs/repair-orders';
@@ -40,7 +23,24 @@ import {
     readStockItems,
 } from '@minomarkt/medusa/src/workflows/stock/stock-levels';
 import { setVatRate } from '@minomarkt/medusa/src/workflows/vat/set-vat-rate';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { addDays, addMinutes, dayOf } from '@minomarkt/shared/dates';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Day } from '@minomarkt/shared/shapes/basics';
+import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import { PriceRule } from '@minomarkt/shared/values/catalogue';
+import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
+import {
+    BookingState,
+    CouponUseState,
+    OrderState,
+    VatClass,
+    VatDay,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+
 import { crashOrder } from '../integration/money/crashed-order.ts';
 import { askedBy, problemOf } from '../integration/money/invented-order.ts';
 import type { PretendMollie } from './mollie.ts';
@@ -368,9 +368,7 @@ describe('orders that come in another way', () => {
             over_limit: false,
             state: BookingState.Active,
         });
-        expect(await shop.readState(entered.orderId)).toBe(
-            OrderState.Received,
-        );
+        expect(await shop.readState(entered.orderId)).toBe(OrderState.Received);
     });
 
     it('scenario 27: nothing to pay is received at once', async () => {

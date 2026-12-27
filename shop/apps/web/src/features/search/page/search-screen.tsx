@@ -13,11 +13,7 @@ import { DrawingName } from '~/components/drawings/names';
 import { List } from '~/components/page/list';
 import { ListBar, type ListChoice } from '~/components/page/list-bar';
 import { PanelTone } from '~/components/page/panels';
-import {
-    dishesInOrder,
-    listedDishes,
-    MeasureResults,
-} from '~/features/menu';
+import { dishesInOrder, listedDishes, MeasureResults } from '~/features/menu';
 import {
     type ArticleSummary,
     readArticles,
@@ -91,11 +87,7 @@ async function readFindings(word: string): Promise<Findings | null> {
         articles: inFoundOrder(found.articleIds, articles, ({ id }) => id),
         dishes: dishesInOrder(listedDishes(menu), found.dishIds),
         menu,
-        packages: inFoundOrder(
-            found.packageIds,
-            menu.packages,
-            ({ id }) => id,
-        ),
+        packages: inFoundOrder(found.packageIds, menu.packages, ({ id }) => id),
         pages: inFoundOrder<SearchPage>(
             found.pageIds.map((id) => `${ListGroup.Pages}-${id}`),
             pages,

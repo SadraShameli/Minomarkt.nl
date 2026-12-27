@@ -11,11 +11,8 @@ import {
 import { z } from 'zod';
 
 import { readProblem } from '~/lib/problem';
-import {
-    actorOf,
-    writeLog,
-    writeRefused,
-} from '~/modules/staff/access/log';
+import { actorOf, writeLog, writeRefused } from '~/modules/staff/access/log';
+
 import { readBody } from '../settings/input.ts';
 
 export const Confirmed = z.strictObject({
@@ -42,16 +39,17 @@ export function readAct<Schema extends z.ZodType>(
     return Confirmed.safeParse(body).data ?? readBody(schema, body);
 }
 
-export function isConfirmed(
-    body: Confirmed | object,
-): body is Confirmed {
+export function isConfirmed(body: Confirmed | object): body is Confirmed {
     return 'confirmation' in body;
 }
 
 export async function logFault<Result>(
     scope: MedusaContainer,
     { channel, person }: StaffAct,
-    { action, subject }: {
+    {
+        action,
+        subject,
+    }: {
         readonly action: StaffAction;
         readonly subject: string | null;
     },

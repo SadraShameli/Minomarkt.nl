@@ -10,8 +10,7 @@ it('leads to each category that stands on the card', () => {
         ...MENU,
         categories: MENU.categories.map((category) => ({
             ...category,
-            hiddenPlaces:
-                category.id === 'pizza' ? [CategoryPlace.Menu] : [],
+            hiddenPlaces: category.id === 'pizza' ? [CategoryPlace.Menu] : [],
         })),
     };
     const sections = menuSections(
@@ -53,7 +52,9 @@ it('pictures a section with a dish of the meat in its name', () => {
         menuSections(
             {
                 ...MENU,
-                categories: [{ ...category, hiddenPlaces: [], id: 'kip', name }],
+                categories: [
+                    { ...category, hiddenPlaces: [], id: 'kip', name },
+                ],
                 dishes,
             } as typeof MENU,
             { categories: null, showsAllergens: true, showsIngredients: true },

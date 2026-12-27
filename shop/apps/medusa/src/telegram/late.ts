@@ -18,10 +18,7 @@ export function isLate(receivedAt: Date): boolean {
     return Date.now() - receivedAt.getTime() > LONGEST_WAIT_IN_MS;
 }
 
-export const refuseLate: MiddlewareFn<ShopContext> = async (
-    context,
-    next,
-) => {
+export const refuseLate: MiddlewareFn<ShopContext> = async (context, next) => {
     const receivedAt = arrivals.get(context.update);
     if (receivedAt !== undefined && isLate(receivedAt)) {
         await deliver(context, textScreen(Notice.TooLate));

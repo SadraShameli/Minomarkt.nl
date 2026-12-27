@@ -17,7 +17,12 @@ vi.mock('~/components/drawings/moving-drawing', () => ({
 function stepsOf(state: OrderState) {
     return orderState(
         { ...mixedOrder(), state },
-        { isSignedIn: false, phone: '', pointsAreOn: false, ways: { confirmsByMail: true, confirmsBySms: false } },
+        {
+            isSignedIn: false,
+            phone: '',
+            pointsAreOn: false,
+            ways: { confirmsByMail: true, confirmsBySms: false },
+        },
     ).steps;
 }
 
@@ -28,12 +33,7 @@ describe('the lines', () => {
             screen
                 .getAllByRole('heading')
                 .map(({ textContent }) => textContent),
-        ).toEqual([
-            '2× Grillpakket',
-            '2× Grillschotel',
-            '2× Cola',
-            '2× Soep',
-        ]);
+        ).toEqual(['2× Grillpakket', '2× Grillschotel', '2× Cola', '2× Soep']);
         expect(screen.getByText('Je bespaart €3,24')).toBeDefined();
         expect(screen.getByText('€14,53 per stuk')).toBeDefined();
         expect(screen.getByText('€5,50 per stuk')).toBeDefined();
@@ -113,9 +113,12 @@ describe('the steps', () => {
     it('marks the step of now and gives the moment of ordering', () => {
         render(<OrderSteps steps={stepsOf(OrderState.Preparing)} />);
         const steps = screen.getAllByRole('listitem');
-        expect(steps.map((step) => step.getAttribute('aria-current'))).toEqual(
-            [null, 'step', null, null],
-        );
+        expect(steps.map((step) => step.getAttribute('aria-current'))).toEqual([
+            null,
+            'step',
+            null,
+            null,
+        ]);
         expect(steps[0]?.textContent).toBe('Ontvangen9 januari · 17:30Klaar');
         expect(steps[1]?.textContent).toBe('In voorbereiding');
     });

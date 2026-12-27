@@ -169,11 +169,7 @@ function Thanks() {
     );
 }
 
-export function ReviewForm({
-    dishId,
-    orderKey,
-    privacyUrl,
-}: ReviewFormProps) {
+export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
     const [isSignedIn, setIsSignedIn] = useState(false);
     const [isSent, setIsSent] = useState(false);
     const trap = useRef<HTMLInputElement>(null);

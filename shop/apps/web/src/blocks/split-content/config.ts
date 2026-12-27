@@ -4,7 +4,7 @@ import { anchor } from '~/content/fields/anchor';
 import { button } from '~/content/fields/button';
 import { photo } from '~/content/fields/photo';
 import { richText } from '~/content/fields/rich-text';
-import { shopItems, ShopItemKind } from '~/content/fields/shop-items';
+import { ShopItemKind, shopItems } from '~/content/fields/shop-items';
 import { forPages } from '~/content/page-fields';
 import { FACT_DRAWING_OPTIONS } from '~/views/parts/drawing-choices';
 

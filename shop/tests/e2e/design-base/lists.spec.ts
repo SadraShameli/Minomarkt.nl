@@ -63,10 +63,7 @@ test('back and forward bring back word, choice and page', async ({ page }) => {
     await expect(parts.page(1)).toHaveAttribute('aria-current', 'page');
     await expect(parts.choice('Tips')).toHaveAttribute('aria-current', 'true');
     await page.goBack();
-    await expect(parts.choice('Alles')).toHaveAttribute(
-        'aria-current',
-        'true',
-    );
+    await expect(parts.choice('Alles')).toHaveAttribute('aria-current', 'true');
     await page.goForward();
     await expect(parts.choice('Tips')).toHaveAttribute('aria-current', 'true');
 });
@@ -109,9 +106,7 @@ test('without internet the old list stays, with a message', async ({
     await expect(message).toHaveCount(0);
 });
 
-test('a list that the shop cannot read keeps the old one', async ({
-    page,
-}) => {
+test('a list that the shop cannot read keeps the old one', async ({ page }) => {
     const { choice, count } = partsOf(page);
     await choice('Tips').click();
     await expect(count).toHaveText(/^10.artikelen$/);

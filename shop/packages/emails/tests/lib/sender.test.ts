@@ -1,13 +1,12 @@
-import { describe, expect, it } from 'vitest';
-
+import { MailRoute, senderOf } from '@minomarkt/emails/lib/sender';
+import { messages } from '@minomarkt/emails/messages/index';
+import { samples } from '@minomarkt/emails/samples/index';
 import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
+import { describe, expect, it } from 'vitest';
 
-import { MailRoute, senderOf } from '@minomarkt/emails/lib/sender';
-import { messages } from '@minomarkt/emails/messages/index';
-import { samples } from '@minomarkt/emails/samples/index';
 import { shop } from '../shop.ts';
 
 const mails = messages
@@ -38,9 +37,7 @@ const DIFFERS_PER_SAMPLE: readonly string[] = [
 ];
 
 function replyTo(kind: string, sample: string): string | undefined {
-    const mail = mails.find(
-        (one) => one.kind === kind && one.name === sample,
-    );
+    const mail = mails.find((one) => one.kind === kind && one.name === sample);
     return mail && senderOf(mail, mail.values, shop).replyTo;
 }
 
@@ -65,7 +62,11 @@ describe('the sender of a mail', () => {
         [MessageKind.ShopFormNew, 'Catering', shop.email],
         [MessageKind.ShopPasswordChanged, 'Klant', 'noor@example.test'],
         [MessageKind.ShopPasswordChanged, 'Medewerker', shop.email],
-        [MessageKind.ShopWithdrawal, 'Binnen de bedenktijd', 'noor@example.test'],
+        [
+            MessageKind.ShopWithdrawal,
+            'Binnen de bedenktijd',
+            'noor@example.test',
+        ],
         [MessageKind.ShopWithdrawal, 'Bedenktijd voorbij', shop.email],
     ])('%s, %s: answers go to %s', (kind, sample, address) => {
         expect(replyTo(kind, sample)).toBe(address);
@@ -74,19 +75,22 @@ describe('the sender of a mail', () => {
     it('sends nothing while the shop has no address', () => {
         const [mail] = mails;
         expect(() =>
-            senderOf(
-                { kind: MessageKind.SignInLink },
-                mail?.values,
-                { ...shop, email: '' },
-            ),
+            senderOf({ kind: MessageKind.SignInLink }, mail?.values, {
+                ...shop,
+                email: '',
+            }),
         ).toThrow('email address of the shop');
     });
 
     it('keeps the sender whole when the name has quotes', () => {
-        const { from } = senderOf({ kind: MessageKind.SignInLink }, {}, {
-            ...shop,
-            name: 'De "Pan"',
-        });
+        const { from } = senderOf(
+            { kind: MessageKind.SignInLink },
+            {},
+            {
+                ...shop,
+                name: 'De "Pan"',
+            },
+        );
         expect(from).toBe('"De Pan" <winkel@example.test>');
     });
 });

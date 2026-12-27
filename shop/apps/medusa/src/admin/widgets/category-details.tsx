@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import type { CategoryForOwner } from '~/workflows/catalogue/read/read-category';
+
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import {
     CATALOGUE_KEY,
@@ -133,10 +134,7 @@ function HiddenPlacesField() {
                                         )
                                     }
                                 />
-                                <Label
-                                    htmlFor={`${id}-${place}`}
-                                    size="small"
-                                >
+                                <Label htmlFor={`${id}-${place}`} size="small">
                                     {t(`category.places.${place}`)}
                                 </Label>
                             </div>

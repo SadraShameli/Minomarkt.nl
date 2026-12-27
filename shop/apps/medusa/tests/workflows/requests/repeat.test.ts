@@ -100,9 +100,9 @@ describe('a repeated catering or contact request', () => {
         [24, KEPT],
         [25, null],
     ])('with the same answers after %i hours', (hours, expected) => {
-        expect(
-            choose([earlier({ created_at: subHours(NOW, hours) })]),
-        ).toEqual(expected);
+        expect(choose([earlier({ created_at: subHours(NOW, hours) })])).toEqual(
+            expected,
+        );
     });
 
     it('is not a repeat with other answers', () => {

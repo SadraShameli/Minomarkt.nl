@@ -10,12 +10,9 @@ const BUTTON = 'button';
 
 export const phone: Movement = {
     enter: (drawing, delay) => [
-        ...moveParts(
-            drawing,
-            MESSAGE,
-            [{ opacity: 0, translate: '-30px 0' }],
-            { delay: delay + 150 },
-        ),
+        ...moveParts(drawing, MESSAGE, [{ opacity: 0, translate: '-30px 0' }], {
+            delay: delay + 150,
+        }),
         ...moveParts(drawing, WORDS, [{ opacity: 0 }], {
             delay: delay + 400,
             duration: 400,

@@ -4,8 +4,8 @@ import {
     ChoiceKey,
     DiscountKind,
     DishKey,
-    PackageKey,
     exampleCarts,
+    PackageKey,
 } from './schema.ts';
 
 export const packageCarts = exampleCarts([
@@ -348,10 +348,7 @@ export const packageCarts = exampleCarts([
                 rule: PriceRule.Percent,
                 value: 1000,
                 copies: [
-                    [
-                        { dish: DishKey.Soup, pieces: 2 },
-                        { dish: DishKey.Beer },
-                    ],
+                    [{ dish: DishKey.Soup, pieces: 2 }, { dish: DishKey.Beer }],
                 ],
             },
         ],
@@ -404,10 +401,7 @@ export const packageCarts = exampleCarts([
                 rule: PriceRule.Percent,
                 value: 1250,
                 copies: [
-                    [
-                        { dish: DishKey.Soup, pieces: 2 },
-                        { dish: DishKey.Beer },
-                    ],
+                    [{ dish: DishKey.Soup, pieces: 2 }, { dish: DishKey.Beer }],
                 ],
             },
         ],
@@ -453,8 +447,7 @@ export const packageCarts = exampleCarts([
     },
     {
         number: 76,
-        proves:
-            'Three lines, two with the same basic price and the same rest: the last cent goes to the first of the two',
+        proves: 'Three lines, two with the same basic price and the same rest: the last cent goes to the first of the two',
         items: [
             {
                 package: PackageKey.P3,
@@ -720,10 +713,7 @@ export const packageCarts = exampleCarts([
                 rule: PriceRule.Percent,
                 value: 1250,
                 copies: [
-                    [
-                        { dish: DishKey.Soup, pieces: 2 },
-                        { dish: DishKey.Beer },
-                    ],
+                    [{ dish: DishKey.Soup, pieces: 2 }, { dish: DishKey.Beer }],
                 ],
             },
         ],
@@ -1045,10 +1035,7 @@ export const packageCarts = exampleCarts([
                 rule: PriceRule.FixedDiscount,
                 value: 900,
                 copies: [
-                    [
-                        { dish: DishKey.Soup, pieces: 2 },
-                        { dish: DishKey.Beer },
-                    ],
+                    [{ dish: DishKey.Soup, pieces: 2 }, { dish: DishKey.Beer }],
                 ],
             },
         ],
@@ -1100,8 +1087,7 @@ export const packageCarts = exampleCarts([
             pointsEarned: 1,
         },
         difference: {
-            reason:
-                'Cents of the package saving move to the line with the other VAT rate. The current shop takes the VAT of the saving from the rate they came from.',
+            reason: 'Cents of the package saving move to the line with the other VAT rate. The current shop takes the VAT of the saving from the rate they came from.',
             todayVat: [
                 { vatRate: 900, vatCents: 10 },
                 { vatRate: 2100, vatCents: -1 },
@@ -1117,10 +1103,7 @@ export const packageCarts = exampleCarts([
                 rule: PriceRule.Percent,
                 value: 5000,
                 copies: [
-                    [
-                        { dish: DishKey.Soup, pieces: 2 },
-                        { dish: DishKey.Beer },
-                    ],
+                    [{ dish: DishKey.Soup, pieces: 2 }, { dish: DishKey.Beer }],
                 ],
             },
         ],
@@ -1173,8 +1156,7 @@ export const packageCarts = exampleCarts([
             pointsEarned: 1,
         },
         difference: {
-            reason:
-                'Cents of the package saving move to the line with the other VAT rate. The current shop takes the VAT of the saving from the rate they came from.',
+            reason: 'Cents of the package saving move to the line with the other VAT rate. The current shop takes the VAT of the saving from the rate they came from.',
             todayVat: [
                 { vatRate: 900, vatCents: 13 },
                 { vatRate: 2100, vatCents: -2 },

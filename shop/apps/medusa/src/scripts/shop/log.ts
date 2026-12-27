@@ -4,13 +4,10 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { STAFF_MODULE } from '~/modules/staff/index';
-import {
-    LogFilters,
-    noteLogRead,
-    readLog,
-} from '~/modules/staff/log-overview';
+import { LogFilters, noteLogRead, readLog } from '~/modules/staff/log-overview';
 import { logRow } from '~/modules/staff/log-row';
 import type { StaffService } from '~/modules/staff/service';
+
 import {
     actorFrom,
     defineCommand,

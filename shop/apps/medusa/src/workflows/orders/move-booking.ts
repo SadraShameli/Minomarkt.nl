@@ -24,6 +24,7 @@ import type {
 } from '~/modules/pickup/service';
 import type { MoveKind } from '~/modules/pickup/stored-move';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { readTaxDayOfOrder } from '../hooks/tax-day.ts';
 import { idOfActor, readStateOfNow } from '../place/change-state.ts';
 
@@ -130,13 +131,12 @@ export async function putBookingBack(
     { container }: { container: MedusaContainer },
 ): Promise<void> {
     if (place) {
-        await container.resolve<PickupService>(PICKUP_MODULE).putBack(
-            container,
-            {
+        await container
+            .resolve<PickupService>(PICKUP_MODULE)
+            .putBack(container, {
                 ...place,
                 ends_at: new Date(place.ends_at),
                 starts_at: new Date(place.starts_at),
-            },
-        );
+            });
     }
 }

@@ -15,13 +15,13 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import type { LinkView, LogoView } from '~/server/content';
 
-import { isFilledLogo } from './partner-logo';
 import {
     FooterGroup,
     FooterLine,
     FooterLogo,
     KeyboardRoom,
 } from './footer-parts';
+import { isFilledLogo } from './partner-logo';
 
 export interface FooterNewsletter {
     readonly text: string;
@@ -63,8 +63,7 @@ const CONTACT_LINK =
     'tap-target flex min-h-8 w-max items-center desktop:block desktop:min-h-0';
 const ADDRESS =
     'text-[15px] leading-8 not-italic max-[380px]:text-[14px] desktop:text-[19px] desktop:leading-[1.45] narrow:text-[17px]';
-const ACROSS =
-    'col-span-full flex items-center justify-between desktop:block';
+const ACROSS = 'col-span-full flex items-center justify-between desktop:block';
 const TILE = 'h-size-48 overflow-clip rounded-corner-12 bg-white';
 
 function FooterTitle({ className, ...props }: ComponentProps<'h2'>) {
@@ -201,7 +200,10 @@ function Socials({ socials }: Pick<CompanyForSite, 'socials'>) {
 
     return (
         <FooterGroup
-            className={cn(ACROSS, '-mb-3 desktop:col-start-2 desktop:col-end-3 desktop:mb-0')}
+            className={cn(
+                ACROSS,
+                '-mb-3 desktop:col-start-2 desktop:col-end-3 desktop:mb-0',
+            )}
         >
             <FooterTitle className="max-desktop:mb-0">Volg ons</FooterTitle>
             <div className="flex gap-2">

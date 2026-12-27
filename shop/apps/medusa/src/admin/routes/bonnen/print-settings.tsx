@@ -1,18 +1,13 @@
-import {
-    Container,
-    Heading,
-    Label,
-    Select,
-    Switch,
-} from '@medusajs/ui';
+import { Container, Heading, Label, Select, Switch } from '@medusajs/ui';
 import { PaperLayout } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { PrintStationView } from '~/workflows/printing/read/board-shape';
 import { useSetting } from '~/admin/components/settings/fields';
 import { SettingsForm } from '~/admin/components/settings/settings-form';
+import type { PrintStationView } from '~/workflows/printing/read/board-shape';
+
 import { PaperSelect } from './receipt-preview.tsx';
 
 const NO_STATION = 'none';
@@ -77,16 +72,12 @@ function Fields({ stations }: PrintSettingsProps) {
             </Select>
             <div className="flex items-center gap-x-3">
                 <Switch
-                    checked={
-                        automatic.value === true && chosen !== NO_STATION
-                    }
+                    checked={automatic.value === true && chosen !== NO_STATION}
                     disabled={chosen === NO_STATION}
                     id={ids.automatic}
                     onCheckedChange={automatic.onChange}
                 />
-                <Label htmlFor={ids.automatic}>
-                    {t('settings.automatic')}
-                </Label>
+                <Label htmlFor={ids.automatic}>{t('settings.automatic')}</Label>
             </div>
         </Container>
     );

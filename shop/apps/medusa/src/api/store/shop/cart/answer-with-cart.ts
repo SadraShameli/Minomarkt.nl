@@ -6,12 +6,13 @@ import type { ActorInput } from '@minomarkt/shared/shapes/staff';
 import { Channel } from '@minomarkt/shared/values/people';
 import type { z } from 'zod';
 
+import { readInput } from '~/api/read-input';
 import { readProblem } from '~/lib/problem';
+import { readCartView } from '~/workflows/cart-reading/read-cart-view';
 import { againWhenShort } from '~/workflows/cart/again-when-short';
 import { readNotes } from '~/workflows/cart/write-notes';
-import { readCartView } from '~/workflows/cart-reading/read-cart-view';
 import { requireOwnCart } from '~/workflows/checkout/own-cart';
-import { readInput } from '~/api/read-input';
+
 import {
     actorOf,
     customerIdOf,
@@ -93,10 +94,6 @@ export async function changeCart<Input>(
             cartId,
         });
         await againWhenShort(() => start(input));
-        return readCartView(
-            scope,
-            cartId,
-            mayLoseCoupons ? discountOrder : [],
-        );
+        return readCartView(scope, cartId, mayLoseCoupons ? discountOrder : []);
     });
 }

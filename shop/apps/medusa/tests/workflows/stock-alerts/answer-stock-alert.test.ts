@@ -9,13 +9,9 @@ import {
     stopAddressOf,
 } from '~/workflows/stock-alerts/stop-code';
 import { stopStockAlert } from '~/workflows/stock-alerts/stop-stock-alert';
+
 import { makeDish } from '../menu/examples.ts';
-import {
-    alertRow,
-    CONFIRMED_AT,
-    InventedPeople,
-    scopeWith,
-} from './people.ts';
+import { alertRow, CONFIRMED_AT, InventedPeople, scopeWith } from './people.ts';
 
 const KEY = 'invented-person-key';
 

@@ -54,9 +54,7 @@ vi.mock('~/features/menu', () => ({
     listedDishes: () => [],
     MeasureResults: () => null,
     PackageRow: () => null,
-    RowTitle: ({ children }: { children: ReactNode }) => (
-        <h2>{children}</h2>
-    ),
+    RowTitle: ({ children }: { children: ReactNode }) => <h2>{children}</h2>,
 }));
 
 async function show(word: string): Promise<void> {
@@ -79,9 +77,7 @@ describe('the search page', () => {
         expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
             'Geen antwoord voor “pizza”',
         );
-        expect(document.body.textContent).toContain(
-            'Zoeken lukt nu even niet',
-        );
+        expect(document.body.textContent).toContain('Zoeken lukt nu even niet');
         expect(document.body.textContent).toContain('Salades');
         expect(document.querySelector('[data-failed=true]')).not.toBeNull();
         expect(countSearchWord).not.toHaveBeenCalled();

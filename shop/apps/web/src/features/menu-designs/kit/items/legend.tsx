@@ -1,8 +1,8 @@
 import { DishLabel } from '@minomarkt/shared/values/catalogue';
 
+import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
-import { word } from '~/features/menu-designs/words';
 import { LABEL_WORDS, LabelIcon } from './label-icon';
 
 const SHOWN = [DishLabel.Vegetarian, DishLabel.Spicy];

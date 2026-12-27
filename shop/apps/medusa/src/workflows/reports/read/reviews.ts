@@ -12,6 +12,7 @@ import {
     judgeReviewRequests,
     ReviewSkip,
 } from '~/workflows/review-requests/send-review-requests';
+
 import { momentsOf, type Period } from './period.ts';
 import {
     buildReport,
@@ -99,10 +100,7 @@ async function reviewsBlock(
     const { from, until } = momentsOf(period);
     const reviews = scope.resolve<ReviewsService>(REVIEWS_MODULE);
     const [waiting, received] = await Promise.all([
-        reviews.listReviews(
-            { state: ReviewState.Waiting },
-            { select: ['id'] },
-        ),
+        reviews.listReviews({ state: ReviewState.Waiting }, { select: ['id'] }),
         reviews.listReviews(
             {
                 received_at: { $gte: from, $lt: until },

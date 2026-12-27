@@ -68,8 +68,7 @@ function categoryGroups(categories: readonly Category[]): CategoryGroup[] {
     const shown = categories
         .filter(
             ({ hiddenPlaces, parentId }) =>
-                parentId === null &&
-                !hiddenPlaces.includes(CategoryPlace.Home),
+                parentId === null && !hiddenPlaces.includes(CategoryPlace.Home),
         )
         .toSorted((one, other) => one.position - other.position);
     for (const category of shown) {
@@ -78,10 +77,7 @@ function categoryGroups(categories: readonly Category[]): CategoryGroup[] {
         const known = groups.get(key);
         groups.set(key, {
             address: known?.address ?? category.address,
-            ids: [
-                ...(known?.ids ?? []),
-                ...withBelow(category.id, categories),
-            ],
+            ids: [...(known?.ids ?? []), ...withBelow(category.id, categories)],
             key,
             name: isPizza ? PIZZAS : category.shortName,
             place: Math.min(

@@ -1,10 +1,3 @@
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
-import { RefundWhat } from '@minomarkt/shared/shapes/refund';
-import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
-import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
 import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/service';
 import { readRecord } from '@minomarkt/medusa/src/modules/orders/history';
@@ -23,6 +16,13 @@ import {
     readFreePieces,
     readStockItems,
 } from '@minomarkt/medusa/src/workflows/stock/stock-levels';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
+import { RefundWhat } from '@minomarkt/shared/shapes/refund';
+import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
+import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { askedBy, problemOf } from '../integration/money/invented-order.ts';
 import { changeDishes } from './change.ts';
 import type { PretendMollie } from './mollie.ts';

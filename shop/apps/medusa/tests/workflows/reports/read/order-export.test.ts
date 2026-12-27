@@ -10,6 +10,7 @@ import {
     OrderExportQuestion,
     readOrderExport,
 } from '~/workflows/reports/read/order-export';
+
 import {
     DAY,
     idOf,
@@ -120,25 +121,22 @@ function shopWith(orders: readonly PretendOrder[]) {
         ],
         VatRates: [{ rate: 2100 }, { rate: 900 }, { rate: 900 }],
     };
-    return pretendShop(
-        joinTables(tablesOf(orders), more),
-        ({ entity }) => {
-            switch (entity) {
-                case 'order':
-                    return CONTACTS;
-                case 'promotion':
-                    return [{ id: 'promo_1', code: 'WELKOM', created_at: DAY }];
-                default:
-                    return [
-                        {
-                            id: 'pizza',
-                            metadata: { package: { name: 'Familiepakket' } },
-                        },
-                        { id: 'ayran', metadata: null },
-                    ];
-            }
-        },
-    );
+    return pretendShop(joinTables(tablesOf(orders), more), ({ entity }) => {
+        switch (entity) {
+            case 'order':
+                return CONTACTS;
+            case 'promotion':
+                return [{ id: 'promo_1', code: 'WELKOM', created_at: DAY }];
+            default:
+                return [
+                    {
+                        id: 'pizza',
+                        metadata: { package: { name: 'Familiepakket' } },
+                    },
+                    { id: 'ayran', metadata: null },
+                ];
+        }
+    });
 }
 
 async function read(orders: readonly PretendOrder[], values: object = {}) {
@@ -147,11 +145,16 @@ async function read(orders: readonly PretendOrder[], values: object = {}) {
         OrderExportQuestion.parse({ period: YEAR, ...values }),
     );
     const read = await Array.fromAsync(turns);
-    const lines = read.flat().map((line) =>
-        Object.fromEntries(
-            line.map((cell, place) => [columns[place], cell?.value ?? null]),
-        ),
-    );
+    const lines = read
+        .flat()
+        .map((line) =>
+            Object.fromEntries(
+                line.map((cell, place) => [
+                    columns[place],
+                    cell?.value ?? null,
+                ]),
+            ),
+        );
     return { columns, lines, sizes: read.map(({ length }) => length) };
 }
 

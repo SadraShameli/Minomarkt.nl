@@ -1,8 +1,8 @@
 import { resolve } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
-import { z } from 'zod';
 
 import { readAuthority } from '@minomarkt/infra/local/certificate';
+import { z } from 'zod';
 
 const LONGEST_TEXT = 4096;
 const LONGEST_BUTTON_BYTES = 64;
@@ -12,13 +12,7 @@ const TRY_AGAIN_IN_MS = 5000;
 const LONGEST_ANSWER_IN_MS = 15_000;
 const SECRET_HEADER = 'x-telegram-bot-api-secret-token';
 const PAGE = resolve(import.meta.dirname, 'page.html');
-const ALLOWED_TAGS = new Set([
-    'a',
-    'b',
-    'blockquote',
-    'code',
-    'i',
-]);
+const ALLOWED_TAGS = new Set(['a', 'b', 'blockquote', 'code', 'i']);
 
 const PretendMode = {
     Down: 'down',
@@ -155,9 +149,7 @@ function read<Schema extends z.ZodType>(
 
 export function checkText(html: string): void {
     const open: string[] = [];
-    for (const [, slash, tag = ''] of html.matchAll(
-        /<(\/?)([a-z-]+)[^>]*>/g,
-    )) {
+    for (const [, slash, tag = ''] of html.matchAll(/<(\/?)([a-z-]+)[^>]*>/g)) {
         if (!ALLOWED_TAGS.has(tag) || (slash && open.pop() !== tag)) {
             throw badRequest("can't parse entities");
         }
@@ -208,9 +200,7 @@ async function readPayload(request: Request): Promise<unknown> {
         name,
         typeof value === 'string' ? parseField(value) : value,
     ]);
-    const file = [...form.values()].find(
-        (value) => typeof value !== 'string',
-    );
+    const file = [...form.values()].find((value) => typeof value !== 'string');
     return {
         ...Object.fromEntries(entries),
         text: file ? `📎 ${file.name}` : '',
@@ -220,8 +210,7 @@ async function readPayload(request: Request): Promise<unknown> {
 
 export class PretendTelegram {
     readonly messages = new Map<number, PretendMessage>();
-    readonly notices: { readonly text: string; readonly userId: number }[] =
-        [];
+    readonly notices: { readonly text: string; readonly userId: number }[] = [];
     readonly commands = new Map<string, unknown>();
     mode: PretendMode = PretendMode.Up;
 
@@ -273,11 +262,7 @@ export class PretendTelegram {
                 break;
             case 'addBot':
                 this.leftChats.delete(action.chatId);
-                this.changeMembership(
-                    action.chatId,
-                    'left',
-                    'administrator',
-                );
+                this.changeMembership(action.chatId, 'left', 'administrator');
                 break;
             case 'tap':
                 this.tap(action);
@@ -414,9 +399,7 @@ export class PretendTelegram {
         checkText(text);
         const buttons = reply_markup?.inline_keyboard ?? [];
         checkButtons(buttons);
-        const { data } = z
-            .object({ file: z.string() })
-            .safeParse(payload);
+        const { data } = z.object({ file: z.string() }).safeParse(payload);
         const message: PretendMessage = {
             bot,
             buttons,
@@ -545,9 +528,7 @@ export class PretendTelegram {
             case 'createForumTopic':
                 return this.makeTopic(payload);
             case 'editForumTopic':
-                this.topicName(
-                    read(Payload.topic, payload).message_thread_id,
-                );
+                this.topicName(read(Payload.topic, payload).message_thread_id);
                 return true;
             case 'sendMessage':
             case 'sendDocument':
@@ -560,8 +541,7 @@ export class PretendTelegram {
                 );
             case 'editEphemeralMessageText':
                 this.edit(
-                    read(Payload.privateMessage, payload)
-                        .ephemeral_message_id,
+                    read(Payload.privateMessage, payload).ephemeral_message_id,
                     payload,
                 );
                 return true;
@@ -571,8 +551,7 @@ export class PretendTelegram {
                 return this.remove(read(Payload.message, payload).message_id);
             case 'deleteEphemeralMessage':
                 return this.remove(
-                    read(Payload.privateMessage, payload)
-                        .ephemeral_message_id,
+                    read(Payload.privateMessage, payload).ephemeral_message_id,
                 );
             case 'answerCallbackQuery':
                 return this.answerTap(payload);
@@ -581,11 +560,7 @@ export class PretendTelegram {
         }
     }
 
-    private changeMembership(
-        chat: string,
-        before: string,
-        now: string,
-    ): void {
+    private changeMembership(chat: string, before: string, now: string): void {
         const member = (status: string) => ({
             status,
             ...(status === 'administrator' && { can_manage_topics: true }),

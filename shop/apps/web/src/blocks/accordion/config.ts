@@ -112,5 +112,8 @@ export const accordion: Block = {
         },
         anchor(),
     ]),
-    labels: { plural: 'Vragen en antwoorden', singular: 'Vragen en antwoorden' },
+    labels: {
+        plural: 'Vragen en antwoorden',
+        singular: 'Vragen en antwoorden',
+    },
 };

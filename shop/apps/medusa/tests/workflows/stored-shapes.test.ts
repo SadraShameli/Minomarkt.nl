@@ -17,24 +17,14 @@ import { readProblem } from '~/lib/problem';
 import { StoredMove } from '~/modules/pickup/stored-move';
 import { LOG_DETAILS } from '~/modules/staff/access/log-details';
 import { topicsOf } from '~/modules/telegram/topics';
-import {
-    LineNotes,
-    NEW_NOTES,
-    StoredNotes,
-} from '~/workflows/cart/read-cart';
+import { LineNotes, NEW_NOTES, StoredNotes } from '~/workflows/cart/read-cart';
 import { VersionContent } from '~/workflows/catalogue/version-shapes';
 import { DataFile } from '~/workflows/customers/data-file';
-import {
-    EraseResult,
-    SourceStates,
-} from '~/workflows/customers/erase-person';
+import { EraseResult, SourceStates } from '~/workflows/customers/erase-person';
 import { StoredContactChange } from '~/workflows/orders/follow-contact';
 import { OpenChange } from '~/workflows/orders/open-change';
 import { Placing } from '~/workflows/place/placing';
-import {
-    type RefundRow,
-    sharesOf,
-} from '~/workflows/refunds/refund-shares';
+import { type RefundRow, sharesOf } from '~/workflows/refunds/refund-shares';
 import { showRequest } from '~/workflows/requests/show-request';
 import { readConfirmed } from '~/workflows/staff-orders/confirmation';
 
@@ -70,7 +60,12 @@ const amounts = {
     vatRate: 900,
 };
 
-const { coupons: _coupons, lineId: _lineId, pieces: _pieces, ...rate } = amounts;
+const {
+    coupons: _coupons,
+    lineId: _lineId,
+    pieces: _pieces,
+    ...rate
+} = amounts;
 
 const packageLine = {
     itemId: 'item_soup',

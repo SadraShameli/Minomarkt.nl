@@ -1,8 +1,3 @@
-import { Role } from '@minomarkt/shared/values/people';
-import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
-import { subDays } from 'date-fns';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { REQUESTS_MODULE } from '@minomarkt/medusa/src/modules/requests/index';
 import type { RequestsService } from '@minomarkt/medusa/src/modules/requests/service';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
@@ -13,6 +8,11 @@ import {
     RequestQuestion,
 } from '@minomarkt/medusa/src/workflows/requests/read-requests';
 import { RequestView } from '@minomarkt/medusa/src/workflows/requests/request-views';
+import { Role } from '@minomarkt/shared/values/people';
+import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
+import { subDays } from 'date-fns';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 const NOW = new Date();
@@ -60,13 +60,20 @@ beforeAll(async () => {
             read: true,
         }),
         row('catering', {
-            answers: { 3: 'oud@example.test', people: 25, wishes: '10% _korting' },
+            answers: {
+                3: 'oud@example.test',
+                people: 25,
+                wishes: '10% _korting',
+            },
             created_at: subDays(NOW, 20),
             form: FormKind.Catering,
             name: 'Sem Voorbeeld',
             phone: '+31612345678',
         }),
-        row('letter', { email: 'brief@example.test', form: FormKind.Newsletter }),
+        row('letter', {
+            email: 'brief@example.test',
+            form: FormKind.Newsletter,
+        }),
         row('doubtful', { box: RequestBox.Doubtful }),
         row('spam', { box: RequestBox.Spam }),
         row('trash', { box: RequestBox.Trash }),

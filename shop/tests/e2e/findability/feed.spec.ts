@@ -1,4 +1,5 @@
 import { articles } from '@minomarkt/infra/start-data/data/pages';
+
 import { expect, test } from '../fixtures/shop.ts';
 import { ONE_PROJECT, onSite, openOnce } from './look.ts';
 
@@ -9,8 +10,10 @@ const PUBLISHED = articles.filter(({ state }) => state.kind === 'published');
 
 function partOf(item: string, name: string): string {
     const [, part = ''] =
-        new RegExp(`<${name}>(?:<!\\[CDATA\\[)?(.*?)(?:\\]\\]>)?</${name}>`, 's')
-            .exec(item) ?? [];
+        new RegExp(
+            `<${name}>(?:<!\\[CDATA\\[)?(.*?)(?:\\]\\]>)?</${name}>`,
+            's',
+        ).exec(item) ?? [];
     return part;
 }
 

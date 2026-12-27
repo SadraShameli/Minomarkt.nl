@@ -1,5 +1,5 @@
-import { CHAT_MESSAGES } from '@minomarkt/emails';
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { CHAT_MESSAGES } from '@minomarkt/emails';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
 import { ReportKind } from '@minomarkt/shared/values/message-kinds';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
@@ -8,6 +8,7 @@ import { readOpenChats } from '~/workflows/messages/open-chats';
 import { chatsForAudience } from '~/workflows/messages/raise-alert';
 import { readEveningReport } from '~/workflows/reports/read/evening';
 import { readMorningReport } from '~/workflows/reports/read/morning';
+
 import {
     type CommandAnswer,
     type CommandWork,
@@ -74,7 +75,8 @@ export default defineCommand({
             job: 'morning-report',
             kind: ReportKind.Morning,
             read: readMorningReport,
-            summary: 'Stuurt het ochtendrapport naar de chats, één keer per dag',
+            summary:
+                'Stuurt het ochtendrapport naar de chats, één keer per dag',
         }),
     },
 });

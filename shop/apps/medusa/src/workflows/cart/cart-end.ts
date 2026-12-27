@@ -7,6 +7,7 @@ import { addDays, max } from 'date-fns';
 import { z } from 'zod';
 
 import { readSettings } from '~/modules/system/settings/read';
+
 import { StoredNotes } from './read-cart.ts';
 
 const StoredStay = z.object({
@@ -66,10 +67,15 @@ export async function readCartStay(
     scope: MedusaContainer,
     cartId: string,
 ): Promise<CartStay | null> {
-    const [found] = await scope.resolve(Modules.CART).listCarts(
-        { id: cartId },
-        { select: ['id', 'customer_id', 'metadata', 'updated_at'], take: 1 },
-    );
+    const [found] = await scope
+        .resolve(Modules.CART)
+        .listCarts(
+            { id: cartId },
+            {
+                select: ['id', 'customer_id', 'metadata', 'updated_at'],
+                take: 1,
+            },
+        );
     if (found === undefined) {
         return null;
     }

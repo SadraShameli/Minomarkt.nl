@@ -6,10 +6,7 @@ import {
 } from '@minomarkt/emails/chat/buttons';
 import { italic, type Line } from '@minomarkt/emails/chat/markup';
 import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
-import {
-    DashboardPage,
-    inDashboard,
-} from '@minomarkt/emails/lib/addresses';
+import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
 import { fullName } from '@minomarkt/emails/lib/values';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
@@ -28,10 +25,11 @@ import { readProblem } from '~/lib/problem';
 import { mayPrint } from '~/modules/printing/job-machine';
 import { readShopDetails } from '~/workflows/messages/shop-details';
 import { readOrder } from '~/workflows/staff-orders/read/read-order';
+
 import { openPersonal } from '../access.ts';
 import { toTimes } from '../ask-new-time.ts';
-import { isFinished } from '../card.ts';
 import { timingLines } from '../card-lines.ts';
+import { isFinished } from '../card.ts';
 import type { ShopContext } from '../context.ts';
 import { type ListPlace, listPlaceOn, toOrder } from '../list-place.ts';
 import { toScreen } from '../order-list.ts';
@@ -182,9 +180,7 @@ async function showMore(
 }
 
 const part: TelegramPart = {
-    screens: [
-        { code: ScreenCode.OrderMore, open: showMore, role: Role.Staff },
-    ],
+    screens: [{ code: ScreenCode.OrderMore, open: showMore, role: Role.Staff }],
 };
 
 export default part;

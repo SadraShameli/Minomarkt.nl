@@ -112,7 +112,11 @@ export function Mail({ children, preview, shop, title }: MailProps) {
                     <meta content="light dark" name="supported-color-schemes" />
                     <title>{title}</title>
                     <Font
-                        fallbackFontFamily={['Arial', 'Helvetica', 'sans-serif']}
+                        fallbackFontFamily={[
+                            'Arial',
+                            'Helvetica',
+                            'sans-serif',
+                        ]}
                         fontFamily="Gabarito"
                         fontWeight="400 900"
                         webFont={{

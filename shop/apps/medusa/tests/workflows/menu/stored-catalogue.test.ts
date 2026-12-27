@@ -1,13 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
-import {
-    beforeEach,
-    describe,
-    expect,
-    expectTypeOf,
-    it,
-    vi,
-} from 'vitest';
+import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import { takeTurns, type Turn } from '~/lib/do-each';
 import { PACKAGE_TYPE } from '~/lib/hidden-products';
@@ -128,7 +121,10 @@ beforeEach(() => {
 
 describe('what is stored of the menu', () => {
     it('leaves out the rows of a dish that is not for sale', async () => {
-        const { scope } = shopWith([product('soup'), product('box', PACKAGE_TYPE)]);
+        const { scope } = shopWith([
+            product('soup'),
+            product('box', PACKAGE_TYPE),
+        ]);
         const stored = await readStoredCatalogue(scope, null, NOW);
         expect(stored.details).toEqual([{ product_id: 'soup' }]);
         expect(stored.dishGroups).toEqual([GROUPS[0]]);

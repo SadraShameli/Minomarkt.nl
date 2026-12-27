@@ -36,16 +36,9 @@ import {
     throwGoogleFault,
 } from '~/lib/google/errors';
 import { dropPending, takePending } from '~/lib/google/pending';
-import {
-    ConnectionOutcome,
-    permissionsIn,
-} from '~/lib/google/permissions';
+import { ConnectionOutcome, permissionsIn } from '~/lib/google/permissions';
 import { readProblem, throwProblem } from '~/lib/problem';
-import {
-    actorOf,
-    writeLog,
-    writeRefused,
-} from '~/modules/staff/access/log';
+import { actorOf, writeLog, writeRefused } from '~/modules/staff/access/log';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import {
     type SavedSetting,
@@ -53,6 +46,7 @@ import {
     type SystemService,
 } from '~/modules/system/service';
 import { forgetSettings } from '~/modules/system/settings/read';
+
 import { logAction, type LogActionInput } from '../access/log-action.ts';
 
 interface Returned {

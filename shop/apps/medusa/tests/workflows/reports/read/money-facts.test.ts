@@ -18,6 +18,7 @@ import {
     readReportOrders,
     ReportDate,
 } from '~/workflows/reports/read/order-facts';
+
 import {
     type PretendOrder,
     pretendShop,
@@ -167,9 +168,7 @@ describe('the money of an order', () => {
             factsOf({
                 rows: [saleOf(1234), { kind: Change, cents: -234 }],
                 online: [{ cents: 1234 }],
-                refunds: [
-                    { cents: 234, purpose: RefundPurpose.Difference },
-                ],
+                refunds: [{ cents: 234, purpose: RefundPurpose.Difference }],
             }),
         ).resolves.toMatchObject({
             openCents: 0,

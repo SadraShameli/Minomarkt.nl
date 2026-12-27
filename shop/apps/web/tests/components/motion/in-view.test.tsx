@@ -61,9 +61,8 @@ it('forgets a part that no longer waits', async () => {
 });
 
 it('waits until the first screen has opened', async () => {
-    const { enterInTurn, waitForOpening } = await import(
-        '~/components/motion/in-view'
-    );
+    const { enterInTurn, waitForOpening } =
+        await import('~/components/motion/in-view');
     const enter = vi.fn<(wait: number) => void>();
     waitForOpening(500);
     enterInTurn({ element: addPart(), enter, isImmediate: false, step: 80 });

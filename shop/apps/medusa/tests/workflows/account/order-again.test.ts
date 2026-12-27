@@ -7,14 +7,9 @@ import { OrderSource } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { throwProblem } from '~/lib/problem';
-import {
-    type AgainTools,
-    planAgain,
-} from '~/workflows/account/order-again';
-import {
-    originOf,
-    rememberLink,
-} from '~/workflows/account/order-origin';
+import { type AgainTools, planAgain } from '~/workflows/account/order-again';
+import { originOf, rememberLink } from '~/workflows/account/order-origin';
+
 import { cartWith, rowOf } from '../cart/shop-cart.ts';
 
 const MENU: Package = {
@@ -256,9 +251,7 @@ describe('ordering a package again', () => {
                 quantity: 1,
             }),
         );
-        const keys = change.added.map(
-            ({ metadata }) => metadata.package?.key,
-        );
+        const keys = change.added.map(({ metadata }) => metadata.package?.key);
         expect(keys).toHaveLength(4);
         expect(new Set(keys).size).toBe(2);
         expect(keys).not.toContain('one');

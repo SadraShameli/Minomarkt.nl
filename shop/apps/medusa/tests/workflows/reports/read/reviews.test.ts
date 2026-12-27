@@ -4,6 +4,7 @@ import { ReviewState } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readReviewFigures } from '~/workflows/reports/read/reviews';
+
 import { figuresOf, rowsOf } from './blocks.ts';
 import { pretendShop, type Tables } from './pretend-shop.ts';
 
@@ -24,10 +25,10 @@ const { judgeReviewRequests, ReviewSkip, readSettings } = vi.hoisted(() => ({
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings,
 }));
-vi.mock(
-    '~/workflows/review-requests/send-review-requests',
-    () => ({ judgeReviewRequests, ReviewSkip }),
-);
+vi.mock('~/workflows/review-requests/send-review-requests', () => ({
+    judgeReviewRequests,
+    ReviewSkip,
+}));
 
 const NOW = new Date('2027-01-09T13:30:00.000Z');
 const PERIOD = { from: '2027-01-08', to: '2027-01-09' };

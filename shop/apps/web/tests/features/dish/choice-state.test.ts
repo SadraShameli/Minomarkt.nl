@@ -249,9 +249,9 @@ describe('a lost choice', () => {
 
         expect(chosenIn(dish, filled)).toEqual([]);
         expect(firstLostGroup(dish, filled)).toBe('size');
-        expect(
-            checkState(dish, seeLostChoices(filled), []).wrongGroupId,
-        ).toBe('size');
+        expect(checkState(dish, seeLostChoices(filled), []).wrongGroupId).toBe(
+            'size',
+        );
         expect(
             checkState(dish, press(dish, filled, 'size', 'small'), [])
                 .wrongGroupId,
@@ -303,9 +303,7 @@ describe('allergens to avoid', () => {
     );
 
     it('takes the first other answer of a required group', () => {
-        expect(chosenIn(dish, startChoices(dish, ['milk']))).toEqual([
-            'samba',
-        ]);
+        expect(chosenIn(dish, startChoices(dish, ['milk']))).toEqual(['samba']);
         expect(
             chosenIn(
                 dish,

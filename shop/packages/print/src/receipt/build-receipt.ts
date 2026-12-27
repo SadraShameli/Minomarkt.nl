@@ -47,13 +47,7 @@ export type ReceiptAmounts = Pick<
 
 export type ReceiptPaper = Pick<
     Receipt,
-    | 'belongsTo'
-    | 'buyer'
-    | 'kind'
-    | 'madeOn'
-    | 'number'
-    | 'replaces'
-    | 'seller'
+    'belongsTo' | 'buyer' | 'kind' | 'madeOn' | 'number' | 'replaces' | 'seller'
 >;
 
 export interface RefundedShare {
@@ -226,8 +220,16 @@ function presentOf(
     | 'pickup'
     | 'way'
 > {
-    const { amounts, collector, contact, method, note, openCents, pickup, way } =
-        order;
+    const {
+        amounts,
+        collector,
+        contact,
+        method,
+        note,
+        openCents,
+        pickup,
+        way,
+    } = order;
     return {
         customer: {
             name: `${contact.firstName} ${contact.lastName}`.trim(),
@@ -269,9 +271,7 @@ export function withPresent(receipt: Receipt, order: ReceiptOrder): Receipt {
     return finishReceipt({
         ...receipt,
         ...presentOf(order),
-        ...(isErased
-            ? { customer: receipt.customer, note: receipt.note }
-            : {}),
+        ...(isErased ? { customer: receipt.customer, note: receipt.note } : {}),
     });
 }
 

@@ -4,12 +4,12 @@ import type {
     SerializedTableNode,
     SerializedTableRowNode,
 } from '@payloadcms/richtext-lexical';
+import type { SerializedLexicalNode } from '@payloadcms/richtext-lexical/lexical';
 import {
     type JSXConverterArgs,
     type JSXConverters,
     RichText,
 } from '@payloadcms/richtext-lexical/react';
-import type { SerializedLexicalNode } from '@payloadcms/richtext-lexical/lexical';
 import type { ReactNode } from 'react';
 import * as z from 'zod';
 
@@ -120,9 +120,7 @@ function convertHeading({
     const Tag = node.tag;
 
     return (
-        <Tag id={headingIdOf(node)}>
-            {nodesToJSX({ nodes: node.children })}
-        </Tag>
+        <Tag id={headingIdOf(node)}>{nodesToJSX({ nodes: node.children })}</Tag>
     );
 }
 

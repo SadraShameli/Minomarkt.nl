@@ -1,9 +1,9 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, expect, it } from 'vitest';
 
 import { MollieStore } from '@minomarkt/infra/local/mollie/store';
+import { afterEach, beforeEach, expect, it } from 'vitest';
 
 let folder: string;
 

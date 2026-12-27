@@ -6,6 +6,7 @@ import {
 import { expect, it } from 'vitest';
 
 import { relatedDishes } from '~/workflows/menu/related-dishes';
+
 import { makeDish } from './examples.ts';
 
 function makeCategory(kind: CategoryKind | null, id: string): Category {

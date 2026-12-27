@@ -159,9 +159,7 @@ describe('a command that changes something', () => {
         ['a stranger', ['person=other@example.test'], 'bestaat niet'],
         ['no address', ['person=anna'], 'person'],
     ])('refuses %s', async (_name, who, fault) => {
-        await expect(run(...correct, 'confirm', ...who)).rejects.toThrow(
-            fault,
-        );
+        await expect(run(...correct, 'confirm', ...who)).rejects.toThrow(fault);
         expect(change).not.toHaveBeenCalled();
     });
 

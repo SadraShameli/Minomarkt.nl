@@ -6,16 +6,9 @@ import { PAY_METHOD_NAMES } from '@minomarkt/emails/lib/names';
 import { fullName } from '@minomarkt/emails/lib/values';
 import { amountText } from '@minomarkt/shared/amounts';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
-import {
-    ActionKey,
-    type Cents,
-    Id,
-} from '@minomarkt/shared/shapes/basics';
+import { ActionKey, type Cents, Id } from '@minomarkt/shared/shapes/basics';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
-import {
-    CancelOrderInput,
-    RefundWhat,
-} from '@minomarkt/shared/shapes/refund';
+import { CancelOrderInput, RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     CancelCause,
@@ -42,15 +35,13 @@ import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
 import { isSmsOn } from '~/modules/system/settings/services-on';
+
 import { orRefuse } from '../orders/staff-step.ts';
 import { finishBeforeAction } from '../payments/stopped-work.ts';
 import { readStateOfNow } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { continueCancel, startCancel } from '../refunds/cancel-order.ts';
-import {
-    previewRefund,
-    readPointsChange,
-} from '../refunds/preview-refund.ts';
+import { previewRefund, readPointsChange } from '../refunds/preview-refund.ts';
 import {
     type Asker,
     Confirmed,
@@ -113,8 +104,7 @@ export const CancelOutcome = {
     Skipped: 'skipped',
     Failed: 'failed',
 } as const;
-export type CancelOutcome =
-    (typeof CancelOutcome)[keyof typeof CancelOutcome];
+export type CancelOutcome = (typeof CancelOutcome)[keyof typeof CancelOutcome];
 
 export interface CancelAnswer {
     readonly leftCents: Cents;
@@ -453,8 +443,7 @@ async function carryOutMany(
 
 function isDone({ outcome }: CancelAnswer): boolean {
     return (
-        outcome === CancelOutcome.Cancelled ||
-        outcome === CancelOutcome.Running
+        outcome === CancelOutcome.Cancelled || outcome === CancelOutcome.Running
     );
 }
 
@@ -473,10 +462,7 @@ async function askMany(
             if (readProblem(error) === null) {
                 throw error;
             }
-            const { visible_number: number } = await findRecord(
-                scope,
-                orderId,
-            );
+            const { visible_number: number } = await findRecord(scope, orderId);
             skipped.push(`#${number}`);
         }
     }

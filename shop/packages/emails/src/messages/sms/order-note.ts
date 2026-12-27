@@ -1,14 +1,12 @@
-import * as z from 'zod';
-
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { noteText } from '@minomarkt/emails/lib/sms-text';
+import { always } from '@minomarkt/emails/lib/useful';
 import { LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
 import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
-
-import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
-import { noteText } from '@minomarkt/emails/lib/sms-text';
-import { always } from '@minomarkt/emails/lib/useful';
+import * as z from 'zod';
 
 export const orderNoteSms = defineMessage({
     kind: MessageKind.OrderNoteSms,

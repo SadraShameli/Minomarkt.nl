@@ -32,12 +32,13 @@
             );
             --bar-room: 100px;
             --photo-room: calc(
-                var(--stage-height) - var(--photo-base) - var(--copy-room) - var(
-                        --bar-room
-                    )
+                var(--stage-height) - var(--photo-base) - var(--copy-room) -
+                    var(--bar-room)
             );
             --spare: max(0px, var(--photo-room) - var(--photo-side));
-            --photo-top: calc(var(--photo-base) + min(var(--spare) * 0.4, 48px));
+            --photo-top: calc(
+                var(--photo-base) + min(var(--spare) * 0.4, 48px)
+            );
             --text-room: calc(var(--text-line) * var(--text-lines));
             --about-room: calc(var(--text-room) + var(--notice-room) + 10px);
             --words-room: calc(var(--title-room) + var(--about-room));
@@ -53,13 +54,20 @@
             --title-gap: 20px;
             --photo-end: calc(var(--photo-top) + var(--photo-height));
             --copy-top: calc(
-                var(--photo-end) + var(--title-gap) + min(var(--spare) * 0.15, 14px)
+                var(--photo-end) + var(--title-gap) +
+                    min(var(--spare) * 0.15, 14px)
             );
-            --steps-left: calc(var(--edge) + var(--photo-width) + var(--track-gap));
+            --steps-left: calc(
+                var(--edge) + var(--photo-width) + var(--track-gap)
+            );
             --steps-top: var(--photo-top);
             --steps-height: var(--photo-height);
             --dots-room: calc(var(--steps-height) - 2 * var(--step-size) - 8px);
-            --dot-height: clamp(15px, var(--dots-room) / var(--most-dots), 44px);
+            --dot-height: clamp(
+                15px,
+                var(--dots-room) / var(--most-dots),
+                44px
+            );
             --dot-mark: min(var(--dot-height) - 4px, 22px);
         }
 
@@ -92,7 +100,9 @@
 
         @media (max-width: 310px) {
             --bar-room: 140px;
-            --copy-width: calc(100vw - 2 * var(--edge) - var(--step-size) - 8px);
+            --copy-width: calc(
+                100vw - 2 * var(--edge) - var(--step-size) - 8px
+            );
             --order-room: calc(2 * var(--price-line) + var(--price-gap));
             --photo-width: max(
                 -1 * var(--photo-gap),
@@ -118,7 +128,8 @@
             --title-gap: 24px;
         }
 
-        @media (min-width: 540px) and (max-width: 900px) and (min-aspect-ratio: 4/5), (min-width: 540px) and (max-height: 500px) {
+        @media (min-width: 540px) and (max-width: 900px) and (min-aspect-ratio: 4/5),
+            (min-width: 540px) and (max-height: 500px) {
             --title-size: 40px;
             --text-size: 18px;
             --text-line: 26px;
@@ -127,7 +138,8 @@
             );
             --photo-side: 46vw;
             --photo-top: calc(
-                var(--photo-base) + (var(--photo-room) - var(--photo-height)) / 2
+                var(--photo-base) + (var(--photo-room) - var(--photo-height)) /
+                    2
             );
             --copy-top: var(--photo-base);
             --copy-left: calc(var(--steps-left) + var(--step-size) + 28px);
@@ -152,9 +164,8 @@
             --photo-corner: 24px;
             --copy-left: calc(var(--edge) + var(--photo-width) + 20px);
             --copy-width: calc(
-                100vw - var(--copy-left) - var(--edge) - var(--step-size) - var(
-                        --track-gap
-                    )
+                100vw - var(--copy-left) - var(--edge) - var(--step-size) -
+                    var(--track-gap)
             );
             --steps-left: calc(100vw - var(--edge) - var(--step-size));
             --steps-top: var(--photo-base);
@@ -175,12 +186,10 @@
         }
 
         @media (min-width: 901px) and (min-height: 501px) {
-            --stage-height: max(
-                560px,
-                calc(100svh - var(--layer-peek))
-            );
+            --stage-height: max(560px, calc(100svh - var(--layer-peek)));
             --steps-height: calc(
-                var(--most-dots) * var(--dot-height) + 2 * var(--step-size) + 28px
+                var(--most-dots) * var(--dot-height) + 2 * var(--step-size) +
+                    28px
             );
             --dot-mark: calc(var(--dot-height) - 8px);
             --title-size: clamp(44px, min(5vw, 100svh * 0.105), 74px);
@@ -189,11 +198,7 @@
             --copy-top: 8px;
             --copy-width: calc(var(--photo-left) - var(--copy-left) - 32px);
             --photo-left: calc(var(--photo-center) - var(--photo-width) / 2);
-            --photo-width: clamp(
-                300px,
-                min(38vw, 100svh - 260px),
-                580px
-            );
+            --photo-width: clamp(300px, min(38vw, 100svh - 260px), 580px);
             --photo-height: var(--photo-width);
             --photo-corner: 44px;
             --inner-width: calc(100vw - 2 * var(--spacing-gutter));
@@ -211,11 +216,7 @@
         @media (min-width: 901px) and (min-height: 501px) and (max-width: 1240px) {
             --title-size: clamp(40px, 4.7vw, 58px);
             --copy-left: calc(var(--spacing-gutter) + 164px);
-            --photo-width: clamp(
-                300px,
-                min(37vw, 100svh - 260px),
-                460px
-            );
+            --photo-width: clamp(300px, min(37vw, 100svh - 260px), 460px);
             --photo-center: 71vw;
             --price-size: 3.5vw;
             --order-gap: 16px;
@@ -223,11 +224,7 @@
 
         @media (min-width: 901px) and (min-height: 501px) and (max-width: 1000px) {
             --photo-center: 72vw;
-            --photo-width: clamp(
-                300px,
-                min(34vw, 100svh - 260px),
-                340px
-            );
+            --photo-width: clamp(300px, min(34vw, 100svh - 260px), 340px);
         }
 
         @media (min-width: 901px) and (min-height: 501px) and (max-height: 760px) {

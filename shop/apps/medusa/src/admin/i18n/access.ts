@@ -25,7 +25,8 @@ export const access = {
         confirmation_used: 'Deze bevestiging is al gebruikt.',
         details_missing:
             'Dit is niet opgeslagen. Kijk bij de velden wat er niet klopt.',
-        general: 'Dat is niet gelukt. Ververs de pagina en probeer het opnieuw.',
+        general:
+            'Dat is niet gelukt. Ververs de pagina en probeer het opnieuw.',
         link_expired: 'Deze link werkt niet meer.',
         link_unknown: 'Deze link hoort niet bij jouw account.',
         mail_limit:
@@ -51,7 +52,8 @@ export const access = {
 export const signInTexts = {
     login: {
         mfa: {
-            description: 'Vul de code van 6 cijfers uit je authenticator-app in.',
+            description:
+                'Vul de code van 6 cijfers uit je authenticator-app in.',
             recoveryDescription: 'Vul een van je herstelcodes in.',
             useAuthenticatorPrompt: 'Heb je je authenticator-app bij de hand?',
             useRecoveryCodePrompt: 'Kun je niet meer bij je authenticator-app?',

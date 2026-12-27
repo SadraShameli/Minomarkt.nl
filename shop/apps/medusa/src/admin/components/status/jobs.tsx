@@ -72,12 +72,18 @@ export function Jobs({ jobs }: { readonly jobs: readonly Job[] }) {
                             <Table.Cell>{timesText(job.times)}</Table.Cell>
                             <Table.Cell>
                                 <StatusBadge
-                                    color={job.health === 'good' ? 'green' : 'orange'}
+                                    color={
+                                        job.health === 'good'
+                                            ? 'green'
+                                            : 'orange'
+                                    }
                                 >
                                     {t(`status.health.${job.health}`)}
                                 </StatusBadge>
                             </Table.Cell>
-                            <Table.Cell>{momentText(job.lastGoodAt)}</Table.Cell>
+                            <Table.Cell>
+                                {momentText(job.lastGoodAt)}
+                            </Table.Cell>
                             <Table.Cell>
                                 {job.seconds === null
                                     ? ''
@@ -86,7 +92,10 @@ export function Jobs({ jobs }: { readonly jobs: readonly Job[] }) {
                                       })}
                             </Table.Cell>
                             <Table.Cell>
-                                <Text className="max-w-60 truncate" size="small">
+                                <Text
+                                    className="max-w-60 truncate"
+                                    size="small"
+                                >
                                     {resultText(job)}
                                 </Text>
                             </Table.Cell>

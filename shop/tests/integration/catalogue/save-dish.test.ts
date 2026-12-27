@@ -1,4 +1,14 @@
 import { Modules, ProductStatus } from '@medusajs/framework/utils';
+import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
+import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
+import { copyDish } from '@minomarkt/medusa/src/workflows/catalogue/copy-dish';
+import { readLastVersionId } from '@minomarkt/medusa/src/workflows/catalogue/read-version';
+import {
+    type SavedDish,
+    saveDish,
+} from '@minomarkt/medusa/src/workflows/catalogue/save-dish';
+import type { DishChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
+import { readDishContent } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
 import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { DishUnit, TermKind } from '@minomarkt/shared/values/catalogue';
@@ -6,16 +16,6 @@ import { VatClass } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
-import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
-import { copyDish } from '@minomarkt/medusa/src/workflows/catalogue/copy-dish';
-import { readLastVersionId } from '@minomarkt/medusa/src/workflows/catalogue/read-version';
-import {
-    saveDish,
-    type SavedDish,
-} from '@minomarkt/medusa/src/workflows/catalogue/save-dish';
-import type { DishChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
-import { readDishContent } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
 import { type StartedShop, startShop } from '../start.ts';
 import {
     actOf,
@@ -191,9 +191,7 @@ describe('saving a dish', () => {
             { variant_id: variant?.id },
             { order: { created_at: 'ASC' } },
         );
-        expect(rows.map(({ price_cents }) => price_cents)).toEqual([
-            950, 1100,
-        ]);
+        expect(rows.map(({ price_cents }) => price_cents)).toEqual([950, 1100]);
     });
 
     it('forgets the planned moment once it is published', async () => {
@@ -280,7 +278,9 @@ describe('two people', () => {
 describe('a save that fails halfway', () => {
     it('leaves the dish as it was', async () => {
         const id = await makeDish({
-            photos: [{ address: '/een.jpg', alternativeText: '', photo_id: '1' }],
+            photos: [
+                { address: '/een.jpg', alternativeText: '', photo_id: '1' },
+            ],
             term_ids: [await makeTerm(shop.scope)],
         });
         const before = await readDishContent(shop.scope, id);
@@ -443,9 +443,9 @@ describe('the addresses', () => {
     it('refuse staff', async () => {
         const asStaff = await signIn(shop, Role.Staff);
         const body = { title: 'Verzonnen' };
-        expect(
-            (await asStaff('POST', '/admin/shop/dishes', body)).status,
-        ).toBe(403);
+        expect((await asStaff('POST', '/admin/shop/dishes', body)).status).toBe(
+            403,
+        );
         expect((await asStaff('GET', '/admin/shop/dishes')).status).toBe(200);
     });
 });

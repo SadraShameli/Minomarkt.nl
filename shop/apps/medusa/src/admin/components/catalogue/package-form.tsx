@@ -6,10 +6,8 @@ import { useTranslation } from 'react-i18next';
 
 import { PRODUCT_STATUS } from '~/workflows/catalogue/product-status';
 import type { PackageForStaff } from '~/workflows/catalogue/read/read-packages';
-import {
-    type ChosenPhoto,
-    PackageInput,
-} from '~/workflows/catalogue/schemas';
+import { type ChosenPhoto, PackageInput } from '~/workflows/catalogue/schemas';
+
 import {
     useCatalogueSave,
     useDishes,
@@ -216,11 +214,7 @@ function PhotosField() {
         <CustomField name="photos">
             {({ id, ...control }, _value, onChange) => (
                 <div {...control}>
-                    <PhotoChoice
-                        id={id}
-                        onChange={onChange}
-                        photos={photos}
-                    />
+                    <PhotoChoice id={id} onChange={onChange} photos={photos} />
                 </div>
             )}
         </CustomField>

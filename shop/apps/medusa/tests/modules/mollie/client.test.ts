@@ -1,8 +1,6 @@
-import { PayMethod } from '@minomarkt/shared/values/order';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PageAction } from '@minomarkt/infra/local/mollie/page';
 import { startMollie } from '@minomarkt/infra/local/mollie/server';
@@ -10,6 +8,9 @@ import {
     PaymentChoice,
     RefundAnswer,
 } from '@minomarkt/infra/local/mollie/store';
+import { PayMethod } from '@minomarkt/shared/values/order';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import {
     closePayment,
     createPayment,
@@ -22,11 +23,7 @@ import {
     readRefundsSince,
     refundPayment,
 } from '~/modules/mollie/client';
-import {
-    payKey,
-    refundKey,
-    returnKey,
-} from '~/modules/mollie/schemas';
+import { payKey, refundKey, returnKey } from '~/modules/mollie/schemas';
 
 const HOUR = 3_600_000;
 const LONG_AGO = new Date(0);
@@ -398,7 +395,10 @@ describe('lists', () => {
 
     it('show a chargeback and its reversal', async () => {
         const paymentId = await paid();
-        await act(paymentId, { action: PageAction.ChargeBack, amount: '10,00' });
+        await act(paymentId, {
+            action: PageAction.ChargeBack,
+            amount: '10,00',
+        });
         const [chargeback] = valueOf(await readChargebacksSince(LONG_AGO));
         const id = chargeback?.id ?? '';
 

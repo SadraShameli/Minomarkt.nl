@@ -234,19 +234,15 @@ function pretendMaps(): void {
 function pretendReviews(): void {
     Reflect.set(window, 'gapi', {
         load: (_part: string, isLoaded: () => void) => {
-            Reflect.set(
-                Reflect.get(window, 'gapi') as object,
-                'surveyoptin',
-                {
-                    render: (question: Record<string, string>) => {
-                        const address = new URL(
-                            'https://apis.google.com/pretend-question',
-                        );
-                        address.search = String(new URLSearchParams(question));
-                        void window.fetch(address, { mode: 'no-cors' });
-                    },
+            Reflect.set(Reflect.get(window, 'gapi') as object, 'surveyoptin', {
+                render: (question: Record<string, string>) => {
+                    const address = new URL(
+                        'https://apis.google.com/pretend-question',
+                    );
+                    address.search = String(new URLSearchParams(question));
+                    void window.fetch(address, { mode: 'no-cors' });
                 },
-            );
+            });
             isLoaded();
         },
     });

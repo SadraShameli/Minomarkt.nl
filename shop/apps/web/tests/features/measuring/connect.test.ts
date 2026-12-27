@@ -54,7 +54,11 @@ const SHOP_EVENTS: [BrowserEvent, object][] = [
         },
     ],
     [
-        { items: [listed], listName: ListName.Catalogue, name: Name.SelectItem },
+        {
+            items: [listed],
+            listName: ListName.Catalogue,
+            name: Name.SelectItem,
+        },
         {
             currency: 'EUR',
             item_list_name: 'catalogue',
@@ -110,7 +114,11 @@ const OTHER_EVENTS: [BrowserEvent, object][] = [
         { form_id: 1, form_name: 'Aanvraag' },
     ],
     [
-        { form: FormKind.Newsletter, formName: 'newsletter', name: Name.FormError },
+        {
+            form: FormKind.Newsletter,
+            formName: 'newsletter',
+            name: Name.FormError,
+        },
         { form_id: 3, form_name: 'newsletter' },
     ],
     [

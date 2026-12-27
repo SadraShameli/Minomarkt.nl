@@ -1,3 +1,4 @@
+import { divideAmount } from '@minomarkt/money';
 import type {
     CartLine,
     CartPackage,
@@ -5,8 +6,6 @@ import type {
 } from '@minomarkt/shared/shapes/cart';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import type { MeasuredItem } from '@minomarkt/shared/shapes/measuring';
-
-import { divideAmount } from '@minomarkt/money';
 
 const PACKAGE_START = 'bundle_';
 

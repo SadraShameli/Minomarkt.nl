@@ -6,8 +6,8 @@ import {
     type ContentRow,
     type DishRow,
     type MailOrder,
-    orderContent,
     type OrderContent,
+    orderContent,
     type PackageRow,
     type Row,
 } from '../lib/order-content.ts';
@@ -89,9 +89,7 @@ function Card({ rows }: { rows: readonly Row[] }) {
 function DishCells({ dish, shop }: { dish: DishRow; shop: ShopDetails }) {
     const weight = dish.inPackage ? 'font-normal' : 'font-bold';
     const hasChoices = dish.choices.length > 0;
-    const place = hasChoices
-        ? 'pb-0.5 pt-3 align-bottom'
-        : 'py-3 align-middle';
+    const place = hasChoices ? 'pb-0.5 pt-3 align-bottom' : 'py-3 align-middle';
     const cell = `${place} ${DISH} ${weight}`;
 
     return (

@@ -1,9 +1,7 @@
+import { FieldDescription } from '@payloadcms/ui';
 import type { FieldDescriptionServerProps } from 'payload';
 
-import { FieldDescription } from '@payloadcms/ui';
-
 import type { EditedPage } from '~/content/page-field-rules';
-
 import { readEditedPage } from '~/content/page-fields';
 
 type Props = FieldDescriptionServerProps & {
@@ -18,8 +16,7 @@ export function PageNote({ data, field, notes, path }: Props) {
         field.admin && 'description' in field.admin
             ? field.admin.description
             : undefined;
-    const description =
-        note ?? (typeof usual === 'string' ? usual : undefined);
+    const description = note ?? (typeof usual === 'string' ? usual : undefined);
 
     return description === undefined ? null : (
         <FieldDescription description={description} path={path} />

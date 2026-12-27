@@ -1,3 +1,8 @@
+import { RefundAnswer } from '@minomarkt/infra/local/mollie/store';
+import {
+    continueCancel,
+    startCancel,
+} from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     CancelCause,
@@ -5,14 +10,9 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
+import { askedBy } from '@minomarkt/tests/integration/money/invented-order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import {
-    continueCancel,
-    startCancel,
-} from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
-import { RefundAnswer } from '@minomarkt/infra/local/mollie/store';
-import { askedBy } from '@minomarkt/tests/integration/money/invented-order';
 import type { PretendMollie } from '../mollie.ts';
 import { startPretendMoneyShop } from '../setup.ts';
 import type { MoneyShop } from '../shop.ts';

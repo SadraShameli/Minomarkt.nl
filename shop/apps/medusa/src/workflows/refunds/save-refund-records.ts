@@ -28,11 +28,9 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+
 import { readStateOfNow } from '../place/change-state.ts';
-import {
-    type OrderMoney,
-    readOrderMoney,
-} from '../place/read-order-money.ts';
+import { type OrderMoney, readOrderMoney } from '../place/read-order-money.ts';
 import { readCodedLines } from './coded-lines.ts';
 import {
     type RefundRow,
@@ -178,12 +176,7 @@ async function checkRetry(
             await readStateOfNow(scope, last?.to_state ?? null, last),
         );
     }
-    const maximumCents = stillOwedOf(
-        old,
-        refunds,
-        lines,
-        owedDifferenceCents,
-    );
+    const maximumCents = stillOwedOf(old, refunds, lines, owedDifferenceCents);
     if (amountCents > maximumCents) {
         throwProblem(ProblemCode.RefundTooMuch, { maximumCents });
     }
@@ -215,10 +208,7 @@ function recordOf(
                 : null,
         retry_of: input.retryOf ?? null,
         amount_cents: amountCents,
-        way:
-            isOnline && givenAt === null
-                ? RefundWay.Online
-                : RefundWay.ByHand,
+        way: isOnline && givenAt === null ? RefundWay.Online : RefundWay.ByHand,
         key: refundKey(id),
         state: givenAt === null ? RefundState.Requested : RefundState.Done,
         accepted_at: givenAt,

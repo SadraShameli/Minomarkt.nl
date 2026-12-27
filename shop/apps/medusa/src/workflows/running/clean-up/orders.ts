@@ -10,10 +10,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import {
-    PaymentState,
-    RefundState,
-} from '@minomarkt/shared/values/order';
+import { PaymentState, RefundState } from '@minomarkt/shared/values/order';
 import { PrivacyState } from '@minomarkt/shared/values/people';
 import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
@@ -44,7 +41,8 @@ import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
-import { SubjectType, subjectText } from '~/workflows/messages/person-message';
+import { subjectText, SubjectType } from '~/workflows/messages/person-message';
+
 import { forEachRow, ROWS_AT_ONCE } from './batches.ts';
 import { removeCarts } from './carts.ts';
 import { linksOf, SideOf } from './module-links.ts';
@@ -206,9 +204,7 @@ async function removeMoney(
     await payments.deleteRefundRecords(ofOrder);
     await payments.deleteMolliePayments(ofOrder);
     await payments.deleteCashPayments(ofOrder);
-    await scope
-        .resolve<LedgerService>(LEDGER_MODULE)
-        .deleteAmountRows(ofOrder);
+    await scope.resolve<LedgerService>(LEDGER_MODULE).deleteAmountRows(ofOrder);
 }
 
 async function removeOwnRows(
@@ -366,9 +362,7 @@ const removeOldOrder = createWorkflow(
         ),
 );
 
-export async function removeOldOrders(
-    scope: MedusaContainer,
-): Promise<number> {
+export async function removeOldOrders(scope: MedusaContainer): Promise<number> {
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
     const ended = { ended_at: { $lt: startOfBooks(new Date()) } };
     return forEachRow(

@@ -17,6 +17,7 @@ import {
 import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
+
 import { SubjectType } from '../messages/person-message.ts';
 import { MESSAGE_OFF, queueMessage } from '../messages/queue-message.ts';
 import { readOrder } from '../staff-orders/read/read-order.ts';
@@ -188,8 +189,10 @@ export function queueUnpaid(
     order: WorkflowData<MessageOrder>,
     unpaid: WorkflowData<UnpaidMessage>,
 ): void {
-    when('cancel-of-unpaid-order', { unpaid }, (given) =>
-        given.unpaid.isWanted,
+    when(
+        'cancel-of-unpaid-order',
+        { unpaid },
+        (given) => given.unpaid.isWanted,
     ).then(() => {
         queueMessage(
             transform({ order, unpaid }, (given) => {

@@ -76,11 +76,7 @@ function orderActionsOf({
 
 export function CartProvider({ children }: { readonly children: ReactNode }) {
     const [store] = useState(() => new CartStore());
-    const snapshot = useSyncExternalStore(
-        store.watch,
-        store.read,
-        store.read,
-    );
+    const snapshot = useSyncExternalStore(store.watch, store.read, store.read);
     const cart: Cart = { ...snapshot, store };
     const page = usePathname();
 

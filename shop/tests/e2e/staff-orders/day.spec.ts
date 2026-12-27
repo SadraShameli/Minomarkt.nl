@@ -1,8 +1,8 @@
+import { RefundAnswer } from '@minomarkt/infra/local/mollie/store';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
-
-import { RefundAnswer } from '@minomarkt/infra/local/mollie/store';
 import { FlowTag } from '@minomarkt/tests/flows';
+
 import { inDatabase } from '../access/own-staff.ts';
 import { heldByUnitTests } from '../account/unit-tests.ts';
 import { makeAccount } from '../customers/invented.ts';
@@ -168,9 +168,7 @@ test('scenario 6: four of five ready orders are handed over together', async ({
         .getByRole('button', { name: /^Opgehaald/ })
         .last()
         .click();
-    await expect(question(staffPage)).toContainText(
-        'Controleer selectie (4)',
-    );
+    await expect(question(staffPage)).toContainText('Controleer selectie (4)');
     for (const { number } of chosen) {
         await expect(question(staffPage)).toContainText(`#${number}`);
     }
@@ -276,9 +274,7 @@ test('scenario 12: points and the coupon come back', async ({
         },
         couponCode: 'PROEF5',
         customerId: account.id,
-        dishes: [
-            { choices: [], dishId: await desk.dishId(SALAD), pieces: 2 },
-        ],
+        dishes: [{ choices: [], dishId: await desk.dishId(SALAD), pieces: 2 }],
         pickup,
         points: 60,
         way: 'cash',
@@ -308,9 +304,7 @@ test('scenario 12: the stock is free again', async ({ desk }) => {
     const before = await desk.stockOf(address);
     expect(before).toBeGreaterThan(0);
     const order = await desk.order({ dishAddresses: [address] });
-    await expect
-        .poll(() => desk.stockOf(address))
-        .toBe((before ?? 0) - 1);
+    await expect.poll(() => desk.stockOf(address)).toBe((before ?? 0) - 1);
     await desk.cancel(order);
     await expect.poll(() => desk.stockOf(address)).toBe(before);
 });
@@ -350,9 +344,9 @@ test('scenario 27: every line names its allergens, also in a package', async ({
     await openOrder(staffPage, order);
     const amounts = section(staffPage, 'Gerechten en bedragen');
     const { lines } = await desk.read(order);
-    expect(lines.filter((line) => line.package !== null).length).toBeGreaterThan(
-        0,
-    );
+    expect(
+        lines.filter((line) => line.package !== null).length,
+    ).toBeGreaterThan(0);
     await expect(amounts.getByText(/^Allergenen: \S/)).toHaveCount(
         lines.length,
     );
@@ -412,9 +406,7 @@ test('scenario 31: what the customer avoids stands above the dishes', async ({
             phone: '0612345678',
         },
         customerId: account.id,
-        dishes: [
-            { choices: [], dishId: await desk.dishId(SALAD), pieces: 1 },
-        ],
+        dishes: [{ choices: [], dishId: await desk.dishId(SALAD), pieces: 1 }],
         pickup,
         way: 'cash',
     });
@@ -429,9 +421,7 @@ test('scenario 31: what the customer avoids stands above the dishes', async ({
     );
     await openOrder(staffPage, { orderId });
     const amounts = section(staffPage, 'Gerechten en bedragen');
-    await expect(
-        amounts.getByText('Deze klant vermijdt: Noten'),
-    ).toBeVisible();
+    await expect(amounts.getByText('Deze klant vermijdt: Noten')).toBeVisible();
     await expect(
         amounts.getByRole('row').filter({ hasText: 'Salade Boomgaard' }),
     ).toContainText('Bevat wat de klant vermijdt');
@@ -467,7 +457,10 @@ test('without internet every open page says from when it is', async ({
     await context.setOffline(true);
     for (const page of pages) {
         await expect(
-            page.getByRole('alert').filter({ hasText: / is van .*\d\d:\d\d/ }).first(),
+            page
+                .getByRole('alert')
+                .filter({ hasText: / is van .*\d\d:\d\d/ })
+                .first(),
         ).toBeVisible({ timeout: 45_000 });
     }
     await context.setOffline(false);

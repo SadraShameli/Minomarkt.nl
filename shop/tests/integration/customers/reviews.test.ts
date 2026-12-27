@@ -1,26 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
 import { Modules } from '@medusajs/framework/utils';
-import { ShopEvent } from '@minomarkt/shared/events';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { AlertKind } from '@minomarkt/shared/values/message-kinds';
-import { AmountPart } from '@minomarkt/shared/values/order';
-import { Channel, ReviewState } from '@minomarkt/shared/values/people';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
-import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    it,
-    vi,
-} from 'vitest';
-
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { REVIEWS_MODULE } from '@minomarkt/medusa/src/modules/reviews/index';
@@ -41,6 +21,26 @@ import {
     tellForgottenReviews,
     tellNewReview,
 } from '@minomarkt/medusa/src/workflows/customers/tell-new-review';
+import { ShopEvent } from '@minomarkt/shared/events';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
+import { AmountPart } from '@minomarkt/shared/values/order';
+import { Channel, ReviewState } from '@minomarkt/shared/values/people';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
+import {
+    afterAll,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import { makeStaff, problemOf } from './invented-owner.ts';
 import { makeOrder } from './invented-people.ts';
@@ -211,9 +211,7 @@ describe('reading reviews', () => {
                 vat_rate: 900,
             });
         await reviews.updateReviews({ id: reviewId, order_line_id: lineId });
-        await shop.scope
-            .resolve(Modules.PRODUCT)
-            .softDeleteProducts([dishId]);
+        await shop.scope.resolve(Modules.PRODUCT).softDeleteProducts([dishId]);
         const found = await readReviews(
             shop.scope,
             ReviewQuestion.parse({ dish: dishId, stars: '4' }),

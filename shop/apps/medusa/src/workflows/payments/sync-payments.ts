@@ -23,6 +23,7 @@ import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
+
 import { withWholeOrder } from '../orders/whole-order.ts';
 import {
     isOpenAttempt,
@@ -35,7 +36,6 @@ import {
 import { handleMessage } from './handle-message.ts';
 import { askMollie } from './settle-payment.ts';
 import { planStoppedWork } from './stopped-work.ts';
-import { UNPAID_STATES } from './unpaid-order.ts';
 import {
     planChargebacks,
     planOpenChargebacks,
@@ -50,6 +50,7 @@ import {
     planUntoldRefunds,
     type SyncWork,
 } from './sync-refunds.ts';
+import { UNPAID_STATES } from './unpaid-order.ts';
 
 export const SYNC_PAYMENTS = 'sync-payments';
 

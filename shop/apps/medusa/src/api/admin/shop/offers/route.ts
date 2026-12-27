@@ -4,6 +4,7 @@ import type {
 } from '@medusajs/framework/http';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { readInput } from '~/api/read-input';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     NewOfferBody,
@@ -12,7 +13,6 @@ import {
     startMakingOffer,
 } from '~/workflows/catalogue/offer-overview';
 import type { OfferForOwner } from '~/workflows/catalogue/offer-shapes';
-import { readInput } from '~/api/read-input';
 
 export async function GET(
     { auth_context: auth, query, scope }: AuthenticatedMedusaRequest,

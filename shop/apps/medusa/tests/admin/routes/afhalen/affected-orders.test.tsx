@@ -1,3 +1,6 @@
+import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
+import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
+import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { PickupSettings } from '@minomarkt/shared/settings/pickup';
@@ -7,9 +10,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Days } from '~/admin/routes/afhalen/days/days';
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
-import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
-import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
-import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 
 const { prompt, staff, toast } = vi.hoisted(() => ({
     prompt: vi.fn(),

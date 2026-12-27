@@ -88,9 +88,10 @@ describe('a file of the background', () => {
         expect(String(row.content)).not.toContain(
             FILE.content.toString('base64'),
         );
-        await expect(
-            openStoredFile(scope, 'file_1', owner),
-        ).resolves.toEqual({ ...FILE, kind: ReportName.Orders });
+        await expect(openStoredFile(scope, 'file_1', owner)).resolves.toEqual({
+            ...FILE,
+            kind: ReportName.Orders,
+        });
     });
 
     it.each<[string, StaffActor]>([
@@ -159,10 +160,7 @@ describe('who may have which report', () => {
         [{ report: 'search-words', question: {} }, false],
         [{ report: 'owner', question: { kind: 'day' } }, false],
         [{ report: 'orders', question: { period } }, false],
-        [
-            { report: 'standard', name: 'sales', question: { period } },
-            false,
-        ],
+        [{ report: 'standard', name: 'sales', question: { period } }, false],
     ])('%j is for staff: %s', (asked, isForStaff) => {
         expect(actionFor(kindOf(AskedReport.parse(asked)))).toBe(
             isForStaff

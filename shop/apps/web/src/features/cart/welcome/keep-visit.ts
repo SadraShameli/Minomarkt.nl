@@ -1,8 +1,4 @@
-import {
-    type NextRequest,
-    type NextResponse,
-    userAgent,
-} from 'next/server';
+import { type NextRequest, type NextResponse, userAgent } from 'next/server';
 
 import { readWelcomePage } from '~/features/addresses';
 import { SIGNED_IN_MARKER } from '~/lib/signed-in-marker';
@@ -20,8 +16,7 @@ function isLoadedAhead({ headers }: NextRequest): boolean {
 
 function opensPage({ headers, method }: NextRequest): boolean {
     return (
-        method === 'GET' &&
-        (headers.get('accept') ?? '').includes('text/html')
+        method === 'GET' && (headers.get('accept') ?? '').includes('text/html')
     );
 }
 

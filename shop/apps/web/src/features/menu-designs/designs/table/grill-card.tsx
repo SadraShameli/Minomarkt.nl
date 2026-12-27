@@ -1,9 +1,18 @@
 import { Box } from '~/features/menu-designs/kit/boxes';
 import { HalalSeal } from '~/features/menu-designs/kit/halal-seal';
-import { ChipList, ItemList, SectionTitle } from '~/features/menu-designs/kit/items/index';
-import { CaptionPlace, DishPhoto, ShopLogo } from '~/features/menu-designs/kit/photos';
+import {
+    ChipList,
+    ItemList,
+    SectionTitle,
+} from '~/features/menu-designs/kit/items/index';
+import {
+    CaptionPlace,
+    DishPhoto,
+    ShopLogo,
+} from '~/features/menu-designs/kit/photos';
 import { KnownGroup } from '~/features/menu-designs/menu/fact';
 import { optionValues } from '~/features/menu-designs/menu/menu-item';
+
 import { type CardProps, CardSheet } from './card';
 
 export function GrillCard({ boxed, source: { menu, values } }: CardProps) {

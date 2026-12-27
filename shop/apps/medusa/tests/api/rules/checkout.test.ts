@@ -14,10 +14,7 @@ const EXPECTED: Readonly<
     Record<string, readonly [Access, readonly LimitName[]]>
 > = {
     'GET /store/shop/orders/:id': [Access.GuestOrCustomer, []],
-    'GET /store/shop/pickup': [
-        Access.GuestOrCustomer,
-        [LimitName.PickupSlots],
-    ],
+    'GET /store/shop/pickup': [Access.GuestOrCustomer, [LimitName.PickupSlots]],
     'GET /store/shop/status': [Access.Site, []],
     'POST /store/shop/cart/:id/details': [
         Access.GuestOrCustomer,
@@ -40,10 +37,7 @@ const EXPECTED: Readonly<
         [LimitName.Reorder],
     ],
     'POST /store/shop/orders/:id/returned': [Access.GuestOrCustomer, []],
-    'POST /store/shop/orders/:id/review-question': [
-        Access.GuestOrCustomer,
-        [],
-    ],
+    'POST /store/shop/orders/:id/review-question': [Access.GuestOrCustomer, []],
     'POST /store/shop/orders/:id/way': [
         Access.GuestOrCustomer,
         [LimitName.Reorder],

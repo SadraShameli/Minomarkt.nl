@@ -72,7 +72,10 @@ const PROFILE: Profile = {
 
 let folder: string;
 let chance: number;
-let profiler: { start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn> };
+let profiler: {
+    start: ReturnType<typeof vi.fn>;
+    stop: ReturnType<typeof vi.fn>;
+};
 
 const place = () => ({ folder, redis: 'redis://invented' });
 
@@ -99,7 +102,10 @@ async function countFiles(): Promise<number> {
 }
 
 beforeEach(async () => {
-    vi.useFakeTimers({ now: START, toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.useFakeTimers({
+        now: START,
+        toFake: ['Date', 'setTimeout', 'clearTimeout'],
+    });
     redis.now = Date.now;
     redis.value = null;
     folder = await mkdtemp(join(tmpdir(), 'shop-measuring-'));
@@ -235,7 +241,9 @@ describe('an error in measuring', () => {
     });
 
     it('leaves the result and the fault of a job as they are', async () => {
-        await expect(measureJob('a', () => Promise.resolve(1))).resolves.toBe(1);
+        await expect(measureJob('a', () => Promise.resolve(1))).resolves.toBe(
+            1,
+        );
         await expect(
             measureJob('a', () => Promise.reject(new Error('own fault'))),
         ).rejects.toThrow('own fault');

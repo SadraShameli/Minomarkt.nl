@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
+import type { dishes } from '@minomarkt/infra/start-data/data/dishes';
 import type { Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 
-import type { dishes } from '@minomarkt/infra/start-data/data/dishes';
 import { dashboard } from '../access/own-staff.ts';
 import { expect } from '../fixtures/shop.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
@@ -73,11 +73,10 @@ export async function givePoints(
         params: { email, fields: 'id', has_account: 'true' },
     });
     const [customer] = Customers.parse(await answer.json()).customers;
-    await sendConfirmed(
-        owner,
-        `/admin/shop/customers/${customer?.id}/points`,
-        { points, reason: 'Verzonnen punten' },
-    );
+    await sendConfirmed(owner, `/admin/shop/customers/${customer?.id}/points`, {
+        points,
+        reason: 'Verzonnen punten',
+    });
 }
 
 function centsIn(text: string): number {

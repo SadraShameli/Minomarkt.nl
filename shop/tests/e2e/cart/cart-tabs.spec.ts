@@ -50,9 +50,9 @@ test('the last answer wins when both tabs change', async ({
     await first.setAmount(first.dish('calzone-vuurtoren'), 3);
     await first.holds(3);
     await lookAt(second.page);
-    await expect(
-        second.amount(second.dish('calzone-vuurtoren')),
-    ).toHaveValue('3');
+    await expect(second.amount(second.dish('calzone-vuurtoren'))).toHaveValue(
+        '3',
+    );
 });
 
 test('a tab is empty when the cart went away elsewhere', async ({

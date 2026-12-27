@@ -23,11 +23,9 @@ import {
     reject,
 } from '~/modules/printing/job-machine';
 import type { JobRow } from '~/modules/printing/service';
-import {
-    hashSecret,
-    makeSecret,
-} from '~/modules/printing/stations';
+import { hashSecret, makeSecret } from '~/modules/printing/stations';
 import type { KnownStation } from '~/modules/staff/access/print-station';
+
 import { readPrintContent } from '../print-content.ts';
 import { catchUpPrinting } from '../print-receipt.ts';
 import { printingOf } from '../print-settings.ts';
@@ -125,9 +123,7 @@ async function noteUnreadable(
     await printingOf(scope).changeJob(id, {
         person: null,
         step: (job) =>
-            isNoted
-                ? reject(job, now, JOB_MESSAGES.unreadable)
-                : postpone(job),
+            isNoted ? reject(job, now, JOB_MESSAGES.unreadable) : postpone(job),
     });
 }
 

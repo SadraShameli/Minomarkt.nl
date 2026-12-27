@@ -1,4 +1,12 @@
 import type { ExecArgs } from '@medusajs/framework/types';
+import {
+    staff,
+    type StaffKey,
+} from '@minomarkt/infra/start-data/data/customers';
+import {
+    type FormRequest,
+    requests,
+} from '@minomarkt/infra/start-data/data/requests';
 import { addDays, addMinutes, dayOf } from '@minomarkt/shared/dates';
 import type { RequestInput } from '@minomarkt/shared/shapes/requests';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
@@ -10,14 +18,6 @@ import {
     type SignupState,
 } from '@minomarkt/shared/values/requests';
 
-import {
-    staff,
-    type StaffKey,
-} from '@minomarkt/infra/start-data/data/customers';
-import {
-    type FormRequest,
-    requests,
-} from '@minomarkt/infra/start-data/data/requests';
 import { personKeys } from '../lib/person-key';
 import { PEOPLE_MODULE } from '../modules/people';
 import type { PeopleService } from '../modules/people/service';

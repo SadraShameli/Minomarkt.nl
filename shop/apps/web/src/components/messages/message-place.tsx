@@ -20,6 +20,7 @@ import { Button } from '~/components/ui/button';
 import {
     Toast,
     ToastAction,
+    toastActionLook,
     ToastClose,
     ToastContent,
     ToastMark,
@@ -28,7 +29,6 @@ import {
     ToastTitle,
     ToastViewport,
     useToastManager,
-    toastActionLook,
 } from '~/components/ui/toast';
 import { cn } from '~/lib/utils';
 
@@ -255,7 +255,9 @@ function Message({
                 )}
                 <div className="min-w-0 flex-1">
                     <ToastTitle>
-                        {data?.lines.map((line) => <p key={line}>{line}</p>)}
+                        {data?.lines.map((line) => (
+                            <p key={line}>{line}</p>
+                        ))}
                     </ToastTitle>
                     {data?.link && (
                         <ButtonLink
@@ -322,10 +324,7 @@ function MessageStack({
     const lifts = active.map((_, index) =>
         active
             .slice(0, index)
-            .reduce(
-                (sum, { height = 0 }) => sum + height + OPEN_STACK_GAP,
-                0,
-            ),
+            .reduce((sum, { height = 0 }) => sum + height + OPEN_STACK_GAP, 0),
     );
     const fullHeight = isOpen
         ? (lifts.at(-1) ?? 0) + (active.at(-1)?.height ?? 0)

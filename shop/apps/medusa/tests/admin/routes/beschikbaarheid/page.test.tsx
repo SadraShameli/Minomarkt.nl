@@ -1,9 +1,9 @@
+import { showWithShop } from '@minomarkt/medusa/tests/admin/components/coupons/show';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import AvailabilityPage from '~/admin/routes/beschikbaarheid/page';
 import type { AvailabilityItem } from '~/workflows/catalogue/availability';
-import { showWithShop } from '@minomarkt/medusa/tests/admin/components/coupons/show';
 
 vi.mock('~/admin/lib/live', () => ({ useLive: vi.fn() }));
 
@@ -45,8 +45,10 @@ function show(refusal?: object) {
                     ? SOUP
                     : Response.json(refusal, { status: 409 });
             }
-            const words = new URL(address, 'https://winkel.example.test')
-                .searchParams.get('words');
+            const words = new URL(
+                address,
+                'https://winkel.example.test',
+            ).searchParams.get('words');
             return {
                 deliveryUrl,
                 found: words === 'soep' ? [SOUP] : [],

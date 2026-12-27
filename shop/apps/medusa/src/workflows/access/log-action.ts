@@ -15,6 +15,7 @@ import { type LogEntry, writeLog } from '~/modules/staff/access/log';
 import { LoggedAction } from '~/modules/staff/access/log-details';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
+
 import { queueMessage } from '../messages/queue-message.ts';
 
 const GROUP_CHAT_PREFIX = '-';
@@ -30,8 +31,7 @@ const TOLD_IN_CHAT: ReadonlySet<LoggedAction> = new Set([
 ]);
 
 type NamedInChat =
-    | typeof LoggedAction.AvailabilitySet
-    | typeof LoggedAction.OrderMove;
+    typeof LoggedAction.AvailabilitySet | typeof LoggedAction.OrderMove;
 
 export type LogActionInput = LogEntry &
     (
@@ -65,9 +65,7 @@ function reportLostLine(action: LoggedAction, cause: unknown): void {
     );
 }
 
-async function readGroups(
-    scope: MedusaContainer,
-): Promise<readonly string[]> {
+async function readGroups(scope: MedusaContainer): Promise<readonly string[]> {
     const chats = await scope
         .resolve<TelegramService>(TELEGRAM_MODULE)
         .listTelegramChats({ on: true }, { select: ['id', 'chat_id'] });

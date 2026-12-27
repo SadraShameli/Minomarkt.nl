@@ -2,7 +2,7 @@ import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
 import { button } from '~/content/fields/button';
-import { shopItems, ShopItemKind } from '~/content/fields/shop-items';
+import { ShopItemKind, shopItems } from '~/content/fields/shop-items';
 import { forPages } from '~/content/page-fields';
 
 const MOST_DISHES = 12;

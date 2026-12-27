@@ -20,6 +20,7 @@ import {
     stepText,
 } from '~/workflows/reports/read/standard/question';
 import { salesReport } from '~/workflows/reports/read/standard/sales';
+
 import { barsOf, rowsOf } from '../blocks.ts';
 import {
     DAY,
@@ -100,9 +101,8 @@ const CONTACTS = [
 const COUPON = { id: 'promo_1', code: 'WELKOM', created_at: DAY };
 
 function shop(orders: readonly PretendOrder[], more: Tables = {}) {
-    return pretendShop(
-        joinTables(tablesOf(orders), more),
-        ({ entity }) => (entity === 'order' ? CONTACTS : [COUPON]),
+    return pretendShop(joinTables(tablesOf(orders), more), ({ entity }) =>
+        entity === 'order' ? CONTACTS : [COUPON],
     );
 }
 
@@ -249,30 +249,14 @@ describe('the orders report', () => {
                 'Direct',
                 'Betalen bij afhalen',
             ],
-            [
-                'Totaal',
-                2,
-                null,
-                null,
-                null,
-                null,
-                3,
-                null,
-                1284,
-                null,
-                null,
-            ],
+            ['Totaal', 2, null, null, null, null, 3, null, 1284, null, null],
         ]);
     });
 
     it('knows a guest who came back by phone', async () => {
         const phone = { phone_key: 'same' };
         const orders = ORDERS.map((order) => ({ ...order, record: phone }));
-        const blocks = await ordersReport(
-            shop(orders),
-            question(),
-            TWO_DAYS,
-        );
+        const blocks = await ordersReport(shop(orders), question(), TWO_DAYS);
         const rows = rowsOf(
             { blocks } as Parameters<typeof rowsOf>[0],
             'Bestellingen',

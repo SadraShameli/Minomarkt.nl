@@ -1,15 +1,12 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import {
     type ChangedLine,
     DiscountKind,
     divideAmount,
     packageSaving,
-    pointsSpent,
     type PointsRules,
+    pointsSpent,
     priceOfPiece,
     readPointsRules,
     roundToCents,
@@ -48,13 +45,11 @@ import type { PickupService } from '~/modules/pickup/service';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import type { Coupon } from '../cart/check-coupon.ts';
 import { LineKind } from '../cart/read-cart.ts';
 import { readCouponRows } from '../customers/read/coupon-rows.ts';
-import {
-    type OrderMoney,
-    readOrderMoney,
-} from '../place/read-order-money.ts';
+import { type OrderMoney, readOrderMoney } from '../place/read-order-money.ts';
 import { depositOf, type LineRow } from '../place/save-line-amounts.ts';
 import { readCodedLines } from '../refunds/coded-lines.ts';
 import { readPosition } from './order-points.ts';
@@ -119,9 +114,7 @@ const StoredOrder = z.object({
                 .nullable(),
         })
         .nullish(),
-    customer: z
-        .object({ id: z.string(), has_account: z.boolean() })
-        .nullish(),
+    customer: z.object({ id: z.string(), has_account: z.boolean() }).nullish(),
     promotions: z
         .array(z.object({ id: z.string(), code: z.string() }).nullish())
         .nullish(),
@@ -242,10 +235,7 @@ export function orderOfDiscounts(
 ): string[] {
     const names = [...codes, ...(hasPoints ? [POINTS_DISCOUNT] : [])];
     return [
-        ...new Set([
-            ...added.filter((name) => names.includes(name)),
-            ...names,
-        ]),
+        ...new Set([...added.filter((name) => names.includes(name)), ...names]),
     ];
 }
 
@@ -316,10 +306,12 @@ async function readItems(
 ): Promise<StoredItem[]> {
     const ids = [...new Set(rows.map((row) => row.line_item_id))];
     return StoredItems.parse(
-        await scope.resolve(Modules.ORDER).listOrderLineItems(
-            { id: ids },
-            { select: ['id', 'metadata', 'product_id'], take: ids.length },
-        ),
+        await scope
+            .resolve(Modules.ORDER)
+            .listOrderLineItems(
+                { id: ids },
+                { select: ['id', 'metadata', 'product_id'], take: ids.length },
+            ),
     );
 }
 
@@ -327,26 +319,24 @@ async function readStoredOrder(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<z.infer<typeof StoredOrder>> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'order',
-                fields: [
-                    'cart.metadata',
-                    'customer.has_account',
-                    'customer.id',
-                    'items.id',
-                    'items.metadata',
-                    'items.unit_price',
-                    'items.variant_id',
-                    'promotions.code',
-                    'promotions.id',
-                ],
-                filters: { id: orderId },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'order',
+            fields: [
+                'cart.metadata',
+                'customer.has_account',
+                'customer.id',
+                'items.id',
+                'items.metadata',
+                'items.unit_price',
+                'items.variant_id',
+                'promotions.code',
+                'promotions.id',
+            ],
+            filters: { id: orderId },
+        },
+        { throwIfKeyNotFound: true },
+    );
     return StoredOrder.parse(data[0]);
 }
 
@@ -374,13 +364,11 @@ export async function readOrderToChange(
         ),
         readCodedLines(scope, orderId),
         readOrderMoney(scope, orderId),
-        scope
-            .resolve<PaymentsService>(PAYMENTS_MODULE)
-            .listRefundRecords({
-                order_id: orderId,
-                purpose: RefundPurpose.Difference,
-                state: [...ON_THE_WAY],
-            }),
+        scope.resolve<PaymentsService>(PAYMENTS_MODULE).listRefundRecords({
+            order_id: orderId,
+            purpose: RefundPurpose.Difference,
+            state: [...ON_THE_WAY],
+        }),
         scope
             .resolve<PointsService>(POINTS_MODULE)
             .listPointsEntries(

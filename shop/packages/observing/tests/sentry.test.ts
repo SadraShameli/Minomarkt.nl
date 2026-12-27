@@ -59,7 +59,10 @@ describe('the options', () => {
     });
 
     it('name a user in an error report, never in a measurement', async () => {
-        settings = ErrorsSettings.parse({ ...settings, sendPersonalData: true });
+        settings = ErrorsSettings.parse({
+            ...settings,
+            sendPersonalData: true,
+        });
         const user = {
             email: 'noor@example.test',
             id: 'cus_invented',
@@ -131,7 +134,10 @@ describe('the start', () => {
     it('sends personal data only while the owner has it on', async () => {
         await begin();
         expect(sendsPersonalData()).toBe(false);
-        settings = ErrorsSettings.parse({ ...settings, sendPersonalData: true });
+        settings = ErrorsSettings.parse({
+            ...settings,
+            sendPersonalData: true,
+        });
         await vi.advanceTimersByTimeAsync(10_000);
         expect(sendsPersonalData()).toBe(true);
         settings = ErrorsSettings.parse({ ...settings, enabled: false });
@@ -141,7 +147,10 @@ describe('the start', () => {
 
     it('never sends personal data outside the live shop', async () => {
         vi.stubEnv('SHOP_MODE', 'test');
-        settings = ErrorsSettings.parse({ ...settings, sendPersonalData: true });
+        settings = ErrorsSettings.parse({
+            ...settings,
+            sendPersonalData: true,
+        });
         await begin();
         expect(sendsPersonalData()).toBe(false);
     });

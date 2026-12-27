@@ -3,13 +3,10 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import {
-    type AccountDetails,
-    readAccountDetails,
-} from './account-details.ts';
+import { type AccountDetails, readAccountDetails } from './account-details.ts';
 import { findPeople, type FoundPerson } from './find-people.ts';
-import { type OpenedPerson, readPerson } from './person.ts';
 import { type PersonOrders, readPersonOrders } from './person-orders.ts';
+import { type OpenedPerson, readPerson } from './person.ts';
 import { type PointsHistory, readPointsHistory } from './points-history.ts';
 
 const FEWEST_LETTERS = 2;

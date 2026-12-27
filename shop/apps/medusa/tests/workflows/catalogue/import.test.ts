@@ -19,6 +19,7 @@ import {
     readRows,
 } from '~/workflows/catalogue/look-at-import';
 import { toTable } from '~/workflows/reports/table-file';
+
 import { dish } from './examples.ts';
 
 const EMPTY = makeNameBook([]);
@@ -180,7 +181,7 @@ describe('a changed file', () => {
 
 describe('a row without its last empty cells', () => {
     it.each([
-        ['a known dish', 'prod_invented;\'=Soep', []],
+        ['a known dish', "prod_invented;'=Soep", []],
         ['a new dish', ';Bouillon', ['Naam']],
     ])('is read as it is meant: %s', (_, cells, changed) => {
         const [row] = read(

@@ -9,20 +9,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { countAttempt } from '~/api/limits/count';
 import { readProblem } from '~/lib/problem';
-import {
-    logView,
-    writeLog,
-    writeRefused,
-} from '~/modules/staff/access/log';
+import { logView, writeLog, writeRefused } from '~/modules/staff/access/log';
 import { readTelegramPerson } from '~/modules/staff/access/telegram-person';
 import { TelegramRefusal } from '~/modules/staff/access/telegram-refusal';
-import {
-    openPersonal,
-    requireLowestRole,
-} from '~/telegram/access';
+import { openPersonal, requireLowestRole } from '~/telegram/access';
 import { makeBot } from '~/telegram/bot';
-import { noteArrival } from '~/telegram/late';
 import type { ShopContext } from '~/telegram/context';
+import { noteArrival } from '~/telegram/late';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 vi.mock('~/api/limits/count', () => ({ countAttempt: vi.fn() }));
@@ -30,9 +23,7 @@ vi.mock('~/modules/staff/access/telegram-person', () => ({
     readTelegramPerson: vi.fn(),
 }));
 vi.mock('~/modules/staff/access/log', async (importOriginal) => ({
-    ...(await importOriginal<
-        typeof import('~/modules/staff/access/log')
-    >()),
+    ...(await importOriginal<typeof import('~/modules/staff/access/log')>()),
     logView: vi.fn(),
     writeLog: vi.fn(),
     writeRefused: vi.fn(),
@@ -68,10 +59,7 @@ const scope = {
 const call = vi.fn<(method: string, payload: object) => void>();
 const work = vi.fn<(context: ShopContext) => Promise<void>>();
 
-async function receive(
-    given: object,
-    arrivedAt = new Date(),
-): Promise<void> {
+async function receive(given: object, arrivedAt = new Date()): Promise<void> {
     const update = { update_id: 7, ...given } as Update;
     noteArrival(update, arrivedAt);
     const api = new Api(TOKEN);

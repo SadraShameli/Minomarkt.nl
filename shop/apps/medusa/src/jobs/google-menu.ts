@@ -34,9 +34,7 @@ async function updateMenu(scope: MedusaContainer) {
     return result;
 }
 
-export async function updateGoogle(
-    scope: MedusaContainer,
-): Promise<JobResult> {
+export async function updateGoogle(scope: MedusaContainer): Promise<JobResult> {
     const lastVerdict = await readLastVerdict(scope);
     const [products] = await Promise.allSettled([
         compareProducts(scope, { lastVerdict }),

@@ -68,9 +68,7 @@ describe('a fault of sending', () => {
 
 describe('the key of a turn', () => {
     it('is the key itself at first', () => {
-        expect(keyOfTurn('order:1:order_ready', 1)).toBe(
-            'order:1:order_ready',
-        );
+        expect(keyOfTurn('order:1:order_ready', 1)).toBe('order:1:order_ready');
         expect(keyOfTurn('order:1:order_ready', 2)).toBe(
             'order:1:order_ready#2',
         );

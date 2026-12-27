@@ -1,7 +1,7 @@
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import type { Request } from '@playwright/test';
 
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { inDatabase } from '../access/own-staff.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { openStore, type Store } from '../fixtures/store.ts';
@@ -38,8 +38,7 @@ test(
     'the link of a message shows the order in its present state',
     {
         annotation: {
-            description:
-                '4.5: order-possibilities.test.ts, without the switch',
+            description: '4.5: order-possibilities.test.ts, without the switch',
             type: 'scenario in a unit test',
         },
     },
@@ -52,9 +51,10 @@ test(
         await expect(
             page.getByRole('list', { name: 'Status van je bestelling' }),
         ).toBeVisible();
-        await expect(
-            page.locator('meta[name=robots]').first(),
-        ).toHaveAttribute('content', /noindex/);
+        await expect(page.locator('meta[name=robots]').first()).toHaveAttribute(
+            'content',
+            /noindex/,
+        );
     },
 );
 
@@ -243,10 +243,7 @@ for (const viewport of NARROW) {
             await order.fitsOnScreen();
             await order.namesEverything();
             await order.open({
-                address: placed.address.replace(
-                    'order-received',
-                    'order-pay',
-                ),
+                address: placed.address.replace('order-received', 'order-pay'),
             });
             await expect(order.payButton).toBeVisible();
             await order.fitsOnScreen();

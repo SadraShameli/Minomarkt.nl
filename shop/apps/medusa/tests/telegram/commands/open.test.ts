@@ -6,10 +6,11 @@ import { todayScreen } from '~/telegram/commands/vandaag';
 import { toText } from '~/telegram/screen-text';
 import {
     BoardFilter,
-    BoardShown,
     boardOfDay,
     boardOfOpen,
+    BoardShown,
 } from '~/workflows/staff-orders/read/board';
+
 import { inventShort } from '../invent-short.ts';
 
 vi.mock('~/telegram/access', () => ({
@@ -36,7 +37,9 @@ describe('/open', () => {
     const orders = [
         inventShort(1, [TODAY, '12:00', '12:15']),
         inventShort(2, [TODAY, '12:15', '12:30'], { state: OrderState.Ready }),
-        inventShort(3, [TODAY, '18:00', '18:15'], { customerNote: 'Graag uit' }),
+        inventShort(3, [TODAY, '18:00', '18:15'], {
+            customerNote: 'Graag uit',
+        }),
         inventShort(4, ['2027-01-11', '12:00', '12:15']),
         inventShort(5, undefined, { pickup: null }),
         inventShort(6, ['2027-01-07', '12:00', '12:15']),

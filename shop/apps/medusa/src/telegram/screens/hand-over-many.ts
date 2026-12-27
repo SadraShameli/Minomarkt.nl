@@ -23,6 +23,7 @@ import {
     carryOutHandOver,
     MOST_ORDERS,
 } from '~/workflows/staff-orders/step-many';
+
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
 import { orQuestion } from '../confirm.ts';
@@ -87,10 +88,7 @@ export async function readTicked(
         subject:
             after.length === 0
                 ? ''
-                : await saveArgument(
-                      context.shop.scope,
-                      after.join(BETWEEN),
-                  ),
+                : await saveArgument(context.shop.scope, after.join(BETWEEN)),
     };
 }
 
@@ -100,9 +98,7 @@ export function handOverScreen(
     wanted: number,
 ): Screen {
     const { items, page, total } = pageOf(ready, wanted);
-    const count = ready.filter(({ number }) =>
-        numbers.includes(number),
-    ).length;
+    const count = ready.filter(({ number }) => numbers.includes(number)).length;
     return {
         back: [
             HOME_BUTTON,

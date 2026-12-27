@@ -2,6 +2,7 @@ import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
 } from '@medusajs/framework/http';
+import { inventStored } from '@minomarkt/medusa/tests/admin/components/coupons/invent-coupon';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,12 +12,8 @@ import {
     POST as CHANGE,
 } from '~/api/admin/shop/coupons/[id]/route';
 import { POST as STOP } from '~/api/admin/shop/coupons/[id]/stop/route';
-import {
-    GET,
-    POST,
-} from '~/api/admin/shop/coupons/route';
+import { GET, POST } from '~/api/admin/shop/coupons/route';
 import { readProblem } from '~/lib/problem';
-import { inventStored } from '@minomarkt/medusa/tests/admin/components/coupons/invent-coupon';
 
 const calls = vi.hoisted(() => ({
     readCoupon: vi.fn(),
@@ -99,7 +96,9 @@ describe('the addresses of coupons', () => {
     });
 
     it('pass on what the list is asked for', async () => {
-        await ask(GET, { query: { page: '2', state: 'active', words: 'tien' } });
+        await ask(GET, {
+            query: { page: '2', state: 'active', words: 'tien' },
+        });
         expect(calls.readCoupons).toHaveBeenCalledWith(
             {},
             { page: 2, state: 'active', words: 'tien' },

@@ -17,10 +17,7 @@ import {
     dishesWithStockLevel,
     dishesWithVariants,
 } from '~/workflows/catalogue/affected-dishes';
-import {
-    readSubjects,
-    sendDishChanged,
-} from '~/workflows/catalogue/subjects';
+import { readSubjects, sendDishChanged } from '~/workflows/catalogue/subjects';
 
 const Changed = z.object({
     id: z.string(),

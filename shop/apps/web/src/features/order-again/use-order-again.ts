@@ -2,10 +2,7 @@ import { useRef, useState } from 'react';
 
 import { showMessage } from '~/components/messages';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
-import {
-    answerInTime,
-    LONGEST_WAIT_FOR_ORDER_MS,
-} from '~/lib/answer-in-time';
+import { answerInTime, LONGEST_WAIT_FOR_ORDER_MS } from '~/lib/answer-in-time';
 import type { OrderAccess } from '~/server/shop';
 
 import { submitOrderAgain } from './actions';

@@ -1,9 +1,4 @@
-import {
-    Cents,
-    Day,
-    Id,
-    Moment,
-} from '@minomarkt/shared/shapes/basics';
+import { Cents, Day, Id, Moment } from '@minomarkt/shared/shapes/basics';
 import { CouponConditions } from '@minomarkt/shared/shapes/coupon';
 import { CouponUseState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
@@ -11,6 +6,7 @@ import { z } from 'zod';
 import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
 import { CouponDiscount } from '~/workflows/customers/coupon-input';
 import { CouponState } from '~/workflows/customers/coupon-state';
+
 import { askShop } from '../access/ask-shop.ts';
 
 export const COUPONS = '/admin/shop/coupons';

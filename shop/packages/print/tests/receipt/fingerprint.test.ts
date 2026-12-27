@@ -1,3 +1,8 @@
+import { finishReceipt } from '@minomarkt/print/receipt/build-receipt';
+import {
+    documentFingerprint,
+    printFingerprint,
+} from '@minomarkt/print/receipt/fingerprint';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
 import {
     DocumentKind,
@@ -7,11 +12,6 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { finishReceipt } from '@minomarkt/print/receipt/build-receipt';
-import {
-    documentFingerprint,
-    printFingerprint,
-} from '@minomarkt/print/receipt/fingerprint';
 import { inventReceipt, PAPER } from '../samples.ts';
 
 const PRESENT: Partial<Receipt>[] = [

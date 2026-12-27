@@ -10,10 +10,7 @@ import { bold, italic, type Line, type Section } from './markup.ts';
 const BETWEEN = ' · ';
 const NOTHING_FOUND = 'Hier is niets te tonen.';
 
-type Block<Kind extends ReportBlockKind> = Extract<
-    ReportBlock,
-    { kind: Kind }
->;
+type Block<Kind extends ReportBlockKind> = Extract<ReportBlock, { kind: Kind }>;
 type Table = Block<typeof ReportBlockKind.Table>;
 type Figure = Block<typeof ReportBlockKind.Figures>['figures'][number];
 

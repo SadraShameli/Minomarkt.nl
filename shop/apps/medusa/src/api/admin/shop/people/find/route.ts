@@ -5,10 +5,7 @@ import type {
 import { Channel } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import {
-    actorOf,
-    logView,
-} from '~/modules/staff/access/log';
+import { actorOf, logView } from '~/modules/staff/access/log';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import { AskedPerson } from '~/workflows/customers/privacy-question';
 import {

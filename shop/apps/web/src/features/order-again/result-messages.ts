@@ -1,7 +1,7 @@
+import { LimitName } from '@minomarkt/shared/limits';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import type { OrderAgain } from '@minomarkt/shared/shapes/order';
-import { LimitName } from '@minomarkt/shared/limits';
 
 import type { PassedMessage } from '~/components/messages/passed-message';
 import { cartProblemText } from '~/components/problem-text/cart';
@@ -52,44 +52,40 @@ export function againMessages(again: OrderAgain): PassedMessage[] {
         skipped.filter(isUnavailable).map(({ name }) => name),
     );
     return [
-        ...separated.map(
-            ({ address, name, problem }): PassedMessage => ({
-                kind,
-                link:
-                    address === null
-                        ? { address: PACKAGES, text: 'Bekijk alle pakketten' }
-                        : {
-                              address: `${PACKAGES}${address}/`,
-                              text: 'Bekijk het pakket',
-                          },
-                text: sentences(
-                    `${name} kan niet als pakket worden toegevoegd.`,
-                    reasonOf(problem),
-                    added.length > 0
-                        ? `De producten uit ${name} staan los in je winkelmandje, zonder pakketkorting.`
-                        : '',
-                ),
-            }),
-        ),
+        ...separated.map(({ address, name, problem }): PassedMessage => ({
+            kind,
+            link:
+                address === null
+                    ? { address: PACKAGES, text: 'Bekijk alle pakketten' }
+                    : {
+                          address: `${PACKAGES}${address}/`,
+                          text: 'Bekijk het pakket',
+                      },
+            text: sentences(
+                `${name} kan niet als pakket worden toegevoegd.`,
+                reasonOf(problem),
+                added.length > 0
+                    ? `De producten uit ${name} staan los in je winkelmandje, zonder pakketkorting.`
+                    : '',
+            ),
+        })),
         ...skipped
             .filter((dish) => !isUnavailable(dish))
-            .map(
-                ({ address, name, problem }): PassedMessage => ({
-                    kind,
-                    ...(address === null
-                        ? {}
-                        : {
-                              link: {
-                                  address: `/product/${address}/`,
-                                  text: `Bekijk ${name}`,
-                              },
-                          }),
-                    text: sentences(
-                        `${name} is niet toegevoegd.`,
-                        reasonOf(problem),
-                    ),
-                }),
-            ),
+            .map(({ address, name, problem }): PassedMessage => ({
+                kind,
+                ...(address === null
+                    ? {}
+                    : {
+                          link: {
+                              address: `/product/${address}/`,
+                              text: `Bekijk ${name}`,
+                          },
+                      }),
+                text: sentences(
+                    `${name} is niet toegevoegd.`,
+                    reasonOf(problem),
+                ),
+            })),
         ...(unavailable.size > 0
             ? [
                   {

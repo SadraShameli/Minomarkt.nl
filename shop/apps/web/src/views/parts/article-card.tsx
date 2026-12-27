@@ -11,11 +11,10 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import type { ArticleSummary } from '~/server/content';
 
-export interface ArticleCardFacts
-    extends Pick<
-        ArticleSummary,
-        'address' | 'date' | 'id' | 'photo' | 'summary' | 'title'
-    > {
+export interface ArticleCardFacts extends Pick<
+    ArticleSummary,
+    'address' | 'date' | 'id' | 'photo' | 'summary' | 'title'
+> {
     readonly readingTime: string;
 }
 
@@ -56,10 +55,7 @@ const ALONE: CardParts = {
         USUAL.link,
         'desktop:max-xl:after:bottom-0 desktop:max-xl:after:rounded-[32px]',
     ),
-    photo: cn(
-        USUAL.photo,
-        'desktop:max-xl:row-span-full desktop:max-xl:m-0',
-    ),
+    photo: cn(USUAL.photo, 'desktop:max-xl:row-span-full desktop:max-xl:m-0'),
     summary: cn(USUAL.summary, 'desktop:max-xl:row-start-4'),
     title: cn(USUAL.title, 'desktop:max-xl:row-start-3'),
 };
@@ -69,8 +65,7 @@ const LARGE: CardParts = {
     date: 'mx-[18px] text-[14px] desktop:row-start-2 desktop:mx-0',
     link: 'after:rounded-[28px] desktop:after:rounded-[44px]',
     photo: 'mb-space-10 aspect-square rounded-t-[28px] desktop:row-span-full desktop:m-0 desktop:aspect-auto desktop:h-full desktop:min-h-[400px] desktop:rounded-l-[44px] desktop:rounded-tr-none',
-    summary:
-        'mx-[18px] desktop:row-start-4 desktop:mx-0 desktop:text-[19px]',
+    summary: 'mx-[18px] desktop:row-start-4 desktop:mx-0 desktop:text-[19px]',
     title: 'mx-[18px] leading-[1.08] tracking-[-0.01em] [--fit-size:23px] desktop:row-start-3 desktop:mx-0 desktop:leading-[1.02] desktop:tracking-[-0.02em] desktop:[--fit-size:clamp(28px,2.7vw,40px)]',
 };
 
@@ -148,9 +143,7 @@ function ArticleCard({
                     <span className="link-line">{unbroken(title)}</span>
                 </Link>
             </h3>
-            {summary && (
-                <p className={parts.summary}>{unbroken(summary)}</p>
-            )}
+            {summary && <p className={parts.summary}>{unbroken(summary)}</p>}
         </Enter>
     );
 }

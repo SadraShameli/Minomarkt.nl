@@ -1,5 +1,6 @@
 import { model } from '@medusajs/framework/utils';
 import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
+
 import { FormRequestEvent } from './form-request-event';
 
 export const FormRequest = model

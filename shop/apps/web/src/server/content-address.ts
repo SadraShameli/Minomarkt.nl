@@ -3,8 +3,7 @@ import { LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
 
 type KindWithAddress =
-    | Exclude<LinkKind, typeof LinkKind.OwnAddress>
-    | typeof ShopItemKind.Tag;
+    Exclude<LinkKind, typeof LinkKind.OwnAddress> | typeof ShopItemKind.Tag;
 
 const FOLDERS: Readonly<Record<KindWithAddress, string>> = {
     [LinkKind.Page]: '',

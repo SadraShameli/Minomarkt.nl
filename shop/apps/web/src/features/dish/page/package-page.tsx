@@ -88,11 +88,7 @@ function pickupSteps(
     { company, pickup }: PackagePageProps['settings'],
 ): Step[] {
     const { city, locality, postcode, street } = company.address;
-    const place = [
-        locality,
-        street,
-        [postcode, city].filter(Boolean).join(' '),
-    ]
+    const place = [locality, street, [postcode, city].filter(Boolean).join(' ')]
         .filter(Boolean)
         .join(', ');
 
@@ -197,10 +193,7 @@ function PackageOpening({ drawn, offered, toOrder, trail }: OpeningProps) {
             )}
             <Enter beat={priceBeat} className={PRICE} effect={Rise}>
                 <PackagePrice offered={offered} />
-                <PackageSaving
-                    className="tabular-nums"
-                    offered={offered}
-                />
+                <PackageSaving className="tabular-nums" offered={offered} />
             </Enter>
             <Enter
                 beat={orderBeat}

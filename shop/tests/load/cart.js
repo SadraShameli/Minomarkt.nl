@@ -44,7 +44,9 @@ function findDishes(shop, count) {
             ({ availability, onePerOrder, stock }) =>
                 availability === 'available' && stock === null && !onePerOrder,
         )
-        .sort((one, other) => answersFor(one).length - answersFor(other).length);
+        .sort(
+            (one, other) => answersFor(one).length - answersFor(other).length,
+        );
     if (dishes.length < count) {
         throw new Error(
             `The menu needs ${count} dishes that anybody can order.`,

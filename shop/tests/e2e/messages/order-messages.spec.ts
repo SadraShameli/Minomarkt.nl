@@ -1,8 +1,8 @@
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
-
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { FlowTag } from '@minomarkt/tests/flows';
+
 import type { KeptMessage } from '../fixtures/messages.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { ONE_PROJECT } from '../menu/shop-data.ts';

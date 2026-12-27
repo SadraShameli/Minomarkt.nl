@@ -60,13 +60,11 @@ async function takeValuesBack(
         await linkValues(scope, added, 'remove');
     }
     const known = await readValues(scope, added.optionId);
-    await scope
-        .resolve(Modules.PRODUCT)
-        .updateProductOptions(added.optionId, {
-            values: known
-                .map(({ value }) => value)
-                .filter((value) => !added.values.includes(value)),
-        });
+    await scope.resolve(Modules.PRODUCT).updateProductOptions(added.optionId, {
+        values: known
+            .map(({ value }) => value)
+            .filter((value) => !added.values.includes(value)),
+    });
 }
 
 export const addOptionValues = createStep(

@@ -1,4 +1,5 @@
 import { FilterName } from '@minomarkt/shared/shapes/measuring';
+import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -7,8 +8,6 @@ import {
     MeasureResults,
     MeasureViewedDish,
 } from '~/features/menu/measure-lists';
-
-import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 
 const { measureFilterMenu, measureViewItem, startListsAgain } = vi.hoisted(
     () => ({
@@ -98,9 +97,9 @@ describe('the filters of a list', () => {
     });
 
     it('counts no filter that was emptied', () => {
-        expect(
-            follow({ [FilterName.BundleSearch]: ['thuis'] }, {}),
-        ).toEqual([]);
+        expect(follow({ [FilterName.BundleSearch]: ['thuis'] }, {})).toEqual(
+            [],
+        );
     });
 
     it('names only the label that was switched on at the menu card', () => {

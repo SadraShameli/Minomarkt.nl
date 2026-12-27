@@ -1,10 +1,11 @@
+import { makeDish } from '@minomarkt/medusa/tests/workflows/menu/examples';
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readPreorders } from '~/workflows/reports/read/preorders';
-import { makeDish } from '@minomarkt/medusa/tests/workflows/menu/examples';
+
 import { rowsOf, textOf, titlesOf } from './blocks.ts';
 import { type PretendOrder, pretendShop, tablesOf } from './pretend-shop.ts';
 
@@ -50,7 +51,10 @@ function report(orders: readonly PretendOrder[] = []) {
             product_id: 'lam',
         })),
     );
-    return readPreorders(pretendShop(tablesOf(orders), () => items), NOW);
+    return readPreorders(
+        pretendShop(tablesOf(orders), () => items),
+        NOW,
+    );
 }
 
 beforeEach(() => {

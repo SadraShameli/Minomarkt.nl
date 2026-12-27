@@ -4,6 +4,7 @@ import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { DishChoice } from '~/modules/choices/models/dish-choice';
 import type { ChoicesService } from '~/modules/choices/service';
+
 import type { DishVersion } from './write-version.ts';
 
 export type DishChoiceRow = Pick<
@@ -38,9 +39,7 @@ function hasOwnValue({ choice_id, off_by, ...own }: DishChoiceRow): boolean {
     return Object.values(own).some((value) => value !== null);
 }
 
-export function onlyOwnValues(
-    rows: readonly DishChoiceRow[],
-): DishChoiceRow[] {
+export function onlyOwnValues(rows: readonly DishChoiceRow[]): DishChoiceRow[] {
     return rows.filter(hasOwnValue);
 }
 

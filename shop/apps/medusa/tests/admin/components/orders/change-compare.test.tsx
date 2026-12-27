@@ -71,9 +71,7 @@ const plain = (text: string | null) => (text ?? '').replaceAll('\u00A0', ' ');
 
 describe('the old and the new order', () => {
     it('names what each line does', () => {
-        render(
-            <ChangeCompare preview={preview} state={OrderState.Received} />,
-        );
+        render(<ChangeCompare preview={preview} state={OrderState.Received} />);
         for (const change of ['same', 'removed', 'added']) {
             expect(screen.getByText(`entry.change.${change}`)).toBeTruthy();
         }

@@ -1,9 +1,5 @@
 import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
-import {
-    ButtonText,
-    shortDayText,
-    Sign,
-} from '@minomarkt/emails/chat/texts';
+import { ButtonText, shortDayText, Sign } from '@minomarkt/emails/chat/texts';
 import { momentOf } from '@minomarkt/shared/dates';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
@@ -67,11 +63,7 @@ export async function askNewTime(
     day: Day,
     start: ClockTime,
 ): Promise<Screen> {
-    await requireLowestRole(
-        context.shop,
-        Role.Owner,
-        ActionCode.OrderMove,
-    );
+    await requireLowestRole(context.shop, Role.Owner, ActionCode.OrderMove);
     const order = await readMovable(context, number);
     if (order?.pickup == null) {
         return cannotMove(number);

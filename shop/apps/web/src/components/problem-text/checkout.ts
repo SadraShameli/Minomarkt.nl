@@ -41,8 +41,9 @@ export type CheckoutProblemText =
           readonly text: string;
       };
 
-type MissingDetail =
-    ProblemValues<typeof ProblemCode.DetailsMissing>['fields'][number];
+type MissingDetail = ProblemValues<
+    typeof ProblemCode.DetailsMissing
+>['fields'][number];
 
 const INVALID_PHONE =
     'Vul een geldig telefoonnummer in, zodat we je over je afhaalbestelling kunnen bereiken.';
@@ -95,10 +96,7 @@ function detailText(detail: MissingDetail): CheckoutProblemText {
         case DetailFault.Required:
             return atField(field, `${label} is een verplicht veld.`);
         case DetailFault.TooLong:
-            return atField(
-                field,
-                `Gebruik maximaal ${detail.maximum} tekens.`,
-            );
+            return atField(field, `Gebruik maximaal ${detail.maximum} tekens.`);
         case DetailFault.Invalid:
             return atField(field, invalidText(field));
     }

@@ -1,9 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 
-import type {
-    MedusaContainer,
-    ProductTypes,
-} from '@medusajs/framework/types';
+import type { MedusaContainer, ProductTypes } from '@medusajs/framework/types';
 import { Modules, ProductStatus } from '@medusajs/framework/utils';
 import type { WorkflowData } from '@medusajs/framework/workflows-sdk';
 import { transform, when } from '@medusajs/framework/workflows-sdk';
@@ -11,6 +8,7 @@ import { updateProductsWorkflow } from '@medusajs/medusa/core-flows';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 
 import { throwProblem } from '~/lib/problem';
+
 import { VERSION_FOLLOWS } from '../hooks/products.ts';
 import type { DishVersion } from './write-version.ts';
 
@@ -80,8 +78,12 @@ export async function planProduct(
     if (after.handle !== before.handle) {
         await requireFreeHandle(scope, productId, after.handle);
     }
-    const { category_ids: categoryIds, photos, tag_ids: tagIds, ...plain } =
-        after;
+    const {
+        category_ids: categoryIds,
+        photos,
+        tag_ids: tagIds,
+        ...plain
+    } = after;
     const changed = Object.entries(plain).filter(
         ([field, value]) =>
             !isDeepStrictEqual(value, Reflect.get(before, field)),

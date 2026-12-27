@@ -16,30 +16,24 @@ import { readAskedReport } from '~/workflows/reports/asked-report';
 import { makeReport } from '~/workflows/reports/make-report';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock(
-    '~/modules/staff/access/require-staff',
-    async (importOriginal) => ({
-        ...(await importOriginal<
-            typeof import('~/modules/staff/access/require-staff')
-        >()),
-        requireRole: vi.fn(),
-    }),
-);
+vi.mock('~/modules/staff/access/require-staff', async (importOriginal) => ({
+    ...(await importOriginal<
+        typeof import('~/modules/staff/access/require-staff')
+    >()),
+    requireRole: vi.fn(),
+}));
 vi.mock('~/telegram/deliver', () => ({
     answerFirst: vi.fn(),
     answerShort: vi.fn(),
     deliver: vi.fn(),
     deliverFile: vi.fn(),
 }));
-vi.mock(
-    '~/workflows/reports/asked-report',
-    async (importOriginal) => ({
-        ...(await importOriginal<
-            typeof import('~/workflows/reports/asked-report')
-        >()),
-        readAskedReport: vi.fn(),
-    }),
-);
+vi.mock('~/workflows/reports/asked-report', async (importOriginal) => ({
+    ...(await importOriginal<
+        typeof import('~/workflows/reports/asked-report')
+    >()),
+    readAskedReport: vi.fn(),
+}));
 vi.mock('~/workflows/reports/make-report', () => ({
     FileRefusal: { ChoosePdf: 'choose_pdf', RenderFailed: 'render_failed' },
     makeReport: vi.fn(),
@@ -103,10 +97,10 @@ describe('/cijfers', () => {
     });
 
     it('gives staff only today with a button of the owner', async () => {
-        const screen = await figures.screens?.[0]?.open(
-            contextOf(Role.Staff),
-            { page: 1, subject: 'own.2026-12-01.2026-12-31' },
-        );
+        const screen = await figures.screens?.[0]?.open(contextOf(Role.Staff), {
+            page: 1,
+            subject: 'own.2026-12-01.2026-12-31',
+        });
         expect(askedQuestion()).toEqual(TODAY);
         expect(screen && toText(screen)).toContain(
             'Alleen de eigenaar kan een andere periode bekijken.',

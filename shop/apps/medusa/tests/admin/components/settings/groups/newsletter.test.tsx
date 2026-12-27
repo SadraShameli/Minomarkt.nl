@@ -2,7 +2,13 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { ask, expectRefused, fill, savedBody, showGroup } from './show-group.tsx';
+import {
+    ask,
+    expectRefused,
+    fill,
+    savedBody,
+    showGroup,
+} from './show-group.tsx';
 
 const ADDRESS = 'https://example.test/brevo?token=invented';
 
@@ -25,9 +31,7 @@ describe('the newsletter', () => {
         expect(
             screen.queryByLabelText('fields.newsletter.webhookSecret.label'),
         ).toBeNull();
-        expect(
-            screen.getByText('notices.newsletter.noAddress'),
-        ).toBeTruthy();
+        expect(screen.getByText('notices.newsletter.noAddress')).toBeTruthy();
     });
 
     it('takes digits for list and mail', async () => {

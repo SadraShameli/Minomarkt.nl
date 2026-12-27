@@ -391,55 +391,53 @@ export class SystemService extends MedusaService({
     }
 
     async takeMessage(id: string): Promise<boolean> {
-        const taken = await this.baseRepository_.transaction<
-            SqlEntityManager
-        >((manager) =>
-            manager.execute<{ id: string }[]>(TAKE_MESSAGE, [
-                MessageState.Sending,
-                id,
-                MessageState.Open,
-                MessageState.Sending,
-            ]),
+        const taken = await this.baseRepository_.transaction<SqlEntityManager>(
+            (manager) =>
+                manager.execute<{ id: string }[]>(TAKE_MESSAGE, [
+                    MessageState.Sending,
+                    id,
+                    MessageState.Open,
+                    MessageState.Sending,
+                ]),
         );
         return taken.length === 1;
     }
 
     async reopenMessage(id: string, values: string): Promise<boolean> {
-        const reopened = await this.baseRepository_.transaction<
-            SqlEntityManager
-        >((manager) =>
-            manager.execute<{ id: string }[]>(REOPEN_MESSAGE, [
-                MessageState.Open,
-                values,
-                id,
-                MessageState.Failed,
-            ]),
-        );
+        const reopened =
+            await this.baseRepository_.transaction<SqlEntityManager>(
+                (manager) =>
+                    manager.execute<{ id: string }[]>(REOPEN_MESSAGE, [
+                        MessageState.Open,
+                        values,
+                        id,
+                        MessageState.Failed,
+                    ]),
+            );
         return reopened.length === 1;
     }
 
     async forgetOldMessages(before: Date, atOnce: number): Promise<number> {
-        const forgotten = await this.baseRepository_.transaction<
-            SqlEntityManager
-        >((manager) =>
-            manager.execute<{ id: string }[]>(FORGET_MESSAGES, [
-                MessageState.Open,
-                MessageState.Sending,
-                MessageState.NotNeeded,
-                before,
-                atOnce,
-            ]),
-        );
+        const forgotten =
+            await this.baseRepository_.transaction<SqlEntityManager>(
+                (manager) =>
+                    manager.execute<{ id: string }[]>(FORGET_MESSAGES, [
+                        MessageState.Open,
+                        MessageState.Sending,
+                        MessageState.NotNeeded,
+                        before,
+                        atOnce,
+                    ]),
+            );
         return forgotten.length;
     }
 
     async emptySentMessages(sentBefore: Date): Promise<void> {
-        await this.baseRepository_.transaction<SqlEntityManager>(
-            (manager) =>
-                manager.execute(EMPTY_SENT_MESSAGES, [
-                    MessageState.Sent,
-                    sentBefore,
-                ]),
+        await this.baseRepository_.transaction<SqlEntityManager>((manager) =>
+            manager.execute(EMPTY_SENT_MESSAGES, [
+                MessageState.Sent,
+                sentBefore,
+            ]),
         );
     }
 
@@ -474,17 +472,13 @@ export class SystemService extends MedusaService({
         );
     }
 
-    async claimOutsideCopy({
-        service,
-        subject,
-    }: CopyName): Promise<CopyClaim> {
-        const [row] = await this.baseRepository_.transaction<
-            SqlEntityManager
-        >((manager) =>
-            manager.execute<{ is_busy: boolean; is_new: boolean }[]>(
-                CLAIM_OUTSIDE_COPY,
-                [generateEntityId(undefined, 'outcopy'), service, subject],
-            ),
+    async claimOutsideCopy({ service, subject }: CopyName): Promise<CopyClaim> {
+        const [row] = await this.baseRepository_.transaction<SqlEntityManager>(
+            (manager) =>
+                manager.execute<{ is_busy: boolean; is_new: boolean }[]>(
+                    CLAIM_OUTSIDE_COPY,
+                    [generateEntityId(undefined, 'outcopy'), service, subject],
+                ),
         );
         if (!row || row.is_busy) {
             return CopyClaim.Busy;
@@ -547,14 +541,13 @@ export class SystemService extends MedusaService({
         results,
         words,
     }: SearchedWords): Promise<void> {
-        await this.baseRepository_.transaction<SqlEntityManager>(
-            (manager) =>
-                manager.execute(COUNT_SEARCH_WORD, [
-                    generateEntityId(undefined, 'word'),
-                    day,
-                    words,
-                    results,
-                ]),
+        await this.baseRepository_.transaction<SqlEntityManager>((manager) =>
+            manager.execute(COUNT_SEARCH_WORD, [
+                generateEntityId(undefined, 'word'),
+                day,
+                words,
+                results,
+            ]),
         );
     }
 
@@ -564,17 +557,17 @@ export class SystemService extends MedusaService({
         repeatsFailed,
         turn,
     }: JobTurn): Promise<string | null> {
-        const claimed = await this.baseRepository_.transaction<
-            SqlEntityManager
-        >((manager) =>
-            manager.execute<{ id: string }[]>(CLAIM_JOB_RUN, [
-                generateEntityId(undefined, 'jobrun'),
-                job,
-                turn,
-                repeatsFailed,
-                isAlone,
-            ]),
-        );
+        const claimed =
+            await this.baseRepository_.transaction<SqlEntityManager>(
+                (manager) =>
+                    manager.execute<{ id: string }[]>(CLAIM_JOB_RUN, [
+                        generateEntityId(undefined, 'jobrun'),
+                        job,
+                        turn,
+                        repeatsFailed,
+                        isAlone,
+                    ]),
+            );
         return claimed[0]?.id ?? null;
     }
 

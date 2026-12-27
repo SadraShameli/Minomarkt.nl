@@ -29,6 +29,7 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
+
 import {
     type OrderAlert,
     raiseOrderAlerts,
@@ -83,10 +84,11 @@ function paymentsOf(scope: MedusaContainer): PaymentsService {
 }
 
 export function isDueAgain(
-    { requested_at: requestedAt, state, tried_at: triedAt }: Pick<
-        RefundRow,
-        'requested_at' | 'state' | 'tried_at'
-    >,
+    {
+        requested_at: requestedAt,
+        state,
+        tried_at: triedAt,
+    }: Pick<RefundRow, 'requested_at' | 'state' | 'tried_at'>,
     now: Date,
 ): boolean {
     const last = new Date(triedAt ?? requestedAt);
@@ -249,9 +251,7 @@ async function sendAgain(
     await tellNoAnswer(scope, refund.id);
 }
 
-export async function planRefunds(
-    scope: MedusaContainer,
-): Promise<SyncWork[]> {
+export async function planRefunds(scope: MedusaContainer): Promise<SyncWork[]> {
     const payments = paymentsOf(scope);
     const refunds = await payments.listRefundRecords(
         {
@@ -417,9 +417,7 @@ export async function planUntoldRefunds(
     );
 }
 
-export async function planReturns(
-    scope: MedusaContainer,
-): Promise<SyncWork[]> {
+export async function planReturns(scope: MedusaContainer): Promise<SyncWork[]> {
     const payments = paymentsOf(scope);
     const returned = await payments.listMolliePayments({
         outcome: PaymentOutcome.PaidBack,
@@ -449,8 +447,7 @@ export function wasRefused(
                 (failedAt !== null && new Date(failedAt) >= since)) &&
             !refunds.some(
                 (other) =>
-                    other.retry_of === id &&
-                    other.state !== RefundState.Failed,
+                    other.retry_of === id && other.state !== RefundState.Failed,
             ),
     );
 }
@@ -498,9 +495,7 @@ export async function planDifferences(
                 kind: AmountRowKind.Change,
                 net_cents: { $lt: 0 },
                 booked_on: {
-                    $gte: dayOf(
-                        subDays(new Date(), DAYS_TO_LOOK_FOR_CHANGES),
-                    ),
+                    $gte: dayOf(subDays(new Date(), DAYS_TO_LOOK_FOR_CHANGES)),
                 },
             },
             { select: ['id', 'order_id'] },

@@ -1,14 +1,12 @@
 import { join } from 'node:path';
 
-import type {
-    ActionCode,
-    ScreenCode,
-} from '@minomarkt/emails/chat/buttons';
+import type { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import type { Role } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
 import { loadFolder } from '~/lib/load-folder';
 import { hasRole } from '~/modules/staff/access/require-staff';
+
 import { type CommandName, COMMANDS } from '../command-list.ts';
 import type { Form } from '../forms/base.ts';
 import type {
@@ -50,9 +48,7 @@ export function findCommand(typed: string): FoundCommand | null {
         (command) =>
             command.name === name || oldNamesOf(command).includes(name),
     );
-    return about
-        ? { about, oldName: about.name === name ? null : name }
-        : null;
+    return about ? { about, oldName: about.name === name ? null : name } : null;
 }
 
 function wrongLetters(one: string, other: string): number {
@@ -73,10 +69,7 @@ function wrongLetters(one: string, other: string): number {
     return row.at(-1) ?? 0;
 }
 
-export function nearestCommand(
-    typed: string,
-    role: Role,
-): CommandAbout | null {
+export function nearestCommand(typed: string, role: Role): CommandAbout | null {
     const [nearest] = COMMANDS.filter((command) =>
         hasRole({ role }, command.role),
     )

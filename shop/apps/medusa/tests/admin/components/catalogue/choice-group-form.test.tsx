@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useChoiceGroup } from '~/admin/components/catalogue/choice-group-client';
 import { ChoiceGroupForm } from '~/admin/components/catalogue/choice-group-form';
 import type { ChoiceGroupForOwner } from '~/workflows/catalogue/read/read-choice-groups';
+
 import { showWithShop } from '../coupons/show.tsx';
 import { group } from './invent-group.ts';
 
@@ -139,7 +140,9 @@ describe('the form of a choice group', () => {
         type(`${EACH}.label`, 'Ui');
         press('form.save');
         await waitFor(() =>
-            expect(screen.queryByRole('button', { name: 'form.save' })).toBeNull(),
+            expect(
+                screen.queryByRole('button', { name: 'form.save' }),
+            ).toBeNull(),
         );
         expect(sentGroup(0).choices[2].id).toBeNull();
         type('catalogue:fields.title', 'Toppings');

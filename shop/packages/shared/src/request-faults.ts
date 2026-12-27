@@ -68,9 +68,9 @@ export function requestFaults(
     answers: TypedAnswers,
 ): RequestFault[] {
     const refused = new Set(
-        ANSWERS[form].safeParse(answers).error?.issues.map(
-            ({ path }) => path[0],
-        ),
+        ANSWERS[form]
+            .safeParse(answers)
+            .error?.issues.map(({ path }) => path[0]),
     );
     return RequestForms[form].fields.flatMap((field) => {
         const fault = faultOf(

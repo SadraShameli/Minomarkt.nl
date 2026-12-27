@@ -8,12 +8,12 @@ import {
 } from '@minomarkt/shared/shapes/own-dishes';
 import { ActorKind } from '@minomarkt/shared/values/people';
 
+import { readInput } from '~/api/read-input';
 import { requireCustomer } from '~/modules/people/access/require-customer';
 import {
     readOwnAllergens,
     saveAllergens,
 } from '~/workflows/menu/save-allergens';
-import { readInput } from '~/api/read-input';
 
 export async function GET(
     { auth_context, scope }: AuthenticatedMedusaRequest,

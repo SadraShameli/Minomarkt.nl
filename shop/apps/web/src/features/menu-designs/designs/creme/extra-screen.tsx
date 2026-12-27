@@ -1,14 +1,13 @@
 import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
 import { Legend } from '~/features/menu-designs/kit/items/index';
-import { type ExtraPage, ExtraSections } from '~/features/menu-designs/kit/overflow/index';
+import {
+    type ExtraPage,
+    ExtraSections,
+} from '~/features/menu-designs/kit/overflow/index';
 import { FillingPhoto } from '~/features/menu-designs/kit/photos';
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
-import {
-    CremeBody,
-    CremeColumn,
-    CremeSheet,
-    SECTIONS,
-} from './creme-sheet';
+
+import { CremeBody, CremeColumn, CremeSheet, SECTIONS } from './creme-sheet';
 import type { CremeSource } from './placement';
 
 interface ExtraScreenProps {
@@ -24,8 +23,7 @@ export function ExtraScreen({
     source: { menu, values },
     title,
 }: ExtraScreenProps) {
-    const hasFreeColumn =
-        columns.length < SCREEN_FORMATS.tv.extraPage.columns;
+    const hasFreeColumn = columns.length < SCREEN_FORMATS.tv.extraPage.columns;
 
     return (
         <CremeSheet

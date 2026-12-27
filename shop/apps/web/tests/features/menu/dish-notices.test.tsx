@@ -74,15 +74,10 @@ describe('DishNotices', () => {
             DishAvailability.PreorderOpen,
             'Voorbestelling voor zaterdag 9 januariBestel tot vrijdag 8 januari 18:00',
         ],
-        [
-            DishAvailability.PreorderFull,
-            'Volgeboekt voor zaterdag 9 januari',
-        ],
+        [DishAvailability.PreorderFull, 'Volgeboekt voor zaterdag 9 januari'],
         [DishAvailability.PreorderClosed, 'Voorbestellen is gesloten'],
     ])('explains the preorder state %s', (availability, text) => {
-        expect(noticesOf({ availability, preorder: PREORDER })).toEqual([
-            text,
-        ]);
+        expect(noticesOf({ availability, preorder: PREORDER })).toEqual([text]);
     });
 
     it('says when a dish is off or not checked', () => {

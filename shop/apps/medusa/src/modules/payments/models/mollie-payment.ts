@@ -1,9 +1,9 @@
 import { model } from '@medusajs/framework/utils';
 import {
-    PayMethod,
     PaymentOutcome,
     PaymentPurpose,
     PaymentState,
+    PayMethod,
 } from '@minomarkt/shared/values/order';
 
 export const MolliePayment = model

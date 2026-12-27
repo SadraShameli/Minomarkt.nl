@@ -33,9 +33,9 @@ test('the buttons stop at both ends', async ({ page }) => {
         await previous.click({ timeout: 1000 });
         await expect(previous).toBeDisabled({ timeout: 100 });
     }).toPass();
-    await expect(row.getByRole('link', { name: 'Pizza' }).first()).toBeInViewport(
-        { ratio: 1 },
-    );
+    await expect(
+        row.getByRole('link', { name: 'Pizza' }).first(),
+    ).toBeInViewport({ ratio: 1 });
 });
 
 test('a row that fits has no buttons', async ({ page }) => {

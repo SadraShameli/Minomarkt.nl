@@ -21,6 +21,7 @@ import {
     askConfirmation,
     useConfirmation,
 } from '~/modules/staff/access/confirm';
+
 import { logAction } from '../access/log-action.ts';
 import { requireSubject } from './dish-variant.ts';
 import { findGoneOfDish, withoutGone } from './gone-parts.ts';
@@ -48,9 +49,7 @@ export interface RestoredVersion extends RestoredParts {
 }
 
 export const RestoreVersionBody = z.strictObject({ version: ReadVersion });
-export type RestoreVersionBody =
-    | Confirmed
-    | z.infer<typeof RestoreVersionBody>;
+export type RestoreVersionBody = Confirmed | z.infer<typeof RestoreVersionBody>;
 
 const RestoreQuestion = z.object({
     earlierVersion: z.string(),
@@ -147,10 +146,7 @@ export async function startRestoring(
                 content.subject === VersionSubject.Dish &&
                 asksAboutAllergens(
                     await readDishContent(scope, productId),
-                    withoutGone(
-                        content,
-                        await findGoneOfDish(scope, content),
-                    ),
+                    withoutGone(content, await findGoneOfDish(scope, content)),
                 )
             ) {
                 await askConfirmation(

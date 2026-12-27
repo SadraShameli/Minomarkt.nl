@@ -1,4 +1,5 @@
 import { forgetCard } from '~/workflows/telegram/forget-card';
+
 import {
     nothingToExport,
     type PersonSource,
@@ -11,11 +12,7 @@ export const telegram: PersonSource = {
     erase: async (scope, { orderIds }) => {
         let erased = 0;
         let failed = 0;
-        for (
-            let start = 0;
-            start < orderIds.length;
-            start += ORDERS_AT_ONCE
-        ) {
+        for (let start = 0; start < orderIds.length; start += ORDERS_AT_ONCE) {
             const { result } = await forgetCard(scope).run({
                 input: {
                     orderIds: orderIds.slice(start, start + ORDERS_AT_ONCE),

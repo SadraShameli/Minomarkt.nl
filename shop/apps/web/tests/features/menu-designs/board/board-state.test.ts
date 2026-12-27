@@ -93,9 +93,9 @@ describe('the receipt of the menu board', () => {
 
         expect([...board.chosenIds]).toEqual(['kaart:1']);
         expect(board.chosenDesigns).toHaveLength(1);
-        expect(
-            lastDownloaded('oud:1,klassiek:2', board.screens),
-        ).toEqual(['klassiek:2']);
+        expect(lastDownloaded('oud:1,klassiek:2', board.screens)).toEqual([
+            'klassiek:2',
+        ]);
         expect(lastDownloaded(null, board.screens)).toEqual([]);
     });
 

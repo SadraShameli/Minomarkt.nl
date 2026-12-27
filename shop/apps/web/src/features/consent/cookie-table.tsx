@@ -1,4 +1,5 @@
 import type { CartDays } from '@minomarkt/shared/cart-days';
+
 import { FOLD_PART_MARK } from '~/components/motion/fold-part';
 import { FoldCard, FoldCards } from '~/components/page/fold-cards';
 import {

@@ -5,18 +5,12 @@ import { RequestFieldKind } from '@minomarkt/shared/values/requests';
 import dynamic from 'next/dynamic';
 import { type RefCallback, Suspense } from 'react';
 
-import {
-    Field,
-    FieldError,
-    FieldLabel,
-} from '~/components/ui/field';
+import { Field, FieldError, FieldLabel } from '~/components/ui/field';
 import { Input } from '~/components/ui/input';
 import { Textarea } from '~/components/ui/textarea';
 import { cn } from '~/lib/utils';
 
-const DateField = dynamic(
-    async () => (await import('./date-field')).DateField,
-);
+const DateField = dynamic(async () => (await import('./date-field')).DateField);
 
 const LONGEST_LINE = 200;
 
@@ -27,9 +21,7 @@ const INPUTS = {
     [RequestFieldKind.Text]: { inputMode: 'text', type: 'text' },
 } as const;
 
-const WIDTHS: Readonly<
-    Record<RequestFieldKind, 'half' | 'paired' | 'wide'>
-> = {
+const WIDTHS: Readonly<Record<RequestFieldKind, 'half' | 'paired' | 'wide'>> = {
     [RequestFieldKind.Date]: 'paired',
     [RequestFieldKind.Email]: 'half',
     [RequestFieldKind.Number]: 'paired',
@@ -59,8 +51,16 @@ export function RequestField({
     onChange,
     value,
 }: RequestFieldProps) {
-    const { autofill, hint, kind, label, labelHidden, longest, name, required } =
-        field;
+    const {
+        autofill,
+        hint,
+        kind,
+        label,
+        labelHidden,
+        longest,
+        name,
+        required,
+    } = field;
     const shared = {
         'aria-describedby': error && `${id}-error`,
         'aria-invalid': error !== undefined,
@@ -84,7 +84,10 @@ export function RequestField({
             {kind === RequestFieldKind.Textarea && (
                 <Textarea
                     {...shared}
-                    className={cn(!required && 'min-h-[calc(3lh+2*var(--spacing-space-16)+4px)]')}
+                    className={cn(
+                        !required &&
+                            'min-h-[calc(3lh+2*var(--spacing-space-16)+4px)]',
+                    )}
                     maxLength={longest ?? undefined}
                     onChange={(event) => {
                         onChange(event.target.value);

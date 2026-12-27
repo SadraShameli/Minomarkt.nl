@@ -1,18 +1,14 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
-
 import { FlowTag } from '@minomarkt/tests/flows';
+
 import { AccountPage } from '../account/account-page.ts';
 import { CheckoutPage } from '../checkout/checkout-page.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
 import { dishOf, dishPage, shopIdOf } from '../menu/shop-data.ts';
 import { signInAs } from '../settings/settings-page.ts';
-import {
-    DiscountSteps,
-    makeCoupon,
-    TWO_EUROS,
-} from './discount-steps.ts';
+import { DiscountSteps, makeCoupon, TWO_EUROS } from './discount-steps.ts';
 
 const PLAIN = dishOf('bak-driehoog');
 const OFFER = dishOf('burger-moestuin');
@@ -38,9 +34,7 @@ test(
         await order.cartHolds(1);
         await steps.openCart();
         const full = await steps.cents('Totaal');
-        expect(inWindow).toContain(
-            (full / 100).toFixed(2).replace('.', ','),
-        );
+        expect(inWindow).toContain((full / 100).toFixed(2).replace('.', ','));
         await steps.applied(code.toLowerCase());
         await expect(steps.takeOffButton(code)).toBeFocused();
         await expect(steps.field).toHaveValue('');

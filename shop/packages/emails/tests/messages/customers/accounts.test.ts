@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-
+import { MESSAGES } from '@minomarkt/emails/registry';
+import { sampleValues, writtenMail } from '@minomarkt/emails/tests/written';
 import {
     LINK_MINUTES,
     STAFF_INVITE_MINUTES,
@@ -8,9 +8,7 @@ import {
 } from '@minomarkt/shared/link-validity';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
-
-import { MESSAGES } from '@minomarkt/emails/registry';
-import { sampleValues, writtenMail } from '@minomarkt/emails/tests/written';
+import { describe, expect, it } from 'vitest';
 
 const LINK = 'https://example.test/account/link/open?code=voorbeeld';
 
@@ -62,7 +60,9 @@ describe('mails about an account', () => {
 
     it('sends staff to their own sign-in', async () => {
         const { text } = await writtenMail(MessageKind.SignInLinkStaff);
-        expect(text).toContain('Voor een medewerkersaccount werkt die link niet');
+        expect(text).toContain(
+            'Voor een medewerkersaccount werkt die link niet',
+        );
         expect(text).toContain('https://dashboard.example.test');
     });
 

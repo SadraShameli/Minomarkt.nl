@@ -1,7 +1,6 @@
 'use client';
 
 import type { Day } from '@minomarkt/shared/shapes/basics';
-
 import { ConsentKind } from '@minomarkt/shared/values/people';
 import Script from 'next/script';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';

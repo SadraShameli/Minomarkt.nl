@@ -81,13 +81,7 @@ export function makeChallenge(): Promise<Challenge> {
 
 export async function noteStart(visitor: string): Promise<void> {
     await withRedis((redis) =>
-        redis.set(
-            startKeyOf(visitor),
-            Date.now(),
-            'NX',
-            'EX',
-            DAY_IN_SECONDS,
-        ),
+        redis.set(startKeyOf(visitor), Date.now(), 'NX', 'EX', DAY_IN_SECONDS),
     );
 }
 
@@ -150,9 +144,7 @@ async function hasStartedInTime(
     visitor: string,
 ): Promise<boolean> {
     const startedAt = await redis.get(startKeyOf(visitor));
-    return (
-        startedAt !== null && Date.now() - Number(startedAt) >= FASTEST_MS
-    );
+    return startedAt !== null && Date.now() - Number(startedAt) >= FASTEST_MS;
 }
 
 export async function judgeRequest({

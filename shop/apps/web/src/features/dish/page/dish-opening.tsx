@@ -5,11 +5,7 @@ import type { DepositMode } from '@minomarkt/shared/values/order';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { TrailLink } from '~/components/page/trail';
-import {
-    DishAllergens,
-    DishLabels,
-    DishNotices,
-} from '~/features/menu';
+import { DishAllergens, DishLabels, DishNotices } from '~/features/menu';
 import { countText, RatingStars, scoreText } from '~/features/reviews';
 
 import { ingredientsOf } from '../ingredients';
@@ -111,9 +107,7 @@ export function DishOpening({
         <DishPieces>
             <PhotoOpening
                 bottom={<DishBar dish={shown} />}
-                className={
-                    isLong ? `${PANEL} max-desktop:max-h-none` : PANEL
-                }
+                className={isLong ? `${PANEL} max-desktop:max-h-none` : PANEL}
                 photo={<DishPhotos dish={shown} isLong={isLong} />}
                 title={dish.name}
                 titleBeat={titleBeat ?? 0}
@@ -151,9 +145,7 @@ export function DishOpening({
                     <DishLabels className={LABELS} labels={dish.labels} />
                     {ingredients !== null && (
                         <p>
-                            <strong className="font-bold">
-                                Ingrediënten:
-                            </strong>{' '}
+                            <strong className="font-bold">Ingrediënten:</strong>{' '}
                             {ingredients}
                         </p>
                     )}

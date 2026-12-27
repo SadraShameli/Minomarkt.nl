@@ -4,6 +4,7 @@ import type { SettingKey, Settings } from '@minomarkt/shared/settings/groups';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { serviceOf } from './key-service.ts';
+import { reportUnreadable } from './report-unreadable.ts';
 import {
     type Connection,
     contentOf,
@@ -15,7 +16,6 @@ import {
     readRow,
     type SettingRow,
 } from './row.ts';
-import { reportUnreadable } from './report-unreadable.ts';
 
 const KEEP_MS = 5000;
 

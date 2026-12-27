@@ -9,8 +9,8 @@ import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
 import { loadFolder } from '../lib/load-folder.ts';
 import {
     type OutsideSender,
-    SendResult,
     sendOutsideCopy,
+    SendResult,
 } from '../lib/outside-copy.ts';
 import { SYSTEM_MODULE } from '../modules/system/index.ts';
 import type { SystemService } from '../modules/system/service.ts';
@@ -96,12 +96,10 @@ async function serve(
     sender: OutsideSender,
 ): Promise<JobResult> {
     const faults: unknown[] = [];
-    const missing = await addMissing(scope, sender).catch(
-        (fault: unknown) => {
-            faults.push(fault);
-            return 0;
-        },
-    );
+    const missing = await addMissing(scope, sender).catch((fault: unknown) => {
+        faults.push(fault);
+        return 0;
+    });
     const counts = await sendDue(scope, sender, faults);
     if (faults.length > 0) {
         throw new AggregateError(faults, `${sender.service} has faults`);

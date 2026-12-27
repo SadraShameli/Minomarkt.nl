@@ -22,6 +22,7 @@ import type { OrdersService } from '~/modules/orders/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { PointsCause } from '~/modules/points/service';
+
 import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
 import {
@@ -47,8 +48,10 @@ export interface OrderReceivedInput {
     readonly paidAfterHold: boolean;
 }
 
-export interface OrderWaitingInput
-    extends Omit<OrderReceivedInput, 'paidAfterHold'> {
+export interface OrderWaitingInput extends Omit<
+    OrderReceivedInput,
+    'paidAfterHold'
+> {
     readonly holdUntil: Date | Moment;
 }
 
@@ -70,12 +73,10 @@ async function putHoldsBack(
     scope: MedusaContainer,
     { booking, coupons }: KeptHolds,
 ): Promise<void> {
-    await scope
-        .resolve<PickupService>(PICKUP_MODULE)
-        .updatePickupBookings({
-            id: booking.id,
-            hold_until: dateOf(booking.holdUntil),
-        });
+    await scope.resolve<PickupService>(PICKUP_MODULE).updatePickupBookings({
+        id: booking.id,
+        hold_until: dateOf(booking.holdUntil),
+    });
     await scope.resolve<CouponsService>(COUPONS_MODULE).updateCouponUses(
         coupons.map(({ holdUntil, id }) => ({
             id,
@@ -131,10 +132,7 @@ const keepHolds = createStep(
 
 const readPointsStep = createStep(
     'read-points-of-received-order',
-    async (
-        { orderId, paidAfterHold }: OrderReceivedInput,
-        { container },
-    ) => {
+    async ({ orderId, paidAfterHold }: OrderReceivedInput, { container }) => {
         const input: OrderPointsInput = await readOrderPoints(
             container,
             orderId,

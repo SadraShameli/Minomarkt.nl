@@ -39,22 +39,23 @@ import {
     PointsParameter,
 } from './points-list';
 import { PointsTable } from './points-table';
-import {
-    conditionsText,
-    earningText,
-    goalText,
-    pointsSteps,
-} from './rules';
+import { conditionsText, earningText, goalText, pointsSteps } from './rules';
 
-const [TITLE_BEAT, VALUE_BEAT, GOAL_BEAT, EARNING_BEAT, ORDER_BEAT, PIZZA_BEAT] =
-    beatsOf([
-        EntranceEffect.Title,
-        EntranceEffect.Rise,
-        EntranceEffect.Rise,
-        EntranceEffect.Rise,
-        EntranceEffect.Rise,
-        EntranceEffect.Rise,
-    ]);
+const [
+    TITLE_BEAT,
+    VALUE_BEAT,
+    GOAL_BEAT,
+    EARNING_BEAT,
+    ORDER_BEAT,
+    PIZZA_BEAT,
+] = beatsOf([
+    EntranceEffect.Title,
+    EntranceEffect.Rise,
+    EntranceEffect.Rise,
+    EntranceEffect.Rise,
+    EntranceEffect.Rise,
+    EntranceEffect.Rise,
+]);
 
 const NEGATIVE = 'Dit verrekenen we met je volgende punten.';
 
@@ -116,9 +117,7 @@ function PointsOpening({ balance, settings }: PointsOpeningProps) {
                     beat={ORDER_BEAT}
                     effect={EntranceEffect.Rise}
                     render={
-                        <OrderPageLink
-                            className="mt-4 w-full desktop:mt-[calc(14px+var(--account-room)*0.06)] desktop:w-auto [@media(max-width:800px)_and_(max-height:700px)]:mt-[11px] [@media(max-width:800px)_and_(max-height:700px)]:h-11"
-                        />
+                        <OrderPageLink className="mt-4 w-full desktop:mt-[calc(14px+var(--account-room)*0.06)] desktop:w-auto [@media(max-width:800px)_and_(max-height:700px)]:mt-[11px] [@media(max-width:800px)_and_(max-height:700px)]:h-11" />
                     }
                 >
                     Eten bestellen
@@ -130,8 +129,7 @@ function PointsOpening({ balance, settings }: PointsOpeningProps) {
                 effect={EntranceEffect.Rise}
                 {...(target > 0
                     ? {
-                          'aria-label':
-                              'Voortgang naar je Mino Punten-korting',
+                          'aria-label': 'Voortgang naar je Mino Punten-korting',
                           'aria-valuemax': target,
                           'aria-valuemin': 0,
                           'aria-valuenow': reached,

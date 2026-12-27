@@ -1,10 +1,4 @@
 import { Modules, ProductStatus } from '@medusajs/framework/utils';
-import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
-import { VatClass } from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { z } from 'zod';
-
 import { tellTurnedOffers } from '@minomarkt/medusa/src/jobs/offers';
 import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
 import { calculateCart } from '@minomarkt/medusa/src/workflows/cart/apply-amounts';
@@ -16,13 +10,19 @@ import {
 } from '@minomarkt/medusa/src/workflows/catalogue/offer-shapes';
 import { readLastVersionId } from '@minomarkt/medusa/src/workflows/catalogue/read-version';
 import {
-    saveDish,
     type SavedDish,
+    saveDish,
 } from '@minomarkt/medusa/src/workflows/catalogue/save-dish';
 import type { DishChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
 import { readDishContent } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
-import { prepareSale } from '../money/placed-order.ts';
+import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { VatClass } from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
+
 import { newCart } from '../money/ordering.ts';
+import { prepareSale } from '../money/placed-order.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import {
     actOf,
@@ -338,7 +338,9 @@ describe('the page of one price list', () => {
 
         const { answer } = await asOwner('GET', `${OFFERS}?list=${listId}`);
         expect(
-            Offers.parse(answer).offers.map(({ dish }) => dish.name).toSorted(),
+            Offers.parse(answer)
+                .offers.map(({ dish }) => dish.name)
+                .toSorted(),
         ).toEqual(['Bladzij A', 'Bladzij B']);
 
         const history = await asOwner('GET', `${HISTORY}?list=${listId}`);
@@ -496,10 +498,10 @@ describe('an offer that starts and ends', () => {
             async () => expect(await totalNow()).toBeLessThan(before),
             { interval: 200, timeout: 8000 },
         );
-        await vi.waitFor(
-            async () => expect(await totalNow()).toBe(before),
-            { interval: 200, timeout: 8000 },
-        );
+        await vi.waitFor(async () => expect(await totalNow()).toBe(before), {
+            interval: 200,
+            timeout: 8000,
+        });
     });
 
     it('is told to the rest of the shop', async () => {
@@ -522,12 +524,17 @@ describe('the addresses of offers', () => {
             status: ProductStatus.PUBLISHED,
         });
         expect((await asStaff('GET', OFFERS)).status).toBe(403);
+        expect((await asStaff('GET', `${HISTORY}?list=plist_1`)).status).toBe(
+            403,
+        );
         expect(
-            (await asStaff('GET', `${HISTORY}?list=plist_1`)).status,
-        ).toBe(403);
-        expect(
-            (await asStaff('POST', LISTS, bodyOfForm([priceFor({ variantId })])))
-                .status,
+            (
+                await asStaff(
+                    'POST',
+                    LISTS,
+                    bodyOfForm([priceFor({ variantId })]),
+                )
+            ).status,
         ).toBe(403);
     });
 });

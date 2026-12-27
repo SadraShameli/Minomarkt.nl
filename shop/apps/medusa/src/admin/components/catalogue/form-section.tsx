@@ -43,9 +43,7 @@ export function FormSection<Values extends FieldValues>({
     });
     const [timesSaved, setTimesSaved] = useState(0);
     const { defaultValues, isDirty } = form.formState;
-    const startAgain = useEffectEvent(() =>
-        form.reset(values, FROM_THE_START),
-    );
+    const startAgain = useEffectEvent(() => form.reset(values, FROM_THE_START));
 
     useEffect(() => {
         if (timesSaved > 0) {

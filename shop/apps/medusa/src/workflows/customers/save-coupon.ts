@@ -49,6 +49,7 @@ import type { CouponRule } from '~/modules/coupons/models/coupon-rule';
 import type { CouponsService } from '~/modules/coupons/service';
 import { actorOf } from '~/modules/staff/access/log';
 import { encryptText } from '~/modules/system/settings/cipher';
+
 import { logAction, type LogActionInput } from '../access/log-action.ts';
 import { SHOP_COUPONS } from '../cart/check-coupon.ts';
 import {
@@ -430,36 +431,37 @@ const saveCoupon = createWorkflow(
     'save-coupon',
     (input: WorkflowData<SaveCouponInput>) => {
         const plan = planCouponStep(input);
-        when('coupon-is-new', { plan }, (given) => given.plan.made !== null).then(
-            () => {
-                const campaigns = createCampaignsWorkflow.runAsStep({
-                    input: transform({ plan }, (given) => ({
-                        campaignsData: given.plan.made
-                            ? [
-                                  {
-                                      ...toCampaign(given.plan.made.dates),
-                                      campaign_identifier:
-                                          given.plan.promotionId,
-                                      name: given.plan.made.promotion.code,
-                                  },
-                              ]
-                            : [],
-                    })),
-                });
-                createPromotionsWorkflow.runAsStep({
-                    input: transform({ campaigns, plan }, (given) => ({
-                        promotionsData: given.plan.made
-                            ? [
-                                  {
-                                      ...given.plan.made.promotion,
-                                      campaign_id: given.campaigns[0]?.id,
-                                  },
-                              ]
-                            : [],
-                    })),
-                });
-            },
-        );
+        when(
+            'coupon-is-new',
+            { plan },
+            (given) => given.plan.made !== null,
+        ).then(() => {
+            const campaigns = createCampaignsWorkflow.runAsStep({
+                input: transform({ plan }, (given) => ({
+                    campaignsData: given.plan.made
+                        ? [
+                              {
+                                  ...toCampaign(given.plan.made.dates),
+                                  campaign_identifier: given.plan.promotionId,
+                                  name: given.plan.made.promotion.code,
+                              },
+                          ]
+                        : [],
+                })),
+            });
+            createPromotionsWorkflow.runAsStep({
+                input: transform({ campaigns, plan }, (given) => ({
+                    promotionsData: given.plan.made
+                        ? [
+                              {
+                                  ...given.plan.made.promotion,
+                                  campaign_id: given.campaigns[0]?.id,
+                              },
+                          ]
+                        : [],
+                })),
+            });
+        });
         when(
             'coupon-changes',
             { plan },

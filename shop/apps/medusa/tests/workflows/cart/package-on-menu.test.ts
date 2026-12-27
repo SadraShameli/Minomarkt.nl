@@ -54,9 +54,7 @@ describe('a package in the cart', () => {
             values: { package: { id: 'pack_1', name: 'Voorbeeld' } },
         };
         expect(
-            problemOfCopy(ORDERED, [
-                { ...ON_MENU, items: ITEMS.slice(1) },
-            ]),
+            problemOfCopy(ORDERED, [{ ...ON_MENU, items: ITEMS.slice(1) }]),
         ).toEqual(problem);
         expect(
             problemOfCopy(ORDERED, [

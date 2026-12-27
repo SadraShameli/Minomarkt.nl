@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+import { StepCommand } from '@minomarkt/infra/release/step';
 import { describe, expect, it } from 'vitest';
 
-import { StepCommand } from '@minomarkt/infra/release/step';
 import {
     composeText,
     findService,
@@ -57,8 +57,12 @@ function pathsOf(rule: string | undefined): readonly (string | undefined)[] {
     );
 }
 
-const staffPaths = pathsOf(medusa.get('traefik.http.routers.invented-staff.rule'));
-const photoPaths = pathsOf(web.get('traefik.http.routers.invented-photos.rule'));
+const staffPaths = pathsOf(
+    medusa.get('traefik.http.routers.invented-staff.rule'),
+);
+const photoPaths = pathsOf(
+    web.get('traefik.http.routers.invented-photos.rule'),
+);
 
 function redirect(name: string, address: string): string {
     const start = `traefik.http.middlewares.invented-${name}.redirectregex`;
@@ -295,9 +299,9 @@ describe('the settings', () => {
                 ([, name]) => name,
             ),
         );
-        expect(
-            [...names].filter((name) => !required.has(name)).sort(),
-        ).toEqual(MAY_BE_EMPTY);
+        expect([...names].filter((name) => !required.has(name)).sort()).toEqual(
+            MAY_BE_EMPTY,
+        );
     });
 
     it('reach only the programs that need them', () => {

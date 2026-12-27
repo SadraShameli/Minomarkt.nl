@@ -29,10 +29,7 @@ import {
 } from '../payments/medusa-payments.ts';
 import { readOrderRecord } from '../payments/unpaid-order.ts';
 import { receiveOrder } from '../place/finish-order.ts';
-import {
-    type OrderMoney,
-    readOrderMoney,
-} from '../place/read-order-money.ts';
+import { type OrderMoney, readOrderMoney } from '../place/read-order-money.ts';
 import { saveRefundRecords } from '../refunds/save-refund-records.ts';
 
 export const Settlement = {
@@ -93,9 +90,7 @@ export function decideSettlement(
     return {
         refundCents: 0,
         settlement:
-            way === WayToPay.Online
-                ? Settlement.PayOnline
-                : Settlement.Nothing,
+            way === WayToPay.Online ? Settlement.PayOnline : Settlement.Nothing,
     };
 }
 
@@ -105,10 +100,12 @@ function readSavedCollections(
 ): Promise<PaymentCollectionDTO[]> {
     return ids.length === 0
         ? Promise.resolve([])
-        : scope.resolve(Modules.PAYMENT).listPaymentCollections(
-              { id: [...ids] },
-              { select: ['id', 'amount', 'status'], take: ids.length },
-          );
+        : scope
+              .resolve(Modules.PAYMENT)
+              .listPaymentCollections(
+                  { id: [...ids] },
+                  { select: ['id', 'amount', 'status'], take: ids.length },
+              );
 }
 
 function savedCollections(
@@ -184,10 +181,7 @@ const matchCollection = createStep(
 
 const planSettlement = createStep(
     'plan-settlement',
-    async (
-        { input: { orderId }, way }: DifferenceInput,
-        { container },
-    ) => {
+    async ({ input: { orderId }, way }: DifferenceInput, { container }) => {
         const [{ state }, money] = await Promise.all([
             readOrderRecord(container, orderId),
             readOrderMoney(container, orderId),

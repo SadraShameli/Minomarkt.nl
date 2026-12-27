@@ -152,9 +152,7 @@ test('a reload halfway shows the dish of that place', async ({ page }) => {
     await shows(page, 3);
 });
 
-test('every text is whole, with the price close below it', async ({
-    page,
-}) => {
+test('every text is whole, with the price close below it', async ({ page }) => {
     for (const number of (await dotsOf(page).all()).keys()) {
         await dotsOf(page).nth(number).click();
         await shows(page, number + 1);

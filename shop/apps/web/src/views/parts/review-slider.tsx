@@ -10,8 +10,8 @@ import { Easing, type MotionStyle } from '~/components/motion/timing';
 import { ArrowLink, type PageLink } from '~/components/page/arrow-link';
 import { StepButtons } from '~/components/page/step-buttons';
 import { Photo } from '~/components/photo/photo';
-import { useIsMobile } from '~/lib/use-mobile';
 import { unbroken } from '~/lib/unbroken';
+import { useIsMobile } from '~/lib/use-mobile';
 import { cn } from '~/lib/utils';
 
 import { PanelTitle } from './panel-title';
@@ -75,7 +75,10 @@ function Quote({
 }) {
     return (
         <li
-            className={cn(ITEM, !isShown && 'desktop:invisible desktop:opacity-0')}
+            className={cn(
+                ITEM,
+                !isShown && 'desktop:invisible desktop:opacity-0',
+            )}
         >
             <blockquote
                 className={cn(

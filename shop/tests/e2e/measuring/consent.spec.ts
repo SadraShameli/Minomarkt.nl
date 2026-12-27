@@ -1,4 +1,5 @@
 import { FlowTag } from '@minomarkt/tests/flows';
+
 import { inventEmail } from '../account/account-page.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { readSetting } from '../fixtures/settings.ts';
@@ -238,10 +239,7 @@ test.describe('the notice', () => {
         );
         await expect(noticeOf(other)).toHaveCount(0);
         services.forget();
-        await other
-            .getByRole('link', { name: 'De winkel' })
-            .first()
-            .click();
+        await other.getByRole('link', { name: 'De winkel' }).first().click();
         await expect(other).toHaveURL(/\/winkel\/$/);
         await other.waitForTimeout(SETTLED_MS);
         expect(services.hits).toEqual([]);
@@ -320,10 +318,7 @@ test.describe('what is loaded', () => {
         await expect(noticeOf(page)).toHaveCount(0);
         await page.waitForTimeout(SETTLED_MS);
         services.forget();
-        await page
-            .getByRole('link', { name: 'De winkel' })
-            .first()
-            .click();
+        await page.getByRole('link', { name: 'De winkel' }).first().click();
         await expect(page).toHaveURL(/\/winkel\/$/);
         await page.waitForTimeout(SETTLED_MS);
         expect(services.hits).toEqual([]);
@@ -375,9 +370,9 @@ test.describe('what is loaded', () => {
         const clicks = (await context.cookies()).find(
             ({ name }) => name === 'mino_algolia_attribution',
         );
-        expect(
-            JSON.parse(decodeURIComponent(clicks?.value ?? 'null')),
-        ).toEqual([[FOUND_DISH.id, 'a'.repeat(32), SEARCH_LIST]]);
+        expect(JSON.parse(decodeURIComponent(clicks?.value ?? 'null'))).toEqual(
+            [[FOUND_DISH.id, 'a'.repeat(32), SEARCH_LIST]],
+        );
     });
 
     test('a private address is never told', async ({
@@ -386,10 +381,7 @@ test.describe('what is loaded', () => {
         services,
     }) => {
         await chooseBefore(context, EVERYTHING);
-        for (const address of [
-            '/producten/?key=verzonnen',
-            '/account/link/',
-        ]) {
+        for (const address of ['/producten/?key=verzonnen', '/account/link/']) {
             const answer = await page.goto(address);
             expect(answer?.headers()['referrer-policy'], address).toBe(
                 'strict-origin',
@@ -475,17 +467,11 @@ test.describe('the cookie page', () => {
         ).not.toBeChecked();
     });
 
-    test('3.2 a switch counts at once', async ({
-        context,
-        page,
-        services,
-    }) => {
+    test('3.2 a switch counts at once', async ({ context, page, services }) => {
         await chooseBefore(context, EVERYTHING);
         await page.goto(COOKIE_PAGE);
         await expect.poll(() => services.hits.length).toBeGreaterThan(0);
-        await page
-            .getByRole('switch', { name: 'Statistieken' })
-            .press('Space');
+        await page.getByRole('switch', { name: 'Statistieken' }).press('Space');
         await expect(page.getByText('Opgeslagen').first()).toBeVisible();
         services.forget();
         await page.waitForTimeout(SETTLED_MS);
@@ -534,9 +520,8 @@ test.describe('Google customer reviews', () => {
         ).toEqual({
             delivery_country: 'NL',
             email,
-            estimated_delivery_date: expect.stringMatching(
-                /^\d{4}-\d{2}-\d{2}$/,
-            ),
+            estimated_delivery_date:
+                expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
             merchant_id: '123',
             order_id: expect.stringMatching(/\d/),
         });
@@ -562,15 +547,12 @@ test.describe('Google customer reviews', () => {
     });
 });
 
-test('5.7 a shop that is not live loads nothing', async ({
-    context,
-    page,
-}) => {
+test('5.7 a shop that is not live loads nothing', async ({ context, page }) => {
     await chooseBefore(context, EVERYTHING);
     await addDish(page);
     await page.waitForTimeout(SETTLED_MS);
-    await expect(
-        page.locator('script[src*="googletagmanager"]'),
-    ).toHaveCount(0);
+    await expect(page.locator('script[src*="googletagmanager"]')).toHaveCount(
+        0,
+    );
     expect(await cookieNames(context)).not.toContain('_ga');
 });

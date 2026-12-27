@@ -4,8 +4,8 @@ import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import {
-    DishPrice,
     depositText,
+    DishPrice,
     type PricedDish,
 } from '~/features/menu/dish-price';
 
@@ -19,7 +19,11 @@ const DISH: PricedDish = {
 
 function textOf(
     dish: Partial<PricedDish>,
-    others: { depositMode?: DepositMode; pieces?: number; showsUnit?: boolean } = {},
+    others: {
+        depositMode?: DepositMode;
+        pieces?: number;
+        showsUnit?: boolean;
+    } = {},
 ): string {
     const { container } = render(
         <DishPrice
@@ -46,9 +50,7 @@ describe('DishPrice', () => {
     it('shows an offer with the old price for a screen reader', () => {
         const offer = { endsAt: null, priceCents: 800, wasCents: 950 };
 
-        expect(textOf({ offer })).toBe(
-            'Oorspronkelijke prijs: €9,50 €8,00',
-        );
+        expect(textOf({ offer })).toBe('Oorspronkelijke prijs: €9,50 €8,00');
     });
 
     it('leaves the old price out when it may not be shown', () => {

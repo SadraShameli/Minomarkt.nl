@@ -48,9 +48,7 @@ test('a photo of a phone stands upright and tells no place', async ({
 });
 
 for (const mebibytes of [12, 19]) {
-    test(`a photo of ${mebibytes} MB comes back whole`, async ({
-        content,
-    }) => {
+    test(`a photo of ${mebibytes} MB comes back whole`, async ({ content }) => {
         test.setTimeout(120_000);
         const { page } = content;
         const photo = await drawPhoto(
@@ -197,15 +195,12 @@ test('the owner puts the earlier photo back', async ({
     expect(around.ok()).toBe(false);
 
     await content.open(`/collections/media/${photo.id}`);
-    await page
-        .getByRole('button', { name: 'Vorige foto terugzetten' })
-        .click();
+    await page.getByRole('button', { name: 'Vorige foto terugzetten' }).click();
     await expect
         .poll(
             async () => {
                 const now = await content.find('media', 'id', `${photo.id}`);
-                return (await seePhoto(page, siteAddress(String(now.url))))
-                    .top;
+                return (await seePhoto(page, siteAddress(String(now.url)))).top;
             },
             { timeout: 60_000 },
         )

@@ -1,7 +1,3 @@
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { JobState, OrderState } from '@minomarkt/shared/values/order';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import {
@@ -14,6 +10,10 @@ import {
     claimSchema,
     okSchema,
 } from '@minomarkt/print/src/printing/contracts';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { JobState, OrderState } from '@minomarkt/shared/values/order';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { inventDish, type InventedDish } from '../money/invented-order.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import {
@@ -127,13 +127,14 @@ describe('the connector', () => {
         expect(new URL(job.cssUrl).pathname).toBe('/print/receipt-thermal.css');
         expect(await claim()).toBeNull();
 
-        for (const body of [{ message: '' }, { message: '', ...leaseOf(job) }]) {
+        for (const body of [
+            { message: '' },
+            { message: '', ...leaseOf(job) },
+        ]) {
             okSchema.parse(await (await call('heartbeat', body)).json());
         }
         okSchema.parse(await (await call('begin', leaseOf(job))).json());
-        okSchema.parse(
-            await (await report(job, JobState.Submitted)).json(),
-        );
+        okSchema.parse(await (await report(job, JobState.Submitted)).json());
         expect((await report(job, JobState.Submitted)).status).toBe(200);
         expect(await stateOf(orderId)).toBe(JobState.Submitted);
         const [saved] = await jobsOf(shop, orderId);

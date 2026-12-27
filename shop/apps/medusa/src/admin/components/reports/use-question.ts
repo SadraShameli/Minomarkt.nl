@@ -21,10 +21,9 @@ export function useQuestion() {
         change,
         choose: (tab: string) => {
             const file = parameters.get(FILE);
-            setParameters(
-                file === null ? { tab } : { [FILE]: file, tab },
-                { replace: true },
-            );
+            setParameters(file === null ? { tab } : { [FILE]: file, tab }, {
+                replace: true,
+            });
         },
         valueOf: (name: string, start = '') => parameters.get(name) ?? start,
     };

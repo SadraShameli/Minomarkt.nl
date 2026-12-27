@@ -9,6 +9,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { throwProblem } from '~/lib/problem';
 import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
 import { SIGN_IN_LINK_PROVIDER } from '~/modules/sign-in-link/service';
+
 import {
     hasPerson,
     isOfProvider,

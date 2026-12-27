@@ -1,10 +1,3 @@
-import { addDays, dayOf } from '@minomarkt/shared/dates';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import { RefundWhat } from '@minomarkt/shared/shapes/refund';
-import { OrderState } from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
 import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
@@ -24,6 +17,13 @@ import {
     startPreview,
     startRefunding,
 } from '@minomarkt/medusa/src/workflows/staff-orders/confirm-refund';
+import { addDays, dayOf } from '@minomarkt/shared/dates';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { RefundWhat } from '@minomarkt/shared/shapes/refund';
+import { OrderState } from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import {
     askedBy,
     inventDish,
@@ -75,9 +75,7 @@ describe('closing a day', () => {
         ];
         const close = (body: Parameters<typeof startClosingDay>[3]) =>
             startClosingDay(shop.scope, askerOf(noor), day, body);
-        const question = codeOf(
-            await problemOf(close({ reason: 'Vakantie' })),
-        );
+        const question = codeOf(await problemOf(close({ reason: 'Vakantie' })));
         expect((await close(question)).toTell).toHaveLength(2);
         expect((await problemOf(close(question)))?.code).toBe(
             ProblemCode.ConfirmationUsed,
@@ -113,12 +111,9 @@ describe('giving money back', () => {
         const refund = (body: Parameters<typeof startRefunding>[3]) =>
             startRefunding(shop.scope, askerOf(noor), orderId, body);
         const target = { amountCents: 200, what: RefundWhat.Amount } as const;
-        const { key } = await startPreview(
-            shop.scope,
-            askerOf(noor),
-            orderId,
-            { target },
-        );
+        const { key } = await startPreview(shop.scope, askerOf(noor), orderId, {
+            target,
+        });
         const wanted = {
             previewKey: key,
             reason: 'Te zout',

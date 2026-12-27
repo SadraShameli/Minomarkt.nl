@@ -1,10 +1,3 @@
-import {
-    ProblemCode,
-    type ShopProblem,
-} from '@minomarkt/shared/problems';
-import { OrderState } from '@minomarkt/shared/values/order';
-import { describe, expect, it } from 'vitest';
-
 import { problemText } from '@minomarkt/emails/chat/problems';
 import {
     ButtonText,
@@ -14,6 +7,9 @@ import {
     STATE_SIGNS,
     StrangerText,
 } from '@minomarkt/emails/chat/texts';
+import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { OrderState } from '@minomarkt/shared/values/order';
+import { describe, expect, it } from 'vitest';
 
 const AT = '2027-01-09T16:30:00.000Z';
 const named = { id: 'invented_1', name: 'Kebab' };

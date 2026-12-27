@@ -9,6 +9,7 @@ import type { StaffService } from '~/modules/staff/service';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
 import { KeyStart } from '~/telegram/session-store';
+
 import { inBatches, ONE_BATCH } from './batches.ts';
 import { KEEP_DAYS } from './periods.ts';
 
@@ -53,9 +54,7 @@ export function removeTelegramSessions(
     );
 }
 
-export function removeTelegramUpdates(
-    scope: MedusaContainer,
-): Promise<number> {
+export function removeTelegramUpdates(scope: MedusaContainer): Promise<number> {
     const telegram = scope.resolve<TelegramService>(TELEGRAM_MODULE);
     const oldest = { $lt: subDays(new Date(), KEEP_DAYS.links) };
     const old = {

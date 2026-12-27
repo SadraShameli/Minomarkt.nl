@@ -8,9 +8,9 @@ import {
     OrderSource,
     OrderState,
     PaymentOutcome,
-    PayMethod,
     PaymentPurpose,
     PaymentState,
+    PayMethod,
     RefundPurpose,
     RefundState,
     RefundWay,
@@ -42,8 +42,7 @@ const TESTS: Readonly<Record<string, Test>> = {
     $lt: (value, wanted) => numberOf(value) < numberOf(wanted),
     $lte: (value, wanted) => numberOf(value) <= numberOf(wanted),
     $ne: (value, wanted) => value !== wanted,
-    $nin: (value, wanted) =>
-        Array.isArray(wanted) && !wanted.includes(value),
+    $nin: (value, wanted) => Array.isArray(wanted) && !wanted.includes(value),
 };
 
 function isRow(value: unknown): value is Row {

@@ -25,7 +25,9 @@ export function underAddressLocks<Result>(
     emails: readonly string[],
     work: () => Promise<Result>,
 ): Promise<Result> {
-    const keys = emails.flatMap((email) => personKeys({ email }).emailKey ?? []);
+    const keys = emails.flatMap(
+        (email) => personKeys({ email }).emailKey ?? [],
+    );
     return [...new Set(keys)]
         .toSorted()
         .reduceRight<() => Promise<Result>>(

@@ -20,7 +20,10 @@ function showForm(
     isEnabled = true,
 ): void {
     render(
-        <StockAlert dish={{ availability, id: 'dish' }} isEnabled={isEnabled} />,
+        <StockAlert
+            dish={{ availability, id: 'dish' }}
+            isEnabled={isEnabled}
+        />,
     );
 }
 

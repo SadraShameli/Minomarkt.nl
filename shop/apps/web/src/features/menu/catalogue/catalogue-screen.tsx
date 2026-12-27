@@ -160,9 +160,7 @@ export async function CatalogueScreen({
               : null;
     const photo = aboutPhoto(listed, found, placeTexts !== null);
     const offered =
-        packages === null
-            ? []
-            : fittingPackages(menu, packages.ids, selection);
+        packages === null ? [] : fittingPackages(menu, packages.ids, selection);
 
     return (
         <List className="contents" hasFailed={!isAnswered}>
@@ -246,10 +244,7 @@ export async function CatalogueScreen({
                         page={slice.page}
                     />
                     {packages !== null && offered.length > 0 && (
-                        <Panel
-                            id={packages.anchor}
-                            tone={PanelTone.Dark}
-                        >
+                        <Panel id={packages.anchor} tone={PanelTone.Dark}>
                             <PackageRow
                                 dishes={menu.dishes}
                                 link={{
@@ -296,8 +291,7 @@ export async function CatalogueScreen({
                     filters={{
                         [FilterName.ProductAllergens]: selection.allergens,
                         [FilterName.ProductCategory]: selection.categories,
-                        [FilterName.ProductIngredients]:
-                            selection.ingredients,
+                        [FilterName.ProductIngredients]: selection.ingredients,
                         [FilterName.ProductLabels]: selection.labels.map(
                             (label) => LABEL_PLACES[label].address,
                         ),
@@ -308,7 +302,10 @@ export async function CatalogueScreen({
                 <CatalogueBar
                     drawing={
                         barDrawing && (
-                            <RowDrawing className="size-full" name={barDrawing} />
+                            <RowDrawing
+                                className="size-full"
+                                name={barDrawing}
+                            />
                         )
                     }
                     rows={rows.map((row) => ({

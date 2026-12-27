@@ -31,6 +31,7 @@ import { z } from 'zod';
 
 import { HiddenProduct } from '~/lib/hidden-products';
 import { readProblem } from '~/lib/problem';
+
 import { adjustmentsOf } from '../cart/apply-amounts.ts';
 import { newCopyKey } from '../cart/package-lines.ts';
 import { LineKind } from '../cart/read-cart.ts';
@@ -49,8 +50,8 @@ import type { OrderPlan, PlannedLine } from './plan-change.ts';
 import { readChange } from './preview-change.ts';
 import { refuseAsChanged } from './refuse-as-changed.ts';
 import {
-    settleDifference,
     type SettledDifference,
+    settleDifference,
 } from './settle-difference.ts';
 import { orRefuse } from './staff-step.ts';
 import { withWholeOrder } from './whole-order.ts';
@@ -332,11 +333,7 @@ const requireNotPaid = createStep(
     ) =>
         paidId === null
             ? new StepResponse(orderId)
-            : refuseAsChanged(
-                  container,
-                  orderId,
-                  ProblemCode.ChangedMeanwhile,
-              ),
+            : refuseAsChanged(container, orderId, ProblemCode.ChangedMeanwhile),
 );
 
 const confirmEdit = createStep(
@@ -554,22 +551,19 @@ const changeOrderOnce = createWorkflow(
                 ),
             );
             createOrderChangeActionsWorkflow.runAsStep({
-                input: transform(
-                    { change, ids, input, planned },
-                    (given) => [
-                        ...adjustmentActions(
-                            given.planned,
-                            given.ids,
-                            given.change,
-                            given.input.orderId,
-                        ),
-                        ...creditActions(
-                            given.planned,
-                            given.change,
-                            given.input.orderId,
-                        ),
-                    ],
-                ),
+                input: transform({ change, ids, input, planned }, (given) => [
+                    ...adjustmentActions(
+                        given.planned,
+                        given.ids,
+                        given.change,
+                        given.input.orderId,
+                    ),
+                    ...creditActions(
+                        given.planned,
+                        given.change,
+                        given.input.orderId,
+                    ),
+                ]),
             });
             saveOpenChange(
                 transform(
@@ -617,9 +611,7 @@ export async function changeOrder(
                 const { result } = await changeOrderOnce(scope).run({ input });
                 return result;
             } catch (error) {
-                if (
-                    readProblem(error)?.code === ProblemCode.ChangedMeanwhile
-                ) {
+                if (readProblem(error)?.code === ProblemCode.ChangedMeanwhile) {
                     await askMollie(scope, orderId);
                 }
                 throw error;

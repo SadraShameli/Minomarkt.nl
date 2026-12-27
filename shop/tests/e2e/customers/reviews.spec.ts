@@ -56,7 +56,9 @@ test('the owner refuses a review and takes that back', async ({
     await expect(article).toHaveCount(0);
     expect(await stateOf(review)).toBe(ReviewState.Refused);
 
-    await page.goto(dashboard(`/app/beoordelingen?state=${ReviewState.Refused}`));
+    await page.goto(
+        dashboard(`/app/beoordelingen?state=${ReviewState.Refused}`),
+    );
     await article
         .getByRole('button', { name: 'Terug naar te controleren' })
         .click();

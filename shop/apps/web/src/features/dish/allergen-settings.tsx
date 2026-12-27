@@ -8,13 +8,7 @@ import {
     type OwnAllergens,
     type SaveAllergensInput,
 } from '@minomarkt/shared/shapes/own-dishes';
-import {
-    type FormEvent,
-    useId,
-    useRef,
-    useState,
-    useTransition,
-} from 'react';
+import { type FormEvent, useId, useRef, useState, useTransition } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
 import { MessageType, showMessage } from '~/components/messages';
@@ -178,9 +172,7 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
                             ref={consentBox}
                         />
                         <FieldContent>
-                            <FieldLabel>
-                                {CONSENT_QUESTION}
-                            </FieldLabel>
+                            <FieldLabel>{CONSENT_QUESTION}</FieldLabel>
                             <FieldDescription id={`${id}-note`}>
                                 {CONSENT_NOTE}
                             </FieldDescription>

@@ -160,10 +160,7 @@ function discountsLeft(
         const used = refundedCoupons.find(({ code }) => code === discount.code);
         return {
             ...discount,
-            amountCents: Math.max(
-                0,
-                discount.amountCents - (used?.cents ?? 0),
-            ),
+            amountCents: Math.max(0, discount.amountCents - (used?.cents ?? 0)),
         };
     });
 }
@@ -481,10 +478,9 @@ function addSavings(
     left: Amounts['packages'],
     refunded: Amounts['packages'],
 ): Amounts['packages'] {
-    const savings = new Map(left.map(({ key, savingCents }) => [
-        key,
-        savingCents,
-    ]));
+    const savings = new Map(
+        left.map(({ key, savingCents }) => [key, savingCents]),
+    );
     for (const { key, savingCents } of refunded) {
         if (savings.has(key) || savingCents > 0) {
             savings.set(key, (savings.get(key) ?? 0) + savingCents);
@@ -552,8 +548,7 @@ export function changeAmounts(input: ChangeInput): ChangeAmounts {
     return {
         amounts,
         rows: subtractRows(lines, oldLines),
-        differenceCents:
-            amounts.total.netCents - sumColumns(oldLines).netCents,
+        differenceCents: amounts.total.netCents - sumColumns(oldLines).netCents,
     };
 }
 

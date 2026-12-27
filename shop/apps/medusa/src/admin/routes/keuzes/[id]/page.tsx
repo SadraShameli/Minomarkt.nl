@@ -3,7 +3,6 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
-import type { ChoiceGroupForOwner } from '~/workflows/catalogue/read/read-choice-groups';
 import { useCatalogueSave } from '~/admin/components/catalogue/catalogue-client';
 import {
     CHOICE_GROUPS,
@@ -14,6 +13,7 @@ import {
 } from '~/admin/components/catalogue/choice-group-client';
 import { ChoiceGroupForm } from '~/admin/components/catalogue/choice-group-form';
 import { OwnerPage } from '~/admin/components/settings/owner-page';
+import type { ChoiceGroupForOwner } from '~/workflows/catalogue/read/read-choice-groups';
 
 interface TopProps {
     readonly children?: ReactNode;

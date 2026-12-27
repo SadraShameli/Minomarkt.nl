@@ -4,9 +4,7 @@ function parts(page: Page) {
     const place = page.locator('[data-slot="toast-viewport"]');
     return {
         bar: page.locator('[data-messages-above]'),
-        messages: place.locator(
-            '[data-slot="toast"]:not([data-ending-style])',
-        ),
+        messages: place.locator('[data-slot="toast"]:not([data-ending-style])'),
         place,
     };
 }
@@ -69,9 +67,7 @@ test('goes away when it is swiped', async ({ page }) => {
     await expect(messages).toHaveCount(0);
 });
 
-test('opens with F6 and closes the front one with Escape', async ({
-    page,
-}) => {
+test('opens with F6 and closes the front one with Escape', async ({ page }) => {
     const { messages, place } = parts(page);
     await pressExample(page, 'Fout');
     await pressExample(page, 'Verwijderen');

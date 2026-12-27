@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import {
     lastButtonText,
     optionOf,
-    type PayPlace,
     payOptions,
+    type PayPlace,
     wayInSentence,
     wayOf,
 } from '~/features/order/pay/ways-to-pay';
@@ -46,9 +46,9 @@ describe('the ways to pay', () => {
                 waysToPay: [WayToPay.Cash, WayToPay.Online],
             }),
         ).toEqual(['ideal', 'creditcard', 'cash']);
-        expect(
-            payOptions({ payMethods, waysToPay: [WayToPay.Cash] }),
-        ).toEqual(['cash']);
+        expect(payOptions({ payMethods, waysToPay: [WayToPay.Cash] })).toEqual([
+            'cash',
+        ]);
         expect(payOptions({ payMethods, waysToPay: [] })).toEqual([]);
     });
 
@@ -60,8 +60,6 @@ describe('the ways to pay', () => {
 
     it('can stand in a sentence', () => {
         expect(wayInSentence(CASH)).toBe('contant bij het ophalen');
-        expect(wayInSentence(wayOf(PayMethod.Ideal))).toBe(
-            'met iDEAL of Wero',
-        );
+        expect(wayInSentence(wayOf(PayMethod.Ideal))).toBe('met iDEAL of Wero');
     });
 });

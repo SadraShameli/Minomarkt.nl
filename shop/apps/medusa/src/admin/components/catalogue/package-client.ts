@@ -10,6 +10,7 @@ import type {
     PackageForStaff,
 } from '~/workflows/catalogue/read/read-packages';
 import { PackageVersion } from '~/workflows/catalogue/version-shapes';
+
 import { askShop } from '../access/ask-shop.ts';
 import { CATALOGUE_KEY, readFromShop } from './catalogue-client.ts';
 
@@ -56,8 +57,7 @@ export function packageAddress(id: string) {
 
 export function usePackages() {
     return useQuery({
-        queryFn: async () =>
-            (await readFromShop(PACKAGES, Packages)).packages,
+        queryFn: async () => (await readFromShop(PACKAGES, Packages)).packages,
         queryKey: [...CATALOGUE_KEY, 'packages'],
     });
 }

@@ -22,6 +22,7 @@ import type { StaffService } from '~/modules/staff/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { subjectText, SubjectType } from '~/workflows/messages/person-message';
+
 import { readInShort } from './order-in-short.ts';
 
 export interface OrderToTell {

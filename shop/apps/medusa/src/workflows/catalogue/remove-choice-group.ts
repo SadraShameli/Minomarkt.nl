@@ -17,6 +17,7 @@ import { withCatalogueLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
+
 import { logAction } from '../access/log-action.ts';
 import { checkRemovedChoices } from './choice-group-rules.ts';
 import { dropVariants } from './drop-variants.ts';
@@ -26,11 +27,7 @@ import {
     readKnownGroups,
     readStoredGroup,
 } from './read/read-choice-groups.ts';
-import {
-    asStaff,
-    type CatalogueAct,
-    CatalogueWork,
-} from './staff-work.ts';
+import { asStaff, type CatalogueAct, CatalogueWork } from './staff-work.ts';
 
 export interface RemoveChoiceGroupInput extends CatalogueAct {
     readonly groupId: string;

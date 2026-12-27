@@ -41,9 +41,7 @@ test.describe('on a computer', () => {
         const second = departmentsOf(page.getByRole('main')).nth(1);
         await second.getByRole('button').focus();
         await page.keyboard.press('Enter');
-        await expect(
-            second.getByRole('heading', { level: 3 }),
-        ).toBeFocused();
+        await expect(second.getByRole('heading', { level: 3 })).toBeFocused();
         await expect(second.getByRole('button')).toBeHidden();
     });
 });
@@ -52,9 +50,9 @@ test('shows every text on a phone', async ({ page }) => {
     await page.setViewportSize({ height: 844, width: 390 });
     await page.goto('/winkel/');
     const main = page.getByRole('main');
-    await expect(
-        main.getByRole('button', { name: /^Meer over/ }),
-    ).toHaveCount(0);
+    await expect(main.getByRole('button', { name: /^Meer over/ })).toHaveCount(
+        0,
+    );
     for (const text of ['Vers vlees', 'Elke dag vers', 'Haal je pakket op']) {
         await expect(main.getByText(text)).toBeVisible();
     }

@@ -1,19 +1,6 @@
 import { Modules } from '@medusajs/framework/utils';
 import { addToCartWorkflow } from '@medusajs/medusa/core-flows';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
-import type { ChangeOrderInput } from '@minomarkt/shared/shapes/order';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
-import {
-    BookingState,
-    CancelCause,
-    OrderState,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { expireHolds } from '@minomarkt/medusa/src/jobs/expire-holds';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
@@ -31,13 +18,22 @@ import {
     readFreePieces,
     readStockItems,
 } from '@minomarkt/medusa/src/workflows/stock/stock-levels';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
-import { askedBy, problemOf } from '../integration/money/invented-order.ts';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
+import type { ChangeOrderInput } from '@minomarkt/shared/shapes/order';
+import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import {
-    changeDishes,
-    prepareChange,
-    type WantedChange,
-} from './change.ts';
+    BookingState,
+    CancelCause,
+    OrderState,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
+import { askedBy, problemOf } from '../integration/money/invented-order.ts';
+import { changeDishes, prepareChange, type WantedChange } from './change.ts';
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, NewCart, TestDish, TestOrder } from './shop.ts';
@@ -208,9 +204,7 @@ describe('money check 5: the last one', () => {
             );
             const { done, refused } = await placeTogether(inputs);
             const orderId = only(done);
-            expect(refused).toEqual(
-                Array(PEOPLE - 1).fill(soldOut(dish)),
-            );
+            expect(refused).toEqual(Array(PEOPLE - 1).fill(soldOut(dish)));
             const [reservation, ...others] = await shop.scope
                 .resolve(Modules.INVENTORY)
                 .listReservationItems({
@@ -502,9 +496,7 @@ describe('a cart with more than there is', () => {
                 input: {
                     additional_data: CHECKED_LINES,
                     cart_id: emptyCartId,
-                    items: [
-                        { quantity: FREE + 1, variant_id: dish.variantId },
-                    ],
+                    items: [{ quantity: FREE + 1, variant_id: dish.variantId }],
                 },
             });
         const ours = () =>
@@ -522,9 +514,7 @@ describe('a cart with more than there is', () => {
             times += 1;
             return times === 1 ? atMedusa() : ours();
         });
-        expect(await problemOf(adding)).toEqual(
-            soldOut(dish, undefined, FREE),
-        );
+        expect(await problemOf(adding)).toEqual(soldOut(dish, undefined, FREE));
         expect(times).toBe(2);
     });
 });

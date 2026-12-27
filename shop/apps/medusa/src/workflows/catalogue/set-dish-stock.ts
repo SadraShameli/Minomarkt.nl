@@ -16,6 +16,7 @@ import {
 import { z } from 'zod';
 
 import { withCatalogueLock } from '~/lib/locks';
+
 import { logAction } from '../access/log-action.ts';
 import { readDishVariantId, requireSubject } from './dish-variant.ts';
 import { requireSameVersion } from './read-version.ts';
@@ -45,12 +46,7 @@ export const DishStockBody = z.strictObject({
         .max(HIGHEST_NUMBER)
         .nullable()
         .optional(),
-    number: z
-        .int()
-        .nonnegative()
-        .max(HIGHEST_NUMBER)
-        .nullable()
-        .optional(),
+    number: z.int().nonnegative().max(HIGHEST_NUMBER).nullable().optional(),
     one_per_order: z.boolean().optional(),
     seen_number: z.int().nullable().optional(),
     version: ReadVersion,
@@ -85,10 +81,7 @@ export async function readDishStock(
 
 const planDishStock = createStep(
     'plan-dish-stock',
-    async (
-        { actor, productId, stock }: SetDishStockInput,
-        { container },
-    ) => {
+    async ({ actor, productId, stock }: SetDishStockInput, { container }) => {
         const {
             allow_backorder,
             low_stock_at,

@@ -30,5 +30,6 @@ export function Block<Content>({ children, name, part }: BlockProps<Content>) {
 
 export function useMomentText(): (moment: string | null) => string {
     const { t } = useTranslation('settings');
-    return (moment) => (moment === null ? t('staff.never') : momentText(moment));
+    return (moment) =>
+        moment === null ? t('staff.never') : momentText(moment);
 }

@@ -226,10 +226,13 @@ describe('the examples', () => {
         expect(kindsWith(null)).not.toContain(OrderExtra.WithdrawalAsked);
     });
 
-    it.each(ORDER_EXAMPLES)('$name is an order in row $row', ({ row, view }) => {
-        expect(OrderView.parse(view)).toEqual(view);
-        expect(rowOf(view)).toBe(row);
-    });
+    it.each(ORDER_EXAMPLES)(
+        '$name is an order in row $row',
+        ({ row, view }) => {
+            expect(OrderView.parse(view)).toEqual(view);
+            expect(rowOf(view)).toBe(row);
+        },
+    );
 
     it('has one of every row', () => {
         const rows = new Set(ORDER_EXAMPLES.map(({ row }) => row));
@@ -684,9 +687,9 @@ describe('next to the state', () => {
                 text: 'Met een account spaar je Mino Punten bij elke bestelling.',
             },
         ]);
-        expect(
-            extrasOf(view, { isSignedIn: true, pointsAreOn: true }),
-        ).toEqual([]);
+        expect(extrasOf(view, { isSignedIn: true, pointsAreOn: true })).toEqual(
+            [],
+        );
         expect(
             extrasOf({ ...view, account: true }, { pointsAreOn: true }),
         ).toEqual([]);

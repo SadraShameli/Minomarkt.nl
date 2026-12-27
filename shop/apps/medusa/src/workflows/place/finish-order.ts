@@ -22,12 +22,10 @@ import { throwProblem } from '~/lib/problem';
 import { readLastChange } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
+import { putOrderPassBack, useOrderPass } from '~/modules/system/order-pass';
 import { comingOpening } from '~/modules/system/settings/coming-opening';
-import {
-    putOrderPassBack,
-    useOrderPass,
-} from '~/modules/system/order-pass';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { StoredNotes } from '../cart/read-cart.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { takeAgain } from '../payments/take-again.ts';
@@ -80,24 +78,22 @@ async function planOrder(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<OrderToFinish> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'order',
-                fields: [
-                    'display_id',
-                    'created_at',
-                    'email',
-                    'metadata',
-                    'shipping_address.phone',
-                    'items.id',
-                    'items.metadata',
-                ],
-                filters: { id: orderId },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'order',
+            fields: [
+                'display_id',
+                'created_at',
+                'email',
+                'metadata',
+                'shipping_address.phone',
+                'items.id',
+                'items.metadata',
+            ],
+            filters: { id: orderId },
+        },
+        { throwIfKeyNotFound: true },
+    );
     const order = StoredOrder.parse(data[0]);
     const { placing, shop: notes } = order.metadata;
     const { holdMinutes } = await readSettings(SettingGroup.Pickup);

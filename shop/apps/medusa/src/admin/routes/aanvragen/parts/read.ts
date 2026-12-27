@@ -7,8 +7,8 @@ import { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { FormKind, RequestFieldKind } from '@minomarkt/shared/values/requests';
 import { z } from 'zod';
 
-import { RequestView } from '~/workflows/requests/request-views';
 import { askShop } from '~/admin/components/access/ask-shop';
+import { RequestView } from '~/workflows/requests/request-views';
 
 export const REQUESTS = '/admin/shop/requests';
 export const REQUESTS_KEY = ['shop', 'requests'] as const;

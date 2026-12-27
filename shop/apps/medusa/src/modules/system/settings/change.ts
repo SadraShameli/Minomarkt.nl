@@ -6,6 +6,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
+
 import { encryptText } from './cipher.ts';
 
 export const Fields = z.record(z.string(), z.unknown());

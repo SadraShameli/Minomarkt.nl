@@ -10,6 +10,7 @@ import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 import { readPeople } from '~/workflows/settings/read/owner-settings';
+
 import { readDishVariantId } from '../dish-variant.ts';
 import { readLastVersionId } from '../read-version.ts';
 import { type DishStock, readDishStock } from '../set-dish-stock.ts';
@@ -108,20 +109,19 @@ export async function readDishForStaff(
         readLastVersionId(scope, id),
         readDishVariantId(scope, id),
     ]);
-    const [dish, choices, stock, [details], { data }] =
-        await Promise.all([
-            readDishContent(scope, id),
-            readDishChoices(scope, id),
-            readDishStock(scope, variantId),
-            scope
-                .resolve<DishService>(DISH_MODULE)
-                .listDishDetails({ product_id: id }),
-            scope.resolve(ContainerRegistrationKeys.QUERY).graph({
-                entity: 'product',
-                fields: ['metadata'],
-                filters: { id },
-            }),
-        ]);
+    const [dish, choices, stock, [details], { data }] = await Promise.all([
+        readDishContent(scope, id),
+        readDishChoices(scope, id),
+        readDishStock(scope, variantId),
+        scope
+            .resolve<DishService>(DISH_MODULE)
+            .listDishDetails({ product_id: id }),
+        scope.resolve(ContainerRegistrationKeys.QUERY).graph({
+            entity: 'product',
+            fields: ['metadata'],
+            filters: { id },
+        }),
+    ]);
     const checkedBy = details?.allergens_checked_by ?? null;
     const people = await readPeople(scope, [checkedBy]);
     const metadata = GoogleId.parse(data[0]?.metadata);

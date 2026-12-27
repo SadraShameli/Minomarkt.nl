@@ -1,9 +1,8 @@
 import 'server-only';
 
-import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
-
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 
 import { EntranceEffect } from '~/components/motion/effects';

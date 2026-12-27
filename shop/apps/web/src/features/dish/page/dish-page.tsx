@@ -39,10 +39,7 @@ const ALL_PACKAGES = {
     url: '/pakketten/',
 } as const;
 
-function linkOf(
-    button: Dish['relatedButton'],
-    orderUrl: string,
-): PageLink {
+function linkOf(button: Dish['relatedButton'], orderUrl: string): PageLink {
     return button === null
         ? { title: 'Bekijk alle gerechten', url: orderUrl }
         : {

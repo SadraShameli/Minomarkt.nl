@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
 
-import { cn } from '~/lib/utils';
-
 import { Sheet } from '~/features/menu-designs/kit/sheet';
 import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
+import { cn } from '~/lib/utils';
+
 import type { InsideLayout, TrifoldValues } from './inside-layout';
 
-export const PANEL =
-    'relative flex h-[794px] min-h-0 flex-col overflow-hidden';
+export const PANEL = 'relative flex h-[794px] min-h-0 flex-col overflow-hidden';
 
 export const TITLE =
     'leading-[0.95] font-bold tracking-[-0.03em] text-balance text-kit-ink';

@@ -1,14 +1,14 @@
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import {
+    askConfirmation,
+    useConfirmation,
+} from '@minomarkt/medusa/src/modules/staff/access/confirm';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { readProblem } from '@minomarkt/medusa/src/lib/problem';
-import {
-    askConfirmation,
-    useConfirmation,
-} from '@minomarkt/medusa/src/modules/staff/access/confirm';
 import { type StartedShop, startShop } from '../start.ts';
 
 const PERSON: StaffPerson = {
@@ -66,9 +66,9 @@ afterAll(async () => {
 describe('a confirmation in the database', () => {
     it('works once for ten presses at the same moment', async () => {
         const code = await ask('1042');
-        expect(
-            await pressAll(Array.from({ length: 10 }, () => code)),
-        ).toEqual([CONTENT]);
+        expect(await pressAll(Array.from({ length: 10 }, () => code))).toEqual([
+            CONTENT,
+        ]);
     });
 
     it.each(['1043', null])(

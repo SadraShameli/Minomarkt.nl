@@ -31,6 +31,7 @@ import { DOCUMENTS_MODULE } from '~/modules/documents/index';
 import type { DocumentsService } from '~/modules/documents/service';
 import { PrintRefusal } from '~/modules/printing/refusals';
 import { writeLog } from '~/modules/staff/access/log';
+
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
 import { type AskedAction, orRefuse } from '../orders/staff-step.ts';
 import { findRecord } from '../staff-orders/read/find-record.ts';
@@ -212,9 +213,7 @@ export async function downloadReceipt(
     return file;
 }
 
-export async function renderTest(
-    question: FileQuestion,
-): Promise<PrintedFile> {
+export async function renderTest(question: FileQuestion): Promise<PrintedFile> {
     const { name: brand } = await readSeller();
     const test = { brand, madeOn: new Date() };
     return toFile(

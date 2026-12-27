@@ -1,8 +1,3 @@
-import {
-    AlertKind,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
-
 import { defineAlertMail } from '@minomarkt/emails/layout/alert-mail';
 import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
 import { messageFailedText } from '@minomarkt/emails/lib/alert-texts';
@@ -10,6 +5,7 @@ import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
 import { momentText } from '@minomarkt/emails/lib/dutch';
 import { CHANNEL_NAMES } from '@minomarkt/emails/lib/names';
 import { always } from '@minomarkt/emails/lib/useful';
+import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 
 export const shopMessageFailed = defineAlertMail({
     kind: MessageKind.ShopMessageFailed,

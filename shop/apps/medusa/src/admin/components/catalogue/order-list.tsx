@@ -137,7 +137,8 @@ export function OrderList<Item>({
                                         onClick={() =>
                                             onChange(
                                                 items.filter(
-                                                    (_, other) => other !== index,
+                                                    (_, other) =>
+                                                        other !== index,
                                                 ),
                                             )
                                         }

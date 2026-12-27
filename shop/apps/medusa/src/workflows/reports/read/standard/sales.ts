@@ -3,6 +3,7 @@ import type { ReportBlock, ReportValue } from '@minomarkt/shared/shapes/report';
 import { AmountPart } from '@minomarkt/shared/values/order';
 
 import type { StoredRow } from '~/workflows/place/write-amount-rows';
+
 import { daysOf, isIn, type Period } from '../period.ts';
 import { cents, count, day as dayValue, text } from '../view.ts';
 import {
@@ -94,9 +95,7 @@ function addUpSales({ orders, rows }: CountedOrders): SalesAmounts {
         column: NumberColumn,
         counts: (row: CountedRow) => boolean = () => true,
     ): number =>
-        rows
-            .filter(counts)
-            .reduce((total, { row }) => total + row[column], 0);
+        rows.filter(counts).reduce((total, { row }) => total + row[column], 0);
     const isGoods = ({ row }: CountedRow): boolean =>
         row.part === AmountPart.Goods;
     const isGoodsSale = (counted: CountedRow): boolean =>
@@ -130,10 +129,7 @@ function cellsOf(amounts: SalesAmounts): ReportValue[] {
     ];
 }
 
-function rowsPerStep(
-    counted: CountedOrders,
-    period: Period,
-): ReportValue[][] {
+function rowsPerStep(counted: CountedOrders, period: Period): ReportValue[][] {
     const fitting = stepOf(period);
     const step = fitting === Step.Hour ? Step.Day : fitting;
     const nameOf = (dated: DatedStep): string => stepText(step, dated);

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+import addresses from '@minomarkt/tests/e2e/findability/addresses.json';
 import { expect, it } from 'vitest';
 
 import { resolveAddress } from '~/features/addresses/resolve';
@@ -9,8 +10,6 @@ import {
     AddressAnswerKind,
     type AddressBook,
 } from '~/features/addresses/types';
-
-import addresses from '@minomarkt/tests/e2e/findability/addresses.json';
 
 const STANDARD_CATEGORY = '/product-category/uncategorized/';
 const PLAN = resolve(

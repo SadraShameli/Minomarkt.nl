@@ -20,11 +20,7 @@ interface ArticleTextProps {
     readonly searchParams: SearchParams;
 }
 
-export function ArticleText({
-    dishes,
-    page,
-    searchParams,
-}: ArticleTextProps) {
+export function ArticleText({ dishes, page, searchParams }: ArticleTextProps) {
     const { sections, ...marked } = markSections({
         ...page,
         text: page.text && linkDishNames(page.text, dishes),

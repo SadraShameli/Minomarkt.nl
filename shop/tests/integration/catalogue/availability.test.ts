@@ -1,9 +1,4 @@
 import { Modules, ProductStatus } from '@medusajs/framework/utils';
-import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { Role } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-
 import {
     type AvailabilityItem,
     AvailabilityState,
@@ -15,6 +10,11 @@ import {
     setAvailability,
 } from '@minomarkt/medusa/src/workflows/catalogue/set-availability';
 import { readCatalogue } from '@minomarkt/medusa/src/workflows/menu/read-catalogue';
+import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { Role } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import {
     actOf,
@@ -120,9 +120,9 @@ describe('a dish that is off until tomorrow', () => {
         const emit = vi
             .spyOn(shop.scope.resolve(Modules.EVENT_BUS), 'emit')
             .mockRejectedValueOnce(new Error('invented fault'));
-        await expect(
-            returnAvailability(shop.scope, midnight),
-        ).rejects.toThrow('invented fault');
+        await expect(returnAvailability(shop.scope, midnight)).rejects.toThrow(
+            'invented fault',
+        );
         expect((await readItem(id))?.state).toBe(On);
         emit.mockClear();
         await returnAvailability(shop.scope, midnight);

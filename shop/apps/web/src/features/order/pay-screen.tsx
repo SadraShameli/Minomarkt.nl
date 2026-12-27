@@ -28,6 +28,7 @@ import {
 } from './order-buttons';
 import { OrderRow, orderState } from './order-state';
 import { OrderSummary } from './order-summary';
+import { PayForm } from './pay-form';
 import { cardSettingsOf } from './pay/card-settings';
 import { sellerOf } from './pay/seller-details';
 import {
@@ -36,7 +37,6 @@ import {
     wayOf,
     type WaysThatAreOn,
 } from './pay/ways-to-pay';
-import { PayForm } from './pay-form';
 import type { ShopPages } from './shop-pages';
 
 const CLOSED_ROWS: readonly OrderRow[] = [
@@ -176,8 +176,8 @@ export function payScreen({
                     title="Betaalmethode"
                 >
                     <p className="mb-space-20 not-noscript:hidden">
-                        Voor betalen heeft deze pagina JavaScript nodig. Zet
-                        het aan, of bel ons op {phoneInGroups(company.phone)}.
+                        Voor betalen heeft deze pagina JavaScript nodig. Zet het
+                        aan, of bel ons op {phoneInGroups(company.phone)}.
                     </p>
                     <PayForm
                         card={cardSettingsOf(keys)}

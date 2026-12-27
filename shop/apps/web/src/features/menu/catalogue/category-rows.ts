@@ -1,8 +1,4 @@
-import type {
-    Dish,
-    Menu,
-    Photo,
-} from '@minomarkt/shared/shapes/catalogue';
+import type { Dish, Menu, Photo } from '@minomarkt/shared/shapes/catalogue';
 import { CategoryKind } from '@minomarkt/shared/values/catalogue';
 
 import { DrawingName } from '~/components/drawings/names';
@@ -66,21 +62,20 @@ const EVERYTHING_DRAWN = [
     DrawingName.Burger,
 ] as const;
 
-const DRAWINGS_OF_KIND: Readonly<
-    Record<CategoryKind, readonly DrawingName[]>
-> = {
-    [CategoryKind.Pizza]: [DrawingName.DishPizza],
-    [CategoryKind.Calzone]: [DrawingName.Calzone],
-    [CategoryKind.Kumpir]: [DrawingName.Kumpir],
-    [CategoryKind.TurkishPizza]: [DrawingName.TurkishPizza],
-    [CategoryKind.Wraps]: [DrawingName.DishWrap],
-    [CategoryKind.Kapsalon]: [DrawingName.Kapsalon],
-    [CategoryKind.Platters]: [DrawingName.DishPlatter],
-    [CategoryKind.Burgers]: [DrawingName.Burger],
-    [CategoryKind.Salads]: [DrawingName.Salad],
-    [CategoryKind.Drinks]: [DrawingName.Can, DrawingName.Ayran],
-    [CategoryKind.Desserts]: [DrawingName.DishBaklava],
-};
+const DRAWINGS_OF_KIND: Readonly<Record<CategoryKind, readonly DrawingName[]>> =
+    {
+        [CategoryKind.Pizza]: [DrawingName.DishPizza],
+        [CategoryKind.Calzone]: [DrawingName.Calzone],
+        [CategoryKind.Kumpir]: [DrawingName.Kumpir],
+        [CategoryKind.TurkishPizza]: [DrawingName.TurkishPizza],
+        [CategoryKind.Wraps]: [DrawingName.DishWrap],
+        [CategoryKind.Kapsalon]: [DrawingName.Kapsalon],
+        [CategoryKind.Platters]: [DrawingName.DishPlatter],
+        [CategoryKind.Burgers]: [DrawingName.Burger],
+        [CategoryKind.Salads]: [DrawingName.Salad],
+        [CategoryKind.Drinks]: [DrawingName.Can, DrawingName.Ayran],
+        [CategoryKind.Desserts]: [DrawingName.DishBaklava],
+    };
 
 function drawingsOf(
     chosen: readonly string[],
@@ -88,8 +83,8 @@ function drawingsOf(
 ): readonly DrawingName[] {
     const kinds = chosen.map(
         (address) =>
-            categories.find((category) => category.address === address)
-                ?.kind ?? null,
+            categories.find((category) => category.address === address)?.kind ??
+            null,
     );
     const [first = null] = kinds;
     if (kinds.length === 0) {

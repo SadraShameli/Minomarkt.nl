@@ -1,16 +1,11 @@
+import { pages } from '@minomarkt/infra/start-data/data/pages';
+import { settings } from '@minomarkt/infra/start-data/data/settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { Page } from '@playwright/test';
 
-import { pages } from '@minomarkt/infra/start-data/data/pages';
-import { settings } from '@minomarkt/infra/start-data/data/settings';
 import { expect, test } from '../fixtures/shop.ts';
 import { categoryOf } from '../menu/catalogue-steps.ts';
-import {
-    dishOf,
-    dishPage,
-    packageOf,
-    packagePage,
-} from '../menu/shop-data.ts';
+import { dishOf, dishPage, packageOf, packagePage } from '../menu/shop-data.ts';
 import { PUBLIC_PAGES } from '../pages-of-the-site/page-addresses.ts';
 import { ONE_PROJECT, onSite, ownAddressOf } from './look.ts';
 

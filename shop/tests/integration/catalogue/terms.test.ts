@@ -1,17 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import type { Event } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
-import { ShopEvent } from '@minomarkt/shared/events';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { TermKind } from '@minomarkt/shared/values/catalogue';
-import { Role } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
 import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
 import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
@@ -24,6 +14,13 @@ import {
 import { removeTerm } from '@minomarkt/medusa/src/workflows/catalogue/remove-term';
 import { saveTerm } from '@minomarkt/medusa/src/workflows/catalogue/save-term';
 import type { TermInput } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
+import { ShopEvent } from '@minomarkt/shared/events';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { TermKind } from '@minomarkt/shared/values/catalogue';
+import { Role } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 import {
     actOf,
@@ -128,14 +125,10 @@ describe('saving a term', () => {
         const [oldAddress, newAddress] = [randomUUID(), randomUUID()];
         const id = await make(term('Noten', oldAddress));
         expect(
-            await movedAddresses(() =>
-                change(id, term('Nootjes', oldAddress)),
-            ),
+            await movedAddresses(() => change(id, term('Nootjes', oldAddress))),
         ).toEqual([]);
         expect(
-            await movedAddresses(() =>
-                change(id, term('Nootjes', newAddress)),
-            ),
+            await movedAddresses(() => change(id, term('Nootjes', newAddress))),
         ).toEqual([{ id, kind: TermKind.Allergen, newAddress, oldAddress }]);
     });
 

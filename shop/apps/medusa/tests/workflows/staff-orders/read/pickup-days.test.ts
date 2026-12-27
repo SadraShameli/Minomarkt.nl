@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
     type DayFacts,
-    type DayRow,
     dayForStaff,
+    type DayRow,
 } from '~/workflows/staff-orders/read/pickup-days';
 
 const DAY = '2027-01-09';

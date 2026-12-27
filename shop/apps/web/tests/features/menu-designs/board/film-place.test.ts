@@ -131,12 +131,12 @@ describe('the film of the viewer', () => {
 
         expect(limits.maxPositionX * at).toBeCloseTo(start.x);
         expect(limits.maxPositionY * at).toBeCloseTo(start.y);
-        expect(
-            VIEW.width * (1 - at) + limits.minPositionX * at,
-        ).toBeCloseTo(end.x);
-        expect(
-            VIEW.height * (1 - at) + limits.minPositionY * at,
-        ).toBeCloseTo(end.y);
+        expect(VIEW.width * (1 - at) + limits.minPositionX * at).toBeCloseTo(
+            end.x,
+        );
+        expect(VIEW.height * (1 - at) + limits.minPositionY * at).toBeCloseTo(
+            end.y,
+        );
     });
 
     it.each([

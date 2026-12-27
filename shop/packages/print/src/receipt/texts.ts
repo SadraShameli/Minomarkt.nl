@@ -132,9 +132,6 @@ export function wayText(way: WayToPay, method: PayMethod | null): string {
     return method === null ? PAID_ONLINE : METHOD_NAMES[method];
 }
 
-export function paidBackText(
-    way: WayToPay,
-    method: PayMethod | null,
-): string {
+export function paidBackText(way: WayToPay, method: PayMethod | null): string {
     return way === WayToPay.Cash ? PAID_BACK_IN_SHOP : wayText(way, method);
 }

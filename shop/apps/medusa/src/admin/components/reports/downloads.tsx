@@ -11,6 +11,7 @@ import { useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 
 import { LIVE_QUERY } from '~/admin/lib/fresh';
+
 import { askShop } from '../access/ask-shop.ts';
 import {
     addressOf,
@@ -78,9 +79,8 @@ export function useFile() {
             return;
         }
         const [, name = 'cijfers'] =
-            FILE_NAME.exec(
-                response.headers.get('content-disposition') ?? '',
-            ) ?? [];
+            FILE_NAME.exec(response.headers.get('content-disposition') ?? '') ??
+            [];
         saveFile(name, await response.blob());
     }
 
@@ -102,10 +102,9 @@ export function useFile() {
 }
 
 async function readState(id: string): Promise<FileOutcome> {
-    const asked = await askShop(
-        `${STORED_FILE}?id=${encodeURIComponent(id)}`,
-        { isOwnRefresh: true },
-    );
+    const asked = await askShop(`${STORED_FILE}?id=${encodeURIComponent(id)}`, {
+        isOwnRefresh: true,
+    });
     if (asked.isDone) {
         return Stored.parse(asked.answer).state;
     }

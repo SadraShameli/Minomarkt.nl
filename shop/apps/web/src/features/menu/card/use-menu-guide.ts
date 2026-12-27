@@ -74,9 +74,7 @@ function useSeen(
     const [seen, setSeen] = useState<readonly Element[]>([]);
 
     useEffect(() => {
-        const parts = [
-            ...(root.current?.querySelectorAll(`[${mark}]`) ?? []),
-        ];
+        const parts = [...(root.current?.querySelectorAll(`[${mark}]`) ?? [])];
         const inside = new Set<Element>();
         const observer = new IntersectionObserver(
             (entries) => {
@@ -188,10 +186,7 @@ export function useMenuGuide(
             window.clearTimeout(timer);
             arriving.abort();
             const { activeElement } = document;
-            if (
-                activeElement === origin ||
-                activeElement === document.body
-            ) {
+            if (activeElement === origin || activeElement === document.body) {
                 document
                     .getElementById(`${anchor}-title`)
                     ?.focus({ preventScroll: true });

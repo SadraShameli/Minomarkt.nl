@@ -12,6 +12,7 @@ import {
     readMoneyRows,
     readMoneyToCount,
 } from '~/workflows/staff-orders/read/order-money';
+
 import {
     type FigureRecord,
     type ReportOrder,
@@ -69,9 +70,7 @@ export interface CountedOrder extends ReportOrder<FigureRecord> {
     readonly money: MoneyToCount;
 }
 
-export function netOf(
-    rows: readonly Pick<StoredRow, 'net_cents'>[],
-): number {
+export function netOf(rows: readonly Pick<StoredRow, 'net_cents'>[]): number {
     return rows.reduce((total, { net_cents }) => total + net_cents, 0);
 }
 

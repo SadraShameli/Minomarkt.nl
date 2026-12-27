@@ -13,9 +13,7 @@ function wayOf({ method, way }: MoneyBack): string {
     if (way === RefundWay.ByHand) {
         return 'zelf teruggeven';
     }
-    return method === null
-        ? 'via Mollie'
-        : `via ${PAY_METHOD_NAMES[method]}`;
+    return method === null ? 'via Mollie' : `via ${PAY_METHOD_NAMES[method]}`;
 }
 
 export function moneyBackText(payments: readonly MoneyBack[]): string {

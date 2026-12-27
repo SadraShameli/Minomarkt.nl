@@ -1,12 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import {
-    addDays,
-    addMinutes,
-    dayOf,
-    momentOf,
-    timeOf,
-} from '../src/dates.ts';
+import { addDays, addMinutes, dayOf, momentOf, timeOf } from '../src/dates.ts';
 
 const zoneBefore = process.env.TZ;
 

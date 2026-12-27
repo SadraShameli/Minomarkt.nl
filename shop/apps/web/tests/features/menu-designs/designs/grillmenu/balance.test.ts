@@ -1,11 +1,10 @@
+import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
 import { describe, expect, it } from 'vitest';
 
 import {
     balanceColumns,
     type Section,
 } from '~/features/menu-designs/designs/grillmenu/balance';
-
-import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
 
 function section(id: string, dishes: number, description = ''): Section {
     return {

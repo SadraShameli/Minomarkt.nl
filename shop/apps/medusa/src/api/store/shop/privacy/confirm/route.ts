@@ -2,8 +2,8 @@ import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { CodeInput } from '@minomarkt/shared/shapes/answers';
 import type { PrivacyAsked } from '@minomarkt/shared/shapes/privacy';
 
-import { confirmPrivacy } from '~/workflows/account/privacy-request';
 import { readInput } from '~/api/read-input';
+import { confirmPrivacy } from '~/workflows/account/privacy-request';
 
 export async function POST(
     { body, scope }: MedusaRequest<unknown>,

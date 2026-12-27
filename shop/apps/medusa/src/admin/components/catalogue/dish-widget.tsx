@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 import type { DishVersion } from '~/workflows/catalogue/version-shapes';
+
 import { OwnerOnly } from '../access/owner-only.tsx';
 import { dishAddress, useCatalogueSave, useDish } from './catalogue-client.ts';
 import { FormSection } from './form-section.tsx';
@@ -60,9 +61,7 @@ export function detailsOf({ dish }: DishForStaff): DishDetails {
 }
 
 function isFields(value: unknown): value is Fields {
-    return (
-        typeof value === 'object' && value !== null && !Array.isArray(value)
-    );
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 export function changedIn(before: Fields, after: Fields): Fields {
@@ -71,20 +70,14 @@ export function changedIn(before: Fields, after: Fields): Fields {
             const old = before[name];
             if (isFields(old) && isFields(value)) {
                 const changed = changedIn(old, value);
-                return Object.keys(changed).length > 0
-                    ? [[name, changed]]
-                    : [];
+                return Object.keys(changed).length > 0 ? [[name, changed]] : [];
             }
             return value === old ? [] : [[name, value]];
         }),
     );
 }
 
-function LoadedDish({
-    children,
-    product: { id },
-    title,
-}: DishWidgetProps) {
+function LoadedDish({ children, product: { id }, title }: DishWidgetProps) {
     const { t } = useTranslation('catalogue');
     const { data: dish, isError, refetch } = useDish(id);
 

@@ -1,8 +1,14 @@
 import { DarkPanel } from '~/features/menu-designs/kit/boxes';
-import { Facts, ItemList, Legend, SizeHeader } from '~/features/menu-designs/kit/items/index';
+import {
+    Facts,
+    ItemList,
+    Legend,
+    SizeHeader,
+} from '~/features/menu-designs/kit/items/index';
 import { DishPhoto, FillingPhoto } from '~/features/menu-designs/kit/photos';
 import { PIZZA_FACT_GROUPS } from '~/features/menu-designs/menu/fact';
 import { sizeColumns } from '~/features/menu-designs/menu/menu-item';
+
 import { CremeBody, CremeColumn, CremeSheet } from './creme-sheet';
 import type { ScreenProps } from './placement';
 
@@ -34,12 +40,7 @@ export function SpecialPizzaScreen({
                 <SizeHeader columns={columns}>
                     <Legend />
                 </SizeHeader>
-                <ItemList
-                    columns={columns}
-                    fillsColumn
-                    isLarge
-                    items={items}
-                />
+                <ItemList columns={columns} fillsColumn isLarge items={items} />
             </CremeColumn>
             <CremeColumn className="gap-[24px]">
                 {panelItems.length > 0 ? (

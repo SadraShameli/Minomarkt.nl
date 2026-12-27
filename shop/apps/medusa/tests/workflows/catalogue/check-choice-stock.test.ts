@@ -45,10 +45,7 @@ describe('the stock of choices of an order', () => {
             ChoicePhase.Used,
             hold({ givenBack: [{ key: 'refund', pieces: 1 }], used: 1 }),
         ],
-        [
-            ChoicePhase.Free,
-            hold({ givenBack: [{ key: 'refund', pieces: 1 }] }),
-        ],
+        [ChoicePhase.Free, hold({ givenBack: [{ key: 'refund', pieces: 1 }] })],
     ])('is right when it is %s', (phase, right) => {
         expect(plan(phase, { holds: [right] }).wrongIds).toEqual([]);
     });

@@ -1,10 +1,10 @@
 import { randomInt } from 'node:crypto';
 
 import {
-    test as base,
     type Browser,
     expect,
     type Page,
+    test as base,
 } from '@playwright/test';
 
 import { keepInside } from './borders.ts';

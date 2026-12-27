@@ -1,17 +1,3 @@
-import {
-    type RefundTarget,
-    RefundWhat,
-} from '@minomarkt/shared/shapes/refund';
-import { PriceRule } from '@minomarkt/shared/values/catalogue';
-import {
-    DepositMode,
-    OrderState,
-    VatClass,
-} from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
 import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
@@ -22,6 +8,17 @@ import { readLineRows } from '@minomarkt/medusa/src/workflows/place/save-line-am
 import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
 import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
+import { type RefundTarget, RefundWhat } from '@minomarkt/shared/shapes/refund';
+import { PriceRule } from '@minomarkt/shared/values/catalogue';
+import {
+    DepositMode,
+    OrderState,
+    VatClass,
+} from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { askedBy } from '../integration/money/invented-order.ts';
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';

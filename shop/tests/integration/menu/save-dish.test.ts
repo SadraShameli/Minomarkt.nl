@@ -1,15 +1,15 @@
 import { Modules, ProductStatus } from '@medusajs/framework/utils';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import { ActorKind } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
+import type { DishService } from '@minomarkt/medusa/src/modules/dish/service';
 import {
     readSavedDishes,
     saveDishForCustomer,
 } from '@minomarkt/medusa/src/workflows/menu/save-dish-for-customer';
-import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
-import type { DishService } from '@minomarkt/medusa/src/modules/dish/service';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { ActorKind } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 let shop: StartedShop;

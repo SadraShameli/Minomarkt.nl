@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-    breadcrumbNode,
     BreadcrumbKind,
+    breadcrumbNode,
     breadcrumbOf,
     type BreadcrumbPage,
     categoriesAbove,

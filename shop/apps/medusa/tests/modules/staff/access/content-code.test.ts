@@ -72,11 +72,13 @@ beforeEach(() => {
     kept.clear();
     sessions.clear();
     sessions.set(SESSION, { auth_context: OWNER });
-    requireStaff.mockReset().mockImplementation(
-        async (_scope: unknown, { actor_id }: AuthContext) => ({
-            userId: actor_id,
-        }),
-    );
+    requireStaff
+        .mockReset()
+        .mockImplementation(
+            async (_scope: unknown, { actor_id }: AuthContext) => ({
+                userId: actor_id,
+            }),
+        );
 });
 
 afterEach(() => {

@@ -1,8 +1,5 @@
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
-import type {
-    Choice,
-    ChoiceGroup,
-} from '@minomarkt/shared/shapes/choices';
+import type { Choice, ChoiceGroup } from '@minomarkt/shared/shapes/choices';
 import {
     ChoiceKind,
     DishAvailability,
@@ -55,10 +52,7 @@ export function makeDish(id: string, values: Partial<Dish> = {}): Dish {
     };
 }
 
-export function makeChoice(
-    id: string,
-    values: Partial<Choice> = {},
-): Choice {
+export function makeChoice(id: string, values: Partial<Choice> = {}): Choice {
     return {
         id,
         label: id,

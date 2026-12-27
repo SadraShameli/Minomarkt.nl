@@ -19,12 +19,13 @@ import { useController, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
+import { LIVE_QUERY } from '~/admin/lib/fresh';
+import { momentText } from '~/admin/lib/moment-text';
 import {
     ALL_MEASUREMENTS,
     MeasureBody,
 } from '~/workflows/running/measure-input';
-import { LIVE_QUERY } from '~/admin/lib/fresh';
-import { momentText } from '~/admin/lib/moment-text';
+
 import { askShop } from '../access/ask-shop.ts';
 import {
     type ConfirmedAction,
@@ -272,13 +273,17 @@ function MeasurementList({
                 <Table>
                     <Table.Header>
                         <Table.Row>
-                            {['name', 'files', 'size', 'download', 'remove'].map(
-                                (column) => (
-                                    <Table.HeaderCell key={column}>
-                                        {t(`${TEXTS}.columns.${column}`)}
-                                    </Table.HeaderCell>
-                                ),
-                            )}
+                            {[
+                                'name',
+                                'files',
+                                'size',
+                                'download',
+                                'remove',
+                            ].map((column) => (
+                                <Table.HeaderCell key={column}>
+                                    {t(`${TEXTS}.columns.${column}`)}
+                                </Table.HeaderCell>
+                            ))}
                         </Table.Row>
                     </Table.Header>
                     <Table.Body>

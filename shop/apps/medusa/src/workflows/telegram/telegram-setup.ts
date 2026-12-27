@@ -17,11 +17,8 @@ import {
 
 import { actorOf } from '~/modules/staff/access/log';
 import { readBots } from '~/telegram/connection';
-import {
-    type BotReport,
-    setUpBot,
-    SetupWork,
-} from '~/telegram/setup';
+import { type BotReport, setUpBot, SetupWork } from '~/telegram/setup';
+
 import { logAction, type LogActionInput } from '../access/log-action.ts';
 
 export interface TelegramSetupInput {
@@ -61,8 +58,7 @@ function logLineOf(
         channel,
         details: { bot },
         key: `telegram-setup:${randomUUID()}`,
-        person:
-            person === null ? { kind: ActorKind.System } : actorOf(person),
+        person: person === null ? { kind: ActorKind.System } : actorOf(person),
         result: isDone ? ActionResult.Done : ActionResult.Failed,
         subject: null,
     };

@@ -1,9 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    MedusaError,
-    Modules,
-    ProductStatus,
-} from '@medusajs/framework/utils';
+import { MedusaError, Modules, ProductStatus } from '@medusajs/framework/utils';
 import type { AdminUpdateProductType } from '@medusajs/medusa/api/admin/products/validators';
 import { problemText } from '@minomarkt/emails/lib/problem-texts';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
@@ -14,6 +10,7 @@ import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
+
 import {
     asksAboutAllergens,
     requireDetails,

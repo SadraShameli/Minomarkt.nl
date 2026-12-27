@@ -16,9 +16,7 @@ export const PAY_METHOD_NAMES = {
     [PayMethod.ApplePay]: 'Apple Pay',
     [PayMethod.PayPal]: 'PayPal',
     [WayToPay.Cash]: 'Contant bij afhalen',
-} as const satisfies Readonly<
-    Record<PayMethod | typeof WayToPay.Cash, string>
->;
+} as const satisfies Readonly<Record<PayMethod | typeof WayToPay.Cash, string>>;
 
 export const POINTS_BOOKING_NAMES = {
     [PointsKind.Earned]: 'Punten bijschrijven',

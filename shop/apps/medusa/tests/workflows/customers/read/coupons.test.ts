@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { CouponState } from '~/workflows/customers/coupon-state';
-import {
-    couponState,
-} from '~/workflows/customers/read/coupons';
+import { couponState } from '~/workflows/customers/read/coupons';
 
 const NOW = new Date('2027-01-09T12:00:00Z');
 const BEFORE = new Date('2027-01-08T23:00:00Z');

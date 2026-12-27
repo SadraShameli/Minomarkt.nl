@@ -6,6 +6,7 @@ import { sendOutsideCopy } from '~/lib/outside-copy';
 import merchant from '~/outside-copies/merchant';
 import type { GoogleProduct } from '~/workflows/google/build-product';
 import { compareProducts } from '~/workflows/google/compare-products';
+
 import { type CopyRow, scopeWithCopies } from './pretend-copies.ts';
 import { dishesFor } from './pretend-merchant.ts';
 
@@ -222,7 +223,9 @@ describe('the verdict of Google', () => {
         {
             offerId: 'of another shop',
             productStatus: {
-                itemLevelIssues: [{ description: 'x', severity: 'DISAPPROVED' }],
+                itemLevelIssues: [
+                    { description: 'x', severity: 'DISAPPROVED' },
+                ],
             },
         },
     ];
@@ -241,7 +244,10 @@ describe('the verdict of Google', () => {
             verdict,
         });
         expect(calls.readJudged).toHaveBeenCalledOnce();
-        const yesterday = { ...verdict, day: subDays(NOW, 1).toISOString().slice(0, 10) };
+        const yesterday = {
+            ...verdict,
+            day: subDays(NOW, 1).toISOString().slice(0, 10),
+        };
         await compare({ lastVerdict: yesterday });
         expect(calls.readJudged).toHaveBeenCalledTimes(2);
     });

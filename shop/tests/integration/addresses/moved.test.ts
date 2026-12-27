@@ -11,6 +11,9 @@ import {
     updateProductsWorkflow,
     updateProductTagsWorkflow,
 } from '@medusajs/medusa/core-flows';
+import listener from '@minomarkt/medusa/src/subscribers/addresses/moved';
+import { reportEveryMove } from '@minomarkt/medusa/src/workflows/addresses/report-moved';
+import { changeCategoryMetadata } from '@minomarkt/medusa/src/workflows/catalogue/category-metadata';
 import { MovedAddress } from '@minomarkt/shared/shapes/moved-address';
 import {
     afterAll,
@@ -22,9 +25,6 @@ import {
     vi,
 } from 'vitest';
 
-import listener from '@minomarkt/medusa/src/subscribers/addresses/moved';
-import { reportEveryMove } from '@minomarkt/medusa/src/workflows/addresses/report-moved';
-import { changeCategoryMetadata } from '@minomarkt/medusa/src/workflows/catalogue/category-metadata';
 import {
     dishesOf,
     makeCategory,
@@ -45,9 +45,7 @@ const site = createServer((request, response) => {
         if (request.url === '/internal/moved' && status === 204) {
             told.push(MovedAddress.parse(JSON.parse(body)));
         }
-        response.writeHead(
-            request.url === '/internal/moved' ? status : 204,
-        );
+        response.writeHead(request.url === '/internal/moved' ? status : 204);
         response.end();
     });
 });
@@ -262,9 +260,9 @@ describe('the job that looks after it', () => {
         const next = randomUUID();
         await moveSilently(id, next);
         status = 503;
-        await expect(
-            hear('product-category.updated', { id }),
-        ).rejects.toThrow('1 new addresses');
+        await expect(hear('product-category.updated', { id })).rejects.toThrow(
+            '1 new addresses',
+        );
         await expect(reportEveryMove(shop.scope)).rejects.toThrow(
             'did not hear',
         );

@@ -76,7 +76,9 @@ function show(role: Role) {
     render(
         <QueryClientProvider
             client={
-                new QueryClient({ defaultOptions: { queries: { retry: false } } })
+                new QueryClient({
+                    defaultOptions: { queries: { retry: false } },
+                })
             }
         >
             <MemoryRouter>

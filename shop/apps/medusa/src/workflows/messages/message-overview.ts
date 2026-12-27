@@ -12,6 +12,7 @@ import type {
     Period,
     SystemService,
 } from '~/modules/system/service';
+
 import { findMessage, type MessageRow } from './message-row.ts';
 import { subjectOf, subjectText, SubjectType } from './person-message.ts';
 
@@ -117,9 +118,7 @@ function newestOf(runs: readonly LastJobRun[]): JobRunForStaff | null {
     return run;
 }
 
-export async function readJobs(
-    scope: MedusaContainer,
-): Promise<JobForStaff[]> {
+export async function readJobs(scope: MedusaContainer): Promise<JobForStaff[]> {
     const [jobs, runs] = await Promise.all([
         loadJobs(),
         systemOf(scope).lastJobRuns(),

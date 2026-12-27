@@ -1,3 +1,4 @@
+import type { ContentLink } from '@minomarkt/infra/start-data/data/pages';
 import {
     type Field,
     flattenAllFields,
@@ -11,7 +12,6 @@ import { ButtonLook } from '~/content/fields/button';
 import { FieldView, LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
 
-import type { ContentLink } from '@minomarkt/infra/start-data/data/pages';
 import type { Finder } from './finder';
 import { textOf } from './tools';
 
@@ -189,9 +189,7 @@ export async function fill(
     const values: Values = {};
     const left: string[] = [];
     for (const [name, value] of Object.entries(data)) {
-        const field =
-            known.get(name) ??
-            known.get(name.replace(SHOWS, 'show'));
+        const field = known.get(name) ?? known.get(name.replace(SHOWS, 'show'));
         if (field !== undefined && !isEmpty(value)) {
             values[field.name] = await valueFor(field, value, finder, left);
         } else if (field === undefined && !isEmpty(value)) {

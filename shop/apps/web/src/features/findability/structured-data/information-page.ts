@@ -33,8 +33,7 @@ function informationOf(page: InformationPage, facts: ShopFacts) {
         isPartOf: nodeId(NodeName.Website, siteAddress),
         name,
         publisher: referTo(NodeName.Organization, siteAddress),
-        thumbnailUrl:
-            photo === null ? null : fullAddress(photo.address, facts),
+        thumbnailUrl: photo === null ? null : fullAddress(photo.address, facts),
         url,
     };
 }
@@ -43,7 +42,10 @@ export function aboutPageNode(
     page: InformationPage,
     facts: ShopFacts,
 ): AboutPageLeaf {
-    return withoutEmpty({ '@type': 'AboutPage', ...informationOf(page, facts) });
+    return withoutEmpty({
+        '@type': 'AboutPage',
+        ...informationOf(page, facts),
+    });
 }
 
 export function contactPageNode(

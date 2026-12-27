@@ -1,12 +1,9 @@
 import { addDays, dayOf } from '@minomarkt/shared/dates';
-import {
-    AlertKind,
-    MessageKind,
-} from '@minomarkt/shared/values/message-kinds';
+import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { WayToPay } from '@minomarkt/shared/values/order';
+import { FlowTag } from '@minomarkt/tests/flows';
 import type { Page } from '@playwright/test';
 
-import { FlowTag } from '@minomarkt/tests/flows';
 import { dashboard, inDatabase } from '../access/own-staff.ts';
 import { CartPage } from '../cart/cart-page.ts';
 import { CheckoutPage } from '../checkout/checkout-page.ts';
@@ -15,8 +12,8 @@ import { openStore } from '../fixtures/store.ts';
 import {
     changeWholeShop,
     expect,
-    ownName,
     type OwnDish,
+    ownName,
     refusalOf,
     send,
     sitePage,
@@ -137,9 +134,9 @@ test('scenario 10: unchecked allergens are asked first, and told to customers', 
     await owner.save(showing);
     await owner.answer();
     await owner.isSaved(showing);
-    await (await onSite(sitePage(dish))).shows(
-        'De allergenen van dit gerecht zijn nog niet gecontroleerd.',
-    );
+    await (
+        await onSite(sitePage(dish))
+    ).shows('De allergenen van dit gerecht zijn nog niet gecontroleerd.');
 });
 
 test(
@@ -277,9 +274,7 @@ test('scenario 16: a copy is a draft of its own', async ({ make, owner }) => {
     await owner.open('/products');
     await page.getByRole('button', { name: 'Nieuw gerecht' }).click();
     const added = page.getByRole('dialog');
-    await added
-        .getByLabel('Met een kopie van een ander gerecht')
-        .click();
+    await added.getByLabel('Met een kopie van een ander gerecht').click();
     await owner.find(added, 'Welk gerecht?', dish.name);
     await added.getByRole('button', { name: 'Maken' }).click();
     await page.waitForURL(/\/products\/prod_/);

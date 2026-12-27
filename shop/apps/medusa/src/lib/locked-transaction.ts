@@ -1,9 +1,5 @@
 import type { SqlEntityManager } from '@medusajs/framework/mikro-orm/knex';
-import type {
-    Context,
-    DAL,
-    MedusaContainer,
-} from '@medusajs/framework/types';
+import type { Context, DAL, MedusaContainer } from '@medusajs/framework/types';
 
 import { type SmallLock, underSmallLock } from './locks.ts';
 

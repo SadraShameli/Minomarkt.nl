@@ -1,5 +1,3 @@
-import type { Example } from '../example-list';
-
 import { DishPizza } from '~/components/drawings/dish-pizza';
 import { DishWrap } from '~/components/drawings/dish-wrap';
 import { Fries } from '~/components/drawings/fries';
@@ -17,6 +15,8 @@ import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Parts } from '~/components/page/parts';
 import { Words } from '~/components/page/words';
 import { Button } from '~/components/ui/button';
+
+import type { Example } from '../example-list';
 
 const HERE = '#openings';
 
@@ -50,10 +50,7 @@ function StorePage() {
                 trail={trailTo('Winkel')}
             />
             <Panel>
-                <Reveal
-                    className="text-32 font-extrabold"
-                    render={<h3 />}
-                >
+                <Reveal className="text-32 font-extrabold" render={<h3 />}>
                     <Words>Vers van de markt</Words>
                 </Reveal>
                 <Parts parts={['4 min lezen', '9 januari 2027', 'Recept']} />

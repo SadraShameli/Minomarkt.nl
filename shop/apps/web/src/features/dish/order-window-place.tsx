@@ -1,12 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import {
-    Fragment,
-    useEffect,
-    useRef,
-    useSyncExternalStore,
-} from 'react';
+import { Fragment, useEffect, useRef, useSyncExternalStore } from 'react';
 
 import { closeWindow, followWindow, readWindow } from './open-window';
 import { OrderWindow } from './order-window';

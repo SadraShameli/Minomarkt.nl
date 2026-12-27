@@ -1,8 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { momentOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Amounts } from '@minomarkt/shared/shapes/amounts';
@@ -30,6 +27,7 @@ import type { PickupService } from '~/modules/pickup/service';
 import { TimeRule } from '~/modules/pickup/times';
 import { writeLog, writeRefused } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { addCoupon } from '../cart/add-coupon.ts';
 import { addDish } from '../cart/add-dish.ts';
 import { addPackage } from '../cart/add-package.ts';
@@ -283,10 +281,7 @@ async function enterOnce(
         channel: input.channel,
         details: {
             orderId,
-            start: momentOf(
-                input.pickup.day,
-                input.pickup.start,
-            ).toISOString(),
+            start: momentOf(input.pickup.day, input.pickup.start).toISOString(),
             totalCents: input.expectedTotalCents,
             way: input.way,
         },

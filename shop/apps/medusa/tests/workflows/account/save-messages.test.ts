@@ -7,10 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { personKeys } from '~/lib/person-key';
 import { PEOPLE_MODULE } from '~/modules/people/index';
-import {
-    readMessages,
-    saveMessages,
-} from '~/workflows/account/save-messages';
+import { readMessages, saveMessages } from '~/workflows/account/save-messages';
 
 const { setNewsletter } = vi.hoisted(() => ({ setNewsletter: vi.fn() }));
 

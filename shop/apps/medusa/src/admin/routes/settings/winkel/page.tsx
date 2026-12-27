@@ -16,7 +16,9 @@ function addressOfGroup(group: SettingGroup): string | null {
     if (group === SettingGroup.Printing) {
         return PRINTING_PAGE;
     }
-    return GROUP_PAGES[group] === undefined ? null : `/settings/winkel/${group}`;
+    return GROUP_PAGES[group] === undefined
+        ? null
+        : `/settings/winkel/${group}`;
 }
 
 function GroupList() {

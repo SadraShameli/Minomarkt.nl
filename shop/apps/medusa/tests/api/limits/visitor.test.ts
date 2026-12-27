@@ -1,11 +1,7 @@
 import type { MedusaRequest } from '@medusajs/framework/http';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-    hasSiteKey,
-    readVisitor,
-    visitorOf,
-} from '~/api/limits/visitor';
+import { hasSiteKey, readVisitor, visitorOf } from '~/api/limits/visitor';
 
 const SITE_KEY = 'invented-site-key-with-enough-characters';
 

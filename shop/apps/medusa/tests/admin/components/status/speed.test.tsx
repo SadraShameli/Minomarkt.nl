@@ -38,7 +38,9 @@ function show(more: object = {}): void {
     render(
         <QueryClientProvider
             client={
-                new QueryClient({ defaultOptions: { queries: { retry: false } } })
+                new QueryClient({
+                    defaultOptions: { queries: { retry: false } },
+                })
             }
         >
             <Speed />
@@ -142,9 +144,7 @@ describe('what is measured', () => {
         expect(screen.queryByText('status.speed.start')).toBeNull();
         fireEvent.click(screen.getByText('status.speed.stop'));
         await waitFor(() =>
-            expect(sent()).toEqual([
-                ['POST', '/admin/shop/speed/stop', {}],
-            ]),
+            expect(sent()).toEqual([['POST', '/admin/shop/speed/stop', {}]]),
         );
     });
 

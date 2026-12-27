@@ -1,59 +1,61 @@
-import { Button as ButtonPrimitive } from "@base-ui/react/button"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "~/lib/utils"
+import { Button as ButtonPrimitive } from '@base-ui/react/button';
+import { cva, type VariantProps } from 'class-variance-authority';
+
+import { cn } from '~/lib/utils';
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-pill font-bold whitespace-nowrap transition-[background-color,color] select-none disabled:cursor-default disabled:opacity-45 large-text:h-auto large-text:py-1.5 large-text:text-center large-text:leading-[1.15] large-text:whitespace-normal [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[0.95em]",
-  {
-    variants: {
-      variant: {
-        default: "bg-primary-700 text-white hover:bg-primary-800",
-        dark: "bg-primary-950 text-white hover:bg-primary-900",
-        secondary: "bg-primary-200 text-primary-950 hover:bg-primary-300",
-        outline: "bg-white text-primary-950 hover:bg-primary-100",
-        ghost:
-          "hover:bg-primary-100 aria-expanded:bg-primary-950 aria-expanded:text-white",
-        destructive: "text-primary-950",
-        step: "bg-primary-950 text-white hover:bg-primary-700 disabled:bg-primary-100 disabled:text-primary-950 disabled:opacity-100 in-data-[tone=dark]:bg-white in-data-[tone=dark]:text-primary-950 in-data-[tone=dark]:hover:bg-primary-200 in-data-[tone=dark]:disabled:bg-primary-950 in-data-[tone=dark]:disabled:text-white [&_svg]:transition-[translate] [&_svg]:duration-350 [&_svg]:ease-soft motion-safe:hover:enabled:[&_svg]:translate-x-1 motion-safe:first:hover:enabled:[&_svg]:-translate-x-1",
-        link: "justify-start rounded-sm whitespace-normal [&>svg]:transition-[translate] [&>svg]:duration-450 [&>svg]:ease-soft motion-safe:hover:[&>svg]:translate-x-[var(--arrow-shift,0.25em)]",
-      },
-      size: {
-        default:
-          "h-size-60 gap-space-10 px-space-30 text-19 large-text:min-h-size-60",
-        bar: "h-touch gap-1.25 px-space-24 text-17 desktop:h-14 desktop:px-7 large-text:min-h-touch",
-        nav: "h-size-52 gap-2 px-space-20 text-19 large-text:min-h-size-52",
-        sm: "h-size-48 gap-space-10 px-space-24 text-17 large-text:min-h-size-48",
-        xs: "h-touch gap-2 px-4 text-[15px] desktop:h-12 desktop:px-5.5 desktop:text-[17px] large-text:min-h-touch",
-        icon: "size-size-52 [&_svg:not([class*='size-'])]:size-size-22",
-        "icon-sm":
-          "size-touch desktop:size-13 [&_svg:not([class*='size-'])]:size-size-24",
-        "icon-xs": "size-touch [&_svg:not([class*='size-'])]:size-size-22",
-        link: "min-h-touch gap-[0.5em] text-19",
-      },
+    "group/button inline-flex shrink-0 items-center justify-center rounded-pill font-bold whitespace-nowrap transition-[background-color,color] select-none disabled:cursor-default disabled:opacity-45 large-text:h-auto large-text:py-1.5 large-text:text-center large-text:leading-[1.15] large-text:whitespace-normal [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[0.95em]",
+    {
+        variants: {
+            variant: {
+                default: 'bg-primary-700 text-white hover:bg-primary-800',
+                dark: 'bg-primary-950 text-white hover:bg-primary-900',
+                secondary:
+                    'bg-primary-200 text-primary-950 hover:bg-primary-300',
+                outline: 'bg-white text-primary-950 hover:bg-primary-100',
+                ghost: 'hover:bg-primary-100 aria-expanded:bg-primary-950 aria-expanded:text-white',
+                destructive: 'text-primary-950',
+                step: 'bg-primary-950 text-white hover:bg-primary-700 disabled:bg-primary-100 disabled:text-primary-950 disabled:opacity-100 in-data-[tone=dark]:bg-white in-data-[tone=dark]:text-primary-950 in-data-[tone=dark]:hover:bg-primary-200 in-data-[tone=dark]:disabled:bg-primary-950 in-data-[tone=dark]:disabled:text-white [&_svg]:transition-[translate] [&_svg]:duration-350 [&_svg]:ease-soft motion-safe:hover:enabled:[&_svg]:translate-x-1 motion-safe:first:hover:enabled:[&_svg]:-translate-x-1',
+                link: 'justify-start rounded-sm whitespace-normal [&>svg]:transition-[translate] [&>svg]:duration-450 [&>svg]:ease-soft motion-safe:hover:[&>svg]:translate-x-[var(--arrow-shift,0.25em)]',
+            },
+            size: {
+                default:
+                    'h-size-60 gap-space-10 px-space-30 text-19 large-text:min-h-size-60',
+                bar: 'h-touch gap-1.25 px-space-24 text-17 desktop:h-14 desktop:px-7 large-text:min-h-touch',
+                nav: 'h-size-52 gap-2 px-space-20 text-19 large-text:min-h-size-52',
+                sm: 'h-size-48 gap-space-10 px-space-24 text-17 large-text:min-h-size-48',
+                xs: 'h-touch gap-2 px-4 text-[15px] desktop:h-12 desktop:px-5.5 desktop:text-[17px] large-text:min-h-touch',
+                icon: "size-size-52 [&_svg:not([class*='size-'])]:size-size-22",
+                'icon-sm':
+                    "size-touch desktop:size-13 [&_svg:not([class*='size-'])]:size-size-24",
+                'icon-xs':
+                    "size-touch [&_svg:not([class*='size-'])]:size-size-22",
+                link: 'min-h-touch gap-[0.5em] text-19',
+            },
+        },
+        defaultVariants: {
+            variant: 'default',
+            size: 'default',
+        },
     },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  }
-)
+);
 
 function Button({
-  className,
-  variant = "default",
-  size = "default",
-  ...props
-}: Omit<ButtonPrimitive.Props, "nativeButton"> &
-  VariantProps<typeof buttonVariants>) {
-  return (
-    <ButtonPrimitive
-      data-slot="button"
-      data-size={size}
-      data-variant={variant}
-      className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
-    />
-  )
+    className,
+    variant = 'default',
+    size = 'default',
+    ...props
+}: Omit<ButtonPrimitive.Props, 'nativeButton'> &
+    VariantProps<typeof buttonVariants>) {
+    return (
+        <ButtonPrimitive
+            data-slot="button"
+            data-size={size}
+            data-variant={variant}
+            className={cn(buttonVariants({ variant, size, className }))}
+            {...props}
+        />
+    );
 }
 
-export { Button, buttonVariants }
+export { Button, buttonVariants };

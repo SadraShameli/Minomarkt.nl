@@ -16,26 +16,14 @@ import {
     readAskedReport,
     ReportName,
 } from '~/workflows/reports/asked-report';
-import {
-    type FileAnswer,
-    makeReport,
-} from '~/workflows/reports/make-report';
-import {
-    actionToSee,
-    FileQuestion,
-} from '~/workflows/reports/report-query';
-import {
-    contentTypeOf,
-    type MadeFile,
-} from '~/workflows/reports/stored-file';
+import { type FileAnswer, makeReport } from '~/workflows/reports/make-report';
+import { actionToSee, FileQuestion } from '~/workflows/reports/report-query';
+import { contentTypeOf, type MadeFile } from '~/workflows/reports/stored-file';
 import { readBody } from '~/workflows/settings/input';
 
 type Request = AuthenticatedMedusaRequest;
 
-export function sendReportFile(
-    response: MedusaResponse,
-    file: MadeFile,
-): void {
+export function sendReportFile(response: MedusaResponse, file: MadeFile): void {
     response
         .set({
             'cache-control': 'no-store, private',

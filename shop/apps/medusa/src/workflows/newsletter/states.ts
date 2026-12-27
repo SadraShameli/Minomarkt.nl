@@ -12,10 +12,7 @@ export const WAITING_STATES = [
     SignupState.Processing,
 ] as const;
 
-export const OPEN_STATES = [
-    ...WAITING_STATES,
-    SignupState.Confirming,
-] as const;
+export const OPEN_STATES = [...WAITING_STATES, SignupState.Confirming] as const;
 
 export interface SignupProgress {
     readonly attempts: number;
@@ -50,15 +47,10 @@ export function mayBeTried(
     { attempts, list }: SignupProgress,
     presentList: string,
 ): boolean {
-    return (
-        attempts < MOST_ATTEMPTS && (list === null || list === presentList)
-    );
+    return attempts < MOST_ATTEMPTS && (list === null || list === presentList);
 }
 
-export function postponed(
-    progress: SignupProgress,
-    now: Date,
-): SignupProgress {
+export function postponed(progress: SignupProgress, now: Date): SignupProgress {
     return {
         ...progress,
         next_attempt_at: addMinutes(now, POSTPONED_MINUTES),
@@ -80,10 +72,7 @@ export function claimed(
     };
 }
 
-export function unclaimed(
-    claim: SignupProgress,
-    now: Date,
-): SignupProgress {
+export function unclaimed(claim: SignupProgress, now: Date): SignupProgress {
     return postponed({ ...claim, attempts: claim.attempts - 1 }, now);
 }
 

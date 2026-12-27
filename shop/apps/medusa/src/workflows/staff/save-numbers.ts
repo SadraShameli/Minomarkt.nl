@@ -9,10 +9,7 @@ export interface SaveNumbersInput {
 
 export const saveNumbersStep = createStep(
     'save-staff-numbers',
-    async (
-        { staffId, telegramNumbers }: SaveNumbersInput,
-        { container },
-    ) => {
+    async ({ staffId, telegramNumbers }: SaveNumbersInput, { container }) => {
         if (telegramNumbers === null) {
             return new StepResponse({ fields: [] as string[] }, null);
         }

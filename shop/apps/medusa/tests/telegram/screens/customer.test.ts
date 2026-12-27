@@ -13,24 +13,18 @@ import { pointsForm } from '~/telegram/forms/points';
 import { readPage } from '~/telegram/pages';
 import type { Screen } from '~/telegram/screen';
 import { toText } from '~/telegram/screen-text';
-import part, {
-    personScreen,
-} from '~/telegram/screens/customer';
+import part, { personScreen } from '~/telegram/screens/customer';
 import { startCorrectingPoints } from '~/workflows/customers/correct-points';
 import { findPeople } from '~/workflows/customers/read/find-people';
 import { readPerson } from '~/workflows/customers/read/person';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 vi.mock('~/telegram/access', async (importOriginal) => ({
-    ...(await importOriginal<
-        typeof import('~/telegram/access')
-    >()),
+    ...(await importOriginal<typeof import('~/telegram/access')>()),
     openPersonal: vi.fn(),
 }));
 vi.mock('~/telegram/forms/base', async (importOriginal) => ({
-    ...(await importOriginal<
-        typeof import('~/telegram/forms/base')
-    >()),
+    ...(await importOriginal<typeof import('~/telegram/forms/base')>()),
     openForm: vi.fn(async () => null),
 }));
 vi.mock('~/telegram/session-store', () => ({
@@ -39,15 +33,12 @@ vi.mock('~/telegram/session-store', () => ({
     removeOldForm: vi.fn(),
     saveArgument: async () => '~abcdefghijkl',
 }));
-vi.mock(
-    '~/workflows/customers/correct-points',
-    async (importOriginal) => ({
-        ...(await importOriginal<
-            typeof import('~/workflows/customers/correct-points')
-        >()),
-        startCorrectingPoints: vi.fn(),
-    }),
-);
+vi.mock('~/workflows/customers/correct-points', async (importOriginal) => ({
+    ...(await importOriginal<
+        typeof import('~/workflows/customers/correct-points')
+    >()),
+    startCorrectingPoints: vi.fn(),
+}));
 vi.mock('~/workflows/customers/read/find-people', () => ({
     findPeople: vi.fn(),
 }));
@@ -215,9 +206,7 @@ describe('/punten', () => {
 
     it('refuses zero at the question about points', async () => {
         const [points] = pointsForm.fields;
-        expect(await points?.check?.(contextOf(), 0, {})).toContain(
-            'niet nul',
-        );
+        expect(await points?.check?.(contextOf(), 0, {})).toContain('niet nul');
         expect(await points?.check?.(contextOf(), 50, {})).toBeNull();
     });
 

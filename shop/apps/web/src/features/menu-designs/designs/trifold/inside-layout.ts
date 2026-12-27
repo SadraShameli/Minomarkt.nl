@@ -1,9 +1,11 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 
 import type { trifoldSettings } from '~/content/designs/trifold';
-
 import type { DesignValues } from '~/features/menu-designs/design-fields';
-import { type Placement, unplacedCategories } from '~/features/menu-designs/kit/overflow/index';
+import {
+    type Placement,
+    unplacedCategories,
+} from '~/features/menu-designs/kit/overflow/index';
 import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
 import { type MenuItem, sizesOf } from '~/features/menu-designs/menu/menu-item';
 

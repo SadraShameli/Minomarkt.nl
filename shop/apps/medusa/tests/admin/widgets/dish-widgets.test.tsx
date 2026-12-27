@@ -9,6 +9,7 @@ import DishPriceVat from '~/admin/widgets/dish-price-vat';
 import DishStockAvailability from '~/admin/widgets/dish-stock-availability';
 import DishVisibility from '~/admin/widgets/dish-visibility';
 import { PRODUCT_STATUS } from '~/workflows/catalogue/product-status';
+
 import {
     DISH_ID,
     inventDish,
@@ -199,9 +200,7 @@ describe('a preorder', () => {
                 ),
             ).toBe('true'),
         );
-        expect((await field('details.preorder_day')).value).toBe(
-            '2027-02-02',
-        );
+        expect((await field('details.preorder_day')).value).toBe('2027-02-02');
     });
 });
 

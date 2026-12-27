@@ -10,6 +10,7 @@ import {
     askConfirmation,
     useConfirmation,
 } from '~/modules/staff/access/confirm';
+
 import {
     type CouponChange,
     CouponWork,
@@ -105,8 +106,7 @@ export function carryOut(
     const saveUnderOwnLock =
         promotionId === null
             ? save
-            : () =>
-                  underSmallLock(scope, SmallLock.coupon(promotionId), save);
+            : () => underSmallLock(scope, SmallLock.coupon(promotionId), save);
     return 'coupon' in change
         ? underSmallLock(
               scope,

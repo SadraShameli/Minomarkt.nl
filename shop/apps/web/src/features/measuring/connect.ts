@@ -1,9 +1,8 @@
+import { toEuros } from '@minomarkt/money';
 import type {
     BrowserEvent,
     MeasuredItem,
 } from '@minomarkt/shared/shapes/measuring';
-
-import { toEuros } from '@minomarkt/money';
 import { BrowserEventName } from '@minomarkt/shared/shapes/measuring';
 import { FormKind } from '@minomarkt/shared/values/requests';
 

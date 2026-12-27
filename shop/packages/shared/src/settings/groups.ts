@@ -63,9 +63,7 @@ export const SettingKeys = {
     [SettingGroup.Errors]: NoKeys,
     [SettingGroup.Keys]: KeysKeys,
     [SettingGroup.Running]: NoKeys,
-} as const satisfies Readonly<
-    Record<SettingGroup, z.ZodObject | z.ZodRecord>
->;
+} as const satisfies Readonly<Record<SettingGroup, z.ZodObject | z.ZodRecord>>;
 
 export type SettingKey<Group extends SettingGroup> = keyof z.infer<
     (typeof SettingKeys)[Group]

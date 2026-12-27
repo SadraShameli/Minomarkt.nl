@@ -1,13 +1,13 @@
-import { AlertKind } from '@minomarkt/shared/values/message-kinds';
-import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
-import { subYears } from 'date-fns';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { REQUESTS_MODULE } from '@minomarkt/medusa/src/modules/requests/index';
 import type { RequestsService } from '@minomarkt/medusa/src/modules/requests/service';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { cleanUp } from '@minomarkt/medusa/src/workflows/running/clean-up/index';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
+import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
+import { subYears } from 'date-fns';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 const LONG_AGO = new Date(subYears(new Date(), 1).getTime() - 60_000);

@@ -1,17 +1,13 @@
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
-import {
-    OrderState,
-    PayState,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
+import { OrderState, PayState, WayToPay } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
 import {
     BoardFilter,
     BoardGroup,
-    BoardShown,
     boardOfDay,
     boardOfOpen,
+    BoardShown,
     groupOf,
     isInFilter,
     toHandOver,
@@ -100,9 +96,9 @@ describe('boardOfDay', () => {
         [BoardShown.Finished, ['cancelled', 'gone']],
     ])('shows %s orders per time', (shown, ids) => {
         const { times } = boardOfDay(TODAY, orders, shown);
-        expect(times.flatMap((time) => time.orders.map(({ id }) => id))).toEqual(
-            ids,
-        );
+        expect(
+            times.flatMap((time) => time.orders.map(({ id }) => id)),
+        ).toEqual(ids);
     });
 });
 

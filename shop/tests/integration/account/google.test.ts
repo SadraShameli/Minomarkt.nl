@@ -2,26 +2,14 @@ import { randomUUID } from 'node:crypto';
 
 import type { AuthIdentityDTO } from '@medusajs/framework/types';
 import {
-    afterAll,
-    beforeAll,
-    beforeEach,
-    describe,
-    expect,
-    it,
-} from 'vitest';
-
-import {
     connectGoogle,
     disconnectGoogle,
     signInWithGoogle,
 } from '@minomarkt/medusa/src/workflows/account/google';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
-import {
-    accountsOf,
-    newAddress,
-    OLD_PASSWORD,
-    problemOf,
-} from './accounts.ts';
+import { accountsOf, newAddress, OLD_PASSWORD, problemOf } from './accounts.ts';
 
 let shop: StartedShop;
 let accounts: ReturnType<typeof accountsOf>;
@@ -31,11 +19,7 @@ async function answerOfGoogle(
     address = email,
     customerId?: string,
 ): Promise<AuthIdentityDTO> {
-    const { id } = await accounts.addGoogle(
-        address,
-        randomUUID(),
-        customerId,
-    );
+    const { id } = await accounts.addGoogle(address, randomUUID(), customerId);
     return accounts.auth.retrieveAuthIdentity(id, {
         relations: ['provider_identities'],
     });
@@ -115,9 +99,7 @@ describe('signing in with Google', () => {
             expect(await accounts.providersOf(id)).toEqual([
                 `google:${provider?.entity_id}`,
             ]);
-            expect((await accounts.profileOf(id))?.confirmed_email).toBe(
-                email,
-            );
+            expect((await accounts.profileOf(id))?.confirmed_email).toBe(email);
             expect(await accounts.isSignedIn(token)).toBe(true);
             expect(await accounts.isSignedIn(earlier)).toBe(false);
             expect(await signInWith(OLD_PASSWORD)).toBe(401);
@@ -208,9 +190,9 @@ describe('Google at an account', () => {
         const id = await accounts.makeAccount(email);
         const otherId = await accounts.makeAccount(newAddress());
         const identity = await answerOfGoogle(newAddress(), otherId);
-        expect(
-            await problemOf(connectGoogle(shop.scope, identity, id)),
-        ).toBe('google_in_use');
+        expect(await problemOf(connectGoogle(shop.scope, identity, id))).toBe(
+            'google_in_use',
+        );
         expect(await accounts.providersOf(otherId)).toHaveLength(1);
     });
 

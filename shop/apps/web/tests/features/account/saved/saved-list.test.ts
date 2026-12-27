@@ -81,9 +81,7 @@ describe('saved dishes', () => {
     });
 
     it('finds every word without looking at accents or capitals', () => {
-        expect(idsOf(listOf({ zoek: 'JALAPENO pizza' }))).toEqual([
-            'jalapeno',
-        ]);
+        expect(idsOf(listOf({ zoek: 'JALAPENO pizza' }))).toEqual(['jalapeno']);
         expect(listOf({ zoek: 'kapsalon' })).toMatchObject({
             isEmpty: false,
             total: 0,
@@ -111,9 +109,11 @@ describe('saved dishes', () => {
     });
 
     it('ignores an unknown kind and a wrong page', () => {
-        expect(
-            listOf({ pagina: 'twee', soort: 'burgers' }).question,
-        ).toEqual({ kind: '', page: 1, word: '' });
+        expect(listOf({ pagina: 'twee', soort: 'burgers' }).question).toEqual({
+            kind: '',
+            page: 1,
+            word: '',
+        });
     });
 
     it('goes to the last page when a page is too high', () => {

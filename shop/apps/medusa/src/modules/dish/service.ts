@@ -1,4 +1,5 @@
 import { MedusaService } from '@medusajs/framework/utils';
+
 import { CatalogueVersion } from './models/catalogue-version.ts';
 import { DishDetails } from './models/dish-details.ts';
 import { DishTerm } from './models/dish-term.ts';

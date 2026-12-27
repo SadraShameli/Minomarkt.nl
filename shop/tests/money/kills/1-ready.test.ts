@@ -1,10 +1,10 @@
+import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
+import { askedBy } from '@minomarkt/tests/integration/money/invented-order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
-import { askedBy } from '@minomarkt/tests/integration/money/invented-order';
 import type { PretendMollie } from '../mollie.ts';
 import { startPretendMoneyShop } from '../setup.ts';
 import type { MoneyShop } from '../shop.ts';

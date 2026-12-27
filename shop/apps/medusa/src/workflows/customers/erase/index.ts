@@ -3,6 +3,7 @@ import { captureException } from '@sentry/bun';
 
 import { describeError } from '~/lib/describe-error';
 import { mapInGroups } from '~/lib/do-each';
+
 import { account } from './account.ts';
 import { carts, looseAddresses } from './carts.ts';
 import { coupons } from './coupons.ts';
@@ -76,10 +77,8 @@ export async function exportPersonData(
     scope: MedusaContainer,
     person: PersonData,
 ): Promise<ExportedPart[]> {
-    const parts = await mapInGroups(
-        PERSON_SOURCES,
-        SOURCES_AT_ONCE,
-        (source) => source.export(scope, person),
+    const parts = await mapInGroups(PERSON_SOURCES, SOURCES_AT_ONCE, (source) =>
+        source.export(scope, person),
     );
     return parts.flat();
 }

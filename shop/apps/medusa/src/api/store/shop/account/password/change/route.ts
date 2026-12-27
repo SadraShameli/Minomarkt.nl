@@ -7,10 +7,10 @@ import {
     type Session,
 } from '@minomarkt/shared/shapes/sign-in';
 
+import { readInput } from '~/api/read-input';
 import { requireCustomer } from '~/modules/people/access/require-customer';
 import { isLongSession } from '~/workflows/account/customer-token';
 import { changePassword } from '~/workflows/account/passwords';
-import { readInput } from '~/api/read-input';
 
 export async function POST(
     { auth_context, body, scope }: AuthenticatedMedusaRequest<unknown>,

@@ -1,14 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    BrevoResult,
-    ContactStanding,
-} from '~/lib/brevo/answers';
-import {
-    connectBrevo,
-    isNewsletterOn,
-    openBrevo,
-} from '~/lib/brevo/client';
+import { BrevoResult, ContactStanding } from '~/lib/brevo/answers';
+import { connectBrevo, isNewsletterOn, openBrevo } from '~/lib/brevo/client';
 
 const { keepMessage, readKey, readSettings } = vi.hoisted(() => ({
     keepMessage: vi.fn(),
@@ -133,12 +126,20 @@ describe('a call to Brevo', () => {
 
     it.each([
         [{ emailBlacklisted: false, listIds: [7] }, ContactStanding.Subscribed],
-        [{ emailBlacklisted: true, listIds: [7] }, ContactStanding.Unsubscribed],
-        [{ emailBlacklisted: false, listIds: [8] }, ContactStanding.Unsubscribed],
+        [
+            { emailBlacklisted: true, listIds: [7] },
+            ContactStanding.Unsubscribed,
+        ],
+        [
+            { emailBlacklisted: false, listIds: [8] },
+            ContactStanding.Unsubscribed,
+        ],
     ])('reads %j as %s', async (contact, value) => {
         answerWith(200, contact);
         expect(await brevo.readStanding(EMAIL)).toEqual({ ok: true, value });
-        expect(String(send.mock.calls[0]?.[0])).toContain('gast%40example.test');
+        expect(String(send.mock.calls[0]?.[0])).toContain(
+            'gast%40example.test',
+        );
     });
 
     it('knows an unknown address from a fault', async () => {

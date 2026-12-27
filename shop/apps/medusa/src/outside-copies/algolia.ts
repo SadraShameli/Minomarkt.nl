@@ -19,10 +19,7 @@ import {
 } from '../lib/outside-copy.ts';
 import { raiseAlertAlone } from '../workflows/messages/raise-alert.ts';
 import { SearchList } from '../workflows/search/fill-list.ts';
-import {
-    refreshSearch,
-    statusOf,
-} from '../workflows/search/refresh-search.ts';
+import { refreshSearch, statusOf } from '../workflows/search/refresh-search.ts';
 
 const service = OutsideCopyService.Algolia;
 
@@ -36,10 +33,7 @@ const PART = 'zoeklijsten';
 const Subject = z.enum([CHANGED_DOCUMENTS, FULL_REBUILD]);
 
 const NoListInUse = z.object({
-    type: z.enum([
-        MedusaError.Types.NOT_ALLOWED,
-        MedusaError.Types.NOT_FOUND,
-    ]),
+    type: z.enum([MedusaError.Types.NOT_ALLOWED, MedusaError.Types.NOT_FOUND]),
 });
 
 const FAULTS: ReadonlyMap<number, KeyFault> = new Map([

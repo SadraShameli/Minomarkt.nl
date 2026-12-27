@@ -1,12 +1,11 @@
+import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
+import { sampleMenu } from '@minomarkt/web/tests/features/menu-designs/menu/sample-menu';
 import { describe, expect, it } from 'vitest';
 
 import { cremeSettings } from '~/content/designs/creme';
 import { readDesignValues } from '~/features/menu-designs';
 import { creme } from '~/features/menu-designs/designs/creme';
 import { placeCategories } from '~/features/menu-designs/designs/creme/placement';
-
-import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
-import { sampleMenu } from '@minomarkt/web/tests/features/menu-designs/menu/sample-menu';
 
 const MENU = {
     Burgers: [sampleItem('Runderburger')],

@@ -7,9 +7,9 @@ import {
     PointsQuestion,
 } from '@minomarkt/shared/shapes/account';
 
+import { readInput } from '~/api/read-input';
 import { requireCustomer } from '~/modules/people/access/require-customer';
 import { readPoints } from '~/workflows/account/read-points';
-import { readInput } from '~/api/read-input';
 
 export async function GET(
     { auth_context, query, scope }: AuthenticatedMedusaRequest,

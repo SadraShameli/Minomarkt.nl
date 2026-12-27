@@ -1,5 +1,3 @@
-import type { APIRequestContext } from '@playwright/test';
-
 import {
     categories,
     dishes,
@@ -8,6 +6,8 @@ import {
 import { packages } from '@minomarkt/infra/start-data/data/packages';
 import { articles } from '@minomarkt/infra/start-data/data/pages';
 import { terms } from '@minomarkt/infra/start-data/data/terms';
+import type { APIRequestContext } from '@playwright/test';
+
 import { expect, test } from '../fixtures/shop.ts';
 import { PUBLIC_PAGES } from '../pages-of-the-site/page-addresses.ts';
 import { ONE_PROJECT, onSite, openOnce } from './look.ts';

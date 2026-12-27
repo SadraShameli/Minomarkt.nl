@@ -1,9 +1,8 @@
+import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
 import { describe, expect, it } from 'vitest';
 
 import { flowColumns } from '~/features/menu-designs/designs/menucard/flow-columns';
 import type { CardSection } from '~/features/menu-designs/designs/menucard/sections';
-
-import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
 
 const LONG_TEXT = 'tomatensaus, kaas, '.repeat(9);
 
@@ -43,9 +42,9 @@ describe('the two columns of the pizza page', () => {
             [['pizza', 4, false]],
             [['pizza', 6, true]],
         ]);
-        expect(
-            [...left, ...right].flatMap(({ items }) => items),
-        ).toEqual(pizzas.items);
+        expect([...left, ...right].flatMap(({ items }) => items)).toEqual(
+            pizzas.items,
+        );
     });
 
     it('keep sections whole that fill the columns as they are', () => {

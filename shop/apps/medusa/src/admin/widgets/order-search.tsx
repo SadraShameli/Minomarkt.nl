@@ -26,6 +26,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 
 import { LiveKind } from '~/lib/live-change';
+
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import { OldContent } from '../components/old-content.tsx';
 import { SeveralOrders } from '../components/orders/several-orders.tsx';
@@ -92,11 +93,7 @@ function TypedField({ name, onChange, value }: FieldProps) {
     }
 
     return (
-        <form
-            className="flex flex-col gap-y-1"
-            onSubmit={search}
-            role="search"
-        >
+        <form className="flex flex-col gap-y-1" onSubmit={search} role="search">
             <Label htmlFor={id} size="xsmall">
                 {t(`search.${name}`)}
             </Label>
@@ -208,10 +205,7 @@ function Filters({
 
 function useColumns(selection: Selection) {
     const { t } = useTranslation('orders');
-    const show = (
-        id: string,
-        cell: (order: OrderInShort) => ReactNode,
-    ) =>
+    const show = (id: string, cell: (order: OrderInShort) => ReactNode) =>
         column.display({
             cell: ({ row }) => cell(row.original),
             header: t(`search.columns.${id}`),
@@ -243,9 +237,7 @@ function useColumns(selection: Selection) {
         show('note', ({ customerNote, hasStaffNote }) =>
             hasStaffNote || customerNote !== '' ? (
                 <ChatBubbleLeftRight
-                    aria-label={
-                        hasStaffNote ? t('card.note') : customerNote
-                    }
+                    aria-label={hasStaffNote ? t('card.note') : customerNote}
                     role="img"
                 />
             ) : null,
@@ -286,11 +278,7 @@ export default function OrderSearch() {
     const everyMs = orders.some(({ state }) => !FINISHED.includes(state))
         ? LIVE_MS
         : CALM_MS;
-    useLive(
-        [LiveKind.Order, LiveKind.Refund],
-        [ORDER_KEYS.searches],
-        everyMs,
-    );
+    useLive([LiveKind.Order, LiveKind.Refund], [ORDER_KEYS.searches], everyMs);
     const selection = useSelection(orders);
 
     function change(name: Filter | 'page', value: string): void {
@@ -355,11 +343,7 @@ export default function OrderSearch() {
                 </div>
             </div>
             <Filters onChange={change} question={question} />
-            <OldContent
-                className="mx-6 mb-4"
-                everyMs={everyMs}
-                query={query}
-            />
+            <OldContent className="mx-6 mb-4" everyMs={everyMs} query={query} />
             {isError && data === undefined ? (
                 <div
                     className="flex flex-col items-start gap-y-4 px-6 py-4"
@@ -393,10 +377,7 @@ export default function OrderSearch() {
                     />
                 </DataTable>
             )}
-            <SeveralOrders
-                chosen={selection.chosen}
-                onDone={selection.clear}
-            />
+            <SeveralOrders chosen={selection.chosen} onDone={selection.clear} />
         </Container>
     );
 }

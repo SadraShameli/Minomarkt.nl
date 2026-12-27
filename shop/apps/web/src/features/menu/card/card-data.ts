@@ -1,13 +1,6 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import type {
-    Category,
-    Dish,
-    Menu,
-} from '@minomarkt/shared/shapes/catalogue';
-import type {
-    Choice,
-    ChoiceGroup,
-} from '@minomarkt/shared/shapes/choices';
+import type { Category, Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
+import type { Choice, ChoiceGroup } from '@minomarkt/shared/shapes/choices';
 import {
     CategoryKind,
     CategoryPlace,
@@ -269,9 +262,7 @@ function toCategory(
     dishes: readonly DishWithExtras[],
     extraGroups: readonly ChoiceGroup[],
 ): CardCategory {
-    const [summary = '', ...details] = category.text
-        .trim()
-        .split(SENTENCE_END);
+    const [summary = '', ...details] = category.text.trim().split(SENTENCE_END);
     const facts = extraGroups.map((group) => ({
         options: availableChoices(group).map(({ label }) =>
             sharedExtra(group.title, label, dishes),
@@ -290,9 +281,7 @@ function toCategory(
         dishes: dishes.map((dish) => ({
             ...dish,
             extras: dish.extras
-                .filter(
-                    (extra) => !told.some((one) => isSameExtra(one, extra)),
-                )
+                .filter((extra) => !told.some((one) => isSameExtra(one, extra)))
                 .map(withoutGroup),
         })),
         facts: facts
@@ -367,9 +356,7 @@ export function cardCategories(
         });
 }
 
-export function cardPanels(
-    categories: readonly CardCategory[],
-): CardPanel[] {
+export function cardPanels(categories: readonly CardCategory[]): CardPanel[] {
     const panels: CardPanel[] = [];
     let start = 0;
     while (start < categories.length) {
@@ -381,8 +368,7 @@ export function cardPanels(
         const isLast = end >= categories.length;
         panels.push({
             categories: categories.slice(start, end),
-            tone:
-                isLast && tone === PanelTone.Terra ? PanelTone.White : tone,
+            tone: isLast && tone === PanelTone.Terra ? PanelTone.White : tone,
         });
         start = end;
     }

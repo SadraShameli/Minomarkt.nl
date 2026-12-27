@@ -1,8 +1,5 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
-import type {
-    AdminOrder,
-    DetailWidgetProps,
-} from '@medusajs/framework/types';
+import type { AdminOrder, DetailWidgetProps } from '@medusajs/framework/types';
 import { Badge, Copy, Text } from '@medusajs/ui';
 import { SOURCE_NAMES } from '@minomarkt/emails/lib/names';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';

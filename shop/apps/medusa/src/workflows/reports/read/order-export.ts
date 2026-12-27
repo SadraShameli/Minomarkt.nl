@@ -1,9 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import {
-    ORDER_STATE_NAMES,
-    SOURCE_NAMES,
-} from '@minomarkt/emails/lib/names';
+import { ORDER_STATE_NAMES, SOURCE_NAMES } from '@minomarkt/emails/lib/names';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import { dayOf, timeOf } from '@minomarkt/shared/dates';
 import { OrderedPackage } from '@minomarkt/shared/shapes/catalogue';
@@ -21,6 +18,7 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import type { StoredRow } from '~/workflows/place/write-amount-rows';
 import { choicesOf } from '~/workflows/staff-orders/read/order-lines';
+
 import { addMoney, type OrderWithMoney, splitRows } from './money-facts.ts';
 import { readReportOrders, ReportDate } from './order-facts.ts';
 import { OwnPeriod } from './period.ts';
@@ -60,11 +58,7 @@ const COLUMNS_BEFORE_VAT = [
     'Totaal',
 ];
 
-const COLUMNS_AFTER_VAT = [
-    'Btw andere tarieven',
-    'Terugbetaald',
-    'Nog open',
-];
+const COLUMNS_AFTER_VAT = ['Btw andere tarieven', 'Terugbetaald', 'Nog open'];
 
 export const OrderExportQuestion = z.object({
     date: z.enum(ReportDate).default(ReportDate.OrderDay),

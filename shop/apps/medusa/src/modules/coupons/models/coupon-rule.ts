@@ -19,6 +19,4 @@ export const CouponRule = model
         welcome_offer: model.boolean().default(false),
         note: model.text().nullable(),
     })
-    .indexes([
-        { on: ['welcome_offer'], where: 'welcome_offer = true' },
-    ]);
+    .indexes([{ on: ['welcome_offer'], where: 'welcome_offer = true' }]);

@@ -21,7 +21,6 @@ import { Switch } from '~/components/ui/switch';
 import { cn } from '~/lib/utils';
 
 import type { AskedKind, Choice } from './choice';
-
 import { saveChoice, useConsent } from './consent';
 import { type Answers, KindChoice } from './kind-choice';
 import {
@@ -106,9 +105,7 @@ export function ConsentSwitches() {
                     </Button>
                 )}
             </div>
-            <p className="not-noscript:hidden">
-                {SWITCH_TEXTS.withoutScripts}
-            </p>
+            <p className="not-noscript:hidden">{SWITCH_TEXTS.withoutScripts}</p>
         </>
     );
 }

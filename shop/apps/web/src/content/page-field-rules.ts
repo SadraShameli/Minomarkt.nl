@@ -42,7 +42,7 @@ const HOME_SPLIT_NOTES = {
 } as const;
 
 const RULES: Readonly<Record<string, BlockRules>> = {
-    'accordion': {
+    accordion: {
         hidden: {
             [About]: ['button.look', ANCHOR],
             [Catering]: ['button.look', ANCHOR],
@@ -53,7 +53,7 @@ const RULES: Readonly<Record<string, BlockRules>> = {
     'company-details': {
         hidden: { [Contact]: ['text', 'button.look', ANCHOR] },
     },
-    'counter': {
+    counter: {
         hidden: { [Home]: ['items.prefix', 'items.suffix', ANCHOR] },
         notes: {
             [Home]: {
@@ -61,7 +61,7 @@ const RULES: Readonly<Record<string, BlockRules>> = {
             },
         },
     },
-    'form': {
+    form: {
         notes: {
             [Catering]: {
                 text: 'Schrijf drie zinnen. De eerste twee staan als stappen onder het formulier, de derde staat onder de kop. Bij meer of minder zinnen staat alles onder de kop.',
@@ -75,12 +75,7 @@ const RULES: Readonly<Record<string, BlockRules>> = {
     },
     'google-map': {
         hidden: {
-            [Contact]: [
-                'showContact',
-                'showAddress',
-                'showPhone',
-                'showEmail',
-            ],
+            [Contact]: ['showContact', 'showAddress', 'showPhone', 'showEmail'],
         },
     },
     'hero-header-compact': { hidden: { [Order]: [ANCHOR] } },

@@ -53,12 +53,10 @@ function namesPassedOn(response: Response): readonly string[] {
 
 beforeEach(() => {
     answerFor.mockReset().mockResolvedValue(null);
-    readWelcomePage
-        .mockReset()
-        .mockReturnValue({
-            address: '/welkom/',
-            days: { cartDays: 2, cartDaysAccount: 7 },
-        });
+    readWelcomePage.mockReset().mockReturnValue({
+        address: '/welkom/',
+        days: { cartDays: 2, cartDaysAccount: 7 },
+    });
     vi.stubEnv('SHOP_MODE', ShopMode.Test);
 });
 
@@ -229,8 +227,10 @@ describe('a private address', () => {
     });
 });
 
-const NO_COOKIES = "script-src 'self' 'nonce-N' https://js.mollie.com https://*.googletagmanager.com https://*.clarity.ms; frame-src 'self' https://js.mollie.com https://*.googletagmanager.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'";
-const ONLY_MOLLIE = "script-src 'self' 'nonce-N' https://js.mollie.com; frame-src 'self' https://js.mollie.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'";
+const NO_COOKIES =
+    "script-src 'self' 'nonce-N' https://js.mollie.com https://*.googletagmanager.com https://*.clarity.ms; frame-src 'self' https://js.mollie.com https://*.googletagmanager.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'";
+const ONLY_MOLLIE =
+    "script-src 'self' 'nonce-N' https://js.mollie.com; frame-src 'self' https://js.mollie.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'";
 
 async function askPolicy(path: string, cookie = '') {
     const response = await ask(path, {

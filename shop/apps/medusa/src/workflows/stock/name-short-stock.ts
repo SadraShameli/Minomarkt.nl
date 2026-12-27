@@ -7,6 +7,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
+
 import {
     freePiecesAt,
     readFreePieces,

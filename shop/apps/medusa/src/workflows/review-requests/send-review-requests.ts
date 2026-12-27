@@ -24,6 +24,7 @@ import type { OrdersService } from '~/modules/orders/service';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { SubjectType } from '../messages/person-message.ts';
 import {
     MESSAGE_OFF,
@@ -32,11 +33,7 @@ import {
     type QueueMessageInput,
 } from '../messages/queue-message.ts';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
-import {
-    FINAL_STATES,
-    judgeOrder,
-    ReviewSkip,
-} from './judge.ts';
+import { FINAL_STATES, judgeOrder, ReviewSkip } from './judge.ts';
 import { planReviewRequest } from './plan-review-request.ts';
 import { dishesToReview, stopAddresses } from './review-links.ts';
 
@@ -61,14 +58,13 @@ interface PreparedRequest {
     readonly state: ReviewRequestState | null;
 }
 
-const SKIP_OF_STATE: Readonly<
-    Partial<Record<ReviewRequestState, ReviewSkip>>
-> = {
-    [ReviewRequestState.NoAddress]: ReviewSkip.NoAddress,
-    [ReviewRequestState.HandedOverTogether]: ReviewSkip.HandedOverTogether,
-    [ReviewRequestState.NoConsent]: ReviewSkip.NoConsent,
-    [ReviewRequestState.Stopped]: ReviewSkip.Stopped,
-};
+const SKIP_OF_STATE: Readonly<Partial<Record<ReviewRequestState, ReviewSkip>>> =
+    {
+        [ReviewRequestState.NoAddress]: ReviewSkip.NoAddress,
+        [ReviewRequestState.HandedOverTogether]: ReviewSkip.HandedOverTogether,
+        [ReviewRequestState.NoConsent]: ReviewSkip.NoConsent,
+        [ReviewRequestState.Stopped]: ReviewSkip.Stopped,
+    };
 
 function finalStateOf(skip: ReviewSkip): ReviewRequestState | null {
     return Object.hasOwn(FINAL_STATES, skip)
@@ -76,11 +72,7 @@ function finalStateOf(skip: ReviewSkip): ReviewRequestState | null {
         : null;
 }
 
-async function readFacts(
-    scope: MedusaContainer,
-    record: OrderRow,
-    now: Date,
-) {
+async function readFacts(scope: MedusaContainer, record: OrderRow, now: Date) {
     const [order, settings] = await Promise.all([
         readCustomerOrder(scope, record.order_id),
         readSettings(SettingGroup.Reviews),
@@ -211,9 +203,7 @@ const prepareRequest = createStep(
     },
 );
 
-function stateAfter(
-    answer: QueueAnswer | null,
-): ReviewRequestState | null {
+function stateAfter(answer: QueueAnswer | null): ReviewRequestState | null {
     switch (answer) {
         case null:
         case MESSAGE_OFF:
@@ -290,8 +280,7 @@ const settleRequest = createWorkflow(
         const state = saveResult(
             transform({ answer, input, prepared }, (given) => ({
                 ...given.input,
-                state:
-                    given.prepared.state ?? stateAfter(given.answer ?? null),
+                state: given.prepared.state ?? stateAfter(given.answer ?? null),
             })),
         );
         return new WorkflowResponse(state);

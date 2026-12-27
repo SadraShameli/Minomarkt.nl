@@ -1,10 +1,4 @@
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import { addMinutes } from '@minomarkt/shared/dates';
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { JobState, OrderState } from '@minomarkt/shared/values/order';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-
 import { findMissingDocuments } from '@minomarkt/medusa/src/jobs/missing-documents';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
@@ -13,12 +7,18 @@ import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/ser
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
+import { readOrdersWithReceiptMail } from '@minomarkt/medusa/src/workflows/documents/receipt-mail';
 import {
     handleJob,
     JobWork,
 } from '@minomarkt/medusa/src/workflows/printing/handle-print-job';
-import { readOrdersWithReceiptMail } from '@minomarkt/medusa/src/workflows/documents/receipt-mail';
 import { printFirst } from '@minomarkt/medusa/src/workflows/printing/print-receipt';
+import { addMinutes } from '@minomarkt/shared/dates';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { JobState, OrderState } from '@minomarkt/shared/values/order';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
 import { inventDish, type InventedDish } from '../money/invented-order.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import {
@@ -81,11 +81,9 @@ async function runTwice(): Promise<void> {
 }
 
 async function receiptMails(orderId: string) {
-    return shop.scope
-        .resolve<SystemService>(SYSTEM_MODULE)
-        .listMessages({
-            key: { $like: `order:${orderId}:${MessageKind.Receipt}:%` },
-        });
+    return shop.scope.resolve<SystemService>(SYSTEM_MODULE).listMessages({
+        key: { $like: `order:${orderId}:${MessageKind.Receipt}:%` },
+    });
 }
 
 describe('the job for missing documents', () => {

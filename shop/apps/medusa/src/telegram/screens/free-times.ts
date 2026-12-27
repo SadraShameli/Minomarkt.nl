@@ -5,11 +5,7 @@ import {
     writeButton,
 } from '@minomarkt/emails/chat/buttons';
 import type { Section } from '@minomarkt/emails/chat/markup';
-import {
-    ButtonText,
-    shortDayText,
-    Sign,
-} from '@minomarkt/emails/chat/texts';
+import { ButtonText, shortDayText, Sign } from '@minomarkt/emails/chat/texts';
 import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { addDays, dayOf, timeOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -23,6 +19,7 @@ import { throwProblem } from '~/lib/problem';
 import { carryOutMove } from '~/workflows/staff-orders/move-with-question';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import { readFreeTimes } from '~/workflows/staff-orders/read/pickup-days';
+
 import { openPersonal, requireLowestRole } from '../access.ts';
 import { withNotice } from '../answer.ts';
 import {
@@ -154,11 +151,7 @@ async function startMoving(
 ): Promise<Screen | null> {
     const [number = '', seconds] = subject.split('.');
     if (seconds === undefined) {
-        await requireLowestRole(
-            context.shop,
-            Role.Owner,
-            ActionCode.OrderMove,
-        );
+        await requireLowestRole(context.shop, Role.Owner, ActionCode.OrderMove);
         await findRecord(context.shop.scope, number);
         return openForm(context, moveForm, number);
     }
@@ -188,10 +181,7 @@ async function carryOut(
                 { channel: Channel.Telegram, person },
                 content,
             );
-            const { visible_number: number } = await findRecord(
-                scope,
-                orderId,
-            );
+            const { visible_number: number } = await findRecord(scope, orderId);
             return resultScreen(
                 `${Sign.Success} Bestelling #${number} is verzet naar ${pickupText(pickup)}. Geef de nieuwe tijd zelf door aan de klant.`,
                 toScreen(

@@ -12,6 +12,7 @@ import { MessageState } from '@minomarkt/shared/values/message-kinds';
 import { personKeys } from '~/lib/person-key';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
+
 import { forgetOldSendings, forgetSendings } from './notification.ts';
 import { subjectText, SubjectType } from './person-message.ts';
 

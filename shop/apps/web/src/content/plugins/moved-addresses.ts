@@ -194,8 +194,7 @@ function rememberLastAddress(
     collection: MovedCollection,
 ): CollectionBeforeChangeHook {
     return async ({ data, operation, originalDoc, req }) => {
-        const goesLive =
-            !HAS_DRAFTS[collection] || data._status === PUBLISHED;
+        const goesLive = !HAS_DRAFTS[collection] || data._status === PUBLISHED;
         if (operation === 'update' && goesLive) {
             const id = Id.parse(originalDoc?.id);
             req.context[keyOf(collection, id)] = await findLastLiveAddress(
@@ -332,10 +331,7 @@ function withHooks(collection: CollectionConfig): CollectionConfig {
             ...collection,
             hooks: {
                 ...hooks,
-                beforeValidate: [
-                    ...(hooks.beforeValidate ?? []),
-                    refuseCircle,
-                ],
+                beforeValidate: [...(hooks.beforeValidate ?? []), refuseCircle],
             },
         };
     }

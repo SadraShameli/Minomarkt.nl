@@ -22,6 +22,7 @@ import { throwProblem } from '~/lib/problem';
 import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
+
 import { queueMessage } from '../messages/queue-message.ts';
 import {
     moveNewsletter,
@@ -84,16 +85,19 @@ const askChange = createWorkflow(
             target: input.newEmail,
         }).config({ name: 'make-link-to-confirm' });
         queueMessage(
-            transform({ input, undoLink }, ({ input: given, undoLink: made }) => ({
-                key: `account:${MessageKind.EmailChangeNotice}:${made.id}`,
-                kind: MessageKind.EmailChangeNotice,
-                subject: { id: given.customerId, type: ActorKind.Customer },
-                values: {
-                    address: made.address,
-                    expiresAt: made.expiresAt,
-                    newEmail: given.newEmail,
-                },
-            })),
+            transform(
+                { input, undoLink },
+                ({ input: given, undoLink: made }) => ({
+                    key: `account:${MessageKind.EmailChangeNotice}:${made.id}`,
+                    kind: MessageKind.EmailChangeNotice,
+                    subject: { id: given.customerId, type: ActorKind.Customer },
+                    values: {
+                        address: made.address,
+                        expiresAt: made.expiresAt,
+                        newEmail: given.newEmail,
+                    },
+                }),
+            ),
         );
         queueMessage(
             transform(
@@ -166,9 +170,9 @@ const copyRefusals = createStep(
             people.listMessageRefusals({ email_key: from, kind }),
             people.listMessageRefusals({ email_key: to, kind }),
         ]);
-        const missing = new Set(before.map((refusal) => refusal.kind)).difference(
-            new Set(known.map((refusal) => refusal.kind)),
-        );
+        const missing = new Set(
+            before.map((refusal) => refusal.kind),
+        ).difference(new Set(known.map((refusal) => refusal.kind)));
         const added = await people.createMessageRefusals(
             [...missing].map((refused) => ({
                 email_key: to,

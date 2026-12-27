@@ -4,11 +4,7 @@ import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
-import {
-    LogFilters,
-    noteLogRead,
-    readLog,
-} from '~/modules/staff/log-overview';
+import { LogFilters, noteLogRead, readLog } from '~/modules/staff/log-overview';
 
 const { listOrderRecords, writeLog } = vi.hoisted(() => ({
     listOrderRecords: vi.fn(),

@@ -1,15 +1,11 @@
-import {
-    Cents,
-    SignedCents,
-    VatRate,
-} from '@minomarkt/shared/shapes/basics';
+import { Cents, SignedCents, VatRate } from '@minomarkt/shared/shapes/basics';
 import * as z from 'zod';
 
-import { CHOICES, CHOICE_GROUPS, DISHES, PACKAGES } from './dishes.ts';
+import { CHOICE_GROUPS, CHOICES, DISHES, PACKAGES } from './dishes.ts';
 import {
+    choicesOf,
     EXAMPLE_CARTS,
     EXAMPLE_ORDERS,
-    choicesOf,
     inOneOrder,
     newAmounts,
 } from './index.ts';
@@ -29,9 +25,7 @@ type Verdict = (typeof Verdict)[keyof typeof Verdict];
 const Reading = z.object({
     number: z.int().positive(),
     refused: z.boolean(),
-    lines: z.array(
-        z.object({ grossCents: Cents, beforePackageCents: Cents }),
-    ),
+    lines: z.array(z.object({ grossCents: Cents, beforePackageCents: Cents })),
     coupons: z.array(z.object({ code: z.string(), cents: Cents })),
     vat: z.array(z.object({ vatRate: VatRate, vatCents: SignedCents })),
     goodsCents: Cents,

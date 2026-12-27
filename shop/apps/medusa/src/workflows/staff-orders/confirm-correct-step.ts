@@ -20,13 +20,10 @@ import { z } from 'zod';
 import { throwProblem } from '~/lib/problem';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf } from '~/modules/staff/access/log';
+
 import { correctStep, readStepBack } from '../orders/correct-step.ts';
 import { orRefuse } from '../orders/staff-step.ts';
-import {
-    type Asker,
-    Confirmed,
-    readConfirmed,
-} from './confirmation.ts';
+import { type Asker, Confirmed, readConfirmed } from './confirmation.ts';
 import { readOrder } from './read/read-order.ts';
 
 const { reason, seenState } = CorrectStepInput.shape;

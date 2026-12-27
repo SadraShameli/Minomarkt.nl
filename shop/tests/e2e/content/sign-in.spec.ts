@@ -6,8 +6,7 @@ import { expect, test } from './content-test.ts';
 import { ExtraOwner } from './extra-owner.ts';
 
 const CODE_LIVES_MS = 60_000;
-const ONLY_OWNERS =
-    'Alleen de eigenaar kan de inhoud van de site aanpassen.';
+const ONLY_OWNERS = 'Alleen de eigenaar kan de inhoud van de site aanpassen.';
 
 function isCallback(address: string): boolean {
     return new URL(address).pathname === '/staff/callback';
@@ -33,8 +32,7 @@ test('someone without a session goes to the staff address', async ({
     await page.goto('/admin');
     await page.waitForURL(
         (address) =>
-            address.origin ===
-            new URL(readSetting('DASHBOARD_ADDRESS')).origin,
+            address.origin === new URL(readSetting('DASHBOARD_ADDRESS')).origin,
     );
     await expect(page.locator('input[type="password"]')).toBeVisible();
 });
@@ -125,7 +123,9 @@ test.describe('another owner', () => {
         const content = new ContentAdmin(page);
         await content.signIn();
         const whoIsIn = async () =>
-            JSON.stringify(await (await content.ask('GET', '/users/me')).json());
+            JSON.stringify(
+                await (await content.ask('GET', '/users/me')).json(),
+            );
         expect(await whoIsIn()).toContain(first.name);
         await page.request.delete('/auth/session');
         expect(await whoIsIn()).not.toContain(first.name);

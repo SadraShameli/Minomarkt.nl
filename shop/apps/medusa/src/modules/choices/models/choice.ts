@@ -1,4 +1,5 @@
 import { model } from '@medusajs/framework/utils';
+
 import { ChoiceGroup } from './choice-group.ts';
 import { DishChoice } from './dish-choice.ts';
 

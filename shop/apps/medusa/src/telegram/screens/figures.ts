@@ -29,6 +29,7 @@ import {
     PeriodQuestion,
 } from '~/workflows/reports/read/period';
 import { FiguresBlock } from '~/workflows/reports/read/staff-figures';
+
 import { withNotice } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { answerFirst, answerShort, deliverFile } from '../deliver.ts';
@@ -137,15 +138,9 @@ export async function showFigures(
         rows: [
             ...(isOwner ? [tabs(question)] : []),
             [
-                toScreen(
-                    ScreenCode.Morning,
-                    `${Sign.Morning} Ochtendrapport`,
-                ),
+                toScreen(ScreenCode.Morning, `${Sign.Morning} Ochtendrapport`),
                 toScreen(ScreenCode.Evening, `${Sign.Evening} Dagrapport`),
-                toScreen(
-                    ScreenCode.Reviews,
-                    `${Sign.Review} Beoordelingen`,
-                ),
+                toScreen(ScreenCode.Reviews, `${Sign.Review} Beoordelingen`),
             ],
             [
                 ...(isOwner

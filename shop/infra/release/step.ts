@@ -3,9 +3,9 @@ import { once } from 'node:events';
 import { resolve } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 
+import { readMode, ShopMode } from '@minomarkt/shared/mode';
 import { z } from 'zod';
 
-import { readMode, ShopMode } from '@minomarkt/shared/mode';
 import { PUBLISHABLE_KEY_QUESTION } from './publishable-key.ts';
 
 export const StepCommand = {
@@ -265,7 +265,9 @@ async function emptyKeptPages(): Promise<void> {
         signal: AbortSignal.timeout(ANSWER_MILLISECONDS),
     });
     if (!answer.ok) {
-        throw new StepProblem(`The kept pages stay: web answers ${answer.status}`);
+        throw new StepProblem(
+            `The kept pages stay: web answers ${answer.status}`,
+        );
     }
 }
 

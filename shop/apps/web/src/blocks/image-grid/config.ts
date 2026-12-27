@@ -29,8 +29,7 @@ export const imageGrid: Block = {
             fields: [
                 photo({ description: 'De foto zelf.', required: true }),
                 link({
-                    description:
-                        'Waar je heen gaat als je op de link klikt.',
+                    description: 'Waar je heen gaat als je op de link klikt.',
                     required: true,
                 }),
             ],

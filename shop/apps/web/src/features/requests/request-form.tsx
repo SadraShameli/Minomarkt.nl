@@ -73,10 +73,7 @@ export function RequestForm({
                 <HiddenFields form={form} trap={trap} />
                 <FieldGroup>
                     {outcome?.kind === Outcome.Refused && (
-                        <Alert
-                            className="col-span-full"
-                            variant="destructive"
-                        >
+                        <Alert className="col-span-full" variant="destructive">
                             <Icon name={IconName.Alert} />
                             <AlertContent>{outcome.text}</AlertContent>
                         </Alert>
@@ -86,7 +83,9 @@ export function RequestForm({
                             control={control}
                             key={field.name}
                             name={field.name}
-                            render={({ field: { onBlur, onChange, value } }) => (
+                            render={({
+                                field: { onBlur, onChange, value },
+                            }) => (
                                 <RequestField
                                     error={errorOf(field.name)}
                                     field={field}

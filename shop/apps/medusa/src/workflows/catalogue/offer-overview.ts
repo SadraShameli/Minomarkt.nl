@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { throwProblem } from '~/lib/problem';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
+
 import { knownSince, wasPriceCents } from '../menu/dish-price.ts';
 import { readDishVariantId } from './dish-variant.ts';
 import { endOffer } from './end-offer.ts';
@@ -23,11 +24,7 @@ import {
     type StoredOffer,
 } from './offer-rows.ts';
 import { readDishesOfVariants } from './offer-rules.ts';
-import {
-    NoWasPrice,
-    type OfferForOwner,
-    OfferState,
-} from './offer-shapes.ts';
+import { NoWasPrice, type OfferForOwner, OfferState } from './offer-shapes.ts';
 import { NO_PRICES, setOffer } from './set-offer.ts';
 import { asStaff } from './staff-work.ts';
 import {
@@ -128,9 +125,7 @@ async function describeOffers(
     const inLists = await readOffersInLists(scope, [
         ...new Set(offers.map(({ list }) => list.id)),
     ]);
-    const variantIds = [
-        ...new Set(inLists.map(({ variantId }) => variantId)),
-    ];
+    const variantIds = [...new Set(inLists.map(({ variantId }) => variantId))];
     const [dishes, prices, history] = await Promise.all([
         readDishesOfVariants(scope, variantIds),
         readMedusaPrices(scope, variantIds, now),

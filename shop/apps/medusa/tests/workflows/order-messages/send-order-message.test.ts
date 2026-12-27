@@ -1,9 +1,6 @@
 import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    createMedusaContainer,
-    Modules,
-} from '@medusajs/framework/utils';
+import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
@@ -142,7 +139,11 @@ describe('sending a message again', () => {
     it('goes past the switch, with a key per press', async () => {
         const kind = MessageKind.OrderDetails;
         await sendOrderMessage(scope, { ...PRESS, kind });
-        await sendOrderMessage(scope, { ...PRESS, key: 'invented-key-2', kind });
+        await sendOrderMessage(scope, {
+            ...PRESS,
+            key: 'invented-key-2',
+            kind,
+        });
         const keys = calls.queue.mock.calls.map(([{ key }]) => key);
         expect(keys).toEqual([
             'order:order_invented:order_details:again:invented-key-1',

@@ -30,10 +30,8 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PrivacyRequest } from '~/modules/people/models/privacy-request';
 import type { PeopleService } from '~/modules/people/service';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
-import {
-    decryptText,
-    encryptText,
-} from '~/modules/system/settings/cipher';
+import { decryptText, encryptText } from '~/modules/system/settings/cipher';
+
 import { queueMessage } from '../messages/queue-message.ts';
 import {
     DataFile,
@@ -200,25 +198,28 @@ export const exportPerson = createWorkflow(
     'export-person',
     ({ requestId }: WorkflowData<{ readonly requestId: string }>) => {
         const taken = takeRequestStep(requestId);
-        when('copy-is-ours-to-make', { taken }, (given) => given.taken.isTaken)
-            .then(() => {
-                const copy = makeCopyStep(requestId);
-                queueMessage(
-                    transform({ copy, requestId }, (given) => ({
-                        key: `account:${MessageKind.PrivacyCopyReady}:${given.requestId}`,
-                        kind: MessageKind.PrivacyCopyReady,
-                        receiver: given.copy.contact,
-                        subject: {
-                            id: given.requestId,
-                            type: 'privacy_request',
-                        },
-                        values: {
-                            address: given.copy.address,
-                            expiresAt: given.copy.expiresAt,
-                        },
-                    })),
-                );
-            });
+        when(
+            'copy-is-ours-to-make',
+            { taken },
+            (given) => given.taken.isTaken,
+        ).then(() => {
+            const copy = makeCopyStep(requestId);
+            queueMessage(
+                transform({ copy, requestId }, (given) => ({
+                    key: `account:${MessageKind.PrivacyCopyReady}:${given.requestId}`,
+                    kind: MessageKind.PrivacyCopyReady,
+                    receiver: given.copy.contact,
+                    subject: {
+                        id: given.requestId,
+                        type: 'privacy_request',
+                    },
+                    values: {
+                        address: given.copy.address,
+                        expiresAt: given.copy.expiresAt,
+                    },
+                })),
+            );
+        });
         return new WorkflowResponse(taken);
     },
 );

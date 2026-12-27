@@ -12,28 +12,21 @@ import { LinkKind } from '@minomarkt/shared/values/people';
 import { RequestBox, SignupState } from '@minomarkt/shared/values/requests';
 import { captureException } from '@sentry/bun';
 
-import {
-    countAttempt,
-    giveBackAttempt,
-    isReached,
-} from '~/api/limits/count';
+import { countAttempt, giveBackAttempt, isReached } from '~/api/limits/count';
 import { readEnvironment } from '~/environment';
 import {
     type BrevoAnswer,
     BrevoResult,
     ContactStanding,
 } from '~/lib/brevo/answers';
-import {
-    type Brevo,
-    type BrevoContact,
-    openBrevo,
-} from '~/lib/brevo/client';
+import { type Brevo, type BrevoContact, openBrevo } from '~/lib/brevo/client';
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { NewsletterSignup } from '~/modules/people/models/newsletter-signup';
 import type { PeopleService } from '~/modules/people/service';
 import { REQUESTS_MODULE } from '~/modules/requests/index';
 import type { RequestsService } from '~/modules/requests/service';
+
 import { ConsentText, switchAccountsOn } from './account-consent.ts';
 import {
     answered,
@@ -131,10 +124,12 @@ async function readAccount(
         return null;
     }
     const [[customer], [profile]] = await Promise.all([
-        scope.resolve(Modules.CUSTOMER).listCustomers(
-            { email, has_account: true },
-            { select: ['first_name'], take: 1 },
-        ),
+        scope
+            .resolve(Modules.CUSTOMER)
+            .listCustomers(
+                { email, has_account: true },
+                { select: ['first_name'], take: 1 },
+            ),
         peopleOf(scope).listCustomerProfiles(
             { confirmed_email: email },
             { select: ['id'], take: 1 },

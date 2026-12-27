@@ -1,11 +1,14 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { ReactNode } from 'react';
 
-import { cn } from '~/lib/utils';
-
-import { CategoryGroups, Subtitle } from '~/features/menu-designs/kit/items/index';
+import {
+    CategoryGroups,
+    Subtitle,
+} from '~/features/menu-designs/kit/items/index';
 import { DishPhoto } from '~/features/menu-designs/kit/photos';
 import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
+import { cn } from '~/lib/utils';
+
 import { PANEL, TITLE } from './trifold-sheet';
 
 const LISTS = [

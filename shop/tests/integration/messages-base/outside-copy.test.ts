@@ -1,17 +1,17 @@
-import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
-import { subMinutes } from 'date-fns';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import {
     defineOutsideCopy,
-    SendResult,
     sendOutsideCopy,
+    SendResult,
 } from '@minomarkt/medusa/src/lib/outside-copy';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import {
     CopyClaim,
     type SystemService,
 } from '@minomarkt/medusa/src/modules/system/service';
+import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
+import { subMinutes } from 'date-fns';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 const service = OutsideCopyService.Merchant;

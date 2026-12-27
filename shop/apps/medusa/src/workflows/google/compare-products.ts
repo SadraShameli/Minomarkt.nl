@@ -4,10 +4,7 @@ import { Day } from '@minomarkt/shared/shapes/basics';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { z } from 'zod';
 
-import {
-    isWithoutConnection,
-    readGoogleFault,
-} from '~/lib/google/errors';
+import { isWithoutConnection, readGoogleFault } from '~/lib/google/errors';
 import {
     fingerprintOf,
     type OutsideCopyRow,
@@ -17,12 +14,9 @@ import {
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import merchantCopy from '~/outside-copies/merchant';
+
 import { raiseAlertAlone } from '../messages/raise-alert.ts';
-import {
-    type Merchant,
-    openMerchant,
-    readJudged,
-} from './merchant-center.ts';
+import { type Merchant, openMerchant, readJudged } from './merchant-center.ts';
 import {
     type DishesForGoogle,
     type DishForGoogle,
@@ -60,8 +54,7 @@ export type CompareResult =
       }
     | {
           readonly state:
-              | typeof CompareState.NotConnected
-              | typeof CompareState.Off;
+              typeof CompareState.NotConnected | typeof CompareState.Off;
       };
 
 interface CompareOptions {
@@ -87,9 +80,7 @@ function hasSame(dish: DishForGoogle, row: OutsideCopyRow): boolean {
     const isDue =
         row.next_attempt_at !== null && row.next_attempt_at <= new Date();
     const fingerprint = fingerprintOfDish(dish);
-    return (
-        !isDue && fingerprint !== null && row.fingerprint === fingerprint
-    );
+    return !isDue && fingerprint !== null && row.fingerprint === fingerprint;
 }
 
 function findDifferent(
@@ -137,8 +128,7 @@ async function tellFaults(
             error !== null && dishes.get(subject)?.offerId !== null,
     );
     const [first] = failing.toSorted(
-        (one, other) =>
-            Number(one.failing_since) - Number(other.failing_since),
+        (one, other) => Number(one.failing_since) - Number(other.failing_since),
     );
     if (!first) {
         return;

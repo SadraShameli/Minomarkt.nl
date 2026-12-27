@@ -26,7 +26,10 @@ function messagesOf(answer: PreferencesAnswer): PassedMessage[] {
 }
 
 export async function preferencesWithoutScripts(
-    { isNewsletterOn, owner }: {
+    {
+        isNewsletterOn,
+        owner,
+    }: {
         readonly isNewsletterOn: boolean;
         readonly owner: Id;
     },

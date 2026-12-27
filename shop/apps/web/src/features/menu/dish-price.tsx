@@ -117,9 +117,7 @@ export function DishPrice({
             {wasCents !== null && (
                 <>
                     <del className={wasVariants({ look })}>
-                        <span className="sr-only">
-                            Oorspronkelijke prijs:{' '}
-                        </span>
+                        <span className="sr-only">Oorspronkelijke prijs: </span>
                         {amountText(wasCents * pieces)}
                     </del>{' '}
                 </>

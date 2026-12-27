@@ -145,9 +145,7 @@ export function makeSearchClient({
             return askOurselves(question);
         }
         try {
-            return await inTime(
-                askAlgolia(list, question, readVisitorToken()),
-            );
+            return await inTime(askAlgolia(list, question, readVisitorToken()));
         } catch {
             return askOurselves(question);
         }

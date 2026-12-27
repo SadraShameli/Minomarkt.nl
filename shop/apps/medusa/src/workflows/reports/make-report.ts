@@ -23,13 +23,11 @@ import {
 import { captureException } from '@sentry/bun';
 
 import { throwProblem } from '~/lib/problem';
-import {
-    type StaffActor,
-    writeLog,
-} from '~/modules/staff/access/log';
+import { type StaffActor, writeLog } from '~/modules/staff/access/log';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { readSettings } from '~/modules/system/settings/read';
+
 import { logAction, type LogActionInput } from '../access/log-action.ts';
 import { askRender } from '../documents/render-document.ts';
 import {
@@ -77,9 +75,7 @@ interface BackgroundFile extends FileRequest {
     readonly id: string;
 }
 
-export type FileAnswer =
-    | { readonly file: MadeFile }
-    | { readonly id: string };
+export type FileAnswer = { readonly file: MadeFile } | { readonly id: string };
 
 function refuseFile(state: FileRefusal): never {
     return throwProblem(ProblemCode.NotPossibleNow, {
@@ -165,8 +161,7 @@ function logEntry(
         result: ActionResult.Done,
         subject: null,
     };
-    const days =
-        period === null ? {} : { from: period.from, until: period.to };
+    const days = period === null ? {} : { from: period.from, until: period.to };
     return TAX_KINDS.includes(kind)
         ? {
               ...about,

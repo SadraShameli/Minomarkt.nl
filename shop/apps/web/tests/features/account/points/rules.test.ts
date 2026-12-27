@@ -85,9 +85,7 @@ describe.each(MAXIMUMS)(
             'explains the expiry %s of %i days',
             (expiry, expiryDays, text) => {
                 const rules = { ...settings, expiry, expiryDays };
-                expect(conditionsText(rules, null)).toBe(
-                    `${text} ${REVERSAL}`,
-                );
+                expect(conditionsText(rules, null)).toBe(`${text} ${REVERSAL}`);
                 expect(
                     conditionsText({ ...rules, reverseOnCancel: false }, null),
                 ).toBe(text);
@@ -134,8 +132,6 @@ describe('the rest of the rules', () => {
     it('promises nothing at an empty or negative balance', () => {
         const settings = { ...POINTS, minimumPoints: 0 };
         expect(goalText(0, settings)).toBeNull();
-        expect(goalText(-4, POINTS)).toBe(
-            'Nog 54 punten tot €2,50 korting.',
-        );
+        expect(goalText(-4, POINTS)).toBe('Nog 54 punten tot €2,50 korting.');
     });
 });

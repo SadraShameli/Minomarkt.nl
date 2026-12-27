@@ -1,15 +1,4 @@
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
-import { roundToCents } from '@minomarkt/money';
-import type { Actor } from '@minomarkt/shared/shapes/staff';
-import {
-    BookingState,
-    OrderState,
-    RefundState,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
-import { expect } from 'vitest';
-import { z } from 'zod';
-
 import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
 import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/service';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
@@ -20,7 +9,18 @@ import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
 import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
 import { readStockItems } from '@minomarkt/medusa/src/workflows/stock/stock-levels';
+import { roundToCents } from '@minomarkt/money';
+import type { Actor } from '@minomarkt/shared/shapes/staff';
+import {
+    BookingState,
+    OrderState,
+    RefundState,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
 import { askedBy } from '@minomarkt/tests/integration/money/invented-order';
+import { expect } from 'vitest';
+import { z } from 'zod';
+
 import type { MoneyShop, NewCart } from '../shop.ts';
 import { waitFor } from '../together.ts';
 import { readRefunds } from '../watch.ts';
@@ -57,9 +57,7 @@ export interface StockedCart {
 }
 
 const OrderAtMedusa = z.object({
-    items: z.array(
-        z.object({ id: z.string(), quantity: z.coerce.number() }),
-    ),
+    items: z.array(z.object({ id: z.string(), quantity: z.coerce.number() })),
     payment_collections: z
         .array(
             z.object({
@@ -67,9 +65,7 @@ const OrderAtMedusa = z.object({
                     .array(
                         z.object({
                             refunds: z
-                                .array(
-                                    z.object({ amount: z.coerce.string() }),
-                                )
+                                .array(z.object({ amount: z.coerce.string() }))
                                 .nullish(),
                         }),
                     )
@@ -227,22 +223,20 @@ export async function readGivenBack(
 }
 
 async function readAtMedusa({ scope }: MoneyShop, orderId: string) {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph(
-            {
-                entity: 'order',
-                fields: [
-                    'items.id',
-                    'items.quantity',
-                    'payment_collections.payments.refunds.amount',
-                    'status',
-                    'total',
-                ],
-                filters: { id: orderId },
-            },
-            { throwIfKeyNotFound: true },
-        );
+    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+        {
+            entity: 'order',
+            fields: [
+                'items.id',
+                'items.quantity',
+                'payment_collections.payments.refunds.amount',
+                'status',
+                'total',
+            ],
+            filters: { id: orderId },
+        },
+        { throwIfKeyNotFound: true },
+    );
     const order = OrderAtMedusa.parse(data[0]);
     const transactions = await scope
         .resolve(Modules.ORDER)

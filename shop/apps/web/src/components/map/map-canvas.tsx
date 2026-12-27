@@ -78,8 +78,7 @@ export function MapCanvas({
 
     const canShow = apiKey !== '' && coordinates !== null;
     const isDue = isNear && (hasScrolled || !waitsForScroll);
-    const isStarted =
-        canShow && isAllowed && !hasFailed && (isAsked || isDue);
+    const isStarted = canShow && isAllowed && !hasFailed && (isAsked || isDue);
 
     useEffect(() => {
         if (hasFailed && isAsked) {

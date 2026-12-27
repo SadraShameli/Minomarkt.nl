@@ -9,11 +9,7 @@ import { answerInTime } from '~/lib/answer-in-time';
 import { holdPress } from '~/lib/press-guard';
 
 import { accountAddress, AccountSection } from '../frame/sections';
-import {
-    type AddressAnswer,
-    AddressResult,
-    OTHER_CUSTOMER,
-} from './answers';
+import { type AddressAnswer, AddressResult, OTHER_CUSTOMER } from './answers';
 
 interface AddressChange {
     readonly ask: () => Promise<AddressAnswer>;

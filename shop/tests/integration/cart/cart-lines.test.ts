@@ -1,9 +1,16 @@
 import { randomUUID } from 'node:crypto';
 
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
 import {
-    ContainerRegistrationKeys,
-    Modules,
-} from '@medusajs/framework/utils';
+    readMessages,
+    saveMessages,
+} from '@minomarkt/medusa/src/workflows/account/save-messages';
+import { setDetails } from '@minomarkt/medusa/src/workflows/cart/set-details';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
@@ -17,16 +24,6 @@ import {
 import { ActorKind, RefusalKind } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
-import { readProblem } from '@minomarkt/medusa/src/lib/problem';
-import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
-import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
-import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
-import {
-    readMessages,
-    saveMessages,
-} from '@minomarkt/medusa/src/workflows/account/save-messages';
-import { setDetails } from '@minomarkt/medusa/src/workflows/cart/set-details';
 import { accountsOf, newAddress } from '../account/accounts.ts';
 import {
     choicesOf,
@@ -41,9 +38,9 @@ import { guest, inputFor, nextTime, place } from '../money/ordering.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import {
     changePriceRule,
+    type MadePackage,
     makeCoupon,
     makeDish,
-    type MadePackage,
     makePackage,
     unpublish,
     Visitor,
@@ -58,9 +55,7 @@ let sauces: MadeGroup;
 let lunch: MadePackage;
 
 function withSauce(place: number) {
-    return [
-        { choiceIds: [sauces.choiceIds[place]], groupId: sauces.groupId },
-    ];
+    return [{ choiceIds: [sauces.choiceIds[place]], groupId: sauces.groupId }];
 }
 
 function namesOf(cart: {
@@ -125,11 +120,7 @@ describe('a line', () => {
 
     it('keeps its place with other choices, and joins an equal one', async () => {
         const visitor = await Visitor.withCart(shop);
-        const first = await visitor.order(
-            kapsalon.productId,
-            1,
-            withSauce(0),
-        );
+        const first = await visitor.order(kapsalon.productId, 1, withSauce(0));
         const line = first.lines[0];
         await visitor.order(soup.productId);
         await visitor.order(kapsalon.productId, 2, withSauce(1));
@@ -167,11 +158,7 @@ describe('taking off and putting back', () => {
     it('returns to its place with its choices and coupon', async () => {
         const visitor = await Visitor.withCart(shop);
         await visitor.order(toast.productId);
-        const cart = await visitor.order(
-            kapsalon.productId,
-            2,
-            withSauce(0),
-        );
+        const cart = await visitor.order(kapsalon.productId, 2, withSauce(0));
         await visitor.order(soup.productId);
         const { code } = await makeCoupon(shop.scope, owner, {
             conditions: { minimumCents: 3000 },
@@ -556,9 +543,7 @@ describe('whose cart it is', () => {
         const visitor = await Visitor.withCart(shop);
         await visitor.order(toast.productId);
         const before = visitor.cartId;
-        await visitor.signIn(
-            await accountsOf(shop).makeAccount(newAddress()),
-        );
+        await visitor.signIn(await accountsOf(shop).makeAccount(newAddress()));
         const joined = await visitor.join();
         expect(visitor.cartId).toBe(before);
         expect(joined).toMatchObject({ count: 1, points: { signedIn: true } });
@@ -621,8 +606,7 @@ describe('asking for a review', () => {
             .createMessageRefusals({
                 email_key: personKeys({ email }).emailKey ?? null,
                 kind: RefusalKind.Review,
-                phone_key:
-                    personKeys({ phone: '0612345678' }).phoneKey ?? null,
+                phone_key: personKeys({ phone: '0612345678' }).phoneKey ?? null,
                 time: new Date(),
             });
         expect((await visitor.read()).mayAskReview).toBe(false);

@@ -36,16 +36,14 @@ import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { writeRefused } from '~/modules/staff/access/log';
+
 import { logAction } from '../access/log-action.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { readStateOfNow } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { bookRefund, takeBookingsBack } from './book-refund.ts';
 import { continueCancel } from './cancel-order.ts';
-import {
-    type RefundToSave,
-    saveRefundRecords,
-} from './save-refund-records.ts';
+import { type RefundToSave, saveRefundRecords } from './save-refund-records.ts';
 import {
     leftAtMedusa,
     type MedusaRefund,
@@ -264,11 +262,12 @@ async function finishWaitingCancel(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<void> {
-    const [{ state }, { leftToRefundCents, onTheWayCents }] =
-        await Promise.all([
+    const [{ state }, { leftToRefundCents, onTheWayCents }] = await Promise.all(
+        [
             readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
             readOrderMoney(scope, orderId),
-        ]);
+        ],
+    );
     if (
         state === OrderState.CancelRequested &&
         leftToRefundCents === 0 &&

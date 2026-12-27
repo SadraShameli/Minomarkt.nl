@@ -43,13 +43,10 @@ vi.mock('~/workflows/reports/stored-file', () => ({
 vi.mock('~/workflows/reports/read/mollie', () => ({
     compareWithMollie: calls.compareWithMollie,
 }));
-vi.mock(
-    import('~/workflows/reports/asked-report'),
-    async (original) => ({
-        ...(await original()),
-        readAskedReport: calls.readAskedReport,
-    }),
-);
+vi.mock(import('~/workflows/reports/asked-report'), async (original) => ({
+    ...(await original()),
+    readAskedReport: calls.readAskedReport,
+}));
 
 type Handler = typeof FIGURES | typeof FILE;
 
@@ -133,7 +130,13 @@ describe('who may see which report', () => {
             'search-words',
             StaffAction.FiguresPeriod,
         ],
-        ['visitors', OWNER, { kind: 'day' }, undefined, StaffAction.FiguresPeriod],
+        [
+            'visitors',
+            OWNER,
+            { kind: 'day' },
+            undefined,
+            StaffAction.FiguresPeriod,
+        ],
         [
             'a standard report',
             STANDARD,
@@ -143,20 +146,18 @@ describe('who may see which report', () => {
         ],
         ['tax', TAX, PERIOD, undefined, StaffAction.TaxDownload],
         ['Mollie', MOLLIE, PERIOD, undefined, StaffAction.TaxDownload],
-    ])('%s asks for the right action', async (_what, handler, query, name, action) => {
-        await ask(handler, query, name);
-        expect(askedAction()).toBe(action);
-        expect(response.json).toHaveBeenCalledOnce();
-    });
+    ])(
+        '%s asks for the right action',
+        async (_what, handler, query, name, action) => {
+            await ask(handler, query, name);
+            expect(askedAction()).toBe(action);
+            expect(response.json).toHaveBeenCalledOnce();
+        },
+    );
 
     it.each<[string, Handler, object, unknown]>([
         ['today', FILE, {}, StaffAction.FiguresDownload],
-        [
-            'a period',
-            FILE,
-            { choice: '30_days' },
-            StaffAction.FiguresPeriod,
-        ],
+        ['a period', FILE, { choice: '30_days' }, StaffAction.FiguresPeriod],
         [
             'the file with all orders',
             FILE,
@@ -176,16 +177,21 @@ describe('who may see which report', () => {
             { report: 'tax-lines', ...PERIOD },
             StaffAction.TaxDownload,
         ],
-    ])('a file of %s asks for the right action', async (_what, handler, query, action) => {
-        await ask(handler, { type: 'csv', ...query });
-        expect(askedAction()).toBe(action);
-        expect(response.send).toHaveBeenCalledOnce();
-    });
+    ])(
+        'a file of %s asks for the right action',
+        async (_what, handler, query, action) => {
+            await ask(handler, { type: 'csv', ...query });
+            expect(askedAction()).toBe(action);
+            expect(response.send).toHaveBeenCalledOnce();
+        },
+    );
 
     it('reads nothing for a person who may not', async () => {
         calls.requireStaff.mockRejectedValue(new Error('Refused'));
         await expect(ask(FIGURES, { choice: 'total' })).rejects.toThrow();
-        await expect(ask(FILE, { choice: 'total', type: 'pdf' })).rejects.toThrow();
+        await expect(
+            ask(FILE, { choice: 'total', type: 'pdf' }),
+        ).rejects.toThrow();
         expect(calls.readAskedReport).not.toHaveBeenCalled();
         expect(calls.makeReport).not.toHaveBeenCalled();
     });

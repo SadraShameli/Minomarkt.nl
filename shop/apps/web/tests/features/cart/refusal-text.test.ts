@@ -66,7 +66,10 @@ describe('the checkout', () => {
             closedText({
                 lines: [],
                 packages: [
-                    { ...copy, lines: [sampleLine('one', { problems: [OFF] })] },
+                    {
+                        ...copy,
+                        lines: [sampleLine('one', { problems: [OFF] })],
+                    },
                 ],
                 problems: [],
             }),

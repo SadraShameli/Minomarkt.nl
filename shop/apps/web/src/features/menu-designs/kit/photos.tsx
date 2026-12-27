@@ -109,11 +109,7 @@ interface DishPhotoProps extends Omit<FrameProps, 'caption'> {
     readonly item: MenuItem | null;
 }
 
-export function DishPhoto({
-    hasName = false,
-    item,
-    ...frame
-}: DishPhotoProps) {
+export function DishPhoto({ hasName = false, item, ...frame }: DishPhotoProps) {
     return (
         item && (
             <PhotoFrame

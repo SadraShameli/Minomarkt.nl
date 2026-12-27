@@ -7,6 +7,7 @@ import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type { CouponsService } from '~/modules/coupons/service';
 import { encryptText } from '~/modules/system/settings/cipher';
 import { readAllowedEmails } from '~/workflows/cart/check-coupon';
+
 import { keysOf } from './people.ts';
 import {
     done,
@@ -30,15 +31,11 @@ async function findRules(scope: MedusaContainer, { emails }: PersonData) {
         ({ allowed_emails: allowed, note }) =>
             readAllowedEmails(allowed).some((entry) =>
                 emails.includes(entry),
-            ) ||
-            emails.some((email) => note?.toLowerCase().includes(email)),
+            ) || emails.some((email) => note?.toLowerCase().includes(email)),
     );
 }
 
-function withoutAddresses(
-    text: string,
-    emails: readonly string[],
-): string {
+function withoutAddresses(text: string, emails: readonly string[]): string {
     return emails.reduce((left, email) => {
         const parts: string[] = [];
         let rest = left;

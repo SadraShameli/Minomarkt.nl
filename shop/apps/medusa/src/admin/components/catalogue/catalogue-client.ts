@@ -6,24 +6,21 @@ import {
 } from '@minomarkt/shared/problems';
 import { ChoiceKind, TermKind } from '@minomarkt/shared/values/catalogue';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import {
-    type QueryKey,
-    useQuery,
-    useQueryClient,
-} from '@tanstack/react-query';
+import { type QueryKey, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { PRODUCT_STATUS } from '~/workflows/catalogue/product-status';
+import type { CatalogueVersionForOwner } from '~/workflows/catalogue/read-version';
 import type {
     DishForStaff,
     ListedDish,
 } from '~/workflows/catalogue/read/read-dishes';
 import type { ListedTerm } from '~/workflows/catalogue/read/read-terms';
-import type { CatalogueVersionForOwner } from '~/workflows/catalogue/read-version';
 import type { RestoredVersion } from '~/workflows/catalogue/restore-version';
 import { DishVersion } from '~/workflows/catalogue/version-shapes';
+
 import { askShop } from '../access/ask-shop.ts';
 import {
     type ConfirmedAction,
@@ -127,18 +124,17 @@ const Terms: z.ZodType<{ terms: ListedTerm[] }> = z.object({
     ),
 });
 
-const Versions: z.ZodType<{ versions: CatalogueVersionForOwner[] }> =
-    z.object({
-        versions: z.array(
-            z.object({
-                fields: z.array(z.string()),
-                id: z.string(),
-                number: count,
-                person: Named.nullable(),
-                time: z.string(),
-            }),
-        ),
-    });
+const Versions: z.ZodType<{ versions: CatalogueVersionForOwner[] }> = z.object({
+    versions: z.array(
+        z.object({
+            fields: z.array(z.string()),
+            id: z.string(),
+            number: count,
+            person: Named.nullable(),
+            time: z.string(),
+        }),
+    ),
+});
 
 export const Restored: z.ZodType<
     Omit<RestoredVersion, 'gone'> & {
@@ -300,9 +296,7 @@ export function useCatalogueSave() {
             case ProblemCode.StillUsed:
                 return problem.values.by.map(({ name }) => name).join(', ');
             case ProblemCode.ConditionCircle:
-                return problem.values.groups
-                    .map(({ name }) => name)
-                    .join(', ');
+                return problem.values.groups.map(({ name }) => name).join(', ');
             case ProblemCode.DetailsMissing:
                 return [
                     ...new Set(

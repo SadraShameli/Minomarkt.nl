@@ -3,30 +3,17 @@
     "compilerOptions": {
         "incremental": true,
         "paths": {
-            "@minomarkt/infra/*": [
-                "../../infra/*"
-            ],
-            "@minomarkt/tests/*": [
-                "../../tests/*"
-            ],
-            "@minomarkt/web/*": [
-                "./*"
-            ],
-            "~/*": [
-                "./src/*"
-            ]
+            "@minomarkt/infra/*": ["../../infra/*"],
+            "@minomarkt/tests/*": ["../../tests/*"],
+            "@minomarkt/web/*": ["./*"],
+            "~/*": ["./src/*"]
         },
         "plugins": [
             {
                 "name": "next"
             }
         ],
-        "types": [
-            "bun",
-            "google.maps",
-            "react",
-            "react-dom"
-        ]
+        "types": ["bun", "google.maps", "react", "react-dom"]
     },
     "include": [
         "next-env.d.ts",
@@ -38,7 +25,5 @@
         ".next/types/**/*.ts",
         ".next/dev/types/**/*.ts"
     ],
-    "exclude": [
-        "node_modules"
-    ]
+    "exclude": ["node_modules"]
 }

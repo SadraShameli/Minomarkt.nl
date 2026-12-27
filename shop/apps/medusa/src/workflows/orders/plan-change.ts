@@ -37,7 +37,9 @@ import {
 } from '@minomarkt/shared/values/order';
 
 import { throwProblem } from '~/lib/problem';
+
 import { discountOf } from '../cart/check-coupon.ts';
+import type { OrderLimits } from '../cart/check-limits.ts';
 import {
     type AcceptedLine,
     answersFrom,
@@ -45,7 +47,6 @@ import {
     type SaleNow,
     type WantedLine,
 } from '../cart/check-line.ts';
-import type { OrderLimits } from '../cart/check-limits.ts';
 import { linesOfCopy, type PackageForSale } from '../cart/package-lines.ts';
 import type { CartRow } from '../cart/read-cart.ts';
 import { totalPerCode } from '../refunds/coded-lines.ts';
@@ -213,9 +214,10 @@ function wantedLines(
         },
     );
     const added = [
-        ...change.newDishes.map(
-            (dish): WantedLine => ({ ...dish, package: null }),
-        ),
+        ...change.newDishes.map((dish): WantedLine => ({
+            ...dish,
+            package: null,
+        })),
         ...change.newPackages.flatMap(({ items, packageId, pieces }, index) => {
             const forSale = packages.get(packageId);
             return forSale === undefined
@@ -331,8 +333,11 @@ function planLines(
         order.depositMode === DepositMode.Included ? depositCents : 0;
     const kept = wishes.flatMap(({ answers, line, pieces }): PlannedLine[] => {
         const left = answers === null ? pieces : line.refundedPieces;
-        const { orderedChoices: _choices, refundedPieces: _pieces, ...same } =
-            line;
+        const {
+            orderedChoices: _choices,
+            refundedPieces: _pieces,
+            ...same
+        } = line;
         return left === 0
             ? []
             : [
@@ -460,8 +465,7 @@ function newOrderOf(
     const lostSavings = new Set(
         order.packages
             .filter(
-                ({ savingCents }) =>
-                    savingCents === 0 && netDishesCents > 0,
+                ({ savingCents }) => savingCents === 0 && netDishesCents > 0,
             )
             .map(({ key }) => key),
     );

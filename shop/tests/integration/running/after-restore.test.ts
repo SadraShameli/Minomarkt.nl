@@ -3,11 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { Modules } from '@medusajs/framework/utils';
-import { PaymentState, PayMethod } from '@minomarkt/shared/values/order';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { subHours, subMinutes } from 'date-fns';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
+import { startMollie } from '@minomarkt/infra/local/mollie/server';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { withRedis } from '@minomarkt/medusa/src/lib/redis';
 import {
     createPayment,
@@ -24,8 +21,11 @@ import {
     NUMBERS_SKIPPED,
 } from '@minomarkt/medusa/src/workflows/running/after-restore';
 import { RESTART_WANTED } from '@minomarkt/medusa/src/workflows/system/restart';
-import { startMollie } from '@minomarkt/infra/local/mollie/server';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { PaymentState, PayMethod } from '@minomarkt/shared/values/order';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { subHours, subMinutes } from 'date-fns';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { type StartedShop, startShop } from '../start.ts';
 
 const INVENTED_KEY = `test_${'a'.repeat(30)}`;

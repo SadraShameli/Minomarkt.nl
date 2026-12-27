@@ -71,12 +71,16 @@ function isShown(
         ?.condition as Condition | undefined;
     const blockData = page === null ? {} : { editedPage: page };
     return (
-        condition?.({ blocks: [blockData] }, {}, {
-            blockData,
-            operation: 'update',
-            path: [],
-            user: null,
-        }) ?? true
+        condition?.(
+            { blocks: [blockData] },
+            {},
+            {
+                blockData,
+                operation: 'update',
+                path: [],
+                user: null,
+            },
+        ) ?? true
     );
 }
 

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 
 import type { PointsLine } from '~/admin/lib/customers/api';
 import { momentText } from '~/admin/lib/moment-text';
+
 import { signedPoints } from './texts.ts';
 
 export function PointsTable({

@@ -1,6 +1,6 @@
 import { TermKind } from '@minomarkt/shared/values/catalogue';
-
 import { FlowTag } from '@minomarkt/tests/flows';
+
 import { dashboard } from '../access/own-staff.ts';
 import {
     type CataloguePage,
@@ -68,11 +68,7 @@ test(
             owner.says('De eerdere versie is teruggezet.'),
         ).toBeVisible();
 
-        const {
-            choices,
-            dish: restored,
-            stock,
-        } = await make.readDish(dish.id);
+        const { choices, dish: restored, stock } = await make.readDish(dish.id);
         expect(choices.groups).toEqual([]);
         expect(restored).toMatchObject({ price_cents: 1111 });
         expect(stock.number).toBe(STOCK_NOW);
@@ -97,9 +93,7 @@ test('a part that no longer exists is left out and named', async ({
         .nth(1)
         .getByRole('button', { name: 'Terugzetten' })
         .click();
-    await expect(
-        owner.says('De eerdere versie is teruggezet.'),
-    ).toBeVisible();
+    await expect(owner.says('De eerdere versie is teruggezet.')).toBeVisible();
     await expect(
         owner.page
             .getByRole('alert')

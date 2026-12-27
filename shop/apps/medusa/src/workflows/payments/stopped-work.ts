@@ -7,14 +7,8 @@ import { stoppedCancel } from '../refunds/stopped-cancel.ts';
 import type { SyncWork } from './sync-refunds.ts';
 
 export interface StoppedWork {
-    readonly find: (
-        scope: MedusaContainer,
-        settled: Date,
-    ) => Promise<string[]>;
-    readonly finish: (
-        scope: MedusaContainer,
-        orderId: string,
-    ) => Promise<void>;
+    readonly find: (scope: MedusaContainer, settled: Date) => Promise<string[]>;
+    readonly finish: (scope: MedusaContainer, orderId: string) => Promise<void>;
 }
 
 const STOPPED_WORK: readonly StoppedWork[] = [

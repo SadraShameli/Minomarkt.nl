@@ -1,4 +1,5 @@
 import { model } from '@medusajs/framework/utils';
+
 import { Choice } from './choice.ts';
 
 export const DishChoice = model

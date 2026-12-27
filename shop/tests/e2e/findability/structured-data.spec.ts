@@ -1,16 +1,11 @@
+import { questions } from '@minomarkt/infra/start-data/data/pages';
 import type { APIRequestContext } from '@playwright/test';
 import { z } from 'zod';
 
-import { questions } from '@minomarkt/infra/start-data/data/pages';
 import { expect, test } from '../fixtures/shop.ts';
 import { categoryOf } from '../menu/catalogue-steps.ts';
 import { dishOf, dishPage, packagePage } from '../menu/shop-data.ts';
-import {
-    ONE_PROJECT,
-    onSite,
-    type RecordOfPage,
-    recordsIn,
-} from './look.ts';
+import { ONE_PROJECT, onSite, type RecordOfPage, recordsIn } from './look.ts';
 
 const text = z.string().trim().min(1);
 const url = z.url();
@@ -144,10 +139,7 @@ const PAGES: readonly (readonly [string, readonly string[]])[] = [
     ['/catering/', [...PLACED, 'Service', 'FAQPage']],
     ['/over-ons/', [...PLACED, 'AboutPage']],
     ['/contact/', [...PLACED, 'ContactPage']],
-    [
-        '/kennisbank/hoeveel-eten-voor-een-groep/',
-        ['Article', 'BreadcrumbList'],
-    ],
+    ['/kennisbank/hoeveel-eten-voor-een-groep/', ['Article', 'BreadcrumbList']],
     ['/vragen/', [...PLACED, 'FAQPage']],
     ['/privacybeleid/', PLACED],
     ['/cookiebeleid/', PLACED],

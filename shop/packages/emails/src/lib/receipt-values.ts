@@ -1,6 +1,5 @@
-import type * as z from 'zod';
-
 import { Receipt } from '@minomarkt/shared/shapes/receipt';
+import type * as z from 'zod';
 
 import { LinkAddress } from './addresses.ts';
 import { OrderValues } from './values.ts';

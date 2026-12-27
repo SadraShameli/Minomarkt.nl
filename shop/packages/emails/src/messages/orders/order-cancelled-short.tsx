@@ -1,13 +1,12 @@
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { CustomerOrderMail } from '@minomarkt/emails/layout/order-mail';
+import { whileOrderIs } from '@minomarkt/emails/lib/useful';
+import { OrderValues } from '@minomarkt/emails/lib/values';
 import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
-
-import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
-import { CustomerOrderMail } from '@minomarkt/emails/layout/order-mail';
-import { whileOrderIs } from '@minomarkt/emails/lib/useful';
-import { OrderValues } from '@minomarkt/emails/lib/values';
 
 export const orderCancelledShort = defineMessage({
     kind: MessageKind.OrderCancelledShort,

@@ -7,9 +7,7 @@ const MOST_ORDERS = 50;
 
 export function useSelection(listed: readonly OrderInShort[]) {
     const [ids, setIds] = useState<ReadonlySet<string>>(new Set());
-    const chosen = listed
-        .filter(({ id }) => ids.has(id))
-        .slice(0, MOST_ORDERS);
+    const chosen = listed.filter(({ id }) => ids.has(id)).slice(0, MOST_ORDERS);
     return {
         chosen,
         choose: (wanted: readonly string[]) => setIds(new Set(wanted)),

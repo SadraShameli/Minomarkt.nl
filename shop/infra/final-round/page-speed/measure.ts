@@ -158,8 +158,7 @@ async function visit(
         await wait(SETTLED_MS);
         const sent = bytes;
         const { firstByteMs, largestPaintMs } = await page.evaluate(() => {
-            const [navigation] =
-                performance.getEntriesByType('navigation');
+            const [navigation] = performance.getEntriesByType('navigation');
             return {
                 firstByteMs:
                     navigation instanceof PerformanceNavigationTiming

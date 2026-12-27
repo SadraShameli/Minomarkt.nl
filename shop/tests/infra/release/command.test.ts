@@ -18,9 +18,7 @@ const line =
         .split('\n')
         .find((text) => text.trim().startsWith(`${START}build &&`))
         ?.trim() ?? '';
-const parts = line
-    .split(' && docker ')
-    .map((part) => part.slice(START.length));
+const parts = line.split(' && docker ').map((part) => part.slice(START.length));
 
 function placeOf(part: string): number {
     const place = parts.indexOf(part);
@@ -77,8 +75,6 @@ it.each(TWO_COPIES)('stops the old %s only after a healthy new one', (name) => {
 it('never runs two workers, and proves the version before it stops one', () => {
     expect(line).not.toContain('worker=');
     expect(placeOf('up -d --no-deps --wait worker')).toBeGreaterThan(
-        placeOf(
-            'up -d --no-deps --wait --no-recreate --scale medusa=2 medusa',
-        ),
+        placeOf('up -d --no-deps --wait --no-recreate --scale medusa=2 medusa'),
     );
 });

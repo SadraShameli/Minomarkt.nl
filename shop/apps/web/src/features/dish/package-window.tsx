@@ -76,12 +76,7 @@ interface StepPartProps {
 
 const STEP_TITLE = 'h3[tabindex]';
 
-function StepPart({
-    avoidedIds,
-    isBackward,
-    onChange,
-    step,
-}: StepPartProps) {
+function StepPart({ avoidedIds, isBackward, onChange, step }: StepPartProps) {
     const { dish, item, state } = step;
     const letters: MotionStyle = {
         '--longest-word': String(
@@ -335,10 +330,7 @@ export function PackageWindow({
                             submitText={submitText}
                         />
                     ) : (
-                        <ClosedFoot
-                            reason={reason}
-                            totalCents={packageCents}
-                        />
+                        <ClosedFoot reason={reason} totalCents={packageCents} />
                     )
                 }
                 side={

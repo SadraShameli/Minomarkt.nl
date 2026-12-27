@@ -1,7 +1,7 @@
-import type { Page } from '@playwright/test';
-
 import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { FlowTag } from '@minomarkt/tests/flows';
+import type { Page } from '@playwright/test';
+
 import { inDatabase } from '../access/own-staff.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
@@ -74,8 +74,7 @@ test(
     'a guest orders with only a first name and a phone number',
     {
         annotation: {
-            description:
-                '1.4: start-contact.test.ts and details-part.test.tsx',
+            description: '1.4: start-contact.test.ts and details-part.test.tsx',
             type: 'scenario in a unit test',
         },
         tag: FlowTag.PayInTheShop,
@@ -215,10 +214,7 @@ test('an answer that got lost is asked again and gives one order', async ({
     expect(await ordersOf(phone)).toBe(1);
 });
 
-test('going back to the checkout shows the order', async ({
-    mollie,
-    page,
-}) => {
+test('going back to the checkout shows the order', async ({ mollie, page }) => {
     const checkout = new CheckoutPage(page);
     await checkout.start(DISH);
     await checkout.fill(Way.Ideal);
@@ -285,7 +281,10 @@ test('the chosen way to pay stays in place when the card fields close', async ({
     const checkout = new CheckoutPage(page);
     await checkout.start(DISH);
     const card = checkout.ways.getByRole('radio', { name: Way.Card });
-    test.skip(await card.isDisabled(), 'The pretend Mollie has no card fields.');
+    test.skip(
+        await card.isDisabled(),
+        'The pretend Mollie has no card fields.',
+    );
     await checkout.choose(Way.Card);
     const fields = checkout.form.getByText('Veilig betalen via Mollie');
     await expect(fields).toBeVisible();
