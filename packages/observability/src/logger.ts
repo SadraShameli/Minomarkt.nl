@@ -55,8 +55,17 @@ function cleanWords(text: string): string {
     return cleanText(text, CHOICES.addressWords);
 }
 
+function saysMessage(error: unknown): error is { readonly message: string } {
+    return (
+        typeof error === 'object' &&
+        error !== null &&
+        'message' in error &&
+        typeof error.message === 'string'
+    );
+}
+
 function messageOf(error: unknown): string {
-    return cleanWords(error instanceof Error ? error.message : String(error));
+    return cleanWords(saysMessage(error) ? error.message : String(error));
 }
 
 function codeOf(error: Error): string | undefined {

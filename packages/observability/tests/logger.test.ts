@@ -49,6 +49,15 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
+it('says what went wrong when the cause is no real error', () => {
+    captureError(
+        new Error('A step stopped', { cause: { message: 'No connection' } }),
+    );
+    expect(JSON.parse(lines[0] ?? '')).toMatchObject({
+        err: { cause: { message: 'No connection', type: 'object' } },
+    });
+});
+
 it('writes one line with the place, the tag and the kind of error', () => {
     const error = new TypeError('The payment did not start');
     captureError(error, { fields: { job: 'payments' }, tag: 'job' });
