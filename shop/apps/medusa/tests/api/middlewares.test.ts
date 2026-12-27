@@ -50,6 +50,7 @@ const doubles = vi.hoisted(() => ({
     readCustomer: vi.fn(),
     readToken: vi.fn(),
     requireCustomer: vi.fn(),
+    noteAdmitted: vi.fn(),
     requireStaff: vi.fn(),
     requireStaffSettingUp: vi.fn(),
     writeRefused: vi.fn(),
@@ -89,6 +90,7 @@ vi.mock('../../src/modules/staff/access/log.ts', async (load) => ({
 
 vi.mock('../../src/modules/staff/access/require-staff.ts', async (load) => ({
     ...(await load<object>()),
+    noteAdmitted: doubles.noteAdmitted,
     requireStaff: doubles.requireStaff,
     requireStaffSettingUp: doubles.requireStaffSettingUp,
 }));

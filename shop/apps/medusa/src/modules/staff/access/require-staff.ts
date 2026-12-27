@@ -18,6 +18,8 @@ const STAFF_ACTOR = 'user';
 
 const MFA_ENABLED = 'enabled';
 
+const justAdmitted = new WeakMap<AuthContext, StaffPerson>();
+
 async function hasSecondStep(
     scope: MedusaContainer,
     identityId: string,
@@ -72,10 +74,31 @@ async function noteSignIn(
     }
 }
 
+export function noteAdmitted(
+    auth: AuthContext | undefined,
+    person: StaffPerson,
+): void {
+    if (auth) {
+        justAdmitted.set(auth, person);
+    }
+}
+
+function takeAdmitted(auth: AuthContext | undefined): StaffPerson | undefined {
+    const person = auth && justAdmitted.get(auth);
+    if (person) {
+        justAdmitted.delete(auth);
+    }
+    return person;
+}
+
 export async function requireStaffSettingUp(
     scope: MedusaContainer,
     auth: AuthContext | undefined,
 ): Promise<StaffPerson> {
+    const admitted = takeAdmitted(auth);
+    if (admitted) {
+        return admitted;
+    }
     if (
         auth?.actor_type !== STAFF_ACTOR ||
         !auth.actor_id ||
