@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import type { ReactElement } from 'react';
 
 import { AccountBurger } from './account-burger';
 import { AccountPhone } from './account-phone';
@@ -26,7 +26,6 @@ import { DishPizza } from './dish-pizza';
 import { DishPlatter } from './dish-platter';
 import { DishWrap } from './dish-wrap';
 import { Dome } from './dome';
-import type { DrawingProps } from './drawing';
 import { EmptyPlate } from './empty-plate';
 import { Envelope } from './envelope';
 import { FilledBag } from './filled-bag';
@@ -78,353 +77,353 @@ export { DrawingName } from './names';
 interface ListedDrawing {
     readonly label: string;
     readonly movement: MovementName | null;
-    readonly Picture: ComponentType<DrawingProps>;
+    readonly picture: ReactElement;
 }
 
 export const DRAWINGS: Readonly<Record<DrawingName, ListedDrawing>> = {
     [DrawingName.Bag]: {
         label: 'Tas',
         movement: MovementName.Bag,
-        Picture: Bag,
+        picture: <Bag />,
     },
     [DrawingName.Basket]: {
         label: 'Winkelmand',
         movement: null,
-        Picture: Basket,
+        picture: <Basket />,
     },
     [DrawingName.Birthday]: {
         label: 'Verjaardag',
         movement: MovementName.Birthday,
-        Picture: Birthday,
+        picture: <Birthday />,
     },
     [DrawingName.Burger]: {
         label: 'Burger',
         movement: MovementName.StackedBurger,
-        Picture: Burger,
+        picture: <Burger />,
     },
     [DrawingName.Butcher]: {
         label: 'Vlees',
         movement: MovementName.Butcher,
-        Picture: Butcher,
+        picture: <Butcher />,
     },
     [DrawingName.Calendar]: {
         label: 'Kalender',
         movement: MovementName.Calendar,
-        Picture: Calendar,
+        picture: <Calendar />,
     },
     [DrawingName.Chat]: {
         label: 'Gesprek',
         movement: MovementName.Chat,
-        Picture: Chat,
+        picture: <Chat />,
     },
     [DrawingName.Cloche]: {
         label: 'Stolp',
         movement: MovementName.Cloche,
-        Picture: Cloche,
+        picture: <Cloche />,
     },
     [DrawingName.Clock]: {
         label: 'Klok',
         movement: MovementName.Clock,
-        Picture: Clock,
+        picture: <Clock />,
     },
     [DrawingName.Coins]: {
         label: 'Munten',
         movement: MovementName.Coins,
-        Picture: Coins,
+        picture: <Coins />,
     },
     [DrawingName.Cookie]: {
         label: 'Koekje',
         movement: MovementName.Cookie,
-        Picture: Cookie,
+        picture: <Cookie />,
     },
     [DrawingName.CookieStacks]: {
         label: 'Stapels koekjes',
         movement: null,
-        Picture: CookieStacks,
+        picture: <CookieStacks />,
     },
     [DrawingName.Dinner]: {
         label: 'Gedekte tafel',
         movement: MovementName.Dinner,
-        Picture: Dinner,
+        picture: <Dinner />,
     },
     [DrawingName.Dome]: {
         label: 'Losse stolp',
         movement: null,
-        Picture: Dome,
+        picture: <Dome />,
     },
     [DrawingName.FilledBag]: {
         label: 'Gevulde tas',
         movement: MovementName.Takeaway,
-        Picture: FilledBag,
+        picture: <FilledBag />,
     },
     [DrawingName.Gathering]: {
         label: 'Groep mensen',
         movement: MovementName.Gathering,
-        Picture: Gathering,
+        picture: <Gathering />,
     },
     [DrawingName.Grill]: {
         label: 'Grill',
         movement: MovementName.Grill,
-        Picture: Grill,
+        picture: <Grill />,
     },
     [DrawingName.Groceries]: {
         label: 'Boodschappen',
         movement: MovementName.Groceries,
-        Picture: Groceries,
+        picture: <Groceries />,
     },
     [DrawingName.Lock]: {
         label: 'Slot',
         movement: MovementName.Lock,
-        Picture: Lock,
+        picture: <Lock />,
     },
     [DrawingName.Loupe]: {
         label: 'Loep met gerecht',
         movement: null,
-        Picture: Loupe,
+        picture: <Loupe />,
     },
     [DrawingName.Magnifier]: {
         label: 'Vergrootglas',
         movement: null,
-        Picture: Magnifier,
+        picture: <Magnifier />,
     },
     [DrawingName.MagnifierShine]: {
         label: 'Glans van het vergrootglas',
         movement: null,
-        Picture: MagnifierShine,
+        picture: <MagnifierShine />,
     },
     [DrawingName.Megaphone]: {
         label: 'Megafoon',
         movement: null,
-        Picture: Megaphone,
+        picture: <Megaphone />,
     },
     [DrawingName.MenuScreen]: {
         label: 'Menuscherm',
         movement: MovementName.MenuScreen,
-        Picture: MenuScreen,
+        picture: <MenuScreen />,
     },
     [DrawingName.OrderBag]: {
         label: 'Besteltas',
         movement: MovementName.ServedDish,
-        Picture: OrderBag,
+        picture: <OrderBag />,
     },
     [DrawingName.OrderBagBack]: {
         label: 'Besteltas, achterkant',
         movement: null,
-        Picture: OrderBagBack,
+        picture: <OrderBagBack />,
     },
     [DrawingName.OrderBagFront]: {
         label: 'Besteltas, voorkant',
         movement: null,
-        Picture: OrderBagFront,
+        picture: <OrderBagFront />,
     },
     [DrawingName.Parcel]: {
         label: 'Pakket',
         movement: MovementName.Parcel,
-        Picture: Parcel,
+        picture: <Parcel />,
     },
     [DrawingName.Phone]: {
         label: 'Telefoon',
         movement: MovementName.Phone,
-        Picture: Phone,
+        picture: <Phone />,
     },
     [DrawingName.Pizza]: {
         label: 'Pizza met losse punt',
         movement: MovementName.CutPizza,
-        Picture: Pizza,
+        picture: <Pizza />,
     },
     [DrawingName.Platter]: {
         label: 'Schotel van boven',
         movement: MovementName.Platter,
-        Picture: Platter,
+        picture: <Platter />,
     },
     [DrawingName.Receiver]: {
         label: 'Telefoonhoorn',
         movement: MovementName.Receiver,
-        Picture: Receiver,
+        picture: <Receiver />,
     },
     [DrawingName.Review]: {
         label: 'Beoordeling',
         movement: MovementName.Review,
-        Picture: Review,
+        picture: <Review />,
     },
     [DrawingName.ReviewDone]: {
         label: 'Beoordeling geplaatst',
         movement: MovementName.Review,
-        Picture: ReviewDone,
+        picture: <ReviewDone />,
     },
     [DrawingName.ReviewFailed]: {
         label: 'Beoordeling mislukt',
         movement: MovementName.Review,
-        Picture: ReviewFailed,
+        picture: <ReviewFailed />,
     },
     [DrawingName.Route]: {
         label: 'Route',
         movement: MovementName.Route,
-        Picture: Route,
+        picture: <Route />,
     },
     [DrawingName.Streets]: {
         label: 'Stratenkaart',
         movement: null,
-        Picture: Streets,
+        picture: <Streets />,
     },
     [DrawingName.Takeaway]: {
         label: 'Afhaaltas',
         movement: MovementName.Takeaway,
-        Picture: Takeaway,
+        picture: <Takeaway />,
     },
     [DrawingName.Wheat]: {
         label: 'Tarwe',
         movement: MovementName.Wheat,
-        Picture: Wheat,
+        picture: <Wheat />,
     },
     [DrawingName.WholeCookie]: {
         label: 'Heel koekje',
         movement: null,
-        Picture: WholeCookie,
+        picture: <WholeCookie />,
     },
     [DrawingName.Wrap]: {
         label: 'Wrap',
         movement: MovementName.Wrap,
-        Picture: Wrap,
+        picture: <Wrap />,
     },
     [DrawingName.AccountBurger]: {
         label: 'Burger in lagen',
         movement: MovementName.Burger,
-        Picture: AccountBurger,
+        picture: <AccountBurger />,
     },
     [DrawingName.Card]: {
         label: 'Pasje',
         movement: MovementName.Card,
-        Picture: Card,
+        picture: <Card />,
     },
     [DrawingName.Coin]: {
         label: 'Spaarmunt',
         movement: MovementName.Coin,
-        Picture: Coin,
+        picture: <Coin />,
     },
     [DrawingName.Envelope]: {
         label: 'Envelop',
         movement: MovementName.Envelope,
-        Picture: Envelope,
+        picture: <Envelope />,
     },
     [DrawingName.Heart]: {
         label: 'Hart',
         movement: MovementName.Heart,
-        Picture: Heart,
+        picture: <Heart />,
     },
     [DrawingName.HeartPizza]: {
         label: 'Pizza in hartvorm',
         movement: MovementName.HeartPizza,
-        Picture: HeartPizza,
+        picture: <HeartPizza />,
     },
     [DrawingName.House]: {
         label: 'Huis',
         movement: MovementName.House,
-        Picture: House,
+        picture: <House />,
     },
     [DrawingName.AccountPhone]: {
         label: 'Donkere telefoon',
         movement: MovementName.Phone,
-        Picture: AccountPhone,
+        picture: <AccountPhone />,
     },
     [DrawingName.AccountPizza]: {
         label: 'Pizza van boven',
         movement: MovementName.Pizza,
-        Picture: AccountPizza,
+        picture: <AccountPizza />,
     },
     [DrawingName.Plate]: {
         label: 'Bord met bestek',
         movement: MovementName.Plate,
-        Picture: Plate,
+        picture: <Plate />,
     },
     [DrawingName.Ayran]: {
         label: 'Ayran',
         movement: MovementName.ServedDish,
-        Picture: Ayran,
+        picture: <Ayran />,
     },
     [DrawingName.DishBaklava]: {
         label: 'Baklava',
         movement: MovementName.ServedDish,
-        Picture: DishBaklava,
+        picture: <DishBaklava />,
     },
     [DrawingName.Calzone]: {
         label: 'Calzone',
         movement: MovementName.ServedDish,
-        Picture: Calzone,
+        picture: <Calzone />,
     },
     [DrawingName.Can]: {
         label: 'Blikje',
         movement: MovementName.ServedDish,
-        Picture: Can,
+        picture: <Can />,
     },
     [DrawingName.EmptyPlate]: {
         label: 'Leeg bord',
         movement: MovementName.ServedDish,
-        Picture: EmptyPlate,
+        picture: <EmptyPlate />,
     },
     [DrawingName.Fries]: {
         label: 'Patat',
         movement: MovementName.ServedDish,
-        Picture: Fries,
+        picture: <Fries />,
     },
     [DrawingName.Kapsalon]: {
         label: 'Kapsalon',
         movement: MovementName.ServedDish,
-        Picture: Kapsalon,
+        picture: <Kapsalon />,
     },
     [DrawingName.Kumpir]: {
         label: 'Kumpir',
         movement: MovementName.ServedDish,
-        Picture: Kumpir,
+        picture: <Kumpir />,
     },
     [DrawingName.Nuggets]: {
         label: 'Kipnuggets',
         movement: MovementName.ServedDish,
-        Picture: Nuggets,
+        picture: <Nuggets />,
     },
     [DrawingName.DishPizza]: {
         label: 'Ronde pizza',
         movement: MovementName.RoundDish,
-        Picture: DishPizza,
+        picture: <DishPizza />,
     },
     [DrawingName.DishPlatter]: {
         label: 'Schotel',
         movement: MovementName.ServedDish,
-        Picture: DishPlatter,
+        picture: <DishPlatter />,
     },
     [DrawingName.Salad]: {
         label: 'Salade',
         movement: MovementName.ServedDish,
-        Picture: Salad,
+        picture: <Salad />,
     },
     [DrawingName.TurkishPizza]: {
         label: 'Turkse pizza',
         movement: MovementName.RoundDish,
-        Picture: TurkishPizza,
+        picture: <TurkishPizza />,
     },
     [DrawingName.Wings]: {
         label: 'Kipvleugels',
         movement: MovementName.ServedDish,
-        Picture: Wings,
+        picture: <Wings />,
     },
     [DrawingName.DishWrap]: {
         label: 'Broodje of wrap',
         movement: MovementName.ServedDish,
-        Picture: DishWrap,
+        picture: <DishWrap />,
     },
     [DrawingName.MissingBaklava]: {
         label: 'Grote baklava',
         movement: null,
-        Picture: MissingBaklava,
+        picture: <MissingBaklava />,
     },
     [DrawingName.MissingPizza]: {
         label: 'Grote pizza',
         movement: null,
-        Picture: MissingPizza,
+        picture: <MissingPizza />,
     },
     [DrawingName.MissingTurkishPizza]: {
         label: 'Grote Turkse pizza',
         movement: null,
-        Picture: MissingTurkishPizza,
+        picture: <MissingTurkishPizza />,
     },
 };

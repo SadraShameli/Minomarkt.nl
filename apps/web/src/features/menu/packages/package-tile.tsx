@@ -275,10 +275,10 @@ export function PackageTile({
                             <PackingBag
                                 pictures={drawn
                                     .slice(0, MOST_PACKED)
-                                    .map(({ drawing, label }) => {
-                                        const { Picture } = DRAWINGS[drawing];
-                                        return <Picture key={label} />;
-                                    })}
+                                    .map(
+                                        ({ drawing }) =>
+                                            DRAWINGS[drawing].picture,
+                                    )}
                             />
                         }
                         size="sm"

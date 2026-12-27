@@ -1,3 +1,5 @@
+'use client';
+
 import type { ReactNode } from 'react';
 
 import { OrderBagBack } from '~/components/drawings/order-bag-back';
