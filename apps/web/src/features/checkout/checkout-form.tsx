@@ -15,6 +15,7 @@ import {
     useEffectEvent,
     useRef,
     useState,
+    useSyncExternalStore,
 } from 'react';
 import {
     type FieldErrors,
@@ -48,6 +49,7 @@ import {
     type WaysThatAreOn,
 } from '~/features/order';
 import { openAddress, replaceAddress } from '~/lib/i18n/open-address';
+import { neverChanges } from '~/lib/never-changes';
 import { holdPress } from '~/lib/press-guard';
 import { routes } from '~/lib/routes';
 import { useFreshPage } from '~/lib/use-fresh-page';
@@ -126,6 +128,11 @@ function keptWay({
     way,
 }: Pick<ReturnType<typeof newestDetails>, 'method' | 'way'>) {
     return way === WayToPay.Cash ? way : method;
+}
+
+function draftedWay() {
+    const { method = null, way } = readDraft();
+    return way && keptWay({ method, way });
 }
 
 function elementOf(field: EntryField): HTMLElement | null {
@@ -212,10 +219,19 @@ export function CheckoutForm({
     const [wished, setWished] = useState(() =>
         startWay(waysOfShop, keptWay(start)),
     );
+    const drafted = useSyncExternalStore(
+        neverChanges,
+        draftedWay,
+        () => undefined,
+    );
+    const [isDraftTaken, setIsDraftTaken] = useState(false);
+    if (drafted !== undefined && !isDraftTaken) {
+        setIsDraftTaken(true);
+        setWished(startWay(waysOfShop, drafted));
+    }
     const { chosen, ways } = useWaysHere(waysOfShop, wished);
     const [isSending, setIsSending] = useState(false);
     const [changed, setChanged] = useState<ChangedTotal | null>(null);
-    const [hasStarted, setHasStarted] = useState(false);
     const cardFields = useRef<CardFieldsHandle>(null);
     const key = useRef<string | null>(null);
     const [firstName, phone, time, isPickupConfirmed] = useWatch({
@@ -231,10 +247,9 @@ export function CheckoutForm({
 
     const begin = useEffectEvent((): void => {
         store.take(loaded);
-        setHasStarted(true);
         measureBeginCheckout(firstCart);
         const draft = readDraft();
-        const { method, pickup: typedTime, way, ...typed } = draft;
+        const { pickup: typedTime, ...typed } = draft;
         for (const [name, value] of Object.entries(typed)) {
             if (Object.hasOwn(getValues(), name)) {
                 setValue(name as EntryField, value);
@@ -242,11 +257,6 @@ export function CheckoutForm({
         }
         if (typedTime) {
             setValue('pickup', typedTime);
-        }
-        if (way !== undefined) {
-            setWished(
-                startWay(waysOfShop, keptWay({ method: method ?? null, way })),
-            );
         }
         const missing: Draft = {
             ...(!isSameCollector(collector, start) && collector),
@@ -273,13 +283,21 @@ export function CheckoutForm({
         }
     }, [content]);
 
-    useEffect(() => {
+    const followCart = useEffectEvent((): void => {
+        const newest = store.read();
+        if (newest.cart !== kept || newest.orderAddress !== orderAddress) {
+            return;
+        }
         if (orderAddress !== null) {
             openPrivatePage(orderAddress);
-        } else if (hasStarted && !isWaiting && !kept?.count) {
+        } else if (!newest.isWaiting && !kept?.count) {
             replaceAddress(routes.cart);
         }
-    }, [hasStarted, isWaiting, kept, orderAddress]);
+    });
+
+    useEffect(() => {
+        followCart();
+    }, [isWaiting, kept, orderAddress]);
 
     useEffect(() => {
         showFilled(
