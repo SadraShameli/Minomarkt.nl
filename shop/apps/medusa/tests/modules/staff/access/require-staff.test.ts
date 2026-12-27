@@ -56,6 +56,7 @@ const UNAUTHORIZED = { type: MedusaError.Types.UNAUTHORIZED };
 let factors: { id: string }[];
 let members: (typeof MEMBER)[];
 let rows: NewLogRow[];
+let passwordAt: string | null;
 let scope: MedusaContainer;
 let users: { id: string }[];
 
@@ -79,10 +80,16 @@ beforeEach(() => {
     vi.clearAllMocks();
     factors = [{ id: 'mfa_invented' }];
     members = [MEMBER];
+    passwordAt = null;
     rows = [];
     users = [{ id: 'user_invented' }];
     const modules: Readonly<Record<string, unknown>> = {
-        [Modules.AUTH]: { listAuthMfa: async () => factors },
+        [Modules.AUTH]: {
+            listAuthMfa: async () => factors,
+            listProviderIdentities: async () => [
+                { provider_metadata: { password_updated_at: passwordAt } },
+            ],
+        },
         [Modules.USER]: { listUsers: async () => users },
         [STAFF_MODULE]: {
             addLogRow: async (row: NewLogRow) => rows.push(row) > 0,
@@ -226,5 +233,24 @@ describe('requireStaff', () => {
             UNAUTHORIZED,
         );
         expect(listStaffMembers).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('a new password', () => {
+    const second = (seconds: number) =>
+        new Date(((AUTH.iat ?? 0) + seconds) * 1000).toISOString();
+
+    it('ends every sign-in from before it', async () => {
+        passwordAt = second(1);
+        await expect(requireStaff(scope, AUTH)).rejects.toMatchObject({
+            type: MedusaError.Types.UNAUTHORIZED,
+        });
+    });
+
+    it('keeps the sign-in that follows, also in the same second', async () => {
+        for (const seconds of [0, -60]) {
+            passwordAt = second(seconds);
+            expect((await requireStaff(scope, AUTH)).id).toBe(MEMBER.id);
+        }
     });
 });
