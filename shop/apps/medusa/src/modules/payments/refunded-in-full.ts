@@ -6,7 +6,7 @@ import type { MolliePayment } from './models/mollie-payment.ts';
 import type { RefundRecord } from './models/refund-record.ts';
 import type { PaymentsService } from './service.ts';
 
-const MONEY_IS_BACK: readonly RefundState[] = new Set([
+const MONEY_IS_BACK: ReadonlySet<RefundState> = new Set([
     RefundState.AtMollie,
     RefundState.Done,
 ]);
