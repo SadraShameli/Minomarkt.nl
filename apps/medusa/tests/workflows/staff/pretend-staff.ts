@@ -87,7 +87,9 @@ export function pretendStaff(members: Row[]): PretendStaff {
         ),
     });
     const staff = {
-        createStaffAccounts: async (rows: Row[]) => {
+        createStaffAccounts: async (
+            rows: (Record<string, unknown> & { id?: string })[],
+        ) => {
             const added = rows.map((row) => {
                 made += 1;
                 return { ...row, id: row.id ?? `account_${made}` };
