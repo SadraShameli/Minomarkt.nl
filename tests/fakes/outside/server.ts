@@ -1,4 +1,4 @@
-import { withRedis } from '@minomarkt/observing/redis';
+import { withRedis } from '@minomarkt/observability/redis';
 
 import { answerBrevo } from './brevo.ts';
 import { answerGoogle } from './google.ts';

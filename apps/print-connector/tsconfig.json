@@ -2,8 +2,8 @@
     "extends": "../../tsconfig.json",
     "compilerOptions": {
         "paths": {
-            "~/print-connector/*": ["./src/print-connector/*"],
-            "~/printing/*": ["../print/src/printing/*"]
+            "~/*": ["./src/*"],
+            "~/printing/*": ["../../packages/print/src/printing/*"]
         }
     },
     "include": ["src"]

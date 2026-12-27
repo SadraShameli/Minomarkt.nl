@@ -1,4 +1,4 @@
-import type { withRedis } from '@minomarkt/observing/redis';
+import type { withRedis } from '@minomarkt/observability/redis';
 
 export type UseRedis = <Result>(
     work: Parameters<typeof withRedis<Result>>[1],

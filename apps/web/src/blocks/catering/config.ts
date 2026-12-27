@@ -7,7 +7,7 @@ import { questionsPart } from '~/content/fields/questions-part';
 import { quotes } from '~/content/fields/quotes';
 import { richText } from '~/content/fields/rich-text';
 import { shopItem, ShopItemKind } from '~/content/fields/shop-items';
-import { PageAnchor } from '~/content/page-anchors';
+import { PageAnchor } from '~/content/utilities/page-anchors';
 import { PART_DRAWING_OPTIONS } from '~/views/parts/drawing-choices';
 
 const MOST_OCCASIONS = 3;

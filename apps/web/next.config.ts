@@ -8,7 +8,7 @@ import {
     PHASE_PRODUCTION_SERVER,
 } from 'next/constants.js';
 
-import { PHOTO_SETTINGS } from './src/content/photo-settings.ts';
+import { PHOTO_SETTINGS } from './src/content/utilities/photo-settings.ts';
 import { OLD_ACCOUNT_ADDRESSES } from './src/features/addresses/old-account-addresses.ts';
 import { withSourceMaps } from './src/features/error-reports/source-maps.ts';
 

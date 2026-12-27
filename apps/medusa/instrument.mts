@@ -1,4 +1,4 @@
-import { startReports } from '@minomarkt/observing/sentry';
+import { startReports } from '@minomarkt/observability/sentry';
 import { init } from '@sentry/bun';
 
 const { WORKER_MODE } = process.env;

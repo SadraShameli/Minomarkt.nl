@@ -59,7 +59,7 @@ import {
 } from '@minomarkt/medusa/src/workflows/settings/ask-service';
 import { readOwnerSettings } from '@minomarkt/medusa/src/workflows/settings/read/owner-settings';
 import { saveSettings } from '@minomarkt/medusa/src/workflows/settings/save-settings';
-import { startReports } from '@minomarkt/observing/sentry';
+import { startReports } from '@minomarkt/observability/sentry';
 import {
     mayLeave,
     OutsideService,

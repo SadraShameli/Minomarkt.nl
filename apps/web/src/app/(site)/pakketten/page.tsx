@@ -6,7 +6,7 @@ import * as z from 'zod';
 
 import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { LinkKind } from '~/content/fields/link';
-import { packagesTexts } from '~/content/packages-page-texts';
+import { packagesTexts } from '~/content/utilities/packages-page-texts';
 import { environment } from '~/environment';
 import { readPageFacts, trailOf } from '~/features/dish/page/page-facts';
 import {

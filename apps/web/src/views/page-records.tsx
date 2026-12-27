@@ -4,7 +4,7 @@ import type { Thing } from 'schema-dts';
 import { questionsOf } from '~/blocks/accordion/questions-of';
 import { menuSettings } from '~/blocks/menu-book/menu-settings';
 import { menuBookOf } from '~/blocks/menu-book/sections';
-import { PageBlock } from '~/content/screen-blocks';
+import { PageBlock } from '~/content/utilities/screen-blocks';
 import {
     aboutPageNode,
     articleNode,

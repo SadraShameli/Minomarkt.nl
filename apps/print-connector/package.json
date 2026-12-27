@@ -1,5 +1,5 @@
 {
-    "name": "@minomarkt/connector",
+    "name": "@minomarkt/print-connector",
     "version": "0.1.0",
     "private": true,
     "type": "module",

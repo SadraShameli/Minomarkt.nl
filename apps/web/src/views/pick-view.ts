@@ -1,5 +1,5 @@
-import { PageLink } from '~/content/page-link-list';
-import { PageBlock, SCREEN_BLOCKS } from '~/content/screen-blocks';
+import { PageLink } from '~/content/utilities/page-link-list';
+import { PageBlock, SCREEN_BLOCKS } from '~/content/utilities/screen-blocks';
 import type {
     ClosedPage,
     OpenPage,

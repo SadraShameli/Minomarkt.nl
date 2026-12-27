@@ -1,4 +1,4 @@
-import { withRedis as withRedisAt } from '@minomarkt/observing/redis';
+import { withRedis as withRedisAt } from '@minomarkt/observability/redis';
 
 import { readEnvironment } from '../environment';
 

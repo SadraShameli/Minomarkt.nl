@@ -5,7 +5,7 @@ import { ButtonLink } from '~/components/page/button-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Trail } from '~/components/page/trail';
-import { PageLink } from '~/content/page-link-list';
+import { PageLink } from '~/content/utilities/page-link-list';
 import { ConsentOpener } from '~/features/consent';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';

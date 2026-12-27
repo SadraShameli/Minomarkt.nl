@@ -17,7 +17,7 @@ import {
     USUAL_ADDRESSES,
 } from '~/components/frame/page-addresses';
 import { HOME_ADDRESS } from '~/content/fields/address';
-import { PageBlock } from '~/content/screen-blocks';
+import { PageBlock } from '~/content/utilities/screen-blocks';
 import {
     addressOfSelection,
     canBeOrdered,

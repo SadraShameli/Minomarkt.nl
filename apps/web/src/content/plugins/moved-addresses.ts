@@ -16,7 +16,7 @@ import {
     MadeBy,
     RedirectPeriod,
     RedirectTarget,
-} from '~/content/redirect-values';
+} from '~/content/utilities/redirect-values';
 import { environment } from '~/environment';
 import { addressOf } from '~/server/content-address';
 

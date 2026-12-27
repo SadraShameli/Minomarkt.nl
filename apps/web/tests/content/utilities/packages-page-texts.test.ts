@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { packagesTexts } from '~/content/packages-page-texts';
+import { packagesTexts } from '~/content/utilities/packages-page-texts';
 
 const SHOP = { name: 'Verzonnen Winkel', town: 'Proefstad' };
 

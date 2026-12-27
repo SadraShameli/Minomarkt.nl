@@ -4,7 +4,7 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { Panel, PanelTone } from '~/components/page/panels';
-import { PageAnchor } from '~/content/page-anchors';
+import { PageAnchor } from '~/content/utilities/page-anchors';
 import { RequestForm } from '~/features/requests';
 import { unbroken } from '~/lib/unbroken';
 import { NamedDrawing } from '~/views/parts/named-drawing';

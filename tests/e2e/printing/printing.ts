@@ -24,7 +24,7 @@ import { OUTPUT_FOLDER, readSetting } from '../fixtures/settings.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
 
 const SHOP = fileURLToPath(new URL('../../../', import.meta.url));
-const CONNECTOR = 'packages/connector/src/print-connector/main.ts';
+const CONNECTOR = 'apps/print-connector/src/main.ts';
 const LOCK = path.join(OUTPUT_FOLDER, 'default-printer');
 const PRINTING = '/admin/shop/printing';
 const LOCK_WAITS_MS = 500;

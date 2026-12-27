@@ -21,7 +21,7 @@ ENV CHROMIUM_PATH=/usr/bin/chromium \
 COPY --link --from=packages /app ./
 COPY tsconfig.json ./
 COPY packages/shared/src ./packages/shared/src
-COPY packages/observing/src ./packages/observing/src
+COPY packages/observability/src ./packages/observability/src
 COPY apps/render ./apps/render
 USER bun
 EXPOSE 4000

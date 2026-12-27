@@ -20,7 +20,7 @@
         "@date-fns/tz": "catalog:",
         "@hookform/resolvers": "7.0.24",
         "@minomarkt/money": "workspace:*",
-        "@minomarkt/observing": "workspace:*",
+        "@minomarkt/observability": "workspace:*",
         "@minomarkt/shared": "workspace:*",
         "@minomarkt/theme": "workspace:*",
         "@next/third-parties": "16.5.3",

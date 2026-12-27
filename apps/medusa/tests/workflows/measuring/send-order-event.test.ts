@@ -11,6 +11,7 @@ import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import googleAnalytics from '~/integrations/google-analytics';
 import { sendOutsideCopy, SendResult } from '~/lib/outside-copy';
 import {
     AdConsent,
@@ -19,7 +20,6 @@ import {
     OrderEventName,
     throwFault,
 } from '~/modules/google-analytics/schemas';
-import googleAnalytics from '~/outside-copies/google-analytics';
 
 import {
     amountRow,

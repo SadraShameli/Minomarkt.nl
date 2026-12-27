@@ -1,12 +1,12 @@
 import type { CollectionConfig } from 'payload';
 
 import { CONTENT_ACCESS } from '~/content/access/content';
-import { blocksInText } from '~/content/blocks-in-text';
 import { nameAddress } from '~/content/fields/address';
 import { oldRecord } from '~/content/fields/old-record';
 import { photo } from '~/content/fields/photo';
 import { richText } from '~/content/fields/rich-text';
-import { VERSIONS_WITH_DRAFTS } from '~/content/versions';
+import { blocksInText } from '~/content/utilities/blocks-in-text';
+import { VERSIONS_WITH_DRAFTS } from '~/content/utilities/versions';
 
 export const articles: CollectionConfig = {
     access: CONTENT_ACCESS,

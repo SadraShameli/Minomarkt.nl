@@ -1,6 +1,6 @@
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 
-import { ShopItemKind } from './fields/shop-items';
+import { ShopItemKind } from '~/content/fields/shop-items';
 
 export type ShopItemNames = Readonly<
     Record<ShopItemKind, ReadonlyMap<string, string>>

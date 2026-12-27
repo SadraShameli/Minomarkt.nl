@@ -9,7 +9,7 @@ const { readPhotoUses, sendNewPhoto } = vi.hoisted(() => ({
     sendNewPhoto: vi.fn(),
 }));
 
-vi.mock('~/content/ask-shop-about-photo', () => ({
+vi.mock('~/content/utilities/ask-shop-about-photo', () => ({
     readPhotoUses,
     sendNewPhoto,
 }));

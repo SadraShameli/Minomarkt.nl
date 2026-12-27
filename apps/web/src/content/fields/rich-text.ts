@@ -19,7 +19,7 @@ import {
 } from '@payloadcms/richtext-lexical';
 import type { Block, RichTextField } from 'payload';
 
-import { wordsInText } from '~/content/words-in-text';
+import { wordsInText } from '~/content/utilities/words-in-text';
 
 import { ownAddress } from './link';
 import { adminOf, type FieldSettings } from './settings';

@@ -52,8 +52,8 @@ export const CALLERS: Readonly<Record<string, Reach>> = {
     'apps/web/src/features/search/server/search-algolia.ts':
         OutsideService.Algolia,
     'apps/web/src/server/shop.ts': OWN_PROGRAM,
-    'packages/connector/src/print-connector/ConnectorClient.ts': OWN_PROGRAM,
-    'packages/connector/src/print-connector/IppClient.ts': PRINTER,
+    'apps/print-connector/src/ConnectorClient.ts': OWN_PROGRAM,
+    'apps/print-connector/src/IppClient.ts': PRINTER,
 };
 
 export function findCallers(): string[] {

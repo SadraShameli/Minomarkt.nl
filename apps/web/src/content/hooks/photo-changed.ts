@@ -6,8 +6,8 @@ import type {
 } from 'payload';
 import * as z from 'zod';
 
-import { sendNewPhoto } from '~/content/ask-shop-about-photo';
-import { photoFromMedia } from '~/content/photo-from-media';
+import { sendNewPhoto } from '~/content/utilities/ask-shop-about-photo';
+import { photoFromMedia } from '~/content/utilities/photo-from-media';
 
 const PASSED_ON = [
     'alternativeText',

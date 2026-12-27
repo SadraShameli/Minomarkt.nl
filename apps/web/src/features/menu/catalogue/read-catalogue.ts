@@ -8,7 +8,7 @@ import { permanentRedirect, redirect } from 'next/navigation';
 import { cache } from 'react';
 
 import { ShopItemKind } from '~/content/fields/shop-items';
-import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
+import { PAGE_LINKS, PageLink } from '~/content/utilities/page-link-list';
 import { searchSite } from '~/features/search/server';
 import {
     type MenuItemView,

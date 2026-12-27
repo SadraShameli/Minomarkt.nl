@@ -1,9 +1,9 @@
 import type { Field, Payload, PayloadRequest, SanitizedConfig } from 'payload';
 import * as z from 'zod';
 
-import { readAllContent, walkFields } from '~/content/all-content';
 import { ShopItemKind } from '~/content/fields/shop-items';
-import type { ShopItemNames } from '~/content/shop-item-names';
+import { readAllContent, walkFields } from '~/content/utilities/all-content';
+import type { ShopItemNames } from '~/content/utilities/shop-item-names';
 
 export interface PlaceWithMissingItems {
     readonly count: number;

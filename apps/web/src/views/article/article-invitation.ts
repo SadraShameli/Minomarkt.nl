@@ -2,8 +2,8 @@ import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import * as z from 'zod';
 
-import { PageAnchor } from '~/content/page-anchors';
-import { PageBlock } from '~/content/screen-blocks';
+import { PageAnchor } from '~/content/utilities/page-anchors';
+import { PageBlock } from '~/content/utilities/screen-blocks';
 import type { OpenPage } from '~/server/content';
 import { RecordValue } from '~/views/parts/block-values';
 import { firstBlock } from '~/views/parts/page-blocks';
