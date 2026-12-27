@@ -1,4 +1,4 @@
-import { Button, Text } from '@medusajs/ui';
+import { Text } from '@medusajs/ui';
 import { packageSaving } from '@minomarkt/money';
 import { amountText } from '@minomarkt/shared/amounts';
 import { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
@@ -7,7 +7,8 @@ import { useEffect, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { ChoiceField, NumberField } from './form-fields.tsx';
+import { ChoiceField, NumberField } from '../fields.tsx';
+import { NotRead } from '../not-read.tsx';
 import { PackageItems, useDishesPrice } from './package-client.ts';
 
 const WAIT_MS = 600;
@@ -73,9 +74,8 @@ function PriceNow({ items, price }: PricedValues) {
     const { t } = useTranslation('catalogue');
     const chosen = JSON.stringify(items);
     const settled = useSettled(chosen);
-    const { data, isError, refetch } = useDishesPrice(
-        PackageItems.parse(JSON.parse(settled)),
-    );
+    const dishes = useDishesPrice(PackageItems.parse(JSON.parse(settled)));
+    const { data, isError } = dishes;
     const rule = PackagePrice.safeParse(price).data;
 
     if (items.length === 0) {
@@ -89,17 +89,7 @@ function PriceNow({ items, price }: PricedValues) {
     }
     if (data === undefined) {
         return (
-            <div className="flex flex-col items-start gap-y-2">
-                <Text size="small">{t('packages.price.failed')}</Text>
-                <Button
-                    onClick={() => void refetch()}
-                    size="small"
-                    type="button"
-                    variant="secondary"
-                >
-                    {t('packages.retry')}
-                </Button>
-            </div>
+            <NotRead failed={t('packages.price.failed')} query={dishes} />
         );
     }
     return data === null ? (

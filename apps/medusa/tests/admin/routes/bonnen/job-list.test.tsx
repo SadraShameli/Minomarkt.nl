@@ -13,11 +13,8 @@ import type { PrintJobView } from '~/workflows/printing/read/board-shape';
 
 import { inventBoard, inventJob } from './invent-job.ts';
 
-const { ask, run } = vi.hoisted(() => ({ ask: vi.fn(), run: vi.fn() }));
+const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 
-vi.mock('~/admin/components/access/ask-shop', () => ({
-    askShop: ask,
-}));
 vi.mock('~/admin/components/access/use-confirmed-action', () => ({
     useConfirmedAction: () => ({ isRunning: false, run }),
 }));
@@ -50,7 +47,7 @@ function show(
 
 beforeEach(() => {
     vi.resetAllMocks();
-    ask.mockResolvedValue({ answer: { id: 'job_1' }, isDone: true });
+    run.mockResolvedValue({ answer: { id: 'job_1' }, isDone: true });
 });
 
 describe('a job in the list', () => {
@@ -99,6 +96,15 @@ describe('a job in the list', () => {
         expect(screen.getByText('board.overdue')).toBeDefined();
     });
 
+    it('opens its order inside the dashboard', () => {
+        show();
+        expect(
+            screen
+                .getByRole('link', { name: /board\.created/ })
+                .getAttribute('href'),
+        ).toBe('/orders/order_1');
+    });
+
     it('is shown without its order when that cannot be read', () => {
         show({ order: null });
         expect(screen.getByText('board.unreadable')).toBeDefined();
@@ -110,27 +116,26 @@ describe('a job in the list', () => {
             screen.getByRole('button', { name: 'actions.release' }),
         );
         await waitFor(() => {
-            expect(ask).toHaveBeenCalledWith(
-                '/admin/shop/printing/jobs/job_1/release',
-                { body: {} },
+            expect(run).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    address: '/admin/shop/printing/jobs/job_1/release',
+                }),
             );
         });
-        expect(run).not.toHaveBeenCalled();
         expect(onSelect).not.toHaveBeenCalled();
     });
 
     it('asks first when it is uncertain', async () => {
-        run.mockResolvedValue({ isCancelled: true, isDone: false });
         show({ attempt: 1, state: JobState.Uncertain });
         fireEvent.click(screen.getByRole('button', { name: 'actions.retry' }));
         await waitFor(() => {
             expect(run).toHaveBeenCalledWith(
                 expect.objectContaining({
                     address: '/admin/shop/printing/jobs/job_1/retry',
+                    title: 'states.uncertain',
                 }),
             );
         });
-        expect(ask).not.toHaveBeenCalled();
     });
 
     it('says why a button cannot be used', () => {

@@ -3,24 +3,17 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { askShop } from '../access/ask-shop.ts';
+import { readFromShop } from '../access/read-shop.ts';
 
 const PAGE_LINKS = '/globals/page-links';
 
 const ContentAddress = z.object({ address: z.url({ protocol: /^https?$/ }) });
 
-async function readContentAddress(): Promise<string> {
-    const asked = await askShop('/admin/shop/content-link');
-    if (!asked.isDone) {
-        throw new Error('The address of the content could not be read');
-    }
-    return ContentAddress.parse(asked.answer).address;
-}
-
 export function ContentRow({ name }: { readonly name: string }) {
     const { t } = useTranslation('settings');
     const { data } = useQuery({
-        queryFn: readContentAddress,
+        queryFn: () =>
+            readFromShop('/admin/shop/content-link', ContentAddress),
         queryKey: ['shop', 'content-address'],
     });
     const title = t(`content.${name}.title`);
@@ -32,7 +25,7 @@ export function ContentRow({ name }: { readonly name: string }) {
                 ) : (
                     <a
                         className="underline"
-                        href={`${data}${PAGE_LINKS}`}
+                        href={`${data.address}${PAGE_LINKS}`}
                         rel="noopener noreferrer"
                         target="_blank"
                     >

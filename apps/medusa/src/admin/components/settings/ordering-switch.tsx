@@ -7,6 +7,7 @@ import {
     Label,
     Text,
 } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
 import { LONGEST_SHORT_REASON } from '@minomarkt/shared/shapes/basics';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -15,11 +16,10 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { fromLocal } from '~/admin/lib/local-moment';
-import { momentText } from '~/admin/lib/moment-text';
 
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
-import { lastChangeOf } from './last-change.ts';
 import {
+    lastChangeOf,
     readSettings,
     readVersions,
     settingsKey,

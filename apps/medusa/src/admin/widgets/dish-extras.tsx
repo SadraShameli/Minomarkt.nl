@@ -9,7 +9,7 @@ import { z } from 'zod';
 
 import { DishChoice } from '../components/catalogue/dish-choice.tsx';
 import { DishForm, DishWidget } from '../components/catalogue/dish-widget.tsx';
-import { useCatalogueField } from '../components/catalogue/form-fields.tsx';
+import { useField } from '../components/field-place.ts';
 
 const Ids = z.array(Id);
 
@@ -20,7 +20,7 @@ function ExtrasField({
     readonly id: string;
     readonly label: string;
 }) {
-    const { onChange, value } = useCatalogueField('details.extras');
+    const { onChange, value } = useField('details.extras');
     return (
         <DishChoice
             dishIds={Ids.parse(value)}

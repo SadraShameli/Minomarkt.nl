@@ -46,8 +46,8 @@ function show(
             onSaved={onSaved}
         />,
         (address, { body }) => {
-            if (address.startsWith('/admin/products')) {
-                return { products: [] };
+            if (address === '/admin/shop/dishes') {
+                return { dishes: [] };
             }
             return address.startsWith('/admin/product-categories')
                 ? { product_categories: [] }
@@ -182,9 +182,9 @@ describe('the form of a coupon', () => {
 
     it('sends what it was opened with, also after a refresh', async () => {
         const asked = showWithShop(<Refreshing />, (address) =>
-            address.startsWith('/admin/shop/')
+            address.startsWith('/admin/shop/coupons')
                 ? { id: 'promo_1' }
-                : { product_categories: [], products: [] },
+                : { dishes: [], product_categories: [] },
         );
         fireEvent.click(screen.getByText('refresh'));
         send();

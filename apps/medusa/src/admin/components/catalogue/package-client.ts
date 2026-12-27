@@ -11,8 +11,8 @@ import type {
 import { PRODUCT_STATUS } from '~/workflows/catalogue/schemas';
 import { PackageVersion } from '~/workflows/catalogue/version-shapes';
 
-import { askShop } from '../access/ask-shop.ts';
-import { CATALOGUE_KEY, readFromShop } from './catalogue-client.ts';
+import { readFromShop } from '../access/read-shop.ts';
+import { CATALOGUE_KEY } from './catalogue-client.ts';
 
 export const PACKAGES = '/admin/shop/packages';
 
@@ -69,20 +69,15 @@ export function usePackage(id: string) {
     });
 }
 
-async function calculateDishes(items: PackageItems): Promise<number | null> {
-    const asked = await askShop(`${PACKAGES}/price`, {
-        body: { items, price: { rule: PriceRule.Sum } },
-    });
-    if (!asked.isDone) {
-        throw new Error('The price could not be calculated');
-    }
-    return Calculated.parse(asked.answer).dishesCents;
-}
-
 export function useDishesPrice(items: PackageItems) {
     return useQuery({
         enabled: items.length > 0,
-        queryFn: () => calculateDishes(items),
+        queryFn: async () =>
+            (
+                await readFromShop(`${PACKAGES}/price`, Calculated, {
+                    body: { items, price: { rule: PriceRule.Sum } },
+                })
+            ).dishesCents,
         queryKey: ['shop', 'package-price', items],
         refetchOnMount: 'always',
         retry: false,

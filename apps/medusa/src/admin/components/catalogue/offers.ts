@@ -6,17 +6,19 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
-import { OfferForOwner } from '~/workflows/catalogue/offer-shapes';
-
 import {
-    CATALOGUE_KEY,
-    readFromShop,
-    type WrongField,
-} from './catalogue-client.ts';
+    DishPriceHistory,
+    OfferForOwner,
+} from '~/workflows/catalogue/offer-shapes';
+
+import { readFromShop } from '../access/read-shop.ts';
+import { CATALOGUE_KEY, type WrongField } from './catalogue-client.ts';
 
 const NAME_BORDER = ':';
 
 const Offers = z.object({ offers: z.array(OfferForOwner) });
+
+const Histories = z.object({ dishes: z.array(DishPriceHistory) });
 
 const FIELD_OF_FAULT: Readonly<Record<string, string>> = {
     amount: 'price_cents',
@@ -27,21 +29,44 @@ const FIELD_OF_FAULT: Readonly<Record<string, string>> = {
     too_high: 'price_cents',
 };
 
+type OffersOf = { readonly dish: string } | { readonly list: string };
+
 export type OfferRefusal =
     | { readonly key: 'double'; readonly offer: string }
     | { readonly key: 'shared'; readonly names: string }
     | { readonly key: 'end' | 'noPrice' | 'tooHigh' };
 
-export function useOffersOfDish(dishId: string) {
+function keyOfList(listId: string, part: string) {
+    return ['price-lists', 'detail', listId, 'shop', part] as const;
+}
+
+export function useOffers(of: OffersOf) {
     return useQuery({
         queryFn: async () =>
             (
                 await readFromShop(
-                    `/admin/shop/offers?${new URLSearchParams({ dish: dishId })}`,
+                    `/admin/shop/offers?${new URLSearchParams({ ...of })}`,
                     Offers,
                 )
             ).offers,
-        queryKey: [...CATALOGUE_KEY, 'offers', dishId],
+        queryKey:
+            'list' in of
+                ? keyOfList(of.list, 'offers')
+                : [...CATALOGUE_KEY, 'offers', of.dish],
+        staleTime: 0,
+    });
+}
+
+export function usePriceHistory(listId: string) {
+    return useQuery({
+        queryFn: async () =>
+            (
+                await readFromShop(
+                    `/admin/shop/price-history?${new URLSearchParams({ list: listId })}`,
+                    Histories,
+                )
+            ).dishes,
+        queryKey: keyOfList(listId, 'history'),
         staleTime: 0,
     });
 }

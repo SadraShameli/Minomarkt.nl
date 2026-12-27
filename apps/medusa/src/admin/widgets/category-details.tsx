@@ -3,7 +3,7 @@ import type {
     AdminProductCategory,
     DetailWidgetProps,
 } from '@medusajs/framework/types';
-import { Button, Checkbox, Container, Label, Text } from '@medusajs/ui';
+import { Container } from '@medusajs/ui';
 import {
     CategoryKind,
     CategoryPlace,
@@ -15,21 +15,21 @@ import { z } from 'zod';
 import type { CategoryForOwner } from '~/workflows/catalogue/read/read-category';
 
 import { OwnerOnly } from '../components/access/owner-only.tsx';
+import { readFromShop } from '../components/access/read-shop.ts';
 import {
     CATALOGUE_KEY,
-    readFromShop,
     useCatalogueSave,
-    useSiteAddress,
 } from '../components/catalogue/catalogue-client.ts';
+import { FormSection } from '../components/catalogue/form-section.tsx';
 import {
     ChoiceField,
+    ChoicesField,
     CountedTextField,
-    CustomField,
     NumberField,
     TextField,
-} from '../components/catalogue/form-fields.tsx';
-import { FormSection } from '../components/catalogue/form-section.tsx';
-import { PhotoButton } from '../components/catalogue/photo-choice.tsx';
+} from '../components/fields.tsx';
+import { NotRead } from '../components/not-read.tsx';
+import { PhotoField, toLinkedPhoto } from '../components/photo-field.tsx';
 
 const LONGEST_LINE = 255;
 
@@ -41,11 +41,10 @@ const GoogleLength = {
 const text = z.string().nullable();
 
 const LinkedPhoto = z.object({ address: z.string(), photo_id: z.string() });
-const Places = z.array(z.enum(CategoryPlace));
 
 const Category: z.ZodType<CategoryForOwner> = z.object({
     category: z.object({
-        hidden_places: Places,
+        hidden_places: z.array(z.enum(CategoryPlace)),
         home_name: text,
         home_position: z.number().int().nullable(),
         kind: z.enum(CategoryKind).nullable(),
@@ -55,96 +54,6 @@ const Category: z.ZodType<CategoryForOwner> = z.object({
     }),
     state: z.string(),
 });
-
-function PhotoField() {
-    const onSite = useSiteAddress();
-    const { t } = useTranslation('settings');
-    return (
-        <CustomField name="category.photo">
-            {({ id, ...control }, value, onChange) => {
-                const photo = LinkedPhoto.safeParse(value).data;
-                return (
-                    <div
-                        {...control}
-                        className="flex flex-wrap items-center gap-3"
-                    >
-                        {photo && (
-                            <img
-                                alt=""
-                                className="size-16 rounded-lg object-contain"
-                                src={onSite(photo.address)}
-                            />
-                        )}
-                        <PhotoButton
-                            id={id}
-                            onChoose={(chosen) =>
-                                onChange({
-                                    address: chosen.address,
-                                    photo_id: chosen.id,
-                                })
-                            }
-                            onSite={onSite}
-                        />
-                        {photo && (
-                            <Button
-                                onClick={() => onChange(null)}
-                                size="small"
-                                type="button"
-                                variant="transparent"
-                            >
-                                {t('photos.remove')}
-                            </Button>
-                        )}
-                    </div>
-                );
-            }}
-        </CustomField>
-    );
-}
-
-function HiddenPlacesField() {
-    const { t } = useTranslation('catalogue');
-    return (
-        <CustomField name="category.hidden_places">
-            {({ id, ...control }, value, onChange) => {
-                const hidden = Places.safeParse(value).data ?? [];
-                return (
-                    <div
-                        {...control}
-                        aria-label={t('fields.category.hidden_places.label')}
-                        className="flex flex-col gap-y-2"
-                        role="group"
-                    >
-                        {Object.values(CategoryPlace).map((place) => (
-                            <div
-                                className="flex items-start gap-x-2"
-                                key={place}
-                            >
-                                <Checkbox
-                                    checked={hidden.includes(place)}
-                                    id={`${id}-${place}`}
-                                    onCheckedChange={(isOn) =>
-                                        onChange(
-                                            Object.values(CategoryPlace).filter(
-                                                (one) =>
-                                                    one === place
-                                                        ? isOn === true
-                                                        : hidden.includes(one),
-                                            ),
-                                        )
-                                    }
-                                />
-                                <Label htmlFor={`${id}-${place}`} size="small">
-                                    {t(`category.places.${place}`)}
-                                </Label>
-                            </div>
-                        ))}
-                    </div>
-                );
-            }}
-        </CustomField>
-    );
-}
 
 function CategoryForm({
     id,
@@ -156,15 +65,16 @@ function CategoryForm({
     const address = `/admin/shop/categories/${id}` as const;
     const { t } = useTranslation('catalogue');
     const { isSaving, save } = useCatalogueSave();
-    const { data, isError } = useQuery({
+    const query = useQuery({
         queryFn: () => readFromShop(address, Category),
         queryKey: [...CATALOGUE_KEY, 'category', id, name],
     });
+    const { data, isError } = query;
 
     if (isError) {
         return (
             <Container>
-                <Text role="alert">{t('form.failed')}</Text>
+                <NotRead query={query} />
             </Container>
         );
     }
@@ -185,7 +95,7 @@ function CategoryForm({
             title={t('category.title')}
             values={{ category }}
         >
-            <PhotoField />
+            <PhotoField name="category.photo" toValue={toLinkedPhoto} />
             <ChoiceField
                 choices={[
                     { label: t('category.noKind'), value: null },
@@ -196,7 +106,10 @@ function CategoryForm({
                 ]}
                 name="category.kind"
             />
-            <HiddenPlacesField />
+            <ChoicesField
+                choices={Object.values(CategoryPlace)}
+                name="category.hidden_places"
+            />
             <TextField longest={LONGEST_LINE} name="category.home_name" />
             <NumberField name="category.home_position" />
             <CountedTextField

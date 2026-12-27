@@ -7,10 +7,9 @@ import type { OrderForStaff, OrderLine } from '@minomarkt/shared/shapes/order';
 import { AmountPart } from '@minomarkt/shared/values/order';
 import { useTranslation } from 'react-i18next';
 
-import { depositLabel } from '../components/orders/order-form/amounts.tsx';
+import { AmountFacts } from '../components/orders/order-form/amounts.tsx';
 import { Fact, OrderSection } from '../components/orders/order-section.tsx';
 
-const HUNDREDTHS = 100;
 const NOTHING = '–';
 
 const COLUMNS = [
@@ -163,39 +162,6 @@ function Lines({
     );
 }
 
-function Totals({ amounts }: Pick<OrderForStaff, 'amounts'>) {
-    const { t } = useTranslation('orders');
-    const { coupons, depositCents, rates, total } = amounts;
-    return (
-        <dl className="flex flex-col gap-y-1">
-            {coupons.map(({ cents, code }) => (
-                <Fact key={code} label={t('order.coupon', { code })}>
-                    {discountText(cents)}
-                </Fact>
-            ))}
-            {depositCents > 0 && (
-                <Fact label={t(depositLabel(amounts))}>
-                    {amountText(depositCents)}
-                </Fact>
-            )}
-            <Fact label={t('order.total')}>
-                <strong>{amountText(total.netCents)}</strong>
-            </Fact>
-            {rates.map(({ netCents, part, vatCents, vatRate }) => (
-                <Fact
-                    key={`${part}-${vatRate}`}
-                    label={t('order.vat', { rate: vatRate / HUNDREDTHS })}
-                >
-                    {t('refund.vatOf', {
-                        amount: amountText(netCents),
-                        vat: amountText(vatCents),
-                    })}
-                </Fact>
-            ))}
-        </dl>
-    );
-}
-
 function Points({
     points,
 }: {
@@ -236,7 +202,16 @@ export default function OrderAmounts({
                         </Text>
                     )}
                     <Lines lines={lines} linesToAvoid={linesToAvoid} />
-                    <Totals amounts={amounts} />
+                    <AmountFacts amounts={amounts}>
+                        {amounts.coupons.map(({ cents, code }) => (
+                            <Fact
+                                key={code}
+                                label={t('order.coupon', { code })}
+                            >
+                                {discountText(cents)}
+                            </Fact>
+                        ))}
+                    </AmountFacts>
                     {points !== null &&
                         POINTS.some(([kind]) => points[kind] > 0) && (
                             <Points points={points} />

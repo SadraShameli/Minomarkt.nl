@@ -9,9 +9,10 @@ import {
     ChoicesField,
     SwitchField,
     TextField,
-} from '../fields.tsx';
+} from '~/admin/components/fields';
+import { PhotoField } from '~/admin/components/photo-field';
+
 import { ListField } from '../list-field.tsx';
-import { PhotoField } from '../photo-field.tsx';
 import { Block, SettingsForm } from '../settings-form.tsx';
 
 export function RestaurantGroup() {

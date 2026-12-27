@@ -14,7 +14,7 @@ import {
     ChoiceField,
     NumberField,
     TextField,
-} from '~/admin/components/catalogue/form-fields';
+} from '~/admin/components/fields';
 import { FormSection } from '~/admin/components/catalogue/form-section';
 
 import { showWithShop } from '../coupons/show.tsx';
@@ -90,6 +90,27 @@ describe('a form of the catalogue', () => {
         press('form.reset');
         expect(field('title').value).toBe('Soep');
         expect(screen.queryByRole('button', { name: 'form.save' })).toBeNull();
+    });
+
+    it('makes a whole number of a typed amount', async () => {
+        const sent = vi.fn();
+        showWithShop(
+            <FormSection
+                isSaving={false}
+                onSave={async (typed) => {
+                    sent(typed);
+                    return { answer: null, isSaved: true };
+                }}
+                title="Voorraad"
+                values={{ number: 1 }}
+            >
+                <NumberField name="number" />
+            </FormSection>,
+            () => ({}),
+        );
+        type('number', '2.6');
+        press('form.save');
+        await waitFor(() => expect(sent).toHaveBeenCalledWith({ number: 3 }));
     });
 
     it('sends cents for a typed price', async () => {

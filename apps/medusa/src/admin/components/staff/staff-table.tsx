@@ -6,10 +6,10 @@ import {
     Table,
     Text,
 } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { MessageState } from '@minomarkt/shared/values/message-kinds';
 import { useTranslation } from 'react-i18next';
 
-import { momentText } from '~/admin/lib/moment-text';
 import { StaffWork } from '~/workflows/staff/staff-input';
 
 import type { StaffMember } from './read-staff.ts';
@@ -36,7 +36,7 @@ export function worksOf(
     ];
 }
 
-export function StaffState({ member }: { readonly member: StaffMember }) {
+function StaffState({ member }: { readonly member: StaffMember }) {
     const { t } = useTranslation('settings');
     const { invitation, on } = member;
     if (!on) {

@@ -77,16 +77,16 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md) were laid next 
 | 349 | Telegram and staff: Naam | `M/admin/components/staff/staff-form.tsx`, `M/modules/staff/access/staff-person.ts` | look |
 | 352 | Telegram and staff: Platform | `M/admin/components/staff/staff-form.tsx` | look |
 | 353 | Telegram and staff: Gebruikers-ID | `M/admin/components/staff/staff-form.tsx` | look |
-| 354 | Pickup and order limits: Afhaal-instellingen | `M/admin/components/settings/groups/pickup.tsx` | look |
-| 358 | Pickup and order limits: Onbetaalde bestelling houdt slot vast (minuten) | `M/admin/components/settings/groups/pickup.tsx`, `M/workflows/place/finish-order.ts`, `M/workflows/payments/unpaid-order.ts` | look |
+| 354 | Pickup and order limits: Afhaal-instellingen | `M/admin/components/settings/groups/small.tsx` | look |
+| 358 | Pickup and order limits: Onbetaalde bestelling houdt slot vast (minuten) | `M/admin/components/settings/groups/small.tsx`, `M/workflows/place/finish-order.ts`, `M/workflows/payments/unpaid-order.ts` | look |
 | 365 | Pickup and order limits: Bestellimieten | `M/admin/components/settings/groups/ordering.tsx` | look |
 | 369 | Pickup and order limits: Afrekenen | `M/admin/components/settings/groups/ordering.tsx` | look |
 | 370 | Pickup and order limits: Opgeslagen adressen tonen bij afrekenen | `M/admin/components/settings/groups/ordering.tsx`, `W/features/checkout/checkout-screen.tsx` | look |
-| 372 | Review requests: Wachttijd na afhalen (uren) | `M/admin/components/settings/groups/reviews.tsx`, `M/workflows/review-requests/plan-review-request.ts` | look |
-| 373 | Review requests: Maximaal één verzoek per klant per (dagen) | `M/admin/components/settings/groups/reviews.tsx`, `M/workflows/review-requests/judge.ts` | look |
-| 374 | Search: Algolia | `M/admin/components/settings/groups/search.tsx` | look |
-| 376 | Search: Application ID | `M/admin/components/settings/groups/search.tsx` | look |
-| 377 | Search: Search API Key | `M/admin/components/settings/groups/search.tsx`, `W/features/search/server/search-algolia.ts` | look |
+| 372 | Review requests: Wachttijd na afhalen (uren) | `M/admin/components/settings/groups/small.tsx`, `M/workflows/review-requests/plan-review-request.ts` | look |
+| 373 | Review requests: Maximaal één verzoek per klant per (dagen) | `M/admin/components/settings/groups/small.tsx`, `M/workflows/review-requests/judge.ts` | look |
+| 374 | Search: Algolia | `M/admin/components/settings/groups/small.tsx` | look |
+| 376 | Search: Application ID | `M/admin/components/settings/groups/small.tsx` | look |
+| 377 | Search: Search API Key | `M/admin/components/settings/groups/small.tsx`, `W/features/search/server/search-algolia.ts` | look |
 
 ## Background work
 

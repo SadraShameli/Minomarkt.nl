@@ -32,7 +32,6 @@ export const coupons = {
         switchedOn: 'De kortingscode staat weer aan.',
     },
     empty: 'Geen kortingscodes gevonden.',
-    failed: 'De kortingscodes konden niet worden gelezen.',
     fields: {
         allowedEmails: {
             fault: 'Zet elk e-mailadres op een eigen regel.',
@@ -116,7 +115,6 @@ export const coupons = {
     },
     filters: {
         all: 'Alle codes',
-        search: 'Zoek een code',
         state: 'Status',
         states: {
             active: 'Actieve codes',
@@ -147,13 +145,6 @@ export const coupons = {
         percent: 'Percentage (%)',
     },
     ownerOnly: 'Alleen de eigenaar kan kortingscodes zien en aanpassen.',
-    pages: {
-        next: 'Volgende',
-        of: 'van',
-        pages: 'pagina’s',
-        prev: 'Vorige',
-        results: 'resultaten',
-    },
     questions: {
         change: 'Kortingscode wijzigen?',
         delete: 'Kortingscode verwijderen?',
@@ -161,7 +152,6 @@ export const coupons = {
         stop: 'Kortingscode uitschakelen?',
         switchOn: 'Kortingscode weer aanzetten?',
     },
-    retry: 'Opnieuw proberen',
     states: {
         active: 'Actief',
         expired: 'Verlopen',

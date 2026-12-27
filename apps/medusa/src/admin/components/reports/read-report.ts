@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { LIVE_QUERY } from '~/admin/lib/fresh';
 
-import { askShop } from '../access/ask-shop.ts';
+import { readFromShop, RefusedReading } from '../access/read-shop.ts';
 
 export const REPORTS_KEY = ['shop', 'reports'] as const;
 
@@ -19,13 +19,6 @@ export interface AskedPart {
     readonly query: ReportQuery;
 }
 
-export const ReportFault = {
-    NotAllowed: 'notAllowed',
-    Failed: 'failed',
-} as const;
-
-export type ReportFault = (typeof ReportFault)[keyof typeof ReportFault];
-
 export function addressOf(
     address: ReportAddress,
     query: ReportQuery,
@@ -34,18 +27,6 @@ export function addressOf(
         Object.entries(query).filter(([, value]) => value !== ''),
     ).toString();
     return words === '' ? address : `${address}?${words}`;
-}
-
-async function readReport(address: ReportAddress): Promise<ReportView> {
-    const asked = await askShop(address);
-    if (asked.isDone) {
-        return ReportView.parse(asked.answer);
-    }
-    throw new Error(
-        asked.problem?.code === ProblemCode.NotAllowed
-            ? ReportFault.NotAllowed
-            : ReportFault.Failed,
-    );
 }
 
 export function useReport({
@@ -57,7 +38,7 @@ export function useReport({
     const asked = addressOf(address, query);
     return useQuery({
         enabled: isEnabled,
-        queryFn: () => readReport(asked),
+        queryFn: () => readFromShop(asked, ReportView),
         queryKey: [...REPORTS_KEY, asked],
         refetchInterval: everyMs ?? false,
         refetchIntervalInBackground: true,
@@ -65,8 +46,9 @@ export function useReport({
     });
 }
 
-export function faultOf(error: Error): ReportFault {
-    return error.message === ReportFault.NotAllowed
-        ? ReportFault.NotAllowed
-        : ReportFault.Failed;
+export function isNotAllowed(error: unknown): boolean {
+    return (
+        error instanceof RefusedReading &&
+        error.problem?.code === ProblemCode.NotAllowed
+    );
 }

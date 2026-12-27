@@ -52,6 +52,12 @@ beforeEach(() => {
 });
 
 describe('buttons of Medusa that nobody may use', () => {
+    it('hide the menu of a row only in the list of customers', () => {
+        const rowMenu = `td:last-child ${MENU}`;
+        expect(hiddenAt('/customers')).toContain(rowMenu);
+        expect(hiddenAt('/customers/cus_1')).not.toContain(rowMenu);
+    });
+
     it('are hidden for the owner too', () => {
         const hidden = hiddenAt('/products/prod_1');
         expect(hidden).toContain('/settings/translations');

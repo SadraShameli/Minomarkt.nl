@@ -99,13 +99,15 @@ describe.each([
 ])('the block with %s', (_, Widget, empty) => {
     it('waits, and then shows that it is empty', async () => {
         show(Widget, found());
-        expect(screen.getByText('loading')).toBeTruthy();
+        expect(screen.getByText('reading.wait')).toBeTruthy();
         expect(await screen.findByText(empty)).toBeTruthy();
     });
 
     it('can be read again after a fault', async () => {
         show(Widget, { isDone: false, problem: null });
-        fireEvent.click(await screen.findByRole('button', { name: 'retry' }));
+        fireEvent.click(
+            await screen.findByRole('button', { name: 'reading.retry' }),
+        );
         await waitFor(() => {
             expect(askShop).toHaveBeenCalledTimes(2);
         });

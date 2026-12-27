@@ -7,7 +7,7 @@ import { z } from 'zod';
 
 import { LIVE_QUERY } from '~/admin/lib/fresh';
 
-import { askShop } from '../access/ask-shop.ts';
+import { readFromShop } from '../access/read-shop.ts';
 
 const STATUS = '/admin/shop/status';
 export const STATUS_KEY = ['shop', 'status'] as const;
@@ -174,17 +174,9 @@ const ShopStatus = z.object({
 
 export type ShopStatus = z.infer<typeof ShopStatus>;
 
-async function readStatus(): Promise<ShopStatus> {
-    const asked = await askShop(STATUS, { isOwnRefresh: true });
-    if (!asked.isDone) {
-        throw new Error('The status could not be read');
-    }
-    return ShopStatus.parse(asked.answer);
-}
-
 export function useShopStatus() {
     return useQuery({
-        queryFn: readStatus,
+        queryFn: () => readFromShop(STATUS, ShopStatus, { isOwnRefresh: true }),
         queryKey: STATUS_KEY,
         refetchInterval: LOOK_EVERY_MS,
         ...LIVE_QUERY,

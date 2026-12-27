@@ -1,4 +1,4 @@
-import { Button, Drawer, Input, Label, Text } from '@medusajs/ui';
+import { Input, Label, Text } from '@medusajs/ui';
 import { amountText } from '@minomarkt/shared/amounts';
 import { dayOf } from '@minomarkt/shared/dates';
 import { Day, LONGEST_REASON, Reason } from '@minomarkt/shared/shapes/basics';
@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 
+import { FormDrawer } from '../form-drawer.tsx';
 import { readCents } from './target.ts';
 
 interface ByHandProps {
@@ -64,73 +65,59 @@ export function ByHand({ onClose, onRecorded, order, refundId }: ByHandProps) {
     }
 
     return (
-        <Drawer onOpenChange={(open) => !open && onClose()} open>
-            <Drawer.Content>
-                <Drawer.Header>
-                    <Drawer.Title>{t('byHand.title')}</Drawer.Title>
-                    <Drawer.Description>
-                        {t('byHand.explanation')}
-                    </Drawer.Description>
-                </Drawer.Header>
-                <Drawer.Body className="flex flex-col gap-y-4">
-                    <div className="flex flex-col gap-y-2">
-                        <Label htmlFor={`${id}-amount`} size="small">
-                            {t('refund.amount')}
-                        </Label>
-                        <Input
-                            aria-describedby={`${id}-most`}
-                            id={`${id}-amount`}
-                            inputMode="decimal"
-                            onChange={({ target }) => setAmount(target.value)}
-                            value={amount}
-                        />
-                        <Text
-                            className="text-ui-fg-subtle"
-                            id={`${id}-most`}
-                            size="small"
-                        >
-                            {t('refund.most', {
-                                amount: amountText(order.leftToRefundCents),
-                            })}
-                        </Text>
-                    </div>
-                    <div className="flex flex-col gap-y-2">
-                        <Label htmlFor={`${id}-day`} size="small">
-                            {t('byHand.day')}
-                        </Label>
-                        <Input
-                            id={`${id}-day`}
-                            max={dayOf(new Date())}
-                            onChange={({ target }) => setDay(target.value)}
-                            type="date"
-                            value={day}
-                        />
-                    </div>
-                    <div className="flex flex-col gap-y-2">
-                        <Label htmlFor={`${id}-reason`} size="small">
-                            {t('refund.reason')}
-                        </Label>
-                        <Input
-                            id={`${id}-reason`}
-                            maxLength={LONGEST_REASON}
-                            onChange={({ target }) => setReason(target.value)}
-                            value={reason}
-                        />
-                    </div>
-                </Drawer.Body>
-                <Drawer.Footer>
-                    <Drawer.Close asChild>
-                        <Button variant="secondary">{t('refund.back')}</Button>
-                    </Drawer.Close>
-                    <Button
-                        disabled={!isFilled}
-                        isLoading={isRunning}
-                        onClick={() => void record()}
-                    >
-                        {t('byHand.record')}
-                    </Button>
-                </Drawer.Footer>
-            </Drawer.Content>
-        </Drawer>
+        <FormDrawer
+            description={t('byHand.explanation')}
+            isReady={isFilled}
+            isRunning={isRunning}
+            onClose={onClose}
+            onSave={record}
+            saveText={t('byHand.record')}
+            title={t('byHand.title')}
+        >
+            <div className="flex flex-col gap-y-2">
+                <Label htmlFor={`${id}-amount`} size="small">
+                    {t('refund.amount')}
+                </Label>
+                <Input
+                    aria-describedby={`${id}-most`}
+                    id={`${id}-amount`}
+                    inputMode="decimal"
+                    onChange={({ target }) => setAmount(target.value)}
+                    value={amount}
+                />
+                <Text
+                    className="text-ui-fg-subtle"
+                    id={`${id}-most`}
+                    size="small"
+                >
+                    {t('refund.most', {
+                        amount: amountText(order.leftToRefundCents),
+                    })}
+                </Text>
+            </div>
+            <div className="flex flex-col gap-y-2">
+                <Label htmlFor={`${id}-day`} size="small">
+                    {t('byHand.day')}
+                </Label>
+                <Input
+                    id={`${id}-day`}
+                    max={dayOf(new Date())}
+                    onChange={({ target }) => setDay(target.value)}
+                    type="date"
+                    value={day}
+                />
+            </div>
+            <div className="flex flex-col gap-y-2">
+                <Label htmlFor={`${id}-reason`} size="small">
+                    {t('refund.reason')}
+                </Label>
+                <Input
+                    id={`${id}-reason`}
+                    maxLength={LONGEST_REASON}
+                    onChange={({ target }) => setReason(target.value)}
+                    value={reason}
+                />
+            </div>
+        </FormDrawer>
     );
 }

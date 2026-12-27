@@ -10,9 +10,9 @@ import { inventBoard } from '../routes/bonnen/invent-job.ts';
 
 const known = vi.hoisted(() => ({
     downloadFile: vi.fn(),
-    printAgain: vi.fn(),
     readPrintBoard: vi.fn(),
     refetch: vi.fn(),
+    run: vi.fn(),
     useOrder: vi.fn(),
 }));
 
@@ -20,12 +20,11 @@ vi.mock('~/admin/lib/orders/use-order', () => ({
     useOrder: known.useOrder,
 }));
 vi.mock('~/admin/components/access/use-confirmed-action', () => ({
-    useConfirmedAction: () => ({ isRunning: false, run: vi.fn() }),
+    useConfirmedAction: () => ({ isRunning: false, run: known.run }),
 }));
 vi.mock('~/admin/lib/printing/api', async (load) => ({
     ...(await load<object>()),
     downloadFile: known.downloadFile,
-    printAgain: known.printAgain,
     readPrintBoard: known.readPrintBoard,
 }));
 
@@ -65,8 +64,8 @@ function show(order: object = {}, board = inventBoard()): void {
 
 beforeEach(() => {
     vi.resetAllMocks();
-    known.printAgain.mockResolvedValue({ answer: { id: 'j' }, isDone: true });
-    known.downloadFile.mockResolvedValue({ answer: 'bon', isDone: true });
+    known.run.mockResolvedValue({ answer: { id: 'j' }, isDone: true });
+    known.downloadFile.mockResolvedValue(null);
 });
 
 describe('the prints of an order', () => {
@@ -77,7 +76,15 @@ describe('the prints of an order', () => {
             screen.getByRole('button', { name: 'order.printAgain' }),
         );
         await waitFor(() => {
-            expect(known.printAgain).toHaveBeenCalledExactlyOnceWith('order_1');
+            expect(known.run).toHaveBeenCalledExactlyOnceWith(
+                expect.objectContaining({
+                    address: '/admin/shop/printing/jobs',
+                    body: {
+                        orderId: 'order_1',
+                        requestId: expect.any(String) as unknown,
+                    },
+                }),
+            );
         });
     });
 

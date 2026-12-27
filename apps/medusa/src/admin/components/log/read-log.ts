@@ -2,7 +2,7 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { askShop } from '../access/ask-shop.ts';
+import { readFromShop } from '../access/read-shop.ts';
 
 export const LOG = '/admin/shop/log';
 
@@ -39,8 +39,6 @@ const LogPage = z.object({
     total: z.number(),
 });
 
-export type LogPage = z.infer<typeof LogPage>;
-
 export function questionOf(parameters: URLSearchParams): URLSearchParams {
     return new URLSearchParams(
         [...FILTERS, 'page'].flatMap((name) => {
@@ -50,10 +48,6 @@ export function questionOf(parameters: URLSearchParams): URLSearchParams {
     );
 }
 
-export async function readLog(question: string): Promise<LogPage> {
-    const asked = await askShop(`${LOG}?${question}`);
-    if (!asked.isDone) {
-        throw new Error('The log could not be read');
-    }
-    return LogPage.parse(asked.answer);
+export function readLog(question: string) {
+    return readFromShop(`${LOG}?${question}`, LogPage);
 }

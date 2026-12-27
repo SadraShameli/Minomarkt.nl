@@ -38,6 +38,8 @@ const OFFER_FIELDS = [
     'form div:has(>[role="application"].shadow-elevation-card-rest)',
 ];
 const MENU = 'button[aria-haspopup="menu"]';
+const CUSTOMER_LIST = '/customers';
+const ROW_MENU = `main td:last-child ${MENU}`;
 const CHANGES = ['main a[href$="/create"]', 'main a[href$="/organize"]'];
 
 function closedForStaff(pathname: string): string[] {
@@ -60,6 +62,7 @@ export default function HiddenButtons() {
         ...CLOSED_PAGES.map((page) => `a[href*="${page}"]`),
         `button[aria-label=${customize}]`,
         ...(OFFER_FORM.test(pathname) ? OFFER_FIELDS : []),
+        ...(pathname === CUSTOMER_LIST ? [ROW_MENU] : []),
         ...(isOwner ? [] : closedForStaff(pathname)),
     ];
     return <style>{`${hidden.join(',')}{display:none}`}</style>;

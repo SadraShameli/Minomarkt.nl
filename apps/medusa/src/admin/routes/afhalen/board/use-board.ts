@@ -1,14 +1,10 @@
-import {
-    keepPreviousData,
-    useQuery,
-    useQueryClient,
-} from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
+import { readFromShop, repeatOf } from '~/admin/components/access/read-shop';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 import { BoardAnswer } from '~/admin/lib/orders/answers';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
-import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
-import { readOrders } from '~/admin/lib/orders/read';
+import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
 
 const BOARD_MS = 5000;
 
@@ -18,18 +14,16 @@ export interface BoardQuestion {
 }
 
 export function useBoard(question: BoardQuestion) {
-    const client = useQueryClient();
     const words = new URLSearchParams({ ...question }).toString();
-    const queryKey = [...ORDER_KEYS.board, words];
     return useQuery({
         placeholderData: keepPreviousData,
-        queryFn: () =>
-            readOrders(
+        queryFn: (context) =>
+            readFromShop(
                 `${ORDER_ADDRESSES.board}?${words}`,
                 BoardAnswer,
-                client.getQueryData(queryKey) !== undefined,
+                repeatOf(context),
             ),
-        queryKey,
+        queryKey: [...ORDER_KEYS.board, words],
         refetchOnWindowFocus: false,
         ...ASKS_AGAIN,
         refetchInterval: BOARD_MS,

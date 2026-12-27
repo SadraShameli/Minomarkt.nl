@@ -53,7 +53,6 @@ export const google = {
         again: 'Verbind Google opnieuw',
         connect: 'Verbind Google',
         copy: 'Kopieer het terugkeeradres',
-        failed: 'De verbinding met Google kan nu niet worden gelezen. Ververs de pagina.',
         notStarted:
             'Google kan nu niet worden geopend. Probeer het zo nog eens.',
         returnAddress: 'Terugkeeradres',

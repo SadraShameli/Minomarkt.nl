@@ -1,7 +1,7 @@
 import { StatusBadge, Table, Text } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 
-import { useMomentText } from './block.tsx';
+import { useMomentText } from './parts.tsx';
 import type { Job } from './read-status.ts';
 
 const COLUMNS = ['name', 'times', 'health', 'lastGood', 'length', 'result'];

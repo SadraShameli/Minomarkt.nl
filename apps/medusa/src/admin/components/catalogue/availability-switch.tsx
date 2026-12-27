@@ -1,22 +1,19 @@
 import { Button, StatusBadge, Text, toast } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { Refuse } from '~/admin/components/access/use-confirmed-action';
+import { readFromShop } from '~/admin/components/access/read-shop';
+import { type Refuse, useWarning } from '~/admin/components/access/use-warning';
 import { type ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
-import { momentText } from '~/admin/lib/moment-text';
 import {
     Availability,
     type AvailabilityItem,
     AvailabilityState,
 } from '~/workflows/catalogue/availability';
 
-import {
-    CATALOGUE_KEY,
-    readFromShop,
-    useCatalogueSave,
-} from './catalogue-client.ts';
+import { CATALOGUE_KEY, useCatalogueSave } from './catalogue-client.ts';
 
 const ADDRESS = '/admin/shop/availability';
 
@@ -73,24 +70,12 @@ export function AvailabilitySwitch({
     const { t } = useTranslation('catalogue');
     const { isSaving, save } = useCatalogueSave();
     const { id, name, offBy, offSince, offUntil, state, stock } = item;
+    const warn = useWarning('catalogue:dish.stock.problems', () => ({ name }));
     const isOn = state === AvailabilityState.On;
     const isSoldOut = stock === 0;
 
     const refuse: Refuse = (problem, isUnanswered) => {
-        const general = t('access:problems.general');
-        toast.warning(
-            problem === null
-                ? isUnanswered
-                    ? t('access:problems.no_answer')
-                    : general
-                : t(
-                      [
-                          `dish.stock.problems.${problem.code}`,
-                          `access:problems.${problem.code}`,
-                      ],
-                      { defaultValue: general, name },
-                  ),
-        );
+        warn(problem, isUnanswered);
         onRefused();
     };
 

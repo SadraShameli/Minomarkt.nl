@@ -4,7 +4,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useSetting } from '~/admin/components/settings/fields';
+import { useField } from '~/admin/components/field-place';
 import { SettingsForm } from '~/admin/components/settings/settings-form';
 import type { PrintStationView } from '~/workflows/printing/read/board-shape';
 
@@ -19,9 +19,9 @@ interface PrintSettingsProps {
 function Fields({ stations }: PrintSettingsProps) {
     const { t } = useTranslation('printing');
     const ids = { automatic: useId(), paper: useId(), station: useId() };
-    const paper = useSetting('paper');
-    const station = useSetting('stationId');
-    const automatic = useSetting('automaticRelease');
+    const paper = useField('paper');
+    const station = useField('stationId');
+    const automatic = useField('automaticRelease');
     const chosenPaper =
         paper.value === PaperLayout.A4 ? PaperLayout.A4 : PaperLayout.Thermal;
     const fitting = stations.filter((one) => one.paper === chosenPaper);

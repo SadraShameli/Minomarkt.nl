@@ -4,6 +4,7 @@ import type {
     DetailWidgetProps,
 } from '@medusajs/framework/types';
 import { Text } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { useTranslation } from 'react-i18next';
@@ -12,20 +13,16 @@ import { z } from 'zod';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 
 import { DishForm, DishWidget } from '../components/catalogue/dish-widget.tsx';
-import {
-    ChoiceField,
-    SwitchField,
-    useCatalogueField,
-} from '../components/catalogue/form-fields.tsx';
 import { TermChoice } from '../components/catalogue/term-choice.tsx';
+import { useField } from '../components/field-place.ts';
+import { ChoiceField, SwitchField } from '../components/fields.tsx';
 import { FieldFrame } from '../components/settings/field-frame.tsx';
-import { momentText } from '../lib/moment-text.ts';
 
 const Ids = z.array(Id);
 
 function TermsField({ kind }: { readonly kind: TermKind }) {
     const { t } = useTranslation('catalogue');
-    const { frame, onChange, value } = useCatalogueField('term_ids');
+    const { frame, onChange, value } = useField('term_ids');
     return (
         <FieldFrame {...frame} label={t(`dishParts.terms.${kind}`)}>
             {(control) => (

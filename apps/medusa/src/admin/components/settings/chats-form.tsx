@@ -1,12 +1,10 @@
 import { Trash } from '@medusajs/icons';
 import {
     Button,
-    Checkbox,
     Container,
     Heading,
     IconButton,
     Input,
-    Label,
     Select,
     Switch,
     Text,
@@ -18,15 +16,17 @@ import { ChatEvent } from '@minomarkt/shared/values/message-kinds';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useQuery } from '@tanstack/react-query';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { askShop } from '../access/ask-shop.ts';
+import { readFromShop } from '../access/read-shop.ts';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
-import { BOTS_KEY } from './bot-connection.tsx';
+import { Ticks } from '../fields.tsx';
 import { FieldFrame } from './field-frame.tsx';
 import { readSettings } from './read-settings.ts';
+
+export const BOT_IDS_KEY = ['shop', 'bot-ids'] as const;
 
 const CHATS = '/admin/shop/telegram/chats';
 const TEXTS = 'fields.telegram.chats';
@@ -50,14 +50,6 @@ const Chats = z.object({ chats: z.array(Chat), savedState: z.string() });
 type Chats = z.infer<typeof Chats>;
 const Saved = z.object({ isFollowedUp: z.boolean() });
 
-async function readChats(): Promise<Chats> {
-    const asked = await askShop(CHATS);
-    if (!asked.isDone) {
-        throw new Error('The chats could not be read');
-    }
-    return Chats.parse(asked.answer);
-}
-
 async function readBotIds(): Promise<readonly string[]> {
     const { content } = await readSettings(SettingGroup.Telegram);
     return TelegramSettings.parse(content).bots.map(({ id }) => id);
@@ -76,35 +68,18 @@ function Many<Choice extends string>({
     name,
     onChange,
 }: ManyProps<Choice>) {
-    const id = useId();
     const { t } = useTranslation('settings');
-    const labelOf = (choice: string): string =>
-        t(`${TEXTS}.${name}.choices.${choice}`);
     return (
         <fieldset className="flex flex-col gap-y-2">
             <Text asChild size="small" weight="plus">
                 <legend>{t(`${TEXTS}.${name}.label`)}</legend>
             </Text>
-            {choices.map((choice) => (
-                <div className="flex items-center gap-x-2" key={choice}>
-                    <Checkbox
-                        checked={chosen.includes(choice)}
-                        id={`${id}-${choice}`}
-                        onCheckedChange={(isOn) =>
-                            onChange(
-                                choices.filter((one) =>
-                                    one === choice
-                                        ? isOn === true
-                                        : chosen.includes(one),
-                                ),
-                            )
-                        }
-                    />
-                    <Label htmlFor={`${id}-${choice}`} size="small">
-                        {labelOf(choice)}
-                    </Label>
-                </div>
-            ))}
+            <Ticks
+                choices={choices}
+                chosen={chosen}
+                labelOf={(choice) => t(`${TEXTS}.${name}.choices.${choice}`)}
+                onChange={onChange}
+            />
             {name === 'forms' && (
                 <Text className="text-ui-fg-subtle" size="small">
                     {t(`${TEXTS}.forms.hint`)}
@@ -333,13 +308,13 @@ function LoadedChats({ bots, onSaved, stored }: LoadedChatsProps) {
 export function ChatsForm() {
     const { data, dataUpdatedAt, refetch } = useQuery({
         gcTime: 0,
-        queryFn: readChats,
+        queryFn: () => readFromShop(CHATS, Chats),
         queryKey: ['shop', 'chats'],
         staleTime: Number.POSITIVE_INFINITY,
     });
     const { data: bots } = useQuery({
         queryFn: readBotIds,
-        queryKey: [...BOTS_KEY, 'ids'],
+        queryKey: BOT_IDS_KEY,
     });
     return data === undefined || bots === undefined ? null : (
         <LoadedChats

@@ -1,27 +1,28 @@
+import { DataTable } from '@medusajs/dashboard/components';
 import {
     Checkbox,
     CommandBar,
     createDataTableColumnHelper,
-    DataTable,
     type DataTableRowSelectionState,
+    StatusBadge,
     Text,
-    useDataTable,
 } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import type { RequestForStaff } from '@minomarkt/shared/shapes/requests';
-import type { RequestAction } from '@minomarkt/shared/values/requests';
+import {
+    type RequestAction,
+    SignupState,
+} from '@minomarkt/shared/values/requests';
 import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { momentText } from '~/admin/lib/moment-text';
+import { PER_PAGE } from '~/admin/lib/list-question';
 import {
     MANY_ACTIONS,
     type RequestView,
 } from '~/workflows/requests/request-views';
 
-import { previewOf, senderOf } from './read.ts';
-import { RequestStatus } from './status.tsx';
-
-const PER_PAGE = 20;
+import { previewOf, senderOf, statusOf } from './read.ts';
 
 const SHORTCUTS: Readonly<Partial<Record<RequestAction, string>>> = {
     delete: 'd',
@@ -31,6 +32,31 @@ const SHORTCUTS: Readonly<Partial<Record<RequestAction, string>>> = {
     trash: 'p',
     unread: 'o',
 };
+
+const COLORS: Readonly<Record<string, 'blue' | 'green' | 'grey' | 'orange'>> = {
+    closed: 'grey',
+    open: 'orange',
+    [SignupState.Accepted]: 'green',
+    [SignupState.Cancelled]: 'grey',
+    [SignupState.Confirming]: 'blue',
+    [SignupState.Failed]: 'orange',
+    [SignupState.Pending]: 'blue',
+    [SignupState.Processing]: 'blue',
+};
+
+export function RequestStatus({
+    request,
+}: {
+    readonly request: RequestForStaff;
+}) {
+    const { t } = useTranslation('requests');
+    const status = statusOf(request);
+    return status === null ? null : (
+        <StatusBadge color={COLORS[status] ?? 'grey'}>
+            {t(`status.${status}`)}
+        </StatusBadge>
+    );
+}
 
 const column = createDataTableColumnHelper<RequestForStaff>();
 
@@ -42,14 +68,9 @@ interface RequestsTableProps {
         action: RequestAction,
         requests: readonly RequestForStaff[],
     ) => Promise<void>;
-    readonly onOpen: (id: string) => void;
-    readonly onPage: (page: number) => void;
-    readonly onWords: (words: string) => void;
-    readonly page: number;
     readonly requests: readonly RequestForStaff[];
     readonly total: number;
     readonly view: RequestView;
-    readonly words: string;
 }
 
 function useColumns(isOwner: boolean) {
@@ -138,14 +159,9 @@ export function RequestsTable({
     isLoading,
     isOwner,
     onHandle,
-    onOpen,
-    onPage,
-    onWords,
-    page,
     requests,
     total,
     view,
-    words,
 }: RequestsTableProps) {
     const { t } = useTranslation('requests');
     const [selection, setSelection] = useState<DataTableRowSelectionState>({});
@@ -157,44 +173,25 @@ export function RequestsTable({
         setSelection({});
     }
 
-    const instance = useDataTable({
-        autoResetPageIndex: false,
-        columns: useColumns(isOwner),
-        data: [...requests],
-        getRowId: ({ id }) => id,
-        isLoading,
-        onRowClick: (_event, { id }) => onOpen(id),
-        pagination: {
-            onPaginationChange: ({ pageIndex }) => onPage(pageIndex + 1),
-            state: { pageIndex: page - 1, pageSize: PER_PAGE },
-        },
-        rowCount: total,
-        rowSelection: {
-            onRowSelectionChange: setSelection,
-            state: Object.fromEntries(chosen.map(({ id }) => [id, true])),
-        },
-        search: { onSearchChange: onWords, state: words },
-    });
+    const empty = { heading: t('empty') };
 
     return (
-        <DataTable instance={instance}>
-            <DataTable.Toolbar className="flex flex-col items-start justify-between gap-2 md:flex-row md:items-center">
-                <div className="flex flex-wrap gap-2">{filters}</div>
-                <DataTable.Search placeholder={t('filters.search')} />
-            </DataTable.Toolbar>
-            <DataTable.Table
-                emptyState={{
-                    empty: { heading: t('empty') },
-                    filtered: { heading: t('empty') },
-                }}
-            />
-            <DataTable.Pagination
-                translations={{
-                    next: t('pages.next'),
-                    of: t('pages.of'),
-                    pages: t('pages.pages'),
-                    prev: t('pages.prev'),
-                    results: t('pages.results'),
+        <>
+            <DataTable
+                columns={useColumns(isOwner)}
+                data={[...requests]}
+                emptyState={{ empty, filtered: empty }}
+                filterBarContent={filters}
+                getRowId={({ id }) => id}
+                isLoading={isLoading}
+                pageSize={PER_PAGE}
+                rowCount={total}
+                rowHref={({ id }) => `/aanvragen/${encodeURIComponent(id)}`}
+                rowSelection={{
+                    onRowSelectionChange: setSelection,
+                    state: Object.fromEntries(
+                        chosen.map(({ id }) => [id, true]),
+                    ),
                 }}
             />
             <CommandBar open={chosen.length > 0}>
@@ -212,6 +209,6 @@ export function RequestsTable({
                     ))}
                 </CommandBar.Bar>
             </CommandBar>
-        </DataTable>
+        </>
     );
 }

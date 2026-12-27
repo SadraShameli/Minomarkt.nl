@@ -2,7 +2,6 @@ import {
     Button,
     Container,
     Heading,
-    InlineTip,
     Skeleton,
     Text,
     toast,
@@ -10,18 +9,21 @@ import {
 import { dayText } from '@minomarkt/emails/lib/dutch';
 import type { PickupDay, PickupTime } from '@minomarkt/shared/shapes/pickup';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
-import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { readFromShop, repeatOf } from '~/admin/components/access/read-shop';
+import {
+    useConfirmedAction,
+} from '~/admin/components/access/use-confirmed-action';
+import { NotRead } from '~/admin/components/not-read';
 import { OldContent } from '~/admin/components/old-content';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 import { DayAnswer, DaysAnswer } from '~/admin/lib/orders/answers';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
-import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
-import { readOrders } from '~/admin/lib/orders/read';
+import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 
 import type { BoardTabProps } from '../board/board-frame.tsx';
@@ -196,40 +198,20 @@ function Rules({ settings }: Pick<DaysAnswer, 'settings'>) {
 
 export function Days({ onOpen }: BoardTabProps) {
     const [closingDay, setClosingDay] = useState<string | null>(null);
-    const client = useQueryClient();
     const { t } = useTranslation('orders');
     const query = useQuery({
-        queryFn: () =>
-            readOrders(
-                ORDER_ADDRESSES.days,
-                DaysAnswer,
-                client.getQueryData(ORDER_KEYS.days) !== undefined,
-            ),
+        queryFn: (context) =>
+            readFromShop(ORDER_ADDRESSES.days, DaysAnswer, repeatOf(context)),
         queryKey: ORDER_KEYS.days,
         refetchOnWindowFocus: false,
         ...ASKS_AGAIN,
         ...LIVE_QUERY,
     });
-    const { data, isError, refetch } = query;
+    const { data, isError } = query;
     return (
         <div className="flex flex-col gap-y-3">
             <OldContent query={query} />
-            {isError && data === undefined && (
-                <InlineTip
-                    label={t('refund.warning')}
-                    role="alert"
-                    variant="warning"
-                >
-                    {t('faults.list')}
-                    <Button
-                        onClick={() => void refetch()}
-                        size="small"
-                        variant="transparent"
-                    >
-                        {t('faults.retry')}
-                    </Button>
-                </InlineTip>
-            )}
+            {isError && data === undefined && <NotRead query={query} />}
             {data === undefined && !isError && (
                 <div aria-label={t('days.wait')} role="status">
                     <Skeleton className="h-40 w-full" />

@@ -70,7 +70,7 @@ test('3.4 an address that signs up again stays one request', async ({
     await expect
         .poll(async () => (await messages.find(invitationFor(email))).length)
         .toBe(2);
-    await openList(ownerPage, { form: 'newsletter', words: email });
+    await openList(ownerPage, { form: 'newsletter', q: email });
     await expect(ownerPage.getByText(email)).toHaveCount(1);
 });
 

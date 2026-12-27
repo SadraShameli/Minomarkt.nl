@@ -8,7 +8,8 @@ import type {
 } from '~/workflows/catalogue/read/read-choice-groups';
 import type { SavedChoiceGroup } from '~/workflows/catalogue/save-choice-group';
 
-import { CATALOGUE_KEY, readFromShop } from './catalogue-client.ts';
+import { readFromShop } from '../access/read-shop.ts';
+import { CATALOGUE_KEY } from './catalogue-client.ts';
 
 export const CHOICE_GROUPS = '/admin/shop/choice-groups';
 
@@ -78,11 +79,15 @@ export function useChoiceGroups() {
     });
 }
 
+export function readChoiceGroup(id: string): Promise<ChoiceGroupForOwner> {
+    return readFromShop(groupAddress(id), Group);
+}
+
 export function useChoiceGroup(id: string | null, isRead = true) {
     return useQuery({
         enabled: isRead && id !== null,
         gcTime: 0,
-        queryFn: () => readFromShop(groupAddress(id ?? ''), Group),
+        queryFn: () => readChoiceGroup(id ?? ''),
         queryKey: [...CATALOGUE_KEY, 'choice-group', id],
         refetchOnReconnect: false,
     });

@@ -1,19 +1,13 @@
-import {
-    Button,
-    Checkbox,
-    Container,
-    Heading,
-    Label,
-    Text,
-} from '@medusajs/ui';
+import { Button, Container, Heading, Text } from '@medusajs/ui';
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { ReportFileType } from '@minomarkt/shared/values/staff-actions';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Ticks } from '~/admin/components/fields';
+import { Choice, FilterField } from '~/admin/components/filters';
 import { useFile } from '~/admin/components/reports/downloads';
-import { Choice, DayField } from '~/admin/components/reports/fields';
 import { OwnPeriod } from '~/workflows/reports/read/period';
 import { ReportDate } from '~/workflows/reports/read/standard/choices';
 
@@ -26,28 +20,6 @@ const RECEIVED_STATES = [
     OrderState.CancelRequested,
     OrderState.Cancelled,
 ] as const;
-
-interface StateBoxProps {
-    readonly isChosen: boolean;
-    readonly onChoose: (isChosen: boolean) => void;
-    readonly state: (typeof RECEIVED_STATES)[number];
-}
-
-function StateBox({ isChosen, onChoose, state }: StateBoxProps) {
-    const id = useId();
-    return (
-        <div className="flex items-center gap-x-2">
-            <Checkbox
-                checked={isChosen}
-                id={id}
-                onCheckedChange={(next) => onChoose(next === true)}
-            />
-            <Label htmlFor={id} size="small">
-                {ORDER_STATE_NAMES[state]}
-            </Label>
-        </div>
-    );
-}
 
 export function OrderExport() {
     const { t } = useTranslation('reports');
@@ -64,19 +36,21 @@ export function OrderExport() {
                 {t('files.ordersHint')}
             </Text>
             <div className="flex flex-wrap items-end gap-3">
-                <DayField
+                <FilterField
                     label={t('fields.from')}
                     onChange={setFrom}
                     value={from}
                 />
-                <DayField label={t('fields.to')} onChange={setTo} value={to} />
+                <FilterField
+                    label={t('fields.to')}
+                    onChange={setTo}
+                    value={to}
+                />
                 <Choice
-                    choices={Object.fromEntries(
-                        Object.values(ReportDate).map((one) => [
-                            one,
-                            t(`standard.dates.${one}`),
-                        ]),
-                    )}
+                    choices={Object.values(ReportDate).map((one) => [
+                        one,
+                        t(`standard.dates.${one}`),
+                    ])}
                     label={t('fields.date')}
                     onChange={setDate}
                     value={date}
@@ -86,20 +60,12 @@ export function OrderExport() {
                 <Text asChild size="small" weight="plus">
                     <legend>{t('fields.states')}</legend>
                 </Text>
-                {RECEIVED_STATES.map((state) => (
-                    <StateBox
-                        isChosen={states.includes(state)}
-                        key={state}
-                        onChoose={(isChosen) =>
-                            setStates(
-                                isChosen
-                                    ? [...states, state]
-                                    : states.filter((one) => one !== state),
-                            )
-                        }
-                        state={state}
-                    />
-                ))}
+                <Ticks
+                    choices={RECEIVED_STATES}
+                    chosen={states}
+                    labelOf={(state) => ORDER_STATE_NAMES[state]}
+                    onChange={setStates}
+                />
             </fieldset>
             <div>
                 <Button

@@ -7,7 +7,8 @@ import { z } from 'zod';
 
 import type { ChosenPhoto } from '~/workflows/catalogue/schemas';
 
-import { askShop } from '../access/ask-shop.ts';
+import { readFromShop } from '../access/read-shop.ts';
+import { NotRead } from '../not-read.tsx';
 import { labelIdOf } from '../settings/field-frame.tsx';
 import { useSiteAddress } from './catalogue-client.ts';
 import { OrderList } from './order-list.tsx';
@@ -20,21 +21,6 @@ const FoundPhotos = z.object({
     photos: z.array(Photo),
 });
 
-async function findPhotos(question: {
-    readonly folder?: string;
-    readonly page: string;
-    readonly word?: string;
-}): Promise<z.infer<typeof FoundPhotos>> {
-    const filled = Object.entries(question).filter(([, value]) => value !== '');
-    const asked = await askShop(
-        `/admin/shop/photos?${new URLSearchParams(filled)}`,
-    );
-    if (!asked.isDone) {
-        throw new Error('The photos could not be read');
-    }
-    return FoundPhotos.parse(asked.answer);
-}
-
 interface PhotoPickerProps {
     readonly onChoose: (photo: Photo) => void;
     readonly onSite: (address: string) => string | undefined;
@@ -46,16 +32,18 @@ function PhotoPicker({ onChoose, onSite }: PhotoPickerProps) {
     const [word, setWord] = useState('');
     const wanted = useDeferredValue(word.trim());
     const { t } = useTranslation('settings');
-    const question = {
+    const question = new URLSearchParams({
         page: String(page),
-        ...(folder !== ALL_FOLDERS && { folder }),
-        ...(wanted !== '' && { word: wanted }),
-    };
-    const { data, isError } = useQuery({
+        ...(folder === ALL_FOLDERS ? {} : { folder }),
+        ...(wanted === '' ? {} : { word: wanted }),
+    }).toString();
+    const found = useQuery({
         placeholderData: keepPreviousData,
-        queryFn: () => findPhotos(question),
+        queryFn: () =>
+            readFromShop(`/admin/shop/photos?${question}`, FoundPhotos),
         queryKey: ['shop', 'photos', question],
     });
+    const { data } = found;
     return (
         <div className="flex flex-col gap-y-4">
             <Input
@@ -89,7 +77,7 @@ function PhotoPicker({ onChoose, onSite }: PhotoPickerProps) {
                     ))}
                 </Select.Content>
             </Select>
-            {isError && <Text role="alert">{t('photos.failed')}</Text>}
+            {found.isError && <NotRead query={found} />}
             {data?.photos.length === 0 && <Text>{t('photos.none')}</Text>}
             <ul className="grid grid-cols-2 gap-3">
                 {data?.photos.map((photo) => (
@@ -123,7 +111,7 @@ function PhotoPicker({ onChoose, onSite }: PhotoPickerProps) {
                         type="button"
                         variant="secondary"
                     >
-                        {t('photos.previous')}
+                        {t('translation:general.prev')}
                     </Button>
                     <Button
                         disabled={page >= data.pages}
@@ -132,7 +120,7 @@ function PhotoPicker({ onChoose, onSite }: PhotoPickerProps) {
                         type="button"
                         variant="secondary"
                     >
-                        {t('photos.next')}
+                        {t('translation:general.next')}
                     </Button>
                 </div>
             )}

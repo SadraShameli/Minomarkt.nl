@@ -1,19 +1,14 @@
-import { toast } from '@medusajs/ui';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { ProblemValues, ShopProblem } from '@minomarkt/shared/problems';
+import type { ProblemValues } from '@minomarkt/shared/problems';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { askQuestion } from './ask-question.tsx';
 import { askShop } from './ask-shop.ts';
 import type { ShopAnswer } from './ask-shop.ts';
+import { type Refuse, useWarning } from './use-warning.ts';
 
 type Question = ProblemValues<typeof ProblemCode.NeedsConfirmation>;
-
-export type Refuse = (
-    problem: ShopProblem | null,
-    isUnanswered: boolean,
-) => void;
 
 export interface ConfirmedAction {
     readonly actionKey?: string;
@@ -38,22 +33,7 @@ type Outcome =
 export function useConfirmedAction() {
     const [isRunning, setIsRunning] = useState(false);
     const { t } = useTranslation('access');
-
-    function explain(problem: ShopProblem | null, isUnanswered: boolean): void {
-        const general = t('problems.general');
-        const names =
-            problem?.code === ProblemCode.StillUsed
-                ? problem.values.by.map(({ name }) => name).join(', ')
-                : '';
-        toast.warning(
-            problem === null
-                ? t(isUnanswered ? 'problems.no_answer' : 'problems.general')
-                : t(`problems.${problem.code}`, {
-                      defaultValue: general,
-                      names,
-                  }),
-        );
-    }
+    const warn = useWarning();
 
     async function askAndConfirm({
         actionKey,
@@ -62,7 +42,7 @@ export function useConfirmedAction() {
         cancelText,
         confirmText,
         method = 'POST',
-        onRefused = explain,
+        onRefused = warn,
         title,
     }: ConfirmedAction): Promise<Outcome> {
         let asked = await askShop(address, { actionKey, body, method });
@@ -103,7 +83,7 @@ export function useConfirmedAction() {
         try {
             return await askAndConfirm(action);
         } catch {
-            (action.onRefused ?? explain)(null, true);
+            (action.onRefused ?? warn)(null, true);
             return { isDone: false, isUnanswered: true, problem: null };
         } finally {
             setIsRunning(false);

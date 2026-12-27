@@ -2,23 +2,23 @@ import { Button, Text, toast } from '@medusajs/ui';
 import type { PrintingSettings } from '@minomarkt/shared/settings/printing';
 import { JobState } from '@minomarkt/shared/values/order';
 import { useQueryClient } from '@tanstack/react-query';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
 
 import {
-    askPrinting,
+    explainPrintProblem,
+    forgetRequest,
     PRINT_ADDRESSES,
     PRINT_KEYS,
-    printAgain,
-    type PrintAnswer,
+    requestIdOf,
 } from '~/admin/lib/printing/api';
 import { buttonsOf, JobAction } from '~/admin/lib/printing/job-actions';
 import type { PrintJobView } from '~/workflows/printing/read/board-shape';
 
-import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
-
-const Changed = z.object({ id: z.string() });
+import {
+    type ConfirmedAction,
+    useConfirmedAction,
+} from '../access/use-confirmed-action.tsx';
 
 interface JobButtonsProps {
     readonly job: PrintJobView;
@@ -28,57 +28,55 @@ interface JobButtonsProps {
 export function usePrintWork() {
     const client = useQueryClient();
     const { t } = useTranslation('printing');
-    const [isBusy, setIsBusy] = useState(false);
+    const { isRunning, run } = useConfirmedAction();
 
-    async function work(
-        ask: () => Promise<PrintAnswer<unknown>>,
-    ): Promise<boolean> {
-        setIsBusy(true);
-        try {
-            const asked = await ask();
-            if (!asked.isDone) {
-                toast.warning(t(asked.problem.key, asked.problem.values));
-            }
-            await client.invalidateQueries({ queryKey: PRINT_KEYS.board });
-            return asked.isDone;
-        } finally {
-            setIsBusy(false);
+    async function work(action: ConfirmedAction) {
+        const outcome = await run({
+            onRefused: (problem, isUnanswered) => {
+                const { key, values } = explainPrintProblem(
+                    problem,
+                    isUnanswered,
+                );
+                toast.warning(t(key, values));
+            },
+            ...action,
+        });
+        await client.invalidateQueries({ queryKey: PRINT_KEYS.board });
+        return outcome;
+    }
+
+    async function printAgain(orderId: string): Promise<void> {
+        const outcome = await work({
+            address: PRINT_ADDRESSES.jobs,
+            body: { orderId, requestId: requestIdOf(orderId) },
+            title: t('actions.print_again'),
+        });
+        if ('problem' in outcome && outcome.problem !== null) {
+            forgetRequest(orderId);
         }
     }
 
-    return { isBusy, work };
+    return { isRunning, printAgain, work };
 }
 
 export function JobButtons({ job, settings }: JobButtonsProps) {
     const { t } = useTranslation('printing');
-    const client = useQueryClient();
     const reasonId = useId();
-    const { isBusy, work } = usePrintWork();
-    const { isRunning, run } = useConfirmedAction();
+    const { isRunning, printAgain, work } = usePrintWork();
     const buttons = buttonsOf(job, settings);
     const reasons = new Set(buttons.flatMap(({ whyNot }) => whyNot ?? []));
 
-    async function retryUncertain(): Promise<void> {
-        await run({
-            address: PRINT_ADDRESSES.retry(job.id),
-            confirmText: t('actions.retry'),
-            title: t('states.uncertain'),
-        });
-        await client.invalidateQueries({ queryKey: PRINT_KEYS.board });
-    }
-
-    function act(action: JobAction): void {
+    async function act(action: JobAction): Promise<void> {
         if (action === JobAction.PrintAgain) {
-            void work(() => printAgain(job.orderId));
+            await printAgain(job.orderId);
             return;
         }
-        if (action === JobAction.Retry && job.state === JobState.Uncertain) {
-            void retryUncertain();
-            return;
-        }
-        void work(() =>
-            askPrinting(PRINT_ADDRESSES[action](job.id), Changed, {}),
-        );
+        const isUncertain = job.state === JobState.Uncertain;
+        await work({
+            address: PRINT_ADDRESSES[action](job.id),
+            confirmText: t(`actions.${action}`),
+            title: t(isUncertain ? 'states.uncertain' : `actions.${action}`),
+        });
     }
 
     return (
@@ -87,11 +85,11 @@ export function JobButtons({ job, settings }: JobButtonsProps) {
                 {buttons.map(({ action, whyNot }) => (
                     <Button
                         aria-describedby={whyNot ? reasonId : undefined}
-                        disabled={whyNot !== null || isBusy || isRunning}
+                        disabled={whyNot !== null || isRunning}
                         key={action}
                         onClick={(event) => {
                             event.stopPropagation();
-                            act(action);
+                            void act(action);
                         }}
                         size="small"
                         variant={

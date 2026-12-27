@@ -38,7 +38,7 @@ const ACCOUNT = {
 
 function Address() {
     const { pathname, search } = useLocation();
-    return <output>{`${pathname}${search}`}</output>;
+    return <output data-testid="place">{`${pathname}${search}`}</output>;
 }
 
 function show(): void {
@@ -76,7 +76,7 @@ describe('the page Klantgegevens', () => {
         expect(askShop).toHaveBeenCalledWith('/admin/shop/people/find', {
             body: { words: '0612345678' },
         });
-        expect(screen.getByRole('status').textContent).toBe('/klantgegevens');
+        expect(screen.getByTestId('place').textContent).toBe('/klantgegevens');
     });
 
     it('does not search for one letter', () => {
@@ -92,7 +92,7 @@ describe('the page Klantgegevens', () => {
             await screen.findByRole('button', { name: /Noor Verzonnen/ }),
         );
         await waitFor(() => {
-            expect(screen.getByRole('status').textContent).toBe(
+            expect(screen.getByTestId('place').textContent).toBe(
                 '/klantgegevens?gast=order_first',
             );
         });
@@ -105,7 +105,7 @@ describe('the page Klantgegevens', () => {
             await screen.findByRole('button', { name: /Sem Verzonnen/ }),
         );
         await waitFor(() => {
-            expect(screen.getByRole('status').textContent).toBe(
+            expect(screen.getByTestId('place').textContent).toBe(
                 '/customers/cus_1',
             );
         });

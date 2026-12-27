@@ -12,7 +12,8 @@ import { showWithShop } from '../components/coupons/show.tsx';
 
 const { prompt } = vi.hoisted(() => ({ prompt: vi.fn() }));
 
-vi.mock('@medusajs/dashboard/components', () => ({
+vi.mock('@medusajs/dashboard/components', async () => ({
+    ...(await import('../pretend-data-table.tsx')),
     Combobox: () => null,
     SectionRow: ({ title, value }: { title: string; value: string }) => (
         <p>{`${title}: ${value}`}</p>
@@ -52,6 +53,15 @@ describe('the list of coupons', () => {
         expect(screen.getByTestId('place').textContent).toBe(
             '/promotions/promo_1',
         );
+    });
+
+    it('asks for what stands in the address', async () => {
+        const asked = showWithShop(<CouponList />, () => ({
+            coupons: [],
+            total: 0,
+        }));
+        await screen.findByText('empty');
+        expect(asked[0]?.address).toBe('/admin/shop/coupons?page=1&words=');
     });
 
     it('is not for staff, and asks nothing for them', async () => {

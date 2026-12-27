@@ -6,8 +6,8 @@ import { Day } from '@minomarkt/shared/shapes/basics';
 import { useTranslation } from 'react-i18next';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { Choice, FilterField } from '~/admin/components/filters';
 import { StoredFile } from '~/admin/components/reports/downloads';
-import { Choice, DayField } from '~/admin/components/reports/fields';
 import {
     OwnPeriodFields,
     ownPeriodOf,
@@ -38,9 +38,10 @@ function Tax() {
                 <Heading>{t('tax.title')}</Heading>
                 <div className="flex flex-wrap items-end gap-3">
                     <Choice
-                        choices={Object.fromEntries(
-                            kinds.map((one) => [one, t(`tax.periods.${one}`)]),
-                        )}
+                        choices={kinds.map((one) => [
+                            one,
+                            t(`tax.periods.${one}`),
+                        ])}
                         label={t('fields.period')}
                         onChange={(next) => change({ kind: next })}
                         value={kind}
@@ -48,7 +49,7 @@ function Tax() {
                     {kind === TaxPeriod.Own ? (
                         <OwnPeriodFields question={question} />
                     ) : (
-                        <DayField
+                        <FilterField
                             label={t('tax.dayIn')}
                             onChange={(next) => change({ day: next })}
                             value={day}

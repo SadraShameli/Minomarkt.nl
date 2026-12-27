@@ -18,6 +18,7 @@ export function useQuestion() {
     }
 
     return {
+        asked: parameters,
         change,
         choose: (tab: string) => {
             const file = parameters.get(FILE);

@@ -7,14 +7,17 @@ export const access = {
         failed: 'De inhoud van de site kan nu niet worden geopend. Probeer het zo nog eens.',
         menu: 'Inhoud',
         ownerOnly: 'Alleen de eigenaar kan de inhoud van de site aanpassen.',
-        retry: 'Opnieuw proberen',
         title: 'Inhoud',
         wait: 'We openen de inhoud van de site.',
     },
     old: {
         label: 'Let op',
-        retry: 'Opnieuw proberen',
         text: 'Geen verbinding. Dit is van {{time}}.',
+    },
+    reading: {
+        failed: 'Dit kan nu niet worden geladen. Probeer het zo nog eens.',
+        retry: 'Opnieuw proberen',
+        wait: 'Even geduld.',
     },
     problems: {
         address_in_use: 'Dit e-mailadres is al in gebruik.',

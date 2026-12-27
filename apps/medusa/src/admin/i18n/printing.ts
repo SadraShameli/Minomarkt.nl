@@ -60,10 +60,7 @@ export const printing = {
     },
     menu: 'Bonnen',
     order: {
-        failed: 'De bonnen van deze bestelling kunnen nu niet worden gelezen.',
-        loading: 'Bonnen laden…',
         madeOn: 'Gemaakt op',
-        retry: 'Opnieuw proberen',
         download: 'Bon downloaden',
         empty: 'Van deze bestelling is nog geen bon afgedrukt.',
         image: 'Afbeelding',

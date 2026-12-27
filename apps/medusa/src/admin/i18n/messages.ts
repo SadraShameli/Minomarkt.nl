@@ -16,7 +16,6 @@ export const messages = {
         label: 'Bericht',
         result: 'Resultaat',
     },
-    failed: 'De berichten kunnen nu niet worden getoond.',
     nobody: 'Deze klant kan geen bericht krijgen. Bel de klant.',
     none: 'Er zijn nog geen berichten verstuurd.',
     note: {
@@ -53,7 +52,6 @@ export const messages = {
     },
     sent: 'Het bericht wordt verstuurd.',
     title: 'Berichten',
-    wait: 'De berichten worden geladen.',
     ways: {
         [MessageChannel.Email]: 'e-mail',
         [MessageChannel.Sms]: 'sms',

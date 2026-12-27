@@ -1,10 +1,10 @@
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useFormContext, useFormState } from 'react-hook-form';
 
+import { SwitchField, TextField } from '~/admin/components/fields';
 import { GoogleConnection } from '~/admin/components/google/connection';
 import { GoogleMenuPreview } from '~/admin/components/google/menu-preview';
 
-import { SwitchField, TextField } from '../fields.tsx';
 import { KeyField } from '../key-field.tsx';
 import { Notice } from '../notice.tsx';
 import type { SettingsFormValues } from '../settings-context.ts';
@@ -34,7 +34,7 @@ export function GoogleGroup() {
         <>
             <GoogleConnection />
             <SettingsForm
-                alsoReads={CONNECTION_KEY}
+                alsoReads={[CONNECTION_KEY]}
                 group={SettingGroup.Google}
             >
                 <Block name="google.client">

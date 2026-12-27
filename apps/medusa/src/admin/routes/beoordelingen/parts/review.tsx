@@ -1,11 +1,11 @@
 import { Badge, Button, Text } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { ReviewState } from '@minomarkt/shared/values/people';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
-import { momentText } from '~/admin/lib/moment-text';
 
 import { Answer } from './answer.tsx';
 import { type ReviewForStaff, REVIEWS } from './read.ts';

@@ -9,17 +9,17 @@ import { StoredFile } from '~/admin/components/reports/downloads';
 import { useQuestion } from '~/admin/components/reports/use-question';
 
 import { OrderExport } from './parts/order-export.tsx';
-import { OwnerFigures } from './parts/owner.tsx';
-import { ChosenPeriod } from './parts/period.tsx';
 import {
+    ChosenPeriod,
     Deposits,
+    OwnerFigures,
     Requested,
     RequestedDays,
     Reviews,
+    SearchWords,
+    Today,
 } from './parts/requests.tsx';
-import { SearchWords } from './parts/search-words.tsx';
 import { StandardReports } from './parts/standard.tsx';
-import { Today } from './parts/today.tsx';
 
 const TODAY = 'today';
 

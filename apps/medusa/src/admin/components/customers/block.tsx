@@ -1,4 +1,4 @@
-import { Button, Container, Heading, Text } from '@medusajs/ui';
+import { Container, Heading, Text } from '@medusajs/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -7,6 +7,8 @@ import {
     type PersonPages,
     usePerson,
 } from '~/admin/lib/customers/api';
+
+import { NotRead } from '../not-read.tsx';
 
 interface BlockProps {
     readonly children: ReactNode;
@@ -53,18 +55,6 @@ export function Row({
     );
 }
 
-export function Fault({ onRetry }: { readonly onRetry: () => void }) {
-    const { t } = useTranslation('customers');
-    return (
-        <div className="flex flex-col items-start gap-y-4 px-6 py-4">
-            <Text size="small">{t('failed')}</Text>
-            <Button onClick={onRetry} size="small" variant="secondary">
-                {t('retry')}
-            </Button>
-        </div>
-    );
-}
-
 interface PersonBlockProps {
     readonly children: (page: PersonPage) => ReactNode;
     readonly extra?: (page: PersonPage) => ReactNode;
@@ -81,18 +71,12 @@ export function PersonBlock({
     title,
 }: PersonBlockProps) {
     const { t } = useTranslation('customers');
-    const { data, isError, isPending, refetch } = usePerson(person, pages);
-    if (isPending) {
+    const query = usePerson(person, pages);
+    const { data, isError } = query;
+    if (data === undefined || isError) {
         return (
             <Block title={title}>
-                <Line>{t('loading')}</Line>
-            </Block>
-        );
-    }
-    if (isError) {
-        return (
-            <Block title={title}>
-                <Fault onRetry={() => void refetch()} />
+                <NotRead className="px-6 py-4" query={query} />
             </Block>
         );
     }
