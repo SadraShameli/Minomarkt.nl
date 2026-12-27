@@ -22,7 +22,7 @@ const PAGES = [
     '/afrekenen/',
 ] as const;
 
-test.use({ contextOptions: { reducedMotion: 'reduce' } });
+test.use({ contextOptions: { reducedMotion: 'reduce' }, trace: 'off' });
 
 for (const locale of LANGUAGES) {
     test(`every page of a customer is for everybody in ${locale}`, async ({
