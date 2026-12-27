@@ -1,0 +1,69 @@
+import type { Translated } from '@minomarkt/shared/translated';
+
+import type { link as source } from '~/lib/i18n/messages/nl/link';
+
+export const link: Translated<typeof source> = {
+    dead: {
+        contact: 'Kontaktiere uns',
+        details: 'Zu deinen Daten',
+        myAccount: 'Mein Konto',
+        newPassword: 'Neues Passwort anfordern',
+        title: 'Dieser Link funktioniert nicht',
+    },
+    done: {
+        addressChanged: 'Deine E-Mail-Adresse wurde geändert.',
+        byHand:
+            'Alle Geräte sind abgemeldet, aber wir konnten deine alte E-Mail-Adresse nicht wiederherstellen. Bitte kontaktiere uns.',
+        copy:
+            'Deine Anfrage ist bestätigt. Wir mailen dir, sobald deine Kopie fertig ist.',
+        erase:
+            'Deine Anfrage ist bestätigt. Wir löschen dein Konto und mailen dir, wenn das erledigt ist.',
+        eraseLater:
+            'Deine Anfrage ist bestätigt. Es läuft noch eine Bestellung. Wir löschen dein Konto, sobald sie abgeschlossen ist.',
+    },
+    kinds: {
+        addressChange: {
+            button: 'Bestätigen',
+            text: 'Das wird die neue E-Mail-Adresse deines Kontos:',
+            title: 'E-Mail-Adresse bestätigen',
+        },
+        addressUndo: {
+            button: 'Das war ich nicht',
+            text:
+                'Wir stellen deine alte E-Mail-Adresse wieder her und melden alle Geräte ab. Danach wählst du ein neues Passwort.',
+            title: 'Warst du das nicht?',
+        },
+        claim: {
+            button: 'Bestätigen',
+            text:
+                'Wir fügen deine früheren Bestellungen deinem Konto hinzu, sobald du diese Adresse bestätigst:',
+            title: 'E-Mail-Adresse bestätigen',
+        },
+        copy: {
+            button: 'Kopie anfordern',
+            text: 'Du forderst eine Kopie der Daten in deinem Konto an.',
+            title: 'Kopie deiner Daten',
+        },
+        erase: {
+            button: 'Konto löschen',
+            text:
+                'Wir löschen dein Konto. Das lässt sich nicht rückgängig machen. Die Beträge und Gerichte deiner Bestellungen bewahren wir 7 Jahre für die Steuer auf, ohne deinen Namen und deine Kontaktdaten.',
+            title: 'Konto löschen',
+        },
+        newAccount: {
+            button: 'Konto erstellen',
+            text: 'Du erstellst ein Konto für',
+            title: 'Konto erstellen',
+        },
+        signIn: {
+            button: 'Anmelden',
+            text: 'Du meldest dich an als',
+            title: 'Anmelden',
+        },
+    },
+    privacy:
+        'Lies in unserer <link>Datenschutzerklärung</link>, was wir mit deinen Daten machen.',
+    signingIn: 'Du wirst angemeldet',
+    signingInAs: 'Du wirst als <strong>{email}</strong> angemeldet',
+    toAccount: 'Zu deinem Konto',
+};

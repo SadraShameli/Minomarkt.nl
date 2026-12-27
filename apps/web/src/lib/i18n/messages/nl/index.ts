@@ -7,6 +7,7 @@ import { dish } from './dish';
 import { faults } from './faults';
 import { findability } from './findability';
 import { frame } from './frame';
+import { link } from './link';
 import { menu } from './menu';
 import { opening } from './opening';
 import { order } from './order';
@@ -26,6 +27,7 @@ export const dutchMessages = {
     faults,
     findability,
     frame,
+    link,
     menu,
     opening,
     order,

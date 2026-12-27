@@ -1,17 +1,20 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { NextRequest } from 'next/server';
-import { afterEach, expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 
 import { GET } from '~/app/[locale]/(site)/account/link/open/route';
 
-const { SITE, clearLinkCode, lookAtLink, writeLinkCode } = vi.hoisted(() => ({
-    SITE: 'https://shop.example.test',
-    clearLinkCode: vi.fn(),
-    lookAtLink: vi.fn(),
-    writeLinkCode: vi.fn(),
-}));
+const { SITE, clearLinkCode, lookAtLink, readLocale, writeLinkCode } =
+    vi.hoisted(() => ({
+        SITE: 'https://shop.example.test',
+        clearLinkCode: vi.fn(),
+        lookAtLink: vi.fn(),
+        readLocale: vi.fn(),
+        writeLinkCode: vi.fn(),
+    }));
 
+vi.mock('next-intl/server', () => ({ getLocale: readLocale }));
 vi.mock('~/environment', () => ({ environment: { SITE_ADDRESS: SITE } }));
 vi.mock('~/features/account/link/link-cookie', () => ({
     clearLinkCode,
@@ -25,8 +28,9 @@ function open(query: string) {
     );
 }
 
-afterEach(() => {
+beforeEach(() => {
     vi.resetAllMocks();
+    readLocale.mockResolvedValue('nl');
 });
 
 it('moves the code out of the address', async () => {
@@ -55,4 +59,12 @@ it('forgets an older code when there is none', async () => {
     const response = await open('');
     expect(response.headers.get('location')).toBe(`${SITE}/account/link/`);
     expect(clearLinkCode).toHaveBeenCalledOnce();
+});
+
+it('stays in the language of the mail', async () => {
+    readLocale.mockResolvedValueOnce('tr');
+    const response = await open('inloggen=invented-code');
+    expect(response.headers.get('location')).toBe(
+        `${SITE}/tr/account/link/?soort=inloggen`,
+    );
 });

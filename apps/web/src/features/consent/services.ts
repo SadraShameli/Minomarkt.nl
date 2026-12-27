@@ -3,6 +3,7 @@ import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { ConsentKind } from '@minomarkt/shared/values/people';
 
 import { cartPeriod } from '~/lib/cart-period';
+import { LOCALE_COOKIE } from '~/lib/i18n/locale-cookie';
 
 import type { AskedKind } from './choice';
 import { CHOICE_COOKIE, MAP_COOKIE } from './choice';
@@ -118,6 +119,7 @@ export const SERVICES: readonly ConsentService[] = [
                 '10 dagen',
             ),
             cookie(CHOICE_COOKIE, 'Onthoudt je keuze voor cookies', '1 jaar'),
+            cookie(LOCALE_COOKIE, 'Onthoudt welke taal je koos', '1 jaar'),
             cookie(
                 '__Host-mino_order_pass',
                 'Laat de eigenaar één testbestelling plaatsen terwijl bestellen uit staat. Bezoekers krijgen deze cookie niet',

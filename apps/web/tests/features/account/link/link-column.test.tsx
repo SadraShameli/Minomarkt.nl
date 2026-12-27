@@ -1,11 +1,15 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { Locale, LOCALES } from '@minomarkt/shared/values/locale';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { setCookies } from '@minomarkt/web/tests/cookies';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
+import { withMessages } from '@minomarkt/web/tests/with-messages';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { LinkColumn } from '~/features/account/link/link-column';
 import { textsOfLink } from '~/features/account/link/link-texts';
+import { messagesIn } from '~/lib/i18n/messages';
 
 const { showMessage, submitLink } = vi.hoisted(() => ({
     showMessage: vi.fn(),
@@ -20,18 +24,29 @@ vi.mock('~/features/account/link/actions', () => ({ submitLink }));
 
 const EMAIL = 'gast@example.test';
 
-function show(kind: LinkKind, newAccount = false): void {
-    const texts = textsOfLink({ kind, newAccount, privacyKind: null });
+function show(
+    kind: LinkKind,
+    newAccount = false,
+    locale: Locale = Locale.Dutch,
+): void {
+    const texts = textsOfLink(translatorIn(locale, 'link'), {
+        kind,
+        newAccount,
+        privacyKind: null,
+    });
     if (texts === null) {
         throw new Error('This kind has no page');
     }
     render(
-        <LinkColumn
-            email={EMAIL}
-            kind={kind}
-            privacyLink="privacybeleid"
-            texts={texts}
-        />,
+        withMessages(
+            locale,
+            <LinkColumn
+                email={EMAIL}
+                kind={kind}
+                privacyLink="privacybeleid"
+                texts={texts}
+            />,
+        ),
     );
 }
 
@@ -106,4 +121,12 @@ it('says why an address is refused', async () => {
     expect((await screen.findByRole('alert')).textContent).toContain(
         'hoort al bij een ander account',
     );
+});
+
+it.each(LOCALES)('is written in %s', (locale) => {
+    submitLink.mockReturnValue(new Promise(() => undefined));
+    show(LinkKind.SignIn, true, locale);
+    const { button, text } = messagesIn(locale).link.kinds.newAccount;
+    expect(screen.getByRole('button', { name: button })).toBeDefined();
+    expect(document.body.textContent).toContain(text);
 });

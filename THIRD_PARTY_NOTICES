@@ -7,7 +7,9 @@ They are not covered by the proprietary grant in LICENSE.
 - Payload: apps/web/src/app/(payload)
 - Spec Kit: .specify and the speckit-* folders in .agents/skills
 - Gabarito: packages/theme/fonts/gabarito-latin.woff2 and gabarito-latin-ext.woff2
-- Vazirmatn: packages/theme/fonts/vazirmatn-halal.woff2, cut down to the letters of one word
+- Vazirmatn: packages/theme/fonts/vazirmatn-arabic.woff2, and vazirmatn-halal.woff2, cut down to the letters
+  of one word
+- Rubik: packages/theme/fonts/rubik-cyrillic.woff2
 
 The logos in apps/web/src/features/order/pay/logos and apps/web/src/components/icons/brands.tsx are
 trademarks of their owners.
@@ -59,11 +61,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ----------------------------------------------------------------------
-Gabarito and Vazirmatn
+Gabarito, Vazirmatn and Rubik
 ----------------------------------------------------------------------
 
 Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)
 Copyright 2015 The Vazirmatn Project Authors (https://github.com/rastikerdar/vazirmatn)
+Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

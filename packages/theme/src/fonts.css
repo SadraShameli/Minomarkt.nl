@@ -1,6 +1,7 @@
 @theme static {
     --font-sans:
-        var(--font-gabarito-extended), var(--font-gabarito), -apple-system,
+        var(--font-gabarito-extended), var(--font-gabarito), var(--font-rubik),
+        var(--font-vazirmatn-arabic), -apple-system,
         BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell,
         'Helvetica Neue', sans-serif;
     --font-heading: var(--font-sans);

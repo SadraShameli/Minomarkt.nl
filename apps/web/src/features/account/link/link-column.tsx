@@ -3,6 +3,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { LinkView } from '@minomarkt/shared/shapes/sign-in';
 import { LinkKind } from '@minomarkt/shared/values/people';
+import { useTranslations } from 'next-intl';
 import {
     type ReactNode,
     useEffect,
@@ -16,7 +17,6 @@ import { ArrivedMessages } from '~/components/messages/arrived-messages';
 import { PlainLink } from '~/components/page/plain-link';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import { accountProblemText } from '~/components/problem-text/account';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Alert } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { Spinner } from '~/components/ui/spinner';
@@ -46,6 +46,8 @@ interface LinkColumnProps {
 }
 
 function SigningIn({ email }: { readonly email: string | null }) {
+    const t = useTranslations('link');
+
     return (
         <p
             className="flex items-center gap-space-12-14 text-17-19"
@@ -53,22 +55,23 @@ function SigningIn({ email }: { readonly email: string | null }) {
         >
             <Spinner className="size-size-22-24 flex-none border-3" />
             <span>
-                Je wordt ingelogd
-                {email !== null && (
-                    <>
-                        {' '}
-                        als{' '}
-                        <strong className="font-bold wrap-anywhere">
-                            {email}
-                        </strong>
-                    </>
-                )}
+                {email === null
+                    ? t('signingIn')
+                    : t.rich('signingInAs', {
+                          email,
+                          strong: (words) => (
+                              <strong className="font-bold wrap-anywhere">
+                                  <bdi>{words}</bdi>
+                              </strong>
+                          ),
+                      })}
             </span>
         </p>
     );
 }
 
 function LinkDone({ text }: { readonly text: string }) {
+    const t = useTranslations('link');
     const place = useRef<HTMLParagraphElement>(null);
 
     useEffect(() => {
@@ -89,7 +92,7 @@ function LinkDone({ text }: { readonly text: string }) {
                 className={AUTH_LINK}
                 href={accountAddress(AccountSection.Overview)}
             >
-                <span className="link-line-always">Naar je account</span>
+                <span className="link-line-always">{t('toAccount')}</span>
             </PlainLink>
             <ArrivedMessages />
         </>
@@ -102,6 +105,7 @@ export function LinkColumn({
     privacyLink,
     texts: { button, showsPrivacy, text, title },
 }: LinkColumnProps) {
+    const faults = useTranslations('faults');
     const [done, setDone] = useState<string | null>(null);
     const [fault, setFault] = useState<string | null>(null);
     const [isBusy, startUsing] = useTransition();
@@ -124,7 +128,7 @@ export function LinkColumn({
             } else {
                 setFault(
                     accountProblemText(answer, momentOfKind(kind)) ??
-                        GENERAL_FAULT,
+                        faults('general'),
                 );
             }
         });
@@ -170,7 +174,7 @@ export function LinkColumn({
                                 <>
                                     {' '}
                                     <strong className="font-bold wrap-anywhere">
-                                        {email}
+                                        <bdi>{email}</bdi>
                                     </strong>
                                 </>
                             )}

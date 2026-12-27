@@ -1,3 +1,7 @@
+import {
+    languageAlternates,
+    localizedPath,
+} from '@minomarkt/shared/locale-path';
 import type {
     Category,
     Dish,
@@ -6,6 +10,7 @@ import type {
 import type { Term } from '@minomarkt/shared/shapes/choices';
 import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
+import { LANGUAGES, type Locale } from '@minomarkt/shared/values/locale';
 import type { Metadata } from 'next';
 
 import type { PhotoView } from '~/content/utilities/photo-from-media';
@@ -41,6 +46,7 @@ const CLOSED = { follow: false, index: false } as const;
 const ICON_SIZE = 'any';
 
 export interface MetadataFacts {
+    readonly locale: Locale;
     readonly place: Pick<CompanyForSite['address'], 'city' | 'locality'>;
     readonly site: SiteView;
     readonly siteAddress: string;
@@ -63,6 +69,18 @@ function closed(title: string): Metadata {
     return { robots: CLOSED, title: { absolute: title } };
 }
 
+function wholeAddress(
+    address: string,
+    siteAddress: string,
+    pageNumber: number,
+): string {
+    const whole = new URL(address, siteAddress);
+    if (pageNumber > 1) {
+        whole.searchParams.set(PAGE_PARAMETER, String(pageNumber));
+    }
+    return whole.href;
+}
+
 function describe(
     {
         address,
@@ -74,16 +92,23 @@ function describe(
         photos,
         title: firstTitle,
     }: Described,
-    { site, siteAddress }: MetadataFacts,
+    { locale, site, siteAddress }: MetadataFacts,
 ): Metadata {
     const title = titleOfListPage(firstTitle, pageNumber);
     if (isPrivateAddress(address)) {
         return closed(title);
     }
-    const canonical = new URL(address, siteAddress);
-    if (pageNumber > 1) {
-        canonical.searchParams.set(PAGE_PARAMETER, String(pageNumber));
-    }
+    const canonical = wholeAddress(
+        localizedPath(address, locale),
+        siteAddress,
+        pageNumber,
+    );
+    const languages = Object.fromEntries(
+        Object.entries(languageAlternates(address)).map(([language, page]) => [
+            language,
+            wholeAddress(page, siteAddress, pageNumber),
+        ]),
+    );
     const photo = socialPhoto([...photos, site.socialPhoto], siteAddress);
     const images = photo === null ? undefined : [photo];
     const shared = {
@@ -93,12 +118,12 @@ function describe(
     };
     const openGraph = {
         ...shared,
-        locale: 'nl_NL',
+        locale: LANGUAGES[locale].tag.replace('-', '_'),
         siteName: SHOP_NAME,
-        url: canonical.href,
+        url: canonical,
     };
     return {
-        alternates: { canonical: canonical.href, types: FEED },
+        alternates: { canonical, languages, types: FEED },
         description: shared.description,
         openGraph:
             article === undefined

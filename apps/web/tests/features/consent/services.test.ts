@@ -21,6 +21,7 @@ const IN_CONTRACT = [
     '__Host-mino_told_coupons',
     '__Host-mino_customer',
     'mino_signed_in',
+    'mino_language',
     '__Host-mino_account_link',
     '__Host-mino_google_state',
     'mino_messages',

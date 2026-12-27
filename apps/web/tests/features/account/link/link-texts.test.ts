@@ -1,8 +1,11 @@
+import { Locale } from '@minomarkt/shared/values/locale';
 import { LinkKind, PrivacyKind } from '@minomarkt/shared/values/people';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { expect, it } from 'vitest';
 
 import { textsOfLink } from '~/features/account/link/link-texts';
 
+const t = translatorIn(Locale.Dutch, 'link');
 const PLAIN = { newAccount: false, privacyKind: null };
 
 it.each([
@@ -38,9 +41,9 @@ it.each([
         'Account verwijderen',
     ],
 ])('has a page for %o', (link, title, button) => {
-    expect(textsOfLink(link)).toMatchObject({ button, title });
+    expect(textsOfLink(t, link)).toMatchObject({ button, title });
 });
 
 it('leaves the links of other pages alone', () => {
-    expect(textsOfLink({ ...PLAIN, kind: LinkKind.StockAlert })).toBeNull();
+    expect(textsOfLink(t, { ...PLAIN, kind: LinkKind.StockAlert })).toBeNull();
 });

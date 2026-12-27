@@ -8,7 +8,7 @@ export const consent: Translated<typeof source> = {
     chooseFirst: 'Najpierw wybierz „Wł.” lub „Wył.”.',
     choosePerKind: 'Wybierz rodzaje',
     chosen:
-        'Statystyka: {statistics, select, true {wł.} other {wył.}}, marketing: {marketing, select, true {wł.} other {wył.}}. Możesz to tu zawsze zmienić.',
+        'Statystyka {statistics, select, true {włączona} other {wyłączona}}, marketing {marketing, select, true {włączony} other {wyłączony}}. Możesz to tu zawsze zmienić.',
     chosenTitle: 'Twój wybór',
     close: 'Zamknij',
     explanation:
@@ -39,7 +39,7 @@ export const consent: Translated<typeof source> = {
     refuse: 'Odmawiam',
     save: 'Zapisz wybór',
     saved:
-        'Wybór zapisany. Statystyka: {statistics, select, true {wł.} other {wył.}}, marketing: {marketing, select, true {wł.} other {wył.}}. Zawsze możesz to zmienić w Polityce cookie.',
+        'Wybór zapisany. Statystyka {statistics, select, true {włączona} other {wyłączona}}, marketing {marketing, select, true {włączony} other {wyłączony}}. Zawsze możesz to zmienić w Polityce cookie.',
     switchSaved: 'Zapisano',
     title: 'Używamy cookie',
     withoutScripts: 'Bez JavaScriptu nie można tu dokonać wyboru.',

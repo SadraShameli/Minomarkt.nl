@@ -49,7 +49,7 @@ describe('mails with a receipt', () => {
     it('has the details of the shop that stand on the receipt', async () => {
         const text = await textOf(MessageKind.Receipt);
         for (const detail of [
-            'VOORBEELDWINKEL',
+            'Voorbeeldwinkel',
             'Voorbeeldstraat 1, 1234 AB Voorbeeldstad',
             'KvK 00000000',
         ]) {

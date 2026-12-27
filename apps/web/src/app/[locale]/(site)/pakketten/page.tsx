@@ -1,6 +1,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { Metadata } from 'next';
+import { getLocale } from 'next-intl/server';
 import { connection } from 'next/server';
 import type { SearchParams } from 'nuqs/server';
 import * as z from 'zod';
@@ -79,6 +80,7 @@ export async function generateMetadata({
             title: texts.title,
         },
         {
+            locale: await getLocale(),
             place: town,
             site,
             siteAddress: environment.SITE_ADDRESS,
