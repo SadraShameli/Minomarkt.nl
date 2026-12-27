@@ -1,4 +1,7 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
+import type {
+    FilterableOrderProps,
+    MedusaContainer,
+} from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import {
     ButtonKind,
@@ -13,16 +16,18 @@ import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import type { Screen } from '../screen.ts';
 
+type OldOrderFilter = FilterableOrderProps & {
+    readonly metadata: { readonly old_id: string };
+};
+
 async function visibleNumberOf(
     scope: MedusaContainer,
     oldNumber: string,
 ): Promise<number | null> {
+    const wanted: OldOrderFilter = { metadata: { old_id: oldNumber } };
     const [moved] = await scope
         .resolve(Modules.ORDER)
-        .listOrders(
-            { metadata: { old_id: oldNumber } },
-            { select: ['id'], take: 1 },
-        );
+        .listOrders(wanted, { select: ['id'], take: 1 });
     const [record] = await scope
         .resolve<OrdersService>(ORDERS_MODULE)
         .listOrderRecords(
