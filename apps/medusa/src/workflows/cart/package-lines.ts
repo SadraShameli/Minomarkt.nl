@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { PackageOrder } from '@minomarkt/shared/shapes/cart';
@@ -34,7 +32,7 @@ export interface PackageCopy {
 }
 
 export function newCopyKey(): string {
-    return randomUUID();
+    return crypto.randomUUID();
 }
 
 function isPackaged(line: CartRow): line is PackagedRow {

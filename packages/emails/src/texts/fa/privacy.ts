@@ -152,7 +152,7 @@ export const privacy: Translated<typeof source> = {
             failed: 'پرداخت ناموفق بود',
             open: 'پرداخت شروع شد',
             paid: 'پرداخت شد',
-            pending: 'پرداخت در حال بررسی است',
+            pending: 'پرداخت در حال پردازش است',
             replaced: 'پرداخت با پرداخت جدیدی جایگزین شد',
         },
         points: {
@@ -181,7 +181,7 @@ export const privacy: Translated<typeof source> = {
         },
         signupStates: {
             accepted: 'ثبت‌نام شده',
-            cancelled: 'متوقف شد',
+            cancelled: 'عضویت لغو شد',
             confirming: 'در انتظار تأیید شما',
             failed: 'ناموفق بود',
             pending: 'در حال انجام',

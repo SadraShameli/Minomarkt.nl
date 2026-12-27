@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
@@ -29,7 +27,7 @@ interface WatchedAction {
 export async function logFault<Result>(
     scope: MedusaContainer,
     { channel, person }: StaffAct,
-    { action, details, key = randomUUID(), subject }: WatchedAction,
+    { action, details, key = crypto.randomUUID(), subject }: WatchedAction,
     work: () => Promise<Result>,
 ): Promise<Result> {
     try {

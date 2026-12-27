@@ -1,4 +1,4 @@
-import { randomInt, randomUUID } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 
 import { momentOf } from '@minomarkt/shared/dates';
 import { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
@@ -41,7 +41,7 @@ export interface Customer {
 }
 
 export function inventCustomer(hasEmail: boolean): Customer {
-    const id = randomUUID().slice(0, 8);
+    const id = crypto.randomUUID().slice(0, 8);
     return {
         email: hasEmail ? `bestelling-${id}@example.test` : null,
         firstName: 'Femke',
@@ -141,13 +141,17 @@ export class StaffOrder {
 
     public async step(to: OrderState): Promise<void> {
         const { state } = await this.read();
-        await this.post('step', { key: randomUUID(), seenState: state, to });
+        await this.post('step', {
+            key: crypto.randomUUID(),
+            seenState: state,
+            to,
+        });
     }
 
     public async delay(): Promise<string> {
         const { pickup, state } = await this.read();
         await this.post('delay', {
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             seenStart: momentOf(pickup.day, pickup.start).toISOString(),
             seenState: state,
         });

@@ -22,6 +22,7 @@ export const SWITCH_ARGS = {
         description: 'Part of the name, instead of --id',
         required: false,
         type: 'positional',
+        valueHint: 'words...',
     },
 } satisfies ArgsDef;
 

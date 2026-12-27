@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -151,7 +150,7 @@ async function countStock({ variantId }: MadeProduct): Promise<void> {
         .updateProductVariants(variantId, { manage_inventory: true });
     const inventory = scope.resolve(Modules.INVENTORY);
     const { id } = await inventory.createInventoryItems({
-        sku: `voorraad-${randomUUID()}`,
+        sku: `voorraad-${crypto.randomUUID()}`,
     });
     const [place] = await scope
         .resolve(Modules.STOCK_LOCATION)
@@ -173,7 +172,7 @@ async function press(
     {
         cancelsOrder = true,
         cartId = null,
-        press: pressKey = randomUUID(),
+        press: pressKey = crypto.randomUUID(),
         token = '',
     }: Asked = {},
 ): Promise<unknown> {
@@ -228,7 +227,7 @@ beforeAll(async () => {
     const port = await findFreePort();
     mollieAddress = `http://127.0.0.1:${port}`;
     mollie = startMollie({
-        file: path.join(tmpdir(), `mollie-${randomUUID()}.json`),
+        file: path.join(tmpdir(), `mollie-${crypto.randomUUID()}.json`),
         port,
     });
     shop = await startShop({
@@ -328,7 +327,7 @@ describe('opening the cart of an unpaid order again', () => {
 
     it('does not cancel an order that is being paid without a yes', async () => {
         const { order } = await newOrder();
-        const asked = { cancelsOrder: false, press: randomUUID() };
+        const asked = { cancelsOrder: false, press: crypto.randomUUID() };
         expect(ShopProblem.parse(await press(order, asked))).toMatchObject({
             code: ProblemCode.CartAlreadyOrdered,
             values: {
@@ -378,7 +377,7 @@ describe('opening the cart of an unpaid order again', () => {
 describe('pressing more than once', () => {
     it('gives the same cart for the same press', async () => {
         const { order } = await newOrder();
-        const pressKey = randomUUID();
+        const pressKey = crypto.randomUUID();
         const first = await reopened(order, { press: pressKey });
         const second = await reopened(order, { press: pressKey });
         expect(second.cartId).toBe(first.cartId);
@@ -495,7 +494,7 @@ describe('what comes along', () => {
         await points.add(shop.scope, {
             customerId,
             expiresAt: null,
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             orderId: null,
             person: owner.id,
             points: POINTS,

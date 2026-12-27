@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { Modules } from '@medusajs/framework/utils';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
@@ -45,7 +43,7 @@ it('adds to the open cart of the account, so there stays one', async () => {
             key: record?.access_key ?? null,
             number: String(record?.visible_number),
         },
-        input: { cartId: null, fromLink: false, key: randomUUID() },
+        input: { cartId: null, fromLink: false, key: crypto.randomUUID() },
         language: DEFAULT_LOCALE,
     });
 

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
@@ -64,20 +62,20 @@ beforeAll(async () => {
     await points.createPointsEntries([
         {
             ...entry,
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             kind: PointsKind.Manual,
             points: 30,
             reason: 'Verzonnen reden',
         },
         {
             ...entry,
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             kind: PointsKind.Reversed,
             points: -50,
         },
         {
             ...entry,
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             kind: PointsKind.Earned,
             order_id: orderId,
             points: 12,
@@ -85,7 +83,7 @@ beforeAll(async () => {
         },
         {
             ...entry,
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             kind: PointsKind.Redeemed,
             order_id: orderId,
             points: -5,
@@ -93,7 +91,7 @@ beforeAll(async () => {
         },
         {
             ...entry,
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             kind: PointsKind.Earned,
             points: 99,
             state: PointsState.Void,

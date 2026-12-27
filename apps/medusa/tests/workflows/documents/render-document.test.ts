@@ -188,7 +188,9 @@ describe('the file of a receipt', () => {
         await expect(download(FileKind.Pdf)).rejects.toThrow();
         expect(captureError).toHaveBeenCalledWith(
             expect.objectContaining({
-                message: expect.stringContaining('Error: Target closed'),
+                message: expect.stringContaining(
+                    'Error: Target closed',
+                ) as unknown,
             }),
         );
     });

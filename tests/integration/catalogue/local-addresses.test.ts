@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import {
     isLocalAddressTaken,
     type LocalAddressesForOwner,
@@ -60,8 +58,8 @@ function save(thingId: string, addresses: Partial<typeof NONE>) {
 }
 
 it('keeps one address per language, and frees the one before', async () => {
-    const id = await makeIngredient(randomUUID());
-    const [first, second] = [randomUUID(), randomUUID()];
+    const id = await makeIngredient(crypto.randomUUID());
+    const [first, second] = [crypto.randomUUID(), crypto.randomUUID()];
     await save(id, { pl: first });
     await save(id, { pl: second });
     expect((await readLocalAddresses(shop.scope, KIND, id)).addresses).toEqual({
@@ -70,7 +68,7 @@ it('keeps one address per language, and frees the one before', async () => {
     });
     const { current } = await readEveryAddress(shop.scope);
     expect(current[id]).toEqual({ pl: second });
-    const other = await makeIngredient(randomUUID());
+    const other = await makeIngredient(crypto.randomUUID());
     await save(other, { pl: first });
     await save(id, {});
     const after = await readEveryAddress(shop.scope);
@@ -79,10 +77,10 @@ it('keeps one address per language, and frees the one before', async () => {
 });
 
 it('refuses the address of another, in both directions', async () => {
-    const taken = randomUUID();
+    const taken = crypto.randomUUID();
     const [one, other] = [
-        await makeIngredient(randomUUID()),
-        await makeIngredient(randomUUID()),
+        await makeIngredient(crypto.randomUUID()),
+        await makeIngredient(crypto.randomUUID()),
     ];
     await save(one, { tr: taken });
     const problem = await problemOf(save(other, { pl: taken }));

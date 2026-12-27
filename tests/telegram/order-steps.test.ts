@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
@@ -61,7 +59,7 @@ async function makeReady({ id }: InventedOrder): Promise<void> {
         await takeStep(telegramShop.shop.scope, to, {
             actor: telegramShop.staff,
             channel: Channel.Dashboard,
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             orderId: id,
             seenState,
         });

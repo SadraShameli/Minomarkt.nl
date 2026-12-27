@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffAction } from '@minomarkt/shared/values/staff-actions';
@@ -55,7 +53,7 @@ export async function askOrRun<
     }: ConfirmedWork<Body, Content, Result>,
 ): Promise<Result> {
     const { channel, person } = act;
-    const key = randomUUID();
+    const key = crypto.randomUUID();
     const watched = { action, key, subject };
     if (!isConfirmed(body)) {
         return logFault(scope, act, watched, async () => {

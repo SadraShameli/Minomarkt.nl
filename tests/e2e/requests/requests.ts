@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { LimitName } from '@minomarkt/shared/limits';
 import type { Page } from '@playwright/test';
 
@@ -52,7 +50,7 @@ export function startedEarlier(visitor: string): Promise<void> {
 
 export function inNewsletterTurn(work: () => Promise<void>): Promise<void> {
     return withLocalRedis(async (redis) => {
-        const mine = randomUUID();
+        const mine = crypto.randomUUID();
         await expect
             .poll(() => redis.set(TURN, mine, 'NX', 'EX', TURN_SECONDS), {
                 intervals: [LOOK_AGAIN_MS],
@@ -94,11 +92,11 @@ export async function openList(
 }
 
 export function inventEmail(name = 'gast'): string {
-    return `${name}+${randomUUID().slice(0, 8)}@example.test`;
+    return `${name}+${crypto.randomUUID().slice(0, 8)}@example.test`;
 }
 
 export function inventName(): string {
-    return `Verzonnen Gast ${randomUUID().slice(0, 8)}`;
+    return `Verzonnen Gast ${crypto.randomUUID().slice(0, 8)}`;
 }
 
 export function inDays(days: number): string {

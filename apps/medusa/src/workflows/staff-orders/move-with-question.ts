@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { dayText } from '@minomarkt/shared/format';
@@ -109,7 +107,7 @@ export async function askToMove(
     });
     const move: AgreedMove = {
         ...asked,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
         orderId,
         otherPreorderDay: false,
         overTheLimit: false,

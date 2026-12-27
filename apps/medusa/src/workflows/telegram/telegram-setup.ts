@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import {
     createStep,
     createWorkflow,
@@ -56,7 +54,7 @@ function logLineOf(
     const line = {
         channel,
         details: { bot },
-        key: `telegram-setup:${randomUUID()}`,
+        key: `telegram-setup:${crypto.randomUUID()}`,
         person: person === null ? { kind: ActorKind.System } : actorOf(person),
         result: isDone ? ActionResult.Done : ActionResult.Failed,
         subject: null,

@@ -58,6 +58,12 @@ describe('pairing a station', () => {
         expect(key.type).toBe('text');
     });
 
+    it('keeps the key on the screen when Escape is pressed', async () => {
+        const key = await pair();
+        fireEvent.keyDown(key, { key: 'Escape' });
+        expect(screen.getByLabelText('pair.stationKey')).toBe(key);
+    });
+
     it('forgets the key when it is closed', async () => {
         await pair();
         fireEvent.click(screen.getByRole('button', { name: 'pair.close' }));

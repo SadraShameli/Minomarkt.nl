@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { asValue } from '@medusajs/framework/awilix';
 import { createMedusaContainer } from '@medusajs/framework/utils';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -39,7 +37,7 @@ function count() {
         }),
     });
     return countSalesRank(scope).run({
-        context: { transactionId: randomUUID() },
+        context: { transactionId: crypto.randomUUID() },
     });
 }
 

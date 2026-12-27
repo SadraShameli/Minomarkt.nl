@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { Modules, ProductStatus } from '@medusajs/framework/utils';
 import { watchDishes } from '@minomarkt/medusa/src/jobs/offers';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
@@ -56,7 +54,7 @@ async function save(
 function newDraft(change: DishChange = {}): Promise<string> {
     return save(null, {
         category_ids: [categoryId],
-        handle: `verzonnen-${randomUUID()}`,
+        handle: `verzonnen-${crypto.randomUUID()}`,
         price_cents: 950,
         title: 'Verzonnen gerecht',
         vat_class: VatClass.Low,

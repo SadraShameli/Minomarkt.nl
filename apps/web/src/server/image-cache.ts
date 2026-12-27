@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { deserialize, serialize } from 'node:v8';
@@ -50,7 +49,7 @@ async function readImage(key: string): Promise<Found> {
 async function writeImage(key: string, image: Image): Promise<void> {
     const { buffer, etag, extension, revalidate, upstreamEtag } = image;
     const place = placeOf(key);
-    const unfinished = `${place}.${randomUUID()}`;
+    const unfinished = `${place}.${crypto.randomUUID()}`;
     await mkdir(path.dirname(place), { recursive: true });
     try {
         await writeFile(

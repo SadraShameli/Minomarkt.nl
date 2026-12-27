@@ -1,5 +1,4 @@
-import { runCommand } from 'citty';
-
+import { runCli as start } from '~/cli/base/run-cli';
 import { main } from '~/cli/index';
 
 const SUCCESS = 0;
@@ -21,7 +20,7 @@ export async function runCli(...rawArgs: string[]): Promise<CliResult> {
     process.stdout.write = keep;
     process.exitCode = SUCCESS;
     try {
-        await runCommand(main, { rawArgs });
+        await start(main, 'cli', rawArgs);
         return { exitCode: process.exitCode, output: written.join('') };
     } finally {
         process.stderr.write = writeError;

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { generateEntityId } from '@medusajs/framework/utils';
 import {
@@ -247,7 +245,7 @@ export async function makeReport(
         name: fileName(asked, now),
         type: asked.type,
     };
-    await writeLog(scope, logEntry(asked, randomUUID(), now));
+    await writeLog(scope, logEntry(asked, crypto.randomUUID(), now));
     return { file };
 }
 
@@ -259,7 +257,7 @@ export async function noteStoredDownload(
 ): Promise<void> {
     const about = {
         channel,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
         person: actor,
         result: ActionResult.Done,
         subject: null,

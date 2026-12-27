@@ -27,24 +27,25 @@ function placeInList(marker: Element): Place | null {
           };
 }
 
-function glideFrom(from: Place, marker: Element): void {
+function glideFrom(from: Place, marker: Element): Animation | null {
     const to = placeInList(marker);
-    if (to) {
-        const inset = [
-            from.top - to.top,
-            to.right - from.right,
-            to.bottom - from.bottom,
-            from.left - to.left,
-        ];
-        play(
-            marker,
-            [
-                { inset: inset.map((side) => `${side}px`).join(' ') },
-                { inset: '0px' },
-            ],
-            { delay: 0, duration: GLIDE_MS },
-        );
+    if (!to) {
+        return null;
     }
+    const inset = [
+        from.top - to.top,
+        to.right - from.right,
+        to.bottom - from.bottom,
+        from.left - to.left,
+    ];
+    return play(
+        marker,
+        [
+            { inset: inset.map((side) => `${side}px`).join(' ') },
+            { inset: '0px' },
+        ],
+        { delay: 0, duration: GLIDE_MS },
+    );
 }
 
 export function GlidingMarker({
@@ -62,12 +63,12 @@ export function GlidingMarker({
             return;
         }
         const from = justLeft.get(name);
-        if (from && !hasReducedMotion()) {
-            glideFrom(from, element);
-        }
+        const glide =
+            from && !hasReducedMotion() ? glideFrom(from, element) : null;
 
         return () => {
             const place = placeInList(element);
+            glide?.cancel();
             if (place) {
                 justLeft.set(name, place);
                 queueMicrotask(() => justLeft.delete(name));

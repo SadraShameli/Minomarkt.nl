@@ -7,7 +7,7 @@ import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { TrailLink } from '~/components/page/trail';
 import { ingredientsOf } from '~/features/dish/ingredients';
-import { StockAlert } from '~/features/dish/stock-alert';
+import { StockAlert } from '~/features/dish/on-demand';
 import { DishAllergens, DishLabels, DishNotices } from '~/features/menu';
 import { RatingStars, scoreText } from '~/features/reviews';
 

@@ -1,4 +1,4 @@
-import { randomInt, randomUUID } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 
 import { CartAnswer, CartView } from '@minomarkt/shared/shapes/cart';
 import type {
@@ -224,7 +224,7 @@ export class Store {
 
     private post(path: string, data: object = {}): Promise<APIResponse> {
         return this.request.post(`/store/shop/cart${path}`, {
-            data: { key: randomUUID(), ...data },
+            data: { key: crypto.randomUUID(), ...data },
         });
     }
 

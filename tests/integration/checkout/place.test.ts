@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import {
     ContainerRegistrationKeys,
     generateJwtToken,
@@ -72,7 +70,7 @@ function guest() {
     return {
         actor: { kind: ActorKind.Guest },
         channel: Channel.Site,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
     };
 }
 
@@ -105,7 +103,7 @@ async function bodyFor(cartId: string, changes: object = {}) {
         agreedChanges: [],
         cardToken: null,
         expectedTotalCents: amounts.total.netCents,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
         measuring: null,
         method: null,
         orderPass: null,
@@ -297,7 +295,7 @@ describe('ordering through the address', () => {
                 ...rules,
                 holdUntil: null,
                 mayGoOver: null,
-                owner: { cartId: `cart_${randomUUID()}` },
+                owner: { cartId: `cart_${crypto.randomUUID()}` },
                 wanted: { chosen, onlyDay: null, rule: TimeRule.Offered },
             });
         }
@@ -419,7 +417,7 @@ describe('a refusal', () => {
             const cartId = await newCart();
             const body = await bodyFor(cartId);
             const locking = shop.scope.resolve(Modules.LOCKING);
-            const ownerId = randomUUID();
+            const ownerId = crypto.randomUUID();
             await locking.acquire(cartId, { expire: 60, ownerId });
             try {
                 const { answer } = await send(cartId, body);

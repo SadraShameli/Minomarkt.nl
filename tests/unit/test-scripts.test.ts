@@ -68,13 +68,15 @@ function timesReached(file: string, command = ''): number {
             ? 1
             : 0;
     }
-    const names = [...command.matchAll(PROJECT)].map(([, name]) => name);
+    const names = new Set(
+        [...command.matchAll(PROJECT)].map(([, name]) => name),
+    );
     const parts = [...command.matchAll(PART)].map(([part]) => part.trim());
     const isAsked =
         parts.length === 0 || parts.some((part) => file.includes(part));
     return unitProjects.filter(
         ({ test: { include, name } }) =>
-            isAsked && names.includes(name) && matches(file, include),
+            isAsked && names.has(name) && matches(file, include),
     ).length;
 }
 

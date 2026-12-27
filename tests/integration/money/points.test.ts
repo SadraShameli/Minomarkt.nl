@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import {
@@ -26,7 +24,7 @@ let shop: StartedShop;
 let points: PointsService;
 
 function newId(kind: string): string {
-    return `${kind}_${randomUUID()}`;
+    return `${kind}_${crypto.randomUUID()}`;
 }
 
 function add(

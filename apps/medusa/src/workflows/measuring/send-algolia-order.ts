@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { toEuros } from '@minomarkt/money';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
@@ -190,7 +188,7 @@ async function prepareAlgoliaOrder(
             moment: new Date(record.received_at),
             token: VISITOR_TOKEN.test(token)
                 ? token
-                : `${NAMELESS_TOKEN_START}${randomUUID()}`,
+                : `${NAMELESS_TOKEN_START}${crypto.randomUUID()}`,
         }),
     };
 }

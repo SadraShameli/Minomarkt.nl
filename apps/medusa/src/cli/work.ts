@@ -7,7 +7,7 @@ import type { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import type { ArgsDef } from 'citty';
 import { z } from 'zod';
 
-import { ui } from '~/cli/ui';
+import { attempt } from '~/cli/base/attempt';
 import { readProblem } from '~/lib/problem';
 import { holdsPersonalData } from '~/modules/staff/access/actions';
 import { requireRole } from '~/modules/staff/access/require-staff';
@@ -82,15 +82,12 @@ interface Preview<Input> {
 
 const WORDS = 'words';
 
-async function attempt(work: () => Promise<void>): Promise<void> {
-    try {
-        await work();
-    } catch (error) {
-        const problem = readProblem(error);
-        const text = error instanceof Error ? error.message : String(error);
-        ui.fail(problem === null ? text : problemText(problem));
-        process.exitCode = 1;
+function textOf(error: unknown): string {
+    const problem = readProblem(error);
+    if (problem !== null) {
+        return problemText(problem);
     }
+    return error instanceof Error ? error.message : String(error);
 }
 
 function readInput<Input>(schema: z.ZodType<Input>, flags: Flags): Input {
@@ -140,7 +137,7 @@ export function show<Input>(
     flags: Flags,
     { input, run }: Work<MedusaContainer, Input>,
 ): Promise<void> {
-    return attempt(() => run(container, readInput(input, flags)));
+    return attempt(() => run(container, readInput(input, flags)), textOf);
 }
 
 export function showPersonal<Input>(
@@ -151,7 +148,7 @@ export function showPersonal<Input>(
         const given = readInput(input, flags);
         const person = await requirePerson(flags, action);
         await run({ person, scope: container }, given);
-    });
+    }, textOf);
 }
 
 export function change<Input>(
@@ -170,7 +167,7 @@ export function change<Input>(
         const person = await requirePerson(flags, action);
         requireConfirm(flags);
         await run({ person, scope: container }, given);
-    });
+    }, textOf);
 }
 
 export function changeWithoutPerson<Input>(
@@ -185,5 +182,5 @@ export function changeWithoutPerson<Input>(
         }
         requireConfirm(flags);
         await run(container, given);
-    });
+    }, textOf);
 }

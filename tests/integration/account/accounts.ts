@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { Modules } from '@medusajs/framework/utils';
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
@@ -12,7 +10,7 @@ import type { StartedShop } from '../start.ts';
 
 export const PASSWORD = 'geheim-woord';
 export function newAddress(): string {
-    return `noor-${randomUUID()}@example.test`;
+    return `noor-${crypto.randomUUID()}@example.test`;
 }
 
 export async function problemOf(work: Promise<unknown>) {

@@ -127,7 +127,7 @@ export const account: Translated<typeof source> = {
     },
     frame: {
         alreadySignedOut:
-            'پیش‌تر اینجا از حسابتان خارج شده‌اید. اکنون حساب دیگری وارد شده است.',
+            'قبلاً اینجا از حسابتان خارج شده بودید. اکنون حساب دیگری باز است.',
         everything: 'همه',
         kind: 'نوع',
         navigation: {

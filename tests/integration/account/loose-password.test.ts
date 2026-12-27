@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { Modules } from '@medusajs/framework/utils';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
@@ -63,7 +61,7 @@ async function invite(address: string): Promise<string> {
     await inviteStaff(shop.scope).run({
         input: {
             channel: Channel.Dashboard,
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             person,
             wanted: {
                 email: address,

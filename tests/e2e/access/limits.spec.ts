@@ -1,4 +1,4 @@
-import { randomInt, randomUUID } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 
 import { TelegramSettings } from '@minomarkt/shared/settings/telegram';
 import { Role } from '@minomarkt/shared/values/people';
@@ -29,7 +29,7 @@ async function askPasswordLink(
     headers: Record<string, string>,
 ): Promise<number> {
     const response = await request.post(PASSWORD_LINK, {
-        data: { identifier: `${randomUUID()}@example.test` },
+        data: { identifier: `${crypto.randomUUID()}@example.test` },
         headers,
     });
     return response.status();
@@ -133,7 +133,7 @@ test('a customer reads the same sentence', async ({ messages, page }) => {
         .getByRole('main')
         .getByRole('button', { exact: true, name: 'Inloggen' });
     await account.typePassword(
-        `${randomUUID()}@example.test`,
+        `${crypto.randomUUID()}@example.test`,
         'verkeerd-woord',
     );
     for (let turn = 0; turn <= TRIES; turn += 1) {

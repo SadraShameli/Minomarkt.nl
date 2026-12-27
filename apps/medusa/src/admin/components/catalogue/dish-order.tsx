@@ -100,7 +100,12 @@ function OrderTabs() {
                 ))}
             </Tabs.List>
             {tabs.map(({ asked, subject }) => (
-                <Tabs.Content className="pt-6" key={subject} value={subject}>
+                <Tabs.Content
+                    className="pt-6 data-[state=inactive]:hidden"
+                    forceMount
+                    key={subject}
+                    value={subject}
+                >
                     <OrderTab query={asked} subject={subject} />
                 </Tabs.Content>
             ))}

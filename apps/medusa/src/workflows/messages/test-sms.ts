@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { ShopDetails, SmsMessage } from '@minomarkt/emails';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 
@@ -22,7 +20,7 @@ export async function sendTestSms(
     shop: ShopDetails,
     to: string,
 ): Promise<void> {
-    const id = `test_${randomUUID()}`;
+    const id = `test_${crypto.randomUUID()}`;
     await new BirdService().send({
         channel: MessageChannel.Sms,
         content: { text: testSmsText(sms, shop) },

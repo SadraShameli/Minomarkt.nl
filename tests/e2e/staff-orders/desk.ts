@@ -1,4 +1,4 @@
-import { randomInt, randomUUID } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 
 import { addMinutes, dayOf, momentOf } from '@minomarkt/shared/dates';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
@@ -200,7 +200,7 @@ export class Desk {
             const { state } = await this.read(order);
             const answer = await this.owner.request.post(
                 `${ORDERS}/${order.orderId}/step`,
-                { data: { key: randomUUID(), seenState: state, to } },
+                { data: { key: crypto.randomUUID(), seenState: state, to } },
             );
             expect(answer.ok(), `${to}: ${answer.status()}`).toBe(true);
         }
@@ -293,7 +293,7 @@ export class Desk {
         const endsAt = addMinutes(startsAt, MINUTES_PER_TIME);
         await inDatabase(async (sql) => {
             for (let place = 0; place < places; place += 1) {
-                const id = randomUUID();
+                const id = crypto.randomUUID();
                 await sql`
                     insert into "pickup_booking"
                         ("id", "day", "starts_at", "ends_at", "order_id", "state")

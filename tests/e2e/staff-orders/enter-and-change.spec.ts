@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
@@ -351,7 +349,7 @@ test('the contact details of one order change only there', async ({
     ownerPage,
 }) => {
     const order = await desk.order();
-    const firstName = `Bep${randomUUID().slice(0, 6)}`;
+    const firstName = `Bep${crypto.randomUUID().slice(0, 6)}`;
     await openOrder(ownerPage, order);
     await chooseInMenu(ownerPage, order, 'Contactgegevens wijzigen…');
     const drawer = ownerPage.getByRole('dialog');

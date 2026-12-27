@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { captureError } from '@minomarkt/observability/logger';
 import {
@@ -224,7 +222,7 @@ export async function downloadReceipt(
                 kind: document.kind,
                 paper: question.paper,
             },
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             person: asked.actor,
             result: ActionResult.Done,
             subject: orderId,

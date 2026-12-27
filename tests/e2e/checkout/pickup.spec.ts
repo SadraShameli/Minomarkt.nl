@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { addDays, addMinutes, dayOf, momentOf } from '@minomarkt/shared/dates';
 import type { PickupForSite } from '@minomarkt/shared/shapes/site-settings';
 import { PickupTimeState, WayToPay } from '@minomarkt/shared/values/order';
@@ -59,7 +57,7 @@ async function leavePlaces(
         `;
         const { taken } = Taken.parse(row);
         for (let place = taken; place < ordersPerSlot - left; place += 1) {
-            const id = randomUUID();
+            const id = crypto.randomUUID();
             await sql`
                 insert into "pickup_booking"
                     ("id", "day", "starts_at", "ends_at", "order_id", "state")

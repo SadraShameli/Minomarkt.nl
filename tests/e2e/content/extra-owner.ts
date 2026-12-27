@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import {
     MessageChannel,
     MessageKind,
@@ -52,11 +50,11 @@ export class ExtraOwner {
     ) {}
 
     public static async invite(owner: Page): Promise<ExtraOwner> {
-        const name = `eigenaar-${randomUUID().slice(0, 8)}`;
+        const name = `eigenaar-${crypto.randomUUID().slice(0, 8)}`;
         const account = {
             email: `${name}@example.test`,
             name,
-            password: `proef-${randomUUID()}`,
+            password: `proef-${crypto.randomUUID()}`,
         };
         const { email, password } = account;
         await confirmed(owner, STAFF, {

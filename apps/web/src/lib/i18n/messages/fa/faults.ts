@@ -5,7 +5,7 @@ import type { faults as source } from '~/lib/i18n/messages/nl/faults';
 export const faults: Translated<typeof source> = {
     call: 'تماس: ⁦{phone}⁩',
     general: 'مشکلی پیش آمد. دوباره امتحان کنید.',
-    leaveAnyway: 'در هر صورت خارج شوید',
+    leaveAnyway: 'با این حال خارج شوید',
     leaveTitle: 'از این صفحه خارج می‌شوید؟',
     missingPart: 'این بخش باز نشد.',
     outdated:

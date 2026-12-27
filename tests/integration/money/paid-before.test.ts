@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import {
     type EarlierPerson,
@@ -32,8 +30,8 @@ let lastNumber = 700_000;
 function newPerson(): EarlierPerson & { emailKey: string; phoneKey: string } {
     return {
         customerId: null,
-        emailKey: randomUUID(),
-        phoneKey: randomUUID(),
+        emailKey: crypto.randomUUID(),
+        phoneKey: crypto.randomUUID(),
         exceptOrderId: null,
     };
 }
@@ -42,13 +40,13 @@ async function makeOrder(keys: {
     email_key?: string;
     phone_key?: string;
 }): Promise<string> {
-    const orderId = `order_${randomUUID()}`;
+    const orderId = `order_${crypto.randomUUID()}`;
     lastNumber += 1;
     await orders.createOrderRecords({
         order_id: orderId,
         state: OrderState.Received,
         visible_number: lastNumber,
-        access_key: randomUUID(),
+        access_key: crypto.randomUUID(),
         way_to_pay: WayToPay.Online,
         channel: Channel.Site,
         placed_at: new Date(),
@@ -78,7 +76,7 @@ async function refund(
         purpose: RefundPurpose.Order,
         amount_cents: amountCents,
         way: RefundWay.Online,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
         state: RefundState.AtMollie,
         source: RefundSource.Staff,
         requested_at: new Date(),
@@ -145,7 +143,7 @@ describe('paidBefore', () => {
         const orderId = await makeOrder({ email_key: person.emailKey });
         const cash = await payments.createCashPayments({
             order_id: orderId,
-            payment_id: `pay_${randomUUID()}`,
+            payment_id: `pay_${crypto.randomUUID()}`,
             amount_cents: 2500,
             received_at: new Date(),
         });

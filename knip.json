@@ -63,6 +63,7 @@
     },
     "ignoreBinaries": ["k6"],
     "ignoreIssues": {
+        "apps/medusa/src/cli/base/**": ["exports"],
         "packages/emails/previews/**": ["exports"]
     }
 }

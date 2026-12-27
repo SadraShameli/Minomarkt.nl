@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
@@ -167,7 +165,7 @@ export async function startChanging(
         ask: async (wanted) => {
             const change: StoredChange = {
                 ...wanted,
-                key: randomUUID(),
+                key: crypto.randomUUID(),
                 orderId,
             };
             const lines = await orRefuse(scope, changeOf(asker, orderId), () =>
