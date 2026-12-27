@@ -91,7 +91,15 @@ function startOf(
 
 export function DishForm(props: DishFormProps) {
     const t = useTranslations('common');
-    const { again, change, children, onDone, onRefused, side, startAt } = props;
+    const {
+        again,
+        change,
+        children,
+        onDone,
+        onRefused,
+        side,
+        startAt: startAtRef,
+    } = props;
     const { addDish, changeDish } = useOrderActions();
     const { allergens, conflictsOf, mayOrder, reload } = useVisitor();
     const avoidedIds = allergens.map(({ id }) => id);
@@ -114,11 +122,11 @@ export function DishForm(props: DishFormProps) {
     const { lostGroupId } = start;
 
     useLayoutEffect(() => {
-        startAt.current =
+        startAtRef.current =
             lostGroupId === null
                 ? null
                 : firstControl(form.current, lostGroupId);
-    }, [lostGroupId, startAt]);
+    }, [lostGroupId, startAtRef]);
 
     useEffect(() => {
         if (lostGroupId !== null) {
