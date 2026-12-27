@@ -18,11 +18,9 @@ import type { CollectionSlug, Payload } from 'payload';
 import { ShopItemKind } from '~/content/fields/shop-items';
 import { environment } from '~/environment';
 
-import { findOne, tellSkipped } from './tools';
+import { findOne } from './tools';
 
 const LONGEST_ANSWER_MS = 30_000;
-
-class NotThereYet extends Error {}
 
 export interface Finder {
     readonly record: (
@@ -92,7 +90,7 @@ export function makeRecordFinder(payload: Payload): Finder['record'] {
                 [place.field]: { equals: place.value },
             }));
         if (record === undefined) {
-            throw new NotThereYet(`${collection} ${key}`);
+            throw new Error(`There is no ${collection} ${key}.`);
         }
         return record.id;
     };
@@ -134,24 +132,9 @@ export async function makeFinder(payload: Payload): Promise<Finder> {
         shopItem: (kind, key) => {
             const id = items[kind]?.get(key);
             if (id === undefined) {
-                throw new NotThereYet(`${kind} ${key}`);
+                throw new Error(`There is no ${kind} ${key}.`);
             }
             return id;
         },
     };
-}
-
-export async function orSkip<Result>(
-    what: string,
-    work: () => Promise<Result>,
-): Promise<Result | null> {
-    try {
-        return await work();
-    } catch (error) {
-        if (!(error instanceof NotThereYet)) {
-            throw error;
-        }
-        tellSkipped(`${what}, want er is nog geen ${error.message}`);
-        return null;
-    }
 }

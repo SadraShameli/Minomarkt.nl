@@ -217,3 +217,19 @@ export async function fill(
     }
     return { left: [...new Set(left)], values };
 }
+
+export async function fillAll(
+    what: string,
+    known: { readonly fields: Field[] } | undefined,
+    data: Values,
+    finder: Finder,
+): Promise<Values> {
+    if (known === undefined) {
+        throw new Error(`There is no ${what}.`);
+    }
+    const { left, values } = await fill(known.fields, data, finder);
+    if (left.length > 0) {
+        throw new Error(`${what} has no field ${left.join(', ')}.`);
+    }
+    return values;
+}

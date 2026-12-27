@@ -24,10 +24,6 @@ export async function load(
     }
 }
 
-export function tellSkipped(what: string): void {
-    console.log(`Overgeslagen: ${what}`);
-}
-
 export function dateOf({ daysFromNow, time }: Moment): Date {
     return momentOf(addDays(dayOf(new Date()), daysFromNow), time);
 }

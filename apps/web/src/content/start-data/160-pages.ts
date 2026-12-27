@@ -1,6 +1,5 @@
 import {
     type Page,
-    type PageBlock,
     pageLinks,
     pages,
     redirects,
@@ -27,17 +26,10 @@ import {
     namesOfFooter,
     namesOfPackagesPage,
 } from './block-names';
-import { type Finder, makeFinder, orSkip, pageAddressOf } from './finder';
+import { type Finder, makeFinder, pageAddressOf } from './finder';
 import { textOfPage } from './page-text';
-import {
-    dateOf,
-    ensure,
-    ensureInState,
-    findOne,
-    load,
-    tellSkipped,
-} from './tools';
-import { fill, targetValues } from './values';
+import { dateOf, ensure, ensureInState, findOne, load } from './tools';
+import { fillAll, targetValues } from './values';
 
 const OWNER = {
     _strategy: STAFF_STRATEGY,
@@ -53,28 +45,16 @@ const GLOBALS = [
     ['site', siteTexts.site],
 ] as const;
 
-async function blockValues(shown: PageBlock, title: string, finder: Finder) {
-    const slug = shown.block;
-    const what = `blok ${slug} op ${title}`;
-    const block = blocks.find((one) => one.slug === slug);
-    if (block === undefined) {
-        tellSkipped(`${what}, want dat blok is er nog niet`);
-        return null;
-    }
-    const filled = await orSkip(what, () =>
-        fill(block.fields, namesOfBlock(shown), finder),
-    );
-    if (filled !== null && filled.left.length > 0) {
-        tellSkipped(`${filled.left.join(', ')} van ${what}, zonder veld`);
-    }
-    return filled && { ...filled.values, blockType: slug };
-}
-
 async function blocksOf(page: Page, finder: Finder) {
     const rows = [];
-    for (const block of page.blocks) {
-        const values = await blockValues(block, page.title, finder);
-        rows.push(...(values === null ? [] : [values]));
+    for (const shown of page.blocks) {
+        const values = await fillAll(
+            `block ${shown.block}`,
+            blocks.find(({ slug }) => slug === shown.block),
+            namesOfBlock(shown),
+            finder,
+        );
+        rows.push({ ...values, blockType: shown.block });
     }
     return rows;
 }
@@ -86,18 +66,13 @@ async function ensurePage(
 ): Promise<void> {
     const address = pageAddressOf(page.address);
     const needsBlock = findRefusal(address, []) !== null;
-    const blocksNow = needsBlock ? await blocksOf(page, finder) : [];
-    if (needsBlock && findRefusal(address, blocksNow) !== null) {
-        tellSkipped(`pagina ${page.title}, want zijn blok is er nog niet`);
-        return;
-    }
     await ensureInState(
         payload,
         'pages',
         { address: { equals: address } },
         {
             address,
-            blocks: blocksNow,
+            blocks: needsBlock ? await blocksOf(page, finder) : [],
             meta: {
                 description: page.searchDescription,
                 title: page.searchTitle,
@@ -116,29 +91,24 @@ async function fillPage(
     page: Page,
     finder: Finder,
 ): Promise<void> {
-    const address = pageAddressOf(page.address);
     const known = await findOne(payload, 'pages', {
-        address: { equals: address },
+        address: { equals: pageAddressOf(page.address) },
     });
-    const before: unknown = known?.blocks;
     if (
         known === undefined ||
-        !Array.isArray(before) ||
-        before.length >= page.blocks.length
+        page.blocks.length === 0 ||
+        (known.blocks ?? []).length > 0
     ) {
         return;
     }
-    const rows = await blocksOf(page, finder);
-    if (rows.length > before.length) {
-        await payload.update({
-            collection: 'pages',
-            context: NO_REFRESH,
-            data: { blocks: rows },
-            depth: 0,
-            draft: page.state.kind !== 'published',
-            id: known.id,
-        });
-    }
+    await payload.update({
+        collection: 'pages',
+        context: NO_REFRESH,
+        data: { blocks: await blocksOf(page, finder) },
+        depth: 0,
+        draft: page.state.kind !== 'published',
+        id: known.id,
+    });
 }
 
 async function fillGlobal(
@@ -147,26 +117,17 @@ async function fillGlobal(
     data: object,
     finder: Finder,
 ): Promise<void> {
-    const global = globals.find((one) => one.slug === slug);
-    if (global === undefined) {
-        tellSkipped(`${slug}, want dat onderdeel is er nog niet`);
-        return;
-    }
     const { createdAt } = await payload.findGlobal({ depth: 0, slug });
     if (createdAt) {
         return;
     }
-    const filled = await orSkip(slug, () =>
-        fill(global.fields, { ...data }, finder),
-    );
-    if (filled === null) {
-        return;
-    }
-    if (filled.left.length > 0) {
-        tellSkipped(`${filled.left.join(', ')} van ${slug}, zonder veld`);
-    }
     const values: Record<string, unknown> = {
-        ...filled.values,
+        ...(await fillAll(
+            `global ${slug}`,
+            globals.find((one) => one.slug === slug),
+            { ...data },
+            finder,
+        )),
         _status: 'published',
     };
     await payload.updateGlobal({
@@ -235,9 +196,7 @@ await load(async (payload) => {
         await fillGlobal(payload, slug, data, finder);
     }
     for (const redirect of redirects) {
-        await orSkip(`doorverwijzing ${redirect.from}`, () =>
-            ensureRedirect(payload, redirect, finder),
-        );
+        await ensureRedirect(payload, redirect, finder);
     }
     for (const { address, firstSeen, lastSeen, times } of unknownAddresses) {
         await ensure(

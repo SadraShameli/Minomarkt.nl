@@ -8,9 +8,9 @@ import type { PhotoKey } from '@minomarkt/infra/start-data/data/photos';
 import { MenuDesignKind } from '~/content/collections/menu-designs';
 import { designs } from '~/content/lists/designs';
 
-import { makeFinder, orSkip } from './finder';
-import { ensure, load, tellSkipped } from './tools';
-import { fill } from './values';
+import { makeFinder } from './finder';
+import { ensure, load } from './tools';
+import { fillAll } from './values';
 
 interface InventedDesign {
     readonly design: MenuDesignKind;
@@ -121,22 +121,12 @@ const inventedDesigns: readonly InventedDesign[] = [
 await load(async (payload) => {
     const finder = await makeFinder(payload);
     for (const { design, name, settings } of inventedDesigns) {
-        const known = designs.find(({ slug }) => slug === design);
-        if (known === undefined) {
-            tellSkipped(`${name}, want dat ontwerp is er nog niet`);
-            continue;
-        }
-        const filled = await orSkip(name, () =>
-            fill(known.fields, settings, finder),
+        const values = await fillAll(
+            `design ${design}`,
+            designs.find(({ slug }) => slug === design),
+            settings,
+            finder,
         );
-        if (filled === null) {
-            continue;
-        }
-        if (filled.left.length > 0) {
-            throw new Error(
-                `${name} has no setting ${filled.left.join(', ')}.`,
-            );
-        }
         await ensure(
             payload,
             'menu-designs',
@@ -146,7 +136,7 @@ await load(async (payload) => {
                 design,
                 name,
                 on: true,
-                [design]: filled.values,
+                [design]: values,
             },
         );
     }
