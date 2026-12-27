@@ -133,9 +133,13 @@ function selectLines(
     if (orderId !== null) {
         query.whereRaw(
             `(action_log.subject = ?
-                or action_log.details->>'orderId' = ?
-                or action_log.details->'orders' @> ?::jsonb)`,
-            [orderId, orderId, JSON.stringify([orderId])],
+                or action_log.details @> ?::jsonb
+                or action_log.details @> ?::jsonb)`,
+            [
+                orderId,
+                JSON.stringify({ orderId }),
+                JSON.stringify({ orders: [orderId] }),
+            ],
         );
     }
     return query;

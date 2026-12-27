@@ -9,4 +9,7 @@ export const OrderNote = model
         from_customer: model.boolean().default(false),
         visible_to_customer: model.boolean().default(false),
     })
-    .indexes([{ on: ['order_id'] }]);
+    .indexes([
+        { on: ['order_id'] },
+        { on: ['created_at'] },
+    ]);

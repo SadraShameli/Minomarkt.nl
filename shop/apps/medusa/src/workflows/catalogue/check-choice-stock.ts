@@ -197,8 +197,10 @@ async function readRepair(
     if ((await readLastChange(orders, orderId)) === null) {
         return NOTHING_WRONG;
     }
-    const { state } = await readRecord(orders, orderId);
-    const present = await readStockLines(scope, orderId);
+    const [{ state }, present] = await Promise.all([
+        readRecord(orders, orderId),
+        readStockLines(scope, orderId),
+    ]);
     const presentIds = present.map(({ lineId }) => lineId);
     const strays = strayLineIds.filter((id) => !presentIds.includes(id));
     const [holds, items] = await Promise.all([
@@ -467,17 +469,14 @@ async function readHoldsToCheck(
         [...new Set(held.map(({ lineId }) => lineId))],
         (lineId) => orderOf.get(lineId),
     );
-    const orderIds =
+    const found: readonly string[][] =
         onlyOrder === null
-            ? [
-                  ...new Set([
-                      ...(await readWronglyHolding(scope, [
-                          ...orderOf.values(),
-                      ])),
-                      ...(await readRecentOrders(scope)),
-                  ]),
-              ].slice(0, MOST_ORDERS)
-            : [onlyOrder];
+            ? await Promise.all([
+                  readWronglyHolding(scope, [...orderOf.values()]),
+                  readRecentOrders(scope),
+              ])
+            : [[onlyOrder]];
+    const orderIds = [...new Set(found.flat())].slice(0, MOST_ORDERS);
     return {
         forNobody:
             onlyOrder === null

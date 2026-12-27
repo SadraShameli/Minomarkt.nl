@@ -6,7 +6,7 @@ import { useRef, useState } from 'react';
 import { EntranceEffect, play } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { hasReducedMotion } from '~/components/motion/reduced';
-import { Easing } from '~/components/motion/timing';
+import { Easing, type MotionStyle } from '~/components/motion/timing';
 import { ArrowLink, type PageLink } from '~/components/page/arrow-link';
 import { StepButtons } from '~/components/page/step-buttons';
 import { Photo } from '~/components/photo/photo';
@@ -131,6 +131,7 @@ export function ReviewSlider({
     const [furthest, setFurthest] = useState(0);
     const [drag, setDrag] = useState<number | null>(null);
     const hasSteps = quotes.length > 1;
+    const dragged: MotionStyle = { '--review-drag': `${drag ?? 0}px` };
 
     const show = (place: number) => {
         if (place < 0 || place >= quotes.length) {
@@ -183,7 +184,7 @@ export function ReviewSlider({
                                 show(current - Math.sign(pan.offset.x));
                             }
                         }}
-                        style={{ '--review-drag': `${drag ?? 0}px` }}
+                        style={dragged}
                     />
                 }
             >

@@ -6,13 +6,13 @@ import { Photo } from '~/components/photo/photo';
 import type { RecordView } from '~/server/content';
 import { readMenu } from '~/server/shop';
 
-export interface PortionRow {
+interface PortionRow {
     readonly advice?: string | null;
     readonly dish?: string | null;
     readonly name: string;
 }
 
-export interface PortionsBlock {
+interface PortionsBlock {
     readonly amountsArticle?: RecordView | null;
     readonly amountsTitle?: string | null;
     readonly portions?: readonly PortionRow[] | null;

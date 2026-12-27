@@ -52,7 +52,7 @@ vi.mock('~/workflows/system/restart', async () => {
         calls.done.push('restart');
         return new sdk.StepResponse(null);
     });
-    return { restart: { runAsStep: ({ input }: { input: object }) => step(input) } };
+    return { restart: { runAsStep: () => step() } };
 });
 
 function run() {

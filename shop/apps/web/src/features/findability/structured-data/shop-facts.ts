@@ -133,8 +133,8 @@ export function pictureNode(
         '@id': id,
         '@type': 'ImageObject',
         contentUrl: address,
-        height: photo.height ?? null,
+        height: photo.height?.toString() ?? null,
         url: address,
-        width: photo.width ?? null,
+        width: photo.width?.toString() ?? null,
     });
 }

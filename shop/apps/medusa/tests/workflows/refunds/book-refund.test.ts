@@ -76,7 +76,7 @@ function refundOf(
         key: `mino-refund:${id}`,
         state: RefundState.Requested,
         source: RefundSource.Staff,
-        lines: lines as unknown as Record<string, unknown>,
+        lines,
         reason: null,
         person: null,
         requested_at: DAY,

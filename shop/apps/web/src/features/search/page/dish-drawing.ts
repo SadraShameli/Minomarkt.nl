@@ -1,7 +1,7 @@
 import type { Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import { CategoryKind } from '@minomarkt/shared/values/catalogue';
 
-import { DrawingName } from '~/components/drawings';
+import { DrawingName } from '~/components/drawings/names';
 
 const MOST_COUNTED = 8;
 

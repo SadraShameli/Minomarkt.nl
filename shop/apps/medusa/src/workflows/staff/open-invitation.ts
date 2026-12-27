@@ -10,11 +10,13 @@ export async function isInvited(
     scope: MedusaContainer,
     email: string,
 ): Promise<boolean> {
-    const [invite] = await scope.resolve(Modules.USER).listInvites(
-        { accepted: false, email, expires_at: { $gt: new Date() } },
-        { select: ['id'], take: 1 },
+    const invites = await scope
+        .resolve(Modules.USER)
+        .listInvites({ email }, { select: ['id', 'accepted', 'expires_at'] });
+    const now = new Date();
+    return invites.some(
+        ({ accepted, expires_at }) => !accepted && new Date(expires_at) > now,
     );
-    return invite !== undefined;
 }
 
 export async function findInvitedAddress(

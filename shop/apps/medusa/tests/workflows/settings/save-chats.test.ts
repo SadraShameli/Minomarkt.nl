@@ -97,7 +97,7 @@ describe('the chats of Telegram', () => {
 
     it('keeps the topics, but not for another chat number', async () => {
         await save({ ...CHAT, label: 'Balie' });
-        const [[named]] = calls.updateTelegramChats.mock.calls;
+        const [named] = calls.updateTelegramChats.mock.lastCall ?? [];
         expect(named[0]).toMatchObject({ id: 'tgchat_1', label: 'Balie' });
         expect(named[0]).not.toHaveProperty('topics');
         await save({ ...CHAT, chatId: '-1002' });

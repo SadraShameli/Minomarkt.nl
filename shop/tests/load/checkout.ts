@@ -1,19 +1,6 @@
-import { forEachPerson, optionsFor } from './shop.js';
+import { forEachPerson, optionsFor, type Shop } from './shop.js';
 
 export { setup } from './shop.js';
-
-interface Asked {
-    readonly json: () => unknown;
-}
-
-interface Shop {
-    readonly read: (name: string, path: string) => Asked;
-    readonly send: (
-        name: string,
-        path: string,
-        question: { readonly body: object },
-    ) => Asked;
-}
 
 interface Dish {
     readonly availability: string;
@@ -87,7 +74,7 @@ function freeTime(shop: Shop, cartId: string, turn: number) {
     return time;
 }
 
-export default forEachPerson((shop: Shop, person: number) => {
+export default forEachPerson((shop, person) => {
     round += 1;
     const keyOf = (name: string): string =>
         `afrekenen-${Date.now()}-${person}-${round}-${name}`;

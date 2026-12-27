@@ -4,7 +4,6 @@ import { useState } from 'react';
 
 import type { Example } from '../example-list';
 
-import { Icon, IconName } from '~/components/icons';
 import {
     Accordion,
     AccordionContent,

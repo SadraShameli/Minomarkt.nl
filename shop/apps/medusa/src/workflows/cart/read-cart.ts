@@ -477,10 +477,10 @@ export async function readCart(
     };
 }
 
-export async function readOpenCart(
+async function requireNoOrder(
     scope: MedusaContainer,
     cartId: string,
-): Promise<ShopCart> {
+): Promise<void> {
     const { data } = await scope
         .resolve(ContainerRegistrationKeys.QUERY)
         .graph({
@@ -490,14 +490,26 @@ export async function readOpenCart(
         });
     const [link] = OrderOfCart.parse(data);
     if (link === undefined) {
-        return readCart(scope, cartId);
+        return;
     }
     const [record] = await scope
         .resolve<OrdersService>(ORDERS_MODULE)
         .listOrderRecords({ order_id: link.order_id }, { take: 1 });
-    return record === undefined
-        ? throwProblem(ProblemCode.Busy, {})
-        : throwProblem(ProblemCode.CartAlreadyOrdered, {
-              address: `${ORDER_PAGE}${record.visible_number}/?key=${record.access_key}`,
-          });
+    if (record === undefined) {
+        throwProblem(ProblemCode.Busy, {});
+    }
+    throwProblem(ProblemCode.CartAlreadyOrdered, {
+        address: `${ORDER_PAGE}${record.visible_number}/?key=${record.access_key}`,
+    });
+}
+
+export async function readOpenCart(
+    scope: MedusaContainer,
+    cartId: string,
+): Promise<ShopCart> {
+    const [cart] = await Promise.all([
+        readCart(scope, cartId),
+        requireNoOrder(scope, cartId),
+    ]);
+    return cart;
 }

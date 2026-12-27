@@ -52,6 +52,25 @@ export function requireTestKey(key: string | undefined): string {
     return key;
 }
 
+async function readAtMollie(
+    options: Parameters<typeof createMollieClient>[0],
+    mollieId: string,
+): Promise<SeenAtMollie> {
+    const client = createMollieClient(options);
+    const [payment, refunds] = await Promise.all([
+        client.payments.get(mollieId),
+        client.paymentRefunds.page({ paymentId: mollieId }),
+    ]);
+    return {
+        amountCents: toCents(payment.amount.value),
+        refundedCents: refunds.reduce(
+            (sum, { amount }) => sum + toCents(amount.value),
+            0,
+        ),
+        status: payment.status,
+    };
+}
+
 export class RealMollie implements TestMollie {
     public readonly mode = ShopMode.Test;
     public readonly settings = { SITE_ADDRESS: ADDRESS_THAT_EXISTS };
@@ -92,20 +111,8 @@ export class RealMollie implements TestMollie {
         });
     };
 
-    public async read(mollieId: string): Promise<SeenAtMollie> {
-        const client = createMollieClient({ apiKey: this.key });
-        const [payment, refunds] = await Promise.all([
-            client.payments.get(mollieId),
-            client.paymentRefunds.page({ paymentId: mollieId }),
-        ]);
-        return {
-            amountCents: toCents(payment.amount.value),
-            refundedCents: refunds.reduce(
-                (sum, { amount }) => sum + toCents(amount.value),
-                0,
-            ),
-            status: payment.status,
-        };
+    public read(mollieId: string): Promise<SeenAtMollie> {
+        return readAtMollie({ apiKey: this.key }, mollieId);
     }
 
     public readonly stop = (): Promise<void> => this.browser.close();
@@ -144,6 +151,16 @@ export class PretendMollie implements TestMollie {
         this.act(mollieId, PageAction.Refund, {
             amount: toEuros(amountCents),
         });
+
+    public read(mollieId: string): Promise<SeenAtMollie> {
+        return readAtMollie(
+            {
+                apiEndpoint: this.settings['MOLLIE_API_ENDPOINT'],
+                apiKey: this.key,
+            },
+            mollieId,
+        );
+    }
 
     public answerRefunds(
         mollieId: string,

@@ -35,7 +35,10 @@ export async function POST(
     response: MedusaResponse<CartView | Refusal>,
 ): Promise<void> {
     const { body, scope } = request;
-    const cartId = await requireCartOfVisitor(request);
+    const [cartId, { discountOrder }] = await Promise.all([
+        requireCartOfVisitor(request),
+        readNotes(scope, request.params.id ?? ''),
+    ]);
     await answerWithCart(scope, response, cartId, async () => {
         const action = readInput(ActorInput, actionOf(request));
         const details = readInput(CartDetails, fieldsOf(body).details);
@@ -44,7 +47,6 @@ export async function POST(
             customerId === null
                 ? details.email
                 : await readAccountEmail(scope, customerId);
-        const { discountOrder } = await readNotes(scope, cartId);
         await setDetails(scope).run({
             input: { ...action, cartId, details: { ...details, email } },
         });

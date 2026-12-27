@@ -20,6 +20,7 @@ import {
     courseBlock,
     type DatedOrder,
     readDatedOrders,
+    readWithCompared,
     sortedTable,
     type StandardQuestion,
 } from './question.ts';
@@ -74,11 +75,15 @@ export async function ordersReport(
     { compare, date, sort }: StandardQuestion,
     period: Period,
 ): Promise<ReportBlock[]> {
-    const orders = await readDatedOrders(scope, date, period);
-    const orderIds = orders.map(({ record }) => record.order_id);
-    const [contacts, people, coupons] = await Promise.all([
-        readContacts(scope, orderIds),
+    const [[orders, earlier], people] = await Promise.all([
+        readWithCompared(compare, period, (asked) =>
+            readDatedOrders(scope, date, asked),
+        ),
         readPeopleOfOrders(scope),
+    ]);
+    const orderIds = orders.map(({ record }) => record.order_id);
+    const [contacts, coupons] = await Promise.all([
+        readContacts(scope, orderIds),
         readCouponsOfOrders(scope, orderIds),
     ]);
     const codes = Map.groupBy(coupons, ({ orderId }) => orderId);
@@ -127,14 +132,12 @@ export async function ordersReport(
             null,
             null,
         ]),
-        ...(await comparisonBlocks(
+        ...comparisonBlocks(
             compare,
-            period,
             ['Bestellingen', 'Stuks', 'Netto omzet'],
             totals,
-            async (earlier) =>
-                totalsOf(await readDatedOrders(scope, date, earlier)),
-        )),
+            earlier && totalsOf(earlier),
+        ),
         courseBlock(
             period,
             dated.map(({ at, day }) => ({ at, day, value: 1 })),

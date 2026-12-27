@@ -25,8 +25,10 @@ export async function POST(
     response: MedusaResponse<CartAnswer | Refusal>,
 ): Promise<void> {
     const { auth_context, body, scope } = request;
-    const { customerId } = await requireCustomer(scope, auth_context);
-    const guestCartId = await requireCartOfVisitor(request);
+    const [{ customerId }, guestCartId] = await Promise.all([
+        requireCustomer(scope, auth_context),
+        requireCartOfVisitor(request),
+    ]);
     await answerWithCart(scope, response, guestCartId, async () => {
         const input = readInput(JoinCartsInput, {
             ...fieldsOf(body),

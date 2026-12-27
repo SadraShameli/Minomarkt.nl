@@ -28,8 +28,9 @@ import {
     toScreen,
     wordsOf,
 } from '../order-list.ts';
+import { readPage } from '../pages.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
-import { pageOf, type Screen } from '../screen.ts';
+import { PAGE_SIZE, type PageOf, type Screen } from '../screen.ts';
 import { readArgument, saveArgument } from '../session-store.ts';
 import { EVERYTHING } from './voorraad.ts';
 
@@ -38,10 +39,11 @@ const MOST_CUSTOMERS = 3;
 const MOST_DISHES = 3;
 const LONGEST_SHOWN = 30;
 
+export type FoundPage = PageOf<OrderInShort> & { readonly count: number };
+
 export interface SearchResult {
     readonly dishes: readonly AvailabilityItem[];
-    readonly orders: readonly OrderInShort[];
-    readonly page: number;
+    readonly orders: FoundPage;
     readonly people: readonly FoundPerson[];
     readonly subject: string;
     readonly words: string;
@@ -136,14 +138,12 @@ function resultSections(
 
 function searchScreen({
     dishes,
-    orders,
-    page: wanted,
+    orders: { count: orders, items, page, total },
     people,
     subject,
     words,
 }: SearchResult): Screen {
-    const { items, page, total } = pageOf(orders, wanted);
-    const count = orders.length + people.length + dishes.length;
+    const count = orders + people.length + dishes.length;
     return {
         back: [
             ...(words === ''
@@ -198,16 +198,19 @@ function searchScreen({
     };
 }
 
-export async function readFound(
+export function readFound(
     { scope }: Pick<ShopContext['shop'], 'scope'>,
     words: string,
-): Promise<OrderInShort[]> {
-    const { orders } = await findOrders(
-        scope,
-        OrderQuestion.parse({ words }),
-        MOST_ORDERS,
-    );
-    return [...orders];
+    wanted: number,
+): Promise<FoundPage> {
+    return readPage(wanted, PAGE_SIZE, async (page) => {
+        const { orders, total } = await findOrders(
+            scope,
+            OrderQuestion.parse({ page, words }),
+            PAGE_SIZE,
+        );
+        return { items: orders, total: Math.min(total, MOST_ORDERS) };
+    });
 }
 
 async function search(
@@ -218,7 +221,7 @@ async function search(
     await openPersonal(shop, ScreenCode.Search, 'search');
     const isForOwner = shop.person.role === Role.Owner && words !== '';
     const [orders, people, { found: dishes }] = await Promise.all([
-        readFound(shop, words),
+        readFound(shop, words, page),
         isForOwner ? findPeople(shop.scope, words) : [],
         words === ''
             ? { found: [] }
@@ -227,7 +230,6 @@ async function search(
     return searchScreen({
         dishes,
         orders,
-        page,
         people: people.slice(0, MOST_CUSTOMERS),
         subject,
         words,

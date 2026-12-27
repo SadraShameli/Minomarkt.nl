@@ -1,4 +1,5 @@
 import type {
+    CreateOrderTransactionDTO,
     MedusaContainer,
     WorkflowTransaction,
 } from '@medusajs/framework/types';
@@ -16,6 +17,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import {
+    addOrderTransactionStep,
     emitEventStep,
     refundPaymentWorkflow,
 } from '@medusajs/medusa/core-flows';
@@ -81,7 +83,7 @@ interface RefundToSend {
     readonly route: RefundRoute;
 }
 
-interface MedusaRefund {
+export interface MedusaRefund {
     readonly payment_id: string;
     readonly amount: string;
     readonly idempotency_key: string;
@@ -106,12 +108,19 @@ const RefundedPayment = z.object({
 
 type RefundedPayment = z.infer<typeof RefundedPayment>;
 
+const KnownRefund = z.object({
+    amount: z.coerce.string(),
+    id: z.string(),
+    payment: z.object({ currency_code: z.string() }),
+});
+type KnownRefund = z.infer<typeof KnownRefund>;
+
 const OPEN_STATES: readonly RefundState[] = [
     RefundState.Requested,
     RefundState.Waiting,
 ];
 
-async function readRefund(
+export async function readRefund(
     scope: MedusaContainer,
     refundId: string,
 ): Promise<RefundRow> {
@@ -166,6 +175,21 @@ export async function readAtMedusa(
             filters: { id: paymentId },
         });
     return data[0] ? RefundedPayment.parse(data[0]) : null;
+}
+
+export async function readRefundAtMedusa(
+    scope: MedusaContainer,
+    refundId: string,
+): Promise<KnownRefund | null> {
+    const { key } = await readRefund(scope, refundId);
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'refund',
+            fields: ['amount', 'id', 'payment.currency_code'],
+            filters: { idempotency_key: key },
+        });
+    return data[0] ? KnownRefund.parse(data[0]) : null;
 }
 
 export function leftAtMedusa(
@@ -307,6 +331,35 @@ const refundStraight = createStep(
     },
 );
 
+const readRefundTransaction = createStep(
+    'read-refund-transaction',
+    async (
+        { orderId, refundId }: Pick<RefundToSend, 'orderId' | 'refundId'>,
+        { container },
+    ) => {
+        const known = await readRefundAtMedusa(container, refundId);
+        const rows: CreateOrderTransactionDTO[] =
+            known === null
+                ? []
+                : [
+                      {
+                          amount: toEuros(-roundToCents(known.amount)),
+                          currency_code: known.payment.currency_code,
+                          order_id: orderId,
+                          reference: 'refund',
+                          reference_id: known.id,
+                      },
+                  ];
+        return new StepResponse(rows);
+    },
+);
+
+export function writeRefundTransaction(
+    refund: Pick<RefundToSend, 'orderId' | 'refundId'>,
+): void {
+    addOrderTransactionStep(readRefundTransaction(refund));
+}
+
 const sendOne = createWorkflow(
     'send-one-refund',
     (input: WorkflowData<RefundToSend>) => {
@@ -337,6 +390,10 @@ const sendOne = createWorkflow(
                     input: transform({ input, sent }, (given) => ({
                         refundId: given.input.refundId,
                     })),
+                });
+                writeRefundTransaction({
+                    orderId: input.orderId,
+                    refundId: input.refundId,
                 });
                 return sent;
             });

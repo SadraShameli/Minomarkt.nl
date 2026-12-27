@@ -366,17 +366,26 @@ export function sortedTable(
     ]);
 }
 
-export async function comparisonBlocks(
+export async function readWithCompared<Found>(
     compare: Comparison | null,
     period: Period,
+    read: (period: Period) => Promise<Found>,
+): Promise<readonly [Awaited<Found>, Awaited<Found> | null]> {
+    return Promise.all([
+        read(period),
+        compare === null ? null : read(comparedPeriod(compare, period)),
+    ]);
+}
+
+export function comparisonBlocks(
+    compare: Comparison | null,
     columns: readonly string[],
     total: readonly Cell[],
-    readTotal: (period: Period) => Promise<readonly Cell[]>,
-): Promise<ReportBlock[]> {
-    if (compare === null) {
+    earlier: readonly Cell[] | null,
+): ReportBlock[] {
+    if (compare === null || earlier === null) {
         return [];
     }
-    const earlier = await readTotal(comparedPeriod(compare, period));
     return [
         tableBlock('Vergelijking', ['Periode', ...columns], [
             [text('Deze periode'), ...total],

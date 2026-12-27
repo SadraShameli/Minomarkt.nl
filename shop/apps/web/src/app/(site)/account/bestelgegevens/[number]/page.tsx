@@ -13,6 +13,7 @@ import {
     OrderPage,
 } from '~/features/account/orders/order-page';
 import { aroundCustomer } from '~/features/account/orders/order-summary';
+import { whenSignedIn } from '~/features/account/server/when-signed-in';
 import { readOrder } from '~/server/shop';
 
 export const metadata: Metadata = { title: 'Bestelgegevens' };
@@ -29,9 +30,13 @@ interface OwnOrderPageProps {
 async function OwnOrder({
     account,
     number,
+    reading,
     settings,
-}: KnownCustomer & { readonly number: string }) {
-    const order = await readOrder({ key: null, number });
+}: KnownCustomer & {
+    readonly number: string;
+    readonly reading: ReturnType<typeof readOrder>;
+}) {
+    const order = await reading;
     const showsPoints = account.points !== null;
 
     if (!isProblem(order)) {
@@ -52,10 +57,13 @@ async function OwnOrder({
 
 export default async function OwnOrderPage({ params }: OwnOrderPageProps) {
     const { number } = await params;
+    const reading = whenSignedIn(() => readOrder({ key: null, number }));
 
     return (
         <SignedIn address={orderAddress(number)}>
-            {(known) => <OwnOrder {...known} number={number} />}
+            {(known) => (
+                <OwnOrder {...known} number={number} reading={reading} />
+            )}
         </SignedIn>
     );
 }

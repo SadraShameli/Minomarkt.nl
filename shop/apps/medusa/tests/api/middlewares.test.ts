@@ -142,7 +142,7 @@ async function ask(method: string, url: string, asked: Asked = {}) {
 function answerTo(error: unknown) {
     const response = responseDouble();
     const log = { error: vi.fn(), info: vi.fn() };
-    void answerError(
+    answerError(
         error,
         { scope: { resolve: () => log } } as unknown as MedusaRequest,
         response as unknown as MedusaResponse,

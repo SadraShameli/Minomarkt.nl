@@ -115,8 +115,11 @@ export async function readTerm(
     scope: MedusaContainer,
     termId: string,
 ): Promise<TermForOwner> {
-    const term = await readStoredTerm(scope, termId);
-    const use = (await readTermUse(scope, [termId])).get(termId);
+    const [term, uses] = await Promise.all([
+        readStoredTerm(scope, termId),
+        readTermUse(scope, [termId]),
+    ]);
+    const use = uses.get(termId);
     return {
         ...term,
         choices: use?.choices ?? [],

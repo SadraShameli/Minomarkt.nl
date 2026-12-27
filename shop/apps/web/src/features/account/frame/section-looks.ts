@@ -1,4 +1,4 @@
-import { DrawingName } from '~/components/drawings';
+import { DrawingName } from '~/components/drawings/names';
 import { PanelTone } from '~/components/page/panels';
 
 import { AccountSection } from './sections';

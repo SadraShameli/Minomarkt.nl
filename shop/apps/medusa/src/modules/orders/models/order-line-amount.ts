@@ -1,4 +1,5 @@
 import { model } from '@medusajs/framework/utils';
+import type { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import { AmountPart } from '@minomarkt/shared/values/order';
 
 export const OrderLineAmount = model
@@ -8,7 +9,7 @@ export const OrderLineAmount = model
         line_item_id: model.text(),
         amount: model.number(),
         name: model.text(),
-        choices: model.json().nullable(),
+        choices: model.json<OrderedChoices>().nullable(),
         vat_rate: model.number(),
         part: model.enum(AmountPart),
         gross_cents: model.number(),

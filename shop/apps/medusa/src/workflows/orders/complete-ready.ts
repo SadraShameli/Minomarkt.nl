@@ -1,5 +1,5 @@
 import type {
-    CreateFulfillmentWorkflowInput,
+    FulfillmentWorkflow,
     MedusaContainer,
 } from '@medusajs/framework/types';
 import {
@@ -220,7 +220,7 @@ const planFulfillment = createStep(
             const line = lines.find(({ id }) => id === item.id);
             return line === undefined ? [] : [{ ...item, ...line }];
         });
-        const input: CreateFulfillmentWorkflowInput = {
+        const input: FulfillmentWorkflow.CreateFulfillmentWorkflowInput = {
             delivery_address: {},
             items: packed.map((item) => ({
                 barcode: item.variant_barcode ?? '',
@@ -242,7 +242,7 @@ const planFulfillment = createStep(
     },
 );
 
-function fulfil(orderId: WorkflowData<string>): void {
+function fulfil(orderId: string): void {
     const found = findFulfilled({ orderId });
     const made = when(
         'order-has-no-fulfillment',
@@ -286,7 +286,7 @@ function fulfil(orderId: WorkflowData<string>): void {
     useDishStock({ orderId });
 }
 
-function tellCustomer(orderId: WorkflowData<string>): void {
+function tellCustomer(orderId: string): void {
     const order = readMessageOrderStep({ orderId, state: OrderState.Ready });
     const turn = readReadyTurn({ orderId });
     queueMessage(

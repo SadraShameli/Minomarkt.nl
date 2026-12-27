@@ -197,6 +197,4 @@ export const ORDER_SEARCH_INDEXES: readonly string[] = [
     WORDS_INDEX('order_line_amount', 'name'),
     `create index if not exists "IDX_pickup_booking_start_time"
         on "pickup_booking" (${START_TIME('"starts_at"')})`,
-    `create index if not exists "IDX_pickup_booking_of_order"
-        on "pickup_booking" ("order_id", "created_at", "id")`,
 ];

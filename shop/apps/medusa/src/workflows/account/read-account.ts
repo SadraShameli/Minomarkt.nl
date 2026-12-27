@@ -69,6 +69,21 @@ async function findNextOrder(
     return coming.find(({ orderId }) => orderId === booking?.order_id);
 }
 
+async function readShownOrders(
+    scope: MedusaContainer,
+    orders: readonly OwnOrder[],
+): Promise<Pick<Account, 'lastOrders' | 'nextOrder'>> {
+    const next = await findNextOrder(scope, orders);
+    const [[nextOrder = null], lastOrders] = await Promise.all([
+        readViews(scope, next ? [next] : []),
+        readViews(
+            scope,
+            orders.filter((order) => order !== next).slice(0, LAST_ORDERS),
+        ),
+    ]);
+    return { lastOrders, nextOrder };
+}
+
 async function readBalance(
     scope: MedusaContainer,
     customerId: string,
@@ -96,22 +111,16 @@ export async function readAccount(
     ]);
     const { email, first_name, last_name, phone } = customer;
     const emailConfirmed = isConfirmed(email, profile?.confirmed_email);
-    const next = await findNextOrder(scope, orders);
     const [
         providers,
-        nextOrders,
-        lastOrders,
+        { lastOrders, nextOrder },
         ordersToClaim,
         points,
         messages,
         pickupTimes,
     ] = await Promise.all([
         readProviders(scope, customerId),
-        readViews(scope, next ? [next] : []),
-        readViews(
-            scope,
-            orders.filter((order) => order !== next).slice(0, LAST_ORDERS),
-        ),
+        readShownOrders(scope, orders),
         emailConfirmed ? readOrdersToClaim(scope, email) : null,
         readBalance(scope, customerId),
         readMessages(scope, customerId),
@@ -130,7 +139,7 @@ export async function readAccount(
         lastName: last_name ?? '',
         lastOrders,
         messages,
-        nextOrder: nextOrders[0] ?? null,
+        nextOrder,
         ordersToClaim: ordersToClaim?.length ?? null,
         phone: phone ?? '',
         pickupTime: keepOffered(profile?.preferred_pickup_time, pickupTimes),

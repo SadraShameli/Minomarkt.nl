@@ -7,7 +7,11 @@ import {
     type ProblemValues,
     type ShopProblem,
 } from '@minomarkt/shared/problems';
-import type { Dish, PackageLine } from '@minomarkt/shared/shapes/catalogue';
+import type {
+    Dish,
+    Package,
+    PackageLine,
+} from '@minomarkt/shared/shapes/catalogue';
 import type {
     ChoiceAnswers,
     LineChoices,
@@ -66,6 +70,11 @@ export interface LineChange {
     readonly limits: OrderLimits;
     readonly sale: SaleNow;
     readonly wanted: readonly WantedLine[];
+}
+
+export interface ShopNow
+    extends Pick<LineChange, 'allergenIdsToAvoid' | 'limits' | 'sale'> {
+    readonly packages: readonly Package[];
 }
 
 type PlacedLine = Pick<CartRow, 'choices' | 'dishId' | 'name' | 'pieces'>;
@@ -420,23 +429,57 @@ export async function nameMissingDish(
           };
 }
 
+export async function readShopNow(
+    scope: MedusaContainer,
+    cart: ShopCart,
+): Promise<ShopNow> {
+    const now = new Date();
+    const [stored, limits, allergenIdsToAvoid] = await Promise.all([
+        readStoredCatalogue(scope, null, now),
+        readSettings(SettingGroup.Ordering),
+        readAllergensToAvoid(scope, cart),
+    ]);
+    const { dishes, packages } = assembleCatalogue(stored, now);
+    return {
+        allergenIdsToAvoid,
+        limits,
+        packages,
+        sale: saleOf(stored, dishes),
+    };
+}
+
 async function acceptLines(
     scope: MedusaContainer,
-    change: Omit<LineChange, 'limits' | 'sale'>,
+    change: LineChange,
 ): Promise<readonly AcceptedLine[]> {
-    const { cart, wanted } = change;
-    const [sale, limits] = await Promise.all([
-        readSaleNow(scope, [
-            ...new Set([...cart.lines, ...wanted].map(({ dishId }) => dishId)),
-        ]),
-        readSettings(SettingGroup.Ordering),
-    ]);
-    const checked = checkLines({ ...change, limits, sale });
+    const checked = checkLines(change);
     if ('problem' in checked) {
         const { code, values } = await nameMissingDish(scope, checked.problem);
         return throwProblem(code, values);
     }
     return checked.lines;
+}
+
+export function requireLinesNow(
+    scope: MedusaContainer,
+    { allergenIdsToAvoid, limits, sale }: ShopNow,
+    cart: ShopCart,
+    wanted: readonly WantedLine[],
+): Promise<readonly AcceptedLine[]> {
+    return acceptLines(scope, {
+        allergenIdsToAvoid,
+        cart,
+        leavingIds: [],
+        limits,
+        sale,
+        wanted,
+    });
+}
+
+function dishIdsOf(
+    lines: readonly { readonly dishId: string }[],
+): string[] {
+    return [...new Set(lines.map(({ dishId }) => dishId))];
 }
 
 export async function requireLines(
@@ -445,10 +488,17 @@ export async function requireLines(
     wanted: readonly WantedLine[],
     leavingIds: readonly string[] = [],
 ): Promise<readonly AcceptedLine[]> {
+    const [allergenIdsToAvoid, limits, sale] = await Promise.all([
+        readAllergensToAvoid(scope, cart),
+        readSettings(SettingGroup.Ordering),
+        readSaleNow(scope, dishIdsOf([...cart.lines, ...wanted])),
+    ]);
     return acceptLines(scope, {
-        allergenIdsToAvoid: await readAllergensToAvoid(scope, cart),
+        allergenIdsToAvoid,
         cart,
         leavingIds,
+        limits,
+        sale,
         wanted,
     });
 }
@@ -457,10 +507,16 @@ export async function requireLinesToOrder(
     scope: MedusaContainer,
     { lines }: Pick<ShopCart, 'lines'>,
 ): Promise<void> {
+    const [limits, sale] = await Promise.all([
+        readSettings(SettingGroup.Ordering),
+        readSaleNow(scope, dishIdsOf(lines)),
+    ]);
     await acceptLines(scope, {
         allergenIdsToAvoid: [],
         cart: { lines: [] },
         leavingIds: [],
+        limits,
+        sale,
         wanted: lines.map((line) => ({
             choices: answersFrom(line.choices),
             dishId: line.dishId,

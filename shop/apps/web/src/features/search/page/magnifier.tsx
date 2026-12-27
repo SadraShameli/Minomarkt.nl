@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { type ComponentType, useEffect, useRef } from 'react';
 
-import type { DrawingName } from '~/components/drawings';
+import type { DrawingName } from '~/components/drawings/names';
 import { Ayran } from '~/components/drawings/ayran';
 import { Bag } from '~/components/drawings/bag';
 import { Burger } from '~/components/drawings/burger';

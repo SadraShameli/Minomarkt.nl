@@ -5,6 +5,7 @@ import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { csv2json } from 'json-2-csv';
 import { z } from 'zod';
 
+import { mapInGroups } from '~/lib/do-each';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { readPhotoOfNow } from '../content/ask-photos.ts';
 import {
@@ -40,6 +41,7 @@ import {
 
 const LARGEST_FILE = 2 * 1024 * 1024;
 const MOST_ROWS = 1000;
+const ROWS_AT_ONCE = 10;
 const ROWS_BEFORE_FIRST = 2;
 
 function stockMovedOn(inFile: string, now: string): string {
@@ -552,12 +554,13 @@ export async function planImport(
     const { books, sheets } = await readSheets(scope);
     const matched = matchRows(rows, sheets);
     const doubles = findDoubles(matched);
-    const planned: PlannedRow[] = [];
-    for (const row of matched) {
-        const one = await planRow(scope, row, books);
-        const double = doubles.get(row.number);
-        planned.push(
-            double === undefined
+    const planned = await mapInGroups(
+        matched,
+        ROWS_AT_ONCE,
+        async (row): Promise<PlannedRow> => {
+            const one = await planRow(scope, row, books);
+            const double = doubles.get(row.number);
+            return double === undefined
                 ? one
                 : {
                       looked: {
@@ -566,9 +569,9 @@ export async function planImport(
                           result: ImportResult.Wrong,
                       },
                       row: null,
-                  },
-        );
-    }
+                  };
+        },
+    );
     const looked = planned.map((one) => one.looked);
     const work = planned.flatMap(({ row }) => row ?? []);
     const isReady =

@@ -71,8 +71,11 @@ async function forgetAlerts(scope: MedusaContainer): Promise<Forgotten> {
     const close = (id: string) =>
         system.updateMessages({ id, service_number: null });
     const known = new Set(found.map(({ id }) => id));
-    for (const { id } of alerts.filter((alert) => !known.has(alert.id))) {
-        await close(id);
+    const lost = alerts.filter(({ id }) => !known.has(id));
+    if (lost.length > 0) {
+        await system.updateMessages(
+            lost.map(({ id }) => ({ id, service_number: null })),
+        );
     }
     return forgetEach(
         found,

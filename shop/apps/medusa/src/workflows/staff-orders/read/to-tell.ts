@@ -244,12 +244,11 @@ export async function readToTell(
         return [];
     }
     const closedAt = closing.closed_at ?? closing.updated_at;
-    const affected = affectedOrders(
-        day,
-        closedAt,
-        await readBookedOn(scope, day),
-        await readMoves(scope, closedAt),
-    );
+    const [booked, moves] = await Promise.all([
+        readBookedOn(scope, day),
+        readMoves(scope, closedAt),
+    ]);
+    const affected = affectedOrders(day, closedAt, booked, moves);
     const orderIds = affected.map(({ orderId }) => orderId);
     const [orders, told] = await Promise.all([
         readShortToCollect(scope, orderIds),

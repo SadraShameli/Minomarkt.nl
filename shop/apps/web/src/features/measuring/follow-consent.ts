@@ -1,5 +1,4 @@
 import { ConsentKind, MeasuringChoice } from '@minomarkt/shared/values/people';
-import { captureException } from '@sentry/nextjs';
 
 import {
     type Consent,
@@ -48,7 +47,7 @@ function tellRefusal(): void {
         headers: { 'Content-Type': 'application/json' },
         keepalive: true,
         method: 'POST',
-    }).catch(captureException);
+    }).catch(reportError);
 }
 
 export function followRefusals(): () => void {

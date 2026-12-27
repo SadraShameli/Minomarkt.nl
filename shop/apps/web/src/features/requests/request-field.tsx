@@ -2,7 +2,8 @@
 
 import type { RequestField as FieldContent } from '@minomarkt/shared/shapes/requests';
 import { RequestFieldKind } from '@minomarkt/shared/values/requests';
-import type { RefCallback } from 'react';
+import dynamic from 'next/dynamic';
+import { type RefCallback, Suspense } from 'react';
 
 import {
     Field,
@@ -13,7 +14,9 @@ import { Input } from '~/components/ui/input';
 import { Textarea } from '~/components/ui/textarea';
 import { cn } from '~/lib/utils';
 
-import { DateField } from './date-field';
+const DateField = dynamic(
+    async () => (await import('./date-field')).DateField,
+);
 
 const LONGEST_LINE = 200;
 
@@ -89,7 +92,9 @@ export function RequestField({
                 />
             )}
             {kind === RequestFieldKind.Date && (
-                <DateField {...shared} label={label} onChange={onChange} />
+                <Suspense>
+                    <DateField {...shared} label={label} onChange={onChange} />
+                </Suspense>
             )}
             {kind !== RequestFieldKind.Textarea &&
                 kind !== RequestFieldKind.Date && (

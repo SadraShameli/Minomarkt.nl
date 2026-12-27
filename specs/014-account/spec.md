@@ -42,8 +42,8 @@ Others finish lines that this part helps with: limits (P03), mail texts (P20), e
 10. **Given** a visitor who signs in from the checkout, **When** they are signed in, **Then** they are back at the checkout, and the dishes of both carts are there (P12).
 11. **Given** "Ingelogd blijven", **When** the browser is closed and opened after a week, **Then** the customer is still signed in. Without it they are not.
 
-12. **Given** an account whose address was never confirmed, here or in the old shop, and that has a password, made here or in the old shop, **When** a link by mail confirms the address for the first time, **Then** the customer is signed in, that password is removed, the other sessions end, and the customer reads "Je e-mailadres is bevestigd. Kies een nieuw wachtwoord." and chooses one at once. A password stays when the old shop had confirmed that same address. An account without a password is asked nothing.
-13. **Given** the same account with a Google account that was connected in the new shop, **When** a link confirms the address for the first time, **Then** that connection is removed and the other sessions end. It stays when it came from the old shop, or when Google confirmed this same address at the connection.
+12. **Given** an account whose address was never confirmed and that has a password, made here or in the old shop, **When** a link by mail or a sign-in with a connected Google account proves the address for the first time, **Then** the customer is signed in, that password is removed, the other sessions end, and the customer reads "Je e-mailadres is bevestigd. Je oude wachtwoord werkt niet meer. Kies een nieuw wachtwoord." and chooses one at once. An account without a password is asked nothing.
+13. **Given** the same account with a Google account, connected here or in the old shop, **When** the address is proven for the first time, **Then** that connection is removed and the other sessions end. It stays only when Google confirmed this same address at the connection. The Google account of the owner connects again by itself at the next sign-in with it (scenario 7).
 
 ### 2. Password (P1)
 
@@ -59,6 +59,7 @@ Others finish lines that this part helps with: limits (P03), mail texts (P20), e
 4. **Given** two changes after each other, **When** the older link is opened, **Then** it no longer works.
 5. **Given** the old address was taken by another account meanwhile, **When** undo is pressed, **Then** all devices are signed out, the customer reads to contact the shop, and staff get the alert "Email address that must be put back by hand".
 6. **Given** a new address that already has an account, **When** it is confirmed, **Then** nothing changes and the customer reads why.
+7. **Given** an account whose old address was never confirmed, **When** the new address is confirmed, **Then** the password, a Google account that did not prove the new address and all sessions end as in scenario 12 of part 1, and the customer chooses a new password at once.
 
 ### 4. Orders (P1)
 
@@ -126,10 +127,10 @@ Others finish lines that this part helps with: limits (P03), mail texts (P20), e
 | | Used, too old, unknown | "Deze inloglink is al gebruikt. Vraag een nieuwe aan.", "Deze inloglink is verlopen. Vraag een nieuwe aan.", "Deze inloglink is ongeldig of al gebruikt. Vraag een nieuwe aan." |
 | | Used, and already signed in | Overview, without a message |
 | | Good, while somebody is signed in | The same page with the address of the link. The button signs in as that address; the account that was open in this browser is left. Without a press nothing changes |
-| | After it, an unproven password was removed | Page for a new password with "Je e-mailadres is bevestigd. Kies een nieuw wachtwoord." The customer is signed in already |
+| | After it, an unproven password was removed | Page for a new password with "Je e-mailadres is bevestigd. Je oude wachtwoord werkt niet meer. Kies een nieuw wachtwoord." The customer is signed in already. The same after signing in with Google |
 | Earlier orders | After it | How many orders were added, as on the overview. With none: the overview |
 | New address | Good | "E-mailadres bevestigen", "Dit wordt het nieuwe e-mailadres van je account: `<adres>`", button "Bevestigen" |
-| | After it | "Je e-mailadres is gewijzigd." |
+| | After it | "Je e-mailadres is gewijzigd." When the old address was never confirmed and the account had a password: the page for a new password with the same line as after signing in |
 | | Refused | "Dit e-mailadres hoort al bij een ander account. Je e-mailadres is niet gewijzigd.", "Deze link werkt niet. Vul je nieuwe e-mailadres opnieuw in.", "Deze link is al gebruikt. Je e-mailadres staat bij je gegevens." |
 | Undo | Good | "Was jij dit niet?", "We zetten je oude e-mailadres terug en loggen alle apparaten uit. Daarna kies je een nieuw wachtwoord.", button "Dit was ik niet" |
 | | After it | Page for a new password with "Je oude e-mailadres staat weer op je account en alle apparaten zijn uitgelogd. Kies nu een nieuw wachtwoord.", or before the change "De wijziging is geannuleerd en alle apparaten zijn uitgelogd. Kies nu een nieuw wachtwoord." |

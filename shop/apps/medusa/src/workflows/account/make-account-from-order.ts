@@ -192,11 +192,7 @@ const makeAccountFromOrder = createWorkflow(
                         phone: given.found.phone,
                     })),
                 );
-                keepProfile({
-                    customerId,
-                    email: found.email,
-                    isProven: false,
-                });
+                keepProfile(customerId);
                 updateOrdersStep(
                     transform({ customerId, orderId }, (given) => ({
                         selector: { id: given.orderId },

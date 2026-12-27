@@ -212,7 +212,7 @@ const refillCart = createWorkflow(
                     cartId: data.input.cartId,
                     key: refillKey(data.input.orderId),
                 })),
-                () => plan.change,
+                () => transform({ plan }, (data) => data.plan.change),
             );
         });
         return new WorkflowResponse({ cartId });

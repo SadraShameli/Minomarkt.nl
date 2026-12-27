@@ -11,6 +11,7 @@ import { SignedIn } from '~/features/account/frame/signed-in';
 import { askedPoints } from '~/features/account/points/points-list';
 import { PointsOff, PointsPage } from '~/features/account/points/points-page';
 import { readShownPoints } from '~/features/account/server/own-points';
+import { whenSignedIn } from '~/features/account/server/when-signed-in';
 
 export const metadata: Metadata = { title: 'Mino Punten' };
 
@@ -25,13 +26,15 @@ interface OwnPointsPageProps {
 async function OwnPoints({
     balance,
     question,
+    reading,
     settings,
 }: {
     readonly balance: number;
     readonly question: PointsQuestion;
+    readonly reading: ReturnType<typeof readShownPoints>;
     readonly settings: PointsForSite;
 }) {
-    const shown = await readShownPoints(question);
+    const shown = await reading;
 
     return (
         <PointsPage
@@ -46,6 +49,7 @@ export default async function OwnPointsPage({
     searchParams,
 }: OwnPointsPageProps) {
     const question = askedPoints(await searchParams);
+    const reading = whenSignedIn(() => readShownPoints(question));
 
     return (
         <SignedIn address={ADDRESS}>
@@ -56,6 +60,7 @@ export default async function OwnPointsPage({
                     <OwnPoints
                         balance={account.points.balance}
                         question={question}
+                        reading={reading}
                         settings={settings.points}
                     />
                 )
