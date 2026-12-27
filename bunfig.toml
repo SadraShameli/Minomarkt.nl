@@ -1,6 +1,6 @@
 [install]
 exact = true
-publicHoistPattern = ["*"]
+publicHoistPattern = ["@medusajs/*", "@payloadcms/db-postgres"]
 
 [run]
 bun = true
