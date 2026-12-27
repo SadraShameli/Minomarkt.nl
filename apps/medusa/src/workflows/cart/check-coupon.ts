@@ -1,16 +1,9 @@
-import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
+import type { MedusaContainer } from '@medusajs/framework/types';
 import {
-    ApplicationMethodAllocation,
-    ApplicationMethodType,
     ContainerRegistrationKeys,
     PromotionStatus,
 } from '@medusajs/framework/utils';
-import {
-    type Discount,
-    DiscountKind,
-    priceOfPiece,
-    toCents,
-} from '@minomarkt/money';
+import { type Discount, DiscountKind, priceOfPiece } from '@minomarkt/money';
 import {
     CouponAddress,
     CouponMoment,
@@ -22,35 +15,36 @@ import { z } from 'zod';
 import { personKeys } from '~/lib/person-key';
 import { throwProblem } from '~/lib/problem';
 import { COUPONS_MODULE } from '~/modules/coupons/index';
-import type { CouponRule } from '~/modules/coupons/models/coupon-rule';
 import type {
     CouponCounts,
     CouponPerson,
     CouponsService,
 } from '~/modules/coupons/service';
 import { paidBefore } from '~/modules/orders/paid-before';
-import { decryptText } from '~/modules/system/settings/cipher';
 
 import type { CartRow, ShopCart } from './read-cart.ts';
+import { readStoredCoupons, type StoredCoupon } from './stored-coupons.ts';
 
 export const SHOP_COUPONS = 'shop_coupons';
 export const CHECKED_COUPONS = { shop_checked_coupons: true } as const;
-
-type Rule = InferTypeOf<typeof CouponRule>;
 
 type CouponLine = Pick<
     CartRow,
     'categoryIds' | 'choices' | 'dishCents' | 'dishId' | 'isOffer' | 'pieces'
 > & { readonly id: string };
 
-export interface Coupon {
-    readonly allowedEmails: readonly string[];
-    readonly code: string;
-    readonly endsAt: Date | null;
-    readonly kind: DiscountKind;
-    readonly promotionId: string;
+export interface Coupon extends Pick<
+    StoredCoupon,
+    | 'allowedEmails'
+    | 'code'
+    | 'endsAt'
+    | 'kind'
+    | 'promotionId'
+    | 'startsAt'
+    | 'value'
+> {
     readonly rule: Pick<
-        Rule,
+        StoredCoupon['rule'],
         | 'max_items'
         | 'maximum_cents'
         | 'minimum_cents'
@@ -64,8 +58,6 @@ export interface Coupon {
         | 'times_per_person'
         | 'welcome_offer'
     >;
-    readonly startsAt: Date | null;
-    readonly value: number;
 }
 
 export interface CouponSituation {
@@ -89,46 +81,6 @@ const Address = z.string().trim().toLowerCase().pipe(z.email());
 
 const CodesFound = z.array(z.object({ code: z.string() }));
 
-const StoredPromotions = z.array(
-    z.object({
-        id: z.string(),
-        code: z.string(),
-        application_method: z.object({
-            allocation: z.enum(ApplicationMethodAllocation).nullable(),
-            type: z.enum(ApplicationMethodType),
-            value: z.union([z.number(), z.string()]),
-        }),
-        campaign: z
-            .object({
-                starts_at: z.coerce.date().nullable(),
-                ends_at: z.coerce.date().nullable(),
-            })
-            .nullish(),
-    }),
-);
-
-type StoredMethod = z.infer<
-    typeof StoredPromotions
->[number]['application_method'];
-
-export function kindOf({ allocation, type }: StoredMethod): DiscountKind {
-    if (type === ApplicationMethodType.PERCENTAGE) {
-        return DiscountKind.Percent;
-    }
-    return allocation === ApplicationMethodAllocation.ACROSS
-        ? DiscountKind.Fixed
-        : DiscountKind.PerProduct;
-}
-
-export function readAllowedEmails(stored: string | null): string[] {
-    return stored === null
-        ? []
-        : decryptText(stored)
-              .split('\n')
-              .map((entry) => entry.trim().toLowerCase())
-              .filter(Boolean);
-}
-
 export async function findCode(
     scope: MedusaContainer,
     typedCode: string,
@@ -150,54 +102,12 @@ export async function findCode(
 async function readCoupons(
     scope: MedusaContainer,
     codes: readonly string[],
-): Promise<Map<string, Coupon>> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph({
-            entity: 'promotion',
-            fields: [
-                'id',
-                'code',
-                'application_method.allocation',
-                'application_method.type',
-                'application_method.value',
-                'campaign.starts_at',
-                'campaign.ends_at',
-            ],
-            filters: { code: [...codes], status: PromotionStatus.ACTIVE },
-        });
-    const promotions = StoredPromotions.parse(data);
-    const rules = await scope
-        .resolve<CouponsService>(COUPONS_MODULE)
-        .listCouponRules({ promotion_id: promotions.map(({ id }) => id) });
-    return new Map(
-        promotions.flatMap(
-            ({ application_method: method, campaign, code, id }) => {
-                const rule = rules.find(
-                    ({ promotion_id }) => promotion_id === id,
-                );
-                return rule === undefined
-                    ? []
-                    : [
-                          [
-                              code,
-                              {
-                                  allowedEmails: readAllowedEmails(
-                                      rule.allowed_emails,
-                                  ),
-                                  code,
-                                  endsAt: campaign?.ends_at ?? null,
-                                  kind: kindOf(method),
-                                  promotionId: id,
-                                  rule,
-                                  startsAt: campaign?.starts_at ?? null,
-                                  value: toCents(method.value),
-                              },
-                          ] as const,
-                      ];
-            },
-        ),
-    );
+): Promise<ReadonlyMap<string, Coupon>> {
+    const coupons = await readStoredCoupons(scope, {
+        code: [...codes],
+        status: PromotionStatus.ACTIVE,
+    });
+    return new Map(coupons.map((coupon) => [coupon.code, coupon]));
 }
 
 export async function codeThatStandsAlone(

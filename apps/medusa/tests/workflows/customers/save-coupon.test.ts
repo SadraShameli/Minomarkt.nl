@@ -6,7 +6,7 @@ import { DiscountKind } from '@minomarkt/money';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import { kindOf } from '~/workflows/cart/check-coupon';
+import { kindOf } from '~/workflows/cart/stored-coupons';
 import { changedCouponFields } from '~/workflows/customers/check-coupon-change';
 import { CouponInput } from '~/workflows/customers/coupon-input';
 import { couponLines } from '~/workflows/customers/coupon-lines';

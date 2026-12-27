@@ -138,25 +138,6 @@ function toCampaign({ endsAt, startsAt }: CampaignDates) {
     };
 }
 
-function columnsOf(rule: RuleColumns): RuleColumns {
-    return {
-        allowed_emails: rule.allowed_emails,
-        max_items: rule.max_items,
-        maximum_cents: rule.maximum_cents,
-        minimum_cents: rule.minimum_cents,
-        not_categories: rule.not_categories,
-        not_dishes: rule.not_dishes,
-        not_with_offers: rule.not_with_offers,
-        note: rule.note,
-        only_categories: rule.only_categories,
-        only_dishes: rule.only_dishes,
-        stands_alone: rule.stands_alone,
-        times_in_total: rule.times_in_total,
-        times_per_person: rule.times_per_person,
-        welcome_offer: rule.welcome_offer,
-    };
-}
-
 export function methodOf(discount: CouponDiscount): CreateApplicationMethodDTO {
     const shared = {
         currency_code: CURRENCY,
@@ -390,10 +371,18 @@ const saveRuleStep = createStep(
             { take: 1 },
         );
         if (before) {
-            await coupons.updateCouponRules({ id: before.id, ...rule });
-            return new StepResponse<string, SavedRule>(before.id, {
-                before: columnsOf(before),
-                id: before.id,
+            const {
+                created_at: _made,
+                deleted_at: _deleted,
+                id,
+                promotion_id: _promotion,
+                updated_at: _updated,
+                ...columns
+            } = before;
+            await coupons.updateCouponRules({ id, ...rule });
+            return new StepResponse<string, SavedRule>(id, {
+                before: columns,
+                id,
             });
         }
         const { id } = await coupons.createCouponRules({
