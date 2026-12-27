@@ -1,7 +1,6 @@
 export const consent = {
     accept: 'Accepteren',
     alwaysOn: 'Altijd aan',
-    chooseFirst: 'Kies eerst "Aan" of "Uit".',
     choosePerKind: 'Kies per soort',
     chosen:
         'Statistieken staan {statistics, select, true {aan} other {uit}}, marketing staat {marketing, select, true {aan} other {uit}}. Wijzigen kan hier altijd.',

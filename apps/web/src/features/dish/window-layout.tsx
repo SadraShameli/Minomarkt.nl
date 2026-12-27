@@ -32,6 +32,7 @@ interface WindowStart {
 
 interface OrderWindowLayoutProps {
     readonly children: ReactNode;
+    readonly alsoFits?: readonly ReactNode[];
     readonly foot: ReactNode;
     readonly isWaiting?: boolean;
     readonly side: ReactNode;
@@ -44,9 +45,13 @@ interface OrderWindowHeadProps {
     readonly smallPhoto?: ReactNode;
 }
 
+const BODY =
+    'min-w-0 px-(--window-pad) pb-space-23-28 desktop:col-start-2 desktop:row-start-1 desktop:min-h-0 desktop:scroll-pt-[120px] desktop:scroll-pb-14 desktop:[scrollbar-gutter:stable_both-edges] desktop:overflow-x-hidden desktop:overflow-y-auto desktop:overscroll-contain';
+
 export const WindowStartContext = createContext<WindowStart | null>(null);
 
 export function OrderWindowLayout({
+    alsoFits = [],
     children,
     foot,
     isWaiting = false,
@@ -58,7 +63,10 @@ export function OrderWindowLayout({
     return (
         <div
             aria-busy={isWaiting}
-            className="flex min-h-0 flex-auto flex-col [--window-pad:16px] [--window-thumb:clamp(62px,21.5vw,96px)] motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in max-[350px]:[--window-thumb:56px] desktop:grid desktop:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] desktop:grid-rows-[minmax(0,1fr)_auto] desktop:[--window-pad:36px] narrow:[--window-pad:24px]"
+            className={cn(
+                'flex min-h-0 flex-auto flex-col [--window-pad:16px] [--window-thumb:clamp(62px,21.5vw,96px)] motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in max-[350px]:[--window-thumb:56px] desktop:grid desktop:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] desktop:grid-rows-[minmax(0,1fr)_auto] desktop:[--window-pad:36px] narrow:[--window-pad:24px]',
+                alsoFits.length > 0 && 'max-desktop:h-dvh',
+            )}
         >
             <div className="min-h-0 flex-auto scroll-pt-[120px] scroll-pb-14 overflow-x-hidden overflow-y-auto overscroll-contain desktop:contents">
                 <div
@@ -73,13 +81,23 @@ export function OrderWindowLayout({
                 </div>
                 <div
                     className={cn(
-                        'min-w-0 px-(--window-pad) pb-space-23-28 desktop:min-h-0 desktop:scroll-pt-[120px] desktop:scroll-pb-14 desktop:[scrollbar-gutter:stable_both-edges] desktop:overflow-x-hidden desktop:overflow-y-auto desktop:overscroll-contain',
+                        BODY,
                         hasPhoto &&
                             'desktop:flex desktop:flex-col desktop:justify-center-safe desktop:*:flex-none',
                     )}
                 >
                     {children}
                 </div>
+                {alsoFits.map((other, place) => (
+                    <div
+                        aria-hidden
+                        className={cn(BODY, 'invisible max-desktop:hidden')}
+                        inert
+                        key={place}
+                    >
+                        {other}
+                    </div>
+                ))}
             </div>
             <DialogFooter className="[--stepper-size:48px] max-[380px]:[--stepper-number:28px] desktop:[scrollbar-gutter:stable_both-edges] desktop:overflow-hidden desktop:[--stepper-size:60px] narrow:[--stepper-size:52px]">
                 {foot}

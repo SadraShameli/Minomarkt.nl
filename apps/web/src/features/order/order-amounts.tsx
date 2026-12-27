@@ -1,13 +1,17 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { percentText } from '@minomarkt/shared/format';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 import { cn } from '~/lib/utils';
 
 import { orderSums } from './order-contents';
 
 interface AmountRowProps {
+    readonly as?: ComponentType<{
+        readonly children: ReactNode;
+        readonly className?: string;
+    }>;
     readonly children: ReactNode;
     readonly isSmall?: boolean;
     readonly label: string;
@@ -18,27 +22,32 @@ export function vatLabel(rate: number): string {
 }
 
 export function AmountRow({
+    as: Row,
     children,
     isSmall = false,
     label,
 }: AmountRowProps) {
-    return (
-        <div
-            className={cn(
-                'flex justify-between gap-space-16-20 py-1 large-text:flex-wrap large-text:gap-y-0',
-                isSmall && 'text-16-17',
-            )}
-        >
-            <dt className="text-balance">{label}</dt>
+    const className = cn(
+        'flex justify-between gap-space-16-20 large-text:flex-wrap large-text:gap-y-0',
+        isSmall && 'text-16-17',
+    );
+    const row = (
+        <>
+            <dt className="py-1 text-balance">{label}</dt>
             <dd
                 className={cn(
-                    'min-w-[5em] shrink-0 text-right large-text:ml-auto large-text:min-w-0',
+                    'min-w-[5em] shrink-0 py-1 text-right large-text:ml-auto large-text:min-w-0',
                     isSmall ? 'font-medium' : 'font-bold',
                 )}
             >
                 {children}
             </dd>
-        </div>
+        </>
+    );
+    return Row ? (
+        <Row className={className}>{row}</Row>
+    ) : (
+        <div className={className}>{row}</div>
     );
 }
 

@@ -5,7 +5,6 @@ import type { consent as source } from '~/lib/i18n/messages/nl/consent';
 export const consent: Translated<typeof source> = {
     accept: 'Kabul et',
     alwaysOn: 'Her zaman açık',
-    chooseFirst: 'Önce “Açık” veya “Kapalı” seç.',
     choosePerKind: 'Türe göre seç',
     chosen:
         'İstatistik {statistics, select, true {açık} other {kapalı}}, pazarlama {marketing, select, true {açık} other {kapalı}}. Buradan her zaman değiştirebilirsin.',

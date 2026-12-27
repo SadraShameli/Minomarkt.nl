@@ -183,10 +183,16 @@ function Heading({
     );
 }
 
-function CheckoutPanel({ children }: { readonly children: ReactNode }) {
+function CheckoutPanel({
+    children,
+    className,
+}: {
+    readonly children: ReactNode;
+    readonly className?: string;
+}) {
     return (
         <Panels>
-            <Panel isTall tone={PanelTone.Light}>
+            <Panel className={className} isTall tone={PanelTone.Light}>
                 {children}
             </Panel>
         </Panels>
@@ -213,7 +219,7 @@ export async function CheckoutScreen({
     }
     if (kept === null || kept?.cart.count === 0) {
         return (
-            <CheckoutPanel>
+            <CheckoutPanel className="flex flex-col justify-center">
                 <EmptyCheckout orderUrl={await addressOf(PageLink.Order)} />
             </CheckoutPanel>
         );

@@ -843,6 +843,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "packages_page_locales" (
   	"title" varchar DEFAULT 'Pakketten en maaltijddeals',
   	"text" varchar DEFAULT 'Pizza, döner, kapsalon, snacks en drinken samen in één voordelige bestelling, van een maaltijd voor jezelf tot een pakket voor het hele gezin. Stel je pakket samen en haal het warm op in [plaats].',
+  	"question" varchar DEFAULT 'Waar heb je trek in?',
   	"google_text" varchar DEFAULT 'Maaltijddeals en pakketten bij [winkel]: pizza, döner, kapsalon en snacks voordelig samen bestellen en warm afhalen in [plaats].',
   	"id" serial PRIMARY KEY NOT NULL,
   	"_locale" "_locales" NOT NULL,
@@ -852,6 +853,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "_packages_page_v_locales" (
   	"version_title" varchar DEFAULT 'Pakketten en maaltijddeals',
   	"version_text" varchar DEFAULT 'Pizza, döner, kapsalon, snacks en drinken samen in één voordelige bestelling, van een maaltijd voor jezelf tot een pakket voor het hele gezin. Stel je pakket samen en haal het warm op in [plaats].',
+  	"version_question" varchar DEFAULT 'Waar heb je trek in?',
   	"version_google_text" varchar DEFAULT 'Maaltijddeals en pakketten bij [winkel]: pizza, döner, kapsalon en snacks voordelig samen bestellen en warm afhalen in [plaats].',
   	"id" serial PRIMARY KEY NOT NULL,
   	"_locale" "_locales" NOT NULL,
@@ -1268,8 +1270,8 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   INSERT INTO "_error_pages_v_locales" ("version_not_found_title", "version_not_found_text", "_locale", "_parent_id") SELECT "version_not_found_title", "version_not_found_text", 'nl'::"_locales", "id" FROM "_error_pages_v";
   INSERT INTO "footer_locales" ("newsletter_title", "newsletter_text", "_locale", "_parent_id") SELECT "newsletter_title", "newsletter_text", 'nl'::"_locales", "id" FROM "footer";
   INSERT INTO "_footer_v_locales" ("version_newsletter_title", "version_newsletter_text", "_locale", "_parent_id") SELECT "version_newsletter_title", "version_newsletter_text", 'nl'::"_locales", "id" FROM "_footer_v";
-  INSERT INTO "packages_page_locales" ("title", "text", "google_text", "_locale", "_parent_id") SELECT "title", "text", "google_text", 'nl'::"_locales", "id" FROM "packages_page";
-  INSERT INTO "_packages_page_v_locales" ("version_title", "version_text", "version_google_text", "_locale", "_parent_id") SELECT "version_title", "version_text", "version_google_text", 'nl'::"_locales", "id" FROM "_packages_page_v";
+  INSERT INTO "packages_page_locales" ("title", "text", "question", "google_text", "_locale", "_parent_id") SELECT "title", "text", "question", "google_text", 'nl'::"_locales", "id" FROM "packages_page";
+  INSERT INTO "_packages_page_v_locales" ("version_title", "version_text", "version_question", "version_google_text", "_locale", "_parent_id") SELECT "version_title", "version_text", "version_question", "version_google_text", 'nl'::"_locales", "id" FROM "_packages_page_v";
   ALTER TABLE "pages_blocks_accordion_items" DROP COLUMN "question";
   ALTER TABLE "pages_blocks_accordion_items" DROP COLUMN "answer";
   ALTER TABLE "pages_blocks_accordion" DROP COLUMN "title";
@@ -1539,9 +1541,11 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "_footer_v" DROP COLUMN "version_newsletter_text";
   ALTER TABLE "packages_page" DROP COLUMN "title";
   ALTER TABLE "packages_page" DROP COLUMN "text";
+  ALTER TABLE "packages_page" DROP COLUMN "question";
   ALTER TABLE "packages_page" DROP COLUMN "google_text";
   ALTER TABLE "_packages_page_v" DROP COLUMN "version_title";
   ALTER TABLE "_packages_page_v" DROP COLUMN "version_text";
+  ALTER TABLE "_packages_page_v" DROP COLUMN "version_question";
   ALTER TABLE "_packages_page_v" DROP COLUMN "version_google_text";`)
 }
 
@@ -1927,9 +1931,11 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   ALTER TABLE "_footer_v" ADD COLUMN "version_newsletter_text" varchar;
   ALTER TABLE "packages_page" ADD COLUMN "title" varchar DEFAULT 'Pakketten en maaltijddeals';
   ALTER TABLE "packages_page" ADD COLUMN "text" varchar DEFAULT 'Pizza, döner, kapsalon, snacks en drinken samen in één voordelige bestelling, van een maaltijd voor jezelf tot een pakket voor het hele gezin. Stel je pakket samen en haal het warm op in [plaats].';
+  ALTER TABLE "packages_page" ADD COLUMN "question" varchar DEFAULT 'Waar heb je trek in?';
   ALTER TABLE "packages_page" ADD COLUMN "google_text" varchar DEFAULT 'Maaltijddeals en pakketten bij [winkel]: pizza, döner, kapsalon en snacks voordelig samen bestellen en warm afhalen in [plaats].';
   ALTER TABLE "_packages_page_v" ADD COLUMN "version_title" varchar DEFAULT 'Pakketten en maaltijddeals';
   ALTER TABLE "_packages_page_v" ADD COLUMN "version_text" varchar DEFAULT 'Pizza, döner, kapsalon, snacks en drinken samen in één voordelige bestelling, van een maaltijd voor jezelf tot een pakket voor het hele gezin. Stel je pakket samen en haal het warm op in [plaats].';
+  ALTER TABLE "_packages_page_v" ADD COLUMN "version_question" varchar DEFAULT 'Waar heb je trek in?';
   ALTER TABLE "_packages_page_v" ADD COLUMN "version_google_text" varchar DEFAULT 'Maaltijddeals en pakketten bij [winkel]: pizza, döner, kapsalon en snacks voordelig samen bestellen en warm afhalen in [plaats].';
   UPDATE "pages_blocks_accordion_items" SET "question" = "words"."question", "answer" = "words"."answer" FROM "pages_blocks_accordion_items_locales" "words" WHERE "words"."_parent_id" = "pages_blocks_accordion_items"."id" AND "words"."_locale" = 'nl';
   UPDATE "pages_blocks_accordion" SET "title" = "words"."title", "text" = "words"."text", "button_text" = "words"."button_text" FROM "pages_blocks_accordion_locales" "words" WHERE "words"."_parent_id" = "pages_blocks_accordion"."id" AND "words"."_locale" = 'nl';
@@ -2024,8 +2030,8 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   UPDATE "_error_pages_v" SET "version_not_found_title" = "words"."version_not_found_title", "version_not_found_text" = "words"."version_not_found_text" FROM "_error_pages_v_locales" "words" WHERE "words"."_parent_id" = "_error_pages_v"."id" AND "words"."_locale" = 'nl';
   UPDATE "footer" SET "newsletter_title" = "words"."newsletter_title", "newsletter_text" = "words"."newsletter_text" FROM "footer_locales" "words" WHERE "words"."_parent_id" = "footer"."id" AND "words"."_locale" = 'nl';
   UPDATE "_footer_v" SET "version_newsletter_title" = "words"."version_newsletter_title", "version_newsletter_text" = "words"."version_newsletter_text" FROM "_footer_v_locales" "words" WHERE "words"."_parent_id" = "_footer_v"."id" AND "words"."_locale" = 'nl';
-  UPDATE "packages_page" SET "title" = "words"."title", "text" = "words"."text", "google_text" = "words"."google_text" FROM "packages_page_locales" "words" WHERE "words"."_parent_id" = "packages_page"."id" AND "words"."_locale" = 'nl';
-  UPDATE "_packages_page_v" SET "version_title" = "words"."version_title", "version_text" = "words"."version_text", "version_google_text" = "words"."version_google_text" FROM "_packages_page_v_locales" "words" WHERE "words"."_parent_id" = "_packages_page_v"."id" AND "words"."_locale" = 'nl';
+  UPDATE "packages_page" SET "title" = "words"."title", "text" = "words"."text", "question" = "words"."question", "google_text" = "words"."google_text" FROM "packages_page_locales" "words" WHERE "words"."_parent_id" = "packages_page"."id" AND "words"."_locale" = 'nl';
+  UPDATE "_packages_page_v" SET "version_title" = "words"."version_title", "version_text" = "words"."version_text", "version_question" = "words"."version_question", "version_google_text" = "words"."version_google_text" FROM "_packages_page_v_locales" "words" WHERE "words"."_parent_id" = "_packages_page_v"."id" AND "words"."_locale" = 'nl';
   ALTER TABLE "topics" ALTER COLUMN "name" SET NOT NULL;
   ALTER TABLE "question_groups" ALTER COLUMN "name" SET NOT NULL;
   DROP TABLE "pages_blocks_accordion_items_locales" CASCADE;

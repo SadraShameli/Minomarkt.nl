@@ -1,5 +1,5 @@
 [install]
-publicHoistPattern = ["@medusajs/*"]
+publicHoistPattern = ["*"]
 
 [fmt]
 ignorePatterns = [

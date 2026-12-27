@@ -4,7 +4,7 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 
 ## What it does
 
-**For customers:** the whole shop in Dutch, English, German, Turkish, Arabic, Polish and Ukrainian: site, cart, checkout, account, order page, receipts and every mail (C78). Arabic is plain modern standard Arabic, from right to left.
+**For customers:** the whole shop in Dutch, English, German, Turkish, Arabic, Polish and Ukrainian: site, cart, checkout, account, order page, receipts and every mail (C79). Arabic is plain modern standard Arabic, from right to left.
 
 **For staff:** nothing changes. The dashboard, Telegram, the mails to the shop, the kitchen receipt and the content admin stay Dutch. Staff see the language of an order, so they know in which language to call.
 

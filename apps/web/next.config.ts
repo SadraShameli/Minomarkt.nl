@@ -26,6 +26,7 @@ const workspace = fileURLToPath(new URL('../../', import.meta.url));
 
 const config: NextConfig = {
     devIndicators: false,
+    experimental: { devMemoryThresholdRestart: false },
     images: PHOTO_SETTINGS,
     logging: isProduction ? undefined : { browserToTerminal: true },
     headers: () =>

@@ -6,6 +6,7 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { CartPackage } from '@minomarkt/shared/shapes/cart';
 import { ArrowLeft } from 'lucide-react';
 import {
+    type ReactNode,
     type RefObject,
     type SubmitEvent,
     useEffect,
@@ -64,6 +65,7 @@ import type { PackageForWindow } from './window-shapes';
 interface PackageWindowProps extends PackageForWindow {
     readonly change?: CartPackage | undefined;
     readonly onDone: () => void;
+    readonly picture?: ReactNode;
     readonly startAt: RefObject<HTMLElement | null>;
 }
 
@@ -137,6 +139,7 @@ export function PackageWindow({
     maxPerDish,
     offered,
     onDone,
+    picture,
     startAt,
 }: PackageWindowProps) {
     const { addPackage, changePackage, piecesPerDish } = useOrderActions();
@@ -302,6 +305,17 @@ export function PackageWindow({
     return (
         <form method="post" noValidate onSubmit={submit} ref={form}>
             <OrderWindowLayout
+                alsoFits={steps
+                    .filter((other) => other !== step)
+                    .map((other) => (
+                        <StepPart
+                            avoidedIds={avoidedIds}
+                            isBackward={false}
+                            key={other.item.id}
+                            onChange={() => undefined}
+                            step={other}
+                        />
+                    ))}
                 foot={
                     isOpen && packageCents !== null ? (
                         <WindowFoot
@@ -338,7 +352,12 @@ export function PackageWindow({
                             {offered.name}
                         </OrderWindowTitle>
                         <div className="-mt-px bg-primary-200 px-(--window-pad) pt-px pb-3.5 text-[16px] leading-[1.35] desktop:mt-0 desktop:px-0 desktop:pt-space-12-14 desktop:pb-0 desktop:text-16-18">
-                            <p>{taskOf(change !== undefined, steps.length)}</p>
+                            <div className="flex items-center justify-between gap-3">
+                                <p>
+                                    {taskOf(change !== undefined, steps.length)}
+                                </p>
+                                {picture}
+                            </div>
                             <PackageSteps onStep={moveTo} state={state} />
                             <PackageRest
                                 parts={parts.filter(isDishWithoutStep)}

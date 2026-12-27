@@ -35,6 +35,14 @@ export const packagesPage: GlobalConfig = {
             type: 'textarea',
         },
         {
+            admin: { description: 'Staat boven de soorten gerechten.' },
+            defaultValue: USUAL_PACKAGES_TEXTS[PackagesText.Question],
+            label: 'Vraag boven de soorten',
+            localized: true,
+            name: PackagesText.Question,
+            type: 'text',
+        },
+        {
             admin: {
                 description:
                     'Niet zichtbaar op de pagina. Google toont deze tekst onder de titel. Houd hem onder de 160 tekens.',
@@ -48,7 +56,7 @@ export const packagesPage: GlobalConfig = {
         },
         shopItem({
             description:
-                'De vierkante foto van dit pakket staat bovenaan de pagina, op een computer. Leeg: geen foto.',
+                'Niet zichtbaar op de pagina. De vierkante foto van dit pakket staat erbij als iemand de pagina deelt. Leeg: de standaardfoto.',
             kind: ShopItemKind.Package,
             label: 'Foto van pakket',
             name: 'photoOfPackage',

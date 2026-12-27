@@ -19,6 +19,7 @@ const TIMES_AND_STEPS = {
     row: [250, 130],
     slide: [420, 35],
     table: [600, 80],
+    tile: [900, 80],
     title: [900, 80],
 } as const;
 

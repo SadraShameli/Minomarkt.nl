@@ -1,0 +1,39 @@
+import type { ReactNode } from 'react';
+
+import { OrderBagBack } from '~/components/drawings/order-bag-back';
+import { OrderBagFront } from '~/components/drawings/order-bag-front';
+import { cn } from '~/lib/utils';
+
+const PLACES = ['left-[26%]', 'left-[12%]', 'left-[40.5%]'] as const;
+const WINDOW_OPENS_MS = 300;
+const EACH_DISH_MS = 180;
+
+export function PackingBag({
+    pictures,
+}: {
+    readonly pictures: readonly ReactNode[];
+}) {
+    return (
+        <span
+            aria-hidden
+            className="relative block size-14 flex-none overflow-clip desktop:size-[84px] [&>svg]:absolute [&>svg]:inset-0 [&>svg]:size-full"
+        >
+            <OrderBagBack />
+            {PLACES.slice(0, pictures.length).map((place, index) => (
+                <span
+                    className={cn(
+                        'absolute top-[21.4%] size-[47.6%] fill-mode-backwards motion-safe:animate-in motion-safe:duration-800 motion-safe:ease-soft motion-safe:slide-in-from-top-[200%] [&_svg]:size-full',
+                        place,
+                    )}
+                    key={place}
+                    style={{
+                        animationDelay: `${WINDOW_OPENS_MS + index * EACH_DISH_MS}ms`,
+                    }}
+                >
+                    {pictures[index]}
+                </span>
+            ))}
+            <OrderBagFront />
+        </span>
+    );
+}

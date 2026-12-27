@@ -32438,6 +32438,13 @@
           "notNull": false,
           "default": "'Pizza, döner, kapsalon, snacks en drinken samen in één voordelige bestelling, van een maaltijd voor jezelf tot een pakket voor het hele gezin. Stel je pakket samen en haal het warm op in [plaats].'"
         },
+        "question": {
+          "name": "question",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Waar heb je trek in?'"
+        },
         "google_text": {
           "name": "google_text",
           "type": "varchar",
@@ -32623,6 +32630,13 @@
           "primaryKey": false,
           "notNull": false,
           "default": "'Pizza, döner, kapsalon, snacks en drinken samen in één voordelige bestelling, van een maaltijd voor jezelf tot een pakket voor het hele gezin. Stel je pakket samen en haal het warm op in [plaats].'"
+        },
+        "version_question": {
+          "name": "version_question",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Waar heb je trek in?'"
         },
         "version_google_text": {
           "name": "version_google_text",
@@ -34183,6 +34197,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "903a3f3e-4966-42d8-b96b-0a885e57674a",
+  "id": "2d9befbf-48db-4d76-af76-7cad08509d67",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

@@ -5,8 +5,6 @@ import {
     DishCard,
     type Package,
 } from '@minomarkt/shared/shapes/catalogue';
-import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
-import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { Check } from 'lucide-react';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
@@ -33,7 +31,6 @@ import {
     priceNow,
     RowTitle,
 } from '~/features/menu';
-import { pickupWindowText } from '~/features/pickup-status';
 import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
@@ -49,6 +46,12 @@ import {
 import { PackageOrder } from './package-order';
 import { PackageReceipt } from './package-receipt';
 import { PhotoOpening } from './photo-opening';
+import {
+    COMPOSE_TEXT,
+    HALAL,
+    type PickupSettings,
+    pickupTexts,
+} from './pickup-texts';
 
 interface PackagePageProps {
     readonly categories: readonly Category[];
@@ -56,7 +59,7 @@ interface PackagePageProps {
     readonly more: readonly Package[];
     readonly moreDishes: readonly Dish[];
     readonly offered: Package;
-    readonly settings: Pick<SiteSettings, 'company' | 'pickup'>;
+    readonly settings: PickupSettings;
     readonly trail: readonly TrailLink[];
 }
 
@@ -87,20 +90,14 @@ const ALL_PACKAGES = {
     url: routes.packages,
 } as const;
 
-function pickupSteps(
-    needsChoices: boolean,
-    { company, pickup }: PackagePageProps['settings'],
-): Step[] {
-    const { city, locality, postcode, street } = company.address;
-    const place = [locality, street, [postcode, city].filter(Boolean).join(' ')]
-        .filter(Boolean)
-        .join(', ');
+function pickupSteps(needsChoices: boolean, settings: PickupSettings): Step[] {
+    const { collect, moment } = pickupTexts(settings);
 
     return [
         needsChoices
             ? {
                   drawing: DrawingName.Pizza,
-                  text: 'Kies per gerecht je opties. Daarna staat het hele pakket in je winkelmandje.',
+                  text: COMPOSE_TEXT,
                   title: 'Stel dit pakket samen',
               }
             : {
@@ -108,16 +105,8 @@ function pickupSteps(
                   text: 'Je zet het hele pakket in één keer in je winkelmandje.',
                   title: 'Bestel dit pakket',
               },
-        {
-            drawing: DrawingName.Clock,
-            text: pickupWindowText(pickup),
-            title: 'Kies je afhaalmoment',
-        },
-        {
-            drawing: DrawingName.Bag,
-            text: `Je eten staat warm klaar in ${place || SHOP_NAME}. Parkeren is gratis.`,
-            title: 'Haal je eten op',
-        },
+        { ...moment, drawing: DrawingName.Clock },
+        { ...collect, drawing: DrawingName.Bag },
     ];
 }
 
@@ -336,9 +325,9 @@ export function PackagePage({
                     <Check className="size-size-26-28 text-primary-700" />
                     <span>
                         <strong className="mb-0.5 block text-18-20 font-bold">
-                            100% halal
+                            {HALAL.title}
                         </strong>
-                        Al ons vlees is halal en wordt elke dag vers bereid.
+                        {HALAL.text}
                     </span>
                 </Enter>
             </Panel>

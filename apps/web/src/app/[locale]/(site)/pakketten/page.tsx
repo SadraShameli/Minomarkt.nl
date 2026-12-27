@@ -31,6 +31,7 @@ import { readMenu, readSettings } from '~/server/shop';
 const PackagesPageFields = z.object({
     googleText: z.string().nullable(),
     photoOfPackage: z.string().nullable(),
+    question: z.string().nullable(),
     text: z.string().nullable(),
     title: z.string().nullable(),
 });
@@ -59,6 +60,7 @@ async function readPackagesPage(searchParams: Promise<SearchParams>) {
             name: SHOP_NAME,
             town: locality || city,
         }),
+        settings,
         town: settings.company.address,
         view: packagesView(menu, asked),
     };
@@ -93,7 +95,7 @@ export default async function PackagesPage({
     searchParams,
 }: PageProps<'/[locale]/pakketten'>) {
     await connection();
-    const [{ menu, photo, texts, view }, { orderPage, shop }] =
+    const [{ menu, settings, texts, view }, { orderPage, shop }] =
         await Promise.all([readPackagesPage(searchParams), readPageFacts()]);
     const breadcrumb = breadcrumbOf(
         {
@@ -107,8 +109,10 @@ export default async function PackagesPage({
     return (
         <main>
             <PackagesScreen
+                categories={menu.categories}
                 dishes={menu.dishes}
-                photo={photo}
+                question={texts.question}
+                settings={settings}
                 text={texts.text}
                 title={texts.title}
                 trail={trailOf(breadcrumb)}

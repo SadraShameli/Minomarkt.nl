@@ -98,7 +98,7 @@ test.describe('the notice', () => {
         ).toHaveAttribute('href', COOKIE_PAGE);
     });
 
-    test('1.2 and 1.3 nothing is chosen beforehand, and each kind is asked', async ({
+    test('1.2 and 1.3 on is chosen beforehand, and nothing is kept before the end', async ({
         context,
         page,
     }) => {
@@ -117,10 +117,13 @@ test.describe('the notice', () => {
             await expect(
                 card.getByRole('heading', { name: title }),
             ).toBeFocused();
-            for (const name of ['Aan', 'Uit']) {
+            for (const [name, isPressed] of [
+                ['Aan', 'true'],
+                ['Uit', 'false'],
+            ] as const) {
                 await expect(
                     card.getByRole('button', { exact: true, name }),
-                ).toHaveAttribute('aria-pressed', 'false');
+                ).toHaveAttribute('aria-pressed', isPressed);
             }
             expect(await cookieNames(context)).not.toContain(CHOICE_COOKIE);
             await press(card, 'Uit');

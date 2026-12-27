@@ -5,7 +5,6 @@ import type { consent as source } from '~/lib/i18n/messages/nl/consent';
 export const consent: Translated<typeof source> = {
     accept: 'Прийняти',
     alwaysOn: 'Завжди увімкнено',
-    chooseFirst: 'Спочатку виберіть «Увімк.» або «Вимк.».',
     choosePerKind: 'Вибрати за видами',
     chosen:
         'Статистику {statistics, select, true {увімкнено} other {вимкнено}}, маркетинг {marketing, select, true {увімкнено} other {вимкнено}}. Це завжди можна змінити тут.',

@@ -26,7 +26,7 @@ import {
 } from '~/components/ui/card';
 import type { AskedKind, Choice } from '~/features/consent/choice';
 import { choiceWords } from '~/features/consent/choice-words';
-import { type Answers, KindChoice } from '~/features/consent/kind-choice';
+import { KindChoice } from '~/features/consent/kind-choice';
 import { forwardOf } from '~/lib/i18n/forward';
 import type { Translator } from '~/lib/i18n/translator';
 import { holdPress } from '~/lib/press-guard';
@@ -57,7 +57,6 @@ const CHOICE_BUTTON =
 
 const EVERYTHING: Choice = { statistics: true, marketing: true };
 const NOTHING: Choice = { statistics: false, marketing: false };
-const UNANSWERED: Answers = { statistics: null, marketing: null };
 
 type Props = {
     readonly isCookieDrawn: boolean;
@@ -120,7 +119,7 @@ export function ConsentNotice({
     const isSmallScreen = useIsMobile();
     const { isAside, isBesideOrder, isShown } = usePlace(notice, isManaged);
     const [position, setPosition] = useState(0);
-    const [answers, setAnswers] = useState<Answers>(present ?? UNANSWERED);
+    const [answers, setAnswers] = useState(present ?? EVERYTHING);
     const hold = useMotionValue(0);
     const leanX = useSpring(0, LEANING);
     const leanY = useSpring(0, LEANING);
@@ -130,27 +129,15 @@ export function ConsentNotice({
         setPosition(Math.min(Math.max(goal, 0), LAST));
     };
 
-    const isAnswered = !isAsked(card) || answers[card] !== null;
-
-    const goOn = (): void => {
-        if (isAnswered) {
-            goTo(position + 1);
-        }
-    };
-
-    const save = ({ marketing, statistics }: Answers): void => {
-        if (marketing !== null && statistics !== null) {
-            onSave({ marketing, statistics });
-        }
-    };
+    const goOn = (): void => goTo(position + 1);
 
     const answerWith = (kind: AskedKind, answer: boolean): void => {
         const answered = { ...answers, [kind]: answer };
         setAnswers(answered);
         if (position === LAST) {
-            save(answered);
+            onSave(answered);
         } else {
-            goTo(position + 1);
+            goOn();
         }
     };
 
@@ -198,7 +185,7 @@ export function ConsentNotice({
             return;
         }
         if (position > 0) {
-            setAnswers(present ?? UNANSWERED);
+            setAnswers(present ?? EVERYTHING);
             goTo(0);
         } else if (isManaged) {
             onClose();
@@ -410,28 +397,25 @@ export function ConsentNotice({
                                                     <ArrowLeft className="rtl:-scale-x-100" />
                                                 </Button>
                                                 <Steps step={order} />
-                                                {isAnswered && (
-                                                    <Button
-                                                        className="min-w-size-96-112 px-space-18-22"
-                                                        onClick={
-                                                            order === LAST
-                                                                ? () => {
-                                                                      save(
-                                                                          answers,
-                                                                      );
-                                                                  }
-                                                                : guarded(goOn)
-                                                        }
-                                                        size="sm"
-                                                        variant="dark"
-                                                    >
-                                                        {t(
-                                                            order === LAST
-                                                                ? 'save'
-                                                                : 'next',
-                                                        )}
-                                                    </Button>
-                                                )}
+                                                <Button
+                                                    className="min-w-size-96-112 px-space-18-22"
+                                                    onClick={
+                                                        order === LAST
+                                                            ? () =>
+                                                                  onSave(
+                                                                      answers,
+                                                                  )
+                                                            : guarded(goOn)
+                                                    }
+                                                    size="sm"
+                                                    variant="dark"
+                                                >
+                                                    {t(
+                                                        order === LAST
+                                                            ? 'save'
+                                                            : 'next',
+                                                    )}
+                                                </Button>
                                             </>
                                         )}
                                     </CardFooter>
