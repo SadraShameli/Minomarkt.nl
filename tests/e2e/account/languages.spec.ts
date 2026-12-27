@@ -1,3 +1,4 @@
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { messagesIn } from '@minomarkt/web/src/lib/i18n/messages/index';
@@ -26,7 +27,7 @@ async function askLink(
     email: string,
 ): Promise<void> {
     const { common, signIn } = messagesIn(locale);
-    await page.goto(`/${locale}/account/`);
+    await page.goto(localizedPath('/account/', locale));
     await page
         .getByRole('main')
         .getByLabel(said(common.email))
@@ -57,7 +58,7 @@ for (const [locale, direction] of DIRECTIONS) {
                 email,
             );
             expect(new URL(address).pathname).toBe(
-                `/${locale}/account/link/open`,
+                localizedPath('/account/link/open', locale),
             );
             await page.goto(address);
             await expect(page.locator('html')).toHaveAttribute('lang', locale);
@@ -67,10 +68,14 @@ for (const [locale, direction] of DIRECTIONS) {
             );
             await button(page, link.kinds.newAccount.button).click();
             await expect(signOut).toBeVisible();
-            await expect(page).toHaveURL(new RegExp(`/${locale}/account/$`));
+            await expect(page).toHaveURL(
+                new RegExp(`${localizedPath('/account/', locale)}$`),
+            );
 
             const password = inventPassword();
-            await page.goto(`/${locale}/account/wachtwoord-vergeten/`);
+            await page.goto(
+                localizedPath('/account/wachtwoord-vergeten/', locale),
+            );
             await page
                 .getByRole('main')
                 .getByLabel(said(common.email))
@@ -91,7 +96,7 @@ for (const [locale, direction] of DIRECTIONS) {
                 page.getByText(signIn.newPassword.changed).first(),
             ).toBeVisible();
 
-            await page.goto(`/${locale}/account/`);
+            await page.goto(localizedPath('/account/', locale));
             await signOut.click();
             await button(page, signIn.card.withPassword).click();
             await page
@@ -104,7 +109,9 @@ for (const [locale, direction] of DIRECTIONS) {
                 .fill(password);
             await button(page, signIn.card.signIn).click();
             await expect(signOut).toBeVisible();
-            await expect(page).toHaveURL(new RegExp(`/${locale}/account/$`));
+            await expect(page).toHaveURL(
+                new RegExp(`${localizedPath('/account/', locale)}$`),
+            );
         });
 
         test('a used link offers the form in the language', async ({
@@ -121,7 +128,9 @@ for (const [locale, direction] of DIRECTIONS) {
             );
             await page.goto(address);
             await button(page, link.kinds.newAccount.button).click();
-            await expect(page).toHaveURL(new RegExp(`/${locale}/account/$`));
+            await expect(page).toHaveURL(
+                new RegExp(`${localizedPath('/account/', locale)}$`),
+            );
 
             const other = await newVisitor();
             await other.goto(address);
@@ -134,7 +143,7 @@ for (const [locale, direction] of DIRECTIONS) {
         test('a return from Google that began elsewhere is explained', async ({
             page,
         }) => {
-            await page.goto(`/${locale}/account/?google=sign_in_failed`);
+            await page.goto(localizedPath('/account/?google=sign_in_failed', locale));
             await expect(
                 page.getByText(
                     messagesIn(locale).problems.account.signInFailedGoogle,

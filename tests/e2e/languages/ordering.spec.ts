@@ -1,4 +1,5 @@
 import { textsIn } from '@minomarkt/emails/texts/index';
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { directionOf, Locale } from '@minomarkt/shared/values/locale';
 import {
@@ -74,7 +75,9 @@ for (const locale of [Locale.Turkish, Locale.Arabic, Locale.Ukrainian]) {
             .click();
         await form.locator('button[type=submit]').click();
         await page.waitForURL(
-            new RegExp(`/${locale}/afrekenen/order-received/\\d+/`),
+            new RegExp(
+                String.raw`${localizedPath('/afrekenen/order-received/', locale)}\d+/`,
+            ),
             { timeout: LONGEST_PLACING_MS },
         );
 
@@ -116,6 +119,8 @@ for (const locale of [Locale.Turkish, Locale.Arabic, Locale.Ukrainian]) {
         expect(words).not.toContain('Bedankt voor je bestelling');
         expect(mail.html).toContain(`lang="${locale}"`);
         expect(mail.html).toContain(`dir="${directionOf(locale)}"`);
-        expect(mail.html).toContain(`/${locale}/afrekenen/order-received/`);
+        expect(mail.html).toContain(
+            localizedPath('/afrekenen/order-received/', locale),
+        );
     });
 }

@@ -1,7 +1,5 @@
-import {
-    languageAlternates,
-    localizedPath,
-} from '@minomarkt/shared/locale-path';
+import { localizedPath } from '@minomarkt/shared/locale-path';
+import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import {
     DEFAULT_LOCALE,
     Locale,
@@ -15,9 +13,17 @@ import { expect, test } from '../fixtures/shop.ts';
 import { chooseBefore, NOTHING } from '../measuring/visit.ts';
 import { categoryPage, dishPage, packagePage } from '../menu/shop-data.ts';
 import { dutchLeft, namesThatStay, readTexts } from './dutch-left.ts';
-import { isIn, languageLink, openIn, readKindsOfPage } from './in-language.ts';
+import {
+    isIn,
+    languageLink,
+    openIn,
+    pageIn,
+    readKindsOfPage,
+} from './in-language.ts';
 
 const LONGEST_MS = 600_000;
+const ALL_OTHERS = 'x-default';
+const ARTICLE = /^\/kennisbank\/[^/]+\//;
 const OTHERS = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
 const PARTS = Object.keys(messagesIn(DEFAULT_LOCALE)).join('|');
 const KEY_OF_TEXT = new RegExp(
@@ -34,6 +40,7 @@ test.beforeEach(async ({ context }, { project }) => {
 
 async function expectAlternates(
     page: Page,
+    menu: Menu,
     locale: Locale,
     address: string,
 ): Promise<void> {
@@ -52,16 +59,25 @@ async function expectAlternates(
         return;
     }
     const languages = LOCALES.filter((one) => one in shown);
-    expect(shown, address).toEqual(
-        Object.fromEntries(
-            Object.entries(languageAlternates(address, languages)).map(
-                ([language, place]) => [
-                    language,
-                    onSite(place).replace(/(?<=\/\/[^/]+)\/$/, ''),
-                ],
+    const wholeAddress = (language: Locale): string =>
+        onSite(pageIn(menu, address, language)).replace(
+            /(?<=\/\/[^/]+)\/$/,
+            '',
+        );
+    if (ARTICLE.test(address)) {
+        for (const language of languages) {
+            expect(shown[language], address).toContain(
+                onSite(localizedPath('/kennisbank/', language)),
+            );
+        }
+    } else {
+        expect(shown, address).toEqual({
+            ...Object.fromEntries(
+                languages.map((language) => [language, wholeAddress(language)]),
             ),
-        ),
-    );
+            [ALL_OTHERS]: wholeAddress(DEFAULT_LOCALE),
+        });
+    }
     await expect(canonical).toHaveAttribute(
         'href',
         shown[locale] ?? shown[DEFAULT_LOCALE] ?? '',
@@ -77,8 +93,9 @@ for (const locale of OTHERS) {
         store,
     }) => {
         test.setTimeout(LONGEST_MS);
+        const dutchMenu = await menu.read();
         const names = namesThatStay(
-            await menu.read(),
+            dutchMenu,
             await store.menu(locale),
             settings,
         );
@@ -90,7 +107,7 @@ for (const locale of OTHERS) {
                 expect
                     .soft(await openIn(page, locale, address), address)
                     .toBe(status);
-                await expectAlternates(page, locale, address);
+                await expectAlternates(page, dutchMenu, locale, address);
                 const shown = await readTexts(page);
                 expect
                     .soft(
@@ -137,7 +154,7 @@ test('Google is offered what has a name of its own in a language', async ({
         ];
         expect(addresses.length, `names in ${locale}`).toBeGreaterThan(0);
         for (const address of addresses) {
-            const own = onSite(localizedPath(address, locale));
+            const own = onSite(pageIn(dutch, address, locale));
             await test.step(own, async () => {
                 await openIn(page, locale, address);
                 await expect(
@@ -156,6 +173,7 @@ test('another language opens the same page with the same filters', async ({
     menu,
     page,
 }) => {
+    const dutchMenu = await menu.read();
     for (const address of [
         '/producten/?_paged=2',
         '/?s=pizza',
@@ -170,11 +188,49 @@ test('another language opens the same page with the same filters', async ({
             ] as const) {
                 await languageLink(page, from, to).click();
                 await expect(page).toHaveURL(
-                    onSite(localizedPath(address, to)),
+                    onSite(pageIn(dutchMenu, address, to)),
                 );
                 await isIn(page, to);
             }
         });
+    }
+});
+
+test('the words of another language go to the right address in one step', async ({
+    menu,
+    request,
+}) => {
+    const dutchMenu = await menu.read();
+    const { categories, dishes } = dutchMenu;
+    const translated = [
+        ...categories.map(categoryPage),
+        ...dishes.map(dishPage),
+    ].find(
+        (address) =>
+            new Set(
+                LOCALES.map((locale) =>
+                    pageIn(dutchMenu, address, locale).split('/').at(-2),
+                ),
+            ).size > 2,
+    );
+    expect(translated).toBeDefined();
+    for (const address of ['/cookiebeleid/', translated ?? '/contact/']) {
+        const right = pageIn(dutchMenu, address, Locale.Polish);
+        for (const other of LOCALES) {
+            const asked = pageIn(dutchMenu, address, other).replace(
+                /^(?:\/(?:ar|de|en|fa|pl|tr|uk)(?=\/))?/,
+                '/pl',
+            );
+            const answer = await request.get(onSite(asked), {
+                maxRedirects: 0,
+            });
+            await test.step(asked, () => {
+                expect(answer.status()).toBe(asked === right ? 200 : 308);
+                expect(answer.headers().location ?? onSite(right)).toBe(
+                    onSite(right),
+                );
+            });
+        }
     }
 });
 
@@ -183,7 +239,7 @@ test('a chosen language is still there at the next visit', async ({ page }) => {
     await languageLink(page, Locale.Dutch, Locale.Turkish).click();
     await isIn(page, Locale.Turkish);
     await page.goto('/producten/');
-    await expect(page).toHaveURL(onSite('/tr/producten/'));
+    await expect(page).toHaveURL(onSite('/tr/siparis/'));
     await languageLink(page, Locale.Turkish, Locale.Dutch).click();
     await isIn(page, Locale.Dutch);
     await page.goto('/producten/');

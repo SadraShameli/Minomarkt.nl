@@ -25,7 +25,7 @@ Medusa reads from the site only through the internal addresses in [machine-addre
 | `page:<id>`, `menus`, `site`, `redirects`                                                              | Payload, after saving     |
 | `content`, on everything read from Payload, because a page shows addresses and photos of other records | Payload, after every save |
 
-**Languages.** Payload keeps the words of a page in all languages of `Locale`, with Dutch where one is missing. `readKept` puts the language in the name of the cache; the lists of addresses, redirects and the sitemap are always asked in Dutch. The sitemap then names a page in every language in which it has a title: `titleLanguages`, from `title-languages.ts`. Which fields have a language: [P31](../../031-languages/spec.md#payload).
+**Languages.** Payload keeps the words of a page in all languages of `Locale`, with Dutch where one is missing. `readKept` puts the language in the name of the cache; the lists of addresses, redirects and the sitemap are always asked in Dutch. The sitemap then names a page in every language in which it has a title: `titleLanguages`, from `title-languages.ts`. Which fields have a language: [P31](../../031-languages/spec.md#payload). The address of a page and of an article is per language too; `paths` of `readPages` and `readArticles` has all of them, and `address` is that of the visitor ([P31](../../031-languages/spec.md#the-words-in-an-address)).
 
 A cached part never holds anything of one visitor. Cart, account and order parts are loaded apart, so a page can come from the cache and still show the visitor's cart.
 

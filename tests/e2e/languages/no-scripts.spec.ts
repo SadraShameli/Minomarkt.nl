@@ -1,3 +1,4 @@
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import { Locale } from '@minomarkt/shared/values/locale';
 
 import { onSite } from '../findability/look.ts';
@@ -29,7 +30,7 @@ for (const locale of [Locale.English, Locale.Arabic]) {
 
         await page.goto(address);
         await languageLink(page, Locale.Dutch, locale).click();
-        await expect(page).toHaveURL(onSite(`/${locale}${address}`));
+        await expect(page).toHaveURL(onSite(localizedPath(address, locale)));
         await isIn(page, locale);
         await expect(
             page
@@ -39,7 +40,7 @@ for (const locale of [Locale.English, Locale.Arabic]) {
         ).toBeVisible();
 
         await page.goto('/contact/');
-        await expect(page).toHaveURL(onSite(`/${locale}/contact/`));
+        await expect(page).toHaveURL(onSite(localizedPath('/contact/', locale)));
         await languageLink(page, locale, Locale.Dutch).click();
         await expect(page).toHaveURL(onSite('/contact/'));
         await isIn(page, Locale.Dutch);

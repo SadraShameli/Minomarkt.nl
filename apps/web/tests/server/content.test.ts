@@ -178,8 +178,16 @@ function fits(row: Row, where: Row): boolean {
     });
 }
 
-function inAllLanguages({ id, name, otherNames = {}, title }: Row): Row {
+function inAllLanguages({
+    address,
+    id,
+    name,
+    otherAddresses = {},
+    otherNames = {},
+    title,
+}: Row): Row {
     return {
+        address: { nl: address, ...Object(otherAddresses) },
         id,
         name: { nl: name, ...Object(otherNames) },
         title: { nl: title, ...Object(otherNames) },

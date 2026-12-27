@@ -149,7 +149,7 @@ describe('sending a signup', () => {
         await attemptSignup(scope, add(1));
         expect(brevo.invite).toHaveBeenCalledWith(
             { email: 'gast-1@example.test' },
-            'https://shop.example.test/tr/nieuwsbrief/bevestigd/?code=invented',
+            'https://shop.example.test/tr/bulten/onaylandi/?code=invented',
             Locale.Turkish,
         );
     });

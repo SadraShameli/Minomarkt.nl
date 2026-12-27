@@ -126,7 +126,7 @@ describe('the text for AI services', () => {
                 '',
                 '## Andere talen',
                 '',
-                'Elke pagina heeft hetzelfde adres in deze talen, met de code van de taal ervoor.',
+                'Elke pagina is er ook in deze talen, met een eigen adres in die taal.',
                 '',
                 `- [English](${SITE}/en)`,
                 `- [Deutsch](${SITE}/de)`,
