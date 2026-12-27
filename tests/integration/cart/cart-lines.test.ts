@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
 import { setDetails } from '@minomarkt/medusa/src/workflows/cart/set-details';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
