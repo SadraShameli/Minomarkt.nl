@@ -16,7 +16,7 @@ const PLAN = resolve(
     import.meta.dirname,
     '../../../../../../specs/025-findability/plan.md',
 );
-const REDIRECT = /^\| `(\/[^`]*)` \| `(\/[^`]*)` \|$/gm;
+const REDIRECT = /^\| `(\/[^`<]*)` \| `(\/[^`]*)` \|$/gm;
 
 const redirects = new Map(
     [...readFileSync(PLAN, 'utf8').matchAll(REDIRECT)].map(

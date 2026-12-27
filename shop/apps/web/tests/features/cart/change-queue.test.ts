@@ -48,6 +48,7 @@ describe('ChangeQueue', () => {
         expect(wishes.map(({ send }) => send.mock.calls.length)).toEqual([
             0, 0, 0, 1,
         ]);
+        await pass(1);
         expect(await answers).toEqual(['5', '5', '5', '5']);
     });
 
@@ -100,7 +101,7 @@ describe('ChangeQueue', () => {
         const next = queue.run(change('add:2', 'second'));
         const settled = queue.settled();
         await pass(0);
-        await pass(0);
+        await pass(1);
 
         expect(await next).toBe('second');
         expect(await settled).toBe(false);

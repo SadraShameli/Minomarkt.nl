@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import { resolveAddress } from '~/features/addresses/resolve';
 import {
     type AddressAnswer,
     AddressAnswerKind,
     type AddressBook,
-    resolveAddress,
-} from '~/features/addresses';
+} from '~/features/addresses/types';
 
 const book: AddressBook = {
     live: new Set([

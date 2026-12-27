@@ -5,9 +5,11 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { CartNotices } from '~/features/cart/page/cart-notices';
 
-vi.mock('~/features/menu', () =>
-    vi.importActual('~/features/menu/availability-badge'),
-);
+vi.mock('~/features/menu', async () => ({
+    ...(await vi.importActual<
+        typeof import('~/features/menu/availability-badge')
+    >('~/features/menu/availability-badge')),
+}));
 
 const LOST_COUPON: CartView['changes'][number] = {
     name: 'zomer10',

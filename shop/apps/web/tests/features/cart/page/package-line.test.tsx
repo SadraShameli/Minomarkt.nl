@@ -21,9 +21,11 @@ vi.mock('~/features/dish', () => ({
     openWindow,
     WindowKind: { Package: 'package' },
 }));
-vi.mock('~/features/measuring', () =>
-    vi.importActual('~/features/measuring/items'),
-);
+vi.mock('~/features/measuring', async () => ({
+    ...(await vi.importActual<typeof import('~/features/measuring/items')>(
+        '~/features/measuring/items',
+    )),
+}));
 vi.mock('~/features/menu', async () => ({
     AmountField: (
         await vi.importActual<typeof import('~/features/menu/amount-field')>(
@@ -33,9 +35,11 @@ vi.mock('~/features/menu', async () => ({
     DishPhoto: () => null,
     SaveDish: () => null,
 }));
-vi.mock('~/features/order', () =>
-    vi.importActual('~/features/order/order-lines'),
-);
+vi.mock('~/features/order', async () => ({
+    ...(await vi.importActual<typeof import('~/features/order/order-lines')>(
+        '~/features/order/order-lines',
+    )),
+}));
 
 const onRemove = vi.fn();
 

@@ -101,12 +101,13 @@ describe('DishLine', () => {
             name: 'Wijzigen: Kapsalon',
         });
         fireEvent.click(button);
-        expect(openWindow.mock.lastCall?.[0]).toMatchObject({
+        const { opener, ...asked } = openWindow.mock.lastCall?.[0] ?? {};
+        expect(asked).toMatchObject({
             address: 'kapsalon',
             change: { id: 'one' },
             kind: 'dish',
-            opener: button,
         });
+        expect(opener).toBe(button);
     });
 
     it('has nothing to change without choices', () => {

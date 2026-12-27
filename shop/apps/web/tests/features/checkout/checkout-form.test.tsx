@@ -51,6 +51,7 @@ vi.mock('~/features/measuring', () => ({
     measureSelectPickupSlot: vi.fn(),
     openPrivatePage: vi.fn(),
 }));
+vi.mock('~/lib/press-guard', () => ({ holdPress: () => () => undefined }));
 vi.mock('~/components/messages', () => ({
     MessageSource: { Checkout: 'checkout' },
     replaceMessages,
@@ -156,6 +157,11 @@ describe('CheckoutForm', () => {
         fireEvent.click(box());
         await press();
         await waitFor(() => expect(submitOrder).toHaveBeenCalledOnce());
+        await waitFor(() =>
+            expect(screen.getByRole('form').getAttribute('aria-busy')).toBe(
+                'false',
+            ),
+        );
         await press();
         await waitFor(() => expect(submitOrder).toHaveBeenCalledTimes(2));
         const keys = submitOrder.mock.calls.map(([sent]) => sent.key);

@@ -11,6 +11,7 @@ const { content, shop } = vi.hoisted(() => ({
     shop: { readMenu: vi.fn(), readSettings: vi.fn(), readStatus: vi.fn() },
 }));
 
+vi.mock('~/environment', () => ({ environment: {} }));
 vi.mock('~/server/content', () => ({
     ...content,
     readArticles: vi.fn(),
