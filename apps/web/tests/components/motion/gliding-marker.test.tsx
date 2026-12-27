@@ -49,6 +49,16 @@ describe('GlidingMarker', () => {
         );
     });
 
+    it('stops its glide when it leaves', () => {
+        const cancel = vi.fn();
+        play.mockReturnValue({ cancel });
+        const { rerender } = render(<List chosen="first" />);
+        rerender(<List chosen="second" />);
+        expect(cancel).not.toHaveBeenCalled();
+        rerender(<List chosen="first" />);
+        expect(cancel).toHaveBeenCalledOnce();
+    });
+
     it('glides when a new list replaces the old one', () => {
         const { rerender } = render(<List chosen="first" key="old" />);
         rerender(<List chosen="second" key="new" />);
