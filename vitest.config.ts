@@ -25,7 +25,10 @@ const config = defineConfig({
                 extends: true,
                 test: {
                     environment: 'node',
-                    include: ['{apps,packages}/*/tests/**/*.test.ts'],
+                    include: [
+                        '{apps,packages}/*/tests/**/*.test.ts',
+                        'tests/unit/**/*.test.ts',
+                    ],
                     name: 'unit',
                     setupFiles: ['apps/web/tests/stubs/intl-setup.ts'],
                 },
