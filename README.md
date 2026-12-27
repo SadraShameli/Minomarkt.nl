@@ -33,6 +33,7 @@ No message leaves the computer: each one is kept in `.local/messages`. `make res
 | `bun run build`                      | Makes the generated files, then Medusa and the site                      |
 | `bun run --cwd=apps/web start`       | Starts the site that `build` compiled, with the settings of the terminal |
 | `bun run profile`                    | Which pages are slow, slowest first: [profiling.md](docs/profiling.md)   |
+| `bun run page-weight`                | Compares the last build with `apps/web/scripts/page-kinds.ts`            |
 | `bun run make-files`                 | The colours of the theme first, then the styles for paper that read them |
 | `bun run ncu`                        | Shows newer versions of all packages, to choose from                     |
 | `bun run emails`                     | Shows the mails at http://localhost:3001                                 |
