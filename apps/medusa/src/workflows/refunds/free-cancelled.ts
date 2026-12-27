@@ -16,7 +16,6 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
@@ -28,7 +27,11 @@ import { settleOrderPoints } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
 import { withMoneyFirst } from '../orders/whole-order.ts';
 import { closeAttempt } from '../payments/close-attempt.ts';
-import { readActorOfChange, refuseOrder } from '../place/change-state.ts';
+import {
+    readActorOfChange,
+    readOrderRecord,
+    refuseOrder,
+} from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { freeChoiceStock } from '../stock/choice-stock.ts';
 import { cancelOpenFulfillment } from './cancel-open-fulfillment.ts';
@@ -84,10 +87,7 @@ async function lineOfCancel(
 const planFreeing = createStep(
     'plan-freeing',
     async ({ orderId }: { orderId: string }, { container }) => {
-        const { state } = await readRecord(
-            container.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        );
+        const { state } = await readOrderRecord(container, orderId);
         if (!CANCELLED.has(state)) {
             return refuseOrder(container, orderId);
         }

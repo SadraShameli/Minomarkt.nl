@@ -8,12 +8,11 @@ import {
 
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type { CouponsService } from '~/modules/coupons/service';
-import { readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import { readRefundedInFull } from '~/modules/payments/refunded-in-full';
 import type { PaymentsService } from '~/modules/payments/service';
+
+import { readOrderRecord } from '../place/change-state.ts';
 
 const FREED_ALREADY: ReadonlySet<OrderState> = new Set([
     OrderState.CancelRequested,
@@ -35,10 +34,7 @@ async function wantedState(
     scope: MedusaContainer,
     { orderId, refundId }: BookedRefund,
 ): Promise<CouponUseState | null> {
-    const { state } = await readRecord(
-        scope.resolve<OrdersService>(ORDERS_MODULE),
-        orderId,
-    );
+    const { state } = await readOrderRecord(scope, orderId);
     if (FREED_ALREADY.has(state)) {
         return null;
     }

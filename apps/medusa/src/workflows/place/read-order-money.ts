@@ -7,9 +7,6 @@ import {
     RefundState,
 } from '@minomarkt/shared/values/order';
 
-import { readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { CashPayment } from '~/modules/payments/models/cash-payment';
 import type { Chargeback } from '~/modules/payments/models/chargeback';
@@ -17,6 +14,7 @@ import type { MolliePayment } from '~/modules/payments/models/mollie-payment';
 import type { RefundRecord } from '~/modules/payments/models/refund-record';
 import type { PaymentsService } from '~/modules/payments/service';
 
+import { readOrderRecord } from './change-state.ts';
 import { readLines } from './save-line-amounts.ts';
 import { readRows, standingRows, type StoredRow } from './write-amount-rows.ts';
 
@@ -226,7 +224,7 @@ export async function readOrderMoney(
     const payments = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
     const ofOrder = { order_id: orderId };
     const [record, lines, rows, online, cash, refunds] = await Promise.all([
-        readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
+        readOrderRecord(scope, orderId),
         readLines(scope, orderId),
         readRows(scope, orderId),
         payments.listMolliePayments(ofOrder),

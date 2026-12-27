@@ -21,12 +21,13 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 
 import { throwProblem } from '~/lib/problem';
-import { readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 
 import { logAction } from '../access/log-action.ts';
-import { idOfActor, refuseOrder } from '../place/change-state.ts';
+import {
+    idOfActor,
+    readOrderRecord,
+    refuseOrder,
+} from '../place/change-state.ts';
 import {
     followContact,
     notesWithChange,
@@ -51,10 +52,7 @@ const planContact = createStep(
         if (cleanPhone(contact.phone) === null) {
             throwProblem(ProblemCode.InvalidPhone, {});
         }
-        const { state } = await readRecord(
-            container.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        );
+        const { state } = await readOrderRecord(container, orderId);
         if (state === OrderState.Cancelled) {
             return refuseOrder(container, orderId);
         }
@@ -80,9 +78,11 @@ const planContact = createStep(
     },
     async (before, { container }) => {
         if (before) {
-            await container.resolve(Modules.ORDER).updateOrders(before.orderId, {
-                metadata: { contact_change: before.change ?? '' },
-            });
+            await container
+                .resolve(Modules.ORDER)
+                .updateOrders(before.orderId, {
+                    metadata: { contact_change: before.change ?? '' },
+                });
         }
     },
 );

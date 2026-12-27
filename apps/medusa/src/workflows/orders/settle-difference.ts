@@ -16,7 +16,7 @@ import type { PaymentsService } from '~/modules/payments/service';
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { readAttempts } from '../payments/attempts.ts';
-import { readOrderRecord } from '../payments/unpaid-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { sendSavedRefunds, type SentRefund } from '../refunds/send-refund.ts';
 import { decideSettlement, Settlement } from './book-difference.ts';

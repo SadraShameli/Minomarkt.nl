@@ -28,16 +28,13 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 
-import { readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 
 import { logAction } from '../access/log-action.ts';
 import { orRefuse } from '../orders/staff-step.ts';
 import { withMoneyFirst } from '../orders/whole-order.ts';
-import { refuseOrder } from '../place/change-state.ts';
+import { readOrderRecord, refuseOrder } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { bookRefund, takeBookingsBack } from './book-refund.ts';
 import { continueCancel } from './cancel-order.ts';
@@ -63,8 +60,8 @@ export function isPossibleDay(day: Day, placedOn: Day, today: Day): boolean {
 const checkDay = createStep(
     'check-day-of-refund',
     async ({ day, orderId }: RefundByHandInput, { container }) => {
-        const { placed_at: placedAt } = await readRecord(
-            container.resolve<OrdersService>(ORDERS_MODULE),
+        const { placed_at: placedAt } = await readOrderRecord(
+            container,
             orderId,
         );
         if (!isPossibleDay(day, dayOf(placedAt), dayOf(new Date()))) {
@@ -257,7 +254,7 @@ async function finishWaitingCancel(
 ): Promise<void> {
     const [{ state }, { leftToRefundCents, onTheWayCents }] = await Promise.all(
         [
-            readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
+            readOrderRecord(scope, orderId),
             readOrderMoney(scope, orderId),
         ],
     );

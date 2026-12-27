@@ -26,9 +26,7 @@ import { withCartLock } from '~/lib/locks';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type { CouponsService } from '~/modules/coupons/service';
-import { type OrderRow, readRecord, StepKind } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
+import { type OrderRow, StepKind } from '~/modules/orders/history';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { POINTS_MODULE } from '~/modules/points/index';
@@ -47,7 +45,7 @@ import { queueUnpaid, readMessageOrderStep } from '../orders/order-messages.ts';
 import { settleOrderPoints } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
 import { withMoneyFirst } from '../orders/whole-order.ts';
-import { changeState } from '../place/change-state.ts';
+import { changeState, readOrderRecord } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { freePlaceAndCoupons } from '../refunds/free-holds.ts';
 import { freeChoiceStock } from '../stock/choice-stock.ts';
@@ -106,10 +104,7 @@ export function isPaidButNotSettled({
 const closeForExpiry = createStep(
     { name: 'close-for-expiry', maxRetries: 0 },
     async ({ orderId }: OrderOfHold, { container }) => {
-        const record = await readRecord(
-            container.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        );
+        const record = await readOrderRecord(container, orderId);
         if (!hasEnded(record, new Date())) {
             return new StepResponse({
                 attemptId: null as string | null,
@@ -276,10 +271,7 @@ async function tellNoAnswer(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<void> {
-    const record = await readRecord(
-        scope.resolve<OrdersService>(ORDERS_MODULE),
-        orderId,
-    );
+    const record = await readOrderRecord(scope, orderId);
     const end = record.hold_until;
     if (
         end === null ||

@@ -8,9 +8,7 @@ import { BookingState, type OrderState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { throwProblem } from '~/lib/problem';
-import { type OrderRow, readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
+import type { OrderRow } from '~/modules/orders/history';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type {
     BookedPlace,
@@ -21,7 +19,11 @@ import type {
 import type { MoveKind } from '~/modules/pickup/stored-move';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { idOfActor, refuseOrder } from '../place/change-state.ts';
+import {
+    idOfActor,
+    readOrderRecord,
+    refuseOrder,
+} from '../place/change-state.ts';
 
 export interface MovableOrder {
     readonly booking: MovedBooking;
@@ -46,7 +48,7 @@ export async function readMovableOrder(
     states: readonly OrderState[],
 ): Promise<MovableOrder> {
     const [record, [booking]] = await Promise.all([
-        readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
+        readOrderRecord(scope, orderId),
         scope
             .resolve<PickupService>(PICKUP_MODULE)
             .listPickupBookings(

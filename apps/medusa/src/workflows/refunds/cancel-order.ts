@@ -16,14 +16,17 @@ import { ActorKind } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem } from '~/lib/problem';
-import { readRecord, StepKind } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
+import { StepKind } from '~/modules/orders/history';
 import { writeRefused } from '~/modules/staff/access/log';
 
 import { withMoneyFirst } from '../orders/whole-order.ts';
 import { askMollie } from '../payments/settle-payment.ts';
-import { changeState, checkState, refuseOrder } from '../place/change-state.ts';
+import {
+    changeState,
+    checkState,
+    readOrderRecord,
+    refuseOrder,
+} from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { finishCancel } from './finish-cancel.ts';
 import { freeCancelled } from './free-cancelled.ts';
@@ -60,10 +63,7 @@ const checkCanceller = createStep(
     'check-canceller',
     async (input: CancelOrderInput, { container }) => {
         const { orderId } = input;
-        const { state } = await readRecord(
-            container.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        );
+        const { state } = await readOrderRecord(container, orderId);
         if (!mayCancel(input, state)) {
             return refuseOrder(container, orderId);
         }

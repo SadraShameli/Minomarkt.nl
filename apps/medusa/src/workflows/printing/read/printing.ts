@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { sumColumns } from '@minomarkt/money';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { BookingState, PaymentOutcome } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -16,7 +17,6 @@ import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
 import { readSettings } from '~/modules/system/settings/read';
 import { orderedLineOf } from '~/workflows/place/save-line-amounts';
-import { addColumns } from '~/workflows/staff-orders/read/order-lines';
 import {
     moneyForStaff,
     type MoneyRows,
@@ -75,7 +75,7 @@ function toPrintedOrder(
     const own = bookings.filter(({ order_id }) => order_id === orderId);
     const booking =
         own.find(({ state }) => state === BookingState.Active) ?? own.at(-1);
-    const total = addColumns(rows.lines.map(orderedLineOf));
+    const total = sumColumns(rows.lines.map(orderedLineOf));
     const { openCents, payState, toCollectCents } = moneyForStaff(
         record.state,
         rows,

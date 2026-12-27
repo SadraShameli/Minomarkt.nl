@@ -27,10 +27,8 @@ import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 
 import { readPosition } from '../orders/order-points.ts';
-import {
-    readOrderRecord,
-    requireWelcomeOffer,
-} from '../payments/unpaid-order.ts';
+import { requireWelcomeOffer } from '../payments/unpaid-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 import {
     freePiecesAt,
     readFreePieces,

@@ -382,8 +382,11 @@ async function alertsOfBalance(
         : [];
 }
 
-function alertsOfShortage(
-    { orderId, orderNumber }: BookingInput,
+export function alertsOfShortage(
+    {
+        orderId,
+        orderNumber,
+    }: Pick<OrderPointsInput, 'orderId' | 'orderNumber'>,
     shortage: Shortage | null,
 ): OrderAlert[] {
     return shortage

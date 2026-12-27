@@ -35,15 +35,13 @@ import {
     type ChargebackAtMollie,
     type RefundAtMollie,
 } from '~/modules/mollie/schemas';
-import { readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 
 import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
 import { withMoneyFirst } from '../orders/whole-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { bookChargeback } from '../refunds/book-chargeback.ts';
 import { bookRefund } from '../refunds/book-refund.ts';
@@ -141,10 +139,7 @@ const saveOutside = createStep(
             { take: 1 },
         );
         const [record, money, lines] = await Promise.all([
-            readRecord(
-                container.resolve<OrdersService>(ORDERS_MODULE),
-                orderId,
-            ),
+            readOrderRecord(container, orderId),
             readOrderMoney(container, orderId),
             readCodedLines(container, orderId),
         ]);

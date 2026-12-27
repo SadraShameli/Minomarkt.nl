@@ -194,7 +194,11 @@ async function linesOf(
                 target: work.target,
             });
             if (preview.key !== work.previewKey) {
-                return refuseOrder(scope, orderId, ProblemCode.ChangedMeanwhile);
+                return refuseOrder(
+                    scope,
+                    orderId,
+                    ProblemCode.ChangedMeanwhile,
+                );
             }
             requireStockAnswers(preview, work.stock);
             return [

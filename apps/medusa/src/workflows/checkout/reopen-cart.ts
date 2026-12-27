@@ -67,7 +67,8 @@ import {
 import { changeNotes, readNotes } from '../cart/write-notes.ts';
 import { orderAddresses } from '../orders/order-addresses.ts';
 import { askMollie } from '../payments/settle-payment.ts';
-import { isUnpaid, readOrderRecord } from '../payments/unpaid-order.ts';
+import { isUnpaid } from '../payments/unpaid-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 import { startCancel } from '../refunds/cancel-order.ts';
 import { requireOwnCart } from './own-cart.ts';
 import {

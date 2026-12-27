@@ -3,13 +3,11 @@ import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { RefusalKind } from '@minomarkt/shared/values/people';
 
 import { SmallLock, underSmallLock } from '~/lib/locks';
-import { readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 
 import { refusesReviews } from '../review-requests/refuses-reviews.ts';
+import { readOrderRecord } from './change-state.ts';
 
 async function saveRefusal(
     scope: MedusaContainer,
@@ -31,10 +29,7 @@ async function saveRefusal(
 export const keepReviewRefusal = createStep(
     'keep-review-refusal',
     async ({ orderId }: { orderId: string }, { container }) => {
-        const record = await readRecord(
-            container.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        );
+        const record = await readOrderRecord(container, orderId);
         const { email_key: emailKey, review_objection: isRefused } = record;
         const refusalId =
             isRefused && emailKey !== null

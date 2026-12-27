@@ -10,6 +10,7 @@ import { throwProblem } from '~/lib/problem';
 import {
     columnsAfterStep,
     judgeStep,
+    type OrderRow,
     readLastChange,
     readRecord,
     type StateChangeRow,
@@ -77,6 +78,13 @@ export async function readStateOfNow(
         at: change?.changed_at.toISOString() ?? null,
         start: null,
     };
+}
+
+export function readOrderRecord(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<OrderRow> {
+    return readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId);
 }
 
 export async function refuseOrder(

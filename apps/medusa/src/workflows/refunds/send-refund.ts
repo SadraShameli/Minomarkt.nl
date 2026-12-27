@@ -33,15 +33,14 @@ import { z } from 'zod';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { MollieResult, refundPayment } from '~/modules/mollie/client';
 import { SessionData } from '~/modules/mollie/schemas';
-import { type OrderRow, readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
+import type { OrderRow } from '~/modules/orders/history';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 
 import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
 import { withMoneyFirst } from '../orders/whole-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { bookRefund } from './book-refund.ts';
 import type { RefundRow } from './refund-shares.ts';
@@ -228,7 +227,7 @@ async function chooseRoute(
     const straight = isOnline ? RefundRoute.Mollie : RefundRoute.Till;
     const orderId = refund.order_id;
     const [record, atMedusa, money, refunds] = await Promise.all([
-        readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
+        readOrderRecord(scope, orderId),
         readAtMedusa(scope, medusaId),
         readOrderMoney(scope, orderId),
         scope
@@ -448,10 +447,7 @@ const planRefusalAlert = createStep(
         ) {
             return new StepResponse<OrderAlert[]>([]);
         }
-        const record = await readRecord(
-            container.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        );
+        const record = await readOrderRecord(container, orderId);
         return new StepResponse<OrderAlert[]>([
             refundFailedAlert(record, refund, reasonOfFailure(refund)),
         ]);

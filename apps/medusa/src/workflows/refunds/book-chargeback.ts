@@ -27,15 +27,13 @@ import {
 } from '@minomarkt/shared/values/order';
 
 import { throwProblem } from '~/lib/problem';
-import { readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { Chargeback } from '~/modules/payments/models/chargeback';
 import type { PaymentsService } from '~/modules/payments/service';
 
 import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 import { type OrderMoney, readOrderMoney } from '../place/read-order-money.ts';
 import { readLines } from '../place/save-line-amounts.ts';
 import {
@@ -156,7 +154,7 @@ async function planBooking(
     }
     const orderId = payment.order_id;
     const [record, lines, booked, money] = await Promise.all([
-        readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
+        readOrderRecord(scope, orderId),
         readLines(scope, orderId),
         readRows(scope, orderId),
         readOrderMoney(scope, orderId),

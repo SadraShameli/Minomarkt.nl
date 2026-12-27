@@ -305,7 +305,7 @@ async function readChoicePrices(
     );
 }
 
-async function readDishRows(
+export async function readDishRows(
     scope: MedusaContainer,
     dishIds: readonly string[],
 ): Promise<Map<string, z.infer<typeof DishRows>[number]>> {
@@ -322,7 +322,9 @@ async function readDishRows(
     return new Map(DishRows.parse(data).map((dish) => [dish.id, dish]));
 }
 
-function categoryIdsOf(paths: readonly { mpath: string }[]): string[] {
+export function categoryIdsOf(
+    paths: readonly { mpath: string }[],
+): string[] {
     return [
         ...new Set(
             paths.flatMap(({ mpath }) => mpath.split('.').filter(Boolean)),

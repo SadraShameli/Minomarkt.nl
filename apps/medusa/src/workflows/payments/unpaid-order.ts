@@ -11,14 +11,13 @@ import { z } from 'zod';
 import { throwProblem } from '~/lib/problem';
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type { CouponsService } from '~/modules/coupons/service';
-import { type OrderRow, readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrderRow } from '~/modules/orders/history';
 import { paidBefore } from '~/modules/orders/paid-before';
-import type { OrdersService } from '~/modules/orders/service';
 import { readSettings } from '~/modules/system/settings/read';
 
 import { orderAddresses } from '../orders/order-addresses.ts';
 import { readCustomerOf } from '../orders/read-order-points.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 
 export const UNPAID_STATES: readonly OrderState[] = [
     OrderState.WaitingForPayment,
@@ -48,13 +47,6 @@ export function hasLostHold(
 export async function readNewHoldEnd(): Promise<Moment> {
     const { holdMinutes } = await readSettings(SettingGroup.Pickup);
     return addMinutes(new Date(), holdMinutes).toISOString();
-}
-
-export function readOrderRecord(
-    scope: MedusaContainer,
-    orderId: string,
-): Promise<OrderRow> {
-    return readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId);
 }
 
 export async function requireWelcomeOffer(

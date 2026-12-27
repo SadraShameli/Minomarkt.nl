@@ -28,9 +28,6 @@ import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { throwProblem } from '~/lib/problem';
 import { MollieResult, readPayment } from '~/modules/mollie/client';
 import type { PaymentAtMollie } from '~/modules/mollie/schemas';
-import { readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { PointsCause } from '~/modules/points/service';
@@ -42,6 +39,7 @@ import { readMessageOrder } from '../orders/order-messages.ts';
 import { settleOrderPoints } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
 import { withMoneyFirst } from '../orders/whole-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 import { receiveOrder } from '../place/finish-order.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { readLines } from '../place/save-line-amounts.ts';
@@ -171,10 +169,7 @@ const planSettle = createStep(
         );
         const payment = await readAtMollie(mollieId);
         const [record, money, ledger, collections] = await Promise.all([
-            readRecord(
-                container.resolve<OrdersService>(ORDERS_MODULE),
-                orderId,
-            ),
+            readOrderRecord(container, orderId),
             readOrderMoney(container, orderId),
             readLedger(container, orderId),
             readCollections(container, orderId),
@@ -576,10 +571,7 @@ async function isUnfinished(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<boolean> {
-    const { state } = await readRecord(
-        scope.resolve<OrdersService>(ORDERS_MODULE),
-        orderId,
-    );
+    const { state } = await readOrderRecord(scope, orderId);
     return (
         isUnpaid(state) ||
         (state === OrderState.CancelRequested &&

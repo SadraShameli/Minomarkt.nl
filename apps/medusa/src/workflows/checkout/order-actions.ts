@@ -24,11 +24,8 @@ import { changeWayOfPaying } from '../payments/change-way-of-paying.ts';
 import { retryPayment } from '../payments/retry-payment.ts';
 import { askMollie } from '../payments/settle-payment.ts';
 import { startPayment } from '../payments/start-payment.ts';
-import {
-    answerFor,
-    isUnpaid,
-    readOrderRecord,
-} from '../payments/unpaid-order.ts';
+import { answerFor, isUnpaid } from '../payments/unpaid-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 import { startCancel } from '../refunds/cancel-order.ts';
 
 type WayBack = keyof Pick<OrderView['possible'], 'otherWay' | 'pay'>;

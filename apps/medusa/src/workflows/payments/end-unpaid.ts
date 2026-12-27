@@ -5,10 +5,8 @@ import { CancelCause } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
 import { readProblem } from '~/lib/problem';
-import { readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 
+import { readOrderRecord } from '../place/change-state.ts';
 import { startCancel } from '../refunds/cancel-order.ts';
 import { askMollie } from './settle-payment.ts';
 import { isUnpaid } from './unpaid-order.ts';
@@ -25,10 +23,7 @@ export async function endUnpaid(
         }
         throw error;
     }
-    const { state } = await readRecord(
-        scope.resolve<OrdersService>(ORDERS_MODULE),
-        orderId,
-    );
+    const { state } = await readOrderRecord(scope, orderId);
     if (!isUnpaid(state)) {
         return false;
     }

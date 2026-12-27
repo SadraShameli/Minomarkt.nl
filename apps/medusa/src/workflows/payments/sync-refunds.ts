@@ -24,7 +24,6 @@ import { LEDGER_MODULE } from '~/modules/ledger/index';
 import type { LedgerService } from '~/modules/ledger/service';
 import { MollieResult, readRefund } from '~/modules/mollie/client';
 import { RefundStatus } from '~/modules/mollie/schemas';
-import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
@@ -36,6 +35,7 @@ import {
     sendAlerts,
 } from '../orders/alerts.ts';
 import { withMoneyFirst } from '../orders/whole-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import type { LineRow } from '../place/save-line-amounts.ts';
 import {
@@ -138,10 +138,7 @@ const planEndAlert = createStep(
         ) {
             return new StepResponse<OrderAlert[]>([]);
         }
-        const record = await readRecord(
-            container.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        );
+        const record = await readOrderRecord(container, orderId);
         return new StepResponse<OrderAlert[]>([
             refundFailedAlert(record, refund, reasonOfFailure(refund)),
         ]);
@@ -231,10 +228,7 @@ async function tellNoAnswer(
     ) {
         return;
     }
-    const record = await readRecord(
-        scope.resolve<OrdersService>(ORDERS_MODULE),
-        refund.order_id,
-    );
+    const record = await readOrderRecord(scope, refund.order_id);
     await sendAlerts(scope, [
         refundFailedAlert(
             record,
@@ -469,7 +463,7 @@ async function payDifference(
         purpose: RefundPurpose.Difference,
     });
     const [record, money] = await Promise.all([
-        readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
+        readOrderRecord(scope, orderId),
         readOrderMoney(scope, orderId),
     ]);
     const amountCents = Math.min(

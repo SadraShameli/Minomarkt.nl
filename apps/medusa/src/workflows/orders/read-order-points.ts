@@ -8,14 +8,12 @@ import {
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import type { PointsCause } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 
+import { readOrderRecord } from '../place/change-state.ts';
 import { depositOf, readLineRows } from '../place/save-line-amounts.ts';
 import { readRows, standingRows } from '../place/write-amount-rows.ts';
 import type { OrderPointsInput } from './order-points.ts';
@@ -56,7 +54,7 @@ export async function readOrderPoints(
 ): Promise<OrderPointsInput> {
     const [record, customerId, lines, ledger, booked, settings] =
         await Promise.all([
-            readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
+            readOrderRecord(scope, orderId),
             readCustomerOf(scope, orderId),
             readLineRows(scope, orderId),
             readRows(scope, orderId),

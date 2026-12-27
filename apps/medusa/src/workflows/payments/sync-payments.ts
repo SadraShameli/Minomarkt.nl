@@ -16,7 +16,6 @@ import { subDays, subMinutes } from 'date-fns';
 
 import { readProblem } from '~/lib/problem';
 import { isMollieOff } from '~/modules/mollie/client';
-import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
@@ -25,6 +24,7 @@ import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 
 import { withMoneyFirst } from '../orders/whole-order.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 import {
     isOpenAttempt,
     lookUpAttempt,
@@ -64,10 +64,7 @@ const HOURLY_BEFORE_MINUTE = 5;
 const resumeAttempts = createStep(
     { name: 'resume-attempts', maxRetries: 0 },
     async ({ orderId }: { orderId: string }, { container }) => {
-        const record = await readRecord(
-            container.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        );
+        const record = await readOrderRecord(container, orderId);
         const attempts = await readAttempts(container, orderId);
         const creating = attempts.filter(
             (attempt) =>
@@ -161,10 +158,7 @@ async function askAgain(
     try {
         await askMollie(scope, orderId);
     } catch (error) {
-        const { state } = await readRecord(
-            scope.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        );
+        const { state } = await readOrderRecord(scope, orderId);
         if (
             state !== OrderState.WaitingForPayment ||
             readProblem(error)?.code !== ProblemCode.PaymentUnanswered

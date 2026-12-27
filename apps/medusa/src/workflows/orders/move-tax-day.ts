@@ -19,11 +19,9 @@ import {
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { z } from 'zod';
 
-import { readRecord } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 
 import { readTaxDayOfOrder, readVatOfOrder } from '../hooks/tax-day.ts';
+import { readOrderRecord } from '../place/change-state.ts';
 import { orderedLineOf, readLineRows } from '../place/save-line-amounts.ts';
 import {
     columnsOfRows,
@@ -93,10 +91,7 @@ const readTaxDay = createStep(
         const [day, rows, { state }] = await Promise.all([
             readTaxDayOfOrder(container, orderId),
             readRows(container, orderId),
-            readRecord(
-                container.resolve<OrdersService>(ORDERS_MODULE),
-                orderId,
-            ),
+            readOrderRecord(container, orderId),
         ]);
         const sale = lastSaleOf(rows);
         return new StepResponse({

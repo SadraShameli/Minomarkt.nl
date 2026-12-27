@@ -9,7 +9,6 @@ import {
 import { pointsSpent } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
-import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
     BookingState,
     CouponUseState,
@@ -32,8 +31,8 @@ import { POINTS_MODULE } from '~/modules/points/index';
 import { PointsCause, type PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { SubjectType } from '../messages/person-message.ts';
-import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
+import { raiseOrderAlerts } from '../orders/alerts.ts';
+import { alertsOfShortage } from '../orders/order-points.ts';
 import { readLines } from '../place/save-line-amounts.ts';
 import { holdChoiceStock } from '../stock/choice-stock.ts';
 import { holdDishStock } from '../stock/dish-stock.ts';
@@ -389,26 +388,6 @@ const takeHoldsAgain = createStep(
     },
 );
 
-function alertsOfShortage({
-    orderId,
-    orderNumber,
-    pointsShort,
-}: TakenAgain): OrderAlert[] {
-    return pointsShort === null
-        ? []
-        : [
-              {
-                  kind: AlertKind.PointsShort,
-                  subject: {
-                      type: SubjectType.Order,
-                      id: orderId,
-                      event: String(pointsShort.needed - pointsShort.available),
-                  },
-                  values: { orderId, number: orderNumber, ...pointsShort },
-              },
-          ];
-}
-
 export function takeAgain(
     input: TakeAgainInput | WorkflowData<TakeAgainInput>,
 ): WorkflowData<TakenAgain> {
@@ -421,7 +400,9 @@ export function takeAgain(
     holdDishStock(stock);
     holdChoiceStock(stock);
     raiseOrderAlerts(
-        transform({ taken }, (given) => alertsOfShortage(given.taken)),
+        transform({ taken }, (given) =>
+            alertsOfShortage(given.taken, given.taken.pointsShort),
+        ),
     ).config({ name: 'raise-points-short' });
     return taken;
 }

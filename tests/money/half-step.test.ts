@@ -287,7 +287,7 @@ describe('a new contact that is refused halfway', () => {
         ).toHaveLength(lines);
     }
 
-    it('leaves nothing to follow, with and without an earlier one', async () => {
+    it('leaves nothing to follow, also after an earlier one', async () => {
         const { id } = await shop.newDish({ priceCents: DISH_CENTS });
         const { orderId } = await shop.order(
             { dishes: [{ dishId: id }] },

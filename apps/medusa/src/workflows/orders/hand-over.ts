@@ -30,7 +30,7 @@ import { PointsCause } from '~/modules/points/service';
 
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
-import { refuseOrder } from '../place/change-state.ts';
+import { readOrderRecord, refuseOrder } from '../place/change-state.ts';
 import { rowsToSellAgain } from '../place/sell-again.ts';
 import {
     type NewAmountRows,
@@ -111,7 +111,7 @@ export async function requireReadyForToday(
     orderId: string,
 ): Promise<void> {
     const [{ state }, booking] = await Promise.all([
-        readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
+        readOrderRecord(scope, orderId),
         readActiveBooking(scope, orderId),
     ]);
     if (state !== OrderState.Ready || booking?.day !== dayOf(new Date())) {
