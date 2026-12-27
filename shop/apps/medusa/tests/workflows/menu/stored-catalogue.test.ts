@@ -1,0 +1,117 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { PACKAGE_TYPE } from '~/lib/hidden-products';
+import { CHOICES_MODULE } from '~/modules/choices/index';
+import { DISH_MODULE } from '~/modules/dish/index';
+import { PACKAGES_MODULE } from '~/modules/packages/index';
+import { REVIEWS_MODULE } from '~/modules/reviews/index';
+import { readStoredCatalogue } from '~/workflows/menu/stored-catalogue';
+
+vi.mock('~/workflows/catalogue/write-price-change', () => ({
+    readMedusaPrices: async (_scope: unknown, ids: readonly string[]) => {
+        priced.push(...ids);
+        return new Map();
+    },
+}));
+
+const NOW = new Date('2027-01-09T12:00:00.000Z');
+const priced: string[] = [];
+
+const product = (id: string, type: string | null = null) => ({
+    categories: [],
+    description: null,
+    dish_terms: [],
+    handle: id,
+    id,
+    images: [],
+    metadata: null,
+    subtitle: null,
+    tags: [],
+    title: id,
+    type: type === null ? null : { value: type },
+    updated_at: NOW,
+    variants: [{ id: `variant_${id}`, sku: null }],
+    weight: null,
+});
+
+const GROUPS = [
+    { group_id: 'sauce', product_id: 'soup' },
+    { group_id: 'secret', product_id: 'draft' },
+];
+
+function shopWith(products: readonly object[]) {
+    const wanted = (rows: readonly { readonly product_id: string }[]) =>
+        vi.fn(async ({ product_id }: { product_id?: string[] }) =>
+            rows.filter((row) => product_id?.includes(row.product_id) ?? true),
+        );
+    const listDishDetails = wanted([
+        { product_id: 'soup' },
+        { product_id: 'draft' },
+    ]);
+    const parts: Record<string, unknown> = {
+        [ContainerRegistrationKeys.QUERY]: {
+            graph: async ({ entity }: { entity: string }) => ({
+                data: entity === 'product' ? products : [],
+            }),
+        },
+        [CHOICES_MODULE]: {
+            listChoiceGroups: async () => [{ id: 'sauce' }, { id: 'secret' }],
+            listChoices: async () => [
+                { group_id: 'sauce', id: 'mild', variant_id: 'variant_mild' },
+                { group_id: 'secret', id: 'new', variant_id: 'variant_new' },
+            ],
+            listDishChoiceGroups: wanted(GROUPS),
+            listDishChoices: wanted([]),
+        },
+        [DISH_MODULE]: {
+            listCatalogueVersions: wanted([]),
+            listDishDetails,
+            listDishTerms: async () => [],
+            listPriceChanges: async () => [],
+        },
+        [Modules.TAX]: { listTaxRateRules: async () => [] },
+        [PACKAGES_MODULE]: {
+            listPackageDetails: wanted([
+                { product_id: 'box' },
+                { product_id: 'draft' },
+            ]),
+            listPackageItems: async () => [
+                { package_id: 'box' },
+                { package_id: 'draft' },
+            ],
+        },
+        [REVIEWS_MODULE]: { listReviews: async () => [] },
+    };
+    return {
+        listDishDetails,
+        scope: {
+            resolve: (name: string) => parts[name],
+        } as unknown as MedusaContainer,
+    };
+}
+
+beforeEach(() => {
+    priced.length = 0;
+});
+
+describe('what is stored of the menu', () => {
+    it('leaves out the rows of a dish that is not for sale', async () => {
+        const { scope } = shopWith([product('soup'), product('box', PACKAGE_TYPE)]);
+        const stored = await readStoredCatalogue(scope, null, NOW);
+        expect(stored.details).toEqual([{ product_id: 'soup' }]);
+        expect(stored.dishGroups).toEqual([GROUPS[0]]);
+        expect(stored.groups).toEqual([{ id: 'sauce' }]);
+        expect(stored.packageDetails).toEqual([{ product_id: 'box' }]);
+        expect(stored.packageItems).toEqual([{ package_id: 'box' }]);
+    });
+
+    it('reads and prices only the asked dishes with their choices', async () => {
+        const { listDishDetails, scope } = shopWith([product('soup')]);
+        const stored = await readStoredCatalogue(scope, null, NOW, ['soup']);
+        expect(listDishDetails).toHaveBeenCalledWith({ product_id: ['soup'] });
+        expect(stored.choices.map(({ id }) => id)).toEqual(['mild']);
+        expect(priced.toSorted()).toEqual(['variant_mild', 'variant_soup']);
+    });
+});
