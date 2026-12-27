@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { packages } from '@minomarkt/infra/start-data/data/packages';
 import type { Page } from '@playwright/test';
 
-import { expect, test } from 'content/content-test.ts';
+import { expect, test } from '../content/content-test.ts';
 import type { ContentAdmin } from '../pages/content.ts';
 import {
     dishOf,

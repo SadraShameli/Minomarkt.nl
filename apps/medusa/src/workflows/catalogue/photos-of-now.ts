@@ -1,6 +1,6 @@
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 
-import { readPhotoOfNow } from 'content/ask-photos.ts';
+import { readPhotoOfNow } from '../content/ask-photos.ts';
 import { GoneKind, type GonePart } from './gone-parts.ts';
 import type { DishVersion, PackageVersion } from './write-version.ts';
 

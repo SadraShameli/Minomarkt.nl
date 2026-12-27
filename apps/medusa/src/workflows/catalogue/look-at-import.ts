@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { mapInGroups } from '~/lib/do-each';
 import { readProblem, throwProblem } from '~/lib/problem';
 
-import { readPhotoOfNow } from 'content/ask-photos.ts';
+import { readPhotoOfNow } from '../content/ask-photos.ts';
 import {
     cleanCell,
     DISH_COLUMNS,

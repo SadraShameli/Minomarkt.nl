@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { type APIRequestContext, mergeTests } from '@playwright/test';
 import { z } from 'zod';
 
-import { ownName, test as contentTest } from 'content/content-test.ts';
+import { ownName, test as contentTest } from '../content/content-test.ts';
 import { expect } from '../fixtures/shop.ts';
 import { dishOf, shopIdOf } from '../menu/shop-data.ts';
 import { refusalOf } from '../pages/content.ts';

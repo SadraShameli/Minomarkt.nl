@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { mergeTests } from '@playwright/test';
 
-import { test as contentTest } from 'content/content-test.ts';
+import { test as contentTest } from '../content/content-test.ts';
 import {
     expect,
     foundCard,

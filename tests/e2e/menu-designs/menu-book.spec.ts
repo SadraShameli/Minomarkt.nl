@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { categories } from '@minomarkt/infra/start-data/data/dishes';
 import type { Page } from '@playwright/test';
 
-import { expect, test } from 'content/content-test.ts';
+import { expect, test } from '../content/content-test.ts';
 import { dishOf, ONE_PROJECT } from '../menu/shop-data.ts';
 
 const MENU = '/menu/';

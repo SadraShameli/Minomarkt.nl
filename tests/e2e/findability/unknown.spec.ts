@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { test } from 'content/content-test.ts';
+import { test } from '../content/content-test.ts';
 import { expect } from '../fixtures/shop.ts';
 import { LONGEST_FOLLOWING, ONE_PROJECT, onSite, openOnce } from './look.ts';
 

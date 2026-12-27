@@ -10,7 +10,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import type { Fields } from '~/modules/system/settings/change';
 
-import { readPhotoOfNow } from 'content/ask-photos.ts';
+import { readPhotoOfNow } from '../content/ask-photos.ts';
 import { readVersionContent } from './read/owner-settings.ts';
 import { saveSettings, type SettingsAct } from './save-settings.ts';
 

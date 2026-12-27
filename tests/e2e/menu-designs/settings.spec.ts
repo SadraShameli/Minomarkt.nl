@@ -1,4 +1,4 @@
-import { expect, test } from 'content/content-test.ts';
+import { expect, test } from '../content/content-test.ts';
 import { dishOf, ONE_PROJECT } from '../menu/shop-data.ts';
 import { BoardSteps, DESIGN } from './board-steps.ts';
 
