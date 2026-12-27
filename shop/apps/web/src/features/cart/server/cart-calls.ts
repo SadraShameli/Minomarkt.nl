@@ -13,7 +13,7 @@ import {
     type ShopAnswer,
 } from '~/server/shop';
 
-import type { CartAnswer } from '../cart-answer';
+import type { CartAnswer } from '~/features/cart/cart-answer';
 import { settleVisit } from './apply-visit';
 import {
     type CartOfVisitor,

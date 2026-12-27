@@ -16,8 +16,8 @@ import { Field, FieldLabel } from '~/components/ui/field';
 import { answerInTime } from '~/lib/answer-in-time';
 import { cn } from '~/lib/utils';
 
-import { NativeCheckbox } from '../frame/native-checkbox';
-import { returnAddress } from '../frame/sections';
+import { NativeCheckbox } from '~/features/account/frame/native-checkbox';
+import { returnAddress } from '~/features/account/frame/sections';
 import { submitPassword, submitSignInLink } from './actions';
 import { CardPart } from './auth-card';
 import { AUTH_FORM, AUTH_LINK } from './auth-look';

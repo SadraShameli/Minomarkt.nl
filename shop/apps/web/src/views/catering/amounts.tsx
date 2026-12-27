@@ -6,7 +6,7 @@ import { Panel, PanelTone } from '~/components/page/panels';
 import { Photo } from '~/components/photo/photo';
 import { unbroken } from '~/lib/unbroken';
 
-import { PanelTitle } from '../parts/panel-title';
+import { PanelTitle } from '~/views/parts/panel-title';
 import { UnderDome } from './dome';
 
 export function Amounts({ article, portions, title }: PortionsView) {

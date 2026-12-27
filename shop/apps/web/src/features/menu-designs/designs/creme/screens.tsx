@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
 import { extraPages } from '~/features/menu-designs/kit/overflow/index';
 
-import type { DesignScreen } from '../design';
+import type { DesignScreen } from '~/features/menu-designs/designs/design';
 import { ExtraScreen } from './extra-screen';
 import { GrillScreen } from './grill-screen';
 import { PizzaScreen } from './pizza-screen';

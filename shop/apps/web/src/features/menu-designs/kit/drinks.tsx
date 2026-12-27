@@ -3,7 +3,7 @@ import { Fragment } from 'react';
 
 import { cn } from '~/lib/utils';
 
-import type { MenuItem } from '../menu/menu-item';
+import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 import { Box } from './boxes';
 import { PriceText, SectionTitle } from './items';
 

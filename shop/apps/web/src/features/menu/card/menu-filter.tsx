@@ -25,7 +25,7 @@ import { Toggle } from '~/components/ui/toggle';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { LABELS } from '../dish-labels';
+import { LABELS } from '~/features/menu/dish-labels';
 import type { CardResult } from './menu-filter-state';
 import type { MenuFilterState } from './use-menu-filter';
 

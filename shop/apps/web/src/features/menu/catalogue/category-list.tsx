@@ -10,7 +10,7 @@ import { toggleVariants } from '~/components/ui/toggle';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { showInside } from '../show-inside';
+import { showInside } from '~/features/menu/show-inside';
 import { isStacked, showListStart, useCatalogueWish } from './catalogue-wish';
 import {
     addressesOf,

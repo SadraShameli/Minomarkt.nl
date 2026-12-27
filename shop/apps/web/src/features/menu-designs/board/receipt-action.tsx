@@ -7,7 +7,7 @@ import { Button } from '~/components/ui/button';
 import { Progress } from '~/components/ui/progress';
 import { cn } from '~/lib/utils';
 
-import { word } from '../words';
+import { word } from '~/features/menu-designs/words';
 import { useBoard } from './board-context';
 import { DownloadPhase, ScreenProgress } from './board-state';
 import { downloadTexts, faultText } from './board-words';

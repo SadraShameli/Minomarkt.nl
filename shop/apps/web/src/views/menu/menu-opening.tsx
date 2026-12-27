@@ -8,7 +8,7 @@ import type { TrailLink } from '~/components/page/trail';
 import { Photo } from '~/components/photo/photo';
 import type { PhotoView } from '~/server/photo';
 
-import type { OpeningWords } from '../parts/opening-of';
+import type { OpeningWords } from '~/views/parts/opening-of';
 
 const FIRST_SIZES =
     '(max-width: 50em) clamp(84px, 26vw, 150px), min(30vw - 38px, 393px)';

@@ -11,13 +11,13 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import { readPageLinks } from '~/server/content';
 
-import { Contents } from '../parts/contents';
-import { markSections } from '../parts/headings';
-import { NamedDrawing } from '../parts/named-drawing';
-import { ReadingLine } from '../parts/reading-line';
-import { READING_TEXT_MARK } from '../parts/reading-mark';
-import { CONTENTS_LAYOUT } from '../plain/plain-view';
-import type { ViewProps } from '../types';
+import { Contents } from '~/views/parts/contents';
+import { markSections } from '~/views/parts/headings';
+import { NamedDrawing } from '~/views/parts/named-drawing';
+import { ReadingLine } from '~/views/parts/reading-line';
+import { READING_TEXT_MARK } from '~/views/parts/reading-mark';
+import { CONTENTS_LAYOUT } from '~/views/plain/plain-view';
+import type { ViewProps } from '~/views/types';
 import {
     CONSENT_ANCHOR,
     consentPlace,

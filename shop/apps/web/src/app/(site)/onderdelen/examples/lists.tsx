@@ -8,7 +8,7 @@ import { ListEmpty } from '~/components/page/list-empty';
 import { ListStatus } from '~/components/page/list-status';
 import { Pager } from '~/components/page/pager';
 
-import type { Example } from '../example-list';
+import type { Example } from '~/app/(site)/onderdelen/example-list';
 
 const PAGE = '/onderdelen/';
 const PAGE_SIZE = 4;

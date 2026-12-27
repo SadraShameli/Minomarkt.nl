@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { cn } from '~/lib/utils';
 
-import { type MenuItem, sizeColumns } from '../menu/menu-item';
+import { type MenuItem, sizeColumns } from '~/features/menu-designs/menu/menu-item';
 import { ItemList, SizeHeader } from './items';
 
 const NOTE_LETTERS =

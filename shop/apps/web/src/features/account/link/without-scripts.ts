@@ -5,8 +5,8 @@ import type { LinkKind } from '@minomarkt/shared/values/people';
 
 import { goWithMessages } from '~/components/messages/pass-messages';
 
-import { doneMessage, refusalMessages } from '../frame/refusal-message';
-import { accountAddress, AccountSection } from '../frame/sections';
+import { doneMessage, refusalMessages } from '~/features/account/frame/refusal-message';
+import { accountAddress, AccountSection } from '~/features/account/frame/sections';
 import { submitLink } from './actions';
 import { DEAD_LINKS, linkPageOf, momentOfKind } from './link-address';
 

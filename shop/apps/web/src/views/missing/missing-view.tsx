@@ -9,7 +9,7 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import { readGlobal } from '~/server/content';
 
-import { Words } from '../parts/block-values';
+import { Words } from '~/views/parts/block-values';
 import { MissingCategories } from './missing-categories';
 import { SlicedDish } from './sliced-dish';
 

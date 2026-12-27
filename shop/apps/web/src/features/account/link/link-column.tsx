@@ -20,10 +20,10 @@ import { OrderAgainMessages } from '~/features/order-again/order-again-messages'
 import { answerInTime } from '~/lib/answer-in-time';
 import { unbroken } from '~/lib/unbroken';
 
-import { accountAddress, AccountSection } from '../frame/sections';
-import { AuthCard } from '../sign-in/auth-card';
-import { AUTH_INTRODUCTION, AUTH_LINK } from '../sign-in/auth-look';
-import { AuthTitle } from '../sign-in/auth-title';
+import { accountAddress, AccountSection } from '~/features/account/frame/sections';
+import { AuthCard } from '~/features/account/sign-in/auth-card';
+import { AUTH_INTRODUCTION, AUTH_LINK } from '~/features/account/sign-in/auth-look';
+import { AuthTitle } from '~/features/account/sign-in/auth-title';
 import { submitLink } from './actions';
 import { DEAD_LINKS, momentOfKind } from './link-address';
 import type { LinkTexts } from './link-texts';

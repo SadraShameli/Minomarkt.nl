@@ -3,8 +3,8 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { useEffect, useEffectEvent } from 'react';
 
-import { useCart } from '../cart-provider';
-import { type CartEvent, WishKind } from '../cart-wishes';
+import { useCart } from '~/features/cart/cart-provider';
+import { type CartEvent, WishKind } from '~/features/cart/cart-wishes';
 import { neighbourOf, restoredEntry } from './cart-entries';
 import { CART_TITLE_ID } from './cart-title';
 import { BIN_MARK } from './line-controls';

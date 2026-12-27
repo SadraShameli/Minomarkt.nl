@@ -8,8 +8,8 @@ import { ButtonLink } from '~/components/page/button-link';
 import { GlidingNumber, Waiting, WaitingPart } from '~/components/page/waiting';
 import { useVisitor } from '~/features/menu';
 
-import { useCart } from '../cart-provider';
-import { CHECKOUT_ADDRESS, WaitingLink } from '../waiting-link';
+import { useCart } from '~/features/cart/cart-provider';
+import { CHECKOUT_ADDRESS, WaitingLink } from '~/features/cart/waiting-link';
 
 export function CartBar({
     canCheckOut,

@@ -11,7 +11,7 @@ import { DishPhoto, SaveDish } from '~/features/menu';
 import { unitOf } from '~/features/order';
 import { unbroken } from '~/lib/unbroken';
 
-import { useCart } from '../cart-provider';
+import { useCart } from '~/features/cart/cart-provider';
 import { LineChoices } from './line-choices';
 import { LineControls } from './line-controls';
 

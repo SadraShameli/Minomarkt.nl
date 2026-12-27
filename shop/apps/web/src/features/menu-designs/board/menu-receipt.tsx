@@ -11,7 +11,7 @@ import {
 import { ToggleGroup, ToggleGroupItem } from '~/components/ui/toggle-group';
 import { cn } from '~/lib/utils';
 
-import { word } from '../words';
+import { word } from '~/features/menu-designs/words';
 import { useBoard } from './board-context';
 import { PRINT_KINDS } from './board-state';
 import { fileKindName, hintText } from './board-words';

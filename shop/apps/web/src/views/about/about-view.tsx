@@ -10,27 +10,27 @@ import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import type { ContentBlock } from '~/server/content';
 
-import { anchorsOf } from '../anchors';
-import { Words } from '../parts/block-values';
-import { DrawingList, PartValues } from '../parts/drawing-list';
-import { openingOf } from '../parts/opening-of';
-import { OpeningPhoto } from '../parts/opening-photo';
-import { firstBlock, otherBlocks } from '../parts/page-blocks';
-import { PanelText } from '../parts/panel-text';
-import { PanelTitle } from '../parts/panel-title';
-import { galleryOf, PhotoStrip } from '../parts/photo-strip';
-import { type PageQuestions, readPageQuestions } from '../parts/questions';
-import { quotesOf } from '../parts/quotes-of';
-import { readPageBreadcrumb, trailOf } from '../parts/read-trail';
-import { Rest } from '../parts/rest';
+import { anchorsOf } from '~/views/anchors';
+import { Words } from '~/views/parts/block-values';
+import { DrawingList, PartValues } from '~/views/parts/drawing-list';
+import { openingOf } from '~/views/parts/opening-of';
+import { OpeningPhoto } from '~/views/parts/opening-photo';
+import { firstBlock, otherBlocks } from '~/views/parts/page-blocks';
+import { PanelText } from '~/views/parts/panel-text';
+import { PanelTitle } from '~/views/parts/panel-title';
+import { galleryOf, PhotoStrip } from '~/views/parts/photo-strip';
+import { type PageQuestions, readPageQuestions } from '~/views/parts/questions';
+import { quotesOf } from '~/views/parts/quotes-of';
+import { readPageBreadcrumb, trailOf } from '~/views/parts/read-trail';
+import { Rest } from '~/views/parts/rest';
 import {
     readVisit,
     type Visit,
     VisitDetails,
     VisitHours,
     VisitWords,
-} from '../parts/visit';
-import { BlockPlace, type ViewProps } from '../types';
+} from '~/views/parts/visit';
+import { BlockPlace, type ViewProps } from '~/views/types';
 import { Collage, COLLAGE_PHOTOS } from './collage';
 
 const OfferValues = z.object({ parts: PartValues, title: Words });

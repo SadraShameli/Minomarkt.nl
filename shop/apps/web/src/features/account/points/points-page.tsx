@@ -20,17 +20,17 @@ import { Pager } from '~/components/page/pager';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
-import { AccountDrawing, DrawingShadow } from '../frame/account-drawing';
-import { AccountEmpty } from '../frame/account-empty';
+import { AccountDrawing, DrawingShadow } from '~/features/account/frame/account-drawing';
+import { AccountEmpty } from '~/features/account/frame/account-empty';
 import {
     ACCOUNT_HEADING,
     ACCOUNT_TEXT,
     AccountFrame,
-} from '../frame/account-frame';
-import { AccountListFault } from '../frame/list-fault';
-import { AccountSection } from '../frame/sections';
-import { SignOutOnPhone } from '../frame/sign-out';
-import { PointsPizza } from '../overview/points-pizza';
+} from '~/features/account/frame/account-frame';
+import { AccountListFault } from '~/features/account/frame/list-fault';
+import { AccountSection } from '~/features/account/frame/sections';
+import { SignOutOnPhone } from '~/features/account/frame/sign-out';
+import { PointsPizza } from '~/features/account/overview/points-pizza';
 import { pointsGoal, worthCents } from './goal';
 import {
     lastPage,

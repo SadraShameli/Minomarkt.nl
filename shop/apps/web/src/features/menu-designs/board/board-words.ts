@@ -1,6 +1,6 @@
-import { DesignPurpose } from '../designs/design';
-import { FileType } from '../format/file-type';
-import { countWord, type Word, word } from '../words';
+import { DesignPurpose } from '~/features/menu-designs/designs/design';
+import { FileType } from '~/features/menu-designs/format/file-type';
+import { countWord, type Word, word } from '~/features/menu-designs/words';
 import { type DownloadFault, FaultReason } from './board-state';
 import {
     type Board,

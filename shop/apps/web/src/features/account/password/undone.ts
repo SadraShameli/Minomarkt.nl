@@ -1,6 +1,6 @@
 import { EmailUndoResult } from '@minomarkt/shared/shapes/sign-in';
 
-import { PASSWORD_ADDRESS } from '../frame/sections';
+import { PASSWORD_ADDRESS } from '~/features/account/frame/sections';
 
 export const UNDO_PARAMETER = 'hersteld';
 

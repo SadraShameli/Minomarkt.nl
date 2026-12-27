@@ -14,8 +14,8 @@ import { Button } from '~/components/ui/button';
 import { answerInTime } from '~/lib/answer-in-time';
 import { cn } from '~/lib/utils';
 
-import { AccountPart, PartTitle } from '../account-part';
-import { submitGoogleStart } from '../google/actions';
+import { AccountPart, PartTitle } from '~/features/account/account-part';
+import { submitGoogleStart } from '~/features/account/google/actions';
 import { submitGoogleEnd } from './actions';
 import { followRefusal, showFault } from './follow-refusal';
 import { GOOGLE_DISCONNECTED } from './saved-text';

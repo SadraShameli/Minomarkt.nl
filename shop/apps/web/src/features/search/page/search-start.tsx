@@ -12,7 +12,7 @@ import { DishRow, RowTitle } from '~/features/menu';
 import { unbroken } from '~/lib/unbroken';
 import { NamedDrawing } from '~/views/parts/named-drawing';
 
-import type { SearchCategory } from '../search-data';
+import type { SearchCategory } from '~/features/search/search-data';
 
 const CATEGORY_PHOTO_SIZES = '(max-width: 599px) 44px, 76px';
 const CATEGORIES_TITLE = 'search-categories';

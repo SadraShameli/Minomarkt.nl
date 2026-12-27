@@ -20,13 +20,13 @@ import {
     accountAddress,
     AccountSection,
     PASSWORD_ADDRESS,
-} from '../frame/sections';
-import { readOwnAccount } from '../server/own-account';
-import { AuthCard } from '../sign-in/auth-card';
-import { AuthFrame } from '../sign-in/auth-frame';
-import { AUTH_INTRODUCTION, AUTH_LINK } from '../sign-in/auth-look';
-import { AuthTitle } from '../sign-in/auth-title';
-import { SignInPage } from '../sign-in/sign-in-page';
+} from '~/features/account/frame/sections';
+import { readOwnAccount } from '~/features/account/server/own-account';
+import { AuthCard } from '~/features/account/sign-in/auth-card';
+import { AuthFrame } from '~/features/account/sign-in/auth-frame';
+import { AUTH_INTRODUCTION, AUTH_LINK } from '~/features/account/sign-in/auth-look';
+import { AuthTitle } from '~/features/account/sign-in/auth-title';
+import { SignInPage } from '~/features/account/sign-in/sign-in-page';
 import type { LinkMoment } from './link-address';
 import { LinkColumn } from './link-column';
 import { readLinkCode } from './link-cookie';

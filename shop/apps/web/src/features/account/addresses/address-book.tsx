@@ -8,15 +8,15 @@ import { ButtonLink } from '~/components/page/button-link';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
-import { PART_TEXT, PART_TITLE } from '../account-part';
-import { AccountDrawing, DrawingShadow } from '../frame/account-drawing';
+import { PART_TEXT, PART_TITLE } from '~/features/account/account-part';
+import { AccountDrawing, DrawingShadow } from '~/features/account/frame/account-drawing';
 import {
     ACCOUNT_HEADING,
     ACCOUNT_TEXT,
     AccountFrame,
-} from '../frame/account-frame';
-import { accountAddress, AccountSection } from '../frame/sections';
-import { SignOutOnPhone } from '../frame/sign-out';
+} from '~/features/account/frame/account-frame';
+import { accountAddress, AccountSection } from '~/features/account/frame/sections';
+import { SignOutOnPhone } from '~/features/account/frame/sign-out';
 import { AddressCard } from './address-card';
 import { AddressForm } from './address-form';
 import { FocusOpenedTitle, OpeningLink } from './opened-title';

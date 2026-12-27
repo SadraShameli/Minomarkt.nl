@@ -11,10 +11,10 @@ import { Alert } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { accountAddress, AccountSection } from '../frame/sections';
-import { CardPart } from '../sign-in/auth-card';
-import { AUTH_FORM, AUTH_INTRODUCTION, AUTH_LINK } from '../sign-in/auth-look';
-import { EmailInput } from '../sign-in/email-field';
+import { accountAddress, AccountSection } from '~/features/account/frame/sections';
+import { CardPart } from '~/features/account/sign-in/auth-card';
+import { AUTH_FORM, AUTH_INTRODUCTION, AUTH_LINK } from '~/features/account/sign-in/auth-look';
+import { EmailInput } from '~/features/account/sign-in/email-field';
 import { submitPasswordLink } from './actions';
 import { askFault, AskPasswordEntry } from './schema';
 import type { AskState } from './without-scripts';

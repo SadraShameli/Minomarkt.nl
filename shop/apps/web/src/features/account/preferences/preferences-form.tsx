@@ -15,11 +15,11 @@ import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { PARTS, SaveRow } from '../account-part';
-import { AddressResult, OTHER_CUSTOMER } from '../addresses/answers';
-import { showFault } from '../details/follow-refusal';
-import { keepDraft, takeDraft } from '../form-draft';
-import { accountAddress, AccountSection } from '../frame/sections';
+import { PARTS, SaveRow } from '~/features/account/account-part';
+import { AddressResult, OTHER_CUSTOMER } from '~/features/account/addresses/answers';
+import { showFault } from '~/features/account/details/follow-refusal';
+import { keepDraft, takeDraft } from '~/features/account/form-draft';
+import { accountAddress, AccountSection } from '~/features/account/frame/sections';
 import { submitPreferences } from './actions';
 import { Messages } from './messages';
 import { PickupTime } from './pickup-time';

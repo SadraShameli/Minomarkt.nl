@@ -3,13 +3,13 @@ import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { Panel } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
-import { Contents } from '../parts/contents';
-import { markSections } from '../parts/headings';
-import { isFilled } from '../parts/is-filled';
-import { READING_TEXT_MARK } from '../parts/reading-mark';
-import { CONTENTS_LAYOUT } from '../plain/plain-view';
-import { PageText } from '../render-blocks';
-import type { PageContent, SearchParams } from '../types';
+import { Contents } from '~/views/parts/contents';
+import { markSections } from '~/views/parts/headings';
+import { isFilled } from '~/views/parts/is-filled';
+import { READING_TEXT_MARK } from '~/views/parts/reading-mark';
+import { CONTENTS_LAYOUT } from '~/views/plain/plain-view';
+import { PageText } from '~/views/render-blocks';
+import type { PageContent, SearchParams } from '~/views/types';
 import { linkDishNames } from './dish-links';
 
 const TEXT = 'min-w-0 text-pretty';

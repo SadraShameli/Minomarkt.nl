@@ -9,7 +9,7 @@ import * as z from 'zod';
 
 import type { ListChoice } from '~/components/page/list-bar';
 
-import { accountAddress, AccountSection } from '../frame/sections';
+import { accountAddress, AccountSection } from '~/features/account/frame/sections';
 
 export const SavedParameter = {
     Kind: 'soort',

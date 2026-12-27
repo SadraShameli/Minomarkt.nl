@@ -8,7 +8,7 @@ import { CartSubject } from '@minomarkt/shared/values/order';
 import { removedCouponText } from '~/components/problem-text/cart';
 import { joinCarts, makeCart } from '~/server/shop';
 
-import { refusalText } from '../refusal-text';
+import { refusalText } from '~/features/cart/refusal-text';
 import {
     forgetCart,
     keepCart,

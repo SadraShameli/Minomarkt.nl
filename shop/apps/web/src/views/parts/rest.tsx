@@ -1,8 +1,8 @@
 import { Panel, type PanelTone } from '~/components/page/panels';
 import type { ContentBlock } from '~/server/content';
 
-import { Blocks } from '../render-blocks';
-import type { BlockProps } from '../types';
+import { Blocks } from '~/views/render-blocks';
+import type { BlockProps } from '~/views/types';
 
 export function Rest({
     blocks,

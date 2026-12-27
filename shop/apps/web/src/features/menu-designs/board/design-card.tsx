@@ -17,7 +17,7 @@ import {
 } from '~/components/ui/carousel';
 import { cn } from '~/lib/utils';
 
-import { word } from '../words';
+import { word } from '~/features/menu-designs/words';
 import { useBoard } from './board-context';
 import { addAllText, kindsText, oneText, sizeParts } from './board-words';
 import { CURRENT_SCREEN, flyToReceipt } from './fly-to-receipt';

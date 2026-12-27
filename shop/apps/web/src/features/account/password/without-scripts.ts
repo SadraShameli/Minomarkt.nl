@@ -8,18 +8,18 @@ import type { PassedMessage } from '~/components/messages/passed-message';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import { AccountMoment } from '~/components/problem-text/account';
 
-import { readText } from '../form-text';
+import { readText } from '~/features/account/form-text';
 import {
     doneMessage,
     faultMessage,
     refusalMessages,
-} from '../frame/refusal-message';
+} from '~/features/account/frame/refusal-message';
 import {
     accountAddress,
     AccountSection,
     PASSWORD_ADDRESS,
-} from '../frame/sections';
-import { DEAD_LINKS } from '../link/link-address';
+} from '~/features/account/frame/sections';
+import { DEAD_LINKS } from '~/features/account/link/link-address';
 import { submitNewPassword, submitPasswordLink } from './actions';
 import { LINK_SENT, LINK_SENT_BEFORE, PASSWORD_CHANGED } from './link-texts';
 import { askFault, AskPasswordEntry, NewPasswordEntry } from './schema';

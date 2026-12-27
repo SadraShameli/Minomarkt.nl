@@ -12,16 +12,16 @@ import { Photo } from '~/components/photo/photo';
 import { differenceText, type OrderAround } from '~/features/order';
 import { cn } from '~/lib/utils';
 
-import { shortDateText } from '../dates';
-import { ACCOUNT_HEADING } from '../frame/account-frame';
-import { OrderTitle, titleOfOrder } from '../frame/order-title';
+import { shortDateText } from '~/features/account/dates';
+import { ACCOUNT_HEADING } from '~/features/account/frame/account-frame';
+import { OrderTitle, titleOfOrder } from '~/features/account/frame/order-title';
 import {
     accountAddress,
     AccountSection,
     orderAddress,
-} from '../frame/sections';
-import { OrderAction } from '../orders/order-action';
-import { photosOf, stateLabel } from '../orders/order-summary';
+} from '~/features/account/frame/sections';
+import { OrderAction } from '~/features/account/orders/order-action';
+import { photosOf, stateLabel } from '~/features/account/orders/order-summary';
 
 const MOST_PHOTOS = 2;
 const PHOTO_SIZES = '(max-width: 50em) 66px, (max-width: 73.75em) 130px, 210px';

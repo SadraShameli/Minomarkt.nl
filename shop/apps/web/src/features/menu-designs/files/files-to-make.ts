@@ -1,7 +1,7 @@
-import type { DownloadRequest } from '../board/board-state';
-import { type BoardScreen, isForTv } from '../board/screens';
-import { FileType } from '../format/file-type';
-import type { ScreenTheme } from '../format/screen-format';
+import type { DownloadRequest } from '~/features/menu-designs/board/board-state';
+import { type BoardScreen, isForTv } from '~/features/menu-designs/board/screens';
+import { FileType } from '~/features/menu-designs/format/file-type';
+import type { ScreenTheme } from '~/features/menu-designs/format/screen-format';
 import { menuFileName } from './file-names';
 
 export interface FileToMake {

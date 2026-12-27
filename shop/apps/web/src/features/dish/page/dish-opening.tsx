@@ -8,8 +8,8 @@ import type { TrailLink } from '~/components/page/trail';
 import { DishAllergens, DishLabels, DishNotices } from '~/features/menu';
 import { countText, RatingStars, scoreText } from '~/features/reviews';
 
-import { ingredientsOf } from '../ingredients';
-import { StockAlert } from '../stock-alert';
+import { ingredientsOf } from '~/features/dish/ingredients';
+import { StockAlert } from '~/features/dish/stock-alert';
 import { DishOrder, DishPieces, PagePrice } from './direct-order';
 import { DishBar } from './dish-bar';
 import { DishPhotos } from './dish-photos';

@@ -13,9 +13,9 @@ import { wholeEmailWord } from '~/components/page/title-measure';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { AccountDrawing, DrawingShadow } from '../frame/account-drawing';
-import { accountAddress, AccountSection } from '../frame/sections';
-import { pointsGoal, worthCents } from '../points/goal';
+import { AccountDrawing, DrawingShadow } from '~/features/account/frame/account-drawing';
+import { accountAddress, AccountSection } from '~/features/account/frame/sections';
+import { pointsGoal, worthCents } from '~/features/account/points/goal';
 import { PointsPizza } from './points-pizza';
 
 const TILE =

@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import { ScreenTheme } from '../format/screen-format';
+import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
 
 const PAGES = '/internal/menu-designs';
 const BETWEEN_SCREENS = ',';

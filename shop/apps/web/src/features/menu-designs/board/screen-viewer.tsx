@@ -13,8 +13,8 @@ import {
 } from '~/components/ui/dialog';
 import { Field, FieldLabel } from '~/components/ui/field';
 
-import { FileType } from '../format/file-type';
-import { word } from '../words';
+import { FileType } from '~/features/menu-designs/format/file-type';
+import { word } from '~/features/menu-designs/words';
 import { useBoard, type ViewedScreens } from './board-context';
 import { DownloadPhase, PRINT_KINDS } from './board-state';
 import { fileKindName } from './board-words';

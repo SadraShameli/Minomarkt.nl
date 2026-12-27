@@ -33,11 +33,11 @@ import { OrderAgainMessages } from '~/features/order-again';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import type { CartAnswer } from '../cart-answer';
-import { type Cart, useCart } from '../cart-provider';
-import type { CartEvent } from '../cart-wishes';
-import { measureCartPage } from '../measure-cart';
-import { closedText } from '../refusal-text';
+import type { CartAnswer } from '~/features/cart/cart-answer';
+import { type Cart, useCart } from '~/features/cart/cart-provider';
+import type { CartEvent } from '~/features/cart/cart-wishes';
+import { measureCartPage } from '~/features/cart/measure-cart';
+import { closedText } from '~/features/cart/refusal-text';
 import { CartBar } from './cart-bar';
 import { CartExtras, CartFavourites } from './cart-extras';
 import { CartNotices } from './cart-notices';

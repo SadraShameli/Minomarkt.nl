@@ -19,7 +19,7 @@ import {
 import { dateText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
-import { orderAddress } from '../frame/sections';
+import { orderAddress } from '~/features/account/frame/sections';
 
 type Entry = OwnPoints['entries'][number];
 

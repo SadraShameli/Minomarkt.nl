@@ -6,7 +6,7 @@ import { cache } from 'react';
 
 import { readCart } from '~/server/shop';
 
-import type { CartAnswer } from '../cart-answer';
+import type { CartAnswer } from '~/features/cart/cart-answer';
 import { readCartAfterVisit } from './apply-visit';
 import { readCartOfVisitor } from './cart-cookie';
 

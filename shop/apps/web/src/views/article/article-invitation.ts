@@ -4,8 +4,8 @@ import * as z from 'zod';
 
 import type { OpenPage } from '~/server/content';
 
-import { anchorsOf } from '../anchors';
-import { RecordValue } from '../parts/block-values';
+import { anchorsOf } from '~/views/anchors';
+import { RecordValue } from '~/views/parts/block-values';
 
 const FORM = 'form';
 

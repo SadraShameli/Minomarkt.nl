@@ -27,8 +27,8 @@ import {
     saveDetails,
 } from '~/server/shop';
 
-import { AddressResult } from '../addresses/answers';
-import { keepSession } from '../server/start-session';
+import { AddressResult } from '~/features/account/addresses/answers';
+import { keepSession } from '~/features/account/server/start-session';
 import {
     checkedDetails,
     DetailsEntry,

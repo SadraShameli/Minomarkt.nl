@@ -7,8 +7,8 @@ import { hasReducedMotion } from '~/components/motion/reduced';
 import { SplitTitle } from '~/components/motion/split-title';
 import { Button } from '~/components/ui/button';
 
-import type { DesignPurpose } from '../designs/design';
-import { word } from '../words';
+import type { DesignPurpose } from '~/features/menu-designs/designs/design';
+import { word } from '~/features/menu-designs/words';
 import { useBoard } from './board-context';
 import { groupName } from './board-words';
 import { DesignCard } from './design-card';

@@ -17,7 +17,7 @@ import {
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import type { HomeDish } from '../dish-groups';
+import type { HomeDish } from '~/views/home/dish-groups';
 import { nameInLines } from './dish-steps';
 import { SlideState, useSlideMoves } from './use-slide-moves';
 

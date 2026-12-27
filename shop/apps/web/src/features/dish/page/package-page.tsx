@@ -34,7 +34,7 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import { NamedDrawing } from '~/views/parts/named-drawing';
 
-import { type PackageToOrder, packageToOrder } from '../package-choices';
+import { type PackageToOrder, packageToOrder } from '~/features/dish/package-choices';
 import {
     type DrawnDishes,
     drawnDishes,

@@ -11,7 +11,7 @@ import { SignInPage } from '~/features/account/sign-in/sign-in-page';
 import { readSession } from '~/server/session';
 import { readSettings } from '~/server/shop';
 
-import { readOwnAccount } from '../server/own-account';
+import { readOwnAccount } from '~/features/account/server/own-account';
 import { AccountOutOfReach } from './out-of-reach';
 
 const SESSION_ENDED =

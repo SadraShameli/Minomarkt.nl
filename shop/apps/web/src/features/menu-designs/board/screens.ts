@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react';
 
-import type { DesignSettings } from '../design-fields';
+import type { DesignSettings } from '~/features/menu-designs/design-fields';
 import {
     type Design,
     DesignPurpose,
     type DesignScreen,
     type DesignSource,
-} from '../designs/design';
-import type { ScreenFormat } from '../format/screen-format';
-import type { LoadedDesign } from '../menu/load-designs';
-import type { Word } from '../words';
+} from '~/features/menu-designs/designs/design';
+import type { ScreenFormat } from '~/features/menu-designs/format/screen-format';
+import type { LoadedDesign } from '~/features/menu-designs/menu/load-designs';
+import type { Word } from '~/features/menu-designs/words';
 
 export interface DesignFacts {
     readonly address: string;

@@ -4,8 +4,8 @@ import { cleanName } from '~/content/fields/address';
 import { ANCHOR } from '~/content/page-field-rules';
 import type { ContentBlock, TextNode } from '~/server/content';
 
-import { anchorsOf } from '../anchors';
-import type { PageContent } from '../types';
+import { anchorsOf } from '~/views/anchors';
+import type { PageContent } from '~/views/types';
 import { Words } from './block-values';
 
 export const HEADING_ID = 'id';

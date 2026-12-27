@@ -15,8 +15,8 @@ import { unbroken } from '~/lib/unbroken';
 import { CopyState, useCopy } from '~/lib/use-copy';
 import { cn } from '~/lib/utils';
 
-import { useCart } from '../cart-provider';
-import { CART_ADDRESS } from '../waiting-link';
+import { useCart } from '~/features/cart/cart-provider';
+import { CART_ADDRESS } from '~/features/cart/waiting-link';
 import { hasOrderedBefore } from './ordered-before';
 import {
     conditionsOf,

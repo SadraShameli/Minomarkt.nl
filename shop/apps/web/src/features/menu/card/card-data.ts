@@ -11,8 +11,8 @@ import {
 
 import { PanelTone } from '~/components/page/panels';
 
-import { canBeOrdered } from '../availability-badge';
-import { priceNow } from '../dish-price';
+import { canBeOrdered } from '~/features/menu/availability-badge';
+import { priceNow } from '~/features/menu/dish-price';
 
 export interface ChosenCategory {
     readonly categoryId: Id;

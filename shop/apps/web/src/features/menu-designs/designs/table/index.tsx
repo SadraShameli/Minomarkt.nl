@@ -10,7 +10,7 @@ import {
     DesignKey,
     DesignPurpose,
     type DesignSource,
-} from '../design';
+} from '~/features/menu-designs/designs/design';
 import { GrillCard } from './grill-card';
 import { KapsalonCard } from './kapsalon-card';
 

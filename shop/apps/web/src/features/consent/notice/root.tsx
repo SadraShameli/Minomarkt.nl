@@ -19,8 +19,8 @@ import {
     TagManager,
 } from '~/features/measuring';
 
-import type { Choice, Consent } from '../choice';
-import { saveChoice, startConsent, useConsent } from '../consent';
+import type { Choice, Consent } from '~/features/consent/choice';
+import { saveChoice, startConsent, useConsent } from '~/features/consent/consent';
 import { ConsentNotice } from './cards';
 import { CONSENT_OPENER_MARK } from './opener-mark';
 import { savedText } from './texts';

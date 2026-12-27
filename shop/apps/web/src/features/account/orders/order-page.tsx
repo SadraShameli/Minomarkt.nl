@@ -27,11 +27,11 @@ import { OrderButtons } from '~/features/order/order-buttons';
 import { ReceiptLinks } from '~/features/receipt';
 import { dateText } from '~/lib/dutch';
 
-import { pickupDayText, pickupTimeText } from '../dates';
-import { AccountDrawing, DrawingShadow } from '../frame/account-drawing';
-import { AccountFrame } from '../frame/account-frame';
-import { accountAddress, AccountSection } from '../frame/sections';
-import { SignOutOnPhone } from '../frame/sign-out';
+import { pickupDayText, pickupTimeText } from '~/features/account/dates';
+import { AccountDrawing, DrawingShadow } from '~/features/account/frame/account-drawing';
+import { AccountFrame } from '~/features/account/frame/account-frame';
+import { accountAddress, AccountSection } from '~/features/account/frame/sections';
+import { SignOutOnPhone } from '~/features/account/frame/sign-out';
 
 const [BACK_BEAT, TITLE_BEAT, DATE_BEAT, TEXT_BEAT, MOMENT_BEAT, STEPS_BEAT] =
     beatsOf([

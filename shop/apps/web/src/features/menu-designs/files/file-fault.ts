@@ -1,4 +1,4 @@
-import { word } from '../words';
+import { word } from '~/features/menu-designs/words';
 
 export interface FileFault {
     readonly photo?: string;

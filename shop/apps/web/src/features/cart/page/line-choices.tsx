@@ -10,7 +10,7 @@ import { preorderDayText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { refusalText } from '../refusal-text';
+import { refusalText } from '~/features/cart/refusal-text';
 
 const LOST_CHOICE: readonly ProblemCode[] = [
     ProblemCode.ChoiceOff,

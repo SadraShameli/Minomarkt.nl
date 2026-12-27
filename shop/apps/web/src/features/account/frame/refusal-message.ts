@@ -8,7 +8,7 @@ import {
 } from '~/components/problem-text/account';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 
-import { OTHER_CUSTOMER } from '../addresses/answers';
+import { OTHER_CUSTOMER } from '~/features/account/addresses/answers';
 
 export function faultMessage(text: string = GENERAL_FAULT): PassedMessage {
     return { kind: 'error', text };

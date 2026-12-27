@@ -13,7 +13,7 @@ import {
 
 import { askSignInLink, signInWithPassword } from '~/server/shop';
 
-import { startSession } from '../server/start-session';
+import { startSession } from '~/features/account/server/start-session';
 
 export async function submitSignInLink(
     entry: SignInLinkInput,

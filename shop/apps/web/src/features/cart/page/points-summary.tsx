@@ -16,8 +16,8 @@ import {
 import { holdPress } from '~/lib/press-guard';
 import { unbroken } from '~/lib/unbroken';
 
-import { useCart } from '../cart-provider';
-import { WishKind } from '../cart-wishes';
+import { useCart } from '~/features/cart/cart-provider';
+import { WishKind } from '~/features/cart/cart-wishes';
 
 type Points = NonNullable<CartView['points']>;
 

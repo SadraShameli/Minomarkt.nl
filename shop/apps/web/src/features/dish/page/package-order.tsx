@@ -3,7 +3,7 @@
 import { OrderPageLink } from '~/components/page/order-page-link';
 import { OrderButton, useVisitor } from '~/features/menu';
 
-import type { PackageToOrder } from '../package-choices';
+import type { PackageToOrder } from '~/features/dish/package-choices';
 
 interface PackageOrderProps {
     readonly className?: string;

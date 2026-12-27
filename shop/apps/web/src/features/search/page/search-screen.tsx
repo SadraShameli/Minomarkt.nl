@@ -26,8 +26,8 @@ import {
     readFavourites,
     readSearchCategories,
     readSearchData,
-} from '../search-data';
-import { countSearchWord, searchSite } from '../server';
+} from '~/features/search/search-data';
+import { countSearchWord, searchSite } from '~/features/search/server';
 import { drawingOfDish, mostDrawn } from './dish-drawing';
 import {
     type AskedSearch,

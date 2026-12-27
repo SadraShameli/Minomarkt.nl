@@ -10,11 +10,11 @@ import type { MotionStyle } from '~/components/motion/timing';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { Trail } from '~/components/page/trail';
 
-import { FieldLook } from '../field-look';
-import type { SearchData } from '../search-data';
-import { SearchField } from '../search-field';
-import type { SuggestedAnswer } from '../search-suggestions';
-import { EMPTY_TEXT } from '../site-search-form';
+import { FieldLook } from '~/features/search/field-look';
+import type { SearchData } from '~/features/search/search-data';
+import { SearchField } from '~/features/search/search-field';
+import type { SuggestedAnswer } from '~/features/search/search-suggestions';
+import { EMPTY_TEXT } from '~/features/search/site-search-form';
 import { mostDrawn } from './dish-drawing';
 import { Magnifier } from './magnifier';
 import { searchAddress } from './search-address';

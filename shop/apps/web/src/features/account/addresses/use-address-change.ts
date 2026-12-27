@@ -8,7 +8,7 @@ import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { answerInTime } from '~/lib/answer-in-time';
 import { holdPress } from '~/lib/press-guard';
 
-import { accountAddress, AccountSection } from '../frame/sections';
+import { accountAddress, AccountSection } from '~/features/account/frame/sections';
 import { type AddressAnswer, AddressResult, OTHER_CUSTOMER } from './answers';
 
 interface AddressChange {

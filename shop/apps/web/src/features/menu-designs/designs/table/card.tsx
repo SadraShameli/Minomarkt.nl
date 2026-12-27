@@ -8,7 +8,7 @@ import { Sheet } from '~/features/menu-designs/kit/sheet';
 import type { Business } from '~/features/menu-designs/menu/business';
 import { word } from '~/features/menu-designs/words';
 
-import type { DesignSource } from '../design';
+import type { DesignSource } from '~/features/menu-designs/designs/design';
 
 export interface CardProps {
     readonly boxed: ReadonlySet<Id>;

@@ -2,9 +2,9 @@ import * as z from 'zod';
 
 import type { TextNode, TextView } from '~/server/content';
 
-import { anchorsOf } from '../anchors';
-import { HEADING_ID } from '../parts/headings';
-import type { PageContent } from '../types';
+import { anchorsOf } from '~/views/anchors';
+import { HEADING_ID } from '~/views/parts/headings';
+import type { PageContent } from '~/views/types';
 
 const CONSENT_BLOCK = 'consent-switches';
 export const CONSENT_ANCHOR = 'toestemming';

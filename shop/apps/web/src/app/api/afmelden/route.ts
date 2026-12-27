@@ -5,7 +5,7 @@ import { StopLink } from '~/app/(site)/afmelden/stop-link';
 import { isWrongLink } from '~/features/link-notice/link-answer';
 import { sendRefusal } from '~/server/shop';
 
-import { NEVER_KEPT, refuse } from '../requests/refuse';
+import { NEVER_KEPT, refuse } from '~/app/api/requests/refuse';
 
 const SEE_OTHER = 303;
 const NOT_FOUND = 404;

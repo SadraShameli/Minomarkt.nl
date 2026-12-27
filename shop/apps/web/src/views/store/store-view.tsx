@@ -11,19 +11,19 @@ import { Photo } from '~/components/photo/photo';
 import { cn } from '~/lib/utils';
 import type { ContentBlock, LogoView } from '~/server/content';
 
-import { anchorsOf } from '../anchors';
-import { actionOf } from '../parts/actions';
-import { Words } from '../parts/block-values';
-import { type DrawnPart, PartValues } from '../parts/drawing-list';
-import { NamedDrawing } from '../parts/named-drawing';
-import { openingOf } from '../parts/opening-of';
-import { OpeningPhoto } from '../parts/opening-photo';
-import { firstBlock, otherBlocks } from '../parts/page-blocks';
-import { PanelTitle } from '../parts/panel-title';
-import { galleryOf, PhotoStrip, StripKind } from '../parts/photo-strip';
-import { readPageBreadcrumb, trailOf } from '../parts/read-trail';
-import { Rest } from '../parts/rest';
-import { SiteText } from '../parts/site-text';
+import { anchorsOf } from '~/views/anchors';
+import { actionOf } from '~/views/parts/actions';
+import { Words } from '~/views/parts/block-values';
+import { type DrawnPart, PartValues } from '~/views/parts/drawing-list';
+import { NamedDrawing } from '~/views/parts/named-drawing';
+import { openingOf } from '~/views/parts/opening-of';
+import { OpeningPhoto } from '~/views/parts/opening-photo';
+import { firstBlock, otherBlocks } from '~/views/parts/page-blocks';
+import { PanelTitle } from '~/views/parts/panel-title';
+import { galleryOf, PhotoStrip, StripKind } from '~/views/parts/photo-strip';
+import { readPageBreadcrumb, trailOf } from '~/views/parts/read-trail';
+import { Rest } from '~/views/parts/rest';
+import { SiteText } from '~/views/parts/site-text';
 import {
     readVisit,
     StoreStatus,
@@ -31,8 +31,8 @@ import {
     VisitDetails,
     VisitHours,
     VisitWords,
-} from '../parts/visit';
-import type { ViewProps } from '../types';
+} from '~/views/parts/visit';
+import type { ViewProps } from '~/views/types';
 import { type Department, Departments } from './departments';
 
 const DepartmentValues = z.object({ parts: PartValues, title: Words });

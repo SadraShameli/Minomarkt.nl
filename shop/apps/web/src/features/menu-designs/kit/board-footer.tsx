@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 
 import { cn } from '~/lib/utils';
 
-import type { Business } from '../menu/business';
-import { word } from '../words';
+import type { Business } from '~/features/menu-designs/menu/business';
+import { word } from '~/features/menu-designs/words';
 import { KitIcon, KitIconName } from './icons';
 
 interface BoardFooterProps {

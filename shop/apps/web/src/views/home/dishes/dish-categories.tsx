@@ -5,7 +5,7 @@ import { hasReducedMotion } from '~/components/motion/reduced';
 import type { MotionStyle } from '~/components/motion/timing';
 import { cn } from '~/lib/utils';
 
-import type { DishGroup } from '../dish-groups';
+import type { DishGroup } from '~/views/home/dish-groups';
 
 export interface CategoryChoice {
     readonly direction: number;

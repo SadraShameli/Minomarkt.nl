@@ -9,8 +9,8 @@ import {
 } from '~/components/ui/field';
 import { Switch } from '~/components/ui/switch';
 
-import { AccountPart, PartTitle } from '../account-part';
-import { NativeCheckbox } from '../frame/native-checkbox';
+import { AccountPart, PartTitle } from '~/features/account/account-part';
+import { NativeCheckbox } from '~/features/account/frame/native-checkbox';
 
 const SWITCHES = [
     {

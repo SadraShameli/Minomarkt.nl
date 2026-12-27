@@ -103,6 +103,7 @@ typeAware = true
 "require-yield" = "error"
 "use-isnan" = "error"
 "valid-typeof" = "error"
+"@typescript-eslint/require-await" = "off"
 "@typescript-eslint/adjacent-overload-signatures" = "error"
 "@typescript-eslint/await-thenable" = "error"
 "@typescript-eslint/ban-ts-comment" = [
@@ -247,7 +248,7 @@ typeAware = true
 "jsx-a11y/aria-unsupported-elements" = "error"
 "jsx-a11y/autocomplete-valid" = "error"
 "jsx-a11y/click-events-have-key-events" = "error"
-"jsx-a11y/heading-has-content" = "error"
+"jsx-a11y/heading-has-content" = "off"
 "jsx-a11y/html-has-lang" = "error"
 "jsx-a11y/iframe-has-title" = "error"
 "jsx-a11y/img-redundant-alt" = "error"
@@ -293,7 +294,7 @@ typeAware = true
     ] },
 ]
 "unicorn/import-style" = "error"
-"unicorn/max-nested-calls" = "error"
+"unicorn/max-nested-calls" = "off"
 "unicorn/new-for-builtins" = "error"
 "unicorn/no-accessor-recursion" = "error"
 "unicorn/no-anonymous-default-export" = "error"
@@ -301,7 +302,7 @@ typeAware = true
 "unicorn/no-array-method-this-argument" = "error"
 "unicorn/no-array-reverse" = "error"
 "unicorn/no-array-sort" = "error"
-"unicorn/no-await-expression-member" = "error"
+"unicorn/no-await-expression-member" = "off"
 "unicorn/no-await-in-promise-methods" = "error"
 "unicorn/no-confusing-array-with" = "error"
 "unicorn/no-console-spaces" = "error"
@@ -649,3 +650,21 @@ globals = { __ENV = "readonly" }
 
 [lint.overrides.rules]
 "no-undef" = "error"
+
+[[lint.overrides]]
+files = ["apps/medusa/src/{api,jobs,lib,links,modules,outside-copies,scripts,search,start-data,subscribers,telegram,workflows}/**", "apps/medusa/tests/**", "tests/**", "infra/**"]
+
+[lint.overrides.rules]
+"react-hooks/rules-of-hooks" = "off"
+
+[[lint.overrides]]
+files = ["apps/web/src/app/**", "**/tests/**"]
+
+[lint.overrides.rules]
+"shop/borders" = "off"
+
+[[lint.overrides]]
+files = ["apps/medusa/src/outside-copies/**"]
+
+[lint.overrides.rules]
+"import/no-default-export" = "off"

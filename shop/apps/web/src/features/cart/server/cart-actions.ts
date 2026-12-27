@@ -34,9 +34,9 @@ import {
     setPoints,
 } from '~/server/shop';
 
-import { addedText } from '../added-text';
-import type { CartAnswer } from '../cart-answer';
-import { refusalText } from '../refusal-text';
+import { addedText } from '~/features/cart/added-text';
+import type { CartAnswer } from '~/features/cart/cart-answer';
+import { refusalText } from '~/features/cart/refusal-text';
 import {
     changeCart,
     NOTHING_CHANGED,

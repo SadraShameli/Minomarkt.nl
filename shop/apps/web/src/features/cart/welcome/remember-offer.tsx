@@ -7,8 +7,8 @@ import { readCookie } from '~/features/consent/choice';
 import { writeCookie } from '~/features/consent/write-cookie';
 import { SIGNED_IN_MARKER } from '~/lib/signed-in-marker';
 
-import { useCart } from '../cart-provider';
-import { WishKind } from '../cart-wishes';
+import { useCart } from '~/features/cart/cart-provider';
+import { WishKind } from '~/features/cart/cart-wishes';
 import { newVisit, VISIT_COOKIE } from './visit-cookie';
 
 const SHOWN = 'prerenderingchange';

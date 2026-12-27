@@ -3,7 +3,7 @@ import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { ButtonLink } from '~/components/page/button-link';
 import { OrderAgainButton } from '~/features/order-again';
 
-import { orderAddress } from '../frame/sections';
+import { orderAddress } from '~/features/account/frame/sections';
 import { OrderStepToTake, stepToTake } from './order-summary';
 
 const PAY_ADDRESS = '/afrekenen/order-pay/';

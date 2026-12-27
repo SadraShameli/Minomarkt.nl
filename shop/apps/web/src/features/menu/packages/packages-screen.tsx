@@ -13,10 +13,10 @@ import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import type { TrailLink } from '~/components/page/trail';
 import { cn } from '~/lib/utils';
 
-import { DishPhoto } from '../dish-photo';
-import { MeasureResults } from '../measure-lists';
-import { looksInList, PackageCard } from '../package-card';
-import { PHOTO_SIZES } from '../photo-sizes';
+import { DishPhoto } from '~/features/menu/dish-photo';
+import { MeasureResults } from '~/features/menu/measure-lists';
+import { looksInList, PackageCard } from '~/features/menu/package-card';
+import { PHOTO_SIZES } from '~/features/menu/photo-sizes';
 import {
     PACKAGES_PATH,
     PackagesParameter,

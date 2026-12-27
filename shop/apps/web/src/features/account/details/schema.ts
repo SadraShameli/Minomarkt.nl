@@ -10,9 +10,9 @@ import {
     optional,
     PhoneOrNothing,
     PostcodeOrNothing,
-} from '../addresses/schema';
-import { NewPasswordEntry } from '../password/schema';
-import { EmailField } from '../sign-in/schema';
+} from '~/features/account/addresses/schema';
+import { NewPasswordEntry } from '~/features/account/password/schema';
+import { EmailField } from '~/features/account/sign-in/schema';
 
 export const PASSWORD_FOR_EMAIL =
     'Vul je huidige wachtwoord in om je e-mailadres te wijzigen.';

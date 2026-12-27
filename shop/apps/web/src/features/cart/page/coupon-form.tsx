@@ -16,9 +16,9 @@ import { Field, FieldError, FieldLabel } from '~/components/ui/field';
 import { Input } from '~/components/ui/input';
 import { holdPress } from '~/lib/press-guard';
 
-import { useCart } from '../cart-provider';
-import { type CartWish, WishKind } from '../cart-wishes';
-import { refusalText } from '../refusal-text';
+import { useCart } from '~/features/cart/cart-provider';
+import { type CartWish, WishKind } from '~/features/cart/cart-wishes';
+import { refusalText } from '~/features/cart/refusal-text';
 
 const LONGEST_CODE = 100;
 const FOLDED = { height: 0, opacity: 0 };

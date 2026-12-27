@@ -1,7 +1,7 @@
 import type { MotionStyle } from '~/components/motion/timing';
 import { cn } from '~/lib/utils';
 
-import type { HomeDish } from '../dish-groups';
+import type { HomeDish } from '~/views/home/dish-groups';
 
 const DOT =
     'grid h-(--dot-height) place-items-center before:size-(--dot-size) before:rounded-pill before:bg-primary-400 before:transition-[background-color] hover:before:bg-primary-700 focus-visible:rounded-corner-12';

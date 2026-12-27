@@ -26,18 +26,18 @@ import { plainText } from '~/server/content-view';
 import type { PhotoView } from '~/server/photo';
 import { readMenu, readSettings, readStatus } from '~/server/shop';
 
-import { actionOf } from '../parts/actions';
+import { actionOf } from '~/views/parts/actions';
 import {
     LinkValue,
     PhotoValue,
     ShopItemIds,
     TextValue,
     Words,
-} from '../parts/block-values';
-import { type Fact, FactValues } from '../parts/facts';
-import { firstBlock, otherBlocks } from '../parts/page-blocks';
-import { quotesOf, type ShownQuote } from '../parts/quotes-of';
-import { answerOrNull } from '../parts/shop-answer';
+} from '~/views/parts/block-values';
+import { type Fact, FactValues } from '~/views/parts/facts';
+import { firstBlock, otherBlocks } from '~/views/parts/page-blocks';
+import { quotesOf, type ShownQuote } from '~/views/parts/quotes-of';
+import { answerOrNull } from '~/views/parts/shop-answer';
 import { type DishGroup, dishGroups } from './dish-groups';
 
 const STEP_DRAWINGS = [DrawingName.Pizza, DrawingName.Clock, DrawingName.Bag];

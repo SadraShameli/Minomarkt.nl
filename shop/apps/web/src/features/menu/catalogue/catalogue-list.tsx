@@ -13,8 +13,8 @@ import { Pager } from '~/components/page/pager';
 import { Panel } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
-import { DishCard } from '../dish-card';
-import { LabelPlace } from '../dish-labels';
+import { DishCard } from '~/features/menu/dish-card';
+import { LabelPlace } from '~/features/menu/dish-labels';
 import { showListStart } from './catalogue-wish';
 import { CategoryKinds } from './category-list';
 import { ChosenFilters } from './chosen-filters';

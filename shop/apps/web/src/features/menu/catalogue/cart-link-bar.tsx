@@ -3,7 +3,7 @@
 import { PageBar } from '~/components/frame/page-bar';
 import { ButtonLink } from '~/components/page/button-link';
 
-import { useOrderActions } from '../order-actions';
+import { useOrderActions } from '~/features/menu/order-actions';
 
 export function CartLinkBar() {
     const { countOf } = useOrderActions();

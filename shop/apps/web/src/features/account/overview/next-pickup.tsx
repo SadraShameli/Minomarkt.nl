@@ -15,17 +15,17 @@ import { differenceText, type OrderAround, orderState } from '~/features/order';
 import { dateText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
-import { pickupDayText, pickupTimeText } from '../dates';
-import { AccountDrawing, DrawingShadow } from '../frame/account-drawing';
-import { titleOfOrder } from '../frame/order-title';
-import { OrderAction } from '../orders/order-action';
+import { pickupDayText, pickupTimeText } from '~/features/account/dates';
+import { AccountDrawing, DrawingShadow } from '~/features/account/frame/account-drawing';
+import { titleOfOrder } from '~/features/account/frame/order-title';
+import { OrderAction } from '~/features/account/orders/order-action';
 import {
     OrderStepToTake,
     photosOf,
     piecesText,
     stateLabel,
     stepToTake,
-} from '../orders/order-summary';
+} from '~/features/account/orders/order-summary';
 import { OrderPhotos } from './order-photos';
 
 const CARD =

@@ -9,10 +9,10 @@ import { cn } from '~/lib/utils';
 import type { ContentBlock } from '~/server/content';
 import type { PhotoView } from '~/server/photo';
 
-import { actionOf } from '../parts/actions';
-import { LinkValue, TextValue, Words } from '../parts/block-values';
-import { PanelText } from '../parts/panel-text';
-import { PanelTitle } from '../parts/panel-title';
+import { actionOf } from '~/views/parts/actions';
+import { LinkValue, TextValue, Words } from '~/views/parts/block-values';
+import { PanelText } from '~/views/parts/panel-text';
+import { PanelTitle } from '~/views/parts/panel-title';
 
 const Values = z.object({ button: LinkValue, text: TextValue, title: Words });
 

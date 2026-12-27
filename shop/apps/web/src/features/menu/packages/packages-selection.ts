@@ -18,7 +18,7 @@ import {
     type AskedParameters,
     cleanWord,
     severalValues,
-} from '../catalogue/selection';
+} from '~/features/menu/catalogue/selection';
 
 export const PackagesParameter = {
     Categories: '_bundle_category',

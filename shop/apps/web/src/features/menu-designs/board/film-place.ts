@@ -1,4 +1,4 @@
-import type { ScreenFormat } from '../format/screen-format';
+import type { ScreenFormat } from '~/features/menu-designs/format/screen-format';
 
 export interface ViewSize {
     readonly height: number;

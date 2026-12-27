@@ -7,7 +7,7 @@ import { Skeleton } from '~/components/ui/skeleton';
 import { Spinner } from '~/components/ui/spinner';
 import { cn } from '~/lib/utils';
 
-import { Surface } from '../kit/surface';
+import { Surface } from '~/features/menu-designs/kit/surface';
 import { useBoard } from './board-context';
 import { ScreenProgress } from './board-state';
 import type { BoardScreen } from './screens';

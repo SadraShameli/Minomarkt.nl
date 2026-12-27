@@ -6,7 +6,7 @@ import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 
 import { readAccount, saveMessages, savePickupTime } from '~/server/shop';
 
-import { AddressResult } from '../addresses/answers';
+import { AddressResult } from '~/features/account/addresses/answers';
 import { type Preferences, preferencesOf, SentPreferences } from './schema';
 
 export type PreferencesAnswer =

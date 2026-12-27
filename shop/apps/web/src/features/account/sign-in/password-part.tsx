@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { Button } from '~/components/ui/button';
 
-import { PASSWORD_ADDRESS } from '../frame/sections';
+import { PASSWORD_ADDRESS } from '~/features/account/frame/sections';
 import { AUTH_LINK } from './auth-look';
 import { PasswordField } from './password-field';
 import { SignInWay, WAY_FIELD } from './sign-in-state';

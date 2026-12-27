@@ -19,8 +19,8 @@ import {
 } from '~/features/dish/allergen-texts';
 import { readOwnAllergens } from '~/server/shop';
 
-import { doneMessage, faultMessage } from '../frame/refusal-message';
-import { accountAddress, AccountSection } from '../frame/sections';
+import { doneMessage, faultMessage } from '~/features/account/frame/refusal-message';
+import { accountAddress, AccountSection } from '~/features/account/frame/sections';
 
 const PREFERENCES = accountAddress(AccountSection.Preferences);
 

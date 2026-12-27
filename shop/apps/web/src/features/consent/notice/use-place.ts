@@ -3,7 +3,7 @@ import { type RefObject, useEffect, useState } from 'react';
 
 import { currentPageType } from '~/features/measuring';
 
-import { readCookie } from '../choice';
+import { readCookie } from '~/features/consent/choice';
 import { CONSENT_OPENER_MARK } from './opener-mark';
 
 const GAP = 12;

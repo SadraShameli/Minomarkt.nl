@@ -5,9 +5,9 @@ import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { cookies } from 'next/headers';
 import * as z from 'zod';
 
-import { isLastDay } from '../cart-answer';
-import { COUNT_COOKIE, countMark } from '../count-cookie';
-import { VISIT_COOKIE } from '../welcome/visit-cookie';
+import { isLastDay } from '~/features/cart/cart-answer';
+import { COUNT_COOKIE, countMark } from '~/features/cart/count-cookie';
+import { VISIT_COOKIE } from '~/features/cart/welcome/visit-cookie';
 
 export interface CartOfVisitor {
     readonly id: Id;

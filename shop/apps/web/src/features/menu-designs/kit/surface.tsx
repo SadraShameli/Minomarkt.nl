@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { ScreenFormat, ScreenTheme } from '../format/screen-format';
+import type { ScreenFormat, ScreenTheme } from '~/features/menu-designs/format/screen-format';
 
 interface SurfaceProps {
     readonly children?: ReactNode;

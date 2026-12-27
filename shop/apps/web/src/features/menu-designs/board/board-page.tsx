@@ -11,8 +11,8 @@ import {
 } from '~/components/ui/empty';
 import { Skeleton } from '~/components/ui/skeleton';
 
-import type { LoadedDesigns } from '../menu/load-designs';
-import { word } from '../words';
+import type { LoadedDesigns } from '~/features/menu-designs/menu/load-designs';
+import { word } from '~/features/menu-designs/words';
 import { BoardPanel } from './board-panel';
 
 const WAITING_CARDS = [1, 2] as const;

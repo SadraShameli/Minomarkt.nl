@@ -1,7 +1,7 @@
 import { cn } from '~/lib/utils';
 
-import { dearerSides, type MenuItem, sizesOf } from '../menu/menu-item';
-import { word } from '../words';
+import { dearerSides, type MenuItem, sizesOf } from '~/features/menu-designs/menu/menu-item';
+import { word } from '~/features/menu-designs/words';
 import { PriceText } from './items';
 
 interface PriceBadgeProps {

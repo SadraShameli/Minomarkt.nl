@@ -11,11 +11,11 @@ import { ListStatus } from '~/components/page/list-status';
 import { Pager } from '~/components/page/pager';
 import { Panel, PanelTone } from '~/components/page/panels';
 
-import { AccountEmpty } from '../frame/account-empty';
-import { AccountFrame } from '../frame/account-frame';
-import { AccountListFault } from '../frame/list-fault';
-import { AccountSection } from '../frame/sections';
-import { SignOutOnPhone } from '../frame/sign-out';
+import { AccountEmpty } from '~/features/account/frame/account-empty';
+import { AccountFrame } from '~/features/account/frame/account-frame';
+import { AccountListFault } from '~/features/account/frame/list-fault';
+import { AccountSection } from '~/features/account/frame/sections';
+import { SignOutOnPhone } from '~/features/account/frame/sign-out';
 import {
     clearLabel,
     emptyAdvice,

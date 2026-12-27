@@ -1,4 +1,4 @@
-import type { Example } from '../example-list';
+import type { Example } from '~/app/(site)/onderdelen/example-list';
 
 export const PhoneMenuExample: Example = function PhoneMenuExample() {
     return (

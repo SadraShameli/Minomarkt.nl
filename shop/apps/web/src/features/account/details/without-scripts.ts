@@ -8,15 +8,15 @@ import { goWithMessages } from '~/components/messages/pass-messages';
 import type { PassedMessage } from '~/components/messages/passed-message';
 import { AccountMoment } from '~/components/problem-text/account';
 
-import { AddressResult, OTHER_CUSTOMER } from '../addresses/answers';
-import { readText } from '../form-text';
+import { AddressResult, OTHER_CUSTOMER } from '~/features/account/addresses/answers';
+import { readText } from '~/features/account/form-text';
 import {
     doneMessage,
     faultMessage,
     refusalMessages,
-} from '../frame/refusal-message';
-import { accountAddress, AccountSection } from '../frame/sections';
-import { PASSWORD_CHANGED } from '../password/link-texts';
+} from '~/features/account/frame/refusal-message';
+import { accountAddress, AccountSection } from '~/features/account/frame/sections';
+import { PASSWORD_CHANGED } from '~/features/account/password/link-texts';
 import {
     type DetailsFaults,
     submitDetails,

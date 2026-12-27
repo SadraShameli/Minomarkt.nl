@@ -14,8 +14,8 @@ import { Button } from '~/components/ui/button';
 import { useVisitor } from '~/features/menu';
 import { preorderDayText, startText } from '~/lib/dutch';
 
-import { closedText } from '../refusal-text';
-import { CHECKOUT_ADDRESS, WaitingLink } from '../waiting-link';
+import { closedText } from '~/features/cart/refusal-text';
+import { CHECKOUT_ADDRESS, WaitingLink } from '~/features/cart/waiting-link';
 import { AmountLines } from './amount-lines';
 import { CouponForm } from './coupon-form';
 import { PointsSummary } from './points-summary';

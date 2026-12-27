@@ -4,7 +4,7 @@ import type { PageAction } from '~/components/page/page-actions';
 import type { ContentBlock } from '~/server/content';
 import type { PhotoView } from '~/server/photo';
 
-import type { PageContent } from '../types';
+import type { PageContent } from '~/views/types';
 import { actionsOf } from './actions';
 import { LinkValue, PhotoValue, Words } from './block-values';
 

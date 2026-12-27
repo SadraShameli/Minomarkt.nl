@@ -6,7 +6,7 @@ import type {
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { Weekday } from '@minomarkt/shared/values/order';
 
-import { word } from '../words';
+import { word } from '~/features/menu-designs/words';
 
 const DELIVERY_SERVICE = 'Thuisbezorgd';
 const WEEK = Object.values(Weekday);

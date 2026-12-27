@@ -21,7 +21,7 @@ import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
-import type { DesignSource } from '../design';
+import type { DesignSource } from '~/features/menu-designs/designs/design';
 import { sectionsOf } from './balance';
 import { LABEL, LINE, SHEET, STRONG } from './looks';
 

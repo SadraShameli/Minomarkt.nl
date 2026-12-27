@@ -18,16 +18,16 @@ import { Button } from '~/components/ui/button';
 import { FieldGroup } from '~/components/ui/field';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { AccountPart, PARTS, PartTitle, SaveRow } from '../account-part';
-import { submitPasswordLink } from '../password/actions';
+import { AccountPart, PARTS, PartTitle, SaveRow } from '~/features/account/account-part';
+import { submitPasswordLink } from '~/features/account/password/actions';
 import {
     LINK_SENT,
     LINK_SENT_BEFORE,
     PASSWORD_CHANGED,
-} from '../password/link-texts';
-import { LEAST_LETTERS } from '../password/schema';
-import { passwordLinkWithoutScripts } from '../password/without-scripts';
-import { PasswordField } from '../sign-in/password-field';
+} from '~/features/account/password/link-texts';
+import { LEAST_LETTERS } from '~/features/account/password/schema';
+import { passwordLinkWithoutScripts } from '~/features/account/password/without-scripts';
+import { PasswordField } from '~/features/account/sign-in/password-field';
 import { submitPasswordChange } from './actions';
 import { followRefusal, showFault } from './follow-refusal';
 import { PasswordChange } from './schema';

@@ -15,13 +15,13 @@ import {
     undoEmailChange,
 } from '~/server/shop';
 
-import { returnAddress } from '../frame/sections';
-import { claimedText } from '../overview/claim-text';
+import { returnAddress } from '~/features/account/frame/sections';
+import { claimedText } from '~/features/account/overview/claim-text';
 import {
     PASSWORD_ADDRESS_AFTER_CONFIRMING,
     passwordAddressAfterUndo,
-} from '../password/undone';
-import { startSession } from '../server/start-session';
+} from '~/features/account/password/undone';
+import { startSession } from '~/features/account/server/start-session';
 import { clearLinkCode, readLinkCode, writeLinkCode } from './link-cookie';
 
 export type LinkAnswer =

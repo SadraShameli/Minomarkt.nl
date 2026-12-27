@@ -8,12 +8,12 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import type { ContentBlock } from '~/server/content';
 
-import { actionOf } from '../parts/actions';
-import { Words } from '../parts/block-values';
-import { PartValues } from '../parts/drawing-list';
-import { NamedDrawing } from '../parts/named-drawing';
-import { PanelTitle } from '../parts/panel-title';
-import { SiteText } from '../parts/site-text';
+import { actionOf } from '~/views/parts/actions';
+import { Words } from '~/views/parts/block-values';
+import { PartValues } from '~/views/parts/drawing-list';
+import { NamedDrawing } from '~/views/parts/named-drawing';
+import { PanelTitle } from '~/views/parts/panel-title';
+import { SiteText } from '~/views/parts/site-text';
 
 const Values = z.object({ parts: PartValues, title: Words });
 

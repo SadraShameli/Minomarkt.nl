@@ -8,7 +8,7 @@ import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 
 import { readOwnOrders } from '~/server/shop';
 
-import { lastOrdersPage } from '../orders/order-search';
+import { lastOrdersPage } from '~/features/account/orders/order-search';
 
 interface ShownOrders {
     readonly own: OwnOrders;

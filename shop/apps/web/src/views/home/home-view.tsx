@@ -10,9 +10,9 @@ import {
 import { blocks as knownBlocks } from '~/content/lists/made';
 import { type OpenPage, readPageLinks } from '~/server/content';
 
-import { otherBlocks } from '../parts/page-blocks';
-import { PlainView } from '../plain/plain-view';
-import type { ViewProps } from '../types';
+import { otherBlocks } from '~/views/parts/page-blocks';
+import { PlainView } from '~/views/plain/plain-view';
+import type { ViewProps } from '~/views/types';
 import { CateringLayer } from './catering-layer';
 import { DishShow } from './dishes/dish-show';
 import { homeBlocks, type HomeData, readHomeData } from './home-data';

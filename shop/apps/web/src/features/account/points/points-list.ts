@@ -6,7 +6,7 @@ import { PointsKind } from '@minomarkt/shared/values/order';
 
 import type { ListChoice } from '~/components/page/list-bar';
 
-import { accountAddress, AccountSection } from '../frame/sections';
+import { accountAddress, AccountSection } from '~/features/account/frame/sections';
 
 export const PointsParameter = { Kind: 'soort', Page: 'pagina' } as const;
 

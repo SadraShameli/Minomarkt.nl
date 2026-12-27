@@ -7,13 +7,13 @@ import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
-import { Contents } from '../parts/contents';
-import { markSections } from '../parts/headings';
-import { isFilled } from '../parts/is-filled';
-import { OpeningPhoto } from '../parts/opening-photo';
-import { readPageBreadcrumb, trailOf } from '../parts/read-trail';
-import { Blocks, PageText } from '../render-blocks';
-import type { ViewProps } from '../types';
+import { Contents } from '~/views/parts/contents';
+import { markSections } from '~/views/parts/headings';
+import { isFilled } from '~/views/parts/is-filled';
+import { OpeningPhoto } from '~/views/parts/opening-photo';
+import { readPageBreadcrumb, trailOf } from '~/views/parts/read-trail';
+import { Blocks, PageText } from '~/views/render-blocks';
+import type { ViewProps } from '~/views/types';
 
 const CLOCHE_OPENING =
     'min-h-0 pb-[33px] desktop:min-h-[400px] desktop:pb-16 desktop:[@media(min-height:1101px)]:min-h-[400px] desktop:[&>[data-slot=opening-content]]:pr-80 [&_[data-slot=opening-introduction]]:min-h-touch [&_[data-slot=opening-introduction]]:pr-[95px] desktop:[&_[data-slot=opening-introduction]]:pr-0';

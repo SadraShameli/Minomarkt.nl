@@ -3,7 +3,7 @@ import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
 import { extraScreens } from '~/features/menu-designs/kit/overflow/index';
 import { word } from '~/features/menu-designs/words';
 
-import { defineDesign, DesignKey, DesignPurpose } from '../design';
+import { defineDesign, DesignKey, DesignPurpose } from '~/features/menu-designs/designs/design';
 import { Back } from './back';
 import { Cover } from './cover';
 import { GrillPage } from './grill-page';

@@ -10,8 +10,8 @@ import { ScrollArea } from '~/components/ui/scroll-area';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { GLIDE_AREA, GLIDES_FROM, GLIDING_MARKER } from '../catalogue/gliding';
-import { showInside } from '../show-inside';
+import { GLIDE_AREA, GLIDES_FROM, GLIDING_MARKER } from '~/features/menu/catalogue/gliding';
+import { showInside } from '~/features/menu/show-inside';
 import type { CardCategory } from './card-data';
 import { CALM_FADE } from './use-calm-change';
 import type { MenuGuideState } from './use-menu-guide';

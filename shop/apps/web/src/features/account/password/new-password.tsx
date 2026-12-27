@@ -14,10 +14,10 @@ import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { DEAD_LINKS } from '../link/link-address';
-import { CardPart } from '../sign-in/auth-card';
-import { AUTH_FORM, AUTH_INTRODUCTION } from '../sign-in/auth-look';
-import { PasswordField } from '../sign-in/password-field';
+import { DEAD_LINKS } from '~/features/account/link/link-address';
+import { CardPart } from '~/features/account/sign-in/auth-card';
+import { AUTH_FORM, AUTH_INTRODUCTION } from '~/features/account/sign-in/auth-look';
+import { PasswordField } from '~/features/account/sign-in/password-field';
 import { submitNewPassword } from './actions';
 import { LEAST_LETTERS, NewPasswordEntry } from './schema';
 import { newPasswordWithoutScripts } from './without-scripts';

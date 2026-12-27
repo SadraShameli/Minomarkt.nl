@@ -16,29 +16,29 @@ import { unbroken } from '~/lib/unbroken';
 import type { ContentBlock } from '~/server/content';
 import { readSettings, readStatus } from '~/server/shop';
 
-import { anchorsOf } from '../anchors';
-import { actionOf } from '../parts/actions';
-import { LinkValue, Words } from '../parts/block-values';
-import { openingOf, type OpeningWords } from '../parts/opening-of';
-import { firstBlock, otherBlocks } from '../parts/page-blocks';
-import { PanelText } from '../parts/panel-text';
-import { PanelTitle } from '../parts/panel-title';
+import { anchorsOf } from '~/views/anchors';
+import { actionOf } from '~/views/parts/actions';
+import { LinkValue, Words } from '~/views/parts/block-values';
+import { openingOf, type OpeningWords } from '~/views/parts/opening-of';
+import { firstBlock, otherBlocks } from '~/views/parts/page-blocks';
+import { PanelText } from '~/views/parts/panel-text';
+import { PanelTitle } from '~/views/parts/panel-title';
 import {
     QuestionsLook,
     QuestionsPanel,
     readPageQuestions,
-} from '../parts/questions';
-import { readPageBreadcrumb, trailOf } from '../parts/read-trail';
-import { Rest } from '../parts/rest';
-import { answerOrNull } from '../parts/shop-answer';
+} from '~/views/parts/questions';
+import { readPageBreadcrumb, trailOf } from '~/views/parts/read-trail';
+import { Rest } from '~/views/parts/rest';
+import { answerOrNull } from '~/views/parts/shop-answer';
 import {
     readVisit,
     StoreStatus,
     type Visit,
     VisitHours,
     VisitWords,
-} from '../parts/visit';
-import type { ViewProps } from '../types';
+} from '~/views/parts/visit';
+import type { ViewProps } from '~/views/types';
 import { contactOptions, otherActions } from './contact-options';
 import { OptionList } from './option-list';
 

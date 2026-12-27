@@ -2,7 +2,7 @@ import { useId } from 'react';
 
 import { cn } from '~/lib/utils';
 
-import { word } from '../words';
+import { word } from '~/features/menu-designs/words';
 
 const MIDDLE = 100;
 const RIM_RADIUS = 74;

@@ -21,7 +21,7 @@ import { StepButtons } from '~/components/page/step-buttons';
 import { cn } from '~/lib/utils';
 import { followFinger, isSwiped } from '~/views/parts/swipe';
 
-import type { DishGroup, HomeDish } from '../dish-groups';
+import type { DishGroup, HomeDish } from '~/views/home/dish-groups';
 import { type CategoryChoice, DishCategories } from './dish-categories';
 import { DishDots } from './dish-dots';
 import { DishSlide } from './dish-slide';

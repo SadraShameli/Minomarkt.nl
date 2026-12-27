@@ -4,7 +4,7 @@ import { useActionState, useState } from 'react';
 
 import { cn } from '~/lib/utils';
 
-import { accountAddress, AccountSection } from '../frame/sections';
+import { accountAddress, AccountSection } from '~/features/account/frame/sections';
 import { AuthCard } from './auth-card';
 import { AUTH_LINK } from './auth-look';
 import { AuthTitle } from './auth-title';

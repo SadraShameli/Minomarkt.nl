@@ -5,13 +5,13 @@ import { ArrowLink } from '~/components/page/arrow-link';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 
-import { Words } from '../parts/block-values';
-import { openingOf } from '../parts/opening-of';
-import { firstBlock, otherBlocks } from '../parts/page-blocks';
-import { PanelTitle } from '../parts/panel-title';
-import { readPageBreadcrumb, trailOf } from '../parts/read-trail';
-import { Rest } from '../parts/rest';
-import type { ViewProps } from '../types';
+import { Words } from '~/views/parts/block-values';
+import { openingOf } from '~/views/parts/opening-of';
+import { firstBlock, otherBlocks } from '~/views/parts/page-blocks';
+import { PanelTitle } from '~/views/parts/panel-title';
+import { readPageBreadcrumb, trailOf } from '~/views/parts/read-trail';
+import { Rest } from '~/views/parts/rest';
+import type { ViewProps } from '~/views/types';
 import { ArticleList } from './article-list';
 import { MovingLoupe } from './loupe';
 

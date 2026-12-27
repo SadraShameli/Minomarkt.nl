@@ -22,9 +22,9 @@ import {
     removeAddress,
 } from '~/server/shop';
 
-import { readText } from '../form-text';
-import { doneMessage, faultMessage } from '../frame/refusal-message';
-import { accountAddress, AccountSection } from '../frame/sections';
+import { readText } from '~/features/account/form-text';
+import { doneMessage, faultMessage } from '~/features/account/frame/refusal-message';
+import { accountAddress, AccountSection } from '~/features/account/frame/sections';
 import {
     ADDRESS_REMOVED,
     ADDRESS_SAVED,

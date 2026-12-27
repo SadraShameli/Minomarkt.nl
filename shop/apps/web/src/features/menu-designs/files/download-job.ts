@@ -7,9 +7,9 @@ import {
     type DownloadState,
     FaultReason,
     ScreenProgress,
-} from '../board/board-state';
-import { faultText } from '../board/board-words';
-import { word } from '../words';
+} from '~/features/menu-designs/board/board-state';
+import { faultText } from '~/features/menu-designs/board/board-words';
+import { word } from '~/features/menu-designs/words';
 import { askFile, faultFrom } from './ask-file';
 import { bundleName, bundleOf, type ReadyFile } from './bundle';
 import { filesToMake, type FileToMake } from './files-to-make';

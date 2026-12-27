@@ -16,7 +16,7 @@ import { Parts } from '~/components/page/parts';
 import { Words } from '~/components/page/words';
 import { Button } from '~/components/ui/button';
 
-import type { Example } from '../example-list';
+import type { Example } from '~/app/(site)/onderdelen/example-list';
 
 const HERE = '#openings';
 

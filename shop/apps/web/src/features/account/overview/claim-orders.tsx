@@ -15,7 +15,7 @@ import { Button } from '~/components/ui/button';
 import { Item, ItemActions, ItemContent } from '~/components/ui/item';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { followRefusal, showFault } from '../details/follow-refusal';
+import { followRefusal, showFault } from '~/features/account/details/follow-refusal';
 import { submitClaim } from './actions';
 import { claimedText, LINK_SENT } from './claim-text';
 import { claimWithoutScripts } from './without-scripts';

@@ -25,12 +25,12 @@ import {
     PARTS,
     PartTitle,
     SaveRow,
-} from '../account-part';
-import { AddressFields } from '../addresses/address-fields';
-import { AddressResult, OTHER_CUSTOMER } from '../addresses/answers';
-import { keepDraft, takeDraft } from '../form-draft';
-import { accountAddress, AccountSection } from '../frame/sections';
-import { PasswordField } from '../sign-in/password-field';
+} from '~/features/account/account-part';
+import { AddressFields } from '~/features/account/addresses/address-fields';
+import { AddressResult, OTHER_CUSTOMER } from '~/features/account/addresses/answers';
+import { keepDraft, takeDraft } from '~/features/account/form-draft';
+import { accountAddress, AccountSection } from '~/features/account/frame/sections';
+import { PasswordField } from '~/features/account/sign-in/password-field';
 import { type DetailsFaults, submitDetails } from './actions';
 import { showFault } from './follow-refusal';
 import { savedMessage } from './saved-text';

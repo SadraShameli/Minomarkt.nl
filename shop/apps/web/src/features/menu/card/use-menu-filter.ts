@@ -8,7 +8,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { measureTypedWord } from '~/features/measuring';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { cleanWord } from '../catalogue/selection';
+import { cleanWord } from '~/features/menu/catalogue/selection';
 import {
     type CardFilter,
     MENU_FILTER_KEYS,

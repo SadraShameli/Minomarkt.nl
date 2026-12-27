@@ -5,10 +5,10 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import { goWithMessages } from '~/components/messages/pass-messages';
 import type { PassedMessage } from '~/components/messages/passed-message';
 
-import { AddressResult, OTHER_CUSTOMER } from '../addresses/answers';
-import { readText } from '../form-text';
-import { faultMessage } from '../frame/refusal-message';
-import { accountAddress, AccountSection } from '../frame/sections';
+import { AddressResult, OTHER_CUSTOMER } from '~/features/account/addresses/answers';
+import { readText } from '~/features/account/form-text';
+import { faultMessage } from '~/features/account/frame/refusal-message';
+import { accountAddress, AccountSection } from '~/features/account/frame/sections';
 import { type PreferencesAnswer, submitPreferences } from './actions';
 import { resultMessage } from './result-message';
 

@@ -7,9 +7,9 @@ import { ListStatus } from '~/components/page/list-status';
 import { Pager } from '~/components/page/pager';
 import { readArticles, readTopics } from '~/server/content';
 
-import { ArticleCards } from '../parts/article-card';
-import { cardsOf } from '../parts/article-cards';
-import type { SearchParams } from '../types';
+import { ArticleCards } from '~/views/parts/article-card';
+import { cardsOf } from '~/views/parts/article-cards';
+import type { SearchParams } from '~/views/types';
 import { findArticles } from './find-articles';
 import {
     articlesListOf,

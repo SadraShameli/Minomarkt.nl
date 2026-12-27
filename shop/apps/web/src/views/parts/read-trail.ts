@@ -14,7 +14,7 @@ import {
     type RecordView,
 } from '~/server/content';
 
-import type { PageContent } from '../types';
+import type { PageContent } from '~/views/types';
 import { openingOf } from './opening-of';
 import { firstBlock } from './page-blocks';
 

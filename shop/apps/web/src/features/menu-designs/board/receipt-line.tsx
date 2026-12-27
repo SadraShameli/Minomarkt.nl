@@ -3,7 +3,7 @@
 import { IconName } from '~/components/icons';
 import { cn } from '~/lib/utils';
 
-import { word } from '../words';
+import { word } from '~/features/menu-designs/words';
 import { useBoard } from './board-context';
 import { progressOf } from './board-state';
 import { filesText, shareText } from './board-words';

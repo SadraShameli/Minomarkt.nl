@@ -9,7 +9,7 @@ import { MovingRow } from '~/components/page/moving-row';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { type Step, StepList } from '~/components/page/step-list';
 
-import type { Example } from '../example-list';
+import type { Example } from '~/app/(site)/onderdelen/example-list';
 
 const HERE = '#rows';
 

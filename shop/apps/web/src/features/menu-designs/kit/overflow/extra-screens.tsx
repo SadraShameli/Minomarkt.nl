@@ -7,10 +7,10 @@ import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
 import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
-import { HalalSeal } from '../halal-seal';
-import { Legend, Subtitle } from '../items';
-import { ShopLogo } from '../photos';
-import { Sheet } from '../sheet';
+import { HalalSeal } from '~/features/menu-designs/kit/halal-seal';
+import { Legend, Subtitle } from '~/features/menu-designs/kit/items';
+import { ShopLogo } from '~/features/menu-designs/kit/photos';
+import { Sheet } from '~/features/menu-designs/kit/sheet';
 import { type ExtraPage, extraPages, type Placement } from './extra-pages';
 import { ExtraSections } from './extra-sections';
 

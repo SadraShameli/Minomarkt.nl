@@ -8,7 +8,7 @@ import type { MotionStyle } from '~/components/motion/timing';
 import { PanelTone } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
-import { MeasureResults } from '../measure-lists';
+import { MeasureResults } from '~/features/menu/measure-lists';
 import { type CardCategory, type CardPanel, cardPanels } from './card-data';
 import { MenuCategory } from './menu-category';
 import { MENU_WORD_ID, MenuFilter, MenuResults } from './menu-filter';

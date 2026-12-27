@@ -8,7 +8,7 @@ import {
 
 import { readSettings } from '~/server/shop';
 
-import { GoogleButton } from '../google/google-button';
+import { GoogleButton } from '~/features/account/google/google-button';
 import { AuthFrame } from './auth-frame';
 import { SignInColumn } from './sign-in-column';
 

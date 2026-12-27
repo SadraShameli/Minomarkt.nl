@@ -53,7 +53,7 @@ import {
     SheetTrigger,
 } from '~/components/ui/sheet';
 
-import type { Example } from '../example-list';
+import type { Example } from '~/app/(site)/onderdelen/example-list';
 
 const DISHES = ['Pizza', 'Kapsalon', 'Turkse pizza', 'Wrap', 'Salade'] as const;
 

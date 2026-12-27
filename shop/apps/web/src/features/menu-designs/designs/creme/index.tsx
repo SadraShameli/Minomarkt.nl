@@ -1,7 +1,7 @@
 import type { cremeSettings } from '~/content/designs/creme';
 import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
 
-import { defineDesign, DesignKey, DesignPurpose } from '../design';
+import { defineDesign, DesignKey, DesignPurpose } from '~/features/menu-designs/designs/design';
 import { cremeScreens } from './screens';
 
 export const creme = defineDesign<typeof cremeSettings>({

@@ -3,9 +3,9 @@ import Image from 'next/image';
 
 import { cn } from '~/lib/utils';
 
-import type { Business } from '../menu/business';
-import type { MenuItem } from '../menu/menu-item';
-import { word } from '../words';
+import type { Business } from '~/features/menu-designs/menu/business';
+import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
+import { word } from '~/features/menu-designs/words';
 
 const PHOTO_SIZES = '640px';
 const LOGO_SIZES = '256px';

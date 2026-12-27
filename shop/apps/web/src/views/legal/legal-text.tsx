@@ -18,9 +18,9 @@ import { SplitTitle } from '~/components/motion/split-title';
 import { FoldCard, FoldCards } from '~/components/page/fold-cards';
 import { unbroken } from '~/lib/unbroken';
 
-import { type AdaptConverters, SiteText } from '../parts/site-text';
-import { Blocks } from '../render-blocks';
-import type { PageContent, SearchParams } from '../types';
+import { type AdaptConverters, SiteText } from '~/views/parts/site-text';
+import { Blocks } from '~/views/render-blocks';
+import type { PageContent, SearchParams } from '~/views/types';
 
 const FOLD_BLOCK = 'accordion';
 

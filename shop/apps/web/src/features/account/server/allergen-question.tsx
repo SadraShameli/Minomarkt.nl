@@ -5,7 +5,7 @@ import { AllergenConsent } from '@minomarkt/shared/shapes/own-dishes';
 
 import { readSession } from '~/server/session';
 
-import { AllergenConsentCard } from '../preferences/allergen-consent';
+import { AllergenConsentCard } from '~/features/account/preferences/allergen-consent';
 import { readAllergensOnce } from './own-allergens';
 
 export async function AllergenQuestion() {

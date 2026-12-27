@@ -7,9 +7,9 @@ import { Panel, PanelTone } from '~/components/page/panels';
 import { RequestForm } from '~/features/requests';
 import { unbroken } from '~/lib/unbroken';
 
-import { NamedDrawing } from '../parts/named-drawing';
-import { PanelText } from '../parts/panel-text';
-import { PanelTitle } from '../parts/panel-title';
+import { NamedDrawing } from '~/views/parts/named-drawing';
+import { PanelText } from '~/views/parts/panel-text';
+import { PanelTitle } from '~/views/parts/panel-title';
 import type { RequestStep, RequestSteps } from './request-steps';
 
 export const UNNAMED = 'Catering aanvragen';

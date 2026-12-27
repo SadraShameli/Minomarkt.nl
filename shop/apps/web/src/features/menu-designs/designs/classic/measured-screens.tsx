@@ -10,7 +10,7 @@ import {
 } from '~/features/menu-designs/format/screen-format';
 import { Surface } from '~/features/menu-designs/kit/surface';
 
-import type { MeasuredScreensProps } from '../design';
+import type { MeasuredScreensProps } from '~/features/menu-designs/designs/design';
 import { BlockView } from './block-view';
 import {
     ClassicScreen,

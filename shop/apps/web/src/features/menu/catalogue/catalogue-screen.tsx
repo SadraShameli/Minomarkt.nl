@@ -14,12 +14,12 @@ import { Photo } from '~/components/photo/photo';
 import { unbroken } from '~/lib/unbroken';
 import { readSettings, readStatus } from '~/server/shop';
 
-import { DishPhoto } from '../dish-photo';
-import { MeasureResults } from '../measure-lists';
-import { PackageTone } from '../package-card';
-import { PackageRow } from '../package-row';
-import { PHOTO_SIZES } from '../photo-sizes';
-import { RowTitle } from '../row-title';
+import { DishPhoto } from '~/features/menu/dish-photo';
+import { MeasureResults } from '~/features/menu/measure-lists';
+import { PackageTone } from '~/features/menu/package-card';
+import { PackageRow } from '~/features/menu/package-row';
+import { PHOTO_SIZES } from '~/features/menu/photo-sizes';
+import { RowTitle } from '~/features/menu/row-title';
 import { CartLinkBar } from './cart-link-bar';
 import { CatalogueBar } from './catalogue-bar';
 import { CatalogueList } from './catalogue-list';

@@ -4,7 +4,7 @@ import { linkTarget } from '~/components/page/arrow-link';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { NamedDrawing } from '../parts/named-drawing';
+import { NamedDrawing } from '~/views/parts/named-drawing';
 import type { ContactOption } from './contact-options';
 
 const LIST = [

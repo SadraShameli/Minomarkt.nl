@@ -1,5 +1,5 @@
-import { FileType } from '../format/file-type';
-import { ScreenTheme } from '../format/screen-format';
+import { FileType } from '~/features/menu-designs/format/file-type';
+import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
 import type { AskedPage } from './design-page';
 
 const START = 'menu';

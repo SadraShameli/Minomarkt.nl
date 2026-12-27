@@ -9,8 +9,8 @@ import { useReducedMotion } from '~/components/motion/reduced';
 import { Easing } from '~/components/motion/timing';
 import { holdPress } from '~/lib/press-guard';
 
-import { useCart } from '../cart-provider';
-import { type CartWish, WishKind } from '../cart-wishes';
+import { useCart } from '~/features/cart/cart-provider';
+import { type CartWish, WishKind } from '~/features/cart/cart-wishes';
 import { cartEntries, type CartEntry } from './cart-entries';
 import { DishLine } from './dish-line';
 import { LINE_LIST_ID } from './line-focus';

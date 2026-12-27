@@ -6,7 +6,7 @@ import * as z from 'zod';
 
 import { searchSite } from '~/features/search/server';
 
-import { cleanWord } from '../catalogue/selection';
+import { cleanWord } from '~/features/menu/catalogue/selection';
 
 const Word = z.string().transform(cleanWord).pipe(z.string().min(1));
 

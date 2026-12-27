@@ -13,9 +13,9 @@ import {
     type DesignValues,
     type KnownItems,
     readDesignValues,
-} from '../design-fields';
-import type { DesignKey } from '../designs/design';
-import { DESIGN_SETTINGS } from '../designs/design-settings';
+} from '~/features/menu-designs/design-fields';
+import type { DesignKey } from '~/features/menu-designs/designs/design';
+import { DESIGN_SETTINGS } from '~/features/menu-designs/designs/design-settings';
 import { knownItems, type MenuData, toMenuData } from './menu-data';
 
 export interface LoadedDesign {

@@ -13,8 +13,8 @@ import {
 
 import { askPasswordLink, setPassword } from '~/server/shop';
 
-import { clearLinkCode, readLinkCode } from '../link/link-cookie';
-import { enterSession } from '../server/start-session';
+import { clearLinkCode, readLinkCode } from '~/features/account/link/link-cookie';
+import { enterSession } from '~/features/account/server/start-session';
 
 export async function submitPasswordLink(
     entry: PasswordLinkInput,
