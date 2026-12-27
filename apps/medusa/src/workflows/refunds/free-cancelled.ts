@@ -1,9 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
-    ContainerRegistrationKeys,
-    OrderChangeStatus,
-} from '@medusajs/framework/utils';
-import {
     createStep,
     createWorkflow,
     StepResponse,
@@ -12,10 +8,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import {
-    cancelBeginOrderEditWorkflow,
-    emitEventStep,
-} from '@medusajs/medusa/core-flows';
+import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { BookingState, OrderState } from '@minomarkt/shared/values/order';
@@ -40,37 +33,13 @@ import { closeAttempt } from '../payments/close-attempt.ts';
 import { readActorOfChange, readStateOfNow } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { freeChoiceStock } from '../stock/choice-stock.ts';
-import {
-    cancelOpenFulfillment,
-    findOpenFulfillment,
-} from './cancel-open-fulfillment.ts';
+import { cancelOpenFulfillment } from './cancel-open-fulfillment.ts';
 import { freePlaceAndCoupons } from './free-holds.ts';
 
 const CANCELLED: ReadonlySet<OrderState> = new Set([
     OrderState.CancelRequested,
     OrderState.Cancelled,
 ]);
-
-async function hasOpenChange(
-    scope: MedusaContainer,
-    orderId: string,
-): Promise<boolean> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph({
-            entity: 'order_change',
-            fields: ['id'],
-            filters: {
-                order_id: orderId,
-                change_type: 'edit',
-                status: [
-                    OrderChangeStatus.PENDING,
-                    OrderChangeStatus.REQUESTED,
-                ],
-            },
-        });
-    return data.length > 0;
-}
 
 async function holdsPlace(
     scope: MedusaContainer,
@@ -129,21 +98,12 @@ const planFreeing = createStep(
                 ),
             );
         }
-        const [hasChange, hasPlace, line, points, fulfillmentId] =
-            await Promise.all([
-                hasOpenChange(container, orderId),
-                holdsPlace(container, orderId),
-                lineOfCancel(container, orderId),
-                readOrderPoints(container, orderId, PointsCause.Cancelled),
-                findOpenFulfillment(container, orderId),
-            ]);
-        return new StepResponse({
-            fulfillmentId,
-            hasChange,
-            hasPlace,
-            line,
-            points,
-        });
+        const [hasPlace, line, points] = await Promise.all([
+            holdsPlace(container, orderId),
+            lineOfCancel(container, orderId),
+            readOrderPoints(container, orderId, PointsCause.Cancelled),
+        ]);
+        return new StepResponse({ hasPlace, line, points });
     },
 );
 
@@ -153,15 +113,6 @@ export const freeCancelled = createWorkflow(
         withWholeOrder(input.orderId, () => {
             const order = { orderId: input.orderId };
             const plan = planFreeing(order);
-            when(
-                'cancelled-order-has-open-change',
-                { plan },
-                (given) => given.plan.hasChange,
-            ).then(() => {
-                cancelBeginOrderEditWorkflow.runAsStep({
-                    input: { order_id: input.orderId },
-                });
-            });
             closeAttempt(order);
             freePlaceAndCoupons(order);
             settleOrderPoints(plan.points);
@@ -179,7 +130,7 @@ export const freeCancelled = createWorkflow(
                 });
             });
             logAction(plan.line);
-            cancelOpenFulfillment(input.orderId, plan.fulfillmentId);
+            cancelOpenFulfillment(input.orderId);
         });
         return new WorkflowResponse(input.orderId);
     },

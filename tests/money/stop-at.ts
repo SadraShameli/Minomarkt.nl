@@ -11,6 +11,7 @@ import {
 import {
     CancelOrderInput,
     RefundByHandInput,
+    RefundOrderInput,
 } from '@minomarkt/shared/shapes/refund';
 import { RedisClient } from 'bun';
 import { z } from 'zod';
@@ -42,6 +43,7 @@ export const StoppedAction = {
     MakeReady: 'make-ready',
     MoveOrder: 'move-order',
     RefundByHand: 'refund-by-hand',
+    RefundOrder: 'refund-order',
 } as const;
 export type StoppedAction = (typeof StoppedAction)[keyof typeof StoppedAction];
 
@@ -77,6 +79,10 @@ const ActionToStop = z.discriminatedUnion('action', [
     z.object({
         action: z.literal(StoppedAction.RefundByHand),
         input: RefundByHandInput,
+    }),
+    z.object({
+        action: z.literal(StoppedAction.RefundOrder),
+        input: RefundOrderInput,
     }),
 ]);
 export type ActionToStop = z.infer<typeof ActionToStop>;

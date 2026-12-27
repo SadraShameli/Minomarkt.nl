@@ -89,10 +89,7 @@ async function readStockQuestions(
     }
     const [used, back, holds] = await Promise.all([
         readUsedPieces(scope, orderId),
-        readGivenBack(
-            scope,
-            lines.map(({ row }) => row.line_item_id),
-        ),
+        readGivenBack(scope, orderId),
         readHoldsOfOrder(scope, orderId),
     ]);
     const questions = lines.flatMap(({ row, wanted }): StockQuestion[] => {

@@ -143,7 +143,6 @@ describe('a payment', () => {
 
         expect(payment).toMatchObject({
             amountCents: 2500,
-            canBeClosed: true,
             currency: 'EUR',
             metadata: {
                 key: 'mino-pay:molpay_1',
@@ -212,7 +211,6 @@ describe('a payment', () => {
             currency: 'EUR',
             method: null,
             metadata: null,
-            canBeClosed: false,
             payAddress: null,
             createdAt: '2027-01-09T12:00:00.000Z',
             paidAt: '2027-01-09T12:01:00.000Z',

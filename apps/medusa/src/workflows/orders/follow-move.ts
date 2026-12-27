@@ -16,7 +16,6 @@ import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
-import { subDays } from 'date-fns';
 
 import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
@@ -30,7 +29,6 @@ import { logAction, type LogActionInput } from '../access/log-action.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { readActorOfChange } from '../place/change-state.ts';
-import { DAYS_TO_LOOK_BACK } from './finish-step.ts';
 import { followTaxDay } from './move-tax-day.ts';
 import { readMessageOrderStep, smsValuesOf } from './order-messages.ts';
 
@@ -80,10 +78,12 @@ async function readLastMoves(
 
 export async function findUnfollowedMoves(
     scope: MedusaContainer,
-    bookings: object,
+    since: Date,
+    settled: Date,
 ): Promise<string[]> {
-    const since = subDays(new Date(), DAYS_TO_LOOK_BACK);
-    const moves = await readLastMoves(scope, bookings);
+    const moves = await readLastMoves(scope, {
+        updated_at: { $gte: since, $lte: settled },
+    });
     const unlogged = await findUnlogged(
         scope,
         moves.filter(({ move }) => new Date(move.at) >= since).map(lineOfMove),
@@ -158,17 +158,7 @@ export const followMove = createWorkflow(
                 })),
             );
         });
-        followTaxDay(
-            transform(
-                { found, input },
-                ({ found: { move }, input: given }) => ({
-                    moveId: move.id,
-                    orderId: given.orderId,
-                    taxDayBefore:
-                        move.kind === MoveKind.Move ? move.taxDayBefore : null,
-                }),
-            ),
-        );
+        followTaxDay(orderId);
         emitEventStep({
             eventName: ShopEvent.OrderChanged,
             data: { orderId },
@@ -181,3 +171,13 @@ export const followMove = createWorkflow(
         );
     },
 );
+
+export async function finishLastMove(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<void> {
+    const moves = await readLastMoves(scope, { order_id: orderId });
+    if ((await findUnlogged(scope, moves.map(lineOfMove))).length > 0) {
+        await followMove(scope).run({ input: { orderId } });
+    }
+}

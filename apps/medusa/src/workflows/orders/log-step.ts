@@ -17,7 +17,7 @@ import type { OrdersService } from '~/modules/orders/service';
 import type { LogActionInput } from '../access/log-action.ts';
 import { readActorOfChange } from '../place/change-state.ts';
 
-export async function requireLastChange(
+async function requireLastChange(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<StateChangeRow> {
@@ -71,29 +71,37 @@ export function lineOfStep(change: StateChangeRow): LineOfStep | null {
         : { action, key: `order-step:${change.id}`, subject: change.order_id };
 }
 
+export async function entryOfStep(
+    scope: MedusaContainer,
+    change: StateChangeRow,
+): Promise<LogActionInput> {
+    const known = lineOfStep(change);
+    if (known === null) {
+        throw new Error(`Order ${change.order_id} took no step of the staff.`);
+    }
+    const { action, ...line } = known;
+    const taken = {
+        ...line,
+        channel: change.channel,
+        details: {
+            from: change.from_state ?? undefined,
+            to: change.to_state,
+        },
+        person: await readActorOfChange(scope, change),
+        result: ActionResult.Done,
+    };
+    return action === StaffAction.OrderCorrectStep
+        ? { ...taken, action }
+        : { ...taken, action };
+}
+
 export const readLineOfStep = createStep(
     'read-line-of-step',
-    async ({ orderId }: { orderId: string }, { container }) => {
-        const change = await requireLastChange(container, orderId);
-        const known = lineOfStep(change);
-        if (known === null) {
-            throw new Error(`Order ${orderId} took no step of the staff.`);
-        }
-        const { action, ...line } = known;
-        const taken = {
-            ...line,
-            channel: change.channel,
-            details: {
-                from: change.from_state ?? undefined,
-                to: change.to_state,
-            },
-            person: await readActorOfChange(container, change),
-            result: ActionResult.Done,
-        };
-        const entry: LogActionInput =
-            action === StaffAction.OrderCorrectStep
-                ? { ...taken, action }
-                : { ...taken, action };
-        return new StepResponse(entry);
-    },
+    async ({ orderId }: { orderId: string }, { container }) =>
+        new StepResponse(
+            await entryOfStep(
+                container,
+                await requireLastChange(container, orderId),
+            ),
+        ),
 );

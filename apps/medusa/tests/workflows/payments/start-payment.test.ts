@@ -241,7 +241,6 @@ describe('a replaced attempt that Mollie answers later', () => {
         expect(
             await saveAnswerOfMollie(payments.scope, attempt, {
                 amountCents: 2500,
-                canBeClosed: false,
                 createdAt: '2027-01-09T12:00:00.000Z',
                 currency: 'EUR',
                 endedAt: null,

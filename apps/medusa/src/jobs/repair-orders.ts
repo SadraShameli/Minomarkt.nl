@@ -5,8 +5,13 @@ import { z } from 'zod';
 
 import { doEach } from '../lib/do-each.ts';
 import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
+import {
+    repairStopped,
+    writeMissingLines,
+} from '../workflows/orders/repair-stopped.ts';
 import { repairOrder } from '../workflows/place/finish-order.ts';
 import { readUnfinishedOrders } from '../workflows/place/unfinished-orders.ts';
+import { repairRefundedStock } from '../workflows/refunds/repair-refunded-stock.ts';
 
 const MINUTES_TO_FINISH = 3;
 
@@ -14,13 +19,13 @@ const CartsOfOrders = z.array(
     z.object({ cart_id: z.string(), order_id: z.string() }),
 );
 
-export async function repairOrders(scope: MedusaContainer): Promise<JobResult> {
-    const unfinished = await readUnfinishedOrders(
-        scope,
-        subMinutes(new Date(), MINUTES_TO_FINISH),
-    );
+async function repairPlaced(
+    scope: MedusaContainer,
+    settled: Date,
+): Promise<number> {
+    const unfinished = await readUnfinishedOrders(scope, settled);
     if (unfinished.length === 0) {
-        return { repaired: 0 };
+        return 0;
     }
     const { data } = await scope
         .resolve(ContainerRegistrationKeys.QUERY)
@@ -29,11 +34,22 @@ export async function repairOrders(scope: MedusaContainer): Promise<JobResult> {
             fields: ['cart_id', 'order_id'],
             filters: { order_id: unfinished },
         });
-    const carts = CartsOfOrders.parse(data);
-    const repaired = await doEach(
-        carts,
+    return doEach(
+        CartsOfOrders.parse(data),
         ({ cart_id: cartId, order_id: orderId }) =>
             repairOrder(scope).run({ input: { cartId, orderId } }),
+    );
+}
+
+export async function repairOrders(scope: MedusaContainer): Promise<JobResult> {
+    const settled = subMinutes(new Date(), MINUTES_TO_FINISH);
+    let repaired = 0;
+    await doEach(
+        [repairPlaced, writeMissingLines, repairStopped, repairRefundedStock],
+        async (repair) => {
+            const done = await repair(scope, settled);
+            repaired += done;
+        },
     );
     return { repaired };
 }

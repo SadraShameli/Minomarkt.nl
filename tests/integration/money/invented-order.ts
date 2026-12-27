@@ -75,7 +75,6 @@ const receiveSoup = createWorkflow(
                 preorderDay: order.preorderDay,
                 reviewNoticeShown: false,
                 reviewRefused: false,
-                pickupConfirmed: true,
                 wantsAccount: false,
                 note: '',
             })),

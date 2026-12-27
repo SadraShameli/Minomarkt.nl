@@ -195,7 +195,7 @@ Medusa's scheduled jobs, in the worker only, made with `defineJob` of P04. Each 
 | Job | When | Inventory line | Part |
 | --- | --- | --- | --- |
 | `messages` | Every minute | | P04 |
-| `repair-orders`, `expire-holds` | Every minute | Unpaid orders | P02 |
+| `repair-orders`, `expire-holds` | Every minute | Orders that a program left halfway, unpaid orders | P02 |
 | `ordering-reopens` | Every minute | The alert `ordering_still_off`; it never opens ordering by itself | P13 |
 | `worker-state` | Every minute | Writes the commit and the mode of the worker in Redis, with an end after 3 minutes. The only job without `defineJob`: it must also run while jobs are stopped | P01 |
 | `order-alerts` | Every 2 minutes | 60 minutes before pickup, and overdue. Also repairs cards and takes messages from Telegram that were left open | P17 |

@@ -1,18 +1,12 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
-    ContainerRegistrationKeys,
-    OrderChangeStatus,
-} from '@medusajs/framework/utils';
-import {
     createStep,
     createWorkflow,
     StepResponse,
     transform,
-    when,
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { cancelBeginOrderEditWorkflow } from '@medusajs/medusa/core-flows';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     type RefundOrderInput,
@@ -29,13 +23,13 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem, throwProblem } from '~/lib/problem';
+import type { StockBack } from '~/modules/payments/stock-back';
 import { writeRefused } from '~/modules/staff/access/log';
 
 import { logAction } from '../access/log-action.ts';
 import { refuseAsChanged } from '../orders/refuse-as-changed.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
-import { giveBackChoiceStock } from '../stock/choice-stock.ts';
-import { giveBackDishStock } from '../stock/dish-stock.ts';
+import { giveBackStock } from '../stock/dish-stock.ts';
 import { startCancel } from './cancel-order.ts';
 import { previewRefund } from './preview-refund.ts';
 import { saveRefundRecords } from './save-refund-records.ts';
@@ -49,11 +43,6 @@ const DONE_BEFORE: ReadonlySet<ProblemCode> = new Set([
 export interface RefundedOrder {
     readonly cancelsOrder: boolean;
     readonly refunds: readonly SentRefund[];
-}
-
-interface StockBack {
-    readonly dishes: { lineId: string; pieces: number }[];
-    readonly choices: { lineId: string; choiceId: string; pieces: number }[];
 }
 
 export function stockToGiveBack(
@@ -111,25 +100,12 @@ const planRefund = createStep(
     'plan-refund',
     async (input: RefundOrderInput, { container }) => {
         const preview = await readAgreedPreview(container, input);
-        const { data: changes } = await container
-            .resolve(ContainerRegistrationKeys.QUERY)
-            .graph({
-                entity: 'order_change',
-                fields: ['id'],
-                filters: {
-                    order_id: input.orderId,
-                    change_type: 'edit',
-                    status: [
-                        OrderChangeStatus.PENDING,
-                        OrderChangeStatus.REQUESTED,
-                    ],
-                },
-            });
         return new StepResponse({
-            hasOpenChange: changes.length > 0,
             preview,
-            refund: refundToSave(input, preview),
-            stock: stockToGiveBack(preview.stockQuestions, input.stock),
+            refund: {
+                ...refundToSave(input, preview),
+                stockBack: stockToGiveBack(preview.stockQuestions, input.stock),
+            },
         });
     },
 );
@@ -139,23 +115,11 @@ const saveRefundOfOrder = createWorkflow(
     (input: WorkflowData<RefundOrderInput>) => {
         const refundIds = withWholeOrder(input.orderId, () => {
             const plan = planRefund(input);
-            when(
-                'order-has-open-change',
-                { plan },
-                (given) => given.plan.hasOpenChange,
-            ).then(() => {
-                cancelBeginOrderEditWorkflow.runAsStep({
-                    input: { order_id: input.orderId },
-                });
-            });
             const saved = saveRefundRecords(plan.refund);
-            const key = transform({ saved }, (given) => given.saved.join(':'));
-            giveBackDishStock({
-                key,
-                lines: plan.stock.dishes,
+            giveBackStock({
                 orderId: input.orderId,
+                refundId: transform({ saved }, (given) => given.saved[0] ?? ''),
             });
-            giveBackChoiceStock({ key, lines: plan.stock.choices });
             logAction(
                 transform({ input, plan, saved }, (given) => ({
                     person: given.input.actor,

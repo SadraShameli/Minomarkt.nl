@@ -1,4 +1,3 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import {
     createStep,
@@ -9,98 +8,52 @@ import {
 import {
     cancelFulfillmentWorkflow,
     cancelOrderFulfillmentStep,
+    updateFulfillmentWorkflow,
 } from '@medusajs/medusa/core-flows';
 import { z } from 'zod';
 
-import {
-    type FulfilledPieces,
-    holdFulfilledStock,
-} from '../stock/fulfilled-stock.ts';
+import { returnDishStock } from '../stock/dish-stock.ts';
 
-const OrderWithFulfillments = z.object({
-    fulfillments: z.array(
-        z.object({
-            id: z.string(),
-            items: z.array(
-                z.object({
-                    inventory_item_id: z.string().nullable(),
-                    line_item_id: z.string().nullable(),
-                    quantity: z.coerce.number(),
-                }),
-            ),
-            location_id: z.string(),
-        }),
-    ),
-    items: z.array(
-        z.object({
-            detail: z.object({ fulfilled_quantity: z.coerce.number() }),
-            id: z.string(),
-        }),
-    ),
+const OrderToUndo = z.object({
+    fulfillments: z
+        .array(
+            z
+                .object({
+                    canceled_at: z.unknown(),
+                    delivered_at: z.unknown(),
+                    id: z.string(),
+                })
+                .nullish(),
+        )
+        .nullish(),
+    items: z
+        .array(
+            z.object({
+                detail: z.object({ fulfilled_quantity: z.coerce.number() }),
+                id: z.string(),
+            }),
+        )
+        .nullish(),
 });
 
-const OrdersWithStates = z.array(
-    z.object({
-        fulfillments: z
-            .array(
-                z
-                    .object({ canceled_at: z.unknown(), id: z.string() })
-                    .nullish(),
-            )
-            .nullish(),
-    }),
-);
-
-interface UndoneFulfillment {
+interface FulfillmentToUndo {
+    readonly fulfillmentId: string | null;
+    readonly isDelivered: boolean;
     readonly lines: { id: string; quantity: number }[];
-    readonly pieces: readonly FulfilledPieces[];
 }
 
-export async function findOpenFulfillment(
-    scope: MedusaContainer,
-    orderId: string,
-): Promise<string | null> {
-    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
-        {
-            entity: 'order',
-            fields: ['fulfillments.canceled_at', 'fulfillments.id'],
-            filters: { id: orderId },
-        },
-        { throwIfKeyNotFound: true },
-    );
-    const [order] = OrdersWithStates.parse(data);
-    const open = (order?.fulfillments ?? []).find(
-        (fulfillment) => fulfillment && !fulfillment.canceled_at,
-    );
-    return open?.id ?? null;
-}
-
-const planUndoneFulfillment = createStep(
+const planUndo = createStep(
     'plan-undone-fulfillment',
-    async (
-        {
-            fulfillmentId,
-            orderId,
-        }: { fulfillmentId: string | null; orderId: string },
-        { container },
-    ) => {
-        if (fulfillmentId === null) {
-            return new StepResponse<UndoneFulfillment>({
-                lines: [],
-                pieces: [],
-            });
-        }
+    async ({ orderId }: { orderId: string }, { container }) => {
         const { data } = await container
             .resolve(ContainerRegistrationKeys.QUERY)
             .graph(
                 {
                     entity: 'order',
                     fields: [
+                        'fulfillments.canceled_at',
+                        'fulfillments.delivered_at',
                         'fulfillments.id',
-                        'fulfillments.items.inventory_item_id',
-                        'fulfillments.items.line_item_id',
-                        'fulfillments.items.quantity',
-                        'fulfillments.location_id',
                         'items.detail.fulfilled_quantity',
                         'items.id',
                     ],
@@ -108,64 +61,60 @@ const planUndoneFulfillment = createStep(
                 },
                 { throwIfKeyNotFound: true },
             );
-        const { fulfillments, items } = OrderWithFulfillments.parse(data[0]);
-        const lines = items
-            .map(({ detail, id }) => ({
-                id,
-                quantity: detail.fulfilled_quantity,
-            }))
-            .filter(({ quantity }) => quantity > 0);
-        const open = fulfillments.find(({ id }) => id === fulfillmentId);
-        return new StepResponse<UndoneFulfillment>({
-            lines,
-            pieces:
-                open === undefined || lines.length === 0
-                    ? []
-                    : open.items.flatMap((item) =>
-                          item.inventory_item_id === null ||
-                          item.line_item_id === null
-                              ? []
-                              : [
-                                    {
-                                        itemId: item.inventory_item_id,
-                                        lineId: item.line_item_id,
-                                        locationId: open.location_id,
-                                        pieces: item.quantity,
-                                    },
-                                ],
-                      ),
+        const { fulfillments, items } = OrderToUndo.parse(data[0]);
+        const open = fulfillments?.find((one) => one && !one.canceled_at);
+        return new StepResponse<FulfillmentToUndo>({
+            fulfillmentId: open?.id ?? null,
+            isDelivered: Boolean(open?.delivered_at),
+            lines: open
+                ? (items ?? [])
+                      .map(({ detail, id }) => ({
+                          id,
+                          quantity: detail.fulfilled_quantity,
+                      }))
+                      .filter(({ quantity }) => quantity > 0)
+                : [],
         });
     },
 );
 
-export function cancelOpenFulfillment(
-    orderId: string,
-    fulfillmentId: string | null,
-): void {
-    const undone = planUndoneFulfillment({ fulfillmentId, orderId });
-    holdFulfilledStock({ pieces: undone.pieces });
+export function cancelOpenFulfillment(orderId: string): void {
+    const plan = planUndo({ orderId });
+    returnDishStock({ orderId });
     when(
         'order-is-fulfilled',
-        { undone },
-        (given) => given.undone.lines.length > 0,
+        { plan },
+        (given) => given.plan.lines.length > 0,
     ).then(() => {
         cancelOrderFulfillmentStep(
-            transform({ fulfillmentId, orderId, undone }, (given) => ({
-                items: given.undone.lines,
+            transform({ orderId, plan }, (given) => ({
+                items: given.plan.lines,
                 order_id: given.orderId,
                 reference: Modules.FULFILLMENT,
-                reference_id: given.fulfillmentId ?? '',
+                reference_id: given.plan.fulfillmentId ?? '',
             })),
         );
     });
     when(
+        'open-fulfillment-was-delivered',
+        { plan },
+        (given) => given.plan.isDelivered,
+    ).then(() => {
+        updateFulfillmentWorkflow.runAsStep({
+            input: transform({ plan }, (given) => ({
+                delivered_at: null,
+                id: given.plan.fulfillmentId ?? '',
+            })),
+        });
+    });
+    when(
         'order-has-open-fulfillment',
-        { fulfillmentId },
-        (given) => given.fulfillmentId !== null,
+        { plan },
+        (given) => given.plan.fulfillmentId !== null,
     ).then(() => {
         cancelFulfillmentWorkflow.runAsStep({
-            input: transform({ fulfillmentId }, (given) => ({
-                id: given.fulfillmentId ?? '',
+            input: transform({ plan }, (given) => ({
+                id: given.plan.fulfillmentId ?? '',
             })),
         });
     });

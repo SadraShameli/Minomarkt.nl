@@ -22,11 +22,11 @@ import {
 
 import { idsOf } from '~/lib/ids-of';
 import { SmallLock, underSmallLock } from '~/lib/locks';
-import { readProblem, throwProblem } from '~/lib/problem';
+import { throwProblem } from '~/lib/problem';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { TimeRule } from '~/modules/pickup/times';
-import { writeLog, writeRefused } from '~/modules/staff/access/log';
+import { writeLog } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
 
 import { addCoupon } from '../cart/add-coupon.ts';
@@ -40,15 +40,10 @@ import { setDetails } from '../cart/set-details.ts';
 import { setPoints } from '../cart/set-points.ts';
 import { findOrderOfCart, readPreorderDay } from '../hooks/complete-cart.ts';
 import { readAttempts } from '../payments/attempts.ts';
-import { startPayment } from '../payments/start-payment.ts';
 import { placeOrder } from '../place/place-order.ts';
 import { removeCarts } from '../running/clean-up/carts.ts';
-import { queuePaymentLink } from './queue-payment-link.ts';
-
-const PAYMENT_CAN_FOLLOW: ReadonlySet<ProblemCode | undefined> = new Set([
-    ProblemCode.PaymentNotPossible,
-    ProblemCode.PaymentUnanswered,
-]);
+import { queuePaymentLink, startByLink } from './queue-payment-link.ts';
+import { orRefuse } from './staff-step.ts';
 
 export type OrderToPreview = Omit<EnterOrderInput, 'expectedTotalCents'>;
 
@@ -250,24 +245,6 @@ async function placeEnteredCart(
     }
 }
 
-async function startByLink(
-    scope: MedusaContainer,
-    { actor, channel, key, method }: EnterOrderInput,
-    orderId: string,
-): Promise<string | null> {
-    try {
-        const { result } = await startPayment(scope).run({
-            input: { actor, cardToken: null, channel, key, method, orderId },
-        });
-        return result.payAddress;
-    } catch (error) {
-        if (!PAYMENT_CAN_FOLLOW.has(readProblem(error)?.code)) {
-            throw error;
-        }
-        return null;
-    }
-}
-
 async function enterOnce(
     scope: MedusaContainer,
     input: EnterOrderInput,
@@ -295,7 +272,7 @@ async function enterOnce(
         return placed;
     }
     const payAddress = mustStartPayment
-        ? await startByLink(scope, input, orderId)
+        ? await startByLink(scope, { ...input, orderId })
         : placed.payAddress;
     const first = (await readAttempts(scope, orderId)).at(-1);
     if (first !== undefined) {
@@ -310,23 +287,17 @@ export async function enterOrder(
     scope: MedusaContainer,
     input: EnterOrderInput,
 ): Promise<PlacedOrder> {
-    try {
-        requireOwner(input);
-        return await underSmallLock(
-            scope,
-            SmallLock.enteredOrder(input.key),
-            () => enterOnce(scope, input),
-        );
-    } catch (error) {
-        const problem = readProblem(error);
-        if (problem) {
-            await writeRefused(scope, input.actor, {
-                action: StaffAction.OrderEnter,
-                channel: input.channel,
-                details: { problem: problem.code },
-                subject: null,
-            });
-        }
-        throw error;
-    }
+    return orRefuse(
+        scope,
+        {
+            action: StaffAction.OrderEnter,
+            actor: input.actor,
+            channel: input.channel,
+            subject: null,
+        },
+        () =>
+            underSmallLock(scope, SmallLock.enteredOrder(input.key), () =>
+                enterOnce(scope, input),
+            ),
+    );
 }

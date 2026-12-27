@@ -7,16 +7,14 @@ import {
 import { withOrderLock } from '~/lib/locks';
 
 import { finishOpenChangeStep } from './complete-change.ts';
-import { finishFollowStep } from './finish-follow.ts';
-import { finishStepStep } from './finish-step.ts';
+import { finishStoppedStep } from './finish-stopped.ts';
 
 export function withWholeOrder<Result>(
     orderId: string,
     steps: () => Result,
 ): Result {
     return withOrderLock(orderId, () => {
-        finishStepStep({ orderId });
-        finishFollowStep({ orderId });
+        finishStoppedStep({ orderId });
         finishOpenChangeStep({ orderId });
         return steps();
     });

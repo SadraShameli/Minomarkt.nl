@@ -25,7 +25,7 @@ describe('chooseDelivery', () => {
     it('delivers the order the first time', () => {
         expect(
             chooseDelivery({
-                fulfillments: [cancelled, open],
+                fulfillments: [undefined, cancelled, open],
                 items: items(0),
             }),
         ).toEqual({ delivery: DeliveryWay.Order, fulfillmentId: 'ful_open' });

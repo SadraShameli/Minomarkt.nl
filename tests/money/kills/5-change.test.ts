@@ -2,7 +2,7 @@ import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
 import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-up';
-import { finishBeforeAction } from '@minomarkt/medusa/src/workflows/payments/stopped-work';
+import { finishStoppedChange } from '@minomarkt/medusa/src/workflows/orders/stopped-change';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
 import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
@@ -101,7 +101,7 @@ const CANCEL: NextAction = {
 
 const REFUND: NextAction = {
     act: async (orderId) => {
-        await finishBeforeAction(shop.scope, orderId);
+        await finishStoppedChange(shop.scope, orderId);
         const target = {
             amountCents: PART_CENTS,
             what: RefundWhat.Amount,

@@ -1,3 +1,4 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     createStep,
     createWorkflow,
@@ -6,11 +7,21 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { StartPaymentInput } from '@minomarkt/shared/shapes/order';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+
+import { readProblem } from '~/lib/problem';
 
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
+import { startPayment } from '../payments/start-payment.ts';
 import { readMessageOrder } from './order-messages.ts';
+
+const PAYMENT_CAN_FOLLOW: ReadonlySet<ProblemCode | undefined> = new Set([
+    ProblemCode.PaymentNotPossible,
+    ProblemCode.PaymentUnanswered,
+]);
 
 export interface PaymentLinkInput {
     readonly orderId: string;
@@ -48,3 +59,26 @@ export const queuePaymentLink = createWorkflow(
         return new WorkflowResponse(queued);
     },
 );
+
+export async function startByLink(
+    scope: MedusaContainer,
+    {
+        actor,
+        channel,
+        key,
+        method,
+        orderId,
+    }: Omit<StartPaymentInput, 'cardToken'>,
+): Promise<string | null> {
+    try {
+        const { result } = await startPayment(scope).run({
+            input: { actor, cardToken: null, channel, key, method, orderId },
+        });
+        return result.payAddress;
+    } catch (error) {
+        if (!PAYMENT_CAN_FOLLOW.has(readProblem(error)?.code)) {
+            throw error;
+        }
+        return null;
+    }
+}

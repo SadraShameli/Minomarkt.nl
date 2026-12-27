@@ -47,7 +47,7 @@ The customer and staff see our state. Medusa's own states follow from it. Every 
 | Step back | At Medusa | With us |
 | --- | --- | --- |
 | Preparing to received | Nothing: Medusa has no such state | The state |
-| Ready to preparing | `cancelOrderFulfillmentWorkflow`: it allows this as long as the order was not delivered, puts the dish stock back and reserves it again | The state, and the stock of choices back to reserved |
+| Ready to preparing | The steps of Medusa that undo a fulfilment, as long as the order was not delivered: they put the dish stock back and reserve it again ([why not its workflow](contracts/workflows.md#cancel-order-and-refunds)) | The state, and the stock of choices back to reserved |
 | Picked up to ready | `updateFulfillmentWorkflow` with `delivered_at: null`, which its input allows (`UpdateFulfillmentWorkflowInput`). After that Medusa can cancel the fulfilment and the order again. Two things Medusa cannot take back and that stay: the number `delivered` on its order lines, and a recorded cash payment | The state; the cash is marked as taken back in `cash_payment`; earned points are pending again. Our own state and tables count |
 
 - At the next "picked up" our own table records the cash again, and Medusa's capture is skipped when it exists. When Medusa's order lines are "delivered" already, `markFulfillmentAsDeliveredWorkflow` marks only the fulfilment, because `markOrderFulfillmentAsDeliveredWorkflow` would refuse a second delivery.

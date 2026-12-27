@@ -15,8 +15,8 @@ Medusa's own tables come first. An own table exists only where Medusa has no fie
 | Old records | Medusa's own records keep the old number in `metadata.old_id`, own tables in `old_id` |
 | Active rows | "Unique while active" means a unique index on only the rows that are not freed or given back |
 | Who may write | Only the module that owns the table, and only through the workflows in [contracts/workflows.md](contracts/workflows.md) |
-| Links | Own tables point to Medusa records through Medusa's module links, never through a copy of the data. One file per link in `links/`, readable from both sides. Medusa keeps the names of links per module, not per record: two different links into one module with one name give an empty answer without an error, so such a link gets its own name |
-| Migrations | All modules share one migrations table, so a migration keeps Medusa's name `Migration<timestamp>.ts`. With an equal name in two modules the second one would be skipped |
+| Links | Own tables keep the id of the Medusa record, never a copy of its data, and are read through the service of their module. A link in `links/` is made only when a query needs it. Medusa keeps the names of links per module, not per record: two different links into one module with one name give an empty answer without an error, so such a link gets its own name |
+| Migrations | One first migration per module as long as the shop has never run: a change goes into that file and its snapshot, and every database starts empty. From the first real start on, a change is a new file. All modules share one migrations table, so a migration keeps Medusa's name `Migration<timestamp>.ts`. With an equal name in two modules the second one would be skipped |
 
 ## What Medusa keeps
 
@@ -76,7 +76,7 @@ Each module is a folder in `apps/medusa/src/modules/`.
 
 | Table | Fields |
 | --- | --- |
-| `pickup_booking` | day, starts at, ends at, `cart_id`, `order_id`, `hold_until`, state (`active`, `freed`), over the limit, person, `last_move` (the last delay or move here: which, who, where, both times, the tax day of before; empty for an order from the old shop). Unique while active, per cart and per order |
+| `pickup_booking` | day, starts at, ends at, `cart_id`, `order_id`, `hold_until`, state (`active`, `freed`), over the limit, person, `last_move` (the last delay or move here: which, who, where, both times; empty for an order from the old shop). Unique while active, per cart and per order |
 | `pickup_day` | day, closed, closed_at (stays when the day gets other hours), opens, closes, reason, person |
 
 Weekly hours are a setting. Counting works as in M14: overlapping active bookings, under one lock per day.
@@ -104,7 +104,7 @@ The balance is the sum of the final entries. What can be spent is that sum minus
 
 | Table | Fields |
 | --- | --- |
-| `order_record`, one per order | state (see below), visible number, access key of the private page, way of paying (`online`, `cash`), channel (`Channel`: `site` or `dashboard`), `email_key`, `phone_key`, origin (its kind stays; the detail, which names the site, 90 days), `hold_until`, preorder day, ordered with notice of review requests, objected to them, confirmed that they collect it, handed over together with others (gets no review request), `OrderMeasuring` (90 days), asked for a Google review at, wants an account, withdrawal asked at, placed / received / picked up / ended at |
+| `order_record`, one per order | state (see below), visible number, access key of the private page, way of paying (`online`, `cash`), channel (`Channel`: `site` or `dashboard`), `email_key`, `phone_key`, origin (its kind stays; the detail, which names the site, 90 days), `hold_until`, preorder day, ordered with notice of review requests, objected to them, handed over together with others (gets no review request), `OrderMeasuring` (90 days), asked for a Google review at, wants an account, withdrawal asked at, placed / received / picked up / ended at |
 | `order_state_change` | order, from, to, person or system, channel, time, `cause` (`CancelCause`; empty when the step is no cancel), reason. `person` holds an id and `reason` a fixed reason, never a name or free text: a row is never changed, so nothing in it can be erased |
 | `order_note` | order, text, person, `from_customer` (the customer wrote it; `person` is then empty), visible to the customer |
 | `order_line_amount` | order, line, amount, name and choices at that time, VAT rate, part (`goods`, `deposit`), `gross_cents`, `package_cents`, `coupon_cents`, `points_cents`, `net_cents`, `vat_cents`, `deposit_in_price_cents` (the deposit per piece inside the price, for an order sold while the deposit was "included"; 0 otherwise), and what was refunded of it: number of pieces, `gross_cents`, `package_cents`, `coupon_cents`, `points_cents`, `net_cents`, `vat_cents`. The next refund counts on what is left in each of them. A refund counts here from the moment its record is written, and is taken off again when it fails |
@@ -113,10 +113,10 @@ The balance is the sum of the final entries. What can be spent is that sum minus
 
 | Table | Fields |
 | --- | --- |
-| `mollie_payment` | Mollie's number (unique), order, Medusa's session and payment (both empty for an online attempt on an order that is to be paid in the shop, until it is paid), attempt number, method (`PayMethod`), `amount_cents`, state (`creating`, `open`, `pending`, `paid`, `failed`, `canceled`, `expired`, `replaced`), what it is for (`order`, `difference`), key sent to Mollie, pay address, can be closed, outcome (`none`, `booked`, `paid_back`, `shown`), times |
+| `mollie_payment` | Mollie's number (unique), order, Medusa's session and payment (both empty for an online attempt on an order that is to be paid in the shop, until it is paid), attempt number, method (`PayMethod`), `amount_cents`, state (`creating`, `open`, `pending`, `paid`, `failed`, `canceled`, `expired`, `replaced`), what it is for (`order`, `difference`), key sent to Mollie, pay address, outcome (`none`, `booked`, `paid_back`, `shown`), times |
 | `mollie_message` | Mollie's number, received, handled, attempts, error (90 days) |
 | `cash_payment` | order, Medusa's payment, `amount_cents`, received at, person (may be empty: a moved payment whose person is not known), and when the step was put back: taken back at, by, reason. At most one per order that was not taken back |
-| `refund_record` | order, payment (`mollie_payment_id` or `cash_payment_id`: the id of our own row, never Mollie's number), Medusa's refund, Mollie's refund number (unique together with the purpose), purpose (`RefundPurpose`: `order`, `difference`), the change it belongs to, the record it tries again, `amount_cents`, way (`online`, `by_hand`), stored key (unique), state (`requested`, `waiting`, `at_mollie`, `done`, `failed`), source (`staff`, `system`, `mollie_screen`), lines, reason, person, times |
+| `refund_record` | order, payment (`mollie_payment_id` or `cash_payment_id`: the id of our own row, never Mollie's number), Medusa's refund, Mollie's refund number (unique together with the purpose), purpose (`RefundPurpose`: `order`, `difference`), the change it belongs to, the record it tries again, `amount_cents`, way (`online`, `by_hand`), stored key (unique), state (`requested`, `waiting`, `at_mollie`, `done`, `failed`), source (`staff`, `system`, `mollie_screen`), lines, the pieces of dishes and choices that go back into the stock with this refund (`stock_back`, also when the refund itself fails later) and when they did (`stock_back_at`), reason, person, times |
 | `chargeback` | Mollie's number (unique), payment (`mollie_payment_id`: the id of our own row in `mollie_payment`), `amount_cents`, on, reversed on |
 
 **Purpose of a refund.** `order`: the customer gets back a part of what the order costs. `difference`: the order became cheaper and the money for that goes back; the `change` rows stand in the ledger already. A refund of a payment with the outcome `paid_back` belongs to no sale. Only a refund with the purpose `order`, of a payment with the outcome `booked` or of cash, writes rows in `amount_row`. A new try after a refusal or a late failure is always a new record with a new key. Only a try after "no answer" uses the same record and key.

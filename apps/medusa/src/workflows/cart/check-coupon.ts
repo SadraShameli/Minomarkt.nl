@@ -23,10 +23,11 @@ import { personKeys } from '~/lib/person-key';
 import { throwProblem } from '~/lib/problem';
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type { CouponRule } from '~/modules/coupons/models/coupon-rule';
-import type {
-    CouponCounts,
-    CouponPerson,
-    CouponsService,
+import {
+    type CouponCounts,
+    type CouponPerson,
+    type CouponsService,
+    isUsedUp,
 } from '~/modules/coupons/service';
 import { paidBefore } from '~/modules/orders/paid-before';
 import { decryptText } from '~/modules/system/settings/cipher';
@@ -332,10 +333,6 @@ function checkAddress(
           };
 }
 
-function isReached(limit: number | null, count: number): boolean {
-    return limit !== null && count >= limit;
-}
-
 export function checkCoupon(
     coupon: Coupon,
     situation: CouponSituation,
@@ -370,11 +367,7 @@ export function checkCoupon(
             values: { code, amountCents: rule.maximum_cents },
         };
     }
-    if (
-        isReached(rule.times_in_total, use.inTotal) ||
-        isReached(rule.times_per_person, use.byPerson) ||
-        (rule.welcome_offer && hasPaidBefore)
-    ) {
+    if (isUsedUp(rule, use) || (rule.welcome_offer && hasPaidBefore)) {
         return { code: ProblemCode.CouponUsed, values: { code } };
     }
     const lonely =
