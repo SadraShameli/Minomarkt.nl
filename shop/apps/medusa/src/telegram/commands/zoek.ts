@@ -16,7 +16,6 @@ import {
 } from '~/workflows/customers/read/find-people';
 import {
     findOrders,
-    ORDERS_PER_PAGE,
     OrderQuestion,
 } from '~/workflows/staff-orders/read/find-orders';
 import { openPersonal } from '../access.ts';
@@ -203,18 +202,12 @@ export async function readFound(
     { scope }: Pick<ShopContext['shop'], 'scope'>,
     words: string,
 ): Promise<OrderInShort[]> {
-    const found: OrderInShort[] = [];
-    for (let page = 1; found.length < MOST_ORDERS; page += 1) {
-        const { orders } = await findOrders(
-            scope,
-            OrderQuestion.parse({ page, words }),
-        );
-        found.push(...orders);
-        if (orders.length < ORDERS_PER_PAGE) {
-            break;
-        }
-    }
-    return found.slice(0, MOST_ORDERS);
+    const { orders } = await findOrders(
+        scope,
+        OrderQuestion.parse({ words }),
+        MOST_ORDERS,
+    );
+    return [...orders];
 }
 
 async function search(
