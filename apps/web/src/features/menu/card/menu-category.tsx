@@ -6,6 +6,7 @@ import { useId, useState } from 'react';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { MotionStyle } from '~/components/motion/timing';
+import { LinkedWords } from '~/components/page/linked-words';
 import { Button } from '~/components/ui/button';
 import { extraAmountText } from '~/lib/extra-amount';
 import { Link } from '~/lib/i18n/navigation';
@@ -111,14 +112,14 @@ export function MenuCategory({
                         effect={EntranceEffect.Rise}
                         render={<p />}
                     >
-                        {unbroken(summary)}{' '}
+                        <LinkedWords>{summary}</LinkedWords>{' '}
                         {details !== '' && (
                             <>
                                 <span
                                     className={cn(!isOpen && FOLDED)}
                                     id={detailsId}
                                 >
-                                    {unbroken(details)}{' '}
+                                    <LinkedWords>{details}</LinkedWords>{' '}
                                 </span>
                                 <Button
                                     aria-controls={detailsId}

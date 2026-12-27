@@ -8,6 +8,7 @@ import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { Locale } from '@minomarkt/shared/values/locale';
 
 import { inSentence as inOrdinarySentence } from '~/lib/in-sentence';
+import { withoutLinks } from '~/lib/link-in-text';
 
 import { atPlace, type InLanguage, inTown, type Place } from './in-language';
 import { lengthOf } from './titles';
@@ -101,7 +102,7 @@ export function categoryDescription(
     return (
         searchDescription.trim() ||
         firstWords(
-            text.trim() ||
+            withoutLinks(text).trim() ||
                 language.t('descriptions.category', {
                     name: inSentence(name, language.locale),
                     shop: SHOP_NAME,

@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
+import { LinkedWords } from '~/components/page/linked-words';
 import { List } from '~/components/page/list';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { PartMessages } from '~/components/part-messages';
@@ -18,8 +19,8 @@ import { PackageRow } from '~/features/menu/package-row';
 import { PHOTO_SIZES } from '~/features/menu/photo-sizes';
 import { RowTitle } from '~/features/menu/row-title';
 import { ShownDish } from '~/features/menu/shown-dish';
+import { withoutLinks } from '~/lib/link-in-text';
 import { routes } from '~/lib/routes';
-import { unbroken } from '~/lib/unbroken';
 import { readSettings, readStatus } from '~/server/shop';
 
 import { CartLinkBar } from './cart-link-bar';
@@ -148,7 +149,9 @@ export async function CatalogueScreen({
             : rest.length > 0
               ? {
                     text: rest.map((part) => (
-                        <p key={part}>{unbroken(part)}</p>
+                        <p key={part}>
+                            <LinkedWords>{part}</LinkedWords>
+                        </p>
                     )),
                     title: placeTexts.heading,
                 }
@@ -175,7 +178,7 @@ export async function CatalogueScreen({
                                 groups,
                                 menu.categories,
                             )}
-                            intro={group === null ? first : ''}
+                            intro={group === null ? withoutLinks(first) : ''}
                             status={status}
                             title={shownTitle}
                             trail={links.map(({ address, name }) =>
