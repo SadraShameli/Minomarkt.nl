@@ -1,16 +1,36 @@
-import { MEDUSA_FOLDER } from '../integration/places.ts';
-import { openScope } from '@minomarkt/medusa/tests/open-scope';
+import { writeSync } from 'node:fs';
+
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+
 import { changeOrder } from '@minomarkt/medusa/src/workflows/orders/change-order';
-import { StoppedProgram } from './stop-at.ts';
+import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
+import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
+import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
+import { refundByHand } from '@minomarkt/medusa/src/workflows/refunds/refund-by-hand';
+import { openScope } from '@minomarkt/medusa/tests/open-scope';
+import { MEDUSA_FOLDER } from '../integration/places.ts';
+import {
+    type ActionToStop,
+    type CallPoint,
+    StoppedAction,
+    StoppedProgram,
+} from './stop-at.ts';
+import { openDoorToMollie, watchDatabase } from './write-watch.ts';
 
-const { after, before, input, settings } = StoppedProgram.parse(
-    await Bun.stdin.json(),
-);
-const { scope } = await openScope(MEDUSA_FOLDER, settings);
+const MOLLIE = 'MOLLIE_API_ENDPOINT';
+const ERROR_OUTPUT = 2;
 
-let left = after?.times ?? 0;
+function stop(name: string): void {
+    writeSync(ERROR_OUTPUT, `\n${name}\n`);
+    process.kill(process.pid, 'SIGKILL');
+}
 
-function watch(name: string, call: string, work: () => void): void {
+function watchCall(
+    scope: MedusaContainer,
+    { call, service: name }: CallPoint['before'],
+    work: () => void,
+): void {
     const service = scope.resolve<Record<string, unknown>>(name);
     const real = service[call];
     if (typeof real !== 'function') {
@@ -22,16 +42,76 @@ function watch(name: string, call: string, work: () => void): void {
     };
 }
 
-watch(before.service, before.call, () => {
-    if (left === 0) {
-        process.kill(process.pid, 'SIGKILL');
-    }
-});
-if (after) {
-    watch(after.service, after.call, () => {
-        left = Math.max(0, left - 1);
+function stopAtCall(
+    scope: MedusaContainer,
+    { after, before }: CallPoint,
+): void {
+    let left = after?.times ?? 0;
+    watchCall(scope, before, () => {
+        if (left === 0) {
+            stop(`${before.service}.${before.call}`);
+        }
     });
+    if (after) {
+        watchCall(scope, after, () => {
+            left = Math.max(0, left - 1);
+        });
+    }
 }
 
-await changeOrder(scope, input);
+async function carryOut(
+    scope: MedusaContainer,
+    asked: ActionToStop,
+): Promise<void> {
+    switch (asked.action) {
+        case StoppedAction.CancelOrder:
+            await startCancel(scope, asked.input);
+            break;
+        case StoppedAction.ChangeOrder:
+            await changeOrder(scope, asked.input);
+            break;
+        case StoppedAction.CorrectStep:
+            await correctStep(scope).run({ input: asked.input });
+            break;
+        case StoppedAction.MakeReady:
+            await makeReady(scope).run({ input: asked.input });
+            break;
+        case StoppedAction.RefundByHand:
+            await refundByHand(scope, asked.input);
+            break;
+    }
+}
+
+const { asked, point, settings } = StoppedProgram.parse(
+    await Bun.stdin.json(),
+);
+
+let isStarted = false;
+let writes = 0;
+
+function countWrite(name: string): void {
+    if (!isStarted) {
+        return;
+    }
+    writes += 1;
+    if ('write' in point && writes === point.write) {
+        stop(name);
+    }
+}
+
+const { scope } = await openScope(MEDUSA_FOLDER, {
+    ...settings,
+    [MOLLIE]: openDoorToMollie(settings[MOLLIE] ?? '', countWrite),
+});
+if ('write' in point) {
+    watchDatabase(
+        scope.resolve(ContainerRegistrationKeys.PG_CONNECTION).client,
+        countWrite,
+    );
+} else {
+    stopAtCall(scope, point);
+}
+
+isStarted = true;
+await carryOut(scope, asked);
 process.exit(0);

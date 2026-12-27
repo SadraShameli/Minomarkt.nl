@@ -21,7 +21,7 @@ import { changeDishes, prepareChange } from './change.ts';
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, TestDish } from './shop.ts';
-import { type StopPoint, stopChangeAt } from './stop-at.ts';
+import { type CallPoint, stopChangeAt } from './stop-at.ts';
 import { waitFor } from './together.ts';
 import { letTimePass, readMessages, readRefunds } from './watch.ts';
 
@@ -37,7 +37,7 @@ const CONFIRMED = {
     times: 1,
 } as const;
 
-const POINTS: Readonly<Record<string, StopPoint>> = {
+const POINTS: Readonly<Record<string, CallPoint>> = {
     'the stock moves': {
         after: CONFIRMED,
         before: { call: 'listInventoryLevels', service: 'inventory' },
@@ -91,7 +91,7 @@ async function soupLine(orderId: string): Promise<string> {
 async function stopAt(
     orderId: string,
     pieces: number,
-    point: StopPoint,
+    point: CallPoint,
 ): Promise<void> {
     const { input } = await prepareChange(shop, owner, orderId, {
         lines: [{ lineId: await soupLine(orderId), pieces }],
