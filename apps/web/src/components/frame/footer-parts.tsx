@@ -9,7 +9,7 @@ import {
     useState,
 } from 'react';
 
-import { Reveal } from '~/components/motion/reveal';
+import { Enter } from '~/components/motion/enter';
 import { followPage, keyboardHeight } from '~/lib/follow-page';
 import { cn } from '~/lib/utils';
 
@@ -21,7 +21,7 @@ const ENTER_DEPTH = 80;
 const ENTER_LIMIT = 0.94;
 const PAGE_END = 2;
 const COMES_UP =
-    'unrevealed:*:translate-y-3 unrevealed:*:opacity-0 revealing:*:transition-[opacity,translate] revealing:*:duration-600 revealing:*:ease-soft';
+    'waiting:*:translate-y-3 waiting:*:opacity-0 entering:*:transition-[opacity,translate] entering:*:duration-600 entering:*:ease-soft';
 
 function isUncovered(element: HTMLElement, { footerTop }: BarEdge): boolean {
     const { innerHeight, scrollY } = window;
@@ -67,22 +67,22 @@ function useUncovered(
     return edge ? hasShown : undefined;
 }
 
-function FooterReveal(props: ComponentProps<typeof Reveal>) {
+function FooterReveal(props: ComponentProps<typeof Enter>) {
     const part = useRef<HTMLDivElement>(null);
 
-    return <Reveal {...props} isRevealed={useUncovered(part)} ref={part} />;
+    return <Enter {...props} isRevealed={useUncovered(part)} ref={part} />;
 }
 
 export function FooterGroup({
     className,
     ...props
-}: ComponentProps<typeof Reveal>) {
+}: ComponentProps<typeof Enter>) {
     return <FooterReveal className={cn(COMES_UP, className)} {...props} />;
 }
 
 export function FooterLine() {
     return (
-        <FooterReveal className="pointer-events-none relative z-1 col-span-full row-start-4 before:absolute before:inset-0 before:origin-left before:bg-current/32 desktop:-z-1 unrevealed:before:scale-x-0 revealing:before:transition-[scale] revealing:before:duration-1200 revealing:before:ease-soft" />
+        <FooterReveal className="pointer-events-none relative z-1 col-span-full row-start-4 before:absolute before:inset-0 before:origin-left before:bg-current/32 desktop:-z-1 waiting:before:scale-x-0 entering:before:transition-[scale] entering:before:duration-1200 entering:before:ease-soft" />
     );
 }
 
@@ -90,7 +90,7 @@ export function FooterLogo({ className, ...props }: ComponentProps<'div'>) {
     return (
         <FooterReveal
             className={cn(
-                'unrevealed:opacity-0 revealing:transition-opacity revealing:duration-500',
+                'entering:transition-opacity entering:duration-500',
                 className,
             )}
             {...props}

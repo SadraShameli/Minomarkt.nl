@@ -1,7 +1,10 @@
 import type { MotionStyle } from './timing';
 
+const FIRST_WAIT = 250;
+const STEP = 45;
+
 function digitStyle(place: number): MotionStyle {
-    return { '--digit-order': String(place) };
+    return { '--word-wait': `${FIRST_WAIT + place * STEP}ms` };
 }
 
 export function Digits({ children }: { readonly children: string }) {
@@ -20,7 +23,7 @@ export function Digits({ children }: { readonly children: string }) {
                             key={place}
                         >
                             <span
-                                className="inline-block in-entering:animate-enter-digit"
+                                className="inline-block in-entering:animate-enter-word"
                                 style={digitStyle(place)}
                             >
                                 {digit}

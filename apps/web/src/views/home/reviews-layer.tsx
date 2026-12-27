@@ -1,5 +1,5 @@
-import { RevealMovement } from '~/components/motion/details';
-import { Words } from '~/components/page/words';
+import { EntranceEffect } from '~/components/motion/effects';
+import { SplitWords } from '~/components/motion/split-title';
 import { Photo } from '~/components/photo/photo';
 import { unbroken } from '~/lib/unbroken';
 import { NamedDrawing } from '~/views/parts/named-drawing';
@@ -24,14 +24,14 @@ const TITLE =
     'relative -order-1 mb-1 text-[45px] leading-[0.94] font-extrabold tracking-[-0.03em] text-balance desktop:z-1 desktop:order-0 desktop:mb-0 desktop:pl-7 desktop:text-[clamp(40px,4.9vw,76px)] desktop:[grid-area:2/3] narrow:pl-5 narrow:text-[42px] upright:self-end upright:pl-0 upright:text-[clamp(56px,7.6vw,76px)] upright:[grid-area:1/2]';
 
 const PHOTO =
-    'relative h-[78vw] w-full overflow-clip rounded-corner-35-40 desktop:h-[min(66svh,620px)] desktop:w-[calc(100%-48px)] desktop:justify-self-center desktop:[grid-area:1/2/3/3] narrow:aspect-4/5 narrow:h-auto narrow:w-[calc(100%-28px)] low:h-[56svh] upright:aspect-3/4 upright:h-auto upright:w-full upright:[grid-area:1/1/3/2]';
+    'relative h-[78vw] w-full overflow-clip rounded-corner-35-40 entering:animate-[enter-iris_1200ms_var(--ease-soft)_backwards] desktop:h-[min(66svh,620px)] desktop:w-[calc(100%-48px)] desktop:justify-self-center desktop:[grid-area:1/2/3/3] narrow:aspect-4/5 narrow:h-auto narrow:w-[calc(100%-28px)] low:h-[56svh] upright:aspect-3/4 upright:h-auto upright:w-full upright:[grid-area:1/1/3/2]';
 
 const ITEM = [
     'relative w-[90%] origin-bottom-left rounded-corner-28-32 bg-white px-[18px] py-4 text-primary-950 [--review-drawing:58px] max-desktop:even:justify-self-end desktop:w-auto desktop:px-7 desktop:py-6 desktop:[--review-drawing:var(--spacing-size-74-86)] low:rounded-[26px] low:px-5 low:py-4 low:[--review-drawing:66px] upright:px-7 upright:py-8',
     'nth-1:bg-primary-200 desktop:nth-1:origin-bottom-right desktop:nth-1:rounded-br-[6px] desktop:nth-1:[grid-area:1/1] upright:nth-1:origin-bottom-left upright:nth-1:self-start upright:nth-1:rounded-br-[32px] upright:nth-1:rounded-bl-[6px] upright:nth-1:[grid-area:2/2]',
     'desktop:nth-2:rounded-bl-[6px] desktop:nth-2:[grid-area:1/3] upright:nth-2:origin-top-right upright:nth-2:self-stretch upright:nth-2:rounded-tr-[6px] upright:nth-2:rounded-bl-[32px] upright:nth-2:[grid-area:3/1]',
     'desktop:nth-3:origin-right desktop:nth-3:rounded-tr-[6px] desktop:nth-3:[grid-area:2/1] upright:nth-3:origin-top-left upright:nth-3:self-stretch upright:nth-3:rounded-tl-[6px] upright:nth-3:rounded-tr-[32px] upright:nth-3:[grid-area:3/2]',
-    'unrevealed:opacity-0 revealing:animate-reveal-drawing [--drawing-from:scale(0.5)] nth-2:[--drawing-wait:160ms]',
+    'entering:animate-reveal-drawing [--drawing-from:scale(0.5)] nth-2:[--drawing-wait:160ms]',
     DRAWING_POPS,
     '[&_[data-movement]>svg]:[--drawing-wait:150ms]',
 ].join(' ');
@@ -69,18 +69,16 @@ export function ReviewsLayer({
                     <h2 className={TITLE}>
                         <GoogleStars widths={rating.starWidths} />
                         <LayerReveal
-                            className="block unrevealed:opacity-0"
+                            className="block"
+                            effect={EntranceEffect.Title}
                             render={<span />}
                         >
-                            <Words>{rating.label}</Words>
+                            <SplitWords>{rating.label}</SplitWords>
                         </LayerReveal>
                     </h2>
                 )}
                 {photo && (
-                    <LayerReveal
-                        className={PHOTO}
-                        moving={{ movement: RevealMovement.Iris, time: 1200 }}
-                    >
+                    <LayerReveal className={PHOTO}>
                         <Photo
                             boxShape={PHOTO_SHAPE}
                             photo={photo}

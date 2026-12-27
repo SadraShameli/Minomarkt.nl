@@ -1,7 +1,5 @@
 import { useId } from 'react';
 
-import { RevealMovement } from '~/components/motion/details';
-import { RevealPart } from '~/components/motion/reveal';
 import type { MotionStyle } from '~/components/motion/timing';
 
 import { LayerReveal } from './layer-reveal';
@@ -30,13 +28,10 @@ export function GoogleStars({
                 const star: MotionStyle = { '--star-wait': `${wait}ms` };
 
                 return (
-                    <RevealPart
-                        className="w-[calc(clamp(30px,3vw,44px)*var(--drawing-scale))]"
+                    <span
+                        className="w-[calc(clamp(30px,3vw,44px)*var(--drawing-scale))] in-entering:animate-[enter-twirl_800ms_var(--ease-soft)_var(--star-wait)_backwards]"
                         key={place}
-                        movement={RevealMovement.Twirl}
-                        render={<span />}
-                        time={800}
-                        wait={wait}
+                        style={star}
                     >
                         <svg aria-hidden viewBox="0 0 40 40">
                             <clipPath id={`${id}-${place}`}>
@@ -49,14 +44,13 @@ export function GoogleStars({
                             />
                             <g clipPath={`url(#${id}-${place})`}>
                                 <path
-                                    className="fill-primary-400 stroke-primary-400 in-revealing:animate-[enter-appear_350ms_var(--star-wait)_backwards]"
+                                    className="fill-primary-400 stroke-primary-400 in-entering:animate-[enter-appear_350ms_var(--star-wait)_backwards]"
                                     d={STAR}
-                                    style={star}
                                     {...LINE}
                                 />
                             </g>
                         </svg>
-                    </RevealPart>
+                    </span>
                 );
             })}
         </LayerReveal>

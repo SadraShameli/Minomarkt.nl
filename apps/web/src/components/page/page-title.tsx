@@ -29,8 +29,7 @@ export interface PageTitleProps extends Omit<
 > {
     readonly beat?: EnterProps['beat'];
     readonly children?: ReactNode;
-    readonly effect?:
-        typeof EntranceEffect.Heading | typeof EntranceEffect.Title | null;
+    readonly effect?: typeof EntranceEffect.Title | null;
     readonly title: string;
 }
 

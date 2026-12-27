@@ -77,7 +77,7 @@ This part shows data and never fetches it. Its parts get typed values from the p
 | Letters | Gabarito 500 to 800 through `next/font/local`, in `apps/web/src/fonts/fonts.ts`, with the stand-in letters that Next.js measures itself. Every layout with its own `<html>` puts `LETTERS` on it. The mails load the same file from `/mail/gabarito-latin.woff2` |
 | Vazirmatn | Only the letters of the halal mark, for the menu designs (P24) |
 | Rich text | shadcn Typeset with one preset `typeset-site`, for articles, legal texts and answers |
-| `cn` | Knows the own names of spacing, sizes, corners and text, so two classes of one kind never both stay |
+| `cn` | `clsx` with `tailwind-merge`. Knows the own names of spacing, sizes, corners and text, so two classes of one kind never both stay |
 
 ## Colours together
 
@@ -102,7 +102,7 @@ Where the current site uses 700 on 200 for small text, the new one uses 800. Tha
 | Panel | A plain `section` with a colour and round lower corners that lies over the next one. shadcn has no page section |
 | Page title that fits | The letters depend on the longest word. CSS has `text-fit` for this, but only Chrome from version 150 knows it; Safari and Firefox do not (MDN's browser data, 26 December 2026). `text-wrap` breaks lines, not letter size. "Fit text" packages measure in the browser and make the page jump. We count letters on the server and let CSS `min()` do the rest, as today |
 | Drawings and their movements | The shop's own pictures |
-| Entrance of parts | Motion's `useInView` sees the part and CSS moves it. Own is only the list of movements and the order in which parts of one view follow each other |
+| Entrance of parts | One component, `components/motion/enter.tsx`: Motion's `useInView` sees the part and CSS moves it. Own is only the list of twelve movements in `effects.ts` and the order in which parts of one view follow each other. Only a script hides a part, and only below the screen, so nothing is invisible without scripts |
 | When the order bar hides | Looks at forms, buttons and the footer in view; no library knows our page |
 | Tilted message stack, place above the bar | Base UI's stack stays; only its CSS and its lower edge are ours |
 | Picture that follows the menu link | Two pictures sliding past each other in the direction of the link; Carousel knows no direction from a pointer |

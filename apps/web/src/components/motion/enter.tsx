@@ -2,6 +2,7 @@
 
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
+import { useInView } from 'motion/react';
 import {
     createContext,
     type Ref,
@@ -12,14 +13,14 @@ import {
     useState,
 } from 'react';
 
-import { type EntranceEffect, ENTRANCES, waitOfBeat } from './effects';
 import {
-    enterInTurn,
-    EntranceStart,
-    isBelowScreen,
-    usePartInView,
-    waitForOpening,
-} from './in-view';
+    type Entrance,
+    type EntranceEffect,
+    ENTRANCES,
+    moveInside,
+    waitOfBeat,
+} from './effects';
+import { enterInTurn, isBelowScreen, waitForOpening } from './in-view';
 import { hasReducedMotion } from './reduced';
 import type { MotionStyle } from './timing';
 
@@ -29,6 +30,9 @@ const Entered = {
     Shown: 'shown',
     Waiting: 'waiting',
 } as const;
+
+const DEEP_ENOUGH = '0px 0px -5% 0px';
+const HALF = 0.5;
 
 export interface EntranceMoment {
     readonly drawingWait: number;
@@ -63,22 +67,24 @@ export function usePlayOnEnter(play: PlayInside): void {
     }, [innerParts]);
 }
 
-function styleMovementsOf(element: HTMLElement): CSSAnimation[] {
+function styleMovementsOf(element: HTMLElement): Animation[] {
     return element
         .getAnimations({ subtree: true })
         .filter(
-            (animation): animation is CSSAnimation =>
-                animation instanceof CSSAnimation &&
+            (animation) =>
+                (animation instanceof CSSAnimation ||
+                    animation instanceof CSSTransition) &&
+                animation.timeline === document.timeline &&
                 animation.effect instanceof KeyframeEffect &&
+                animation.effect.getTiming().iterations !== Infinity &&
                 animation.effect.target?.closest('[data-enter]') === element,
         );
 }
 
-function timeUntilStart(animation: CSSAnimation | undefined): number {
+function timeUntilStart(animation: Animation | undefined): number {
     const { delay = 0 } = animation?.effect?.getTiming() ?? {};
-    const passed = Number(animation?.currentTime ?? 0);
 
-    return Math.max(0, delay - passed);
+    return Math.max(0, delay - Number(animation?.currentTime ?? 0));
 }
 
 export interface EnterProps extends Omit<
@@ -86,39 +92,39 @@ export interface EnterProps extends Omit<
     'ref'
 > {
     readonly beat?: number | undefined;
-    readonly effect: EntranceEffect;
+    readonly effect?: EntranceEffect;
+    readonly isRevealed?: boolean | undefined;
     readonly ref?: Ref<HTMLElement> | undefined;
 }
 
-export function Enter({ beat, effect, ref, render, ...props }: EnterProps) {
-    const {
-        classes,
-        drawingDelay,
-        isImmediate,
-        moveInside,
-        startsAtEdge,
-        step,
-        time,
-    } = ENTRANCES[effect];
+export function Enter({
+    beat,
+    effect,
+    isRevealed,
+    ref,
+    render,
+    ...props
+}: EnterProps) {
+    const entrance: Partial<Entrance> = effect ? ENTRANCES[effect] : {};
+    const { classes = '', drawingWait = 0, step = 0, time = 0 } = entrance;
     const part = useRef<HTMLElement>(null);
     const movements = useRef<readonly Movement[] | null>(null);
-    const isOpen = useContext(EntranceGate);
+    const [rounds, setRounds] = useState(0);
     const [innerParts] = useState(() => new Set<PlayInside>());
-    const { hasReachedStart, isOnScreen } = usePartInView(
-        part,
-        startsAtEdge ? EntranceStart.AtEdge : EntranceStart.Inside,
-    );
-
-    const rest = (element: HTMLElement): void => {
-        element.dataset.entered =
-            isBelowScreen(element) || !isOpen ? Entered.Waiting : Entered.Shown;
-    };
+    const isOpen = useContext(EntranceGate) && isRevealed !== false;
+    const isOnScreen = useInView(part);
+    const isDeepEnough = useInView(part, { margin: DEEP_ENOUGH });
+    const isHalfInView = useInView(part, { amount: HALF });
+    const mayStart =
+        isOpen && (isRevealed ?? (isDeepEnough || isHalfInView));
+    const isAboutToStart = mayStart || (isOpen && isOnScreen);
 
     const follow = (
-        element: HTMLElement,
-        moment: EntranceMoment,
         started: readonly Movement[],
+        wait: number,
+        isOpening: boolean,
     ): void => {
+        const moment = { drawingWait: wait + drawingWait, isOpening, wait };
         const all = [
             ...started,
             ...[...innerParts].flatMap((play) => play(moment)),
@@ -126,22 +132,12 @@ export function Enter({ beat, effect, ref, render, ...props }: EnterProps) {
         movements.current = all;
         void Promise.allSettled(all.map(({ finished }) => finished)).then(
             () => {
-                if (movements.current === all) {
-                    movements.current = null;
-                    rest(element);
+                movements.current = null;
+                if (part.current) {
+                    part.current.dataset.entered = Entered.Shown;
                 }
+                setRounds((round) => round + 1);
             },
-        );
-    };
-
-    const followOpening = (element: HTMLElement): void => {
-        const started = styleMovementsOf(element);
-        const wait = timeUntilStart(started[0]);
-        waitForOpening(isImmediate ? 0 : wait + step);
-        follow(
-            element,
-            { drawingWait: wait + drawingDelay, isOpening: true, wait },
-            started,
         );
     };
 
@@ -150,14 +146,16 @@ export function Enter({ beat, effect, ref, render, ...props }: EnterProps) {
         if (!element || movements.current) {
             return;
         }
-        if (
-            element.dataset.entered === Entered.Opening &&
-            !isBelowScreen(element) &&
-            !hasReducedMotion()
-        ) {
-            followOpening(element);
-        } else if (!isOnScreen || !isOpen) {
-            rest(element);
+        const { entered } = element.dataset;
+        const isBelow = isBelowScreen(element);
+        if (entered === Entered.Opening && !isBelow && !hasReducedMotion()) {
+            const started = styleMovementsOf(element);
+            const wait = timeUntilStart(started[0]);
+            waitForOpening(step === 0 ? 0 : wait + step);
+            follow(started, wait, true);
+        } else if (entered !== Entered.Waiting || !isAboutToStart) {
+            element.dataset.entered =
+                isBelow || !isOpen ? Entered.Waiting : Entered.Shown;
         }
     });
 
@@ -171,13 +169,9 @@ export function Enter({ beat, effect, ref, render, ...props }: EnterProps) {
             return;
         }
         element.style.setProperty('--enter-wait', `${wait}ms`);
-        const inside = moveInside?.(element, wait) ?? [];
+        const inside = effect ? moveInside(element, effect, wait) : [];
         element.dataset.entered = Entered.Entering;
-        follow(
-            element,
-            { drawingWait: wait + drawingDelay, isOpening: false, wait },
-            [...styleMovementsOf(element), ...inside],
-        );
+        follow([...styleMovementsOf(element), ...inside], wait, false);
     });
 
     const showAtOnce = (): void => {
@@ -190,36 +184,25 @@ export function Enter({ beat, effect, ref, render, ...props }: EnterProps) {
         }
     };
 
-    useEffect(
-        () => () => {
-            movements.current = null;
-        },
-        [],
-    );
-
     useEffect(() => {
         settle();
-    }, [isOnScreen, isOpen]);
+    }, [isOnScreen, isOpen, rounds]);
 
     useEffect(() => {
         const element = part.current;
-        if (
-            !hasReachedStart ||
-            !isOpen ||
-            element?.dataset.entered !== Entered.Waiting
-        ) {
+        if (!mayStart || element?.dataset.entered !== Entered.Waiting) {
             return;
         }
 
         return enterInTurn({
             element,
             enter: (wait) => enter(element, wait),
-            isImmediate,
+            isImmediate: step === 0,
             step,
         });
-    }, [hasReachedStart, isImmediate, isOpen, step]);
+    }, [mayStart, step]);
 
-    const style: MotionStyle = {
+    const style: MotionStyle | undefined = effect && {
         '--enter-time': `${time}ms`,
         '--enter-wait': `${waitOfBeat(beat ?? 0)}ms`,
     };
@@ -228,18 +211,22 @@ export function Enter({ beat, effect, ref, render, ...props }: EnterProps) {
         props: {
             ...mergeProps<'div'>(
                 {
-                    className: `waiting:opacity-0 ${classes ?? ''}`,
+                    className: `waiting:opacity-0 ${classes}`,
                     onFocus: showAtOnce,
                     style,
                 },
                 props,
             ),
-            'data-enter': effect,
+            'data-enter': effect ?? '',
             'data-entered': beat === undefined ? undefined : Entered.Opening,
         },
         ref: ref ? [part, ref] : part,
         render,
     });
 
-    return <InnerParts value={innerParts}>{element}</InnerParts>;
+    return (
+        <InnerParts value={isRevealed === undefined ? innerParts : null}>
+            {element}
+        </InnerParts>
+    );
 }

@@ -1,6 +1,6 @@
-import { RevealMovement } from '~/components/motion/details';
+import { EntranceEffect } from '~/components/motion/effects';
+import { SplitWords } from '~/components/motion/split-title';
 import { ActionButton } from '~/components/page/page-actions';
-import { Words } from '~/components/page/words';
 import { cn } from '~/lib/utils';
 
 import type { HomeCatering } from './home-data';
@@ -47,10 +47,11 @@ export function CateringLayer({
             >
                 {title !== '' && (
                     <LayerReveal
-                        className={cn(TITLE, 'unrevealed:opacity-0')}
+                        className={TITLE}
+                        effect={EntranceEffect.Title}
                         render={<h2 />}
                     >
-                        <Words>{title}</Words>
+                        <SplitWords>{title}</SplitWords>
                     </LayerReveal>
                 )}
                 <LayerText className={TEXT}>{text}</LayerText>
@@ -62,11 +63,7 @@ export function CateringLayer({
                     <LayerReveal
                         className="w-fit"
                         data-bar-rival=""
-                        moving={{
-                            movement: RevealMovement.Pop,
-                            time: 700,
-                            wait: 150,
-                        }}
+                        effect={EntranceEffect.Pop}
                     >
                         <ActionButton link={link} />
                     </LayerReveal>

@@ -34,19 +34,13 @@ export function SplitWords({ children }: { readonly children: ReactNode }) {
     ));
 }
 
-export interface SplitTitleProps extends Omit<EnterProps, 'effect'> {
-    readonly effect?:
-        typeof EntranceEffect.Heading | typeof EntranceEffect.Title;
-}
-
 export function SplitTitle({
     children,
-    effect = EntranceEffect.Title,
     render = <h2 />,
     ...props
-}: SplitTitleProps) {
+}: Omit<EnterProps, 'effect'>) {
     return (
-        <Enter effect={effect} render={render} {...props}>
+        <Enter effect={EntranceEffect.Title} render={render} {...props}>
             <SplitWords>{children}</SplitWords>
         </Enter>
     );

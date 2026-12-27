@@ -64,16 +64,13 @@ function adaptWith(
 function enterHeading(shown: Shown): ReactNode {
     if (shown.type === 'h2') {
         return (
-            <SplitTitle
-                effect={EntranceEffect.Heading}
-                render={cloneElement(shown, { children: undefined })}
-            >
+            <SplitTitle render={cloneElement(shown, { children: undefined })}>
                 {shown.props.children}
             </SplitTitle>
         );
     }
     return shown.type === 'h3' ? (
-        <Enter effect={EntranceEffect.Topic} render={shown} />
+        <Enter effect={EntranceEffect.Slide} render={shown} />
     ) : (
         shown
     );
@@ -83,10 +80,14 @@ const adaptToEntrances: AdaptConverters = (converters) => ({
     ...converters,
     heading: adaptWith(converters.heading, isFirstLevel, enterHeading),
     listitem: adaptWith(converters.listitem, isInFirstList, (shown) => (
-        <Enter effect={EntranceEffect.Item} render={shown} />
+        <Enter
+            className="entering:before:animate-enter-dot"
+            effect={EntranceEffect.Slide}
+            render={shown}
+        />
     )),
     paragraph: adaptWith(converters.paragraph, isFirstLevel, (shown) => (
-        <Enter effect={EntranceEffect.Text} render={shown} />
+        <Enter effect={EntranceEffect.Rise} render={shown} />
     )),
 });
 

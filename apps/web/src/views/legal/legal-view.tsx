@@ -26,10 +26,10 @@ import {
 import { LegalText } from './legal-text';
 
 const [TRAIL_BEAT, TITLE_BEAT, TEXT_BEAT, BUTTON_BEAT] = beatsOf([
-    EntranceEffect.Lead,
-    EntranceEffect.Heading,
-    EntranceEffect.Lead,
-    EntranceEffect.Lead,
+    EntranceEffect.Rise,
+    EntranceEffect.Title,
+    EntranceEffect.Rise,
+    EntranceEffect.Rise,
 ]);
 
 const PAPER = 'print:m-0 print:block print:bg-transparent print:p-0 print:pb-6';
@@ -76,14 +76,13 @@ export async function LegalView({ page, searchParams }: ViewProps) {
                         <PageTitle
                             beat={TITLE_BEAT}
                             className="col-span-full"
-                            effect={EntranceEffect.Heading}
                             title={page.title}
                         />
                         {introduction !== '' && (
                             <Enter
                                 beat={TEXT_BEAT}
                                 className="mt-3 max-w-[44ch] self-start text-[16px] max-desktop:col-span-full max-desktop:max-w-none desktop:mt-6 desktop:text-[20px] smallest:mt-[11px] smallest:leading-[1.35]"
-                                effect={EntranceEffect.Lead}
+                                effect={EntranceEffect.Rise}
                                 render={<p />}
                             >
                                 {unbroken(introduction)}
@@ -92,7 +91,7 @@ export async function LegalView({ page, searchParams }: ViewProps) {
                         {address !== null && (
                             <Enter
                                 beat={BUTTON_BEAT}
-                                effect={EntranceEffect.Lead}
+                                effect={EntranceEffect.Rise}
                                 render={
                                     <ButtonLink
                                         className="col-start-1 row-start-4 mt-4 justify-self-start max-[375px]:px-4 desktop:mt-6 print:hidden smallest:mt-3"

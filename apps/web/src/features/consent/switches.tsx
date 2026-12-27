@@ -135,7 +135,7 @@ function KindRow({
     return (
         <Enter
             className="rounded-[21px] bg-primary-100 desktop:rounded-[28px]"
-            effect={EntranceEffect.Choice}
+            effect={EntranceEffect.Rise}
         >
             <Collapsible
                 onOpenChange={(isOpen) => {
@@ -207,7 +207,7 @@ function SwitchWithCrumbs({ isOn, labelledBy, onSwitch }: SwitchProps) {
     const [throws, setThrows] = useState(0);
 
     return (
-        <span className="relative z-1 grid h-touch w-size-56-64 flex-none place-items-center">
+        <span className="relative z-1 grid h-touch w-size-56-64 flex-none place-items-center in-entering:[&_[data-slot=switch-thumb]]:animate-enter-nudge in-entering:[&_[data-slot=switch-thumb]]:[animation-composition:add]">
             <Switch
                 aria-labelledby={labelledBy}
                 checked={isOn}

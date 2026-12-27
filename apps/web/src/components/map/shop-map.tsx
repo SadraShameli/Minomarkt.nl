@@ -58,7 +58,7 @@ export async function ShopMap({
                 'relative h-64.5 overflow-hidden rounded-corner-31-36 bg-white text-primary-950 desktop:h-140 narrow:h-95 large-text:h-115',
                 className,
             )}
-            effect={EntranceEffect.Map}
+            effect={EntranceEffect.Rise}
         >
             <MapCanvas
                 apiKey={
@@ -75,7 +75,7 @@ export async function ShopMap({
                 zoom={zoom}
             />
             <ArrowLink
-                className="absolute bottom-6 left-4 h-size-44-48 min-h-0 rounded-pill bg-white pr-space-16-18 pl-space-16-20 text-16-18 shadow-float transition-colors hover:bg-primary-100 [&_.link-line]:bg-none"
+                className="absolute bottom-6 left-4 h-size-44-48 min-h-0 rounded-pill bg-white pr-space-16-18 pl-space-16-20 text-16-18 shadow-float transition-colors hover:bg-primary-100 [&_.link-line]:bg-none in-entering:animate-enter-mark"
                 data-map-route=""
                 link={{
                     opensNewTab: true,
