@@ -41,7 +41,7 @@ const STEPS: readonly OrderState[] = [
     OrderState.PickedUp,
 ];
 
-const GIVEN_BACK: readonly RefundState[] = new Set([
+const GIVEN_BACK: ReadonlySet<RefundState> = new Set([
     RefundState.AtMollie,
     RefundState.Done,
 ]);
