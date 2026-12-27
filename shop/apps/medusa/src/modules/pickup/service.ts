@@ -110,8 +110,17 @@ function storedDayOf({
     opens,
     person,
     reason,
+    updated_at,
 }: DayRow): StoredDay {
-    return { closed, closed_at, closes, day, opens, person, reason };
+    return {
+        closed,
+        closed_at: closed ? (closed_at ?? updated_at) : null,
+        closes,
+        day,
+        opens,
+        person,
+        reason,
+    };
 }
 
 function momentOfClosing({ closed, closed_at: at }: StoredDay): Date | null {
