@@ -8,7 +8,7 @@ export const ukrainianReceipt: Translated<typeof dutchReceipt> = {
     belongsTo: 'Стосується',
     buyer: 'Компанія',
     buyerVat: 'Номер ПДВ клієнта (Btw-nummer klant)',
-    coupon: 'Код знижки',
+    coupon: 'Промокод',
     customer: 'Клієнт',
     date: 'Дата',
     dated: 'від',

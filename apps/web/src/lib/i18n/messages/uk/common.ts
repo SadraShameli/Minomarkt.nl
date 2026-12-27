@@ -14,7 +14,7 @@ export const common: Translated<typeof source> = {
         remove: 'Видалити з кошика',
     },
     amounts: {
-        coupon: 'Код знижки {code}',
+        coupon: 'Промокод {code}',
         deposit: 'Застава за тару',
         depositInside: 'зокрема застава за тару',
         points: 'Бали Mino',

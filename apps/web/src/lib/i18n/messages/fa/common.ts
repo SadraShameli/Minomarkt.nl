@@ -13,6 +13,15 @@ export const common: Translated<typeof source> = {
         ofPackages: 'تعداد پک‌ها',
         remove: 'حذف از سبد خرید',
     },
+    amounts: {
+        coupon: 'کد تخفیف {code}',
+        deposit: 'ودیعه بطری',
+        depositInside: 'شامل ودیعه بطری',
+        points: 'امتیاز Mino',
+        subtotal: 'جمع جزء',
+        total: 'جمع کل',
+        vatInside: 'شامل {percent} مالیات',
+    },
     back: 'بازگشت',
     busy: 'در حال بارگذاری',
     carousel: {
