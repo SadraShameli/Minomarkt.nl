@@ -151,7 +151,7 @@ export function pageOf<Row>(
             links: z.object({ next: nextFrom.nullable() }),
         })
         .transform(({ embedded, links }) => ({
-            rows: Object.values(embedded).flatMap((rows) => rows),
+            rows: Object.values(embedded).flat(),
             next: links.next,
         }));
 }

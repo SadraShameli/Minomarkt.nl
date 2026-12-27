@@ -11,7 +11,7 @@ import {
     ClientError,
     ErrorResponse,
 } from 'mollie-api-typescript/models/errors';
-import { z } from 'zod';
+import type { z } from 'zod';
 
 import { readEnvironment } from '~/environment';
 
