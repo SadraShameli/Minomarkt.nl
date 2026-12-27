@@ -317,7 +317,6 @@ const status = {
 };
 
 const system = {
-    away: 'De winkel start nu opnieuw. Dit scherm kijkt vanzelf weer.',
     emptied: 'De site is geleegd en toont nu alles opnieuw.',
     refresh: 'Site opnieuw laden',
     refreshExplanation:
