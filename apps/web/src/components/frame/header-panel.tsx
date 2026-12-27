@@ -66,7 +66,7 @@ export function HeaderPanel({ item }: { readonly item: NavigationItem }) {
                 <div>
                     <ul
                         className={cn(
-                            '-ml-space-12-14 grid auto-cols-[minmax(0,max-content)] gap-x-space-26-32 text-(length:--menu-letter)',
+                            '-ms-space-12-14 grid auto-cols-[minmax(0,max-content)] gap-x-space-26-32 text-(length:--menu-letter)',
                             LINKS[layout],
                         )}
                     >

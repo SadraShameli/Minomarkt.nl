@@ -22,8 +22,12 @@ function settingsOf(files: readonly string[]): string[] {
 
 describe('when a page is made', () => {
     it('is at every visit, for the site and the checkout', () => {
-        expect(sourceOf('[locale]/(site)/layout.tsx')).toContain('await connection()');
-        expect(sourceOf('[locale]/(checkout)/layout.tsx')).toContain('await headers()');
+        expect(sourceOf('[locale]/(site)/layout.tsx')).toContain(
+            'await connection()',
+        );
+        expect(sourceOf('[locale]/(checkout)/layout.tsx')).toContain(
+            'await headers()',
+        );
     });
 
     it.each([
@@ -32,8 +36,16 @@ describe('when a page is made', () => {
             'searchParams',
             'describeContentPage(',
         ],
-        ['[locale]/(site)/account/(overview)/page.tsx', 'searchParams', 'readPage('],
-        ['[locale]/(site)/voorraadmelding/page.tsx', 'searchParams', 'readSettings('],
+        [
+            '[locale]/(site)/account/(overview)/page.tsx',
+            'searchParams',
+            'readPage(',
+        ],
+        [
+            '[locale]/(site)/voorraadmelding/page.tsx',
+            'searchParams',
+            'readSettings(',
+        ],
     ])('is known in %s before it asks for data', (file, question, reading) => {
         const [, body = ''] = sourceOf(file).split(
             /export (?:default )?async/,
@@ -45,9 +57,9 @@ describe('when a page is made', () => {
     });
 
     it('is known on the page of the packages before both of its parts ask', () => {
-        const [, ...parts] = sourceOf('[locale]/(site)/pakketten/page.tsx').split(
-            /export (?:default )?async/,
-        );
+        const [, ...parts] = sourceOf(
+            '[locale]/(site)/pakketten/page.tsx',
+        ).split(/export (?:default )?async/);
         expect(parts).toHaveLength(2);
         for (const part of parts) {
             const asked = part.indexOf('await connection();');

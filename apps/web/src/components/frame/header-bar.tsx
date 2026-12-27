@@ -59,7 +59,7 @@ const PLAIN_LINK = { 'aria-expanded': undefined, role: undefined } as const;
 const STANDS_STILL = ['overflow-hidden', '[scrollbar-gutter:stable]'] as const;
 
 const BAR =
-    'fixed top-2.5 z-46 text-primary-950 desktop:top-4 print:hidden right-3 left-3 desktop:right-[max(16px,calc((100vw-1400px)/2))] desktop:left-[max(16px,calc((100vw-1400px)/2))]';
+    'fixed top-2.5 z-46 text-primary-950 desktop:top-4 print:hidden end-3 start-3 desktop:end-[max(16px,calc((100vw-1400px)/2))] desktop:start-[max(16px,calc((100vw-1400px)/2))]';
 
 const ROUND_BUTTON =
     'relative grid size-touch flex-none place-items-center rounded-full transition-colors hover:bg-primary-100 focus-visible:rounded-full aria-expanded:bg-primary-950 aria-expanded:text-white desktop:size-13 [&_svg]:size-size-22-24';
@@ -285,21 +285,21 @@ export function HeaderBar({
                 >
                     <div
                         className={cn(
-                            'flex min-h-14 w-full items-center rounded-pill bg-white pr-1.5 pl-4 shadow-float desktop:min-h-19 desktop:gap-1.5 desktop:pr-3 desktop:pl-[26px] large-text:flex-wrap large-text:justify-end large-text:rounded-[28px] large-text:p-1.5',
+                            'flex min-h-14 w-full items-center rounded-pill bg-white pe-1.5 ps-4 shadow-float desktop:min-h-19 desktop:gap-1.5 desktop:pe-3 desktop:ps-[26px] large-text:flex-wrap large-text:justify-end large-text:rounded-[28px] large-text:p-1.5',
                             isMenuOpen && '[anchor-name:--header-bar]',
                         )}
                         ref={bar}
                     >
                         <Link
                             aria-label={t('home', { shop: shopName })}
-                            className="tap-target mr-auto min-w-0 large-text:pl-2"
+                            className="tap-target me-auto min-w-0 large-text:ps-2"
                             href={routes.home}
                         >
                             {logo}
                         </Link>
                         <nav
                             aria-label={t('navigation')}
-                            className="mr-[18px] hidden navigation:block"
+                            className="me-[18px] hidden navigation:block"
                         >
                             <NavigationMenuList>
                                 {items.map((item) => (

@@ -6,6 +6,8 @@ import { Link } from '~/lib/i18n/navigation';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
+const MIRRORED = 'rtl:-scale-x-100';
+
 export interface PageLink {
     readonly opensNewTab?: boolean;
     readonly title: string;
@@ -36,15 +38,17 @@ export function ArrowLink({
         <Link
             className={cn(
                 buttonVariants({ size: 'link', variant: 'link' }),
-                isBack && '[--arrow-shift:-0.25em]',
+                isBack
+                    ? '[--arrow-shift:-0.25em] rtl:[--arrow-shift:0.25em]'
+                    : 'rtl:[--arrow-shift:-0.25em]',
                 className,
             )}
             {...linkTarget(link)}
             {...props}
         >
-            {isBack && <ArrowLeft />}
+            {isBack && <ArrowLeft className={MIRRORED} />}
             <span className="link-line">{unbroken(link.title)}</span>
-            {!isBack && <ArrowRight />}
+            {!isBack && <ArrowRight className={MIRRORED} />}
         </Link>
     );
 }

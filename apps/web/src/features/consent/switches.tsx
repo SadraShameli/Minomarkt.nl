@@ -233,7 +233,7 @@ function Crumb({ angle, order }: CrumbProps) {
             }}
             aria-hidden
             className={cn(
-                'pointer-events-none absolute top-1/2 left-1/2 -m-[3.5px] size-1.75 rounded-[50%_42%_55%_46%]',
+                'pointer-events-none absolute top-1/2 start-1/2 -m-[3.5px] size-1.75 rounded-[50%_42%_55%_46%]',
                 order % 2 === 0 ? 'bg-primary-700' : 'bg-primary-500',
             )}
             initial={{ opacity: 0 }}

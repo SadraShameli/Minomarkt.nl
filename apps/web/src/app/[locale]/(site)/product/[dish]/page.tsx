@@ -24,7 +24,9 @@ import { addressOf } from '~/server/content-address';
 import { readPreviewCode } from '~/server/preview';
 import { readDish, readMenu } from '~/server/shop';
 
-async function readShownDish(params: PageProps<'/[locale]/product/[dish]'>['params']) {
+async function readShownDish(
+    params: PageProps<'/[locale]/product/[dish]'>['params'],
+) {
     const address = (await params).dish;
     const code = await readPreviewCode(LinkKind.Dish, address);
     return {

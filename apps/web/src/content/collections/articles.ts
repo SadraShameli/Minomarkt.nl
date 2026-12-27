@@ -21,7 +21,13 @@ export const articles: CollectionConfig = {
     },
     defaultSort: '-date',
     fields: [
-        { label: 'Titel', localized: true, name: 'title', required: true, type: 'text' },
+        {
+            label: 'Titel',
+            localized: true,
+            name: 'title',
+            required: true,
+            type: 'text',
+        },
         {
             admin: {
                 description:

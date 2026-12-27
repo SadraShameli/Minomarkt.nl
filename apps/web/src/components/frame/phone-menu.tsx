@@ -107,7 +107,7 @@ function Group({
             <AccordionTrigger className={TITLE}>
                 {unbroken(item.title)}
             </AccordionTrigger>
-            <AccordionContent className="max-w-none pb-space-16-18 desktop:pr-0 desktop:pb-space-16-18">
+            <AccordionContent className="max-w-none pb-space-16-18 desktop:pe-0 desktop:pb-space-16-18">
                 <ul>
                     {item.links.map((link) => (
                         <li key={`${link.url} ${link.title}`}>
@@ -169,7 +169,7 @@ export function PhoneMenu({
             <SheetTrigger
                 className={cn(
                     buttonVariants({ size: 'nav', variant: 'dark' }),
-                    'ml-[clamp(4px,calc(20vw-49px),11px)] text-16-17 max-[349px]:px-[13px] desktop:ml-3.5 desktop:px-6 desktop:text-[19px] navigation:hidden noscript:hidden large-text:ml-0 large-text:px-1.5 large-text:text-[15px]',
+                    'ms-[clamp(4px,calc(20vw-49px),11px)] text-16-17 max-[349px]:px-[13px] desktop:ms-3.5 desktop:px-6 desktop:text-[19px] navigation:hidden noscript:hidden large-text:ms-0 large-text:px-1.5 large-text:text-[15px]',
                 )}
             >
                 {t(isOpen ? 'close' : 'menu')}

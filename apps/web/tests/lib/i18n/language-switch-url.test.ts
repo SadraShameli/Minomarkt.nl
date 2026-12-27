@@ -4,7 +4,13 @@ import { languageSwitchUrl } from '~/lib/i18n/language-switch-url';
 
 it.each([
     ['/cart/', '', '', 'en', '/en/cart/'],
-    ['/en/producten/', '?_diet=halal', '#gerechten', 'ar', '/ar/producten/?_diet=halal#gerechten'],
+    [
+        '/en/producten/',
+        '?_diet=halal',
+        '#gerechten',
+        'ar',
+        '/ar/producten/?_diet=halal#gerechten',
+    ],
     ['/tr/cart/', '', '', 'nl', '/nl/cart/'],
     ['/de', '?s=kip', '', 'uk', '/uk?s=kip'],
 ] as const)(

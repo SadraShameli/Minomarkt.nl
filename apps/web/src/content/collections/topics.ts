@@ -10,7 +10,13 @@ export const topics: CollectionConfig = {
         useAsTitle: 'name',
     },
     fields: [
-        { label: 'Naam', localized: true, name: 'name', required: true, type: 'text' },
+        {
+            label: 'Naam',
+            localized: true,
+            name: 'name',
+            required: true,
+            type: 'text',
+        },
         nameAddress('name'),
     ],
     labels: { plural: 'Onderwerpen', singular: 'Onderwerp' },

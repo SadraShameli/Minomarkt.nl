@@ -80,7 +80,9 @@ describe('the parts around a page', () => {
             LANGUAGES[locale].name,
         );
         expect(screen.getByRole('button', { name: current })).toBeDefined();
-        expect(screen.getByRole('button', { name: consent.open })).toBeDefined();
+        expect(
+            screen.getByRole('button', { name: consent.open }),
+        ).toBeDefined();
         expect(document.body.textContent).toContain(`${opening.pickup}:`);
     });
 });

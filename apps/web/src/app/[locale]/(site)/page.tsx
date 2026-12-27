@@ -11,7 +11,9 @@ export async function generateMetadata({
     return describeContentPage(routes.home, searchParams);
 }
 
-export default async function HomePage({ searchParams }: PageProps<'/[locale]'>) {
+export default async function HomePage({
+    searchParams,
+}: PageProps<'/[locale]'>) {
     await connection();
     return <ContentPage address={routes.home} searchParams={searchParams} />;
 }

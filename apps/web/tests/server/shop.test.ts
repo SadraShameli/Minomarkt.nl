@@ -310,7 +310,9 @@ describe('what belongs to one visitor', () => {
 
     it('asks a dish with a preview code afresh', async () => {
         await readDish('kapsalon', 'signed');
-        expect(lastAddress()).toBe(`${PLACE}/dishes/kapsalon?code=signed&locale=nl`);
+        expect(lastAddress()).toBe(
+            `${PLACE}/dishes/kapsalon?code=signed&locale=nl`,
+        );
         expect(ask.mock.lastCall?.[1]).toMatchObject({ cache: 'no-store' });
     });
 });

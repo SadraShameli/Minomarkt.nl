@@ -20,7 +20,10 @@ describe('the check of the message files', () => {
     it.each([
         ['Sluiten', 'Zamknij'],
         ['van {opens} tot {closes}', 'od {opens} do {closes}'],
-        ['{on, select, true {aan} other {uit}}', '{on, select, true {wł.} other {wył.}}'],
+        [
+            '{on, select, true {aan} other {uit}}',
+            '{on, select, true {wł.} other {wył.}}',
+        ],
         [PIECES, PIECES_POLISH],
         ['Zie <link>ons beleid</link>', 'Zobacz <link>zasady</link>'],
     ])('accepts %s', (dutch, polish) => {
