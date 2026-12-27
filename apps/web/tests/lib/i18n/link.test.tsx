@@ -41,7 +41,6 @@ vi.mock('next/link', () => ({
     ),
 }));
 vi.mock('next/navigation', () => ({
-    permanentRedirect: vi.fn(),
     redirect: vi.fn(),
     useParams: () => ({}),
     usePathname: () => '/',
