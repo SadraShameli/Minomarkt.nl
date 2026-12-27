@@ -69,7 +69,7 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 | `OrderAgain` | Added, skipped with the reason, packages that became separate dishes | P14 | P13, P14 |
 | `TotalChange` | List inside `total_changed`: line or discount, what changed (price, choice, discount, gone), old and new cents | P02 | P13 |
 | `RefundPreview`, `ChangePreview` | Lines, amounts per VAT rate, points, stock choice, difference, key | P02 | Dashboard |
-| `Receipt` | The content of a receipt or invoice; contains today's `receiptDataSchema` unchanged | P18 | Printing, emails, files |
+| `Receipt` | The content of a receipt or invoice. The texts for the connector, `receiptDataSchema`, are made from it when a print is given out and are not stored | P18 | Printing, emails, files |
 | `ReportView` | Title, name of the date, what is in it, made on, and blocks: `figures`, `table`, `bars`, `text`. A value has a kind: `cents`, `count`, `percent`, `text`, `day` | P19 | Dashboard, Telegram, files |
 | `StaffPerson` | User, role, Telegram accounts, second step done | P03 | Every staff route |
 | `PersonForStaff` | Contact, counts, balance, next expiry, blocked address, sign-in ways | P21 | Dashboard, Telegram |

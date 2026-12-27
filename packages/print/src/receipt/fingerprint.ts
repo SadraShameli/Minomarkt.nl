@@ -32,7 +32,7 @@ export function documentFingerprint({
     pointsCents,
     rates,
     total,
-}: Omit<Receipt, 'data'>): string {
+}: Receipt): string {
     return fingerprintOf({
         buyer,
         coupons,

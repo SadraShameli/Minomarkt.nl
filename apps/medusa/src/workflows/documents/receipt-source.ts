@@ -9,7 +9,6 @@ import {
     amountsOfOrder,
     amountsOfRefund,
     buildReceipt,
-    finishReceipt,
     linesOfChange,
     type ReceiptPaper,
     type RefundedShare,
@@ -309,25 +308,24 @@ export async function writerOfRefund(
         readOriginals(scope, orderId),
     ]);
     const isByHand = refund.way === RefundWay.ByHand;
-    return (paper) =>
-        finishReceipt({
-            ...buildReceipt(
-                {
-                    ...paper,
-                    belongsTo: originals.map(({ content, number }) => ({
-                        madeOn: content.madeOn,
-                        number,
-                    })),
-                    buyer: null,
-                    kind: DocumentKind.RefundReceipt,
-                    seller,
-                },
-                order,
-                amountsOfRefund(shown),
-            ),
-            method: isByHand ? null : (payment?.method ?? null),
-            note: '',
-            pickup: null,
-            way: isByHand ? WayToPay.Cash : WayToPay.Online,
-        });
+    return (paper) => ({
+        ...buildReceipt(
+            {
+                ...paper,
+                belongsTo: originals.map(({ content, number }) => ({
+                    madeOn: content.madeOn,
+                    number,
+                })),
+                buyer: null,
+                kind: DocumentKind.RefundReceipt,
+                seller,
+            },
+            order,
+            amountsOfRefund(shown),
+        ),
+        method: isByHand ? null : (payment?.method ?? null),
+        note: '',
+        pickup: null,
+        way: isByHand ? WayToPay.Cash : WayToPay.Online,
+    });
 }

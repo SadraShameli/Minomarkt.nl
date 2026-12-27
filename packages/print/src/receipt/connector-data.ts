@@ -26,8 +26,6 @@ const COLUMNS = 48;
 const SEPARATOR = ': ';
 const SPACES = /[ \t\r\n]+/;
 
-export type ReceiptContent = Omit<Receipt, 'data'>;
-
 export interface ReceiptRow {
     readonly label: string;
     readonly value: string;
@@ -41,7 +39,7 @@ function isFilled({ value }: ReceiptRow): boolean {
     return value.trim() !== '';
 }
 
-function paymentRows(content: ReceiptContent): ReceiptRow[] {
+function paymentRows(content: Receipt): ReceiptRow[] {
     const { kind, method, openCents, payState, way } = content;
     return kind === DocumentKind.RefundReceipt
         ? [
@@ -64,7 +62,7 @@ export function settledRows({
     openCents,
     paidCents,
     payState,
-}: ReceiptContent): ReceiptRow[] {
+}: Receipt): ReceiptRow[] {
     if (kind === DocumentKind.RefundReceipt || payState === PayState.ToPay) {
         return [];
     }
@@ -87,7 +85,7 @@ export function settledRows({
           ].filter(isFilled);
 }
 
-export function detailRows(content: ReceiptContent): ReceiptRow[] {
+export function detailRows(content: Receipt): ReceiptRow[] {
     const { belongsTo, customer, kind, pickup, replaces } = content;
     return [
         { label: DOCUMENT_NAMES[kind], value: content.number },
@@ -110,9 +108,7 @@ export function detailRows(content: ReceiptContent): ReceiptRow[] {
     ].filter(isFilled);
 }
 
-export function buyerRows({
-    buyer,
-}: Pick<ReceiptContent, 'buyer'>): ReceiptRow[] {
+export function buyerRows({ buyer }: Pick<Receipt, 'buyer'>): ReceiptRow[] {
     return buyer === null
         ? []
         : [
@@ -126,7 +122,7 @@ export function buyerRows({
           ].filter(isFilled);
 }
 
-export function sellerRows({ seller }: ReceiptContent): ReceiptRow[] {
+export function sellerRows({ seller }: Receipt): ReceiptRow[] {
     const { city, kvk, legalName, postcode, street, vat } = seller;
     return [
         { label: RECEIPT_TEXTS.legalName, value: legalName ?? '' },
@@ -141,7 +137,7 @@ export function sellerRows({ seller }: ReceiptContent): ReceiptRow[] {
     ].filter(isFilled);
 }
 
-export function discountRows(content: ReceiptContent): ReceiptRow[] {
+export function discountRows(content: Receipt): ReceiptRow[] {
     const { coupons, depositCents, packageDiscounts, pointsCents } = content;
     return [
         ...packageDiscounts.map(({ cents, name }) => ({
@@ -162,16 +158,13 @@ export function discountRows(content: ReceiptContent): ReceiptRow[] {
         .map(({ cents, label }) => ({ label, value: amountText(cents) }));
 }
 
-export function rateLabel({
-    part,
-    vatRate,
-}: ReceiptContent['rates'][number]): string {
+export function rateLabel({ part, vatRate }: Receipt['rates'][number]): string {
     return part === AmountPart.Deposit
         ? `${rateText(vatRate)} (statiegeld)`
         : rateText(vatRate);
 }
 
-function vatRows({ rates }: ReceiptContent): ReceiptRow[] {
+function vatRows({ rates }: Receipt): ReceiptRow[] {
     return rates.flatMap((rate) => [
         {
             label: `${RECEIPT_TEXTS.withoutVat} ${rateLabel(rate)}`,
@@ -184,7 +177,7 @@ function vatRows({ rates }: ReceiptContent): ReceiptRow[] {
     ]);
 }
 
-export function totalLabel({ kind }: Pick<ReceiptContent, 'kind'>): string {
+export function totalLabel({ kind }: Pick<Receipt, 'kind'>): string {
     return kind === DocumentKind.RefundReceipt
         ? RECEIPT_TEXTS.refundTotal
         : RECEIPT_TEXTS.total;
@@ -221,7 +214,7 @@ function cutRow({ label, value }: ReceiptRow): ReceiptRow {
     };
 }
 
-export function connectorData(content: ReceiptContent): ReceiptData {
+export function connectorData(content: Receipt): ReceiptData {
     return {
         brand: content.seller.name,
         number: content.orderNumber,

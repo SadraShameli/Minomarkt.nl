@@ -14,7 +14,6 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 
-import { connectorData, type ReceiptContent } from './connector-data.ts';
 import { RECEIPT_TEXTS } from './texts.ts';
 
 type Collector = { readonly name: string; readonly phone: string } | null;
@@ -245,22 +244,18 @@ function presentOf(
     };
 }
 
-export function finishReceipt(content: ReceiptContent): Receipt {
-    return { ...content, data: connectorData(content) };
-}
-
 export function buildReceipt(
     paper: ReceiptPaper,
     order: ReceiptOrder,
     amounts: ReceiptAmounts,
 ): Receipt {
-    return finishReceipt({
+    return {
         ...paper,
         ...presentOf(order),
         ...amounts,
         orderNumber: order.number,
         orderedAt: order.placedAt,
-    });
+    };
 }
 
 export function withPresent(receipt: Receipt, order: ReceiptOrder): Receipt {
@@ -268,25 +263,25 @@ export function withPresent(receipt: Receipt, order: ReceiptOrder): Receipt {
         return receipt;
     }
     const isErased = receipt.customer?.name === RECEIPT_TEXTS.erased;
-    return finishReceipt({
+    return {
         ...receipt,
         ...presentOf(order),
         ...(isErased ? { customer: receipt.customer, note: receipt.note } : {}),
-    });
+    };
 }
 
 export function withoutPerson(receipt: Receipt): Receipt {
-    return finishReceipt({ ...receipt, customer: null, note: '' });
+    return { ...receipt, customer: null, note: '' };
 }
 
 export function forgetPersonOf(receipt: Receipt): Receipt {
     const erased = RECEIPT_TEXTS.erased;
-    return finishReceipt({
+    return {
         ...receipt,
         customer:
             receipt.customer === null ? null : { name: erased, phone: erased },
         note: '',
-    });
+    };
 }
 
 function sameLine({
