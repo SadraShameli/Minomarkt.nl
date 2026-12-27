@@ -250,7 +250,7 @@ Only after a saved yes to statistics, only on the live shop.
 | --- | --- | --- | --- |
 | Dish viewed | `viewedObjectIDs`, "Result Viewed" | Results are shown, in the search window and in the search of the menu | Index, ids of the results, at most 20 |
 | Result clicked | `clickedObjectIDsAfterSearch`, or `clickedObjectIDs` without a query number, "Result Clicked" | A result is opened | Index, id, place in the list, query number |
-| Order completed | `conversion`, subtype `purchase`, "Order Completed" | `shop.order.received` | Index, visitor token or `order-<number>`, ids, and per line price without VAT, number and query number; `currency`, `value` |
+| Order completed | `conversion`, subtype `purchase`, "Order Completed" | `shop.order.received` | Index, visitor token, or a new one by chance that names nobody, ids, and per line price without VAT, number and query number; `currency`, `value` |
 
 `_ALGOLIA` holds the visitor token, 6 months. `mino_algolia_attribution` holds the last 20 clicked dishes with query number and index, 14 days. P15 sends the first two events from its search window and asks `algoliaMeasuring()` for the token, the answer whether it may measure, and the place to keep a click; without a yes the answer is empty and `search-insights` is not even loaded. P26 owns both cookies, so there is one writer. The name of the list in use changes at each full rebuild; the browser gets it from `GET /settings`, the server from `readSearchList` of P15. The order goes to Algolia from an own subscriber with `send-algolia-order`, because Medusa's Analytics Module takes one provider. Once per order through `outside_copy`, service `algolia_orders`; `outside-copies/algolia_orders.ts` sends again with the same waiting times and at most 72 hours.
 

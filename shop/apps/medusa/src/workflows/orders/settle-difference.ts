@@ -61,6 +61,7 @@ const queueOrderDetails = createWorkflow(
         const order = readChangedOrder(input);
         const queued = queueMessage(
             transform({ input, order }, (given) => ({
+                byHand: true,
                 key: [
                     'order',
                     given.input.orderId,

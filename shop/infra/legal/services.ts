@@ -181,12 +181,12 @@ export const outsideServices = [
         link: null,
     },
     {
-        name: 'Tweede server',
-        data: 'Een versleutelde kopie van alle gegevens van de shop',
+        name: 'Backblaze',
+        data: 'Een kopie van alles wat de shop bewaart, in een afgesloten opslag van ons',
         purpose: 'De shop herstellen na een storing',
-        period: 'Hooguit 35 dagen',
+        period: 'Normaal de database hooguit 30 dagen, de foto’s hooguit 14 dagen',
         removal: 'Oude kopieën verdwijnen vanzelf.',
-        country: 'Staat in privacybeleid.html, bij Tweede server',
-        link: null,
+        country: 'Verenigde Staten, met opslag in de Europese Unie',
+        link: 'https://www.backblaze.com/company/policy/privacy',
     },
 ] as const satisfies readonly OutsideService[];
