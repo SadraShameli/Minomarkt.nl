@@ -16,6 +16,7 @@ export const SocialIcon = {
     Facebook: 'facebook',
     Instagram: 'instagram',
     LinkedIn: 'linkedin',
+    Map: 'map',
     Pinterest: 'pinterest',
     Reddit: 'reddit',
     Snapchat: 'snapchat',
