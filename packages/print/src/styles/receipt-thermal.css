@@ -4,7 +4,7 @@
 @source '../layout';
 
 @theme {
-    --font-thermal: Vazirmatn, 'Courier New', monospace;
+    --font-thermal: 'Baloo Bhaijaan 2', 'Courier New', monospace;
 }
 
 @page {

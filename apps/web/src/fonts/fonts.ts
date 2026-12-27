@@ -54,8 +54,8 @@ const arabic = localFont({
     ],
     display: 'swap',
     preload: false,
-    src: '../../../../packages/theme/fonts/vazirmatn-arabic.woff2',
-    variable: '--font-vazirmatn-arabic',
+    src: '../../../../packages/theme/fonts/baloo-bhaijaan-arabic.woff2',
+    variable: '--font-baloo-bhaijaan',
     weight: '500 800',
 });
 

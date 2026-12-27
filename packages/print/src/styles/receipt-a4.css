@@ -4,7 +4,8 @@
 @source '../layout';
 
 @theme {
-    --font-sheet: Vazirmatn, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-sheet:
+        'Baloo Bhaijaan 2', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 @page {

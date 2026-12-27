@@ -12,7 +12,7 @@ import {
 } from './stylesheets.ts';
 
 const ARABIC_LETTERS = new URL(
-    '../../../theme/fonts/vazirmatn-arabic.woff2',
+    '../../../theme/fonts/baloo-bhaijaan-arabic.woff2',
     import.meta.url,
 );
 const ARABIC_RANGE =
@@ -42,7 +42,7 @@ async function compileStylesheet(source: URL): Promise<string> {
 
 async function lettersInside(): Promise<string> {
     const file = await readFile(ARABIC_LETTERS, 'base64');
-    return `@font-face{font-family:Vazirmatn;font-weight:100 900;src:url(data:font/woff2;base64,${file}) format('woff2');unicode-range:${ARABIC_RANGE}}`;
+    return `@font-face{font-family:'Baloo Bhaijaan 2';font-weight:400 800;src:url(data:font/woff2;base64,${file}) format('woff2');unicode-range:${ARABIC_RANGE}}`;
 }
 
 export async function compileStyles(folder: URL): Promise<void> {

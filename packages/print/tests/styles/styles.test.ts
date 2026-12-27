@@ -59,7 +59,7 @@ describe('the compiled stylesheets', () => {
             'utf8',
         );
         expect(css).toMatch(
-            /^@font-face\{font-family:Vazirmatn;.*url\(data:font\/woff2;base64,[\w+/=]+\)/,
+            /^@font-face\{font-family:'Baloo Bhaijaan 2';.*url\(data:font\/woff2;base64,[\w+/=]+\)/,
         );
         expect(css).not.toMatch(/https?:/);
         for (const paper of Object.values(PaperLayout)) {
@@ -67,7 +67,7 @@ describe('the compiled stylesheets', () => {
                 path.join(folder, STYLESHEETS[paper]),
                 'utf8',
             );
-            expect(styles).toContain('Vazirmatn');
+            expect(styles).toContain('Baloo Bhaijaan 2');
         }
     });
 

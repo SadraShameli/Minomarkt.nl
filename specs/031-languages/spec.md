@@ -150,7 +150,7 @@ Medusa 2.25.5 has the Translation Module (`@medusajs/medusa/translation`): a tab
 - An order that staff enter by hand gets the language of the customer, and Dutch for a guest.
 - A PDF receipt is in the language of the order, with the Dutch word for the VAT rows next to it. What the printer in the shop prints is Dutch, and so is every receipt that staff open or download.
 - Next to the translation stands the Dutch word for what the law asks: the name of the document, the total, the VAT rows, the deposit, the VAT numbers and KvK. No amount and no number changes. `packages/print/tests/texts.test.ts` guards it.
-- The render service has only Liberation, which carries Polish, Turkish and Ukrainian but no Arabic or Persian. Vazirmatn therefore stands inside the page of a receipt (`dist/letters.css`, made by `make-files`). Another font in its image would change the look of every Dutch PDF.
+- The render service has only Liberation, which carries Polish, Turkish and Ukrainian but no Arabic or Persian. Baloo Bhaijaan 2 therefore stands inside the page of a receipt (`dist/letters.css`, made by `make-files`). Another font in its image would change the look of every Dutch PDF.
 - Mollie's page and its card fields get the language of the order: Dutch, English, German, Turkish and Polish. Mollie has no Arabic, Persian or Ukrainian: those get its English page, and our own words under a card field (`packages/shared/src/mollie-locale.ts`).
 
 ### Dates, numbers and amounts
@@ -172,7 +172,7 @@ Medusa 2.25.5 has the Translation Module (`@medusajs/medusa/translation`): a tab
 
 ### Letters
 
-Gabarito has the Latin, Polish and Turkish letters and no Cyrillic or Arabic ones. Rubik carries Ukrainian, and Vazirmatn Arabic and Persian, both under the same free licence and already close in shape. A browser loads them only on a page with those letters.
+Gabarito has the Latin, Polish and Turkish letters and no Cyrillic or Arabic ones. Rubik carries Ukrainian, and Baloo Bhaijaan 2 Arabic and Persian (the owner's choice between eight fonts, 27 December 2026), both under the same free licence and as round as Gabarito. A browser loads them only on a page with those letters.
 
 ### Not translated, and why
 
