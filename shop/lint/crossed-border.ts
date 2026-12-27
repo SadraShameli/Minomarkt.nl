@@ -14,8 +14,33 @@ const MODULE = /^apps\/medusa\/(?:src|tests)\/modules\/([^/]+)\//;
 const FILE_ENDING = /(?:\/index)?(?:\.[cm]?[jt]sx?)?$/;
 
 const OPEN_TO_FEATURES: ReadonlySet<string> = new Set([
+    'apps/web/src/features/account/account-dashboard',
+    'apps/web/src/features/cart/page/cart-screen',
+    'apps/web/src/features/cart/server/cart-cookie',
+    'apps/web/src/features/cart/server/load-cart',
+    'apps/web/src/features/cart/welcome/keep-visit',
+    'apps/web/src/features/cart/welcome/welcome-screen',
+    'apps/web/src/features/checkout/checkout-screen',
+    'apps/web/src/features/consent/choice',
+    'apps/web/src/features/dish/page/page-facts',
+    'apps/web/src/features/error-reports/early-errors',
+    'apps/web/src/features/error-reports/report-request-error',
+    'apps/web/src/features/error-reports/source-maps',
+    'apps/web/src/features/error-reports/start-server',
+    'apps/web/src/features/measuring/private-address',
+    'apps/web/src/features/menu-designs/board/board-page',
     'apps/web/src/features/menu-designs/menu/load-designs',
+    'apps/web/src/features/menu-designs/words',
+    'apps/web/src/features/menu/card',
+    'apps/web/src/features/menu/catalogue/catalogue-screen',
+    'apps/web/src/features/menu/catalogue/catalogue-trail',
+    'apps/web/src/features/menu/catalogue/read-catalogue',
+    'apps/web/src/features/menu/catalogue/selection',
+    'apps/web/src/features/menu/catalogue/term-texts',
     'apps/web/src/features/menu/order-actions',
+    'apps/web/src/features/order/pay/ways-to-pay',
+    'apps/web/src/features/pickup-status/order-hint',
+    'apps/web/src/features/search/content/page-records',
     'apps/web/src/features/search/server',
 ]);
 
