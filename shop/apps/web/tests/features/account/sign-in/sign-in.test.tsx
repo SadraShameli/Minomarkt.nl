@@ -151,17 +151,21 @@ describe('signing in with a password', () => {
         expect(screen.getByRole('button', { name: 'Inloggen' })).toBeDefined();
     });
 
-    it('moves to the field that is still empty', () => {
+    it('moves to the field that is still empty', async () => {
         show();
         openPassword();
-        expect(document.activeElement).toBe(
-            screen.getByLabelText(/E-mailadres/),
+        await waitFor(() =>
+            expect(document.activeElement).toBe(
+                screen.getByLabelText(/E-mailadres/),
+            ),
         );
         press(wholeEmailWord('Liever een link per e-mail?'));
         fill(/E-mailadres/, EMAIL);
         openPassword();
-        expect(document.activeElement).toBe(
-            screen.getByLabelText(/^Wachtwoord/),
+        await waitFor(() =>
+            expect(document.activeElement).toBe(
+                screen.getByLabelText(/^Wachtwoord/),
+            ),
         );
     });
 

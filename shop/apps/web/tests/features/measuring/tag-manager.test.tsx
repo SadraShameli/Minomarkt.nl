@@ -20,7 +20,7 @@ const beacon = vi.fn(() => true);
 
 function clearCookies(): void {
     for (const entry of document.cookie.split(';')) {
-        document.cookie = `${entry.split('=')[0]?.trim()}=; Max-Age=0; Path=/`;
+        document.cookie = `${entry.split('=')[0]?.trim()}=; Max-Age=-1; Path=/`;
     }
     Reflect.deleteProperty(window, '_ccRun');
 }

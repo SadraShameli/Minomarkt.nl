@@ -16,7 +16,7 @@ const config = defineConfig({
         tsconfigPaths: true,
     },
     test: {
-        env: { TZ: 'UTC' },
+        env: { __NEXT_MANUAL_TRAILING_SLASH: 'true', TZ: 'UTC' },
         exclude: ['**/node_modules/**', '**/.next/**', '**/.medusa/**'],
         projects: [
             {

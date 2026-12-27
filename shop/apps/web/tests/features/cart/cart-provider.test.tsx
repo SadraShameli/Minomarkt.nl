@@ -98,7 +98,7 @@ beforeEach(() => {
 afterEach(() => {
     vi.useRealTimers();
     vi.resetAllMocks();
-    setCookie('', 0);
+    setCookie('', -1);
 });
 
 describe('CartProvider', () => {
@@ -464,7 +464,7 @@ describe('CartProvider', () => {
 
     it('is empty when the cart was ordered in another tab', async () => {
         await open(1);
-        setCookie('', 0);
+        setCookie('', -1);
         act(() => {
             window.dispatchEvent(new Event('focus'));
         });
