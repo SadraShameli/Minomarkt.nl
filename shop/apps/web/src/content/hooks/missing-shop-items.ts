@@ -151,7 +151,7 @@ export async function findPlacesWithMissingItems(
             pagination: false,
         });
         for (const doc of docs) {
-            const name = valueOf(doc, settings.useAsTitle);
+            const name = valueOf(doc, settings.useAsTitle ?? 'id');
             look(
                 fields,
                 doc,
