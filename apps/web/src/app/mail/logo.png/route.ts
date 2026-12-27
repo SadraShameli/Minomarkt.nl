@@ -22,7 +22,7 @@ export async function GET(): Promise<Response> {
     }
     const file = await readFile(
         path.join(
-            environment.PHOTOS_FOLDER,
+            environment.MEDIA_FOLDER,
             path.basename(decodeURIComponent(logo.address)),
         ),
     );

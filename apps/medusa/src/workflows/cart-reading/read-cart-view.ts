@@ -31,14 +31,12 @@ import {
 } from '~/workflows/cart/check-line';
 import { readCart, type ShopCart } from '~/workflows/cart/read-cart';
 import { offerPickup } from '~/workflows/checkout/read-pickup-for-cart';
-import { readRatings } from '~/workflows/menu/menu-history';
 import {
-    assembleCards,
     assemblePackages,
     assembleSale,
+    type SalePackage,
 } from '~/workflows/menu/read-catalogue';
 import {
-    readCategories,
     readStoredPackages,
     readStoredSale,
 } from '~/workflows/menu/stored-catalogue';
@@ -52,8 +50,9 @@ import {
 } from './cart-lines';
 import { pointsOf, readFreePoints } from './cart-points';
 import { limitProblems } from './cart-problems';
+import { readMenuForExtras } from './menu-for-extras';
 import { type OpenOrder, readOpenOrder } from './open-order';
-import { type MenuForExtras, readExtras } from './read-extras';
+import { readExtras } from './read-extras';
 
 interface CartNow {
     readonly allergenIdsToAvoid: readonly string[];
@@ -61,7 +60,18 @@ interface CartNow {
     readonly cart: ShopCart;
     readonly free: number;
     readonly pickup: PickupForCart | null;
+    readonly sold: SoldNow;
 }
+
+interface SoldNow {
+    readonly packages: readonly SalePackage[];
+    readonly sale: SaleNow;
+}
+
+const NOTHING_SOLD: SoldNow = {
+    packages: [],
+    sale: { dishes: new Map(), stock: new Map() },
+};
 
 function markOf(cart: ShopCart, order: OpenOrder | null): string {
     const { lines, notes } = cart;
@@ -190,32 +200,69 @@ function firstFreeTime(pickup: PickupForCart | null): ChosenTime | null {
     return null;
 }
 
+async function readSoldNow(
+    scope: MedusaContainer,
+    { lines, notes }: ShopCart,
+    turn: Turn,
+): Promise<SoldNow> {
+    const packageIds = [
+        ...new Set(lines.flatMap(({ package: copy }) => copy?.packageId ?? [])),
+    ];
+    const ids = new Set([
+        ...packageIds,
+        ...lines.map(({ dishId }) => dishId),
+        ...notes.removedLines.flatMap((removed) =>
+            removed.lines.map(({ dishId }) => dishId),
+        ),
+    ]);
+    if (ids.size === 0) {
+        return NOTHING_SOLD;
+    }
+    const now = new Date();
+    const [stored, contents] = await Promise.all([
+        readStoredSale(scope, now, [...ids], turn),
+        packageIds.length === 0
+            ? { packageDetails: [], packageItems: [] }
+            : readStoredPackages(scope, packageIds, turn),
+    ]);
+    const dishes = assembleSale(stored, now);
+    return {
+        packages: assemblePackages(dishes, { ...stored, ...contents }),
+        sale: saleOf(stored, dishes),
+    };
+}
+
 async function readCartNow(
     scope: MedusaContainer,
     cartId: string,
     turn: Turn,
 ): Promise<CartNow> {
     const cart = await readCart(scope, cartId, turn);
-    const [allergenIdsToAvoid, calculated, free, pickup] = await Promise.all([
-        turn(() => readAllergensToAvoid(scope, cart)),
-        turn(() => calculateCart(scope, cart)),
-        turn(() => readFreePoints(scope, cart)),
-        cart.lines.length === 0
-            ? null
-            : offerPickup(
-                  scope,
-                  {
-                      cartId,
-                      customerId: cart.customer?.id ?? null,
-                      dishNames: new Map(
-                          cart.lines.map(({ dishId, name }) => [dishId, name]),
-                      ),
-                      onCart: cart.notes.pickup,
-                  },
-                  turn,
-              ),
-    ]);
-    return { allergenIdsToAvoid, calculated, cart, free, pickup };
+    const [allergenIdsToAvoid, calculated, free, pickup, sold] =
+        await Promise.all([
+            turn(() => readAllergensToAvoid(scope, cart)),
+            turn(() => calculateCart(scope, cart)),
+            turn(() => readFreePoints(scope, cart)),
+            cart.lines.length === 0
+                ? null
+                : offerPickup(
+                      scope,
+                      {
+                          cartId,
+                          customerId: cart.customer?.id ?? null,
+                          dishNames: new Map(
+                              cart.lines.map(({ dishId, name }) => [
+                                  dishId,
+                                  name,
+                              ]),
+                          ),
+                          onCart: cart.notes.pickup,
+                      },
+                      turn,
+                  ),
+            readSoldNow(scope, cart, turn),
+        ]);
+    return { allergenIdsToAvoid, calculated, cart, free, pickup, sold };
 }
 
 export async function readCartView(
@@ -223,40 +270,24 @@ export async function readCartView(
     cartId: string,
     codesBefore: readonly string[] = [],
 ): Promise<CartView> {
-    const now = new Date();
     const turn = takeTurns();
+    const menuForExtras = readMenuForExtras(scope);
     const [
-        { allergenIdsToAvoid, calculated, cart, free, pickup },
+        { allergenIdsToAvoid, calculated, cart, free, pickup, sold },
         order,
-        stored,
-        contents,
-        categories,
-        ratings,
         ordering,
         pointsSettings,
         welcomeCode,
     ] = await Promise.all([
         readCartNow(scope, cartId, turn),
         turn(() => readOpenOrder(scope, cartId)),
-        readStoredSale(scope, now, null, turn),
-        readStoredPackages(scope, null, turn),
-        turn(() => readCategories(scope)),
-        turn(() => readRatings(scope, null)),
         readSettings(SettingGroup.Ordering),
         readSettings(SettingGroup.Points),
         turn(() => readWelcomeCode(scope)),
     ]);
     const { amounts, coupons } = calculated;
     const { depositMode } = ordering;
-    const dishes = assembleSale(stored, now);
-    const sale = saleOf(stored, dishes);
-    const menu: MenuForExtras = {
-        categories: categories.map(({ id, metadata }) => ({
-            id,
-            kind: metadata?.kind ?? null,
-        })),
-        dishes: assembleCards(dishes, { ...stored, categories, ratings }),
-    };
+    const { packages: offered, sale } = sold;
     const isHeld = order?.isHeld ?? false;
     const facts: LineFacts = {
         allergenIdsToAvoid,
@@ -264,7 +295,7 @@ export async function readCartView(
         depositMode,
         isHeld,
         limits: ordering,
-        packages: assemblePackages(dishes, { ...stored, ...contents }),
+        packages: offered,
         rows: cart.lines,
         sale,
     };
@@ -286,10 +317,13 @@ export async function readCartView(
         amounts,
         coupons: couponsOf(calculated, welcomeCode),
         welcome: welcomeOf(cart, calculated, welcomeCode),
-        extras: readExtras(
-            cart.lines.map(({ dishId }) => dishId),
-            menu,
-        ),
+        extras:
+            cart.lines.length === 0
+                ? []
+                : readExtras(
+                      cart.lines.map(({ dishId }) => dishId),
+                      await menuForExtras,
+                  ),
         contact: contactOf(cart),
         note: cart.notes.note,
         way: cart.notes.way,

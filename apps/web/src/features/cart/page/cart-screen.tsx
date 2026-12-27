@@ -20,12 +20,7 @@ import { ArrowLink, type PageLink } from '~/components/page/arrow-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { Trail, type TrailLink } from '~/components/page/trail';
-import {
-    GlidingNumber,
-    Waiting,
-    WaitingLook,
-    WaitingPart,
-} from '~/components/page/waiting';
+import { GlidingNumber, Waiting, WaitingLook } from '~/components/page/waiting';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Alert, AlertContent, AlertTitle } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
@@ -100,7 +95,13 @@ function countText(count: number): string {
 }
 
 function useShownCart(loaded: CartAnswer): ShownCart {
-    const { cart, count, isChanging, isWaiting, store }: Cart = useCart();
+    const {
+        count,
+        isChanging,
+        isWaiting,
+        shown: cart,
+        store,
+    }: Cart = useCart();
     const [hasStarted, setHasStarted] = useState(false);
     const isReading = isWaiting && !isChanging;
     const isUnknown = !hasStarted || isReading;
@@ -178,8 +179,6 @@ function Heading({
     readonly introduction: string;
     readonly title: string;
 }) {
-    const { changesDishes } = useCart();
-
     return (
         <header className="mb-5 grid gap-x-space-26-32 gap-y-2 desktop:mb-9 desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-end">
             <PageTitle
@@ -196,11 +195,7 @@ function Heading({
                     effect={EntranceEffect.Rise}
                     render={<p />}
                 >
-                    <Waiting isWaiting={changesDishes} render={<span />}>
-                        <WaitingPart>
-                            <GlidingNumber>{String(count)}</GlidingNumber>
-                        </WaitingPart>
-                    </Waiting>{' '}
+                    <GlidingNumber>{String(count)}</GlidingNumber>{' '}
                     {count === 1 ? 'product' : 'producten'}
                 </Enter>
             )}

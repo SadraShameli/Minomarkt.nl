@@ -1,4 +1,3 @@
-import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
@@ -10,7 +9,7 @@ const NARROWEST_SCREEN = 320;
 const DRAWN_BY_ACCOUNT: readonly MovementName[] = [MovementName.PointsPizza];
 
 function partsIn(name: DrawingName): ReadonlySet<string | undefined> {
-    const markup = renderToStaticMarkup(createElement(DRAWINGS[name].Picture));
+    const markup = renderToStaticMarkup(DRAWINGS[name].picture);
 
     return new Set(
         [...markup.matchAll(/data-part="([^"]+)"/g)].map(([, part]) => part),
@@ -19,9 +18,7 @@ function partsIn(name: DrawingName): ReadonlySet<string | undefined> {
 
 describe('the drawings', () => {
     it.each(Object.values(DrawingName))('has a picture for %s', (name) => {
-        const markup = renderToStaticMarkup(
-            createElement(DRAWINGS[name].Picture),
-        );
+        const markup = renderToStaticMarkup(DRAWINGS[name].picture);
 
         expect(markup).toMatch(/^<svg aria-hidden="true".+<\/svg>$/s);
     });
@@ -29,9 +26,7 @@ describe('the drawings', () => {
     it.each(Object.values(DrawingName))(
         'keep %s inside the smallest screen before its style is there',
         (name) => {
-            const markup = renderToStaticMarkup(
-                createElement(DRAWINGS[name].Picture),
-            );
+            const markup = renderToStaticMarkup(DRAWINGS[name].picture);
             const width = /^<svg[^>]* width="([^"]+)"/.exec(markup)?.[1];
 
             expect(

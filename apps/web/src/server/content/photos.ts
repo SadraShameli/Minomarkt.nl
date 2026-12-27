@@ -4,6 +4,7 @@ import type { PhotoList, PhotoQuestion } from '@minomarkt/shared/shapes/photos';
 import type { Where } from 'payload';
 import * as z from 'zod';
 
+import { ONLY_PHOTOS } from '~/content/utilities/photo-kinds';
 import { photoOf } from '~/server/content-view';
 
 import { Key, openPayload } from './read';
@@ -22,6 +23,7 @@ const NamedFile = z.object({ filename: z.string() });
 function wherePhotos({ folder, photo, word }: PhotoQuestion): Where {
     return {
         and: [
+            ONLY_PHOTOS,
             ...(photo === undefined ? [] : [{ id: { equals: photo } }]),
             ...(folder === undefined ? [] : [{ folder: { equals: folder } }]),
             ...(word

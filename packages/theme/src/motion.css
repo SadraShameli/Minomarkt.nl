@@ -174,7 +174,9 @@
 
 @keyframes enter-photo {
     from {
-        clip-path: inset(100% 0 0 round var(--photo-corner, 0px));
+        clip-path: inset(
+            var(--photo-closed, 100% 0 0) round var(--photo-corner, 0px)
+        );
     }
 
     to {
@@ -185,22 +187,6 @@
 @keyframes enter-bar {
     from {
         translate: -101% 0;
-    }
-}
-
-@keyframes waiting-dot {
-    0%,
-    45%,
-    100% {
-        translate: 0 0;
-    }
-
-    15% {
-        translate: 0 -0.16em;
-    }
-
-    30% {
-        translate: 0 0.16em;
     }
 }
 
@@ -246,7 +232,6 @@
     --animate-sign-sway: sign-sway 2.2s ease-in-out 0.35s;
     --animate-sign-tick: sign-tick 0.55s var(--ease-glide) 0.8s backwards;
     --animate-sign-turn: sign-turn 1.25s var(--ease-glide);
-    --animate-waiting-dot: waiting-dot 1.2s ease-in-out infinite;
     --animate-enter-move: enter-move var(--enter-time) var(--ease-soft)
         var(--enter-wait) backwards;
     --animate-enter-card: enter-card var(--enter-time) var(--ease-soft)

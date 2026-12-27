@@ -24,7 +24,7 @@ const MEDIA = 'media';
 const MOST_NAMED = 5;
 
 const NO_ANSWER =
-    'We kunnen nu niet nakijken of een gerecht deze foto gebruikt. Probeer het zo nog eens.';
+    'We kunnen nu niet nakijken of een gerecht dit bestand gebruikt. Probeer het zo nog eens.';
 
 const PLACE_NAMES: Readonly<Record<PhotoPlace, (name: string) => string>> = {
     category: (name) => `de categorie ${name}`,
@@ -41,6 +41,12 @@ function isThis(value: unknown, id: PhotoId): boolean {
     );
 }
 
+function relationOf(node: unknown): unknown {
+    return valueOf(node, 'type') === 'upload'
+        ? node
+        : valueOf(valueOf(node, 'fields'), 'doc');
+}
+
 export function hasPhoto(
     fields: Field[],
     data: object,
@@ -50,12 +56,13 @@ export function hasPhoto(
     let isFound = false;
     walkFields(fields, data, { config }, (field, value) => {
         if (field.type === 'richText') {
-            isFound ||= nodesIn(valueOf(value, 'root')).some(
-                (node) =>
-                    valueOf(node, 'type') === 'upload' &&
-                    valueOf(node, 'relationTo') === MEDIA &&
-                    isThis(valueOf(node, 'value'), id),
-            );
+            isFound ||= nodesIn(valueOf(value, 'root'))
+                .map(relationOf)
+                .some(
+                    (relation) =>
+                        valueOf(relation, 'relationTo') === MEDIA &&
+                        isThis(valueOf(relation, 'value'), id),
+                );
         } else if (field.type === 'upload' && field.relationTo === MEDIA) {
             isFound ||= [value].flat().some((one) => isThis(one, id));
         }
@@ -112,6 +119,6 @@ export const refuseUsedPhoto: CollectionBeforeDeleteHook = async ({
     const more = places.length - MOST_NAMED;
     const named = places.slice(0, MOST_NAMED).join(', ');
     refuse(
-        `Deze foto is nog in gebruik bij: ${named}${more > 0 ? ` en nog ${more}` : ''}. Kies daar eerst een andere foto.`,
+        `Dit bestand is nog in gebruik bij: ${named}${more > 0 ? ` en nog ${more}` : ''}. Kies daar eerst iets anders.`,
     );
 };

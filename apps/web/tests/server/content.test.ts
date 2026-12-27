@@ -595,10 +595,18 @@ describe('menus', () => {
         const items = [
             { dish: 'prod_1', kind: 'dish', text: 'Kebab' },
             { kind: 'own_address', text: 'Bel', url: 'tel:+31600000000' },
+            {
+                file: { filename: 'catering 2027.pdf', id: 4 },
+                kind: 'file',
+                text: 'Folder',
+            },
         ];
         stored.menus = [{ ...LIVE, id: 1, items, place: 'footer' }];
         const { footer } = await readMenus();
-        expect(footer.map(({ link }) => link.text)).toEqual(['Bel']);
+        expect(footer.map(({ link }) => link.address)).toEqual([
+            'tel:+31600000000',
+            '/api/media/file/catering%202027.pdf',
+        ]);
     });
 });
 

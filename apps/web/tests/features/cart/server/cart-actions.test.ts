@@ -218,11 +218,18 @@ describe('a change of the cart', () => {
     });
 });
 
-it('makes the cookie follow every change of the cart', async () => {
+it('writes the cookie again when the cart lives an hour longer', async () => {
     shop.addDish.mockResolvedValue(CHANGED);
-    cookie.endOf.mockReturnValue(200);
-    expect((await send(ADD_DISH)).kept?.keptUntil).toBe(200);
+    cookie.endOf.mockReturnValue(3700);
+    expect((await send(ADD_DISH)).kept?.keptUntil).toBe(3700);
     expect(cookie.keepCart).toHaveBeenCalledExactlyOnceWith('cart_1', CHANGED);
+});
+
+it('leaves the cookie alone for less than an hour', async () => {
+    shop.addDish.mockResolvedValue(CHANGED);
+    cookie.endOf.mockReturnValue(3699);
+    expect((await send(ADD_DISH)).kept?.keptUntil).toBe(100);
+    expect(cookie.keepCart).not.toHaveBeenCalled();
 });
 
 describe('a dish that is ordered without scripts', () => {

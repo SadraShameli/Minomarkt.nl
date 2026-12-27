@@ -11,7 +11,7 @@ const settings = {
     MEDUSA_URL: ADDRESS,
     PAYLOAD_DATABASE_URL: 'postgres://example.test/payload',
     PAYLOAD_SECRET: SECRET,
-    PHOTOS_FOLDER: '/photos',
+    MEDIA_FOLDER: '/media',
     REDIS_URL: 'redis://example.test:6379',
     RENDER_URL: ADDRESS,
     SITE_ADDRESS: ADDRESS,

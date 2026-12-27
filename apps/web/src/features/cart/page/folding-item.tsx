@@ -7,8 +7,12 @@ import { useReducedMotion } from '~/components/motion/reduced';
 import { Easing } from '~/components/motion/timing';
 import { cn } from '~/lib/utils';
 
-const FOLDED = { height: 0, opacity: 0 };
-const OPEN = { height: 'auto', opacity: 1 };
+const FOLDED = { height: 0, opacity: 0, overflow: 'clip' };
+const OPEN = {
+    height: 'auto',
+    opacity: 1,
+    transitionEnd: { overflow: 'visible' },
+};
 
 export function FoldingItem({
     as = 'li',
@@ -25,7 +29,7 @@ export function FoldingItem({
     return (
         <Moving
             animate={OPEN}
-            className={cn('flow-root overflow-clip', className)}
+            className={cn('flow-root', className)}
             exit={FOLDED}
             initial={FOLDED}
             transition={{ duration: isStill ? 0 : 0.42, ease: Easing.Soft }}

@@ -4,13 +4,14 @@ import { type CartView, LONGEST_AMOUNT } from '@minomarkt/shared/shapes/cart';
 
 import { readCookie, writeCookie } from '~/features/consent/choice';
 import { openPrivatePage } from '~/features/measuring';
-import type { OrderAnswer } from '~/features/menu';
+import type { OrderAnswer, SeenLine } from '~/features/menu';
 import { answerInTime, LONGEST_WAIT_FOR_ORDER_MS } from '~/lib/answer-in-time';
 
 import { type CartAnswer, isLastDay, type KeptCart } from './cart-answer';
 import { type CartEvent, type CartWish, WishKind } from './cart-wishes';
 import { ChangeQueue } from './change-queue';
 import { COUNT_COOKIE, countIn, countMark } from './count-cookie';
+import { type PendingWish, provisionalCart } from './provisional-cart';
 import { askCart, submitWish } from './server/cart-actions';
 
 export const OrderChoice = {
@@ -31,12 +32,13 @@ export interface CartSnapshot {
     readonly askedOrder: AskedOrder | null;
     readonly busyIds: readonly Id[];
     readonly cart: CartView | null;
-    readonly changesDishes: boolean;
     readonly count: number;
     readonly isChanging: boolean;
     readonly isWaiting: boolean;
     readonly orderAddress: string | null;
-    readonly wishedPieces: ReadonlyMap<Id, number>;
+    readonly shown: CartView | null;
+    readonly waitsForGoods: boolean;
+    readonly waitsForTotal: boolean;
 }
 
 interface Outcome extends CartAnswer {
@@ -58,37 +60,25 @@ interface WishedDish {
 
 type Plan = (cart: CartView | null) => CartWish | null;
 
-const RunningKind = {
-    Discounts: 'discounts',
-    Dishes: 'dishes',
-    Reading: 'reading',
-} as const;
-
 interface Running {
     readonly ids: readonly Id[];
-    readonly kind: (typeof RunningKind)[keyof typeof RunningKind];
+    readonly isReading: boolean;
 }
 
 const READING = 'read';
-
-const DISCOUNT_WISHES: ReadonlySet<WishKind> = new Set([
-    WishKind.AddCoupon,
-    WishKind.RememberWelcome,
-    WishKind.RemoveCoupon,
-    WishKind.SetPoints,
-]);
 
 const NOTHING_KNOWN: CartSnapshot = {
     amounts: new Map(),
     askedOrder: null,
     busyIds: [],
     cart: null,
-    changesDishes: false,
     count: 0,
     isChanging: false,
     isWaiting: false,
     orderAddress: null,
-    wishedPieces: new Map(),
+    shown: null,
+    waitsForGoods: false,
+    waitsForTotal: false,
 };
 
 const NO_ANSWER: CartAnswer = {
@@ -179,11 +169,19 @@ export class CartStore {
 
     private readonly queue = new ChangeQueue<Outcome>({
         answered: (outcome, isReplaced) => {
-            this.receive(outcome);
+            this.keep(outcome);
+            if (outcome.wish !== null) {
+                this.pending.delete(outcome.wish);
+            }
+            if (isReplaced) {
+                this.publish();
+            }
             this.tell(outcome, isReplaced);
         },
         isRefused: ({ problem, wish }) => problem !== null && wish !== null,
     });
+
+    private readonly pending = new Map<CartWish, SeenLine | null>();
 
     private running: Running[] = [];
 
@@ -266,14 +264,11 @@ export class CartStore {
     public change(
         wish: CartWish,
         busyIds: readonly Id[] = [],
+        seen: SeenLine | null = null,
     ): Promise<OrderAnswer> {
+        this.pending.set(wish, seen);
         return this.follow(
-            {
-                ids: busyIds,
-                kind: DISCOUNT_WISHES.has(wish.kind)
-                    ? RunningKind.Discounts
-                    : RunningKind.Dishes,
-            },
+            { ids: busyIds, isReading: false },
             this.queue.run({
                 name: nameOf(wish),
                 send: () => this.send(() => wish),
@@ -312,7 +307,7 @@ export class CartStore {
         };
         this.wishedDishes.set(dishId, wished);
         return this.follow(
-            { ids: [dishId], kind: RunningKind.Dishes },
+            { ids: [dishId], isReading: false },
             this.queue.want({
                 name: dishId,
                 send: () =>
@@ -333,11 +328,11 @@ export class CartStore {
     public readAgain(): void {
         this.hasToRead = true;
         this.seenCookie = readCountCookie();
-        if (this.running.some(({ kind }) => kind === RunningKind.Reading)) {
+        if (this.running.some(({ isReading }) => isReading)) {
             return;
         }
         void this.follow(
-            { ids: [], kind: RunningKind.Reading },
+            { ids: [], isReading: true },
             this.queue.run({
                 name: READING,
                 send: () => this.send(() => null),
@@ -401,7 +396,7 @@ export class CartStore {
     ): Promise<OrderAnswer> {
         this.wishedPieces.set(id, pieces);
         return this.follow(
-            { ids: [id], kind: RunningKind.Dishes },
+            { ids: [id], isReading: false },
             this.queue.want({ name: id, send: () => this.send(plan) }),
             () => {
                 if (this.wishedPieces.get(id) === pieces) {
@@ -510,7 +505,12 @@ export class CartStore {
         }
     }
 
-    private receive({ kept, problem }: CartAnswer): void {
+    private receive(answer: CartAnswer): void {
+        this.keep(answer);
+        this.publish();
+    }
+
+    private keep({ kept, problem }: CartAnswer): void {
         if (kept === undefined) {
             this.hasToRead ||= problem?.code === ProblemCode.Busy;
         } else {
@@ -523,7 +523,6 @@ export class CartStore {
                     : null;
             this.keepCookie();
         }
-        this.publish();
     }
 
     private keepCookie(): void {
@@ -564,36 +563,91 @@ export class CartStore {
         }
     }
 
+    private wishOf(id: Id, pieces: number): CartWish {
+        return this.kept?.cart.packages.some(({ key }) => key === id)
+            ? {
+                  change: { packageKey: id, pieces },
+                  kind: WishKind.ChangePackage,
+              }
+            : { change: { lineId: id, pieces }, kind: WishKind.ChangeLine };
+    }
+
+    private addingOf(dishId: Id): number {
+        if (this.hasToRead && this.kept === null) {
+            return 0;
+        }
+        return [...this.pending.keys()]
+            .filter((wish) => wish.kind === WishKind.AddDish)
+            .filter(({ order }) => order.dishId === dishId)
+            .reduce((sum, { order }) => sum + order.pieces, 0);
+    }
+
+    private allPending(cart: CartView | null): PendingWish[] {
+        const wishes: PendingWish[] = [
+            ...[...this.pending].map(([wish, seen]) => ({ seen, wish })),
+            ...[...this.wishedPieces].map(([id, pieces]) => ({
+                seen: null,
+                wish: this.wishOf(id, pieces),
+            })),
+        ];
+        const before = provisionalCart(cart, wishes).cart;
+        for (const [dishId, wished] of this.wishedDishes) {
+            const wish = planDish(
+                dishId,
+                this.amountOf(wished) - this.addingOf(dishId),
+                before,
+            );
+            if (wish !== null) {
+                wishes.push({ seen: null, wish });
+            }
+        }
+        return wishes;
+    }
+
     private publish(): void {
         const cart = this.kept?.cart ?? null;
+        const pending = this.allPending(cart);
+        const {
+            addedPieces,
+            cart: shown,
+            knowsGoods,
+            knowsTotal,
+        } = provisionalCart(cart, pending);
         const amounts = new Map<Id, number>();
-        for (const { dishId, id, pieces } of cart?.lines ?? []) {
+        const dishIds = [
+            ...(shown?.lines ?? []).map(({ dishId }) => dishId),
+            ...[...this.pending.keys()].flatMap((wish) =>
+                wish.kind === WishKind.AddDish ? [wish.order.dishId] : [],
+            ),
+        ];
+        for (const dishId of new Set(dishIds)) {
             amounts.set(
                 dishId,
-                (amounts.get(dishId) ?? 0) +
-                    (this.wishedPieces.get(id) ?? pieces),
+                amountIn(shown, dishId) + this.addingOf(dishId),
             );
         }
         for (const [dishId, wished] of this.wishedDishes) {
             amounts.set(dishId, this.amountOf(wished));
         }
+        const isWaiting = this.queue.isRunning;
         this.snapshot = {
             amounts,
             askedOrder: this.askedOrder,
             busyIds: this.running.flatMap(({ ids }) => ids),
             cart,
-            changesDishes: this.running.some(
-                ({ kind }) => kind === RunningKind.Dishes,
+            count: Math.max(
+                0,
+                addedPieces +
+                    (this.hasToRead
+                        ? countIn(this.seenCookie)
+                        : (cart?.count ?? 0)),
             ),
-            count: this.hasToRead
-                ? countIn(this.seenCookie)
-                : (cart?.count ?? 0),
-            isChanging: this.running.some(
-                ({ kind }) => kind !== RunningKind.Reading,
-            ),
-            isWaiting: this.queue.isRunning,
+            isChanging: this.running.some(({ isReading }) => !isReading),
+            isWaiting,
             orderAddress: this.orderAddress,
-            wishedPieces: new Map(this.wishedPieces),
+            shown,
+            waitsForGoods: !knowsGoods,
+            waitsForTotal: isWaiting && !knowsTotal,
         };
         for (const tell of this.watchers) {
             tell();

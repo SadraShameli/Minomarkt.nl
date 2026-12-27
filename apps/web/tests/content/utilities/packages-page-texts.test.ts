@@ -5,11 +5,12 @@ import { packagesTexts } from '~/content/utilities/packages-page-texts';
 const SHOP = { name: 'Verzonnen Winkel', town: 'Proefstad' };
 
 it('uses the standard texts for what is empty', () => {
-    const { googleText, text, title } = packagesTexts(
+    const { googleText, question, text, title } = packagesTexts(
         { text: null, title: '  ' },
         SHOP,
     );
     expect(title).toBe('Pakketten en maaltijddeals');
+    expect(question).toBe('Waar heb je trek in?');
     expect(text).toMatch(/haal het warm op in Proefstad\.$/);
     expect(googleText).toContain('bij Verzonnen Winkel:');
     expect(googleText).toContain('in Proefstad.');

@@ -33,7 +33,7 @@ import { CONTENT_CONNECTIONS } from '~/database-pool';
 import { environment } from '~/environment';
 import { routes } from '~/lib/routes';
 
-const LARGEST_FILE_MEGABYTES = 20;
+const LARGEST_FILE_MEGABYTES = 100;
 const LARGEST_FILE_BYTES = LARGEST_FILE_MEGABYTES * 1024 * 1024;
 
 const TO_STAFF_ADDRESS = '/content/admin/to-staff-address#ToStaffAddress';

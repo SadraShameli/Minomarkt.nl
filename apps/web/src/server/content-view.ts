@@ -73,8 +73,21 @@ export const RECORD_FIELDS = {
 const PUBLISHED = 'published';
 const WITHIN_A_LINE: ReadonlySet<string> = new Set(['autolink', 'link']);
 const KIND_OF_COLLECTION: Readonly<
-    Record<string, typeof LinkKind.Article | typeof LinkKind.Page>
-> = { articles: LinkKind.Article, pages: LinkKind.Page };
+    Record<
+        string,
+        typeof LinkKind.Article | typeof LinkKind.File | typeof LinkKind.Page
+    >
+> = {
+    articles: LinkKind.Article,
+    media: LinkKind.File,
+    pages: LinkKind.Page,
+};
+
+const COLLECTION_OF = {
+    [LinkKind.Article]: 'articles',
+    [LinkKind.File]: 'media',
+    [LinkKind.Page]: 'pages',
+} as const;
 
 const Values = z.record(z.string(), z.unknown());
 
@@ -83,6 +96,7 @@ const Row = z.looseObject({ id: z.unknown().optional() });
 const PublicRecord = z.object({
     _status: z.string().nullish(),
     address: z.string().nullish(),
+    filename: z.string().nullish(),
     id: z.number(),
     name: z.string().nullish(),
     question: z.string().nullish(),
@@ -93,6 +107,7 @@ const LinkValues = z.object({
     article: z.unknown().optional(),
     category: z.string().nullish(),
     dish: z.string().nullish(),
+    file: z.unknown().optional(),
     kind: z.enum(LinkKind).nullish(),
     look: z.enum(ButtonLook).nullish(),
     newTab: z.boolean().nullish(),
@@ -142,7 +157,8 @@ export function recordFrom(
     if (!found.success) {
         return null;
     }
-    const { _status, address, id, name, question, title } = found.data;
+    const { _status, filename, id, name, question, title } = found.data;
+    const address = found.data.address ?? filename;
     if (
         _status !== undefined &&
         _status !== PUBLISHED &&
@@ -157,7 +173,7 @@ export function recordFrom(
                 ? (address ?? null)
                 : addressOf(kind, address),
         id: String(id),
-        name: title ?? name ?? question ?? '',
+        name: title ?? name ?? question ?? filename ?? '',
     };
 }
 
@@ -186,11 +202,12 @@ async function targetOf(
 ): Promise<{ address: string | null; id: string | null }> {
     switch (link.kind) {
         case LinkKind.Page:
-        case LinkKind.Article: {
-            const record =
-                link.kind === LinkKind.Page
-                    ? recordFrom('pages', link.page)
-                    : recordFrom('articles', link.article);
+        case LinkKind.Article:
+        case LinkKind.File: {
+            const record = recordFrom(
+                COLLECTION_OF[link.kind],
+                link[link.kind],
+            );
             return { address: record?.address ?? null, id: record?.id ?? null };
         }
         case LinkKind.Dish:
@@ -281,13 +298,36 @@ async function isLeftOut(children: readonly TextNode[]): Promise<boolean> {
     return needed.map((name) => services[name]).includes(false);
 }
 
+function linkToFile(value: unknown): TextNode[] {
+    const file = recordFrom('media', value);
+    if (!file?.address) {
+        return [];
+    }
+    const name = {
+        detail: 0,
+        format: 0,
+        mode: 'normal',
+        style: '',
+        text: file.name,
+        type: 'text',
+        version: 1,
+    };
+    const link = {
+        children: [name],
+        fields: { linkType: 'custom', newTab: false, url: file.address },
+        type: 'link',
+        version: 3,
+    };
+    return [{ children: [link], type: 'paragraph', version: 1 }];
+}
+
 async function viewOfNode(
     node: TextNode,
     fieldsOfBlock: FieldsOfBlock,
 ): Promise<TextNode[]> {
     if (node.type === 'upload') {
         const value = photoOf(node.value);
-        return value === null ? [] : [{ ...node, value }];
+        return value === null ? linkToFile(node.value) : [{ ...node, value }];
     }
     if (node.type === 'block') {
         const block = await viewOfBlock(node.fields, fieldsOfBlock);

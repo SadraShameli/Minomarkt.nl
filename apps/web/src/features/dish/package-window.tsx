@@ -6,6 +6,7 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { CartPackage } from '@minomarkt/shared/shapes/cart';
 import { ArrowLeft } from 'lucide-react';
 import {
+    type ReactNode,
     type RefObject,
     type SubmitEvent,
     useEffect,
@@ -61,9 +62,19 @@ import {
 } from './window-layout';
 import type { PackageForWindow } from './window-shapes';
 
+export interface RefusedPackage {
+    readonly lostGroupId: Id | null;
+    readonly off: readonly ChoiceOff[];
+    readonly pieces: number;
+    readonly state: PackageState;
+}
+
 interface PackageWindowProps extends PackageForWindow {
+    readonly again?: RefusedPackage | undefined;
     readonly change?: CartPackage | undefined;
     readonly onDone: () => void;
+    readonly onRefused: (refused: RefusedPackage) => void;
+    readonly picture?: ReactNode;
     readonly startAt: RefObject<HTMLElement | null>;
 }
 
@@ -131,29 +142,38 @@ function taskOf(isChange: boolean, steps: number): string {
 }
 
 export function PackageWindow({
+    again,
     change,
     dishes,
     maxItems,
     maxPerDish,
     offered,
     onDone,
+    onRefused,
+    picture,
     startAt,
 }: PackageWindowProps) {
     const { addPackage, changePackage, piecesPerDish } = useOrderActions();
     const { allergens, conflictsOf, mayOrder, reload } = useVisitor();
     const avoidedIds = allergens.map(({ id }) => id);
     const parts = partsOf(offered, dishes);
-    const [start] = useState(() =>
-        change
-            ? fillPackage(parts, change, avoidedIds)
-            : { lostGroupId: null, state: startPackage(parts, avoidedIds) },
+    const [start] = useState(
+        () =>
+            again ??
+            (change
+                ? fillPackage(parts, change, avoidedIds)
+                : {
+                      lostGroupId: null,
+                      state: startPackage(parts, avoidedIds),
+                  }),
     );
     const [kept, setKept] = useState(start.state);
-    const [off, setOff] = useState<readonly ChoiceOff[]>([]);
+    const [off] = useState(again?.off ?? []);
     const [isBackward, setIsBackward] = useState(false);
-    const [pieces, setPieces] = useState(change?.pieces ?? LEAST_PIECES);
-    const [isSending, setIsSending] = useState(false);
-    const isWaiting = useRef(false);
+    const [pieces, setPieces] = useState(
+        (again ?? change)?.pieces ?? LEAST_PIECES,
+    );
+    const isSent = useRef(false);
     const form = useRef<HTMLFormElement>(null);
     const state = settlePackage(kept, off, avoidedIds);
     const { current, steps } = state;
@@ -205,51 +225,49 @@ export function PackageWindow({
         }
     }
 
-    function follow(problem: ShopProblem): void {
-        packageWindows.forget(offered.address);
-        if (problem.code === ProblemCode.HasYourAllergen) {
-            void reload();
+    function refusedBy(problem: ShopProblem): RefusedPackage {
+        if (problem.code !== ProblemCode.ChoiceOff) {
+            return { lostGroupId: null, off, pieces, state };
         }
-        if (problem.code === ProblemCode.ChoiceOff) {
-            const { choice, dish, group } = problem.values;
-            const refused = { choiceId: choice.id, dishId: dish.id };
-            setOff((before) => [...before, refused]);
-            show(
-                losePackageChoice(
-                    state,
-                    { ...refused, groupId: group.id },
-                    avoidedIds,
-                ),
-                group.id,
-            );
-        }
+        const { choice, dish, group } = problem.values;
+        const refused = { choiceId: choice.id, dishId: dish.id };
+        return {
+            lostGroupId: group.id,
+            off: [...off, refused],
+            pieces,
+            state: losePackageChoice(
+                state,
+                { ...refused, groupId: group.id },
+                avoidedIds,
+            ),
+        };
     }
 
     async function send(): Promise<void> {
         const release = holdPress();
         const items = itemsToOrder(parts, state);
-        isWaiting.current = true;
-        setIsSending(true);
-        try {
-            const answer = await (change
-                ? changePackage({ items, packageKey: change.key, pieces })
-                : addPackage({ items, packageId: offered.id, pieces }));
-            if (isProblem(answer)) {
-                follow(answer);
-            } else {
-                packageWindows.forget(offered.address);
-                onDone();
-            }
-        } finally {
-            isWaiting.current = false;
-            setIsSending(false);
-            release();
+        isSent.current = true;
+        const answering = change
+            ? changePackage({ items, packageKey: change.key, pieces })
+            : addPackage({ items, packageId: offered.id, pieces });
+        onDone();
+        release();
+        const answer = await answering;
+        packageWindows.forget(offered.address);
+        if (!isProblem(answer)) {
+            return;
+        }
+        if (answer.code === ProblemCode.HasYourAllergen) {
+            void reload();
+        }
+        if (answer.code !== ProblemCode.CartAlreadyOrdered) {
+            onRefused(refusedBy(answer));
         }
     }
 
     function submit(event: SubmitEvent<HTMLFormElement>): void {
         event.preventDefault();
-        if (isWaiting.current) {
+        if (isSent.current) {
             return;
         }
         if (!change && !isLast) {
@@ -302,6 +320,17 @@ export function PackageWindow({
     return (
         <form method="post" noValidate onSubmit={submit} ref={form}>
             <OrderWindowLayout
+                alsoFits={steps
+                    .filter((other) => other !== step)
+                    .map((other) => (
+                        <StepPart
+                            avoidedIds={avoidedIds}
+                            isBackward={false}
+                            key={other.item.id}
+                            onChange={() => undefined}
+                            step={other}
+                        />
+                    ))}
                 foot={
                     isOpen && packageCents !== null ? (
                         <WindowFoot
@@ -321,7 +350,6 @@ export function PackageWindow({
                                     </Button>
                                 )
                             }
-                            isSending={isSending}
                             most={most}
                             onPieces={setPieces}
                             pieceCents={packageCents}
@@ -338,7 +366,12 @@ export function PackageWindow({
                             {offered.name}
                         </OrderWindowTitle>
                         <div className="-mt-px bg-primary-200 px-(--window-pad) pt-px pb-3.5 text-[16px] leading-[1.35] desktop:mt-0 desktop:px-0 desktop:pt-space-12-14 desktop:pb-0 desktop:text-16-18">
-                            <p>{taskOf(change !== undefined, steps.length)}</p>
+                            <div className="flex items-center justify-between gap-3">
+                                <p>
+                                    {taskOf(change !== undefined, steps.length)}
+                                </p>
+                                {picture}
+                            </div>
                             <PackageSteps onStep={moveTo} state={state} />
                             <PackageRest
                                 parts={parts.filter(isDishWithoutStep)}

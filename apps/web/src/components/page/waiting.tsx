@@ -26,7 +26,6 @@ export type WaitingLook = (typeof WaitingLook)[keyof typeof WaitingLook];
 
 export const WaitingShape = {
     Box: 'box',
-    Dots: 'dots',
     Gone: 'gone',
     Text: 'text',
 } as const;
@@ -44,7 +43,6 @@ const SHORTEST_MS = 400;
 const BEAT = 'pulse';
 const GLIDE_MS = 220;
 const LEAST_GLIDE = 0.5;
-const DOTS = [0, 1, 2] as const;
 
 const FADES = 'duration-380 motion-reduce:transition-none';
 const BREATHES =
@@ -59,10 +57,6 @@ const SHAPES: Readonly<
     [WaitingShape.Box]: {
         rest: 'transition-[background-color,opacity,-webkit-text-fill-color]',
         waiting: cn(SOFT, BREATHES, HIDES_LETTERS, '[&_img]:opacity-0'),
-    },
-    [WaitingShape.Dots]: {
-        rest: 'relative inline-block transition-[scale,-webkit-text-fill-color] duration-500 ease-spring',
-        waiting: cn(HIDES_LETTERS, 'scale-90 duration-180'),
     },
     [WaitingShape.Gone]: {
         rest: 'transition-opacity',
@@ -181,22 +175,6 @@ export function Waiting({
     );
 }
 
-function Dots() {
-    return (
-        <span
-            aria-hidden
-            className="absolute inset-0 flex items-center justify-center gap-[0.13em]"
-        >
-            {DOTS.map((dot) => (
-                <span
-                    className="size-[0.25em] rounded-pill bg-current nth-2:[animation-delay:180ms] nth-3:[animation-delay:360ms] motion-safe:animate-waiting-dot"
-                    key={dot}
-                />
-            ))}
-        </span>
-    );
-}
-
 export interface WaitingPartProps extends useRender.ComponentProps<'span'> {
     readonly shape?: WaitingShape;
 }
@@ -214,12 +192,7 @@ export function WaitingPart({
         defaultTagName: 'span',
         props: mergeProps<'span'>(
             {
-                children: (
-                    <>
-                        {children}
-                        {isShown && shape === WaitingShape.Dots && <Dots />}
-                    </>
-                ),
+                children,
                 className: cn(FADES, rest, isShown && waiting),
             },
             props,

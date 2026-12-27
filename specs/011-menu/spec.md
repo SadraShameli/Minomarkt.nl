@@ -6,7 +6,7 @@ This file says what the part does and which states it has. It points to the over
 
 **For customers:** find a dish or package, see its price, photo, ingredients, allergens and availability, make choices, and order it from a card, a window or its own page. Save dishes and allergens, and write a review.
 
-**For staff:** the four texts and the photo of the packages page, and three page blocks that show dishes or packages. Staff can read the allergens of an ordered dish at pickup.
+**For staff:** the texts of the packages page and its picture for social media, and three page blocks that show dishes or packages. Staff can read the allergens of an ordered dish at pickup.
 
 ## Pages and windows
 
@@ -107,7 +107,7 @@ Texts of the consent, all new:
 - A choice in the cart no longer exists: the window opens at that group and says "Je keuze bij Saus is niet meer beschikbaar. Kies iets anders." For an optional group: "... Kies iets anders of bestel zonder."
 - A choice that is off or out of stock is not shown, as today. In a group with a maximum the maximum stays the same.
 - All answers of a required group are off: the dish counts as off.
-- A dish goes off, or its preorder closes, while its window is open: the server refuses and the window stays open with the reason.
+- A dish goes off, or its preorder closes, while its window is open: the server refuses, and the window that closed at the press opens again with the same choices and the reason.
 - The window takes long to load: it opens at once with soft waiting shapes. When loading fails it closes with a message.
 - A category was renamed: its old name in an address still finds it.
 - Unknown values in a filter address are ignored. An unknown dish, package or term gives the "not found" page with status 404, decided before anything is sent.
@@ -146,6 +146,8 @@ Texts of the consent, all new:
 | Own code                                                                     | Reason                                                                                               |
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | Choice window logic (order of groups, folded choices, lost choices)          | Medusa's Product Builder guide has only required text fields; the rules come from the shared package |
+| Plan of the package tiles (`tile-plan.ts`)                                   | CSS grid fills holes only by changing the order, and the order of the packages must stay             |
+| Package tiles that move to their new place (`moving-tiles.tsx`)              | Motion does the moving; own is only the list around it                                               |
 | Steps of a package                                                           | shadcn has no stepper; searched its component list on 26 December 2026                               |
 | Guide that follows the scroll                                                | shadcn has none; the browser's IntersectionObserver through Motion's `useInView` does the watching   |
 | `send-review`, `save-dish-for-customer`, `save-allergens`, `ask-stock-alert` | Medusa's own guides are examples to copy, not packages                                               |

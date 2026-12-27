@@ -56,7 +56,7 @@ COPY --link --from=build --exclude=**/node_modules /app/packages ./packages
 COPY --link --from=build /app/apps/medusa/.medusa/server ./apps/medusa/.medusa/server
 COPY --link --from=build /app/apps/web/.env ./apps/medusa/.medusa/server/.env
 COPY --link --from=build --exclude=**/node_modules --exclude=**/.next /app/apps/web ./apps/web
-RUN install --directory --owner=bun --group=bun /photos
+RUN install --directory --owner=bun --group=bun /media
 USER bun
 WORKDIR /app/apps/medusa/.medusa/server
 EXPOSE 9000
@@ -72,7 +72,7 @@ ENV HOSTNAME=0.0.0.0 \
     PORT=3000
 COPY --link --from=build /app/apps/web/.env ./.env
 COPY --link --from=build /app/apps/web/.next/site ./site
-RUN install --directory --owner=bun --group=bun /app/cache /photos
+RUN install --directory --owner=bun --group=bun /app/cache /media
 USER bun
 EXPOSE 3000
 HEALTHCHECK --interval=15m --timeout=5s --start-period=5m --start-interval=2s --retries=3 \

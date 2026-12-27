@@ -31,6 +31,7 @@ const PHOTO = {
     focalY: 50,
     height: 600,
     id: 7,
+    mimeType: 'image/webp',
     onlyDecoration: false,
     url: '/api/media/file/pizza.webp',
     waitsForShop: false,
@@ -122,6 +123,13 @@ describe('a change of a photo', () => {
         });
     });
 
+    it('is not marked for another file', () => {
+        const pdf = { ...PHOTO, mimeType: 'application/pdf' };
+        expect(mark({ ...pdf, filename: 'new.pdf' }, pdf)).toMatchObject({
+            waitsForShop: false,
+        });
+    });
+
     it('is passed on, and the mark goes', async () => {
         expect(await passOn(WAITING)).toMatchObject({ waitsForShop: false });
         expect(sendNewPhoto).toHaveBeenCalledWith(
@@ -169,6 +177,13 @@ describe('a photo in the content', () => {
         ['a list', { items: [{ image: 1 }, { image: 7 }] }],
         ['a text', inText({ relationTo: 'media', type: 'upload', value: 7 })],
         [
+            'a link in a text',
+            inText({
+                fields: { doc: { relationTo: 'media', value: 7 } },
+                type: 'link',
+            }),
+        ],
+        [
             'a block in a text',
             inText({
                 fields: { blockType: 'banner', photo: 7 },
@@ -197,7 +212,7 @@ describe('removing a photo', () => {
             }),
         );
         expect(await remove()).toBe(
-            'Deze foto is nog in gebruik bij: Margherita, het logo van de winkel, Over ons. Kies daar eerst een andere foto.',
+            'Dit bestand is nog in gebruik bij: Margherita, het logo van de winkel, Over ons. Kies daar eerst iets anders.',
         );
     });
 

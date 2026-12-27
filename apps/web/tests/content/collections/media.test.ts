@@ -1,7 +1,7 @@
 import { generateFileData } from '@minomarkt/web/node_modules/payload/dist/uploads/generateFileData.js';
 import type { PayloadRequest } from 'payload';
 import sharp from 'sharp';
-import { afterAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, assert, describe, expect, it, vi } from 'vitest';
 
 import { media } from '~/content/collections/media';
 import { refuseInDutch } from '~/content/hooks/refuse-file';
@@ -13,7 +13,7 @@ const { folder } = await vi.hoisted(async () => {
     return { folder: mkdtempSync(path.join(tmpdir(), 'minomarkt-photos-')) };
 });
 
-vi.mock('~/environment', () => ({ environment: { PHOTOS_FOLDER: folder } }));
+vi.mock('~/environment', () => ({ environment: { MEDIA_FOLDER: folder } }));
 
 type BeforeOperation = NonNullable<
     NonNullable<typeof media.hooks>['beforeOperation']
@@ -143,6 +143,43 @@ describe('uploading a photo', () => {
     });
 });
 
+describe('uploading another file', () => {
+    it.each([
+        ['menu.pdf', 'application/pdf'],
+        ['page.html', 'text/html'],
+        ['list.xlsx', 'application/vnd.ms-excel'],
+        ['program.exe', 'application/x-msdownload'],
+    ])('keeps %s as it is', async (name, kind) => {
+        const data = Buffer.from('invented');
+        const { file, stored } = await upload(name, kind, data);
+        expect(file.equals(data)).toBe(true);
+        expect(stored).toMatchObject({ filename: name });
+    });
+
+    it('takes the scripts out of a drawing', async () => {
+        const drawing =
+            '<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>';
+        const { file } = await upload(
+            'drawing.svg',
+            'image/svg+xml',
+            Buffer.from(drawing),
+        );
+        expect(file.toString()).not.toContain('script');
+    });
+
+    it('asks a description of a photo only', async () => {
+        const [text] = media.fields;
+        assert(text && 'validate' in text && text.validate);
+        const ask = (mimeType: string) =>
+            (text.validate as (value: null, about: object) => unknown)(null, {
+                data: { mimeType },
+                req: { t: (key: string) => key },
+            });
+        expect(ask('application/pdf')).toBe(true);
+        expect(ask('image/webp')).toBe('validation:required');
+    });
+});
+
 describe('refusing a file', () => {
     const drawing = Buffer.from(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"/>',
@@ -153,7 +190,7 @@ describe('refusing a file', () => {
         ['a drawing', drawing],
     ])('refuses %s that is called .jpg', async (_, data) => {
         const message: unknown = expect.stringContaining(
-            'Dit bestand kan niet worden gebruikt.',
+            'Deze foto kan niet worden gelezen.',
         );
         await expect(
             upload('photo.jpg', 'image/jpeg', data),
@@ -164,34 +201,15 @@ describe('refusing a file', () => {
         });
     });
 
-    it('refuses a kind that is not on the list', async () => {
-        const tiff = await photo().tiff().toBuffer();
-        await expect(
-            upload('photo.tiff', 'image/tiff', tiff),
-        ).rejects.toMatchObject({ status: 400 });
-    });
-
-    it.each([
-        '<foreignObject><p xmlns="http://www.w3.org/1999/xhtml">x</p></foreignObject>',
-        '<use href="javascript:alert(1)"/>',
-    ])('refuses a drawing with %s', async (inside) => {
-        const data = Buffer.from(
-            `<svg xmlns="http://www.w3.org/2000/svg">${inside}</svg>`,
-        );
-        const error: unknown = await upload(
-            'drawing.svg',
-            'image/svg+xml',
-            data,
-        ).catch((error: unknown) => error);
+    it('gives the reason of Payload in Dutch', async () => {
+        const errors = [{ message: 'Invalid file.', path: 'file' }];
         const answer = await refuseInDutch({
-            error,
+            error: Object.assign(new Error('x'), { data: { errors } }),
             req: { t: (key: string) => key },
         } as unknown as Parameters<typeof refuseInDutch>[0]);
         const message: unknown = expect.stringContaining('Dit bestand is');
         expect(answer?.response?.errors?.[0]).toMatchObject({
-            data: {
-                errors: [{ message }],
-            },
+            data: { errors: [{ message }] },
         });
     });
 

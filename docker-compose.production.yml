@@ -51,7 +51,7 @@ x-web-environment: &web-environment
     MEDUSA_URL: http://medusa:9000
     PAYLOAD_DATABASE_URL: postgresql://minomarkt:${POSTGRES_PASSWORD:?set a password of letters and digits only}@minomarkt-database:5432/payload
     PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set a random secret of at least 32 characters}
-    PHOTOS_FOLDER: /photos
+    MEDIA_FOLDER: /media
 
 x-medusa-environment: &medusa-environment
     COOKIE_SECRET: ${COOKIE_SECRET:?set a random secret of at least 32 characters}
@@ -76,7 +76,7 @@ services:
             <<: [*app-environment, *web-environment, *medusa-environment]
             WORKER_MODE: server
         volumes:
-            - photos:/photos
+            - media:/media
         depends_on:
             database:
                 condition: service_healthy
@@ -101,7 +101,7 @@ services:
         environment:
             <<: [*app-environment, *web-environment]
         volumes:
-            - photos:/photos
+            - media:/media
         expose:
             - '3000'
         depends_on:
@@ -324,6 +324,6 @@ networks:
         name: ${APP_NAME}
 
 volumes:
-    photos:
+    media:
     postgres_data:
     redis_data:

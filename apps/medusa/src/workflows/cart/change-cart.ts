@@ -16,7 +16,6 @@ import {
 } from '@medusajs/medusa/core-flows';
 import { toEuros } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { Moment } from '@minomarkt/shared/shapes/basics';
 import type { CartNotes, HandledAction } from '@minomarkt/shared/shapes/cart';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
@@ -230,19 +229,6 @@ const rewriteLines = createStep(
     },
 );
 
-async function readLaterEnd(
-    scope: MedusaContainer,
-    cartId: string,
-): Promise<Moment> {
-    const [stay, days] = await Promise.all([
-        readCartStay(scope, cartId),
-        readSettings(SettingGroup.Ordering),
-    ]);
-    return stay === null
-        ? throwProblem(ProblemCode.NotFound, {})
-        : laterEndOfCart(stay, days, new Date());
-}
-
 async function findLineAt(
     scope: MedusaContainer,
     cartId: string,
@@ -266,24 +252,30 @@ const rememberAnswer = createStep(
         { container },
     ) => {
         const { added, cartId, changed } = change;
-        const [saved, { handledActions }, keptUntil] = await Promise.all([
+        const [saved, stay, days] = await Promise.all([
             change.answer ??
                 changed?.lineId ??
                 findLineAt(container, cartId, added[0]?.metadata.position),
-            readNotes(container, cartId),
-            readLaterEnd(container, cartId),
+            readCartStay(container, cartId),
+            readSettings(SettingGroup.Ordering),
         ]);
         const answer = saved ?? throwProblem(ProblemCode.LineGone, {});
-        const before = await changeNotes(container, {
-            cartId,
-            notes: {
-                handledActions: rememberAction(handledActions, {
-                    answer,
-                    key,
-                }),
-                keptUntil,
+        const { notes, ...end } =
+            stay ?? throwProblem(ProblemCode.NotFound, {});
+        const before = await changeNotes(
+            container,
+            {
+                cartId,
+                notes: {
+                    handledActions: rememberAction(notes.handledActions, {
+                        answer,
+                        key,
+                    }),
+                    keptUntil: laterEndOfCart(end, days, new Date()),
+                },
             },
-        });
+            notes,
+        );
         return new StepResponse(answer, before);
     },
     async (before, { container }) => {
@@ -391,6 +383,7 @@ function saveChange(change: WorkflowData<CartChange> | undefined): void {
                 input: partOf(({ cartId, refresh }) => ({
                     cart_id: cartId,
                     force_refresh: refresh?.newVat ?? false,
+                    skip_shipping_methods_refresh: true,
                     ...(refresh?.promoCodes && {
                         promo_codes: [...refresh.promoCodes],
                     }),
