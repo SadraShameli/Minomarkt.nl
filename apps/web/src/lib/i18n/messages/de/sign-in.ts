@@ -18,6 +18,65 @@ export const signIn: Translated<typeof source> = {
         },
         title: 'Mit einem Konto',
     },
+    card: {
+        forgotten: 'Passwort vergessen?',
+        google: 'Weiter mit Google',
+        next: 'Weiter',
+        nextText:
+            'Wir mailen dir einen Link, um dich anzumelden oder ein Konto zu erstellen.',
+        orByEmail: 'oder mit deiner E-Mail-Adresse',
+        password: 'Passwort',
+        signIn: 'Anmelden',
+        stay: 'Angemeldet bleiben',
+        title: 'Anmelden oder Konto erstellen',
+        withLink: 'Lieber ein Link per E-Mail?',
+        withPassword: 'Lieber mit Passwort anmelden?',
+    },
+    errors: {
+        currentPassword: 'Gib dein aktuelles Passwort ein.',
+        emailTooLong:
+            'Diese E-Mail-Adresse ist zu lang. Nimm eine mit höchstens {maximum} Zeichen.',
+        passwordsDiffer: 'Die Passwörter stimmen nicht überein.',
+        required: '{field} ist ein Pflichtfeld.',
+        tooLong: 'Nimm höchstens {maximum} Zeichen.',
+        tooShort: 'Nimm mindestens {minimum} Zeichen.',
+    },
     needsScripts:
         'Für dein Konto braucht diese Seite JavaScript. Schalte es ein und versuch es noch einmal.',
+    newPassword: {
+        ask: {
+            button: 'Link senden',
+            text: 'Gib deine E-Mail-Adresse ein. Wir schicken dir einen Link für ein neues Passwort.',
+            title: 'Passwort vergessen',
+        },
+        changed: 'Dein Passwort wurde geändert.',
+        choose: {
+            button: 'Passwort speichern',
+            password: 'Neues Passwort',
+            repeated: 'Neues Passwort bestätigen',
+            text: 'Wähle ein neues Passwort für dein Konto.',
+            title: 'Neues Passwort festlegen',
+        },
+        saved: {
+            title: 'Passwort gespeichert',
+            toAccount: 'Zu deinem Konto',
+        },
+        sent: 'Wenn es ein Konto mit dieser E-Mail-Adresse gibt, bekommst du eine E-Mail mit einem Link, um dein Passwort neu festzulegen.',
+        undone: {
+            cancelled:
+                'Die Änderung ist abgebrochen und alle Geräte sind abgemeldet. Wähle jetzt ein neues Passwort.',
+            confirmed:
+                'Deine E-Mail-Adresse ist bestätigt. Dein altes Passwort gilt nicht mehr. Wähle ein neues Passwort.',
+            putBack:
+                'Deine alte E-Mail-Adresse steht wieder in deinem Konto und alle Geräte sind abgemeldet. Wähle jetzt ein neues Passwort.',
+        },
+    },
+    sent: {
+        back: 'Zurück zur Anmeldung',
+        text: 'Du bekommst innerhalb einer Minute eine E-Mail mit einem Link. Klick darauf, um weiterzumachen.',
+        title: 'E-Mail gesendet',
+    },
+    sessionEnded:
+        'Du warst inzwischen abgemeldet. Melde dich an, dann geht es weiter, wo du warst.',
+    title: 'Mein Konto',
 };

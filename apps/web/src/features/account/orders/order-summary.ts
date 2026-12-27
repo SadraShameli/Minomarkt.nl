@@ -4,6 +4,7 @@ import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 
+import type { AccountTexts } from '~/features/account/account-texts';
 import { type OrderAround, orderState, OrderTone } from '~/features/order';
 
 const MOST_PHOTOS = 3;
@@ -72,7 +73,11 @@ export function photosOf({ lines }: Pick<OrderView, 'lines'>): Photo[] {
     return [...photos].slice(0, MOST_PHOTOS).map(([, photo]) => photo);
 }
 
-export function piecesText({ lines }: Pick<OrderView, 'lines'>): string {
-    const pieces = lines.reduce((sum, line) => sum + line.pieces, 0);
-    return pieces === 1 ? '1 product' : `${pieces} producten`;
+export function piecesText(
+    t: AccountTexts,
+    { lines }: Pick<OrderView, 'lines'>,
+): string {
+    return t('orders.products', {
+        count: lines.reduce((sum, line) => sum + line.pieces, 0),
+    });
 }

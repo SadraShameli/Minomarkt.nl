@@ -1,4 +1,5 @@
 import type { MedusaCustomer } from '@minomarkt/shared/shapes/addresses';
+import { useTranslations } from 'next-intl';
 import type { SearchParams } from 'nuqs/server';
 
 import {
@@ -11,6 +12,7 @@ import { Enter } from '~/components/motion/enter';
 import { SplitTitle } from '~/components/motion/split-title';
 import { ButtonLink } from '~/components/page/button-link';
 import { Panel, PanelTone } from '~/components/page/panels';
+import { PartMessages } from '~/components/part-messages';
 import { PART_TEXT, PART_TITLE } from '~/features/account/account-part';
 import {
     ACCOUNT_HEADING,
@@ -21,7 +23,7 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
-import { SignOutOnPhone } from '~/features/account/frame/sign-out';
+import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
 import { cn } from '~/lib/utils';
 
 import { AddressCard } from './address-card';
@@ -29,7 +31,6 @@ import { AddressForm } from './address-form';
 import { FocusOpenedTitle, OpeningLink } from './opened-title';
 
 const TITLE_ID = 'addresses-title';
-const WHY = 'Bewaar meerdere adressen om sneller af te rekenen.';
 const NEW_ADDRESS = `${accountAddress(AccountSection.Addresses)}?add=1`;
 const FOCUSED = 'scroll-mt-below-97-112 outline-none';
 
@@ -41,6 +42,8 @@ interface AddressBookProps {
 }
 
 function NoAddresses() {
+    const t = useTranslations('account.addresses');
+
     return (
         <div className="grid items-center gap-5 desktop:grid-cols-2 desktop:gap-10">
             <div>
@@ -49,14 +52,14 @@ function NoAddresses() {
                     id={TITLE_ID}
                     tabIndex={-1}
                 >
-                    Nog geen adressen
+                    {t('empty')}
                 </SplitTitle>
                 <Enter
                     className={ACCOUNT_TEXT}
                     effect={EntranceEffect.Rise}
                     render={<p />}
                 >
-                    {WHY}
+                    {t('why')}
                 </Enter>
                 <Enter
                     effect={EntranceEffect.Rise}
@@ -69,7 +72,7 @@ function NoAddresses() {
                         />
                     }
                 >
-                    Nieuw adres
+                    {t('add')}
                 </Enter>
             </div>
             <Enter
@@ -89,6 +92,8 @@ function NoAddresses() {
 function Addresses({
     customer: { addresses, id: owner },
 }: Pick<AddressBookProps, 'customer'>) {
+    const t = useTranslations('account.addresses');
+
     return (
         <>
             <div className="mb-4 grid gap-4 desktop:mb-8 desktop:flex desktop:items-center desktop:justify-between desktop:gap-6">
@@ -98,14 +103,14 @@ function Addresses({
                         id={TITLE_ID}
                         tabIndex={-1}
                     >
-                        Mijn adressen
+                        {t('title')}
                     </SplitTitle>
                     <Enter
                         className={PART_TEXT}
                         effect={EntranceEffect.Rise}
                         render={<p />}
                     >
-                        {WHY}
+                        {t('why')}
                     </Enter>
                 </div>
                 <Enter
@@ -118,7 +123,7 @@ function Addresses({
                         />
                     }
                 >
-                    Nieuw adres
+                    {t('add')}
                 </Enter>
             </div>
             <ul className="grid gap-[11px] desktop:grid-cols-2 desktop:gap-5">
@@ -160,23 +165,25 @@ export function AddressBook({
             showsPoints={showsPoints}
         >
             <Panel tone={PanelTone.Light}>
-                {hasForm ? (
-                    <AddressForm
-                        address={edited}
-                        hasSearch={hasSearch}
-                        key={edited?.id ?? 'new'}
-                        owner={owner}
-                    />
-                ) : (
-                    <>
-                        {overview}
-                        <FocusOpenedTitle
-                            key={String(addresses.length === 0)}
-                            titleId={TITLE_ID}
+                <PartMessages parts={['account', 'signIn']}>
+                    {hasForm ? (
+                        <AddressForm
+                            address={edited}
+                            hasSearch={hasSearch}
+                            key={edited?.id ?? 'new'}
+                            owner={owner}
                         />
-                        <SignOutOnPhone />
-                    </>
-                )}
+                    ) : (
+                        <>
+                            {overview}
+                            <FocusOpenedTitle
+                                key={String(addresses.length === 0)}
+                                titleId={TITLE_ID}
+                            />
+                            <SignOutOnPhone />
+                        </>
+                    )}
+                </PartMessages>
             </Panel>
         </AccountFrame>
     );

@@ -1,5 +1,6 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import {
     type KnownCustomer,
@@ -15,7 +16,10 @@ import { SavedPage } from '~/features/account/saved/saved-page';
 import { whenSignedIn } from '~/features/account/server/own';
 import { readMenu, readSavedDishes } from '~/server/shop';
 
-export const metadata: Metadata = { title: 'Verlanglijst' };
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations('account.frame');
+    return { title: t('titles.saved') };
+}
 
 async function SavedDishes({
     account,
@@ -26,7 +30,11 @@ async function SavedDishes({
     readonly question: SavedQuestion;
     readonly reading: ReturnType<typeof readSavedDishes>;
 }) {
-    const [menu, saved] = await Promise.all([readMenu(), reading]);
+    const [menu, saved, t] = await Promise.all([
+        readMenu(),
+        reading,
+        getTranslations('account'),
+    ]);
     const known = isProblem(menu) || isProblem(saved) ? null : { menu, saved };
     const dishIds = known?.saved.dishIds ?? [];
 
@@ -34,7 +42,7 @@ async function SavedDishes({
         <SavedPage
             depositMode={settings.ordering.depositMode}
             dishIds={dishIds}
-            list={known && savedListOf(known.menu, dishIds, question)}
+            list={known && savedListOf(t, known.menu, dishIds, question)}
             question={question}
             showsPoints={account.points !== null}
         />

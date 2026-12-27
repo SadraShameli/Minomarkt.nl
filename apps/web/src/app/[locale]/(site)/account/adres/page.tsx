@@ -1,6 +1,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import type { SearchParams } from 'nuqs/server';
 
 import { AddressBook } from '~/features/account/addresses/address-book';
@@ -13,7 +14,10 @@ import { SignedIn } from '~/features/account/frame/signed-in';
 import { whenSignedIn } from '~/features/account/server/own';
 import { readCustomer } from '~/server/shop';
 
-export const metadata: Metadata = { title: 'Adressen' };
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations('account.frame');
+    return { title: t('tabs.addresses') };
+}
 
 const ADDRESS = accountAddress(AccountSection.Addresses);
 const KEPT_PARAMETERS = ['add', 'edit'] as const;

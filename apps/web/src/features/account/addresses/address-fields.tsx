@@ -3,6 +3,7 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { PostcodeQuestion } from '@minomarkt/shared/shapes/addresses';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import { useTranslations } from 'next-intl';
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 
@@ -11,7 +12,6 @@ import { FieldDescription } from '~/components/ui/field';
 
 import { searchAddress } from './actions';
 import {
-    ADDRESS_LABELS,
     type AddressEntry,
     type AddressText,
     cleanPostcode,
@@ -23,11 +23,16 @@ import {
 
 const TYPING_PAUSE = 350;
 
-const NO_SEARCH =
-    'Adressen zoeken werkt nu niet. Vul je straat en plaats zelf in.';
+const LEFT_TO_RIGHT = { className: 'rtl:text-end', dir: 'ltr' } as const;
 
 const INPUTS: Readonly<
-    Record<AddressText, Pick<ComponentProps<'input'>, 'autoComplete' | 'type'>>
+    Record<
+        AddressText,
+        Pick<
+            ComponentProps<'input'>,
+            'autoComplete' | 'className' | 'dir' | 'type'
+        >
+    >
 > = {
     address_1: { autoComplete: 'address-line1' },
     address_2: { autoComplete: 'address-line2' },
@@ -36,8 +41,8 @@ const INPUTS: Readonly<
     company: { autoComplete: 'organization' },
     first_name: { autoComplete: 'given-name' },
     last_name: { autoComplete: 'family-name' },
-    phone: { autoComplete: 'tel', type: 'tel' },
-    postal_code: { autoComplete: 'postal-code' },
+    phone: { ...LEFT_TO_RIGHT, autoComplete: 'tel', type: 'tel' },
+    postal_code: { ...LEFT_TO_RIGHT, autoComplete: 'postal-code' },
 };
 
 const SEARCHED_BY: ReadonlySet<AddressText> = new Set([
@@ -45,21 +50,26 @@ const SEARCHED_BY: ReadonlySet<AddressText> = new Set([
     'postal_code',
 ]);
 
-function searchFault({ code }: Refusal): string {
-    switch (code) {
-        case ProblemCode.PostcodeInvalid: {
-            return 'Ongeldige postcode.';
+function useSearchFault(): (problem: Refusal | null) => string {
+    const problems = useTranslations('problems.account');
+    const t = useTranslations('account.addresses.errors');
+
+    return (problem) => {
+        switch (problem?.code) {
+            case ProblemCode.PostcodeInvalid: {
+                return problems('postcodeInvalid');
+            }
+            case ProblemCode.DetailsMissing: {
+                return t('noNumber');
+            }
+            case ProblemCode.PostcodeUnknown: {
+                return problems('postcodeUnknown');
+            }
+            default: {
+                return problems('postcodeUnavailable');
+            }
         }
-        case ProblemCode.DetailsMissing: {
-            return 'Huisnummer ontbreekt.';
-        }
-        case ProblemCode.PostcodeUnknown: {
-            return 'Adres niet gevonden.';
-        }
-        default: {
-            return NO_SEARCH;
-        }
-    }
+    };
 }
 
 function questionOf(
@@ -74,6 +84,7 @@ function questionOf(
 
 function useAddressSearch(isOn: boolean) {
     const { getValues, setValue } = useFormContext<AddressEntry>();
+    const searchFault = useSearchFault();
     const [fault, setFault] = useState<string | null>(null);
     const clock = useRef(0);
     const latest = useRef('');
@@ -99,7 +110,7 @@ function useAddressSearch(isOn: boolean) {
             return;
         }
         if (answer === null || isProblem(answer)) {
-            setFault(answer === null ? NO_SEARCH : searchFault(answer));
+            setFault(searchFault(answer));
             return;
         }
         setFault(null);
@@ -136,6 +147,7 @@ export function AddressFields({
     names,
     requiredNames = [],
 }: AddressFieldsProps) {
+    const t = useTranslations('account.addresses.labels');
     const { formState, getValues, register, setValue } =
         useFormContext<AddressEntry>();
     const { fault: searchText, searchSoon } = useAddressSearch(hasSearch);
@@ -166,7 +178,7 @@ export function AddressFields({
                 error={formState.errors[name]?.message}
                 isRequired={requiredNames.includes(name)}
                 key={name}
-                label={ADDRESS_LABELS[name]}
+                label={t(name)}
                 note={
                     hasSearch &&
                     name === 'postal_code' && (

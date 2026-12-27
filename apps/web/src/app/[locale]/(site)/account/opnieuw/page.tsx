@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
@@ -10,15 +10,18 @@ import { routes } from '~/lib/routes';
 
 const Parameter = { Key: 'key', Order: 'order' } as const;
 
-export const metadata: Metadata = {
-    referrer: 'strict-origin',
-    title: 'Opnieuw bestellen',
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations('account.orderAgain');
+    return { referrer: 'strict-origin', title: t('title') };
+}
 
 export default async function OrderAgainPage({
     searchParams,
 }: PageProps<'/[locale]/account/opnieuw'>) {
-    const asked = await searchParams;
+    const [asked, t] = await Promise.all([
+        searchParams,
+        getTranslations('account.orderAgain'),
+    ]);
     const key = asked[Parameter.Key];
     const number = asked[Parameter.Order];
     if (typeof number !== 'string' || number === '') {
@@ -29,9 +32,9 @@ export default async function OrderAgainPage({
         <Panels>
             <Panel isTall tone={PanelTone.Sand}>
                 <NeedsScripts />
-                <PageTitle title="Opnieuw bestellen" />
+                <PageTitle title={t('title')} />
                 <p className="mt-3 mb-space-20-24 max-w-[34em] desktop:mt-6 desktop:text-[20px]">
-                    We zetten je gerechten in je winkelmandje.
+                    {t('text')}
                 </p>
                 <OrderAgainFromLink
                     order={{

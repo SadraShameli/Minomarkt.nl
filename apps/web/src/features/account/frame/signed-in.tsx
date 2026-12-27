@@ -5,6 +5,7 @@ import type { Account } from '@minomarkt/shared/shapes/account';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
+import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { readOwnAccount } from '~/features/account/server/own';
@@ -13,9 +14,6 @@ import { readSession } from '~/server/session';
 import { readSettings } from '~/server/shop';
 
 import { AccountOutOfReach } from './faults';
-
-const SESSION_ENDED =
-    'Je was intussen uitgelogd. Log in, dan ga je verder waar je was.';
 
 export interface KnownCustomer {
     readonly account: Account;
@@ -43,12 +41,13 @@ export async function SignedIn({
         readSettings(),
     ]);
     if (isProblem(account) && account.code === ProblemCode.NotAllowed) {
+        const t = await getTranslations('signIn');
         return (
             <SignInPage
                 address={address}
                 heading={heading}
                 intro={intro}
-                notice={session === null ? undefined : SESSION_ENDED}
+                notice={session === null ? undefined : t('sessionEnded')}
                 returnTo={returnTo}
             />
         );

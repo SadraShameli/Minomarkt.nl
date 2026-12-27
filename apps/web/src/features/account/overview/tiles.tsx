@@ -1,7 +1,9 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { ArrowRight } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import {
@@ -14,6 +16,7 @@ import { CountUp } from '~/components/motion/count-up';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { wholeEmailWord } from '~/components/page/title-measure';
+import type { AccountTexts } from '~/features/account/account-texts';
 import {
     accountAddress,
     AccountSection,
@@ -82,7 +85,7 @@ function TileTitle({
             )}
             <span className="whitespace-nowrap">
                 {words.at(-1)}
-                <ArrowRight className="ms-[0.3em] inline size-[0.95em] align-[-0.08em] transition-[translate] duration-450 ease-soft motion-safe:group-hover/tile:translate-x-[0.25em]" />
+                <ArrowRight className="ms-[0.3em] inline size-[0.95em] align-[-0.08em] transition-[translate] duration-450 ease-soft motion-safe:group-hover/tile:translate-x-[0.25em] rtl:-scale-x-100 motion-safe:rtl:group-hover/tile:-translate-x-[0.25em]" />
             </span>
         </strong>
     );
@@ -132,24 +135,24 @@ function Tile({
 }
 
 export function pointsTileText(
+    t: AccountTexts,
     balance: number,
     settings: PointsForSite,
+    locale: Locale,
 ): string | null {
     const { missing, rewardCents } = pointsGoal(balance, settings);
     if (missing > 0 && rewardCents > 0) {
-        return `Nog ${missing} ${missing === 1 ? 'punt' : 'punten'} tot ${amountText(rewardCents)} korting`;
+        return t('overview.tiles.pointsToGo', {
+            count: missing,
+            reward: amountText(rewardCents, { locale }),
+        });
     }
     const worth = worthCents(balance, settings);
-    return worth > 0 ? `${amountText(worth)} te besteden` : null;
-}
-
-function savedText(count: number | null): string | null {
-    if (count === null) {
-        return null;
-    }
-    return count === 1
-        ? '1 opgeslagen gerecht'
-        : `${count} opgeslagen gerechten`;
+    return worth > 0
+        ? t('overview.tiles.pointsWorth', {
+              worth: amountText(worth, { locale }),
+          })
+        : null;
 }
 
 interface TilesProps {
@@ -165,6 +168,9 @@ export function Tiles({
     pointsSettings,
     savedDishes,
 }: TilesProps) {
+    const locale = useLocale();
+    const t = useTranslations('account');
+
     return (
         <div className="grid gap-[11px] desktop:grid-cols-12 desktop:gap-5">
             {points && (
@@ -174,8 +180,15 @@ export function Tiles({
                     counts
                     isLarge
                     section={AccountSection.Points}
-                    text={pointsTileText(points.balance, pointsSettings)}
-                    title={`${points.balance} Mino ${points.balance === 1 ? 'Punt' : 'Punten'}`}
+                    text={pointsTileText(
+                        t,
+                        points.balance,
+                        pointsSettings,
+                        locale,
+                    )}
+                    title={t('overview.tiles.points', {
+                        count: points.balance,
+                    })}
                 >
                     <span aria-hidden className={POINTS_DRAWING}>
                         <PointsPizza
@@ -196,8 +209,12 @@ export function Tiles({
                 )}
                 isLarge
                 section={AccountSection.Saved}
-                text={savedText(savedDishes)}
-                title="Verlanglijst"
+                text={
+                    savedDishes === null
+                        ? null
+                        : t('overview.tiles.saved', { count: savedDishes })
+                }
+                title={t('frame.titles.saved')}
             >
                 <NamedDrawing
                     className={SAVED_DRAWING}
@@ -206,8 +223,12 @@ export function Tiles({
             </Tile>
             <Tile
                 section={AccountSection.Addresses}
-                text={addresses === null ? null : `${addresses} opgeslagen`}
-                title="Adressen"
+                text={
+                    addresses === null
+                        ? null
+                        : t('overview.tiles.addresses', { count: addresses })
+                }
+                title={t('frame.tabs.addresses')}
             >
                 <NamedDrawing
                     className={SMALL_DRAWING}
@@ -217,8 +238,8 @@ export function Tiles({
             </Tile>
             <Tile
                 section={AccountSection.Preferences}
-                text="Allergieën en afhaaltijd"
-                title="Voorkeuren"
+                text={t('overview.tiles.preferences')}
+                title={t('frame.tabs.preferences')}
             >
                 <NamedDrawing
                     className={SMALL_DRAWING}
@@ -228,8 +249,8 @@ export function Tiles({
             </Tile>
             <Tile
                 section={AccountSection.Details}
-                text="Naam, e-mailadres en wachtwoord"
-                title="Accountdetails"
+                text={t('overview.tiles.details')}
+                title={t('frame.tabs.details')}
             >
                 <NamedDrawing
                     className={SMALL_DRAWING}

@@ -6,6 +6,7 @@ import {
 
 import {
     AccountMoment,
+    type AccountProblems,
     accountProblemText,
 } from '~/components/problem-text/account';
 import {
@@ -16,7 +17,6 @@ import {
 export const GOOGLE_PARAMETER = 'google';
 
 const CONNECTED = 'gekoppeld';
-const TOO_OFTEN = 'Te veel aanvragen. Probeer het later opnieuw.';
 
 const TOLD_CODES = [
     ProblemCode.AddressInUse,
@@ -51,12 +51,16 @@ export function refusedAddress(
     );
 }
 
-export function readGoogleReturn(answer: string): GoogleReturn {
+export function readGoogleReturn(
+    t: AccountProblems,
+    answer: string,
+    connected: string,
+): GoogleReturn {
     if (answer === CONNECTED) {
-        return { kind: 'success', text: 'Google-account gekoppeld.' };
+        return { kind: 'success', text: connected };
     }
     if (answer === ProblemCode.TooManyAttempts) {
-        return { kind: 'error', text: TOO_OFTEN };
+        return { kind: 'error', text: t('askLater') };
     }
     const code =
         TOLD_CODES.find((known) => known === answer) ??
@@ -64,6 +68,8 @@ export function readGoogleReturn(answer: string): GoogleReturn {
     const problem = ShopProblem.parse({ code, values: {} });
     return {
         kind: 'error',
-        text: accountProblemText(problem, AccountMoment.Google) ?? TOO_OFTEN,
+        text:
+            accountProblemText(t, problem, AccountMoment.Google) ??
+            t('askLater'),
     };
 }

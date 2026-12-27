@@ -228,7 +228,15 @@ export function DishPhoto({
     );
 }
 
-export function Dish({ dish, shop }: { dish: MailDish; shop: ShopDetails }) {
+export function Dish({
+    dish,
+    locale = DEFAULT_LOCALE,
+    shop,
+}: {
+    dish: MailDish;
+    locale?: Locale;
+    shop: ShopDetails;
+}) {
     const card = 'font-mail text-primary-950 dark:text-primary-50';
 
     return (
@@ -257,7 +265,7 @@ export function Dish({ dish, shop }: { dish: MailDish; shop: ShopDetails }) {
                         <Text
                             className={`m-0 mt-1 text-[18px] leading-[1.3] font-bold ${card}`}
                         >
-                            {amountText(dish.priceCents)}
+                            {amountText(dish.priceCents, { locale })}
                         </Text>
                     )}
                 </Column>

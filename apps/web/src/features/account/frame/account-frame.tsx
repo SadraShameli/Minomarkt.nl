@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import {
@@ -31,7 +32,6 @@ export const ACCOUNT_OPENING =
 export interface AccountFrameProps {
     readonly children: ReactNode;
     readonly drawing?: DrawingName;
-    readonly introduction?: string;
     readonly opening?: ReactNode;
     readonly section: AccountSection;
     readonly showsPoints: boolean;
@@ -41,15 +41,14 @@ export interface AccountFrameProps {
 export function AccountFrame({
     children,
     drawing,
-    introduction,
     opening,
     section,
     showsPoints,
     tone,
 }: AccountFrameProps) {
+    const t = useTranslations('account');
     const look = SECTION_LOOKS[section];
     const picture = drawing ?? look.drawing;
-    const text = introduction ?? look.introduction;
 
     return (
         <Panels className={ACCOUNT_ROOM}>
@@ -68,14 +67,14 @@ export function AccountFrame({
                 />
                 {opening ?? (
                     <>
-                        <PageTitle title={look.title} />
-                        {text && (
+                        <PageTitle title={t(look.title)} />
+                        {look.introduction && (
                             <Enter
                                 className={ACCOUNT_TEXT}
                                 effect={EntranceEffect.Rise}
                                 render={<p />}
                             >
-                                {text}
+                                {t(look.introduction)}
                             </Enter>
                         )}
                     </>

@@ -5,7 +5,8 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
-import { useEffect, useEffectEvent } from 'react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useEffectEvent, useMemo } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
 import {
@@ -38,26 +39,21 @@ import { submitDetails } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
 import { useRouter } from '~/lib/i18n/navigation';
 
-import { followRefusal, showFault } from './follow-refusal';
 import {
     ADDRESS_NAMES,
     checkedDetails,
     DetailsDraft,
     type DetailsEntry,
     detailsOf,
-    NAME_LABELS,
-    PASSWORD_FOR_EMAIL,
     savedMessage,
 } from './schema';
+import { showFault, useRefusal } from './use-refusal';
 
 const NAMES = [
     { autoComplete: 'given-name', name: 'firstName', width: 'half' },
     { autoComplete: 'family-name', name: 'lastName', width: 'half' },
     { autoComplete: 'nickname', name: 'displayName', width: 'wide' },
 ] as const;
-
-const NO_CONFIRMATION =
-    'We konden de bevestigingsmail niet versturen. Je e-mailadres is niet gewijzigd. Probeer het later opnieuw.';
 
 interface DetailsFormProps {
     readonly account: Account;
@@ -66,11 +62,20 @@ interface DetailsFormProps {
 }
 
 export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
+    const common = useTranslations('common');
+    const problems = useTranslations('problems.account');
+    const signIn = useTranslations('signIn');
+    const t = useTranslations('account');
+    const followRefusal = useRefusal();
+    const schema = useMemo(
+        () => checkedDetails({ account: t, common, signIn }, account),
+        [account, common, signIn, t],
+    );
     const router = useRouter();
     const stored = detailsOf(account, address);
     const form = useForm<DetailsEntry>({
         defaultValues: stored,
-        resolver: zodResolver(checkedDetails(account)),
+        resolver: zodResolver(schema),
     });
     const { defaultValues, errors, isSubmitting } = form.formState;
     const draftOwner = {
@@ -103,21 +108,28 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
     }
 
     function showEmailProblem(problem: Refusal): void {
-        const text = accountProblemText(problem, AccountMoment.EmailChange);
+        const text = accountProblemText(
+            problems,
+            problem,
+            AccountMoment.EmailChange,
+        );
         const explain = (name: 'currentPassword' | 'email', message: string) =>
             form.setError(name, { message }, { shouldFocus: true });
         switch (problem.code) {
             case ProblemCode.AddressInUse: {
-                explain('email', text ?? NO_CONFIRMATION);
+                explain('email', text ?? t('details.noConfirmation'));
                 break;
             }
             case ProblemCode.DetailsMissing:
             case ProblemCode.WrongPassword: {
-                explain('currentPassword', text ?? PASSWORD_FOR_EMAIL);
+                explain(
+                    'currentPassword',
+                    text ?? t('details.passwordForEmail'),
+                );
                 break;
             }
             case ProblemCode.InvalidEmail: {
-                explain('email', 'Vul een geldig e-mailadres in.');
+                explain('email', common('invalidEmail'));
                 break;
             }
             case ProblemCode.NotAllowed: {
@@ -125,14 +137,14 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                 break;
             }
             default: {
-                showFault(text ?? NO_CONFIRMATION);
+                showFault(text ?? t('details.noConfirmation'));
             }
         }
     }
 
     function confirm(newEmail: string | null): void {
         showMessage({
-            ...savedMessage(newEmail),
+            ...savedMessage(t, newEmail),
             stays: newEmail !== null,
         });
         form.reset({
@@ -175,9 +187,9 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
             >
                 <AccountPart>
                     <div>
-                        <PartTitle>Account</PartTitle>
+                        <PartTitle>{t('details.title')}</PartTitle>
                         <p className={PART_TEXT}>
-                            Werk je naam en {wholeEmailWord('e-mailadres')} bij.
+                            {wholeEmailWord(t('details.text'))}
                         </p>
                     </div>
                     <FieldGroup>
@@ -189,7 +201,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                                 error={errors[name]?.message}
                                 isRequired
                                 key={name}
-                                label={NAME_LABELS[name]}
+                                label={t(`details.names.${name}`)}
                                 width={width}
                             />
                         ))}
@@ -198,7 +210,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                             autoComplete="email"
                             defaultValue={defaultValues?.email}
                             error={errors.email?.message}
-                            label={wholeEmailWord('E-mailadres')}
+                            label={wholeEmailWord(common('email'))}
                         />
                         {account.hasPassword && (
                             <FormPasswordField
@@ -206,19 +218,20 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                                 autoComplete="current-password"
                                 error={errors.currentPassword?.message}
                                 hint={wholeEmailWord(
-                                    'Alleen nodig als je je e-mailadres wijzigt.',
+                                    t('details.currentPasswordHint'),
                                 )}
-                                label="Huidig wachtwoord"
+                                label={t('details.currentPassword')}
                             />
                         )}
                     </FieldGroup>
                 </AccountPart>
                 <AccountPart>
                     <div>
-                        <PartTitle>Standaardadres</PartTitle>
+                        <PartTitle>
+                            {t('details.defaultAddress.title')}
+                        </PartTitle>
                         <p className={PART_TEXT}>
-                            Wordt vooraf ingevuld bij het afrekenen. Je mag dit
-                            ook leeg laten.
+                            {t('details.defaultAddress.text')}
                         </p>
                     </div>
                     <FieldGroup>
@@ -234,7 +247,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                         type="submit"
                         variant="dark"
                     >
-                        Wijzigingen opslaan
+                        {t('details.save')}
                     </Button>
                 </SaveRow>
             </form>

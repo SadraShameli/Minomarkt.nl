@@ -1,15 +1,17 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { getTranslations } from 'next-intl/server';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, PanelTone } from '~/components/page/panels';
+import { PartMessages } from '~/components/part-messages';
 import {
     ACCOUNT_TEXT,
     AccountFrame,
 } from '~/features/account/frame/account-frame';
 import { AccountSection } from '~/features/account/frame/sections';
-import { SignOutOnPhone } from '~/features/account/frame/sign-out';
+import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
 import type { KnownCustomer } from '~/features/account/frame/signed-in';
 import { aroundCustomer } from '~/features/account/orders/order-summary';
 import type { OwnLists } from '~/features/account/server/own';
@@ -21,7 +23,6 @@ import { RecentOrders } from './recent-orders';
 import { Tiles } from './tiles';
 
 const GREETING = 'account-greeting';
-const MISSING_PAGE = 'Deze pagina bestaat niet. Hier is je overzicht.';
 
 interface OverviewProps extends KnownCustomer {
     readonly isInsteadOfMissingPage?: boolean;
@@ -36,9 +37,10 @@ export async function Overview({
     settings,
     text,
 }: OverviewProps) {
-    const [addresses, saved] = await Promise.all([
+    const [addresses, saved, t] = await Promise.all([
         lists.addresses,
         lists.saved,
+        getTranslations('account.overview'),
     ]);
     const { emailConfirmed, lastOrders, ordersToClaim, points } = account;
     const around = aroundCustomer(settings);
@@ -52,7 +54,7 @@ export async function Overview({
                         className="wrap-anywhere outline-none"
                         id={GREETING}
                         tabIndex={-1}
-                        title={`Hallo, ${account.displayName}`}
+                        title={t('greeting', { name: account.displayName })}
                     />
                     {isInsteadOfMissingPage && (
                         <Enter
@@ -61,7 +63,7 @@ export async function Overview({
                             render={<p />}
                             role="status"
                         >
-                            {MISSING_PAGE}
+                            {t('missingPage')}
                         </Enter>
                     )}
                     {text && !isInsteadOfMissingPage && (
@@ -80,12 +82,14 @@ export async function Overview({
             showsPoints={points !== null}
         >
             <Panel tone={PanelTone.Light}>
-                <h2 className="sr-only">Account</h2>
+                <h2 className="sr-only">{t('title')}</h2>
                 {(!emailConfirmed || (ordersToClaim ?? 0) > 0) && (
-                    <ClaimOrders
-                        focusAfter={GREETING}
-                        isConfirmed={emailConfirmed}
-                    />
+                    <PartMessages parts={['account']}>
+                        <ClaimOrders
+                            focusAfter={GREETING}
+                            isConfirmed={emailConfirmed}
+                        />
+                    </PartMessages>
                 )}
                 <Tiles
                     addresses={

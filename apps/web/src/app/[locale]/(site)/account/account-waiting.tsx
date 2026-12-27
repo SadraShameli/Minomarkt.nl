@@ -1,10 +1,12 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
+import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Skeleton } from '~/components/ui/skeleton';
+import type { AccountTexts } from '~/features/account/account-texts';
 import {
     ACCOUNT_OPENING,
     ACCOUNT_ROOM,
@@ -22,14 +24,17 @@ import { readSettings } from '~/server/shop';
 const CARDS = [0, 1, 2] as const;
 
 function openingOf(
+    t: AccountTexts,
     section: AccountSection,
     settings: SiteSettings | null,
 ): ReactNode {
     switch (section) {
         case AccountSection.Overview: {
             return (
-                <PageTitle title="Hallo,">
-                    Hallo, <Unknown className="w-[3em]" />
+                <PageTitle title={t('overview.greeting', { name: '' }).trim()}>
+                    {t.rich('overview.greetingWaiting', {
+                        name: () => <Unknown className="w-[3em]" />,
+                    })}
                 </PageTitle>
             );
         }
@@ -37,7 +42,7 @@ function openingOf(
             return (
                 <>
                     <BackLink />
-                    <PageTitle title={SECTION_LOOKS[section].title}>
+                    <PageTitle title={t(SECTION_LOOKS[section].title)}>
                         <Unknown className="w-[5em]" />
                     </PageTitle>
                 </>
@@ -63,16 +68,18 @@ export async function AccountWaiting({
 }: {
     readonly section: AccountSection;
 }) {
-    const [session, answer] = await Promise.all([
+    const [session, answer, common, t] = await Promise.all([
         readSession(),
         readSettings(),
+        getTranslations('common'),
+        getTranslations('account'),
     ]);
     const settings = isProblem(answer) ? null : answer;
 
     return (
         <div aria-busy>
             <span className="sr-only" role="status">
-                Even geduld
+                {common('wait')}
             </span>
             {session === null ? (
                 <Panels className={ACCOUNT_ROOM}>
@@ -86,7 +93,7 @@ export async function AccountWaiting({
                 </Panels>
             ) : (
                 <AccountFrame
-                    opening={openingOf(section, settings)}
+                    opening={openingOf(t, section, settings)}
                     section={section}
                     showsPoints={settings?.points.enabled ?? false}
                 >

@@ -2,13 +2,16 @@ import { AmountLook, amountText } from '@minomarkt/shared/amounts';
 import { dateText, numberText } from '@minomarkt/shared/format';
 import type { OwnPoints } from '@minomarkt/shared/shapes/account';
 import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { PointsExpiry } from '@minomarkt/shared/values/order';
 
 import { DrawingName } from '~/components/drawings/names';
+import type { AccountTexts } from '~/features/account/account-texts';
 
 import { discountCents, isRedeemable, pointsGoal } from './goal';
 
 const HUNDREDTHS_IN_CENT = 100;
+const EURO_CENTS = 100;
 
 export interface PointsStep {
     readonly drawing: DrawingName;
@@ -16,116 +19,143 @@ export interface PointsStep {
     readonly title: string;
 }
 
-function pointsWord(points: number): string {
-    return points === 1 ? 'punt' : 'punten';
-}
-
 function sentences(...parts: readonly (string | null)[]): string {
     return parts.filter((part) => part !== null).join(' ');
 }
 
-export function earningText({ earnRate }: PointsForSite): string {
-    return `Je spaart ${numberText(earnRate)} ${pointsWord(earnRate)} per €1.`;
+export function earningText(
+    t: AccountTexts,
+    { earnRate }: PointsForSite,
+    locale: Locale,
+): string {
+    return t('points.earning', {
+        count: earnRate,
+        euro: amountText(EURO_CENTS, { locale, look: AmountLook.Short }),
+        rate: numberText(earnRate, undefined, locale),
+    });
 }
 
 export function goalText(
+    t: AccountTexts,
     balance: number,
     settings: PointsForSite,
+    locale: Locale,
 ): string | null {
     if (!isRedeemable(settings)) {
         return null;
     }
     const { missing, rewardCents } = pointsGoal(balance, settings);
     if (missing > 0) {
-        const reward = rewardCents > 0 ? `${amountText(rewardCents)} ` : '';
-        return `Nog ${missing} ${pointsWord(missing)} tot ${reward}korting.`;
+        return rewardCents > 0
+            ? t('points.toGoReward', {
+                  count: missing,
+                  reward: amountText(rewardCents, { locale }),
+              })
+            : t('points.toGo', { count: missing });
     }
     if (balance <= 0) {
         return null;
     }
     const discount = discountCents(balance, settings);
     return discount > 0
-        ? `Je kunt nu ${amountText(discount)} korting inwisselen bij het afrekenen.`
-        : 'Je hebt genoeg punten voor korting. Wissel ze in bij het afrekenen.';
+        ? t('points.enoughFor', { discount: amountText(discount, { locale }) })
+        : t('points.enough');
 }
 
-function minimumText(settings: PointsForSite): string | null {
+function minimumText(
+    t: AccountTexts,
+    settings: PointsForSite,
+    locale: Locale,
+): string | null {
     const { rewardCents, target } = pointsGoal(0, settings);
     if (target === 0) {
         return null;
     }
-    const reward = rewardCents > 0 ? `${amountText(rewardCents)} ` : '';
-    return `Vanaf ${target} ${pointsWord(target)} krijg je ${reward}korting.`;
+    return rewardCents > 0
+        ? t('points.steps.redeem.minimumReward', {
+              count: target,
+              reward: amountText(rewardCents, { locale }),
+          })
+        : t('points.steps.redeem.minimum', { count: target });
 }
 
-function redeemingText(settings: PointsForSite): string {
+function redeemingText(
+    t: AccountTexts,
+    settings: PointsForSite,
+    locale: Locale,
+): string {
     const worth = amountText(
         settings.pointValueHundredths / HUNDREDTHS_IN_CENT,
-        { look: AmountLook.Exact },
+        { locale, look: AmountLook.Exact },
     );
     return sentences(
-        minimumText(settings),
-        `Elk punt is ${worth} waard.`,
-        'Je wisselt ze in bij het afrekenen.',
+        minimumText(t, settings, locale),
+        t('points.steps.redeem.worth', { worth }),
+        t('points.steps.redeem.text'),
     );
 }
 
-export function pointsSteps(settings: PointsForSite): PointsStep[] {
+export function pointsSteps(
+    t: AccountTexts,
+    settings: PointsForSite,
+    locale: Locale,
+): PointsStep[] {
     return [
         {
             drawing: DrawingName.Coin,
-            text: sentences(earningText(settings), 'Statiegeld telt niet mee.'),
-            title: 'Spaar bij elke bestelling',
+            text: sentences(
+                earningText(t, settings, locale),
+                t('points.steps.earn.deposit'),
+            ),
+            title: t('points.steps.earn.title'),
         },
         {
             drawing: DrawingName.Bag,
-            text: 'Je punten worden bijgeschreven na afhalen.',
-            title: 'Haal je bestelling op',
+            text: t('points.steps.collect.text'),
+            title: t('points.steps.collect.title'),
         },
         ...(isRedeemable(settings)
             ? [
                   {
                       drawing: DrawingName.AccountPhone,
-                      text: redeemingText(settings),
-                      title: 'Wissel ze in',
+                      text: redeemingText(t, settings, locale),
+                      title: t('points.steps.redeem.title'),
                   },
               ]
             : []),
     ];
 }
 
-function expiryText({ expiry, expiryDays }: PointsForSite): string {
-    const days = `${expiryDays} ${expiryDays === 1 ? 'dag' : 'dagen'}`;
+function expiryText(
+    t: AccountTexts,
+    { expiry, expiryDays }: PointsForSite,
+): string {
     switch (expiry) {
         case PointsExpiry.Never: {
-            return 'Je punten vervallen niet.';
+            return t('points.expiry.never');
         }
         case PointsExpiry.Rolling: {
-            return `Je punten vervallen ${days} nadat je ze hebt gespaard.`;
+            return t('points.expiry.rolling', { count: expiryDays });
         }
         case PointsExpiry.Inactivity: {
-            return `Je punten vervallen na ${days} zonder nieuwe punten of korting.`;
+            return t('points.expiry.inactivity', { count: expiryDays });
         }
     }
-}
-
-function nextExpiryText(next: OwnPoints['nextExpiry']): string | null {
-    if (next === null) {
-        return null;
-    }
-    const { day, points } = next;
-    return `${points} ${pointsWord(points)} ${points === 1 ? 'vervalt' : 'vervallen'} op ${dateText(day)}.`;
 }
 
 export function conditionsText(
+    t: AccountTexts,
     settings: PointsForSite,
     next: OwnPoints['nextExpiry'],
+    locale: Locale,
 ): string {
     return sentences(
-        expiryText(settings),
-        nextExpiryText(next),
-        settings.reverseOnCancel
-            ? 'Wordt een bestelling geannuleerd of terugbetaald, dan draaien we de punten terug.'
-            : null,
+        expiryText(t, settings),
+        next &&
+            t('points.expiresNext', {
+                count: next.points,
+                date: dateText(next.day, locale),
+            }),
+        settings.reverseOnCancel ? t('points.reversedWithOrder') : null,
     );
 }

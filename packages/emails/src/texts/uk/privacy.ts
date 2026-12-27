@@ -1,4 +1,25 @@
 import type { privacy as source } from '@minomarkt/emails/texts/nl/privacy';
 import type { Translated } from '@minomarkt/shared/translated';
 
-export const privacy: Translated<typeof source> = {};
+export const privacy: Translated<typeof source> = {
+    confirm: {
+        button: 'Підтвердити запит',
+        copyText: 'Ви просили копію своїх даних. Підтвердьте, що це були ви.',
+        eraseKept:
+            'Суми та страви замовлень ми маємо зберігати 7 років для податкової. Ваше ім’я та контактні дані ми звідти видаляємо.',
+        eraseText: 'Ви просили видалити свої дані. Підтвердьте, що це були ви.',
+        subject: 'Підтвердьте свій запит',
+        title: 'Підтвердьте, що це були ви',
+    },
+    erased: {
+        kept: 'Ми зберігаємо лише суми та страви замовлень, бо цього вимагає податкова. Вашого імені й контактних даних там більше немає.',
+        text: 'Ваші дані видалено.',
+        title: 'Ваші дані видалено',
+    },
+    ready: {
+        button: 'Завантажити дані',
+        notAsked: 'Ви цього не просили? Тоді зв’яжіться з нами.',
+        text: 'Копія ваших даних готова. Файл можна завантажувати {period}.',
+        title: 'Ваші дані готові',
+    },
+};

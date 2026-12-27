@@ -6,10 +6,11 @@ import {
 } from '@minomarkt/shared/shapes/own-dishes';
 
 import { Panel, PanelTone } from '~/components/page/panels';
+import { PartMessages } from '~/components/part-messages';
 import { PARTS } from '~/features/account/account-part';
 import { AccountFrame } from '~/features/account/frame/account-frame';
 import { AccountSection } from '~/features/account/frame/sections';
-import { SignOutOnPhone } from '~/features/account/frame/sign-out';
+import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
 
 import { AllergenSettings } from './allergen-settings';
 import { PreferencesForm } from './preferences-form';
@@ -38,23 +39,27 @@ export function PreferencesPage({
         >
             <Panel tone={PanelTone.Light}>
                 <div className={PARTS} key={customerId}>
-                    {allergens.length > 0 && (
-                        <AllergenSettings
-                            allergens={allergens}
-                            key={String(own.consent === AllergenConsent.ToAsk)}
-                            own={own}
+                    <PartMessages parts={['account']}>
+                        {allergens.length > 0 && (
+                            <AllergenSettings
+                                allergens={allergens}
+                                key={String(
+                                    own.consent === AllergenConsent.ToAsk,
+                                )}
+                                own={own}
+                            />
+                        )}
+                        <PreferencesForm
+                            account={{
+                                customerId,
+                                messages,
+                                pickupTime,
+                                pickupTimes,
+                            }}
+                            isNewsletterOn={isNewsletterOn}
+                            slotMinutes={slotMinutes}
                         />
-                    )}
-                    <PreferencesForm
-                        account={{
-                            customerId,
-                            messages,
-                            pickupTime,
-                            pickupTimes,
-                        }}
-                        isNewsletterOn={isNewsletterOn}
-                        slotMinutes={slotMinutes}
-                    />
+                    </PartMessages>
                 </div>
                 <SignOutOnPhone />
             </Panel>

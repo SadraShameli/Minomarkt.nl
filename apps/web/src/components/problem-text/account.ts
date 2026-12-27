@@ -6,6 +6,8 @@ import {
 } from '@minomarkt/shared/problems';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
+import type { Translator } from '~/lib/i18n/translator';
+
 export const AccountMoment = {
     ClaimOrders: LinkKind.ClaimOrders,
     EmailChange: LinkKind.EmailChange,
@@ -18,42 +20,46 @@ export const AccountMoment = {
 
 export type AccountMoment = (typeof AccountMoment)[keyof typeof AccountMoment];
 
-const ASK_LATER = 'Te veel aanvragen. Probeer het later opnieuw.';
-const NO_MAIL_TODAY =
-    'We kunnen vandaag geen e-mails voor accounts versturen. Probeer het morgen opnieuw.';
+export type AccountProblems = Translator<'problems.account'>;
 
-const DAY_LIMITS: Readonly<Partial<Record<AccountMoment, string>>> = {
-    [AccountMoment.SetPassword]:
-        'We kunnen vandaag bijna geen e-mails voor accounts versturen. Komt er geen e-mail, probeer het dan morgen opnieuw.',
-    [AccountMoment.SignIn]:
-        'We kunnen je vandaag geen inloglink mailen. Log in met je wachtwoord of met Google, of probeer het morgen opnieuw.',
-};
-
-const DEAD_LINK = 'Deze link is ongeldig of al gebruikt. Vraag een nieuwe aan.';
-
-function dayLimitText(moment: AccountMoment): string {
-    return DAY_LIMITS[moment] ?? NO_MAIL_TODAY;
+function dayLimitText(t: AccountProblems, moment: AccountMoment): string {
+    switch (moment) {
+        case AccountMoment.SetPassword: {
+            return t('noMailTodayPassword');
+        }
+        case AccountMoment.SignIn: {
+            return t('noMailTodaySignIn');
+        }
+        default: {
+            return t('noMailToday');
+        }
+    }
 }
 
-function attemptsText(name: string, moment: AccountMoment): string {
+function attemptsText(
+    t: AccountProblems,
+    name: string,
+    moment: AccountMoment,
+): string {
     if (name === LimitName.MagicLinkIpDay) {
-        return dayLimitText(moment);
+        return dayLimitText(t, moment);
     }
     const limit = Object.values(LimitName).find((known) => known === name);
     switch (limit && LIMITS[limit].text) {
         case LimitText.AccountMail: {
-            return dayLimitText(moment);
+            return dayLimitText(t, moment);
         }
         case LimitText.SignIn: {
-            return 'Te veel inlogpogingen. Probeer het over een paar minuten opnieuw.';
+            return t('tooManySignIns');
         }
         default: {
-            return ASK_LATER;
+            return t('askLater');
         }
     }
 }
 
 export function accountProblemText(
+    t: AccountProblems,
     problem: ShopProblem,
     moment: AccountMoment,
 ): string | null {
@@ -61,54 +67,54 @@ export function accountProblemText(
         case ProblemCode.LinkExpired:
         case ProblemCode.LinkUnknown:
         case ProblemCode.LinkUsed: {
-            return DEAD_LINK;
+            return t('deadLink');
         }
         case ProblemCode.SignInFailed: {
             return moment === AccountMoment.Google
-                ? 'Inloggen met Google is niet gelukt. Probeer het opnieuw of kies een andere manier.'
-                : 'Dit e-mailadres of wachtwoord klopt niet. Je kunt ook inloggen met een link per e-mail of met Google.';
+                ? t('signInFailedGoogle')
+                : t('signInFailed');
         }
         case ProblemCode.WrongPassword: {
-            return 'Dit wachtwoord klopt niet. Probeer het opnieuw.';
+            return t('wrongPassword');
         }
         case ProblemCode.PasswordTooShort: {
-            return `Gebruik minimaal ${problem.values.minimum} tekens.`;
+            return t('passwordTooShort', { minimum: problem.values.minimum });
         }
         case ProblemCode.AddressInUse: {
             return moment === AccountMoment.Google
-                ? 'Er is al een account met dit e-mailadres. Log in met een link per e-mail, dan koppel je Google daarna bij je gegevens.'
-                : 'Dit e-mailadres hoort al bij een ander account. Je e-mailadres is niet gewijzigd.';
+                ? t('addressInUseGoogle')
+                : t('addressInUse');
         }
         case ProblemCode.GoogleInUse: {
-            return 'Dit Google-account hoort al bij een ander account.';
+            return t('googleInUse');
         }
         case ProblemCode.GoogleUnconfirmed: {
-            return 'Google heeft geen geverifieerd e-mailadres doorgegeven.';
+            return t('googleUnconfirmed');
         }
         case ProblemCode.SecondStepNeeded: {
-            return 'Log in op het adres voor medewerkers.';
+            return t('staffAddress');
         }
         case ProblemCode.MailLimit: {
             return problem.values.period === MailLimitPeriod.Day
-                ? dayLimitText(moment)
-                : ASK_LATER;
+                ? dayLimitText(t, moment)
+                : t('askLater');
         }
         case ProblemCode.MessageOff: {
             return moment === AccountMoment.SignIn
-                ? 'We kunnen nu geen inloglink mailen. Log in met je wachtwoord of met Google.'
-                : 'We kunnen deze e-mail nu niet versturen. Neem contact met ons op.';
+                ? t('messageOffSignIn')
+                : t('messageOff');
         }
         case ProblemCode.TooManyAttempts: {
-            return attemptsText(problem.values.limit, moment);
+            return attemptsText(t, problem.values.limit, moment);
         }
         case ProblemCode.PostcodeInvalid: {
-            return 'Ongeldige postcode.';
+            return t('postcodeInvalid');
         }
         case ProblemCode.PostcodeUnknown: {
-            return 'Adres niet gevonden.';
+            return t('postcodeUnknown');
         }
         case ProblemCode.PostcodeUnavailable: {
-            return 'Adressen zoeken werkt nu niet. Vul je straat en plaats zelf in.';
+            return t('postcodeUnavailable');
         }
         default: {
             return null;

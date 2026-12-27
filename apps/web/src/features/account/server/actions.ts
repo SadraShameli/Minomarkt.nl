@@ -21,6 +21,7 @@ import {
     PrivacyInput,
 } from '@minomarkt/shared/shapes/privacy';
 import { ChangePasswordInput } from '@minomarkt/shared/shapes/sign-in';
+import { getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
 import {
@@ -104,7 +105,15 @@ export async function submitDetails(
     if (isProblem(account)) {
         return account;
     }
-    const checked = checkedDetails(account).safeParse(parsed.data.entry);
+    const [accountTexts, common, signIn] = await Promise.all([
+        getTranslations('account'),
+        getTranslations('common'),
+        getTranslations('signIn'),
+    ]);
+    const checked = checkedDetails(
+        { account: accountTexts, common, signIn },
+        account,
+    ).safeParse(parsed.data.entry);
     if (!checked.success) {
         return { emailProblem: WRONG_DETAILS, newEmail: null };
     }

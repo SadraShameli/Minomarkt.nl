@@ -81,13 +81,15 @@ async function DeadLink({
     readonly moment: LinkMoment;
     readonly problem: ShopProblem;
 }) {
-    const [t, faults] = await Promise.all([
+    const [t, faults, problems] = await Promise.all([
         getTranslations('link'),
         getTranslations('faults'),
+        getTranslations('problems.account'),
     ]);
     const about = moment ?? AccountMoment.Privacy;
     const reason =
-        deadLinkText(t, problem, about) ?? accountProblemText(problem, about);
+        deadLinkText(t, problem, about) ??
+        accountProblemText(problems, problem, about);
     const text = reason ?? faults('general');
 
     if (moment === AccountMoment.SignIn) {
