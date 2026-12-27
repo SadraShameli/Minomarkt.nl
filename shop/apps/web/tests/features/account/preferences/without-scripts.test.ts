@@ -12,7 +12,6 @@ const mocks = vi.hoisted(() => ({
     submitPreferences: vi.fn(),
 }));
 
-vi.mock('~/components/messages', () => ({}));
 vi.mock('~/components/messages/pass-messages', () => mocks);
 vi.mock('~/features/account/preferences/actions', () => mocks);
 

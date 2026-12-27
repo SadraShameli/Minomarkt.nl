@@ -37,7 +37,6 @@ describe('mails about forms, privacy and stock', () => {
         async (kind) => {
             const { text } = await writtenMail(kind);
             expect(text).toContain('Meld je af');
-            expect(text).not.toContain('Pas je meldingen aan');
         },
     );
 

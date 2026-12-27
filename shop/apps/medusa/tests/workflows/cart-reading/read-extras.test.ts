@@ -15,6 +15,7 @@ function category(id: string, kind: CategoryKind): Category {
         name: id,
         shortName: id,
         kind,
+        parentId: null,
         text: '',
         photo: null,
         position: 0,
@@ -23,6 +24,7 @@ function category(id: string, kind: CategoryKind): Category {
         bestSoldDishIds: [],
         searchTitle: '',
         searchDescription: '',
+        updatedAt: '2027-01-02T09:00:00.000Z',
     };
 }
 

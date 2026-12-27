@@ -46,7 +46,7 @@ it('follows an order that is being made', () => {
 
 it('names what is still open after a change', () => {
     show(OrderRow.ReceivedPaid, 'Verschil na een wijziging');
-    expect(screen.getByText(/Nog te betalen: €\s5,50/)).toBeDefined();
+    expect(screen.getByText(/Nog te betalen: €5,50/)).toBeDefined();
 });
 
 it('orders an ended one again', () => {

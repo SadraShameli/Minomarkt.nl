@@ -30,7 +30,6 @@ ignorePatterns = [
     "apps/web/src/app/(payload)/",
     "packages/connector/src/print-connector/",
     "packages/print/src/printing/",
-    "payload-types.ts",
 ]
 inlineConfig = false
 maxWarnings = 0

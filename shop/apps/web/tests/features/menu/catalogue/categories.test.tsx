@@ -73,7 +73,6 @@ vi.mock('~/components/frame/page-bar', () => ({
     ),
 }));
 vi.mock('~/features/measuring', () => ({ measureTypedWord: vi.fn() }));
-vi.mock('~/lib/use-back-closes', () => ({ useBackCloses: () => undefined }));
 
 const DISHES = listedDishes(MENU);
 const ROWS = categoryRows(MENU, DISHES).map(

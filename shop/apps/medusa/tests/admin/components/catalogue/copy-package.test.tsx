@@ -60,7 +60,7 @@ it('opens the copy after it is made', async () => {
         productId: 'pack_2',
     }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Kopie maken' }));
+    fireEvent.click(screen.getByRole('button', { name: 'packages.copy' }));
 
     await waitFor(() => expect(onCopied).toHaveBeenCalledWith('pack_2'));
 });

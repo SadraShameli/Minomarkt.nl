@@ -111,7 +111,7 @@ describe('the page of a report file', () => {
         const page = reportPage(VIEW, FRAME);
         expect(page).toContain('Afhaaldag: 9 jan 2027');
         expect(page).toContain('door Sam');
-        expect(page).toMatch(/€\s-1\.234,50/);
+        expect(page).toMatch(/-€1\.234,50/);
         expect(page).toContain('9,5%');
         expect(page).not.toContain('<script');
     });

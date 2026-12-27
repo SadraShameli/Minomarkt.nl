@@ -62,6 +62,11 @@ const NAMES: Readonly<Record<string, string>> = {
     soup: 'Soep',
 };
 
+const PACKAGE_ITEMS = [
+    { dishId: 'grill', pieces: 1 },
+    { dishId: 'cola', pieces: 1 },
+];
+
 export function mixedOrder(
     depositMode: DepositMode = DepositMode.Separate,
 ): OrderView {
@@ -78,10 +83,7 @@ export function mixedOrder(
         ],
         lines: LINES,
         packages: ['first', 'second'].map((key) => ({
-            items: [
-                { dishId: 'grill', pieces: 1 },
-                { dishId: 'cola', pieces: 1 },
-            ],
+            items: PACKAGE_ITEMS,
             key,
             price: PRICE,
         })),
@@ -106,6 +108,7 @@ export function mixedOrder(
                     ? null
                     : {
                           itemId: `item-${dishId}`,
+                          items: PACKAGE_ITEMS,
                           key: packageKey,
                           name: 'Grillpakket',
                           packageId: 'package_1',

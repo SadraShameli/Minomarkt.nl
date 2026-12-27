@@ -37,13 +37,14 @@ describe('a shop from the release image', () => {
         }
     });
 
-    it('keeps the pretend Mollie and the gateway on this computer', () => {
+    it('keeps the pretend Mollie, the pretend Telegram and the gateway here', () => {
         const others = describePrograms(settings, image).filter(
             ({ work }) => !inImage.has(work.name),
         );
 
         expect(others.map(({ work }) => work.command)).toEqual([
             ['bun', 'infra/local/mollie/server.ts'],
+            ['bun', 'tests/telegram/pretend/server.ts'],
             ['bun', 'infra/local/gateway.ts'],
         ]);
     });

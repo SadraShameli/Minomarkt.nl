@@ -33,9 +33,6 @@ import {
 vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlert: vi.fn(),
 }));
-vi.mock('~/workflows/messages/queue-message', () => ({
-    queueMessage: vi.fn(),
-}));
 
 const DAY = new Date('2027-01-09T12:00:00Z');
 const LINES = ordered(PATH_ORDER);

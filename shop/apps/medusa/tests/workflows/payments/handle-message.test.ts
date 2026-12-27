@@ -19,10 +19,6 @@ vi.mock('~/modules/mollie/client', async (original) => ({
 vi.mock('~/workflows/payments/settle-payment', () => ({
     settlePayment,
 }));
-vi.mock('~/modules/system/settings/read', () => ({
-    readKey: vi.fn(),
-    readSettings: vi.fn(),
-}));
 
 let message: Record<string, unknown>;
 let payments: ReturnType<typeof pretendPayments>;

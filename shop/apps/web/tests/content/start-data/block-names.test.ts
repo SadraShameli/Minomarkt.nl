@@ -14,7 +14,6 @@ import {
     siteTexts,
 } from '@minomarkt/infra/start-data/data/pages';
 
-vi.mock('~/environment', () => ({ environment: {} }));
 vi.mock('~/content/start-data/tools', () => ({
     textOf: (...paragraphs: string[]) => ({ paragraphs }),
 }));

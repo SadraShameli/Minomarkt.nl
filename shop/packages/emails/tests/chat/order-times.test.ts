@@ -59,7 +59,7 @@ describe('the alert after a pickup time', () => {
             'Klant is te laat',
         );
         expect(text).toContain('de klant is 10 minuten te laat');
-        expect(text).toMatch(/Nog te ontvangen: €\s13,70, contant/);
+        expect(text).toMatch(/Nog te ontvangen: €13,70, contant/);
         expect(buttons.map(({ text: name }) => name)).toEqual([
             '✅ Opgehaald',
             'Bekijk bestelling',

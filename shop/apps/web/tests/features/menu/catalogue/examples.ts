@@ -47,6 +47,7 @@ export function makeCategory(
         searchTitle: '',
         shortName: name,
         text: '',
+        updatedAt: '2027-01-02T09:00:00.000Z',
     };
 }
 
@@ -88,6 +89,7 @@ export function makeDish(id: string, values: Partial<Dish> = {}): Dish {
         terms: [],
         text: '',
         unit: DishUnit.Piece,
+        updatedAt: '2027-01-02T09:00:00.000Z',
         usage: '',
         vatClass: null,
         weightGrams: null,
@@ -125,6 +127,7 @@ export function makePackage(
         squarePhoto: null,
         subtitle: '',
         unavailableDishIds: [],
+        updatedAt: '2027-01-02T09:00:00.000Z',
         ...values,
     };
 }

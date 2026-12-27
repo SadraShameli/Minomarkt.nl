@@ -24,9 +24,6 @@ vi.mock('~/features/cart/page/cart-screen', () => ({ CartScreen }));
 vi.mock('~/features/cart/server/load-cart', () => ({
     loadCart: () => Promise.resolve({ kept: null, problem: null }),
 }));
-vi.mock('~/features/findability', () => ({
-    BreadcrumbKind: { Page: 'page' },
-}));
 vi.mock('~/features/menu', () => ({ PackageRow: Packages }));
 vi.mock('~/server/content', () => content);
 vi.mock('~/server/shop', () => shop);

@@ -46,6 +46,13 @@ import {
 } from '@minomarkt/infra/start-data/data/settings';
 import { terms } from '@minomarkt/infra/start-data/data/terms';
 
+const OF_LEGAL_TEXTS = ['consent-switches', 'cookie-list'];
+
+const blockFolder = resolve(
+    import.meta.dirname,
+    '../../../apps/web/src/blocks',
+);
+
 const photoFolder = resolve(
     import.meta.dirname,
     '../../../infra/start-data/data/photos',
@@ -465,11 +472,17 @@ describe('the requests', () => {
 });
 
 describe('the pages', () => {
-    it('use all 26 blocks', () => {
+    it('use every block, two of them through the legal texts', () => {
         const names = content.pages.flatMap((page) =>
-            page.blocks.map((block) => block.block),
+            page.blocks.map((block): string => block.block),
         );
-        expect(new Set(names).size).toBe(26);
+        expect([...new Set([...names, ...OF_LEGAL_TEXTS])].sort()).toEqual(
+            readdirSync(blockFolder).sort(),
+        );
+        const cookies = content.pages.find(
+            ({ key }) => key === 'cookiebeleid',
+        );
+        expect(cookies?.blocks).toEqual([]);
     });
 
     it('have a draft, a planned page, a password and a dish that is gone', () => {

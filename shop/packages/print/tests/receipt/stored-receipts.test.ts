@@ -52,6 +52,6 @@ it('names money that is open now also on an old receipt', () => {
     });
     expect(withPresent(Receipt.parse(old), order).data.rows).toContainEqual({
         label: 'Nog te betalen',
-        value: '€\u00A03,40',
+        value: '€3,40',
     });
 });

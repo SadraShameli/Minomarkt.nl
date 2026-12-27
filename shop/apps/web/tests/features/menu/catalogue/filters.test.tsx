@@ -73,7 +73,6 @@ vi.mock('~/components/page/waiting', () => ({
     GlidingNumber: ({ children }: { readonly children: string }) => children,
 }));
 vi.mock('~/features/measuring', () => ({ measureTypedWord: vi.fn() }));
-vi.mock('~/lib/use-back-closes', () => ({ useBackCloses: () => undefined }));
 
 function OpenFilters() {
     const { setFilterOpen } = useCatalogueWish();

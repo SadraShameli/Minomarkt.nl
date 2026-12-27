@@ -69,7 +69,7 @@ describe('ticking orders', () => {
                     1,
                 ),
             );
-        expect(text(1370)).toMatch(/nog te ontvangen €\s13,70/);
+        expect(text(1370)).toMatch(/nog te ontvangen €13,70/);
         expect(text(0)).not.toContain('nog te ontvangen');
     });
 
