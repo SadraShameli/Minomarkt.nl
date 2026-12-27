@@ -13,6 +13,7 @@ import type {
 import { AmountPart } from '@minomarkt/shared/values/order';
 import { useTranslation } from 'react-i18next';
 
+import { depositLabel } from '../components/orders/order-form/amounts.tsx';
 import { Fact, OrderSection } from '../components/orders/order-section.tsx';
 
 const HUNDREDTHS = 100;
@@ -179,7 +180,7 @@ function Totals({ amounts }: Pick<OrderForStaff, 'amounts'>) {
                 </Fact>
             ))}
             {depositCents > 0 && (
-                <Fact label={t('order.deposit')}>
+                <Fact label={t(depositLabel(amounts))}>
                     {amountText(depositCents)}
                 </Fact>
             )}

@@ -110,6 +110,17 @@ describe('the dishes of an order', () => {
         expect(order.amounts.total.netCents).toBe(1090);
     });
 
+    it('shows the deposit that is inside the price', () => {
+        const { amounts } = read({
+            money: { lines: [inventLine({ deposit_in_price_cents: 15 })] },
+        });
+        expect(amounts).toMatchObject({
+            depositCents: 30,
+            goodsCents: 1090,
+            total: { netCents: 1090 },
+        });
+    });
+
     it('adds up two rates and keeps the deposit with its dish', () => {
         const { amounts, lines } = read({
             money: {

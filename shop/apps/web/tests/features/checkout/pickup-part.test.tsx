@@ -65,7 +65,7 @@ describe('PickupPart', () => {
         show();
         expect(
             screen.getByRole<HTMLOptionElement>('option', {
-                name: '18:00 - 18:15 (vol)',
+                name: '18:00–18:15 (vol)',
             }).disabled,
         ).toBe(true);
         expect(screen.getByRole<HTMLSelectElement>('combobox').value).toBe(
@@ -88,7 +88,7 @@ describe('PickupPart', () => {
     it('names a time that is gone', () => {
         show(EXAMPLE_PICKUP, { day: TODAY, end: '18:15', start: '18:00' });
         expect(screen.getByRole('alert').textContent).toContain(
-            'Je afhaalmoment van 18:00 - 18:15 is niet meer beschikbaar.',
+            'Je afhaalmoment van 18:00–18:15 is niet meer beschikbaar.',
         );
         expect(screen.getByRole<HTMLSelectElement>('combobox').value).toBe('');
     });

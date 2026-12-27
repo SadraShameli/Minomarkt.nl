@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import {
     createStep,
     StepResponse,
@@ -246,7 +246,6 @@ async function saveHold(
     stored: StoredHold | undefined,
     target: ChoiceHold,
 ): Promise<void> {
-    const inventory = scope.resolve(Modules.INVENTORY);
     const isEmpty =
         target.held === 0 &&
         target.used === 0 &&
@@ -260,21 +259,28 @@ async function saveHold(
     await withAdjustedStock(
         scope,
         [{ ...target, pieces: returned }],
-        async () => {
+        async (inventory, context) => {
             if (stored !== undefined && isEmpty) {
-                await inventory.softDeleteReservationItems([stored.id]);
+                await inventory.softDeleteReservationItems(
+                    [stored.id],
+                    undefined,
+                    context,
+                );
             } else if (stored !== undefined) {
-                await inventory.updateReservationItems({
-                    ...content,
-                    id: stored.id,
-                });
+                await inventory.updateReservationItems(
+                    { ...content, id: stored.id },
+                    context,
+                );
             } else if (!isEmpty) {
-                await inventory.createReservationItems({
-                    ...content,
-                    external_id: target.externalId,
-                    inventory_item_id: target.itemId,
-                    location_id: target.locationId,
-                });
+                await inventory.createReservationItems(
+                    {
+                        ...content,
+                        external_id: target.externalId,
+                        inventory_item_id: target.itemId,
+                        location_id: target.locationId,
+                    },
+                    context,
+                );
             }
         },
     );

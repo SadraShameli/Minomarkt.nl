@@ -19,6 +19,11 @@ import {
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { BookingState, OrderState } from '@minomarkt/shared/values/order';
+import { ActorKind } from '@minomarkt/shared/values/people';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
 
 import { throwProblem } from '~/lib/problem';
 import { readLastChange, readRecord } from '~/modules/orders/history';
@@ -27,11 +32,16 @@ import type { OrdersService } from '~/modules/orders/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { PointsCause } from '~/modules/points/service';
+import { actorOf } from '~/modules/staff/access/log';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
+import { logAction, type LogActionInput } from '../access/log-action.ts';
 import { settleOrderPoints } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { closeAttempt } from '../payments/close-attempt.ts';
 import { readStateOfNow } from '../place/change-state.ts';
+import { readOrderMoney } from '../place/read-order-money.ts';
 import { freeChoiceStock } from '../stock/choice-stock.ts';
 import {
     cancelOpenFulfillment,
@@ -78,6 +88,41 @@ async function holdsPlace(
     return bookings.length > 0;
 }
 
+async function lineOfCancel(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<LogActionInput> {
+    const [request] = await scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .listOrderStateChanges(
+            { order_id: orderId, to_state: OrderState.CancelRequested },
+            { order: { changed_at: 'DESC' }, take: 1 },
+        );
+    if (!request) {
+        throw new Error(`Nobody asked to cancel order ${orderId}.`);
+    }
+    const [member] =
+        request.person === null
+            ? []
+            : await scope
+                  .resolve<StaffService>(STAFF_MODULE)
+                  .listStaffMembers({ id: request.person }, { take: 1 });
+    const { leftToRefundCents } = await readOrderMoney(scope, orderId);
+    return {
+        action: StaffAction.OrderCancel,
+        channel: request.channel,
+        details: {
+            cause: request.cause ?? undefined,
+            from: request.from_state ?? undefined,
+            refundCents: leftToRefundCents,
+        },
+        key: `cancel:${request.id}`,
+        person: member ? actorOf(member) : { kind: ActorKind.System },
+        result: ActionResult.Done,
+        subject: orderId,
+    };
+}
+
 const planFreeing = createStep(
     'plan-freeing',
     async ({ orderId }: { orderId: string }, { container }) => {
@@ -93,10 +138,11 @@ const planFreeing = createStep(
                 ),
             );
         }
-        const [hasChange, hasPlace, points, fulfillmentId] =
+        const [hasChange, hasPlace, line, points, fulfillmentId] =
             await Promise.all([
                 hasOpenChange(container, orderId),
                 holdsPlace(container, orderId),
+                lineOfCancel(container, orderId),
                 readOrderPoints(container, orderId, PointsCause.Cancelled),
                 findOpenFulfillment(container, orderId),
             ]);
@@ -104,6 +150,7 @@ const planFreeing = createStep(
             fulfillmentId,
             hasChange,
             hasPlace,
+            line,
             points,
         });
     },
@@ -140,6 +187,7 @@ export const freeCancelled = createWorkflow(
                     })),
                 });
             });
+            logAction(plan.line);
             cancelOpenFulfillment(input.orderId, plan.fulfillmentId);
         });
         return new WorkflowResponse(input.orderId);

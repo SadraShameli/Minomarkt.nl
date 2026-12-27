@@ -22,7 +22,7 @@ const BARE =
 
 const LOOKS: Readonly<Record<FieldLook, Look>> = {
     [FieldLook.Page]: {
-        clear: 'size-touch rounded-full bg-primary-800 text-white hover:bg-primary-900 desktop:size-14 desktop:[&_svg]:size-6.5 [&_svg]:size-5',
+        clear: "size-touch rounded-full bg-primary-800 text-white hover:bg-primary-900 desktop:size-14 [&_svg:not([class*='size-'])]:size-5 desktop:[&_svg:not([class*='size-'])]:size-6.5",
         icon: 'size-[calc(clamp(30px,3.4vw,50px)*var(--drawing-scale))] stroke-3',
         input: '@container min-h-14 gap-[11px] pb-[11px] text-inherit [--page-title-size:calc(min(10.26vw,clamp(40px,26.4px+3.17vw,72px))*var(--title-scale))] after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-pill after:bg-current desktop:min-h-22 desktop:gap-5 desktop:pb-5 desktop:after:h-1 low:[--page-title-size:min(clamp(40px,26.4px+3.17vw,72px),9svh)] [&_input]:h-[max(1.15*var(--page-title-size),44px)] [&_input]:text-[length:max(20px,min(var(--page-title-size),(100cqi-100px)/(0.56*max(1,var(--letters)))))] [&_input]:leading-[1.1] [&_input]:font-extrabold [&_input]:tracking-[-0.03em] desktop:[&_input]:text-[length:max(30px,min(var(--page-title-size),(100cqi-160px)/(0.56*max(1,var(--letters)))))]',
     },

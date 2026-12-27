@@ -62,6 +62,37 @@ Patterns taken from the owner's projects: asking Dokploy again but never startin
 - The restore test starts its scratch database with pgBackRest's `--archive-mode=off`, an option of its `restore` command that "disables archiving on the restored cluster" ([command reference](https://pgbackrest.org/command.html), read on 26 December 2026). Otherwise it would send its own changes into the live copies.
 - Redis is not copied. After its loss people sign in again and limits start at zero. Orders, messages and jobs stand in PostgreSQL, and the jobs `repair-orders` and `messages` go on from there.
 
+## Connections to PostgreSQL
+
+Medusa 2.25.5 has one pool per process, shared by all modules (`pg-connection-loader.js`). Of `databaseDriverOptions.pool` it passes on `min`, `max` and three times for opening and closing; not the time a question waits, which stays 60 seconds. Without `max` it is 10. Payload has its own pool. The numbers are in `apps/medusa/src/database-pool.ts` and `apps/web/src/database-pool.ts`; `tests/infra/postgres/connections.test.ts` compares the sum with `max_connections`.
+
+What is asked, measured on 27 December 2026 in a started shop with invented data:
+
+| Work | Questions | Wanted at once |
+| --- | --- | --- |
+| One order (`readOrder`) | 29 | 14 |
+| The board | 12 | 8 |
+| The menu | 33 | 11 |
+| 8 orders at once | 232 | 112, done in 0.12 seconds with 20 connections |
+| 50 people ordering | | 43 in use at the peak, 15 in 95% of the time |
+| All 29 jobs together | 42,347 | 55, all done with 20 connections |
+
+More is asked than there are connections, and that is fine: a question takes a few milliseconds and the rest waits in line. 25 people ordering took as long with 20 connections as with 45 (12.7 to 18.4 against 11.8 to 15.5 seconds, development mode on a busy computer), and 12 people were also served with 5, so nothing blocks itself. With 45 per server, 96 of the 100 connections were open.
+
+| At the busiest moment of a release | Connections |
+| --- | --- |
+| `medusa`, 20 for the old and 20 for the new copy ("start first") | 40 |
+| `worker` ("stop first", so one copy) | 10 |
+| `web`, Payload. Its second copy starts after the one of `medusa` is ready, and counts less | 10 |
+| One command, or the step that changes the tables | 20 |
+| Short ones: health and state of the programs 5, settings read at a start 3, the job `backup-check` 2, `backup.sh` and pgBackRest 2, the publishable key 1 | 13 |
+| **Together** | **93** |
+| Allowed: `max_connections` 100, less 3 that PostgreSQL keeps for its administrator | **97** |
+
+The restore test has a PostgreSQL of its own, and the changes that are sent to the second server need no connection. `max_connections` stays 100. Memory: 512 MB is shared, and `work_mem` is 8 MB for each sort. In part 13 of the final round the use of the container is looked at under load, within its limit of 2 GB.
+
+**Settings use the pool of Medusa.** They had a pool of their own: 2 connections, and an error after 5 seconds. When the server stood still for longer, as in development mode while it builds a page, that pool failed although PostgreSQL had nothing to do. The own pool is now only used before Medusa has started.
+
 ## Putting back
 
 The image starts through `start.sh`. When `RESTORE_ID` has a value that the disk has not seen, it puts the copy back first: the newest, or the moment in `RESTORE_TO`. Then it writes that id on the disk, so a restart never puts back twice. A disk that already holds data also needs `RESTORE_REPLACES_DATA=yes`; the old files are moved aside, not deleted.

@@ -3,13 +3,17 @@ import type { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 
 import type { PageLink } from '~/components/page/arrow-link';
-import { MovingRow } from '~/components/page/moving-row';
+import { MovingRow, type MovingRowProps } from '~/components/page/moving-row';
 import { cn } from '~/lib/utils';
 
 import { DishCard } from './dish-card';
 import { RowTitle } from './row-title';
 
-interface DishRowProps {
+interface DishRowProps
+    extends Pick<
+        MovingRowProps,
+        'linkClassName' | 'textClassName' | 'trackClassName'
+    > {
     readonly depositMode: DepositMode;
     readonly dishes: readonly DishCardShape[];
     readonly link?: PageLink;
@@ -33,9 +37,12 @@ export function DishRow({
     depositMode,
     dishes,
     link,
+    linkClassName,
     listName,
     text,
+    textClassName,
     title,
+    trackClassName,
 }: DishRowProps) {
     if (dishes.length === 0) {
         return null;
@@ -49,9 +56,11 @@ export function DishRow({
             heading={<RowTitle>{title}</RowTitle>}
             label={title}
             link={link}
+            linkClassName={linkClassName}
             names={NAMES}
             text={text}
-            trackClassName="desktop:gap-4"
+            textClassName={textClassName}
+            trackClassName={cn('desktop:gap-4', trackClassName)}
         >
             {dishes.map((dish) => (
                 <DishCard

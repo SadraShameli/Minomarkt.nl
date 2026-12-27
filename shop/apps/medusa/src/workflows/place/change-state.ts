@@ -36,9 +36,11 @@ export interface ChangeStateInput extends AskedChange {
     readonly cause: CancelCause | null;
     readonly reason: StateReason | null;
     readonly holdUntil: Date | Moment | null;
+    readonly note?: string;
 }
 
 interface ChangedState {
+    readonly noteId: string | null;
     readonly orderId: string;
     readonly from: OrderState | null;
     readonly to: OrderState;
@@ -81,9 +83,13 @@ function momentOf(moment: Date | Moment | null): Date | null {
 
 async function undoChange(
     scope: MedusaContainer,
-    { orderId, from, to, before }: ChangedState,
+    { orderId, from, to, before, noteId }: ChangedState,
 ): Promise<void> {
-    await scope.resolve<OrdersService>(ORDERS_MODULE).saveState(
+    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
+    if (noteId !== null) {
+        await orders.deleteOrderNotes(noteId);
+    }
+    await orders.saveState(
         {
             id: before.id,
             state: before.state,
@@ -137,20 +143,38 @@ export const changeState = createStep(
             input,
         );
         const at = new Date();
-        await orders.saveState(
+        const { actor } = input;
+        const text = input.note?.trim() ?? '';
+        const noteId = await orders.saveState(
             columnsAfterStep(record, to, at, momentOf(input.holdUntil)),
             {
                 order_id: orderId,
                 from_state: from,
                 to_state: to,
-                person: idOfActor(input.actor),
+                person: idOfActor(actor),
                 channel: input.channel,
                 changed_at: at,
                 cause: input.cause,
                 reason: input.reason,
             },
+            text === ''
+                ? null
+                : {
+                      order_id: orderId,
+                      text,
+                      person: idOfActor(actor),
+                      from_customer:
+                          actor.kind === ActorKind.Customer ||
+                          actor.kind === ActorKind.Guest,
+                  },
         );
-        const changed: ChangedState = { orderId, from, to, before: record };
+        const changed: ChangedState = {
+            orderId,
+            from,
+            to,
+            before: record,
+            noteId,
+        };
         return new StepResponse({ from, to }, changed);
     },
     async (changed, { container }) => {

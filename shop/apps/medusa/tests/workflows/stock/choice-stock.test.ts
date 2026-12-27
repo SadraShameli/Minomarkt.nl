@@ -188,6 +188,21 @@ describe('stock of choices', () => {
         expect(shop.reservations).toEqual([]);
     });
 
+    it('leaves the stock alone when its own row is not saved', async () => {
+        await hold(shop.scope).run({ input: HOLD });
+        await use(shop.scope).run({ input: ORDER_INPUT });
+        const before = numbers();
+        vi.spyOn(shop, 'softDeleteReservationItems').mockRejectedValueOnce(
+            new Error('stopped'),
+        );
+        await expect(
+            free(shop.scope).run({ input: ORDER_INPUT }),
+        ).rejects.toThrow('stopped');
+        expect(numbers()).toEqual(before);
+        await free(shop.scope).run({ input: ORDER_INPUT });
+        expect(numbers()).toEqual({ free: 10, stocked: 10 });
+    });
+
     it('is given back once per refund, at most what was used', async () => {
         await hold(shop.scope).run({ input: HOLD });
         await use(shop.scope).run({ input: ORDER_INPUT });

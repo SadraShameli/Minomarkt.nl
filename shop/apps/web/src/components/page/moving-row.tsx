@@ -100,8 +100,10 @@ export interface MovingRowProps {
     readonly heading: ReactNode;
     readonly label: string;
     readonly link?: PageLink;
+    readonly linkClassName?: string;
     readonly names: StepNames;
     readonly text?: string;
+    readonly textClassName?: string;
     readonly trackClassName?: string;
 }
 
@@ -114,8 +116,10 @@ export function MovingRow({
     heading,
     label,
     link,
+    linkClassName,
     names,
     text,
+    textClassName,
     trackClassName,
 }: MovingRowProps) {
     const [api, setApi] = useState<CarouselApi>();
@@ -131,7 +135,10 @@ export function MovingRow({
             </div>
             {text && (
                 <Enter
-                    className="mt-3 max-w-[34em] text-pretty desktop:mt-5 desktop:text-[20px]"
+                    className={cn(
+                        'mt-3 max-w-[34em] text-pretty desktop:mt-5 desktop:text-[20px]',
+                        textClassName,
+                    )}
                     effect={EntranceEffect.Rise}
                     render={<p />}
                 >
@@ -157,7 +164,10 @@ export function MovingRow({
                 ))}
             </CarouselContent>
             {link && (
-                <Enter className="mt-space-16" effect={EntranceEffect.Rise}>
+                <Enter
+                    className={cn('mt-space-16', linkClassName)}
+                    effect={EntranceEffect.Rise}
+                >
                     <ArrowLink link={link} />
                 </Enter>
             )}

@@ -16,10 +16,11 @@ import type { SettingRow } from '~/modules/system/settings/row';
 const MAIN_KEY = 'invented-settings-key-for-the-tests-only';
 const OTHER_KEY = 'another-invented-settings-key-for-the-tests';
 
-const { destroy, readRow, run, state } = vi.hoisted(() => ({
+const { destroy, readRow, run, shared, state } = vi.hoisted(() => ({
     destroy: vi.fn(async () => {}),
     readRow: vi.fn(),
     run: vi.fn(),
+    shared: { name: 'the pool of Medusa' },
     state: { isMedusaReady: true },
 }));
 
@@ -41,7 +42,10 @@ vi.mock('~/workflows/settings/report-unreadable-key', () => ({
 }));
 
 vi.mock('@medusajs/framework', () => ({
-    container: { hasRegistration: () => state.isMedusaReady },
+    container: {
+        hasRegistration: () => state.isMedusaReady,
+        resolve: () => shared,
+    },
 }));
 
 vi.mock('@medusajs/framework/logger', () => ({
@@ -111,6 +115,22 @@ describe('reading a group', () => {
         forgetSettings('points');
         await readSettings('points');
         expect(readRow).toHaveBeenCalledTimes(3);
+    });
+});
+
+describe('the connection', () => {
+    it('is the one of Medusa, so nobody waits for a small own pool', async () => {
+        await readSettings('welcome', { fresh: true });
+        expect(readRow).toHaveBeenCalledExactlyOnceWith(shared, 'welcome');
+    });
+
+    it('is an own one before Medusa has started', async () => {
+        state.isMedusaReady = false;
+        await readSettings('welcome', { fresh: true });
+        expect(readRow).toHaveBeenCalledExactlyOnceWith(
+            { destroy },
+            'welcome',
+        );
     });
 });
 

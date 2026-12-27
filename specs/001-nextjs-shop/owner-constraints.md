@@ -47,6 +47,11 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C39 | The go to build, given on 26 December 2026, with a yes to the four points that were asked with it: the VAT cents of example orders 84 and 85 and the rare carts in which the total differs by some cents; differences.md as written; the whole list of young or little used packages; Uptime Kuma on Node.js on the second server | Yes |
 | C40 | The code is set up like the owner's other projects (sadra.nl, shiftpilot, TradingBot): folders, tools and libraries. Something else only with a written reason, such as Medusa asking for it | Yes |
 | C41 | More agents than the 20 of C8 when it makes the building faster (26 December 2026). The lead uses as many as this computer and the open tasks can carry, about 30 | Yes |
+| C42 | Yes, once more and after the building (27 December 2026): a package with a percentage may come out 1 cent cheaper, and the split between VAT rates may differ a little with the same total | Yes |
+| C43 | The six menu designs are good on the screen (27 December 2026). On paper the owner still prints one of each before the switch | Yes |
+| C44 | No long paths such as `../../../../` in the code. Short names as `~/`, as in sadra.nl and shiftpilot, in every part (27 December 2026) | Yes |
+| C45 | No accounts at Bird (text messages) and Postcode.eu (27 December 2026). Both parts stay in the shop, switched off without a key, and nothing depends on them. This replaces the key of C35, and the text message of C18 until there is one | Yes |
+| C46 | The new shop runs on the owner's own Debian server (27 December 2026) | Yes |
 
 ## Independent reviews
 

@@ -58,6 +58,32 @@ export class PretendStock {
     reservations: Reservation[] = [];
     private readonly removed = new Map<string, Reservation>();
     private made = 0;
+    readonly MedusaContextIndex_ = {
+        adjustInventory: 3,
+        createReservationItems: 1,
+        deleteReservationItems: 1,
+        restoreReservationItems: 2,
+        softDeleteReservationItems: 2,
+        updateReservationItems: 1,
+    };
+    readonly baseRepository_ = {
+        transaction: async <Result>(
+            work: (transactionManager: object) => Promise<Result>,
+        ): Promise<Result> => {
+            const { reservations } = this;
+            const stocked = [...this.stocked];
+            try {
+                return await work({});
+            } catch (error) {
+                this.reservations = reservations;
+                this.stocked.clear();
+                for (const [itemId, pieces] of stocked) {
+                    this.stocked.set(itemId, pieces);
+                }
+                throw error;
+            }
+        },
+    };
 
     constructor() {
         this.scope.register({
@@ -172,7 +198,7 @@ export class PretendStock {
         for (const id of ids) {
             const row = this.removed.get(id);
             if (row !== undefined) {
-                this.reservations.push(row);
+                this.reservations = [...this.reservations, row];
                 this.removed.delete(id);
             }
         }
@@ -182,7 +208,11 @@ export class PretendStock {
         first: string | Adjustment[],
         _place?: string,
         adjustment = 0,
+        context?: { readonly transactionManager?: object },
     ) {
+        if (context?.transactionManager === undefined) {
+            throw new Error('The stock changes outside its transaction.');
+        }
         if (typeof first === 'string') {
             this.adjust(first, adjustment);
             return;
@@ -198,7 +228,7 @@ export class PretendStock {
             ...row,
             id: `resitem_${String(this.made).padStart(4, '0')}`,
         };
-        this.reservations.push(added);
+        this.reservations = [...this.reservations, added];
         return added;
     }
 
