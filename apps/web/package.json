@@ -8,12 +8,13 @@
     ],
     "description": "The site for customers, with Payload for its pages.",
     "scripts": {
-        "build": "bun --bun next build",
+        "build": "bun run next build",
         "content:photos": "bun --bun payload run --disable-transpile ./src/content/tools/command.ts photos",
         "content:upgrade": "bun --bun payload run --disable-transpile ./src/content/tools/command.ts upgrade",
-        "dev": "next dev",
-        "start": "bun --bun next start",
-        "typecheck": "bun --bun payload generate:types --disable-transpile && bun --bun next typegen && bun check --no-script --no-pretty"
+        "dev": "bun run next dev",
+        "next": "bunx --bun --no-install next",
+        "start": "bun run next start",
+        "typecheck": "bun --bun payload generate:types --disable-transpile && bun run next typegen && bun check --no-script --no-pretty"
     },
     "dependencies": {
         "@base-ui/react": "1.10.0",
