@@ -1,6 +1,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
 
 import { PartMessages } from '~/components/part-messages';
 import { LinkKind } from '~/content/fields/link';
@@ -24,6 +25,7 @@ import {
     StructuredData,
     websiteNode,
 } from '~/features/findability';
+import { BUILD_ONLY } from '~/lib/build-only';
 import { pathsOfItem } from '~/lib/page-paths';
 import { routes } from '~/lib/routes';
 import { readPreviewCode } from '~/server/preview';
@@ -38,6 +40,10 @@ async function readShownDish(
     const dish =
         menu.dishes.find((placed) => placed.address === address) ?? notFound();
     return { dish, menu };
+}
+
+export function generateStaticParams() {
+    return [{ dish: BUILD_ONLY }];
 }
 
 export async function generateMetadata({
@@ -60,6 +66,9 @@ export default async function ShownDishPage({
         await Promise.all([readShownDish(params), readPageFacts()]);
     const address = routes.dish(dish);
     const answer = await readDishReviews(dish.id);
+    if (isProblem(answer)) {
+        await connection();
+    }
     const reviews = isProblem(answer) ? [] : answer.reviews;
     const firstCategory = menu.categories.find(
         ({ id }) => id === dish.categoryIds[0],

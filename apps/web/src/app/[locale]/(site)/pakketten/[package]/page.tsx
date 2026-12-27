@@ -23,6 +23,7 @@ import {
     StructuredData,
     websiteNode,
 } from '~/features/findability';
+import { BUILD_ONLY } from '~/lib/build-only';
 import { pathsOfItem } from '~/lib/page-paths';
 import { routes } from '~/lib/routes';
 import { readPreviewCode } from '~/server/preview';
@@ -37,6 +38,10 @@ async function readShownPackage(
         menu.packages.find((placed) => placed.address === address) ??
         notFound();
     return { menu, offered };
+}
+
+export function generateStaticParams() {
+    return [{ package: BUILD_ONLY }];
 }
 
 export async function generateMetadata({

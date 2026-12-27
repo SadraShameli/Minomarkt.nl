@@ -195,6 +195,38 @@ describe('the two headers of the site itself', () => {
     );
 });
 
+describe('a page made for one visit', () => {
+    const BROWSER = 'Mozilla/5.0 (example)';
+
+    it.each([
+        ['/account/', true],
+        ['/en/account/', true],
+        ['/afrekenen/', true],
+        ['/menu/?kenmerk=pittig', true],
+        ['/gerecht/pizza/?gclid=a', true],
+        ['/admin', true],
+        ['/', false],
+        ['/menu/', false],
+        ['/gerecht/pizza/', false],
+        ['/api/requests/start', false],
+        ['/monitoring', false],
+    ])('is told to Next.js at %s: %s', async (path, isPerVisit) => {
+        const response = await ask(path, {
+            headers: { 'user-agent': BROWSER },
+        });
+        expect(passedOn(response, 'user-agent')).toBe(
+            isPerVisit ? `${BROWSER} MinoPerVisit` : BROWSER,
+        );
+    });
+
+    it('is loaded by the scripts of the site as before', async () => {
+        const response = await ask('/account/', {
+            headers: { 'sec-fetch-dest': 'empty', 'user-agent': BROWSER },
+        });
+        expect(passedOn(response, 'user-agent')).toBe(BROWSER);
+    });
+});
+
 describe('what the home address shows', () => {
     it('is the page of a link that stops messages', async () => {
         const response = await ask('/?mino_review_optout=1&key=a');

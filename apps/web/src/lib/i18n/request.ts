@@ -6,6 +6,9 @@ import {
 } from '@minomarkt/shared/values/locale';
 import { getRequestConfig } from 'next-intl/server';
 import { locale as localeInAddress } from 'next/root-params';
+import { connection } from 'next/server';
+
+import { BUILD_ONLY } from '~/lib/build-only';
 
 import { messagesIn } from './messages';
 import { requestLocale } from './request-locale';
@@ -14,7 +17,11 @@ const IN_ACTION_OR_HANDLER = /inside a (?:Route Handler|Server Action)/;
 
 async function presentLocale(): Promise<Locale> {
     try {
-        return localeOr(await localeInAddress(), DEFAULT_LOCALE);
+        const locale = await localeInAddress();
+        if (locale === BUILD_ONLY) {
+            await connection();
+        }
+        return localeOr(locale, DEFAULT_LOCALE);
     } catch (error) {
         if (
             error instanceof Error &&

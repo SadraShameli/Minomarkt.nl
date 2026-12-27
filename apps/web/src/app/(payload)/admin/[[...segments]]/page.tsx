@@ -1,5 +1,6 @@
 import { generatePageMetadata, RootPage } from '@payloadcms/next/views';
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 
 import config from '~/payload.config';
 
@@ -10,13 +11,18 @@ interface AdminPageProps {
     readonly searchParams: Promise<Record<string, string | string[]>>;
 }
 
-export function generateMetadata({
+export async function generateMetadata({
     params,
     searchParams,
 }: AdminPageProps): Promise<Metadata> {
+    await connection();
     return generatePageMetadata({ config, params, searchParams });
 }
 
-export default function AdminPage({ params, searchParams }: AdminPageProps) {
+export default async function AdminPage({
+    params,
+    searchParams,
+}: AdminPageProps) {
+    await connection();
     return RootPage({ config, importMap, params, searchParams });
 }

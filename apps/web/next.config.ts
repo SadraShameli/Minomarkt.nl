@@ -5,15 +5,18 @@ import { withPayload } from '@payloadcms/next/withPayload';
 import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { HTML_LIMITED_BOT_UA_RE } from 'next/dist/shared/lib/router/utils/html-bots.js';
 
 import { PHOTO_SETTINGS } from './src/content/utilities/photo-settings.ts';
+import { LONGEST_KEPT_MS } from './src/lib/longest-kept.ts';
+import { MADE_PER_VISIT } from './src/lib/made-per-visit.ts';
 
 const isAotBuild = process.env.SITE_AOT === '1';
 const isProduction = process.env.NODE_ENV === 'production';
 
 const RELOADING_HEADER = 'Critical-CH';
 const BYTES_PER_WORKER = 4 * 1024 ** 3;
-const BYTES_OF_KEPT_PAGES = 128 * 1024 ** 2;
+const BYTES_OF_KEPT_PAGES = 256 * 1024 ** 2;
 
 const withNextIntl = createNextIntlPlugin('./src/lib/i18n/request.ts');
 
@@ -24,6 +27,7 @@ const imageCache = fileURLToPath(
 );
 
 const config: NextConfig = {
+    cacheComponents: true,
     cacheHandler: isAotBuild ? imageCache : undefined,
     cacheMaxMemorySize: BYTES_OF_KEPT_PAGES,
     devIndicators: false,
@@ -41,6 +45,11 @@ const config: NextConfig = {
         turbopackPluginRuntimeStrategy: 'childProcesses',
         turbopackRustReactCompiler: true,
     },
+    expireTime: LONGEST_KEPT_MS / 1000,
+    htmlLimitedBots: new RegExp(
+        `${HTML_LIMITED_BOT_UA_RE.source}|${MADE_PER_VISIT}`,
+        'i',
+    ),
     images: { ...PHOTO_SETTINGS, customCacheHandler: isAotBuild },
     logging: isProduction ? undefined : { browserToTerminal: true },
     headers: () =>
@@ -67,6 +76,7 @@ const config: NextConfig = {
         ]),
     output: isAotBuild ? 'standalone' : undefined,
     outputFileTracingRoot: workspace,
+    partialPrefetching: true,
     poweredByHeader: false,
     reactCompiler: true,
     skipTrailingSlashRedirect: true,

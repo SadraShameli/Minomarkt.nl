@@ -1,5 +1,6 @@
 import { generatePageMetadata, NotFoundPage } from '@payloadcms/next/views';
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 
 import config from '~/payload.config';
 
@@ -10,16 +11,18 @@ interface AdminNotFoundProps {
     readonly searchParams: Promise<Record<string, string | string[]>>;
 }
 
-export function generateMetadata({
+export async function generateMetadata({
     params,
     searchParams,
 }: AdminNotFoundProps): Promise<Metadata> {
+    await connection();
     return generatePageMetadata({ config, params, searchParams });
 }
 
-export default function AdminNotFound({
+export default async function AdminNotFound({
     params,
     searchParams,
 }: AdminNotFoundProps) {
+    await connection();
     return NotFoundPage({ config, importMap, params, searchParams });
 }
