@@ -1,20 +1,7 @@
-import type { Block, CheckboxField } from 'payload';
+import type { Block } from 'payload';
 
 import { richText } from '~/content/fields/rich-text';
-
-function shows(
-    name: string,
-    label: string,
-    description: string,
-): CheckboxField {
-    return {
-        admin: { description },
-        defaultValue: true,
-        label,
-        name,
-        type: 'checkbox',
-    };
-}
+import { toggle } from '~/content/fields/toggle';
 
 export const googleMap: Block = {
     slug: 'google-map',
@@ -31,33 +18,43 @@ export const googleMap: Block = {
             label: 'Tekst',
             name: 'text',
         }),
-        shows(
-            'showContent',
-            'Titel en tekst tonen',
-            'Uit: de kop en de tekst blijven weg.',
-        ),
-        shows(
-            'showContact',
-            'Contactgegevens tonen',
-            'De lijst met adres, telefoon en e-mail. De gegevens zelf staan in het dashboard onder Instellingen.',
-        ),
-        shows(
-            'showHours',
-            'Openingstijden tonen',
-            'De tabel met tijden. De tijden zelf staan in het dashboard onder Instellingen.',
-        ),
-        shows('showMap', 'Kaart tonen', 'De kaart van Google.'),
-        shows('showAddress', 'Adres tonen', 'Het adres in de contactgegevens.'),
-        shows(
-            'showPhone',
-            'Telefoon tonen',
-            'Het telefoonnummer in de contactgegevens.',
-        ),
-        shows(
-            'showEmail',
-            'E-mail tonen',
-            'Het e-mailadres in de contactgegevens.',
-        ),
+        toggle({
+            description: 'Uit: de kop en de tekst blijven weg.',
+            label: 'Titel en tekst tonen',
+            name: 'showContent',
+        }),
+        toggle({
+            description:
+                'De lijst met adres, telefoon en e-mail. De gegevens zelf staan in het dashboard onder Instellingen.',
+            label: 'Contactgegevens tonen',
+            name: 'showContact',
+        }),
+        toggle({
+            description:
+                'De tabel met tijden. De tijden zelf staan in het dashboard onder Instellingen.',
+            label: 'Openingstijden tonen',
+            name: 'showHours',
+        }),
+        toggle({
+            description: 'De kaart van Google.',
+            label: 'Kaart tonen',
+            name: 'showMap',
+        }),
+        toggle({
+            description: 'Het adres in de contactgegevens.',
+            label: 'Adres tonen',
+            name: 'showAddress',
+        }),
+        toggle({
+            description: 'Het telefoonnummer in de contactgegevens.',
+            label: 'Telefoon tonen',
+            name: 'showPhone',
+        }),
+        toggle({
+            description: 'Het e-mailadres in de contactgegevens.',
+            label: 'E-mail tonen',
+            name: 'showEmail',
+        }),
     ],
     labels: { plural: 'Kaarten van Google', singular: 'Kaart van Google' },
 };

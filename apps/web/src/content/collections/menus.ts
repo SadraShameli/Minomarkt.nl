@@ -11,6 +11,7 @@ import { CONTENT_ACCESS } from '~/content/access/content';
 import { LinkKind, linkTarget, newTab } from '~/content/fields/link';
 import { oldRecord } from '~/content/fields/old-record';
 import { photo } from '~/content/fields/photo';
+import { toggle } from '~/content/fields/toggle';
 import { VERSIONS_WITH_DRAFTS } from '~/content/versions';
 
 export const MenuPlace = {
@@ -33,21 +34,6 @@ const inMainMenu: Condition = (data) => data.place === MenuPlace.Main;
 
 const goesToPageInMainMenu: Condition = (data, siblingData) =>
     data.place === MenuPlace.Main && siblingData.kind === LinkKind.Page;
-
-function switchField(
-    name: string,
-    label: string,
-    description: string,
-    condition: Condition,
-): Field {
-    return {
-        admin: { condition, description },
-        defaultValue: false,
-        label,
-        name,
-        type: 'checkbox',
-    };
-}
 
 function itemFields(): Field[] {
     return [
@@ -143,28 +129,34 @@ export const menus: CollectionConfig = {
                     name: 'overviewText',
                     type: 'text',
                 },
-                switchField(
-                    'showPackages',
-                    'Pakketten in submenu',
-                    'Toon alle gepubliceerde pakketten met hun foto in het submenu van dit item.',
-                    inMainMenu,
-                ),
-                switchField(
-                    'showMenuSections',
-                    'Menusecties in submenu',
-                    'Toon de secties van het menu op de gekoppelde pagina als snelkoppelingen in het submenu van dit item.',
-                    goesToPageInMainMenu,
-                ),
+                toggle({
+                    condition: inMainMenu,
+                    description:
+                        'Toon alle gepubliceerde pakketten met hun foto in het submenu van dit item.',
+                    label: 'Pakketten in submenu',
+                    name: 'showPackages',
+                    startsOn: false,
+                }),
+                toggle({
+                    condition: goesToPageInMainMenu,
+                    description:
+                        'Toon de secties van het menu op de gekoppelde pagina als snelkoppelingen in het submenu van dit item.',
+                    label: 'Menusecties in submenu',
+                    name: 'showMenuSections',
+                    startsOn: false,
+                }),
                 {
                     admin: { ...ITEM_ROW, condition: inMainMenu },
                     fields: [
                         ...itemFields(),
-                        switchField(
-                            'atBottom',
-                            'Link onderaan submenu',
-                            'Zet deze link als laatste in het submenu, na de pakketten en categorieën.',
-                            inMainMenu,
-                        ),
+                        toggle({
+                            condition: inMainMenu,
+                            description:
+                                'Zet deze link als laatste in het submenu, na de pakketten en categorieën.',
+                            label: 'Link onderaan submenu',
+                            name: 'atBottom',
+                            startsOn: false,
+                        }),
                     ],
                     label: 'Onderliggende items',
                     labels: ITEM_LABELS,
