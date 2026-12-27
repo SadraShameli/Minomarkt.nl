@@ -8,7 +8,7 @@ function withoutContent(thrown: unknown): unknown {
     }
     if (error instanceof GrammyError) {
         return new Error(
-            `Telegram refused ${error.method} (${error.error_code}: ${error.description})`,
+            `Telegram refused ${error.method} (${error.error_code})`,
         );
     }
     return error instanceof HttpError

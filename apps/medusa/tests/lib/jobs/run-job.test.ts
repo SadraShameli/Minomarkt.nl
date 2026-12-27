@@ -25,14 +25,14 @@ interface Wanted {
     started_at?: { $gt: Date };
 }
 
-const { alert, loadFolder, settings, withoutCaller } = vi.hoisted(() => ({
+const { alert, forNobody, loadFolder, settings } = vi.hoisted(() => ({
     alert: vi.fn<(options: { input: unknown }) => Promise<void>>(),
+    forNobody: vi.fn((work: () => unknown) => work()),
     loadFolder: vi.fn<() => Promise<unknown[]>>(),
     settings: { jobsStopped: false },
-    withoutCaller: vi.fn((work: () => unknown) => work()),
 }));
 
-vi.mock('@minomarkt/observability/caller', () => ({ withoutCaller }));
+vi.mock('@minomarkt/observability/caller', () => ({ forNobody }));
 vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/lib/load-folder', () => ({ loadFolder }));
 vi.mock('~/modules/system/settings/read', () => ({
@@ -284,7 +284,7 @@ describe('a job that takes longer than its interval', () => {
         await job(scope);
         nextMinute();
         await job.runByHand(scope);
-        expect(withoutCaller).toHaveBeenCalledTimes(2);
+        expect(forNobody).toHaveBeenCalledTimes(2);
     });
 });
 

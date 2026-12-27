@@ -46,7 +46,11 @@ function databaseOf({ scope }: StartedShop) {
 }
 
 function reporting(dsn: string): Settings {
-    return { BUN_OPTIONS: PRELOAD, SENTRY_DSN: dsn, SHOP_COMMIT: 'invented' };
+    return {
+        BUN_OPTIONS: PRELOAD,
+        SENTRY_DSN: dsn,
+        SENTRY_RELEASE: 'invented',
+    };
 }
 
 async function withoutTables(work: () => Promise<void>): Promise<void> {

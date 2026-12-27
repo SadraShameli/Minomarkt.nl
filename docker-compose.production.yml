@@ -118,7 +118,7 @@ services:
             target: web
         image: localhost/${APP_NAME}/web:current
         environment:
-            <<: [*app-environment, *report-environment, *answer-environment, *web-environment]
+            <<: [*app-environment, *answer-environment, *web-environment]
         tmpfs:
             - /tmp:size=64m
         volumes:

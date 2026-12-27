@@ -94,7 +94,7 @@ it('takes no words of an error for a place in the code', () => {
     const places = [...lines.join('').matchAll(/"stack":"(.*?)"/g)].map(
         ([, place]) => place,
     );
-    expect(places).toHaveLength(3);
+    expect(places).toHaveLength(2);
     for (const place of places) {
         expect(place).toContain('logger.test.ts');
         expect(place).not.toContain(NAME);

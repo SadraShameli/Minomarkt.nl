@@ -2,8 +2,6 @@ import { startServerReports } from '@minomarkt/observability/server-sentry';
 import { getCurrentScope } from '@sentry/nextjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { POST } from '~/app/monitoring/route';
-
 const OWN = 'https://invented@errors.example.test/1';
 const FORGED = '198.51.100.1';
 const VISITOR = '192.0.2.7';
@@ -13,8 +11,14 @@ const send =
         (address: string | URL, options?: RequestInit) => Promise<Response>
     >();
 
-function envelope(dsn: string, type = 'event', user = {}): string {
-    return [{ dsn }, { type }, { message: 'invented', user }]
+const readCustomerId = vi.hoisted(() => vi.fn<() => Promise<null | string>>());
+
+vi.mock('~/server/shop', () => ({ readCustomerId }));
+
+let POST: (request: Request) => Promise<Response>;
+
+function envelope(dsn: string, type = 'event', more = {}): string {
+    return [{ dsn }, { type }, { platform: 'javascript', ...more }]
         .map((line) => JSON.stringify(line))
         .join('\n');
 }
@@ -22,6 +26,7 @@ function envelope(dsn: string, type = 'event', user = {}): string {
 function report(
     body = envelope(OWN),
     bytes = new TextEncoder().encode(body).length,
+    address = VISITOR,
 ): Promise<Response> {
     return POST(
         new Request('https://shop.example.test/monitoring', {
@@ -33,7 +38,7 @@ function report(
                 origin: 'https://shop.example.test',
                 referer: 'https://shop.example.test/?q=secret',
                 'user-agent': 'Invented Browser',
-                'x-forwarded-for': `${FORGED}, ${VISITOR}`,
+                'x-forwarded-for': `${FORGED}, ${address}`,
             },
             method: 'POST',
         }),
@@ -49,9 +54,12 @@ async function passedOn(): Promise<{ headers: string; items: unknown[] }> {
     };
 }
 
-beforeEach(() => {
+beforeEach(async () => {
     vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', OWN);
     getCurrentScope().setClient(undefined);
+    readCustomerId.mockReset().mockResolvedValue(null);
+    vi.resetModules();
+    ({ POST } = await import('~/app/monitoring/route'));
     send.mockReset().mockImplementation(() =>
         Promise.resolve(
             new Response('{"id":"invented"}', {
@@ -87,29 +95,133 @@ describe('a report of a visitor', () => {
         );
     });
 
-    it('carries the address the proxy saw, not one the visitor names', async () => {
+    it.each([
+        ['who is signed in', () => Promise.resolve('cus_1'), { id: 'cus_1' }],
+        ['nobody without an account', () => Promise.resolve(null), {}],
+        [
+            'nobody when that is unknown',
+            () => Promise.reject(new Error('away')),
+            {},
+        ],
+    ])('names %s, whatever the browser says', async (_, known, person) => {
+        readCustomerId.mockImplementation(known);
         await report(
-            envelope(OWN, 'event', { id: 'mina', ip_address: FORGED }),
+            envelope(OWN, 'event', {
+                message: 'invented words',
+                user: { email: 'a@b.test', id: 'cus_2', ip_address: FORGED },
+            }),
         );
         const { headers, items } = await passedOn();
 
         expect(items[2]).toEqual({
-            message: 'invented',
-            user: { id: 'mina', ip_address: VISITOR },
+            contexts: {},
+            message: 'invented words',
+            platform: 'javascript',
+            user: { ...person, ip_address: VISITOR },
         });
         for (const secret of [FORGED, VISITOR, 'secret']) {
             expect(headers).not.toContain(secret);
         }
     });
 
-    it('stays as it is when it is not an error', async () => {
-        const times = envelope(OWN, 'span');
-        await report(times);
+    it('keeps times that are times, and names nobody in them', async () => {
+        await report(
+            envelope(OWN, 'span', {
+                items: [
+                    {
+                        attributes: {
+                            'browser.web_vital.lcp.value': { value: 12 },
+                            planted: { value: 'planted' },
+                        },
+                        name: '/bestelling/1042',
+                        span_id: 'a1',
+                    },
+                ],
+                version: 2,
+            }),
+        );
         const { items } = await passedOn();
 
-        expect(items).toEqual(
-            times.split('\n').map((line): unknown => JSON.parse(line)),
+        expect(readCustomerId).not.toHaveBeenCalled();
+        expect(items.slice(1)).toEqual([
+            {
+                content_type: 'application/vnd.sentry.items.span.v2+json',
+                item_count: 1,
+                type: 'span',
+            },
+            {
+                items: [
+                    {
+                        attributes: {
+                            'browser.web_vital.lcp.value': { value: 12 },
+                        },
+                        name: '/bestelling/*',
+                        span_id: 'a1',
+                    },
+                ],
+                platform: 'javascript',
+                version: 2,
+            },
+        ]);
+    });
+
+    it('lets a recording through as it is, and asks nobody about it', async () => {
+        const recording = envelope(OWN, 'replay_event', { urls: ['/menu/'] });
+
+        expect((await report(recording)).status).toBe(200);
+        expect((await passedOn()).items).toEqual(
+            recording.split('\n').map((line): unknown => JSON.parse(line)),
         );
+        expect(readCustomerId).not.toHaveBeenCalled();
+    });
+
+    it('passes nothing on that is no error, time or recording', async () => {
+        expect((await report(envelope(OWN, 'feedback'))).status).toBe(204);
+        expect(send).not.toHaveBeenCalled();
+    });
+});
+
+describe('many reports', () => {
+    const times = envelope(OWN, 'span', { items: [] });
+
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        startServerReports(OWN);
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('of one visitor stop for a minute, and never stop another', async () => {
+        for (let sent = 0; sent < 30; sent += 1) await report(times);
+        const refused = await report(times);
+        expect(refused.status).toBe(429);
+        expect(refused.headers.get('retry-after')).toBe('60');
+        expect((await report(times, undefined, '192.0.2.8')).status).toBe(200);
+
+        vi.advanceTimersByTime(60_000);
+        expect((await report(times)).status).toBe(200);
+        expect(send).toHaveBeenCalledTimes(32);
+    });
+
+    it('of all visitors together stop too', async () => {
+        for (let sent = 0; sent < 300; sent += 1) {
+            await report(times, undefined, `192.0.2.${sent}`);
+        }
+
+        expect((await report(times, undefined, 'late')).status).toBe(429);
+        expect(send).toHaveBeenCalledTimes(300);
+    });
+
+    it('of errors use up only a part of the month in a day', async () => {
+        for (let minute = 0; minute < 3; minute += 1) {
+            for (let sent = 0; sent < 25; sent += 1) await report();
+            vi.advanceTimersByTime(60_000);
+        }
+
+        expect(send).toHaveBeenCalledTimes(50);
+        expect((await report(times)).status).toBe(200);
     });
 });
 

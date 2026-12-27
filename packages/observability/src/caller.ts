@@ -1,4 +1,9 @@
-import { getIsolationScope, Scope, withIsolationScope } from '@sentry/core';
+import {
+    getIsolationScope,
+    Scope,
+    startNewTrace,
+    withIsolationScope,
+} from '@sentry/core';
 
 function isInRequest(): boolean {
     const { sdkProcessingMetadata } = getIsolationScope().getScopeData();
@@ -19,6 +24,6 @@ export function forgetHeaders(): void {
     }
 }
 
-export function withoutCaller<Result>(work: () => Result): Result {
-    return withIsolationScope(new Scope(), work);
+export function forNobody<Result>(work: () => Result): Result {
+    return withIsolationScope(new Scope(), () => startNewTrace(work));
 }

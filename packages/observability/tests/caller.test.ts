@@ -1,12 +1,18 @@
+import { LimitName } from '@minomarkt/shared/limits';
 import { init } from '@sentry/bun';
 import {
     getCurrentScope,
     getIsolationScope,
     withIsolationScope,
 } from '@sentry/core';
-import { afterAll, beforeAll, expect, it } from 'vitest';
+import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 
-import { forgetHeaders, nameCaller, withoutCaller } from '../src/caller.ts';
+import { forgetHeaders, forNobody, nameCaller } from '../src/caller.ts';
+import { LimitCounters } from '../src/limit-counters.ts';
+
+const { connectRedis } = vi.hoisted(() => ({ connectRedis: vi.fn() }));
+
+vi.mock('../src/redis.ts', () => ({ connectRedis }));
 
 beforeAll(() => {
     init({
@@ -61,8 +67,12 @@ it('forgets the headers of who is not the site, and nothing else', () => {
 it('leaves who asked behind for work that goes on by itself', async () => {
     await inRequest(async () => {
         nameCaller('cus_1');
-        await withoutCaller(async () => {
+        const { traceId } = getCurrentScope().getPropagationContext();
+        await forNobody(async () => {
             await Promise.resolve();
+            expect(getCurrentScope().getPropagationContext().traceId).not.toBe(
+                traceId,
+            );
             expect(known().user).not.toHaveProperty('id', 'cus_1');
             expect(known().sdkProcessingMetadata).not.toHaveProperty(
                 'normalizedRequest',
@@ -70,4 +80,23 @@ it('leaves who asked behind for work that goes on by itself', async () => {
         });
         expect(known().user).toEqual({ id: 'cus_1' });
     });
+});
+
+it('opens the connection that all counters share for nobody', async () => {
+    const people: unknown[] = [];
+    connectRedis.mockImplementation(async () => {
+        people.push(known().user);
+        return { isReady: true };
+    });
+    const counters = new LimitCounters(() => ({
+        address: 'redis://example.test:6379',
+        prefix: 'limit',
+    }));
+    await inRequest(async () => {
+        nameCaller('cus_1');
+        await counters.counterOf(LimitName.PagePassword);
+        await counters.counterOf(LimitName.PagePassword);
+        expect(known().user).toEqual({ id: 'cus_1' });
+    });
+    expect(people).toEqual([{}]);
 });

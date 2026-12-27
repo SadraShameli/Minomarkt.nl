@@ -1,6 +1,6 @@
 import { readMode } from '@minomarkt/shared/mode';
 
-import { readCommit } from '~/environment';
+import { readRelease } from '~/environment';
 import { withRedis } from '~/lib/redis';
 
 export const WORKER_STATE = 'state:worker';
@@ -14,7 +14,7 @@ export const config = {
 
 export default async function writeWorkerState(): Promise<void> {
     const state = JSON.stringify({
-        commit: readCommit(),
+        commit: readRelease(),
         mode: readMode(),
     });
     await withRedis((redis) =>

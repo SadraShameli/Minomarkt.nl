@@ -13,7 +13,7 @@ const OUTSIDE = 'https://invented@errors.example.test/1';
 
 beforeEach(() => {
     vi.stubEnv('SENTRY_DSN', OUTSIDE);
-    vi.stubEnv('SHOP_COMMIT', '20270109-0123abc');
+    vi.stubEnv('SENTRY_RELEASE', '20270109-0123abc');
     vi.stubEnv('SHOP_MODE', 'live');
     getCurrentScope().setClient(undefined);
 });

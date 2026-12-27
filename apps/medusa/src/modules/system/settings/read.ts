@@ -1,5 +1,6 @@
 import { container } from '@medusajs/framework';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { forNobody } from '@minomarkt/observability/caller';
 import type { SettingKey, Settings } from '@minomarkt/shared/settings/groups';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
@@ -47,7 +48,7 @@ function readTogether(group: SettingGroup): Promise<SettingRow | null> {
     if (known !== undefined) {
         return known;
     }
-    const reading = readNow(group).finally(() => {
+    const reading = forNobody(() => readNow(group)).finally(() => {
         if (running.get(group) === reading) {
             running.delete(group);
         }

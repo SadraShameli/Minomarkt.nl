@@ -8,10 +8,7 @@ import createNextIntlPlugin from 'next-intl/plugin';
 
 import { PHOTO_SETTINGS } from './src/content/utilities/photo-settings.ts';
 
-const {
-    NEXT_DEPLOYMENT_ID: version,
-    NEXT_PUBLIC_SENTRY_DSN: reportsTo = '',
-} = process.env;
+const { NEXT_PUBLIC_SENTRY_DSN: reportsTo = '' } = process.env;
 
 const isAotBuild = process.env.SITE_AOT === '1';
 const isProduction = process.env.NODE_ENV === 'production';
@@ -109,11 +106,7 @@ export default reportsTo === ''
     ? siteConfig
     : withSentryConfig(siteConfig, {
           buildTimeInstrumentation: false,
-          release: {
-              ...(version && { name: version }),
-              inject: false,
-              setCommits: false,
-          },
+          release: { inject: false, setCommits: false },
           sourcemaps: { delete: true },
           telemetry: false,
       });

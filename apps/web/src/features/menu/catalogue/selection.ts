@@ -336,7 +336,7 @@ export function inCategories(
 
 function pathOf(address: string): string {
     const { pathname } = new URL(address, ANY_SITE);
-    return decodeURIComponent(pathname).replaceAll(/^\/+|\/+$/g, '');
+    return decodeURIComponent(pathname).replaceAll(/^\/+|(?<!\/)\/+$/g, '');
 }
 
 export function rightAddress(

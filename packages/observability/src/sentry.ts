@@ -7,18 +7,17 @@ import { reportOptions } from './scrub.ts';
 const VISITOR_HEADER = 'x-visitor-ip';
 
 export function startReports(program: string): void {
-    const { SENTRY_DSN: dsn, SHOP_COMMIT: release } = process.env;
+    const { SENTRY_DSN: dsn } = process.env;
     if (!dsn || !mayLeave(OutsideService.ErrorReports, dsn)) {
         return;
     }
-    init({
-        ...reportOptions({
+    init(
+        reportOptions({
             ...CHOICES,
             addressHeader: VISITOR_HEADER,
             dsn,
             integrations: [httpIntegration({ sessions: false })],
             program,
         }),
-        release,
-    });
+    );
 }

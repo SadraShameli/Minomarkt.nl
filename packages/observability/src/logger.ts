@@ -2,11 +2,10 @@ import { captureException } from '@sentry/core';
 import pino from 'pino';
 
 import { tellOnce } from './repeats.ts';
-import { cleanLogLine, cleanText } from './scrub.ts';
+import { cleanLogLine, cleanText, placesOf } from './scrub.ts';
 
 const DEEPEST_CAUSE = 4;
 const MARK = /^[\w:]{2,40}$/;
-const FRAME = /^at\s.+(?::\d+:\d+|\bnative|<anonymous>)\)?$/;
 
 const HIDDEN_FIELDS = [
     'address',
@@ -60,23 +59,9 @@ function codeOf(error: Error): string | undefined {
     return MARK.test(code) ? code : undefined;
 }
 
-function linesOf(text: string): string[] {
-    return text.split('\n').map((line) => line.trim());
-}
-
-function wordsIn(error: unknown, depth = 0): string[] {
-    return error instanceof Error && depth <= DEEPEST_CAUSE
-        ? [...linesOf(error.message), ...wordsIn(error.cause, depth + 1)]
-        : [];
-}
-
-function placesOf(error: Error): string {
-    const words = new Set(wordsIn(error));
-    return cleanLogLine(
-        linesOf(error.stack ?? '')
-            .filter((line) => FRAME.test(line) && !words.has(line))
-            .join('\n'),
-    );
+function stackOf(error: Error): string {
+    const places = placesOf(error).map((line) => line.trim());
+    return cleanLogLine(places.join('\n'));
 }
 
 function describe(error: unknown, depth = 0): DescribedError {
@@ -88,7 +73,7 @@ function describe(error: unknown, depth = 0): DescribedError {
         cause: hasCause ? describe(error.cause, depth + 1) : undefined,
         code: codeOf(error),
         message: messageOf(error),
-        stack: placesOf(error),
+        ...(depth === 0 && { stack: stackOf(error) }),
         type: cleanText(error.name),
     };
 }

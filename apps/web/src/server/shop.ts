@@ -127,6 +127,7 @@ import { readVisitorAddress } from './visitor-address';
 const LONGEST_WAIT_MS = 10_000;
 const LONGEST_WAIT_FOR_ORDER_MS = 45_000;
 const LONGEST_WAIT_FOR_STAFF_MS = 3000;
+const LONGEST_WAIT_FOR_REPORT_MS = 2000;
 const RENEWED_AFTER_SECONDS = 60;
 const MOST_REPORTED_ISSUES = 5;
 
@@ -904,6 +905,19 @@ export async function readCustomer(): ShopAnswer<CustomerAnswer> {
         await nameCustomer(own.customer.id);
     }
     return own;
+}
+
+export async function readCustomerId(): Promise<Id | null> {
+    const token = await readSession();
+    if (token === null) {
+        return null;
+    }
+    const own = await askMedusa(
+        { address: CUSTOMER, waitMs: LONGEST_WAIT_FOR_REPORT_MS },
+        { headers: { authorization: `Bearer ${token}` } },
+        readAs(CustomerAnswer),
+    );
+    return isProblem(own) ? null : own.customer.id;
 }
 
 export function readAddresses() {

@@ -106,7 +106,7 @@ export function ScreenView({ page, searchParams }: ViewProps) {
         SCREEN_BLOCKS.includes(blockType),
     );
     if (block === undefined) {
-        throw new Error(`The page ${page.address} has no screen block.`);
+        throw new Error(`The page ${page.id} has no screen block.`);
     }
 
     return (

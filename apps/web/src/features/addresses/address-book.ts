@@ -1,3 +1,4 @@
+import { forNobody } from '@minomarkt/observability/caller';
 import { captureError } from '@minomarkt/observability/logger';
 import { Locale } from '@minomarkt/shared/values/locale';
 import * as z from 'zod';
@@ -73,7 +74,7 @@ export function keepAddressBook(
     function askAfter(waitMs: number): Promise<void> {
         if (answering === null && Date.now() - askedAt >= waitMs) {
             askedAt = Date.now();
-            answering = take().finally(() => {
+            answering = forNobody(take).finally(() => {
                 answering = null;
             });
         }

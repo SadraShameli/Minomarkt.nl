@@ -156,7 +156,7 @@ export function buildProduct({
     siteAddress,
 }: ProductSource): GoogleProduct {
     if (dish.priceCents === null) {
-        throw new Error(`${dish.name} has no price for Google`);
+        throw new Error(`Dish ${dish.id} has no price for Google`);
     }
     const onSite = (address: string): string =>
         new URL(address, siteAddress).href;

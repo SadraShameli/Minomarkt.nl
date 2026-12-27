@@ -18,7 +18,6 @@ export const environment = createEnv({
         MEDIA_FOLDER: z.string().startsWith('/'),
         REDIS_URL: z.url({ protocol: /^rediss?$/ }),
         RENDER_URL: webAddress,
-        SHOP_COMMIT: z.string().optional(),
         SHOP_MODE: z.enum(ShopMode).optional(),
         SITE_ADDRESS: webAddress,
         SITE_KEY: z.string().min(32),
