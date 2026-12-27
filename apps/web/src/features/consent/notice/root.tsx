@@ -3,7 +3,7 @@
 import { MeasuringChoice } from '@minomarkt/shared/values/people';
 import { AnimatePresence } from 'motion/react';
 import { useTranslations } from 'next-intl';
-import { lazy, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { PlaceBoundary } from '~/components/frame/place-boundary';
 import { showMissingPart } from '~/components/messages';
@@ -23,21 +23,17 @@ import {
     TagManager,
 } from '~/features/measuring';
 import { usePathname } from '~/lib/i18n/navigation';
+import { onDemand, useLatePart } from '~/lib/on-demand';
 import { useInBrowser } from '~/lib/use-in-browser';
 
 import { CONSENT_OPENER_MARK } from './texts';
 
-const ConsentNotice = lazy(async () => {
-    try {
-        const [{ ConsentNotice: Notice }] = await Promise.all([
-            import('./cards'),
-            prepareChoice(),
-        ]);
-        return { default: Notice };
-    } catch (error) {
-        showMissingPart();
-        throw error;
-    }
+const notice = onDemand(async () => {
+    const [{ ConsentNotice }] = await Promise.all([
+        import('./cards'),
+        prepareChoice(),
+    ]);
+    return ConsentNotice;
 });
 
 const FIRST_LINK = 'header a[href]';
@@ -85,6 +81,7 @@ export function ConsentRoot({
     const path = usePathname();
     const choice = choiceOf(useConsent());
     const isInBrowser = useInBrowser();
+    const [hasFailed, setHasFailed] = useState(false);
     const [isAnswered, setIsAnswered] = useState(false);
     const [openedWith, setOpenedWith] = useState<Choice | null>(null);
     const [status, setStatus] = useState('');
@@ -93,6 +90,11 @@ export function ConsentRoot({
 
     const isManaged = openedWith !== null && isSameChoice(openedWith, choice);
     const isAsking = choice === null && !isAnswered;
+    const isShown = isInBrowser && (isManaged || isAsking);
+    const ConsentNotice = useLatePart(notice, isShown && !hasFailed, () => {
+        setHasFailed(true);
+        showMissingPart();
+    });
 
     const open = useEffectEvent((event: MouseEvent): void => {
         const pressed =
@@ -105,6 +107,7 @@ export function ConsentRoot({
         event.preventDefault();
         opener.current = pressed;
         setStatus('');
+        setHasFailed(false);
         setIsAnswered(false);
         setOpenedWith(choice);
     });
@@ -168,7 +171,7 @@ export function ConsentRoot({
                 {status}
             </p>
             <AnimatePresence onExitComplete={giveFocusBack}>
-                {isInBrowser && (isManaged || isAsking) && (
+                {isShown && ConsentNotice && (
                     <PlaceBoundary key="notice">
                         <ConsentNotice
                             isCookieDrawn={
