@@ -2,6 +2,7 @@ import 'server-only';
 
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { cleanName } from '~/content/fields/address';
@@ -52,6 +53,7 @@ function toLoaded(
     { design, id, name, settings }: MenuDesignView,
     address: string,
     known: KnownItems,
+    locale: Locale,
 ): LoadedDesign {
     return {
         address,
@@ -62,6 +64,7 @@ function toLoaded(
             DESIGN_SETTINGS[design],
             settings,
             known,
+            locale,
         ),
     };
 }
@@ -91,7 +94,7 @@ export async function loadDesigns(): Promise<LoadedDesigns | Refusal> {
     const addresses = designAddresses(views.map(({ name }) => name));
     return {
         designs: views.map((view, index) =>
-            toLoaded(view, addresses[index] ?? view.id, known),
+            toLoaded(view, addresses[index] ?? view.id, known, locale),
         ),
         menu: data,
     };

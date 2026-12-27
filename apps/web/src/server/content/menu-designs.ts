@@ -9,7 +9,14 @@ import { designs } from '~/content/lists/designs';
 import { DesignKey } from '~/features/menu-designs/designs/design';
 import { type ContentValues, viewOf } from '~/server/content-view';
 
-import { BY_HAND, fieldsOfBlock, Key, PUBLISHED, readRows } from './read';
+import {
+    BY_HAND,
+    fieldsOfBlock,
+    findAll,
+    Key,
+    PUBLISHED,
+    readKept,
+} from './read';
 
 const DesignRow = z.looseObject({
     design: z.enum(DesignKey),
@@ -25,14 +32,18 @@ export interface MenuDesignView {
 }
 
 export const readMenuDesigns = cache(async (): Promise<MenuDesignView[]> => {
-    const rows = await readRows(
-        {
-            collection: 'menu-designs',
-            sort: BY_HAND,
-            where: { and: [PUBLISHED, { on: { equals: true } }] },
-        },
-        DesignRow,
+    const kept = await readKept('menu designs', [], (payload, { locale }) =>
+        findAll(
+            payload,
+            { fallbackLocale: false, locale },
+            {
+                collection: 'menu-designs',
+                sort: BY_HAND,
+                where: { and: [PUBLISHED, { on: { equals: true } }] },
+            },
+        ),
     );
+    const rows = z.array(DesignRow).parse(kept);
     return Promise.all(
         rows.map(async ({ design, id, name, ...settings }) => {
             const fields =

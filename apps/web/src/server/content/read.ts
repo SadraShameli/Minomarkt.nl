@@ -59,7 +59,7 @@ interface ListQuestion {
 }
 
 export interface WordsIn {
-    readonly fallbackLocale: Locale;
+    readonly fallbackLocale: Locale | false;
     readonly locale: Locale;
 }
 

@@ -737,6 +737,12 @@ describe('the other doors', () => {
                 settings: { classic_title: 'Menu' },
             },
         ]);
+        expect(find).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                collection: 'menu-designs',
+                fallbackLocale: false,
+            }),
+        );
     });
 
     it('give the topics with their own search texts', async () => {

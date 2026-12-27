@@ -39,6 +39,14 @@ describe('the settings of Next.js', () => {
         expect(whole.productionBrowserSourceMaps).toBeUndefined();
     });
 
+    it('show a menu design in Dutch without a language in its address', async () => {
+        const whole = await loadConfig();
+        expect(await whole.rewrites?.()).toContainEqual({
+            destination: '/menu-scherm/nl/:design',
+            source: '/menu-scherm/:design',
+        });
+    });
+
     it('keep the folder of the workspace', async () => {
         const whole = await loadConfig();
         expect(whole.turbopack?.root).toBe(whole.outputFileTracingRoot);

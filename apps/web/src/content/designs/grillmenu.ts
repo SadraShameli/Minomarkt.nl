@@ -9,12 +9,12 @@ import {
 export const grillmenuSettings = {
     grillmenu_front_eyebrow: text(
         'Voorkant · Bovenregel',
-        'Menukaart · Afhalen en bezorgen',
+        ({ menuCard }) => menuCard,
     ),
     grillmenu_front_title: text('Voorkant · Titel (leeg = categorienamen)'),
     grillmenu_front_intro: text(
         'Voorkant · Intro',
-        'Elke dag vers bereid met 100% halal vlees en kip.',
+        ({ preparedDailyIntro }) => preparedDailyIntro,
     ),
     grillmenu_front_categories: categories(
         'Voorkant · Categorieën (eerste in donker kader)',
@@ -34,7 +34,7 @@ export const grillmenuSettings = {
     grillmenu_back_photo: products('Achterkant · Uitgelichte foto (product)'),
     grillmenu_tagline: text(
         'Achterkant · Slotregel',
-        '100% halal vlees · dagelijks vers bereid',
+        ({ halalMeatDaily }) => halalMeatDaily,
     ),
 } as const;
 
