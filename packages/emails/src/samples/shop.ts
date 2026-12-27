@@ -286,6 +286,12 @@ export const alertSamples: AlertSamples = {
             name: 'Sem Voorbeeld',
         }),
     ],
+    [AlertKind.StaffEmailChanged]: usual({
+        name: 'Sem Voorbeeld',
+        newEmail: 'nieuw@example.test',
+        oldEmail: 'sem@example.test',
+        staffId: 'staff_voorbeeld',
+    }),
     [AlertKind.EmailByHand]: usual({
         ...customer,
         oldEmail: 'oud@example.test',

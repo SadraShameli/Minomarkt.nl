@@ -83,16 +83,6 @@ export const medusaAuth: PartRules = {
             role: Access.StaffSignIn,
         },
         {
-            address: '/auth/verification/request',
-            method: Method.Post,
-            role: Access.StaffSignIn,
-        },
-        {
-            address: '/auth/verification/confirm',
-            method: Method.Post,
-            role: Access.StaffSignIn,
-        },
-        {
             address: '/health',
             method: Method.Get,
             role: Access.Open,

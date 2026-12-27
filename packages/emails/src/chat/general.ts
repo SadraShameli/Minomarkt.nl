@@ -133,6 +133,17 @@ export const generalAlerts: readonly ChatMessage[] = [
                     : 'Wachtwoord van een medewerker gewijzigd',
         }),
     }),
+    defineAlert(AlertKind.StaffEmailChanged, {
+        label: 'Inlogadres van een medewerker gewijzigd',
+        tell: () => ({
+            links: [toPage(DashboardPage.Staff)],
+            paragraphs: [
+                'Een medewerker logt vanaf nu in met een ander e-mailadres.',
+                'Klopt dit niet? Zet deze medewerker dan uit in het dashboard.',
+            ],
+            title: 'Inlogadres van een medewerker gewijzigd',
+        }),
+    }),
     defineAlert(AlertKind.PrivacyRequest, {
         label: 'Gegevensverzoek bevestigd',
         tell: ({ confirmedAt, request }) => ({

@@ -182,6 +182,12 @@ export const ALERT_VALUES = {
         email: Email,
         changedAt: Moment,
     }),
+    [AlertKind.StaffEmailChanged]: z.object({
+        staffId: Id,
+        name: z.string(),
+        oldEmail: Email,
+        newEmail: Email,
+    }),
     [AlertKind.EmailByHand]: z.object({
         ...aboutCustomer,
         oldEmail: Email,
@@ -322,6 +328,7 @@ export const ALERT_MAILS = {
     [AlertKind.ReviewNew]: MessageKind.ShopReviewNew,
     [AlertKind.AccountNew]: MessageKind.ShopAccountNew,
     [AlertKind.PasswordChanged]: MessageKind.ShopPasswordChanged,
+    [AlertKind.StaffEmailChanged]: MessageKind.ShopStaffEmailChanged,
     [AlertKind.EmailByHand]: MessageKind.ShopEmailByHand,
     [AlertKind.PrivacyRequest]: MessageKind.ShopPrivacyRequest,
     [AlertKind.Withdrawal]: MessageKind.ShopWithdrawal,
