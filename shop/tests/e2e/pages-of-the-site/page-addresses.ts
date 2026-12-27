@@ -9,7 +9,7 @@ interface ShownPage {
     readonly name: string;
 }
 
-const SCREENS_OF_A_VISITOR: readonly string[] = new Set([
+const SCREENS_OF_A_VISITOR: ReadonlySet<string> = new Set([
     '/account/',
     '/afrekenen/',
     '/cart/',

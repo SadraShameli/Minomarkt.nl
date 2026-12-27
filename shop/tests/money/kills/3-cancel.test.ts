@@ -31,7 +31,7 @@ import {
 
 const REASON = 'Klant is ziek';
 
-const REQUESTED: readonly OrderState[] = new Set([
+const REQUESTED: ReadonlySet<OrderState> = new Set([
     OrderState.CancelRequested,
     OrderState.Cancelled,
 ]);
