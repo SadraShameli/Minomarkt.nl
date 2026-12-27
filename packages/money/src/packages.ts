@@ -88,7 +88,7 @@ export function basicPricesInCopy(
         needed.set(line.dishId, stillNeeded - counted);
         return counted * line.dishCents;
     });
-    const isComplete = [...needed.values()].every((pieces) => pieces === 0);
+    const isComplete = needed.values().every((pieces) => pieces === 0);
     return isComplete ? prices : null;
 }
 
@@ -153,10 +153,11 @@ export function divideSaving(
             isInCopy[index] === inCopy ? left - at(taken, index) : 0,
         );
         const moved = Math.min(savingCents - sum(taken), sum(room));
-        if (moved > 0) {
-            const more = divideAmount(moved, room);
-            taken = taken.map((cents, index) => cents + at(more, index));
+        if (moved <= 0) {
+            continue;
         }
+        const more = divideAmount(moved, room);
+        taken = taken.map((cents, index) => cents + at(more, index));
     }
     return { planned, taken };
 }
@@ -166,9 +167,9 @@ function perRate(
     vatRates: readonly number[],
 ): Map<number, number> {
     const result = new Map<number, number>();
-    vatRates.forEach((vatRate, index) => {
+    for (const [index, vatRate] of vatRates.entries()) {
         result.set(vatRate, (result.get(vatRate) ?? 0) + at(cents, index));
-    });
+    }
     return result;
 }
 
