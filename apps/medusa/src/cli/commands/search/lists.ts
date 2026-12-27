@@ -1,8 +1,8 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 
+import algolia, { CHANGED_DOCUMENTS } from '~/integrations/algolia';
 import { sendOutsideCopy, SendResult } from '~/lib/outside-copy';
-import algolia, { CHANGED_DOCUMENTS } from '~/outside-copies/algolia';
 import { fillList, SearchList } from '~/workflows/search/fill-list';
 
 export const LIST_NAMES = {

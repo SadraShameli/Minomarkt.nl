@@ -36,14 +36,14 @@ export const command = defineCommand({
             input: RestoreInput,
             preview: async (_scope, { restored }) =>
                 ui.lines([
-                    `Redis zou leeg worden, ${NUMBERS_SKIPPED} nummers van bestellingen, bonnen en facturen worden overgeslagen, de betalingen sinds ${restored} worden bij Mollie nagekeken en de programma's starten opnieuw.`,
+                    `Redis zou leeg worden, ${NUMBERS_SKIPPED} nummers van bestellingen, bonnen en facturen worden overgeslagen, de betalingen sinds ${restored} worden bij Mollie nagekeken en de taken gaan weer aan.`,
                 ]),
             run: async (scope, { restored }) => {
                 const { result: missing } = await afterRestore(scope).run({
                     input: { restoredAt: restored },
                 });
                 ui.lines([
-                    `Redis is leeg, ${NUMBERS_SKIPPED} nummers van bestellingen, bonnen en facturen zijn overgeslagen, de bekende betalingen zijn geboekt, de taken staan aan en de programma's starten opnieuw.`,
+                    `Redis is leeg, ${NUMBERS_SKIPPED} nummers van bestellingen, bonnen en facturen zijn overgeslagen, de bekende betalingen zijn geboekt en de taken staan aan. Druk nu in Dokploy op Deploy.`,
                 ]);
                 if (missing.length === 0) {
                     ui.lines([

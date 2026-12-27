@@ -1,4 +1,4 @@
-import { newsletterTemplate } from '@minomarkt/emails/messages/customers/newsletter-template';
+import { newsletterTemplate } from '@minomarkt/emails/messages/newsletter';
 import { defineCommand } from 'citty';
 
 import { ui } from '~/cli/ui';

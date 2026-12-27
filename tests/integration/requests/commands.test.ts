@@ -102,9 +102,7 @@ describe('requests', () => {
     it.each([[['recent']], [['show', '--id', 'formreq_new']]])(
         '%j refuses without --person',
         async (words) => {
-            await expect(run('requests', ...words)).rejects.toThrow(
-                '--person',
-            );
+            await expect(run('requests', ...words)).rejects.toThrow('--person');
         },
     );
 

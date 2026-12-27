@@ -1,5 +1,6 @@
 import { type MailMessage, MESSAGES, type SmsMessage } from '@minomarkt/emails';
-import { type Sample, samples } from '@minomarkt/emails/samples/index';
+import { samples } from '@minomarkt/emails/samples/index';
+import type { Sample } from '@minomarkt/emails/samples/sample';
 
 export interface Listed<Message> {
     readonly message: Message;

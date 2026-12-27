@@ -2,13 +2,6 @@ import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
-import {
-    LEFT_OUT,
-    PRETEND_CODE,
-    PRETEND_MENU,
-    PRETEND_PRODUCTS,
-    PRETEND_REFUSALS,
-} from '@minomarkt/tests/fakes/outside/google-names';
 import type { GooglePermission } from '@minomarkt/shared/settings/google';
 import type { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
@@ -16,6 +9,13 @@ import {
     OutsideCopyService,
     SettingGroup,
 } from '@minomarkt/shared/values/staff-actions';
+import {
+    LEFT_OUT,
+    PRETEND_CODE,
+    PRETEND_MENU,
+    PRETEND_PRODUCTS,
+    PRETEND_REFUSALS,
+} from '@minomarkt/tests/fakes/outside/google-names';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
@@ -137,9 +137,7 @@ interface DishChange {
 async function withLocalRedis<Result>(
     work: (redis: Bun.RedisClient) => Promise<Result>,
 ): Promise<Result> {
-    const redis = new Bun.RedisClient(
-        readSetting('REDIS_URL'),
-    );
+    const redis = new Bun.RedisClient(readSetting('REDIS_URL'));
     try {
         return await work(redis);
     } finally {

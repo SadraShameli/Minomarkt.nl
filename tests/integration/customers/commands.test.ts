@@ -80,12 +80,7 @@ describe('commands with a person in them', () => {
         const found = await run('customers', email, ...by(member));
         expect(found).toContain(NAME);
         expect(found).toContain(customerId);
-        const shown = await run(
-            'customers',
-            '--id',
-            customerId,
-            ...by(member),
-        );
+        const shown = await run('customers', '--id', customerId, ...by(member));
         expect(shown).toContain(`Naam: ${NAME}`);
         expect(shown).toContain('Bestellingen: 1');
         expect(await logs(StaffAction.PersonView, customerId)).toHaveLength(1);
@@ -233,8 +228,6 @@ describe('coupons', () => {
         const listed = await run('coupons', 'list');
         expect(listed).toContain(`OPDRACHT${number}`);
         expect(listed).toContain('Keer in totaal: 100.');
-        await expect(
-            run(...make, ...by(owner), '--confirm'),
-        ).rejects.toThrow();
+        await expect(run(...make, ...by(owner), '--confirm')).rejects.toThrow();
     });
 });

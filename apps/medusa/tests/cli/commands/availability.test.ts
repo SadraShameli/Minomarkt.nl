@@ -45,9 +45,9 @@ describe('availability', () => {
         expect(await runForRows('availability', 'list')).toMatchObject([
             { naam: 'Soep', staat: 'uit' },
         ]);
-        expect(
-            await runForRows('availability', 'list', 'pizza'),
-        ).toMatchObject([{ id: 'prod_1' }]);
+        expect(await runForRows('availability', 'list', 'pizza')).toMatchObject(
+            [{ id: 'prod_1' }],
+        );
     });
 
     it('switches the one dish that is found', async () => {

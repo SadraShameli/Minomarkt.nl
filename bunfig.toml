@@ -707,7 +707,8 @@ files = [
     "tests/load/**",
     "apps/medusa/medusa-config.ts",
     "apps/medusa/src/api/middlewares.ts",
-    "apps/medusa/src/{jobs,links,loaders,migration-scripts,scripts,search,subscribers}/**",
+    "apps/medusa/src/cli/index.ts",
+    "apps/medusa/src/{jobs,links,loaders,migration-scripts,search,subscribers}/**",
     "apps/medusa/src/modules/**/{index,service}.ts",
     "apps/medusa/src/modules/**/{loaders,models}/**",
     "apps/medusa/src/admin/routes/**/page.tsx",
@@ -756,7 +757,7 @@ globals = { __ENV = "readonly" }
 
 [[lint.overrides]]
 files = [
-    "apps/medusa/src/{api,jobs,lib,links,modules,outside-copies,scripts,search,subscribers,telegram,workflows}/**",
+    "apps/medusa/src/{api,cli,integrations,jobs,lib,links,modules,search,subscribers,telegram,workflows}/**",
     "apps/medusa/tests/**",
     "tests/**",
 ]
