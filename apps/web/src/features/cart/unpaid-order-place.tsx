@@ -5,19 +5,17 @@ import { onDemand, useLatePart } from '~/lib/on-demand';
 
 import { type AskedOrder, OrderChoice } from './cart-store';
 
-const question = onDemand(
-    async () => (await import('./unpaid-order-question')).UnpaidOrderQuestion,
-);
+const question = onDemand(() => import('./unpaid-order-question'));
 
 export function UnpaidOrderPlace({
     asked,
 }: {
     readonly asked: AskedOrder | null;
 }) {
-    const UnpaidOrderQuestion = useLatePart(question, asked !== null, () => {
+    const loaded = useLatePart(question, asked !== null, () => {
         showMissingPart();
         asked?.choose(OrderChoice.Stay);
     });
 
-    return UnpaidOrderQuestion && <UnpaidOrderQuestion asked={asked} />;
+    return loaded && <loaded.UnpaidOrderQuestion asked={asked} />;
 }

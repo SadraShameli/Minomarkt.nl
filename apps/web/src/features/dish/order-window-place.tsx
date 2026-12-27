@@ -17,7 +17,7 @@ const OPENER = `[${OPENER_MARK}]`;
 
 export function OrderWindowPlace() {
     const opened = useSyncExternalStore(followWindow, readWindow, () => null);
-    const OrderWindow = usePart(orderWindow);
+    const loaded = usePart(orderWindow);
     const page = usePathname();
 
     const lastPage = useRef(page);
@@ -36,8 +36,8 @@ export function OrderWindowPlace() {
     }, [page]);
 
     return (
-        OrderWindow && (
-            <OrderWindow
+        loaded && (
+            <loaded.OrderWindow
                 isOpen={opened?.isOpen ?? false}
                 onClose={closeWindow}
                 opener={opened?.opener ?? null}
@@ -46,7 +46,7 @@ export function OrderWindowPlace() {
                 {opened?.content && (
                     <Fragment key={opened.number}>{opened.content}</Fragment>
                 )}
-            </OrderWindow>
+            </loaded.OrderWindow>
         )
     );
 }

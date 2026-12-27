@@ -41,20 +41,20 @@ export function MissingPart({ load }: Pick<OnDemand<unknown>, 'load'>) {
 export function askedAgain<Props extends object>(
     ask: () => Promise<ComponentType<Props>>,
 ): () => Promise<ComponentType<Props>> {
-    const part = onDemand(ask);
+    const part = onDemand(async () => ({ Part: await ask() }));
 
     function AskedAgain(props: Props) {
-        const Part = usePart(part);
-        return Part === null ? (
+        const loaded = usePart(part);
+        return loaded === null ? (
             <MissingPart load={part.load} />
         ) : (
-            <Part {...props} />
+            <loaded.Part {...props} />
         );
     }
 
     return async () => {
         try {
-            return await part.load();
+            return (await part.load()).Part;
         } catch (error) {
             reportError(error);
             return AskedAgain;
