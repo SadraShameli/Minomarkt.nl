@@ -42,9 +42,9 @@ export const pages: CollectionConfig = {
         pageAddress(),
         {
             admin: {
-                autoComplete: 'off',
+                components: { Field: '/content/admin/page-lock#PageLock' },
                 description:
-                    'Alleen wie dit wachtwoord weet kan de pagina lezen. Laat leeg voor een pagina die iedereen mag zien.',
+                    'Alleen wie dit woord weet kan de pagina lezen. Laat leeg voor een pagina die iedereen mag zien. Vul hier nooit je eigen wachtwoord in.',
                 disableListColumn: true,
                 disableListFilter: true,
                 position: 'sidebar',
@@ -55,7 +55,7 @@ export const pages: CollectionConfig = {
                         typeof value === 'string' ? value.trim() : value,
                 ],
             },
-            label: 'Wachtwoord',
+            label: 'Geheim woord',
             name: 'password',
             type: 'text',
         },

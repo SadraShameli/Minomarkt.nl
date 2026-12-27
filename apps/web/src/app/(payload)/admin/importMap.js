@@ -39,6 +39,7 @@ import {
 } from '../../../content/admin/make-redirect';
 import { MenuItemLabel as MenuItemLabel_13874c80b6d91329acb89938374c7574 } from '../../../content/admin/menu-item-label';
 import { MissingShopItems as MissingShopItems_48069c252fbcdfba9aa9cc2c5747aee1 } from '../../../content/admin/missing-shop-items';
+import { PageLock as PageLock_7f89fe1c86e2adee3302ef2dfed31202 } from '../../../content/admin/page-lock';
 import { ShopItems as ShopItems_fdc761a3eeaa22b06d1d9b6844375b48 } from '../../../content/admin/shop-items';
 import { ToStaffAddress as ToStaffAddress_de2a2107aea5c813497696af45fce8b2 } from '../../../content/admin/to-staff-address';
 
@@ -101,6 +102,8 @@ export const importMap = {
     '/content/admin/make-redirect#MakeRedirect':
         MakeRedirect_43c691a3597004ff1db9631101808924,
     '/content/admin/leave#Leave': Leave_fa585bf85aa414bd488afeaa7de48f6c,
+    '/content/admin/page-lock#PageLock':
+        PageLock_7f89fe1c86e2adee3302ef2dfed31202,
     '/content/admin/missing-shop-items#MissingShopItems':
         MissingShopItems_48069c252fbcdfba9aa9cc2c5747aee1,
     '/content/admin/to-staff-address#ToStaffAddress':
