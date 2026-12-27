@@ -35,6 +35,7 @@ The tasks sometimes say that a test stands "next to" its code, or name it there.
 - Read the source of a library in `node_modules` before you rely on how it behaves.
 - Code of a part that is not merged yet: import it by the path and name that its plan or the contract fixes.
 - One commit per task, Conventional Commits, scope `shop`, no trailer, for example `feat(shop): write the three modes (P01-T004)`. Stage paths by name. Never push, never stash. Merging `nextjs-shop-build` into your own branch is allowed; the lead merges the other way, also while you still work. So **never rewrite a commit** (no amend, no rebase): a correction is a new commit.
+- **The merge rule (C52).** After every merge, also of `nextjs-shop-build` into your branch, look at both sides: nothing of anybody is lost, nothing that was taken out is back. Never solve a conflict by taking one side without reading the other. The lead asks you to check a join of your files.
 - Do not tick tasks in `tasks.md`. The lead does that at the merge.
 - **Do not look at the running shop.** Many shops at once crashed this Mac. The final round looks at everything; put what must be looked at in your report.
 - Start no other agents. Do not start the shop, databases or containers unless your brief says so: they are shared by everyone on this computer.
