@@ -86,7 +86,7 @@ function refusedAt({ keptUntil }: CartOfVisitor, refusal: Refusal): CartAnswer {
 
 function orderAt(address: string): OrderAccess | null {
     const { pathname, searchParams } = new URL(address, ANY_SITE);
-    const number = pathname.split('/').filter(Boolean).at(-1);
+    const number = pathname.split('/').findLast(Boolean);
     return number === undefined
         ? null
         : { key: searchParams.get('key'), number };
