@@ -2,6 +2,7 @@ import type { AuthContext } from '@medusajs/framework/http';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 
+import { emailOf } from '~/lib/email-of';
 import { isIssuedAfter, throwUnauthorized } from '~/lib/session';
 
 import { PEOPLE_MODULE } from '../index.ts';
@@ -42,7 +43,7 @@ async function findCustomer(
     return customer &&
         !hasSignedOut &&
         isIssuedAfter(auth, profile?.sessions_valid_after ?? null)
-        ? { customerId, email: customer.email ?? null }
+        ? { customerId, email: emailOf(customer) }
         : null;
 }
 
