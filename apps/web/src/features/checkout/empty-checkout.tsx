@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import { MovementName } from '~/components/drawings/motions';
 import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { Takeaway } from '~/components/drawings/takeaway';
@@ -14,21 +16,27 @@ const [TITLE_BEAT, TEXT_BEAT, ACTION_BEAT, DRAWING_BEAT] = beatsOf([
 ]);
 
 export function EmptyCheckout({ orderUrl }: { readonly orderUrl: string }) {
+    const t = useTranslations();
+
     return (
         <div className="grid items-center gap-x-space-52-64 gap-y-space-26-32 desktop:grid-cols-[minmax(0,1fr)_auto] desktop:py-6">
             <div>
-                <PageTitle beat={TITLE_BEAT} title="Je winkelmandje is leeg" />
+                <PageTitle
+                    beat={TITLE_BEAT}
+                    title={t('problems.shop.cartEmpty')}
+                />
                 <Enter
                     beat={TEXT_BEAT}
                     className="mt-3 mb-4 desktop:my-6 desktop:text-[20px]"
                     effect={EntranceEffect.Rise}
                     render={<p />}
                 >
-                    Voeg eerst producten toe aan je winkelmandje om af te
-                    rekenen.
+                    {t('checkout.empty')}
                 </Enter>
                 <Enter beat={ACTION_BEAT} effect={EntranceEffect.Rise}>
-                    <ButtonLink href={orderUrl}>Eten bestellen</ButtonLink>
+                    <ButtonLink href={orderUrl}>
+                        {t('cart.empty.button')}
+                    </ButtonLink>
                 </Enter>
             </div>
             <Enter

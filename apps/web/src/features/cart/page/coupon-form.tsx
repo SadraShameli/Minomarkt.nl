@@ -1,27 +1,29 @@
 'use client';
 
-import { amountText } from '@minomarkt/shared/amounts';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { type CartView, POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import { X } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
+import { useLocale, useTranslations } from 'next-intl';
 import { type RefObject, useRef, useState } from 'react';
 
 import { FormField } from '~/components/form-fields';
 import { Waiting, WaitingPart } from '~/components/page/waiting';
+import { useShopWords } from '~/components/problem-text/shop-words';
 import { Badge } from '~/components/ui/badge';
 import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
 import { useCart } from '~/features/cart/cart-provider';
 import { refusalText } from '~/features/cart/cart-texts';
 import { type CartWish, WishKind } from '~/features/cart/cart-wishes';
+import { discountText } from '~/lib/extra-amount';
+import type { Translator } from '~/lib/i18n/translator';
 import { holdPress } from '~/lib/press-guard';
 
 import { FoldingItem } from './folding-item';
 
 const LONGEST_CODE = 100;
 const TAKE_OFF_MARK = 'data-takes-off';
-const POINTS_NAME = 'Mino Punten';
 
 type DiscountedCart = Pick<CartView, 'amounts' | 'coupons'>;
 
@@ -32,21 +34,24 @@ interface Discount {
     readonly takesOff: CartWish;
 }
 
-function discountsOf({ amounts, coupons }: DiscountedCart): Discount[] {
+function discountsOf(
+    { amounts, coupons }: DiscountedCart,
+    t: Translator<'common'>,
+): Discount[] {
     const { pointsCents } = amounts.total;
     return [
         ...coupons.map(({ code, savingCents }) => ({
             cents: savingCents,
             id: code.toUpperCase(),
-            name: `Kortingscode ${code.toUpperCase()}`,
+            name: t('amounts.coupon', { code: code.toUpperCase() }),
             takesOff: { code, kind: WishKind.RemoveCoupon } as const,
         })),
         ...(pointsCents > 0
             ? [
                   {
                       cents: pointsCents,
-                      id: POINTS_NAME,
-                      name: POINTS_NAME,
+                      id: POINTS_DISCOUNT,
+                      name: t('amounts.points'),
                       takesOff: { kind: WishKind.SetPoints, points: 0 },
                   } as const,
               ]
@@ -63,11 +68,13 @@ function Discounts({
     readonly list: RefObject<HTMLUListElement | null>;
     readonly onTakeOff: (wish: CartWish) => void;
 }) {
+    const t = useTranslations('cart');
+    const locale = useLocale();
     const { isWaiting } = useCart();
 
     return (
         <Waiting isWaiting={isWaiting}>
-            <ul aria-label="Kortingscode" ref={list}>
+            <ul aria-label={t('coupon.label')} ref={list}>
                 <AnimatePresence initial={false}>
                     {discounts.map(({ cents, id, name, takesOff }) => (
                         <FoldingItem key={id}>
@@ -80,11 +87,11 @@ function Discounts({
                                 </span>
                                 <span className="ms-auto flex-none tabular-nums max-[359px]:row-start-2 max-[359px]:ms-0">
                                     <WaitingPart>
-                                        {`-${amountText(cents)}`}
+                                        {discountText(cents, locale)}
                                     </WaitingPart>
                                 </span>
                                 <Button
-                                    aria-label={`Verwijder ${name}`}
+                                    aria-label={t('line.remove', { name })}
                                     className="text-white hover:bg-transparent max-[359px]:col-start-2 max-[359px]:row-span-2 max-[359px]:row-start-1 [&_svg:not([class*='size-'])]:size-size-18-20"
                                     onClick={() => {
                                         onTakeOff(takesOff);
@@ -105,6 +112,8 @@ function Discounts({
 }
 
 export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
+    const t = useTranslations('cart.coupon');
+    const words = useShopWords();
     const { store } = useCart();
     const [code, setCode] = useState('');
     const [fault, setFault] = useState<string | null>(null);
@@ -125,7 +134,7 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
     async function applyCode(): Promise<void> {
         const typed = code.trim();
         if (typed === '') {
-            setFault('Voer een kortingscode in.');
+            setFault(t('missing'));
             field.current?.focus({ preventScroll: true });
             return;
         }
@@ -135,7 +144,7 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
             kind: WishKind.AddCoupon,
         });
         if (isProblem(answer)) {
-            setFault(refusalText(answer));
+            setFault(refusalText(answer, words));
             field.current?.focus({ preventScroll: true });
             return;
         }
@@ -157,7 +166,7 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
     return (
         <div className="mt-space-16-20 text-white noscript:hidden">
             <Discounts
-                discounts={discountsOf(cart)}
+                discounts={discountsOf(cart, words.common)}
                 list={list}
                 onTakeOff={(wish) => {
                     if (!isSending) {
@@ -173,7 +182,7 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
                         'mt-space-9-10 text-16-17 leading-[1.35] font-semibold text-white',
                 }}
                 isLabelHidden
-                label="Kortingscode"
+                label={t('label')}
             >
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 large-text:grid-cols-1">
                     <Input
@@ -193,7 +202,7 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
                                 }
                             }
                         }}
-                        placeholder="Kortingscode"
+                        placeholder={t('label')}
                         ref={field}
                         spellCheck={false}
                         value={code}
@@ -210,7 +219,7 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
                         type="button"
                         variant="outline"
                     >
-                        Toepassen
+                        {t('apply')}
                     </Button>
                 </div>
             </FormField>

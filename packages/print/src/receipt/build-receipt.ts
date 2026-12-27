@@ -14,7 +14,7 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 
-import { RECEIPT_TEXTS } from './texts.ts';
+import { dutchReceipt } from '../texts/nl.ts';
 
 type Collector = { readonly name: string; readonly phone: string } | null;
 
@@ -137,7 +137,7 @@ function amountsOfChange({
             ? [...changedLines]
             : [
                   {
-                      name: RECEIPT_TEXTS.lowerOrder,
+                      name: dutchReceipt.lowerOrder,
                       pieces: null,
                       choices: [],
                       packageName: null,
@@ -262,7 +262,7 @@ export function withPresent(receipt: Receipt, order: ReceiptOrder): Receipt {
     if (receipt.kind === DocumentKind.RefundReceipt) {
         return receipt;
     }
-    const isErased = receipt.customer?.name === RECEIPT_TEXTS.erased;
+    const isErased = receipt.customer?.name === dutchReceipt.erased;
     return {
         ...receipt,
         ...presentOf(order),
@@ -275,7 +275,7 @@ export function withoutPerson(receipt: Receipt): Receipt {
 }
 
 export function forgetPersonOf(receipt: Receipt): Receipt {
-    const erased = RECEIPT_TEXTS.erased;
+    const erased = dutchReceipt.erased;
     return {
         ...receipt,
         customer:

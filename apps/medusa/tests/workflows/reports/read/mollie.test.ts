@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import { Locale } from '@minomarkt/shared/values/locale';
 import {
     AmountRowKind,
     PaymentOutcome,
@@ -90,6 +91,7 @@ async function paid(attemptId: string, amountCents = 1090): Promise<string> {
         orderId: 'order_1001',
         orderNumber: '1001',
         amountCents,
+        language: Locale.Dutch,
         returnAddress: `${SHOP}/bestelling`,
         method: PayMethod.Ideal,
         cardToken: null,

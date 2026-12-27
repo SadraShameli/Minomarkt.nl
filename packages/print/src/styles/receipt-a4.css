@@ -4,7 +4,7 @@
 @source '../layout';
 
 @theme {
-    --font-sheet: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-sheet: Vazirmatn, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 @page {

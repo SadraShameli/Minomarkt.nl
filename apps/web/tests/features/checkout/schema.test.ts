@@ -1,6 +1,8 @@
+import { Locale } from '@minomarkt/shared/values/locale';
+import { shopWordsIn } from '@minomarkt/web/tests/shop-words-in';
 import { describe, expect, it } from 'vitest';
 
-import { CheckoutEntry } from '~/features/checkout/schema';
+import { checkoutEntry } from '~/features/checkout/schema';
 
 const FILLED_IN = {
     email: '',
@@ -12,14 +14,17 @@ const FILLED_IN = {
     pickupConfirmed: true,
 };
 
-function faultsOf(changes: object): string[] {
-    const checked = CheckoutEntry.safeParse({ ...FILLED_IN, ...changes });
+function faultsOf(changes: object, locale: Locale = Locale.Dutch): string[] {
+    const checked = checkoutEntry(shopWordsIn(locale)).safeParse({
+        ...FILLED_IN,
+        ...changes,
+    });
     return checked.success
         ? []
         : checked.error.issues.map(({ message }) => message);
 }
 
-describe('CheckoutEntry', () => {
+describe('checkoutEntry', () => {
     it('needs no last name, email address or note', () => {
         expect(faultsOf({})).toEqual([]);
     });
@@ -38,6 +43,12 @@ describe('CheckoutEntry', () => {
         ],
     ])('says what is wrong in %o', (changes, text) => {
         expect(faultsOf(changes)).toEqual([text]);
+    });
+
+    it('says it in the language of the visitor', () => {
+        expect(faultsOf({ phone: '123' }, Locale.Polish)).toEqual([
+            'Podaj poprawny numer telefonu.',
+        ]);
     });
 
     it('takes a foreign phone number', () => {

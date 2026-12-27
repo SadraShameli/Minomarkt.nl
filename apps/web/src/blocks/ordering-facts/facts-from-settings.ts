@@ -1,16 +1,15 @@
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { Weekday } from '@minomarkt/shared/values/order';
 
 import type { PageLink } from '~/components/page/arrow-link';
 import { phoneInGroups } from '~/components/page/contact-details';
-import { DAY_NAMES } from '~/components/page/opening-text';
-import {
-    payOptions,
-    wayInSentence,
-    wayOf,
-} from '~/features/order/pay/ways-to-pay';
+import { weekdayName } from '~/components/page/opening-text';
+import { payOptions } from '~/features/order/pay/ways-to-pay';
 import { pickupWindowText } from '~/features/pickup-status/order-hint';
+import type { Translator } from '~/lib/i18n/translator';
+import { nameList } from '~/lib/name-list';
 
 export const DELIVERY_SERVICE = 'Thuisbezorgd';
 
@@ -25,8 +24,15 @@ export type FactSettings = Pick<
     'company' | 'hours' | 'ordering' | 'pickup' | 'restaurant'
 >;
 
-function startWithCapital(text: string): string {
-    return text.charAt(0).toUpperCase() + text.slice(1);
+export interface InLanguage {
+    readonly common: Translator<'common'>;
+    readonly locale: Locale;
+    readonly pay: Translator<'order.pay.sentence'>;
+    readonly t: Translator<'pages.facts'>;
+}
+
+function startWithCapital(text: string, locale: Locale): string {
+    return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 }
 
 function shoppingCentre({ company }: FactSettings): string {
@@ -45,63 +51,88 @@ function whereToCollect(settings: FactSettings): string {
         .join(', ');
 }
 
-function pickupHours({ hours: { groups } }: FactSettings): string {
+function pickupHours(
+    { hours: { groups } }: FactSettings,
+    { locale, t }: InLanguage,
+): string {
     const group = groups.find(({ isPickup }) => isPickup) ?? groups[0];
     const open = Object.values(Weekday).flatMap((weekday) => {
         const hours = group?.days.find(({ day }) => day === weekday);
         return hours && !hours.closed && hours.opens && hours.closes
-            ? [{ range: `van ${hours.opens} tot ${hours.closes}`, weekday }]
+            ? [{ closes: hours.closes, opens: hours.opens, weekday }]
             : [];
     });
     const [first] = open;
     if (
         first !== undefined &&
         open.length === Object.values(Weekday).length &&
-        open.every(({ range }) => range === first.range)
+        open.every(
+            ({ closes, opens }) =>
+                closes === first.closes && opens === first.opens,
+        )
     ) {
-        return `dagelijks ${first.range}`;
+        return t('daily', { closes: first.closes, opens: first.opens });
     }
-    return open
-        .map(({ range, weekday }) => `${DAY_NAMES[weekday]} ${range}`)
-        .join(', ');
-}
-
-function howToPay({ ordering }: FactSettings): string {
-    const ways = payOptions(ordering).map((option) =>
-        wayInSentence(wayOf(option)),
+    return nameList(
+        open.map(({ closes, opens, weekday }) =>
+            t('day', { closes, day: weekdayName(weekday, locale), opens }),
+        ),
+        locale,
     );
-    const last = ways.pop() ?? '';
-    return ways.length === 0 ? last : `${ways.join(', ')}, of ${last}`;
 }
 
-function delivery(settings: FactSettings): string {
-    const ownPickup = `${SHOP_NAME} bezorgt niet zelf. Je bestelt online en haalt je eten op in ${whereToCollect(settings)}.`;
+function howToPay(
+    { ordering }: FactSettings,
+    { locale, pay, t }: InLanguage,
+): string {
+    const ways = payOptions(ordering).map((option) => pay(option));
+    const last = ways.pop() ?? '';
+    return ways.length === 0
+        ? last
+        : t('waysToPay', { last, ways: nameList(ways, locale) });
+}
+
+function delivery(settings: FactSettings, { t }: InLanguage): string {
+    const ownPickup = t('ownPickup', {
+        place: whereToCollect(settings),
+        shop: SHOP_NAME,
+    });
     return settings.restaurant.deliveryUrl === ''
         ? ownPickup
-        : `${ownPickup} Liever laten bezorgen? Kijk dan op ${DELIVERY_SERVICE} of jouw adres in het bezorggebied ligt.`;
+        : `${ownPickup} ${t('elsewhere', { service: DELIVERY_SERVICE })}`;
 }
 
-export function orderingFacts(settings: FactSettings): OrderingFact[] {
+export function orderingFacts(
+    settings: FactSettings,
+    language: InLanguage,
+): OrderingFact[] {
+    const { common, locale, t } = language;
     const { phone } = settings.company;
     const shownPhone = phoneInGroups(phone);
     const facts: OrderingFact[] = [
-        { label: 'Adres', text: startWithCapital(whereToCollect(settings)) },
         {
-            label: 'Telefoon',
+            label: common('contact.address'),
+            text: startWithCapital(whereToCollect(settings), locale),
+        },
+        {
+            label: common('contact.phone'),
             link: { title: shownPhone, url: `tel:${phone}` },
             text: shownPhone,
         },
         {
-            label: 'Eten afhalen',
-            text: startWithCapital(pickupHours(settings)),
+            label: t('pickup'),
+            text: startWithCapital(pickupHours(settings, language), locale),
         },
-        { label: 'Bestellen', text: pickupWindowText(settings.pickup) },
-        { label: 'Betalen', text: startWithCapital(howToPay(settings)) },
+        { label: t('order'), text: pickupWindowText(settings.pickup, common) },
         {
-            label: 'Parkeren',
-            text: `Parkeren is gratis bij ${shoppingCentre(settings)}.`,
+            label: t('pay'),
+            text: startWithCapital(howToPay(settings, language), locale),
         },
-        { label: 'Bezorgen', text: delivery(settings) },
+        {
+            label: t('parking'),
+            text: t('parkingFree', { place: shoppingCentre(settings) }),
+        },
+        { label: t('delivery'), text: delivery(settings, language) },
     ];
     return facts.filter(({ text }) => text !== '');
 }

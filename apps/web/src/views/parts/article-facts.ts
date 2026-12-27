@@ -13,9 +13,8 @@ function wordsOf(text: string): string[] {
     return text.split(/\s+/).filter(Boolean);
 }
 
-export function readingTime(wordCount: number): string {
-    const minutes = Math.max(1, Math.ceil(wordCount / WORDS_PER_MINUTE));
-    return `${minutes} min lezen`;
+export function readingMinutes(wordCount: number): number {
+    return Math.max(1, Math.ceil(wordCount / WORDS_PER_MINUTE));
 }
 
 export function shortText(summary: string): string {
@@ -38,7 +37,7 @@ export function cardsOf(
 ): ArticleCardFacts[] {
     return articles.map((article) => ({
         ...article,
-        readingTime: readingTime(article.wordCount),
+        readingMinutes: readingMinutes(article.wordCount),
         summary: shortText(article.summary),
     }));
 }

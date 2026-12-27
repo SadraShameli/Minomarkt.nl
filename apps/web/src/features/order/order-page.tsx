@@ -1,3 +1,5 @@
+import { PartMessages } from '~/components/part-messages';
+
 import { FollowOrder } from './follow-order';
 import { type AskedOrder, privateAddress } from './order-address';
 import { OrderHidden, Unseen } from './order-hidden';
@@ -15,17 +17,25 @@ export async function OrderPage({
             : await readShownOrder(order, { isReturning: true });
     return (
         <main>
-            {isShown(answer) ? (
-                <FollowOrder first={answer} key={order?.number} order={order} />
-            ) : (
-                <FollowOrder first={null} key={order?.number} order={order}>
-                    <OrderHidden
-                        address={order === null ? '' : privateAddress(order)}
-                        pages={await readShopPages()}
-                        reason={answer}
+            <PartMessages parts={['order']}>
+                {isShown(answer) ? (
+                    <FollowOrder
+                        first={answer}
+                        key={order?.number}
+                        order={order}
                     />
-                </FollowOrder>
-            )}
+                ) : (
+                    <FollowOrder first={null} key={order?.number} order={order}>
+                        <OrderHidden
+                            address={
+                                order === null ? '' : privateAddress(order)
+                            }
+                            pages={await readShopPages()}
+                            reason={answer}
+                        />
+                    </FollowOrder>
+                )}
+            </PartMessages>
         </main>
     );
 }

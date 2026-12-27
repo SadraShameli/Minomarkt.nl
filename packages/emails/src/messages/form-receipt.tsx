@@ -1,6 +1,7 @@
 import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
 import { Greeting, Paragraph } from '@minomarkt/emails/layout/blocks';
 import { Mail } from '@minomarkt/emails/layout/layout';
+import { textIn } from '@minomarkt/emails/lib/text-in';
 import { always } from '@minomarkt/emails/lib/useful';
 import {
     MessageChannel,
@@ -14,24 +15,28 @@ export const formReceipt = defineMessage({
     group: MessageGroup.Account,
     label: 'Bevestiging aan de afzender',
     values: z.object({}),
-    subject: () => 'We hebben je bericht ontvangen',
-    body: (_, shop) => (
-        <Mail
-            preview={`Bedankt voor je bericht aan ${shop.name}.`}
-            shop={shop}
-            title="We hebben je bericht ontvangen"
-        >
-            <Greeting name="" />
-            <Paragraph>
-                Bedankt voor je bericht aan {shop.name}. We hebben het goed
-                ontvangen en nemen zo snel mogelijk contact met je op.
-            </Paragraph>
-            <Paragraph>
-                Met vriendelijke groet,
-                <br />
-                {shop.name}
-            </Paragraph>
-        </Mail>
-    ),
+    subject: (_values, _shop, locale) =>
+        textIn(locale, 'requests')('received.subject'),
+    body: (_, shop, locale) => {
+        const t = textIn(locale, 'requests');
+        return (
+            <Mail
+                locale={locale}
+                preview={t('received.preview', { shop: shop.name })}
+                shop={shop}
+                title={t('received.subject')}
+            >
+                <Greeting locale={locale} name="" />
+                <Paragraph>
+                    {t('received.text', { shop: shop.name })}
+                </Paragraph>
+                <Paragraph>
+                    {t('received.closing')}
+                    <br />
+                    {shop.name}
+                </Paragraph>
+            </Mail>
+        );
+    },
     isStillUseful: always,
 });

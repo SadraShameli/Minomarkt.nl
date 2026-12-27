@@ -1,6 +1,8 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { withMessages } from '@minomarkt/web/tests/with-messages';
 import { render, screen, within } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,6 +17,7 @@ import { OrderRow } from '~/features/order/order-state';
 
 import { EXAMPLE_PAGES, EXAMPLE_SETTINGS } from './example-settings';
 import { ORDER_EXAMPLES } from './order-examples';
+import { orderWordsIn } from './order-words-in';
 
 const ORDER = { key: 'invented-key-1', number: '1001' };
 const PRIVATE_PAGE = '/afrekenen/order-received/1001/?key=invented-key-1';
@@ -59,6 +62,7 @@ function show(
     view: OrderView,
     isSignedIn = false,
     settings = EXAMPLE_SETTINGS,
+    locale: Locale = Locale.Dutch,
 ) {
     const shown = showOrder({
         isSignedIn,
@@ -66,8 +70,9 @@ function show(
         pages: EXAMPLE_PAGES,
         settings,
         view,
+        words: orderWordsIn(locale),
     });
-    render(shown.content);
+    render(withMessages(locale, shown.content));
     return shown;
 }
 

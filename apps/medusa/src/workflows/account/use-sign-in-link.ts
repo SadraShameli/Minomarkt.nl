@@ -174,11 +174,10 @@ const confirmByClaimLink = createWorkflow(
 
 async function countAddedOrders(
     scope: MedusaContainer,
-    customerId: string,
-    key: string,
+    claim: Parameters<typeof claimOrders>[1],
 ): Promise<number> {
     try {
-        const claimed = await claimOrders(scope, { customerId, key });
+        const claimed = await claimOrders(scope, claim);
         return claimed.linkSent ? 0 : claimed.orders;
     } catch (error) {
         captureError(error);
@@ -188,7 +187,7 @@ async function countAddedOrders(
 
 async function useClaimLink(
     scope: MedusaContainer,
-    code: string,
+    { code, language }: Pick<LinkToUse, 'code' | 'language'>,
     link: OpenLink,
 ): Promise<SignedInByLink> {
     const { customerId, result } = await underAddressLocks(
@@ -207,7 +206,11 @@ async function useClaimLink(
     );
     return {
         ...result.session,
-        addedOrders: await countAddedOrders(scope, customerId, link.id),
+        addedOrders: await countAddedOrders(scope, {
+            customerId,
+            key: link.id,
+            language,
+        }),
         newAccount: false,
         passwordCode: result.passwordCode,
         returnTo: AccountPlace.Dashboard,
@@ -220,7 +223,7 @@ export async function useAccountLink(
 ): Promise<SignedInByLink> {
     const link = await peopleOf(scope).lookAtLink({ code });
     if (link.kind === LinkKind.ClaimOrders) {
-        return useClaimLink(scope, code, link);
+        return useClaimLink(scope, { code, language }, link);
     }
     const target =
         link.kind === LinkKind.SignIn ? readTarget(link.target) : null;

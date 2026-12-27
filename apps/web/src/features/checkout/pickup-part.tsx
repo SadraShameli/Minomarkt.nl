@@ -7,6 +7,7 @@ import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { Calendar, Clock, type LucideIcon } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { type ComponentProps, type ReactNode, useState } from 'react';
 
 import { FormField } from '~/components/form-fields';
@@ -15,6 +16,7 @@ import {
     CheckoutField,
     checkoutProblemTexts,
 } from '~/components/problem-text/checkout';
+import { useShopWords } from '~/components/problem-text/shop-words';
 import { Textarea } from '~/components/ui/textarea';
 import { pickupClockText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
@@ -63,34 +65,30 @@ function ReasonOfNoTimes({
     contactUrl,
     problem,
 }: Pick<PickupForCart, 'problem'> & Pick<PickupPartProps, 'contactUrl'>) {
+    const t = useTranslations('checkout.pickup');
+    const words = useShopWords();
+
     if (problem === null || problem.code === ProblemCode.NoTimeLeft) {
         return (
             <PickupNote icon={Clock}>
-                Er zijn nu geen afhaaltijden.{' '}
-                <PlainLink
-                    className="link-line-always font-bold"
-                    href={contactUrl}
-                >
-                    Neem contact met ons op.
-                </PlainLink>
+                {t.rich('noTimes', {
+                    link: (linked) => (
+                        <PlainLink
+                            className="link-line-always font-bold"
+                            href={contactUrl}
+                        >
+                            {linked}
+                        </PlainLink>
+                    ),
+                })}
             </PickupNote>
         );
     }
     return (
         <PickupNote icon={Calendar}>
-            {checkoutProblemTexts(problem)?.map(({ text }) => text)}
+            {checkoutProblemTexts(problem, words)?.map(({ text }) => text)}
         </PickupNote>
     );
-}
-
-function preorderText({ day }: NonNullable<CartView['preorder']>): string {
-    return unbroken(
-        `Je bestelling bevat een voorbestelling. Afhalen kan alleen op ${dayWithoutYearText(day)}.`,
-    );
-}
-
-function goneText(time: ChosenTime): string {
-    return `Je afhaalmoment van ${pickupClockText(time)} is niet meer beschikbaar. Kies een ander tijdstip.`;
 }
 
 function MomentChoice({
@@ -99,13 +97,17 @@ function MomentChoice({
     pickup: { days },
     timeFault,
 }: Pick<PickupPartProps, 'chosen' | 'onChoose' | 'pickup' | 'timeFault'>) {
+    const t = useTranslations('checkout.pickup');
+    const locale = useLocale();
     const [pressed, setPressed] = useState<Day | null>(null);
     const shown =
         days.find(({ day }) => day === pressed) ??
         days.find(({ day }) => day === chosen?.day) ??
         days[0];
     const isGone = chosen !== null && !isStillFree(days, chosen);
-    const fault = isGone ? goneText(chosen) : timeFault;
+    const fault = isGone
+        ? t('gone', { time: pickupClockText(chosen, locale) })
+        : timeFault;
 
     return (
         <>
@@ -142,11 +144,14 @@ export function PickupPart({
     preorder,
     timeFault,
 }: PickupPartProps) {
+    const t = useTranslations('checkout.pickup');
+    const locale = useLocale();
+
     return (
         <CheckoutSection
             className={className}
             part={CheckoutPart.Pickup}
-            title="Afhalen"
+            title={t('title')}
         >
             {pickup.days.length === 0 || pickup.problem !== null ? (
                 <ReasonOfNoTimes
@@ -157,7 +162,14 @@ export function PickupPart({
                 <>
                     {preorder !== null && (
                         <PickupNote icon={Calendar}>
-                            {preorderText(preorder)}
+                            {unbroken(
+                                t('preorder', {
+                                    day: dayWithoutYearText(
+                                        preorder.day,
+                                        locale,
+                                    ),
+                                }),
+                            )}
                         </PickupNote>
                     )}
                     <MomentChoice
@@ -168,9 +180,9 @@ export function PickupPart({
                     />
                 </>
             )}
-            <FormField error={noteFault} label="Opmerkingen">
+            <FormField error={noteFault} label={t('note')}>
                 <Textarea
-                    placeholder="Bijv. extra vet eraf, grof gehakt, etc."
+                    placeholder={t('noteExample')}
                     {...note}
                     className="min-h-size-96-112"
                     id={NOTE_ID}

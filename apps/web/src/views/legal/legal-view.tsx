@@ -1,3 +1,8 @@
+import { explicitLocalePath } from '@minomarkt/shared/locale-path';
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
+import { useTranslations } from 'next-intl';
+import { getLocale, getTranslations } from 'next-intl/server';
+
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
@@ -50,12 +55,36 @@ async function consentAddress(ownPlace: string | null): Promise<string | null> {
     return address ? `${address}#${CONSENT_ANCHOR}` : null;
 }
 
+function DutchCounts({ address }: { readonly address: string }) {
+    const t = useTranslations('pages.legal');
+
+    return (
+        <p className="font-bold">
+            {t('dutchCounts')}{' '}
+            <a
+                className="link-line-always print:hidden"
+                href={explicitLocalePath(address, DEFAULT_LOCALE)}
+                hrefLang={DEFAULT_LOCALE}
+                rel="nofollow"
+            >
+                {t('dutchText')}
+            </a>
+        </p>
+    );
+}
+
 export async function LegalView({ page, searchParams }: ViewProps) {
     const { introduction, text } = splitIntroduction(page.text);
     const { sections, ...marked } = markSections({ ...page, text });
     const shown = { ...page, ...marked };
     const ownPlace = consentPlace(shown);
-    const address = await consentAddress(ownPlace);
+    const [address, common, locale, t] = await Promise.all([
+        consentAddress(ownPlace),
+        getTranslations('common'),
+        getLocale(),
+        getTranslations('pages.legal'),
+    ]);
+    const isTranslated = locale !== DEFAULT_LOCALE;
 
     return (
         <>
@@ -70,7 +99,7 @@ export async function LegalView({ page, searchParams }: ViewProps) {
                             beat={TRAIL_BEAT}
                             className="max-desktop:col-span-full"
                             links={[
-                                { title: 'Home', url: routes.home },
+                                { title: common('home'), url: routes.home },
                                 { title: page.title },
                             ]}
                         />
@@ -79,14 +108,18 @@ export async function LegalView({ page, searchParams }: ViewProps) {
                             className="col-span-full"
                             title={page.title}
                         />
-                        {introduction !== '' && (
+                        {(introduction !== '' || isTranslated) && (
                             <Enter
                                 beat={TEXT_BEAT}
-                                className="mt-3 max-w-[44ch] self-start text-[16px] max-desktop:col-span-full max-desktop:max-w-none desktop:mt-6 desktop:text-[20px] smallest:mt-[11px] smallest:leading-[1.35]"
+                                className="mt-3 grid max-w-[44ch] gap-3 self-start text-[16px] max-desktop:col-span-full max-desktop:max-w-none desktop:mt-6 desktop:text-[20px] smallest:mt-[11px] smallest:leading-[1.35]"
                                 effect={EntranceEffect.Rise}
-                                render={<p />}
                             >
-                                {unbroken(introduction)}
+                                {introduction !== '' && (
+                                    <p>{unbroken(introduction)}</p>
+                                )}
+                                {isTranslated && (
+                                    <DutchCounts address={page.address} />
+                                )}
                             </Enter>
                         )}
                         {address !== null && (
@@ -101,7 +134,7 @@ export async function LegalView({ page, searchParams }: ViewProps) {
                                     />
                                 }
                             >
-                                Beheer toestemming
+                                {t('consent')}
                             </Enter>
                         )}
                     </div>

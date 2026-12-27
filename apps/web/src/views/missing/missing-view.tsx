@@ -1,3 +1,6 @@
+import './missing.css';
+
+import { getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
 import { ArrowLink } from '~/components/page/arrow-link';
@@ -11,7 +14,7 @@ import { readGlobal } from '~/server/content/site';
 import { Words } from '~/views/parts/block-values';
 
 import { MissingCategories } from './missing-categories';
-import { SlicedDish } from './sliced-dish';
+import { SlicedDish } from './on-demand';
 
 const Texts = z.object({ notFoundText: Words, notFoundTitle: Words });
 
@@ -25,10 +28,10 @@ const APPEARS =
     'motion-safe:animate-[enter-appear_0.8s_var(--ease-soft)_backwards]';
 
 export async function MissingView() {
-    const { notFoundText, notFoundTitle } = await readGlobal(
-        'error-pages',
-        Texts,
-    );
+    const [{ notFoundText, notFoundTitle }, t] = await Promise.all([
+        readGlobal('error-pages', Texts),
+        getTranslations('common'),
+    ]);
 
     return (
         <Panels>
@@ -54,7 +57,7 @@ export async function MissingView() {
                                 APPEARS,
                             )}
                             link={{
-                                title: 'Terug naar de homepagina',
+                                title: t('toHome'),
                                 url: routes.home,
                             }}
                         />

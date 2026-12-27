@@ -19,10 +19,14 @@ export {
 export { DirectOrderField } from './direct-order-field';
 export { DishCard } from './dish-card';
 export { DishLabels } from './dish-labels';
-export { conflictTitle, DishAllergens, DishNotices } from './dish-notices';
+export {
+    conflictNames,
+    conflictTitle,
+    DishAllergens,
+    DishNotices,
+} from './dish-notices';
 export { DishPhoto } from './dish-photo';
 export {
-    depositText,
     DishPrice,
     type PricedDish,
     PriceLook,
@@ -44,4 +48,5 @@ export { PackageRow } from './package-row';
 export { PHOTO_SIZES } from './photo-sizes';
 export { RowTitle } from './row-title';
 export { SaveDish } from './save-dish';
+export { ShownDish } from './shown-dish';
 export { useVisitor } from './visitor';

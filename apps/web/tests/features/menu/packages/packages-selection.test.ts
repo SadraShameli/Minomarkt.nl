@@ -1,5 +1,7 @@
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import { CategoryKind } from '@minomarkt/shared/values/catalogue';
+import type { Locale } from '@minomarkt/shared/values/locale';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import { packagesView } from '~/features/menu/packages/packages-selection';
@@ -10,6 +12,16 @@ import {
     makePackage,
     MENU,
 } from '../catalogue/examples';
+
+function wordsIn(locale: Locale) {
+    return {
+        common: translatorIn(locale, 'common'),
+        locale,
+        t: translatorIn(locale, 'menu'),
+    };
+}
+
+const DUTCH = wordsIn('nl');
 
 const PACKAGES: Menu = {
     ...MENU,
@@ -40,11 +52,11 @@ const PACKAGES: Menu = {
 };
 
 function idsFor(parameters: Record<string, string | string[]>): string[] {
-    return packagesView(PACKAGES, parameters).packages.map(({ id }) => id);
+    return packagesView(PACKAGES, parameters, DUTCH).packages.map(({ id }) => id);
 }
 
 function choicesFor(parameters: Record<string, string>, menu: Menu = PACKAGES) {
-    return packagesView(menu, parameters).choices;
+    return packagesView(menu, parameters, DUTCH).choices;
 }
 
 describe('the packages of an address', () => {
@@ -128,7 +140,11 @@ it('shows 12 on a page, and the last page for one that is too high', () => {
     const packages = Array.from({ length: 14 }, (_, index) =>
         makePackage(`p${index}`, ['cola']),
     );
-    const view = packagesView({ ...PACKAGES, packages }, { _paged: '7' });
+    const view = packagesView(
+        { ...PACKAGES, packages },
+        { _paged: '7' },
+        DUTCH,
+    );
     expect(view).toMatchObject({ count: '14 pakketten', page: 2 });
     expect(view.packages).toHaveLength(2);
     expect(view.addresses).toEqual(['/pakketten/', '/pakketten/?_paged=2']);
@@ -142,9 +158,21 @@ it.each([
         'Wis filters',
     ],
 ])('advises for %o', (parameters, advice, clearLabel) => {
-    expect(packagesView(PACKAGES, parameters)).toMatchObject({
+    expect(packagesView(PACKAGES, parameters, DUTCH)).toMatchObject({
         advice,
         clearLabel,
         isFiltered: true,
     });
+});
+
+it.each<[Locale, string]>([
+    ['en', '3 meal deals'],
+    ['de', '3 Pakete'],
+    ['tr', '3 fırsat menüsü'],
+    ['ar', '3 وجبات'],
+    ['fa', '3 پک'],
+    ['pl', '3 zestawy'],
+    ['uk', '3 набори'],
+])('counts in %s', (locale, count) => {
+    expect(packagesView(PACKAGES, {}, wordsIn(locale)).count).toBe(count);
 });

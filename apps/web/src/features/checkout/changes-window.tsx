@@ -3,6 +3,7 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import type { ProblemCode, ProblemValues } from '@minomarkt/shared/problems';
 import { TotalChangeKind } from '@minomarkt/shared/values/order';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { ConfirmDialog } from '~/components/confirm-dialog';
 
@@ -21,14 +22,17 @@ function OldAndNew({
     readonly newText: string;
     readonly oldCents: number;
 }) {
+    const t = useTranslations('checkout.changes');
+    const locale = useLocale();
+
     return (
         <span className="text-end tabular-nums">
             <del>
-                <span className="sr-only">Was: </span>
-                {amountText(oldCents)}
+                <span className="sr-only">{t('was')} </span>
+                {amountText(oldCents, { locale })}
             </del>{' '}
             <strong className="font-bold">
-                <span className="sr-only">Nu: </span>
+                <span className="sr-only">{t('now')} </span>
                 {newText}
             </strong>
         </span>
@@ -46,15 +50,20 @@ export function ChangesWindow({
     readonly onAgree: () => void;
     readonly onLeave: () => void;
 }) {
+    const t = useTranslations('checkout.changes');
+    const amounts = useTranslations('common.amounts');
+    const shop = useTranslations('problems.shop');
+    const locale = useLocale();
+
     return (
         <ConfirmDialog
-            cancelLabel="Terug naar je bestelling"
+            cancelLabel={t('leave')}
             confirmLabel={buttonText}
-            description="Er is nog niets besteld. Klopt het zo?"
+            description={t('description')}
             onClose={onLeave}
             onConfirm={onAgree}
             open={changed !== null}
-            title="Je bestelling is gewijzigd"
+            title={shop('totalChanged')}
         >
             {changed && (
                 <ul className="grid gap-space-11-12">
@@ -69,17 +78,19 @@ export function ChangesWindow({
                             <OldAndNew
                                 newText={
                                     change.change === TotalChangeKind.Gone
-                                        ? 'Vervallen'
-                                        : amountText(change.newCents)
+                                        ? t('gone')
+                                        : amountText(change.newCents, {
+                                              locale,
+                                          })
                                 }
                                 oldCents={change.oldCents}
                             />
                         </li>
                     ))}
                     <li className="flex justify-between gap-space-16-20 border-t-2 border-primary-200 pt-space-11-12 font-bold">
-                        <span>Totaal</span>
+                        <span>{amounts('total')}</span>
                         <OldAndNew
-                            newText={amountText(changed.newCents)}
+                            newText={amountText(changed.newCents, { locale })}
                             oldCents={changed.oldCents}
                         />
                     </li>

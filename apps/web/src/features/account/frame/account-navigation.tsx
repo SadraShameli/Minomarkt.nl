@@ -1,4 +1,5 @@
 import { CircleStar, Heart, House, ReceiptText, User } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -18,36 +19,36 @@ import { SignOut } from './sign-out';
 const LINKS = [
     {
         icon: House,
-        label: 'Overzicht',
+        label: 'overview',
         section: AccountSection.Overview,
     },
     {
         icon: ReceiptText,
-        label: 'Bestellingen',
+        label: 'orders',
         section: AccountSection.Orders,
     },
     {
         icon: CircleStar,
-        label: 'Punten',
-        prefix: 'Mino',
+        label: 'points',
+        shortLabel: 'pointsShort',
         section: AccountSection.Points,
     },
     {
         icon: Heart,
-        label: 'Verlanglijst',
+        label: 'saved',
         section: AccountSection.Saved,
     },
     {
         icon: User,
-        label: 'Gegevens',
+        label: 'details',
         section: AccountSection.Details,
     },
 ] as const;
 
 const TABS = [
-    { label: 'Accountdetails', section: AccountSection.Details },
-    { label: 'Adressen', section: AccountSection.Addresses },
-    { label: 'Voorkeuren', section: AccountSection.Preferences },
+    { label: 'details', section: AccountSection.Details },
+    { label: 'addresses', section: AccountSection.Addresses },
+    { label: 'preferences', section: AccountSection.Preferences },
 ] as const;
 
 const ICON_WIDTH = 'w-[calc(clamp(46px,13vw,58px)*var(--drawing-scale))]';
@@ -70,6 +71,7 @@ export function AccountNavigation({
     section,
     showsPoints,
 }: AccountNavigationProps) {
+    const t = useTranslations('account.frame');
     const links = LINKS.filter(
         (link) => showsPoints || link.section !== AccountSection.Points,
     );
@@ -77,7 +79,7 @@ export function AccountNavigation({
     return (
         <div className="mb-[calc(8px+var(--account-room)*0.112)] flex items-center justify-between desktop:mb-[calc(16px+var(--account-room)*0.133)]">
             <NavigationMenu
-                aria-label="Accountnavigatie"
+                aria-label={t('navigation.label')}
                 className="isolate w-full max-w-none desktop:w-auto"
             >
                 <NavigationMenuList className="flex-1 justify-between gap-0 max-[349px]:-mx-1.5 desktop:flex-none desktop:justify-start desktop:gap-1.5">
@@ -122,12 +124,20 @@ export function AccountNavigation({
                                         <Icon />
                                     </span>
                                     <span>
-                                        {'prefix' in link && (
-                                            <span className="hidden desktop:inline">
-                                                {link.prefix}{' '}
-                                            </span>
+                                        {'shortLabel' in link ? (
+                                            <>
+                                                <span className="desktop:hidden">
+                                                    {t(
+                                                        `navigation.${link.shortLabel}`,
+                                                    )}
+                                                </span>
+                                                <span className="hidden desktop:inline">
+                                                    {t(`navigation.${label}`)}
+                                                </span>
+                                            </>
+                                        ) : (
+                                            t(`navigation.${label}`)
                                         )}
-                                        {label}
                                     </span>
                                 </NavigationMenuLink>
                             </NavigationMenuItem>
@@ -135,7 +145,7 @@ export function AccountNavigation({
                     })}
                 </NavigationMenuList>
             </NavigationMenu>
-            <SignOut className="hidden desktop:block" />
+            <SignOut className="hidden desktop:block">{t('signOut')}</SignOut>
         </div>
     );
 }
@@ -145,9 +155,11 @@ export function hasTabs(section: AccountSection): boolean {
 }
 
 export function AccountTabs({ section }: { readonly section: AccountSection }) {
+    const t = useTranslations('account.frame.tabs');
+
     return (
         <Enter
-            aria-label="Mijn gegevens"
+            aria-label={t('label')}
             className="relative isolate mt-4 grid max-w-[620px] grid-cols-[1.4fr_1fr_1.15fr] gap-1 rounded-pill bg-white p-[5px] desktop:mt-10 desktop:grid-cols-3 narrow:max-w-[min(620px,100%-212px)]"
             effect={EntranceEffect.Rise}
             render={<nav />}
@@ -171,7 +183,7 @@ export function AccountTabs({ section }: { readonly section: AccountSection }) {
                                 name="account-tabs"
                             />
                         )}
-                        {label}
+                        {t(label)}
                     </Link>
                 );
             })}

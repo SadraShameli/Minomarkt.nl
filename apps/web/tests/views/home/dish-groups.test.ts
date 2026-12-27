@@ -5,6 +5,8 @@ import {
     DishAvailability,
     DishUnit,
 } from '@minomarkt/shared/values/catalogue';
+import { Locale } from '@minomarkt/shared/values/locale';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import { dishGroups } from '~/views/home/dish-groups';
@@ -57,7 +59,11 @@ function groupsOf(
     menu: Pick<Menu, 'categories' | 'dishes'>,
     favourites: readonly string[] = [],
 ) {
-    return dishGroups(menu, favourites).map(({ dishes, name }) => [
+    return dishGroups(
+        menu,
+        favourites,
+        translatorIn(Locale.Dutch, 'pages.home'),
+    ).map(({ dishes, name }) => [
         name,
         dishes.map(({ id }) => id),
     ]);
@@ -69,6 +75,18 @@ describe('the groups of dishes on the home page', () => {
         expect(
             groupsOf({ categories: [], dishes }, ['c', 'a', 'x', 'c']),
         ).toEqual([['Favorieten', ['c', 'a']]]);
+    });
+
+    it('hold a dish once, also when two groups show it', () => {
+        const [favourites, burgers] = dishGroups(
+            {
+                categories: [category('burgers')],
+                dishes: [dish('a', { categoryIds: ['burgers'] })],
+            },
+            ['a'],
+        );
+        expect(burgers?.dishes[0]).toBe(favourites?.dishes[0]);
+        expect(burgers?.dishes[0]).not.toHaveProperty('categoryIds');
     });
 
     it('leave out what is off, sold out, hidden or without photo', () => {

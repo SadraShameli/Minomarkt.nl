@@ -2,6 +2,7 @@ import { ShopMap } from '~/components/map/shop-map';
 import { EntranceEffect } from '~/components/motion/effects';
 import { OpeningHours } from '~/components/page/opening-hours';
 import { orderingOffText } from '~/components/problem-text/checkout';
+import { useShopWords } from '~/components/problem-text/shop-words';
 import { cn } from '~/lib/utils';
 
 import type { HomeShop } from './home-data';
@@ -35,12 +36,13 @@ export function ShopLayer({
 }: {
     readonly shop: HomeShop;
 }) {
+    const words = useShopWords();
     const isTextOnly = photo === null;
     const sentences = [
         text,
         status === null || status.orderingOn
             ? ''
-            : orderingOffText(status.reopensAt),
+            : orderingOffText(status.reopensAt, words),
     ].filter(Boolean);
     if (isTextOnly && status === null && sentences.length === 0) {
         return null;

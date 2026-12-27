@@ -1,4 +1,5 @@
 import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
+import { DishUnit } from '@minomarkt/shared/values/catalogue';
 
 export function sampleLine(
     id: string,
@@ -21,6 +22,7 @@ export function sampleLine(
         totalCents: 1000 * (changes.pieces ?? 1),
         hasChoices: false,
         preorder: null,
+        unit: DishUnit.Piece,
         wasPieceCents: null,
         ...changes,
     };

@@ -1,6 +1,7 @@
 import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 
 import { DrawingName } from '~/components/drawings/names';
+import type { Translator } from '~/lib/i18n/translator';
 
 const SHOP_NAME = 'Minomarkt';
 
@@ -17,6 +18,7 @@ export interface RequestSteps {
 export function requestSteps(
     { first, second, text }: Record<'first' | 'second' | 'text', string>,
     address: Pick<CompanyForSite['address'], 'city' | 'street'> | null,
+    t: Translator<'pages.catering'>,
 ): RequestSteps {
     if (first === '' || second === '' || !address?.street) {
         return {
@@ -30,7 +32,11 @@ export function requestSteps(
             { drawing: DrawingName.Chat, text: second },
             {
                 drawing: DrawingName.Bag,
-                text: `Je haalt je bestelling op bij ${SHOP_NAME}, ${address.street} in ${address.city}.`,
+                text: t('pickup', {
+                    city: address.city,
+                    shop: SHOP_NAME,
+                    street: address.street,
+                }),
             },
         ],
         text,

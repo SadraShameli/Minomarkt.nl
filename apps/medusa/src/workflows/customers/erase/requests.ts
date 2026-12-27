@@ -1,4 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import type { MailRequest } from '@minomarkt/emails/lib/values';
+import { RequestForms } from '@minomarkt/shared/shapes/requests';
 
 import { eraseSignups } from '~/workflows/newsletter/end-signups';
 import {
@@ -10,6 +12,8 @@ import {
 import { keysOf } from './people';
 import {
     done,
+    type ExportedLine,
+    type ExportWords,
     lines,
     momentText,
     part,
@@ -19,9 +23,9 @@ import {
 } from './source';
 
 const FORM_NAMES = {
-    catering: 'Catering',
-    contact: 'Contact',
-    newsletter: 'Nieuwsbrief',
+    catering: 'file.titles.catering',
+    contact: 'file.titles.contact',
+    newsletter: 'file.titles.newsletter',
 } as const;
 
 function contactsOf({ emails, phones }: PersonData): RequestPerson[] {
@@ -29,6 +33,21 @@ function contactsOf({ emails, phones }: PersonData): RequestPerson[] {
         ...emails.map((email) => ({ email })),
         ...phones.map((phone) => ({ phone })),
     ];
+}
+
+function answersOf(
+    { answers, form }: MailRequest,
+    { t }: ExportWords,
+): ExportedLine[] {
+    return answers.map(({ label, value }) => {
+        const field = RequestForms[form].fields.find(
+            (known) => known.label === label,
+        );
+        return {
+            label: field ? t(`file.answers.${field.name}`) : label,
+            value,
+        };
+    });
 }
 
 async function findAll(scope: MedusaContainer, person: PersonData) {
@@ -51,20 +70,20 @@ export const requests: PersonSource = {
         }
         return done(erased);
     },
-    export: async (scope, person) =>
+    export: async (scope, person, words) =>
         part(
-            'Aanvragen en berichten aan ons',
+            words.t('file.titles.requests'),
             (await findAll(scope, person)).map((request) => ({
                 lines: [
-                    ...lines({
-                        Verstuurd: momentText(request.sentAt),
-                        Naam: request.name,
-                        'E-mailadres': request.email,
-                        Telefoonnummer: request.phone,
+                    ...lines(words, {
+                        sent: momentText(words, request.sentAt),
+                        name: request.name,
+                        email: request.email,
+                        phone: request.phone,
                     }),
-                    ...request.answers,
+                    ...answersOf(request, words),
                 ],
-                title: FORM_NAMES[request.form],
+                title: words.t(FORM_NAMES[request.form]),
             })),
         ),
     name: PersonSourceName.Requests,

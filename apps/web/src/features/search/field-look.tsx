@@ -1,4 +1,5 @@
 import { Search, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { InputGroupAddon, InputGroupButton } from '~/components/ui/input-group';
@@ -51,19 +52,22 @@ export function ClearButton({
     readonly look: FieldLook;
     readonly onClear: () => void;
 }): ReactNode {
+    const common = useTranslations('common');
+    const t = useTranslations('search');
+
     return (
         <InputGroupAddon
             align="inline-end"
             className="p-0 has-[>button]:pe-0 noscript:hidden"
         >
             <InputGroupButton
-                aria-label="Zoekterm wissen"
+                aria-label={common('clearSearch')}
                 className={LOOKS[look].clear}
                 onClick={onClear}
                 size={look === FieldLook.Panel ? 'sm' : 'icon-xs'}
             >
                 {look === FieldLook.Panel ? (
-                    <span className="link-line">Wissen</span>
+                    <span className="link-line">{t('clear')}</span>
                 ) : (
                     <X />
                 )}

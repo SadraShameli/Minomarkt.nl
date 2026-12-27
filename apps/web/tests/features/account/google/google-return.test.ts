@@ -1,5 +1,7 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { AccountPlace, GooglePurpose } from '@minomarkt/shared/shapes/sign-in';
+import { Locale } from '@minomarkt/shared/values/locale';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { expect, it } from 'vitest';
 
 import {
@@ -9,9 +11,15 @@ import {
     refusedAddress,
 } from '~/features/account/google/google-return';
 
+const t = translatorIn(Locale.Dutch, 'problems.account');
+
 function textAt(address: string): string {
     const { searchParams } = new URL(address, 'https://shop.example.test');
-    return readGoogleReturn(searchParams.get(GOOGLE_PARAMETER) ?? '').text;
+    return readGoogleReturn(
+        t,
+        searchParams.get(GOOGLE_PARAMETER) ?? '',
+        'Google-account gekoppeld.',
+    ).text;
 }
 
 it('goes back to where Google was started', () => {

@@ -6,6 +6,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { CartLine } from '@minomarkt/shared/shapes/cart';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
+import { useTranslations } from 'next-intl';
 import {
     type ReactNode,
     type RefObject,
@@ -88,6 +89,7 @@ function startOf(
 }
 
 export function DishForm(props: DishFormProps) {
+    const t = useTranslations('common');
     const { again, change, children, onDone, onRefused, side, startAt } = props;
     const { addDish, changeDish } = useOrderActions();
     const { allergens, conflictsOf, mayOrder, reload } = useVisitor();
@@ -203,18 +205,20 @@ export function DishForm(props: DishFormProps) {
             foot={
                 isOpen && pieceCents !== null ? (
                     <WindowFoot
-                        amountLabel={`Aantal ${dish.name}`}
+                        amountLabel={t('amount.ofDish', { dish: dish.name })}
                         most={most}
                         onPieces={setPieces}
                         pieceCents={pieceCents}
                         pieces={pieces}
-                        submitText={change ? 'Opslaan' : 'Bestellen'}
+                        submitText={t(
+                            change ? 'window.save' : 'order.action',
+                        )}
                     />
                 ) : (
                     <ClosedFoot
                         reason={
                             dish.availability === DishAvailability.SoldOut
-                                ? 'Niet op voorraad'
+                                ? t('dish.outOfStock')
                                 : null
                         }
                         totalCents={pieceCents}

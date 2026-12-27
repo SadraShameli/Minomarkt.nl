@@ -4,6 +4,7 @@ import { dateText } from '@minomarkt/shared/format';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { Photo as DishPhoto } from '@minomarkt/shared/shapes/catalogue';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import {
@@ -21,6 +22,7 @@ import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
 import { pickupDayText } from '~/features/account/dates';
 import { titleOfOrder } from '~/features/account/frame/order-title';
+import { orderNumberText } from '~/features/account/order-number';
 import { OrderAction } from '~/features/account/orders/order-action';
 import {
     OrderStepToTake,
@@ -148,7 +150,9 @@ function NextPickup({
 }: OrderCardProps & {
     readonly pickup: NonNullable<OrderView['pickup']>;
 }) {
-    const difference = differenceText(order);
+    const locale = useLocale();
+    const t = useTranslations('account');
+    const difference = differenceText(order, around);
     const { steps } = orderState(order, around);
 
     return (
@@ -156,10 +160,14 @@ function NextPickup({
             <div className={BODY}>
                 <h2 className="col-span-full">
                     <span className={DAY}>
-                        {pickupDayText(pickup.day, dayOf(new Date()))}
+                        {pickupDayText(t, {
+                            day: pickup.day,
+                            locale,
+                            today: dayOf(new Date()),
+                        })}
                     </span>{' '}
                     <span className={TIME}>
-                        <Digits>{pickupClockText(pickup)}</Digits>
+                        <Digits>{pickupClockText(pickup, locale)}</Digits>
                     </span>
                 </h2>
                 {steps.length > 0 && (
@@ -179,9 +187,11 @@ function NextPickup({
                     <strong>{stateLabel(order, around)}</strong>
                     <Parts
                         parts={[
-                            `#${order.number}`,
-                            piecesText(order),
-                            amountText(order.amounts.total.netCents),
+                            orderNumberText(order.number, locale),
+                            piecesText(t, order),
+                            amountText(order.amounts.total.netCents, {
+                                locale,
+                            }),
                         ]}
                     />
                     {difference !== null && (
@@ -196,10 +206,12 @@ function NextPickup({
 }
 
 function LatestOrder({ around, beat, order }: OrderCardProps) {
-    const difference = differenceText(order);
+    const locale = useLocale();
+    const t = useTranslations('account');
+    const difference = differenceText(order, around);
     const step = stepToTake(order);
     const { pickup, placedAt } = order;
-    const total = amountText(order.amounts.total.netCents);
+    const total = amountText(order.amounts.total.netCents, { locale });
     const isFollowed = step === OrderStepToTake.Follow && pickup !== null;
 
     return (
@@ -207,20 +219,31 @@ function LatestOrder({ around, beat, order }: OrderCardProps) {
             <div className={BODY}>
                 <h2 className={TITLE}>
                     {step === OrderStepToTake.Again
-                        ? 'Bestel dit opnieuw'
+                        ? t('overview.again')
                         : stateLabel(order, around)}
                 </h2>
                 <p className={DETAILS}>
-                    <strong>{titleOfOrder(order).full}</strong>
+                    <strong>{titleOfOrder(t, order, locale).full}</strong>
                     <Parts
                         parts={
                             isFollowed
                                 ? [
-                                      `Afhalen: ${pickupDayText(pickup.day, dayOf(new Date()))}`,
-                                      pickupClockText(pickup),
+                                      t('overview.pickup', {
+                                          day: pickupDayText(t, {
+                                              day: pickup.day,
+                                              locale,
+                                              today: dayOf(new Date()),
+                                          }),
+                                      }),
+                                      pickupClockText(pickup, locale),
                                       total,
                                   ]
-                                : [`Besteld op ${dateText(placedAt)}`, total]
+                                : [
+                                      t('overview.ordered', {
+                                          date: dateText(placedAt, locale),
+                                      }),
+                                      total,
+                                  ]
                         }
                     />
                     {difference !== null && (
@@ -235,11 +258,15 @@ function LatestOrder({ around, beat, order }: OrderCardProps) {
 }
 
 function NoOrders({ beat }: FirstCardProps) {
+    const t = useTranslations('account');
+
     return (
         <FirstCard beat={beat} className={NEW}>
             <div className={BODY}>
-                <h2 className={TITLE}>Nog geen bestellingen</h2>
-                <OrderPageLink className={ACTION}>Eten bestellen</OrderPageLink>
+                <h2 className={TITLE}>{t('orders.empty')}</h2>
+                <OrderPageLink className={ACTION}>
+                    {t('frame.order')}
+                </OrderPageLink>
             </div>
             <NamedDrawing
                 className={BURGER}

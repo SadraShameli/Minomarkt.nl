@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { ComponentProps } from 'react';
 
 import { Input } from '~/components/ui/input';
@@ -9,12 +10,14 @@ export function TrapField({
 }: Pick<ComponentProps<typeof Input>, 'name' | 'ref'> & {
     readonly id: string;
 }) {
+    const t = useTranslations('common');
+
     return (
         <div
             aria-hidden
             className="absolute -start-[10000px] size-px overflow-hidden"
         >
-            <Label htmlFor={id}>Laat dit veld leeg</Label>
+            <Label htmlFor={id}>{t('trap')}</Label>
             <Input
                 {...input}
                 autoComplete="off"

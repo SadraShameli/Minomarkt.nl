@@ -1,5 +1,6 @@
 import type { Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import { DishLabel, TermKind } from '@minomarkt/shared/values/catalogue';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import {
     createLoader,
     createMultiParser,
@@ -147,11 +148,7 @@ const loadValues = createLoader(PARSERS, { urlKeys: KEYS });
 const loadLists = createLoader(LIST_PARSERS, { urlKeys: LIST_KEYS });
 const serialize = createSerializer(PARSERS, { urlKeys: KEYS });
 
-function byName(one: Named, other: Named): number {
-    return one.name.localeCompare(other.name, 'nl');
-}
-
-function tagsOf(dishes: readonly Dish[]): Named[] {
+function tagsOf(dishes: readonly Dish[], locale: Locale): Named[] {
     const tags = new Map(
         dishes.flatMap(({ tags: own }) =>
             own.map(
@@ -159,7 +156,9 @@ function tagsOf(dishes: readonly Dish[]): Named[] {
             ),
         ),
     );
-    return [...tags.values()].toSorted(byName);
+    return [...tags.values()].toSorted((one, other) =>
+        one.name.localeCompare(other.name, locale),
+    );
 }
 
 function formerCategoriesOf(
@@ -182,6 +181,7 @@ export function catalogueBook(
     menu: Menu,
     moved: readonly FormerAddress[],
     orderPage: string,
+    locale: Locale,
 ): CatalogueBook {
     const termsOf = (wanted: TermKind): Named[] =>
         menu.terms
@@ -198,7 +198,7 @@ export function catalogueBook(
             })),
             [PlaceKind.Diet]: termsOf(TermKind.Diet),
             [PlaceKind.Ingredient]: termsOf(TermKind.Ingredient),
-            [PlaceKind.Tag]: tagsOf(menu.dishes),
+            [PlaceKind.Tag]: tagsOf(menu.dishes, locale),
         },
     };
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { FilterName } from '@minomarkt/shared/shapes/measuring';
+import { useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
@@ -95,6 +96,7 @@ function useLinksElsewhere(
 }
 
 export function MenuCard({ anchor, categories }: MenuCardProps) {
+    const t = useTranslations('common');
     const card = useRef<HTMLDivElement>(null);
     const [isIndexOpen, setIndexOpen] = useState(false);
     const area = useRef<HTMLDivElement>(null);
@@ -179,7 +181,7 @@ export function MenuCard({ anchor, categories }: MenuCardProps) {
                                 .getElementById(MENU_WORD_ID)
                                 ?.focus({ preventScroll: true });
                         }}
-                        result={cardResult(shown, filter)}
+                        result={cardResult(shown, filter, t)}
                     />
                     {panels.map(({ categories: own, tone }, index) => (
                         <div

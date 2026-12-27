@@ -1,3 +1,4 @@
+import { PartMessages } from '~/components/part-messages';
 import { NewsletterForm } from '~/features/requests';
 
 import { readFrame } from './frame-data';
@@ -12,7 +13,9 @@ export async function PageFooter() {
             {...footer}
             newsletterForm={
                 <FaultBoundary>
-                    <NewsletterForm />
+                    <PartMessages parts={['requests']}>
+                        <NewsletterForm />
+                    </PartMessages>
                 </FaultBoundary>
             }
         />

@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
     askedSearch,
-    countText,
     groupsInOrder,
     pageOf,
     searchAddress,
@@ -85,12 +84,4 @@ describe('one page of results', () => {
         expect(pageOf(NUMBERS, 9, 15).page).toBe(3);
         expect(pageOf([], 9, 15)).toMatchObject({ page: 1, shown: [] });
     });
-});
-
-it.each([
-    [0, 'Geen resultaten voor “kip”'],
-    [1, '1 resultaat voor “kip”'],
-    [24, '24 resultaten voor “kip”'],
-])('tells %i results in words', (count, text) => {
-    expect(countText(count, 'kip')).toBe(text);
 });

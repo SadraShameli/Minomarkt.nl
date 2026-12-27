@@ -50,25 +50,26 @@ export const reviews: PersonSource = {
         await sendDishChanged(scope, await readSubjects(scope, dishIds));
         return done(found.length);
     },
-    export: async (scope, person) => {
+    export: async (scope, person, words) => {
+        const { t } = words;
         const found = await findReviews(scope, person);
         const titles = await readDishNames(
             scope,
             found.map(({ dish_id }) => dish_id),
         );
         return part(
-            'Beoordelingen',
+            t('file.titles.reviews'),
             found.map((review) => ({
-                lines: lines({
-                    Geschreven: momentText(review.received_at),
-                    Naam: review.name,
-                    Sterren: review.stars,
-                    Tekst: review.text,
-                    Stand: review.state,
-                    Antwoord: review.answer,
-                    'Beantwoord op': momentText(review.answered_at),
+                lines: lines(words, {
+                    written: momentText(words, review.received_at),
+                    name: review.name,
+                    stars: review.stars,
+                    text: review.text,
+                    state: review.state,
+                    answer: review.answer,
+                    answeredOn: momentText(words, review.answered_at),
                 }),
-                title: titles.get(review.dish_id) ?? 'Een gerecht van eerder',
+                title: titles.get(review.dish_id) ?? t('file.titles.oldDish'),
             })),
         );
     },

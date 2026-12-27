@@ -1,6 +1,7 @@
 'use client';
 
 import { X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
 import type { MotionStyle } from '~/components/motion/timing';
@@ -27,19 +28,15 @@ interface MenuIndexProps {
 const FIRST_NAME_MS = 100;
 const NEXT_NAME_MS = 20;
 
-function countWord(count: number, isDrinks: boolean): string {
-    const [one, several] = isDrinks
-        ? ['drank', 'dranken']
-        : ['gerecht', 'gerechten'];
-    return count === 1 ? one : several;
-}
-
 export function MenuIndex({
     categories,
     isOpen,
     onChoose,
     onOpenChange,
 }: MenuIndexProps) {
+    const t = useTranslations('menu.card');
+    const close = useTranslations('frame')('close');
+    const counts = useTranslations('common.count');
     const title = useRef<HTMLHeadingElement>(null);
     const chosen = useRef<string | null>(null);
 
@@ -66,10 +63,10 @@ export function MenuIndex({
                         ref={title}
                         tabIndex={-1}
                     >
-                        Hele kaart
+                        {t('whole')}
                     </SheetTitle>
                     <SheetClose
-                        aria-label="Sluiten"
+                        aria-label={close}
                         className="grid size-size-44-48 flex-none place-items-center rounded-full bg-primary-300 transition-colors hover:bg-primary-400 focus-visible:rounded-full"
                     >
                         <X className="size-size-20-22" />
@@ -110,12 +107,15 @@ export function MenuIndex({
                                             {unbroken(name)}
                                         </span>{' '}
                                         <span className="ms-[5px] text-[14px] font-semibold tracking-normal tabular-nums desktop:ms-2.5 desktop:text-[16px]">
-                                            {dishes.length}
+                                            <span aria-hidden>
+                                                {dishes.length}
+                                            </span>
                                             <span className="sr-only">
-                                                {' '}
-                                                {countWord(
-                                                    dishes.length,
-                                                    isDrinks,
+                                                {counts(
+                                                    isDrinks
+                                                        ? 'drinks'
+                                                        : 'dishes',
+                                                    { count: dishes.length },
                                                 )}
                                             </span>
                                         </span>

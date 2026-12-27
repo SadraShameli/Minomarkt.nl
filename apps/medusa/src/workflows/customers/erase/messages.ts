@@ -1,5 +1,8 @@
 import { MESSAGES } from '@minomarkt/emails';
 import { CHANNEL_NAMES } from '@minomarkt/emails/lib/names';
+import { textsIn } from '@minomarkt/emails/texts/index';
+import type { Locale } from '@minomarkt/shared/values/locale';
+import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
@@ -18,6 +21,12 @@ import {
 const LABELS: ReadonlyMap<string, string> = new Map(
     MESSAGES.entries.map(({ kind, label }) => [kind, label]),
 );
+
+function titleOf(kind: string, locale: Locale): string {
+    const titles: Readonly<Record<string, string>> =
+        textsIn(locale).privacy.file.messages;
+    return titles[kind] ?? LABELS.get(kind) ?? kind;
+}
 
 export const messages: PersonSource = {
     erase: async (scope, person) => {
@@ -39,7 +48,8 @@ export const messages: PersonSource = {
         }
         return done(erased);
     },
-    export: async (scope, person) => {
+    export: async (scope, person, words) => {
+        const { locale, t } = words;
         const { emails, phones } = person;
         const { emailKeys, phoneKeys } = keysOf(person);
         const found = await scope
@@ -54,14 +64,18 @@ export const messages: PersonSource = {
                 { order: { created_at: 'DESC' }, take: null },
             );
         return part(
-            'Berichten aan jou',
+            t('file.titles.messages'),
             found.map(({ channel, due_at: dueAt, kind, sent_at: sentAt }) => ({
-                lines: lines({
-                    'Verstuurd op': momentText(sentAt),
-                    'Gepland op': sentAt === null ? momentText(dueAt) : null,
-                    Via: CHANNEL_NAMES[channel],
+                lines: lines(words, {
+                    sentOn: momentText(words, sentAt),
+                    plannedOn:
+                        sentAt === null ? momentText(words, dueAt) : null,
+                    via:
+                        channel === MessageChannel.Email
+                            ? t('file.ways.email')
+                            : CHANNEL_NAMES[channel],
                 }),
-                title: LABELS.get(kind) ?? kind,
+                title: titleOf(kind, locale),
             })),
         );
     },

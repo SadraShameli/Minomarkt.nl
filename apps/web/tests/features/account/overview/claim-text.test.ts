@@ -1,3 +1,5 @@
+import { Locale } from '@minomarkt/shared/values/locale';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { expect, it } from 'vitest';
 
 import { claimedText } from '~/features/account/overview/claim-text';
@@ -20,5 +22,5 @@ it.each([
         'Je eerdere bestellingen staan al in je account.',
     ],
 ])('says what %o added', (added, text) => {
-    expect(claimedText(added)).toBe(text);
+    expect(claimedText(translatorIn(Locale.Dutch, 'account'), added)).toBe(text);
 });

@@ -138,7 +138,9 @@ function Visit({
             <p>
                 {unbroken(street)}
                 <br />
-                {postcode} {city}
+                <span dir="ltr">
+                    {postcode} {city}
+                </span>
             </p>
             {hours && (
                 <OpeningStatus
@@ -327,7 +329,9 @@ function Legal({
                 </PlainLink>
             ))}
             <p className="col-span-full text-primary-900 desktop:leading-5 desktop:text-balance">
-                © {year} {shopName}
+                <span dir="ltr">
+                    © {year} {shopName}
+                </span>
             </p>
             <LanguageLinks className="col-span-full whitespace-normal" />
         </FooterGroup>

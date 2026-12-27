@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import {
     createContext,
     type ReactNode,
@@ -58,6 +59,7 @@ export function CatalogueWishProvider({
     groups,
     selection,
 }: CatalogueWishProviderProps) {
+    const t = useTranslations('common.dish.labels');
     const { asked, move } = useList();
     const [isFilterOpen, setFilterOpen] = useState(false);
     const measuredWord = useRef(selection.word);
@@ -80,7 +82,7 @@ export function CatalogueWishProvider({
                 choose: (next, step = ListStep.New) => {
                     move(addressOfSelection(next, book), step);
                 },
-                chosen: chosenFilters(wished, groups, book),
+                chosen: chosenFilters(wished, groups, book, t),
                 groups,
                 isAsking: asked !== null,
                 isFilterOpen,

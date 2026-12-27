@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { receiptPage } from '@minomarkt/print/layout/render';
 import { compileStyles } from '@minomarkt/print/styles/compile';
 import {
+    LETTERS_STYLESHEET,
     REPORT_STYLESHEET,
     STYLESHEETS,
 } from '@minomarkt/print/styles/stylesheets';
@@ -42,10 +43,32 @@ function asSelector(name: string): string {
 }
 
 describe('the compiled stylesheets', () => {
-    it('are one per paper and one for a report', async () => {
+    it('are one per paper, one for a report and one with letters', async () => {
         expect((await readdir(folder)).toSorted()).toEqual(
-            [...Object.values(STYLESHEETS), REPORT_STYLESHEET].toSorted(),
+            [
+                ...Object.values(STYLESHEETS),
+                LETTERS_STYLESHEET,
+                REPORT_STYLESHEET,
+            ].toSorted(),
         );
+    });
+
+    it('carry the Arabic and Persian letters inside', async () => {
+        const css = await readFile(
+            path.join(folder, LETTERS_STYLESHEET),
+            'utf8',
+        );
+        expect(css).toMatch(
+            /^@font-face\{font-family:Vazirmatn;.*url\(data:font\/woff2;base64,[\w+/=]+\)/,
+        );
+        expect(css).not.toMatch(/https?:/);
+        for (const paper of Object.values(PaperLayout)) {
+            const styles = await readFile(
+                path.join(folder, STYLESHEETS[paper]),
+                'utf8',
+            );
+            expect(styles).toContain('Vazirmatn');
+        }
     });
 
     it.each(Object.values(PaperLayout))(

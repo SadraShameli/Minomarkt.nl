@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { OrderAgainButton, OrderAgainFromLink } from '~/features/order-again';
 
 const { showMessage, submitOrderAgain } = vi.hoisted(() => ({
@@ -58,7 +57,7 @@ it('stays on the page while it is unknown what happened', async () => {
     await waitFor(() =>
         expect(showMessage).toHaveBeenCalledExactlyOnceWith({
             kind: 'error',
-            text: GENERAL_FAULT,
+            text: 'Er ging iets mis. Probeer het opnieuw.',
         }),
     );
     expect(assign).not.toHaveBeenCalled();

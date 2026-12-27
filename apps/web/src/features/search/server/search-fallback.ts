@@ -6,6 +6,8 @@ import {
     ListGroup,
     type SearchPage,
 } from '@minomarkt/shared/shapes/search';
+import type { Locale } from '@minomarkt/shared/values/locale';
+import { getLocale } from 'next-intl/server';
 
 import { readSearchPages } from '~/server/content/search-pages';
 import { searchShop } from '~/server/shop';
@@ -55,11 +57,10 @@ function hasWords(
     );
 }
 
-function articlesFirst(one: SearchPage, other: SearchPage): number {
-    return (
+function articlesFirst(locale: Locale) {
+    return (one: SearchPage, other: SearchPage): number =>
         one.group.localeCompare(other.group) ||
-        one.title.localeCompare(other.title, 'nl')
-    );
+        one.title.localeCompare(other.title, locale);
 }
 
 async function searchPages(
@@ -72,9 +73,13 @@ async function searchPages(
     ) {
         return [];
     }
-    return (await readSearchPages())
+    const [pages, locale] = await Promise.all([
+        readSearchPages(),
+        getLocale(),
+    ]);
+    return pages
         .filter((page) => kinds.includes(page.group) && hasWords(page, words))
-        .toSorted(articlesFirst)
+        .toSorted(articlesFirst(locale))
         .map(({ group, id }) => ({ group, id }));
 }
 

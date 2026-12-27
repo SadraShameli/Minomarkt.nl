@@ -1,5 +1,8 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { momentText as dutchMoment } from '@minomarkt/shared/format';
+import { textIn } from '@minomarkt/emails/lib/text-in';
+import { type Texts, textsIn } from '@minomarkt/emails/texts/index';
+import { momentText as writtenMoment } from '@minomarkt/shared/format';
+import type { Locale } from '@minomarkt/shared/values/locale';
 
 export const ERASED_FIRST_NAME = 'Verwijderde';
 export const ERASED_LAST_NAME = 'klant';
@@ -11,6 +14,17 @@ export interface PersonData {
     readonly ownEmails: readonly string[];
     readonly ownPhones: readonly string[];
     readonly phones: readonly string[];
+}
+
+type FileTexts = Texts['privacy']['file'];
+
+export interface ExportWords {
+    readonly locale: Locale;
+    readonly t: ReturnType<typeof textIn<'privacy'>>;
+}
+
+export function exportWords(locale: Locale): ExportWords {
+    return { locale, t: textIn(locale, 'privacy') };
 }
 
 export type ExportedValue = boolean | number | string | null;
@@ -65,6 +79,7 @@ export interface PersonSource {
     readonly export: (
         scope: MedusaContainer,
         person: PersonData,
+        words: ExportWords,
     ) => Promise<readonly ExportedPart[]>;
     readonly name: PersonSourceName;
     readonly tables: readonly string[];
@@ -78,16 +93,24 @@ export function nothingToExport(): Promise<readonly ExportedPart[]> {
     return Promise.resolve([]);
 }
 
-export function momentText(moment: Date | string | null): string | null {
-    return moment === null ? null : dutchMoment(moment);
+export function momentText(
+    { locale }: ExportWords,
+    moment: Date | string | null,
+): string | null {
+    return moment === null ? null : writtenMoment(moment, locale);
 }
 
 export function lines(
-    values: Readonly<Record<string, ExportedValue | undefined>>,
+    { locale }: ExportWords,
+    values: Readonly<
+        Partial<Record<keyof FileTexts['labels'], ExportedValue | undefined>>
+    >,
 ): ExportedLine[] {
-    return Object.entries(values).flatMap(([label, found]) => {
+    const labels: Readonly<Record<string, string>> =
+        textsIn(locale).privacy.file.labels;
+    return Object.entries(values).flatMap(([name, found]) => {
         const value = found ?? '';
-        return value === '' ? [] : [{ label, value }];
+        return value === '' ? [] : [{ label: labels[name] ?? name, value }];
     });
 }
 

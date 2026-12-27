@@ -10,6 +10,9 @@ const REPLACED = new Map([
     ['—', '-'],
     ['…', '...'],
     ['\u00A0', ' '],
+    ['ı', 'i'],
+    ['ł', 'l'],
+    ['Ł', 'L'],
 ]);
 
 const SIMPLE_SIZES = { one: 160, more: 153 } as const;
@@ -46,55 +49,34 @@ export function countParts(text: string): number {
     return length <= sizes.one ? 1 : Math.ceil(length / sizes.more);
 }
 
-export function greeting(name: string): string {
-    const simple = simpleLetters(name).trim();
-
-    return simple !== '' && isSimple(simple)
-        ? `Hallo ${simple.slice(0, LONGEST_NAME).trim()}!`
-        : 'Hallo!';
+export function fitsSms(text: string): boolean {
+    return countParts(simpleLetters(text)) <= MOST_PARTS;
 }
 
-function shortenToFit(
+export function firstThatFits(texts: readonly string[]): string {
+    return simpleLetters(texts.find(fitsSms) ?? texts.at(-1) ?? '');
+}
+
+export function nameBeside(name: string, text: string): string {
+    const simple = simpleLetters(name).trim();
+
+    return isSimple(simple) || !isSimple(simpleLetters(text))
+        ? Array.from(simple).slice(0, LONGEST_NAME).join('').trim()
+        : '';
+}
+
+export function shortenToFit(
     text: string,
     write: (part: string, isShortened: boolean) => string,
 ): string {
     const whole = write(text, false);
-    if (countParts(whole) <= MOST_PARTS) {
-        return whole;
+    if (fitsSms(whole)) {
+        return simpleLetters(whole);
     }
 
     const letters = Array.from(text);
-    while (
-        letters.length > 0 &&
-        countParts(write(letters.join(''), true)) > MOST_PARTS
-    ) {
+    while (letters.length > 0 && !fitsSms(write(letters.join(''), true))) {
         letters.pop();
     }
-    return write(letters.join('').trimEnd(), true);
-}
-
-function aboutOrder(note: string, number: string, shopName: string): string {
-    return `Bericht van ${simpleLetters(shopName)} over bestelling ${number}: ${note}`;
-}
-
-export function noteFits(
-    note: string,
-    number: string,
-    shopName: string,
-): boolean {
-    const text = aboutOrder(simpleLetters(note), number, shopName);
-    return countParts(text) <= MOST_PARTS;
-}
-
-export function noteText(
-    note: string,
-    number: string,
-    { name, phone }: { readonly name: string; readonly phone: string },
-): string {
-    return shortenToFit(simpleLetters(note), (text, isShortened) => {
-        const about = aboutOrder(text, number, name);
-        return isShortened
-            ? `${about}... Bel ons voor de rest: ${phone}`
-            : about;
-    });
+    return simpleLetters(write(letters.join('').trimEnd(), true));
 }

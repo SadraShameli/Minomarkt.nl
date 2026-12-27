@@ -1,4 +1,5 @@
 import { DishLabel } from '@minomarkt/shared/values/catalogue';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { createLoader, createSerializer } from 'nuqs/server';
 import { describe, expect, it } from 'vitest';
 
@@ -15,11 +16,11 @@ import {
 import { MENU } from '../catalogue/examples';
 
 const { Spicy, Vegetarian } = DishLabel;
-const CATEGORIES = cardCategories(MENU, {
-    categories: null,
-    showsAllergens: false,
-    showsIngredients: true,
-});
+const CATEGORIES = cardCategories(
+    MENU,
+    { categories: null, showsAllergens: false, showsIngredients: true },
+    'nl',
+);
 const OPTIONS = { urlKeys: MENU_FILTER_KEYS };
 
 describe('the address of the card', () => {
@@ -77,7 +78,11 @@ it.each([
     [null, [Spicy], '2 gerechten', 'Wis filters'],
 ])('counts %o with %o', (foundIds, labels, text, clearLabel) => {
     const filter = { foundIds, labels };
-    expect(cardResult(filterCard(CATEGORIES, filter), filter)).toMatchObject({
+    expect(cardResult(
+            filterCard(CATEGORIES, filter),
+            filter,
+            translatorIn('nl', 'common'),
+        )).toMatchObject({
         clearLabel,
         text,
     });

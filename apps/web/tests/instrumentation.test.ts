@@ -51,9 +51,13 @@ it('starts the reports when every setting is there', async () => {
     );
 });
 
-it('does not start with a missing setting', async () => {
+it('stops the program when a setting is missing', async () => {
     vi.stubEnv('SITE_KEY', undefined);
-    await expect(start()).rejects.toThrow();
+    const exit = vi.spyOn(process, 'exit').mockImplementation(() => {
+        throw new Error('stopped');
+    });
+    await expect(start()).rejects.toThrow('stopped');
+    expect(exit).toHaveBeenCalledExactlyOnceWith(1);
     expect(reports.startReports).not.toHaveBeenCalled();
 });
 

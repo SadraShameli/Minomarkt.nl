@@ -1,7 +1,7 @@
 import type { GlobalConfig } from 'payload';
 
 import { GLOBAL_ACCESS } from '~/content/access';
-import { USUAL_NOT_FOUND } from '~/content/utilities/error-page-texts';
+import { usualText } from '~/content/utilities/usual-text';
 import { GLOBAL_VERSIONS } from '~/content/utilities/versions';
 
 export const errorPages: GlobalConfig = {
@@ -13,7 +13,7 @@ export const errorPages: GlobalConfig = {
     fields: [
         {
             admin: { description: 'De grote kop onder de tekening.' },
-            defaultValue: USUAL_NOT_FOUND.title,
+            defaultValue: usualText(({ pages }) => pages.missing.title),
             label: 'Titel van de 404-pagina',
             localized: true,
             name: 'notFoundTitle',
@@ -22,7 +22,7 @@ export const errorPages: GlobalConfig = {
         },
         {
             admin: { description: 'Staat onder de titel.', rows: 3 },
-            defaultValue: USUAL_NOT_FOUND.text,
+            defaultValue: usualText(({ pages }) => pages.missing.text),
             label: 'Tekst van de 404-pagina',
             localized: true,
             name: 'notFoundText',

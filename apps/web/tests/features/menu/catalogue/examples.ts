@@ -13,6 +13,8 @@ import {
     PriceRule,
     TermKind,
 } from '@minomarkt/shared/values/catalogue';
+import { Locale } from '@minomarkt/shared/values/locale';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 
 import { catalogueBook } from '~/features/menu/catalogue/selection';
 
@@ -197,4 +199,11 @@ export const BOOK = catalogueBook(
         { from: '/kennisbank/oud/', id: 'pizza' },
     ],
     '/producten/',
+    Locale.Dutch,
 );
+
+export const WORDS = {
+    labels: translatorIn(Locale.Dutch, 'common.dish.labels'),
+    locale: Locale.Dutch,
+    t: translatorIn(Locale.Dutch, 'menu.catalogue'),
+};

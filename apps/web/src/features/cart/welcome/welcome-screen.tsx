@@ -1,9 +1,11 @@
 import { ListName } from '@minomarkt/shared/shapes/measuring';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { StepList } from '~/components/page/step-list';
+import { PartMessages } from '~/components/part-messages';
 import { DishRow } from '~/features/menu';
 import { PanelTitle } from '~/views/parts/panel-title';
 import { RestPanel } from '~/views/parts/rest-panel';
@@ -32,13 +34,17 @@ export async function WelcomeScreen({
     page,
     searchParams,
 }: Pick<OuterBlockProps, 'Blocks' | 'block' | 'page' | 'searchParams'>) {
-    const welcome = await readWelcome(block, page);
+    const [locale, t, welcome] = await Promise.all([
+        getLocale(),
+        getTranslations('cart.welcome'),
+        readWelcome(block, page),
+    ]);
     if (welcome === null) {
         return null;
     }
     const { benefits, facts, favourites, offer, opening, order, steps } =
         welcome;
-    const amount = offer && offerAmount(offer);
+    const amount = offer && offerAmount(offer, locale);
 
     return (
         <Panels>
@@ -48,9 +54,14 @@ export async function WelcomeScreen({
                 order={order}
                 trail={welcome.trail}
             />
-            {offer && (
-                <Panel aria-label={`${amount} korting`} tone={PanelTone.Light}>
-                    <WelcomeTicket offer={offer} order={order} />
+            {offer && amount !== null && (
+                <Panel
+                    aria-label={t('label', { amount })}
+                    tone={PanelTone.Light}
+                >
+                    <PartMessages parts={['cart']}>
+                        <WelcomeTicket offer={offer} order={order} />
+                    </PartMessages>
                     {welcome.remembers && <RememberOffer days={welcome.days} />}
                 </Panel>
             )}

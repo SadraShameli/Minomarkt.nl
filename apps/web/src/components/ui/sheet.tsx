@@ -2,6 +2,7 @@
 
 import { Dialog as SheetPrimitive } from '@base-ui/react/dialog';
 import { XIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import {
@@ -52,6 +53,8 @@ function SheetContent({
     side?: 'top' | 'right' | 'bottom' | 'left' | 'header';
     showCloseButton?: boolean;
 }) {
+    const t = useTranslations('frame');
+
     return (
         <SheetPortal>
             {hasOverlay && <SheetOverlay />}
@@ -74,7 +77,7 @@ function SheetContent({
                 {showCloseButton && (
                     <SheetPrimitive.Close
                         data-slot="sheet-close"
-                        aria-label="Sluiten"
+                        aria-label={t('close')}
                         className={cn(
                             windowCloseVariants(),
                             'end-3 top-3.5 desktop:end-7 desktop:top-[26px]',

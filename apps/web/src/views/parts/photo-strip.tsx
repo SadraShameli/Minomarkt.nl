@@ -1,4 +1,5 @@
 import { Photo as PhotoShape } from '@minomarkt/shared/shapes/catalogue';
+import { useTranslations } from 'next-intl';
 import * as z from 'zod';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -11,8 +12,6 @@ import type { ContentBlock } from '~/server/content-view';
 
 import { Words } from './block-values';
 import { PanelTitle } from './panel-title';
-
-const NAMES = { next: 'Volgende foto’s', previous: 'Vorige foto’s' };
 
 const Values = z.object({
     photos: z.array(PhotoShape),
@@ -89,6 +88,7 @@ export function PhotoStrip({
     readonly gallery: PageGallery;
     readonly kind?: StripKind;
 }) {
+    const t = useTranslations('common.views');
     const look = LOOKS[kind];
 
     return (
@@ -96,8 +96,8 @@ export function PhotoStrip({
             cardClassName={look.card}
             className={look.className}
             heading={<PanelTitle>{title}</PanelTitle>}
-            label={title || 'Foto’s'}
-            names={NAMES}
+            label={title || t('photos')}
+            names={{ next: t('nextPhotos'), previous: t('previousPhotos') }}
             text={text}
             trackClassName={look.track}
         >

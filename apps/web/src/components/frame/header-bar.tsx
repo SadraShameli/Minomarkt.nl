@@ -290,7 +290,7 @@ export function HeaderBar({
                         )}
                         ref={bar}
                     >
-                        <div className="me-auto flex min-w-0 navigation:me-0 navigation:flex-1">
+                        <div className="me-auto flex min-w-0 pe-1.5 navigation:me-0 navigation:flex-1 navigation:pe-0">
                             <Link
                                 aria-label={t('home', { shop: shopName })}
                                 className="tap-target min-w-0 large-text:ps-2"
@@ -310,8 +310,17 @@ export function HeaderBar({
                             </NavigationMenuList>
                         </nav>
                         <div className="flex flex-none items-center justify-end gap-0.5 navigation:flex-1">
-                            <LanguagePicker className="hidden navigation:inline-flex" />
+                            <LanguagePicker />
                             <SearchButton search={search} />
+                            <Link
+                                className={ROUND_BUTTON}
+                                href={routes.cart}
+                                prefetch={false}
+                            >
+                                <ShoppingCart />
+                                <span className="sr-only">{t('cart')}</span>
+                                {cartCount}
+                            </Link>
                             <Link
                                 className={cn(
                                     ROUND_BUTTON,
@@ -321,15 +330,6 @@ export function HeaderBar({
                             >
                                 <User />
                                 <span className="sr-only">{account}</span>
-                            </Link>
-                            <Link
-                                className={ROUND_BUTTON}
-                                href={routes.cart}
-                                prefetch={false}
-                            >
-                                <ShoppingCart />
-                                <span className="sr-only">{t('cart')}</span>
-                                {cartCount}
                             </Link>
                             <PhoneMenu
                                 account={account}

@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import { SplitWords } from '~/components/motion/split-title';
 import { Photo } from '~/components/photo/photo';
 import { Link } from '~/lib/i18n/navigation';
@@ -5,8 +7,6 @@ import { unbroken } from '~/lib/unbroken';
 import type { ArticleSummary } from '~/server/content/articles';
 
 import { RowWhenNear } from './row-when-near';
-
-const NAMES = { next: 'Volgende artikelen', previous: 'Vorige artikelen' };
 
 const PHOTO_SIZES =
     '(max-width: 29.9375em) calc(85.5vw - 31px), (max-width: 50em) calc(62.5vw - 27px), (max-width: 73.75em) calc(41.7vw - 39px), clamp(96px, 14svh, 164px)';
@@ -27,6 +27,8 @@ export function ArticleRow({
     readonly articles: readonly ArticleSummary[];
     readonly title: string;
 }) {
+    const t = useTranslations('common.views');
+
     return (
         articles.length > 0 && (
             <RowWhenNear
@@ -39,7 +41,10 @@ export function ArticleRow({
                     </h2>
                 }
                 label={title}
-                names={NAMES}
+                names={{
+                    next: t('nextArticles'),
+                    previous: t('previousArticles'),
+                }}
                 trackClassName="gap-3.5 short:mt-5 desktop:gap-6 low:mt-3"
             >
                 {articles.map(({ address, id, photo, title: name }) => (

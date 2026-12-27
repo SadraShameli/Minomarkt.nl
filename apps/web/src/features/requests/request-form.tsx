@@ -3,6 +3,7 @@
 import { RequestForms } from '@minomarkt/shared/shapes/requests';
 import type { FormKind } from '@minomarkt/shared/values/requests';
 import { ExclamationMark } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { type ReactNode, useId } from 'react';
 import { Controller } from 'react-hook-form';
 
@@ -17,7 +18,7 @@ import { HiddenFields, StartWithoutScripts } from './hidden-parts';
 import { RequestField } from './request-field';
 import { RequestThanks } from './request-thanks';
 import { SpamCheck } from './spam-check';
-import { Outcome, type RequestEntry, SEND_TEXTS } from './texts';
+import { Outcome, type RequestEntry } from './texts';
 import { useRequestForm } from './use-request-form';
 
 interface RequestFormProps {
@@ -33,6 +34,7 @@ export function RequestForm({
     start,
     title,
 }: RequestFormProps) {
+    const t = useTranslations('requests');
     const id = useId();
     const anchor = `formulier-${form}`;
     const {
@@ -111,22 +113,23 @@ export function RequestForm({
                         {isSending && (
                             <Spinner className="size-[1em] border-2" />
                         )}
-                        {SEND_TEXTS[form]}
+                        {t(`send.${form}`)}
                     </Button>
                     <p className="col-span-full text-15-16 leading-[1.4] text-pretty">
-                        We gebruiken je gegevens alleen om contact op te nemen.
-                        Zie ons{' '}
-                        <PlainLink
-                            className="font-bold"
-                            href={privacyUrl}
-                            rel="noopener"
-                            target="_blank"
-                        >
-                            <span className="link-line-always">
-                                privacybeleid
-                            </span>
-                        </PlainLink>
-                        .
+                        {t.rich('privacy', {
+                            link: (words) => (
+                                <PlainLink
+                                    className="font-bold"
+                                    href={privacyUrl}
+                                    rel="noopener"
+                                    target="_blank"
+                                >
+                                    <span className="link-line-always">
+                                        {words}
+                                    </span>
+                                </PlainLink>
+                            ),
+                        })}
                     </p>
                 </FieldGroup>
             </form>

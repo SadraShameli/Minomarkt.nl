@@ -1,22 +1,15 @@
-import {
-    type Dish,
-    DishCard as DishCardShape,
-    type Menu,
-    type Package,
-} from '@minomarkt/shared/shapes/catalogue';
+import type { Dish, Menu, Package } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
-import {
-    GROUP_TITLES,
-    ListGroup,
-    type SearchPage,
-} from '@minomarkt/shared/shapes/search';
+import { ListGroup, type SearchPage } from '@minomarkt/shared/shapes/search';
 import type { DepositMode } from '@minomarkt/shared/values/order';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { ListResults } from '~/components/page/list';
 import { Pager } from '~/components/page/pager';
 import { Panel, type PanelTone } from '~/components/page/panels';
-import { DishCard, PackageRow, RowTitle } from '~/features/menu';
+import { DishCard, PackageRow, RowTitle, ShownDish } from '~/features/menu';
+import { inSentence } from '~/lib/in-sentence';
 import { cn } from '~/lib/utils';
 import {
     type ArticleCardFacts,
@@ -84,7 +77,7 @@ function DishTiles({
                             )?.name
                         }
                         depositMode={depositMode}
-                        dish={DishCardShape.parse(dish)}
+                        dish={ShownDish.parse(dish)}
                         listName={ListName.SearchResults}
                     />
                 </li>
@@ -99,7 +92,8 @@ function contentsOf({
     group,
     menu,
     page,
-}: SearchSectionProps): Contents {
+    title,
+}: SearchSectionProps & { readonly title: string }): Contents {
     switch (group) {
         case ListGroup.Dishes: {
             const dishes = pageOf(found.dishes, page, DISHES_PER_PAGE);
@@ -120,7 +114,7 @@ function contentsOf({
                     <PackageRow
                         dishes={menu.dishes}
                         packages={found.packages}
-                        title={GROUP_TITLES[group]}
+                        title={title}
                     />
                 ),
                 hasOwnTitle: true,
@@ -143,8 +137,15 @@ function contentsOf({
 
 export function SearchSection(props: SearchSectionProps) {
     const { filters, group, tone, word } = props;
-    const { body, hasOwnTitle = false, page, pages } = contentsOf(props);
-    const title = GROUP_TITLES[group];
+    const locale = useLocale();
+    const t = useTranslations('search');
+    const title = t(`groups.${group}`);
+    const {
+        body,
+        hasOwnTitle = false,
+        page,
+        pages,
+    } = contentsOf({ ...props, title });
 
     return (
         <Panel aria-label={title} tone={tone}>
@@ -165,7 +166,7 @@ export function SearchSection(props: SearchSectionProps) {
                     searchAddress({ group, page: index + 1, word }),
                 )}
                 current={page}
-                label={`Paginering van ${title.toLowerCase()}`}
+                label={t('pager', { title: inSentence(title, locale) })}
             />
         </Panel>
     );

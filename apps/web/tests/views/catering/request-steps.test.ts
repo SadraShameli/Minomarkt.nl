@@ -1,3 +1,5 @@
+import { Locale } from '@minomarkt/shared/values/locale';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import { DrawingName } from '~/components/drawings';
@@ -10,9 +12,11 @@ const WORDS = {
     text: 'Vul alles in!',
 };
 
+const t = translatorIn(Locale.Dutch, 'pages.catering');
+
 describe('requestSteps', () => {
     it('adds the pickup at the shop to the two steps of the owner', () => {
-        expect(requestSteps(WORDS, ADDRESS)).toEqual({
+        expect(requestSteps(WORDS, ADDRESS, t)).toEqual({
             steps: [
                 { drawing: DrawingName.Phone, text: WORDS.first },
                 { drawing: DrawingName.Chat, text: WORDS.second },
@@ -31,7 +35,7 @@ describe('requestSteps', () => {
         ['an address', WORDS, null],
         ['a street', WORDS, { ...ADDRESS, street: '' }],
     ])('keeps every word as normal text without %s', (_, words, address) => {
-        expect(requestSteps(words, address)).toEqual({
+        expect(requestSteps(words, address, t)).toEqual({
             steps: [],
             text: [words.first, words.second, words.text]
                 .filter(Boolean)

@@ -1,0 +1,39 @@
+'use client';
+
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Refusal } from '@minomarkt/shared/shapes/answers';
+import { useTranslations } from 'next-intl';
+
+import { MessageType, showMessage } from '~/components/messages';
+import {
+    type AccountMoment,
+    accountProblemText,
+} from '~/components/problem-text/account';
+
+export function showFault(text: string): void {
+    showMessage({ kind: MessageType.Error, text });
+}
+
+export type FollowRefusal = (problem: Refusal, moment?: AccountMoment) => void;
+
+export function useRefusal(): FollowRefusal {
+    const faults = useTranslations('faults');
+    const t = useTranslations('problems.account');
+
+    return (problem, moment) => {
+        switch (problem.code) {
+            case ProblemCode.NotAllowed: {
+                window.location.reload();
+                break;
+            }
+            case ProblemCode.ChangedMeanwhile: {
+                showFault(t('otherCustomer'));
+                break;
+            }
+            default: {
+                const text = moment && accountProblemText(t, problem, moment);
+                showFault(text ?? faults('general'));
+            }
+        }
+    };
+}

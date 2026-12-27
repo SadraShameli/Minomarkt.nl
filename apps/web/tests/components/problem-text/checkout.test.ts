@@ -1,7 +1,11 @@
 import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { Locale, LOCALES } from '@minomarkt/shared/values/locale';
+import { shopWordsIn } from '@minomarkt/web/tests/shop-words-in';
 import { describe, expect, it } from 'vitest';
 
 import { checkoutProblemTexts } from '~/components/problem-text/checkout';
+
+const DUTCH = shopWordsIn(Locale.Dutch);
 
 const time = { day: '2027-01-09', end: '18:15', start: '18:00' };
 const dish = { id: 'prod_1', name: 'Feestschotel' };
@@ -208,13 +212,48 @@ function textsOfField(detail: object) {
             code: ProblemCode.DetailsMissing,
             values: { fields: [detail] },
         }),
+        DUTCH,
     );
 }
 
 describe('the texts of the checkout', () => {
+    it.each(LOCALES)('are sentences in %s, never a code', (locale) => {
+        const words = shopWordsIn(locale);
+        const problems = [
+            ...TEXTS.map(([problem]) => problem),
+            {
+                code: 'ordering_off',
+                values: { reopensAt: '2027-01-10T11:00:00.000Z' },
+            } as const,
+        ];
+        for (const problem of problems) {
+            for (const { text } of checkoutProblemTexts(problem, words) ?? []) {
+                expect(text).toMatch(/\p{L}{2}/u);
+                expect(text).not.toMatch(/[{}<>_]|problems\./);
+            }
+        }
+    });
+
+    it.each(LOCALES)('have an own sentence per field in %s', (locale) => {
+        const fields = ['firstName', 'lastName', 'phone', 'email', 'note'];
+        const texts = checkoutProblemTexts(
+            {
+                code: 'details_missing',
+                values: {
+                    fields: fields.map((field) => ({
+                        fault: 'required',
+                        field,
+                    })),
+                },
+            },
+            shopWordsIn(locale),
+        );
+        expect(new Set(texts?.map(({ text }) => text)).size).toBe(5);
+    });
+
     it.each(TEXTS)('says what $code means', (problem, expected) => {
         expect(ShopProblem.parse(problem)).toEqual(problem);
-        expect(checkoutProblemTexts(problem)).toEqual([expected]);
+        expect(checkoutProblemTexts(problem, DUTCH)).toEqual([expected]);
     });
 
     it('has a text for every code that no other part has', () => {
@@ -226,7 +265,7 @@ describe('the texts of the checkout', () => {
 
     it('leaves the codes of another part to that part', () => {
         expect(
-            checkoutProblemTexts({ code: 'dish_off', values: { dish } }),
+            checkoutProblemTexts({ code: 'dish_off', values: { dish } }, DUTCH),
         ).toBeNull();
     });
 
@@ -235,10 +274,13 @@ describe('the texts of the checkout', () => {
         ['2027-07-10T10:00:00.000Z', 'zaterdag 10 juli om 12:00'],
     ])('says when ordering opens again: %s', (reopensAt, moment) => {
         expect(
-            checkoutProblemTexts({
-                code: 'ordering_off',
-                values: { reopensAt },
-            }),
+            checkoutProblemTexts(
+                {
+                    code: 'ordering_off',
+                    values: { reopensAt },
+                },
+                DUTCH,
+            ),
         ).toEqual([
             {
                 place: 'message',
@@ -288,15 +330,18 @@ describe('the fields', () => {
     });
 
     it('gives every field its own text, in order', () => {
-        const texts = checkoutProblemTexts({
-            code: 'details_missing',
-            values: {
-                fields: [
-                    { fault: 'required', field: 'firstName' },
-                    { fault: 'required', field: 'phone' },
-                ],
+        const texts = checkoutProblemTexts(
+            {
+                code: 'details_missing',
+                values: {
+                    fields: [
+                        { fault: 'required', field: 'firstName' },
+                        { fault: 'required', field: 'phone' },
+                    ],
+                },
             },
-        });
+            DUTCH,
+        );
         expect(texts?.map(({ text }) => text)).toEqual([
             'Voornaam is een verplicht veld.',
             'Telefoon is een verplicht veld.',

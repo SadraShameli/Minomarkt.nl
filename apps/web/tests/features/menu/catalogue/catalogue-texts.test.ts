@@ -1,5 +1,6 @@
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import { DishLabel } from '@minomarkt/shared/values/catalogue';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -14,7 +15,7 @@ import {
     type Selection,
 } from '~/features/menu/catalogue/selection';
 
-import { BOOK, makeDish, makePackage, MENU } from './examples';
+import { BOOK, makeDish, makePackage, MENU, WORDS } from './examples';
 
 describe('the text of a category', () => {
     it.each([
@@ -35,9 +36,11 @@ describe('an empty list', () => {
         const selection = { ...EVERYTHING, ...change };
         return emptyNotice(
             selection,
-            chosenFilters(selection, [], BOOK),
+            chosenFilters(selection, [], BOOK, WORDS.labels),
             isAnswered,
             BOOK,
+            translatorIn('nl', 'menu'),
+            translatorIn('nl', 'common'),
         );
     };
 

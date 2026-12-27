@@ -3,6 +3,7 @@ import type { SearchParams } from 'nuqs/server';
 import * as z from 'zod';
 
 import type { ListChoice } from '~/components/page/list-bar';
+import type { Translator } from '~/lib/i18n/translator';
 import type { ArticleSummary } from '~/server/content/articles';
 
 export const ArticlesParameter = {
@@ -33,6 +34,7 @@ type Listed = Pick<ArticleSummary, 'topic'>;
 
 interface AskedList<Article> {
     readonly address: string;
+    readonly allLabel: string;
     readonly articles: readonly Article[];
     readonly asked: ArticlesQuestion;
     readonly found: readonly Article[];
@@ -88,6 +90,7 @@ function offeredTopics(
 
 export function articlesListOf<Article extends Listed>({
     address,
+    allLabel,
     articles,
     asked,
     found,
@@ -110,7 +113,7 @@ export function articlesListOf<Article extends Listed>({
             {
                 isActive: chosen === undefined,
                 isAvailable: true,
-                label: 'Alles',
+                label: allLabel,
                 url: articlesAddress(address, { word }),
                 value: '',
             },
@@ -132,15 +135,19 @@ export function articlesListOf<Article extends Listed>({
     };
 }
 
-export function emptyAdvice({ topic, word }: ArticlesQuestion): string {
+export function emptyAdvice(
+    { topic, word }: ArticlesQuestion,
+    t: Translator<'pages.articles'>,
+): string {
     if (word === '') {
-        return 'Kies een ander filter.';
+        return t('otherFilter');
     }
-    return topic === ''
-        ? 'Probeer een ander woord.'
-        : 'Probeer een ander woord of wis de filters.';
+    return topic === '' ? t('otherWord') : t('otherWordOrFilter');
 }
 
-export function clearLabel({ topic, word }: ArticlesQuestion): string {
-    return word !== '' && topic === '' ? 'Wis zoekwoord' : 'Wis filters';
+export function clearLabel(
+    { topic, word }: ArticlesQuestion,
+    t: Translator<'common'>,
+): string {
+    return word !== '' && topic === '' ? t('clearWord') : t('clearFilters');
 }

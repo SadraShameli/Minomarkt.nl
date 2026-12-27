@@ -8,11 +8,16 @@ import { answerOrNull } from '~/views/parts/shop-answer';
 import type { BlockProps } from '~/views/types';
 
 import { orderingFacts } from './facts-from-settings';
+import { readFactLanguage } from './read-fact-language';
 
 const Values = z.object({ title: Words });
 
 export async function OrderingFacts({ block }: BlockProps) {
-    const settings = answerOrNull(await readSettings());
+    const [answer, language] = await Promise.all([
+        readSettings(),
+        readFactLanguage(),
+    ]);
+    const settings = answerOrNull(answer);
     if (settings === null) {
         return null;
     }
@@ -27,7 +32,8 @@ export async function OrderingFacts({ block }: BlockProps) {
                     </h2>
                 )}
                 <dl>
-                    {orderingFacts(settings).map(({ label, link, text }) => (
+                    {orderingFacts(settings, language).map(
+                        ({ label, link, text }) => (
                         <div
                             className="grid grid-cols-[minmax(0,1fr)] gap-x-space-20-24 gap-y-1 border-b border-dark-100 py-space-11-12 last:border-b-0 @min-[520px]:grid-cols-[var(--spacing-size-138-160)_minmax(0,1fr)]"
                             key={label}
@@ -35,7 +41,7 @@ export async function OrderingFacts({ block }: BlockProps) {
                             <dt className="font-semibold">{label}</dt>
                             <dd>
                                 {link ? (
-                                    <PlainLink href={link.url}>
+                                    <PlainLink dir="ltr" href={link.url}>
                                         <span className="link-line-always">
                                             {link.title}
                                         </span>
@@ -45,7 +51,8 @@ export async function OrderingFacts({ block }: BlockProps) {
                                 )}
                             </dd>
                         </div>
-                    ))}
+                        ),
+                    )}
                 </dl>
             </div>
         </div>

@@ -13,6 +13,7 @@ export function Digits({ children }: { readonly children: string }) {
             <span
                 aria-hidden="true"
                 className="hidden whitespace-nowrap in-entering:inline"
+                dir="ltr"
             >
                 {Array.from(children, (digit, place) =>
                     digit.trim() === '' ? (

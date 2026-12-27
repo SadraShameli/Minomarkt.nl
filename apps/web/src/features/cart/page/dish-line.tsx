@@ -3,12 +3,12 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CartLine } from '@minomarkt/shared/shapes/cart';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { GlidingNumber, Waiting, WaitingPart } from '~/components/page/waiting';
 import { useCart } from '~/features/cart/cart-provider';
 import { openWindow, WindowKind } from '~/features/dish';
 import { DishPhoto, SaveDish } from '~/features/menu';
-import { unitOf } from '~/features/order';
 import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
@@ -34,11 +34,15 @@ export function LineTotal({
     readonly className?: string;
     readonly isWaiting?: boolean;
 }) {
+    const locale = useLocale();
+
     return (
         <p className={className}>
             <Waiting isWaiting={isWaiting} render={<span />}>
                 <WaitingPart>
-                    <GlidingNumber>{amountText(cents)}</GlidingNumber>
+                    <GlidingNumber>
+                        {amountText(cents, { locale })}
+                    </GlidingNumber>
                 </WaitingPart>
             </Waiting>
         </p>
@@ -79,9 +83,20 @@ export function DishLine({
     readonly line: CartLine;
     readonly onRemove: () => void;
 }) {
+    const t = useTranslations('cart.line');
+    const common = useTranslations('common');
+    const locale = useLocale();
     const { store } = useCart();
-    const { googleId, id, name, photo, pieceCents, pieces, wasPieceCents } =
-        line;
+    const {
+        googleId,
+        id,
+        name,
+        photo,
+        pieceCents,
+        pieces,
+        unit,
+        wasPieceCents,
+    } = line;
 
     return (
         <div className={LAYOUT}>
@@ -108,10 +123,13 @@ export function DishLine({
                 <p className="mt-1.5 text-[15px] max-[419px]:col-span-1! desktop:text-[17px]">
                     {wasPieceCents !== null && (
                         <>
-                            <del>{amountText(wasPieceCents)}</del>{' '}
+                            <del>
+                                {amountText(wasPieceCents, { locale })}
+                            </del>{' '}
                         </>
                     )}
-                    {amountText(pieceCents)} {unitOf(name)}
+                    {amountText(pieceCents, { locale })}{' '}
+                    {common(`price.unit.${unit}`)}
                 </p>
                 <LineChoices
                     line={line}
@@ -134,7 +152,7 @@ export function DishLine({
                 }}
                 onRemove={onRemove}
                 pieces={pieces}
-                removeText={`Verwijder ${name}`}
+                removeText={t('remove', { name })}
             />
             <LineTotal
                 cents={line.totalCents}

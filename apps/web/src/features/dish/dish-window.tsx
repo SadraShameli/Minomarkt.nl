@@ -1,10 +1,11 @@
 'use client';
 
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
+import { DepositMode } from '@minomarkt/shared/values/order';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { ArrowLink } from '~/components/page/arrow-link';
 import {
-    depositText,
     DishAllergens,
     DishLabels,
     DishNotices,
@@ -33,14 +34,16 @@ export function DishWindow({
     hasStockAlert,
     ...form
 }: DishWindowProps) {
+    const t = useTranslations('common');
+    const locale = useLocale();
     const page = usePathname();
     const address = routes.dish(dish.address);
     const text = dish.description || dish.text;
-    const ingredients = ingredientsOf(dish);
+    const ingredients = ingredientsOf(dish, locale);
     const hasPriceDetails =
         (dish.offer !== null && dish.offer.wasCents !== null) ||
         dish.unit === DishUnit.Kilo ||
-        depositText(dish.depositCents, depositMode) !== null;
+        (depositMode !== DepositMode.Off && dish.depositCents > 0);
 
     return (
         <DishForm
@@ -82,7 +85,9 @@ export function DishWindow({
                 )}
                 {ingredients !== null && (
                     <p>
-                        <strong className="font-bold">Ingrediënten:</strong>{' '}
+                        <strong className="font-bold">
+                            {t('dish.ingredients')}
+                        </strong>{' '}
                         {ingredients}
                     </p>
                 )}
@@ -101,7 +106,7 @@ export function DishWindow({
                 {page !== address && (
                     <ArrowLink
                         link={{
-                            title: 'Bekijk volledige details',
+                            title: t('window.details'),
                             url: address,
                         }}
                     />

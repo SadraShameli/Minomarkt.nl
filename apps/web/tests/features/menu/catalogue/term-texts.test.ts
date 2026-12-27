@@ -1,3 +1,4 @@
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import { PlaceKind } from '~/features/menu/catalogue/selection';
@@ -9,7 +10,12 @@ const TOWN = { city: 'Proefstad', locality: '' };
 
 function textsFor(kind: PlaceKind, address: string, menu = MENU) {
     const found = findPlace({ address, kind }, menu, BOOK);
-    return found && placeTexts(found, TOWN);
+    return found && placeTexts(
+        found,
+        TOWN,
+        translatorIn('nl', 'menu.headings'),
+        'nl',
+    );
 }
 
 describe('the texts of a place', () => {
@@ -57,6 +63,17 @@ describe('the texts of a place', () => {
             expect(texts?.text).toMatch(text);
         },
     );
+
+    it('writes the name of a term as it is in another language', () => {
+        const place = { address: 'gluten', kind: PlaceKind.Allergen };
+        const found = findPlace(place, MENU, BOOK);
+        const texts =
+            found &&
+            placeTexts(found, TOWN, translatorIn('de', 'menu.headings'), 'de');
+        expect(texts?.heading).toBe(
+            'Gerichte mit eingetragenem Allergen: gluten',
+        );
+    });
 
     it('uses what the owner wrote', () => {
         const menu = {

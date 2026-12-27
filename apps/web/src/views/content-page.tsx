@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import type { SearchParams } from 'nuqs/server';
 import { cache } from 'react';
 
+import { PartMessages } from '~/components/part-messages';
 import {
     closedMetadata,
     contentPageMetadata,
@@ -25,7 +26,7 @@ import { articlesAddress, askedArticles } from './knowledge-base/list-address';
 import { PageRecords } from './page-records';
 import { readMetadataFacts } from './parts/metadata-facts';
 import { wordsOf } from './parts/page-words';
-import { PasswordView } from './password/password-view';
+import { PasswordView } from './password/on-demand';
 
 const MissingView = dynamic(
     async () => (await import('./missing/missing-view')).MissingView,
@@ -121,7 +122,9 @@ export async function ContentPage({
     return (
         <main>
             {page.needsPassword ? (
-                <PasswordView address={page.address} />
+                <PartMessages parts={['pages']}>
+                    <PasswordView address={page.address} />
+                </PartMessages>
             ) : (
                 <OpenPageView page={page} searchParams={searchParams} />
             )}

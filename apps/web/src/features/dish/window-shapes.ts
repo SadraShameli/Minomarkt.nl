@@ -6,6 +6,7 @@ import * as z from 'zod';
 export const WindowDish = DishCard.extend({
     choiceGroups: Dish.shape.choiceGroups,
     description: Dish.shape.description,
+    descriptionIsIngredients: Dish.shape.descriptionIsIngredients,
 });
 export type WindowDish = z.infer<typeof WindowDish>;
 

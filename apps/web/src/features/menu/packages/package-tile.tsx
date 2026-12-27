@@ -5,6 +5,7 @@ import type {
     Package,
 } from '@minomarkt/shared/shapes/catalogue';
 import { ArrowRight, ShoppingCart, Tag } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { DRAWINGS } from '~/components/drawings';
 import { NamedDrawing } from '~/components/drawings/named-drawing';
@@ -53,7 +54,7 @@ interface ToneLook {
 const MOST_PACKED = 3;
 
 const ICON =
-    'size-[1.15em] transition-[translate] duration-250 ease-soft motion-safe:group-hover/button:translate-x-1 max-[380px]:hidden';
+    'size-[1.15em] transition-[translate] duration-250 ease-soft motion-safe:group-hover/button:translate-x-1 motion-safe:rtl:group-hover/button:-translate-x-1 max-[380px]:hidden';
 
 const SMALL_BUY =
     'max-desktop:flex-col max-desktop:items-stretch max-desktop:[&>button]:px-1.5';
@@ -138,6 +139,9 @@ export function PackageTile({
     look,
     offered,
 }: PackageTileProps) {
+    const t = useTranslations('common.package');
+    const kinds = useTranslations('dish.kinds');
+    const locale = useLocale();
     const shape = SHAPES[look.shape];
     const tone = TONES[look.tone];
     const address = routes.package(offered.address);
@@ -214,7 +218,10 @@ export function PackageTile({
                             >
                                 {unbroken(
                                     conjunctionText(
-                                        drawn.map(({ label }) => label),
+                                        drawn.map(({ count, word }) =>
+                                            kinds(word, { count }),
+                                        ),
+                                        locale,
                                     ),
                                 )}
                             </p>
@@ -227,13 +234,13 @@ export function PackageTile({
                                 )}
                                 data-packed=""
                             >
-                                {drawn.map(({ drawing, label, pieces }) => (
+                                {drawn.map(({ drawing, pieces, word }) => (
                                     <li
                                         className={cn(
                                             'relative',
                                             shape.drawing,
                                         )}
-                                        key={label}
+                                        key={word}
                                     >
                                         <NamedDrawing
                                             className="size-full [&_svg]:size-full"
@@ -284,10 +291,13 @@ export function PackageTile({
                         size="sm"
                         variant={tone.button}
                     >
-                        {toOrder.needsChoices
-                            ? 'Stel samen'
-                            : 'In winkelmandje'}
-                        <ButtonIcon className={ICON} />
+                        {t(toOrder.needsChoices ? 'compose' : 'add')}
+                        <ButtonIcon
+                            className={cn(
+                                ICON,
+                                toOrder.needsChoices && 'rtl:-scale-x-100',
+                            )}
+                        />
                         <span className="sr-only"> {offered.name}</span>
                     </OrderButton>
                 </div>

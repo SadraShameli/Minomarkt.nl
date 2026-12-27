@@ -50,21 +50,31 @@ describe('the list of addresses', () => {
         const keeper = keepAddressBook(ask);
         for (let time = 0; time < 3; time += 1) {
             await keeper.open();
-            await vi.advanceTimersByTimeAsync(60_000);
+            await vi.advanceTimersByTimeAsync(3_600_000);
         }
         expect(ask.mock.calls).toEqual([[true], [true], [false]]);
     });
 
-    it('is waited for again after a minute without visitors', async () => {
+    it('is given at once after a quiet minute, and asked behind it', async () => {
+        ask.mockResolvedValueOnce(bookOf('/', '/oud/'));
+        const keeper = keepAddressBook(ask);
+        await keeper.open();
+        ask.mockReturnValue(new Promise(() => undefined));
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(addressesOf(await keeper.open())).toEqual(['/', '/oud/']);
+        expect(ask).toHaveBeenCalledTimes(2);
+    });
+
+    it('is waited for again after an hour without visitors', async () => {
         ask.mockResolvedValueOnce(bookOf('/', '/oud/'));
         const keeper = keepAddressBook(ask);
         await keeper.open();
         ask.mockResolvedValue(bookOf('/', '/nieuw/'));
-        await vi.advanceTimersByTimeAsync(59_999);
+        await vi.advanceTimersByTimeAsync(3_599_999);
         expect(addressesOf(await keeper.open())).toEqual(['/', '/oud/']);
         await vi.advanceTimersByTimeAsync(0);
         ask.mockResolvedValue(bookOf('/', '/later/'));
-        await vi.advanceTimersByTimeAsync(60_000);
+        await vi.advanceTimersByTimeAsync(3_600_000);
         expect(addressesOf(await keeper.open())).toEqual(['/', '/later/']);
         expect(ask).toHaveBeenCalledTimes(3);
     });

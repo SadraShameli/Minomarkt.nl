@@ -23,10 +23,6 @@ export interface Figure {
     readonly text: string;
 }
 
-export function numberText(number: number): string {
-    return String(number).replace('.', ',');
-}
-
 export function figuresOf(block: ContentBlock): Figure[] {
     return CounterBlock.parse(block).items.flatMap(({ number, ...words }) =>
         number === null ? [] : [{ ...words, number }],

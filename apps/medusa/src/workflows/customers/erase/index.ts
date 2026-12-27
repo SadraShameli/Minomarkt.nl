@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { captureError } from '@minomarkt/observability/logger';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 
 import { describeError } from '~/lib/describe-error';
 import { mapInGroups } from '~/lib/do-each';
@@ -16,12 +17,13 @@ import { people } from './people';
 import { points } from './points';
 import { requests } from './requests';
 import { reviews } from './reviews';
-import type {
-    ErasedPart,
-    ExportedPart,
-    PersonData,
-    PersonSource,
-    PersonSourceName,
+import {
+    type ErasedPart,
+    type ExportedPart,
+    exportWords,
+    type PersonData,
+    type PersonSource,
+    type PersonSourceName,
 } from './source';
 import { telegram } from './telegram';
 import { traces } from './traces';
@@ -76,9 +78,11 @@ export async function erasePersonData(
 export async function exportPersonData(
     scope: MedusaContainer,
     person: PersonData,
+    locale: Locale = DEFAULT_LOCALE,
 ): Promise<ExportedPart[]> {
+    const words = exportWords(locale);
     const parts = await mapInGroups(PERSON_SOURCES, SOURCES_AT_ONCE, (source) =>
-        source.export(scope, person),
+        source.export(scope, person, words),
     );
     return parts.flat();
 }

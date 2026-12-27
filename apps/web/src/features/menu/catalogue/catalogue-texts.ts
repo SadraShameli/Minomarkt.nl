@@ -6,10 +6,12 @@ import type {
     Photo,
 } from '@minomarkt/shared/shapes/catalogue';
 
+import type { Translator } from '~/lib/i18n/translator';
+
 import { type ChosenFilter, clearedAddress } from './category-rows';
 import type { CatalogueBook, Selection } from './selection';
 
-const FIRST_SENTENCE = /^.+?[.!?](?=\s|$)/su;
+const FIRST_SENTENCE = /^.+?[.!?؟](?=\s|$)/su;
 const BETWEEN_PARAGRAPHS = /\n\s*\n/u;
 const MOST_PACKAGES = 6;
 
@@ -34,29 +36,29 @@ export function emptyNotice(
     chosen: readonly ChosenFilter[],
     isAnswered: boolean,
     book: CatalogueBook,
+    t: Translator<'menu'>,
+    common: Translator<'common'>,
 ) {
     const hasFilters = chosen.length > 0;
     const isSearched = selection.word !== '';
     const wayOut = {
-        clearLabel: isSearched && !hasFilters ? 'Wis zoekwoord' : 'Wis filters',
+        clearLabel: common(
+            isSearched && !hasFilters ? 'clearWord' : 'clearFilters',
+        ),
         url: clearedAddress(selection, chosen, book),
     };
     if (!isAnswered) {
         return {
             ...wayOut,
-            text: 'Probeer het zo nog eens, of kies een categorie.',
-            title: 'Zoeken lukt nu even niet',
+            text: t('catalogue.failed.text'),
+            title: t('catalogue.failed.title'),
         };
     }
-    const advice = hasFilters
-        ? 'Probeer een ander woord of minder filters.'
-        : 'Probeer een ander woord.';
+    const advice = t(hasFilters ? 'advice.wordOrFewer' : 'advice.word');
     return {
         ...wayOut,
-        text: isSearched
-            ? advice
-            : 'Probeer minder filters of bekijk een andere categorie.',
-        title: 'Geen gerechten gevonden',
+        text: isSearched ? advice : t('advice.fewerOrOther'),
+        title: t('noDishes'),
     };
 }
 

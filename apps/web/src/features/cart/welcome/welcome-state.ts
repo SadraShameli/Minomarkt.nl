@@ -1,6 +1,9 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { dateText, percentText } from '@minomarkt/shared/format';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
+import type { Locale } from '@minomarkt/shared/values/locale';
+
+import type { Translator } from '~/lib/i18n/translator';
 
 export const WelcomeState = {
     Applied: 'applied',
@@ -12,26 +15,36 @@ export type WelcomeState = (typeof WelcomeState)[keyof typeof WelcomeState];
 
 export type Offer = Extract<SiteSettings['welcome'], { enabled: true }>;
 
-export function offerAmount({
-    amountCents,
-    percentHundredths,
-}: Pick<Offer, 'amountCents' | 'percentHundredths'>): string {
+export function offerAmount(
+    {
+        amountCents,
+        percentHundredths,
+    }: Pick<Offer, 'amountCents' | 'percentHundredths'>,
+    locale: Locale,
+): string {
     return percentHundredths === null
-        ? amountText(amountCents ?? 0)
-        : percentText(percentHundredths);
+        ? amountText(amountCents ?? 0, { locale })
+        : percentText(percentHundredths, locale);
 }
 
-export function conditionsOf({
-    endsOn,
-    minimumCents,
-}: Pick<Offer, 'endsOn' | 'minimumCents'>): string[] {
+export function conditionsOf(
+    { endsOn, minimumCents }: Pick<Offer, 'endsOn' | 'minimumCents'>,
+    t: Translator<'cart.welcome'>,
+    locale: Locale,
+): string[] {
     return [
-        'Geldt voor je eerste online bestelling bij Mino.',
+        t('conditions.first'),
         ...(minimumCents
-            ? [`Vanaf ${amountText(minimumCents)} aan producten.`]
+            ? [
+                  t('conditions.minimum', {
+                      amount: amountText(minimumCents, { locale }),
+                  }),
+              ]
             : []),
-        ...(endsOn === null ? [] : [`Geldig tot en met ${dateText(endsOn)}.`]),
-        'Alleen bij online bestellen en afhalen, niet in combinatie met andere kortingscodes.',
+        ...(endsOn === null
+            ? []
+            : [t('conditions.until', { date: dateText(endsOn, locale) })]),
+        t('conditions.last'),
     ];
 }
 

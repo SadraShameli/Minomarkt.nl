@@ -1,3 +1,8 @@
+import {
+    DEFAULT_LOCALE,
+    directionOf,
+    type Locale,
+} from '@minomarkt/shared/values/locale';
 import type { ReactNode } from 'react';
 
 import type { ShopDetails } from '../define.ts';
@@ -11,9 +16,13 @@ import {
     type PackageRow,
     type Row,
 } from '../lib/order-content.ts';
+import { orderNumber } from '../lib/order-number.ts';
+import { Edge, paddingAt, sideOf } from '../lib/sides.ts';
+import { textIn } from '../lib/text-in.ts';
 import {
     DishPhoto,
     Facts,
+    LeftToRight,
     LETTERS,
     LINE,
     Lines,
@@ -45,20 +54,26 @@ function Pieces({ children }: { children: ReactNode }) {
     return <>×{children} </>;
 }
 
-function Card({ rows }: { rows: readonly Row[] }) {
+interface InShop {
+    locale: Locale;
+    shop: ShopDetails;
+}
+
+function Card({ locale, rows }: { locale: Locale; rows: readonly Row[] }) {
     return (
         <table
             border={0}
             cellPadding={0}
             cellSpacing={0}
             className="mb-3.5"
+            dir={directionOf(locale)}
             role="presentation"
             width="100%"
         >
             <tbody>
                 <tr>
                     <td className="phone:px-5 phone:pb-[18px] phone:pt-5 rounded-[24px] bg-primary-200 px-[26px] pt-6 pb-[22px] dark:bg-primary-900">
-                        {rows.map(({ label, value }, position) => (
+                        {rows.map(({ isLatin, label, value }, position) => (
                             <div
                                 className={position > 0 ? 'pt-[18px]' : 'pt-0'}
                                 key={label}
@@ -75,7 +90,14 @@ function Card({ rows }: { rows: readonly Row[] }) {
                                             : 'text-[23px]'
                                     } ${LETTERS}`}
                                 >
-                                    <Lines text={value} />
+                                    {isLatin ? (
+                                        <LeftToRight
+                                            locale={locale}
+                                            text={value}
+                                        />
+                                    ) : (
+                                        <Lines text={value} />
+                                    )}
                                 </p>
                             </div>
                         ))}
@@ -86,7 +108,8 @@ function Card({ rows }: { rows: readonly Row[] }) {
     );
 }
 
-function DishCells({ dish, shop }: { dish: DishRow; shop: ShopDetails }) {
+function DishCells({ dish, locale, shop }: InShop & { dish: DishRow }) {
+    const end = sideOf(Edge.End, locale);
     const weight = dish.inPackage ? 'font-normal' : 'font-bold';
     const hasChoices = dish.choices.length > 0;
     const place = hasChoices ? 'pb-0.5 pt-3 align-bottom' : 'py-3 align-middle';
@@ -97,21 +120,24 @@ function DishCells({ dish, shop }: { dish: DishRow; shop: ShopDetails }) {
             <tr>
                 {dish.photo && (
                     <td
-                        className={`phone:w-[54px] phone:pr-2.5 w-[68px] py-3 pr-[14px] align-middle ${LINE}`}
+                        className={`phone:w-[54px] phone:${paddingAt(Edge.End, '2.5', locale)} w-[68px] py-3 ${paddingAt(Edge.End, '[14px]', locale)} align-middle ${LINE}`}
                         rowSpan={hasChoices ? 2 : 1}
                     >
                         <DishPhoto photo={dish.photo} shop={shop} />
                     </td>
                 )}
                 <td className={cell} colSpan={dish.photo ? 1 : 2}>
-                    {dish.name}{' '}
+                    <span dir="auto">{dish.name}</span>{' '}
                 </td>
-                <td align="right" className={`whitespace-nowrap ${cell}`}>
+                <td align={end} className={`whitespace-nowrap ${cell}`}>
                     <Pieces>
                         <WasAndNow change={dish.pieces} />
                     </Pieces>
                 </td>
-                <td align="right" className={`pl-2 ${cell}`}>
+                <td
+                    align={end}
+                    className={`${paddingAt(Edge.Start, '2', locale)} ${cell}`}
+                >
                     {dish.amount}
                 </td>
             </tr>
@@ -122,7 +148,9 @@ function DishCells({ dish, shop }: { dish: DishRow; shop: ShopDetails }) {
                         colSpan={dish.photo ? 3 : 4}
                     >
                         {dish.choices.map((choice) => (
-                            <div key={choice}>{choice}</div>
+                            <div key={choice}>
+                                <span dir="auto">{choice}</span>
+                            </div>
                         ))}
                     </td>
                 </tr>
@@ -132,6 +160,7 @@ function DishCells({ dish, shop }: { dish: DishRow; shop: ShopDetails }) {
                     <td colSpan={4}>
                         <p
                             className={`my-[18px] text-[18px] leading-[1.5] font-bold ${LETTERS}`}
+                            dir="auto"
                         >
                             {dish.mailNote}
                         </p>
@@ -142,98 +171,133 @@ function DishCells({ dish, shop }: { dish: DishRow; shop: ShopDetails }) {
     );
 }
 
-function PackageCells({ row, shop }: { row: PackageRow; shop: ShopDetails }) {
+function PackageCells({ locale, row, shop }: InShop & { row: PackageRow }) {
+    const end = sideOf(Edge.End, locale);
+    const saving =
+        row.saving === null
+            ? null
+            : textIn(locale, 'order')('saving', { amount: row.saving });
+
     return (
         <>
             <tr>
                 <td className={`${CELL} font-bold`} colSpan={2}>
-                    {row.name}{' '}
-                    {row.saving && (
+                    <span dir="auto">{row.name}</span>{' '}
+                    {saving && (
                         <div
                             className={`pt-0.5 text-[16px] leading-[1.25] font-normal ${QUIET}`}
                         >
-                            Je bespaart {row.saving}{' '}
+                            {saving}{' '}
                         </div>
                     )}
                 </td>
                 <td
-                    align="right"
+                    align={end}
                     className={`whitespace-nowrap ${CELL} font-bold`}
                 >
                     <Pieces>1</Pieces>
                 </td>
-                <td align="right" className={`pl-2 ${CELL} font-bold`}>
+                <td
+                    align={end}
+                    className={`${paddingAt(Edge.Start, '2', locale)} ${CELL} font-bold`}
+                >
                     {row.amount}
                 </td>
             </tr>
             {row.dishes.map((dish) => (
-                <DishCells dish={dish} key={dish.key} shop={shop} />
+                <DishCells
+                    dish={dish}
+                    key={dish.key}
+                    locale={locale}
+                    shop={shop}
+                />
             ))}
         </>
     );
 }
 
-function RowCells({ row, shop }: { row: ContentRow; shop: ShopDetails }) {
+function RowCells({ row, ...inShop }: InShop & { row: ContentRow }) {
     return 'dishes' in row ? (
-        <PackageCells row={row} shop={shop} />
+        <PackageCells {...inShop} row={row} />
     ) : (
-        <DishCells dish={row} shop={shop} />
+        <DishCells {...inShop} dish={row} />
     );
 }
 
 function Dishes({
+    locale,
     rows,
     shop,
-}: {
-    rows: readonly ContentRow[];
-    shop: ShopDetails;
-}) {
+}: InShop & { rows: readonly ContentRow[] }) {
+    const t = textIn(locale, 'order');
+    const end = sideOf(Edge.End, locale);
+
     return (
         <table
-            aria-label="Gerechten"
+            aria-label={t('dishes')}
             border={0}
             cellPadding={0}
             cellSpacing={0}
+            dir={directionOf(locale)}
             width="100%"
         >
             <thead>
                 <tr>
-                    <th align="left" className={HEAD} colSpan={2} scope="col">
-                        Product{' '}
+                    <th
+                        align={sideOf(Edge.Start, locale)}
+                        className={HEAD}
+                        colSpan={2}
+                        scope="col"
+                    >
+                        {t('product')}{' '}
                     </th>
                     <th
-                        align="right"
+                        align={end}
                         className={`phone:w-[50px] w-[62px] ${HEAD}`}
                         scope="col"
                     >
-                        Aantal{' '}
+                        {t('pieces')}{' '}
                     </th>
                     <th
-                        align="right"
+                        align={end}
                         className={`phone:w-[68px] w-[84px] ${HEAD}`}
                         scope="col"
                     >
-                        Prijs
+                        {t('price')}
                     </th>
                 </tr>
             </thead>
             <tbody>
                 {rows.map((row) => (
-                    <RowCells key={row.key} row={row} shop={shop} />
+                    <RowCells
+                        key={row.key}
+                        locale={locale}
+                        row={row}
+                        shop={shop}
+                    />
                 ))}
             </tbody>
         </table>
     );
 }
 
-function Totals({ rows }: { rows: OrderContent['totals'] }) {
+function Totals({
+    locale,
+    rows,
+}: {
+    locale: Locale;
+    rows: OrderContent['totals'];
+}) {
+    const end = sideOf(Edge.End, locale);
+
     return (
         <table
-            aria-label="Bedragen"
+            aria-label={textIn(locale, 'order')('amounts')}
             border={0}
             cellPadding={0}
             cellSpacing={0}
             className="mb-[18px]"
+            dir={directionOf(locale)}
             width="100%"
         >
             <tbody>
@@ -245,14 +309,14 @@ function Totals({ rows }: { rows: OrderContent['totals'] }) {
                     return (
                         <tr key={label}>
                             <th
-                                align="left"
-                                className={`pr-3 align-top leading-[1.25] ${isTotal ? '' : 'font-normal'} ${LETTERS} ${look}`}
+                                align={sideOf(Edge.Start, locale)}
+                                className={`${paddingAt(Edge.End, '3', locale)} align-top leading-[1.25] ${isTotal ? '' : 'font-normal'} ${LETTERS} ${look}`}
                                 scope="row"
                             >
                                 {label}:{' '}
                             </th>
                             <td
-                                align="right"
+                                align={end}
                                 className={`align-top leading-[1.25] ${isTotal ? '' : 'font-bold'} ${LETTERS} ${look}`}
                             >
                                 <WasAndNow change={{ now: value, was }} />
@@ -271,36 +335,39 @@ function Totals({ rows }: { rows: OrderContent['totals'] }) {
 }
 
 export function Order({
+    locale = DEFAULT_LOCALE,
     order,
     shop,
 }: {
+    locale?: Locale;
     order: MailOrder;
     shop: ShopDetails;
 }) {
-    const content = orderContent(order, shop);
+    const t = textIn(locale, 'order');
+    const content = orderContent(order, shop, locale);
 
     return (
         <>
-            <Title>Afhaal- en bestelgegevens</Title>
-            {content.card.length > 0 && <Card rows={content.card} />}
-            <Facts hasGap={false} rows={content.facts} />
-            <Title
-                line={
-                    <>
-                        <TextLink href={content.address}>
-                            Bestelling #{content.number}
-                        </TextLink>{' '}
-                        ({content.placedOn})
-                    </>
-                }
-            >
-                Overzicht van de bestelling
-            </Title>
-            <Dishes rows={content.rows} shop={shop} />
-            <Totals rows={content.totals} />
-            {content.note && (
-                <Quote title="Opmerking van de klant">{content.note}</Quote>
+            <Title locale={locale}>{t('details')}</Title>
+            {content.card.length > 0 && (
+                <Card locale={locale} rows={content.card} />
             )}
+            <Facts hasGap={false} locale={locale} rows={content.facts} />
+            <Title
+                line={t.rich('placed', {
+                    date: content.placedOn,
+                    link: (words) => (
+                        <TextLink href={content.address}>{words}</TextLink>
+                    ),
+                    number: orderNumber(content.number, locale),
+                })}
+                locale={locale}
+            >
+                {t('overview')}
+            </Title>
+            <Dishes locale={locale} rows={content.rows} shop={shop} />
+            <Totals locale={locale} rows={content.totals} />
+            {content.note && <Quote title={t('note')}>{content.note}</Quote>}
         </>
     );
 }

@@ -1,6 +1,6 @@
-import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
+import { useTranslations } from 'next-intl';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
@@ -9,7 +9,7 @@ import { Enter } from '~/components/motion/enter';
 import { CategoryCards } from '~/components/page/category-cards';
 import { Panel } from '~/components/page/panels';
 import { Photo } from '~/components/photo/photo';
-import { DishRow, RowTitle } from '~/features/menu';
+import { DishRow, RowTitle, type ShownDish } from '~/features/menu';
 import type { SearchCategory } from '~/features/search/search-data';
 import { unbroken } from '~/lib/unbroken';
 
@@ -25,7 +25,7 @@ export interface SearchNotice {
 interface SearchStartProps {
     readonly categories: readonly SearchCategory[];
     readonly depositMode: DepositMode;
-    readonly favourites: readonly DishCard[];
+    readonly favourites: readonly ShownDish[];
     readonly notice: SearchNotice | null;
 }
 
@@ -58,8 +58,10 @@ export function SearchStart({
     favourites,
     notice,
 }: SearchStartProps) {
+    const t = useTranslations('search');
+
     return (
-        <Panel aria-label="Kies een gerecht of categorie">
+        <Panel aria-label={t('chooseDish')}>
             {notice !== null && <Notice {...notice} />}
             <div>
                 {favourites.length > 0 && (
@@ -68,7 +70,7 @@ export function SearchStart({
                             depositMode={depositMode}
                             dishes={favourites}
                             listName={ListName.ProductSelection}
-                            title="Favorieten"
+                            title={t('favourites')}
                         />
                     </div>
                 )}
@@ -78,7 +80,7 @@ export function SearchStart({
                             className="mb-5 desktop:mb-8"
                             id={CATEGORIES_TITLE}
                         >
-                            <RowTitle>Categorieën</RowTitle>
+                            <RowTitle>{t('categories')}</RowTitle>
                         </div>
                         <CategoryCards
                             cards={categories.map(

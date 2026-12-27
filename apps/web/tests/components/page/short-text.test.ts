@@ -10,6 +10,17 @@ function shorten(text: string, room: number): string {
 }
 
 describe('a text that is cut', () => {
+    it.each([
+        ['Grilled chicken with garlic sauce', 'Grilled chicken'],
+        ['Gegrilltes Huhn mit Knoblauchsoße', 'Gegrilltes Huhn'],
+        ['دجاج مشوي مع صلصة الثوم', 'دجاج مشوي'],
+        ['Grillowany kurczak z sosem czosnkowym', 'Grillowany kurczak'],
+        ['Курка на грилі з часниковим соусом', 'Курка на грилі'],
+    ])('never ends "%s" with a loose word', (text, shown) => {
+        const { length } = `${shown} xxxxx`;
+        expect(shorten(text, length)).toBe(shown);
+    });
+
     it('stays whole when it fits', () => {
         const text = 'Tomaat, kaas en ham';
         expect(shorten(text, text.length)).toBe(text);

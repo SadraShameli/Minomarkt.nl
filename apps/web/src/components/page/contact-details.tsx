@@ -1,7 +1,9 @@
 import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
+import { useTranslations } from 'next-intl';
 
 import { PlainLink } from '~/components/page/plain-link';
 import { Item } from '~/components/ui/item';
+import type { Translator } from '~/lib/i18n/translator';
 import { phoneText } from '~/lib/phone-text';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
@@ -40,12 +42,13 @@ export function phoneInGroups(phone: string): string {
 function detailsOf(
     { address, email, kvk, phone, vat }: Company,
     parts: readonly ContactPart[],
+    t: Translator<'common.contact'>,
 ): Detail[] {
     const { city, postcode, street } = address;
     const known: Readonly<Record<ContactPart, readonly Detail[]>> = {
         [ContactPart.Address]: [
             {
-                label: 'Adres',
+                label: t('address'),
                 lines: [unbroken(street), `${postcode} ${city}`],
             },
         ],
@@ -53,20 +56,20 @@ function detailsOf(
             {
                 address: email && `mailto:${email}`,
                 isWide: true,
-                label: 'E-mail',
+                label: t('email'),
                 lines: [email],
             },
         ],
         [ContactPart.Phone]: [
             {
                 address: phone && `tel:${phone}`,
-                label: 'Telefoon',
+                label: t('phone'),
                 lines: [phoneInGroups(phone)],
             },
         ],
         [ContactPart.Registration]: [
-            { label: 'KvK', lines: [kvk] },
-            { label: 'BTW', lines: [vat] },
+            { label: t('registration'), lines: [kvk] },
+            { label: t('vat'), lines: [vat] },
         ],
     };
 
@@ -88,7 +91,8 @@ export function ContactDetails({
     readonly company: Company;
     readonly parts?: readonly ContactPart[];
 }) {
-    const details = detailsOf(company, parts);
+    const t = useTranslations('common.contact');
+    const details = detailsOf(company, parts, t);
     if (details.length === 0) {
         return null;
     }
@@ -117,12 +121,14 @@ export function ContactDetails({
                                 className="my-[calc((1.45em-44px)/2)] flex min-h-touch w-fit items-center font-bold"
                                 href={address}
                             >
-                                <span className="link-line">{lines[0]}</span>
+                                <span className="link-line" dir="ltr">
+                                    {lines[0]}
+                                </span>
                             </PlainLink>
                         ) : (
                             lines.map((line) => (
                                 <span className="block" key={line}>
-                                    {line}
+                                    <span dir="ltr">{line}</span>
                                 </span>
                             ))
                         )}

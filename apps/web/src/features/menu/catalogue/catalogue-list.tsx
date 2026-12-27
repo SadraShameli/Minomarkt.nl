@@ -1,8 +1,8 @@
 'use client';
 
-import type { DishCard as DishCardShape } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
 import { DISHES_ANCHOR } from '~/components/frame/bar-rules';
@@ -13,6 +13,7 @@ import { Pager } from '~/components/page/pager';
 import { Panel } from '~/components/page/panels';
 import { DishCard } from '~/features/menu/dish-card';
 import { LabelPlace } from '~/features/menu/dish-labels';
+import type { ShownDish } from '~/features/menu/shown-dish';
 import { cn } from '~/lib/utils';
 
 import { showListStart } from './catalogue-wish';
@@ -24,7 +25,7 @@ import { FilterPlace } from './filter-place';
 
 export interface ListedDish {
     readonly category: string | undefined;
-    readonly dish: DishCardShape;
+    readonly dish: ShownDish;
 }
 
 export interface EmptyNotice {
@@ -57,6 +58,7 @@ export function CatalogueList({
     orderPage,
     page,
 }: CatalogueListProps) {
+    const t = useTranslations('menu.catalogue');
     const shownPage = useRef(page);
     const isEmpty = dishes.length === 0;
 
@@ -69,7 +71,7 @@ export function CatalogueList({
 
     return (
         <Panel
-            aria-label="Gerechten"
+            aria-label={t('dishes')}
             className="pt-[calc(var(--radius-panel)+23px)] desktop:pt-[calc(var(--radius-panel)+44px)] min-[1001px]:col-start-1 min-[1001px]:row-start-2 min-[1001px]:ps-(--side-room)"
             id={DISHES_ANCHOR}
         >
@@ -112,11 +114,11 @@ export function CatalogueList({
                 <Pager
                     addresses={addresses}
                     current={page}
-                    label="Paginering van gerechten"
+                    label={t('pages')}
                 />
             </ListResults>
             <FilterPlace
-                count={isEmpty ? count : `Toon ${count}`}
+                count={isEmpty ? count : t('show', { results: count })}
                 filters={filters}
             />
             <PlainFilters filters={filters} />

@@ -2,6 +2,7 @@
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { Trash2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { Button } from '~/components/ui/button';
 import { AmountField } from '~/features/menu';
@@ -28,6 +29,8 @@ export function LineControls({
     pieces,
     removeText,
 }: LineControlsProps) {
+    const t = useTranslations('cart.line');
+
     return (
         <div
             className={cn(
@@ -38,7 +41,7 @@ export function LineControls({
             <AmountField
                 amount={pieces}
                 className="noscript:hidden"
-                label={`Aantal voor ${name}`}
+                label={t('amount', { name })}
                 onChange={onPieces}
             />
             <Button
@@ -51,7 +54,9 @@ export function LineControls({
             >
                 <Trash2 />
             </Button>
-            <p className="hidden font-bold noscript:block">Aantal: {pieces}</p>
+            <p className="hidden font-bold noscript:block">
+                {t('pieces', { pieces })}
+            </p>
         </div>
     );
 }

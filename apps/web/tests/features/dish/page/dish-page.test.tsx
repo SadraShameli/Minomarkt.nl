@@ -33,6 +33,7 @@ vi.mock('~/features/menu', () => {
         RowTitle: ({ children }: { readonly children: ReactNode }) => (
             <h2>{children}</h2>
         ),
+        ShownDish: { parse: (dish: unknown) => dish },
     };
 });
 

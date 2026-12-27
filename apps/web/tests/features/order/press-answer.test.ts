@@ -1,19 +1,31 @@
 import { LimitName } from '@minomarkt/shared/limits';
-import { ProblemCode } from '@minomarkt/shared/problems';
+import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { Locale, LOCALES } from '@minomarkt/shared/values/locale';
+import { shopWordsIn } from '@minomarkt/web/tests/shop-words-in';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import { AfterPress, afterRefusal } from '~/features/order/press-answer';
+import { messagesIn } from '~/lib/i18n/messages';
+
+function refused(problem: ShopProblem, locale: Locale = Locale.Dutch) {
+    return afterRefusal(
+        problem,
+        translatorIn(locale, 'order'),
+        shopWordsIn(locale),
+    );
+}
 
 describe('after a refused press', () => {
     it('asks again with the same key when no answer came', () => {
         expect(
-            afterRefusal({ code: ProblemCode.Busy, values: {} }),
+            refused({ code: ProblemCode.Busy, values: {} }),
         ).toMatchObject({ after: AfterPress.Stay, isUnknown: true });
     });
 
     it('says that there were too many', () => {
         expect(
-            afterRefusal({
+            refused({
                 code: ProblemCode.TooManyAttempts,
                 values: { limit: LimitName.Reorder, waitSeconds: 60 },
             }),
@@ -25,7 +37,7 @@ describe('after a refused press', () => {
 
     it('stays when ordering is off, so the order can still be paid', () => {
         expect(
-            afterRefusal({
+            refused({
                 code: ProblemCode.OrderingOff,
                 values: { reopensAt: null },
             }),
@@ -35,9 +47,18 @@ describe('after a refused press', () => {
         });
     });
 
+    it.each(LOCALES)('speaks %s while the bank still checks', (locale) => {
+        expect(
+            refused(
+                { code: ProblemCode.PaymentUnanswered, values: {} },
+                locale,
+            ),
+        ).toMatchObject({ text: messagesIn(locale).order.press.bankChecks });
+    });
+
     it('shows the order when it changed meanwhile', () => {
         expect(
-            afterRefusal({ code: ProblemCode.NotFound, values: {} }),
+            refused({ code: ProblemCode.NotFound, values: {} }),
         ).toEqual({ after: AfterPress.LookAgain });
     });
 });

@@ -1,6 +1,6 @@
 import type { CartPackage } from '@minomarkt/shared/shapes/cart';
 import type { LineChoice } from '@minomarkt/shared/shapes/choices';
-import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
+import { ChoiceKind, DishUnit } from '@minomarkt/shared/values/catalogue';
 import {
     sampleChoice,
     sampleDish,
@@ -106,6 +106,7 @@ function orderedLine(
         totalCents: 1000,
         hasChoices: false,
         preorder: null,
+        unit: DishUnit.Piece,
         wasPieceCents: null,
     };
 }

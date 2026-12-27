@@ -3,6 +3,7 @@ import type {
     PointsQuestion,
 } from '@minomarkt/shared/shapes/account';
 import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
+import { useLocale, useTranslations } from 'next-intl';
 
 import {
     DrawingShadow,
@@ -26,7 +27,7 @@ import {
 } from '~/features/account/frame/account-frame';
 import { AccountListFault } from '~/features/account/frame/faults';
 import { AccountSection } from '~/features/account/frame/sections';
-import { SignOutOnPhone } from '~/features/account/frame/sign-out';
+import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
 import { cn } from '~/lib/utils';
 
 import { worthCents } from './goal';
@@ -53,6 +54,8 @@ function PointsHistory({
     question: { kind, page },
     settings,
 }: PointsHistoryProps) {
+    const t = useTranslations('account');
+    const common = useTranslations('common');
     const everything = pointsListAddress({ kind: null, page: 1 });
 
     return (
@@ -60,8 +63,8 @@ function PointsHistory({
             <Enter effect={EntranceEffect.Rise}>
                 <ListBar
                     choices={{
-                        items: pointsChoices(kind),
-                        label: 'Soort',
+                        items: pointsChoices(t, kind),
+                        label: t('frame.kind'),
                         parameter: PointsParameter.Kind,
                     }}
                     url={everything}
@@ -69,7 +72,8 @@ function PointsHistory({
             </Enter>
             <Enter effect={EntranceEffect.Rise}>
                 <ListStatus
-                    count={total === 1 ? '1 regel' : `${total} regels`}
+                    clearLabel={common('clearFilters')}
+                    count={t('points.count', { count: total })}
                     isClearShown={kind !== null}
                     url={everything}
                 />
@@ -84,8 +88,9 @@ function PointsHistory({
                     />
                 ) : (
                     <ListEmpty
-                        text="Kies een ander filter."
-                        title="Geen regels gevonden"
+                        clearLabel={common('clearFilters')}
+                        text={t('frame.otherFilter')}
+                        title={t('points.noneFound')}
                         url={everything}
                     />
                 )}
@@ -96,7 +101,7 @@ function PointsHistory({
                             pointsListAddress({ kind, page: place + 1 }),
                     )}
                     current={page}
-                    label="Paginering van het puntenoverzicht"
+                    label={t('points.pages')}
                 />
             </ListResults>
         </>
@@ -104,9 +109,12 @@ function PointsHistory({
 }
 
 function PointsSteps({ settings }: { readonly settings: PointsForSite }) {
+    const locale = useLocale();
+    const t = useTranslations('account');
+
     return (
         <ul className="mt-5 grid gap-[11px] desktop:mt-26 desktop:grid-cols-3 desktop:gap-5">
-            {pointsSteps(settings).map(({ drawing, text, title }) => (
+            {pointsSteps(t, settings, locale).map(({ drawing, text, title }) => (
                 <Enter
                     className="grid grid-cols-[var(--spacing-size-62-72)_minmax(0,1fr)] items-center gap-x-space-16-18 rounded-[24px] bg-white p-4 text-[16px] leading-[1.35] desktop:block desktop:rounded-[32px] desktop:px-7 desktop:pt-0 desktop:pb-7 desktop:text-[20px] desktop:leading-[1.45] narrow:px-5 narrow:pb-6 narrow:text-[18px]"
                     data-drawing-area=""
@@ -130,6 +138,8 @@ function PointsSteps({ settings }: { readonly settings: PointsForSite }) {
 }
 
 export function PointsOff() {
+    const t = useTranslations('account.points');
+
     return (
         <AccountFrame
             drawing={DrawingName.Coin}
@@ -140,7 +150,7 @@ export function PointsOff() {
             <Panel tone={PanelTone.Light}>
                 <AccountEmpty
                     drawing={DrawingName.AccountBurger}
-                    title="Mino Punten sparen is op dit moment niet actief."
+                    title={t('off')}
                 />
                 <SignOutOnPhone />
             </Panel>
@@ -161,6 +171,8 @@ export function PointsPage({
     question,
     settings,
 }: PointsPageProps) {
+    const locale = useLocale();
+    const t = useTranslations('account');
     const balance = own?.balance ?? knownBalance;
     const hasNone = own?.total === 0 && question.kind === null;
 
@@ -175,7 +187,7 @@ export function PointsPage({
                     className={cn(ACCOUNT_HEADING, 'scroll-mt-32')}
                     id="puntenoverzicht"
                 >
-                    Puntenoverzicht
+                    {t('points.history')}
                 </SplitTitle>
                 {hasNone ? (
                     <Enter
@@ -183,7 +195,7 @@ export function PointsPage({
                         effect={EntranceEffect.Rise}
                         render={<p />}
                     >
-                        Je hebt nog geen punten gespaard.
+                        {t('points.none')}
                     </Enter>
                 ) : (
                     <List
@@ -207,7 +219,7 @@ export function PointsPage({
             </Panel>
             <Panel tone={PanelTone.Light}>
                 <SplitTitle className={ACCOUNT_HEADING}>
-                    Zo werkt sparen
+                    {t('points.howItWorks')}
                 </SplitTitle>
                 <PointsSteps settings={settings} />
                 <Enter
@@ -215,7 +227,12 @@ export function PointsPage({
                     effect={EntranceEffect.Rise}
                     render={<p />}
                 >
-                    {conditionsText(settings, own?.nextExpiry ?? null)}
+                    {conditionsText(
+                        t,
+                        settings,
+                        own?.nextExpiry ?? null,
+                        locale,
+                    )}
                 </Enter>
                 <SignOutOnPhone />
             </Panel>

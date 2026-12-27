@@ -3,6 +3,7 @@
 import { RequestForms } from '@minomarkt/shared/shapes/requests';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { ExclamationMark } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { Controller } from 'react-hook-form';
 
@@ -15,7 +16,7 @@ import { HiddenFields, StartWithoutScripts } from './hidden-parts';
 import { RequestField } from './request-field';
 import { RequestThanks } from './request-thanks';
 import { SpamCheck } from './spam-check';
-import { NEWSLETTER_ANCHOR, Outcome, SEND_TEXTS } from './texts';
+import { NEWSLETTER_ANCHOR, Outcome } from './texts';
 import { useRequestForm } from './use-request-form';
 
 const MEASURED_NAME = 'newsletter';
@@ -33,6 +34,7 @@ const FAULT =
     '[&_[data-slot=field-error]]:col-span-full [&_[data-slot=field-error]]:mt-0 [&_[data-slot=field-error]]:items-center [&_[data-slot=field-error]]:gap-space-9-10 [&_[data-slot=field-error]]:pt-space-17-19 [&_[data-slot=field-error]]:text-16-17 [&_[data-slot=field-error]]:text-primary-800';
 
 export function NewsletterForm() {
+    const t = useTranslations('requests');
     const id = useId();
     const {
         control,
@@ -108,7 +110,7 @@ export function NewsletterForm() {
                     variant="dark"
                 >
                     {isSending && <Spinner className="size-[1em] border-2" />}
-                    {SEND_TEXTS[FormKind.Newsletter]}
+                    {t('send.newsletter')}
                 </Button>
             </form>
             <SpamCheck ref={spamCheck} />

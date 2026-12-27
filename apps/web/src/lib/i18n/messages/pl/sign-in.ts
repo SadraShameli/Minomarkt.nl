@@ -18,6 +18,64 @@ export const signIn: Translated<typeof source> = {
         },
         title: 'Z kontem',
     },
+    card: {
+        forgotten: 'Nie pamiętasz hasła?',
+        google: 'Kontynuuj z Google',
+        next: 'Dalej',
+        nextText: 'Wyślemy Ci link do zalogowania się lub założenia konta.',
+        orByEmail: 'lub podaj adres e-mail',
+        password: 'Hasło',
+        signIn: 'Zaloguj się',
+        stay: 'Nie wylogowuj mnie',
+        title: 'Zaloguj się lub załóż konto',
+        withLink: 'Wolisz link w e-mailu?',
+        withPassword: 'Wolisz zalogować się hasłem?',
+    },
+    errors: {
+        currentPassword: 'Podaj obecne hasło.',
+        emailTooLong:
+            'Ten adres e-mail jest za długi. Maksymalna liczba znaków: {maximum}.',
+        passwordsDiffer: 'Hasła nie są takie same.',
+        required: 'Pole „{field}” jest wymagane.',
+        tooLong: 'Maksymalna liczba znaków: {maximum}.',
+        tooShort: 'Minimalna liczba znaków: {minimum}.',
+    },
     needsScripts:
         'Do obsługi konta ta strona potrzebuje JavaScriptu. Włącz go i spróbuj ponownie.',
+    newPassword: {
+        ask: {
+            button: 'Wyślij link',
+            text: 'Podaj swój adres e-mail. Wyślemy Ci link do ustawienia nowego hasła.',
+            title: 'Nie pamiętasz hasła',
+        },
+        changed: 'Twoje hasło zostało zmienione.',
+        choose: {
+            button: 'Zapisz hasło',
+            password: 'Nowe hasło',
+            repeated: 'Powtórz nowe hasło',
+            text: 'Wybierz nowe hasło do swojego konta.',
+            title: 'Ustaw nowe hasło',
+        },
+        saved: {
+            title: 'Hasło zapisane',
+            toAccount: 'Przejdź do konta',
+        },
+        sent: 'Jeśli istnieje konto z tym adresem e-mail, dostaniesz e-mail z linkiem do ustawienia nowego hasła.',
+        undone: {
+            cancelled:
+                'Zmiana została anulowana, a wszystkie urządzenia wylogowane. Wybierz teraz nowe hasło.',
+            confirmed:
+                'Twój adres e-mail jest potwierdzony. Stare hasło już nie działa. Wybierz nowe hasło.',
+            putBack:
+                'Stary adres e-mail wrócił na Twoje konto, a wszystkie urządzenia są wylogowane. Wybierz teraz nowe hasło.',
+        },
+    },
+    sent: {
+        back: 'Wróć do logowania',
+        text: 'W ciągu minuty dostaniesz e-mail z linkiem. Kliknij go, aby przejść dalej.',
+        title: 'E-mail wysłany',
+    },
+    sessionEnded:
+        'Sesja w międzyczasie wygasła. Zaloguj się, aby wrócić do poprzedniego miejsca.',
+    title: 'Moje konto',
 };

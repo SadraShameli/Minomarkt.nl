@@ -1,6 +1,7 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { Id } from '@minomarkt/shared/shapes/basics';
+import { getTranslations } from 'next-intl/server';
 import type { NextRequest } from 'next/server';
 import { z } from 'zod';
 
@@ -44,15 +45,13 @@ export async function GET(
     });
     const receipt = await readReceipt({ key, number }, document);
     if (isProblem(receipt)) {
+        const t = await getTranslations('pages.receipt');
         const isWaiting =
             receipt.code === ProblemCode.NotPossibleNow &&
             receipt.values.state === NOT_RECEIVED;
         return isWaiting || UNKNOWN.has(receipt.code)
-            ? tell('We kunnen deze bon niet vinden.', 404)
-            : tell(
-                  'De bon kan nu niet worden gemaakt. Probeer het zo nog eens.',
-                  503,
-              );
+            ? tell(t('notFound'), 404)
+            : tell(t('notMade'), 503);
     }
     return new Response(receipt, {
         headers: {

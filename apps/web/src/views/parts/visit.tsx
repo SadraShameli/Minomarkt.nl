@@ -1,5 +1,6 @@
 import type { ShopStatus } from '@minomarkt/shared/shapes/pickup';
 import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
+import { useTranslations } from 'next-intl';
 
 import { contactPartsOf, MapValues } from '~/blocks/google-map/google-map';
 import { EntranceEffect } from '~/components/motion/effects';
@@ -89,11 +90,13 @@ export function StoreStatus({
     readonly className?: string;
     readonly status: ShopStatus;
 }) {
+    const t = useTranslations('pages');
+
     return (
         <OpeningStatus
             className={className}
             days={shopHours}
-            label="Winkel"
+            label={t('shop')}
             now={now}
         />
     );

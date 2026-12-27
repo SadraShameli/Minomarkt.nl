@@ -3,12 +3,14 @@ import 'server-only';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { ComponentProps, ComponentType, ReactNode } from 'react';
 
+import { PartMessages } from '~/components/part-messages';
 import type { Button } from '~/components/ui/button';
 import { OrderAgainButton } from '~/features/order-again';
 import { readSettings } from '~/server/shop';
 
 import type { AskedOrder } from './order-address';
 import {
+    ARROW_TURNS,
     ArrowLabel,
     OrderButtonLink,
     OrderLink,
@@ -19,7 +21,10 @@ import { CancelOrder, ChangeOrder, WithdrawOrder } from './order-question';
 import { OrderAction, type OrderButton } from './order-state';
 import { readShopPages } from './shop-pages';
 
-type ButtonLook = Pick<ComponentProps<typeof Button>, 'size' | 'variant'>;
+type ButtonLook = Pick<
+    ComponentProps<typeof Button>,
+    'className' | 'size' | 'variant'
+>;
 
 interface DoneHereProps extends ButtonLook {
     readonly children: ReactNode;
@@ -32,7 +37,11 @@ export interface UsableButton {
     readonly url: string | null;
 }
 
-const AS_TEXT: ButtonLook = { size: 'link', variant: 'link' };
+const AS_TEXT: ButtonLook = {
+    className: ARROW_TURNS,
+    size: 'link',
+    variant: 'link',
+};
 
 const PAYMENTS: ReadonlySet<OrderAction> = new Set([
     OrderAction.ContinuePaying,
@@ -136,9 +145,11 @@ export async function OrderButtons({
     const usable = usableButtons(buttons, { googleUrl, order: access, pages });
     return (
         usable.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-space-23-28 gap-y-2">
-                <OrderButtonItems buttons={usable} order={access} />
-            </div>
+            <PartMessages parts={['order']}>
+                <div className="flex flex-wrap items-center gap-x-space-23-28 gap-y-2">
+                    <OrderButtonItems buttons={usable} order={access} />
+                </div>
+            </PartMessages>
         )
     );
 }

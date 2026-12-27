@@ -5,6 +5,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { CartPackage } from '@minomarkt/shared/shapes/cart';
 import { ArrowLeft } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import {
     type ReactNode,
     type RefObject,
@@ -20,7 +21,7 @@ import type { MotionStyle } from '~/components/motion/timing';
 import { measureTitle } from '~/components/page/title-measure';
 import { Button } from '~/components/ui/button';
 import {
-    conflictTitle,
+    conflictNames,
     DishAllergens,
     DishNotices,
     DishPhoto,
@@ -30,6 +31,7 @@ import {
 } from '~/features/menu';
 import { useOrderActions } from '~/features/menu/order-actions';
 import { holdPress } from '~/lib/press-guard';
+import type { Translator } from '~/lib/i18n/translator';
 import { cn } from '~/lib/utils';
 
 import { ChoiceGroups, firstControl, goToGroup } from './choice-group';
@@ -101,8 +103,8 @@ function StepPart({ avoidedIds, isBackward, onChange, step }: StepPartProps) {
             className={cn(
                 'motion-safe:animate-in motion-safe:duration-450 motion-safe:ease-soft motion-safe:fade-in',
                 isBackward
-                    ? 'motion-safe:slide-in-from-left-9'
-                    : 'motion-safe:slide-in-from-right-9',
+                    ? 'motion-safe:slide-in-from-left-9 motion-safe:rtl:slide-in-from-right-9'
+                    : 'motion-safe:slide-in-from-right-9 motion-safe:rtl:slide-in-from-left-9',
             )}
         >
             <OrderWindowHead className="[--head-gap:14px] [--head-photo:0px] [--title-room:100cqi] max-desktop:relative max-desktop:min-h-0 max-desktop:pe-(--window-pad) max-desktop:pt-4 max-desktop:pb-3.5 max-desktop:after:content-none desktop:grid-cols-[var(--head-photo)_minmax(0,1fr)] desktop:gap-(--head-gap) desktop:[--head-gap:24px] desktop:[--head-photo:150px] desktop:[--title-room:calc(100cqi-var(--head-photo)-var(--head-gap))] low:[--head-gap:18px] low:[--head-photo:104px] narrow:[--head-gap:16px] narrow:[--head-photo:96px]">
@@ -134,11 +136,15 @@ function StepPart({ avoidedIds, isBackward, onChange, step }: StepPartProps) {
     );
 }
 
-function taskOf(isChange: boolean, steps: number): string {
+function taskOf(
+    isChange: boolean,
+    steps: number,
+    t: Translator<'common'>,
+): string {
     if (isChange) {
-        return 'Wijzig je pakket.';
+        return t('window.change');
     }
-    return steps === 1 ? 'Kies je opties.' : 'Kies per gerecht je opties.';
+    return t(steps === 1 ? 'window.choose' : 'window.choosePerDish');
 }
 
 export function PackageWindow({
@@ -153,6 +159,8 @@ export function PackageWindow({
     picture,
     startAt,
 }: PackageWindowProps) {
+    const t = useTranslations('common');
+    const locale = useLocale();
     const { addPackage, changePackage, piecesPerDish } = useOrderActions();
     const { allergens, conflictsOf, mayOrder, reload } = useVisitor();
     const avoidedIds = allergens.map(({ id }) => id);
@@ -288,11 +296,14 @@ export function PackageWindow({
             offered.unavailableDishIds.includes(dish.id),
         );
         if (off) {
-            return `${off.dish.name} is niet op voorraad`;
+            return t('window.outOfStock', { dish: off.dish.name });
         }
         const wrong = parts.find(({ dish }) => conflictsOf(dish).length > 0);
         return wrong
-            ? `${wrong.dish.name}: ${conflictTitle(conflictsOf(wrong.dish)).toLocaleLowerCase('nl')}`
+            ? t('window.contains', {
+                  dish: wrong.dish.name,
+                  names: conflictNames(conflictsOf(wrong.dish), locale),
+              })
             : null;
     }
 
@@ -314,8 +325,8 @@ export function PackageWindow({
             maxPerDish,
             piecesPerDish: piecesPerDish(),
         });
-    const orderText = isLast ? 'Bestellen' : 'Volgende';
-    const submitText = change ? 'Opslaan' : orderText;
+    const orderText = t(isLast ? 'order.action' : 'window.next');
+    const submitText = change ? t('window.save') : orderText;
 
     return (
         <form method="post" noValidate onSubmit={submit} ref={form}>
@@ -334,11 +345,11 @@ export function PackageWindow({
                 foot={
                     isOpen && packageCents !== null ? (
                         <WindowFoot
-                            amountLabel="Aantal pakketten"
+                            amountLabel={t('amount.ofPackages')}
                             back={
                                 current > 0 && (
                                     <Button
-                                        aria-label="Terug"
+                                        aria-label={t('back')}
                                         className="relative size-[calc(var(--stepper-size)-8px)] after:absolute after:-inset-1 [&_svg:not([class*='size-'])]:size-size-22-24"
                                         onClick={() => {
                                             moveTo(current - 1);
@@ -346,7 +357,7 @@ export function PackageWindow({
                                         size="icon"
                                         variant="dark"
                                     >
-                                        <ArrowLeft />
+                                        <ArrowLeft className="rtl:-scale-x-100" />
                                     </Button>
                                 )
                             }
@@ -368,7 +379,11 @@ export function PackageWindow({
                         <div className="-mt-px bg-primary-200 px-(--window-pad) pt-px pb-3.5 text-[16px] leading-[1.35] desktop:mt-0 desktop:px-0 desktop:pt-space-12-14 desktop:pb-0 desktop:text-16-18">
                             <div className="flex items-center justify-between gap-3">
                                 <p>
-                                    {taskOf(change !== undefined, steps.length)}
+                                    {taskOf(
+                                        change !== undefined,
+                                        steps.length,
+                                        t,
+                                    )}
                                 </p>
                                 {picture}
                             </div>

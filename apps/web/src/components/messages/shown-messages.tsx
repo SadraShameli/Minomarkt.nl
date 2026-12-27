@@ -1,43 +1,18 @@
 'use client';
 
 import { ArrowRight } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { toast } from 'sonner';
 
 import { ButtonLink } from '~/components/page/button-link';
 import { toastActionStyle } from '~/components/ui/sonner';
+import { documentLocale } from '~/lib/i18n/document-locale';
+import { faultsIn } from '~/lib/i18n/faults-in';
 import { holdPress } from '~/lib/press-guard';
 import { unbroken } from '~/lib/unbroken';
 
-export const MessageType = {
-    Error: 'error',
-    Info: 'info',
-    Success: 'success',
-} as const;
+import { MessageSource, MessageType, type ScreenMessage } from './messages';
 
-export type MessageType = (typeof MessageType)[keyof typeof MessageType];
-
-export const MessageSource = {
-    Cart: 'cart',
-    Checkout: 'checkout',
-    Form: 'form',
-    List: 'list',
-    Page: 'page',
-    SavedDishes: 'saved-dishes',
-} as const;
-
-export type MessageSource = (typeof MessageSource)[keyof typeof MessageSource];
-
-export interface ScreenMessage {
-    readonly kind: MessageType;
-    readonly lines?: readonly string[];
-    readonly link?: { readonly address: string; readonly text: string };
-    readonly photo?: ReactNode;
-    readonly source?: MessageSource;
-    readonly stays?: boolean;
-    readonly text: string;
-    readonly undo?: { readonly key: string; readonly run: () => void };
-}
+export { Toaster } from '~/components/ui/sonner';
 
 interface MessageButton {
     readonly run: () => void;
@@ -104,7 +79,7 @@ function actionOf(link: ScreenMessage['link'], button?: MessageButton) {
                 variant="link"
             >
                 <span className="link-line">{link.text}</span>
-                <ArrowRight />
+                <ArrowRight className="rtl:-scale-x-100" />
             </ButtonLink>
         )
     );
@@ -134,7 +109,10 @@ function put(message: ScreenMessage, button?: MessageButton): void {
 
 export function showMessage(message: ScreenMessage): void {
     const { undo } = message;
-    put(message, undo && { run: undo.run, text: 'Ongedaan maken' });
+    put(
+        message,
+        undo && { run: undo.run, text: faultsIn(documentLocale()).undo },
+    );
 }
 
 export function replaceMessages(
@@ -160,14 +138,15 @@ export function showMissingPart(): void {
         return;
     }
     missingPartAt = pathname;
+    const { missingPart, reload } = faultsIn(documentLocale());
     put(
         {
             kind: MessageType.Error,
-            text: 'Dit onderdeel kon niet worden geladen.',
+            text: missingPart,
         },
         {
             run: () => window.location.reload(),
-            text: 'Pagina vernieuwen',
+            text: reload,
         },
     );
 }

@@ -1,13 +1,17 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { StopLink } from './stop-link';
 import { StopNotice, WrongStopLink } from './stop-notice';
 
-export const metadata: Metadata = {
-    referrer: 'strict-origin',
-    robots: { follow: false, index: false },
-    title: 'Afmelden',
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations('pages');
+    return {
+        referrer: 'strict-origin',
+        robots: { follow: false, index: false },
+        title: t('stop.page'),
+    };
+}
 
 export default async function StopPage({
     searchParams,

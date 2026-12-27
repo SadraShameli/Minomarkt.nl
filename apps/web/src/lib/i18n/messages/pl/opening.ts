@@ -8,5 +8,7 @@ export const opening: Translated<typeof source> = {
     openToday: 'Dziś otwarte od {opens} do {closes}',
     openTomorrow: 'Jutro otwarte od {opens} do {closes}',
     openUntil: 'Teraz otwarte do {closes}',
+    orderBefore: '{opening}. Odbiór dzisiaj? Zamów przed {time}.',
+    orderTomorrow: 'Odbiór od {opens} do {closes}. Zamów teraz na jutro.',
     pickup: 'Odbiór jedzenia',
 };

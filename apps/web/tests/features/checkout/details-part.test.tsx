@@ -11,8 +11,9 @@ import type { ReactNode } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useShopWords } from '~/components/problem-text/shop-words';
 import { DetailsPart } from '~/features/checkout/details-part';
-import { CheckoutEntry } from '~/features/checkout/schema';
+import { checkoutEntry, type CheckoutEntry } from '~/features/checkout/schema';
 import type { SavedAddress } from '~/features/checkout/start-contact';
 
 vi.mock('~/features/checkout/checkout-parts', () => ({
@@ -50,7 +51,7 @@ function Part({
             pickupConfirmed: false,
         },
         mode: 'onTouched',
-        resolver: zodResolver(CheckoutEntry),
+        resolver: zodResolver(checkoutEntry(useShopWords())),
     });
     return (
         <FormProvider {...form}>

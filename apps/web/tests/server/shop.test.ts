@@ -22,6 +22,7 @@ import {
     orderAgain,
     placeOrder,
     readCart,
+    readCurrentStatus,
     readDish,
     readMenu,
     readOrder,
@@ -219,9 +220,17 @@ describe('what everybody may see', () => {
         });
     });
 
-    describe('and is older than 60 seconds', () => {
+    it('is shown at once when it is older than 60 seconds', async () => {
+        earlier.push({ readAt: Date.now() - 60_000, value: STATUS });
+        ask.mockReturnValue(new Promise(() => undefined));
+        await expect(readStatus()).resolves.toMatchObject({
+            orderingOn: true,
+        });
+    });
+
+    describe('and is older than an hour', () => {
         beforeEach(() => {
-            earlier.push({ readAt: Date.now() - 60_000, value: STATUS });
+            earlier.push({ readAt: Date.now() - 3_600_000, value: STATUS });
         });
 
         it('is asked again before the page is made', async () => {
@@ -301,10 +310,19 @@ describe('what belongs to one visitor', () => {
 
     it('asks the status with a pass afresh', async () => {
         ask.mockResolvedValue(Response.json({ ...STATUS, orderingOn: true }));
-        await expect(readStatus('pass')).resolves.toMatchObject({
+        await expect(readCurrentStatus('pass')).resolves.toMatchObject({
             orderingOn: true,
         });
         expect(lastHeaders().get('x-order-pass')).toBe('pass');
+        expect(ask.mock.lastCall?.[1]).toMatchObject({ cache: 'no-store' });
+    });
+
+    it('asks the status for the checkout afresh, without a pass too', async () => {
+        ask.mockResolvedValue(Response.json({ ...STATUS, orderingOn: false }));
+        await expect(readCurrentStatus(null)).resolves.toMatchObject({
+            orderingOn: false,
+        });
+        expect(lastHeaders().has('x-order-pass')).toBe(false);
         expect(ask.mock.lastCall?.[1]).toMatchObject({ cache: 'no-store' });
     });
 

@@ -1,3 +1,5 @@
+import { Locale } from '@minomarkt/shared/values/locale';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DrawingName } from '~/components/drawings';
@@ -73,6 +75,8 @@ beforeEach(() => {
     readQuotes.mockResolvedValue([]);
 });
 
+const t = translatorIn(Locale.Dutch, 'pages.home');
+
 describe('the parts of the home page', () => {
     it('stand there with their own words', async () => {
         expect(await readHomeData(homeWithout(), 'Home')).toMatchObject({
@@ -120,10 +124,10 @@ describe('the words of the home page', () => {
             postcode: '1234 AB',
             street: 'Voorbeeldstraat 1',
         };
-        expect(addressSentence(address)).toBe(
+        expect(addressSentence(address, t)).toBe(
             'Je vindt ons in De Hal, Voorbeeldstraat 1 in Voorbeeldstad.',
         );
-        expect(addressSentence({ ...address, street: '' })).toBe('');
+        expect(addressSentence({ ...address, street: '' }, t)).toBe('');
     });
 
     it('give each step its own drawing and leave out an empty one', () => {

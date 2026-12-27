@@ -1,6 +1,6 @@
 import type { AmountColumns, Amounts } from '@minomarkt/shared/shapes/amounts';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
-import { PriceRule } from '@minomarkt/shared/values/catalogue';
+import { DishUnit, PriceRule } from '@minomarkt/shared/values/catalogue';
 import {
     AmountPart,
     DocumentKind,
@@ -111,6 +111,7 @@ export function inventLine({
         allergens: [],
         mailNote: '',
         pieceCents,
+        unit: DishUnit.Piece,
         amounts: [
             {
                 lineId: id,

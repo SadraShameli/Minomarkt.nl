@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { EntranceEffect } from '~/components/motion/effects';
@@ -42,6 +44,7 @@ const SCENE =
     'relative h-[calc(var(--scene-height)*1em)] w-[calc(var(--scene-width)*1em)] text-[length:min(100cqw/var(--scene-width),100cqh/var(--scene-height))]';
 
 function Discount({ amount }: { readonly amount: string | null }) {
+    const t = useTranslations('cart.welcome');
     const length: MotionStyle = {
         '--discount-length': String(amount?.length ?? 1),
     };
@@ -74,7 +77,7 @@ function Discount({ amount }: { readonly amount: string | null }) {
                             className="mt-[0.14em] block text-[0.416em] leading-[0.78] font-extrabold tracking-[-0.04em]"
                             render={<span />}
                         >
-                            korting
+                            {t('discount')}
                         </SplitTitle>
                     </p>
                 )}

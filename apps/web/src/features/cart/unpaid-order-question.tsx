@@ -1,3 +1,6 @@
+import { useTranslations } from 'next-intl';
+import { useDeferredValue } from 'react';
+
 import { ConfirmDialog } from '~/components/confirm-dialog';
 
 import { type AskedOrder, OrderChoice } from './cart-store';
@@ -7,16 +10,19 @@ export function UnpaidOrderQuestion({
 }: {
     readonly asked: AskedOrder | null;
 }) {
+    const t = useTranslations('common.cart.unpaid');
+    const isMounted = useDeferredValue(true, false);
+
     return (
         <ConfirmDialog
-            cancelLabel="Annuleren en aanpassen"
-            confirmLabel="Verder met betalen"
-            description="Wil je die annuleren en je winkelmandje aanpassen?"
+            cancelLabel={t('cancel')}
+            confirmLabel={t('pay')}
+            description={t('description')}
             onCancel={() => asked?.choose(OrderChoice.Cancel)}
             onClose={() => asked?.choose(OrderChoice.Stay)}
             onConfirm={() => asked?.choose(OrderChoice.Pay)}
-            open={asked !== null}
-            title="Je hebt een bestelling die je nog niet hebt betaald."
+            open={isMounted && asked !== null}
+            title={t('title')}
         />
     );
 }

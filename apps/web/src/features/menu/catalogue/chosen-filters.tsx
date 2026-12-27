@@ -1,6 +1,7 @@
 'use client';
 
 import { X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
 import { Badge } from '~/components/ui/badge';
@@ -20,6 +21,8 @@ function shownFilterButton(): HTMLElement | undefined {
 }
 
 export function ChosenFilters({ hasDishes }: { readonly hasDishes: boolean }) {
+    const t = useTranslations('menu.catalogue');
+    const common = useTranslations('common');
     const { book, choose, chosen } = useCatalogueWish();
     const list = useRef<HTMLUListElement>(null);
     const owedPlace = useRef<number | null>(null);
@@ -59,7 +62,7 @@ export function ChosenFilters({ hasDishes }: { readonly hasDishes: boolean }) {
                         className="h-11 gap-2 bg-primary-200 ps-space-16-18 pe-space-11-12 text-[16px] font-bold transition-colors hover:bg-primary-300 focus-visible:rounded-pill desktop:text-[18px] [&>svg]:size-size-16-18"
                         render={
                             <Link
-                                aria-label={`Verwijder filter ${name}`}
+                                aria-label={t('removeFilter', { filter: name })}
                                 data-chosen-filter=""
                                 href={addressOfSelection(without, book)}
                                 onNavigate={(event) => {
@@ -88,7 +91,9 @@ export function ChosenFilters({ hasDishes }: { readonly hasDishes: boolean }) {
                         prefetch={false}
                         scroll={false}
                     >
-                        <span className="link-line">Wis filters</span>
+                        <span className="link-line">
+                            {common('clearFilters')}
+                        </span>
                     </Link>
                 </li>
             )}

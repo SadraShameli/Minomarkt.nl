@@ -1,11 +1,14 @@
 import { CategoryKind } from '@minomarkt/shared/values/catalogue';
 
 import { DrawingName } from '~/components/drawings/names';
+import type { Messages } from '~/lib/i18n/messages';
+
+export type DishWord = keyof Messages['dish']['kinds'];
 
 export interface DishKind {
     readonly drawing: DrawingName;
     readonly test: RegExp;
-    readonly words: { readonly many: string; readonly one: string } | null;
+    readonly word: DishWord | null;
 }
 
 const EVERY = /./;
@@ -13,10 +16,9 @@ const EVERY = /./;
 function kindOf(
     test: RegExp,
     drawing: DrawingName,
-    one: string,
-    many = one,
+    word: DishWord,
 ): DishKind {
-    return { drawing, test, words: { many, one } };
+    return { drawing, test, word };
 }
 
 export const DISH_KINDS: Readonly<Record<CategoryKind, readonly DishKind[]>> = {
@@ -24,55 +26,52 @@ export const DISH_KINDS: Readonly<Record<CategoryKind, readonly DishKind[]>> = {
         kindOf(
             EVERY,
             DrawingName.TurkishPizza,
-            'Turkse pizza',
-            'Turkse pizza’s',
+            'turkishPizza',
         ),
     ],
     [CategoryKind.Pizza]: [
-        kindOf(EVERY, DrawingName.DishPizza, 'pizza', 'pizza’s'),
+        kindOf(EVERY, DrawingName.DishPizza, 'pizza'),
     ],
     [CategoryKind.Kapsalon]: [
-        kindOf(/^kapsalon/, DrawingName.Kapsalon, 'kapsalon', 'kapsalons'),
+        kindOf(/^kapsalon/, DrawingName.Kapsalon, 'kapsalon'),
     ],
     [CategoryKind.Platters]: [
-        kindOf(/schotel/, DrawingName.DishPlatter, 'schotel', 'schotels'),
+        kindOf(/schotel/, DrawingName.DishPlatter, 'platter'),
     ],
     [CategoryKind.Salads]: [
-        kindOf(EVERY, DrawingName.Salad, 'salade', 'salades'),
+        kindOf(EVERY, DrawingName.Salad, 'salad'),
     ],
     [CategoryKind.Wraps]: [
-        kindOf(/^wrap/, DrawingName.DishWrap, 'wrap', 'wraps'),
+        kindOf(/^wrap/, DrawingName.DishWrap, 'wrap'),
         kindOf(
             EVERY,
             DrawingName.DishWrap,
-            'wrap of broodje',
-            'wraps of broodjes',
+            'wrapOrBun',
         ),
     ],
     [CategoryKind.Desserts]: [
         kindOf(
             /baklava/,
             DrawingName.DishBaklava,
-            'portie baklava',
-            'porties baklava',
+            'baklava',
         ),
     ],
     [CategoryKind.Burgers]: [
-        kindOf(/^patat-oorlog/, DrawingName.Fries, 'patat oorlog'),
-        kindOf(/^patat/, DrawingName.Fries, 'patat'),
+        kindOf(/^patat-oorlog/, DrawingName.Fries, 'friesOorlog'),
+        kindOf(/^patat/, DrawingName.Fries, 'fries'),
         kindOf(/wings/, DrawingName.Wings, 'wings'),
-        kindOf(/nuggets/, DrawingName.Nuggets, 'kipnuggets'),
-        kindOf(/burger/, DrawingName.Burger, 'burger', 'burgers'),
+        kindOf(/nuggets/, DrawingName.Nuggets, 'nuggets'),
+        kindOf(/burger/, DrawingName.Burger, 'burger'),
     ],
     [CategoryKind.Drinks]: [
         kindOf(/ayran/, DrawingName.Ayran, 'ayran'),
         kindOf(/^coca-cola/, DrawingName.Can, 'cola'),
-        kindOf(EVERY, DrawingName.Can, 'drank', 'dranken'),
+        kindOf(EVERY, DrawingName.Can, 'drink'),
     ],
     [CategoryKind.Calzone]: [
-        { drawing: DrawingName.Calzone, test: EVERY, words: null },
+        { drawing: DrawingName.Calzone, test: EVERY, word: null },
     ],
     [CategoryKind.Kumpir]: [
-        { drawing: DrawingName.Kumpir, test: EVERY, words: null },
+        { drawing: DrawingName.Kumpir, test: EVERY, word: null },
     ],
 };

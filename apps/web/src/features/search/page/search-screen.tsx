@@ -1,18 +1,16 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import { FilterName } from '@minomarkt/shared/shapes/measuring';
-import {
-    GROUP_TITLES,
-    ListGroup,
-    type SearchPage,
-} from '@minomarkt/shared/shapes/search';
+import { ListGroup, type SearchPage } from '@minomarkt/shared/shapes/search';
 import { DepositMode } from '@minomarkt/shared/values/order';
+import { getTranslations } from 'next-intl/server';
 import { after } from 'next/server';
 
 import { DrawingName } from '~/components/drawings/names';
 import { List } from '~/components/page/list';
 import { ListBar, type ListChoice } from '~/components/page/list-bar';
 import { PanelTone } from '~/components/page/panels';
+import { PartMessages } from '~/components/part-messages';
 import { dishesInOrder, listedDishes, MeasureResults } from '~/features/menu';
 import {
     readFavourites,
@@ -20,6 +18,7 @@ import {
     readSearchData,
 } from '~/features/search/search-data';
 import { countSearchWord, searchSite } from '~/features/search/server';
+import type { Translator } from '~/lib/i18n/translator';
 import { routes } from '~/lib/routes';
 import { type ArticleSummary, readArticles } from '~/server/content/articles';
 import { readSearchPages } from '~/server/content/search-pages';
@@ -29,7 +28,6 @@ import { cardsOf } from '~/views/parts/article-facts';
 import { drawingOfDish, mostDrawn } from './dish-drawing';
 import {
     type AskedSearch,
-    countText,
     groupsInOrder,
     kindValue,
     pageOf,
@@ -47,14 +45,6 @@ import { type SearchNotice, SearchStart } from './search-start';
 const LIST_IS_PANELS = '[--panel-peek:20px] desktop:[--panel-peek:30px]';
 
 const FIRST_SECTION = 'first';
-const START_TEXT = 'Waar ben je naar op zoek?';
-const NOT_ANSWERED: SearchNotice = {
-    text: 'Probeer het zo nog eens, of kies hieronder een gerecht of categorie.',
-    title: 'Zoeken lukt nu even niet',
-};
-const NOTHING_FOUND: SearchNotice = {
-    title: 'Probeer een ander zoekwoord',
-};
 
 interface Findings extends Omit<FoundResults, 'articles'> {
     readonly articles: readonly ArticleSummary[];
@@ -108,13 +98,14 @@ function choicesOf(
     counts: Counts,
     { group: chosen, word }: AskedSearch,
     total: number,
+    t: Translator<'search'>,
 ): ListChoice[] {
     return [
         {
             count: total,
             isActive: chosen === null,
             isAvailable: true,
-            label: 'Alles',
+            label: t('all'),
             url: searchAddress({ word }),
             value: '',
         },
@@ -122,7 +113,7 @@ function choicesOf(
             count: counts[group],
             isActive: group === chosen,
             isAvailable: true,
-            label: GROUP_TITLES[group],
+            label: t(`groups.${group}`),
             url: searchAddress({ group, word }),
             value: kindValue(group),
         })),
@@ -185,7 +176,10 @@ async function Results({
         chosen === null ? 1 : page,
         TEXTS_PER_PAGE,
     );
-    const depositMode = await readDepositMode();
+    const [depositMode, t] = await Promise.all([
+        readDepositMode(),
+        getTranslations('search'),
+    ]);
     const cards = shown.includes(ListGroup.Articles)
         ? cardsOf(articlePage.shown)
         : [];
@@ -206,8 +200,9 @@ async function Results({
                                 countsOf(findings),
                                 asked,
                                 total,
+                                t,
                             ),
-                            label: 'Soort',
+                            label: t('kind'),
                             opensResults: true,
                             parameter: SearchParameter.Kind,
                         }}
@@ -229,9 +224,10 @@ async function Results({
 
 export async function SearchScreen({ asked }: { asked: AskedSearch }) {
     const { word } = asked;
-    const [findings, { drawings, list, prices }] = await Promise.all([
+    const [findings, { drawings, list, prices }, t] = await Promise.all([
         word === '' ? null : readFindings(word),
         readSearchData(),
+        getTranslations('search'),
     ]);
     const counts = findings && countsOf(findings);
     const groups =
@@ -257,11 +253,24 @@ export async function SearchScreen({ asked }: { asked: AskedSearch }) {
 
     const status = () => {
         if (word === '') {
-            return START_TEXT;
+            return t('start');
         }
-        return isUnanswered
-            ? `Geen antwoord voor “${word}”`
-            : countText(chosen && counts ? counts[chosen] : total, word);
+        if (isUnanswered) {
+            return t('noAnswerFor', { word });
+        }
+        const count = chosen && counts ? counts[chosen] : total;
+        return count === 0
+            ? t('noneFor', { word })
+            : t('countFor', { count, word });
+    };
+    const notice = (): SearchNotice | null => {
+        if (isUnanswered) {
+            return {
+                text: t('notAnswered.text'),
+                title: t('notAnswered.title'),
+            };
+        }
+        return word === '' ? null : { title: t('otherWord') };
     };
     const [favourites, categories, depositMode] =
         total > 0
@@ -286,15 +295,16 @@ export async function SearchScreen({ asked }: { asked: AskedSearch }) {
                 data-slot="panels"
                 hasFailed={isUnanswered}
             >
-                <SearchOpening
-                    drawing={drawingFor(findings, total)}
-                    drawings={drawings}
-                    key={word}
-                    list={list}
-                    prices={prices}
-                    status={status()}
-                    word={word}
-                />
+                <PartMessages key={word} parts={['search']}>
+                    <SearchOpening
+                        drawing={drawingFor(findings, total)}
+                        drawings={drawings}
+                        list={list}
+                        prices={prices}
+                        status={status()}
+                        word={word}
+                    />
+                </PartMessages>
                 {findings && total > 0 ? (
                     <Results
                         asked={{ ...asked, group: chosen }}
@@ -307,13 +317,7 @@ export async function SearchScreen({ asked }: { asked: AskedSearch }) {
                         categories={categories}
                         depositMode={depositMode}
                         favourites={favourites}
-                        notice={
-                            isUnanswered
-                                ? NOT_ANSWERED
-                                : word === ''
-                                  ? null
-                                  : NOTHING_FOUND
-                        }
+                        notice={notice()}
                     />
                 )}
             </List>
