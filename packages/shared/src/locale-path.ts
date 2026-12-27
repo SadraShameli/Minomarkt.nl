@@ -4,10 +4,35 @@ import { DEFAULT_LOCALE, type Locale, LOCALES } from './values/locale.ts';
 const OWN_PAGE = /^\/(?![/\\])/;
 const HOME = /^\/(?=$|[?#])/;
 const PATH = /^[^?#]*/;
-const WITHOUT_LANGUAGE =
-    /^\/(?:\.well-known|_next|admin|api|feed|internal|mail|menu-bestanden|menu-scherm|monitoring|print|staff|voorbeeld)(?=$|[/?#])/;
-const FILES_OF_THE_SITE =
-    /^\/(?:llms\.txt|manifest\.webmanifest|robots\.txt|sitemap\.xml)(?=$|[?#])/;
+
+export const FOLDERS_WITHOUT_LANGUAGE = [
+    '.well-known',
+    '_next',
+    'admin',
+    'api',
+    'feed',
+    'internal',
+    'mail',
+    'menu-bestanden',
+    'menu-scherm',
+    'monitoring',
+    'print',
+    'staff',
+    'voorbeeld',
+] as const;
+export const FILES_OF_THE_SITE = [
+    'llms.txt',
+    'manifest.webmanifest',
+    'robots.txt',
+    'sitemap.xml',
+] as const;
+
+function oneOf(names: readonly string[]): string {
+    return `(?:${names.join('|').replaceAll('.', String.raw`\.`)})`;
+}
+
+const IN_FOLDER = new RegExp(`^/${oneOf(FOLDERS_WITHOUT_LANGUAGE)}(?=$|[/?#])`);
+const IS_FILE = new RegExp(`^/${oneOf(FILES_OF_THE_SITE)}(?=$|[?#])`);
 
 export interface LocalizedPath {
     readonly locale: Locale | null;
@@ -15,7 +40,7 @@ export interface LocalizedPath {
 }
 
 export function hasLanguage(address: string): boolean {
-    return !WITHOUT_LANGUAGE.test(address) && !FILES_OF_THE_SITE.test(address);
+    return !IN_FOLDER.test(address) && !IS_FILE.test(address);
 }
 
 function changePath(address: string, change: (path: string) => string): string {

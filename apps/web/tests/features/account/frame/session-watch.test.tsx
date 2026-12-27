@@ -4,13 +4,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SessionWatch } from '~/features/account/frame/session-watch';
 
-const { askToReload, hasSessionEnded, replaceAddress, replaceMessages } =
-    vi.hoisted(() => ({
-        askToReload: vi.fn<(text: string, keepTyped: () => boolean) => void>(),
-        hasSessionEnded: vi.fn(),
-        replaceAddress: vi.fn(),
-        replaceMessages: vi.fn(),
-    }));
+const {
+    askToReload,
+    hasSessionEnded,
+    nameVisitor,
+    replaceAddress,
+    replaceMessages,
+} = vi.hoisted(() => ({
+    askToReload: vi.fn<(text: string, keepTyped: () => boolean) => void>(),
+    hasSessionEnded: vi.fn(),
+    nameVisitor: vi.fn(),
+    replaceAddress: vi.fn(),
+    replaceMessages: vi.fn(),
+}));
+
+vi.mock('@minomarkt/observability/browser-reports', () => ({ nameVisitor }));
 
 vi.mock('~/components/messages', () => ({
     askToReload,
@@ -63,6 +71,16 @@ describe('a private page', () => {
         expect(hasSessionEnded).toHaveBeenCalledExactlyOnceWith('cus_1');
         expect(document.documentElement.hidden).toBe(false);
         expect(reload).not.toHaveBeenCalled();
+    });
+
+    it('says for whom it was made, also when the session has ended', async () => {
+        hasSessionEnded.mockResolvedValue(true);
+        const { rerender, unmount } = await show();
+        expect(nameVisitor.mock.calls).toEqual([['cus_1']]);
+        rerender(<SessionWatch customerId="cus_2" text={TEXT} />);
+        expect(nameVisitor).toHaveBeenLastCalledWith('cus_2');
+        unmount();
+        expect(nameVisitor).toHaveBeenLastCalledWith(null);
     });
 
     it.each(['focus', 'popstate'])('closes at %s', async (name) => {

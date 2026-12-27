@@ -1,6 +1,11 @@
+import { globSync } from 'node:fs';
+import path from 'node:path';
+
+import { SOURCE_FOLDER } from '@minomarkt/medusa/tests/folders';
+import { cleanAddress } from '@minomarkt/observability/scrub';
 import { describe, expect, it } from 'vitest';
 
-import { findRule, makeFinder } from '~/api/rules/index';
+import { ADDRESS_WORDS, findRule, makeFinder } from '~/api/rules/index';
 import { Access, Method } from '~/api/rules/types';
 import type { Address, Rule } from '~/api/rules/types';
 
@@ -19,6 +24,26 @@ const closed: readonly Address[] = [
 ];
 
 const find = makeFinder([{ closed, rules: [user, all] }, { rules: [one, me] }]);
+
+const API = path.join(SOURCE_FOLDER, 'api');
+
+describe('the words that a report may name', () => {
+    it('are all folders of the addresses', () => {
+        const places = globSync('**/route.ts', { cwd: API }).map(
+            (file) => `/${path.dirname(file)}`,
+        );
+        expect(places.length).toBeGreaterThan(100);
+        for (const place of places) {
+            expect(cleanAddress(place, ADDRESS_WORDS)).toBe(place);
+        }
+    });
+
+    it('leave out what stands in the place of a parameter', () => {
+        expect(
+            cleanAddress('/admin/shop/customers/cus_1/orders', ADDRESS_WORDS),
+        ).toBe('/admin/shop/customers/*/orders');
+    });
+});
 
 describe('makeFinder', () => {
     it.each([

@@ -1,5 +1,5 @@
 import type { BunOptions, ErrorEvent as ErrorReport } from '@sentry/bun';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
     cleanAddress,
@@ -9,6 +9,7 @@ import {
     cleanText,
     codeOf,
     holdsData,
+    limitOf,
     reportOptions,
     visitorAddress,
     withAbsoluteFilename,
@@ -108,6 +109,21 @@ const FULL = reportWith({
     },
 });
 
+const WORDS = [
+    'admin',
+    'afmelden',
+    'afrekenen',
+    'bestelling-ontvangen',
+    'customers',
+    'gerecht',
+    'hand-over',
+    'menu',
+    'orders',
+    'print',
+    'shop',
+    'v1',
+];
+
 describe('a report', () => {
     it.each([true, false])(
         'holds nothing private, with words: %s',
@@ -121,7 +137,9 @@ describe('a report', () => {
     );
 
     it('says what broke, where, in which version and at whose', () => {
-        expect(cleanReport(FULL, { hasWords: false })).toMatchObject({
+        expect(
+            cleanReport(FULL, { addressWords: WORDS, hasWords: false }),
+        ).toMatchObject({
             contexts: { runtime: { name: 'bun', version: '1.5.0' } },
             exception: {
                 values: [
@@ -230,7 +248,7 @@ describe('a report', () => {
         expect(report.exception?.values?.[0]).not.toHaveProperty('value');
         expect(report).not.toHaveProperty('message');
         expect(report.request).toEqual({ method: 'POST' });
-        expect(report.transaction).toBe('*');
+        expect(report.transaction).toBe('/*/*');
     });
 });
 
@@ -455,6 +473,109 @@ describe('a text that is cut', () => {
     });
 });
 
+describe('a limit', () => {
+    const minute = { inAll: 3, ofOne: 2, what: 'reports', withinMs: 60_000 };
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.restoreAllMocks();
+    });
+
+    it('is for everybody apart and for all together, and starts anew', () => {
+        const hasRoom = limitOf(minute);
+        expect(['a', 'a', 'a', 'b', 'b', 'c'].map(hasRoom)).toEqual([
+            true,
+            true,
+            false,
+            true,
+            false,
+            false,
+        ]);
+        expect(console.warn).toHaveBeenCalledExactlyOnceWith(
+            'More than 3 reports: Sentry gets no more for now.',
+        );
+
+        vi.advanceTimersByTime(60_000);
+        expect(hasRoom('a')).toBe(true);
+    });
+
+    it('stops a storm of errors, whatever kinds they are', () => {
+        const { beforeSend } = reportOptions({
+            dsn: 'https://invented@errors.example.test/1',
+            hasWords: false,
+            program: 'web',
+        });
+        const sent = Array.from({ length: 50 }, () =>
+            beforeSend?.(reportWith(), {}),
+        );
+
+        expect(sent.filter((report) => report !== null)).toHaveLength(20);
+        expect(console.warn).toHaveBeenCalledOnce();
+    });
+});
+
+describe('the worst report a stranger can send', () => {
+    const MOST_MS = 100;
+    const worst = (unit: string) => unit.repeat(4000 / unit.length);
+    const fields = (text: string) =>
+        reportWith({
+            exception: {
+                values: Array.from({ length: 50 }, () => ({
+                    stacktrace: {
+                        frames: [{ filename: text, function: text }],
+                    },
+                    type: text,
+                    value: text,
+                })),
+            },
+            message: text,
+            request: { url: text },
+            transaction: text,
+        });
+
+    it.each([
+        'a-',
+        'noor-',
+        'weg-',
+        "a'",
+        '1-',
+        '1',
+        'a',
+        'Aa van ',
+        'a.',
+        'a@',
+        'a%40',
+        '-/',
+        '/?',
+        'a://',
+        'a:',
+        ')=(',
+        '"A',
+        'م ',
+        '۱',
+        'select ',
+        'update a ',
+        'name: ',
+        'straat 1a',
+        'async ',
+        '    at ',
+        ':1:1',
+        ' ',
+    ])('costs nearly nothing, made of %j', (unit) => {
+        const report = fields(worst(unit));
+        const start = performance.now();
+        cleanReport(report, { hasWords: true });
+        cleanLogLine(worst(unit).repeat(5));
+
+        expect(performance.now() - start).toBeLessThan(MOST_MS);
+    });
+});
+
 describe('a line of the log', () => {
     it.each([
         [
@@ -462,6 +583,7 @@ describe('a line of the log', () => {
             'No postgres://database/menu?* here',
         ],
         ['At /reset?token=secret now', 'At /reset?* now'],
+        ['(url=postgres://site:secret@database)', '(url=postgres://database)'],
         ['The disk is full', 'The disk is full'],
     ])('loses what opens a door: %s', (line, clean) => {
         expect(cleanLogLine(line)).toBe(clean);
@@ -479,13 +601,26 @@ describe('an address', () => {
             '/admin/shop/orders/order_01/hand-over',
             '/admin/shop/orders/*/hand-over',
         ],
-        ['https://shop.example.test/gerecht/soep/#top', '/gerecht/soep/'],
+        ['https://shop.example.test/gerecht/soep/#top', '/gerecht/*/'],
         ['/afmelden/noor%40example.test', '/afmelden/*'],
         ['/api/v1/print', '/api/v1/print'],
         ['/[locale]/menu', '/[locale]/menu'],
         ['https://shop.example.test', '/'],
     ])('%s becomes %s', (address, clean) => {
-        expect(cleanAddress(address)).toBe(clean);
+        expect(cleanAddress(address, WORDS)).toBe(clean);
+    });
+
+    it('shows no word that the site itself does not know', () => {
+        expect(cleanAddress('/menu/noor-in-the-garden', WORDS)).toBe('/menu/*');
+        expect(cleanAddress('/[locale]/(front)/:slug*/noor')).toBe(
+            '/[locale]/(front)/:slug*/*',
+        );
+        expect(
+            cleanText(
+                'No https://x.example.test/klant/noor or /klant/noor?q=1',
+                WORDS,
+            ),
+        ).toBe('No /*/* or /*/*');
     });
 });
 
@@ -514,17 +649,25 @@ describe('a measured step', () => {
             },
         });
 
-        expect(cleanSpan(span, true).attributes).toEqual({
+        expect(cleanSpan(span, { hasWords: true }).attributes).toEqual({
             'browser.web_vital.lcp.value': 1200,
         });
     });
 
     it.each([
         ['GET /:locale/menu', false, 'GET /:locale/menu'],
-        ['/menu/noor', false, '*'],
+        ['/menu/noor', false, '/menu/*'],
+        ['middleware GET /menu', false, 'middleware GET /menu'],
+        ['Noor opens /menu', false, '*'],
+        ['GET /menu/Noor van Voorbeeld/1234', true, 'GET /menu/*/*'],
+        ['render route (app) /[a]/menu', false, 'render route (app) /[a]/menu'],
+        ['noor', false, '*'],
         ['/menu/1234', true, '/menu/*'],
     ])('is named after its page: %s', (name, hasWords, clean) => {
-        expect(cleanSpan(spanWith({ name }), hasWords).name).toBe(clean);
+        expect(
+            cleanSpan(spanWith({ name }), { addressWords: WORDS, hasWords })
+                .name,
+        ).toBe(clean);
     });
 
     it('never shows a question to the database', () => {
@@ -533,7 +676,7 @@ describe('a measured step', () => {
             name: 'select noor',
         });
 
-        expect(cleanSpan(span, true).name).toBe('db.query');
+        expect(cleanSpan(span, { hasWords: true }).name).toBe('db.query');
     });
 });
 

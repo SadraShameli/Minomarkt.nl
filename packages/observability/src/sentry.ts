@@ -6,7 +6,10 @@ import { reportOptions } from './scrub.ts';
 
 const VISITOR_HEADER = 'x-visitor-ip';
 
-export function startReports(program: string): void {
+export function startReports(
+    program: string,
+    addressWords: readonly string[] = [],
+): void {
     const { SENTRY_DSN: dsn } = process.env;
     if (!dsn || !mayLeave(OutsideService.ErrorReports, dsn)) {
         return;
@@ -15,6 +18,7 @@ export function startReports(program: string): void {
         reportOptions({
             ...CHOICES,
             addressHeader: VISITOR_HEADER,
+            addressWords: [...CHOICES.addressWords, ...addressWords],
             dsn,
             integrations: [
                 expressIntegration({ shouldHandleError: false }),
