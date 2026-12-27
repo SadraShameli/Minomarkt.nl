@@ -2,6 +2,7 @@ import * as migration_20261227_043059_first_tables from './20261227_043059_first
 import * as migration_20261227_100000_packages_page_question from './20261227_100000_packages_page_question';
 import * as migration_20261227_103403_links_to_files from './20261227_103403_links_to_files';
 import * as migration_20261227_104025_languages from './20261227_104025_languages';
+import * as migration_20261227_110119_persian from './20261227_110119_persian';
 
 export const migrations = [
   {
@@ -22,6 +23,11 @@ export const migrations = [
   {
     up: migration_20261227_104025_languages.up,
     down: migration_20261227_104025_languages.down,
-    name: '20261227_104025_languages'
+    name: '20261227_104025_languages',
+  },
+  {
+    up: migration_20261227_110119_persian.up,
+    down: migration_20261227_110119_persian.down,
+    name: '20261227_110119_persian'
   },
 ];
