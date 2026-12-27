@@ -1,20 +1,27 @@
-import { useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
 const PHONE_QUERY = '(width < 801px)';
 
-function followWidth(change: () => void): () => void {
-    const query = window.matchMedia(PHONE_QUERY);
-    query.addEventListener('change', change);
+export function useMatches(query: string): boolean {
+    const follow = useCallback(
+        (change: () => void) => {
+            const screen = window.matchMedia(query);
+            screen.addEventListener('change', change);
 
-    return () => {
-        query.removeEventListener('change', change);
-    };
+            return () => {
+                screen.removeEventListener('change', change);
+            };
+        },
+        [query],
+    );
+
+    return useSyncExternalStore(
+        follow,
+        () => window.matchMedia(query).matches,
+        () => false,
+    );
 }
 
 export function useIsMobile(): boolean {
-    return useSyncExternalStore(
-        followWidth,
-        () => window.matchMedia(PHONE_QUERY).matches,
-        () => false,
-    );
+    return useMatches(PHONE_QUERY);
 }

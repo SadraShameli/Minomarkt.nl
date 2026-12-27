@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cleanPhone } from '../src/phone.ts';
+import { cleanPhone, isPhone } from '../src/phone.ts';
 
 describe('cleanPhone', () => {
     it.each([
@@ -36,5 +36,6 @@ describe('cleanPhone', () => {
         '09455642',
     ])('refuses "%s"', (input) => {
         expect(cleanPhone(input)).toBeNull();
+        expect(isPhone(input)).toBe(false);
     });
 });

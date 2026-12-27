@@ -52,6 +52,13 @@ import {
 } from '~/features/order';
 import { openAddress, replaceAddress } from '~/lib/i18n/open-address';
 import { neverChanges } from '~/lib/never-changes';
+import { useLatePart } from '~/lib/on-demand';
+import {
+    afterPhoneCheck,
+    isPhoneSoFar,
+    loadPhoneCheck,
+    phoneCheck,
+} from '~/lib/phone-check';
 import { holdPress } from '~/lib/press-guard';
 import { routes } from '~/lib/routes';
 import { useFreshPage } from '~/lib/use-fresh-page';
@@ -205,7 +212,7 @@ export function CheckoutForm({
             }),
     );
     const [start] = useState(() => newestDetails(firstCart, {}));
-    const [schema] = useState(() => checkoutEntry(words));
+    const [schema] = useState(() => checkoutEntry(words, isPhoneSoFar));
     const form = useForm<CheckoutEntry>({
         defaultValues: {
             email: start.email,
@@ -215,7 +222,7 @@ export function CheckoutForm({
             pickupConfirmed: false,
         },
         mode: 'onTouched',
-        resolver: zodResolver(schema),
+        resolver: afterPhoneCheck(zodResolver(schema)),
         shouldFocusError: false,
     });
     const { control, getValues, handleSubmit, register, setError, setValue } =
@@ -238,11 +245,13 @@ export function CheckoutForm({
     const [isSending, setIsSending] = useState(false);
     const [changed, setChanged] = useState<ChangedTotal | null>(null);
     const cardFields = useRef<CardFieldsHandle>(null);
+    const isChecking = useRef(false);
     const key = useRef<string | null>(null);
     const [firstName, phone, time, isPickupConfirmed] = useWatch({
         control,
         name: ['firstName', 'phone', 'pickup', 'pickupConfirmed'],
     });
+    const phonePart = useLatePart(phoneCheck, phone !== '');
 
     const totalCents = cart.amounts.total.netCents;
     const content = contentOf(cart);
@@ -311,9 +320,14 @@ export function CheckoutForm({
 
     useEffect(() => {
         showFilled(
-            filledParts({ firstName, hasTime, isPickupConfirmed, phone }),
+            filledParts({
+                firstName,
+                hasPhone: phonePart?.isPhone(phone) ?? false,
+                hasTime,
+                isPickupConfirmed,
+            }),
         );
-    }, [firstName, hasTime, isPickupConfirmed, phone, showFilled]);
+    }, [firstName, hasTime, isPickupConfirmed, phone, phonePart, showFilled]);
 
     useFreshPage();
 
@@ -438,19 +452,24 @@ export function CheckoutForm({
         }
     }
 
-    function submit(event: SubmitEvent<HTMLFormElement>): void {
+    async function submit(event: SubmitEvent<HTMLFormElement>): Promise<void> {
         event.preventDefault();
-        if (isSending || cannotOrder) {
+        if (isSending || isChecking.current || cannotOrder) {
             return;
         }
         if (time !== null && !hasTime) {
             showMistake('pickup');
             return;
         }
-        void handleSubmit(
-            (entry) => send(entry, { changes: [], totalCents }),
-            showMistakes,
-        )(event);
+        isChecking.current = true;
+        try {
+            await handleSubmit(
+                (entry) => send(entry, { changes: [], totalCents }),
+                showMistakes,
+            )(event);
+        } finally {
+            isChecking.current = false;
+        }
     }
 
     function agree(): void {
@@ -486,7 +505,8 @@ export function CheckoutForm({
                 className={GRID}
                 method="post"
                 noValidate
-                onSubmit={submit}
+                onFocus={() => void loadPhoneCheck()}
+                onSubmit={(event) => void submit(event)}
             >
                 <div className="contents" inert={isSending}>
                     <DetailsPart

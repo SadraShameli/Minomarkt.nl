@@ -1,9 +1,18 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    afterEach,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 import { AddressForm } from '~/features/account/addresses/address-form';
+import { loadPhoneCheck } from '~/lib/phone-check';
 
 const mocks = vi.hoisted(() => ({
     keepDraft: vi.fn(),
@@ -53,6 +62,10 @@ async function wait(milliseconds: number): Promise<void> {
 }
 
 const reload = vi.fn();
+
+beforeAll(async () => {
+    await loadPhoneCheck();
+});
 
 beforeEach(() => {
     vi.useFakeTimers();

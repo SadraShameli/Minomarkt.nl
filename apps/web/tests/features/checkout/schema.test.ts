@@ -1,3 +1,4 @@
+import { isPhone } from '@minomarkt/shared/phone';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { shopWordsIn } from '@minomarkt/web/tests/shop-words-in';
 import { describe, expect, it } from 'vitest';
@@ -15,7 +16,7 @@ const FILLED_IN = {
 };
 
 function faultsOf(changes: object, locale: Locale = Locale.Dutch): string[] {
-    const checked = checkoutEntry(shopWordsIn(locale)).safeParse({
+    const checked = checkoutEntry(shopWordsIn(locale), isPhone).safeParse({
         ...FILLED_IN,
         ...changes,
     });
@@ -31,6 +32,7 @@ describe('checkoutEntry', () => {
 
     it.each([
         [{ firstName: ' ' }, 'Voornaam is een verplicht veld.'],
+        [{ phone: '' }, 'Vul een geldig telefoonnummer in.'],
         [{ phone: '123' }, 'Vul een geldig telefoonnummer in.'],
         [{ email: 'gast@' }, 'Vul een geldig e-mailadres in.'],
         [{ firstName: 'a'.repeat(101) }, 'Gebruik maximaal 100 tekens.'],

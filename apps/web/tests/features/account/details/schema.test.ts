@@ -1,3 +1,4 @@
+import { isPhone } from '@minomarkt/shared/phone';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
@@ -30,10 +31,11 @@ function faultsOf(
     changes: Partial<DetailsEntry>,
     account: Partial<Account> = {},
 ): Record<string, string> {
-    const checked = checkedDetails(TEXTS, {
-        ...ACCOUNT,
-        ...account,
-    }).safeParse({
+    const checked = checkedDetails(
+        TEXTS,
+        { ...ACCOUNT, ...account },
+        isPhone,
+    ).safeParse({
         ...detailsOf(ACCOUNT, null),
         ...changes,
     });

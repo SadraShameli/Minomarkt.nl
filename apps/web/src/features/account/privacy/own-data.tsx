@@ -7,7 +7,7 @@ import { PrivacyKind } from '@minomarkt/shared/values/people';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 
-import { ConfirmDialog } from '~/components/confirm-dialog';
+import { LateConfirmDialog } from '~/components/late-confirm-dialog';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import { AccountMoment } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
@@ -101,7 +101,7 @@ export function OwnData({ customerId }: { readonly customerId: Id }) {
                     {asked && wholeEmailWord(askedText(t, asked))}
                 </p>
             </div>
-            <ConfirmDialog
+            <LateConfirmDialog
                 cancelLabel={t('ownData.cancel')}
                 confirmLabel={t('ownData.erase')}
                 confirmVariant="dark"
@@ -121,7 +121,7 @@ export function OwnData({ customerId }: { readonly customerId: Id }) {
                 <p className="mt-[calc(var(--spacing-space-12-14)-var(--spacing-space-20-24))]">
                     {t('ownData.kept')}
                 </p>
-            </ConfirmDialog>
+            </LateConfirmDialog>
         </AccountPart>
     );
 }

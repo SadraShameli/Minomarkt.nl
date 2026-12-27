@@ -1,3 +1,4 @@
+import { isPhone } from '@minomarkt/shared/phone';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
@@ -9,10 +10,13 @@ import {
     entryOf,
 } from '~/features/account/addresses/schema';
 
-const CheckedAddress = checkedAddress({
-    account: translatorIn(Locale.Dutch, 'account'),
-    signIn: translatorIn(Locale.Dutch, 'signIn'),
-});
+const CheckedAddress = checkedAddress(
+    {
+        account: translatorIn(Locale.Dutch, 'account'),
+        signIn: translatorIn(Locale.Dutch, 'signIn'),
+    },
+    isPhone,
+);
 
 const ENTRY: AddressEntry = {
     ...entryOf(null),

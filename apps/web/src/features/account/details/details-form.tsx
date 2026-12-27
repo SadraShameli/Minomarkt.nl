@@ -43,6 +43,11 @@ import {
 import { submitDetails } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
 import { useRouter } from '~/lib/i18n/navigation';
+import {
+    afterPhoneCheck,
+    isPhoneSoFar,
+    loadPhoneCheck,
+} from '~/lib/phone-check';
 
 import {
     ADDRESS_NAMES,
@@ -74,14 +79,19 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
     const t = useTranslations('account');
     const followRefusal = useRefusal();
     const schema = useMemo(
-        () => checkedDetails({ account: t, common, signIn }, account),
+        () =>
+            checkedDetails(
+                { account: t, common, signIn },
+                account,
+                isPhoneSoFar,
+            ),
         [account, common, signIn, t],
     );
     const router = useRouter();
     const stored = detailsOf(account, address);
     const form = useForm<DetailsEntry>({
         defaultValues: stored,
-        resolver: zodResolver(schema),
+        resolver: afterPhoneCheck(zodResolver(schema)),
     });
     const { defaultValues, errors, isDirty, isSubmitting } = form.formState;
     const draftOwner = {
@@ -186,6 +196,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                 className={PARTS}
                 method="post"
                 noValidate
+                onFocus={() => void loadPhoneCheck()}
                 onSubmit={(event) => {
                     if (isSubmitting) {
                         event.preventDefault();
