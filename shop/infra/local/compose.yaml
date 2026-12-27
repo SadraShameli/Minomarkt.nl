@@ -24,7 +24,7 @@ services:
 
   redis:
     image: redis:8.12.2-trixie
-    command: [redis-server, /usr/local/etc/redis/redis.conf]
+    command: [redis-server, /usr/local/etc/redis/redis.conf, --maxmemory, 192mb]
     mem_limit: 256m
     memswap_limit: 256m
     ports:

@@ -1,4 +1,5 @@
 import { join, resolve } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
 
 import { StepCommand } from '../release/step.ts';
 import { runToEnd, type Work } from './processes.ts';
@@ -6,6 +7,9 @@ import type { LocalSettings } from './settings.ts';
 
 const FOLDER = resolve(import.meta.dirname, '../..');
 const IMAGE_FILE = join(import.meta.dirname, 'image.yaml');
+const STEP = 'step';
+const LONGEST_UNTIL_HEALTHY = 5 * 60_000;
+const TIME_BETWEEN_LOOKS = 3_000;
 
 export const ImageProgram = {
     Medusa: 'medusa',
@@ -15,6 +19,13 @@ export const ImageProgram = {
 } as const;
 
 export type ImageProgram = (typeof ImageProgram)[keyof typeof ImageProgram];
+
+export function findUnhealthy(answer: string): readonly ImageProgram[] {
+    const lines = new Set(answer.split('\n').map((line) => line.trim()));
+    return Object.values(ImageProgram).filter(
+        (program) => !lines.has(`${program} healthy`),
+    );
+}
 
 export class ReleaseImage {
     public constructor(
@@ -29,6 +40,7 @@ export class ReleaseImage {
 
     public async look(stop: AbortSignal): Promise<void> {
         await this.step(StepCommand.Look, stop);
+        await this.waitUntilHealthy(stop);
     }
 
     public start(
@@ -50,6 +62,25 @@ export class ReleaseImage {
         };
     }
 
+    private async waitUntilHealthy(stop: AbortSignal): Promise<void> {
+        const question = this.compose('gezondheid', [
+            'ps',
+            '--format',
+            '{{.Service}} {{.Health}}',
+        ]);
+        const end = Date.now() + LONGEST_UNTIL_HEALTHY;
+        let unhealthy = findUnhealthy(await runToEnd(question, stop));
+        while (unhealthy.length > 0) {
+            if (Date.now() > end) {
+                throw new Error(
+                    `Niet gezond volgens Docker: ${unhealthy.join(', ')}. Kijk met docker inspect waarom.`,
+                );
+            }
+            await wait(TIME_BETWEEN_LOOKS, undefined, { signal: stop });
+            unhealthy = findUnhealthy(await runToEnd(question, stop));
+        }
+    }
+
     private async step(
         command: StepCommand,
         stop: AbortSignal,
@@ -62,7 +93,7 @@ export class ReleaseImage {
                 '--no-TTY',
                 '--workdir',
                 '/shop',
-                ImageProgram.Medusa,
+                STEP,
                 'bun',
                 'infra/release/step.ts',
                 command,
