@@ -3,7 +3,9 @@ import type { Translated } from '@minomarkt/shared/translated';
 import type { faults as source } from '~/lib/i18n/messages/nl/faults';
 
 export const faults: Translated<typeof source> = {
+    call: 'Телефон: {phone}',
     general: 'Щось пішло не так. Спробуйте ще раз.',
+    page: 'Не вдалося завантажити цю сторінку. Спробуйте ще раз або зателефонуйте нам.',
     retry: 'Спробувати ще раз',
     title: 'Щось пішло не так',
 };
