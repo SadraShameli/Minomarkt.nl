@@ -66,6 +66,7 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C58 | The lead watches the quality by themself: whether something makes sense, is not too much and follows the owner's words, before the owner sees it. Nothing is merged without that look, and new readers with the owner's eyes go through the whole shop (27 December 2026) | Yes |
 | C59 | The new shop is the repository: `apps`, `packages` and the rest at the top, set up as shiftpilot and sadra.nl. No WordPress, no uploads and no `shop/` folder on this branch (27 December 2026) | Yes |
 | C60 | There is no way back to the old shop. We switch once. No program, copy or plan for going back, no seven days of keeping it ready (27 December 2026). This replaces every way back in the plans | Yes |
+| C61 | PostgreSQL 19, health checks, compose files, Dockerfile and scripts exactly as in sadra.nl. A difference only when Medusa or Payload asks for it, with the reason written down (27 December 2026). This makes C40 stricter | Yes |
 
 ## Independent reviews
 
