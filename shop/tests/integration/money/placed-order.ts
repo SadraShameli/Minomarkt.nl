@@ -15,20 +15,20 @@ import {
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { LEDGER_MODULE } from '../../../apps/medusa/src/modules/ledger/index.ts';
-import type { LedgerService } from '../../../apps/medusa/src/modules/ledger/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { encryptText } from '../../../apps/medusa/src/modules/system/settings/cipher.ts';
-import { forgetSettings } from '../../../apps/medusa/src/modules/system/settings/read.ts';
-import { addDish } from '../../../apps/medusa/src/workflows/cart/add-dish.ts';
-import { calculateCart } from '../../../apps/medusa/src/workflows/cart/apply-amounts.ts';
-import { makeCart } from '../../../apps/medusa/src/workflows/cart/make-cart.ts';
-import { readCart } from '../../../apps/medusa/src/workflows/cart/read-cart.ts';
-import { setDetails } from '../../../apps/medusa/src/workflows/cart/set-details.ts';
-import { makeReady } from '../../../apps/medusa/src/workflows/orders/make-ready.ts';
-import { startPreparing } from '../../../apps/medusa/src/workflows/orders/start-preparing.ts';
-import { placeOrder } from '../../../apps/medusa/src/workflows/place/place-order.ts';
+import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
+import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { encryptText } from '@minomarkt/medusa/src/modules/system/settings/cipher';
+import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
+import { addDish } from '@minomarkt/medusa/src/workflows/cart/add-dish';
+import { calculateCart } from '@minomarkt/medusa/src/workflows/cart/apply-amounts';
+import { makeCart } from '@minomarkt/medusa/src/workflows/cart/make-cart';
+import { readCart } from '@minomarkt/medusa/src/workflows/cart/read-cart';
+import { setDetails } from '@minomarkt/medusa/src/workflows/cart/set-details';
+import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
+import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
+import { placeOrder } from '@minomarkt/medusa/src/workflows/place/place-order';
 import { askedBy, inventDish, type inventStaff } from './invented-order.ts';
 
 export type Person = Awaited<ReturnType<typeof inventStaff>>;

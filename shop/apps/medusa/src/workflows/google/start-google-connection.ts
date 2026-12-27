@@ -10,22 +10,22 @@ import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { CodeChallengeMethod } from 'google-auth-library';
 
-import { isPretend, makeClient, requireLeave } from '../../lib/google/client.ts';
+import { isPretend, makeClient, requireLeave } from '~/lib/google/client';
 import {
     fingerprintOfClient,
     type GoogleAccount,
     readAccount,
     returnAddress,
-} from '../../lib/google/connection.ts';
+} from '~/lib/google/connection';
 import {
     GoogleAction,
     GoogleFault,
     readGoogleFault,
-} from '../../lib/google/errors.ts';
-import { dropPending, keepPending } from '../../lib/google/pending.ts';
-import { GOOGLE_SCOPES } from '../../lib/google/permissions.ts';
-import { PRETEND_CODE } from '../../lib/google/pretend-names.ts';
-import { throwProblem } from '../../lib/problem.ts';
+} from '~/lib/google/errors';
+import { dropPending, keepPending } from '~/lib/google/pending';
+import { GOOGLE_SCOPES } from '~/lib/google/permissions';
+import { PRETEND_CODE } from '~/lib/google/pretend-names';
+import { throwProblem } from '~/lib/problem';
 
 export interface StartGoogleConnectionInput {
     readonly person: StaffPerson;

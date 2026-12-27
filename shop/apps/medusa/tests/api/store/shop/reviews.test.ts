@@ -3,15 +3,15 @@ import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { POST } from '../../../../src/api/store/shop/reviews/route.ts';
-import { readProblem } from '../../../../src/lib/problem.ts';
+import { POST } from '~/api/store/shop/reviews/route';
+import { readProblem } from '~/lib/problem';
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 
-vi.mock('../../../../src/lib/person-key.ts', () => ({
+vi.mock('~/lib/person-key', () => ({
     personKeys: () => ({ emailKey: 'invented-key' }),
 }));
-vi.mock('../../../../src/workflows/menu/send-review.ts', () => ({
+vi.mock('~/workflows/menu/send-review', () => ({
     sendReview: () => ({ run }),
 }));
 

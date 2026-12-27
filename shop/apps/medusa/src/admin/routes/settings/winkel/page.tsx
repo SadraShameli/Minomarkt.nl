@@ -4,11 +4,11 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import { ContentRow } from '../../../components/settings/content-row.tsx';
-import { GROUP_PAGES } from '../../../components/settings/groups/index.ts';
-import { OrderingState } from '../../../components/settings/ordering-switch.tsx';
-import { OwnerPage } from '../../../components/settings/owner-page.tsx';
-import { SystemActions } from '../../../components/settings/system-actions.tsx';
+import { ContentRow } from '~/admin/components/settings/content-row';
+import { GROUP_PAGES } from '~/admin/components/settings/groups/index';
+import { OrderingState } from '~/admin/components/settings/ordering-switch';
+import { OwnerPage } from '~/admin/components/settings/owner-page';
+import { SystemActions } from '~/admin/components/settings/system-actions';
 
 const PRINTING_PAGE = '/bonnen';
 

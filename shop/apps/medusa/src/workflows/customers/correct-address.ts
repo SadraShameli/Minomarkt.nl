@@ -19,7 +19,7 @@ import {
 } from '@medusajs/medusa/core-flows';
 import { ProblemCode } from '@minomarkt/shared/problems';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import {
     CorrectionWork,
     type CustomerAddressInput,

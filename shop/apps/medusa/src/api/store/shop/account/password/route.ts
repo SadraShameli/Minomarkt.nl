@@ -3,10 +3,10 @@ import type { Received } from '@minomarkt/shared/shapes/answers';
 import { PasswordLinkInput } from '@minomarkt/shared/shapes/sign-in';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 
-import { requireRoomForMail } from '../../../../../workflows/account/allow-mail.ts';
-import { askPasswordLink } from '../../../../../workflows/account/passwords.ts';
-import { answerFirst } from '../../../../answer-first.ts';
-import { readInput } from '../../../../read-input.ts';
+import { requireRoomForMail } from '~/workflows/account/allow-mail';
+import { askPasswordLink } from '~/workflows/account/passwords';
+import { answerFirst } from '~/api/answer-first';
+import { readInput } from '~/api/read-input';
 
 export async function POST(
     { body, scope }: MedusaRequest<unknown>,

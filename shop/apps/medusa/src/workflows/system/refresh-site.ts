@@ -15,8 +15,8 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { readEnvironment } from '../../environment.ts';
-import { describeError } from '../../lib/describe-error.ts';
+import { readEnvironment } from '~/environment';
+import { describeError } from '~/lib/describe-error';
 import { logAction } from '../access/log-action.ts';
 
 const LONGEST_ANSWER_MS = 5000;

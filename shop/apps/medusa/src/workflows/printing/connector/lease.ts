@@ -8,9 +8,9 @@ import {
     JOB_REFUSAL_TEXTS,
     JobRefusal,
     type JobStep,
-} from '../../../modules/printing/job-machine.ts';
-import { hashSecret } from '../../../modules/printing/stations.ts';
-import { requireOwnJob } from '../../../modules/staff/access/print-station.ts';
+} from '~/modules/printing/job-machine';
+import { hashSecret } from '~/modules/printing/stations';
+import { requireOwnJob } from '~/modules/staff/access/print-station';
 import { printingOf } from '../print-settings.ts';
 
 const LONGEST_TEXT = 191;

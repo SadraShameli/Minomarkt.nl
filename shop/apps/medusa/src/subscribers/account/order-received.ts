@@ -1,7 +1,7 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '../../lib/listen.ts';
-import { giveAskedAccount } from '../../workflows/account/make-account-from-order.ts';
+import { FinderJob, listen } from '~/lib/listen';
+import { giveAskedAccount } from '~/workflows/account/make-account-from-order';
 
 const listener = listen(
     ShopEvent.OrderReceived,

@@ -2,9 +2,9 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { SignupState } from '@minomarkt/shared/values/requests';
 
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
 import { cancelled, OPEN_STATES } from './states.ts';
 
 export type WhoseSignups =

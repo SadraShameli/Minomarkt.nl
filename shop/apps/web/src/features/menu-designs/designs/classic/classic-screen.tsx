@@ -3,10 +3,10 @@ import Image from 'next/image';
 import type { MotionStyle } from '~/components/motion/timing';
 import { cn } from '~/lib/utils';
 
-import { SCREEN_FORMATS } from '../../format/screen-format';
-import { BoardFooter } from '../../kit/board-footer';
-import { Legend } from '../../kit/items';
-import type { Business } from '../../menu/business';
+import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
+import { BoardFooter } from '~/features/menu-designs/kit/board-footer';
+import { Legend } from '~/features/menu-designs/kit/items/index';
+import type { Business } from '~/features/menu-designs/menu/business';
 import { BlockView, type ClassicValues } from './block-view';
 import { COLUMNS, type ScreenColumns } from './flow';
 

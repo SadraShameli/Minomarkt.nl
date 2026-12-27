@@ -9,13 +9,13 @@ import {
     CouponCode,
     CouponDiscount,
     CouponInput,
-} from '../../workflows/customers/coupon-input.ts';
+} from '~/workflows/customers/coupon-input';
 import {
     CouponQuestion,
     readCoupons,
-} from '../../workflows/customers/read/coupons.ts';
-import { startMakingCoupon } from '../../workflows/customers/start-coupon.ts';
-import { readBody } from '../../workflows/settings/input.ts';
+} from '~/workflows/customers/read/coupons';
+import { startMakingCoupon } from '~/workflows/customers/start-coupon';
+import { readBody } from '~/workflows/settings/input';
 import { showQuestion } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
 import type { Screen } from '../screen.ts';

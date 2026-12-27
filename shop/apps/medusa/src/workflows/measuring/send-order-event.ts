@@ -19,7 +19,7 @@ import {
 import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { subMinutes } from 'date-fns';
 
-import { fingerprintOf } from '../../lib/outside-copy.ts';
+import { fingerprintOf } from '~/lib/outside-copy';
 import {
     AdConsent,
     GoogleFault,
@@ -29,9 +29,9 @@ import {
     readFault,
     SHOP_CURRENCY,
     SHORTEST_ENGAGEMENT_MS,
-} from '../../modules/google-analytics/schemas.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
+} from '~/modules/google-analytics/schemas';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
 import {
     EventAnswer,
     type EventResult,

@@ -15,12 +15,12 @@ import {
 } from '@minomarkt/shared/values/requests';
 import { captureException } from '@sentry/bun';
 
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import { personKeys } from '../../lib/person-key.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
-import { REQUESTS_MODULE } from '../../modules/requests/index.ts';
-import type { RequestsService } from '../../modules/requests/service.ts';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { personKeys } from '~/lib/person-key';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { REQUESTS_MODULE } from '~/modules/requests/index';
+import type { RequestsService } from '~/modules/requests/service';
 import { sendSignup } from './send-signup.ts';
 import { started } from './states.ts';
 

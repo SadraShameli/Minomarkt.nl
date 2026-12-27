@@ -1,8 +1,8 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { type LiveChange, LiveKind } from '../../lib/live-change.ts';
-import { type Heard, listen } from '../../lib/listen.ts';
-import { announce } from '../../workflows/live/announce.ts';
+import { type LiveChange, LiveKind } from '~/lib/live-change';
+import { type Heard, listen } from '~/lib/listen';
+import { announce } from '~/workflows/live/announce';
 
 const SHOWN_EVENTS = [
     ShopEvent.OrderReceived,

@@ -3,12 +3,12 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import refresh from '../../../src/scripts/shop/refresh.ts';
-import { WITHOUT_WORD } from '../../../src/scripts/shop-runner/define-command.ts';
+import refresh from '~/scripts/shop/refresh';
+import { WITHOUT_WORD } from '~/scripts/shop-runner/define-command';
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 
-vi.mock('../../../src/workflows/system/refresh-site.ts', () => ({
+vi.mock('~/workflows/system/refresh-site', () => ({
     refreshSite: () => ({ run }),
 }));
 

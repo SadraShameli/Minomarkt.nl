@@ -5,15 +5,15 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import type { NamedFile } from '../../../src/lib/load-folder.ts';
-import { throwProblem } from '../../../src/lib/problem.ts';
+import type { NamedFile } from '~/lib/load-folder';
+import { throwProblem } from '~/lib/problem';
 import {
     defineCommand,
     defineWork,
     NoInput,
     WITHOUT_WORD,
-} from '../../../src/scripts/shop-runner/define-command.ts';
-import { runCommand } from '../../../src/scripts/shop-runner/runner.ts';
+} from '~/scripts/shop-runner/define-command';
+import { runCommand } from '~/scripts/shop-runner/runner';
 
 const { findMember, loadNamedFiles, writeRefused } = vi.hoisted(() => ({
     findMember: vi.fn(),
@@ -21,12 +21,12 @@ const { findMember, loadNamedFiles, writeRefused } = vi.hoisted(() => ({
     writeRefused: vi.fn(),
 }));
 
-vi.mock('../../../src/lib/load-folder.ts', () => ({ loadNamedFiles }));
-vi.mock('../../../src/modules/staff/access/log.ts', () => ({
+vi.mock('~/lib/load-folder', () => ({ loadNamedFiles }));
+vi.mock('~/modules/staff/access/log', () => ({
     actorOf: (person: object) => person,
     writeRefused,
 }));
-vi.mock('../../../src/modules/staff/access/staff-person.ts', () => ({
+vi.mock('~/modules/staff/access/staff-person', () => ({
     findMember,
     toStaffPerson: (member: object) => member,
 }));

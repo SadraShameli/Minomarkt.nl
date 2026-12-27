@@ -1,25 +1,25 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { keepMessage } from '../../../src/lib/kept-message.ts';
-import { readSendFault } from '../../../src/lib/sending.ts';
+import { keepMessage } from '~/lib/kept-message';
+import { readSendFault } from '~/lib/sending';
 import {
     getSmsStatus,
     postSms,
-} from '../../../src/modules/bird/client.ts';
+} from '~/modules/bird/client';
 import {
     BirdService,
     readSmsState,
-} from '../../../src/modules/bird/service.ts';
-import { readKey } from '../../../src/modules/system/settings/read.ts';
+} from '~/modules/bird/service';
+import { readKey } from '~/modules/system/settings/read';
 
-vi.mock('../../../src/lib/kept-message.ts', () => ({ keepMessage: vi.fn() }));
+vi.mock('~/lib/kept-message', () => ({ keepMessage: vi.fn() }));
 
-vi.mock('../../../src/modules/bird/client.ts', () => ({
+vi.mock('~/modules/bird/client', () => ({
     getSmsStatus: vi.fn(),
     postSms: vi.fn(async () => 'sms_1'),
 }));
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readKey: vi.fn(),
     readSettings: async () => ({ birdSender: 'Winkel' }),
 }));

@@ -6,12 +6,12 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     type CatalogueVersionForOwner,
     readVersions,
-} from '../../../../workflows/catalogue/read-version.ts';
-import { readInput } from '../../../read-input.ts';
+} from '~/workflows/catalogue/read-version';
+import { readInput } from '~/api/read-input';
 
 const VersionsQuestion = z.object({ product: Id });
 

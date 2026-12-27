@@ -8,11 +8,11 @@ import {
 import { subMinutes } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { STAFF_MODULE } from '../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../apps/medusa/src/modules/staff/service.ts';
-import { COMMANDS } from '../../apps/medusa/src/telegram/command-list.ts';
-import { readAsText } from '../../apps/medusa/src/telegram/read-as-text.ts';
-import { readCoupons } from '../../apps/medusa/src/workflows/customers/read/coupons.ts';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { COMMANDS } from '@minomarkt/medusa/src/telegram/command-list';
+import { readAsText } from '@minomarkt/medusa/src/telegram/read-as-text';
+import { readCoupons } from '@minomarkt/medusa/src/workflows/customers/read/coupons';
 import { FORUM_CHAT } from './pretend/server.ts';
 import {
     OWNER,

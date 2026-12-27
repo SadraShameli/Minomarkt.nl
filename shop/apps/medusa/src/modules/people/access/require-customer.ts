@@ -2,7 +2,7 @@ import type { AuthContext } from '@medusajs/framework/http';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 
-import { isIssuedAfter, throwUnauthorized } from '../../../lib/session.ts';
+import { isIssuedAfter, throwUnauthorized } from '~/lib/session';
 import { PEOPLE_MODULE } from '../index.ts';
 import type { PeopleService } from '../service.ts';
 

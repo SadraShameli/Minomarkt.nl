@@ -5,21 +5,21 @@ import type { MessageChoices } from '@minomarkt/shared/shapes/account';
 import { ActorKind, RefusalKind } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { personKeys } from '../../../src/lib/person-key.ts';
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
+import { personKeys } from '~/lib/person-key';
+import { PEOPLE_MODULE } from '~/modules/people/index';
 import {
     readMessages,
     saveMessages,
-} from '../../../src/workflows/account/save-messages.ts';
+} from '~/workflows/account/save-messages';
 
 const { setNewsletter } = vi.hoisted(() => ({ setNewsletter: vi.fn() }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         PERSON_KEY: 'invented-key-with-enough-characters',
     }),
 }));
-vi.mock('../../../src/workflows/newsletter/set-newsletter.ts', async () => {
+vi.mock('~/workflows/newsletter/set-newsletter', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     const step = sdk.createStep('set-newsletter-step', async (input: object) =>
         new sdk.StepResponse(await setNewsletter(input)),

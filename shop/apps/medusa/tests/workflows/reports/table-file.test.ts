@@ -1,7 +1,7 @@
 import type { ReportView } from '@minomarkt/shared/shapes/report';
 import { describe, expect, it } from 'vitest';
 
-import { reportPage } from '../../../src/workflows/reports/file-layout.tsx';
+import { reportPage } from '~/workflows/reports/file-layout';
 import {
     barsBlock,
     cents,
@@ -13,13 +13,13 @@ import {
     tableBlock,
     text,
     textBlock,
-} from '../../../src/workflows/reports/read/view.ts';
+} from '~/workflows/reports/read/view';
 import {
     cellText,
     reportTable,
     rowsOf,
     toTable,
-} from '../../../src/workflows/reports/table-file.ts';
+} from '~/workflows/reports/table-file';
 
 const FRAME = { brand: 'Voorbeeldwinkel', madeBy: 'Sam', warning: null };
 const BYTE_ORDER_MARK = '\uFEFF';

@@ -2,7 +2,7 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 
 import type { cremeSettings } from '~/content/designs/creme';
 
-import type { Placement } from '../../kit/overflow';
+import type { Placement } from '~/features/menu-designs/kit/overflow/index';
 import type { DesignSource } from '../design';
 
 export type CremeSource = DesignSource<typeof cremeSettings>;

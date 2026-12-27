@@ -1,9 +1,9 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 
-import { DrinksBox } from '../../kit/drinks';
-import { GroupedItems, Legend, SectionTitle } from '../../kit/items';
-import { FillingPhoto } from '../../kit/photos';
-import type { MenuItem } from '../../menu/menu-item';
+import { DrinksBox } from '~/features/menu-designs/kit/drinks';
+import { GroupedItems, Legend, SectionTitle } from '~/features/menu-designs/kit/items/index';
+import { FillingPhoto } from '~/features/menu-designs/kit/photos';
+import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 import {
     CremeBody,
     CremeColumn,

@@ -1,7 +1,7 @@
 import { defineRouteConfig } from '@medusajs/admin-sdk';
 import { PencilSquare } from '@medusajs/icons';
 
-import { OpenContent } from '../../components/access/open-content.tsx';
+import { OpenContent } from '~/admin/components/access/open-content';
 
 export default function ContentPage() {
     return <OpenContent />;

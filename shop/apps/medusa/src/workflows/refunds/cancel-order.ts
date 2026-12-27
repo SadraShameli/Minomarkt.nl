@@ -15,15 +15,15 @@ import { OrderState, RefundSource } from '@minomarkt/shared/values/order';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { readProblem, throwProblem } from '../../lib/problem.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
 import {
     readLastChange,
     readRecord,
     StepKind,
-} from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { writeRefused } from '../../modules/staff/access/log.ts';
+} from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { writeRefused } from '~/modules/staff/access/log';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { askMollie } from '../payments/settle-payment.ts';
 import {

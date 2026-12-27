@@ -2,7 +2,7 @@ import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
 
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
+import { PEOPLE_MODULE } from '~/modules/people/index';
 
 export const CONFIRMED_AT = new Date('2027-01-05T12:00:00.000Z');
 

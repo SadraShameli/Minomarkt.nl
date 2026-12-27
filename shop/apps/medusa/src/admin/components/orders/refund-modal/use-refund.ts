@@ -16,8 +16,8 @@ import {
     ORDER_ADDRESSES,
     type OrderRefusal,
     RefusalKind,
-} from '../../../lib/orders/api.ts';
-import { askShop } from '../../access/ask-shop.ts';
+} from '~/admin/lib/orders/api';
+import { askShop } from '~/admin/components/access/ask-shop';
 import { type Choice, targetOf } from './target.ts';
 
 export const RefundStep = {

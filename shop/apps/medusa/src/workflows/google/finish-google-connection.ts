@@ -22,37 +22,37 @@ import {
 import { captureException } from '@sentry/bun';
 import type { Credentials } from 'google-auth-library';
 
-import { makeClient, requireLeave } from '../../lib/google/client.ts';
+import { makeClient, requireLeave } from '~/lib/google/client';
 import {
     fingerprintOfClient,
     type GoogleAccount,
     readAccount,
     saveConnection,
-} from '../../lib/google/connection.ts';
+} from '~/lib/google/connection';
 import {
     asGoogleFault,
     GoogleAction,
     GoogleFault,
     throwGoogleFault,
-} from '../../lib/google/errors.ts';
-import { dropPending, takePending } from '../../lib/google/pending.ts';
+} from '~/lib/google/errors';
+import { dropPending, takePending } from '~/lib/google/pending';
 import {
     ConnectionOutcome,
     permissionsIn,
-} from '../../lib/google/permissions.ts';
-import { readProblem, throwProblem } from '../../lib/problem.ts';
+} from '~/lib/google/permissions';
+import { readProblem, throwProblem } from '~/lib/problem';
 import {
     actorOf,
     writeLog,
     writeRefused,
-} from '../../modules/staff/access/log.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
+} from '~/modules/staff/access/log';
+import { SYSTEM_MODULE } from '~/modules/system/index';
 import {
     type SavedSetting,
     SettingOutcome,
     type SystemService,
-} from '../../modules/system/service.ts';
-import { forgetSettings } from '../../modules/system/settings/read.ts';
+} from '~/modules/system/service';
+import { forgetSettings } from '~/modules/system/settings/read';
 import { logAction, type LogActionInput } from '../access/log-action.ts';
 
 interface Returned {

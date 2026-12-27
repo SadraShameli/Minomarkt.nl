@@ -7,11 +7,11 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { finishReceipt } from '../../src/receipt/build-receipt.ts';
+import { finishReceipt } from '@minomarkt/print/receipt/build-receipt';
 import {
     documentFingerprint,
     printFingerprint,
-} from '../../src/receipt/fingerprint.ts';
+} from '@minomarkt/print/receipt/fingerprint';
 import { inventReceipt, PAPER } from '../samples.ts';
 
 const PRESENT: Partial<Receipt>[] = [

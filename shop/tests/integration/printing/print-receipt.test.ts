@@ -9,15 +9,15 @@ import {
     begin,
     claim,
     expire,
-} from '../../../apps/medusa/src/modules/printing/job-machine.ts';
-import { PrintRefusal } from '../../../apps/medusa/src/modules/printing/refusals.ts';
-import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index.ts';
-import type { PaymentsService } from '../../../apps/medusa/src/modules/payments/service.ts';
-import { actorOf } from '../../../apps/medusa/src/modules/staff/access/log.ts';
+} from '@minomarkt/medusa/src/modules/printing/job-machine';
+import { PrintRefusal } from '@minomarkt/medusa/src/modules/printing/refusals';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { actorOf } from '@minomarkt/medusa/src/modules/staff/access/log';
 import {
     printAgain,
     printFirst,
-} from '../../../apps/medusa/src/workflows/printing/print-receipt.ts';
+} from '@minomarkt/medusa/src/workflows/printing/print-receipt';
 import {
     inventDish,
     type InventedDish,

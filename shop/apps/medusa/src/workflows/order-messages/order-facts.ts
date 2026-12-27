@@ -1,10 +1,10 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { readSettings } from '~/modules/system/settings/read';
 import type { Usable } from '../messages/channels.ts';
 import { readUsable } from '../messages/person-message.ts';
 import { orderAddresses } from '../orders/order-addresses.ts';

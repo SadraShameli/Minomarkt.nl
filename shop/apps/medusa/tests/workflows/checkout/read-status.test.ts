@@ -5,8 +5,8 @@ import { Weekday } from '@minomarkt/shared/values/order';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PICKUP_MODULE } from '../../../src/modules/pickup/index.ts';
-import { readStatus } from '../../../src/workflows/checkout/read-status.ts';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import { readStatus } from '~/workflows/checkout/read-status';
 
 const { orderPassWorks, readSettings, saved } = vi.hoisted(() => ({
     orderPassWorks: vi.fn(),
@@ -14,11 +14,11 @@ const { orderPassWorks, readSettings, saved } = vi.hoisted(() => ({
     saved: {} as Record<string, Record<string, unknown>>,
 }));
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings,
 }));
 
-vi.mock('../../../src/modules/system/order-pass.ts', () => ({
+vi.mock('~/modules/system/order-pass', () => ({
     orderPassWorks,
 }));
 

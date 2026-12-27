@@ -4,7 +4,7 @@ import {
     answerOf,
     BrevoResult,
     unreadable,
-} from '../../../src/lib/brevo/answers.ts';
+} from '~/lib/brevo/answers';
 
 beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2027-01-09T12:00:00Z') });

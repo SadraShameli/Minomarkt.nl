@@ -5,7 +5,7 @@ import {
     checkText,
     FORUM_CHAT,
     startTelegram,
-} from '../../../../../tests/telegram/pretend/server.ts';
+} from '@minomarkt/tests/telegram/pretend/server';
 
 const TOKEN = '7:invented-token';
 

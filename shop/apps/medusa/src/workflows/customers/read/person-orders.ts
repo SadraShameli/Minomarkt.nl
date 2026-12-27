@@ -6,12 +6,12 @@ import type {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 import {
     moneyForStaff,
     readMoneyRows,
-} from '../../staff-orders/read/order-money.ts';
+} from '~/workflows/staff-orders/read/order-money';
 import { readOrderIdsOfPerson } from './person-rows.ts';
 
 export const PERSON_ORDERS_PER_PAGE = 20;

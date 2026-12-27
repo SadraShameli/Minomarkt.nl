@@ -6,7 +6,7 @@ import { Modules } from '@medusajs/framework/utils';
 import type { Role } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { findMember } from '../../modules/staff/access/staff-person.ts';
+import { findMember } from '~/modules/staff/access/staff-person';
 
 const StaffIdentity = z.object({
     app_metadata: z.object({ user_id: z.string().min(1) }),

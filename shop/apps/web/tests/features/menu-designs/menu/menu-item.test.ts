@@ -16,7 +16,7 @@ import {
     sampleChoice,
     sampleDish,
     sampleGroup,
-} from '../../../sample-dish';
+} from '@minomarkt/web/tests/sample-dish';
 import { sampleItem, sizes } from './sample-item';
 
 const SIZES = sampleGroup(

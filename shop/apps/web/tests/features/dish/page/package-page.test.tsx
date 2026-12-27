@@ -15,7 +15,7 @@ import {
     sampleDish,
     sampleGroup,
     samplePackage,
-} from '../../../sample-dish';
+} from '@minomarkt/web/tests/sample-dish';
 
 const { visitor } = vi.hoisted(() => ({
     visitor: {

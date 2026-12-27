@@ -9,9 +9,9 @@ import {
 import { cleanPhone } from '@minomarkt/shared/phone';
 import { MessageState } from '@minomarkt/shared/values/message-kinds';
 
-import { personKeys } from '../../lib/person-key.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
+import { personKeys } from '~/lib/person-key';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 import type { MessageRow } from './message-row.ts';
 import { forgetOldSendings, forgetSendings } from './notification.ts';
 import { subjectText, SubjectType } from './person-message.ts';

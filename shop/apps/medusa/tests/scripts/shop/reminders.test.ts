@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import reminders from '../../../src/scripts/shop/reminders.ts';
+import reminders from '~/scripts/shop/reminders';
 import { contextWith, onlyLook } from './person.ts';
 
 const calls = vi.hoisted(() => ({
@@ -11,24 +11,24 @@ const calls = vi.hoisted(() => ({
     writeLog: vi.fn(),
 }));
 
-vi.mock('../../../src/jobs/order-alerts.ts', () => ({
+vi.mock('~/jobs/order-alerts', () => ({
     config: { name: 'order-alerts' },
     findOrderAlerts: calls.findOrderAlerts,
 }));
-vi.mock('../../../src/modules/staff/access/log.ts', async (load) => ({
+vi.mock('~/modules/staff/access/log', async (load) => ({
     ...(await load<
-        typeof import('../../../src/modules/staff/access/log.ts')
+        typeof import('~/modules/staff/access/log')
     >()),
     writeLog: calls.writeLog,
 }));
-vi.mock('../../../src/scripts/shop-runner/start-job.ts', () => ({
+vi.mock('~/scripts/shop-runner/start-job', () => ({
     startJob: calls.startJob,
 }));
-vi.mock('../../../src/workflows/order-messages/send-reminders.ts', () => ({
+vi.mock('~/workflows/order-messages/send-reminders', () => ({
     findReminders: calls.findReminders,
     sendReminders: calls.sendReminders,
 }));
-vi.mock('../../../src/workflows/staff-orders/read/find-record.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord: async () => ({ order_id: 'order_1' }),
 }));
 

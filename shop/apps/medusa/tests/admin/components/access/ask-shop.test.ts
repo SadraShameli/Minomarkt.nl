@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { askShop } from '../../../../src/admin/components/access/ask-shop.ts';
+import { askShop } from '~/admin/components/access/ask-shop';
 
 const ask = vi.fn<typeof fetch>();
 const BOARD = '/admin/shop/board';

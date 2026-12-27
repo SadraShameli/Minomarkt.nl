@@ -4,7 +4,7 @@ import { ReviewState } from '@minomarkt/shared/values/people';
 import type { Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 
-import { customers } from '../../../infra/start-data/data/customers.ts';
+import { customers } from '@minomarkt/infra/start-data/data/customers';
 import { AccountPage } from '../account/account-page.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';

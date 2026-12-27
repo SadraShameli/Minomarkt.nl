@@ -15,26 +15,26 @@ import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { withOrderLock } from '../../apps/medusa/src/lib/locks.ts';
-import { CHOICES_MODULE } from '../../apps/medusa/src/modules/choices/index.ts';
-import type { ChoicesService } from '../../apps/medusa/src/modules/choices/service.ts';
-import { StepKind } from '../../apps/medusa/src/modules/orders/history.ts';
-import { correctStep } from '../../apps/medusa/src/workflows/orders/correct-step.ts';
-import { makeReady } from '../../apps/medusa/src/workflows/orders/make-ready.ts';
-import { startPreparing } from '../../apps/medusa/src/workflows/orders/start-preparing.ts';
-import { syncPayments } from '../../apps/medusa/src/workflows/payments/sync-payments.ts';
-import { changeState } from '../../apps/medusa/src/workflows/place/change-state.ts';
-import { startCancel } from '../../apps/medusa/src/workflows/refunds/cancel-order.ts';
-import { freeChoiceStock } from '../../apps/medusa/src/workflows/stock/choice-stock.ts';
+import { withOrderLock } from '@minomarkt/medusa/src/lib/locks';
+import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
+import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/service';
+import { StepKind } from '@minomarkt/medusa/src/modules/orders/history';
+import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
+import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
+import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
+import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
+import { changeState } from '@minomarkt/medusa/src/workflows/place/change-state';
+import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
+import { freeChoiceStock } from '@minomarkt/medusa/src/workflows/stock/choice-stock';
 import {
     type FulfilledPieces,
     holdFulfilledStock,
-} from '../../apps/medusa/src/workflows/stock/fulfilled-stock.ts';
+} from '@minomarkt/medusa/src/workflows/stock/fulfilled-stock';
 import {
     readFreePieces,
     readStockItems,
     withAdjustedStock,
-} from '../../apps/medusa/src/workflows/stock/stock-levels.ts';
+} from '@minomarkt/medusa/src/workflows/stock/stock-levels';
 import { askedBy } from '../integration/money/invented-order.ts';
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';

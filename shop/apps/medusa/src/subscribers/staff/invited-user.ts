@@ -1,8 +1,8 @@
 import { UserWorkflowEvents } from '@medusajs/framework/utils';
 import { z } from 'zod';
 
-import { FinderJob, listen } from '../../lib/listen.ts';
-import { linkInvitedStaff } from '../../workflows/staff/link-invited-staff.ts';
+import { FinderJob, listen } from '~/lib/listen';
+import { linkInvitedStaff } from '~/workflows/staff/link-invited-staff';
 
 const CreatedUser = z.object({ id: z.string().min(1) });
 

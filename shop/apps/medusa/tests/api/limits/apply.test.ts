@@ -5,10 +5,10 @@ import { Modules } from '@medusajs/framework/utils';
 import { LimitName, LimitPlace, LIMITS } from '@minomarkt/shared/limits';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { applyLimits, limitsOf } from '../../../src/api/limits/apply.ts';
-import { findRule, RULES } from '../../../src/api/rules/index.ts';
-import { Access, Method, ProofPlace } from '../../../src/api/rules/types.ts';
-import type { Address, Rule } from '../../../src/api/rules/types.ts';
+import { applyLimits, limitsOf } from '~/api/limits/apply';
+import { findRule, RULES } from '~/api/rules/index';
+import { Access, Method, ProofPlace } from '~/api/rules/types';
+import type { Address, Rule } from '~/api/rules/types';
 
 const SITE_KEY = 'invented-site-key-with-enough-characters';
 const VISITOR = '192.0.2.1';
@@ -19,11 +19,11 @@ const { counts, ways } = vi.hoisted(() => ({
     ways: { hasCounter: true },
 }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SITE_KEY }),
 }));
 
-vi.mock('../../../src/api/limits/count.ts', () => {
+vi.mock('~/api/limits/count', () => {
     const keyOf = (name: LimitName, subject: string) => `${name}|${subject}`;
     const answer = (allowed: boolean) => ({
         allowed,

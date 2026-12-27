@@ -1,8 +1,8 @@
 import { createMedusaContainer } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readRestoredAt } from '../../../src/scripts/after-restore.ts';
-import { afterRestore } from '../../../src/workflows/running/after-restore.ts';
+import { readRestoredAt } from '~/scripts/after-restore';
+import { afterRestore } from '~/workflows/running/after-restore';
 
 const RESTORED_AT = '2027-01-09T20:30:00.000Z';
 
@@ -13,29 +13,29 @@ const calls = vi.hoisted(() => ({
     raise: vi.fn(),
 }));
 
-vi.mock('../../../src/lib/jobs/run-job.ts', () => ({
+vi.mock('~/lib/jobs/run-job', () => ({
     JobOutcome: { AlreadyRan: 'already_ran', Done: 'done' },
     runJobOnce: async (_: unknown, name: string) => {
         calls.done.push(name);
         return { outcome: calls.outcome };
     },
 }));
-vi.mock('../../../src/lib/redis.ts', () => ({
+vi.mock('~/lib/redis', () => ({
     withRedis: async (work: (redis: unknown) => unknown) =>
         work({
             send: async (command: string) => calls.done.push(command),
         }),
 }));
-vi.mock('../../../src/modules/documents/index.ts', () => ({
+vi.mock('~/modules/documents/index', () => ({
     DOCUMENTS_MODULE: 'documents',
 }));
-vi.mock('../../../src/modules/system/index.ts', () => ({
+vi.mock('~/modules/system/index', () => ({
     SYSTEM_MODULE: 'system',
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     forgetSettings: vi.fn(),
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: () => ({
         run: async ({ input }: { input: unknown }) => {
             calls.done.push('alert');
@@ -43,19 +43,19 @@ vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
         },
     }),
 }));
-vi.mock('../../../src/workflows/payments/sync-payments.ts', () => ({
+vi.mock('~/workflows/payments/sync-payments', () => ({
     SYNC_PAYMENTS: 'sync-payments',
 }));
-vi.mock('../../../src/workflows/running/missing-payments.ts', () => ({
+vi.mock('~/workflows/running/missing-payments', () => ({
     readMissingPayments: async () => {
         calls.done.push('list');
         return calls.missing;
     },
 }));
-vi.mock('../../../src/workflows/running/write-error-settings.ts', () => ({
+vi.mock('~/workflows/running/write-error-settings', () => ({
     writeErrorSettings: vi.fn(),
 }));
-vi.mock('../../../src/workflows/system/restart.ts', async () => {
+vi.mock('~/workflows/system/restart', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     const step = sdk.createStep('restart', async () => {
         calls.done.push('restart');

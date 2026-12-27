@@ -1,17 +1,17 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { OrderPass } from '../../../../src/admin/components/settings/order-pass.tsx';
+import { OrderPass } from '~/admin/components/settings/order-pass';
 
 const { run, useOrderingState } = vi.hoisted(() => ({
     run: vi.fn(),
     useOrderingState: vi.fn(),
 }));
 
-vi.mock('../../../../src/admin/components/access/use-confirmed-action.tsx', () => ({
+vi.mock('~/admin/components/access/use-confirmed-action', () => ({
     useConfirmedAction: () => ({ isRunning: false, run }),
 }));
-vi.mock('../../../../src/admin/components/settings/ordering-switch.tsx', () => ({
+vi.mock('~/admin/components/settings/ordering-switch', () => ({
     useOrderingState,
 }));
 

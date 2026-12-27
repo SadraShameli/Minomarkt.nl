@@ -4,13 +4,13 @@ import {
     describeSteps,
     PARTS,
     Stage,
-} from '../../../infra/final-round/parts.ts';
+} from '@minomarkt/infra/final-round/parts';
 import {
     isInOneGo,
     type Result,
     type Round,
     writeReport,
-} from '../../../infra/final-round/report.ts';
+} from '@minomarkt/infra/final-round/report';
 
 const COMMIT = 'a'.repeat(40);
 const OLDER_COMMIT = 'b'.repeat(40);

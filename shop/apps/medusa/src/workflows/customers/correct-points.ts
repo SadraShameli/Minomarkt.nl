@@ -27,17 +27,17 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { pointsText } from '../../lib/count-text.ts';
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import { throwProblem } from '../../lib/problem.ts';
-import { POINTS_MODULE } from '../../modules/points/index.ts';
-import type { PointsService } from '../../modules/points/service.ts';
+import { pointsText } from '~/lib/count-text';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { throwProblem } from '~/lib/problem';
+import { POINTS_MODULE } from '~/modules/points/index';
+import type { PointsService } from '~/modules/points/service';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../modules/staff/access/confirm.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+} from '~/modules/staff/access/confirm';
+import { actorOf } from '~/modules/staff/access/log';
+import { readSettings } from '~/modules/system/settings/read';
 import { logAction } from '../access/log-action.ts';
 import { findOwnOrder } from './find-own-order.ts';
 import { toFoundPerson } from './read/find-people.ts';

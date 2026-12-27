@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { countSearchWord } from '../../../src/workflows/search/count-search-word.ts';
+import { countSearchWord } from '~/workflows/search/count-search-word';
 
 const count = vi.fn();
 const scope = {

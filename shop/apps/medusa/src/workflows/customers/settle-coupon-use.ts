@@ -6,14 +6,14 @@ import {
     RefundState,
 } from '@minomarkt/shared/values/order';
 
-import { COUPONS_MODULE } from '../../modules/coupons/index.ts';
-import type { CouponsService } from '../../modules/coupons/service.ts';
-import { readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import { readRefundedInFull } from '../../modules/payments/refunded-in-full.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponsService } from '~/modules/coupons/service';
+import { readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import { readRefundedInFull } from '~/modules/payments/refunded-in-full';
+import type { PaymentsService } from '~/modules/payments/service';
 
 const FREED_ALREADY: readonly OrderState[] = [
     OrderState.CancelRequested,

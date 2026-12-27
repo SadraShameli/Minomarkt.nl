@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PriceRow } from '../../../src/workflows/catalogue/write-price-change.ts';
+import type { PriceRow } from '~/workflows/catalogue/write-price-change';
 import {
     offerNow,
     wasPriceCents,
-} from '../../../src/workflows/menu/dish-price.ts';
+} from '~/workflows/menu/dish-price';
 
 const NOW = new Date('2027-03-01T12:00:00.000Z');
 

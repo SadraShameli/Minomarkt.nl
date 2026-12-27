@@ -5,9 +5,9 @@ import type { MeasuredItem } from '@minomarkt/shared/shapes/measuring';
 import { AmountPart } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrderLineAmount } from '../../modules/orders/models/order-line-amount.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrderLineAmount } from '~/modules/orders/models/order-line-amount';
+import type { OrdersService } from '~/modules/orders/service';
 
 const PACKAGE_START = 'bundle_';
 const CENTS_IN_EURO = 100;

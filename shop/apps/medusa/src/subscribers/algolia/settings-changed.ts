@@ -1,10 +1,10 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { FinderJob, listen } from '../../lib/listen.ts';
-import { sendOutsideCopy } from '../../lib/outside-copy.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
-import algolia, { FULL_REBUILD } from '../../outside-copies/algolia.ts';
+import { FinderJob, listen } from '~/lib/listen';
+import { sendOutsideCopy } from '~/lib/outside-copy';
+import { readSettings } from '~/modules/system/settings/read';
+import algolia, { FULL_REBUILD } from '~/outside-copies/algolia';
 
 const REBUILDING_FIELDS = ['enabled', 'appId', 'writeKey'];
 

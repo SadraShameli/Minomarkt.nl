@@ -14,7 +14,7 @@ import { toEuros } from '@minomarkt/money';
 import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
 import { VatClass } from '@minomarkt/shared/values/order';
 
-import { Availability } from '../../../../infra/start-data/data/choices.ts';
+import { Availability } from '@minomarkt/infra/start-data/data/choices';
 import {
     categories,
     type CategoryKey,
@@ -24,7 +24,7 @@ import {
     PublishState,
     type TagKey,
     tags,
-} from '../../../../infra/start-data/data/dishes.ts';
+} from '@minomarkt/infra/start-data/data/dishes';
 import { DISH_MODULE } from '../modules/dish';
 import type { DishService } from '../modules/dish/service';
 import { dateOf, pick, readDishIds } from './example-shop';

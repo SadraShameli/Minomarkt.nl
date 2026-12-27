@@ -1,9 +1,9 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useChoiceGroup } from '../../../../src/admin/components/catalogue/choice-group-client.ts';
-import { ChoiceGroupForm } from '../../../../src/admin/components/catalogue/choice-group-form.tsx';
-import type { ChoiceGroupForOwner } from '../../../../src/workflows/catalogue/read/read-choice-groups.ts';
+import { useChoiceGroup } from '~/admin/components/catalogue/choice-group-client';
+import { ChoiceGroupForm } from '~/admin/components/catalogue/choice-group-form';
+import type { ChoiceGroupForOwner } from '~/workflows/catalogue/read/read-choice-groups';
 import { showWithShop } from '../coupons/show.tsx';
 import { group } from './invent-group.ts';
 

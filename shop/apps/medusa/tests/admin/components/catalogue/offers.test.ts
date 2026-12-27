@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     refusalOfOffer,
     wrongOfferFields,
-} from '../../../../src/admin/components/catalogue/offers.ts';
+} from '~/admin/components/catalogue/offers';
 
 function refusedField(field: string) {
     return refusalOfOffer(

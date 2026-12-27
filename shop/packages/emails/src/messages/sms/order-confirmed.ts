@@ -7,12 +7,12 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { LatePayment } from '@minomarkt/shared/values/order';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
-import { LinkAddress, onSite } from '../../lib/addresses.ts';
-import { shortPickupText } from '../../lib/dutch.ts';
-import { greeting, simpleLetters } from '../../lib/sms-text.ts';
-import { IN_THE_KITCHEN, whileOrderIs } from '../../lib/useful.ts';
-import { SmsValues } from '../../lib/values.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { LinkAddress, onSite } from '@minomarkt/emails/lib/addresses';
+import { shortPickupText } from '@minomarkt/emails/lib/dutch';
+import { greeting, simpleLetters } from '@minomarkt/emails/lib/sms-text';
+import { IN_THE_KITCHEN, whileOrderIs } from '@minomarkt/emails/lib/useful';
+import { SmsValues } from '@minomarkt/emails/lib/values';
 
 export const orderConfirmedSms = defineMessage({
     kind: MessageKind.OrderConfirmedSms,

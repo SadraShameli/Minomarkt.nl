@@ -1,7 +1,7 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '../../lib/listen.ts';
-import { syncCard } from '../../workflows/telegram/sync-card.ts';
+import { FinderJob, listen } from '~/lib/listen';
+import { syncCard } from '~/workflows/telegram/sync-card';
 
 const listener = listen(
     [

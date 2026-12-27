@@ -1,4 +1,4 @@
-import { withOrderLock } from '../../lib/locks.ts';
+import { withOrderLock } from '~/lib/locks';
 import { finishOpenChangeStep } from './complete-change.ts';
 
 export function withWholeOrder<Result>(

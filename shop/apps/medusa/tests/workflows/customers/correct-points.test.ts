@@ -1,13 +1,13 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     expiryOfCorrection,
     PointsCorrection,
-} from '../../../src/workflows/customers/correct-points.ts';
+} from '~/workflows/customers/correct-points';
 
-vi.mock('../../../src/workflows/access/log-action.ts', () => ({
+vi.mock('~/workflows/access/log-action', () => ({
     logAction: vi.fn(),
 }));
 

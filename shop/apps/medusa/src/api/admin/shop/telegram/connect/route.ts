@@ -4,12 +4,12 @@ import type {
 } from '@medusajs/framework/http';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
-import { SetupWork } from '../../../../../telegram/setup.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { SetupWork } from '~/telegram/setup';
 import {
     telegramSetup,
     type TelegramSetupResult,
-} from '../../../../../workflows/telegram/telegram-setup.ts';
+} from '~/workflows/telegram/telegram-setup';
 
 export async function POST(
     { auth_context: auth, scope }: AuthenticatedMedusaRequest,

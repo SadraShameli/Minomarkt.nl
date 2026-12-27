@@ -9,7 +9,7 @@ import {
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { LogPage } from '../../../../src/admin/components/log/log-page.tsx';
+import { LogPage } from '~/admin/components/log/log-page';
 
 const ask = vi.fn();
 const LINE = {

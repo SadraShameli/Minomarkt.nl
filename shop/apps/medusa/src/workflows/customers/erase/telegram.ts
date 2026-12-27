@@ -1,4 +1,4 @@
-import { forgetCard } from '../../telegram/forget-card.ts';
+import { forgetCard } from '~/workflows/telegram/forget-card';
 import {
     nothingToExport,
     type PersonSource,

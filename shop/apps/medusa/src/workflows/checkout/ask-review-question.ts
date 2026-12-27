@@ -8,10 +8,10 @@ import {
 import type { ReviewQuestion } from '@minomarkt/shared/shapes/checkout';
 import { OrderState } from '@minomarkt/shared/values/order';
 
-import { withOrderLock } from '../../lib/locks.ts';
-import { type OrderRow, readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+import { withOrderLock } from '~/lib/locks';
+import { type OrderRow, readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 
 interface AskedOrderId {
     readonly orderId: string;

@@ -12,7 +12,7 @@ import { problemText } from '@minomarkt/emails/chat/problems';
 import { Notice, Sign } from '@minomarkt/emails/chat/texts';
 import type { Context, MiddlewareFn } from 'grammy';
 
-import { readProblem } from '../../lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import { AskedKind } from '../access.ts';
 import { isOwnChat } from '../answer.ts';
 import { resultScreen } from '../confirm.ts';

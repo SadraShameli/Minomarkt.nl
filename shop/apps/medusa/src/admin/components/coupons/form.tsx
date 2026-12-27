@@ -24,8 +24,8 @@ import {
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { isErasedAddress } from '../../../workflows/customers/coupon-input.ts';
-import { erasedText } from '../../../workflows/customers/coupon-lines.ts';
+import { isErasedAddress } from '~/workflows/customers/coupon-input';
+import { erasedText } from '~/workflows/customers/coupon-lines';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import { CALM_WHEN_WRONG, FieldFrame } from '../settings/field-frame.tsx';
 import {

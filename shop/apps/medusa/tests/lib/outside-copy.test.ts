@@ -11,8 +11,8 @@ import {
     readOutsideCopy,
     SendResult,
     sendOutsideCopy,
-} from '../../src/lib/outside-copy.ts';
-import { SYSTEM_MODULE } from '../../src/modules/system/index.ts';
+} from '~/lib/outside-copy';
+import { SYSTEM_MODULE } from '~/modules/system/index';
 import { pretendClaims } from './pretend-claims.ts';
 
 type Row = Record<string, unknown>;

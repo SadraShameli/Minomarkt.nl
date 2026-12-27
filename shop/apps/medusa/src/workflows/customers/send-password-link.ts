@@ -15,9 +15,9 @@ import {
     countAttempt,
     giveBackAttempt,
     isReached,
-} from '../../api/limits/count.ts';
-import type { LimitAnswer } from '../../api/limits/count.ts';
-import { throwProblem } from '../../lib/problem.ts';
+} from '~/api/limits/count';
+import type { LimitAnswer } from '~/api/limits/count';
+import { throwProblem } from '~/lib/problem';
 import { allowAccountMail } from '../account/allow-mail.ts';
 import type { AccountContact } from '../account/contact.ts';
 import { makeOneTimeLink } from '../account/one-time-links.ts';

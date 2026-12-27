@@ -10,10 +10,10 @@ import {
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import { changeWayOfPaying } from '../../apps/medusa/src/workflows/payments/change-way-of-paying.ts';
-import { retryPayment } from '../../apps/medusa/src/workflows/payments/retry-payment.ts';
-import { readOrder } from '../../apps/medusa/src/workflows/staff-orders/read/read-order.ts';
-import { PaymentChoice } from '../../infra/local/mollie/store.ts';
+import { changeWayOfPaying } from '@minomarkt/medusa/src/workflows/payments/change-way-of-paying';
+import { retryPayment } from '@minomarkt/medusa/src/workflows/payments/retry-payment';
+import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import type { TestMollie } from './mollie.ts';
 import { startMoneyShop } from './setup.ts';
 import type { MoneyShop, TestDish, TestOrder } from './shop.ts';

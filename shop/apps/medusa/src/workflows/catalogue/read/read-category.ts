@@ -7,7 +7,7 @@ import {
 } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
 
-import { throwProblem } from '../../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import type { CategoryInput } from '../schemas.ts';
 import { stateOf } from '../state-of.ts';
 

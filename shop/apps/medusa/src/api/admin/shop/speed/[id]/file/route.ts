@@ -5,9 +5,9 @@ import type {
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../../modules/staff/access/require-staff.ts';
-import { speedFile } from '../../../../../../workflows/running/measure-speed.ts';
-import { readBody } from '../../../../../../workflows/settings/input.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { speedFile } from '~/workflows/running/measure-speed';
+import { readBody } from '~/workflows/settings/input';
 
 export async function GET(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,

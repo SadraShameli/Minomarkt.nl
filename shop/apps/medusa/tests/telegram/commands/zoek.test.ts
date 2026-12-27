@@ -4,49 +4,49 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { throwProblem } from '../../../src/lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import bestelling, {
     chooseScreen,
-} from '../../../src/telegram/commands/bestelling.ts';
-import zoek from '../../../src/telegram/commands/zoek.ts';
-import type { ShopContext } from '../../../src/telegram/context.ts';
-import { toText } from '../../../src/telegram/screen-text.ts';
-import { toMessage } from '../../../src/telegram/screen.ts';
+} from '~/telegram/commands/bestelling';
+import zoek from '~/telegram/commands/zoek';
+import type { ShopContext } from '~/telegram/context';
+import { toText } from '~/telegram/screen-text';
+import { toMessage } from '~/telegram/screen';
 import {
     readArgument,
     saveArgument,
-} from '../../../src/telegram/session-store.ts';
-import { readAvailability } from '../../../src/workflows/catalogue/read/read-availability.ts';
-import { findPeople } from '../../../src/workflows/customers/read/find-people.ts';
-import { findRecord } from '../../../src/workflows/staff-orders/read/find-record.ts';
-import { findOrders } from '../../../src/workflows/staff-orders/read/find-orders.ts';
+} from '~/telegram/session-store';
+import { readAvailability } from '~/workflows/catalogue/read/read-availability';
+import { findPeople } from '~/workflows/customers/read/find-people';
+import { findRecord } from '~/workflows/staff-orders/read/find-record';
+import { findOrders } from '~/workflows/staff-orders/read/find-orders';
 import { inventShort } from '../invent-short.ts';
 
-vi.mock('../../../src/telegram/access.ts', async (importOriginal) => ({
+vi.mock('~/telegram/access', async (importOriginal) => ({
     ...(await importOriginal<
-        typeof import('../../../src/telegram/access.ts')
+        typeof import('~/telegram/access')
     >()),
     openPersonal: vi.fn(),
 }));
-vi.mock('../../../src/telegram/session-store.ts', () => ({
+vi.mock('~/telegram/session-store', () => ({
     readArgument: vi.fn(),
     saveArgument: vi.fn(),
 }));
 vi.mock(
-    '../../../src/workflows/catalogue/read/read-availability.ts',
+    '~/workflows/catalogue/read/read-availability',
     () => ({ readAvailability: vi.fn() }),
 );
-vi.mock('../../../src/workflows/customers/read/find-people.ts', () => ({
+vi.mock('~/workflows/customers/read/find-people', () => ({
     findPeople: vi.fn(),
 }));
-vi.mock('../../../src/workflows/staff-orders/read/find-record.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord: vi.fn(),
 }));
 vi.mock(
-    '../../../src/workflows/staff-orders/read/find-orders.ts',
+    '~/workflows/staff-orders/read/find-orders',
     async (importOriginal) => ({
         ...(await importOriginal<
-            typeof import('../../../src/workflows/staff-orders/read/find-orders.ts')
+            typeof import('~/workflows/staff-orders/read/find-orders')
         >()),
         findOrders: vi.fn(),
     }),

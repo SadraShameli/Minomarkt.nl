@@ -3,13 +3,13 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { defineAlertMail } from '../../layout/alert-mail.tsx';
-import { DashboardPage, inDashboard } from '../../lib/addresses.ts';
-import { messageFailedText } from '../../lib/alert-texts.ts';
-import { ALERT_VALUES } from '../../lib/alerts.ts';
-import { momentText } from '../../lib/dutch.ts';
-import { CHANNEL_NAMES } from '../../lib/names.ts';
-import { always } from '../../lib/useful.ts';
+import { defineAlertMail } from '@minomarkt/emails/layout/alert-mail';
+import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
+import { messageFailedText } from '@minomarkt/emails/lib/alert-texts';
+import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
+import { momentText } from '@minomarkt/emails/lib/dutch';
+import { CHANNEL_NAMES } from '@minomarkt/emails/lib/names';
+import { always } from '@minomarkt/emails/lib/useful';
 
 export const shopMessageFailed = defineAlertMail({
     kind: MessageKind.ShopMessageFailed,

@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 import {
     closedDay,
     reopenedDay,
-} from '../../../src/workflows/orders/change-pickup-day.ts';
-import { newRates } from '../../../src/workflows/orders/move-tax-day.ts';
+} from '~/workflows/orders/change-pickup-day';
+import { newRates } from '~/workflows/orders/move-tax-day';
 
 const DAY = '2027-01-02';
 const RATES = { [VatClass.Low]: 1000, [VatClass.High]: 2100 };

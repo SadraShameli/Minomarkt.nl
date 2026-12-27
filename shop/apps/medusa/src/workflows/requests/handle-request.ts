@@ -26,24 +26,24 @@ import {
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
-import { SmallLock } from '../../lib/locks.ts';
-import { readProblem, throwProblem } from '../../lib/problem.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
-import { REQUESTS_MODULE } from '../../modules/requests/index.ts';
-import type { RequestsService } from '../../modules/requests/service.ts';
+import { SmallLock } from '~/lib/locks';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { REQUESTS_MODULE } from '~/modules/requests/index';
+import type { RequestsService } from '~/modules/requests/service';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../modules/staff/access/confirm.ts';
+} from '~/modules/staff/access/confirm';
 import {
     actorOf,
     writeLog,
     writeRefused,
-} from '../../modules/staff/access/log.ts';
-import { findMember } from '../../modules/staff/access/staff-person.ts';
-import { STAFF_MODULE } from '../../modules/staff/index.ts';
-import type { StaffService } from '../../modules/staff/service.ts';
+} from '~/modules/staff/access/log';
+import { findMember } from '~/modules/staff/access/staff-person';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
 import { logAction } from '../access/log-action.ts';
 import { cancelSignups, eraseSignups } from '../newsletter/end-signups.ts';
 import { startSignup } from '../newsletter/signup.ts';

@@ -5,7 +5,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { cancelOrderWorkflow } from '@medusajs/medusa/core-flows';
 
-import { withOrderLock } from '../../lib/locks.ts';
+import { withOrderLock } from '~/lib/locks';
 import { freeDishStock } from '../stock/dish-stock.ts';
 
 export const freeLostOrder = createWorkflow(

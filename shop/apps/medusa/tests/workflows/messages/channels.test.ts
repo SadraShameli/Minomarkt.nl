@@ -7,7 +7,7 @@ import {
     hasSmsKind,
     SMS_WITHOUT_ADDRESS,
     usableOf,
-} from '../../../src/workflows/messages/channels.ts';
+} from '~/workflows/messages/channels';
 
 const EMAIL = 'anna@example.test';
 const PHONE = '+31612345678';

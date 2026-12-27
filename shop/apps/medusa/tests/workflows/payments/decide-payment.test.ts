@@ -9,7 +9,7 @@ import {
     decidePayment,
     PaymentDecision,
     type PaymentFacts,
-} from '../../../src/workflows/payments/decide-payment.ts';
+} from '~/workflows/payments/decide-payment';
 
 const PAID = {
     status: PaymentState.Paid,

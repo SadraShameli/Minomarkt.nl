@@ -7,8 +7,8 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import {
     findMissing,
     homesOfParts,
-} from '../../../infra/final-round/missing.ts';
-import { FLOWS, FlowTag } from '../../flows.ts';
+} from '@minomarkt/infra/final-round/missing';
+import { FLOWS, FlowTag } from '@minomarkt/tests/flows';
 
 let shop: string;
 

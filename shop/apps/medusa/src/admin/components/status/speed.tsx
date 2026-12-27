@@ -22,8 +22,8 @@ import { z } from 'zod';
 import {
     ALL_MEASUREMENTS,
     MeasureBody,
-} from '../../../workflows/running/measure-input.ts';
-import { momentText } from '../../lib/moment-text.ts';
+} from '~/workflows/running/measure-input';
+import { momentText } from '~/admin/lib/moment-text';
 import { askShop } from '../access/ask-shop.ts';
 import {
     type ConfirmedAction,

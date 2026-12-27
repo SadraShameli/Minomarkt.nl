@@ -25,7 +25,7 @@ import {
     sampleDish,
     sampleGroup,
     samplePackage,
-} from '../../sample-dish';
+} from '@minomarkt/web/tests/sample-dish';
 
 const SAUCE = sampleGroup(
     'sauce',

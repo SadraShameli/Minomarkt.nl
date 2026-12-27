@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
     findPeople,
     MOST_PEOPLE,
-} from '../../../apps/medusa/src/workflows/customers/read/find-people.ts';
+} from '@minomarkt/medusa/src/workflows/customers/read/find-people';
 import { type StartedShop, startShop } from '../start.ts';
 import { makeCustomer, makeOrder } from './invented-people.ts';
 

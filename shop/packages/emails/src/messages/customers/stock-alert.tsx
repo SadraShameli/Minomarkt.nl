@@ -7,19 +7,19 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
-import { defineMessage, MessageGroup, type ShopDetails } from '../../define.ts';
+import { defineMessage, MessageGroup, type ShopDetails } from '@minomarkt/emails/define';
 import {
     Action,
     Dish,
     Paragraph,
     SmallPrint,
     TextLink,
-} from '../../layout/blocks.tsx';
-import { Mail } from '../../layout/layout.tsx';
-import { onSite, LinkAddress } from '../../lib/addresses.ts';
-import { withShopName } from '../../lib/subject.ts';
-import { always, untilExpired } from '../../lib/useful.ts';
-import { LinkValues, MailDish } from '../../lib/values.ts';
+} from '@minomarkt/emails/layout/blocks';
+import { Mail } from '@minomarkt/emails/layout/layout';
+import { onSite, LinkAddress } from '@minomarkt/emails/lib/addresses';
+import { withShopName } from '@minomarkt/emails/lib/subject';
+import { always, untilExpired } from '@minomarkt/emails/lib/useful';
+import { LinkValues, MailDish } from '@minomarkt/emails/lib/values';
 
 const StopValues = z.object({
     dish: MailDish,

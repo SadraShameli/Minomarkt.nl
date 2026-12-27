@@ -8,8 +8,8 @@ import { z } from 'zod';
 import {
     checkChoiceStock,
     findWrongChoices,
-} from '../../workflows/catalogue/check-choice-stock.ts';
-import { findRecord } from '../../workflows/staff-orders/read/find-record.ts';
+} from '~/workflows/catalogue/check-choice-stock';
+import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import {
     defineCommand,
     defineWork,

@@ -6,8 +6,8 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     readCustomer,
     requireCustomer,
-} from '../../../../src/modules/people/access/require-customer.ts';
-import { PEOPLE_MODULE } from '../../../../src/modules/people/index.ts';
+} from '~/modules/people/access/require-customer';
+import { PEOPLE_MODULE } from '~/modules/people/index';
 
 const CUSTOMER = 'cus_invented';
 const EMAIL = 'invented@example.test';

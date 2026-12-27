@@ -1,14 +1,14 @@
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { withPhotoOfNow } from '../../../src/workflows/settings/restore-settings.ts';
+import { withPhotoOfNow } from '~/workflows/settings/restore-settings';
 
 const { readPhotoOfNow } = vi.hoisted(() => ({ readPhotoOfNow: vi.fn() }));
 
-vi.mock('../../../src/workflows/content/ask-photos.ts', () => ({
+vi.mock('~/workflows/content/ask-photos', () => ({
     readPhotoOfNow,
 }));
-vi.mock('../../../src/workflows/settings/save-settings.ts', () => ({
+vi.mock('~/workflows/settings/save-settings', () => ({
     saveSettings: {},
 }));
 

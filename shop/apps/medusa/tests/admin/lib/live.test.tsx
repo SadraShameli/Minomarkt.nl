@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useLive } from '../../../src/admin/lib/live.ts';
-import { LiveKind } from '../../../src/lib/live-change.ts';
+import { useLive } from '~/admin/lib/live';
+import { LiveKind } from '~/lib/live-change';
 
 class PretendSource {
     static readonly CLOSED = 2;

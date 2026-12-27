@@ -1,8 +1,8 @@
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { describe, expect, it } from 'vitest';
 
-import { pageOf, type Screen, toMessage } from '../../src/telegram/screen.ts';
-import { toText } from '../../src/telegram/screen-text.ts';
+import { pageOf, type Screen, toMessage } from '~/telegram/screen';
+import { toText } from '~/telegram/screen-text';
 
 const screen: Screen = {
     back: [{ data: '2:s:hm::', text: 'Hoofdmenu' }],

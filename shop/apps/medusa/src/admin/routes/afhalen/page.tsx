@@ -5,11 +5,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 
-import { OwnerOnly } from '../../components/access/owner-only.tsx';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
 import {
     type OpenWindow,
     OrderWindows,
-} from '../../components/orders/order-windows.tsx';
+} from '~/admin/components/orders/order-windows';
 import { Open } from './board/open.tsx';
 import { Today } from './board/today.tsx';
 import { Days } from './days/days.tsx';

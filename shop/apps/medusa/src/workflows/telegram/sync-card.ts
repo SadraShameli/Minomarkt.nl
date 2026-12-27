@@ -11,10 +11,10 @@ import { ChatTopic } from '@minomarkt/shared/values/message-kinds';
 import { HistoryKind } from '@minomarkt/shared/values/order';
 import { type Api, GrammyError } from 'grammy';
 
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import { TELEGRAM_MODULE } from '../../modules/telegram/index.ts';
-import type { TelegramService } from '../../modules/telegram/service.ts';
-import { topicsOf } from '../../modules/telegram/topics.ts';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
+import type { TelegramService } from '~/modules/telegram/service';
+import { topicsOf } from '~/modules/telegram/topics';
 import {
     type CardMark,
     eventOf,
@@ -22,10 +22,10 @@ import {
     messageOfCard,
     readMark,
     writeMark,
-} from '../../telegram/card.ts';
-import { connectBot } from '../../telegram/connection.ts';
-import { isRefused, reportFault } from '../../telegram/faults.ts';
-import type { ScreenMessage } from '../../telegram/screen.ts';
+} from '~/telegram/card';
+import { connectBot } from '~/telegram/connection';
+import { isRefused, reportFault } from '~/telegram/faults';
+import type { ScreenMessage } from '~/telegram/screen';
 import { clearBlockedChat } from '../messages/clear-blocked-chat.ts';
 import { type OpenChat, readOpenChats } from '../messages/open-chats.ts';
 import { reportBlockedChat } from '../messages/report-blocked-chat.ts';

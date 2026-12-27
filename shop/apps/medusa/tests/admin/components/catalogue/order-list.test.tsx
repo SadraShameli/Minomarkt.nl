@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     moveTo,
     OrderList,
-} from '../../../../src/admin/components/catalogue/order-list.tsx';
+} from '~/admin/components/catalogue/order-list';
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({

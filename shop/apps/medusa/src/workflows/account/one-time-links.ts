@@ -1,9 +1,9 @@
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import { parameterOf } from '../../modules/people/link-code.ts';
-import type { NewLink, PeopleService } from '../../modules/people/service.ts';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import { parameterOf } from '~/modules/people/link-code';
+import type { NewLink, PeopleService } from '~/modules/people/service';
 
 const OPEN_LINK = '/account/link/open';
 

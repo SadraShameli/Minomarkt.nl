@@ -15,7 +15,7 @@ import {
     faultNamed,
     SendFaultName,
     type WrittenFault,
-} from '../../lib/sending.ts';
+} from '~/lib/sending';
 
 const RECEIVER_FIELD = /^to(?:\.|$)/;
 

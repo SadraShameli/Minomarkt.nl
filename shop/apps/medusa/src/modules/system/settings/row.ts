@@ -3,7 +3,7 @@ import { Settings } from '@minomarkt/shared/settings/groups';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readEnvironment } from '../../../environment.ts';
+import { readEnvironment } from '~/environment';
 import { decryptText } from './cipher.ts';
 
 const LONGEST_WAIT_MS = 5000;

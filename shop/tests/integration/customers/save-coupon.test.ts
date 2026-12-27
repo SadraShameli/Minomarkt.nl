@@ -12,23 +12,23 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
-import { COUPONS_MODULE } from '../../../apps/medusa/src/modules/coupons/index.ts';
-import type { CouponsService } from '../../../apps/medusa/src/modules/coupons/service.ts';
-import { SHOP_COUPONS } from '../../../apps/medusa/src/workflows/cart/check-coupon.ts';
-import { CouponInput } from '../../../apps/medusa/src/workflows/customers/coupon-input.ts';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
+import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
+import { SHOP_COUPONS } from '@minomarkt/medusa/src/workflows/cart/check-coupon';
+import { CouponInput } from '@minomarkt/medusa/src/workflows/customers/coupon-input';
 import {
     askMedusaCoupon,
     askMedusaCouponChange,
-} from '../../../apps/medusa/src/workflows/customers/medusa-coupon.ts';
-import { findCouponRow } from '../../../apps/medusa/src/workflows/customers/read/coupon-rows.ts';
+} from '@minomarkt/medusa/src/workflows/customers/medusa-coupon';
+import { findCouponRow } from '@minomarkt/medusa/src/workflows/customers/read/coupon-rows';
 import {
     startChangingCoupon,
     startDeletingCoupon,
     startMakingCoupon,
     startStoppingCoupon,
-} from '../../../apps/medusa/src/workflows/customers/start-coupon.ts';
+} from '@minomarkt/medusa/src/workflows/customers/start-coupon';
 import { type StartedShop, startShop } from '../start.ts';
 import { makeStaff, problemOf, questionOf } from './invented-owner.ts';
 

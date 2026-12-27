@@ -8,9 +8,9 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { isReached } from '../../api/limits/count.ts';
-import { throwProblem } from '../../lib/problem.ts';
-import { actorOf, writeLog } from '../../modules/staff/access/log.ts';
+import { isReached } from '~/api/limits/count';
+import { throwProblem } from '~/lib/problem';
+import { actorOf, writeLog } from '~/modules/staff/access/log';
 import { PASSWORD_PROVIDER } from './change-email.ts';
 import { requireMember, type StaffAct } from './staff-rules.ts';
 

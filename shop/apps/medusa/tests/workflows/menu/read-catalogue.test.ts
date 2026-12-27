@@ -9,11 +9,11 @@ import {
 } from '@minomarkt/shared/values/catalogue';
 import { describe, expect, it } from 'vitest';
 
-import { assembleCatalogue } from '../../../src/workflows/menu/read-catalogue.ts';
+import { assembleCatalogue } from '~/workflows/menu/read-catalogue';
 import type {
     StoredCatalogue,
     StoredProduct,
-} from '../../../src/workflows/menu/stored-catalogue.ts';
+} from '~/workflows/menu/stored-catalogue';
 
 const NOW = new Date('2027-03-01T12:00:00.000Z');
 const LONG_AGO = new Date('2026-06-01T12:00:00.000Z');

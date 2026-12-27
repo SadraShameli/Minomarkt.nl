@@ -9,7 +9,7 @@ import { toEuros } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ChangeLineInput } from '@minomarkt/shared/shapes/cart';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import { changeCartOnce, changeOf, REFRESH } from './change-cart.ts';
 import { answersFrom, isSameDish, requireLines } from './check-line.ts';
 import { type CartRow, readOpenCart, type ShopCart } from './read-cart.ts';

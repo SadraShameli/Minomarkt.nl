@@ -5,7 +5,7 @@ import type {
 } from '@minomarkt/shared/shapes/choices';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 
-import type { OrderMenu } from '../../../../workflows/staff-orders/shapes.ts';
+import type { OrderMenu } from '~/workflows/staff-orders/shapes';
 
 export interface DraftDish {
     readonly choices: ChoiceAnswers;
