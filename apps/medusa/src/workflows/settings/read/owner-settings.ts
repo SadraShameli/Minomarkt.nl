@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { SettingKeys, type Settings } from '@minomarkt/shared/settings/groups';
 import {
     BotKey,
@@ -10,7 +9,6 @@ import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '~/lib/problem';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
@@ -131,16 +129,4 @@ export async function readSettingVersions(
         reason,
         time: new Date(time).toISOString(),
     }));
-}
-
-export async function readVersionContent(
-    scope: MedusaContainer,
-    group: SettingGroup,
-    id: string,
-): Promise<Fields> {
-    const system: SystemService = scope.resolve(SYSTEM_MODULE);
-    const [version] = await system.listSettingVersions({ group, id });
-    return version === undefined
-        ? throwProblem(ProblemCode.NotFound, {})
-        : Fields.parse(version.content);
 }

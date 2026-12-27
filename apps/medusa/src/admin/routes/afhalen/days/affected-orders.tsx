@@ -10,7 +10,7 @@ import { Link } from 'react-router-dom';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { StateBadge } from '~/admin/components/orders/state-badge';
-import { LIVE_QUERY } from '~/admin/lib/fresh';
+import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 import { actionsFor, OrderAction } from '~/admin/lib/orders/actions-per-state';
 import { DayAnswer } from '~/admin/lib/orders/answers';
 import { askOrders, ORDER_ADDRESSES } from '~/admin/lib/orders/api';
@@ -136,6 +136,7 @@ export function AffectedOrders({
                 client.getQueryData(ORDER_KEYS.day(day)) !== undefined,
             ),
         queryKey: ORDER_KEYS.day(day),
+        ...ASKS_AGAIN,
         ...LIVE_QUERY,
     });
     if (data === undefined) {

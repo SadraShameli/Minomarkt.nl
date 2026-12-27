@@ -94,24 +94,21 @@ test.describe('the settings of the shop', () => {
         await expectAccessible(page, { within: 'main' });
     });
 
-    test(
-        'bring a new phone number to the site',
-        async ({ page: site }) => {
-            const { page } = owner;
-            await openGroup(page, SettingGroup.Company);
-            await page.getByLabel('Telefoon', { exact: true }).fill(NEW_PHONE);
-            await save(page);
-            await expectSaved(page);
-            await expect(async () => {
-                await site.goto('/over-ons/');
-                await expect(
-                    site
-                        .getByRole('contentinfo')
-                        .locator('a[href="tel:+31200000091"]'),
-                ).toBeVisible({ timeout: 1000 });
-            }).toPass({ timeout: ON_SITE_WITHIN_MS });
-        },
-    );
+    test('bring a new phone number to the site', async ({ page: site }) => {
+        const { page } = owner;
+        await openGroup(page, SettingGroup.Company);
+        await page.getByLabel('Telefoon', { exact: true }).fill(NEW_PHONE);
+        await save(page);
+        await expectSaved(page);
+        await expect(async () => {
+            await site.goto('/over-ons/');
+            await expect(
+                site
+                    .getByRole('contentinfo')
+                    .locator('a[href="tel:+31200000091"]'),
+            ).toBeVisible({ timeout: 1000 });
+        }).toPass({ timeout: ON_SITE_WITHIN_MS });
+    });
 
     test('refuse a closing time before the opening time', async () => {
         const { page } = owner;
@@ -148,8 +145,9 @@ test.describe('the settings of the shop', () => {
         await expect
             .poll(
                 async () =>
-                    (await store.freeTimes(other.cartId))
-                        .findLast(({ day }) => day === cart.pickup.day)?.end,
+                    (await store.freeTimes(other.cartId)).findLast(
+                        ({ day }) => day === cart.pickup.day,
+                    )?.end,
                 { timeout: ON_SITE_WITHIN_MS },
             )
             .toBe(cart.pickup.start);
@@ -221,79 +219,57 @@ test.describe('the settings of the shop', () => {
         expect(content).toMatchObject({ address: { locality: typed } });
     });
 
-    test('put an earlier version back', async () => {
-        const { page, person } = owner;
-        for (const place of ['Verzonnen hof een', 'Verzonnen hof twee']) {
-            await openGroup(page, SettingGroup.Company);
-            await page.getByLabel(PLACE).fill(place);
-            await save(page);
-            await expectSaved(page);
-        }
-        await page.reload();
-        await page.getByRole('button', { name: 'Eerdere versies' }).click();
-        const versions = page.getByRole('dialog').getByRole('listitem');
-        await expect(versions.first()).toContainText(person.name);
-        const before = versions.nth(1);
-        await before.getByRole('button', { name: 'Bekijken' }).click();
-        await expect(before).toContainText(
-            'Toen: Verzonnen hof een. Nu: Verzonnen hof twee.',
-        );
-        await before.getByRole('button', { name: 'Terugzetten' }).click();
-        await expect(page.getByLabel(PLACE)).toHaveValue('Verzonnen hof een');
-    });
-
-    test(
-        'give one day other hours and take them back',
-        async ({ playwright }) => {
-            const { page } = owner;
-            const store = await openStore(playwright);
-            const day = addDays(dayOf(new Date()), DAYS_AHEAD);
-            const hoursOfDay = async () =>
-                (await store.status()).otherDays.find((one) => one.day === day);
-            await openGroup(page, SettingGroup.Pickup);
-            try {
-                await page.getByLabel('Datum').fill(day);
-                await page.getByLabel('Gesloten').click();
-                await page.getByLabel('Open', { exact: true }).fill('17:00');
-                await page.getByLabel('Dicht', { exact: true }).fill('13:00');
-                const add = page.getByRole('button', { name: 'Dag opslaan' });
-                await add.click();
-                await expect(
-                    page.getByText(
-                        'De sluitingstijd moet later zijn dan de openingstijd.',
-                    ),
-                ).toBeVisible();
-                await page.getByLabel('Open', { exact: true }).fill('13:00');
-                await page.getByLabel('Dicht', { exact: true }).fill('17:00');
-                await add.click();
-                const row = page
-                    .getByRole('listitem')
-                    .filter({ hasText: 'Open van 13:00 tot 17:00' });
-                await expect(row).toBeVisible();
-                await expect.poll(hoursOfDay).toMatchObject({
-                    closed: false,
-                    closes: '17:00',
-                    opens: '13:00',
-                });
-                await row
-                    .getByRole('button', { name: 'Gewone tijden terugzetten' })
-                    .click();
-                await expect.poll(hoursOfDay).toBeUndefined();
-            } finally {
-                if ((await hoursOfDay()) !== undefined) {
-                    await sendConfirmed(
-                        page,
-                        `/admin/shop/pickup/days/${day}/hours`,
-                        {
-                            hours: null,
-                            seen: { closes: '17:00', opens: '13:00' },
-                        },
-                    );
-                }
-                await store.close();
+    test('give one day other hours and take them back', async ({
+        playwright,
+    }) => {
+        const { page } = owner;
+        const store = await openStore(playwright);
+        const day = addDays(dayOf(new Date()), DAYS_AHEAD);
+        const hoursOfDay = async () =>
+            (await store.status()).otherDays.find((one) => one.day === day);
+        await openGroup(page, SettingGroup.Pickup);
+        try {
+            await page.getByLabel('Datum').fill(day);
+            await page.getByLabel('Gesloten').click();
+            await page.getByLabel('Open', { exact: true }).fill('17:00');
+            await page.getByLabel('Dicht', { exact: true }).fill('13:00');
+            const add = page.getByRole('button', { name: 'Dag opslaan' });
+            await add.click();
+            await expect(
+                page.getByText(
+                    'De sluitingstijd moet later zijn dan de openingstijd.',
+                ),
+            ).toBeVisible();
+            await page.getByLabel('Open', { exact: true }).fill('13:00');
+            await page.getByLabel('Dicht', { exact: true }).fill('17:00');
+            await add.click();
+            const row = page
+                .getByRole('listitem')
+                .filter({ hasText: 'Open van 13:00 tot 17:00' });
+            await expect(row).toBeVisible();
+            await expect.poll(hoursOfDay).toMatchObject({
+                closed: false,
+                closes: '17:00',
+                opens: '13:00',
+            });
+            await row
+                .getByRole('button', { name: 'Gewone tijden terugzetten' })
+                .click();
+            await expect.poll(hoursOfDay).toBeUndefined();
+        } finally {
+            if ((await hoursOfDay()) !== undefined) {
+                await sendConfirmed(
+                    page,
+                    `/admin/shop/pickup/days/${day}/hours`,
+                    {
+                        hours: null,
+                        seen: { closes: '17:00', opens: '13:00' },
+                    },
+                );
             }
-        },
-    );
+            await store.close();
+        }
+    });
 
     test('are closed for staff, and the log says so', async ({
         newVisitor,

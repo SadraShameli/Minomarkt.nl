@@ -46,7 +46,7 @@ export function Telegram({ bots, chats }: TelegramStatus) {
                 {chats.map(({ fault, id, label, lastSentAt, on }) => (
                     <li key={id}>
                         <Text size="small">
-                            {label}: {t(on ? 'versions.on' : 'versions.off')}.{' '}
+                            {label}: {t(on ? 'words.on' : 'words.off')}.{' '}
                             {t('status.lastSent', {
                                 time: momentText(lastSentAt),
                             })}

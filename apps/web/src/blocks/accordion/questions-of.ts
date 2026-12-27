@@ -1,7 +1,7 @@
 import * as z from 'zod';
 
 import {
-    type ContentBlock,
+    type ContentValues,
     type QuestionView,
     readQuestions,
     type TextView,
@@ -36,7 +36,7 @@ function withAnswer({
 }
 
 export async function questionsOf(
-    block: ContentBlock,
+    block: ContentValues,
 ): Promise<ShownQuestion[]> {
     const { chooseQuestions, groups, items, questions, useQuestions } =
         QuestionsBlock.parse(block);

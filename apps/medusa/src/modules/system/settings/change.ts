@@ -44,17 +44,6 @@ export function ownFields(group: SettingGroup, content: Fields): Fields {
     );
 }
 
-export function putBack(
-    group: SettingGroup,
-    stored: Fields,
-    earlier: Fields,
-): Fields {
-    const kept = Object.entries(stored).filter(([field]) =>
-        isChangedElsewhere(group, field),
-    );
-    return { ...ownFields(group, earlier), ...Object.fromEntries(kept) };
-}
-
 export function checkContent(group: SettingGroup, content: Fields): Fields {
     const result = Settings[group].safeParse(content);
     if (!result.success) {

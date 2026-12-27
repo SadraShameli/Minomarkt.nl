@@ -473,19 +473,11 @@ const staff = {
     yes: 'Ja',
 };
 
-const versions = {
+const words = {
     empty: 'leeg',
-    explanation:
-        'Sleutels horen niet bij een versie. Die blijven zoals ze nu zijn.',
-    none: 'Er zijn nog geen eerdere versies.',
     off: 'uit',
     on: 'aan',
-    restore: 'Terugzetten',
-    same: 'Gelijk aan wat er nu staat.',
-    see: 'Bekijken',
     shop: 'De winkel zelf',
-    thenAndNow: 'Toen: {{before}}. Nu: {{now}}.',
-    title: 'Eerdere versies',
 };
 
 export const settings = {
@@ -507,5 +499,5 @@ export const settings = {
     staff,
     status,
     system,
-    versions,
+    words,
 };

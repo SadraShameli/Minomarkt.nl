@@ -8,7 +8,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { throwProblem } from '~/lib/problem';
 import {
     SaveSettingsBody,
-    startRestoring,
     startSaving,
 } from '~/workflows/settings/change-settings';
 
@@ -18,8 +17,6 @@ const calls = vi.hoisted(() => ({
     changeMailbox: vi.fn(),
     checkSettings: vi.fn(),
     readSettingRow: vi.fn(),
-    readVersionContent: vi.fn(),
-    restoreSettings: vi.fn(),
     saveSettings: vi.fn(),
     useConfirmation: vi.fn(),
     writeLog: vi.fn(),
@@ -51,13 +48,9 @@ vi.mock('~/workflows/settings/check-settings', () => ({
 }));
 vi.mock('~/workflows/settings/read/owner-settings', () => ({
     readSettingRow: calls.readSettingRow,
-    readVersionContent: calls.readVersionContent,
 }));
 vi.mock('~/workflows/settings/save-settings', () => ({
     saveSettings: () => ({ run: calls.saveSettings }),
-}));
-vi.mock('~/workflows/settings/restore-settings', () => ({
-    restoreSettings: () => ({ run: calls.restoreSettings }),
 }));
 
 const logger = { error: vi.fn() };
@@ -94,7 +87,6 @@ beforeEach(() => {
     calls.checkSettings.mockResolvedValue([]);
     calls.readSettingRow.mockResolvedValue(null);
     calls.saveSettings.mockResolvedValue({ result: saved });
-    calls.restoreSettings.mockResolvedValue({ result: saved });
 });
 
 describe('saving', () => {
@@ -234,28 +226,5 @@ describe('a warning', () => {
                 version: null,
             }).success,
         ).toBe(false);
-    });
-});
-
-describe('putting an earlier version back', () => {
-    it('checks the old content and starts its own workflow', async () => {
-        calls.readVersionContent.mockResolvedValue({ daysAhead: 3 });
-        await startRestoring(scope, owner, SettingGroup.Pickup, 'setver_0', {
-            version: 'setver_1',
-        });
-        expect(calls.checkSettings).toHaveBeenCalledWith(
-            scope,
-            expect.objectContaining({
-                content: expect.objectContaining({ daysAhead: 3 }) as unknown,
-                keys: {},
-            }),
-        );
-        expect(calls.restoreSettings).toHaveBeenCalledExactlyOnceWith({
-            input: expect.objectContaining({
-                earlierVersion: 'setver_0',
-                version: 'setver_1',
-            }) as unknown,
-        });
-        expect(calls.saveSettings).not.toHaveBeenCalled();
     });
 });

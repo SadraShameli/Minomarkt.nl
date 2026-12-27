@@ -9,8 +9,6 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { LiveKind } from '~/lib/live-change';
-
 import { OldContent } from '../components/old-content.tsx';
 import { OrderActions } from '../components/orders/order-actions.tsx';
 import { OrderSection } from '../components/orders/order-section.tsx';
@@ -19,9 +17,8 @@ import {
     OrderWindows,
 } from '../components/orders/order-windows.tsx';
 import { StateBadge } from '../components/orders/state-badge.tsx';
-import { useLive } from '../lib/live.ts';
+import { ASKS_AGAIN } from '../lib/fresh.ts';
 import { momentText } from '../lib/moment-text.ts';
-import { ORDER_KEYS } from '../lib/orders/query-keys.ts';
 import { useOrder } from '../lib/orders/use-order.ts';
 
 function Status({ order }: { readonly order: OrderForStaff }) {
@@ -87,8 +84,7 @@ function Status({ order }: { readonly order: OrderForStaff }) {
 export default function OrderStatus({
     data: { id },
 }: DetailWidgetProps<AdminOrder>) {
-    useLive([LiveKind.Order, LiveKind.Refund], [ORDER_KEYS.order(id)]);
-    const query = useOrder(id);
+    const query = useOrder(id, ASKS_AGAIN);
     return (
         <div className="flex flex-col gap-y-3">
             <OldContent query={query} />

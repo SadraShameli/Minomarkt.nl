@@ -12,7 +12,7 @@
 
 The real staff address is not written in this public repository. The internal addresses stand [below](#internal-addresses). Medusa's `/hooks/*` and `/cloud/*` are closed, and so is every address without a rule.
 
-Addresses on the staff address that are ours stand under `/admin/shop`, also the live connection (`/admin/shop/live`) and the return from Google (`/admin/shop/google/callback`). There is no `/live`.
+Addresses on the staff address that are ours stand under `/admin/shop`, also the return from Google (`/admin/shop/google/callback`).
 
 ## Addresses for machines
 

@@ -70,13 +70,16 @@ beforeEach(() => {
 
 describe('the records of a page', () => {
     it.each([
-        ['about', ['Restaurant', 'AboutPage']],
-        ['catering', ['Restaurant', 'Service']],
-        ['contact', ['Restaurant', 'ContactPage']],
-        ['plain', ['Restaurant']],
-        ['shop', ['GroceryStore']],
-    ])('fit the page %s', async (id, own) => {
-        expect(typesOf(await recordsOf({ id }))).toEqual([
+        ['about', [], ['Restaurant', 'AboutPage']],
+        ['1', ['catering'], ['Restaurant', 'Service']],
+        ['2', ['contact'], ['Restaurant', 'ContactPage']],
+        ['plain', [], ['Restaurant']],
+        ['shop', [], ['GroceryStore']],
+    ])('fit the page %s with the blocks %j', async (id, slugs, own) => {
+        const blocks = slugs.map((slug) =>
+            blockOf(slug, { questions: { isShown: false } }),
+        );
+        expect(typesOf(await recordsOf({ blocks, id }))).toEqual([
             'Organization',
             'WebSite',
             ...own,
@@ -107,6 +110,19 @@ describe('the records of a page', () => {
             typesOf(await recordsOf({ blocks, id: 'privacy' })),
         ).not.toContain('FAQPage');
     });
+
+    it.each(['catering', 'contact'])(
+        'have the questions of the page %s',
+        async (slug) => {
+            const { id: _, ...questions } = QUESTIONS;
+            const block = blockOf(slug, {
+                questions: { ...questions, isShown: true },
+            });
+            expect(typesOf(await recordsOf({ blocks: [block] }))).toContain(
+                'FAQPage',
+            );
+        },
+    );
 
     it('leave the list and the breadcrumb to the order page', async () => {
         const blocks = [blockOf('product-overview')];

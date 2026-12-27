@@ -12,7 +12,7 @@ const DISHES = shopItems({
     name: 'dishes',
 });
 
-vi.mock('~/content/lists/made', () => ({
+vi.mock('~/content/lists/blocks', () => ({
     blocks: [
         {
             fields: [
@@ -35,7 +35,6 @@ const NAMES: ShopItemNames = {
 function missingIn(fields: Field[], data: object): string[] {
     return findMissing(fields, data, {
         config: {} as SanitizedConfig,
-        data,
         names: NAMES,
         user: null,
     });

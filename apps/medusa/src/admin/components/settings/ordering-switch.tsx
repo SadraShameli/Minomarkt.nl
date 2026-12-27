@@ -75,7 +75,7 @@ export function OrderingState() {
             {lastSwitch !== null && (
                 <Text size="small">
                     {t('ordering.since', {
-                        person: lastSwitch.person?.name ?? t('versions.shop'),
+                        person: lastSwitch.person?.name ?? t('words.shop'),
                         time: momentText(lastSwitch.time),
                     })}
                 </Text>

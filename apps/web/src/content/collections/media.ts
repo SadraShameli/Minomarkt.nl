@@ -5,13 +5,6 @@ import { ownerOrPublishedFile } from '~/content/access/published-file';
 import { checkPhoto, PHOTO_KINDS } from '~/content/hooks/check-photo';
 import { cleanSvg } from '~/content/hooks/clean-svg';
 import {
-    forgetEarlierPhotos,
-    holdReplacedPhoto,
-    keepReplacedPhoto,
-    putEarlierPhotoBack,
-} from '~/content/hooks/earlier-photo';
-import { keepExactSize, writeExactBytes } from '~/content/hooks/exact-bytes';
-import {
     keepOnlyFocusPoint,
     storeFocusPoint,
 } from '~/content/hooks/focus-point';
@@ -34,13 +27,6 @@ export const media: CollectionConfig = {
         listSearchableFields: ['filename', 'alternativeText'],
     },
     disableDuplicate: true,
-    endpoints: [
-        {
-            handler: putEarlierPhotoBack,
-            method: 'post',
-            path: '/:id/put-earlier-back',
-        },
-    ],
     fields: [
         {
             admin: {
@@ -76,34 +62,17 @@ export const media: CollectionConfig = {
             name: 'waitsForShop',
             type: 'checkbox',
         },
-        {
-            admin: {
-                components: {
-                    Field: '/content/admin/earlier-photo#EarlierPhoto',
-                },
-                position: 'sidebar',
-            },
-            label: 'Vorige foto',
-            name: 'earlierPhoto',
-            type: 'ui',
-        },
         { hidden: true, name: 'changedBy', type: 'text' },
         { hidden: true, name: 'oldAddress', type: 'text', unique: true },
         { hidden: true, name: 'oldId', type: 'number', unique: true },
     ],
     folders: true,
     hooks: {
-        afterChange: [writeExactBytes, keepReplacedPhoto, passOnChange],
-        afterDelete: [forgetEarlierPhotos],
+        afterChange: [passOnChange],
         afterError: [refuseInDutch],
-        beforeChange: [keepExactSize, storeFocusPoint, markChange],
+        beforeChange: [storeFocusPoint, markChange],
         beforeDelete: [refuseUsedPhoto],
-        beforeOperation: [
-            keepOnlyFocusPoint,
-            cleanSvg,
-            checkPhoto,
-            holdReplacedPhoto,
-        ],
+        beforeOperation: [keepOnlyFocusPoint, cleanSvg, checkPhoto],
     },
     labels: { plural: "Foto's", singular: 'Foto' },
     slug: 'media',

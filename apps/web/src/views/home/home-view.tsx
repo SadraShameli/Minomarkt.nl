@@ -1,4 +1,3 @@
-import { captureException } from '@sentry/nextjs';
 import { draftMode } from 'next/headers';
 
 import {
@@ -7,15 +6,15 @@ import {
     AlertDescription,
     AlertTitle,
 } from '~/components/ui/alert';
-import { blocks as knownBlocks } from '~/content/lists/made';
-import { type OpenPage, readPageLinks } from '~/server/content';
-import { otherBlocks } from '~/views/parts/page-blocks';
-import { PlainView } from '~/views/plain/plain-view';
+import { blocks as knownBlocks } from '~/content/lists/blocks';
+import { PageBlock } from '~/content/screen-blocks';
+import type { ContentBlock } from '~/server/content';
+import { neededBlock, otherBlocks } from '~/views/parts/page-blocks';
 import type { ViewProps } from '~/views/types';
 
 import { CateringLayer } from './catering-layer';
 import { DishShow } from './dishes/dish-show';
-import { homeBlocks, type HomeData, readHomeData } from './home-data';
+import { type HomeData, readHomeData } from './home-data';
 import { LayerStack } from './layer-stack';
 import { FIRST_PANEL, LayerPlace, PANEL_MARK } from './layers';
 import { ReviewsLayer } from './reviews-layer';
@@ -32,23 +31,20 @@ function nameOf(slug: string): string {
 }
 
 async function BlocksWithoutPlace({
-    page: { blocks },
+    blocks,
 }: {
-    readonly page: OpenPage;
+    readonly blocks: readonly ContentBlock[];
 }) {
     if (!(await draftMode()).isEnabled) {
         return null;
     }
-    const { catering } = await readPageLinks();
-    const placed = Object.values(homeBlocks(blocks, catering));
-    const others = otherBlocks(blocks, placed);
 
     return (
-        others.length > 0 && (
+        blocks.length > 0 && (
             <div className="fixed bottom-4 left-4 z-40 print:hidden">
                 <Alert variant="info">
                     <AlertContent>
-                        {others.map(({ blockType, id }) => (
+                        {blocks.map(({ blockType, id }) => (
                             <div key={id}>
                                 <AlertTitle>{nameOf(blockType)}</AlertTitle>
                                 <AlertDescription>
@@ -87,13 +83,9 @@ function HomeLayers({ home }: { readonly home: HomeData }) {
     );
 }
 
-export async function HomeView(props: ViewProps) {
-    const home = await readHomeData(props.page);
-    if (home === null) {
-        captureException(new Error('The home page has no block of its design'));
-
-        return <PlainView {...props} />;
-    }
+export async function HomeView({ page: { blocks, title } }: ViewProps) {
+    const block = neededBlock(blocks, PageBlock.Home);
+    const home = await readHomeData(block, title);
 
     return (
         <>
@@ -101,7 +93,7 @@ export async function HomeView(props: ViewProps) {
                 <h1 className="sr-only">{home.title}</h1>
             )}
             <HomeLayers home={home} />
-            <BlocksWithoutPlace page={props.page} />
+            <BlocksWithoutPlace blocks={otherBlocks(blocks, [block])} />
         </>
     );
 }

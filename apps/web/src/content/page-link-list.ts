@@ -44,12 +44,12 @@ export const PAGE_LINKS: Readonly<
         usualAddress: 'over-ons',
     },
     [PageLink.Contact]: {
-        help: 'Deze pagina krijgt het ontwerp van Contact. De knoppen Contact in de menubalk, bij het afrekenen en op meldingen gaan hierheen.',
+        help: 'De knoppen Contact in de menubalk, bij het afrekenen en op meldingen gaan hierheen.',
         label: 'Contactpagina',
         usualAddress: 'contact',
     },
     [PageLink.Catering]: {
-        help: 'Deze pagina krijgt het ontwerp van Catering, met het aanvraagformulier.',
+        help: 'De links onder artikelen over catering gaan naar deze pagina.',
         label: 'Cateringpagina',
         usualAddress: 'catering',
     },

@@ -2,11 +2,10 @@ import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
 import { photo } from '~/content/fields/photo';
-import { forPages } from '~/content/page-fields';
 
 export const heroHeaderCompact: Block = {
     slug: 'hero-header-compact',
-    fields: forPages('hero-header-compact', [
+    fields: [
         {
             admin: { description: 'De grote kop bovenaan de pagina.' },
             label: 'Titel',
@@ -20,6 +19,6 @@ export const heroHeaderCompact: Block = {
             required: true,
         }),
         anchor(),
-    ]),
+    ],
     labels: { plural: 'Korte openingen', singular: 'Korte opening' },
 };

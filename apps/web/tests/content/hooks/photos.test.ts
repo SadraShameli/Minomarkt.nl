@@ -14,7 +14,7 @@ vi.mock('~/content/ask-shop-about-photo', () => ({
     sendNewPhoto,
 }));
 
-vi.mock('~/content/lists/made', () => ({
+vi.mock('~/content/lists/blocks', () => ({
     blocks: [
         {
             fields: [{ name: 'photo', relationTo: 'media', type: 'upload' }],
@@ -60,6 +60,7 @@ const config = {
         { admin: { useAsTitle: 'title' }, fields: PAGE_FIELDS, slug: 'pages' },
     ],
     globals: [],
+    routes: { admin: '/admin' },
 } as unknown as SanitizedConfig;
 
 const req = {

@@ -1,9 +1,8 @@
 import { Code, Copy, Text } from '@medusajs/ui';
-import { NewsletterProvider } from '@minomarkt/shared/settings/newsletter';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useTranslation } from 'react-i18next';
 
-import { ChoiceField, SwitchField, TextField } from '../fields.tsx';
+import { SwitchField, TextField } from '../fields.tsx';
 import { KeyField, KeyStateBadge } from '../key-field.tsx';
 import { useSettingsPlace } from '../settings-context.ts';
 import { Block, SettingsForm } from '../settings-form.tsx';
@@ -48,10 +47,6 @@ export function NewsletterGroup() {
         <SettingsForm group={SettingGroup.Newsletter}>
             <Block name="newsletter.general">
                 <SwitchField name="enabled" />
-                <ChoiceField
-                    choices={Object.values(NewsletterProvider)}
-                    name="provider"
-                />
             </Block>
             <Block name="newsletter.brevo">
                 <KeyField name="brevoKey" />

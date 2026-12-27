@@ -78,14 +78,14 @@ export const printing = {
         copyFailed:
             'Kopiëren mislukt. Selecteer de sleutel en kopieer deze handmatig.',
         hideKey: 'Sleutel verbergen',
-        name: 'Naam van dit printerstation',
+        name: 'Naam van deze printer',
         paper: 'Bonformaat',
         revealKey: 'Sleutel tonen',
         revoke: 'Koppeling intrekken',
-        stationId: 'Stationcode',
+        stationId: 'Code van de printer',
         stationKey:
-            'Kopieer deze sleutel nu naar de connector. De sleutel wordt niet opnieuw getoond.',
-        title: 'Printerstation koppelen',
+            'Kopieer deze sleutel nu naar de computer bij de printer. Je ziet de sleutel maar één keer.',
+        title: 'Printer koppelen',
     },
     papers: {
         a4: 'A4',
@@ -103,7 +103,7 @@ export const printing = {
         selectOrder:
             'Selecteer een bestelling om de bon en taakgeschiedenis te bekijken.',
         submissionNotice:
-            'Verzonden betekent dat de connector de opdracht heeft aangeboden. Dit bevestigt geen fysieke afdruk. Onzekere taken worden nooit automatisch herhaald.',
+            'Verzonden betekent dat de printer de bon heeft gekregen. Kijk zelf of de bon eruit kwam. Een bon waarbij dat niet zeker is, printen we nooit vanzelf nog eens.',
         title: 'Bonvoorbeeld',
     },
     problems: {
@@ -128,21 +128,21 @@ export const printing = {
     reasons: {
         changed: 'De printtaak is gewijzigd. Vernieuw de wachtrij.',
         check_printer:
-            'Controleer eerst de printer voordat je een onzekere taak opnieuw verstuurt.',
+            'Kijk eerst of de bon al uit de printer kwam. Print hem daarna pas opnieuw.',
         content_changed:
             'De bestelling is gewijzigd. Maak een nieuwe printopdracht.',
         job_active: 'Deze bestelling heeft al een actieve printtaak.',
         job_uncertain:
-            'Controleer deze onzekere taak en bevestig een herpoging op de pagina Bonnen.',
-        lease_invalid: 'Deze reservering is niet geldig.',
-        no_station: 'Kies een actief printerstation voor dit bonformaat.',
+            'Kijk of de bon eruit kwam. Print hem anders opnieuw op de pagina Bonnen.',
+        lease_invalid: 'Kijk of de bon eruit kwam en vernieuw de lijst.',
+        no_station: 'Kies een printer die aan staat en dit bonformaat heeft.',
         no_vat_number:
             'Vul eerst het btw-nummer van de winkel in. Zonder dat nummer kan er geen factuur worden gemaakt.',
         not_cancellable: 'Deze taak kan niet veilig worden geannuleerd.',
         not_received: 'Deze bestelling is nog niet ontvangen.',
         order_not_printable: 'Deze bestelling mag niet worden afgedrukt.',
         other_printer:
-            'Een herpoging gebruikt dezelfde printer en hetzelfde bonformaat.',
+            'Opnieuw printen gaat met dezelfde printer en hetzelfde bonformaat.',
         other_request: 'Deze aanvraagcode hoort bij een andere printopdracht.',
         render_failed:
             'De bon kon niet worden gemaakt. Probeer het opnieuw of kies het andere formaat.',
@@ -151,7 +151,7 @@ export const printing = {
         automatic: 'Nieuwe betaalde bestellingen automatisch vrijgeven',
         noVatNumber:
             'Het btw-nummer van de winkel is niet ingevuld. Bonnen worden zonder dat nummer gemaakt en een factuur maken kan nog niet.',
-        station: 'Standaard printerstation',
+        station: 'Vaste printer',
         title: 'Printerinstellingen',
     },
     sound: {
@@ -167,15 +167,15 @@ export const printing = {
         queued: 'In de wachtrij',
         submitted: 'Verzonden naar printer',
         submitting: 'Verzenden',
-        uncertain: 'Controleer de printer',
+        uncertain: 'Kijk of de bon eruit kwam',
     },
     stations: {
-        none: 'Geen printerstation',
+        none: 'Geen printer',
         noStation:
-            'Koppel een printerstation en kies het bij de printerinstellingen. Een bonvoorbeeld opent zonder te printen.',
-        offline: 'Connector offline',
-        online: 'Connector online',
-        title: 'Printerstation',
+            'Koppel een printer en kies die bij de printerinstellingen. Een bonvoorbeeld opent zonder te printen.',
+        offline: 'Printer niet verbonden',
+        online: 'Printer verbonden',
+        title: 'Printer',
     },
     ways: {
         applepay: 'Apple Pay',

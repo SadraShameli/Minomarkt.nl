@@ -15,9 +15,15 @@ import { type Brevo, type NamedTemplate, openBrevo } from '~/lib/brevo/client';
 
 import { readShopDetails } from '../messages/shop-details.ts';
 import { readOwnerSettings } from '../settings/read/owner-settings.ts';
-import { saveSettings, type SettingsAct } from '../settings/save-settings.ts';
+import {
+    saveSettings,
+    type SaveSettingsInput,
+} from '../settings/save-settings.ts';
 
-export type PrepareTemplateInput = Pick<SettingsAct, 'channel' | 'person'>;
+export type PrepareTemplateInput = Pick<
+    SaveSettingsInput,
+    'channel' | 'person'
+>;
 
 export interface PreparedTemplate {
     readonly templateId: number;
@@ -101,7 +107,6 @@ export const prepareTemplate = createWorkflow(
                     content: { brevoTemplateId: String(templateId) },
                     encryptedKeys: {},
                     group: SettingGroup.Newsletter,
-                    isWhole: false,
                     person,
                     version,
                 }),

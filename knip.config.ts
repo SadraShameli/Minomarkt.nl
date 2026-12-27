@@ -45,12 +45,7 @@ const config: KnipConfig = {
             project: [`{src,tests}/${CODE}`, '*.ts'],
         },
         'apps/web': {
-            entry: [
-                'src/blocks/*/config.ts',
-                'src/content/lists/make-lists.ts',
-                'src/content/{designs,globals,plugins}/*.ts',
-                'src/migrations/*.ts',
-            ],
+            entry: ['src/migrations/*.ts'],
             project: [`{src,tests}/${CODE}`, '*.ts'],
         },
         'packages/emails': {

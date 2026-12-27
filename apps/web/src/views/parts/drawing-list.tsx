@@ -8,7 +8,7 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 import { actionOf } from './actions';
-import { LinkValue, PhotoValue, TextValue, Words } from './block-values';
+import { LinkValue, TextValue, Words } from './block-values';
 import { NamedDrawing } from './named-drawing';
 import { SiteText } from './site-text';
 
@@ -17,13 +17,12 @@ export const PartValues = z.array(
         button: LinkValue,
         drawing: z.enum(DrawingName).nullable(),
         id: z.string(),
-        photo: PhotoValue,
         text: TextValue,
         title: Words,
     }),
 );
 
-export type DrawnPart = z.output<typeof PartValues>[number];
+type DrawnPart = z.output<typeof PartValues>[number];
 
 interface ListLook {
     readonly drawing: string;

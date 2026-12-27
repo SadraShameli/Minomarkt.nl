@@ -1,4 +1,4 @@
-import type { MenuDesign } from '~/content/lists/make-lists';
+import type { MenuDesign } from '~/content/lists/designs';
 import {
     categories,
     designGroup,

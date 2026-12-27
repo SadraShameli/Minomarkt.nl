@@ -25,14 +25,11 @@ import { type ReactNode, type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 
-import { LiveKind } from '~/lib/live-change';
-
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import { OldContent } from '../components/old-content.tsx';
 import { SeveralOrders } from '../components/orders/several-orders.tsx';
 import { StateBadge } from '../components/orders/state-badge.tsx';
-import { LIVE_MS, LIVE_QUERY } from '../lib/fresh.ts';
-import { useLive } from '../lib/live.ts';
+import { ASKS_AGAIN, LIVE_MS, LIVE_QUERY } from '../lib/fresh.ts';
 import { momentText } from '../lib/moment-text.ts';
 import { FoundAnswer } from '../lib/orders/answers.ts';
 import { ORDER_ADDRESSES } from '../lib/orders/api.ts';
@@ -245,6 +242,12 @@ function useColumns(selection: Selection) {
     ];
 }
 
+function askEveryMs(found: FoundAnswer | undefined): number {
+    return found?.orders.some(({ state }) => !FINISHED.has(state))
+        ? LIVE_MS
+        : CALM_MS;
+}
+
 function askedOf(search: URLSearchParams): URLSearchParams {
     return new URLSearchParams(
         [...FILTERS, 'page'].flatMap((name) => {
@@ -271,14 +274,13 @@ export default function OrderSearch() {
             ),
         queryKey,
         refetchOnWindowFocus: false,
+        ...ASKS_AGAIN,
+        refetchInterval: ({ state }) => askEveryMs(state.data),
         ...LIVE_QUERY,
     });
     const { data, isError, isPending, refetch } = query;
     const orders = data?.orders ?? [];
-    const everyMs = orders.some(({ state }) => !FINISHED.has(state))
-        ? LIVE_MS
-        : CALM_MS;
-    useLive([LiveKind.Order, LiveKind.Refund], [ORDER_KEYS.searches], everyMs);
+    const everyMs = askEveryMs(data);
     const selection = useSelection(orders);
 
     function change(name: Filter | 'page', value: string): void {

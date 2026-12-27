@@ -10,6 +10,7 @@ import { PassedMessages } from '~/components/messages/passed-messages';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { HOME_ADDRESS } from '~/content/fields/address';
 import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
+import { PageBlock } from '~/content/screen-blocks';
 import { CartScreen } from '~/features/cart/page/cart-screen';
 import { readToldCoupons } from '~/features/cart/server/cart-cookie';
 import { loadCart } from '~/features/cart/server/load-cart';
@@ -34,7 +35,7 @@ const Values = z.object({
     title: Words,
 });
 const PackageValues = z.object({ packages: ShopItemIds, title: Words });
-const SelectionValues = z.object({ dishes: ShopItemIds });
+const HomeValues = z.object({ dishes: ShopItemIds });
 
 async function readFavourites(): Promise<DishCard[]> {
     const [home, menu] = await Promise.all([
@@ -44,10 +45,10 @@ async function readFavourites(): Promise<DishCard[]> {
     if (home === null || home.needsPassword || isProblem(menu)) {
         return [];
     }
-    const selection = firstBlock(home.blocks, 'product-selection');
-    return selection === null
+    const block = firstBlock(home.blocks, PageBlock.Home);
+    return block === null
         ? []
-        : shownDishes(SelectionValues.parse(selection).dishes, menu.dishes);
+        : shownDishes(HomeValues.parse(block).dishes, menu.dishes);
 }
 
 export async function Cart({

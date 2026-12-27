@@ -1,13 +1,13 @@
 import type { ComponentType } from 'react';
 import * as z from 'zod';
 
-import { blockViews } from '~/content/lists/made-views';
 import { SCREEN_BLOCKS } from '~/content/screen-blocks';
 import { cn } from '~/lib/utils';
 import type { ContentBlock } from '~/server/content';
 
 import { anchorsOf } from './anchors';
 import { BlockBoundary } from './block-boundary';
+import { blockViews } from './block-views';
 import { SiteText } from './parts/site-text';
 import {
     BlockPlace,

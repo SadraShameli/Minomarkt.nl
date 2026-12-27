@@ -1,11 +1,10 @@
 import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
-import { forPages } from '~/content/page-fields';
 
 export const photoGallery: Block = {
     slug: 'photo-gallery',
-    fields: forPages('photo-gallery', [
+    fields: [
         {
             admin: {
                 description: "De kop boven de foto's. Leeg: er staat geen kop.",
@@ -37,6 +36,6 @@ export const photoGallery: Block = {
             type: 'upload',
         },
         anchor(),
-    ]),
+    ],
     labels: { plural: 'Fotogalerijen', singular: 'Fotogalerij' },
 };

@@ -4,12 +4,11 @@ import { anchor } from '~/content/fields/anchor';
 import { button } from '~/content/fields/button';
 import { photo } from '~/content/fields/photo';
 import { richText } from '~/content/fields/rich-text';
-import { forPages } from '~/content/page-fields';
 import { PART_DRAWING_OPTIONS } from '~/views/parts/drawing-choices';
 
 export const splitIcon: Block = {
     slug: 'split-icon',
-    fields: forPages('split-icon', [
+    fields: [
         {
             admin: { description: 'De kop boven deze onderdelen.' },
             label: 'Titel',
@@ -65,7 +64,7 @@ export const splitIcon: Block = {
             type: 'array',
         },
         anchor(),
-    ]),
+    ],
     labels: {
         plural: 'Onderdelen met tekening',
         singular: 'Onderdelen met tekening',

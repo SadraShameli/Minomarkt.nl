@@ -66,9 +66,7 @@ function shown() {
 
 beforeEach(() => {
     content.readPage.mockResolvedValue({
-        blocks: [
-            { blockType: 'product-selection', dishes: ['wrap'], id: 'chosen' },
-        ],
+        blocks: [{ blockType: 'home', dishes: ['wrap'], id: 'home' }],
         needsPassword: false,
     });
     content.readPageLinks.mockResolvedValue({ order: null, contact: null });

@@ -22,7 +22,6 @@ import {
     SettingsContext,
     type SettingsFormValues,
 } from './settings-context.ts';
-import { Versions } from './versions.tsx';
 
 type Clash = ProblemValues<typeof ProblemCode.ChangedMeanwhile>;
 
@@ -203,12 +202,7 @@ function LoadedForm({ children, group, loaded, onSaved }: LoadedFormProps) {
                         </Alert>
                     )}
                     {children}
-                    <div className="flex justify-end gap-x-2">
-                        <Versions
-                            current={loaded}
-                            group={group}
-                            onRestored={onSaved}
-                        />
+                    <div className="flex justify-end">
                         <Button isLoading={isRunning} type="submit">
                             {t(
                                 clash === null

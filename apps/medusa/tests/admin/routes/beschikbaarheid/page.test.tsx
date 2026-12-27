@@ -5,8 +5,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import AvailabilityPage from '~/admin/routes/beschikbaarheid/page';
 import type { AvailabilityItem } from '~/workflows/catalogue/availability';
 
-vi.mock('~/admin/lib/live', () => ({ useLive: vi.fn() }));
-
 const ADDRESS = '/admin/shop/availability';
 
 const SOUP: AvailabilityItem = {

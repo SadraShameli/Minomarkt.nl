@@ -1,6 +1,6 @@
 import { flattenAllFields } from 'payload';
 
-import { blocks } from '~/content/lists/made-blocks';
+import { blocks } from '~/content/lists/blocks';
 import type { FieldsOf } from '~/features/search/content/page-records';
 
 export const blockFieldsOf: FieldsOf = (slug) => {

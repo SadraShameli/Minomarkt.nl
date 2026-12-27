@@ -75,28 +75,26 @@ export const access: PartRules = {
             roles: EVERYONE,
             widgets: hide(
                 'core:settings-nav:/settings/events',
-                'core:settings-nav:/settings/refund-reasons',
-                'core:settings-nav:/settings/return-reasons',
-                'core:settings-nav:/settings/translations',
-                'core:settings-nav:/settings/users',
-            ),
-            zone: 'settings.sidebar',
-        },
-        {
-            roles: [Role.Staff],
-            widgets: hide(
                 'core:settings-nav:/settings/locations',
-                'core:settings-nav:/settings/product-tags',
                 'core:settings-nav:/settings/product-types',
                 'core:settings-nav:/settings/publishable-api-keys',
+                'core:settings-nav:/settings/refund-reasons',
                 'core:settings-nav:/settings/regions',
+                'core:settings-nav:/settings/return-reasons',
                 'core:settings-nav:/settings/sales-channels',
                 'core:settings-nav:/settings/search',
                 'core:settings-nav:/settings/secret-api-keys',
                 'core:settings-nav:/settings/store',
                 'core:settings-nav:/settings/tax-regions',
+                'core:settings-nav:/settings/translations',
+                'core:settings-nav:/settings/users',
                 'core:settings-nav:/settings/workflows',
             ),
+            zone: 'settings.sidebar',
+        },
+        {
+            roles: [Role.Staff],
+            widgets: hide('core:settings-nav:/settings/product-tags'),
             zone: 'settings.sidebar',
         },
         {
@@ -140,12 +138,6 @@ export const access: PartRules = {
         {
             address: '/admin/shop/settings/:group/versions',
             method: Method.Get,
-            role: Access.Owner,
-        },
-        {
-            action: StaffAction.SettingsChange,
-            address: '/admin/shop/settings/:group/versions/:number/restore',
-            method: Method.Post,
             role: Access.Owner,
         },
         {

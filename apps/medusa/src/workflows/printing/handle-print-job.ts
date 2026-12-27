@@ -59,7 +59,7 @@ export const JobWork = {
 export type JobWork = (typeof JobWork)[keyof typeof JobWork];
 
 const LOOK_AT_THE_PRINTER =
-    'De printer kan deze bon al hebben afgedrukt. Controleer de printer en bevestig dat je opnieuw wilt versturen.';
+    'De printer kan deze bon al hebben afgedrukt. Kijk of de bon eruit kwam en bevestig dat je hem opnieuw wilt printen.';
 
 const Confirmed = z.object({ attempt: z.int(), jobId: Id });
 

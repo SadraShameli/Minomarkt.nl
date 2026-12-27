@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 
 import { BotButtons, BotConnection, BOTS_KEY } from '../bot-connection.tsx';
 import { ChatsForm } from '../chats-form.tsx';
-import { ChoiceField, SwitchField, TextField } from '../fields.tsx';
+import { SwitchField, TextField } from '../fields.tsx';
 import { KeyField, KeyStateBadge } from '../key-field.tsx';
 import { ListField } from '../list-field.tsx';
 import { useSettingValue } from '../notice.tsx';
@@ -35,10 +35,6 @@ function BotFields({ name }: { readonly name: string }) {
     return (
         <>
             <BotConnection bot={id} />
-            <ChoiceField
-                choices={Object.values(ChatService)}
-                name={`${name}.type`}
-            />
             <SwitchField name={`${name}.enabled`} />
             <KeyField
                 key={id}

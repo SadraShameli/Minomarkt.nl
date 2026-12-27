@@ -2,11 +2,10 @@ import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
 import { ShopItemKind, shopItems } from '~/content/fields/shop-items';
-import { forPages } from '~/content/page-fields';
 
 export const bundle: Block = {
     slug: 'bundle',
-    fields: forPages('bundle', [
+    fields: [
         {
             admin: { description: 'De kop boven de pakketten.' },
             label: 'Titel',
@@ -21,6 +20,6 @@ export const bundle: Block = {
             name: 'packages',
         }),
         anchor(),
-    ]),
+    ],
     labels: { plural: 'Pakketten', singular: 'Pakketten' },
 };

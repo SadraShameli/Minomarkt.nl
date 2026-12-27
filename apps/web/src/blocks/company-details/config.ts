@@ -2,11 +2,10 @@ import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
 import { button } from '~/content/fields/button';
-import { forPages } from '~/content/page-fields';
 
 export const companyDetails: Block = {
     slug: 'company-details',
-    fields: forPages('company-details', [
+    fields: [
         {
             admin: { description: 'De kop bij de contactgegevens.' },
             label: 'Titel',
@@ -27,6 +26,6 @@ export const companyDetails: Block = {
             label: 'Link',
         }),
         anchor(),
-    ]),
+    ],
     labels: { plural: 'Bedrijfsgegevens', singular: 'Bedrijfsgegevens' },
 };

@@ -1,9 +1,4 @@
-import type {
-    CategoryKey,
-    Moment,
-    PackageKey,
-    PhotoKey,
-} from './catalogue.ts';
+import type { CategoryKey, Moment, PackageKey, PhotoKey } from './catalogue.ts';
 
 export const GONE_DISH = 'verdwenen-gerecht';
 
@@ -299,8 +294,7 @@ const pageList: readonly (Partial<Page> & {
             {
                 block: 'shop-hero',
                 title: 'Menu van de proefkeuken',
-                text:
-                    'Verzonnen pizza’s, rollen, burgers en schalen. Bestel online en haal je eten op bij de proefkeuken.',
+                text: 'Verzonnen pizza’s, rollen, burgers en schalen. Bestel online en haal je eten op bij de proefkeuken.',
                 photo: 'pizza-zonnewijzer',
                 dishes: ['pizza-kompas', 'kumpir-duinpad', 'rol-noorderwind'],
             },
@@ -348,8 +342,7 @@ const pageList: readonly (Partial<Page> & {
             {
                 block: 'shop-hero',
                 title: 'Onze verzonnen winkel',
-                text:
-                    'Verse groente, vlees en brood, en je pakketje haal je ook hier op.',
+                text: 'Verse groente, vlees en brood, en je pakketje haal je ook hier op.',
                 photo: 'zaak',
                 buttons: [
                     {
@@ -364,8 +357,7 @@ const pageList: readonly (Partial<Page> & {
                 parts: [
                     {
                         title: 'Slagerij',
-                        text:
-                            'Vers vlees, voor je gesneden zoals jij het wilt hebben.',
+                        text: 'Vers vlees, voor je gesneden zoals jij het wilt hebben.',
                         photo: 'keuken',
                         drawing: 'Vlees',
                         button: {
@@ -408,8 +400,7 @@ const pageList: readonly (Partial<Page> & {
             {
                 block: 'shop-hero',
                 title: 'Eten voor een groep',
-                text:
-                    'Schalen vol verzonnen eten voor je feest, je werk of je familie. Wij koken, jij haalt het op.',
+                text: 'Schalen vol verzonnen eten voor je feest, je werk of je familie. Wij koken, jij haalt het op.',
                 photo: 'schaal-kampvuur',
                 buttons: [
                     {
@@ -443,8 +434,7 @@ const pageList: readonly (Partial<Page> & {
             {
                 block: 'form',
                 title: 'Vraag het aan',
-                text:
-                    'Je vertelt ons wat je wilt eten. We bellen je terug om alles af te spreken. Vul het formulier in.',
+                text: 'Je vertelt ons wat je wilt eten. We bellen je terug om alles af te spreken. Vul het formulier in.',
                 anchor: 'aanvraag',
                 form: 'catering',
                 amountsArticle: 'artikel-groep',
@@ -481,8 +471,7 @@ const pageList: readonly (Partial<Page> & {
             {
                 block: 'shop-hero',
                 title: 'Wie we zijn',
-                text:
-                    'Een verzonnen familie met een verzonnen grill, midden in een verzonnen stad.',
+                text: 'Een verzonnen familie met een verzonnen grill, midden in een verzonnen stad.',
                 photo: 'keuken',
                 buttons: [
                     {
@@ -560,9 +549,28 @@ const pageList: readonly (Partial<Page> & {
                 block: 'company-details',
                 title: 'Zo bereik je ons',
                 button: {
-                    text: 'Lees meer over ons',
+                    text: 'Stuur een bericht',
                     look: 'arrow',
-                    to: { kind: 'page', page: 'over-ons' },
+                    to: { kind: 'address', address: '#bericht' },
+                },
+                optionsTitle: 'Zo bereik je ons',
+                visit: {
+                    title: 'Kom langs',
+                    text: 'We staan op een plein dat niet bestaat.',
+                },
+                details: {
+                    button: {
+                        text: 'Lees meer over ons',
+                        look: 'arrow',
+                        to: { kind: 'page', page: 'over-ons' },
+                    },
+                },
+                form: { title: 'Stuur een bericht', text: 'We lezen alles.' },
+                questions: {
+                    title: 'Veelgestelde vragen',
+                    text: 'Misschien staat je antwoord hier.',
+                    photo: 'keuken',
+                    groups: ['afhalen', 'betalen'],
                 },
             },
             VISIT,
@@ -605,15 +613,13 @@ const pageList: readonly (Partial<Page> & {
             {
                 block: 'shop-hero',
                 title: 'Welkom bij de proefkeuken',
-                text:
-                    'Je eerste online bestelling krijgt korting. Kies je gerechten en haal je eten warm op.',
+                text: 'Je eerste online bestelling krijgt korting. Kies je gerechten en haal je eten warm op.',
                 photo: 'zaak',
             },
             {
                 block: 'product-selection',
                 title: 'Om te proberen',
-                text:
-                    'Weet je niet wat je moet kiezen? Begin met een van deze gerechten.',
+                text: 'Weet je niet wat je moet kiezen? Begin met een van deze gerechten.',
                 dishes: [
                     'pizza-kompas',
                     'rol-noorderwind',
@@ -679,8 +685,7 @@ const pageList: readonly (Partial<Page> & {
         text: [
             {
                 kind: 'introduction',
-                text:
-                    'Deze verzonnen tekst laat zien hoe het privacybeleid eruitziet.',
+                text: 'Deze verzonnen tekst laat zien hoe het privacybeleid eruitziet.',
             },
             { kind: 'title', text: 'Wat we bewaren' },
             {
@@ -688,13 +693,11 @@ const pageList: readonly (Partial<Page> & {
                 folds: [
                     {
                         question: 'Bestellingen',
-                        answer:
-                            'Verzonnen bestellingen blijven zolang de proefkeuken bestaat.',
+                        answer: 'Verzonnen bestellingen blijven zolang de proefkeuken bestaat.',
                     },
                     {
                         question: 'Accounts',
-                        answer:
-                            'Een verzonnen account blijft tot je het verwijdert.',
+                        answer: 'Een verzonnen account blijft tot je het verwijdert.',
                     },
                 ],
             },
@@ -714,8 +717,7 @@ const pageList: readonly (Partial<Page> & {
         text: [
             {
                 kind: 'introduction',
-                text:
-                    'Deze verzonnen tekst laat zien hoe het cookiebeleid eruitziet.',
+                text: 'Deze verzonnen tekst laat zien hoe het cookiebeleid eruitziet.',
             },
             { kind: 'title', text: 'Wat cookies zijn' },
             {
@@ -801,8 +803,8 @@ const pageList: readonly (Partial<Page> & {
     },
 ];
 
-export const pages: readonly (Page & { readonly key: string })[] =
-    pageList.map((page) => ({
+export const pages: readonly (Page & { readonly key: string })[] = pageList.map(
+    (page) => ({
         blocks: [],
         password: null,
         photo: null,
@@ -811,7 +813,8 @@ export const pages: readonly (Page & { readonly key: string })[] =
         state: LIVE,
         text: [],
         ...page,
-    }));
+    }),
+);
 
 export const pageLinks = {
     about: 'over-ons',
@@ -937,8 +940,7 @@ export const questions = [
         key: 'vraag-dieet',
         group: 'groepen',
         question: 'Kunnen jullie rekening houden met een dieet?',
-        answer:
-            'Ja, zet het in je aanvraag. We bellen je om het door te nemen.',
+        answer: 'Ja, zet het in je aanvraag. We bellen je om het door te nemen.',
     },
     {
         key: 'vraag-schalen',

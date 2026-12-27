@@ -8,10 +8,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { askShop } from '~/admin/components/access/ask-shop';
 import { OldContent } from '~/admin/components/old-content';
-import { LIVE_QUERY } from '~/admin/lib/fresh';
-import { useLive } from '~/admin/lib/live';
+import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 import { momentText } from '~/admin/lib/moment-text';
-import { LiveKind } from '~/lib/live-change';
 
 import { RequestActions } from '../parts/actions.tsx';
 import {
@@ -127,10 +125,10 @@ export default function RequestPage() {
         queryFn: ({ client: cache, queryKey }) =>
             readRequest(id, cache.getQueryData(queryKey) !== undefined),
         queryKey: [...REQUESTS_KEY, 'one', id],
+        ...ASKS_AGAIN,
         ...LIVE_QUERY,
     });
     const { data, isError, refetch } = query;
-    useLive([LiveKind.Request], [[...REQUESTS_KEY, 'one', id]]);
     const request = data?.request;
     useOpened(request);
 

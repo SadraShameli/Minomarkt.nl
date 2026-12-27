@@ -82,8 +82,7 @@ export function LogTable({ lines }: { readonly lines: readonly LogLine[] }) {
                                         {momentText(line.time)}
                                     </Table.Cell>
                                     <Table.Cell>
-                                        {line.person?.name ??
-                                            t('versions.shop')}
+                                        {line.person?.name ?? t('words.shop')}
                                     </Table.Cell>
                                     <Table.Cell>
                                         {nameOf(line.action)}

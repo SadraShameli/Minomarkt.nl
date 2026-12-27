@@ -1,7 +1,6 @@
 import type { Block, CheckboxField } from 'payload';
 
 import { richText } from '~/content/fields/rich-text';
-import { forPages } from '~/content/page-fields';
 
 function shows(
     name: string,
@@ -19,7 +18,7 @@ function shows(
 
 export const googleMap: Block = {
     slug: 'google-map',
-    fields: forPages('google-map', [
+    fields: [
         { label: 'Anker', name: 'anchor', type: 'text' },
         {
             admin: { description: 'De kop bij het adres en de kaart.' },
@@ -59,6 +58,6 @@ export const googleMap: Block = {
             'E-mail tonen',
             'Het e-mailadres in de contactgegevens.',
         ),
-    ]),
+    ],
     labels: { plural: 'Kaarten van Google', singular: 'Kaart van Google' },
 };

@@ -51,6 +51,7 @@ const Rows = z
     .transform((rows) => rows ?? []);
 const Block = z.looseObject({ blockType: z.string() });
 const Link = z.object({ text: Words }).nullish();
+const HiddenPart = z.object({ isShown: z.literal(false) });
 
 interface TextNode {
     readonly children?: TextNode[];
@@ -170,8 +171,11 @@ function wordsOfField(
         }
         case 'group':
         case 'tab': {
-            return field.custom?.view === FieldView.Link
-                ? (Link.parse(value)?.text ?? '')
+            if (field.custom?.view === FieldView.Link) {
+                return Link.parse(value)?.text ?? '';
+            }
+            return HiddenPart.safeParse(value).success
+                ? ''
                 : wordsOfFields(field.flattenedFields, value ?? {}, fieldsOf);
         }
         case 'array': {

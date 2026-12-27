@@ -7,7 +7,6 @@ import {
 } from '~/content/hooks/refresh';
 
 const NOT_ON_THE_SITE: ReadonlySet<string> = new Set([
-    'earlier-photos',
     'unknown-addresses',
     'users',
 ]);

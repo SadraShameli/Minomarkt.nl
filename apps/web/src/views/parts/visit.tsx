@@ -10,7 +10,7 @@ import {
 } from '~/components/page/contact-details';
 import { OpeningHours } from '~/components/page/opening-hours';
 import { OpeningStatus } from '~/components/page/opening-status';
-import type { ContentBlock, TextView } from '~/server/content';
+import type { ContentValues, TextView } from '~/server/content';
 import { readSettings, readStatus } from '~/server/shop';
 
 import { PanelText } from './panel-text';
@@ -27,7 +27,7 @@ export interface Visit {
 }
 
 export async function readVisit(
-    block: ContentBlock | null,
+    block: ContentValues | null,
 ): Promise<Visit | null> {
     if (block === null) {
         return null;

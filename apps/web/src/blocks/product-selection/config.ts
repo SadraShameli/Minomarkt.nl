@@ -3,13 +3,12 @@ import type { Block } from 'payload';
 import { anchor } from '~/content/fields/anchor';
 import { button } from '~/content/fields/button';
 import { ShopItemKind, shopItems } from '~/content/fields/shop-items';
-import { forPages } from '~/content/page-fields';
 
 const MOST_DISHES = 12;
 
 export const productSelection: Block = {
     slug: 'product-selection',
-    fields: forPages('product-selection', [
+    fields: [
         {
             admin: { description: 'De kop boven de gerechten.' },
             label: 'Titel',
@@ -41,6 +40,6 @@ export const productSelection: Block = {
             label: 'Link',
         }),
         anchor(),
-    ]),
+    ],
     labels: { plural: 'Gekozen gerechten', singular: 'Gekozen gerechten' },
 };
