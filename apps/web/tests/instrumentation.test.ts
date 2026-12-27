@@ -26,10 +26,12 @@ const { cleanLogs, reports } = vi.hoisted(() => ({
     reports: { reportRequestError: vi.fn(), startServerReports: vi.fn() },
 }));
 const photos = vi.hoisted(() => ({ checkPhotoLibrary: vi.fn() }));
+const random = vi.hoisted(() => ({ takeRandomOutsidePages: vi.fn() }));
 
 vi.mock('@minomarkt/observability/logs', () => ({ cleanLogs }));
 vi.mock('@minomarkt/observability/server-sentry', () => reports);
 vi.mock('~/features/error-reports/photo-library', () => photos);
+vi.mock('~/server/random-outside-pages', () => random);
 
 async function start(): Promise<void> {
     const { register } = await import('~/instrumentation');
@@ -99,6 +101,13 @@ it.each([ShopMode.Local, ShopMode.Test])(
     },
 );
 
+it('takes random numbers outside of the pages before anything else', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', '');
+    await start();
+    expect(random.takeRandomOutsidePages).toHaveBeenCalledOnce();
+    expect(random.takeRandomOutsidePages).toHaveBeenCalledBefore(cleanLogs);
+});
+
 it('checks the library for photos once reports have started', async () => {
     await start();
     expect(photos.checkPhotoLibrary).toHaveBeenCalledAfter(
@@ -120,4 +129,6 @@ it('needs no settings while the site is built', async () => {
     vi.stubEnv('SITE_KEY', undefined);
     vi.stubEnv('NEXT_PHASE', PHASE_PRODUCTION_BUILD);
     await expect(start()).resolves.toBeUndefined();
+    expect(random.takeRandomOutsidePages).toHaveBeenCalledOnce();
+    expect(cleanLogs).not.toHaveBeenCalled();
 });
