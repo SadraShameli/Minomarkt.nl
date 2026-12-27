@@ -54,12 +54,12 @@ it('keeps a photo beside the program, also after a restart', async () => {
     const found = await makeCache().get(KEY, readsImage);
     expect(found?.value).toEqual(image);
     expect(found?.lastModified).toBeLessThanOrEqual(Date.now());
-    expect(await readdir(path.join(folder, 'cache', 'images'))).toEqual([KEY]);
+    expect(await readdir(path.join(folder, 'cache', 'photos'))).toEqual([KEY]);
 });
 
 it('refuses a file it cannot read, so the photo is made again', async () => {
     await makeCache().set(KEY, image, context);
-    await writeFile(path.join(folder, 'cache', 'images', KEY), 'broken');
+    await writeFile(path.join(folder, 'cache', 'photos', KEY), 'broken');
     await expect(makeCache().get(KEY, readsImage)).rejects.toThrow();
 });
 

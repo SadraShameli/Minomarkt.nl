@@ -35,7 +35,7 @@ function isImage(value: unknown): value is Image {
 }
 
 function placeOf(key: string): string {
-    return path.join(path.dirname(process.execPath), 'cache', 'images', key);
+    return path.join(path.dirname(process.execPath), 'cache', 'photos', key);
 }
 
 async function readImage(key: string): Promise<Found> {
