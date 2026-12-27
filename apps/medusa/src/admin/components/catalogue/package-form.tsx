@@ -5,7 +5,10 @@ import { useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import type { PackageForStaff } from '~/workflows/catalogue/read/read-packages';
-import { type ChosenPhoto, PRODUCT_STATUS } from '~/workflows/catalogue/schemas';
+import {
+    type ChosenPhoto,
+    PRODUCT_STATUS,
+} from '~/workflows/catalogue/schemas';
 
 import {
     ChoiceField,

@@ -255,7 +255,10 @@ export function PersonDataTab() {
     const [typed, setTyped] = useState('');
     const [contact, setContact] = useState('');
     const found = usePersonData(contact);
-    const { data, isFetching, setLeaveOut } = found;
+    const {
+        query: { data, isFetching },
+        setLeaveOut,
+    } = found;
 
     function search(event: SubmitEvent): void {
         event.preventDefault();

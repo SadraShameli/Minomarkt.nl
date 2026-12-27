@@ -15,9 +15,7 @@ import { useTranslation } from 'react-i18next';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { readFromShop, repeatOf } from '~/admin/components/access/read-shop';
-import {
-    useConfirmedAction,
-} from '~/admin/components/access/use-confirmed-action';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { NotRead } from '~/admin/components/not-read';
 import { OldContent } from '~/admin/components/old-content';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';

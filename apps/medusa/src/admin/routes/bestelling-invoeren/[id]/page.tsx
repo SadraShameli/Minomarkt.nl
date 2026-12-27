@@ -19,9 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
-import {
-    useConfirmedAction,
-} from '~/admin/components/access/use-confirmed-action';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { NotRead } from '~/admin/components/not-read';
 import { ChangeCompare } from '~/admin/components/orders/change-compare';
 import { Choices } from '~/admin/components/orders/order-form/choices';

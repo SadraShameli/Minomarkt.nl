@@ -1,6 +1,4 @@
-import {
-    showInDashboard,
-} from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
+import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 import {
     callOf,
     type PretendFetch,

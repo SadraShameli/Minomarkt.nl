@@ -136,9 +136,7 @@ function Coupons() {
                         ])}
                         hidesLabel
                         label={t('filters.state')}
-                        onChange={(state) =>
-                            change({ ...FIRST_PAGE, state })
-                        }
+                        onChange={(state) => change({ ...FIRST_PAGE, state })}
                         value={valueOf('state')}
                     />
                 }

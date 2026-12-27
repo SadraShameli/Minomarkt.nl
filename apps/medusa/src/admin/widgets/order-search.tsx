@@ -105,16 +105,16 @@ function TypedField({ name, onChange, value }: FieldProps) {
 
 function Filters({
     onChange,
-    valueOf,
+    chosenOf,
 }: Pick<FieldProps, 'onChange'> & {
-    readonly valueOf: (name: Filter) => string;
+    readonly chosenOf: (name: Filter) => string;
 }) {
     const { t } = useTranslation('orders');
-    const of = (name: Filter) => ({ name, onChange, value: valueOf(name) });
+    const of = (name: Filter) => ({ name, onChange, value: chosenOf(name) });
     const pickedOf = (name: Filter) => ({
         label: t(`search.${name}`),
         onChange: (value: string) => onChange(name, value),
-        value: valueOf(name),
+        value: chosenOf(name),
     });
     const listOf = (name: Filter) => ({
         ...pickedOf(name),
@@ -195,15 +195,15 @@ function askEveryMs(found: FoundAnswer | undefined): number {
 }
 
 export default function OrderSearch() {
-    const { change, valueOf } = useQuestion();
+    const { change, valueOf: chosenOf } = useQuestion();
     const { t } = useTranslation('orders');
     const question = new URLSearchParams(
         [...FILTERS, PAGE].flatMap((name) => {
-            const value = valueOf(name);
+            const value = chosenOf(name);
             return value === '' ? [] : [[name, value]];
         }),
     );
-    const page = Math.max(1, Math.trunc(Number(valueOf(PAGE)) || 1));
+    const page = Math.max(1, Math.trunc(Number(chosenOf(PAGE)) || 1));
     const query = useQuery({
         placeholderData: keepPreviousData,
         queryFn: (context) =>
@@ -252,7 +252,7 @@ export default function OrderSearch() {
             <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
                 <Heading>{t('search.title')}</Heading>
                 <div className="flex flex-wrap gap-2">
-                    {FILTERS.some((name) => valueOf(name) !== '') && (
+                    {FILTERS.some((name) => chosenOf(name) !== '') && (
                         <Button
                             onClick={clear}
                             size="small"
@@ -274,7 +274,7 @@ export default function OrderSearch() {
                 onChange={(name, value) =>
                     change({ [name]: value, [PAGE]: null })
                 }
-                valueOf={valueOf}
+                chosenOf={chosenOf}
             />
             <OldContent className="mx-6 mb-4" everyMs={everyMs} query={query} />
             {isError && data === undefined ? (

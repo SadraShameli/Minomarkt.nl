@@ -65,10 +65,7 @@ export function MoveDrawer({ onClose, order }: MoveDrawerProps) {
     return (
         <FormDrawer
             description={t('move.now', {
-                time:
-                    pickup === null
-                        ? t('card.noTime')
-                        : pickupText(pickup),
+                time: pickup === null ? t('card.noTime') : pickupText(pickup),
             })}
             isReady={chosen !== null}
             isRunning={isRunning}

@@ -88,9 +88,7 @@ function PriceNow({ items, price }: PricedValues) {
         return <Text size="small">{t('packages.price.wait')}</Text>;
     }
     if (data === undefined) {
-        return (
-            <NotRead failed={t('packages.price.failed')} query={dishes} />
-        );
+        return <NotRead failed={t('packages.price.failed')} query={dishes} />;
     }
     return data === null ? (
         <Text size="small">{t('packages.price.noPrice')}</Text>

@@ -11,7 +11,10 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import { OwnerOnly } from '../components/access/owner-only.tsx';
-import { type OpenedCoupon, useCoupon } from '../components/coupons/read-coupons.ts';
+import {
+    type OpenedCoupon,
+    useCoupon,
+} from '../components/coupons/read-coupons.ts';
 import { NotRead } from '../components/not-read.tsx';
 import { Pages } from '../components/pages.tsx';
 

@@ -10,12 +10,8 @@ import {
     useCatalogueSave,
     wrongFieldsOf,
 } from '~/admin/components/catalogue/catalogue-client';
-import {
-    ChoiceField,
-    NumberField,
-    TextField,
-} from '~/admin/components/fields';
 import { FormSection } from '~/admin/components/catalogue/form-section';
+import { ChoiceField, NumberField, TextField } from '~/admin/components/fields';
 
 import { showWithShop } from '../coupons/show.tsx';
 

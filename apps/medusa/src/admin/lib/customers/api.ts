@@ -11,10 +11,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
-import {
-    findInShop,
-    readFromShop,
-} from '~/admin/components/access/read-shop';
+import { findInShop, readFromShop } from '~/admin/components/access/read-shop';
 
 const FIND = '/admin/shop/people/find';
 

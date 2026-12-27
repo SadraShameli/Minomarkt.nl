@@ -5,9 +5,7 @@ import { LONGEST_SHORT_REASON } from '@minomarkt/shared/shapes/basics';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
-    useConfirmedAction,
-} from '~/admin/components/access/use-confirmed-action';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { FormDrawer } from '~/admin/components/orders/form-drawer';
 import { Refusal } from '~/admin/components/problem-text/orders';
 import {
@@ -96,11 +94,7 @@ export function CloseDay({ day: first, onClose, onOpen }: CloseDayProps) {
                 />
             </div>
             <div className="flex flex-col gap-y-2">
-                <Label
-                    htmlFor={`${id}-reason`}
-                    size="small"
-                    weight="plus"
-                >
+                <Label htmlFor={`${id}-reason`} size="small" weight="plus">
                     {t('refund.reason')}
                 </Label>
                 <Input

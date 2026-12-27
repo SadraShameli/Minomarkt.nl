@@ -12,8 +12,7 @@ const ContentAddress = z.object({ address: z.url({ protocol: /^https?$/ }) });
 export function ContentRow({ name }: { readonly name: string }) {
     const { t } = useTranslation('settings');
     const { data } = useQuery({
-        queryFn: () =>
-            readFromShop('/admin/shop/content-link', ContentAddress),
+        queryFn: () => readFromShop('/admin/shop/content-link', ContentAddress),
         queryKey: ['shop', 'content-address'],
     });
     const title = t(`content.${name}.title`);

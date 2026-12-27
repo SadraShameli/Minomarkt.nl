@@ -35,9 +35,7 @@ export function Choice({
             )}
             <Select
                 onValueChange={(chosen) =>
-                    onChange(
-                        all !== undefined && chosen === ALL ? '' : chosen,
-                    )
+                    onChange(all !== undefined && chosen === ALL ? '' : chosen)
                 }
                 size="small"
                 value={all === undefined ? value : value || ALL}

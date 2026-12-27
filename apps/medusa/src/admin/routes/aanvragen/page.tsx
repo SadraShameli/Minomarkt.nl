@@ -27,9 +27,8 @@ export default function RequestsPage() {
     const question = askedOf(asked);
     const { isOwner } = useStaff();
     const view =
-        Object.values(RequestView).find(
-            (one) => one === valueOf('view'),
-        ) ?? RequestView.Inbox;
+        Object.values(RequestView).find((one) => one === valueOf('view')) ??
+        RequestView.Inbox;
     const query = useQuery({
         placeholderData: keepPreviousData,
         queryFn: (context) =>
@@ -56,9 +55,7 @@ export default function RequestsPage() {
                 )}
             </div>
             <Tabs
-                onValueChange={(next) =>
-                    change({ ...FIRST_PAGE, view: next })
-                }
+                onValueChange={(next) => change({ ...FIRST_PAGE, view: next })}
                 value={view}
             >
                 <Tabs.List className="flex-wrap px-6 pb-4">

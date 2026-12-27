@@ -30,8 +30,7 @@ export default function ReviewsPage() {
     const client = useQueryClient();
     const { change, valueOf } = useQuestion();
     const state =
-        TABS.find((one) => one === valueOf('state')) ??
-        ReviewState.Waiting;
+        TABS.find((one) => one === valueOf('state')) ?? ReviewState.Waiting;
     const page = Math.max(1, Math.trunc(Number(valueOf('page')) || 1));
     const dish = valueOf('dish');
     const stars = valueOf('stars');

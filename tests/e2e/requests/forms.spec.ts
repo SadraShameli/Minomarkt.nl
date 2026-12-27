@@ -73,45 +73,42 @@ test('1.4 a date of today is refused, tomorrow can be chosen by keyboard', async
     await expect(date).toBeFocused();
 });
 
-test(
-    '1.5 a catering request reaches staff',
-    async ({ page, staffPage }) => {
-        const name = inventName();
-        await page.goto('/catering/');
-        const form = formWith(page, SEND_CATERING);
-        await form.getByLabel('Naam').fill(name);
-        await form.getByLabel('Telefoon').fill('020 000 0042');
-        await form.getByLabel('Datum').fill(inDays(14));
-        await page.keyboard.press('Escape');
-        await form.getByLabel('Aantal personen').fill('25');
-        await form.getByRole('button', { name: SEND_CATERING }).click();
-        await expect(
-            page.getByText('We bellen je zo snel mogelijk.'),
-        ).toBeVisible();
-        await expectAccessible(page);
-        await openList(staffPage, { q: name });
-        await expect(staffPage.getByText(name)).toBeVisible();
-    },
-);
+test('1.5 a catering request reaches staff', async ({ page, staffPage }) => {
+    const name = inventName();
+    await page.goto('/catering/');
+    const form = formWith(page, SEND_CATERING);
+    await form.getByLabel('Naam').fill(name);
+    await form.getByLabel('Telefoon').fill('020 000 0042');
+    await form.getByLabel('Datum').fill(inDays(14));
+    await page.keyboard.press('Escape');
+    await form.getByLabel('Aantal personen').fill('25');
+    await form.getByRole('button', { name: SEND_CATERING }).click();
+    await expect(
+        page.getByText('We bellen je zo snel mogelijk.'),
+    ).toBeVisible();
+    await expectAccessible(page);
+    await openList(staffPage, { q: name });
+    await expect(staffPage.getByText(name)).toBeVisible();
+});
 
-test(
-    '1.6 a contact message gives the sender a receipt',
-    async ({ messages, page }) => {
-        const email = inventEmail();
-        await forgetSharedLimits();
-        await sendContact(page, { email, name: inventName() });
-        await expect(
-            page.getByRole('status').filter({ hasText: 'Bedankt!' }),
-        ).toBeFocused();
-        await expectAccessible(page);
-        const receipt = await messages.waitFor({
-            channel: MessageChannel.Email,
-            kind: MessageKind.FormReceipt,
-            receiver: email,
-        });
-        expect(receipt.subject).toContain('We hebben je bericht ontvangen');
-    },
-);
+test('1.6 a contact message gives the sender a receipt', async ({
+    messages,
+    page,
+}) => {
+    const email = inventEmail();
+    await forgetSharedLimits();
+    await sendContact(page, { email, name: inventName() });
+    await expect(
+        page.getByRole('status').filter({ hasText: 'Bedankt!' }),
+    ).toBeFocused();
+    await expectAccessible(page);
+    const receipt = await messages.waitFor({
+        channel: MessageChannel.Email,
+        kind: MessageKind.FormReceipt,
+        receiver: email,
+    });
+    expect(receipt.subject).toContain('We hebben je bericht ontvangen');
+});
 
 test('1.7 nothing typed is lost when the shop is silent', async ({ page }) => {
     const name = inventName();

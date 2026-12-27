@@ -245,36 +245,31 @@ export function useCatalogueSave() {
     const unanswered = useRef<UnansweredWork | null>(null);
 
     function valuesOf(problem: ShopProblem): Readonly<Record<string, string>> {
-        switch (problem.code) {
-            case ProblemCode.StillUsed: {
-                return { names: namesOf(problem.values.by) };
-            }
-            case ProblemCode.ConditionCircle: {
-                return { names: namesOf(problem.values.groups) };
-            }
-            case ProblemCode.DetailsMissing: {
-                const names = wrongFieldsOf(problem).map(({ name }) =>
-                    t(`${fieldKeyOf(name)}.label`, {
-                        defaultValue: t('problems.aField'),
-                    }),
-                );
-                return { names: [...new Set(names)].join(', ') };
-            }
-            case ProblemCode.StockChanged: {
-                const { name, now } = problem.values;
-                return {
-                    names: name,
-                    now: now?.toString() ?? t('problems.notCounted'),
-                };
-            }
-            case ProblemCode.DishGone:
-            case ProblemCode.DishOff: {
-                return { names: problem.values.dish.name };
-            }
-            default: {
-                return {};
-            }
+        if (problem.code === ProblemCode.StillUsed) {
+            return { names: namesOf(problem.values.by) };
         }
+        if (problem.code === ProblemCode.ConditionCircle) {
+            return { names: namesOf(problem.values.groups) };
+        }
+        if (problem.code === ProblemCode.DetailsMissing) {
+            const names = wrongFieldsOf(problem).map(({ name }) =>
+                t(`${fieldKeyOf(name)}.label`, {
+                    defaultValue: t('problems.aField'),
+                }),
+            );
+            return { names: [...new Set(names)].join(', ') };
+        }
+        if (problem.code === ProblemCode.StockChanged) {
+            const { name, now } = problem.values;
+            return {
+                names: name,
+                now: now?.toString() ?? t('problems.notCounted'),
+            };
+        }
+        return problem.code === ProblemCode.DishGone ||
+            problem.code === ProblemCode.DishOff
+            ? { names: problem.values.dish.name }
+            : {};
     }
 
     const warn = useWarning('catalogue:problems', valuesOf);

@@ -38,11 +38,11 @@ describe('reading from the shop', () => {
 
     it('keeps the problem of a refusal', async () => {
         ask.mockResolvedValueOnce(refused('not_allowed', 403));
-        const error: unknown = await readFromShop(ADDRESS, Answer).catch(
-            (fault: unknown) => fault,
-        );
-        expect(error).toBeInstanceOf(RefusedReading);
-        expect(error).toMatchObject({ problem: { code: 'not_allowed' } });
+        const reading = readFromShop(ADDRESS, Answer);
+        await expect(reading).rejects.toBeInstanceOf(RefusedReading);
+        await expect(reading).rejects.toMatchObject({
+            problem: { code: 'not_allowed' },
+        });
     });
 
     it('knows something that is gone from a fault', async () => {

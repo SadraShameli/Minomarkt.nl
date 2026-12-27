@@ -15,8 +15,9 @@ import { MANY_ACTIONS, RequestView } from '~/workflows/requests/request-views';
 
 import { inventRequest } from './invent-request.ts';
 
-vi.mock('@medusajs/dashboard/components', () =>
-    import('@minomarkt/medusa/tests/admin/pretend-data-table'),
+vi.mock(
+    '@medusajs/dashboard/components',
+    () => import('@minomarkt/medusa/tests/admin/pretend-data-table'),
 );
 
 function Place() {

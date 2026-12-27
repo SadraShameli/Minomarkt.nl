@@ -11,9 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
-import {
-    useConfirmedAction,
-} from '~/admin/components/access/use-confirmed-action';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { NotRead } from '~/admin/components/not-read';
 import { readContact } from '~/admin/components/orders/contact-fields';
 import { AmountFacts } from '~/admin/components/orders/order-form/amounts';

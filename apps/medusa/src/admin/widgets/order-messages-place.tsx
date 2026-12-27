@@ -24,9 +24,7 @@ import { useTranslation } from 'react-i18next';
 import { OrderMessagesView } from '~/workflows/order-messages/shapes';
 
 import { readFromShop } from '../components/access/read-shop.ts';
-import {
-    useConfirmedAction,
-} from '../components/access/use-confirmed-action.tsx';
+import { useConfirmedAction } from '../components/access/use-confirmed-action.tsx';
 import { NotRead } from '../components/not-read.tsx';
 import { OldContent } from '../components/old-content.tsx';
 import { ASKS_AGAIN, LIVE_QUERY } from '../lib/fresh.ts';
