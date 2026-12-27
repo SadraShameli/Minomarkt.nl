@@ -1,7 +1,12 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { Fragment, useEffect, useSyncExternalStore } from 'react';
+import {
+    Fragment,
+    useEffect,
+    useRef,
+    useSyncExternalStore,
+} from 'react';
 
 import { closeWindow, followWindow, readWindow } from './open-window';
 import { OrderWindow } from './order-window';
@@ -11,7 +16,14 @@ export function OrderWindowPlace() {
     const opened = useSyncExternalStore(followWindow, readWindow, () => null);
     const page = usePathname();
 
-    useEffect(() => closeWindow, [page]);
+    const lastPage = useRef(page);
+
+    useEffect(() => {
+        if (lastPage.current !== page) {
+            lastPage.current = page;
+            closeWindow();
+        }
+    }, [page]);
 
     return (
         <OrderWindow
