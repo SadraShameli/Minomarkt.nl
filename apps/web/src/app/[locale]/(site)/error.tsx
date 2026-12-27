@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import type { ErrorInfo } from 'next/error';
-import { useEffect, useState } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
 import { MovementName } from '~/components/drawings/motions';
 import { MovingDrawing } from '~/components/drawings/moving-drawing';
@@ -11,6 +11,7 @@ import { ArrowLink } from '~/components/page/arrow-link';
 import { NoticePage } from '~/components/page/notice-page';
 import { NoticeActions, NoticeSign } from '~/components/page/notice-sign';
 import { Button } from '~/components/ui/button';
+import { neverChanges } from '~/lib/never-changes';
 import { routes } from '~/lib/routes';
 
 const PHONE_IN_FOOTER = '[data-site-footer] a[href^="tel:"]';
@@ -24,18 +25,15 @@ function isReportedByServer(error: unknown): boolean {
     return error instanceof Error && 'digest' in error;
 }
 
+function phoneInFooter(): HTMLAnchorElement | null {
+    return document.querySelector<HTMLAnchorElement>(PHONE_IN_FOOTER);
+}
+
 function useShopPhone(): ShopPhone | null {
-    const [phone, setPhone] = useState<ShopPhone | null>(null);
+    const link = useSyncExternalStore(neverChanges, phoneInFooter, () => null);
+    const shown = link?.textContent.trim() ?? '';
 
-    useEffect(() => {
-        const link = document.querySelector<HTMLAnchorElement>(PHONE_IN_FOOTER);
-        const shown = link?.textContent.trim() ?? '';
-        if (link && shown !== '') {
-            setPhone({ address: link.href, shown });
-        }
-    }, []);
-
-    return phone;
+    return link && shown !== '' ? { address: link.href, shown } : null;
 }
 
 export default function SiteFault({ error, retry }: ErrorInfo) {

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-const neverChanges = () => () => undefined;
+import { neverChanges } from './never-changes';
 
 export function useInBrowser(): boolean {
     return useSyncExternalStore(
