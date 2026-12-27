@@ -1,6 +1,7 @@
 'use client';
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { GoogleStartInput } from '@minomarkt/shared/shapes/sign-in';
 
 import { AccountMoment } from '~/components/problem-text/account';
@@ -9,11 +10,15 @@ import { answerInTime } from '~/lib/answer-in-time';
 
 import { submitGoogleStart } from './actions';
 
-export function useGoogle(): (start: GoogleStartInput) => Promise<void> {
+export function useGoogle(
+    owner: Id | null,
+): (start: GoogleStartInput) => Promise<void> {
     const followRefusal = useRefusal();
 
     return async (start) => {
-        const answer = await answerInTime(() => submitGoogleStart(start));
+        const answer = await answerInTime(() =>
+            submitGoogleStart(start, owner),
+        );
         if (typeof answer === 'string') {
             showFault(answer);
         } else if (isProblem(answer)) {

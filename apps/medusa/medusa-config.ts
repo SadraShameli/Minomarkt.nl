@@ -2,6 +2,7 @@ import utils = require('@medusajs/framework/utils');
 import mode = require('@minomarkt/shared/mode');
 import database = require('./src/database-pool');
 import settings = require('./src/environment');
+import session = require('./src/lib/session');
 import own = require('./src/modules/index');
 
 const environment = settings.readEnvironment();
@@ -20,7 +21,7 @@ module.exports = utils.defineConfig({
         cookieOptions: { path: '/', sameSite: 'lax', secure: isHttps },
         sessionOptions: {
             name: isHttps ? '__Host-medusa' : 'medusa',
-            ttl: 10 * 60 * 60 * 1000,
+            ttl: session.STAFF_SESSION_MS,
         },
         http: {
             storeCors: environment.SITE_ADDRESS,

@@ -13,6 +13,7 @@ import {
     useState,
 } from 'react';
 
+import { usePageOwner } from '~/features/account/frame/page-owner';
 import { DishCard, type ShownDish, useVisitor } from '~/features/menu';
 import { useRouter } from '~/lib/i18n/navigation';
 
@@ -22,14 +23,20 @@ const STAYING_TILE = `${TILE}:not([data-leaving])`;
 
 const RemovedContext = createContext<ReadonlySet<Id>>(new Set());
 
+function useSavedByOwner() {
+    const { customerId, savedDishIds } = useVisitor();
+    const owner = usePageOwner();
+    return { isOwn: owner !== null && customerId === owner, savedDishIds };
+}
+
 function useRemovedDishes(): ReadonlySet<Id> {
-    const { isSignedIn, savedDishIds } = useVisitor();
+    const { isOwn, savedDishIds } = useSavedByOwner();
     const [known, setKnown] = useState(savedDishIds);
     const [removed, setRemoved] = useState<ReadonlySet<Id>>(new Set());
 
     if (known !== savedDishIds) {
         setKnown(savedDishIds);
-        if (isSignedIn) {
+        if (isOwn) {
             setRemoved(
                 new Set(
                     [...removed, ...known].filter(
@@ -45,9 +52,9 @@ function useRemovedDishes(): ReadonlySet<Id> {
 
 function useFreshList(shownIds: readonly Id[]): void {
     const router = useRouter();
-    const { isSignedIn, savedDishIds } = useVisitor();
+    const { isOwn, savedDishIds } = useSavedByOwner();
     const refreshWhenOther = useEffectEvent(() => {
-        if (isSignedIn && savedDishIds.join(',') !== shownIds.join(',')) {
+        if (isOwn && savedDishIds.join(',') !== shownIds.join(',')) {
             router.refresh();
         }
     });

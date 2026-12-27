@@ -4,6 +4,7 @@ import { AlertKind, ChatTopic } from '@minomarkt/shared/values/message-kinds';
 import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 
 import { DashboardPage } from '../lib/addresses.ts';
+import { fromPerson } from '../lib/dutch.ts';
 import type { MailRequest } from '../lib/values.ts';
 import { defineAlert, toPage, toRequest } from './alert.ts';
 import { bold, italic, type Line } from './markup.ts';
@@ -32,11 +33,11 @@ function whyDoubtful({ box, form }: MailRequest): string[] {
 export function answerLines({ label, value }: Answer): Line[] {
     const name = bold(`${label}: `);
     if (value.length <= LONGEST_ANSWER) {
-        return [[name, value]];
+        return [[name, fromPerson(value)]];
     }
     const start = value.slice(0, LONGEST_ANSWER).replace(HALF_SIGN, '');
     return [
-        [name, `${start.trimEnd()}…`],
+        [name, fromPerson(`${start.trimEnd()}…`)],
         [italic('Lees het volledige antwoord in het dashboard.')],
     ];
 }

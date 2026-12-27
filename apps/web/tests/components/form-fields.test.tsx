@@ -16,6 +16,19 @@ describe('a text field of a form', () => {
         expect(screen.getByText('*').getAttribute('aria-hidden')).toBe('true');
     });
 
+    it('follows the direction of what is typed, but not for an address', () => {
+        render(
+            <>
+                <FormTextField error={undefined} label="Naam" />
+                <FormEmailField error={undefined} label="E-mail" />
+            </>,
+        );
+        expect(screen.getByLabelText('Naam').getAttribute('dir')).toBe('auto');
+        expect(screen.getByLabelText(/^E-mail/).getAttribute('dir')).toBe(
+            'ltr',
+        );
+    });
+
     it('may be required without a star', () => {
         render(<FormTextField aria-required error={undefined} label="Naam" />);
 

@@ -60,7 +60,7 @@ function Cell({
             </Link>
         );
     }
-    return valueText(value);
+    return <bdi>{valueText(value)}</bdi>;
 }
 
 function looksOf(value: ReportCell): string {

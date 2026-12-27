@@ -94,6 +94,7 @@ export default function PrintingPage() {
             <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <Container
                     className={`overflow-hidden p-0 ${selectedId === null ? '' : 'max-lg:hidden'}`}
+                    data-keeps-nothing
                 >
                     <Tabs
                         onValueChange={(chosen) => {

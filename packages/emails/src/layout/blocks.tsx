@@ -241,7 +241,14 @@ export function Facts({
                             ) : isLatin ? (
                                 <LeftToRight locale={locale} text={value} />
                             ) : (
-                                <Lines text={value} />
+                                <Lines
+                                    text={
+                                        directionOf(locale) ===
+                                        Direction.RightToLeft
+                                            ? value
+                                            : isolated(value, locale)
+                                    }
+                                />
                             )}
                         </td>
                     </tr>

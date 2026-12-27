@@ -1,7 +1,7 @@
 import { CHAT_MESSAGES, MESSAGES } from '@minomarkt/emails';
 import { bold, italic, type Line } from '@minomarkt/emails/chat/markup';
 import { Sign } from '@minomarkt/emails/chat/texts';
-import { pickupText } from '@minomarkt/emails/lib/dutch';
+import { fromPerson, pickupText } from '@minomarkt/emails/lib/dutch';
 import { PAY_METHOD_NAMES, SOURCE_NAMES } from '@minomarkt/emails/lib/names';
 import {
     attentionText,
@@ -91,7 +91,7 @@ export function customerNoteLines({
         .filter(({ fromCustomer, text }) => fromCustomer && text !== '')
         .map(({ text }) => [
             `${Sign.Note} `,
-            bold(shorten(text, LONGEST_NOTE)),
+            bold(fromPerson(shorten(text, LONGEST_NOTE))),
         ]);
 }
 
@@ -140,7 +140,7 @@ export function moneyLine({
 export function contactLine({
     contact: { firstName, lastName, phone },
 }: Pick<OrderForStaff, 'contact'>): Line {
-    return join(`${firstName} ${lastName}`.trim(), phone);
+    return join(fromPerson(`${firstName} ${lastName}`.trim()), phone);
 }
 
 export function languageLines({
@@ -175,7 +175,9 @@ export function extraLines({
     return [
         ...(collector === null
             ? []
-            : [`Afhaler: ${join(collector.name, collector.phone)}`]),
+            : [
+                  `Afhaler: ${join(fromPerson(collector.name), collector.phone)}`,
+              ]),
         `Betaalmethode: ${name}`,
         `Besteld via ${SOURCE_NAMES[origin.source]}`,
     ];
@@ -201,7 +203,7 @@ export function historyText(entry: HistoryEntry): string {
             return `Bericht: ${messageName(entry)}`;
         }
         case HistoryKind.Note: {
-            return shorten(entry.text, LONGEST_NOTE);
+            return fromPerson(shorten(entry.text, LONGEST_NOTE));
         }
         case HistoryKind.Action:
         case HistoryKind.Change:

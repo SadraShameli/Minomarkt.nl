@@ -5,11 +5,12 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import type { ShopWords } from './shop-words';
 
 export async function readShopWords(): Promise<ShopWords> {
-    const [common, faults, locale, shop] = await Promise.all([
+    const [account, common, faults, locale, shop] = await Promise.all([
+        getTranslations('problems.account'),
         getTranslations('common'),
         getTranslations('faults'),
         getLocale(),
         getTranslations('problems.shop'),
     ]);
-    return { common, faults, locale, shop };
+    return { account, common, faults, locale, shop };
 }

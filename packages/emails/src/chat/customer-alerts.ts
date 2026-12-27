@@ -2,6 +2,7 @@ import { momentText } from '@minomarkt/shared/format';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 
 import type { ChatMessage } from '../define.ts';
+import { fromPerson } from '../lib/dutch.ts';
 import { POINTS_BOOKING_NAMES, SMS_FAULT_TEXTS } from '../lib/names.ts';
 import { defineAlert, toCustomer, toOrder } from './alert.ts';
 import { bold } from './markup.ts';
@@ -58,7 +59,7 @@ export const customerAlerts: readonly ChatMessage[] = [
                 ...(orderNumber === null ? [] : [toOrder(orderNumber)]),
             ],
             paragraphs: [
-                `${name || 'Een klant'} staat op ${balance} punten${
+                `${fromPerson(name) || 'Een klant'} staat op ${balance} punten${
                     orderNumber === null ? '' : ` na bestelling #${orderNumber}`
                 }.`,
                 'Bekijk de puntengeschiedenis en corrigeer het saldo zo nodig.',
@@ -87,7 +88,7 @@ export const customerAlerts: readonly ChatMessage[] = [
         tell: ({ customerId, name, registeredAt }) => ({
             links: [toCustomer(customerId)],
             paragraphs: [
-                `${name || 'Een klant'} heeft een account gemaakt.`,
+                `${fromPerson(name) || 'Een klant'} heeft een account gemaakt.`,
                 momentText(registeredAt),
             ],
             sign: Sign.Customer,
@@ -118,7 +119,7 @@ export const customerAlerts: readonly ChatMessage[] = [
         tell: ({ customerId, name, oldEmail }) => ({
             links: [toCustomer(customerId)],
             paragraphs: [
-                `${name || 'Een klant'} klikte op ‘Dit was ik niet’, maar het oude e-mailadres kon niet worden teruggezet. Waarschijnlijk staat er al een ander account op.`,
+                `${fromPerson(name) || 'Een klant'} klikte op ‘Dit was ik niet’, maar het oude e-mailadres kon niet worden teruggezet. Waarschijnlijk staat er al een ander account op.`,
                 `Zet ${oldEmail} zelf terug bij de klant.`,
             ],
             title: 'E-mailadres met de hand terugzetten',

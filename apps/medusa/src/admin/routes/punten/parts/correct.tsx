@@ -159,7 +159,9 @@ export function CorrectPoints({ customerId, name }: CorrectPointsProps) {
                 <Drawer.Content>
                     <Drawer.Header>
                         <Drawer.Title>{t('correct.title')}</Drawer.Title>
-                        <Drawer.Description>{name}</Drawer.Description>
+                        <Drawer.Description>
+                            <bdi>{name}</bdi>
+                        </Drawer.Description>
                     </Drawer.Header>
                     <CorrectPointsForm
                         customerId={customerId}

@@ -7,6 +7,7 @@ import {
     type Section,
 } from '@minomarkt/emails/chat/markup';
 import { Sign, STATE_SIGNS } from '@minomarkt/emails/chat/texts';
+import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import {
     ORDER_STATE_NAMES,
     POINTS_BOOKING_NAMES,
@@ -82,9 +83,11 @@ function idOf({
 }
 
 function nameOf({ contact }: Pick<FoundPerson, 'contact'>): string {
-    return shorten(
-        [fullName(contact), contact.email].find(Boolean) ?? 'Zonder naam',
-        LONGEST_NAME,
+    return fromPerson(
+        shorten(
+            [fullName(contact), contact.email].find(Boolean) ?? 'Zonder naam',
+            LONGEST_NAME,
+        ),
     );
 }
 
@@ -99,7 +102,7 @@ function personLine(person: FoundPerson, isSearch: boolean): string {
     return `${Sign.Customer} ${
         isSearch
             ? join(
-                  fullName(contact),
+                  fromPerson(fullName(contact)),
                   contact.email,
                   contact.phone,
                   countText(orders),
@@ -164,7 +167,7 @@ function peopleScreen(
         ],
         sign: Sign.Customer,
         title: isSearch
-            ? `“${shorten(words, LONGEST_NAME)}” · ${people.length} ${
+            ? `“${fromPerson(shorten(words, LONGEST_NAME))}” · ${people.length} ${
                   people.length === 1 ? 'klant' : 'klanten'
               }`
             : 'Klanten & punten',

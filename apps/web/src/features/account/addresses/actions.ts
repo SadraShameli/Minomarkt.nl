@@ -13,12 +13,11 @@ import { Id, type Received } from '@minomarkt/shared/shapes/basics';
 import { getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
-import { OTHER_OWNER } from '~/features/account/server/own';
+import { readCustomerOf } from '~/features/account/server/own';
 import {
     addAddress,
     changeAddress,
     findAddress,
-    readCustomer,
     removeAddress,
 } from '~/server/shop';
 
@@ -49,14 +48,11 @@ async function asOwner(
     owner: Id,
     change: (customer: MedusaCustomer) => Promise<object | Refusal>,
 ): Promise<Received | Refusal> {
-    const known = await readCustomer();
-    if (isProblem(known)) {
-        return known;
+    const customer = await readCustomerOf(owner);
+    if (isProblem(customer)) {
+        return customer;
     }
-    if (known.customer.id !== owner) {
-        return OTHER_OWNER;
-    }
-    const answer = await change(known.customer);
+    const answer = await change(customer);
     return isProblem(answer) ? answer : { received: true };
 }
 

@@ -210,7 +210,7 @@ Use only the plain zone names below. Medusa 2.25.5 still accepts the old endings
 
 The zones for price lists and promotions exist in Medusa 2.25.5 (named by the first review).
 
-Open pages ask again every 10 seconds with `refetchInterval` of TanStack Query, and the board every 5 seconds. A new order is on the screen within that time.
+Open pages ask again every 10 seconds with `refetchInterval` of TanStack Query, and the board every 5 seconds. A new order is on the screen within that time. A hidden tab asks nothing and asks at once when it is seen again. Only the print queue goes on in a hidden tab, because it plays the sound of a new order.
 
 ## Telegram
 

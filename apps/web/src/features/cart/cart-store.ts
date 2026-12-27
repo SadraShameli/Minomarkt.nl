@@ -171,6 +171,8 @@ export class CartStore {
 
     private orderAddress: string | null = null;
 
+    private owner: Id | null = null;
+
     private readonly queue = new ChangeQueue<Outcome>({
         answered: (outcome, isReplaced) => {
             this.keep(outcome);
@@ -242,6 +244,13 @@ export class CartStore {
         follow();
         return () => {
             ended.abort();
+        };
+    }
+
+    public standOnPageOf(owner: Id | null): () => void {
+        this.owner = owner;
+        return () => {
+            this.owner = null;
         };
     }
 
@@ -433,7 +442,7 @@ export class CartStore {
 
     private async send(plan: Plan): Promise<Outcome> {
         if (this.hasToRead) {
-            const loaded = await inTime(askCart);
+            const loaded = await inTime(() => askCart(this.owner));
             if (loaded.kept === undefined) {
                 const before = this.kept?.cart ?? null;
                 return {
@@ -483,7 +492,7 @@ export class CartStore {
         const { key, wish } = attempt;
         this.unanswered = attempt;
         const answer = await inTime(
-            () => submitWish({ cancelsOrder, key, wish }),
+            () => submitWish({ cancelsOrder, key, owner: this.owner, wish }),
             LONGEST_WAIT_FOR_ORDER_MS,
         );
         if (answer.problem?.code !== ProblemCode.Busy) {

@@ -199,6 +199,7 @@ Medusa 2.25.5 has the Translation Module (`@medusajs/medusa/translation`): a tab
 ### Right to left
 
 - `<html dir="rtl">` for Arabic and Persian, and Base UI's direction provider.
+- A text that a person typed keeps its own direction, also between Dutch words: `<bdi>` around a name, `dir="auto"` on a note and on every text field, and `isolated` where there is only text, such as Telegram, a sentence in a mail and a list of names. A field for an email address or a phone number stays from left to right. Medusa's own lists and forms are not changed.
 - The whole site has only logical classes already, because a class with `ps-` never replaces one with `pl-` in a part that is reused: `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`, `rounded-s-`, `border-e`.
 - Arrows that mean forward or back mirror (`rtl:-scale-x-100`). Not mirrored: the drawings, photos, logos, a tick, the magnifier, the arrow that opens another site, and the hands of a clock.
 - Phone numbers, email addresses, order numbers and postcodes are `dir="ltr"`.

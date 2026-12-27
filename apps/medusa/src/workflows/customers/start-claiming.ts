@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
@@ -67,7 +68,7 @@ async function planClaim(
     return {
         content: { customerId, orderId },
         lines: [
-            `Bestelling #${record.visible_number} komt op het account van ${account.name || account.email} (${account.email}).`,
+            `Bestelling #${record.visible_number} komt op het account van ${fromPerson(account.name || account.email)} (${account.email}).`,
             claimText(points),
             'Controleer eerst of deze bestelling echt van deze klant is.',
         ],

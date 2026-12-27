@@ -25,7 +25,11 @@ function showClaim(isConfirmed: boolean): void {
             <h1 id="greeting" tabIndex={-1}>
                 Hallo
             </h1>
-            <ClaimOrders focusAfter="greeting" isConfirmed={isConfirmed} />
+            <ClaimOrders
+                customerId="cus_1"
+                focusAfter="greeting"
+                isConfirmed={isConfirmed}
+            />
         </>,
     );
 }
@@ -53,6 +57,10 @@ describe('adding earlier orders', () => {
             text: '2 eerdere bestellingen zijn aan je account toegevoegd.',
         });
         expect(document.activeElement?.id).toBe('greeting');
+        expect(submitClaim).toHaveBeenCalledExactlyOnceWith(
+            { key: expect.any(String) as unknown },
+            'cus_1',
+        );
     });
 
     it('sends a link first when the address is not confirmed', async () => {

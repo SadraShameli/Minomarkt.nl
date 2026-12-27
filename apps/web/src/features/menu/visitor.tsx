@@ -23,12 +23,13 @@ import type { ShownDish } from './shown-dish';
 
 interface KnownVisitor {
     readonly allergens: readonly Term[];
-    readonly isSignedIn: boolean;
+    readonly customerId: Id | null;
     readonly savedDishIds: readonly Id[];
 }
 
 export interface Visitor extends KnownVisitor {
     readonly conflictsOf: (dish: Pick<ShownDish, 'terms'>) => string[];
+    readonly isSignedIn: boolean;
     readonly keepAllergens: (allergens: readonly Term[]) => void;
     readonly keepSavedDishes: (dishIds: readonly Id[]) => void;
     readonly mayOrder: boolean;
@@ -47,7 +48,7 @@ const unchanged: KnownChange = (before) => before;
 
 const GUEST: KnownVisitor = {
     allergens: [],
-    isSignedIn: false,
+    customerId: null,
     savedDishIds: [],
 };
 
@@ -116,18 +117,30 @@ export function VisitorProvider({
             }
             const hasNewAllergens = allergensBefore !== allergenChanges.current;
             const hasNewSaved = savedBefore !== savedChanges.current;
-            return (before) =>
-                lists === null
-                    ? GUEST
-                    : {
-                          allergens: hasNewAllergens
-                              ? before.allergens
-                              : (lists.allergens ?? before.allergens),
-                          isSignedIn: true,
-                          savedDishIds: hasNewSaved
-                              ? before.savedDishIds
-                              : (lists.savedDishIds ?? before.savedDishIds),
-                      };
+            return (before) => {
+                if (lists === null) {
+                    return GUEST;
+                }
+                const { allergens, customerId, savedDishIds } = lists;
+                if (customerId === null) {
+                    return before;
+                }
+                const isOther =
+                    before.customerId !== null &&
+                    before.customerId !== customerId;
+                const known = isOther ? GUEST : before;
+                return {
+                    allergens:
+                        hasNewAllergens && !isOther
+                            ? known.allergens
+                            : (allergens ?? known.allergens),
+                    customerId,
+                    savedDishIds:
+                        hasNewSaved && !isOther
+                            ? known.savedDishIds
+                            : (savedDishIds ?? known.savedDishIds),
+                };
+            };
         } catch (error) {
             reportError(error);
             return unchanged;
@@ -170,6 +183,7 @@ export function VisitorProvider({
             value={{
                 ...known,
                 conflictsOf,
+                isSignedIn: known.customerId !== null,
                 keepAllergens,
                 keepSavedDishes,
                 mayOrder,

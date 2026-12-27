@@ -91,7 +91,7 @@ function OrderInSight({
             setNews(answer.spoken);
         }
         if (answer.isReceived && !shown.isReceived) {
-            const cart = await answerInTime(askCart);
+            const cart = await answerInTime(() => askCart(null));
             if (typeof cart !== 'string') {
                 store.take(cart);
             }

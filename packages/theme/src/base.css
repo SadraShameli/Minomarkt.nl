@@ -28,8 +28,12 @@
         text-align: end;
     }
 
-    [dir='rtl'] p[dir='auto'] {
+    [dir='rtl'] :is(input, p, textarea)[dir='auto'] {
         text-align: right;
+    }
+
+    [dir='rtl'] :is(input, textarea)[dir='auto']:placeholder-shown {
+        direction: rtl;
     }
 
     [dir='rtl'] :is(h1, h2, h3, h4) {

@@ -109,6 +109,7 @@ function formStartOf(
             addresses,
         ),
         contactUrl,
+        customerId: account?.id ?? null,
         firstPickup: pickup,
         privacyUrl,
         ways: {

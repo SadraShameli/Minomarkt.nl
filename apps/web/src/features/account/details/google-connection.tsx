@@ -24,7 +24,7 @@ export function GoogleConnection({
 }: Pick<Account, 'customerId' | 'googleConnected'>) {
     const t = useTranslations('account.details.google');
     const followRefusal = useRefusal();
-    const goToGoogle = useGoogle();
+    const goToGoogle = useGoogle(customerId);
     const router = useRouter();
     const [isBusy, startWork] = useTransition();
 
