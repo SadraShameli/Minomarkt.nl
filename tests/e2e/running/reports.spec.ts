@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { expect, test } from '../account/customer-orders.ts';
 import { REPORTS_ADDRESS } from '../fixtures/own-programs.ts';
+import { chooseBefore, EVERYTHING, NOTHING } from '../measuring/visit.ts';
 
 const NOT_FOUND = 404;
 const SENTRY_IN_BROWSER = 'sentry.javascript';
@@ -18,6 +19,10 @@ const Report = z.looseObject({
     exception: z.object({
         values: z.array(z.looseObject({ value: z.string().optional() })),
     }),
+});
+const Recording = z.looseObject({
+    error_ids: z.array(z.string()),
+    replay_id: z.string(),
 });
 const Received = z.array(
     z.object({ items: z.array(z.looseObject({})), text: z.string() }),
@@ -85,6 +90,38 @@ test('an error in the browser says whose it was, and nothing else of them', asyn
     for (const secret of SECRETS) {
         expect(text).not.toContain(secret);
     }
+});
+
+async function recordingOf(mark: string) {
+    const report = await reportOf(mark);
+    return (await received())
+        .flatMap(({ items }) => items)
+        .flatMap((item) => Recording.safeParse(item).data ?? [])
+        .find(({ error_ids: ids }) => ids.includes(String(report?.event_id)));
+}
+
+test('a recording goes along after a yes to statistics', async ({
+    context,
+    page,
+}) => {
+    const mark = inventMark();
+    await chooseBefore(context, EVERYTHING);
+    await page.goto('/contact/');
+    await breakPage(page, mark);
+    await expect.poll(() => recordingOf(mark)).toBeDefined();
+    const recording = await recordingOf(mark);
+    expect(await reportOf(mark)).toMatchObject({
+        tags: { replayId: recording?.replay_id },
+    });
+});
+
+test('no recording is made without that yes', async ({ context, page }) => {
+    const mark = inventMark();
+    await chooseBefore(context, NOTHING);
+    await page.goto('/contact/');
+    await breakPage(page, mark);
+    await expect.poll(() => reportOf(mark)).toBeDefined();
+    expect((await reportOf(mark))?.tags).not.toHaveProperty('replayId');
 });
 
 test('Sentry comes after the page itself', async ({ page }) => {

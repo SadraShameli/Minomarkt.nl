@@ -36,10 +36,13 @@ async function readBody(request: IncomingMessage): Promise<string> {
 }
 
 function itemsOf(body: string): SentItem[] {
-    return body
-        .split('\n')
-        .filter((line) => line !== '')
-        .map((line) => SentItem.parse(JSON.parse(line)));
+    return body.split('\n').flatMap((line) => {
+        try {
+            return SentItem.parse(JSON.parse(line));
+        } catch {
+            return [];
+        }
+    });
 }
 
 export class ReportReceiver {
