@@ -196,7 +196,9 @@ const writePackageItems = createStep(
     },
 );
 
-export function writePackage(plan: WorkflowData<PackagePlan>): void {
+export function writePackage(
+    plan: PackagePlan | WorkflowData<PackagePlan>,
+): void {
     writeProduct(plan.product);
     writePackageDetails({
         details: plan.details,

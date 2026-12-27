@@ -25,14 +25,14 @@ interface Kept {
 }
 
 export class GoogleSignInService extends AbstractAuthModuleProvider {
-    static identifier = 'google';
-    static DISPLAY_NAME = 'Google';
+    static override identifier = 'google';
+    static override DISPLAY_NAME = 'Google';
 
     readonly #dependencies: Dependencies;
     #kept: Kept | null = null;
 
-    constructor(dependencies: Dependencies, options: object) {
-        super(dependencies, options);
+    constructor(dependencies: Dependencies) {
+        super();
         this.#dependencies = dependencies;
     }
 
@@ -43,7 +43,7 @@ export class GoogleSignInService extends AbstractAuthModuleProvider {
         return (await this.#withPresentKeys()).authenticate({}, identities);
     }
 
-    async validateCallback(
+    override async validateCallback(
         { query }: AuthenticationInput,
         identities: AuthIdentityProviderService,
     ): Promise<AuthenticationResponse> {

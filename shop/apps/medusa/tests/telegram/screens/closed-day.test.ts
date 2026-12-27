@@ -248,7 +248,7 @@ describe('/sluiten', () => {
     it.each(['', 'ooit', `morgen ${'a'.repeat(121)}`])(
         'explains itself after "%s"',
         async (words) => {
-            expect(await send(words)).toContain('/sluiten 2026-12-24 reden');
+            expect(await send(words)).toContain('/sluiten 24-12 reden');
             expect(askToClose).not.toHaveBeenCalled();
         },
     );

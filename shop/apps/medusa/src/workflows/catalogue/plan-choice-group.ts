@@ -30,10 +30,10 @@ export const CHOICE_OPTION = 'Keuze';
 
 const CURRENCY = 'eur';
 
-interface TermLink {
+type TermLink = {
     readonly [CHOICES_MODULE]: { choice_id: string };
     readonly [DISH_MODULE]: { dish_term_id: string };
-}
+};
 
 export interface GroupRow {
     readonly help_text: string | null;

@@ -15,7 +15,7 @@ import {
 } from './source.ts';
 
 const LABELS: ReadonlyMap<string, string> = new Map(
-    Object.values(MESSAGES).map(({ kind, label }) => [kind, label]),
+    MESSAGES.entries.map(({ kind, label }) => [kind, label]),
 );
 
 export const messages: PersonSource = {
