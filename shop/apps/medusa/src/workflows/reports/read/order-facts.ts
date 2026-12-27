@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { dayOf } from '@minomarkt/shared/dates';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
@@ -21,11 +22,12 @@ import type { SystemService } from '~/modules/system/service';
 import { SubjectType, subjectText } from '~/workflows/messages/person-message';
 import { AlertPlace } from '~/workflows/messages/raise-alert';
 import { bookingOfNow } from '~/workflows/staff-orders/read/order-facts';
-import type { MoneyRows } from '~/workflows/staff-orders/read/order-money';
-import { isIn, momentsOf, type Period } from './period.ts';
+import type { MoneyToCount } from '~/workflows/staff-orders/read/order-money';
+import { isIn, momentsOf, monthsOf, type Period } from './period.ts';
 import { ReportDate } from './report-date.ts';
 
 const ORDERS_AT_ONCE = 500;
+const OLDEST_FIRST = { placed_at: 'ASC', id: 'ASC' } as const;
 
 const MAYBE_NEVER_RECEIVED: readonly OrderState[] = [
     OrderState.WaitingForPayment,
@@ -56,12 +58,26 @@ export interface PickupOfOrder {
     readonly endsAt: Date;
 }
 
-export interface ReportOrder {
+const FIGURE_COLUMNS = [
+    'id',
+    'order_id',
+    'origin',
+    'placed_at',
+    'received_at',
+    'state',
+    'way_to_pay',
+] as const satisfies readonly (keyof OrderRow)[];
+
+export type FigureRecord = Pick<OrderRow, (typeof FIGURE_COLUMNS)[number]>;
+
+export interface ReportOrder<Row extends FigureRecord = OrderRow> {
     readonly hasNote: boolean;
     readonly origin: OrderSource;
     readonly pickup: PickupOfOrder | null;
-    readonly record: OrderRow;
+    readonly record: Row;
 }
+
+type ReadRecords<Row> = (orderIds: string[]) => Promise<Row[]>;
 
 function unique(ids: readonly (string | null)[]): string[] {
     return [...new Set(ids.filter((id) => id !== null))];
@@ -82,15 +98,13 @@ async function readIdsByPickup(
 
 async function readIdsByRecord(
     scope: MedusaContainer,
-    period: Period | null,
+    period: Period,
 ): Promise<string[]> {
-    const placed = period === null ? null : momentsOf(period);
+    const { from, until } = momentsOf(period);
     const records = await scope
         .resolve<OrdersService>(ORDERS_MODULE)
         .listOrderRecords(
-            placed === null
-                ? {}
-                : { placed_at: { $gte: placed.from, $lt: placed.until } },
+            { placed_at: { $gte: from, $lt: until } },
             { select: ['id', 'order_id'] },
         );
     return records.map(({ order_id }) => order_id);
@@ -111,16 +125,40 @@ async function readIdsByBooking(
     return unique(rows.map(({ order_id }) => order_id));
 }
 
-function readIds(
+async function readMonthsWithOrders(
+    scope: MedusaContainer,
+): Promise<Period[]> {
+    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
+    const end = (direction: 'ASC' | 'DESC') =>
+        orders.listOrderRecords(
+            {},
+            {
+                order: { placed_at: direction },
+                select: ['id', 'placed_at'],
+                take: 1,
+            },
+        );
+    const [[first], [last]] = await Promise.all([end('ASC'), end('DESC')]);
+    return first && last
+        ? monthsOf({ from: dayOf(first.placed_at), to: dayOf(last.placed_at) })
+        : [];
+}
+
+async function* readIdsInParts(
     scope: MedusaContainer,
     { date, period }: OrderQuestion,
-): Promise<string[]> {
+): AsyncGenerator<string[]> {
     if (date === ReportDate.BookedDay) {
-        return readIdsByBooking(scope, period);
+        yield await readIdsByBooking(scope, period);
+    } else if (period === null) {
+        for (const month of await readMonthsWithOrders(scope)) {
+            yield await readIdsByRecord(scope, month);
+        }
+    } else {
+        yield await (date === ReportDate.PickupDay
+            ? readIdsByPickup(scope, period)
+            : readIdsByRecord(scope, period));
     }
-    return date === ReportDate.PickupDay && period !== null
-        ? readIdsByPickup(scope, period)
-        : readIdsByRecord(scope, period);
 }
 
 async function readPickups(
@@ -186,16 +224,14 @@ async function readNoted(
     ]);
 }
 
-async function readTurn(
+async function readTurn<Row extends FigureRecord>(
     scope: MedusaContainer,
     orderIds: string[],
     { date, period, placedBefore }: OrderQuestion,
-): Promise<ReportOrder[]> {
+    readRecords: ReadRecords<Row>,
+): Promise<ReportOrder<Row>[]> {
     const [records, pickupOf, noted] = await Promise.all([
-        scope.resolve<OrdersService>(ORDERS_MODULE).listOrderRecords(
-            { order_id: orderIds },
-            { order: { placed_at: 'ASC', id: 'ASC' } },
-        ),
+        readRecords(orderIds),
         readPickups(scope, orderIds),
         readNoted(scope, orderIds),
     ]);
@@ -221,23 +257,52 @@ async function readTurn(
         });
 }
 
-export async function* readReportOrders(
+async function* readTurns<Row extends FigureRecord>(
+    scope: MedusaContainer,
+    question: OrderQuestion,
+    readRecords: ReadRecords<Row>,
+): AsyncGenerator<ReportOrder<Row>[]> {
+    for await (const orderIds of readIdsInParts(scope, question)) {
+        for (let start = 0; start < orderIds.length; start += ORDERS_AT_ONCE) {
+            yield await readTurn(
+                scope,
+                orderIds.slice(start, start + ORDERS_AT_ONCE),
+                question,
+                readRecords,
+            );
+        }
+    }
+}
+
+export function readReportOrders(
     scope: MedusaContainer,
     question: OrderQuestion,
 ): AsyncGenerator<ReportOrder[]> {
-    const orderIds = await readIds(scope, question);
-    for (let start = 0; start < orderIds.length; start += ORDERS_AT_ONCE) {
-        yield await readTurn(
-            scope,
-            orderIds.slice(start, start + ORDERS_AT_ONCE),
-            question,
-        );
-    }
+    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
+    return readTurns(scope, question, (orderIds) =>
+        orders.listOrderRecords(
+            { order_id: orderIds },
+            { order: OLDEST_FIRST },
+        ),
+    );
+}
+
+export function readOrdersToCount(
+    scope: MedusaContainer,
+    question: OrderQuestion,
+): AsyncGenerator<ReportOrder<FigureRecord>[]> {
+    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
+    return readTurns<FigureRecord>(scope, question, (orderIds) =>
+        orders.listOrderRecords(
+            { order_id: orderIds },
+            { order: OLDEST_FIRST, select: [...FIGURE_COLUMNS] },
+        ),
+    );
 }
 
 export function wayPaid(
     { way_to_pay }: Pick<OrderRow, 'way_to_pay'>,
-    { cash, online }: Pick<MoneyRows, 'cash' | 'online'>,
+    { cash, online }: Pick<MoneyToCount, 'cash' | 'online'>,
 ): WayPaid {
     const paid = [
         ...online

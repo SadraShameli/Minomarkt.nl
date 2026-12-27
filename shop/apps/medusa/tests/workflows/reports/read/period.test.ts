@@ -9,6 +9,7 @@ import {
     isIn,
     lengthOf,
     momentsOf,
+    monthsOf,
     periodAllowed,
     periodBefore,
     PeriodChoice,
@@ -19,6 +20,23 @@ import {
 } from '~/workflows/reports/read/period';
 
 const NOW = new Date('2027-01-09T13:30:00.000Z');
+
+describe('the months of a period', () => {
+    it('follow each other without a gap, also over a year', () => {
+        expect(monthsOf({ from: '2026-11-30', to: '2027-02-01' })).toEqual([
+            { from: '2026-11-01', to: '2026-11-30' },
+            { from: '2026-12-01', to: '2026-12-31' },
+            { from: '2027-01-01', to: '2027-01-31' },
+            { from: '2027-02-01', to: '2027-02-28' },
+        ]);
+    });
+
+    it('are one month for one day', () => {
+        expect(monthsOf({ from: '2027-01-31', to: '2027-01-31' })).toEqual([
+            { from: '2027-01-01', to: '2027-01-31' },
+        ]);
+    });
+});
 
 describe('the chosen period', () => {
     it.each([

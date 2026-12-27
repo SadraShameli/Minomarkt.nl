@@ -13,7 +13,14 @@ import {
     PeriodChoice,
     type PeriodQuestion,
 } from '~/workflows/reports/read/period';
-import { readStaffFigures } from '~/workflows/reports/read/staff-figures';
+import { ReportDate } from '~/workflows/reports/read/order-facts';
+import {
+    addUpFigures,
+    joinFigures,
+    readFigures,
+    readOrdersWithMoney,
+    readStaffFigures,
+} from '~/workflows/reports/read/staff-figures';
 import { barsOf, figuresOf, rowsOf, textOf, titlesOf } from './blocks.ts';
 import {
     DAY,
@@ -343,5 +350,44 @@ describe('the figures', () => {
         expect(textOf(empty, 'Verkoop')).toBe(
             'Er zijn geen bestellingen voor vandaag.',
         );
+    });
+});
+
+describe('the total of all orders', () => {
+    const PLACED = [
+        '2025-12-31T22:59:59.000Z',
+        '2025-12-31T23:00:00.000Z',
+        '2026-03-29T00:30:00.000Z',
+        '2026-10-25T01:30:00.000Z',
+        '2026-10-31T23:00:00.000Z',
+        '2027-01-09T10:00:00.000Z',
+    ];
+    const ORDERS: readonly PretendOrder[] = PLACED.flatMap(
+        (placedAt, round) =>
+            EVERY_STATE.map((order) => ({
+                ...order,
+                number: round * EVERY_STATE.length + order.number,
+                placedAt,
+            })),
+    );
+
+    it('is the same per month as in one time', async () => {
+        const scope = pretendShop(tablesOf(ORDERS));
+        const inOneTime = addUpFigures(
+            await readOrdersWithMoney(scope, {
+                date: ReportDate.OrderDay,
+                period: { from: '2020-01-01', to: '2030-01-01' },
+                placedBefore: null,
+            }),
+            NOW,
+        );
+        const perMonth = await readFigures(scope, null, NOW);
+        expect(perMonth).toEqual(inOneTime);
+        expect(perMonth.totalOrders).toBe(10 * PLACED.length);
+        expect(perMonth.refundedCents).toBe(2200 * PLACED.length);
+    });
+
+    it('is nothing without parts', () => {
+        expect(joinFigures([])).toEqual(addUpFigures([], NOW));
     });
 });
