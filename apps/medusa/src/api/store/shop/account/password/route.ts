@@ -14,7 +14,7 @@ export async function POST(
     response: MedusaResponse<Received>,
 ): Promise<void> {
     const { email } = readInput(PasswordLinkInput, request.body);
-    await requireRoomForMail(MessageKind.PasswordReset);
+    await requireRoomForMail(request.scope, MessageKind.PasswordReset);
     const language = languageOf(request);
     await answerFirst(response, () =>
         askPasswordLink(request.scope, email, language),

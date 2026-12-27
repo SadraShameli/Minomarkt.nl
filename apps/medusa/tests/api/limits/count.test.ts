@@ -158,7 +158,11 @@ describe('without Redis', () => {
     });
 
     it('names a time to wait when it refuses', async () => {
-        const { waitSeconds } = await countAttempt(LimitName.LoginIp, VISITOR);
+        const { isUncounted, waitSeconds } = await countAttempt(
+            LimitName.LoginIp,
+            VISITOR,
+        );
+        expect(isUncounted).toBe(true);
         expect(waitSeconds).toBeGreaterThan(0);
     });
 

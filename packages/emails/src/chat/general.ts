@@ -244,4 +244,11 @@ export const generalAlerts: readonly ChatMessage[] = [
             links: [toPage(DashboardPage.Status)],
         }),
     }),
+    defineAlert(AlertKind.MailLimitReached, {
+        label: 'Te veel mails voor accounts',
+        tell: (values) => ({
+            ...technicalText(values),
+            links: [toPage(DashboardPage.Status)],
+        }),
+    }),
 ];

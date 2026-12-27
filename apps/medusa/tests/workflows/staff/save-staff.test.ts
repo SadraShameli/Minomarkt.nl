@@ -181,6 +181,29 @@ describe('another email address', () => {
         });
     });
 
+    it('no longer waits when the owner puts the old one back', async () => {
+        flows.requestVerification.mockResolvedValue({ verified_at: null });
+        await save('staff_cook', { email: 'wrong@example.test' });
+        await save('staff_cook', { name: 'Other Name' });
+        expect(memberOf('staff_cook')?.asked_email).toBe('wrong@example.test');
+        const { result } = await save('staff_cook', {
+            email: 'staff_cook@example.test',
+        });
+        expect(result).toEqual({ waitsForEmail: false });
+        expect(memberOf('staff_cook')).toMatchObject({
+            asked_email: null,
+            email: 'staff_cook@example.test',
+        });
+        expect(flows.logAction).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                details: expect.objectContaining({
+                    fields: ['email'],
+                }) as unknown,
+            }),
+        );
+        expect(flows.requestVerification).toHaveBeenCalledOnce();
+    });
+
     it('is refused when somebody uses it', async () => {
         await expect(
             save('staff_cook', { email: 'staff_owner@example.test' }),

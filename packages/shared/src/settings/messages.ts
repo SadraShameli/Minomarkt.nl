@@ -143,6 +143,7 @@ const chatAlerts = {
     [AlertKind.FiguresDiffer]: on,
     [AlertKind.EraseFailed]: on,
     [AlertKind.JobFailed]: on,
+    [AlertKind.MailLimitReached]: on,
 } satisfies Readonly<Record<AlertKind, z.ZodType>>;
 
 export const MessagesSettings = z.object({

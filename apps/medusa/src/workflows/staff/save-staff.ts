@@ -131,7 +131,10 @@ const saveMemberStep = createStep(
             refuseOneself(person, staffId);
             await refuseLosingLastOwner(container, member);
         }
+        const askedEmail =
+            changes.email === member.email ? null : member.asked_email;
         const next = {
+            asked_email: askedEmail,
             id: staffId,
             name: changes.name ?? member.name,
             on,
@@ -143,13 +146,17 @@ const saveMemberStep = createStep(
         await staffOf(container).updateStaffMembers(next);
         return new StepResponse(
             {
-                fields: (['name', 'on', 'role'] as const).filter(
-                    (field) => next[field] !== member[field],
-                ),
+                fields: [
+                    ...(['name', 'on', 'role'] as const).filter(
+                        (field) => next[field] !== member[field],
+                    ),
+                    ...(askedEmail === member.asked_email ? [] : ['email']),
+                ],
                 on,
                 role,
             },
             {
+                asked_email: member.asked_email,
                 id: staffId,
                 name: member.name,
                 on: member.on,

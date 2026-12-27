@@ -82,6 +82,7 @@ describe('the addresses of an account', () => {
                 LimitName.MagicLinkIp,
                 LimitName.MagicLinkIpDay,
                 LimitName.MagicLinkEmail,
+                LimitName.MagicLinkEmailTotal,
             ],
         ],
         [
@@ -90,6 +91,7 @@ describe('the addresses of an account', () => {
                 LimitName.LostPasswordIp,
                 LimitName.MagicLinkIpDay,
                 LimitName.LostPasswordIdentifier,
+                LimitName.LostPasswordIdentifierTotal,
             ],
         ],
         [
@@ -101,12 +103,16 @@ describe('the addresses of an account', () => {
             [
                 LimitName.EmailChange,
                 LimitName.MagicLinkEmail,
+                LimitName.MagicLinkEmailTotal,
                 LimitName.LoginUser,
                 LimitName.LoginUserTotal,
             ],
         ],
         ['account/google/finish', [LimitName.GoogleSignInIp]],
-        ['me/claim', [LimitName.MagicLinkEmail]],
+        [
+            'me/claim',
+            [LimitName.MagicLinkEmail, LimitName.MagicLinkEmailTotal],
+        ],
         ['orders/:id/again', [LimitName.Reorder]],
         ['privacy', [LimitName.SiteForm]],
     ])('%s counts what the contract names', (address, limits) => {

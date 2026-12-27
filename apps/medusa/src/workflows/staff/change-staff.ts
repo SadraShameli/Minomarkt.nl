@@ -39,7 +39,14 @@ export interface StaffAnswer {
 
 const DONE: StaffAnswer = { link: null, waitsForEmail: false };
 
-function linesOfSave({ name, on, role }: Member, changes: StaffChanges) {
+function lineOfEmail({ email, name }: Member, asked: string): string {
+    return asked === email
+        ? `${name} blijft inloggen met ${email}. Een ander adres dat nog wacht, telt niet meer.`
+        : `Het nieuwe e-mailadres telt pas als ${name} het heeft bevestigd.`;
+}
+
+function linesOfSave(member: Member, changes: StaffChanges) {
+    const { name, on, role } = member;
     return [
         ...(changes.role !== undefined && changes.role !== role
             ? [`${name} wordt ${ROLE_NAMES[changes.role]}.`]
@@ -50,9 +57,7 @@ function linesOfSave({ name, on, role }: Member, changes: StaffChanges) {
         ...(changes.on === true && !on ? [`${name} kan weer inloggen.`] : []),
         ...(changes.email === undefined
             ? []
-            : [
-                  `Het nieuwe e-mailadres telt pas als ${name} het heeft bevestigd.`,
-              ]),
+            : [lineOfEmail(member, changes.email)]),
     ];
 }
 

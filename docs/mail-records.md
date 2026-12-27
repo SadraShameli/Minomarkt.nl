@@ -20,6 +20,20 @@ These records belong to the mailbox. Nobody changes or removes them.
 | TXT with `v=spf1`            | `<domain>`                           | Lets the mailbox send. A domain has only one: never add a second |
 | DKIM of the mailbox provider | `<its selector>._domainkey.<domain>` | Signs what people write                                          |
 
+## How many mails
+
+| Mails                         | At most in one day | Limit in the code               |
+| ----------------------------- | ------------------ | ------------------------------- |
+| About an account that exists  | 2000               | `LimitName.AccountMailTotal`    |
+| To make a new account         | 300                | `LimitName.NewAddressMailTotal` |
+| About orders, and to the shop | No limit           | The shop never holds these back |
+
+So the plan at Lettermint must allow **2300 mails in one day on top of the mails about orders**. Lettermint counts per month, all routes together, and has no limit per day ([prices](https://lettermint.co/pricing), read on 27 December 2026):
+
+- The free plan stops at 300 mails a month. It is too small: one day of sign-in links would use it up, and then no order mail goes out.
+- A paid plan starts at 10,000 mails a month and goes on above it, for a price per 1000 mails. More than four such full days in one month go above it.
+- **A spend limit there pauses all mails when it is reached, also those about orders.** Leave it off, or set it far above a month of full days: about 69,000 mails for accounts.
+
 ## What must be there
 
 Copy names and values from the dashboard of the service. They differ per account.

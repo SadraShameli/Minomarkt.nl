@@ -193,6 +193,7 @@ function technicalPage(values: TechnicalValues, shop: ShopDetails): string {
         }
         case AlertKind.GoogleFailed:
         case AlertKind.JobFailed:
+        case AlertKind.MailLimitReached:
         case AlertKind.SearchRefreshRefused: {
             return inDashboard(DashboardPage.Status, shop);
         }
@@ -209,6 +210,7 @@ export const shopTechnical = defineAlertMail({
         ALERT_VALUES[AlertKind.FiguresDiffer],
         ALERT_VALUES[AlertKind.EraseFailed],
         ALERT_VALUES[AlertKind.JobFailed],
+        ALERT_VALUES[AlertKind.MailLimitReached],
     ]),
     content: (values, shop) => ({
         ...technicalText(values),
