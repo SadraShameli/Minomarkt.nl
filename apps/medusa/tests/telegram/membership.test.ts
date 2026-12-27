@@ -1,7 +1,10 @@
-import type { SubscriberArgs } from '@medusajs/framework';
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { Bot } from 'grammy';
+import type { Update } from 'grammy/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import listener from '~/subscribers/telegram/membership';
+import type { ShopContext } from '~/telegram/context';
+import { followChats } from '~/telegram/membership';
 
 const calls = vi.hoisted(() => ({
     follow: vi.fn(),
@@ -29,20 +32,20 @@ const SETUP = {
     input: { bot: 'kitchen', channel: 'telegram', person: null },
 };
 
-function hear(content: object | null): Promise<void> {
-    return listener({
-        container: {
-            resolve: () => ({
-                error: vi.fn(),
-                listTelegramUpdates: async () =>
-                    content === null ? [] : [{ bot: 'kitchen', content }],
-            }),
-        },
-        event: {
-            data: { updateId: 'tgupd_1' },
-            name: 'shop.telegram.update',
-        },
-    } as unknown as SubscriberArgs);
+const ME = {
+    first_name: 'Mino',
+    id: 1,
+    is_bot: true,
+    username: 'mino_example_bot',
+};
+const later = vi.fn();
+
+async function hear(update: object): Promise<void> {
+    const bot = new Bot<ShopContext>('1:invented-token', {
+        botInfo: ME as never,
+    });
+    bot.use(followChats({} as MedusaContainer, 'kitchen'), later);
+    await bot.handleUpdate(update as Update);
 }
 
 function change(before: object, now: object, type = 'supergroup') {
@@ -79,7 +82,7 @@ describe('what Telegram says about the bot itself', () => {
                 bot: 'kitchen',
                 chat: '-1001',
                 membership,
-                updateId: 'tgupd_1',
+                updateId: '7',
             },
         });
         expect(calls.setUp).not.toHaveBeenCalled();
@@ -150,11 +153,11 @@ describe('what Telegram says about the bot itself', () => {
     });
 
     it.each([
-        null,
         { message: { chat: { id: 5 }, text: 'Hoi' }, update_id: 7 },
         { callback_query: { id: '1' }, update_id: 7 },
-    ])('does nothing with another update', async (content) => {
-        await hear(content);
+    ])('passes another update on', async (update) => {
+        await hear(update);
+        expect(later).toHaveBeenCalledOnce();
         expect(calls.follow).not.toHaveBeenCalled();
         expect(calls.move).not.toHaveBeenCalled();
     });
