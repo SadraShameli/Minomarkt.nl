@@ -11,11 +11,7 @@ import { updateCustomersWorkflow } from '@medusajs/medusa/core-flows';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import type { EmailChanged } from '@minomarkt/shared/shapes/sign-in';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import {
-    ActorKind,
-    LinkKind,
-    RefusalKind,
-} from '@minomarkt/shared/values/people';
+import { LinkKind, RefusalKind } from '@minomarkt/shared/values/people';
 
 import { personKeys } from '~/lib/person-key';
 import { throwProblem } from '~/lib/problem';
@@ -23,7 +19,6 @@ import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 
-import { queueMessage } from '../messages/queue-message.ts';
 import {
     moveNewsletter,
     sendMovedNewsletter,
@@ -33,12 +28,9 @@ import { codeForNewPassword, confirmAddress } from './confirmed-address.ts';
 import { readContact } from './contact.ts';
 import { cleanAddress, underAddressLocks } from './email-address.ts';
 import { findCustomerId } from './finish-sign-in.ts';
+import { mailLink } from './mail-link.ts';
 import { moveIdentities } from './move-identities.ts';
-import {
-    endOpenLinks,
-    makeOneTimeLink,
-    useOneTimeLink,
-} from './one-time-links.ts';
+import { endOpenLinks, useOneTimeLink } from './one-time-links.ts';
 import {
     isOfProvider,
     PASSWORD_PROVIDER,
@@ -74,47 +66,32 @@ const askChange = createWorkflow(
             since: null,
             subjects: [input.customerId],
         });
-        const undoLink = makeOneTimeLink({
-            kind: LinkKind.EmailUndo,
-            subject: input.customerId,
-            target: input.oldEmail,
-        });
-        const confirmLink = makeOneTimeLink({
-            kind: LinkKind.EmailChange,
-            subject: input.customerId,
-            target: input.newEmail,
-        }).config({ name: 'make-link-to-confirm' });
-        queueMessage(
-            transform(
-                { input, undoLink },
-                ({ input: given, undoLink: made }) => ({
-                    key: `account:${MessageKind.EmailChangeNotice}:${made.id}`,
-                    kind: MessageKind.EmailChangeNotice,
-                    subject: { id: given.customerId, type: ActorKind.Customer },
-                    values: {
-                        address: made.address,
-                        expiresAt: made.expiresAt,
-                        newEmail: given.newEmail,
-                    },
-                }),
-            ),
+        mailLink(
+            transform({ input }, ({ input: given }) => ({
+                customerId: given.customerId,
+                kind: MessageKind.EmailChangeNotice,
+                link: {
+                    kind: LinkKind.EmailUndo,
+                    subject: given.customerId,
+                    target: given.oldEmail,
+                },
+                values: { newEmail: given.newEmail },
+            })),
         );
-        queueMessage(
-            transform(
-                { confirmLink, input },
-                ({ confirmLink: made, input: given }) => ({
-                    key: `account:${MessageKind.EmailChangeConfirm}:${made.id}`,
-                    kind: MessageKind.EmailChangeConfirm,
-                    receiver: given.newEmail,
-                    subject: { id: given.customerId, type: ActorKind.Customer },
-                    values: {
-                        address: made.address,
-                        expiresAt: made.expiresAt,
-                    },
-                }),
-            ),
-        ).config({ name: 'queue-mail-to-new-address' });
-        return new WorkflowResponse(confirmLink.id);
+        const linkId = mailLink(
+            transform({ input }, ({ input: given }) => ({
+                customerId: given.customerId,
+                kind: MessageKind.EmailChangeConfirm,
+                link: {
+                    kind: LinkKind.EmailChange,
+                    subject: given.customerId,
+                    target: given.newEmail,
+                },
+                receiver: given.newEmail,
+            })),
+            { link: 'make-link-to-confirm', mail: 'queue-mail-to-new-address' },
+        );
+        return new WorkflowResponse(linkId);
     },
 );
 

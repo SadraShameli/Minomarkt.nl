@@ -38,10 +38,10 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PrivacyRequest } from '~/modules/people/models/privacy-request';
 import type { PeopleService } from '~/modules/people/service';
 
-import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { allowAccountMail } from './allow-mail.ts';
-import { makeOneTimeLink, useOneTimeLink } from './one-time-links.ts';
+import { mailLink } from './mail-link.ts';
+import { useOneTimeLink } from './one-time-links.ts';
 
 type RequestRow = InferTypeOf<typeof PrivacyRequest>;
 
@@ -322,23 +322,16 @@ export const askPrivacy = createWorkflow(
                 (given) => CONFIRM_MAILS[given.request.kind],
             );
             allowAccountMail(mail);
-            const link = makeOneTimeLink(
-                transform({ request }, (given) => ({
-                    kind: LinkKind.Privacy,
-                    subject: given.request.id,
-                    target: given.request.email,
-                })),
-            );
-            queueMessage(
-                transform({ input, link, mail, request }, (given) => ({
-                    key: `account:${given.mail}:${given.link.id}`,
+            mailLink(
+                transform({ input, mail, request }, (given) => ({
+                    customerId: given.input.customerId,
                     kind: given.mail,
-                    receiver: given.request.email,
-                    subject: { id: given.input.customerId, type: 'customer' },
-                    values: {
-                        address: given.link.address,
-                        expiresAt: given.link.expiresAt,
+                    link: {
+                        kind: LinkKind.Privacy,
+                        subject: given.request.id,
+                        target: given.request.email,
                     },
+                    receiver: given.request.email,
                 })),
             );
         });

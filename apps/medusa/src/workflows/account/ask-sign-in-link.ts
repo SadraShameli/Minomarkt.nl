@@ -20,7 +20,7 @@ import { findStaff } from '../staff-messages/find-staff.ts';
 import { countAccountMail } from './allow-mail.ts';
 import { cleanAddress } from './email-address.ts';
 import { findCustomerId } from './finish-sign-in.ts';
-import { makeOneTimeLink } from './one-time-links.ts';
+import { mailLink } from './mail-link.ts';
 
 const BETWEEN = ':';
 
@@ -52,38 +52,23 @@ const sendSignInLink = createWorkflow(
     'ask-sign-in-link',
     (input: WorkflowData<SignInLinkMail>) => {
         countAccountMail(MessageKind.SignInLink);
-        const link = makeOneTimeLink(
-            transform({ input }, ({ input: given }) => ({
-                kind: LinkKind.SignIn,
-                subject: given.customerId,
-                target: writeTarget(given),
-            })),
-        );
-        queueMessage(
-            transform({ input, link }, ({ input: given, link: made }) => {
-                const kind =
-                    given.customerId === null
-                        ? MessageKind.SignInLinkNew
-                        : MessageKind.SignInLink;
-                return {
-                    key: `account:${kind}:${made.id}`,
-                    kind,
-                    receiver: given.email,
-                    subject:
+        return new WorkflowResponse(
+            mailLink(
+                transform({ input }, ({ input: given }) => ({
+                    customerId: given.customerId,
+                    kind:
                         given.customerId === null
-                            ? { id: made.id, type: 'link' }
-                            : {
-                                  id: given.customerId,
-                                  type: ActorKind.Customer,
-                              },
-                    values: {
-                        address: made.address,
-                        expiresAt: made.expiresAt,
+                            ? MessageKind.SignInLinkNew
+                            : MessageKind.SignInLink,
+                    link: {
+                        kind: LinkKind.SignIn,
+                        subject: given.customerId,
+                        target: writeTarget(given),
                     },
-                };
-            }),
+                    receiver: given.email,
+                })),
+            ),
         );
-        return new WorkflowResponse(link.id);
     },
 );
 
