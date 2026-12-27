@@ -72,7 +72,10 @@ export function Panel({
             className={cn(
                 'relative -mt-(--radius-panel) scroll-mt-7 rounded-b-panel bg-(--panel-color) px-gutter pt-[calc(var(--spacing-panel)+var(--radius-panel))] pb-panel first:mt-0 first:pt-[97px] last:rounded-none last:pb-[calc(var(--spacing-panel)-var(--radius-panel))] desktop:scroll-mt-0 desktop:first:pt-[148px]',
                 LIES_OVER_THE_NEXT,
-                isTall && TALL,
+                isTall && [
+                    TALL,
+                    'last:[--panel-peek:calc(var(--radius-panel)+30px)]',
+                ],
                 TONES[tone],
                 className,
             )}
