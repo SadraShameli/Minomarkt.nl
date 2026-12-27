@@ -304,6 +304,35 @@ describe.each(KINDS)('a coupon with %s', (_name, discount) => {
         expect((await visitor.read()).changes).toEqual([]);
     });
 
+    it('waits outside the cart for the address of a guest', async () => {
+        const normal = await coupon({}, discount);
+        const alone = await coupon(
+            { allowedEmails: ['*@example.test'], standsAlone: true },
+            discount,
+        );
+        const visitor = await cartWith([[grill, 1]]);
+        await visitor.change('coupon', { code: normal.code });
+        const { cart, problem } = await visitor.refused('coupon', {
+            code: alone.code,
+        });
+        expect(problem).toEqual({
+            code: ProblemCode.CouponEmail,
+            values: { address: 'missing', code: alone.code },
+        });
+        expect(cart?.coupons.map(({ code }) => code)).toEqual([normal.code]);
+
+        const { email, id: customerId } = await newMember(100);
+        const own = await coupon(
+            { allowedEmails: [email], standsAlone: true },
+            discount,
+        );
+        const member = await cartWith([[grill, 2]], customerId);
+        await member.change('points', { points: 100 });
+        const taken = await member.change('coupon', { code: own.code });
+        expect(taken.coupons.map(({ code }) => code)).toEqual([own.code]);
+        expect(taken.points?.spent).toBe(0);
+    });
+
     it('leaves the others when it does not count itself', async () => {
         const normal = await coupon({}, discount);
         const alone = await coupon(
