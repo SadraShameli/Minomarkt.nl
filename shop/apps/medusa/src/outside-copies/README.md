@@ -22,7 +22,7 @@ A missing subject gets a row with the first waiting time, so a subscriber that i
 | ------------------------------------------ | ---- |
 | `algolia.ts`                               | P15  |
 | `brevo.ts`                                 | P22  |
-| `algolia_orders.ts`, `google_analytics.ts` | P26  |
+| `algolia-orders.ts`, `google-analytics.ts` | P26  |
 | `merchant.ts`                              | P27  |
 
 The waiting times and greatest ages are in [events-and-messages.md](../../../../../specs/001-nextjs-shop/contracts/events-and-messages.md#jobs). `business_profile` has no file: the job `google-menu` sends the whole menu every hour.
