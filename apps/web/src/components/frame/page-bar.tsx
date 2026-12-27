@@ -8,7 +8,3 @@ export function PageBar({
 }: ComponentProps<typeof Bar>) {
     return <Bar data-page-bar holds={holds} {...props} />;
 }
-
-export function NoOrderBar() {
-    return <span data-no-order-bar hidden />;
-}

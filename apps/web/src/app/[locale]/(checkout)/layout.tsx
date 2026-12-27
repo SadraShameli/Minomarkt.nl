@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 
+import { NoOrderBar } from '~/components/frame/no-order-bar';
 import { PageBase } from '~/components/frame/page-base';
 import { PageFooter } from '~/components/frame/page-footer';
 import { CONTENT_ID, SkipLink } from '~/components/frame/skip-link';
@@ -38,6 +39,7 @@ export default async function CheckoutLayout({
                     </main>
                     <PageFooter />
                     <ArrivedMessages />
+                    <NoOrderBar />
                 </CheckoutPartsProvider>
             </PartMessages>
         </PageBase>
