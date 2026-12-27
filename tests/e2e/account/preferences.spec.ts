@@ -99,69 +99,70 @@ test('the choices of messages stay as they were set', async ({
     await expect(reviews).toBeChecked();
 });
 
-test(
-    '6.7 every page asks about allergens without consent, which still warn',
-    async ({ account, orders, page }) => {
-        const email = await customerWithoutConsent(account, orders);
-        for (const address of PAGES) {
-            await page.goto(address);
-            await expect(question(page), address).toBeVisible();
-            for (const name of AVOIDED) {
-                await expect(question(page)).toContainText(name);
-            }
+test('6.7 every page asks about allergens without consent, which still warn', async ({
+    account,
+    orders,
+    page,
+}) => {
+    const email = await customerWithoutConsent(account, orders);
+    for (const address of PAGES) {
+        await page.goto(address);
+        await expect(question(page), address).toBeVisible();
+        for (const name of AVOIDED) {
+            await expect(question(page)).toContainText(name);
         }
-        await expectWarning(page, true);
-        await page.goto(PREFERENCES);
-        await expect(question(page)).toBeVisible();
-        const kept = await readAllergens(email);
-        expect(kept.allergens).toHaveLength(AVOIDED.length);
-        expect(kept.allergens_consent_at).toBeNull();
-    },
-);
+    }
+    await expectWarning(page, true);
+    await page.goto(PREFERENCES);
+    await expect(question(page)).toBeVisible();
+    const kept = await readAllergens(email);
+    expect(kept.allergens).toHaveLength(AVOIDED.length);
+    expect(kept.allergens_consent_at).toBeNull();
+});
 
-test(
-    '6.8 "yes" keeps the allergens with time and text, and asks no more',
-    async ({ account, orders, page }) => {
-        const email = await customerWithoutConsent(account, orders);
-        await account.open();
-        await question(page)
-            .getByRole('button', { name: 'Ja, bewaar ze' })
-            .click();
-        await expect(
-            page.getByText('Je allergenen blijven bewaard.').first(),
-        ).toBeVisible();
-        await expect(question(page)).toHaveCount(0);
-        const kept = await readAllergens(email);
-        expect(kept.allergens).toHaveLength(AVOIDED.length);
-        expect(kept.allergens_consent_at).not.toBeNull();
-        expect(kept.allergens_consent_text).toContain(QUESTION);
-        await account.open(PREFERENCES);
-        await account.expectSignedIn();
-        await expect(question(page)).toHaveCount(0);
-        await expectWarning(page, true);
-    },
-);
+test('6.8 "yes" keeps the allergens with time and text, and asks no more', async ({
+    account,
+    orders,
+    page,
+}) => {
+    const email = await customerWithoutConsent(account, orders);
+    await account.open();
+    await question(page).getByRole('button', { name: 'Ja, bewaar ze' }).click();
+    await expect(
+        page.getByText('Je allergenen blijven bewaard.').first(),
+    ).toBeVisible();
+    await expect(question(page)).toHaveCount(0);
+    const kept = await readAllergens(email);
+    expect(kept.allergens).toHaveLength(AVOIDED.length);
+    expect(kept.allergens_consent_at).not.toBeNull();
+    expect(kept.allergens_consent_text).toContain(QUESTION);
+    await account.open(PREFERENCES);
+    await account.expectSignedIn();
+    await expect(question(page)).toHaveCount(0);
+    await expectWarning(page, true);
+});
 
-test(
-    '6.8 "no" removes the allergens at once, and nothing warns',
-    async ({ account, orders, page }) => {
-        const email = await customerWithoutConsent(account, orders);
-        await account.open();
-        await question(page)
-            .getByRole('button', { name: 'Nee, verwijder ze' })
-            .click();
-        await expect(
-            page
-                .getByText(
-                    'Je allergenen zijn verwijderd. We waarschuwen je niet meer.',
-                )
-                .first(),
-        ).toBeVisible();
-        await expect(question(page)).toHaveCount(0);
-        expect((await readAllergens(email)).allergens ?? []).toEqual([]);
-        await expectWarning(page, false);
-        await account.open();
-        await account.expectSignedIn();
-        await expect(question(page)).toHaveCount(0);
-    },
-);
+test('6.8 "no" removes the allergens at once, and nothing warns', async ({
+    account,
+    orders,
+    page,
+}) => {
+    const email = await customerWithoutConsent(account, orders);
+    await account.open();
+    await question(page)
+        .getByRole('button', { name: 'Nee, verwijder ze' })
+        .click();
+    await expect(
+        page
+            .getByText(
+                'Je allergenen zijn verwijderd. We waarschuwen je niet meer.',
+            )
+            .first(),
+    ).toBeVisible();
+    await expect(question(page)).toHaveCount(0);
+    expect((await readAllergens(email)).allergens ?? []).toEqual([]);
+    await expectWarning(page, false);
+    await account.open();
+    await account.expectSignedIn();
+    await expect(question(page)).toHaveCount(0);
+});

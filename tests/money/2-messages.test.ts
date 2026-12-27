@@ -1,5 +1,3 @@
-import { PageAction } from '@minomarkt/tests/fakes/mollie/page';
-import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
@@ -22,6 +20,8 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
+import { PageAction } from '@minomarkt/tests/fakes/mollie/page';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { mollieClient, type PretendMollie } from './mollie.ts';

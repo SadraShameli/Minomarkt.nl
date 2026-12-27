@@ -144,7 +144,8 @@ describe('a call to Brevo', () => {
         expect(sentBody(send)).toEqual({
             email: EMAIL,
             includeListIds: [7],
-            redirectionUrl: 'https://example.test/nieuwsbrief/bevestigd/?code=invented',
+            redirectionUrl:
+                'https://example.test/nieuwsbrief/bevestigd/?code=invented',
             templateId: 3,
         });
     });

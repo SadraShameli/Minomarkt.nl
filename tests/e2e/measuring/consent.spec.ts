@@ -1,4 +1,3 @@
-
 import { inventEmail } from '../account/account-page.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { readSetting } from '../fixtures/settings.ts';
@@ -247,35 +246,32 @@ test.describe('the notice', () => {
 
 test.describe('what is loaded', () => {
     for (const { choice, name, runs } of LOADED_AFTER) {
-        test(
-            `after ${name}`,
-            async ({ context, page, services }) => {
-                if (choice !== null) {
-                    await chooseBefore(context, choice);
-                }
-                await page.goto('/over-ons/');
-                await page.waitForTimeout(2 * SETTLED_MS);
-                expect({
-                    analytics: services.hits.length > 0,
-                    clarity: services.recordings > 0,
-                    tagManager: services.countOf(Outside.TagManager) > 0,
-                }).toEqual(runs);
-                expect(services.countOf(Outside.Clarity)).toBe(
-                    runs.clarity ? 1 : 0,
-                );
-                expect(
-                    await page.evaluate(
-                        (key) => Reflect.get(window, key) === true,
-                        `ga-disable-${MEASUREMENT_ID}`,
-                    ),
-                ).toBe(choice?.statistics === false);
-                const names = await cookieNames(context);
-                expect(
-                    names.some((cookie) => STATISTICS_COOKIES.test(cookie)),
-                ).toBe(runs.analytics);
-                await expectAccessible(page);
-            },
-        );
+        test(`after ${name}`, async ({ context, page, services }) => {
+            if (choice !== null) {
+                await chooseBefore(context, choice);
+            }
+            await page.goto('/over-ons/');
+            await page.waitForTimeout(2 * SETTLED_MS);
+            expect({
+                analytics: services.hits.length > 0,
+                clarity: services.recordings > 0,
+                tagManager: services.countOf(Outside.TagManager) > 0,
+            }).toEqual(runs);
+            expect(services.countOf(Outside.Clarity)).toBe(
+                runs.clarity ? 1 : 0,
+            );
+            expect(
+                await page.evaluate(
+                    (key) => Reflect.get(window, key) === true,
+                    `ga-disable-${MEASUREMENT_ID}`,
+                ),
+            ).toBe(choice?.statistics === false);
+            const names = await cookieNames(context);
+            expect(
+                names.some((cookie) => STATISTICS_COOKIES.test(cookie)),
+            ).toBe(runs.analytics);
+            await expectAccessible(page);
+        });
     }
 
     test('2.1 and 2.2 a refusal stops everything, and ordering works', async ({

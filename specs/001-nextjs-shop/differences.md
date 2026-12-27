@@ -81,7 +81,7 @@ These sentences are not in the shop today.
 | In a browser without scripts, buttons that need a script are left out, such as "Menu" on a phone and "Bestellen" on a card. The magnifier and the main menu lead to their page | Today those buttons stand there and do nothing. The page of a dish, the order bar and the links at the bottom still work |
 | Signing in and a new password go by email address only, no longer by user name | New accounts have no user name |
 | Staff who ask for a new password on the site get no mail there, unless they are also a customer | The dashboard has its own link for a new password |
-| The mail that welcomes a new customer always goes out | Today it is left out once the 30 account mails of the day are used |
+| The mail that welcomes a new customer always goes out | Today it is left out once the account mails of the day are used |
 | A customer can ask for a copy of all data, or remove the account, in the account itself | The law gives that right; today staff have to start it |
 | The cookie cards start empty, and "refuse" and "accept" are equally large on the first card | Today everything is on beforehand, which is not allowed. Fewer people may say yes, so Clarity and Algolia will show fewer visits |
 | Changing only "marketing" no longer counts as a yes for statistics | They are two different questions |

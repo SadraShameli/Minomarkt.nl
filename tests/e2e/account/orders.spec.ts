@@ -169,39 +169,40 @@ test("4.4 somebody else's order looks the same as none", async ({
     expect(seen[0]).toBe(seen[1]);
 });
 
-test(
-    '4.5 ordering again adds to the cart and names what is missing',
-    async ({ account, orders, page }) => {
-        const order = theOnly(
-            await ordersOfNewCustomer(account, page, orders, [
-                { dishAddresses: [CALZONE.address, BURGER.address] },
-            ]),
-        );
-        await orders.pickUp(order);
-        await forgetDishOfOrder(order.orderId, BURGER.address);
-        const steps = new OrderSteps(page);
-        await page.goto(dishPage(FLATBREAD.key));
-        await steps.orderButton().click();
-        await steps.cartHolds(1);
+test('4.5 ordering again adds to the cart and names what is missing', async ({
+    account,
+    orders,
+    page,
+}) => {
+    const order = theOnly(
+        await ordersOfNewCustomer(account, page, orders, [
+            { dishAddresses: [CALZONE.address, BURGER.address] },
+        ]),
+    );
+    await orders.pickUp(order);
+    await forgetDishOfOrder(order.orderId, BURGER.address);
+    const steps = new OrderSteps(page);
+    await page.goto(dishPage(FLATBREAD.key));
+    await steps.orderButton().click();
+    await steps.cartHolds(1);
 
-        await page.goto(LIST);
-        await cardOf(page, order).getByRole('button', { name: AGAIN }).click();
-        await expectInCart(page, ADDED_ONE);
+    await page.goto(LIST);
+    await cardOf(page, order).getByRole('button', { name: AGAIN }).click();
+    await expectInCart(page, ADDED_ONE);
+    await expect(
+        page
+            .getByText(
+                `Sommige producten zijn niet beschikbaar en zijn overgeslagen: ${BURGER.name}`,
+            )
+            .first(),
+    ).toBeVisible();
+    await steps.cartHolds(2);
+    for (const { name } of [CALZONE, FLATBREAD]) {
         await expect(
-            page
-                .getByText(
-                    `Sommige producten zijn niet beschikbaar en zijn overgeslagen: ${BURGER.name}`,
-                )
-                .first(),
+            page.getByRole('main').getByText(name).first(),
         ).toBeVisible();
-        await steps.cartHolds(2);
-        for (const { name } of [CALZONE, FLATBREAD]) {
-            await expect(
-                page.getByRole('main').getByText(name).first(),
-            ).toBeVisible();
-        }
-    },
-);
+    }
+});
 
 test('4.6 a package that is gone comes in as separate dishes', async ({
     account,

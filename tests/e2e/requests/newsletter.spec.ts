@@ -23,34 +23,34 @@ function invitationFor(receiver: string) {
     };
 }
 
-test(
-    '5.1 and 5.3 a signup counts after the click, also the second time',
-    async ({ messages, page }) => {
-        test.slow();
-        const email = inventEmail();
-        await page.goto('/contact/');
-        await inNewsletterTurn(async () => {
-            await signUp(page, email);
-            await expect(page.getByText(ALMOST_DONE)).toBeVisible();
-        });
-        const { buttons } = await messages.waitFor(invitationFor(email));
-        const link = buttons[0]?.address ?? '';
-        for (let click = 0; click < 2; click += 1) {
-            await page.goto(link);
-            await expect(
-                page.getByRole('heading', {
-                    level: 1,
-                    name: 'Je bent aangemeld',
-                }),
-            ).toBeVisible();
-        }
-        await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-            'content',
-            /noindex/,
-        );
-        await expectAccessible(page);
-    },
-);
+test('5.1 and 5.3 a signup counts after the click, also the second time', async ({
+    messages,
+    page,
+}) => {
+    test.slow();
+    const email = inventEmail();
+    await page.goto('/contact/');
+    await inNewsletterTurn(async () => {
+        await signUp(page, email);
+        await expect(page.getByText(ALMOST_DONE)).toBeVisible();
+    });
+    const { buttons } = await messages.waitFor(invitationFor(email));
+    const link = buttons[0]?.address ?? '';
+    for (let click = 0; click < 2; click += 1) {
+        await page.goto(link);
+        await expect(
+            page.getByRole('heading', {
+                level: 1,
+                name: 'Je bent aangemeld',
+            }),
+        ).toBeVisible();
+    }
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        'content',
+        /noindex/,
+    );
+    await expectAccessible(page);
+});
 
 test('3.4 an address that signs up again stays one request', async ({
     messages,

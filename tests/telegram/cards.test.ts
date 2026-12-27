@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { Notice } from '@minomarkt/emails/chat/texts';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
@@ -7,7 +8,6 @@ import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service
 import { delayOrder } from '@minomarkt/medusa/src/workflows/orders/delay-order';
 import { takeStep } from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { forgetCard } from '@minomarkt/medusa/src/workflows/telegram/forget-card';
-import { Notice } from '@minomarkt/emails/chat/texts';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 import { subDays } from 'date-fns';

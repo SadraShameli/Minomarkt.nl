@@ -42,23 +42,24 @@ test.skip(
     'The connector is no screen: one browser is enough.',
 );
 
-test(
-    'the unchanged connector prints a receipt once (scenarios 8 and 12)',
-    async ({ printer, staffPage, station }) => {
-        const order = await findOrder(staffPage, isPrintable);
-        const jobId = await printOrder(staffPage, order);
-        expect(await printer.connect(station)).toContain(
-            `${jobId}: ${JobState.Submitted}`,
-        );
-        await printer.connect(station);
-        const receipt = printer.readReceipt(1);
-        expect(receipt).toContain(`#${order.number}`);
-        expect(receipt).toContain('Waarvan btw 9%');
-        expect(printer.readReceipt(2)).toBeNull();
-        const [job] = await readJobs(staffPage, order.id);
-        expect(job?.state).toBe(JobState.Submitted);
-    },
-);
+test('the unchanged connector prints a receipt once (scenarios 8 and 12)', async ({
+    printer,
+    staffPage,
+    station,
+}) => {
+    const order = await findOrder(staffPage, isPrintable);
+    const jobId = await printOrder(staffPage, order);
+    expect(await printer.connect(station)).toContain(
+        `${jobId}: ${JobState.Submitted}`,
+    );
+    await printer.connect(station);
+    const receipt = printer.readReceipt(1);
+    expect(receipt).toContain(`#${order.number}`);
+    expect(receipt).toContain('Waarvan btw 9%');
+    expect(printer.readReceipt(2)).toBeNull();
+    const [job] = await readJobs(staffPage, order.id);
+    expect(job?.state).toBe(JobState.Submitted);
+});
 
 test('a receipt is drawn as a PDF for an A4 printer', async ({
     ownerPage,
@@ -84,39 +85,36 @@ test('a receipt is drawn as a PDF for an A4 printer', async ({
     });
 });
 
-test(
-    'a broken connection leaves an uncertain job, and staff must look first (scenarios 6 and 7)',
-    async ({ printer, staffPage, station }) => {
-        const order = await findOrder(staffPage, isPrintable);
-        await printOrder(staffPage, order);
-        printer.behave(Behaviour.Halfway);
-        await printer.connect(station);
-        printer.behave(Behaviour.Printed);
-        await printer.connect(station);
-        const [job] = await readJobs(staffPage, order.id);
-        expect(job?.state).toBe(JobState.Uncertain);
+test('a broken connection leaves an uncertain job, and staff must look first (scenarios 6 and 7)', async ({
+    printer,
+    staffPage,
+    station,
+}) => {
+    const order = await findOrder(staffPage, isPrintable);
+    await printOrder(staffPage, order);
+    printer.behave(Behaviour.Halfway);
+    await printer.connect(station);
+    printer.behave(Behaviour.Printed);
+    await printer.connect(station);
+    const [job] = await readJobs(staffPage, order.id);
+    expect(job?.state).toBe(JobState.Uncertain);
 
-        await staffPage.goto('/app/bonnen');
-        await staffPage
-            .getByPlaceholder(/Zoek op bestelnummer/)
-            .fill(job?.id ?? '');
-        await staffPage
-            .getByRole('button', { name: 'Opnieuw proberen' })
-            .click();
-        const question = staffPage.getByRole('alertdialog');
-        await expect(question).toContainText(
-            'De printer kan deze bon al hebben afgedrukt.',
-        );
-        await question
-            .getByRole('button', { name: 'Opnieuw proberen' })
-            .click();
-        await expect(question).toBeHidden();
-        await printer.connect(station);
-        await expect
-            .poll(async () => (await readJobs(staffPage, order.id))[0]?.state)
-            .toBe(JobState.Submitted);
-    },
-);
+    await staffPage.goto('/app/bonnen');
+    await staffPage
+        .getByPlaceholder(/Zoek op bestelnummer/)
+        .fill(job?.id ?? '');
+    await staffPage.getByRole('button', { name: 'Opnieuw proberen' }).click();
+    const question = staffPage.getByRole('alertdialog');
+    await expect(question).toContainText(
+        'De printer kan deze bon al hebben afgedrukt.',
+    );
+    await question.getByRole('button', { name: 'Opnieuw proberen' }).click();
+    await expect(question).toBeHidden();
+    await printer.connect(station);
+    await expect
+        .poll(async () => (await readJobs(staffPage, order.id))[0]?.state)
+        .toBe(JobState.Submitted);
+});
 
 test('an order that changed is not printed (scenario 4)', async ({
     printer,

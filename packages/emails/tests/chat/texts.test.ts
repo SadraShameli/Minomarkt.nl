@@ -1,11 +1,8 @@
 import { problemText } from '@minomarkt/emails/chat/problems';
 import {
-    ButtonText,
-    Notice,
     shortDayText,
     shortMomentText,
     STATE_SIGNS,
-    StrangerText,
 } from '@minomarkt/emails/chat/texts';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { OrderState } from '@minomarkt/shared/values/order';

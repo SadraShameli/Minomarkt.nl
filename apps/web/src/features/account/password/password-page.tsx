@@ -43,10 +43,7 @@ interface PasswordPageProps {
 }
 
 export async function PasswordPage({ undone }: PasswordPageProps) {
-    const [start, settings] = await Promise.all([
-        readStart(),
-        readSettings(),
-    ]);
+    const [start, settings] = await Promise.all([readStart(), readSettings()]);
 
     return (
         <AuthFrame

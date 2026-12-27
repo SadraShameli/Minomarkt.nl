@@ -1,5 +1,8 @@
-import { clearCookies, setCookies } from '@minomarkt/web/tests/cookies';
-import { choiceCookie } from '@minomarkt/web/tests/cookies';
+import {
+    choiceCookie,
+    clearCookies,
+    setCookies,
+} from '@minomarkt/web/tests/cookies';
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -90,7 +93,12 @@ afterEach(() => {
 describe('when Tag Manager loads', () => {
     it.each([
         ['before a choice', [], true, false],
-        ['after a yes', [choiceCookie(['statistics', 'marketing'])], true, true],
+        [
+            'after a yes',
+            [choiceCookie(['statistics', 'marketing'])],
+            true,
+            true,
+        ],
         ['with only marketing', [choiceCookie(['marketing'])], true, false],
         ['after a refusal', [choiceCookie([])], false, false],
     ])('%s', async (_, cookies, loads, startsClarity) => {

@@ -1,10 +1,7 @@
 import type { BrowserContext, Request, Route } from '@playwright/test';
 
 import { readSetting } from '../fixtures/settings.ts';
-import {
-    inventVisitorAddress,
-    test as base,
-} from '../fixtures/shop.ts';
+import { inventVisitorAddress, test as base } from '../fixtures/shop.ts';
 import {
     HIT_ADDRESS,
     MAPS_SCRIPT,

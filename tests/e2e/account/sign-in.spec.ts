@@ -20,24 +20,24 @@ const TOO_MANY =
 const TRIES = 5;
 const MOST_TABS = 60;
 
-test(
-    '1.2 a link makes the account of a new address after one press',
-    async ({ messages, page }) => {
-        const account = new AccountPage(page, messages);
-        const email = inventEmail();
-        await account.askLink(email);
-        const link = await account.linkInMail(MessageKind.SignInLinkNew, email);
-        for (let visit = 0; visit < 2; visit += 1) {
-            await account.open(link);
-            await expect(page).toHaveURL(LINK_PAGE);
-            await expect(page.getByText(email)).toBeVisible();
-        }
-        await expectAccessible(page);
-        await account.button('Account aanmaken').click();
-        await account.expectSignedIn();
-        await expectAccessible(page);
-    },
-);
+test('1.2 a link makes the account of a new address after one press', async ({
+    messages,
+    page,
+}) => {
+    const account = new AccountPage(page, messages);
+    const email = inventEmail();
+    await account.askLink(email);
+    const link = await account.linkInMail(MessageKind.SignInLinkNew, email);
+    for (let visit = 0; visit < 2; visit += 1) {
+        await account.open(link);
+        await expect(page).toHaveURL(LINK_PAGE);
+        await expect(page.getByText(email)).toBeVisible();
+    }
+    await expectAccessible(page);
+    await account.button('Account aanmaken').click();
+    await account.expectSignedIn();
+    await expectAccessible(page);
+});
 
 test('1.1 a link signs in once', async ({ messages, newVisitor, page }) => {
     const account = new AccountPage(page, messages);

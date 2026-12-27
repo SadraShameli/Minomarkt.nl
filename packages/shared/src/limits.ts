@@ -287,7 +287,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     },
     [LimitName.AccountMailTotal]: {
         counts: LimitCounts.Every,
-        number: 30,
+        number: 300,
         seconds: DAY,
         subject: LimitSubject.Everybody,
         text: LimitText.AccountMail,

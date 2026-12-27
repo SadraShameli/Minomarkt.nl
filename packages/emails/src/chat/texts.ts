@@ -80,7 +80,8 @@ export const STATE_SIGNS = {
 
 export const Notice = {
     Cancelled: 'Je hebt deze actie geannuleerd.',
-    ButtonUnknown: 'Deze knop of opdracht werkt niet meer. Er is niets veranderd. Open het menu met /menu.',
+    ButtonUnknown:
+        'Deze knop of opdracht werkt niet meer. Er is niets veranderd. Open het menu met /menu.',
     Failed: 'Er ging iets mis tijdens deze actie. Controleer de huidige status via /menu voordat je het opnieuw probeert.',
     FileInOwnChat: 'Het bestand staat in je privéchat met de Mino-bot.',
     FileSent: 'Bestand verstuurd.',

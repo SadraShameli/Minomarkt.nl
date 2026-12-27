@@ -64,10 +64,7 @@ export function resolveAddress(
         if (place.origin !== ANY_SITE || live.has(path) || isOwnPath(path)) {
             return path === askedPath && place.origin === ANY_SITE
                 ? PAGE
-                : moved(
-                      addParameters(place, asked.searchParams),
-                      isTemporary,
-                  );
+                : moved(addParameters(place, asked.searchParams), isTemporary);
         }
         if (removed.has(path)) {
             return REMOVED;
