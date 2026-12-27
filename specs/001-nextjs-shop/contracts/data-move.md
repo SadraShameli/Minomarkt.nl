@@ -31,7 +31,7 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 
 | Order | Old | New |
 | --- | --- | --- |
-| 1 | Settings, opening hours, closed days | `setting`, `pickup_day`. See "Logos and social links". The moment at which somebody closed a day becomes `pickup_day.created_at`. Keys are read inside the old shop, because they are locked with WordPress' own salts, and locked again in the new one |
+| 1 | Settings, opening hours, closed days | `setting`, `pickup_day`. See "Logos and social links". The moment at which somebody closed a day becomes `pickup_day.created_at` and `closed_at`. Keys are read inside the old shop, because they are locked with WordPress' own salts, and locked again in the new one |
 | 2 | Photos with folders, logos, drawings | Payload `media` |
 | 3 | Terms, categories, tags, dishes, prices, stock, deposits, preorders | Medusa products, `dish` module, `price_change` with the dates the backups show. See "Old dates stay". The link above related dishes (`fallbacks_fallback_related_link`) keeps all three values: title in `related_button`, url in `related_address`, as an address of the new site when it points to the shop itself, and target `_blank` in `related_new_tab` |
 | 4 | Choice groups and their use per dish | `choices` module, products "Keuzes" |
@@ -195,7 +195,7 @@ Each mark of the old shop gets the row the new shop itself would have made, with
 | Mark in the old shop | Row in the new shop | Key or subject | Made in the new shop by |
 | --- | --- | --- | --- |
 | `_mino_pickup_reminder_sent` | `message`, `order_reminder` | `order:<id>:order_reminder:first`; for an order that was moved more than 4 hours ahead, the id of that line in the log in place of `first` | `order-messages/send-reminders.ts` |
-| `_mino_ready_dispatched` | `message`, `order_ready` | `order:<id>:order_ready` | `orders/make-ready.ts` |
+| `_mino_ready_dispatched` | `message`, `order_ready` | `order:<id>:order_ready`; for an order that was ready, went back and was ready again, `order:<id>:order_ready:<id of the change just before it>` | `orders/complete-ready.ts` |
 | `_mino_staff_prep_alerted` | `message`, `order_due` | `alert:order_due:<id>:dashboard`; for one that was moved more than 60 minutes ahead `alert:order_due:<id>:<that line in the log>:dashboard` | `jobs/order-alerts.ts` |
 | `_mino_staff_overdue_alerted` | `message`, `order_overdue` | `alert:order_overdue:<id>:<start of the pickup time in UTC, as 2026-12-26T16:00:00.000Z>:dashboard` | `jobs/order-alerts.ts` |
 | `_mino_review_request_outcome` = `sent` | `message`, `review_request`, and `review_request` of the order | `order:<id>:review_request` | `review-requests/send-review-requests.ts` |
@@ -231,9 +231,9 @@ Every newsletter request gets its row in `newsletter_signup` with the state of t
 - **Received:** `order_record.received_at` is filled for every old order that the old shop received, also when it was cancelled later: the moment it was paid, or placed when it was to be paid in the shop. Without it a cancelled order is missing in "Totaal" of the reports, because it then looks like one that was never received. It stays empty for an order that was never paid and never received.
 - **Payments:** written straight as payment, capture and refund records, so no provider is called.
 - **Passwords:** the old password works once and is then replaced by a new hash. A password that the old shop made by itself (`default_password_nag` of the user is on) does not move: nobody knows it, and with it the customer would be asked to replace a password they never had.
-- **Confirmed address:** `customer_profile.confirmed_email` gets the address in small letters, only when `mino_confirmed_email` of the user is the same as the user's present address. Otherwise it stays empty. The first link by mail then removes the moved password, and the customer chooses a new one (P14, scenario 12).
+- **Confirmed address:** `customer_profile.confirmed_email` gets the address in small letters only when all three are true: `mino_confirmed_email` of the user is the same as the user's present address, no password moves with the account, and no Google connection moves with it. In every other case it stays empty. The old shop left a password and a Google connection alone when an address was confirmed, so its mark does not say that they belong to the owner of the address. The first link by mail then removes both and ends every session (P14, scenarios 12 and 13).
 - **Number of a customer in the old shop:** goes to `metadata.old_customer_number` of the customer in Medusa. `erase-person` (P21) copies it to `privacy_request.old_customer_number` before the customer goes, because the way back finds the person in the old shop with it. A customer without this number is found there by `email_key` or `phone_key` only.
-- **Google accounts of customers:** one sign-in identity per connection, with the provider `google`, Google's account number as `entity_id`, `customer_id` in `app_metadata`, and the mark `from_old_shop: true` in `user_metadata`. Without the mark the connection is removed when a link confirms the customer's address for the first time (P14).
+- **Google accounts of customers:** one sign-in identity per connection, with the provider `google`, Google's account number as `entity_id`, `customer_id` in `app_metadata`. `user_metadata` stays empty: the old shop does not keep which address Google had confirmed. So the connection works until a link confirms the customer's address for the first time, and is removed then (P14).
 - **Back to WooCommerce:** all order hooks are switched off during the script, also the one that counts sales per dish (`ProductSales`), or dishes get wrong sales numbers.
 
 The scripts of this try-out are with the private copies, as a start.
@@ -258,4 +258,4 @@ Not written back, and named in the report: changed texts and photos of pages and
 
 ## After the switch
 
-The readable copy of the old order and tax data, with the comparison, goes to the owner's own storage for the legal period (FR-080). Then the working copies are deleted, on the owner's word.
+The readable copy of the old order and tax data, with the comparison, goes to the owner's own storage for the legal period (FR-080): locked, in the bucket at Backblaze and on the owner's Mac, see [the kept copy](../../030-data-move/plan.md#the-kept-copy). Then the working copies are deleted, on the owner's word.

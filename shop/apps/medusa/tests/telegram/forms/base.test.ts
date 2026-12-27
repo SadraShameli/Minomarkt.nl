@@ -136,7 +136,8 @@ describe('a form', () => {
         expect(first).toContain('Bijvoorbeeld ZOMER10.');
         expect(await type('ZOMER10')).toContain('stap 2 van 2');
         expect(await type('-')).toBe('Gemaakt');
-        const [, answers, subject] = finish.mock.calls[0] ?? [];
+        const answers = finish.mock.calls[0]?.[1];
+        const subject = finish.mock.calls[0]?.[2];
         expect(answers).toEqual({ code: 'ZOMER10', day: null });
         expect(answerOf(answers ?? {}, DAY)).toBeNull();
         expect(subject).toBe('subject');

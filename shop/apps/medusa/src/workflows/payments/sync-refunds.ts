@@ -408,12 +408,12 @@ export async function planUntoldRefunds(
             state: RefundState.Done,
             way: RefundWay.ByHand,
         },
-        { select: ['id'] },
+        { select: ['id', 'order_id'] },
     );
     return refunds.map(
-        ({ id }) =>
+        ({ id: refundId, order_id: orderId }) =>
             () =>
-                tellMedusa(scope, id),
+                tellMedusa(scope, { orderId, refundId }),
     );
 }
 

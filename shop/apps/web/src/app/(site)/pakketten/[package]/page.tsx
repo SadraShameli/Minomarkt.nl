@@ -50,9 +50,12 @@ export async function generateMetadata({
 }
 
 export default async function ShownPackagePage({ params }: PackageAddress) {
-    const { address, dishes, offered, related } =
-        await readShownPackage(params);
-    const [menuAnswer, { orderPage, shop }] = await Promise.all([
+    const [
+        { address, dishes, offered, related },
+        menuAnswer,
+        { orderPage, shop },
+    ] = await Promise.all([
+        readShownPackage(params),
         readMenu(),
         readPageFacts(),
     ]);

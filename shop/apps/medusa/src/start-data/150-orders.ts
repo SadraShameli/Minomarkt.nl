@@ -309,12 +309,14 @@ async function findCart(
     container: Container,
     key: string,
 ): Promise<{ cartId: string; orderId: string | null } | null> {
-    const [cart] = await container
-        .resolve(Modules.CART)
-        .listCarts(
-            { metadata: { entered: key } },
-            { select: ['id'], take: 1 },
-        );
+    const {
+        data: [cart],
+    } = await container.resolve(ContainerRegistrationKeys.QUERY).graph({
+        entity: 'cart',
+        fields: ['id'],
+        filters: { metadata: { entered: key } },
+        pagination: { take: 1 },
+    });
     return cart
         ? {
               cartId: cart.id,

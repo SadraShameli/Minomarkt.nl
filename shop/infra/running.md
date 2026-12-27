@@ -283,6 +283,7 @@ The shop cleans its own data every night at 04:00. Elsewhere:
 | Telegram | Until 90 days after the order | The shop makes its cards anonymous |
 | The shop's mailbox | Until it is deleted | By hand, by the owner |
 | Backblaze, in the European Union: the copies | Databases about 30 days, photos about 14 | Dokploy keeps a number, see "Copies". Old versions of a deleted file go only when the rule of the bucket says so: "keep only the last version", **to be set by the owner at Backblaze** |
+| Backblaze: the kept copy of the old shop, in the folder `oude-winkel` | 7 years from the end of the year, per year | By hand, by the owner, every January. It is locked with a passphrase that is not on the server. Never let a rule of the bucket or a cleaning of Dokploy reach this folder |
 
 Before the switch P30 compares this table with what each service shows. A period that changes is changed in `legal/services.ts` and the privacy text too.
 

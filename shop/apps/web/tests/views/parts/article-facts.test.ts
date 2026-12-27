@@ -1,10 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { changedOn, readingTime, shortText } from '~/views/parts/article-facts';
-
-import { textOf } from '../page';
-
-vi.mock('~/server/shop', () => ({ readMenu: vi.fn() }));
 
 function words(count: number): string {
     return Array.from({ length: count }, (_, place) => `woord${place}`).join(
@@ -19,17 +15,11 @@ describe('the reading time', () => {
         [201, '2 min lezen'],
         [1000, '5 min lezen'],
     ])('of %i words is %s', (count, time) => {
-        expect(readingTime(textOf(words(count)))).toBe(time);
+        expect(readingTime(count)).toBe(time);
     });
 
     it('is never less than a minute', () => {
-        expect(readingTime(null)).toBe('1 min lezen');
-    });
-
-    it('counts the words of every paragraph', () => {
-        expect(readingTime(textOf(words(150), words(150)))).toBe(
-            '2 min lezen',
-        );
+        expect(readingTime(0)).toBe('1 min lezen');
     });
 });
 

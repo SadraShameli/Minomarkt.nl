@@ -811,7 +811,7 @@ describe('money check 3: money that moves outside the shop', () => {
                 amount_cents: TOTAL_CENTS,
                 done_at: now,
                 key: `stopped-by-hand:${orderId}`,
-                lines: piece?.lines as unknown as Record<string, unknown>,
+                lines: piece?.lines,
                 mollie_payment_id: payment.id,
                 order_id: orderId,
                 purpose: RefundPurpose.Order,

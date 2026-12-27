@@ -26,6 +26,7 @@ import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { sendMovedNewsletter } from '../newsletter/move-newsletter.ts';
 import { type AccountContact, readContact } from './contact.ts';
+import { confirmAddress } from './confirmed-address.ts';
 import { endSessions } from './customer-token.ts';
 import { cleanAddress, underAddressLocks } from './email-address.ts';
 import { putOnAddress } from './email-change.ts';
@@ -74,6 +75,11 @@ const undoChange = createWorkflow(
                     oldEmail: given.account.email,
                 })),
             );
+            confirmAddress({
+                customerId,
+                email: input.oldEmail,
+                previousEmail: input.account.email,
+            });
             queueMessage(
                 transform({ input, link }, (given) => ({
                     key: `account:${MessageKind.EmailChanged}:${given.link.id}`,

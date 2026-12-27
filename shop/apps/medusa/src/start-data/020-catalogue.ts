@@ -128,7 +128,7 @@ async function readSalesChannel(container: Container): Promise<string> {
 
 const FIRST_OLD_NUMBER = 1001;
 
-function describeProduct(dish: Dish, places: Places) {
+function describeProduct(dish: (typeof dishes)[number], places: Places) {
     return {
         category_ids: pick(places.categoryIds, dish.categories),
         description: dish.text,

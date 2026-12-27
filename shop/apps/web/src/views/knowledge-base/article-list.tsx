@@ -8,7 +8,7 @@ import { Pager } from '~/components/page/pager';
 import { readArticles, readTopics } from '~/server/content';
 
 import { ArticleCards } from '../parts/article-card';
-import { readCards } from '../parts/read-cards';
+import { cardsOf } from '../parts/article-cards';
 import type { SearchParams } from '../types';
 import { findArticles } from './find-articles';
 import {
@@ -42,7 +42,7 @@ export async function ArticleList({ address, searchParams }: ArticleListProps) {
     );
     const list = articlesListOf({ address, articles, asked, found, topics });
     const { choices, isFirstLarge, pages, question, total } = list;
-    const cards = await readCards(list.articles);
+    const cards = cardsOf(list.articles);
 
     return (
         <List hasFailed={hasFailed}>

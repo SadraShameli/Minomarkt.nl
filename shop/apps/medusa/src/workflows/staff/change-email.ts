@@ -37,6 +37,7 @@ export async function writeStaffEmail(
             .filter(({ provider }) => provider === PASSWORD_PROVIDER)
             .map(({ id }) => ({ entity_id: email, id })),
     );
-    await scope.resolve(Modules.USER).updateUsers({ email, id: userId });
+    const user = { email, id: userId };
+    await scope.resolve(Modules.USER).updateUsers(user);
     await staffOf(scope).updateStaffMembers({ email, id: staffId });
 }

@@ -97,7 +97,7 @@ describe('links to the cart and the checkout', () => {
     });
 
     it('does not open the checkout of an empty cart', async () => {
-        state.count = 0;
+        state = { ...state, count: 0 };
         await press('/afrekenen/');
         expect(push).not.toHaveBeenCalled();
         await press('/cart/');
@@ -121,7 +121,10 @@ describe('links to the cart and the checkout', () => {
                 decide = resolve;
             }),
         );
-        state.askedOrder = { address: '/order/', choose: vi.fn() };
+        state = {
+            ...state,
+            askedOrder: { address: '/order/', choose: vi.fn() },
+        };
         await press('/cart/');
         await act(() => vi.advanceTimersByTimeAsync(20_000));
         expect(showMessage).not.toHaveBeenCalled();
@@ -132,7 +135,7 @@ describe('links to the cart and the checkout', () => {
     });
 
     it('works as normal without a change', async () => {
-        state.isChanging = false;
+        state = { ...state, isChanging: false };
         await press('/afrekenen/');
         expect(opened).toHaveBeenCalledWith(false);
         expect(settled).not.toHaveBeenCalled();
@@ -152,10 +155,13 @@ describe('links to the cart and the checkout', () => {
     });
 
     it('opens an unpaid order again before the checkout', async () => {
-        state.isChanging = false;
-        state.cart = {
-            ...EXAMPLE_CART,
-            openOrder: { address: '/order/', heldUntil: null },
+        state = {
+            ...state,
+            cart: {
+                ...EXAMPLE_CART,
+                openOrder: { address: '/order/', heldUntil: null },
+            },
+            isChanging: false,
         };
         await press('/afrekenen/');
         expect(change).toHaveBeenCalledWith({ kind: 'open_order' });

@@ -3,7 +3,8 @@ import {
     ProblemCode,
     type ShopProblem,
 } from '@minomarkt/shared/problems';
-import { dayOfTyped, type RequestFault } from '@minomarkt/shared/request-faults';
+import { dayOfTyped } from '@minomarkt/shared/request-days';
+import type { RequestFault } from '@minomarkt/shared/request-faults';
 import {
     isProblem,
     type Received,

@@ -23,7 +23,7 @@ import type { PeopleService } from '~/modules/people/service';
 import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { countAccountMail } from './allow-mail.ts';
-import { noteConfirmedAddress } from './confirmed-address.ts';
+import { confirmAddress } from './confirmed-address.ts';
 import {
     type AccountContact,
     readContact,
@@ -37,12 +37,10 @@ import {
     useOneTimeLink,
 } from './one-time-links.ts';
 import {
-    dropLoosePasswordsStep,
     findPassword,
     requireNewPassword,
     savePassword,
 } from './password-identity.ts';
-import { dropWays } from './unproven-ways.ts';
 
 interface NewPassword {
     readonly account: AccountContact;
@@ -140,12 +138,11 @@ const setByLink = createWorkflow(
             code: input.code,
             kind: LinkKind.SetPassword,
         });
-        dropLoosePasswordsStep(input.account.email);
-        dropWays(input.account.email);
-        noteConfirmedAddress(
+        confirmAddress(
             transform({ input }, ({ input: { account } }) => ({
                 customerId: account.customerId,
                 email: account.email,
+                previousEmail: null,
             })),
         );
         const session = replacePassword(

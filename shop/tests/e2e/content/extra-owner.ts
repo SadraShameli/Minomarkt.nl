@@ -8,6 +8,7 @@ import { Role } from '@minomarkt/shared/values/people';
 import type { APIResponse, Browser, Page } from '@playwright/test';
 import { z } from 'zod';
 
+import { savedStateAt } from '../access/own-staff.ts';
 import { KeptMessages } from '../fixtures/messages.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect } from '../fixtures/shop.ts';
@@ -114,8 +115,10 @@ export class ExtraOwner {
     }
 
     public async becomeStaff(): Promise<void> {
-        await confirmed(this.owner, `${STAFF}/${this.id}`, 'POST', {
+        const address = `${STAFF}/${this.id}`;
+        await confirmed(this.owner, address, 'POST', {
             role: Role.Staff,
+            seen: await savedStateAt(this.owner, address),
         });
     }
 

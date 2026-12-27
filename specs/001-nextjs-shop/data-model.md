@@ -298,5 +298,6 @@ Every block of inventory.md, "Page blocks" (26), is one Payload block with the s
 | Report files made in the background | 24 hours | Same |
 | Email addresses in the conditions of a coupon | As long as the coupon; the address of an erased person becomes its keyed hash | Owner; `erase-person` |
 | Backups, at Backblaze in the European Union (C47) | Database normally at most 30 days, photos 14 days: Dokploy keeps a number of copies (48 of every hour, 30 of every night, 14 of the photos), and the store must not keep old versions | Dokploy's own backup |
+| The kept copy of the old shop's orders, locked, at Backblaze and on the owner's Mac | 7 years from the end of the year, per year | The owner, by hand |
 
 Erasing a person (FR-030, FR-050) removes name, contact details, notes and allergens everywhere, and at Brevo and Algolia as far as they hold them. Lettermint has no call to delete a message; what it holds goes by itself after 28 days. Amounts, VAT and dishes stay.

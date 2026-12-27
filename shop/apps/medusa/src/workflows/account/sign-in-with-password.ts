@@ -61,5 +61,6 @@ export async function signInWithPassword(
     const { result } = await underAddressLocks(scope, [email], () =>
         signIn(scope).run({ input: { ...asked, email } }),
     );
-    return result;
+    const { keepUntil, newAccount, token } = result;
+    return { keepUntil, newAccount, token };
 }

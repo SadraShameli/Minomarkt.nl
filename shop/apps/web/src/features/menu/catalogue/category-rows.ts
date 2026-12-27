@@ -5,7 +5,7 @@ import type {
 } from '@minomarkt/shared/shapes/catalogue';
 import { CategoryKind } from '@minomarkt/shared/values/catalogue';
 
-import { DrawingName } from '~/components/drawings';
+import { DrawingName } from '~/components/drawings/names';
 
 import { chosenCategories, LABEL_NAMES } from './filter-dishes';
 import {

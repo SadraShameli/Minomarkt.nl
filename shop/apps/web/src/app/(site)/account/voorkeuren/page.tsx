@@ -13,14 +13,15 @@ import {
     SignedIn,
 } from '~/features/account/frame/signed-in';
 import { PreferencesPage } from '~/features/account/preferences/preferences-page';
-import { readMenu, readOwnAllergens } from '~/server/shop';
+import { readAllergensOnce } from '~/features/account/server/own-allergens';
+import { readMenu } from '~/server/shop';
 
 export const metadata: Metadata = { title: 'Voorkeuren' };
 
 const ADDRESS = accountAddress(AccountSection.Preferences);
 
 async function OwnPreferences({ account, settings }: KnownCustomer) {
-    const [menu, own] = await Promise.all([readMenu(), readOwnAllergens()]);
+    const [menu, own] = await Promise.all([readMenu(), readAllergensOnce()]);
     if (isProblem(menu) || isProblem(own)) {
         return <AccountOutOfReach address={ADDRESS} />;
     }

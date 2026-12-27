@@ -1,5 +1,4 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 
 import { SplitTitle } from '~/components/motion/split-title';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
@@ -10,6 +9,7 @@ import { dateText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import {
     type ArticleView as Article,
+    type OpenPage,
     readArticles,
     readPageById,
     readPageLinks,
@@ -18,8 +18,8 @@ import {
 import { readMenu, readSettings } from '~/server/shop';
 
 import { ArticleCards } from '../parts/article-card';
+import { cardsOf } from '../parts/article-cards';
 import { changedOn, readingTime } from '../parts/article-facts';
-import { readCards } from '../parts/read-cards';
 import { readArticleBreadcrumb, trailOf } from '../parts/read-trail';
 import { ReadingLine } from '../parts/reading-line';
 import type { SearchParams } from '../types';
@@ -45,31 +45,29 @@ const RELATED_LIST = 'desktop:max-xl:[&_article:nth-child(3)]:hidden';
 
 const ORDER_PAGE = '/producten/';
 
-async function readInvitation(
-    { id }: Article,
-    settings: SiteSettings,
-): Promise<ArticleInvitation> {
-    const { catering, order } = await readPageLinks();
+async function readCateringPage(): Promise<OpenPage | null> {
+    const { catering } = await readPageLinks();
     const page = catering === null ? null : await readPageById(catering.id);
-    return (
-        cateringInvitation(id, page?.needsPassword === false ? page : null) ??
-        orderInvitation(
-            order?.address ?? ORDER_PAGE,
-            settings.company.address,
-        )
-    );
+    return page?.needsPassword === false ? page : null;
 }
 
 async function ArticleEnd({ article }: { readonly article: Article }) {
-    const [menu, settings, redirects] = await Promise.all([
+    const [menu, settings, redirects, links, catering] = await Promise.all([
         readMenu(),
         readSettings(),
         readRedirects(),
+        readPageLinks(),
+        readCateringPage(),
     ]);
     if (isProblem(settings)) {
         return null;
     }
-    const invitation = await readInvitation(article, settings);
+    const invitation: ArticleInvitation =
+        cateringInvitation(article.id, catering) ??
+        orderInvitation(
+            links.order?.address ?? ORDER_PAGE,
+            settings.company.address,
+        );
     return (
         <ArticleOrder
             depositMode={settings.ordering.depositMode}
@@ -84,7 +82,7 @@ async function ArticleEnd({ article }: { readonly article: Article }) {
 }
 
 function ArticleFacts({ article }: { readonly article: Article }) {
-    const { date, text } = article;
+    const { date, wordCount } = article;
     const changed = changedOn(article);
 
     return (
@@ -102,7 +100,7 @@ function ArticleFacts({ article }: { readonly article: Article }) {
                             </time>
                         </span>
                     ),
-                    readingTime(text),
+                    readingTime(wordCount),
                 ].filter((part) => part !== false)}
             />
         </p>
@@ -121,7 +119,7 @@ export async function ArticleView({
         readMenu(),
         readArticleBreadcrumb(article),
         readArticles().then((articles) =>
-            readCards(relatedArticles(article, articles)),
+            cardsOf(relatedArticles(article, articles)),
         ),
     ]);
 

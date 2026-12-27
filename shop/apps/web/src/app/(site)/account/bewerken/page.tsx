@@ -12,14 +12,21 @@ import {
     type KnownCustomer,
     SignedIn,
 } from '~/features/account/frame/signed-in';
+import { whenSignedIn } from '~/features/account/server/when-signed-in';
 import { readAddresses } from '~/server/shop';
 
 export const metadata: Metadata = { title: 'Accountdetails' };
 
 const ADDRESS = accountAddress(AccountSection.Details);
 
-async function OwnDetails({ account, settings }: KnownCustomer) {
-    const known = await readAddresses();
+async function OwnDetails({
+    account,
+    reading,
+    settings,
+}: KnownCustomer & {
+    readonly reading: ReturnType<typeof readAddresses>;
+}) {
+    const known = await reading;
     if (isProblem(known)) {
         return <AccountOutOfReach address={ADDRESS} />;
     }
@@ -39,9 +46,11 @@ async function OwnDetails({ account, settings }: KnownCustomer) {
 }
 
 export default function DetailsRoute() {
+    const reading = whenSignedIn(readAddresses);
+
     return (
         <SignedIn address={ADDRESS} returnTo={AccountPlace.Details}>
-            {(known) => <OwnDetails {...known} />}
+            {(known) => <OwnDetails {...known} reading={reading} />}
         </SignedIn>
     );
 }

@@ -9,7 +9,7 @@ import {
     type JSXConverters,
     RichText,
 } from '@payloadcms/richtext-lexical/react';
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical';
+import type { SerializedLexicalNode } from '@payloadcms/richtext-lexical/lexical';
 import type { ReactNode } from 'react';
 import * as z from 'zod';
 
@@ -29,6 +29,10 @@ const HEADS_A_COLUMN = 1;
 const UploadNode = z.object({ value: PhotoValue });
 
 type ShowBlock = (node: unknown) => ReactNode;
+
+function isRow(node: SerializedLexicalNode): node is SerializedTableRowNode {
+    return node.type === 'tablerow';
+}
 
 function isHeaderRow({ children }: SerializedTableRowNode): boolean {
     return (
@@ -99,11 +103,7 @@ function convertCell({
 
     return node.headerState ? (
         <th
-            scope={
-                isHeaderRow(parent as unknown as SerializedTableRowNode)
-                    ? 'col'
-                    : 'row'
-            }
+            scope={isRow(parent) && isHeaderRow(parent) ? 'col' : 'row'}
             {...spans}
         >
             {children}
@@ -179,7 +179,7 @@ export function SiteText({
                         entersByPart ? withEntrances(converters) : converters,
                     );
                 }}
-                data={text as unknown as SerializedEditorState}
+                data={text}
             />
         )
     );

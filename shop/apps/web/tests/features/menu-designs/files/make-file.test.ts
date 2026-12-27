@@ -141,9 +141,9 @@ describe('a menu file', () => {
         );
         expect(second).toEqual(first);
         expect(render).toHaveBeenCalledOnce();
-        const [address, request] = render.mock.calls[0] ?? [];
-        expect(String(address)).toBe('http://render.example.test:4000/pdf');
-        expect(JSON.parse(String(request?.body))).toEqual({
+        const asked = render.mock.calls[0];
+        expect(String(asked?.[0])).toBe('http://render.example.test:4000/pdf');
+        expect(JSON.parse(String(asked?.[1]?.body))).toEqual({
             paper: { heightMm: 210, widthMm: 148 },
             path: '/internal/menu-designs/tafelmenu?screens=grill&theme=light',
         });
@@ -158,9 +158,11 @@ describe('a menu file', () => {
             { ...FILE, address: 'tv-creme', type: FileType.Png },
             loadedWith('picture'),
         );
-        const [address, request] = render.mock.calls[0] ?? [];
-        expect(String(address)).toBe('http://render.example.test:4000/image');
-        expect(JSON.parse(String(request?.body))).toMatchObject({
+        const asked = render.mock.calls[0];
+        expect(String(asked?.[0])).toBe(
+            'http://render.example.test:4000/image',
+        );
+        expect(JSON.parse(String(asked?.[1]?.body))).toMatchObject({
             scale: 2,
             size: { heightPx: 1080, widthPx: 1920 },
         });

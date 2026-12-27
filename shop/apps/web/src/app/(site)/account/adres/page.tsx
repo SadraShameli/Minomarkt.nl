@@ -9,6 +9,7 @@ import {
     AccountSection,
 } from '~/features/account/frame/sections';
 import { SignedIn } from '~/features/account/frame/signed-in';
+import { whenSignedIn } from '~/features/account/server/when-signed-in';
 import { readCustomer } from '~/server/shop';
 
 export const metadata: Metadata = { title: 'Adressen' };
@@ -25,13 +26,15 @@ interface AddressesPageProps {
 async function OwnAddresses({
     asked,
     hasSearch,
+    reading,
     showsPoints,
 }: {
     readonly asked: SearchParams;
     readonly hasSearch: boolean;
+    readonly reading: ReturnType<typeof readCustomer>;
     readonly showsPoints: boolean;
 }) {
-    const answer = await readCustomer();
+    const answer = await reading;
 
     return isProblem(answer) ? (
         <AccountOutOfReach address={ADDRESS} />
@@ -59,6 +62,7 @@ export default async function AddressesPage({
     searchParams,
 }: AddressesPageProps) {
     const asked = await searchParams;
+    const reading = whenSignedIn(readCustomer);
 
     return (
         <SignedIn
@@ -69,6 +73,7 @@ export default async function AddressesPage({
                 <OwnAddresses
                     asked={asked}
                     hasSearch={settings.services.addressSearch}
+                    reading={reading}
                     showsPoints={account.points !== null}
                 />
             )}

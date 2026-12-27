@@ -31,15 +31,12 @@ type Clash = ProblemValues<typeof ProblemCode.ChangedMeanwhile>;
 
 const Saved = z.object({ isFollowedUp: z.boolean() });
 
-function filledKeys(keys: unknown): unknown {
-    return typeof keys === 'object' && keys !== null
-        ? Object.fromEntries(
-              Object.entries(keys).filter(
-                  ([, value]) =>
-                      typeof value !== 'string' || value.trim() !== '',
-              ),
-          )
-        : keys;
+function filledKeys(keys: SettingsFormValues['keys']): unknown {
+    return Object.fromEntries(
+        Object.entries(keys).filter(
+            ([, value]) => typeof value !== 'string' || value.trim() !== '',
+        ),
+    );
 }
 
 function isKey(group: SettingGroup, field: string): boolean {
@@ -54,12 +51,12 @@ function schemaOf(
 ): z.ZodType<SettingsFormValues, SettingsFormValues> {
     const keys = SettingKeys[group];
     return z.object({
-        content: Settings[group],
+        content: z.record(z.string(), z.unknown()).pipe(Settings[group]),
         keys: z.preprocess(
             filledKeys,
             keys instanceof z.ZodObject ? keys.partial() : keys,
         ),
-    }) as unknown as z.ZodType<SettingsFormValues, SettingsFormValues>;
+    });
 }
 
 function changedContent(

@@ -63,7 +63,7 @@ async function post(address: URL, body: object): Promise<Response> {
 }
 
 export class GoogleAnalyticsProvider extends AbstractAnalyticsProviderService {
-    static identifier = 'google-analytics';
+    static override identifier = 'google-analytics';
 
     private readonly logger: Logger;
 

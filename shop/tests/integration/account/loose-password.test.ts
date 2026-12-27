@@ -13,7 +13,6 @@ import {
 } from 'vitest';
 import { z } from 'zod';
 
-import { actorOf } from '@minomarkt/medusa/src/modules/staff/access/log';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { writeTarget } from '@minomarkt/medusa/src/workflows/account/ask-sign-in-link';
@@ -67,7 +66,6 @@ async function invite(address: string): Promise<string> {
     const person = await makeOwner(shop.scope);
     await inviteStaff(shop.scope).run({
         input: {
-            actor: actorOf(person),
             channel: Channel.Dashboard,
             key: randomUUID(),
             person,

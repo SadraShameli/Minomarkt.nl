@@ -21,7 +21,6 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type {
     HistoryEntry,
     OrderForStaff,
-    OrderInShort,
 } from '@minomarkt/shared/shapes/order';
 import { HistoryKind } from '@minomarkt/shared/values/order';
 import { Channel, Role } from '@minomarkt/shared/values/people';
@@ -49,9 +48,9 @@ import {
     wordsOf,
 } from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
-import { pageOf, type Screen } from '../screen.ts';
+import type { Screen } from '../screen.ts';
 import { orderNotFound } from '../screens/order.ts';
-import { readFound } from './zoek.ts';
+import { type FoundPage, readFound } from './zoek.ts';
 
 const SHOWN_LINES = 5;
 
@@ -130,11 +129,7 @@ export function notesScreen(
     };
 }
 
-function notesListScreen(
-    orders: readonly OrderInShort[],
-    wanted: number,
-): Screen {
-    const { items, page, total } = pageOf(orders, wanted);
+function notesListScreen({ items, page, total }: FoundPage): Screen {
     return {
         back: [HOME_BUTTON],
         isPrivate: true,
@@ -177,7 +172,7 @@ async function show(
     const { shop } = context;
     if (subject === '') {
         await openPersonal(shop, ScreenCode.Notes, 'notes');
-        return notesListScreen(await readFound(shop, ''), page);
+        return notesListScreen(await readFound(shop, '', page));
     }
     try {
         const order = await readOrder(shop.scope, subject);

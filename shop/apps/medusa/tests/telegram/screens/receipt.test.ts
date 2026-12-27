@@ -191,7 +191,7 @@ describe('printing again', () => {
     });
 
     it.each([
-        ['job_active', 'wacht al op de printer'],
+        ['job_active', 'al een actieve printtaak'],
         ['job_uncertain', 'Kijk eerst bij de printer'],
         ['no_station', 'geen printer gekozen'],
     ])('says why it is refused: %s', async (state, text) => {

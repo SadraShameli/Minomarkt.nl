@@ -1,5 +1,3 @@
-import { join } from 'node:path';
-
 import type { CollectionConfig } from 'payload';
 
 import { nobody } from '~/content/access/nobody';
@@ -35,6 +33,6 @@ export const earlierPhotos: CollectionConfig = {
         crop: false,
         focalPoint: false,
         pasteURL: false,
-        staticDir: join(environment.PHOTOS_FOLDER, 'earlier'),
+        staticDir: `${environment.PHOTOS_FOLDER}/earlier`,
     },
 };

@@ -127,7 +127,7 @@ describe('unfinishedFailures', () => {
     } as LineAmounts;
     const withShare = {
         ...failed,
-        lines: [share] as unknown as RefundRow['lines'],
+        lines: [share],
     };
     const line = (refunds: readonly RefundRow[]) => {
         const own = {

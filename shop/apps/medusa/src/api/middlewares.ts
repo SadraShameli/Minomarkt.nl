@@ -295,12 +295,12 @@ async function readCaller(
                 await readWho(request, response, STAFF_ACTOR);
             }
             const person =
-                rule.role === Access.SettingUp
-                    ? await requireStaffSettingUp(
+                rule.role === Role.Owner || rule.role === Role.Staff
+                    ? await requireRuleRole(request, address, rule)
+                    : await requireStaffSettingUp(
                           request.scope,
                           request.auth_context,
-                      )
-                    : await requireRuleRole(request, address, rule);
+                      );
             noteAdmitted(request.auth_context, person);
             return { person };
         }
@@ -470,14 +470,15 @@ export function answerError(
     request: MedusaRequest,
     response: MedusaResponse,
     next: MedusaNextFunction,
-): Promise<void> | void {
+): void {
     if (error instanceof URIError) {
         response.sendStatus(REFUSED);
         return;
     }
     const problem = readProblem(error);
     if (problem === null) {
-        return answerOtherErrors(inDutch(error), request, response, next);
+        answerOtherErrors(inDutch(error), request, response, next);
+        return;
     }
     response.status(STATUS_OF[problem.code] ?? REFUSED).json(problem);
 }

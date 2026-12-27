@@ -6,6 +6,7 @@ import {
     Modules,
 } from '@medusajs/framework/utils';
 import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
+import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { NamedPhoto } from '@minomarkt/shared/shapes/photos';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
@@ -32,13 +33,16 @@ import type { DishService } from '../modules/dish/service';
 import { STAFF_MODULE } from '../modules/staff';
 import { findMember, toStaffPerson } from '../modules/staff/access/staff-person';
 import type { StaffService } from '../modules/staff/service';
-import type { ChosenPhoto } from '../workflows/catalogue/schemas';
 import type { CatalogueAct } from '../workflows/catalogue/staff-work';
 import { askPhotos } from '../workflows/content/ask-photos';
 
 export interface KnownChoices {
     readonly choiceIds: ReadonlyMap<string, string>;
     readonly groupIds: ReadonlyMap<string, string>;
+}
+
+export interface KnownPhoto extends Omit<Photo, 'id'> {
+    readonly photo_id: string;
 }
 
 export function pick<Key>(
@@ -151,7 +155,7 @@ async function askAllPhotos(): Promise<NamedPhoto[]> {
 
 export async function readPhotos(
     container: MedusaContainer,
-): Promise<ReadonlyMap<PhotoKey, ChosenPhoto>> {
+): Promise<ReadonlyMap<PhotoKey, KnownPhoto>> {
     let found: readonly NamedPhoto[];
     try {
         found = await askAllPhotos();

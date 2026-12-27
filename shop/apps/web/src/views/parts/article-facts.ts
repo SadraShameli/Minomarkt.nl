@@ -1,8 +1,7 @@
 import { dayOf } from '@minomarkt/shared/dates';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 
-import type { ArticleSummary, TextView } from '~/server/content';
-import { plainText } from '~/server/content-view';
+import type { ArticleSummary } from '~/server/content';
 
 const WORDS_PER_MINUTE = 200;
 const WORDS_ON_CARD = 24;
@@ -12,9 +11,8 @@ function wordsOf(text: string): string[] {
     return text.split(/\s+/).filter(Boolean);
 }
 
-export function readingTime(text: TextView | null): string {
-    const words = text === null ? 0 : wordsOf(plainText(text.root)).length;
-    const minutes = Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
+export function readingTime(wordCount: number): string {
+    const minutes = Math.max(1, Math.ceil(wordCount / WORDS_PER_MINUTE));
     return `${minutes} min lezen`;
 }
 

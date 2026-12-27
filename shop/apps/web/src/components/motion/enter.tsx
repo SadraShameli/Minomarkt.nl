@@ -4,6 +4,7 @@ import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import {
     createContext,
+    type Ref,
     useContext,
     useEffect,
     useEffectEvent,
@@ -78,9 +79,13 @@ function timeUntilStart(animation: CSSAnimation | undefined): number {
     return Math.max(0, delay - passed);
 }
 
-export interface EnterProps extends useRender.ComponentProps<'div'> {
+export interface EnterProps extends Omit<
+    useRender.ComponentProps<'div'>,
+    'ref'
+> {
     readonly beat?: number | undefined;
     readonly effect: EntranceEffect;
+    readonly ref?: Ref<HTMLElement> | undefined;
 }
 
 export function Enter({ beat, effect, ref, render, ...props }: EnterProps) {

@@ -84,7 +84,7 @@ const usual: SearchSuggestionsProps = {
     favourites: [],
     label: 'Zoeken op de site',
     list: { appId: 'APP', listName: 'site_v3', searchKey: 'invented' },
-    look: 'field',
+    look: 'pill',
     prices: { dish_1: '€9,50' },
 };
 
