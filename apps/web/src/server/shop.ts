@@ -112,6 +112,7 @@ import { SpamChallenge } from '@minomarkt/shared/shapes/spam-check';
 import type { FormKind } from '@minomarkt/shared/values/requests';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { io } from 'next/cache';
+import { PHASE_PRODUCTION_BUILD } from 'next/constants.js';
 import { cache } from 'react';
 import * as z from 'zod';
 
@@ -316,6 +317,9 @@ async function askForEverybody<Shape extends z.ZodType<object>>(
     shape: Shape,
     tags: string[],
 ): ShopAnswer<z.output<Shape>> {
+    if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) {
+        await io();
+    }
     try {
         return await keep(
             {

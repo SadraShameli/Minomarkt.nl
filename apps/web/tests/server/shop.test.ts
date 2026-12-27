@@ -6,6 +6,7 @@ import {
     PayMethod,
     WayToPay,
 } from '@minomarkt/shared/values/order';
+import { PHASE_PRODUCTION_BUILD } from 'next/constants.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OwnDataKind } from '~/lib/own-data-kind';
@@ -198,6 +199,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     ask.mockReset();
@@ -251,6 +253,14 @@ describe('what everybody may see', () => {
             revalidate: 60,
             tags: ['settings', 'hours'],
         });
+    });
+
+    it('is not asked while the site is built, which has no shop', () => {
+        vi.stubEnv('NEXT_PHASE', PHASE_PRODUCTION_BUILD);
+        io.mockClear().mockReturnValueOnce(new Promise(() => undefined));
+        void readStatus();
+        expect(io).toHaveBeenCalledOnce();
+        expect(ask).not.toHaveBeenCalled();
     });
 
     it('is shown at once when it is older than 60 seconds', async () => {
