@@ -95,10 +95,10 @@ function refuseNow(): never {
     });
 }
 
-async function isCodeTaken(
+export async function isCodeTaken(
     scope: MedusaContainer,
     code: string,
-    ownId: string | null,
+    ownId: string | null = null,
 ): Promise<boolean> {
     const found = await scope.resolve(Modules.PROMOTION).listPromotions(
         { code: { $ilike: code.replaceAll('_', String.raw`\_`) } },

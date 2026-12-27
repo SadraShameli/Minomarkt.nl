@@ -3,7 +3,7 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { roundToCents } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Cents, Moment } from '@minomarkt/shared/shapes/basics';
-import { CouponUseState } from '@minomarkt/shared/values/order';
+import type { CouponUseState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
@@ -166,27 +166,6 @@ async function showCoupons(
     );
 }
 
-async function countUses(
-    scope: MedusaContainer,
-    promotionIds: readonly string[],
-): Promise<ReadonlyMap<string, number>> {
-    if (promotionIds.length === 0) {
-        return new Map();
-    }
-    const uses = await couponsOf(scope).listCouponUses(
-        {
-            promotion_id: [...promotionIds],
-            state: { $ne: CouponUseState.GivenBack },
-        },
-        { select: ['id', 'promotion_id'] },
-    );
-    const counts = new Map<string, number>();
-    for (const { promotion_id: id } of uses) {
-        counts.set(id, (counts.get(id) ?? 0) + 1);
-    }
-    return counts;
-}
-
 export async function readCoupons(
     scope: MedusaContainer,
     { page, state, words }: CouponQuestion = CouponQuestion.parse({}),
@@ -195,8 +174,7 @@ export async function readCoupons(
     const rows = (await readCouponRows(scope)).filter(({ code }) =>
         code.toUpperCase().includes(wanted),
     );
-    const counts = await countUses(
-        scope,
+    const counts = await couponsOf(scope).countUses(
         rows.map(({ promotionId }) => promotionId),
     );
     const now = new Date();
@@ -296,7 +274,7 @@ export async function readCoupon(
         return throwProblem(ProblemCode.NotFound, {});
     }
     const [counts, [uses, usesTotal], isUsed] = await Promise.all([
-        countUses(scope, [promotionId]),
+        couponsOf(scope).countUses([promotionId]),
         couponsOf(scope).listAndCountCouponUses(
             { promotion_id: promotionId },
             {
