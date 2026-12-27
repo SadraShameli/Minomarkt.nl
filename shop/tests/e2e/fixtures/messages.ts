@@ -7,7 +7,7 @@ import type { z } from 'zod';
 import {
     type keptMessageSchema,
     readKept,
-} from '../../../infra/local/mails/server.ts';
+} from '@minomarkt/infra/local/mails/server';
 
 export type KeptMessage = z.infer<typeof keptMessageSchema>;
 

@@ -1,4 +1,4 @@
-import type { OpenedCoupon } from '../../../../src/admin/components/coupons/read-coupons.ts';
+import type { OpenedCoupon } from '~/admin/components/coupons/read-coupons';
 
 export const ERASED = 'a'.repeat(64);
 
@@ -45,6 +45,7 @@ export function inventCoupon(
         isUsed: false,
         isWelcomeNow: false,
         madeAt: '2027-01-02T12:00:00.000Z',
+        savedState: 'seen_1',
         state: 'active',
         used: 0,
         uses: [],

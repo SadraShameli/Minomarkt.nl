@@ -2,7 +2,7 @@ import { Alert } from '@medusajs/ui';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 import { useTranslation } from 'react-i18next';
 
-import { Block } from '../../../components/reports/report.tsx';
+import { Block } from '~/admin/components/reports/report';
 
 const DIFFERENCES = 'Verschillen';
 const CHECK = 'Controle';

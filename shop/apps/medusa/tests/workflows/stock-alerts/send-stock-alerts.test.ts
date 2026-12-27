@@ -2,7 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { sendStockAlerts } from '../../../src/workflows/stock-alerts/send-stock-alerts.ts';
+import { sendStockAlerts } from '~/workflows/stock-alerts/send-stock-alerts';
 import { makeDish } from '../menu/examples.ts';
 import { alertRow, InventedPeople, scopeWith } from './people.ts';
 
@@ -12,19 +12,19 @@ const calls = vi.hoisted(() => ({
     readSettings: vi.fn(),
 }));
 
-vi.mock('../../../src/lib/person-key.ts', () => ({
+vi.mock('~/lib/person-key', () => ({
     personKeys: () => ({ emailKey: 'invented-key' }),
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: calls.readSettings,
 }));
-vi.mock('../../../src/workflows/menu/read-menu.ts', () => ({
+vi.mock('~/workflows/menu/read-menu', () => ({
     readMenu: calls.readMenu,
 }));
-vi.mock('../../../src/workflows/stock-alerts/stop-code.ts', () => ({
+vi.mock('~/workflows/stock-alerts/stop-code', () => ({
     stopAddressOf: (id: string) => `/voorraadmelding/?stop=${id}`,
 }));
-vi.mock('../../../src/workflows/messages/queue-message.ts', async () => {
+vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         MESSAGE_OFF: 'off',

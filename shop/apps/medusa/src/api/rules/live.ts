@@ -1,6 +1,6 @@
 import { Role } from '@minomarkt/shared/values/people';
 
-import { LIVE_ADDRESS } from '../../lib/live-change.ts';
+import { LIVE_ADDRESS } from '~/lib/live-change';
 import { Method } from './types.ts';
 import type { PartRules } from './types.ts';
 

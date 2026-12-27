@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { joinCart } from '~/features/cart/server/join-cart';
 
-import { EXAMPLE_CART } from '../../checkout/example-cart';
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 
 const { cookie, shop } = vi.hoisted(() => ({
     cookie: {

@@ -35,10 +35,6 @@ async function readShownDish(params: DishAddress['params']) {
     };
 }
 
-export function generateStaticParams(): Awaited<DishAddress['params']>[] {
-    return [];
-}
-
 export async function generateMetadata({
     params,
 }: DishAddress): Promise<Metadata> {

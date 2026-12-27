@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { changedIn } from '../../../../src/admin/components/catalogue/dish-widget.tsx';
+import { changedIn } from '~/admin/components/catalogue/dish-widget';
 
 describe('changedIn', () => {
     it('keeps only what was changed, also inside a group', () => {

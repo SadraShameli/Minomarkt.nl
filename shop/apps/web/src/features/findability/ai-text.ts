@@ -9,6 +9,7 @@ import {
     wayInSentence,
     wayOf,
 } from '~/features/order';
+import { pickupWindowText } from '~/features/pickup-status/order-hint';
 import { addressOf } from '~/server/content-address';
 
 const MOST_ARTICLES = 50;
@@ -89,10 +90,7 @@ function practicalFacts({
         ['Adres', withCapital(location)],
         ['Telefoon', company.phone],
         ['Eten afhalen', hoursText(pickupHours)],
-        [
-            'Bestellen',
-            `Je kiest bij het afrekenen een afhaalmoment in blokken van ${pickup.slotMinutes} minuten, op zijn vroegst ${pickup.leadMinutes} minuten na je bestelling en tot ${pickup.daysAhead} dagen vooruit.`,
-        ],
+        ['Bestellen', pickupWindowText(pickup)],
         ['Betalen', paymentText(ordering)],
         ['Parkeren', `Parkeren is gratis bij ${place}.`],
         [

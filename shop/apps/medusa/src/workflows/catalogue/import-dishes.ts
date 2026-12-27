@@ -17,7 +17,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { holdCatalogueLonger, withCatalogueLock } from '../../lib/locks.ts';
+import { holdCatalogueLonger, withCatalogueLock } from '~/lib/locks';
 import { logAction } from '../access/log-action.ts';
 import { ImportFile, type ImportRow, planImport } from './look-at-import.ts';
 import { readDishChoices } from './read/read-dish-choices.ts';

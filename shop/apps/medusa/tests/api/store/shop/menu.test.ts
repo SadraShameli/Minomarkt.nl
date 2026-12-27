@@ -1,8 +1,8 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { GET as getDish } from '../../../../src/api/store/shop/dishes/[address]/route.ts';
-import { GET as getPackage } from '../../../../src/api/store/shop/packages/[address]/route.ts';
+import { GET as getDish } from '~/api/store/shop/dishes/[address]/route';
+import { GET as getPackage } from '~/api/store/shop/packages/[address]/route';
 
 const { checkPreviewCode, readDish, readPackage } = vi.hoisted(() => ({
     checkPreviewCode: vi.fn(),
@@ -10,11 +10,11 @@ const { checkPreviewCode, readDish, readPackage } = vi.hoisted(() => ({
     readPackage: vi.fn(),
 }));
 
-vi.mock('../../../../src/workflows/catalogue/preview-code.ts', () => ({
+vi.mock('~/workflows/catalogue/preview-code', () => ({
     checkPreviewCode,
 }));
-vi.mock('../../../../src/workflows/menu/read-dish.ts', () => ({ readDish }));
-vi.mock('../../../../src/workflows/menu/read-package.ts', () => ({
+vi.mock('~/workflows/menu/read-dish', () => ({ readDish }));
+vi.mock('~/workflows/menu/read-package', () => ({
     readPackage,
 }));
 

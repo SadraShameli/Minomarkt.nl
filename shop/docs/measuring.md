@@ -118,8 +118,8 @@ The shop runs no ads and shows none. When the owner wants to buy ads at Google, 
 2. Add the conversion linker and the ad tag in a new workspace of the container.
 3. Set the consent check of both to the three signals for ads. They are granted only after a yes to marketing.
 4. Look in the preview: nothing of the ad tag may leave before a yes, and nothing after a refusal.
-5. An order that is picked up counts on the server, so no browser tag can see it. Using `purchase` for ads needs the link between Google Analytics and Google Ads. That link is off on purpose, because the statistics run until someone refuses and the cookie page says that they are not used for ads. Change those texts first.
-6. Add the service to the cookie list (`apps/web/src/features/consent/services.ts`) and to the privacy text, and raise `CHOICE_REVISION`, so the notice asks everybody again.
+5. An order that is picked up counts on the server, so no browser tag can see it. Using `purchase` for ads needs the link between Google Analytics and Google Ads. That link is off on purpose, because the statistics run until someone refuses and the texts say that without a yes to marketing they are not used for ads. Keep the orders without that yes out of the link, or change those texts first.
+6. The card, the cookie list, the cookie page and the privacy text already name advertising. Add the cookies that the tag stores to "Google-advertenties" in `apps/web/src/features/consent/services.ts`, and raise `CHOICE_REVISION`, so the notice asks everybody again.
 7. Publish, and check the live shop once more with a refusal and with a yes.
 
 An order placed through an ad also shows its origin "Google Ads" in the dashboard, unless statistics were refused.

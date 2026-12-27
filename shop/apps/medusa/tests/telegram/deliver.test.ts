@@ -3,18 +3,18 @@ import { Notice } from '@minomarkt/emails/chat/texts';
 import { Api, Context } from 'grammy';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SYSTEM_MODULE } from '../../src/modules/system/index.ts';
-import type { ShopContext } from '../../src/telegram/context.ts';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { ShopContext } from '~/telegram/context';
 import {
     answerFirst,
     closeMessage,
     deliver,
     deliverFile,
-} from '../../src/telegram/deliver.ts';
-import type { Screen } from '../../src/telegram/screen.ts';
-import { rememberShown } from '../../src/telegram/session-store.ts';
+} from '~/telegram/deliver';
+import type { Screen } from '~/telegram/screen';
+import { rememberShown } from '~/telegram/session-store';
 
-vi.mock('../../src/telegram/session-store.ts', () => ({
+vi.mock('~/telegram/session-store', () => ({
     rememberShown: vi.fn(),
 }));
 

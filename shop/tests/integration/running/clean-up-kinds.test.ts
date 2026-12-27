@@ -5,35 +5,36 @@ import { ReportFileState } from '@minomarkt/shared/values/staff-actions';
 import { addHours, subDays, subHours, subYears } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { removeLooseAddresses } from '../../../apps/medusa/src/workflows/running/clean-up/addresses.ts';
-import { removeOldCarts } from '../../../apps/medusa/src/workflows/running/clean-up/carts.ts';
+import { removeLooseAddresses } from '@minomarkt/medusa/src/workflows/running/clean-up/addresses';
+import { removeOldCarts } from '@minomarkt/medusa/src/workflows/running/clean-up/carts';
 import {
     removeConfirmations,
     removeOneTimeLinks,
     removeTelegramSessions,
     removeTelegramUpdates,
-} from '../../../apps/medusa/src/workflows/running/clean-up/links.ts';
+} from '@minomarkt/medusa/src/workflows/running/clean-up/links';
 import {
     forgetPrivacyContacts,
     forgetPrivacyFiles,
     removeGuestsWithoutOrder,
     removeStockAlerts,
     removeUnconfirmedSignups,
-} from '../../../apps/medusa/src/workflows/running/clean-up/people.ts';
+} from '@minomarkt/medusa/src/workflows/running/clean-up/people';
 import {
     closeUntouchedRequests,
     removeClosedRequests,
-} from '../../../apps/medusa/src/workflows/running/clean-up/requests.ts';
+} from '@minomarkt/medusa/src/workflows/running/clean-up/requests';
 import {
     forgetCopyErrors,
     forgetMeasuring,
+    forgetOriginDetail,
     removeActionLog,
     removeJobRuns,
     removeMollieMessages,
     removeReportFiles,
     removeSearchWords,
-} from '../../../apps/medusa/src/workflows/running/clean-up/technical.ts';
-import { forgetVisitorNumber } from '../../../apps/medusa/src/workflows/measuring/refuse-measuring.ts';
+} from '@minomarkt/medusa/src/workflows/running/clean-up/technical';
+import { forgetVisitorNumber } from '@minomarkt/medusa/src/workflows/measuring/refuse-measuring';
 import { type StartedShop, startShop } from '../start.ts';
 
 type Values = Readonly<Record<string, unknown>>;
@@ -141,6 +142,24 @@ const KINDS: readonly Kind[] = [
             placed_at: at,
             state: 'received',
             visible_number: 700_000 + number,
+            way_to_pay: 'cash',
+        }),
+        table: 'order_record',
+    },
+    {
+        cleanUp: forgetOriginDetail,
+        emptied: 'origin_detail',
+        end: subDays(NOW, 90),
+        name: 'empties the site that an order came from',
+        row: (at, number) => ({
+            access_key: `origin-${number}`,
+            channel: 'site',
+            order_id: `origin-order-${number}`,
+            origin: 'referral',
+            origin_detail: 'site.example.test',
+            placed_at: at,
+            state: 'received',
+            visible_number: 710_000 + number,
             way_to_pay: 'cash',
         }),
         table: 'order_record',

@@ -6,7 +6,7 @@ import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import type { DishForStaff } from '../../workflows/catalogue/read/read-dishes.ts';
+import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 import {
     DishForm,
     DishWidget,

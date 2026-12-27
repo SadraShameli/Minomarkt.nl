@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { throwGoogleFault } from '../../../src/lib/google/errors.ts';
+import { throwGoogleFault } from '~/lib/google/errors';
 import {
     type MenuRun,
     menuRunText,
-} from '../../../src/workflows/google/menu-run.ts';
-import { syncGoogleMenu } from '../../../src/workflows/google/sync-google-menu.ts';
+} from '~/workflows/google/menu-run';
+import { syncGoogleMenu } from '~/workflows/google/sync-google-menu';
 import { makeDish } from '../menu/examples.ts';
 import { makeCategory } from '../search/examples.ts';
 import { type CopyRow, scopeWithCopies } from './pretend-copies.ts';
@@ -18,24 +18,24 @@ const calls = vi.hoisted(() => ({
     request: vi.fn(),
 }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         SITE_ADDRESS: 'https://example.test',
         SITE_KEY: 'invented',
         SITE_URL: 'http://site.example.test',
     }),
 }));
-vi.mock('../../../src/lib/google/client.ts', async (original) => ({
+vi.mock('~/lib/google/client', async (original) => ({
     ...(await original<object>()),
     googleClient: calls.googleClient,
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: calls.readSettings,
 }));
-vi.mock('../../../src/workflows/menu/read-catalogue.ts', () => ({
+vi.mock('~/workflows/menu/read-catalogue', () => ({
     readCatalogue: calls.readCatalogue,
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: () => ({ run: calls.raiseAlert }),
 }));
 

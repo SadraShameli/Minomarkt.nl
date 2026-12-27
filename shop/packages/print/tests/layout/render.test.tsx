@@ -7,7 +7,7 @@ import {
     testPage,
     withPrintWindow,
     withStylesheet,
-} from '../../src/layout/render.tsx';
+} from '@minomarkt/print/layout/render';
 import {
     inventAmounts,
     inventLine,

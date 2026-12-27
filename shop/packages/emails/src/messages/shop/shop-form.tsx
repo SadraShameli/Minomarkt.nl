@@ -5,21 +5,21 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 
-import type { ShopDetails } from '../../define.ts';
+import type { ShopDetails } from '@minomarkt/emails/define';
 import {
     type AlertContent,
     defineAlertMail,
-} from '../../layout/alert-mail.tsx';
+} from '@minomarkt/emails/layout/alert-mail';
 import {
     DashboardPage,
     inDashboard,
     LinkAddress,
     onSite,
-} from '../../lib/addresses.ts';
-import { ALERT_VALUES } from '../../lib/alerts.ts';
-import { momentText } from '../../lib/dutch.ts';
-import { always } from '../../lib/useful.ts';
-import type { MailRequest } from '../../lib/values.ts';
+} from '@minomarkt/emails/lib/addresses';
+import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
+import { momentText } from '@minomarkt/emails/lib/dutch';
+import { always } from '@minomarkt/emails/lib/useful';
+import type { MailRequest } from '@minomarkt/emails/lib/values';
 
 function formContent(
     request: MailRequest,

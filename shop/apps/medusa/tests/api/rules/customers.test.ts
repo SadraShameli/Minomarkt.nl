@@ -3,9 +3,9 @@ import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { describe, expect, it } from 'vitest';
 
-import { findRule, LAYOUTS } from '../../../src/api/rules/index.ts';
-import { Access } from '../../../src/api/rules/types.ts';
-import { layoutFor } from '../../../src/modules/staff/access/layouts.ts';
+import { findRule, LAYOUTS } from '~/api/rules/index';
+import { Access } from '~/api/rules/types';
+import { layoutFor } from '~/modules/staff/access/layouts';
 
 describe('the addresses of customers', () => {
     it.each([

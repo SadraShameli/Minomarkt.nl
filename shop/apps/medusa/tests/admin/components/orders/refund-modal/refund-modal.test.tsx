@@ -16,19 +16,19 @@ import {
 } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ByHand } from '../../../../../src/admin/components/orders/refund-modal/by-hand.tsx';
-import { RefundModal } from '../../../../../src/admin/components/orders/refund-modal/refund-modal.tsx';
+import { ByHand } from '~/admin/components/orders/refund-modal/by-hand';
+import { RefundModal } from '~/admin/components/orders/refund-modal/refund-modal';
 import {
     netPerPiece,
     readCents,
     targetOf,
-} from '../../../../../src/admin/components/orders/refund-modal/target.ts';
-import { assembleOrder } from '../../../../../src/workflows/staff-orders/read/read-order.ts';
-import { inventFacts } from '../../../../workflows/staff-orders/invent-facts.ts';
+} from '~/admin/components/orders/refund-modal/target';
+import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
+import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 
 const { prompt } = vi.hoisted(() => ({ prompt: vi.fn() }));
 
-vi.mock('../../../../../src/admin/components/access/ask-question.tsx', () => ({
+vi.mock('~/admin/components/access/ask-question', () => ({
     askQuestion: prompt,
 }));
 

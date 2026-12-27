@@ -2,10 +2,10 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 
-import { CHOICES_MODULE } from '../../modules/choices/index.ts';
-import type { ChoicesService } from '../../modules/choices/service.ts';
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { DishService } from '../../modules/dish/service.ts';
+import { CHOICES_MODULE } from '~/modules/choices/index';
+import type { ChoicesService } from '~/modules/choices/service';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
 import { toTable } from '../reports/table-file.ts';
 import {
     DISH_COLUMNS,

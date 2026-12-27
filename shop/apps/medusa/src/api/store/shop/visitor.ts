@@ -6,7 +6,7 @@ import type { Actor } from '@minomarkt/shared/shapes/staff';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import type { AskedOrder } from '../../../workflows/checkout/read-order-view.ts';
+import type { AskedOrder } from '~/workflows/checkout/read-order-view';
 
 export type VisitorRequest<Body = unknown> = MedusaRequest<Body> &
     Partial<Pick<AuthenticatedMedusaRequest, 'auth_context'>>;

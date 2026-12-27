@@ -30,16 +30,16 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import { personKeys } from '../../lib/person-key.ts';
-import { throwProblem } from '../../lib/problem.ts';
-import { readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
-import { POINTS_MODULE } from '../../modules/points/index.ts';
-import { PointsCause, type PointsService } from '../../modules/points/service.ts';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { personKeys } from '~/lib/person-key';
+import { throwProblem } from '~/lib/problem';
+import { readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { POINTS_MODULE } from '~/modules/points/index';
+import { PointsCause, type PointsService } from '~/modules/points/service';
 import { logAction } from '../access/log-action.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import {

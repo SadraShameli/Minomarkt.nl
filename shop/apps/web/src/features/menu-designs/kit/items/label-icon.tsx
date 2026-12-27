@@ -3,7 +3,7 @@ import { DishLabel } from '@minomarkt/shared/values/catalogue';
 import { LeafIcon } from '~/components/icons';
 import { cn } from '~/lib/utils';
 
-import type { Word } from '../../words';
+import type { Word } from '~/features/menu-designs/words';
 
 export const LABEL_WORDS: Readonly<Record<DishLabel, Word>> = {
     [DishLabel.Spicy]: 'spicy',

@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { momentText } from '../../lib/moment-text.ts';
+import { momentText } from '~/admin/lib/moment-text';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import {
     addressOf,

@@ -3,9 +3,9 @@ import { BigNumber } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
-import { MOLLIE_PROVIDER_ID } from '../../../src/modules/mollie/index.ts';
-import { MollieProvider } from '../../../src/modules/mollie/provider.ts';
+import { readProblem } from '~/lib/problem';
+import { MOLLIE_PROVIDER_ID } from '~/modules/mollie/index';
+import { MollieProvider } from '~/modules/mollie/provider';
 
 const { closePayment, readPayment, refundPayment } = vi.hoisted(() => ({
     closePayment: vi.fn(),
@@ -13,7 +13,7 @@ const { closePayment, readPayment, refundPayment } = vi.hoisted(() => ({
     refundPayment: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/mollie/client.ts', () => ({
+vi.mock('~/modules/mollie/client', () => ({
     closePayment,
     MollieResult: {
         Done: 'done',

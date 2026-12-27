@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { describeError } from '../../src/lib/describe-error.ts';
+import { describeError } from '~/lib/describe-error';
 
 const SECRET = 'anna@example.test';
 

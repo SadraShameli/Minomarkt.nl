@@ -3,7 +3,7 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { PointsKind } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { CHAT_MESSAGES } from '../../src/registry.ts';
+import { CHAT_MESSAGES } from '@minomarkt/emails/registry';
 import { shop } from '../shop.ts';
 import { writtenAlert } from './written.ts';
 

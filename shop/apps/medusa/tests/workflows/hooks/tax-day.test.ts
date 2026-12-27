@@ -3,18 +3,18 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { BookingState, VatDay } from '@minomarkt/shared/values/order';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { LEDGER_MODULE } from '../../../src/modules/ledger/index.ts';
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
-import { PICKUP_MODULE } from '../../../src/modules/pickup/index.ts';
-import { VatContext } from '../../../src/modules/vat/service.ts';
+import { LEDGER_MODULE } from '~/modules/ledger/index';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import { VatContext } from '~/modules/vat/service';
 import {
     readVatOfCart,
     readVatOfOrder,
-} from '../../../src/workflows/hooks/tax-day.ts';
+} from '~/workflows/hooks/tax-day';
 
 const { ordering } = vi.hoisted(() => ({ ordering: { vatDay: '' } }));
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => ordering,
 }));
 

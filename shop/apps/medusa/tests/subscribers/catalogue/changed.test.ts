@@ -1,7 +1,7 @@
 import type { SubscriberArgs } from '@medusajs/framework';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import listener, { config } from '../../../src/subscribers/catalogue/changed.ts';
+import listener, { config } from '~/subscribers/catalogue/changed';
 
 const doubles = vi.hoisted(() => ({
     dishesInPriceList: vi.fn(),
@@ -13,8 +13,8 @@ const doubles = vi.hoisted(() => ({
     sendDishChanged: vi.fn(),
 }));
 
-vi.mock('../../../src/workflows/catalogue/affected-dishes.ts', () => doubles);
-vi.mock('../../../src/workflows/catalogue/subjects.ts', () => doubles);
+vi.mock('~/workflows/catalogue/affected-dishes', () => doubles);
+vi.mock('~/workflows/catalogue/subjects', () => doubles);
 
 const scope = { resolve: () => ({ error: vi.fn() }) };
 

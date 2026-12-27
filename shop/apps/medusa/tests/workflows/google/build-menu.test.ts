@@ -12,8 +12,8 @@ import {
     buildMenu,
     countItems,
     type GoogleMenu,
-} from '../../../src/workflows/google/build-menu.ts';
-import { readMenuFault } from '../../../src/workflows/google/menu-fault.ts';
+} from '~/workflows/google/build-menu';
+import { readMenuFault } from '~/workflows/google/menu-fault';
 import { makeChoice, makeDish, makeGroup } from '../menu/examples.ts';
 import { makeCategory } from '../search/examples.ts';
 

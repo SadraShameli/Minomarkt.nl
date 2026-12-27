@@ -4,8 +4,8 @@ import {
     type SignedIn,
 } from '@minomarkt/shared/shapes/sign-in';
 
-import { signInWithPassword } from '../../../../../workflows/account/sign-in-with-password.ts';
-import { readInput } from '../../../../read-input.ts';
+import { signInWithPassword } from '~/workflows/account/sign-in-with-password';
+import { readInput } from '~/api/read-input';
 
 export async function POST(
     { body, scope }: MedusaRequest<unknown>,

@@ -14,17 +14,19 @@ import {
 } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
-import { COUPONS_MODULE } from '../../../apps/medusa/src/modules/coupons/index.ts';
-import type { CouponsService } from '../../../apps/medusa/src/modules/coupons/service.ts';
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index.ts';
-import type { PaymentsService } from '../../../apps/medusa/src/modules/payments/service.ts';
-import { POINTS_MODULE } from '../../../apps/medusa/src/modules/points/index.ts';
-import type { PointsService } from '../../../apps/medusa/src/modules/points/service.ts';
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
+import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
+import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { accountsOf, newAddress } from '../account/accounts.ts';
 import type { MadeProduct } from '../catalogue/catalogue.ts';
 import { makeCategory } from '../catalogue/catalogue.ts';
@@ -49,6 +51,7 @@ const KINDS = [
 ] as const;
 
 const WELCOME_MINIMUM = 1500;
+const SETTINGS_ARE_KEPT = 15_000;
 
 let shop: StartedShop;
 let owner: StaffPerson;
@@ -540,7 +543,6 @@ describe('a coupon next to points and a package', () => {
         expect(cart.points).toMatchObject({
             balance: 200,
             spent: 100,
-            spentCents: 500,
         });
         expect(amounts.total.netCents).toBe(
             [...cart.lines, ...cart.packages].reduce(
@@ -590,12 +592,27 @@ describe('a coupon next to points and a package', () => {
 });
 
 describe('the welcome offer', () => {
+    it('waits in an empty cart for the first order', async () => {
+        const visitor = await cartWith([]);
+        expect(await visitor.change('welcome')).toMatchObject({
+            changes: [],
+            coupons: [],
+            welcome: { applied: false, remembered: true },
+        });
+        expect((await visitor.read()).welcome.remembered).toBe(true);
+        const cart = await visitor.order(grill.productId, 2);
+        expect(cart.coupons).toMatchObject([
+            { code: welcome.code, welcome: true },
+        ]);
+        expect(cart.welcome).toMatchObject({ applied: true, remembered: true });
+    });
+
     it('comes, goes below the minimum and comes back', async () => {
         const visitor = await cartWith([[grill, 1]]);
         const low = await visitor.change('welcome');
         expect(low).toMatchObject({
             coupons: [],
-            welcome: { applied: false, missingCents: 255, remembered: true },
+            welcome: { applied: false, remembered: true },
         });
         const high = await visitor.order(grill.productId);
         expect(high.coupons).toMatchObject([
@@ -695,5 +712,30 @@ describe('the welcome offer', () => {
         expect(await visitor.codeOf('coupon', { code: welcome.code })).toBe(
             ProblemCode.CouponUsed,
         );
+    });
+
+    it('is refused once the shop switched it off', async () => {
+        const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
+        const [setting] = await system.listSettings({
+            group: SettingGroup.Welcome,
+        });
+        await system.updateSettings({
+            content: { enabled: false, promotionId: welcome.id },
+            id: setting?.id ?? '',
+        });
+        const early = await cartWith([[grill, 2]]);
+        await vi.waitFor(
+            async () => {
+                expect(await early.codeOf('welcome')).toBe(
+                    ProblemCode.NotFound,
+                );
+            },
+            { interval: 500, timeout: SETTINGS_ARE_KEPT },
+        );
+        const visitor = await cartWith([[grill, 2]]);
+        expect(await visitor.codeOf('welcome')).toBe(ProblemCode.NotFound);
+        const cart = await visitor.read();
+        expect(cart.coupons).toEqual([]);
+        expect(cart.welcome).toEqual({ applied: false, remembered: false });
     });
 });

@@ -5,9 +5,9 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
-import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
-import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
 import { type StartedShop, startShop } from '../start.ts';
 
 const ABOUT = { subject: 'cus_invented', target: 'new@example.test' };

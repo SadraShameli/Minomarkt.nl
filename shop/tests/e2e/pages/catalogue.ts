@@ -11,7 +11,7 @@ import { Role } from '@minomarkt/shared/values/people';
 import type { APIResponse, Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 
-import { categories } from '../../../infra/start-data/data/dishes.ts';
+import { categories } from '@minomarkt/infra/start-data/data/dishes';
 import { dashboard } from '../access/own-staff.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
 import { OrderSteps } from '../menu/order-steps.ts';

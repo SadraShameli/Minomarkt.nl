@@ -7,7 +7,7 @@ import {
     hashLinkCode,
     makeLinkCode,
     parameterOf,
-} from '../../../src/modules/people/link-code.ts';
+} from '~/modules/people/link-code';
 
 const CODE = 'ab'.repeat(32);
 

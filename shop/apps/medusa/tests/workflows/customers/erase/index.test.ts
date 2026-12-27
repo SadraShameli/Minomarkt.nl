@@ -4,11 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
     PersonData,
     PersonSource,
-} from '../../../../src/workflows/customers/erase/source.ts';
+} from '~/workflows/customers/erase/source';
 import {
     erasePersonData,
     PERSON_SOURCES,
-} from '../../../../src/workflows/customers/erase/index.ts';
+} from '~/workflows/customers/erase/index';
 
 const { asked, captureException, sourceNamed } = vi.hoisted(() => {
     const asked = { calls: [] as string[], failing: new Set<string>() };
@@ -32,48 +32,48 @@ const { asked, captureException, sourceNamed } = vi.hoisted(() => {
 
 vi.mock('@sentry/bun', () => ({ captureException }));
 
-vi.mock('../../../../src/workflows/customers/erase/account.ts', () => ({
+vi.mock('~/workflows/customers/erase/account', () => ({
     account: sourceNamed('account'),
 }));
-vi.mock('../../../../src/workflows/customers/erase/carts.ts', () => ({
+vi.mock('~/workflows/customers/erase/carts', () => ({
     carts: sourceNamed('carts'),
     looseAddresses: sourceNamed('loose_addresses'),
 }));
-vi.mock('../../../../src/workflows/customers/erase/coupons.ts', () => ({
+vi.mock('~/workflows/customers/erase/coupons', () => ({
     coupons: sourceNamed('coupons'),
 }));
-vi.mock('../../../../src/workflows/customers/erase/documents.ts', () => ({
+vi.mock('~/workflows/customers/erase/documents', () => ({
     documents: sourceNamed('documents'),
 }));
-vi.mock('../../../../src/workflows/customers/erase/messages.ts', () => ({
+vi.mock('~/workflows/customers/erase/messages', () => ({
     messages: sourceNamed('messages'),
 }));
-vi.mock('../../../../src/workflows/customers/erase/order-extras.ts', () => ({
+vi.mock('~/workflows/customers/erase/order-extras', () => ({
     orderExtras: sourceNamed('order_extras'),
 }));
-vi.mock('../../../../src/workflows/customers/erase/orders.ts', () => ({
+vi.mock('~/workflows/customers/erase/orders', () => ({
     orders: sourceNamed('orders'),
 }));
-vi.mock('../../../../src/workflows/customers/erase/outside.ts', () => ({
+vi.mock('~/workflows/customers/erase/outside', () => ({
     brevo: sourceNamed('brevo'),
     measuring: sourceNamed('measuring'),
 }));
-vi.mock('../../../../src/workflows/customers/erase/people.ts', () => ({
+vi.mock('~/workflows/customers/erase/people', () => ({
     people: sourceNamed('people'),
 }));
-vi.mock('../../../../src/workflows/customers/erase/points.ts', () => ({
+vi.mock('~/workflows/customers/erase/points', () => ({
     points: sourceNamed('points'),
 }));
-vi.mock('../../../../src/workflows/customers/erase/requests.ts', () => ({
+vi.mock('~/workflows/customers/erase/requests', () => ({
     requests: sourceNamed('requests'),
 }));
-vi.mock('../../../../src/workflows/customers/erase/reviews.ts', () => ({
+vi.mock('~/workflows/customers/erase/reviews', () => ({
     reviews: sourceNamed('reviews'),
 }));
-vi.mock('../../../../src/workflows/customers/erase/telegram.ts', () => ({
+vi.mock('~/workflows/customers/erase/telegram', () => ({
     telegram: sourceNamed('telegram'),
 }));
-vi.mock('../../../../src/workflows/customers/erase/traces.ts', () => ({
+vi.mock('~/workflows/customers/erase/traces', () => ({
     traces: sourceNamed('traces'),
 }));
 

@@ -1,6 +1,6 @@
 import { ShopMode } from '@minomarkt/shared/mode';
 
-import { WorkerMode } from '../../apps/medusa/src/environment.ts';
+import { WorkerMode } from '@minomarkt/medusa/src/environment';
 import { LOCALHOST } from './places.ts';
 import type { Settings } from './run-command.ts';
 
@@ -44,6 +44,7 @@ export function medusaSettings({
         SHOP_MODE: mode,
         SITE_ADDRESS: NOBODY_ANSWERS,
         SITE_URL: NOBODY_ANSWERS,
+        TELEGRAM_API_ROOT: '',
         TEST_RECEIVERS: '',
         TZ: 'UTC',
         WORKER_MODE: WorkerMode.Server,

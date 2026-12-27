@@ -5,10 +5,10 @@ import {
 } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { checkWithRemembered } from '../../../src/workflows/cart/apply-remembered.ts';
-import type { CheckedCoupon } from '../../../src/workflows/cart/check-coupon.ts';
-import { NEW_NOTES } from '../../../src/workflows/cart/read-cart.ts';
-import { notesWithout } from '../../../src/workflows/cart/remove-coupon.ts';
+import { checkWithRemembered } from '~/workflows/cart/apply-remembered';
+import type { CheckedCoupon } from '~/workflows/cart/check-coupon';
+import { NEW_NOTES } from '~/workflows/cart/read-cart';
+import { notesWithout } from '~/workflows/cart/remove-coupon';
 import { cartWith, rowOf } from './shop-cart.ts';
 
 const { refusedCodes, welcome } = vi.hoisted(() => ({
@@ -16,12 +16,12 @@ const { refusedCodes, welcome } = vi.hoisted(() => ({
     welcome: { enabled: true, promotionId: 'promo_welcome' },
 }));
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => welcome,
 }));
 
 vi.mock(
-    import('../../../src/workflows/cart/check-coupon.ts'),
+    import('~/workflows/cart/check-coupon'),
     async (importOriginal) => ({
         ...(await importOriginal()),
         checkCoupons: async (_scope, _cart, codes) =>

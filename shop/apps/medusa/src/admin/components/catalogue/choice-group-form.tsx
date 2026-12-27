@@ -11,7 +11,7 @@ import {
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import type { ChoiceGroupForOwner } from '../../../workflows/catalogue/read/read-choice-groups.ts';
+import type { ChoiceGroupForOwner } from '~/workflows/catalogue/read/read-choice-groups';
 import type { ControlProps } from '../settings/field-frame.tsx';
 import { type SaveOutcome, useCatalogueSave } from './catalogue-client.ts';
 import { ChoiceForm, ChoiceLine } from './choice-form.tsx';

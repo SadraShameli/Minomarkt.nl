@@ -3,12 +3,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { Period } from '../../../../workflows/reports/read/period.ts';
+import type { Period } from '~/workflows/reports/read/period';
 import {
     addressOf,
     REPORTS_KEY,
-} from '../../../components/reports/read-report.ts';
-import { Report } from '../../../components/reports/report.tsx';
+} from '~/admin/components/reports/read-report';
+import { Report } from '~/admin/components/reports/report';
 
 const ADDRESS = '/admin/shop/tax/mollie';
 

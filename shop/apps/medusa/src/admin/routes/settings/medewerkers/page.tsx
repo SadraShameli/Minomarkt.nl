@@ -1,8 +1,8 @@
 import { defineRouteConfig } from '@medusajs/admin-sdk';
 
-import { OwnerPage } from '../../../components/settings/owner-page.tsx';
-import { STAFF_LIST } from '../../../components/staff/read-staff.ts';
-import { StaffPage } from '../../../components/staff/staff-page.tsx';
+import { OwnerPage } from '~/admin/components/settings/owner-page';
+import { STAFF_LIST } from '~/admin/components/staff/read-staff';
+import { StaffPage } from '~/admin/components/staff/staff-page';
 
 export default function StaffSettingsPage() {
     return (

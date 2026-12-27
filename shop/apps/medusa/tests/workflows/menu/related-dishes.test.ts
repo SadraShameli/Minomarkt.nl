@@ -5,7 +5,7 @@ import {
 } from '@minomarkt/shared/values/catalogue';
 import { expect, it } from 'vitest';
 
-import { relatedDishes } from '../../../src/workflows/menu/related-dishes.ts';
+import { relatedDishes } from '~/workflows/menu/related-dishes';
 import { makeDish } from './examples.ts';
 
 function makeCategory(kind: CategoryKind | null, id: string): Category {

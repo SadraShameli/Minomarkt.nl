@@ -12,28 +12,28 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     ordered,
     PATH_ORDER,
-} from '../../../../../packages/money/tests/orders.ts';
-import { readProblem, throwProblem } from '../../../src/lib/problem.ts';
-import { addUpMoney } from '../../../src/workflows/place/read-order-money.ts';
-import type { RefundRow } from '../../../src/workflows/refunds/refund-shares.ts';
+} from '@minomarkt/money/tests/orders';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { addUpMoney } from '~/workflows/place/read-order-money';
+import type { RefundRow } from '~/workflows/refunds/refund-shares';
 import {
     divideRefund,
     recordsOf,
     stillOwedOf,
     targetOf,
-} from '../../../src/workflows/refunds/save-refund-records.ts';
+} from '~/workflows/refunds/save-refund-records';
 import {
     answerOf,
     canGoThroughMedusa,
     equalRefundWaitsUntil,
     leftAtMedusa,
     RefundAnswer,
-} from '../../../src/workflows/refunds/send-refund.ts';
+} from '~/workflows/refunds/send-refund';
 
-vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+vi.mock('~/workflows/orders/whole-order', () => ({
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: vi.fn(),
 }));
 

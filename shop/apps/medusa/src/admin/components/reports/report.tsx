@@ -8,7 +8,7 @@ import {
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { momentText } from '../../lib/moment-text.ts';
+import { momentText } from '~/admin/lib/moment-text';
 import { Chart } from './chart.tsx';
 import {
     type AskedPart,

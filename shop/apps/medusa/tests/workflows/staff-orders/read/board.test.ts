@@ -15,7 +15,7 @@ import {
     groupOf,
     isInFilter,
     toHandOver,
-} from '../../../../src/workflows/staff-orders/read/board.ts';
+} from '~/workflows/staff-orders/read/board';
 
 const TODAY = '2027-01-09';
 const NOW = new Date('2027-01-09T16:00:00Z');
@@ -103,6 +103,21 @@ describe('boardOfDay', () => {
         expect(times.flatMap((time) => time.orders.map(({ id }) => id))).toEqual(
             ids,
         );
+    });
+});
+
+describe('the value of a day (N8)', () => {
+    it.each([
+        ['cancelled', { state: OrderState.Cancelled }],
+        ['waiting for its cancellation', { state: OrderState.CancelRequested }],
+        ['refunded', { payState: PayState.Refunded }],
+    ])('leaves out an order that is %s', (_, values) => {
+        const orders = [invent(), invent({ id: 'order_two', ...values })];
+        expect(boardOfDay(TODAY, orders, BoardShown.All)).toMatchObject({
+            averageCents: 1000,
+            count: 2,
+            totalCents: 1000,
+        });
     });
 });
 

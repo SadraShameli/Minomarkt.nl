@@ -1,5 +1,5 @@
-import type { DishChoicesForOwner } from '../../../workflows/catalogue/read/read-dish-choices.ts';
-import type { SaveDishChoicesBody } from '../../../workflows/catalogue/save-dish-choices.ts';
+import type { DishChoicesForOwner } from '~/workflows/catalogue/read/read-dish-choices';
+import type { SaveDishChoicesBody } from '~/workflows/catalogue/save-dish-choices';
 import type { WrongField } from './catalogue-client.ts';
 
 const FIELD_OF_CHOICE = /^choices\.(\d+)\.(\w+)$/;

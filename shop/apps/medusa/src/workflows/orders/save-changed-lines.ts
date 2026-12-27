@@ -4,9 +4,9 @@ import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 
-import { type OrderRow, readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+import { type OrderRow, readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 import type { LineRow } from '../place/save-line-amounts.ts';
 
 export interface ChangedLines {

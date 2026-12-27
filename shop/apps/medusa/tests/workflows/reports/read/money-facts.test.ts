@@ -12,12 +12,12 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     addMoney,
     type OrderMoneyFacts,
-} from '../../../../src/workflows/reports/read/money-facts.ts';
+} from '~/workflows/reports/read/money-facts';
 import {
     OtherWay,
     readReportOrders,
     ReportDate,
-} from '../../../../src/workflows/reports/read/order-facts.ts';
+} from '~/workflows/reports/read/order-facts';
 import {
     type PretendOrder,
     pretendShop,
@@ -25,7 +25,7 @@ import {
     tablesOf,
 } from './pretend-shop.ts';
 
-vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: vi.fn(),
 }));
 

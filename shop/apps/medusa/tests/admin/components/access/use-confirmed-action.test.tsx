@@ -2,7 +2,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useConfirmedAction } from '../../../../src/admin/components/access/use-confirmed-action.tsx';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 
 const { prompt, warning } = vi.hoisted(() => ({
     prompt: vi.fn(),
@@ -12,7 +12,7 @@ const { prompt, warning } = vi.hoisted(() => ({
 vi.mock('@medusajs/ui', () => ({ toast: { warning } }));
 
 vi.mock(
-    '../../../../src/admin/components/access/ask-question.tsx',
+    '~/admin/components/access/ask-question',
     () => ({ askQuestion: prompt }),
 );
 

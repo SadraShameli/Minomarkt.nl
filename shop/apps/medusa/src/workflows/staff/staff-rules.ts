@@ -4,10 +4,12 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { type Channel, Role } from '@minomarkt/shared/values/people';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { STAFF_MODULE } from '../../modules/staff/index.ts';
-import type { StaffMember } from '../../modules/staff/models/staff-member.ts';
-import type { StaffService } from '../../modules/staff/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffMember } from '~/modules/staff/models/staff-member';
+import { savedStateOfMember } from '~/modules/staff/overview';
+import type { StaffService } from '~/modules/staff/service';
+import { refuseOtherState } from '../catalogue/state-of.ts';
 
 export interface StaffAct {
     readonly channel: Channel;
@@ -41,6 +43,12 @@ export async function requireMember(
         { relations: ['accounts'], take: 1 },
     );
     return member ?? throwProblem(ProblemCode.NotFound, {});
+}
+
+export function requireSeenMember(member: Member, seen: string | null): void {
+    if (seen !== null) {
+        refuseOtherState(savedStateOfMember(member), seen);
+    }
 }
 
 export async function refuseUsedEmail(

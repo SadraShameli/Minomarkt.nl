@@ -2,13 +2,13 @@ import { asValue } from '@medusajs/framework/awilix';
 import { createMedusaContainer } from '@medusajs/framework/utils';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { TELEGRAM_MODULE } from '../../../src/modules/telegram/index.ts';
-import { clearBlockedChat } from '../../../src/workflows/messages/clear-blocked-chat.ts';
-import { reportBlockedChat } from '../../../src/workflows/messages/report-blocked-chat.ts';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
+import { clearBlockedChat } from '~/workflows/messages/clear-blocked-chat';
+import { reportBlockedChat } from '~/workflows/messages/report-blocked-chat';
 
 const { raise } = vi.hoisted(() => ({ raise: vi.fn() }));
 
-vi.mock('../../../src/workflows/messages/raise-alert.ts', async () => {
+vi.mock('~/workflows/messages/raise-alert', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     const step = sdk.createStep('raise-alert', async (input: unknown) => {
         raise(input);

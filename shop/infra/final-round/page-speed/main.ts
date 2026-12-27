@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { keptFolder } from '@minomarkt/infra/local/kept';
 import {
     comparePages,
     isSameSetup,
@@ -11,7 +12,7 @@ import { type Addresses, measureShop } from './measure.ts';
 import { PageName, Session, Visit } from './shapes.ts';
 
 const TODAY = 'today';
-const TODAY_FILE = join(import.meta.dirname, 'today.json');
+const TODAY_FILE = join(keptFolder('final-round'), 'speed-of-today.json');
 const CURRENT_SHOP = 'https://minomarkt.nl';
 const TAKE_AGAIN =
     'Neem de metingen van de huidige winkel opnieuw op deze computer: bun infra/final-round/page-speed/main.ts today';

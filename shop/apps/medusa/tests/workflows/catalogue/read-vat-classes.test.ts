@@ -2,7 +2,7 @@ import { asValue } from '@medusajs/framework/awilix';
 import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
 import { expect, it } from 'vitest';
 
-import { readVatClasses } from '../../../src/workflows/catalogue/read-vat-classes.ts';
+import { readVatClasses } from '~/workflows/catalogue/read-vat-classes';
 
 it('gives the class of a dish, and nothing for an unknown one', async () => {
     const scope = createMedusaContainer();

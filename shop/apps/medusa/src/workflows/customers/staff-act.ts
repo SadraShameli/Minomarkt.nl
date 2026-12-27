@@ -10,12 +10,12 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readProblem } from '../../lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     actorOf,
     writeLog,
     writeRefused,
-} from '../../modules/staff/access/log.ts';
+} from '~/modules/staff/access/log';
 import { readBody } from '../settings/input.ts';
 
 export const Confirmed = z.strictObject({

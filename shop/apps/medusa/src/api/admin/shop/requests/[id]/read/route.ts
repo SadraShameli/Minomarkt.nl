@@ -3,8 +3,8 @@ import type {
     MedusaResponse,
 } from '@medusajs/framework/http';
 
-import { requireStaff } from '../../../../../../modules/staff/access/require-staff.ts';
-import { openRequest } from '../../../../../../workflows/requests/handle-request.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { openRequest } from '~/workflows/requests/handle-request';
 
 export async function POST(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,

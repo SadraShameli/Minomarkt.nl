@@ -1,7 +1,7 @@
 import { Input } from '@medusajs/ui';
 import { useState } from 'react';
 
-import { fromLocal, toLocal } from '../../lib/local-moment.ts';
+import { fromLocal, toLocal } from '~/admin/lib/local-moment';
 import { CALM_WHEN_WRONG, FieldFrame } from './field-frame.tsx';
 import { useSetting } from './fields.tsx';
 

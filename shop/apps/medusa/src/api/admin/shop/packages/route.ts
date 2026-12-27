@@ -4,17 +4,17 @@ import type {
 } from '@medusajs/framework/http';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     type ListedPackage,
     readPackageList,
-} from '../../../../workflows/catalogue/read/read-packages.ts';
+} from '~/workflows/catalogue/read/read-packages';
 import {
     NewPackage,
     type SavedPackage,
     startMakingPackage,
-} from '../../../../workflows/catalogue/save-package.ts';
-import { readInput } from '../../../read-input.ts';
+} from '~/workflows/catalogue/save-package';
+import { readInput } from '~/api/read-input';
 
 export async function GET(
     { auth_context: auth, scope }: AuthenticatedMedusaRequest,

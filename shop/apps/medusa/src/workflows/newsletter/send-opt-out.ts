@@ -3,12 +3,12 @@ import { dayOf } from '@minomarkt/shared/dates';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SignupState } from '@minomarkt/shared/values/requests';
 
-import { BrevoResult } from '../../lib/brevo/answers.ts';
-import { openBrevo } from '../../lib/brevo/client.ts';
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import type { SentCopy } from '../../lib/outside-copy.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
+import { BrevoResult } from '~/lib/brevo/answers';
+import { openBrevo } from '~/lib/brevo/client';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import type { SentCopy } from '~/lib/outside-copy';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
 import { raiseAlertAlone } from '../messages/raise-alert.ts';
 import { findCustomers } from './account-consent.ts';
 import { cancelled, started } from './states.ts';

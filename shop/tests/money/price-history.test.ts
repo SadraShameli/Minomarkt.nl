@@ -6,9 +6,9 @@ import {
 } from '@medusajs/medusa/core-flows';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { comparePrices } from '../../apps/medusa/src/jobs/check-prices.ts';
-import { DISH_MODULE } from '../../apps/medusa/src/modules/dish/index.ts';
-import type { DishService } from '../../apps/medusa/src/modules/dish/service.ts';
+import { comparePrices } from '@minomarkt/medusa/src/jobs/check-prices';
+import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
+import type { DishService } from '@minomarkt/medusa/src/modules/dish/service';
 import { startShop } from '../integration/start.ts';
 import type { StartedShop } from '../integration/start.ts';
 

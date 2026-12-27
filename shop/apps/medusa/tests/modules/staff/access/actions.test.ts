@@ -9,7 +9,7 @@ import {
     Confirm,
     InTelegram,
     STAFF_ACTIONS,
-} from '../../../../src/modules/staff/access/actions.ts';
+} from '~/modules/staff/access/actions';
 
 const CONTRACT = resolve(
     __dirname,

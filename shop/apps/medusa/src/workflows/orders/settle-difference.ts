@@ -11,9 +11,9 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, RefundState } from '@minomarkt/shared/values/order';
 
-import { readProblem } from '../../lib/problem.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
+import { readProblem } from '~/lib/problem';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { readAttempts } from '../payments/attempts.ts';
@@ -61,6 +61,7 @@ const queueOrderDetails = createWorkflow(
         const order = readChangedOrder(input);
         const queued = queueMessage(
             transform({ input, order }, (given) => ({
+                byHand: true,
                 key: [
                     'order',
                     given.input.orderId,

@@ -4,7 +4,7 @@ import { RequestInput } from '@minomarkt/shared/shapes/requests';
 import type { FormKind } from '@minomarkt/shared/values/requests';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 
 const Typed = z.object({ answers: z.record(z.string(), z.unknown()) });
 

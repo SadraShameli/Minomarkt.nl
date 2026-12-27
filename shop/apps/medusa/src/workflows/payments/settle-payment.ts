@@ -25,15 +25,15 @@ import {
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { MollieResult, readPayment } from '../../modules/mollie/client.ts';
-import type { PaymentAtMollie } from '../../modules/mollie/schemas.ts';
-import { readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
-import { PointsCause } from '../../modules/points/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { MollieResult, readPayment } from '~/modules/mollie/client';
+import type { PaymentAtMollie } from '~/modules/mollie/schemas';
+import { readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
+import { PointsCause } from '~/modules/points/service';
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';

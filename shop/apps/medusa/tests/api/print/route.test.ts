@@ -1,7 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { describe, expect, it, vi } from 'vitest';
 
-import { GET } from '../../../src/api/print/[file]/route.ts';
+import { GET } from '~/api/print/[file]/route';
 
 vi.mock('@minomarkt/print/styles/stylesheets', () => ({
     readStylesheet: async (paper: string) => `@page{size:${paper}}`,

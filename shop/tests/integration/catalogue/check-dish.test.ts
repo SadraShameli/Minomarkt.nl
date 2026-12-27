@@ -12,20 +12,20 @@ import { VatClass } from '@minomarkt/shared/values/order';
 import { addDays } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { watchDishes } from '../../../apps/medusa/src/jobs/offers.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import listener from '../../../apps/medusa/src/subscribers/catalogue/dish-alerts.ts';
-import { checkDishes } from '../../../apps/medusa/src/workflows/catalogue/check-dish.ts';
-import { readLastVersionId } from '../../../apps/medusa/src/workflows/catalogue/read-version.ts';
-import { saveDish } from '../../../apps/medusa/src/workflows/catalogue/save-dish.ts';
-import { savePackage } from '../../../apps/medusa/src/workflows/catalogue/save-package.ts';
-import type { DishChange } from '../../../apps/medusa/src/workflows/catalogue/schemas.ts';
-import { readDishVariantId } from '../../../apps/medusa/src/workflows/catalogue/dish-variant.ts';
+import { watchDishes } from '@minomarkt/medusa/src/jobs/offers';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import listener from '@minomarkt/medusa/src/subscribers/catalogue/dish-alerts';
+import { checkDishes } from '@minomarkt/medusa/src/workflows/catalogue/check-dish';
+import { readLastVersionId } from '@minomarkt/medusa/src/workflows/catalogue/read-version';
+import { saveDish } from '@minomarkt/medusa/src/workflows/catalogue/save-dish';
+import { savePackage } from '@minomarkt/medusa/src/workflows/catalogue/save-package';
+import type { DishChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
+import { readDishVariantId } from '@minomarkt/medusa/src/workflows/catalogue/dish-variant';
 import {
     readDishStock,
     setDishStock,
-} from '../../../apps/medusa/src/workflows/catalogue/set-dish-stock.ts';
+} from '@minomarkt/medusa/src/workflows/catalogue/set-dish-stock';
 import { type StartedShop, startShop } from '../start.ts';
 import { actOf, dishesOf, makeCategory, makeOwner } from './catalogue.ts';
 

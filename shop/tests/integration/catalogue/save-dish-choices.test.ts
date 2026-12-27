@@ -4,12 +4,12 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readDishChoices } from '../../../apps/medusa/src/workflows/catalogue/read/read-dish-choices.ts';
-import { saveDishChoices } from '../../../apps/medusa/src/workflows/catalogue/save-dish-choices.ts';
-import type { DishChoicesInput } from '../../../apps/medusa/src/workflows/catalogue/schemas.ts';
-import { readVariantStock } from '../../../apps/medusa/src/workflows/catalogue/variant-stock.ts';
-import { readDishContent } from '../../../apps/medusa/src/workflows/catalogue/write-version.ts';
-import { readCatalogue } from '../../../apps/medusa/src/workflows/menu/read-catalogue.ts';
+import { readDishChoices } from '@minomarkt/medusa/src/workflows/catalogue/read/read-dish-choices';
+import { saveDishChoices } from '@minomarkt/medusa/src/workflows/catalogue/save-dish-choices';
+import type { DishChoicesInput } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
+import { readVariantStock } from '@minomarkt/medusa/src/workflows/catalogue/variant-stock';
+import { readDishContent } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
+import { readCatalogue } from '@minomarkt/medusa/src/workflows/menu/read-catalogue';
 import { type StartedShop, startShop } from '../start.ts';
 import {
     actOf,

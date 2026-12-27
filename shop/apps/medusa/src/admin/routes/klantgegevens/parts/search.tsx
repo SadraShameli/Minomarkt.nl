@@ -4,13 +4,13 @@ import { useQuery } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Fault, Line } from '../../../components/customers/block.tsx';
-import { dateText } from '../../../components/customers/texts.ts';
+import { Fault, Line } from '~/admin/components/customers/block';
+import { dateText } from '~/admin/components/customers/texts';
 import {
     CUSTOMERS_KEY,
     findPeople,
     type FoundPerson,
-} from '../../../lib/customers/api.ts';
+} from '~/admin/lib/customers/api';
 
 const FEWEST_LETTERS = 2;
 const FIELD = 'people-words';

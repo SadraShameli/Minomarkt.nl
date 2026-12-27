@@ -7,6 +7,7 @@ import {
     SHOP_TIME_ZONE,
     timeOf,
 } from '@minomarkt/shared/dates';
+import { stepsBetween } from '@minomarkt/shared/pickup-steps';
 import type { HoursSettings } from '@minomarkt/shared/settings/hours';
 import type { PickupSettings } from '@minomarkt/shared/settings/pickup';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
@@ -15,6 +16,8 @@ import { PickupTimeState } from '@minomarkt/shared/values/order';
 import { format, startOfSecond } from 'date-fns';
 
 import { countBusiest, type TimeSpan } from './count.ts';
+
+const MINUTE_MS = 60_000;
 
 export const TimeRule = {
     Offered: 'offered',
@@ -121,15 +124,14 @@ function earliestStart({ now, pickup }: Situation): Date {
 }
 
 function timesBetween(opens: Date, closes: Date, minutes: number): TimeSpan[] {
-    const times: TimeSpan[] = [];
-    let startsAt = opens;
-    let endsAt = addMinutes(startsAt, minutes);
-    while (endsAt <= closes) {
-        times.push({ startsAt, endsAt });
-        startsAt = endsAt;
-        endsAt = addMinutes(startsAt, minutes);
-    }
-    return times;
+    return stepsBetween(
+        opens.getTime(),
+        closes.getTime(),
+        minutes * MINUTE_MS,
+    ).map((start) => {
+        const startsAt = new Date(start);
+        return { startsAt, endsAt: addMinutes(startsAt, minutes) };
+    });
 }
 
 export function offerDays(

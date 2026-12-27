@@ -1,7 +1,7 @@
 import { MedusaError } from '@medusajs/framework/utils';
 import { describe, expect, it, vi } from 'vitest';
 
-import { againWhenShort } from '../../../src/workflows/cart/again-when-short.ts';
+import { againWhenShort } from '~/workflows/cart/again-when-short';
 
 const SHORT = new MedusaError(
     MedusaError.Types.NOT_ALLOWED,

@@ -8,9 +8,9 @@ import {
 import { SHOP_EVENT_CONTENT, ShopEvent } from '@minomarkt/shared/events';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 
-import { PACKAGES_MODULE } from '../../../apps/medusa/src/modules/packages/index.ts';
-import type { PackagesService } from '../../../apps/medusa/src/modules/packages/service.ts';
-import listener from '../../../apps/medusa/src/subscribers/catalogue/changed.ts';
+import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
+import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
+import listener from '@minomarkt/medusa/src/subscribers/catalogue/changed';
 import { type StartedShop, startShop } from '../start.ts';
 import {
     choicesOf,

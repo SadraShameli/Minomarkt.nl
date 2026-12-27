@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { switchedContent } from '../../../src/workflows/orders/switch-ordering.ts';
+import { switchedContent } from '~/workflows/orders/switch-ordering';
 
 const REOPENS_AT = '2027-01-09T11:00:00.000Z';
 const OFF = { enabled: false, reopensAt: REOPENS_AT };

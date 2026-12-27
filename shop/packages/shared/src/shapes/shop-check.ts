@@ -18,6 +18,12 @@ export const ShopPart = {
 
 export type ShopPart = (typeof ShopPart)[keyof typeof ShopPart];
 
+export const AskedParts = z
+    .string()
+    .transform((names) => names.split(','))
+    .pipe(z.array(z.enum(ShopPart)).min(1))
+    .default(() => Object.values(ShopPart));
+
 export const PartCheck = {
     Good: 'good',
     NotGood: 'not good',

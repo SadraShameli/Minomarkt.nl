@@ -7,14 +7,14 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { guard } from '../../../src/api/middlewares.ts';
-import { catalogue } from '../../../src/api/rules/catalogue.ts';
-import { findRule } from '../../../src/api/rules/index.ts';
-import { Access } from '../../../src/api/rules/types.ts';
-import { readProblem } from '../../../src/lib/problem.ts';
-import { throwUnauthorized } from '../../../src/lib/session.ts';
-import { STAFF_ACTIONS } from '../../../src/modules/staff/access/actions.ts';
-import { layoutFor } from '../../../src/modules/staff/access/layouts.ts';
+import { guard } from '~/api/middlewares';
+import { catalogue } from '~/api/rules/catalogue';
+import { findRule } from '~/api/rules/index';
+import { Access } from '~/api/rules/types';
+import { readProblem } from '~/lib/problem';
+import { throwUnauthorized } from '~/lib/session';
+import { STAFF_ACTIONS } from '~/modules/staff/access/actions';
+import { layoutFor } from '~/modules/staff/access/layouts';
 
 const SIGNED_IN: AuthContext = {
     actor_id: 'user_invented',
@@ -42,20 +42,20 @@ vi.mock('@medusajs/framework/http', async (load) => ({
     authenticate: () => doubles.authenticate,
 }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SITE_KEY: 'invented-site-key' }),
 }));
 
-vi.mock('../../../src/api/limits/apply.ts', () => ({
+vi.mock('~/api/limits/apply', () => ({
     applyLimits: doubles.applyLimits,
 }));
 
-vi.mock('../../../src/modules/staff/access/log.ts', async (load) => ({
+vi.mock('~/modules/staff/access/log', async (load) => ({
     ...(await load<object>()),
     writeRefused: doubles.writeRefused,
 }));
 
-vi.mock('../../../src/modules/staff/access/require-staff.ts', async (load) => ({
+vi.mock('~/modules/staff/access/require-staff', async (load) => ({
     ...(await load<object>()),
     requireStaff: doubles.requireStaff,
 }));

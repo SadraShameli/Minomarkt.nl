@@ -1,7 +1,6 @@
 'use client';
 
 import { amountText } from '@minomarkt/shared/amounts';
-import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import {
@@ -31,6 +30,8 @@ import {
 import { holdPress } from '~/lib/press-guard';
 import { cn } from '~/lib/utils';
 
+import type { PageDish } from './page-dish';
+
 export const DishAction = {
     Browse: 'browse',
     Direct: 'direct',
@@ -46,7 +47,7 @@ interface ChosenPieces {
 
 interface DirectOrderProps {
     readonly className?: string;
-    readonly dish: Dish;
+    readonly dish: PageDish;
     readonly showsTotal?: boolean;
 }
 
@@ -72,7 +73,7 @@ function useDishPieces(): ChosenPieces {
     return chosen;
 }
 
-export function useDishAction(dish: Dish): DishAction {
+export function useDishAction(dish: PageDish): DishAction {
     const { conflictsOf, mayOrder } = useVisitor();
     if (!mayOrder || !canBeOrdered(dish) || conflictsOf(dish).length > 0) {
         return DishAction.Browse;
@@ -83,7 +84,7 @@ export function useDishAction(dish: Dish): DishAction {
 export function mostPieces({
     onePerOrder,
     stock,
-}: Pick<Dish, 'onePerOrder' | 'stock'>): number {
+}: Pick<PageDish, 'onePerOrder' | 'stock'>): number {
     return onePerOrder
         ? LEAST_PIECES
         : Math.max(LEAST_PIECES, Math.min(MOST_PIECES, stock ?? MOST_PIECES));
@@ -94,7 +95,7 @@ export function PagePrice({
     dish,
 }: {
     readonly depositMode: DepositMode;
-    readonly dish: Dish;
+    readonly dish: PageDish;
 }) {
     const { pieces } = useDishPieces();
 

@@ -5,8 +5,8 @@ import type {
 } from '@minomarkt/shared/shapes/order';
 import { captureException } from '@sentry/bun';
 
-import { describeError } from '../../lib/describe-error.ts';
-import { readProblem } from '../../lib/problem.ts';
+import { describeError } from '~/lib/describe-error';
+import { readProblem } from '~/lib/problem';
 import { startPayment } from '../payments/start-payment.ts';
 import { placeOrder } from '../place/place-order.ts';
 

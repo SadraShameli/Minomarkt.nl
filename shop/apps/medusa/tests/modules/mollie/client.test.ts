@@ -4,12 +4,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PageAction } from '../../../../../infra/local/mollie/page.ts';
-import { startMollie } from '../../../../../infra/local/mollie/server.ts';
+import { PageAction } from '@minomarkt/infra/local/mollie/page';
+import { startMollie } from '@minomarkt/infra/local/mollie/server';
 import {
     PaymentChoice,
     RefundAnswer,
-} from '../../../../../infra/local/mollie/store.ts';
+} from '@minomarkt/infra/local/mollie/store';
 import {
     closePayment,
     createPayment,
@@ -22,12 +22,12 @@ import {
     readRefund,
     readRefundsSince,
     refundPayment,
-} from '../../../src/modules/mollie/client.ts';
+} from '~/modules/mollie/client';
 import {
     payKey,
     refundKey,
     returnKey,
-} from '../../../src/modules/mollie/schemas.ts';
+} from '~/modules/mollie/schemas';
 
 const HOUR = 3_600_000;
 const LONG_AGO = new Date(0);
@@ -38,11 +38,11 @@ const { place, readKey } = vi.hoisted(() => ({
     readKey: vi.fn(),
 }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SITE_ADDRESS: SHOP, ...place }),
 }));
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({ readKey }));
+vi.mock('~/modules/system/settings/read', () => ({ readKey }));
 
 let folder: string;
 let passed: number;

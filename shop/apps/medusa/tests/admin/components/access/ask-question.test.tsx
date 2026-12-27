@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { askQuestion } from '../../../../src/admin/components/access/ask-question.tsx';
+import { askQuestion } from '~/admin/components/access/ask-question';
 
 async function ask(): Promise<{ readonly answer: Promise<boolean> }> {
     let answer: Promise<boolean> = Promise.resolve(false);

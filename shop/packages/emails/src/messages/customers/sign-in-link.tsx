@@ -7,12 +7,12 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
-import { TextLink } from '../../layout/blocks.tsx';
-import { LinkMail, NOT_ASKED } from '../../layout/link-mail.tsx';
-import { onSite, PRIVACY_PAGE } from '../../lib/addresses.ts';
-import { always, untilExpired } from '../../lib/useful.ts';
-import { LinkValues } from '../../lib/values.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { TextLink } from '@minomarkt/emails/layout/blocks';
+import { LinkMail, NOT_ASKED } from '@minomarkt/emails/layout/link-mail';
+import { onSite, PRIVACY_PAGE } from '@minomarkt/emails/lib/addresses';
+import { always, untilExpired } from '@minomarkt/emails/lib/useful';
+import { LinkValues } from '@minomarkt/emails/lib/values';
 
 const EXPIRY = `Deze link verloopt over ${validityText(LINK_MINUTES[LinkKind.SignIn])} en werkt eenmalig.`;
 

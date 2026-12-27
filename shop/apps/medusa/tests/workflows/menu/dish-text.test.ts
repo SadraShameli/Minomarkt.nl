@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { dishText } from '../../../src/workflows/menu/dish-text.ts';
+import { dishText } from '~/workflows/menu/dish-text';
 
 it.each([
     ['the short text', ' Met saus. ', ['kaas'], 'Met saus.'],

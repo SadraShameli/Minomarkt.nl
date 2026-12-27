@@ -10,9 +10,9 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { StaffMember } from '../../../../src/admin/components/staff/read-staff.ts';
-import { StaffPage } from '../../../../src/admin/components/staff/staff-page.tsx';
-import { worksOf } from '../../../../src/admin/components/staff/staff-table.tsx';
+import type { StaffMember } from '~/admin/components/staff/read-staff';
+import { StaffPage } from '~/admin/components/staff/staff-page';
+import { worksOf } from '~/admin/components/staff/staff-table';
 
 const ask = vi.fn();
 const COOK: StaffMember = {
@@ -23,6 +23,7 @@ const COOK: StaffMember = {
     name: 'Invented Cook',
     on: true,
     role: Role.Staff,
+    savedState: 'seen_1',
     secondStepDone: true,
     telegramNumbers: ['1001'],
     userId: 'user_cook',

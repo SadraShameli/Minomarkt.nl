@@ -19,28 +19,24 @@ import {
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { BookingState, OrderState } from '@minomarkt/shared/values/order';
-import { ActorKind } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { readLastChange, readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
-import type { PickupService } from '../../modules/pickup/service.ts';
-import { PointsCause } from '../../modules/points/service.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
-import { STAFF_MODULE } from '../../modules/staff/index.ts';
-import type { StaffService } from '../../modules/staff/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { readLastChange, readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { PointsCause } from '~/modules/points/service';
 import { logAction, type LogActionInput } from '../access/log-action.ts';
 import { settleOrderPoints } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { closeAttempt } from '../payments/close-attempt.ts';
-import { readStateOfNow } from '../place/change-state.ts';
+import { readActorOfChange, readStateOfNow } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { freeChoiceStock } from '../stock/choice-stock.ts';
 import {
@@ -101,12 +97,6 @@ async function lineOfCancel(
     if (!request) {
         throw new Error(`Nobody asked to cancel order ${orderId}.`);
     }
-    const [member] =
-        request.person === null
-            ? []
-            : await scope
-                  .resolve<StaffService>(STAFF_MODULE)
-                  .listStaffMembers({ id: request.person }, { take: 1 });
     const { leftToRefundCents } = await readOrderMoney(scope, orderId);
     return {
         action: StaffAction.OrderCancel,
@@ -117,7 +107,7 @@ async function lineOfCancel(
             refundCents: leftToRefundCents,
         },
         key: `cancel:${request.id}`,
-        person: member ? actorOf(member) : { kind: ActorKind.System },
+        person: await readActorOfChange(scope, request),
         result: ActionResult.Done,
         subject: orderId,
     };

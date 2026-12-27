@@ -4,12 +4,12 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import DishExtras from '../../../src/admin/widgets/dish-extras.tsx';
-import DishGoogle from '../../../src/admin/widgets/dish-google.tsx';
-import DishPhotos from '../../../src/admin/widgets/dish-photos.tsx';
-import DishTerms from '../../../src/admin/widgets/dish-terms.tsx';
-import DishTexts from '../../../src/admin/widgets/dish-texts.tsx';
-import DishVersions from '../../../src/admin/widgets/dish-versions.tsx';
+import DishExtras from '~/admin/widgets/dish-extras';
+import DishGoogle from '~/admin/widgets/dish-google';
+import DishPhotos from '~/admin/widgets/dish-photos';
+import DishTerms from '~/admin/widgets/dish-terms';
+import DishTexts from '~/admin/widgets/dish-texts';
+import DishVersions from '~/admin/widgets/dish-versions';
 import { showWithShop } from '../components/coupons/show.tsx';
 
 interface ComboboxDouble {

@@ -7,7 +7,7 @@ import {
     ORDER_ADDRESSES,
     RefusalKind,
     refusalOf,
-} from '../../../../src/admin/lib/orders/api.ts';
+} from '~/admin/lib/orders/api';
 
 const ask = vi.fn<typeof fetch>();
 const Answer = z.object({ id: z.string() });

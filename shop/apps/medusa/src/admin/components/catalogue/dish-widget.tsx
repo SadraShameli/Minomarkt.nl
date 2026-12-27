@@ -5,9 +5,9 @@ import type { ReactNode } from 'react';
 import type { FieldValues } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { HiddenProduct, PACKAGE_TYPE } from '../../../lib/hidden-products.ts';
-import type { DishForStaff } from '../../../workflows/catalogue/read/read-dishes.ts';
-import type { DishVersion } from '../../../workflows/catalogue/version-shapes.ts';
+import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
+import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
+import type { DishVersion } from '~/workflows/catalogue/version-shapes';
 import { OwnerOnly } from '../access/owner-only.tsx';
 import { dishAddress, useCatalogueSave, useDish } from './catalogue-client.ts';
 import { FormSection } from './form-section.tsx';

@@ -6,10 +6,11 @@ import { Modules } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { OLD_PASSWORD_PROVIDER } from '../../modules/old-password/service.ts';
-import { SIGN_IN_LINK_PROVIDER } from '../../modules/sign-in-link/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
+import { SIGN_IN_LINK_PROVIDER } from '~/modules/sign-in-link/service';
 import {
+    hasPerson,
     isOfProvider,
     PASSWORD_PROVIDER,
     readIdentitiesOf,
@@ -39,10 +40,6 @@ export interface IdentityUndo {
     readonly deleted: AuthIdentityDTO[];
     readonly detachedIds: string[];
     readonly renamed: { readonly entity_id: string; readonly id: string }[];
-}
-
-function hasPerson({ app_metadata }: AuthIdentityDTO): boolean {
-    return Object.values(app_metadata ?? {}).some(Boolean);
 }
 
 function isOfStaff({ app_metadata }: AuthIdentityDTO): boolean {

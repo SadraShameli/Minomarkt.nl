@@ -21,8 +21,10 @@ import {
     OrderState,
     PaymentOutcome,
     PaymentState,
+    PayMethod,
     PointsKind,
     PointsState,
+    RefundState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { payState } from '@minomarkt/shared/values/order-steps';
@@ -33,42 +35,47 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { DISH_MODULE } from '../../../modules/dish/index.ts';
-import type { DishService } from '../../../modules/dish/service.ts';
-import { DOCUMENTS_MODULE } from '../../../modules/documents/index.ts';
-import type { DocumentsService } from '../../../modules/documents/service.ts';
-import { type OrderRow, readRecord } from '../../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrderLineAmount } from '../../../modules/orders/models/order-line-amount.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../../modules/payments/index.ts';
-import type { Chargeback } from '../../../modules/payments/models/chargeback.ts';
-import type { MolliePayment } from '../../../modules/payments/models/mollie-payment.ts';
-import type { RefundRecord } from '../../../modules/payments/models/refund-record.ts';
-import type { PaymentsService } from '../../../modules/payments/service.ts';
-import { PICKUP_MODULE } from '../../../modules/pickup/index.ts';
-import type { Booking, PickupService } from '../../../modules/pickup/service.ts';
-import { chosenTimeOf } from '../../../modules/pickup/times.ts';
-import { POINTS_MODULE } from '../../../modules/points/index.ts';
-import type { PointsEntry } from '../../../modules/points/models/points-entry.ts';
-import type { PointsService } from '../../../modules/points/service.ts';
-import { STAFF_MODULE } from '../../../modules/staff/index.ts';
-import type { StaffService } from '../../../modules/staff/service.ts';
-import { readSettings } from '../../../modules/system/settings/read.ts';
-import { LineKind } from '../../cart/read-cart.ts';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
+import { DOCUMENTS_MODULE } from '~/modules/documents/index';
+import type { DocumentsService } from '~/modules/documents/service';
+import { type OrderRow, readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrderLineAmount } from '~/modules/orders/models/order-line-amount';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { Chargeback } from '~/modules/payments/models/chargeback';
+import type { MolliePayment } from '~/modules/payments/models/mollie-payment';
+import type { RefundRecord } from '~/modules/payments/models/refund-record';
+import type { PaymentsService } from '~/modules/payments/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { Booking, PickupService } from '~/modules/pickup/service';
+import { chosenTimeOf } from '~/modules/pickup/times';
+import { POINTS_MODULE } from '~/modules/points/index';
+import type { PointsEntry } from '~/modules/points/models/points-entry';
+import type { PointsService } from '~/modules/points/service';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
+import { readSettings } from '~/modules/system/settings/read';
+import { LineKind } from '~/workflows/cart/read-cart';
 import {
     orderPossibilities,
     readRefusalToTakeAgain,
     refusalOfWelcome,
-} from '../../checkout/order-possibilities.ts';
-import { lineAllergens } from '../../menu/line-allergens.ts';
-import { readOrderMoney } from '../../place/read-order-money.ts';
-import { depositOf } from '../../place/save-line-amounts.ts';
+} from '~/workflows/checkout/order-possibilities';
+import { lineAllergens } from '~/workflows/menu/line-allergens';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
+import { depositOf } from '~/workflows/place/save-line-amounts';
+import {
+    OtherWay,
+    type WayPaid,
+    wayPaid,
+} from '~/workflows/reports/read/order-facts';
 import {
     addColumns,
     amountsOfRemovedLines,
     orderAmounts,
-} from '../../staff-orders/read/order-lines.ts';
+} from '~/workflows/staff-orders/read/order-lines';
 import { orderAddresses } from '../order-addresses.ts';
 import { AddressNotes, collectorOf } from './collector.ts';
 
@@ -458,19 +465,50 @@ function lateOf(
         : null;
 }
 
+function isPayMethod(paid: WayPaid): paid is PayMethod {
+    return Object.values<string>(PayMethod).includes(paid);
+}
+
+function isSentBack(
+    { mollie_payment_id: paymentId }: RefundRow,
+    payments: readonly MollieRow[],
+): boolean {
+    return payments.some(
+        ({ id, outcome }) =>
+            id === paymentId && outcome === PaymentOutcome.PaidBack,
+    );
+}
+
+function sentBackOf(
+    refunds: readonly RefundRow[],
+    payments: readonly MollieRow[],
+): Pick<OrderView, 'returnedCents' | 'returningCents'> {
+    const returnedCents = sum(
+        refunds
+            .filter(
+                (refund) =>
+                    ACCEPTED.includes(refund.state) &&
+                    isSentBack(refund, payments),
+            )
+            .map(({ amount_cents }) => amount_cents),
+    );
+    const paidTooMuch = sum(
+        payments
+            .filter(({ outcome }) => outcome === PaymentOutcome.PaidBack)
+            .map(({ amount_cents }) => amount_cents),
+    );
+    return {
+        returnedCents,
+        returningCents: Math.max(0, paidTooMuch - returnedCents),
+    };
+}
+
 function refundsOf(
     refunds: readonly RefundRow[],
     payments: readonly MollieRow[],
 ): OrderView['refunds'] {
-    const sentBack = new Set(
-        payments
-            .filter(({ outcome }) => outcome === PaymentOutcome.PaidBack)
-            .map(({ id }) => id),
-    );
     return refunds
-        .filter(
-            ({ mollie_payment_id: id }) => id === null || !sentBack.has(id),
-        )
+        .filter((refund) => !isSentBack(refund, payments))
         .map((refund) => ({
             id: refund.id,
             amountCents: refund.amount_cents,
@@ -540,7 +578,7 @@ export async function readCustomerOrder(
     const ofOrder = { order_id: orderId };
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
     const payments = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
-    const [record, stored, rows, notes, attempts, refunds, documents] =
+    const [record, stored, rows, notes, attempts, cash, refunds, documents] =
         await Promise.all([
             readRecord(orders, orderId),
             readStoredOrder(scope, orderId),
@@ -550,6 +588,7 @@ export async function readCustomerOrder(
                 OLDEST_FIRST,
             ),
             payments.listMolliePayments(ofOrder),
+            payments.listCashPayments(ofOrder),
             payments.listRefundRecords(ofOrder, {
                 order: { requested_at: 'ASC' },
             }),
@@ -668,6 +707,7 @@ export async function readCustomerOrder(
         record.access_key,
     );
     const lastAttempt = lastAttemptOf(record, attempts);
+    const paid = wayPaid(record, { cash, online: attempts });
     const contact = stored.shipping_address;
     return {
         number,
@@ -677,11 +717,14 @@ export async function readCustomerOrder(
             money.refundedCents,
             money.chargedBackCents,
         ),
-        way: record.way_to_pay,
-        method:
-            record.way_to_pay === WayToPay.Online
-                ? (lastAttempt?.method ?? null)
-                : null,
+        ...(paid === OtherWay.Cash
+            ? { way: WayToPay.Cash, method: null }
+            : {
+                  way: WayToPay.Online,
+                  method: isPayMethod(paid)
+                      ? paid
+                      : (lastAttempt?.method ?? null),
+              }),
         lines,
         amounts,
         pickup: time === null ? null : chosenTimeOf(time),
@@ -711,11 +754,7 @@ export async function readCustomerOrder(
         pickupChanged: isMoved,
         lastAttempt,
         refunds: refundsOf(refunds, attempts),
-        returnedCents: sum(
-            attempts
-                .filter(({ outcome }) => outcome === PaymentOutcome.PaidBack)
-                .map(({ amount_cents }) => amount_cents),
-        ),
+        ...sentBackOf(refunds, attempts),
         chargeback: chargebackOf(chargebacks),
         coolingOff: answer,
         withdrawalAskedAt: momentOf(record.withdrawal_asked_at),

@@ -3,7 +3,7 @@ import { code, type Section } from '@minomarkt/emails/chat/markup';
 import { Sign } from '@minomarkt/emails/chat/texts';
 import { Role } from '@minomarkt/shared/values/people';
 
-import { hasRole } from '../../modules/staff/access/require-staff.ts';
+import { hasRole } from '~/modules/staff/access/require-staff';
 import { HOME_BUTTON } from '../answer.ts';
 import { CommandGroup, COMMANDS } from '../command-list.ts';
 import type { ShopContext } from '../context.ts';

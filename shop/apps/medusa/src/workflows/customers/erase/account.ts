@@ -3,8 +3,8 @@ import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { deleteCustomersWorkflow } from '@medusajs/medusa/core-flows';
 import { z } from 'zod';
 
-import { PEOPLE_MODULE } from '../../../modules/people/index.ts';
-import type { PeopleService } from '../../../modules/people/service.ts';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
 import {
     done,
     lines,

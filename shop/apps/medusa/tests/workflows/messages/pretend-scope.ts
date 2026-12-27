@@ -7,14 +7,14 @@ import {
 } from '@medusajs/framework/utils';
 import { vi } from 'vitest';
 
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
-import { STAFF_MODULE } from '../../../src/modules/staff/index.ts';
-import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import { SYSTEM_MODULE } from '~/modules/system/index';
 import type {
     AddedMessage,
     NewMessage,
-} from '../../../src/modules/system/service.ts';
-import { TELEGRAM_MODULE } from '../../../src/modules/telegram/index.ts';
+} from '~/modules/system/service';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 
 export interface PretendChat {
     readonly bot: string;

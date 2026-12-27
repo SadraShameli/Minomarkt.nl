@@ -13,7 +13,7 @@ import {
     type OrderToTellAbout,
     sendableKinds,
     wayOf,
-} from '../../../src/workflows/order-messages/sendable.ts';
+} from '~/workflows/order-messages/sendable';
 
 const AT = '2027-01-09T12:00:00.000Z';
 

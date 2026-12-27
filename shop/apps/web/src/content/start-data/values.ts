@@ -11,7 +11,7 @@ import { ButtonLook } from '~/content/fields/button';
 import { FieldView, LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
 
-import type { ContentLink } from '../../../../../infra/start-data/data/pages';
+import type { ContentLink } from '@minomarkt/infra/start-data/data/pages';
 import type { Finder } from './finder';
 import { textOf } from './tools';
 

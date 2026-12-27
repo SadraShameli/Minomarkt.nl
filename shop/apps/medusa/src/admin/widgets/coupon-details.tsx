@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 
-import { CouponState } from '../../workflows/customers/coupon-state.ts';
+import { CouponState } from '~/workflows/customers/coupon-state';
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import {
     type ConfirmedAction,
@@ -65,7 +65,11 @@ function Actions({
         await act(
             {
                 address,
-                body: { coupon: coupon.coupon, switchOn: true },
+                body: {
+                    coupon: coupon.coupon,
+                    seen: coupon.savedState,
+                    switchOn: true,
+                },
                 title: t('questions.switchOn'),
             },
             t('done.switchedOn'),

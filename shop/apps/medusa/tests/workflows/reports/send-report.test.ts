@@ -2,9 +2,9 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ReportKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { dueTurn } from '../../../src/lib/jobs/dutch-clock.ts';
-import type { ReportToSend } from '../../../src/workflows/reports/send-report.ts';
-import { sendReport } from '../../../src/workflows/reports/send-report.ts';
+import { dueTurn } from '~/lib/jobs/dutch-clock';
+import type { ReportToSend } from '~/workflows/reports/send-report';
+import { sendReport } from '~/workflows/reports/send-report';
 
 const known = vi.hoisted(() => ({
     audience: 'everyone',
@@ -20,13 +20,13 @@ vi.mock('@medusajs/framework/workflows-sdk', () => ({
     createWorkflow: () => () => ({ run: known.run }),
     WorkflowResponse: class {},
 }));
-vi.mock('../../../src/workflows/messages/queue-message.ts', () => ({
+vi.mock('~/workflows/messages/queue-message', () => ({
     queueMessage: vi.fn(),
 }));
-vi.mock('../../../src/workflows/messages/open-chats.ts', () => ({
+vi.mock('~/workflows/messages/open-chats', () => ({
     readOpenChats: async () => [{ id: 'group' }, { id: 'owner' }],
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     chatsForAudience: async (
         _scope: MedusaContainer,
         chats: readonly { id: string }[],

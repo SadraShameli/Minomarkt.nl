@@ -5,7 +5,7 @@ import {
 import { OrderState } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { problemText } from '../../src/chat/problems.ts';
+import { problemText } from '@minomarkt/emails/chat/problems';
 import {
     ButtonText,
     Notice,
@@ -13,7 +13,7 @@ import {
     shortMomentText,
     STATE_SIGNS,
     StrangerText,
-} from '../../src/chat/texts.ts';
+} from '@minomarkt/emails/chat/texts';
 
 const AT = '2027-01-09T16:30:00.000Z';
 const named = { id: 'invented_1', name: 'Kebab' };

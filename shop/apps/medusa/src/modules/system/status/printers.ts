@@ -2,8 +2,8 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { addMinutes } from '@minomarkt/shared/dates';
 import { JobState, type PaperLayout } from '@minomarkt/shared/values/order';
 
-import { PRINTING_MODULE } from '../../printing/index.ts';
-import type { PrintingService } from '../../printing/service.ts';
+import { PRINTING_MODULE } from '~/modules/printing/index';
+import type { PrintingService } from '~/modules/printing/service';
 
 const SILENT_AFTER_MINUTES = 2;
 const WAITING: readonly JobState[] = [

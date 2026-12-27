@@ -4,11 +4,11 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../../apps/medusa/src/modules/staff/access/confirm.ts';
+} from '@minomarkt/medusa/src/modules/staff/access/confirm';
 import { type StartedShop, startShop } from '../start.ts';
 
 const PERSON: StaffPerson = {

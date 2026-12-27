@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DishPage, packagesWith } from '~/features/dish/page/dish-page';
 
-import { sampleDish, samplePackage } from '../../../sample-dish';
+import { sampleDish, samplePackage } from '@minomarkt/web/tests/sample-dish';
 
 interface RowProps {
     readonly link: { readonly title: string; readonly url: string };

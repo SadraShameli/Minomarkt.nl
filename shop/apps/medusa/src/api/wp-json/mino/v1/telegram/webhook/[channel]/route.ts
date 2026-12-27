@@ -3,13 +3,13 @@ import { BotKey, botKeyName } from '@minomarkt/shared/settings/telegram';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { isSameSecret } from '../../../../../../../lib/same-secret.ts';
-import { throwUnauthorized } from '../../../../../../../lib/session.ts';
-import { readKey } from '../../../../../../../modules/system/settings/read.ts';
-import { readBots } from '../../../../../../../telegram/connection.ts';
-import { saveTelegramUpdate } from '../../../../../../../workflows/telegram/save-telegram-update.ts';
-import { readInput } from '../../../../../../read-input.ts';
-import { TELEGRAM_SECRET_HEADER } from '../../../../../../rules/telegram.ts';
+import { isSameSecret } from '~/lib/same-secret';
+import { throwUnauthorized } from '~/lib/session';
+import { readKey } from '~/modules/system/settings/read';
+import { readBots } from '~/telegram/connection';
+import { saveTelegramUpdate } from '~/workflows/telegram/save-telegram-update';
+import { readInput } from '~/api/read-input';
+import { TELEGRAM_SECRET_HEADER } from '~/api/rules/telegram';
 
 const TRY_AGAIN_LATER = 503;
 

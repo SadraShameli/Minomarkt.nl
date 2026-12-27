@@ -2,12 +2,12 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import type { PrintingSettings } from '@minomarkt/shared/settings/printing';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { PRINTING_MODULE } from '../../modules/printing/index.ts';
+import { PRINTING_MODULE } from '~/modules/printing/index';
 import type {
     PrintingService,
     StationRow,
-} from '../../modules/printing/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+} from '~/modules/printing/service';
+import { readSettings } from '~/modules/system/settings/read';
 
 export function printingOf(scope: MedusaContainer): PrintingService {
     return scope.resolve<PrintingService>(PRINTING_MODULE);

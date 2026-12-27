@@ -3,11 +3,11 @@ import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 import { subYears } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { REQUESTS_MODULE } from '../../../apps/medusa/src/modules/requests/index.ts';
-import type { RequestsService } from '../../../apps/medusa/src/modules/requests/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { cleanUp } from '../../../apps/medusa/src/workflows/running/clean-up/index.ts';
+import { REQUESTS_MODULE } from '@minomarkt/medusa/src/modules/requests/index';
+import type { RequestsService } from '@minomarkt/medusa/src/modules/requests/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { cleanUp } from '@minomarkt/medusa/src/workflows/running/clean-up/index';
 import { type StartedShop, startShop } from '../start.ts';
 
 const LONG_AGO = new Date(subYears(new Date(), 1).getTime() - 60_000);

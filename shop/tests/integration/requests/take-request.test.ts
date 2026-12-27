@@ -2,13 +2,13 @@ import type { RequestInput } from '@minomarkt/shared/shapes/requests';
 import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { REQUESTS_MODULE } from '../../../apps/medusa/src/modules/requests/index.ts';
-import type { RequestsService } from '../../../apps/medusa/src/modules/requests/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { noteStart } from '../../../apps/medusa/src/workflows/requests/judge.ts';
-import { takeRequest } from '../../../apps/medusa/src/workflows/requests/take-request.ts';
-import { withRedis } from '../../../apps/medusa/src/lib/redis.ts';
+import { REQUESTS_MODULE } from '@minomarkt/medusa/src/modules/requests/index';
+import type { RequestsService } from '@minomarkt/medusa/src/modules/requests/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { noteStart } from '@minomarkt/medusa/src/workflows/requests/judge';
+import { takeRequest } from '@minomarkt/medusa/src/workflows/requests/take-request';
+import { withRedis } from '@minomarkt/medusa/src/lib/redis';
 import { type StartedShop, startShop } from '../start.ts';
 
 const REAL_VISITOR = '192.0.2.1';

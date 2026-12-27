@@ -3,19 +3,19 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import listener, {
     config,
-} from '../../../src/subscribers/algolia/settings-changed.ts';
+} from '~/subscribers/algolia/settings-changed';
 
 const { readSettings, sendOutsideCopy } = vi.hoisted(() => ({
     readSettings: vi.fn(),
     sendOutsideCopy: vi.fn(),
 }));
 
-vi.mock('../../../src/lib/outside-copy.ts', () => ({ sendOutsideCopy }));
-vi.mock('../../../src/outside-copies/algolia.ts', () => ({
+vi.mock('~/lib/outside-copy', () => ({ sendOutsideCopy }));
+vi.mock('~/outside-copies/algolia', () => ({
     default: { service: 'algolia' },
     FULL_REBUILD: 'site:full',
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings,
 }));
 

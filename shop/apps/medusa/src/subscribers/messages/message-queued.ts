@@ -1,7 +1,7 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '../../lib/listen.ts';
-import { sendMessage } from '../../workflows/messages/send-message.ts';
+import { FinderJob, listen } from '~/lib/listen';
+import { sendMessage } from '~/workflows/messages/send-message';
 
 const listener = listen(
     ShopEvent.MessageQueued,

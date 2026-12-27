@@ -5,7 +5,7 @@ import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import type { ChosenPhoto } from '../../../workflows/catalogue/schemas.ts';
+import type { ChosenPhoto } from '~/workflows/catalogue/schemas';
 import { askShop } from '../access/ask-shop.ts';
 import { useSiteAddress } from './catalogue-client.ts';
 import { OrderList } from './order-list.tsx';
