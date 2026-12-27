@@ -139,7 +139,6 @@ export function amountsOf(
                         {
                             kind: POINTS_DISCOUNT,
                             points: cart.notes.pointsWanted,
-                            isOnOrder: false,
                         },
                     ];
                 }

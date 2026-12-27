@@ -115,11 +115,7 @@ function toMoneyDiscount(
 ): Discount | SpentPoints {
     switch (discount.kind) {
         case DiscountKind.Points: {
-            return {
-                kind: POINTS_DISCOUNT,
-                points: discount.points,
-                isOnOrder: false,
-            };
+            return { kind: POINTS_DISCOUNT, points: discount.points };
         }
         case DiscountKind.PerProduct: {
             return {

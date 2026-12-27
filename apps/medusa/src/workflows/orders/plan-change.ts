@@ -418,11 +418,7 @@ function discountsOf(
     const rows = lines.map((line) => cartRowOf(line, facts));
     return order.discountsAsAdded.map((name) => {
         if (name === POINTS_DISCOUNT) {
-            return {
-                isOnOrder: true,
-                kind: POINTS_DISCOUNT,
-                points: order.pointsSpent,
-            };
+            return { kind: POINTS_DISCOUNT, points: order.pointsSpent };
         }
         const coupon = order.coupons.find(({ code }) => code === name);
         const discount: Discount =

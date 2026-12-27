@@ -121,17 +121,9 @@ describe('changeAmounts', () => {
         for (const _ of times(500, () => null)) {
             const input = randomCart(random);
             const before = calculateAmounts(input);
-            const discountsAsAdded = input.discountsAsAdded.map((discount) =>
-                discount.kind === 'points'
-                    ? { ...discount, isOnOrder: true }
-                    : discount,
+            expect(change(ordered(before, input.lines), input).amounts).toEqual(
+                before,
             );
-            expect(
-                change(ordered(before, input.lines), {
-                    ...input,
-                    discountsAsAdded,
-                }).amounts,
-            ).toEqual(before);
         }
     });
 
@@ -295,7 +287,7 @@ describe('a change after a refund', () => {
 
     it('gives a fixed amount and points only once', () => {
         const soups = [order('soup', 2)];
-        const discountsAsAdded = [amountOff(300), pointsOff(50, true)];
+        const discountsAsAdded = [amountOff(300), pointsOff(50)];
         const { lines } = refundPieces(
             ordered(calculateAmounts(cart(soups, { discountsAsAdded }))),
             'soup',
@@ -314,7 +306,7 @@ describe('a change after a refund', () => {
         ['percent', { kind: 'percent', percentHundredths: 2000 } as const, 440],
     ])('gives the %s maximum of points only once', (_name, maximum, cents) => {
         const input = cart([order('soup', 4)], {
-            discountsAsAdded: [pointsOff(200, true)],
+            discountsAsAdded: [pointsOff(200)],
             points: { ...RULES, maximum },
         });
         const { lines } = refundPieces(
@@ -324,6 +316,41 @@ describe('a change after a refund', () => {
         const { amounts, differenceCents } = change(lines, input);
         expect(amounts.total.pointsCents).toBe(cents);
         expect(differenceCents).toBe(0);
+    });
+
+    it.each([
+        ['higher', { kind: 'percent', percentHundredths: 5000 } as const, 1000],
+        ['lower', { kind: 'percent', percentHundredths: 2000 } as const, 1000],
+        ['fixed', { kind: 'fixed', amountCents: 300 } as const, 1000],
+    ])('keeps points under a %s maximum of today', (_name, maximum, cents) => {
+        const dish = order('grill', 1, { dishCents: 2000 });
+        const discountsAsAdded = [pointsOff(200)];
+        const placed = calculateAmounts(cart([dish], { discountsAsAdded }));
+        const { amounts, differenceCents } = change(
+            ordered(placed),
+            cart([dish, order('mint')], {
+                discountsAsAdded,
+                points: { ...RULES, maximum },
+            }),
+        );
+        expect(amounts.total.pointsCents).toBe(cents);
+        expect(differenceCents).toBe(295);
+    });
+
+    it('gives no cent more when the points were rounded up', () => {
+        const maximum = { kind: 'percent', percentHundredths: 2000 } as const;
+        const input = cart([order('soup', 4), order('fries')], {
+            discountsAsAdded: [pointsOff(200)],
+            points: { ...RULES, maximum },
+        });
+        const placed = calculateAmounts(input);
+        expect(placed.total.pointsCents).toBe(506);
+        expect(placed.pointsSpent).toBe(102);
+        const again = change(ordered(placed), {
+            ...input,
+            discountsAsAdded: [pointsOff(placed.pointsSpent)],
+        });
+        expect(again.differenceCents).toBe(0);
     });
 
     it('keeps money of a refund that failed on a dish without pieces', () => {

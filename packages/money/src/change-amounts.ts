@@ -44,7 +44,7 @@ import {
     WHOLE_IN_HUNDREDTHS,
 } from './divide.ts';
 import { basicPricesInCopy, type BookedSaving } from './packages.ts';
-import { pointsDiscount } from './points.ts';
+import { discountOnOrder } from './points.ts';
 import {
     addCoupons,
     type OrderedLine,
@@ -148,11 +148,11 @@ function discountsLeft(
     );
     return discountsAsAdded.map((discount) => {
         if (discount.kind === POINTS_DISCOUNT) {
-            const wholeCents = pointsDiscount(
+            const wholeCents = discountOnOrder(
                 discount.points,
                 goodsCents,
                 points,
-                true,
+                sumColumns(lines).pointsCents,
             );
             return {
                 code: POINTS_DISCOUNT,

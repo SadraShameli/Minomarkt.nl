@@ -45,7 +45,6 @@ export type AmountsLine = {
 export type SpentPoints = {
     kind: typeof POINTS_DISCOUNT;
     points: number;
-    isOnOrder: boolean;
 };
 
 export type AmountsInput = {
@@ -97,7 +96,6 @@ function readDiscounts({
                       discount.points,
                       sum(lines.map(({ grossCents }) => grossCents)),
                       points,
-                      discount.isOnOrder,
                   ),
               }
             : discount,
