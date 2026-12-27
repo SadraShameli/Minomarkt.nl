@@ -66,9 +66,9 @@ This part makes every mail and SMS of the shop: text, look, moment and condition
 
 ## Own code, and why
 
-| Own code                                  | Reason                                                                                          |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Texts and layout                          | They are this shop's; react-email gives only the parts                                          |
-| Conditions of reminder and review request | Medusa's guide has a fixed time after a cart; ours depends on pickup, refusal and pause         |
-| Stop page and address                     | Lettermint's own page stops all mail of a route and does not know our refusals                  |
-| Section "Berichten" on the order          | Medusa shows a notification without a way to send it again for our kinds                        |
+| Own code                                  | Reason                                                                                  |
+| ----------------------------------------- | --------------------------------------------------------------------------------------- |
+| Texts and layout                          | They are this shop's; react-email gives only the parts                                  |
+| Conditions of reminder and review request | Medusa's guide has a fixed time after a cart; ours depends on pickup, refusal and pause |
+| Stop page and address                     | Lettermint's own page stops all mail of a route and does not know our refusals          |
+| Section "Berichten" on the order          | Medusa shows a notification without a way to send it again for our kinds                |

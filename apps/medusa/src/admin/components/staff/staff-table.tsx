@@ -55,6 +55,9 @@ function StaffState({ member }: { readonly member: StaffMember }) {
                           time: momentText(expiresAt),
                       })}
             </StatusBadge>
+            {mail === null && (
+                <Text size="small">{t('staff.invitation.mailNotSent')}</Text>
+            )}
             {mail === MessageState.Failed && (
                 <Text size="small">{t('staff.invitation.mailFailed')}</Text>
             )}

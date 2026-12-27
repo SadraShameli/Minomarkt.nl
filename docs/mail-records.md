@@ -24,15 +24,18 @@ These records belong to the mailbox. Nobody changes or removes them.
 
 The shop stays on the free plan of Lettermint (C93): **300 mails a month**, for all routes together, without a limit per day and without paying for more ([prices](https://lettermint.co/pricing), [limits](https://lettermint.co/docs/platform/teams/spend-limits), read on 27 December 2026). Every receiver of a mail counts as one. The newsletter goes through Brevo and does not count.
 
-The shop counts the mails of the last 31 days itself, from the stored messages, so it does not matter on which day a month starts at Lettermint. Which mail belongs to which part stands in `PART_OF_MAIL` of `packages/shared/src/mail-month.ts`.
+`queueMessage` asks this for every mail, so nobody who queues one can forget it. The shop counts the mails of the last 31 days itself, from the stored messages, so it does not matter on which day a month starts at Lettermint. Which mail belongs to which part stands in `PART_OF_MAIL` of `packages/shared/src/mail-month.ts`.
 
-| Part                                                                                            | At most in 31 days | When it is used up                                                                         |
-| ----------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------ |
-| About an order or a payment, to the customer and to the shop                                    | No limit           | These are never held back. The other parts leave at least 100 for them                     |
-| About an account that exists: links, passwords, addresses, own data, also of staff              | 90                 | The page says that no mail can be sent now. A password and Google still work               |
-| Asked by strangers: links for a new account, forms, reviews, stock alerts, and their mail to us | 60                 | A form, review or alert is kept without a mail. No link for a new account; Google works    |
-| Other mails to the shop and the staff: stock, points, services, faults, invitations             | 50                 | An alert that also goes to Telegram is not mailed any more. One that no chat gets still is |
-| All together                                                                                    | 240                | One warning. From here on only mails about orders go out, and alerts that no chat gets     |
+| Part                                                                                            | At most in 31 days | When it is used up                                                                                                             |
+| ----------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| About an order or a payment, to the customer and to the shop                                    | No limit           | These are never held back. The other parts leave at least 60 for them                                                          |
+| About an account that exists: links, passwords, addresses, own data, also of staff              | 90                 | The page says that no mail can be sent now. A password and Google still work                                                   |
+| Asked by strangers: links for a new account, forms, reviews, stock alerts, and their mail to us | 60                 | A form, review or alert is kept without a mail, and a dish that is back is told later. No link for a new account; Google works |
+| Other mails to the shop and the staff: stock, points, services, faults, invitations             | 50                 | An alert that also goes to Telegram is not mailed any more. One that no chat gets still is                                     |
+| The question for a review, the least urgent mail                                                | 40                 | It waits. When there is no room within 7 days after its moment, it is left out                                                 |
+| All together                                                                                    | 240                | One warning. From here on only mails about orders go out, the four below, and alerts that no chat gets                         |
+
+Four mails always go, and count in the 90: the password was changed, the email address was changed, the own data is ready, the own data is erased (`ALWAYS_MAILED`). They are about safety or a right.
 
 Below the month stand limits of a day, so nobody uses up a part at once:
 

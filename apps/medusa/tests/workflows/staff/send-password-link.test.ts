@@ -5,9 +5,9 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { sendPasswordLink } from '~/workflows/staff/send-password-link';
 
 const calls = vi.hoisted(() => ({
-    hasMonthRoom: vi.fn(),
     isReached: vi.fn(),
     requireMember: vi.fn(),
+    requireMonthRoom: vi.fn(),
     run: vi.fn(),
     writeLog: vi.fn(),
 }));
@@ -24,7 +24,7 @@ vi.mock('~/workflows/account/password-identity', () => ({
     PASSWORD_PROVIDER: 'emailpass',
 }));
 vi.mock('~/workflows/messages/tell-mail-limit', () => ({
-    hasMonthRoom: calls.hasMonthRoom,
+    requireMonthRoom: calls.requireMonthRoom,
 }));
 vi.mock('~/workflows/staff/staff-rules', () => ({
     requireMember: calls.requireMember,
@@ -53,7 +53,6 @@ function send(): Promise<void> {
 
 beforeEach(() => {
     vi.resetAllMocks();
-    calls.hasMonthRoom.mockResolvedValue(true);
     calls.isReached.mockResolvedValue({ allowed: true, waitSeconds: 0 });
     calls.requireMember.mockResolvedValue({
         email: 'noor@example.test',
@@ -68,12 +67,10 @@ it('asks Medusa for the link and logs it', async () => {
     expect(calls.writeLog).toHaveBeenCalledOnce();
 });
 
-it('says so when the mails of the month are used', async () => {
-    calls.hasMonthRoom.mockResolvedValue(false);
-    await expect(send()).rejects.toMatchObject({
-        code: 'shop:mail_limit',
-        message: '{"period":"month"}',
-    });
+it('asks no link when the mails of the month are used', async () => {
+    const refused = new Error('The month has no room');
+    calls.requireMonthRoom.mockRejectedValue(refused);
+    await expect(send()).rejects.toBe(refused);
     expect(calls.run).not.toHaveBeenCalled();
     expect(calls.writeLog).not.toHaveBeenCalled();
 });

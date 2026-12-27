@@ -6,6 +6,7 @@ export const MAILS_PER_MONTH = 300;
 export const MailMonth = {
     Accounts: 'mail_month_accounts',
     All: 'mail_month_all',
+    Reviews: 'mail_month_reviews',
     Shop: 'mail_month_shop',
     Strangers: 'mail_month_strangers',
 } as const;
@@ -17,9 +18,17 @@ export type MailPart = Exclude<MailMonth, typeof MailMonth.All>;
 export const MAIL_MONTHS: Readonly<Record<MailMonth, number>> = {
     [MailMonth.Accounts]: 90,
     [MailMonth.All]: 240,
+    [MailMonth.Reviews]: 40,
     [MailMonth.Shop]: 50,
     [MailMonth.Strangers]: 60,
 };
+
+export const ALWAYS_MAILED: ReadonlySet<MessageKind> = new Set([
+    MessageKind.EmailChanged,
+    MessageKind.PasswordChanged,
+    MessageKind.PrivacyCopyReady,
+    MessageKind.PrivacyErased,
+]);
 
 export const PART_OF_MAIL: Readonly<Record<MessageKind, MailPart | null>> = {
     [MessageKind.OrderConfirmed]: null,
@@ -38,7 +47,7 @@ export const PART_OF_MAIL: Readonly<Record<MessageKind, MailPart | null>> = {
     [MessageKind.OrderRefunded]: null,
     [MessageKind.OrderPartRefunded]: null,
     [MessageKind.OrderNote]: null,
-    [MessageKind.ReviewRequest]: null,
+    [MessageKind.ReviewRequest]: MailMonth.Reviews,
     [MessageKind.Receipt]: null,
     [MessageKind.ReceiptRefunded]: null,
     [MessageKind.ReceiptPartRefunded]: null,

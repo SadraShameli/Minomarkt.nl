@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import type { AlertValues } from '@minomarkt/emails/lib/alerts';
 import { dayOf } from '@minomarkt/shared/dates';
 import {
+    ALWAYS_MAILED,
     DAYS_OF_MAIL_MONTH,
     MAIL_MONTHS,
     MailMonth,
@@ -53,7 +54,7 @@ export async function findUsedUp(
     kind: MessageKind,
 ): Promise<MailMonth | null> {
     const part = PART_OF_MAIL[kind];
-    if (part === null) {
+    if (part === null || ALWAYS_MAILED.has(kind)) {
         return null;
     }
     const kinds = await readKindsOfMonth(scope);

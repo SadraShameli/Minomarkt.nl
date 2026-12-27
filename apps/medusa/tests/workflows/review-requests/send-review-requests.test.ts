@@ -48,6 +48,7 @@ vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         MESSAGE_OFF: 'off',
+        NO_MAIL_ROOM: 'no_mail_room',
         queueMessage: sdk.createStep(
             'queue-message',
             async (input: unknown) =>
@@ -373,8 +374,11 @@ describe('a customer who is not asked', () => {
         expect(calls.queue).toHaveBeenCalledOnce();
     });
 
-    it('stays planned while the message is off', async () => {
-        calls.queue.mockResolvedValue('off');
+    it.each([
+        ['the message is off', 'off'],
+        ['the month has no room', 'no_mail_room'],
+    ])('stays planned while %s', async (_name, answer) => {
+        calls.queue.mockResolvedValue(answer);
         await sendReviewRequests(scope, NOW);
         expect(requests[0]?.state).toBe(ReviewRequestState.Planned);
     });

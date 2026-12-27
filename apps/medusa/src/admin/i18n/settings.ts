@@ -439,6 +439,7 @@ const staff = {
         ended: 'Uitnodiging verlopen',
         link: 'Komt de mail niet aan? Kopieer deze link. Je ziet hem maar één keer.',
         mailFailed: 'De mail is niet aangekomen',
+        mailNotSent: 'Er is geen mail gestuurd',
         mailWaits: 'De mail wacht nog',
         open: 'Uitgenodigd tot {{time}}',
     },

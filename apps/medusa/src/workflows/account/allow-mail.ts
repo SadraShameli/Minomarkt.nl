@@ -16,6 +16,7 @@ import { readSettings } from '~/modules/system/settings/read';
 import type { MailLimit } from '~/workflows/messages/mail-month';
 import {
     hasMonthRoom,
+    requireMonthRoom,
     tellMailLimit,
 } from '~/workflows/messages/tell-mail-limit';
 
@@ -46,15 +47,6 @@ async function requireRoom(
 ): Promise<void> {
     if (!(await hasRoom(scope, LimitName.AccountMailTotal, answer))) {
         throwProblem(ProblemCode.MailLimit, { period: MailLimitPeriod.Day });
-    }
-}
-
-async function requireMonthRoom(
-    scope: MedusaContainer,
-    kind: MessageKind,
-): Promise<void> {
-    if (!(await hasMonthRoom(scope, kind))) {
-        throwProblem(ProblemCode.MailLimit, { period: MailLimitPeriod.Month });
     }
 }
 
@@ -89,7 +81,6 @@ async function giveBackMail(isCounted: boolean | undefined): Promise<void> {
 export const countAccountMail = createStep(
     'count-account-mail',
     async (kind: MessageKind, { container }) => {
-        await requireMonthRoom(container, kind);
         await requireRoom(
             container,
             await countAttempt(LimitName.AccountMailTotal),
@@ -103,7 +94,6 @@ export const allowAccountMail = createStep(
     'allow-account-mail',
     async (kind: MessageKind, { container }) => {
         await requireSwitchedOn(kind);
-        await requireMonthRoom(container, kind);
         await requireRoom(
             container,
             await countAttempt(LimitName.AccountMailTotal),
@@ -111,10 +101,4 @@ export const allowAccountMail = createStep(
         return new StepResponse(kind, true);
     },
     giveBackMail,
-);
-
-export const mayMailThisMonth = createStep(
-    'may-mail-this-month',
-    async (kind: MessageKind, { container }) =>
-        new StepResponse(await hasMonthRoom(container, kind)),
 );

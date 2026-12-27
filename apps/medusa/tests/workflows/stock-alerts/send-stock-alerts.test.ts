@@ -29,6 +29,7 @@ vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         MESSAGE_OFF: 'off',
+        NO_MAIL_ROOM: 'no_mail_room',
         queueMessage: sdk.createStep(
             'queue-message',
             async (input: unknown) =>
@@ -124,13 +125,18 @@ describe('a dish that is back', () => {
 });
 
 describe('a stock alert that cannot go out', () => {
-    it('waits while its mail is off', async () => {
-        calls.queue.mockResolvedValue('off');
+    it.each([
+        ['its mail is off', 'off'],
+        ['the month has no room', 'no_mail_room'],
+    ])('waits while %s', async (_name, answer) => {
+        calls.queue.mockResolvedValue(answer);
         expect(await sendStockAlerts(scope, ['dish'])).toBe(0);
         expect(people.rows[0]).toMatchObject({
             sent_at: null,
             stopped_at: null,
         });
+        calls.queue.mockResolvedValue({ id: 'msg_1' });
+        expect(await sendStockAlerts(scope)).toBe(1);
     });
 
     it('ends for an address that cannot be used', async () => {

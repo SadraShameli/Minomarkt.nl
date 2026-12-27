@@ -443,6 +443,10 @@ export const alertSamples: AlertSamples = {
             alert: AlertKind.MailLimitReached,
             limit: MailMonth.Shop,
         }),
+        named('Beoordelingen deze maand', {
+            alert: AlertKind.MailLimitReached,
+            limit: MailMonth.Reviews,
+        }),
         named('Bijna alles deze maand', {
             alert: AlertKind.MailLimitReached,
             limit: MailMonth.All,

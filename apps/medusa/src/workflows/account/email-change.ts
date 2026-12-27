@@ -96,7 +96,11 @@ const askChange = createWorkflow(
                 },
                 receiver: given.newEmail,
             })),
-            { link: 'make-link-to-confirm', mail: 'queue-mail-to-new-address' },
+            {
+                link: 'make-link-to-confirm',
+                mail: 'queue-mail-to-new-address',
+                room: 'require-room-for-mail-to-new-address',
+            },
         );
         return new WorkflowResponse(linkId);
     },

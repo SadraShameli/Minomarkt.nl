@@ -69,6 +69,28 @@ describe('the room for a mail', () => {
         );
     });
 
+    it('never ends for what somebody must know about their account', async () => {
+        used({ password_changed: MAIL_MONTHS[MailMonth.All] });
+        for (const kind of [
+            MessageKind.EmailChanged,
+            MessageKind.PasswordChanged,
+            MessageKind.PrivacyCopyReady,
+            MessageKind.PrivacyErased,
+        ]) {
+            expect(await findUsedUp(scope, kind)).toBeNull();
+        }
+        expect(await findUsedUp(scope, MessageKind.PasswordReset)).toBe(
+            MailMonth.Accounts,
+        );
+    });
+
+    it('ends for a request for a review before the month is used', async () => {
+        used({ review_request: MAIL_MONTHS[MailMonth.Reviews] });
+        expect(await findUsedUp(scope, MessageKind.ReviewRequest)).toBe(
+            MailMonth.Reviews,
+        );
+    });
+
     it('never ends for an order', async () => {
         used({ order_confirmed: 1000 });
         for (const kind of [

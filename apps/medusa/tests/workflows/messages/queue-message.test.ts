@@ -5,6 +5,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { samples } from '@minomarkt/emails/samples/index';
+import { MAIL_MONTHS, MailMonth } from '@minomarkt/shared/mail-month';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -371,6 +372,74 @@ describe('queueMessage', () => {
         expect(JSON.stringify(shop.logger.error.mock.calls)).not.toContain(
             'anna',
         );
+    });
+});
+
+describe('a mail when the mails of its part are used', () => {
+    const toPerson = (
+        kind:
+            | typeof MessageKind.PasswordChanged
+            | typeof MessageKind.StockAlertBack,
+    ): QueueMessageInput => ({
+        key: `test:${kind}`,
+        kind,
+        receiver: 'anna@example.test',
+        subject: { id: 'cus_1', type: 'customer' },
+        values: valuesOf(kind),
+    });
+
+    function mails() {
+        return shop.rows.filter(({ channel }) => channel === 'email');
+    }
+
+    beforeEach(() => {
+        shop.mailsOfMonth.push(
+            ...Array.from({ length: MAIL_MONTHS[MailMonth.All] }, () => ({
+                kind: MessageKind.SignInLinkNew,
+            })),
+        );
+    });
+
+    it('is not queued, and the shop hears it once', async () => {
+        const message = toPerson(MessageKind.StockAlertBack);
+        expect(await run(message)).toBe('no_mail_room');
+        expect(await run(message)).toBe('no_mail_room');
+        expect(mails()).toEqual([]);
+        expect(
+            shop.rows.filter(({ kind }) => kind === 'mail_limit_reached'),
+        ).toHaveLength(1);
+    });
+
+    it('goes later, when there is room again', async () => {
+        const message = toPerson(MessageKind.StockAlertBack);
+        await run(message);
+        shop.mailsOfMonth.length = 0;
+        await run(message);
+        expect(mails()).toHaveLength(1);
+    });
+
+    it('keeps the answer of a mail that was queued before', async () => {
+        const message = toPerson(MessageKind.StockAlertBack);
+        const used = shop.mailsOfMonth.splice(0);
+        const first = await run(message);
+        shop.mailsOfMonth.push(...used);
+        expect(await run(message)).toEqual(first);
+    });
+
+    it.each([CONFIRMED, toPerson(MessageKind.PasswordChanged)])(
+        'goes all the same: $kind',
+        async (message) => {
+            await run(message);
+            expect(mails()).toHaveLength(1);
+        },
+    );
+
+    it('says that there is no address before it says anything else', async () => {
+        const answer = await run({
+            ...toPerson(MessageKind.StockAlertBack),
+            receiver: null,
+        });
+        expect(answer).toBe('no_address');
     });
 });
 
