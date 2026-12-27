@@ -43,10 +43,6 @@ interface Manifest {
     readonly dependencies?: Readonly<Record<string, string>>;
 }
 
-function readJson<Shape>(path: string): Shape {
-    return JSON.parse(readFileSync(path, 'utf8')) as Shape;
-}
-
 function packageOf(name: string): string {
     return name
         .split('/')
@@ -55,10 +51,13 @@ function packageOf(name: string): string {
 }
 
 export class ImportFollower {
+    readonly #configs = new Map<string, readonly string[]>();
     readonly #faults = new Set<string>();
     readonly #image: ImageMap;
+    readonly #nearby = new Map<string, string | null>();
     readonly #seen = new Set<string>();
     readonly #shop: string;
+    readonly #texts = new Map<string, string>();
 
     constructor(shop: string, image: ImageMap) {
         this.#shop = realpathSync(shop);
@@ -158,7 +157,26 @@ export class ImportFollower {
         }
     }
 
+    #readJson<Shape>(path: string): Shape {
+        const text =
+            this.#texts.get(path) ??
+            readFileSync(join(this.#shop, path), 'utf8');
+        this.#texts.set(path, text);
+        return JSON.parse(text) as Shape;
+    }
+
     #nearest(path: string, name: string): string | null {
+        const wanted = join(dirname(path), name);
+        const known = this.#nearby.get(wanted);
+        if (known !== undefined) {
+            return known;
+        }
+        const found = this.#findNearest(path, name);
+        this.#nearby.set(wanted, found);
+        return found;
+    }
+
+    #findNearest(path: string, name: string): string | null {
         for (let folder = dirname(path); ; folder = dirname(folder)) {
             const file = join(folder, name);
             if (existsSync(join(this.#shop, file))) {
@@ -176,9 +194,7 @@ export class ImportFollower {
             dependencies = {},
             devDependencies = {},
             name: ownName,
-        } = manifest === null
-            ? {}
-            : readJson<Manifest>(join(this.#shop, manifest));
+        } = manifest === null ? {} : this.#readJson<Manifest>(manifest);
         const isThere =
             manifest !== null && this.#image.placesOf(manifest).length > 0;
         const isKnown =
@@ -206,11 +222,21 @@ export class ImportFollower {
     }
 
     #configsOf(path: string): readonly string[] {
+        const known = this.#configs.get(path);
+        if (known !== undefined) {
+            return known;
+        }
+        const configs = this.#findConfigs(path);
+        this.#configs.set(path, configs);
+        return configs;
+    }
+
+    #findConfigs(path: string): readonly string[] {
         const configs: string[] = [];
         let config = this.#configOf(path);
         while (config !== null) {
             configs.push(config);
-            const parent = readJson<Config>(join(this.#shop, config)).extends;
+            const parent = this.#readJson<Config>(config).extends;
             config =
                 parent === undefined ? null : join(dirname(config), parent);
         }
@@ -221,8 +247,7 @@ export class ImportFollower {
         const paths = this.#configsOf(path)
             .map(
                 (config) =>
-                    readJson<Config>(join(this.#shop, config)).compilerOptions
-                        ?.paths,
+                    this.#readJson<Config>(config).compilerOptions?.paths,
             )
             .find((known) => known !== undefined);
         return Object.keys(paths ?? {}).some((pattern) =>
