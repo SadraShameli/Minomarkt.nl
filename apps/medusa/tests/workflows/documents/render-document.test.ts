@@ -31,7 +31,10 @@ const known = vi.hoisted(() => ({
 }));
 const ask = vi.fn<typeof fetch>();
 const scope = {
-    resolve: () => ({ findOfOrder: async () => null }),
+    resolve: () => ({
+        findOfOrder: async () => null,
+        listOrderRecords: async () => [],
+    }),
 } as unknown as MedusaContainer;
 const STAFF = {
     actor: {

@@ -4,6 +4,7 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import type { DishPage } from '@minomarkt/shared/shapes/catalogue';
 
 import { readDraftId } from '~/api/read-draft';
+import { languageOf } from '~/api/store/shop/visitor';
 import { throwProblem } from '~/lib/problem';
 import { readDish } from '~/workflows/menu/read-dish';
 
@@ -17,6 +18,7 @@ export async function GET(
               request.scope,
               address.data,
               readDraftId(request, response),
+              languageOf(request),
           )
         : null;
     response.json(page ?? throwProblem(ProblemCode.NotFound, {}));

@@ -8,6 +8,7 @@ import {
     type PackagePage,
 } from '@minomarkt/shared/shapes/catalogue';
 import { CategoryKind } from '@minomarkt/shared/values/catalogue';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { ReviewState } from '@minomarkt/shared/values/people';
 
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
@@ -88,8 +89,13 @@ export async function readDish(
     scope: MedusaContainer,
     address: string,
     draftId: string | null = null,
+    language: Locale = DEFAULT_LOCALE,
 ): Promise<DishPage | null> {
-    const { categories, dishes } = await readCatalogue(scope, draftId);
+    const { categories, dishes } = await readCatalogue(
+        scope,
+        draftId,
+        language,
+    );
     const dish = dishes.find((candidate) => candidate.address === address);
     return dish
         ? {
@@ -106,8 +112,9 @@ export async function readPackage(
     scope: MedusaContainer,
     address: string,
     draftId: string | null = null,
+    language: Locale = DEFAULT_LOCALE,
 ): Promise<PackagePage | null> {
-    const { dishes, packages } = await readCatalogue(scope, draftId);
+    const { dishes, packages } = await readCatalogue(scope, draftId, language);
     const found = packages.find((candidate) => candidate.address === address);
     return found
         ? {

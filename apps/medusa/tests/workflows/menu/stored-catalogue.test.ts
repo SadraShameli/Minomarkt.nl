@@ -68,7 +68,10 @@ function shopWith(products: readonly object[]) {
             },
         },
         [CHOICES_MODULE]: {
-            listChoiceGroups: async () => [{ id: 'sauce' }, { id: 'secret' }],
+            listChoiceGroups: async () => [
+                { id: 'sauce', title: ' FORMAAT ' },
+                { id: 'secret', title: 'Saus' },
+            ],
             listChoices: async () => [
                 { group_id: 'sauce', id: 'mild', variant_id: 'variant_mild' },
                 { group_id: 'secret', id: 'new', variant_id: 'variant_new' },
@@ -128,7 +131,9 @@ describe('what is stored of the menu', () => {
         const stored = await readStoredCatalogue(scope, null, NOW);
         expect(stored.details).toEqual([{ product_id: 'soup' }]);
         expect(stored.dishGroups).toEqual([GROUPS[0]]);
-        expect(stored.groups).toEqual([{ id: 'sauce' }]);
+        expect(stored.groups).toEqual([
+            { id: 'sauce', is_size: true, title: ' FORMAAT ' },
+        ]);
         expect(stored.packageDetails).toEqual([{ product_id: 'box' }]);
         expect(stored.packageItems).toEqual([{ package_id: 'box' }]);
     });

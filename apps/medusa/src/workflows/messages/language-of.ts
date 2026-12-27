@@ -14,7 +14,7 @@ import { type Subject, SubjectType } from './person-message';
 
 const PRIVACY_REQUEST = 'privacy_request';
 
-async function languageOfOrder(
+export async function languageOfOrder(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<Locale> {

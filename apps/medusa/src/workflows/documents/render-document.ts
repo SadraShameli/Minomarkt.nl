@@ -31,6 +31,7 @@ import { DOCUMENTS_MODULE } from '~/modules/documents/index';
 import type { DocumentsService } from '~/modules/documents/service';
 import { PrintRefusal } from '~/modules/printing/refusals';
 import { writeLog } from '~/modules/staff/access/log';
+import { receiptAsCustomerRead } from '~/workflows/orders/read/as-customer-read';
 import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 import { type AskedAction, orRefuse } from '~/workflows/orders/staff-step';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
@@ -175,7 +176,11 @@ export async function renderReceipt(
         findDocument(scope, orderId, documentId),
         readCustomerOrder(scope, orderId),
     ]);
-    const present = withPresent(document.content, order);
+    const present = await receiptAsCustomerRead(
+        scope,
+        orderId,
+        withPresent(document.content, order),
+    );
     const isForPerson =
         document.kind === DocumentKind.Invoice ||
         (showsPerson && TO_BE_PICKED_UP.includes(order.state));

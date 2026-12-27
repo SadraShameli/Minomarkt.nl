@@ -21,6 +21,7 @@ import type {
 } from '@minomarkt/shared/shapes/checkout';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import {
     CancelCause,
     OrderState,
@@ -92,6 +93,7 @@ interface AskedToReopen {
     readonly actor: Actor;
     readonly asked: AskedOrder;
     readonly input: ReopenCartInput;
+    readonly language: Locale;
 }
 
 interface Reopening {
@@ -477,10 +479,11 @@ async function mayReopen(
 async function answerFrom(
     scope: MedusaContainer,
     { cartId, oldCartId }: Reopening,
+    language: Locale,
 ): Promise<ReopenedCart> {
     const old = await readCart(scope, oldCartId);
     return {
-        cart: await readCartView(scope, cartId),
+        cart: await readCartView(scope, cartId, language),
         cartId,
         lines: movedLines(await readCart(scope, cartId), old),
     };
@@ -491,7 +494,7 @@ async function reopenOnce(
     request: AskedToReopen,
     orderId: string,
 ): Promise<ChangedOrder> {
-    const { actor, input } = request;
+    const { actor, input, language } = request;
     await askMollie(scope, orderId);
     const view = await viewOfOrder(scope, orderId);
     if (!(await mayReopen(scope, orderId))) {
@@ -518,7 +521,7 @@ async function reopenOnce(
         return viewOfOrder(scope, orderId);
     }
     await addOldDiscounts(scope).run({ input: reopening }).catch(captureError);
-    return answerFrom(scope, reopening);
+    return answerFrom(scope, reopening, language);
 }
 
 export async function reopenCart(

@@ -7,9 +7,9 @@ import { DishChoiceGroup } from './dish-choice-group';
 export const ChoiceGroup = model
     .define('choice_group', {
         id: model.id({ prefix: 'chgroup' }).primaryKey(),
-        title: model.text(),
+        title: model.text().translatable(),
         staff_name: model.text(),
-        help_text: model.text().nullable(),
+        help_text: model.text().translatable().nullable(),
         kind: model.enum(ChoiceKind),
         required: model.boolean().default(false),
         minimum: model.number().default(0),

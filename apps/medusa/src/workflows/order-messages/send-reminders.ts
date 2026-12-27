@@ -26,6 +26,7 @@ import {
     readBookedOrders,
     readMovesAhead,
 } from '~/workflows/orders/read/booked-orders';
+import { asCustomerRead } from '~/workflows/orders/read/as-customer-read';
 import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 
 const MINUTES_PER_HOUR = 60;
@@ -150,7 +151,11 @@ const prepareReminder = createStep(
                       kind: MessageKind.OrderReminder,
                       subject: { id: orderId, type: SubjectType.Order },
                       values: {
-                          order: await readCustomerOrder(container, orderId),
+                          order: await asCustomerRead(
+                              container,
+                              orderId,
+                              await readCustomerOrder(container, orderId),
+                          ),
                       },
                   },
         );

@@ -1,5 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 
+import { storedInLanguage } from '~/workflows/menu/in-language';
 import { readRatings } from '~/workflows/menu/menu-history';
 import { assembleCards, assembleSale } from '~/workflows/menu/read-catalogue';
 import {
@@ -16,15 +18,19 @@ interface Kept {
     readonly until: number;
 }
 
-let kept: Kept | null = null;
+const kept = new Map<Locale, Kept>();
 
-async function readNow(scope: MedusaContainer): Promise<MenuForExtras> {
+async function readNow(
+    scope: MedusaContainer,
+    language: Locale,
+): Promise<MenuForExtras> {
     const now = new Date();
-    const [stored, categories, ratings] = await Promise.all([
+    const [sale, categories, ratings] = await Promise.all([
         readStoredSale(scope, now),
         readCategories(scope),
         readRatings(scope, null),
     ]);
+    const stored = await storedInLanguage(scope, language, sale);
     return {
         categories: categories.map(({ id, metadata }) => ({
             id,
@@ -40,18 +46,20 @@ async function readNow(scope: MedusaContainer): Promise<MenuForExtras> {
 
 export function readMenuForExtras(
     scope: MedusaContainer,
+    language: Locale = DEFAULT_LOCALE,
 ): Promise<MenuForExtras> {
-    if (kept !== null && kept.until > Date.now()) {
-        return kept.menu;
+    const last = kept.get(language);
+    if (last !== undefined && last.until > Date.now()) {
+        return last.menu;
     }
     const reading: Kept = {
-        menu: readNow(scope),
+        menu: readNow(scope, language),
         until: Date.now() + LONGEST_KEPT_MS,
     };
-    kept = reading;
+    kept.set(language, reading);
     reading.menu.catch(() => {
-        if (kept === reading) {
-            kept = null;
+        if (kept.get(language) === reading) {
+            kept.delete(language);
         }
     });
     return reading.menu;

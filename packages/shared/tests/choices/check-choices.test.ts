@@ -47,6 +47,7 @@ const group = (
     minimum: 0,
     maximum: 0,
     shownWhen: null,
+    isSize: false,
     choices,
     position: 0,
     ...changes,

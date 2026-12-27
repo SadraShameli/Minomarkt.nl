@@ -76,7 +76,9 @@ const RelatedButton = z.object({
 });
 
 export const Dish = DishCard.extend({
+    textIsIngredients: z.boolean().default(false),
     description: z.string(),
+    descriptionIsIngredients: z.boolean().default(false),
     usage: z.string(),
     photos: z.array(Photo),
     tags: z.array(z.object({ id: Id, name: z.string(), address: z.string() })),

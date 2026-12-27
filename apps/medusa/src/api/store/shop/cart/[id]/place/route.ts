@@ -36,7 +36,7 @@ export async function POST(
 ): Promise<void> {
     const { scope } = request;
     const cartId = await requireCartOfVisitor(request);
-    await answerWithCart(scope, response, cartId, async () => {
+    await answerWithCart(request, response, cartId, async () => {
         const action = actionOf(request);
         requireTime(action.pickup);
         const input = readInput(PlaceOrderInput, {

@@ -9,7 +9,10 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import { readOrders } from '~/workflows/account/read-orders';
 
 vi.mock('~/workflows/orders/read/customer-order', () => ({
-    readCustomerOrder: async (_: unknown, orderId: string) => ({ orderId }),
+    readCustomerOrder: async (_: unknown, orderId: string) => ({
+        orderId,
+        possible: {},
+    }),
 }));
 
 interface Row {

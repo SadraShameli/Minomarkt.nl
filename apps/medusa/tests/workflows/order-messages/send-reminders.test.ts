@@ -83,7 +83,11 @@ beforeEach(() => {
             release: async () => true,
         }),
         [ORDERS_MODULE]: asValue({
-            listOrderRecords: async ({ state: states }: { state: string[] }) =>
+            listOrderRecords: async ({
+                state: states = [state],
+            }: {
+                state?: string[];
+            }) =>
                 states.includes(state)
                     ? [
                           {

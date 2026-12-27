@@ -35,6 +35,7 @@ import {
     type QueueMessageInput,
 } from '~/workflows/messages/queue-message';
 import { smsValuesOf } from '~/workflows/orders/order-messages';
+import { receiptAsCustomerRead } from '~/workflows/orders/read/as-customer-read';
 import type { CustomerOrder } from '~/workflows/orders/read/customer-order';
 import { withWholeOrder } from '~/workflows/orders/whole-order';
 import { refuseOrder } from '~/workflows/place/change-state';
@@ -64,6 +65,7 @@ const RECEIPT_KINDS = {
 
 async function receiptValues(
     scope: MedusaContainer,
+    orderId: string,
     order: CustomerOrder,
     kind: DocumentKind,
 ) {
@@ -78,13 +80,18 @@ async function receiptValues(
         .retrieveDocument(newest.id, { select: ['id', 'content'] });
     return ReceiptValues.parse({
         order,
-        receipt: document.content,
+        receipt: await receiptAsCustomerRead(
+            scope,
+            orderId,
+            document.content,
+        ),
         receiptAddress: receiptAddress(order.address, newest.id),
     });
 }
 
 async function contentOf(
     scope: MedusaContainer,
+    orderId: string,
     kind: SendableKind,
     { order, payAddress, refund, usable }: OrderFacts,
 ): Promise<Content> {
@@ -155,7 +162,12 @@ async function contentOf(
         case MessageKind.ReceiptRefunded: {
             return {
                 kind,
-                values: await receiptValues(scope, order, RECEIPT_KINDS[kind]),
+                values: await receiptValues(
+                    scope,
+                    orderId,
+                    order,
+                    RECEIPT_KINDS[kind],
+                ),
             };
         }
     }
@@ -208,7 +220,12 @@ const prepareOrderMessage = createStep(
         if (!isSendable || wayOf(input.kind, usable, smsEnabled) === null) {
             return refuseOrder(container, orderId);
         }
-        const content = await contentOf(container, input.kind, facts);
+        const content = await contentOf(
+            container,
+            orderId,
+            input.kind,
+            facts,
+        );
         return new StepResponse({
             message: {
                 ...shared,

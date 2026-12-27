@@ -18,6 +18,7 @@ import {
 import { captureError } from '@minomarkt/observability/logger';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
@@ -41,17 +42,20 @@ import {
     requireStaff,
     requireStaffSettingUp,
 } from '~/modules/staff/access/require-staff';
+import { problemInLanguage } from '~/workflows/menu/problem-in-language';
 
 import { applyLimits } from './limits/apply';
 import { hasSiteKey } from './limits/visitor';
 import { findRule, RULES } from './rules/index';
 import { Access, Method } from './rules/types';
 import type { Rule, StaffRule } from './rules/types';
+import { languageOf } from './store/shop/visitor';
 
 const DASHBOARD = '/app';
 const STAFF = '/admin';
 const OWN_STAFF = '/admin/shop';
-const SITE_ONLY = ['/internal', '/store'];
+const STORE = '/store';
+const SITE_ONLY = ['/internal', STORE];
 const SIGN_IN_BY_NAME = '/auth/user';
 
 const STAFF_ACTOR = 'user';
@@ -470,7 +474,20 @@ export function answerError(
         answerOtherErrors(inDutch(error), request, response, next);
         return;
     }
-    response.status(STATUS_OF[problem.code] ?? REFUSED).json(problem);
+    const status = STATUS_OF[problem.code] ?? REFUSED;
+    const language = languageOf(request);
+    if (language === DEFAULT_LOCALE || !isUnder(request.path, STORE)) {
+        response.status(status).json(problem);
+        return;
+    }
+    void problemInLanguage(request.scope, language, problem)
+        .catch((fault: unknown) => {
+            captureError(fault);
+            return problem;
+        })
+        .then((shown) => {
+            response.status(status).json(shown);
+        });
 }
 
 export default defineMiddlewares({

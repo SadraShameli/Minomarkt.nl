@@ -1,0 +1,39 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+
+export type InventedWords = Readonly<
+    Record<string, Readonly<Record<string, string>>>
+>;
+
+interface Question {
+    readonly entity: string;
+    readonly filters: {
+        readonly locale_code: string;
+        readonly reference_id: readonly string[];
+    };
+}
+
+export function translatedScope(
+    language: string,
+    words: InventedWords,
+    parts: Readonly<Record<string, unknown>> = {},
+): MedusaContainer {
+    const graph = async ({ entity, filters }: Question) => ({
+        data:
+            entity === 'translations' && filters.locale_code === language
+                ? filters.reference_id
+                      .filter((id) => Object.hasOwn(words, id))
+                      .map((id) => ({
+                          reference_id: id,
+                          translations: words[id],
+                      }))
+                : [],
+    });
+    const known: Readonly<Record<string, unknown>> = {
+        [ContainerRegistrationKeys.QUERY]: { graph },
+        ...parts,
+    };
+    return {
+        resolve: (name: string) => known[name],
+    } as unknown as MedusaContainer;
+}

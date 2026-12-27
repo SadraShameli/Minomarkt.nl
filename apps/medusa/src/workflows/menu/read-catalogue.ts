@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { toHandle } from '@medusajs/framework/utils';
 import { packageSaving } from '@minomarkt/money';
 import { choicePriceCents } from '@minomarkt/shared/choices/check-choices';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
@@ -22,7 +21,9 @@ import {
     PriceRule,
     TermKind,
 } from '@minomarkt/shared/values/catalogue';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 
+import { textOrNull } from '~/lib/text-or-null';
 import { fieldsOfCategory } from '~/workflows/catalogue/read/read-category';
 
 import {
@@ -33,11 +34,15 @@ import {
 } from './dish-choices';
 import { offerNow } from './dish-price';
 import { availabilityOf, isOrderable, preorderOf } from './dish-state';
+import { namesOfIngredients } from './dish-text';
+import { storedInLanguage } from './in-language';
 import {
     type PhotoFacts,
     readStoredCatalogue,
     type StoredCatalogue,
     type StoredCategory,
+    type StoredDish,
+    type StoredGroup,
     type StoredPackages,
     type StoredProduct,
     type StoredSale,
@@ -48,7 +53,6 @@ const VEGETARIAN_DIET = 'vegetarisch';
 const SPICY_TAG = 'pittig';
 const MOST_BEST_SOLD = 4;
 
-type StoredGroup = StoredSale['groups'][number];
 type StoredItem = StoredPackages['packageItems'][number];
 
 export type SaleDish = Omit<
@@ -60,27 +64,9 @@ export type CardDish = SaleDish & Pick<Dish, 'categoryIds' | 'rating'>;
 
 export type SalePackage = Omit<Package, 'updatedAt'>;
 
-interface TextOfDish {
-    readonly ingredients: readonly string[];
-    readonly name: string;
-    readonly shortText: string;
-}
-
 interface Placed {
     readonly googleId: string;
     readonly position: number;
-}
-
-export function dishText({ ingredients, name, shortText }: TextOfDish): string {
-    const text = shortText.trim();
-    if (text !== '') {
-        return text;
-    }
-    const wholeName = name.toLowerCase();
-    const isInName = ingredients.every((ingredient) =>
-        wholeName.includes(ingredient.toLowerCase()),
-    );
-    return isInName ? '' : ingredients.join(', ');
 }
 
 function inOrder(one: Placed, other: Placed): number {
@@ -205,6 +191,7 @@ function groupsOf(
                           shownWhen: shownWhenOf(group),
                           choices,
                           position,
+                          isSize: group.is_size,
                       },
                   ]
                 : [];
@@ -240,7 +227,7 @@ function relatedButtonOf(
 }
 
 function toSaleDish(
-    product: StoredProduct,
+    product: StoredDish,
     stored: StoredSale,
     allTerms: readonly Term[],
     now: Date,
@@ -268,10 +255,10 @@ function toSaleDish(
         details?.order_until ?? null,
     );
     const photos = photosOf(product);
-    const tags = product.tags.map(({ id, value }) => ({
+    const tags = product.tags.map(({ address, id, value }) => ({
         id,
         name: value,
-        address: toHandle(value),
+        address,
     }));
     const isVegetarian = terms.some(
         ({ address, kind }) =>
@@ -283,11 +270,12 @@ function toSaleDish(
         googleId: product.metadata?.google_id ?? product.id,
         address: product.handle,
         name: product.title,
-        text: dishText({
-            ingredients: ingredients.map(({ name }) => name),
-            name: product.title,
-            shortText: product.subtitle ?? '',
-        }),
+        text:
+            textOrNull(product.subtitle?.trim()) ??
+            (product.text_is_ingredients
+                ? namesOfIngredients(ingredients.map(({ name }) => name))
+                : ''),
+        textIsIngredients: product.text_is_ingredients,
         photo: photos[0] ?? null,
         priceCents,
         priceFrom: priceDependsOnChoice(choiceGroups),
@@ -322,6 +310,7 @@ function toSaleDish(
         hiddenFromList: details?.hidden ?? false,
         position: details?.position ?? 0,
         description: product.description ?? '',
+        descriptionIsIngredients: product.description_is_ingredients,
         usage: details?.usage_text ?? '',
         photos,
         tags,
@@ -351,7 +340,7 @@ function categoryIdsOf(
 }
 
 function toDish(
-    product: StoredProduct,
+    product: StoredDish,
     stored: StoredCatalogue,
     allTerms: readonly Term[],
     now: Date,
@@ -597,10 +586,12 @@ export function assembleCatalogue(stored: StoredCatalogue, now: Date): Menu {
 export async function readCatalogue(
     scope: MedusaContainer,
     draftId: string | null = null,
+    language: Locale = DEFAULT_LOCALE,
 ): Promise<Menu> {
     const now = new Date();
+    const stored = await readStoredCatalogue(scope, draftId, now);
     return assembleCatalogue(
-        await readStoredCatalogue(scope, draftId, now),
+        await storedInLanguage(scope, language, stored),
         now,
     );
 }

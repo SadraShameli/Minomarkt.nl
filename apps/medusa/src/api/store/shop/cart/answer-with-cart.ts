@@ -3,6 +3,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { ActorInput } from '@minomarkt/shared/shapes/staff';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { Channel } from '@minomarkt/shared/values/people';
 import type { z } from 'zod';
 
@@ -11,6 +12,7 @@ import {
     actorOf,
     customerIdOf,
     fieldsOf,
+    languageOf,
     type VisitorRequest,
 } from '~/api/store/shop/visitor';
 import { readProblem } from '~/lib/problem';
@@ -18,6 +20,7 @@ import { readCartView } from '~/workflows/cart-reading/read-cart-view';
 import { againWhenShort } from '~/workflows/cart/again-when-short';
 import { readNotes } from '~/workflows/cart/write-notes';
 import { requireOwnCart } from '~/workflows/checkout/own-cart';
+import { problemInLanguage } from '~/workflows/menu/problem-in-language';
 
 const REFUSED = 409;
 
@@ -41,9 +44,10 @@ export async function requireCartOfVisitor(
 async function readPresentCart(
     scope: MedusaContainer,
     cartId: string,
+    language: Locale,
 ): Promise<CartView | null> {
     try {
-        return await readCartView(scope, cartId);
+        return await readCartView(scope, cartId, language);
     } catch (error) {
         if (readProblem(error) === null) {
             throw error;
@@ -53,22 +57,29 @@ async function readPresentCart(
 }
 
 export async function answerWithCart<Answer>(
-    scope: MedusaContainer,
+    request: Pick<VisitorRequest, 'locale' | 'scope'>,
     response: MedusaResponse<Answer | Refusal>,
     cartId: string,
     work: () => Promise<Answer>,
 ): Promise<void> {
+    const { scope } = request;
+    const language = languageOf(request);
     response.set('cache-control', 'no-store');
     try {
         response.json(await work());
     } catch (error) {
         const problem = readProblem(error);
         const cart =
-            problem === null ? null : await readPresentCart(scope, cartId);
+            problem === null
+                ? null
+                : await readPresentCart(scope, cartId, language);
         if (problem === null || cart === null) {
             throw error;
         }
-        response.status(REFUSED).json({ ...problem, cart });
+        response.status(REFUSED).json({
+            ...(await problemInLanguage(scope, language, problem)),
+            cart,
+        });
     }
 }
 
@@ -85,7 +96,7 @@ export async function changeCart<Input>(
         requireCartOfVisitor(request),
         readNotes(scope, request.params.id ?? ''),
     ]);
-    await answerWithCart(scope, response, cartId, async () => {
+    await answerWithCart(request, response, cartId, async () => {
         const input = readInput(schema, {
             ...fieldsOf(body),
             ...ids,
@@ -93,6 +104,11 @@ export async function changeCart<Input>(
             cartId,
         });
         await againWhenShort(() => start(input));
-        return readCartView(scope, cartId, mayLoseCoupons ? discountOrder : []);
+        return readCartView(
+            scope,
+            cartId,
+            languageOf(request),
+            mayLoseCoupons ? discountOrder : [],
+        );
     });
 }

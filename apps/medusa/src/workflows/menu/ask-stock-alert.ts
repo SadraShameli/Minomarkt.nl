@@ -38,6 +38,10 @@ type Moments = Pick<
     'confirmed_at' | 'sent_at' | 'stopped_at'
 >;
 
+interface AskedAlert extends StockAlertInput {
+    readonly language: Locale;
+}
+
 interface SavedAlert {
     readonly id: string;
     readonly previous: (Moments & { readonly language: string }) | null;
@@ -56,9 +60,12 @@ const NOT_CONFIRMED: Moments = {
 
 const checkDishStep = createStep(
     'check-dish-of-stock-alert',
-    async (dishId: string, { container }) => {
+    async (
+        { dishId, language }: Pick<AskedAlert, 'dishId' | 'language'>,
+        { container },
+    ) => {
         await requireStockAlerts();
-        const { dishes } = await readCatalogue(container);
+        const { dishes } = await readCatalogue(container, null, language);
         const dish = dishes.find(({ id }) => id === dishId);
         if (dish?.availability !== DishAvailability.SoldOut) {
             return throwProblem(ProblemCode.NotFound, {});
@@ -66,10 +73,6 @@ const checkDishStep = createStep(
         return new StepResponse(mailDishOf(dish));
     },
 );
-
-interface AskedAlert extends StockAlertInput {
-    readonly language: Locale;
-}
 
 const saveAlertStep = createStep(
     'save-stock-alert',
@@ -192,7 +195,7 @@ export const askStockAlert = createWorkflow(
             email: given.email.toLowerCase(),
             language: given.language,
         }));
-        const dish = checkDishStep(wish.dishId);
+        const dish = checkDishStep(wish);
         const alert = saveAlertStep(wish);
         const mayMail = countMailStep({
             email: wish.email,
