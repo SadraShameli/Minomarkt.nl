@@ -10,10 +10,8 @@ import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { unbroken } from '~/lib/unbroken';
-import {
-    type ArticleView as Article,
-    readArticles,
-} from '~/server/content/articles';
+import type { ArticleView as Article } from '~/server/content/article';
+import { readArticles } from '~/server/content/articles';
 import { readPageLinks } from '~/server/content/page-links';
 import { type OpenPage, readPageById } from '~/server/content/pages';
 import { readMenu, readSettings } from '~/server/shop';
