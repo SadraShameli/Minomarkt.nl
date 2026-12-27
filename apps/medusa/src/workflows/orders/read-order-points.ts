@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { createStep } from '@medusajs/framework/workflows-sdk';
 import {
     AmountRowKind,
     type OrderState,
@@ -16,7 +17,11 @@ import { readSettings } from '~/modules/system/settings/read';
 import { readOrderRecord } from '../place/change-state.ts';
 import { depositOf, readLineRows } from '../place/save-line-amounts.ts';
 import { readRows, standingRows } from '../place/write-amount-rows.ts';
-import type { OrderPointsInput } from './order-points.ts';
+import {
+    type OrderPointsInput,
+    settle,
+    undoSettled,
+} from './order-points.ts';
 
 const OrdersWithCustomer = z.array(
     z.object({
@@ -83,3 +88,22 @@ export async function readOrderPoints(
         settings,
     };
 }
+
+interface PointsToSettle {
+    readonly cause: PointsCause;
+    readonly nextState?: OrderState;
+    readonly orderId: string;
+}
+
+export const settlePointsOf = createStep(
+    'settle-points-of-order',
+    async (
+        { cause, nextState, orderId }: PointsToSettle,
+        { container },
+    ) =>
+        settle(
+            container,
+            await readOrderPoints(container, orderId, cause, nextState),
+        ),
+    undoSettled,
+);

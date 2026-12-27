@@ -44,8 +44,7 @@ import {
     readActiveBooking,
 } from './last-step.ts';
 import { readMessageOrderStep } from './order-messages.ts';
-import { settleOrderPoints } from './order-points.ts';
-import { readOrderPoints } from './read-order-points.ts';
+import { settlePointsOf } from './read-order-points.ts';
 import { recordCash } from './record-cash.ts';
 import { finishStaffStep, requireStaffStep } from './staff-step.ts';
 
@@ -198,19 +197,6 @@ const noteTogether = createStep(
     },
 );
 
-const readPointsOfPickup = createStep(
-    'read-points-of-pickup',
-    async ({ orderId }: { orderId: string }, { container }) =>
-        new StepResponse(
-            await readOrderPoints(
-                container,
-                orderId,
-                PointsCause.PickedUp,
-                OrderState.PickedUp,
-            ),
-        ),
-);
-
 function deliver(orderId: string, plan: WorkflowData<HandOverPlan>): void {
     when(
         'order-is-delivered-first-time',
@@ -245,7 +231,11 @@ const carryOutHandOver = createWorkflow(
         deliver(orderId, plan);
         freePlace({ orderId });
         noteTogether(input);
-        settleOrderPoints(readPointsOfPickup({ orderId }));
+        settlePointsOf({
+            cause: PointsCause.PickedUp,
+            nextState: OrderState.PickedUp,
+            orderId,
+        });
         recordCash.runAsStep({ input: { actor: input.actor, orderId } });
         const order = readMessageOrderStep({
             orderId,

@@ -36,8 +36,7 @@ import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
 import { readMessageOrder } from '../orders/order-messages.ts';
-import { settleOrderPoints } from '../orders/order-points.ts';
-import { readOrderPoints } from '../orders/read-order-points.ts';
+import { settlePointsOf } from '../orders/read-order-points.ts';
 import { withMoneyFirst } from '../orders/whole-order.ts';
 import { readOrderRecord } from '../place/change-state.ts';
 import { receiveOrder } from '../place/finish-order.ts';
@@ -335,14 +334,6 @@ export function alertsOfSettle(
         : [];
 }
 
-const readPointsOfSale = createStep(
-    'read-points-of-sold-again',
-    async ({ orderId }: SettlePaymentInput, { container }) =>
-        new StepResponse(
-            await readOrderPoints(container, orderId, PointsCause.NotPickedUp),
-        ),
-);
-
 const readAttemptMessage = createStep(
     'read-message-of-attempt',
     async (
@@ -518,8 +509,9 @@ const settleLocked = createWorkflow(
                 { plan },
                 (given) => given.plan.decision === PaymentDecision.SellAgain,
             ).then(() => {
-                settleOrderPoints(readPointsOfSale(input)).config({
-                    name: 'settle-points-of-sold-again',
+                settlePointsOf({
+                    cause: PointsCause.NotPickedUp,
+                    orderId: input.orderId,
                 });
             });
             when(

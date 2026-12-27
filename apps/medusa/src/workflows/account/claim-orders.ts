@@ -40,12 +40,11 @@ import { PointsCause, type PointsService } from '~/modules/points/service';
 
 import { logAction } from '../access/log-action.ts';
 import { queueMessage } from '../messages/queue-message.ts';
+import { readPosition, readTarget } from '../orders/order-points.ts';
 import {
-    readPosition,
-    readTarget,
-    settleOrderPoints,
-} from '../orders/order-points.ts';
-import { readOrderPoints } from '../orders/read-order-points.ts';
+    readOrderPoints,
+    settlePointsOf,
+} from '../orders/read-order-points.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { readOrderRecord } from '../place/change-state.ts';
 import { allowAccountMail } from './allow-mail.ts';
@@ -138,14 +137,6 @@ const checkClaimStep = createStep(
     },
 );
 
-export const readPointsStep = createStep(
-    'read-points-of-claimed-order',
-    async (orderId: string, { container }) =>
-        new StepResponse(
-            await readOrderPoints(container, orderId, PointsCause.OrderClaimed),
-        ),
-);
-
 const countPointsStep = createStep(
     'count-points-of-claimed-order',
     async ({ customerId, orderId }: OrderClaim, { container }) => {
@@ -178,7 +169,10 @@ export const claimOrder = createWorkflow(
                             update: { customer_id: given.customerId },
                         })),
                     );
-                    settleOrderPoints(readPointsStep(claim.orderId));
+                    settlePointsOf({
+                        cause: PointsCause.OrderClaimed,
+                        orderId: claim.orderId,
+                    });
                     const counted = countPointsStep(claim);
                     logAction(
                         transform({ claim, counted }, (given) => ({

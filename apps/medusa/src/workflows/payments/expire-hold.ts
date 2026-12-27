@@ -42,8 +42,7 @@ import {
     sendAlerts,
 } from '../orders/alerts.ts';
 import { queueUnpaid, readMessageOrderStep } from '../orders/order-messages.ts';
-import { settleOrderPoints } from '../orders/order-points.ts';
-import { readOrderPoints } from '../orders/read-order-points.ts';
+import { settlePointsOf } from '../orders/read-order-points.ts';
 import { withMoneyFirst } from '../orders/whole-order.ts';
 import { changeState, readOrderRecord } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
@@ -133,19 +132,6 @@ const closeForExpiry = createStep(
     },
 );
 
-const readPointsOfExpired = createStep(
-    'read-points-of-expired-order',
-    async ({ orderId }: OrderOfHold, { container }) =>
-        new StepResponse(
-            await readOrderPoints(
-                container,
-                orderId,
-                PointsCause.PaymentExpired,
-                OrderState.PaymentExpired,
-            ),
-        ),
-);
-
 const endHold = createWorkflow(
     'end-hold',
     (input: WorkflowData<AttemptOfHold>) => {
@@ -154,9 +140,12 @@ const endHold = createWorkflow(
             orderId: input.orderId,
             state: OrderState.PaymentExpired,
         });
-        const points = readPointsOfExpired(order);
         freePlaceAndCoupons(order);
-        settleOrderPoints(points);
+        settlePointsOf({
+            ...order,
+            cause: PointsCause.PaymentExpired,
+            nextState: OrderState.PaymentExpired,
+        });
         freeDishStock(order);
         freeChoiceStock(order);
         queueUnpaid(

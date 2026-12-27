@@ -526,18 +526,28 @@ async function settlePoints(
     }
 }
 
+export async function settle(
+    scope: MedusaContainer,
+    input: OrderPointsInput,
+): Promise<StepResponse<AlertKind[], BookedPoints | null>> {
+    const booked = await settlePoints(scope, input);
+    return new StepResponse(
+        (booked?.sent ?? []).map(({ kind }) => kind),
+        booked,
+    );
+}
+
+export async function undoSettled(
+    booked: BookedPoints | null | undefined,
+    { container }: { container: MedusaContainer },
+): Promise<void> {
+    if (booked) {
+        await undoPoints(container, booked);
+    }
+}
+
 export const settleOrderPoints = createStep(
     'settle-order-points',
-    async (input: OrderPointsInput, { container }) => {
-        const booked = await settlePoints(container, input);
-        return new StepResponse(
-            (booked?.sent ?? []).map(({ kind }) => kind),
-            booked,
-        );
-    },
-    async (booked, { container }) => {
-        if (booked) {
-            await undoPoints(container, booked);
-        }
-    },
+    (input: OrderPointsInput, { container }) => settle(container, input),
+    undoSettled,
 );

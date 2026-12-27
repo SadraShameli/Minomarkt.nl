@@ -23,14 +23,14 @@ import { readProblem } from '~/lib/problem';
 import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
+import { PointsCause } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 
 import { queueMessage } from '../messages/queue-message.ts';
-import { settleOrderPoints } from '../orders/order-points.ts';
+import { settlePointsOf } from '../orders/read-order-points.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { allowAccountMail } from './allow-mail.ts';
 import { writeTarget } from './ask-sign-in-link.ts';
-import { readPointsStep } from './claim-orders.ts';
 import { cleanAddress, isUsable, underAddressLocks } from './email-address.ts';
 import { findCustomerId, keepProfile, makeAccount } from './finish-sign-in.ts';
 import { makeOneTimeLink } from './one-time-links.ts';
@@ -198,7 +198,7 @@ const makeAccountFromOrder = createWorkflow(
                         update: { customer_id: given.customerId },
                     })),
                 );
-                settleOrderPoints(readPointsStep(orderId));
+                settlePointsOf({ cause: PointsCause.OrderClaimed, orderId });
                 return customerId;
             });
             when(
