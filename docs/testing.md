@@ -9,7 +9,7 @@
 | `bun run test:e2e` | The browser. Starts the shop and the pretend Mollie and Telegram when they do not run yet |
 | `bun run test:load tests/load/<name>` | 50 people at once, with k6. First `cart.js` and `checkout.ts`, then `bun tests/load/fill-stock.ts`, `ordering.js` and `bun tests/load/check-after.ts` |
 
-The last four need `docker compose up -d --wait` and a `.env`; the browser and load tests also a filled shop: `bun run db:migrate` and `bun run seed`. The integration and money tests make their own databases beside it and remove them. Once: `bunx --bun --no-install playwright install chromium`.
+The last four need `docker compose up -d --wait` and a `.env`; the browser and load tests also a shop with the data of the move. The integration and money tests make their own databases beside it and remove them. Once: `bunx --bun --no-install playwright install chromium`.
 
 The pretend services stand in `tests/fakes/`. `bun run fakes` starts Mollie on port 4100, Telegram on 4200, and Google and Brevo on 4300. The first two have a page to choose what they answer.
 

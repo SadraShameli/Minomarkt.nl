@@ -11,7 +11,6 @@ const config: KnipConfig = {
     workspaces: {
         '.': {
             entry: [
-                'scripts/seed/{photos,shop,site}.ts',
                 'tests/fakes/start.ts',
                 'tests/load/*.{js,ts}',
             ],

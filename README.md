@@ -10,10 +10,9 @@ Needed: Bun 1.5.0, Make and Docker.
 make install
 bun run fakes
 bun run dev
-bun run seed
 ```
 
-`make install` makes `.env`, installs the packages, starts PostgreSQL and Redis and makes the tables. `bun run fakes` (a pretend Mollie, Telegram, Google and Brevo) and `bun run dev` each keep a window of their own. `bun run seed` fills an empty shop once, while both run. Use `make down` to stop the containers. The [Makefile](Makefile) has the other local targets.
+`make install` makes `.env`, installs the packages, starts PostgreSQL and Redis and makes the tables. `bun run fakes` (a pretend Mollie, Telegram, Google and Brevo) and `bun run dev` each keep a window of their own. The data comes from the move: [030-data-move](specs/030-data-move/spec.md). Use `make down` to stop the containers. The [Makefile](Makefile) has the other local targets.
 
 | Address | Is |
 | --- | --- |
@@ -22,7 +21,7 @@ bun run seed
 | http://localhost:4100 | The pretend Mollie |
 | http://localhost:4200 | The pretend Telegram |
 
-The passwords stand in `.env`. No message leaves the computer: each one is kept in `.local/messages`. `make reset` empties the shop, and `bun run seed` fills it again.
+The passwords stand in `.env`. No message leaves the computer: each one is kept in `.local/messages`. `make reset` empties the shop.
 
 ## Commands
 
