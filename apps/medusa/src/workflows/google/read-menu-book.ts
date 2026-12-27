@@ -1,25 +1,19 @@
 import { MenuBookAnswer } from '@minomarkt/shared/shapes/menu-book';
 
-import { readEnvironment } from '~/environment';
+import { askSite } from '~/lib/ask-site';
 
 import { MenuFault, throwMenuFault } from './menu-fault.ts';
 
-const LONGEST_ANSWER_MS = 10_000;
-
-async function askSite(): Promise<unknown> {
-    const { SITE_KEY, SITE_URL } = readEnvironment();
+async function askMenuBook(): Promise<unknown> {
     try {
-        const answer = await fetch(new URL('/internal/menu-book', SITE_URL), {
-            headers: { 'x-site-key': SITE_KEY },
-            signal: AbortSignal.timeout(LONGEST_ANSWER_MS),
-        });
-        return answer.ok ? await answer.json() : null;
+        const answer = await askSite('/internal/menu-book');
+        return await answer.json();
     } catch {
         return null;
     }
 }
 
 export async function readMenuBook(): Promise<MenuBookAnswer> {
-    const book = MenuBookAnswer.safeParse(await askSite());
+    const book = MenuBookAnswer.safeParse(await askMenuBook());
     return book.success ? book.data : throwMenuFault(MenuFault.SiteSilent);
 }

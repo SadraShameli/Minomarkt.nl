@@ -2,7 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { SiteCleanUp } from '@minomarkt/shared/shapes/site-clean-up';
 import { subDays } from 'date-fns';
 
-import { readEnvironment } from '~/environment';
+import { askSite } from '~/lib/ask-site';
 import { PRINTING_MODULE } from '~/modules/printing/index';
 import type { PrintingService } from '~/modules/printing/service';
 import type { Forgotten } from '~/telegram/forget';
@@ -60,15 +60,10 @@ export async function clearPrintContent(
 }
 
 export async function cleanUpSite(): Promise<number> {
-    const { SITE_KEY, SITE_URL } = readEnvironment();
-    const answer = await fetch(new URL('/internal/clean-up', SITE_URL), {
-        headers: { 'x-site-key': SITE_KEY },
+    const answer = await askSite('/internal/clean-up', {
+        longestMs: LONGEST_ANSWER_MS,
         method: 'POST',
-        signal: AbortSignal.timeout(LONGEST_ANSWER_MS),
     });
-    if (!answer.ok) {
-        throw new Error(`The site did not clean up: ${answer.status}.`);
-    }
     const { finishedJobs, photosPassedOn, photosWaiting, unknownAddresses } =
         SiteCleanUp.parse(await answer.json());
     if (photosWaiting > 0) {

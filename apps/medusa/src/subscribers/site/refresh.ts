@@ -1,28 +1,12 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { readEnvironment } from '~/environment';
+import { tellSite } from '~/lib/ask-site';
 import { listen } from '~/lib/listen';
-
-const LONGEST_ANSWER_MS = 5000;
 
 const listener = listen(
     [ShopEvent.DishChanged, ShopEvent.SettingsChanged],
     'site/refresh',
-    async ({ content, event }) => {
-        const { SITE_KEY, SITE_URL } = readEnvironment();
-        const answer = await fetch(new URL('/internal/refresh', SITE_URL), {
-            body: JSON.stringify({ content, event }),
-            headers: {
-                'content-type': 'application/json',
-                'x-site-key': SITE_KEY,
-            },
-            method: 'POST',
-            signal: AbortSignal.timeout(LONGEST_ANSWER_MS),
-        });
-        if (!answer.ok) {
-            throw new Error(`The site was not refreshed: ${answer.status}.`);
-        }
-    },
+    ({ content, event }) => tellSite('/internal/refresh', { content, event }),
 );
 
 export default listener;
