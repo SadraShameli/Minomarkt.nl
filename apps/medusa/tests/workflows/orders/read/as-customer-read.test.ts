@@ -81,9 +81,7 @@ describe('an order as the customer read it', () => {
         );
         expect(shown.lines).toMatchObject([
             {
-                choices: [
-                    { ...CHOICE, groupTitle: 'Boyut', label: 'Büyük' },
-                ],
+                choices: [{ ...CHOICE, groupTitle: 'Boyut', label: 'Büyük' }],
                 name: 'Mercimek çorbası',
             },
             { name: 'Limonata' },

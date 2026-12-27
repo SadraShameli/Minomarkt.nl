@@ -121,7 +121,7 @@ export const common: Translated<typeof source> = {
         contents: 'У цьому наборі',
         next: 'Наступні набори',
         previous: 'Попередні набори',
-        saving: 'Ви заощаджуєте {amount}',
+        saving: 'Вигода {amount}',
         title: 'Набори',
     },
     pager: {
