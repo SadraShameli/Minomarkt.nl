@@ -111,6 +111,15 @@ describe('raiseAlert', () => {
         expect(shop.rows).toHaveLength(10);
     });
 
+    it('always tells staff about a request to withdraw', async () => {
+        state.settings = pretendSettings({
+            chatAlerts: { withdrawal: false },
+            kinds: { shop_withdrawal: false },
+        });
+        await raise(inputOf(AlertKind.Withdrawal));
+        expect(places()).toEqual(['dashboard', 'mailbox', ...IN_EVERY_CHAT]);
+    });
+
     it('closes the row of the dashboard at once, without values', async () => {
         await raise(inputOf(AlertKind.RefundFailed));
         expect(shop.rows[0]).toMatchObject({

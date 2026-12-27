@@ -12,6 +12,7 @@ import type { CouponsService } from '../../../modules/coupons/service.ts';
 import { PEOPLE_MODULE } from '../../../modules/people/index.ts';
 import type { PeopleService } from '../../../modules/people/service.ts';
 import { readKey } from '../../../modules/system/settings/read.ts';
+import { hasOwnSwitch } from '../../messages/message-switches.ts';
 
 const LIVE_KEY_PREFIX = 'live_';
 const BREVO_PATH = '/wp-json/mino/v1/newsletter/brevo';
@@ -107,13 +108,11 @@ function readSwitches() {
     const alerts: readonly string[] = Object.values(AlertKind);
     return {
         alertSwitches: CHAT_MESSAGES.entries
-            .filter(({ kind }) => alerts.includes(kind))
+            .filter(({ kind }) => alerts.includes(kind) && hasOwnSwitch(kind))
             .map(({ kind, label }) => ({ group: null, kind, label })),
-        messageSwitches: MESSAGES.entries.map(({ group, kind, label }) => ({
-            group,
-            kind,
-            label,
-        })),
+        messageSwitches: MESSAGES.entries
+            .filter(({ kind }) => hasOwnSwitch(kind))
+            .map(({ group, kind, label }) => ({ group, kind, label })),
     };
 }
 
