@@ -33,12 +33,7 @@ import {
     tableBlock,
     text,
 } from '../view.ts';
-import {
-    Comparison,
-    StandardPeriod,
-    StandardReport,
-    StockFilter,
-} from './choices.ts';
+import { Comparison, StandardPeriod, StockFilter } from './choices.ts';
 
 const HOURS_IN_DAY = 24;
 const LETTERS_OF_MONTH = 7;
