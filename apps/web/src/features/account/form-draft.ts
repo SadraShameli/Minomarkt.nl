@@ -1,4 +1,5 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import { type RefObject, useEffect, useEffectEvent, useRef } from 'react';
 import * as z from 'zod/mini';
 
 const STORAGE_NAME = 'mino-account-draft';
@@ -32,6 +33,37 @@ export function keepDraft(owner: DraftOwner, values: DraftValues): void {
     } catch (error) {
         reportError(error);
     }
+}
+
+const keepers = new Map<HTMLFormElement, () => void>();
+
+export function useDraftKeeper(
+    keep: () => void,
+): RefObject<HTMLFormElement | null> {
+    const form = useRef<HTMLFormElement>(null);
+    const keepNow = useEffectEvent(keep);
+
+    useEffect(() => {
+        const { current } = form;
+        if (current === null) {
+            return undefined;
+        }
+        keepers.set(current, () => keepNow());
+        return () => {
+            keepers.delete(current);
+        };
+    }, []);
+
+    return form;
+}
+
+export function keepTyped(fields: readonly Element[]): boolean {
+    const forms = new Set(fields.map((field) => field.closest('form')));
+    const found = [...forms].map((form) => form && keepers.get(form));
+    for (const keep of found) {
+        keep?.();
+    }
+    return found.every(Boolean);
 }
 
 function readDraft(): z.infer<typeof Draft> | null {

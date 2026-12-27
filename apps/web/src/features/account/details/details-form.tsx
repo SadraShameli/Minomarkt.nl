@@ -30,7 +30,11 @@ import {
     SaveRow,
 } from '~/features/account/account-part';
 import { AddressFields } from '~/features/account/addresses/address-fields';
-import { keepDraft, takeDraft } from '~/features/account/form-draft';
+import {
+    keepDraft,
+    takeDraft,
+    useDraftKeeper,
+} from '~/features/account/form-draft';
 import {
     accountAddress,
     AccountSection,
@@ -84,6 +88,9 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
         customerId: account.customerId,
     };
 
+    const keepEntry = (): void => keepDraft(draftOwner, form.getValues());
+    const place = useDraftKeeper(keepEntry);
+
     const takeEarlier = useEffectEvent(() => {
         const draft = DetailsDraft.safeParse(takeDraft(draftOwner));
         if (draft.success) {
@@ -100,7 +107,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
 
     function follow(problem: Refusal): void {
         if (problem.code === ProblemCode.NotAllowed) {
-            keepDraft(draftOwner, form.getValues());
+            keepEntry();
         }
         followRefusal(problem);
         if (problem.code === ProblemCode.ChangedMeanwhile) {
@@ -185,6 +192,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                     }
                     void form.handleSubmit(save)(event);
                 }}
+                ref={place}
             >
                 <AccountPart>
                     <div>

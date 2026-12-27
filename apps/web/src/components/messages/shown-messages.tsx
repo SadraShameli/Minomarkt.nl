@@ -148,7 +148,10 @@ function hasTyped(): boolean {
     return document.querySelector(TYPED_FIELD) !== null;
 }
 
-export function askToReload(text: string, isFilledIn = false): void {
+export function askToReload(
+    text: string,
+    keepTyped = (): boolean => !hasTyped(),
+): void {
     const { reload, reloadAnyway, typedIsLost } = pageFaults();
     const reason = { kind: MessageType.Error, text } as const;
     const load = (): void => window.location.reload();
@@ -157,13 +160,13 @@ export function askToReload(text: string, isFilledIn = false): void {
     }
     put(reason, {
         run: () => {
-            if (isFilledIn || hasTyped()) {
+            if (keepTyped()) {
+                load();
+            } else {
                 put(
                     { kind: MessageType.Error, text: typedIsLost },
                     { run: load, text: reloadAnyway },
                 );
-            } else {
-                load();
             }
         },
         text: reload,

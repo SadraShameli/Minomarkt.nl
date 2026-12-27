@@ -33,6 +33,7 @@ vi.mock('~/features/account/addresses/actions', () => ({
 vi.mock('~/features/account/form-draft', () => ({
     keepDraft: mocks.keepDraft,
     takeDraft: mocks.takeDraft,
+    useDraftKeeper: () => ({ current: null }),
 }));
 
 const SEARCH_PAUSE = 350;

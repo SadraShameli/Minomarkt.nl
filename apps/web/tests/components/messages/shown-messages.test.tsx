@@ -204,14 +204,28 @@ it('asks twice before a changed choice is lost', () => {
     const reload = vi
         .spyOn(window.location, 'reload')
         .mockImplementation(() => undefined);
-    askToReload('Je was intussen uitgelogd.', true);
-    askToReload('Je was intussen uitgelogd.', true);
+    askToReload('Je was intussen uitgelogd.', () => false);
+    askToReload('Je was intussen uitgelogd.', () => false);
     pass(100);
     expect(shown()).toEqual(['Je was intussen uitgelogd.']);
     fireEvent.click(screen.getByRole('button', { name: 'Pagina vernieuwen' }));
     pass(1000);
     expect(reload).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Toch vernieuwen' }));
+    expect(reload).toHaveBeenCalledOnce();
+    reload.mockRestore();
+});
+
+it('reloads at once when the form kept what was typed', () => {
+    const reload = vi
+        .spyOn(window.location, 'reload')
+        .mockImplementation(() => undefined);
+    const keepTyped = vi.fn(() => true);
+    askToReload('Je was intussen uitgelogd.', keepTyped);
+    pass(100);
+    expect(keepTyped).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Pagina vernieuwen' }));
+    expect(keepTyped).toHaveBeenCalledOnce();
     expect(reload).toHaveBeenCalledOnce();
     reload.mockRestore();
 });
