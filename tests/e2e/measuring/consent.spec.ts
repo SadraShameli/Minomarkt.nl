@@ -2,13 +2,7 @@ import { inventEmail } from '../account/account-page.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { dishPage } from '../menu/shop-data.ts';
-import {
-    expect,
-    FOUND_DISH,
-    Outside,
-    SEARCH_LIST,
-    test,
-} from './measuring-test.ts';
+import { expect, Outside, SEARCH_LIST, test } from './measuring-test.ts';
 import { MEASUREMENT_ID, VISITOR_NUMBER } from './pretend-scripts.ts';
 import {
     addDish,
@@ -16,8 +10,8 @@ import {
     chooseBefore,
     chooseInNotice,
     cookieNames,
-    DISH,
     EVERYTHING,
+    followLink,
     type Kinds,
     NOTHING,
     noticeOf,
@@ -163,8 +157,8 @@ test.describe('the notice', () => {
         await expect(noticeOf(page)).toHaveCount(0);
     });
 
-    test('1.5 the notice covers no button to order', async ({ page }) => {
-        await page.goto(dishPage(DISH));
+    test('1.5 the notice covers no button to order', async ({ menu, page }) => {
+        await page.goto(dishPage(await menu.dish()));
         await page.waitForTimeout(2 * SETTLED_MS);
         const button = page
             .getByRole('main')
@@ -237,8 +231,7 @@ test.describe('the notice', () => {
         );
         await expect(noticeOf(other)).toHaveCount(0);
         services.forget();
-        await other.getByRole('link', { name: 'De winkel' }).first().click();
-        await expect(other).toHaveURL(/\/winkel\/$/);
+        await followLink(other);
         await other.waitForTimeout(SETTLED_MS);
         expect(services.hits).toEqual([]);
     });
@@ -276,6 +269,7 @@ test.describe('what is loaded', () => {
 
     test('2.1 and 2.2 a refusal stops everything, and ordering works', async ({
         context,
+        menu,
         page,
         services,
     }) => {
@@ -296,7 +290,7 @@ test.describe('what is loaded', () => {
         expect(names.filter((name) => STATISTICS_COOKIES.test(name))).toEqual(
             [],
         );
-        await addDish(page);
+        await addDish(page, await menu.dish());
         expect(services.hits).toEqual([]);
         expect(services.asked).toEqual([]);
         expect(await cookieNames(context)).toContain('mino_cart_count');
@@ -312,8 +306,7 @@ test.describe('what is loaded', () => {
         await expect(noticeOf(page)).toHaveCount(0);
         await page.waitForTimeout(SETTLED_MS);
         services.forget();
-        await page.getByRole('link', { name: 'De winkel' }).first().click();
-        await expect(page).toHaveURL(/\/winkel\/$/);
+        const address = await followLink(page);
         await page.waitForTimeout(SETTLED_MS);
         expect(services.hits).toEqual([]);
         await page.locator('[data-consent-open]').first().press('Enter');
@@ -324,7 +317,7 @@ test.describe('what is loaded', () => {
         await page.waitForTimeout(SETTLED_MS);
         expect(services.detailsOf('page_view')).toHaveLength(1);
         expect(
-            services.hits.every(({ page: at }) => at.endsWith('/winkel/')),
+            services.hits.every(({ page: at }) => at.endsWith(address)),
         ).toBe(true);
         expect(services.recordings).toBeGreaterThan(0);
     });
@@ -343,7 +336,7 @@ test.describe('what is loaded', () => {
                 .join('\n');
         await page.goto('/over-ons/');
         await searchInHeader(page, 'burger');
-        const result = page.getByRole('option', { name: FOUND_DISH.name });
+        const result = page.getByRole('option', { name: services.found.name });
         await expect(result).toBeVisible();
         expect(contentOf(Outside.Algolia)).toContain('"analytics":false');
         expect(contentOf(Outside.Algolia)).not.toContain('userToken');
@@ -360,12 +353,12 @@ test.describe('what is loaded', () => {
             .poll(() => services.countOf(Outside.AlgoliaClicks))
             .toBeGreaterThan(0);
         await result.click();
-        await expect(page).toHaveURL(new RegExp(`${FOUND_DISH.url}$`));
+        await expect(page).toHaveURL(new RegExp(`${services.found.url}$`));
         const clicks = (await context.cookies()).find(
             ({ name }) => name === 'mino_algolia_attribution',
         );
         expect(JSON.parse(decodeURIComponent(clicks?.value ?? 'null'))).toEqual(
-            [[FOUND_DISH.id, 'a'.repeat(32), SEARCH_LIST]],
+            [[services.found.id, 'a'.repeat(32), SEARCH_LIST]],
         );
     });
 
@@ -395,12 +388,13 @@ test.describe('what is loaded', () => {
 
     test('the shop works when all scripts of others are blocked', async ({
         context,
+        menu,
         page,
         services,
     }) => {
         services.isDown = true;
         await chooseBefore(context, EVERYTHING);
-        await addDish(page);
+        await addDish(page, await menu.dish());
         expect(services.countOf(Outside.TagManager)).toBeGreaterThan(0);
         expect(services.hits).toEqual([]);
     });
@@ -495,13 +489,14 @@ test.describe('the cookie page', () => {
 test.describe('Google customer reviews', () => {
     test('7.1 are asked once after an order', async ({
         context,
+        menu,
         page,
         services,
     }) => {
         test.slow();
         const email = inventEmail();
         await chooseBefore(context, { marketing: true, statistics: false });
-        await orderAndPayLater(page, email);
+        await orderAndPayLater(page, await menu.dish(), email);
         const questions = () =>
             services.asked.filter(
                 ({ address, service }) =>
@@ -526,12 +521,13 @@ test.describe('Google customer reviews', () => {
 
     test('7.2 stay away without a yes to marketing', async ({
         context,
+        menu,
         page,
         services,
     }) => {
         test.slow();
         await chooseBefore(context, { marketing: false, statistics: true });
-        await orderAndPayLater(page, inventEmail());
+        await orderAndPayLater(page, await menu.dish(), inventEmail());
         services.forget();
         await page.reload();
         await page.waitForTimeout(SETTLED_MS);
@@ -540,9 +536,13 @@ test.describe('Google customer reviews', () => {
     });
 });
 
-test('5.7 a shop that is not live loads nothing', async ({ context, page }) => {
+test('5.7 a shop that is not live loads nothing', async ({
+    context,
+    menu,
+    page,
+}) => {
     await chooseBefore(context, EVERYTHING);
-    await addDish(page);
+    await addDish(page, await menu.dish());
     await page.waitForTimeout(SETTLED_MS);
     await expect(page.locator('script[src*="googletagmanager"]')).toHaveCount(
         0,

@@ -2,6 +2,7 @@ import type { APIResponse, Page } from '@playwright/test';
 
 import { siteAddress } from '../pages/content.ts';
 import { expect, ownName, test } from './content-test.ts';
+import { drawPhoto } from './own-photos.ts';
 
 const COLLECTIONS = [
     'articles',
@@ -121,11 +122,15 @@ test('one photo by its name is open to everyone', async ({
     content,
     newVisitor,
 }) => {
-    const photo = await content.find(
-        'media',
-        'alternativeText',
-        'Tekening van de voorkant van een winkel',
-    );
+    const photo = await content.addPhoto({
+        buffer: await drawPhoto(
+            content.page,
+            { height: 20, width: 40 },
+            { bottom: 'blue', top: 'green' },
+        ),
+        mimeType: 'image/jpeg',
+        name: `${ownName('foto').replace(' ', '-')}.jpg`,
+    });
     const visitor = await newVisitor();
     const answer = await visitor.request.get(siteAddress(String(photo.url)));
     expect(answer.status()).toBe(200);

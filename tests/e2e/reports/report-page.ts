@@ -2,15 +2,19 @@ import { buffer } from 'node:stream/consumers';
 
 import { ReportBlockKind, ReportView } from '@minomarkt/shared/shapes/report';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
+import type { MolliePage } from '../fixtures/mollie.ts';
 import { expect } from '../fixtures/shop.ts';
+import type { CartWish, Store } from '../fixtures/store.ts';
 
-const Orders = z.object({ orders: z.array(z.object({ id: z.string() })) });
+const PAID_WITHIN_MS = 60_000;
 
 const Order = z.object({
     id: z.string(),
+    lines: z.array(z.object({ id: z.string() })),
     number: z.string(),
     paidCents: z.number(),
     refunds: z.array(z.object({ id: z.string() })),
@@ -58,18 +62,26 @@ export async function readOrder(page: Page, id: string): Promise<FoundOrder> {
     return Order.parse(await answer.json());
 }
 
-export async function findOrder(
-    page: Page,
-    isWanted: (order: FoundOrder) => boolean,
+interface Paying {
+    readonly mollie: MolliePage;
+    readonly owner: Page;
+    readonly page: Page;
+    readonly store: Store;
+}
+
+export async function payOrder(
+    { mollie, owner, page, store }: Paying,
+    wish: CartWish = {},
 ): Promise<FoundOrder> {
-    const list = await page.request.get('/admin/orders?fields=id&limit=100');
-    for (const { id } of Orders.parse(await list.json()).orders) {
-        const order = await readOrder(page, id);
-        if (isWanted(order)) {
-            return order;
-        }
-    }
-    throw new Error('The invented data has no such order.');
+    const { orderId, payAddress } = await store.order(WayToPay.Online, wish);
+    await page.goto(payAddress ?? '');
+    await mollie.answer(PaymentChoice.Paid);
+    await expect
+        .poll(async () => (await readOrder(owner, orderId)).state, {
+            timeout: PAID_WITHIN_MS,
+        })
+        .toBe(OrderState.Received);
+    return readOrder(owner, orderId);
 }
 
 export async function downloadText(

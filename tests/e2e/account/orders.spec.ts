@@ -2,16 +2,14 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { WayToPay } from '@minomarkt/shared/values/order';
 import type { Locator, Page } from '@playwright/test';
 
+import { searchWordOf } from '../fixtures/found-menu.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
-import { dishPage, packageOf } from '../menu/shop-data.ts';
+import { dishPage } from '../menu/shop-data.ts';
 import { type AccountPage, inventEmail } from './account-page.ts';
 import {
     addEarlierOrders,
-    BURGER,
-    CALZONE,
     type CustomerOrders,
     expect,
-    FLATBREAD,
     inMain,
     orderPage,
     type OrderWish,
@@ -115,32 +113,41 @@ test('4.2 an order that can still be paid offers it everywhere', async ({
 
 test('4.3 the search shows own orders and its address can be kept', async ({
     account,
+    menu,
     orders,
     page,
 }) => {
-    const [calzone, burger] = await ordersOfNewCustomer(account, page, orders, [
-        { dishAddresses: [CALZONE.address] },
-        { dishAddresses: [BURGER.address] },
-    ]);
+    const dish = await menu.dish();
+    const word = searchWordOf(dish);
+    const other = await menu.dishWithout(word);
+    const [wanted, unwanted] = await ordersOfNewCustomer(
+        account,
+        page,
+        orders,
+        [
+            { dishAddresses: [dish.address] },
+            { dishAddresses: [other.address] },
+        ],
+    );
     const stranger = await orders.place(inventEmail());
-    if (calzone === undefined || burger === undefined) {
+    if (wanted === undefined || unwanted === undefined) {
         throw new Error('Two orders were placed.');
     }
     await page.goto(LIST);
-    await searchField(page).fill('vuurtor');
+    await searchField(page).fill(word);
     await searchField(page).press('Enter');
-    await expect(page).toHaveURL(/\?zoek=vuurtor$/);
-    await expect(cardOf(page, calzone)).toBeVisible();
-    await expect(cardOf(page, burger)).toHaveCount(0);
+    await expect(page).toHaveURL(new RegExp(`\\?zoek=${word}$`));
+    await expect(cardOf(page, wanted)).toBeVisible();
+    await expect(cardOf(page, unwanted)).toHaveCount(0);
     await page.reload();
-    await expect(searchField(page)).toHaveValue('vuurtor');
-    await expect(cardOf(page, calzone)).toBeVisible();
-    await expect(cardOf(page, burger)).toHaveCount(0);
+    await expect(searchField(page)).toHaveValue(word);
+    await expect(cardOf(page, wanted)).toBeVisible();
+    await expect(cardOf(page, unwanted)).toHaveCount(0);
 
-    await searchField(page).fill(burger.number);
+    await searchField(page).fill(unwanted.number);
     await searchField(page).press('Enter');
-    await expect(cardOf(page, burger)).toBeVisible();
-    await expect(cardOf(page, calzone)).toHaveCount(0);
+    await expect(cardOf(page, unwanted)).toBeVisible();
+    await expect(cardOf(page, wanted)).toHaveCount(0);
 
     await searchField(page).fill(stranger.number);
     await searchField(page).press('Enter');
@@ -171,18 +178,22 @@ test("4.4 somebody else's order looks the same as none", async ({
 
 test('4.5 ordering again adds to the cart and names what is missing', async ({
     account,
+    menu,
     orders,
     page,
 }) => {
+    const kept = await menu.dish();
+    const gone = await menu.dish({ place: 1 });
+    const added = await menu.dish({ place: 2 });
     const order = theOnly(
         await ordersOfNewCustomer(account, page, orders, [
-            { dishAddresses: [CALZONE.address, BURGER.address] },
+            { dishAddresses: [kept.address, gone.address] },
         ]),
     );
     await orders.pickUp(order);
-    await forgetDishOfOrder(order.orderId, BURGER.address);
+    await forgetDishOfOrder(order.orderId, gone.address);
     const steps = new OrderSteps(page);
-    await page.goto(dishPage(FLATBREAD.key));
+    await page.goto(dishPage(added));
     await steps.orderButton().click();
     await steps.cartHolds(1);
 
@@ -192,12 +203,12 @@ test('4.5 ordering again adds to the cart and names what is missing', async ({
     await expect(
         page
             .getByText(
-                `Sommige producten zijn niet beschikbaar en zijn overgeslagen: ${BURGER.name}`,
+                `Sommige producten zijn niet beschikbaar en zijn overgeslagen: ${gone.name}`,
             )
             .first(),
     ).toBeVisible();
     await steps.cartHolds(2);
-    for (const { name } of [CALZONE, FLATBREAD]) {
+    for (const { name } of [kept, added]) {
         await expect(
             page.getByRole('main').getByText(name).first(),
         ).toBeVisible();
@@ -206,10 +217,11 @@ test('4.5 ordering again adds to the cart and names what is missing', async ({
 
 test('4.6 a package that is gone comes in as separate dishes', async ({
     account,
+    menu,
     orders,
     page,
 }) => {
-    const { address, items, name } = packageOf('duo');
+    const { address, items, name } = await menu.package();
     const order = theOnly(
         await ordersOfNewCustomer(account, page, orders, [
             { packageAddress: address },
@@ -227,7 +239,7 @@ test('4.6 a package that is gone comes in as separate dishes', async ({
         page.getByRole('link', { name: 'Bekijk alle pakketten' }).first(),
     ).toBeVisible();
     await new OrderSteps(page).cartHolds(
-        items.reduce((sum, { amount }) => sum + amount, 0),
+        items.reduce((sum, { pieces }) => sum + pieces, 0),
     );
 });
 
@@ -303,23 +315,31 @@ test('an unknown address of the account shows the overview', async ({
 });
 
 test('the link to an order asks a visitor to sign in first', async ({
+    menu,
     orders,
     page,
 }) => {
-    const { number } = await orders.place(inventEmail());
+    const { address, name } = await menu.dish();
+    const { number } = await orders.place(inventEmail(), {
+        dishAddresses: [address],
+    });
     await page.goto(orderPage({ number }));
     await expect(inMain(page, 'Ga verder')).toBeVisible();
-    await expect(page.getByRole('main')).not.toContainText(CALZONE.name);
+    await expect(page.getByRole('main')).not.toContainText(name);
 });
 
 test('the list of orders works with the keyboard only', async ({
     account,
+    menu,
     orders,
     page,
 }) => {
+    const dish = await menu.dish();
+    const word = searchWordOf(dish);
+    const other = await menu.dishWithout(word);
     const [open, ended] = await ordersOfNewCustomer(account, page, orders, [
-        { dishAddresses: [BURGER.address] },
-        { dishAddresses: [CALZONE.address] },
+        { dishAddresses: [dish.address] },
+        { dishAddresses: [other.address] },
     ]);
     if (open === undefined || ended === undefined) {
         throw new Error('Two orders were placed.');
@@ -342,7 +362,7 @@ test('the list of orders works with the keyboard only', async ({
     await expect(cardOf(page, open)).toBeVisible();
 
     await searchField(page).focus();
-    await page.keyboard.type('moestuin');
+    await page.keyboard.type(word);
     await page.keyboard.press('Enter');
     await expect(cardOf(page, ended)).toHaveCount(0);
     await expect(searchField(page)).toBeFocused();

@@ -1,16 +1,28 @@
-import { packages } from '@minomarkt/scripts/seed/catalogue';
 import type { Page } from '@playwright/test';
 
+import { type FoundMenu, searchWordOf } from '../fixtures/found-menu.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import { categoryOf } from './catalogue-steps.ts';
-import { packageOf, packagePage } from './shop-data.ts';
+import { OWN_ADDRESS } from '../fixtures/store.ts';
+import { packagePage } from './shop-data.ts';
 
 const PACKAGES = '/pakketten/';
+const OWN_NAME = 'Verzonnen';
 
 function shown(page: Page) {
     return page
         .getByRole('region', { name: 'Pakketten' })
         .getByRole('heading', { level: 2 });
+}
+
+async function shownNames(page: Page): Promise<string[]> {
+    const names = await shown(page).allInnerTexts();
+    return names.filter((name) => !name.startsWith(OWN_NAME));
+}
+
+async function namesOf(menu: FoundMenu): Promise<string[]> {
+    return (await menu.read()).packages
+        .filter(({ address }) => !address.startsWith(OWN_ADDRESS))
+        .map(({ name }) => name);
 }
 
 function field(page: Page) {
@@ -19,52 +31,69 @@ function field(page: Page) {
         .getByRole('searchbox', { name: 'Zoek een pakket' });
 }
 
-test('shows every package and opens one', async ({ page }) => {
+test('shows every package and opens one', async ({ menu, page }) => {
+    const pack = await menu.package();
     await page.goto(PACKAGES);
-    await expect(shown(page)).toHaveText(packages.map(({ name }) => name));
+    expect(await shownNames(page)).toEqual(await namesOf(menu));
     await expect(page.getByRole('status').first()).toHaveText(
-        new RegExp(`${packages.length}\\spakketten`),
+        /\d+\spakket(?:ten)?/,
     );
     await shown(page)
-        .filter({ hasText: packageOf('duo').name })
+        .filter({ hasText: pack.name })
+        .first()
         .getByRole('link')
         .click();
-    await expect(page).toHaveURL(packagePage('duo'));
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        packageOf('duo').name,
-    );
+    await expect(page).toHaveURL(packagePage(pack));
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(pack.name);
 });
 
 test('a category narrows the list, and back shows all again', async ({
+    menu,
     page,
 }) => {
+    const all = await namesOf(menu);
     await page.goto(PACKAGES);
-    await page
+    const category = page
         .getByRole('region', { name: 'Pakketten' })
-        .getByRole('link', { exact: true, name: categoryOf('burgers').name })
-        .click();
-    await expect(shown(page)).toHaveText([packageOf('duo').name]);
-    await expect(page).toHaveURL(
-        `${PACKAGES}?_bundle_category=${categoryOf('burgers').address}`,
+        .locator('a[href*="_bundle_category="]')
+        .first();
+    test.skip(
+        (await category.count()) === 0,
+        'The packages of this shop have one category or none.',
     );
+    await category.click();
+    await expect(page).toHaveURL(/_bundle_category=/);
+    await expect
+        .poll(async () => {
+            const names = await shownNames(page);
+            return (
+                names.length > 0 && names.every((name) => all.includes(name))
+            );
+        })
+        .toBe(true);
     await page.goBack();
-    await expect(shown(page)).toHaveCount(packages.length);
+    await expect.poll(() => shownNames(page)).toEqual(all);
 });
 
-test('a word also finds the dishes inside', async ({ page }) => {
+test('a word also finds the dishes inside', async ({ menu, page }) => {
+    const pack = await menu.package();
+    const [item = { dishId: '' }] = pack.items;
+    const word = searchWordOf(await menu.dishOf(item));
     await page.goto(PACKAGES);
-    await field(page).fill('honingraat');
-    await expect(shown(page)).toHaveText([packageOf('feest').name]);
-    await expect(page).toHaveURL(/_bundle_search=honingraat/);
+    await field(page).fill(word);
+    await expect(page).toHaveURL(new RegExp(`_bundle_search=${word}`));
+    await expect(
+        shown(page).filter({ hasText: pack.name }).first(),
+    ).toBeVisible();
 });
 
-test('a word without a result can be cleared', async ({ page }) => {
+test('a word without a result can be cleared', async ({ menu, page }) => {
     await page.goto(PACKAGES);
     await field(page).fill('qqzzxx');
     await expect(
         page.getByRole('heading', { name: 'Geen pakketten gevonden' }),
     ).toBeVisible();
     await page.getByRole('link', { name: 'Wis zoekwoord' }).click();
-    await expect(shown(page)).toHaveCount(packages.length);
     await expect(page).toHaveURL(PACKAGES);
+    await expect.poll(() => shownNames(page)).toEqual(await namesOf(menu));
 });

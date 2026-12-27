@@ -1,4 +1,5 @@
 import { addDays, dayOf } from '@minomarkt/shared/dates';
+import { CategoryKind, DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { WayToPay } from '@minomarkt/shared/values/order';
 import type { Page } from '@playwright/test';
@@ -71,7 +72,7 @@ test(
         await expectAccessible(page, { within: 'main' });
         await make.change(id, {
             allergens_checked: true,
-            category_ids: [await make.categoryId('winkeltje')],
+            category_ids: [await make.categoryId()],
             details: { hidden: true },
         });
         const { dish } = await make.readDish(id);
@@ -319,9 +320,22 @@ for (const [answer, sentence] of [
 }
 
 test('scenario 31: a drink counts as sealed when nothing is chosen', async ({
+    menu,
     page,
 }) => {
-    await new CartPage(page).addDish('limonade-vlierwolk');
+    const { categories, dishes } = await menu.read();
+    const drinks = categories.find(({ kind }) => kind === CategoryKind.Drinks);
+    const drink = dishes.find(
+        ({ availability, categoryIds, hasChoices, packaged }) =>
+            availability === DishAvailability.Available &&
+            packaged === null &&
+            !hasChoices &&
+            categoryIds.includes(drinks?.id ?? ''),
+    );
+    if (drink === undefined) {
+        throw new Error('The menu has no drink that follows its category.');
+    }
+    await new CartPage(page).addDish(drink);
     const checkout = new CheckoutPage(page);
     await checkout.open();
     await expect(checkout.form).toContainText(SEALED);

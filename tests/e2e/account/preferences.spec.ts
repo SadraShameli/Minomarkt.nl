@@ -1,23 +1,17 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import type { Locator, Page } from '@playwright/test';
 
+import { allergensOf } from '../fixtures/found-menu.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
 import { dishPage } from '../menu/shop-data.ts';
 import type { AccountPage } from './account-page.ts';
-import {
-    CALZONE,
-    type CustomerOrders,
-    dayInWords,
-    expect,
-    test,
-} from './customer-orders.ts';
+import { dayInWords, expect, test } from './customer-orders.ts';
 import { keepAllergensWithoutConsent, readAllergens } from './customer-rows.ts';
 
 const PREFERENCES = '/account/voorkeuren/';
-const PREFERRED = '18:00';
 const SAVED = 'Voorkeuren opgeslagen.';
 const QUESTION = 'Mogen we je allergenen bewaren?';
-const AVOIDED = ['Gluten', 'Melk'] as const;
 const WARNING = 'Je wilt dit vermijden';
 const PAGES = [
     '/account/',
@@ -35,17 +29,24 @@ function question(page: Page): Locator {
 
 async function customerWithoutConsent(
     account: AccountPage,
-    orders: CustomerOrders,
+    dish: Dish,
 ): Promise<string> {
     const email = await account.makeAccount(MessageKind.SignInLinkNew);
-    await keepAllergensWithoutConsent(email, await orders.allergenIds(AVOIDED));
+    await keepAllergensWithoutConsent(
+        email,
+        allergensOf(dish).map(({ id }) => id),
+    );
     return email;
 }
 
-async function expectWarning(page: Page, isWarned: boolean): Promise<void> {
-    await page.goto(dishPage(CALZONE.key));
+async function expectWarning(
+    page: Page,
+    dish: Dish,
+    isWarned: boolean,
+): Promise<void> {
+    await page.goto(dishPage(dish));
     await expect(
-        page.getByRole('heading', { level: 1, name: CALZONE.name }),
+        page.getByRole('heading', { level: 1, name: dish.name }),
     ).toBeVisible();
     const warning = page.getByText(WARNING).first();
     await (isWarned
@@ -55,6 +56,7 @@ async function expectWarning(page: Page, isWarned: boolean): Promise<void> {
 
 test('6.5 the checkout opens on the first day with the preferred time', async ({
     account,
+    menu,
     orders,
     page,
 }) => {
@@ -62,22 +64,27 @@ test('6.5 the checkout opens on the first day with the preferred time', async ({
     await account.open(PREFERENCES);
     const time = page.getByLabel('Voorkeur afhaaltijd');
     await expect(time.locator('option').first()).toHaveText('Geen voorkeur');
-    await time.selectOption(PREFERRED);
+    const options = time.locator('option');
+    const preferred =
+        (await options
+            .nth(Math.floor((await options.count()) / 2))
+            .getAttribute('value')) ?? '';
+    await time.selectOption(preferred);
     await account.button('Voorkeuren opslaan').click();
     await expect(page.getByText(SAVED).first()).toBeVisible();
     await page.reload();
-    await expect(time).toHaveValue(PREFERRED);
+    await expect(time).toHaveValue(preferred);
 
     const steps = new OrderSteps(page);
-    await page.goto(dishPage(CALZONE.key));
+    await page.goto(dishPage(await menu.dish()));
     await steps.orderButton().click();
     await steps.cartHolds(1);
-    const day = await orders.firstFreeDay(PREFERRED);
+    const day = await orders.firstFreeDay(preferred);
     await page.goto('/afrekenen/');
     await expect(
         page.getByRole('radio', { name: dayInWords(day) }),
     ).toBeChecked();
-    await expect(page.getByLabel('Tijdstip')).toHaveValue(PREFERRED);
+    await expect(page.getByLabel('Tijdstip')).toHaveValue(preferred);
 });
 
 test('the choices of messages stay as they were set', async ({
@@ -101,31 +108,35 @@ test('the choices of messages stay as they were set', async ({
 
 test('6.7 every page asks about allergens without consent, which still warn', async ({
     account,
-    orders,
+    menu,
     page,
 }) => {
-    const email = await customerWithoutConsent(account, orders);
+    const dish = await menu.dishWithAllergens();
+    const avoided = allergensOf(dish);
+    const email = await customerWithoutConsent(account, dish);
     for (const address of PAGES) {
         await page.goto(address);
         await expect(question(page), address).toBeVisible();
-        for (const name of AVOIDED) {
+        for (const { name } of avoided) {
             await expect(question(page)).toContainText(name);
         }
     }
-    await expectWarning(page, true);
+    await expectWarning(page, dish, true);
     await page.goto(PREFERENCES);
     await expect(question(page)).toBeVisible();
     const kept = await readAllergens(email);
-    expect(kept.allergens).toHaveLength(AVOIDED.length);
+    expect(kept.allergens).toHaveLength(avoided.length);
     expect(kept.allergens_consent_at).toBeNull();
 });
 
 test('6.8 "yes" keeps the allergens with time and text, and asks no more', async ({
     account,
-    orders,
+    menu,
     page,
 }) => {
-    const email = await customerWithoutConsent(account, orders);
+    const dish = await menu.dishWithAllergens();
+    const avoided = allergensOf(dish);
+    const email = await customerWithoutConsent(account, dish);
     await account.open();
     await question(page).getByRole('button', { name: 'Ja, bewaar ze' }).click();
     await expect(
@@ -133,21 +144,22 @@ test('6.8 "yes" keeps the allergens with time and text, and asks no more', async
     ).toBeVisible();
     await expect(question(page)).toHaveCount(0);
     const kept = await readAllergens(email);
-    expect(kept.allergens).toHaveLength(AVOIDED.length);
+    expect(kept.allergens).toHaveLength(avoided.length);
     expect(kept.allergens_consent_at).not.toBeNull();
     expect(kept.allergens_consent_text).toContain(QUESTION);
     await account.open(PREFERENCES);
     await account.expectSignedIn();
     await expect(question(page)).toHaveCount(0);
-    await expectWarning(page, true);
+    await expectWarning(page, dish, true);
 });
 
 test('6.8 "no" removes the allergens at once, and nothing warns', async ({
     account,
-    orders,
+    menu,
     page,
 }) => {
-    const email = await customerWithoutConsent(account, orders);
+    const dish = await menu.dishWithAllergens();
+    const email = await customerWithoutConsent(account, dish);
     await account.open();
     await question(page)
         .getByRole('button', { name: 'Nee, verwijder ze' })
@@ -161,7 +173,7 @@ test('6.8 "no" removes the allergens at once, and nothing warns', async ({
     ).toBeVisible();
     await expect(question(page)).toHaveCount(0);
     expect((await readAllergens(email)).allergens ?? []).toEqual([]);
-    await expectWarning(page, false);
+    await expectWarning(page, dish, false);
     await account.open();
     await account.expectSignedIn();
     await expect(question(page)).toHaveCount(0);

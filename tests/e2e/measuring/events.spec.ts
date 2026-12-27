@@ -1,11 +1,12 @@
-import { customers } from '@minomarkt/scripts/seed/people';
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { BrowserEventName } from '@minomarkt/shared/shapes/measuring';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { Locator, Page } from '@playwright/test';
 
-import { AccountPage } from '../account/account-page.ts';
-import { readSetting } from '../fixtures/settings.ts';
-import { dishOf, dishPage, packageOf } from '../menu/shop-data.ts';
+import { AccountPage, inventPassword } from '../account/account-page.ts';
+import { makeCoupon, makeExpiredCoupon } from '../cart/discount-steps.ts';
+import { searchPage } from '../menu/catalogue-steps.ts';
+import { dishPage, packagePage } from '../menu/shop-data.ts';
 import {
     fillContact,
     formWith,
@@ -16,7 +17,6 @@ import { expect, test } from './measuring-test.ts';
 import {
     addDish,
     chooseBefore,
-    DISH,
     EVERYTHING,
     fillCheckout,
     makeAccount,
@@ -25,35 +25,34 @@ import {
     type Visit,
 } from './visit.ts';
 
-const GOOD_COUPON = 'PROEF5';
-const OLD_COUPON = 'PROEFOUD';
-const COUPON_OF_OTHERS = 'PROEFVRIEND';
-const CONTACT_FORM = { form_id: 2, form_name: 'Stuur een bericht' };
+const CONTACT_FORM = { form_id: 2, form_name: expect.stringMatching(/./) };
 const HEART = /^Bewaar .+ in verlanglijst$/;
 const WIDEST_MOBILE = 768;
 const DECIMALS = 4;
-
-const dish = dishOf(DISH);
 
 function euros(cents: number): number {
     return cents / 100;
 }
 
-function itemOf(quantity = 1) {
+function centsOf({ priceCents }: Dish): number {
+    return priceCents ?? 0;
+}
+
+function itemOf(dish: Dish, quantity = 1) {
     return {
         item_id: expect.stringMatching(/./),
         item_name: dish.name,
-        price: euros(dish.priceCents),
+        price: euros(centsOf(dish)),
         quantity,
     };
 }
 
-function shopDetails(quantity = 1) {
+function shopDetails(dish: Dish, quantity = 1) {
     return {
         ecommerce: {
             currency: 'EUR',
-            items: [itemOf(quantity)],
-            value: euros(dish.priceCents * quantity),
+            items: [itemOf(dish, quantity)],
+            value: euros(centsOf(dish) * quantity),
         },
     };
 }
@@ -64,15 +63,15 @@ function listDetails(items: unknown) {
     };
 }
 
-function listedItem() {
+function listedItem(dish: Dish) {
     return {
-        ...itemOf(),
+        ...itemOf(dish),
         index: expect.any(Number),
         item_list_name: 'catalogue',
     };
 }
 
-function cardOf(page: Page): Locator {
+function cardOf(page: Page, dish: Dish): Locator {
     return page
         .getByRole('main')
         .locator('[data-slot=card]')
@@ -82,16 +81,19 @@ function cardOf(page: Page): Locator {
         .first();
 }
 
-async function openCartWithDish(page: Page): Promise<Locator> {
-    await addDish(page);
+async function openCartWithDish(page: Page, dish: Dish): Promise<Locator> {
+    await addDish(page, dish);
     await page.goto('/cart/');
     const main = page.getByRole('main');
     await expect(main.getByText(dish.name).first()).toBeVisible();
     return main;
 }
 
-async function useCoupon(page: Page, code: string): Promise<Locator> {
-    const main = await openCartWithDish(page);
+async function useCoupon(
+    { dish, page }: Visit,
+    code: string,
+): Promise<Locator> {
+    const main = await openCartWithDish(page, dish);
     await main.getByRole('textbox', { name: 'Kortingscode' }).fill(code);
     await main.getByRole('button', { name: 'Toepassen' }).click();
     return main;
@@ -99,8 +101,8 @@ async function useCoupon(page: Page, code: string): Promise<Locator> {
 
 async function pressHeart(visit: Visit, times: number): Promise<void> {
     await makeAccount(visit, MessageKind.SignInLinkNew);
-    const { page } = visit;
-    await page.goto(dishPage(DISH));
+    const { dish, page } = visit;
+    await page.goto(dishPage(dish));
     const heart = page
         .locator('[data-slot=panels] > section')
         .first()
@@ -118,31 +120,35 @@ async function pressHeart(visit: Visit, times: number): Promise<void> {
 const MOMENTS: Readonly<
     Record<BrowserEventName, (visit: Visit) => Promise<unknown>>
 > = {
-    [BrowserEventName.AddPaymentInfo]: async ({ page }) => {
-        const main = await openCheckout(page);
+    [BrowserEventName.AddPaymentInfo]: async ({ dish, page }) => {
+        const main = await openCheckout(page, dish);
         await main.getByRole('radio', { name: 'Contant bij afhalen' }).click();
         await main.getByRole('checkbox', { name: /^Ik begrijp/ }).click();
         await main
             .getByRole('button', { name: 'Bestellen en betalen bij afhalen' })
             .click();
         await page.waitForURL(/\/afrekenen\/order-received\//);
-        const { ecommerce } = shopDetails();
+        const { ecommerce } = shopDetails(dish);
         return [{ ecommerce: { ...ecommerce, payment_type: 'cod' } }];
     },
-    [BrowserEventName.AddToCart]: async ({ page }) => {
-        await addDish(page, 2);
-        return [shopDetails(2)];
+    [BrowserEventName.AddToCart]: async ({ dish, page }) => {
+        await addDish(page, dish, 2);
+        return [shopDetails(dish, 2)];
     },
     [BrowserEventName.AddToWishlist]: async (visit) => {
         await pressHeart(visit, 1);
-        return [shopDetails()];
+        return [shopDetails(visit.dish)];
     },
-    [BrowserEventName.BeginCheckout]: async ({ page }) => {
-        await openCheckout(page);
-        return [shopDetails()];
+    [BrowserEventName.BeginCheckout]: async ({ dish, page }) => {
+        await openCheckout(page, dish);
+        return [shopDetails(dish)];
     },
-    [BrowserEventName.CheckoutRejected]: async ({ page }) => {
-        await useCoupon(page, COUPON_OF_OTHERS);
+    [BrowserEventName.CheckoutRejected]: async (visit) => {
+        const { page } = visit;
+        const code = await makeCoupon(visit.owner, {
+            conditions: { allowedEmails: ['*@example.com'] },
+        });
+        await useCoupon(visit, code);
         const main = await fillCheckout(page);
         await main.getByRole('radio', { name: 'Contant bij afhalen' }).click();
         await main.getByRole('checkbox', { name: /^Ik begrijp/ }).click();
@@ -154,15 +160,17 @@ const MOMENTS: Readonly<
         ).toBeVisible();
         return [{ reason: 'other' }];
     },
-    [BrowserEventName.CouponApplied]: async ({ page }) => {
-        const main = await useCoupon(page, GOOD_COUPON);
+    [BrowserEventName.CouponApplied]: async (visit) => {
+        const code = await makeCoupon(visit.owner);
+        const main = await useCoupon(visit, code);
         await expect(
             main.getByRole('list', { name: 'Kortingscode' }),
-        ).toContainText(GOOD_COUPON);
+        ).toContainText(code);
         return [{}];
     },
-    [BrowserEventName.CouponRejected]: async ({ page }) => {
-        const main = await useCoupon(page, OLD_COUPON);
+    [BrowserEventName.CouponRejected]: async (visit) => {
+        const code = await makeExpiredCoupon(visit.owner);
+        const main = await useCoupon(visit, code);
         await expect(
             main.getByRole('textbox', { name: 'Kortingscode' }),
         ).toHaveAttribute('aria-invalid', 'true');
@@ -205,15 +213,21 @@ const MOMENTS: Readonly<
         return [CONTACT_FORM];
     },
     [BrowserEventName.Login]: async ({ messages, page }) => {
-        const noor = customers.find(({ key }) => key === 'noor');
-        await new AccountPage(page, messages).signIn(
-            noor?.email ?? '',
-            readSetting('LOCAL_CUSTOMER_PASSWORD'),
+        const account = new AccountPage(page, messages);
+        const email = await account.makeAccount(MessageKind.SignInLinkNew);
+        const password = inventPassword();
+        await account.choosePassword(
+            MessageKind.PasswordReset,
+            email,
+            password,
         );
+        await account.open();
+        await account.signOut();
+        await account.signIn(email, password);
         return [{}];
     },
-    [BrowserEventName.RemoveFromCart]: async ({ page }) => {
-        const main = await openCartWithDish(page);
+    [BrowserEventName.RemoveFromCart]: async ({ dish, page }) => {
+        const main = await openCartWithDish(page, dish);
         await main
             .getByRole('button', { name: /^Verwijder/ })
             .first()
@@ -221,14 +235,14 @@ const MOMENTS: Readonly<
         await expect(
             page.getByRole('button', { name: 'Ongedaan maken' }).first(),
         ).toBeVisible();
-        return [shopDetails()];
+        return [shopDetails(dish)];
     },
     [BrowserEventName.RemoveFromWishlist]: async (visit) => {
         await pressHeart(visit, 2);
-        return [shopDetails()];
+        return [shopDetails(visit.dish)];
     },
-    [BrowserEventName.ReviewSubmit]: async ({ page }) => {
-        await page.goto(dishPage(DISH));
+    [BrowserEventName.ReviewSubmit]: async ({ dish, page }) => {
+        await page.goto(dishPage(dish));
         const form = page.getByRole('form', {
             name: 'Schrijf een beoordeling',
         });
@@ -255,15 +269,15 @@ const MOMENTS: Readonly<
         await page.waitForTimeout(SETTLED_MS);
         return [{ search_term: 'burger' }];
     },
-    [BrowserEventName.SelectItem]: async ({ page }) => {
-        await page.goto('/producten/');
-        await cardOf(page)
+    [BrowserEventName.SelectItem]: async ({ dish, page }) => {
+        await page.goto(searchPage(dish));
+        await cardOf(page, dish)
             .getByRole('link', { exact: true, name: dish.name })
             .click();
-        return [listDetails([listedItem()])];
+        return [listDetails([listedItem(dish)])];
     },
-    [BrowserEventName.SelectPickupSlot]: async ({ page }) => {
-        const main = await openCheckout(page);
+    [BrowserEventName.SelectPickupSlot]: async ({ dish, page }) => {
+        const main = await openCheckout(page, dish);
         const time = main.getByRole('combobox', { name: /^Tijdstip/ });
         const present = await time.inputValue();
         const other = await time
@@ -282,19 +296,19 @@ const MOMENTS: Readonly<
         await makeAccount(visit, MessageKind.SignInLinkNew);
         return [{}];
     },
-    [BrowserEventName.ViewCart]: async ({ page }) => {
-        await openCartWithDish(page);
-        return [shopDetails()];
+    [BrowserEventName.ViewCart]: async ({ dish, page }) => {
+        await openCartWithDish(page, dish);
+        return [shopDetails(dish)];
     },
-    [BrowserEventName.ViewItem]: async ({ page }) => {
-        await page.goto(dishPage(DISH));
-        return [shopDetails()];
+    [BrowserEventName.ViewItem]: async ({ dish, page }) => {
+        await page.goto(dishPage(dish));
+        return [shopDetails(dish)];
     },
-    [BrowserEventName.ViewItemList]: async ({ page }) => {
-        await page.goto('/producten/');
-        await cardOf(page).scrollIntoViewIfNeeded();
+    [BrowserEventName.ViewItemList]: async ({ dish, page }) => {
+        await page.goto(searchPage(dish));
+        await cardOf(page, dish).scrollIntoViewIfNeeded();
         return expect.arrayContaining([
-            listDetails(expect.arrayContaining([listedItem()])),
+            listDetails(expect.arrayContaining([listedItem(dish)])),
         ]);
     },
     [BrowserEventName.WebVital]: async ({ page }) => {
@@ -319,10 +333,24 @@ const MOMENTS: Readonly<
 
 test.describe('5.1 each event is sent once, with its details', () => {
     for (const name of Object.values(BrowserEventName)) {
-        test(name, async ({ context, messages, page, services }) => {
+        test(name, async ({
+            context,
+            menu,
+            messages,
+            ownerPage: owner,
+            page,
+            services,
+        }) => {
             test.slow();
             await chooseBefore(context, EVERYTHING);
-            const expected = await MOMENTS[name]({ messages, page, services });
+            const dish = await menu.dish();
+            const expected = await MOMENTS[name]({
+                dish,
+                messages,
+                owner,
+                page,
+                services,
+            });
             await expect
                 .poll(() => services.detailsOf(name), {
                     message: `no part of the site calls ${name}, or with other details`,
@@ -338,16 +366,18 @@ test.describe('5.1 each event is sent once, with its details', () => {
 
 test('5.1 a dish is counted once per list', async ({
     context,
+    menu,
     page,
     services,
 }) => {
     await chooseBefore(context, EVERYTHING);
-    await page.goto('/producten/');
-    await cardOf(page).scrollIntoViewIfNeeded();
+    const dish = await menu.dish();
+    await page.goto(searchPage(dish));
+    await cardOf(page, dish).scrollIntoViewIfNeeded();
     await page.waitForTimeout(SETTLED_MS);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(SETTLED_MS);
-    await cardOf(page).scrollIntoViewIfNeeded();
+    await cardOf(page, dish).scrollIntoViewIfNeeded();
     await page.waitForTimeout(SETTLED_MS);
     const lists = JSON.stringify(services.detailsOf('view_item_list'));
     expect(lists.split(`"item_name":"${dish.name}"`)).toHaveLength(2);
@@ -377,15 +407,19 @@ test('5.1 page speed has at most four decimals, and no FCP', async ({
 
 test('5.2 a package is one item with its own number', async ({
     context,
+    menu,
     page,
     services,
 }) => {
-    const { address, name } = packageOf('duo');
+    const pack = await menu.package();
+    const { name } = pack;
     await chooseBefore(context, EVERYTHING);
-    await page.goto(`/pakketten/${address}/`);
+    await page.goto(packagePage(pack));
     const opener = page
         .getByRole('main')
-        .getByRole('button', { name: 'Stel samen' })
+        .getByRole('button', {
+            name: /^(?:Stel samen|Hele pakket|In winkelmandje)/,
+        })
         .first();
     const next = page
         .getByRole('group', { name: 'Aantal pakketten' })

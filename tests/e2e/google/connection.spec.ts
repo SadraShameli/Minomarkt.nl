@@ -1,4 +1,3 @@
-import { settings } from '@minomarkt/scripts/seed/people';
 import { MenuRunState } from '@minomarkt/medusa/src/workflows/google/menu-run';
 import { GooglePermission } from '@minomarkt/shared/settings/google';
 import {
@@ -13,10 +12,12 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 import type { Page } from '@playwright/test';
+import { z } from 'zod';
 
 import { dashboard, readLog } from '../access/own-staff.ts';
 import {
     expectSaved,
+    readGroup,
     save,
     saveGroup,
     signInAs,
@@ -35,6 +36,8 @@ import {
 const ENDED = 'Deze aanmelding bij Google werkt niet meer.';
 const NEVER = 'Nog niet verbonden';
 const WORKS = 'Werkt';
+
+const Mailbox = z.object({ shopMailbox: z.string().min(1) });
 
 async function expectStates(
     page: Page,
@@ -107,6 +110,8 @@ test('scenario 1.4: a changed client stops the work with one alert', async ({
     page: site,
 }) => {
     const { page } = google;
+    const stored = await readGroup(page, SettingGroup.Messages);
+    const { shopMailbox: receiver } = Mailbox.parse(stored.content);
     await google.fillIn();
     await google.connect();
     await saveGroup(page, SettingGroup.Google, {
@@ -130,7 +135,7 @@ test('scenario 1.4: a changed client stops the work with one alert', async ({
                     await messages.find({
                         channel: MessageChannel.Email,
                         kind: MessageKind.ShopSetupProblem,
-                        receiver: settings.messages.shopMailbox,
+                        receiver,
                     })
                 ).filter(
                     ({ keptAt, text }) =>

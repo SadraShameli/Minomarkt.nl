@@ -2,40 +2,14 @@ import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
-import { OrderState } from '@minomarkt/shared/values/order';
+import { WayToPay } from '@minomarkt/shared/values/order';
 import type { Page } from '@playwright/test';
-import { z } from 'zod';
 
+import { inventEmail } from '../account/account-page.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import { ONE_PROJECT } from '../menu/shop-data.ts';
 
-const Orders = z.object({ orders: z.array(z.object({ id: z.string() })) });
-
-const Order = z.object({
-    contact: z.object({ email: z.string().nullable(), phone: z.string() }),
-    id: z.string(),
-    state: z.enum(OrderState),
-});
-
-type Order = z.infer<typeof Order>;
-
-async function findOrder(
-    page: Page,
-    isWanted: (order: Order) => boolean,
-): Promise<Order> {
-    const list = await page.request.get('/admin/orders?fields=id&limit=100');
-    for (const { id } of Orders.parse(await list.json()).orders) {
-        const answer = await page.request.get(`/admin/shop/orders/${id}`);
-        const order = Order.parse(await answer.json());
-        if (isWanted(order)) {
-            return order;
-        }
-    }
-    throw new Error('The invented data has no such order.');
-}
-
-async function openMessages(page: Page, { id }: Order) {
-    await page.goto(`/app/orders/${id}`);
+async function openMessages(page: Page, orderId: string): Promise<void> {
+    await page.goto(`/app/orders/${orderId}`);
     await expect(
         page.getByRole('heading', { exact: true, name: 'Berichten' }),
     ).toBeVisible();
@@ -44,23 +18,19 @@ async function openMessages(page: Page, { id }: Order) {
 test('staff send the order details again, once per press', async ({
     messages,
     staffPage,
-}, { project }) => {
-    test.skip(
-        project.name !== ONE_PROJECT,
-        'Every browser finds the same order, and its mails are counted.',
-    );
-    const order = await findOrder(
-        staffPage,
-        ({ contact, state }) =>
-            state === OrderState.Received && contact.email !== null,
-    );
+    store,
+}) => {
+    const receiver = inventEmail();
+    const { orderId } = await store.order(WayToPay.Cash, {
+        details: { email: receiver },
+    });
     const wanted = {
         channel: MessageChannel.Email,
         kind: MessageKind.OrderDetails,
-        receiver: order.contact.email ?? '',
+        receiver,
     };
     const before = (await messages.find(wanted)).length;
-    await openMessages(staffPage, order);
+    await openMessages(staffPage, orderId);
     await staffPage.getByRole('button', { name: 'Bericht sturen' }).click();
     const panel = staffPage.getByRole('dialog');
     await panel.getByRole('combobox').click();
@@ -81,13 +51,10 @@ test('staff send the order details again, once per press', async ({
 
 test('a note to a customer who cannot be reached asks to call', async ({
     staffPage,
+    store,
 }) => {
-    const order = await findOrder(
-        staffPage,
-        ({ contact, state }) =>
-            state === OrderState.Received && contact.email === null,
-    );
-    await openMessages(staffPage, order);
+    const { orderId } = await store.order();
+    await openMessages(staffPage, orderId);
     await staffPage.getByRole('button', { name: 'Notitie sturen' }).click();
     const panel = staffPage.getByRole('dialog');
     await expect(panel.getByText(/Bel de klant\.$/)).toBeVisible();

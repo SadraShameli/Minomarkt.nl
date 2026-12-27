@@ -4,19 +4,12 @@ import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
-import { staff } from '@minomarkt/scripts/seed/people';
+import { Role } from '@minomarkt/shared/values/people';
 import type { APIRequestContext, APIResponse } from '@playwright/test';
 import { generateSync } from 'otplib';
 import { z } from 'zod';
 
 import { OUTPUT_FOLDER, readSetting } from './settings.ts';
-
-export const StaffPerson = {
-    Owner: 'eigenaar',
-    Staff: 'medewerker',
-} as const;
-
-export type StaffPerson = (typeof StaffPerson)[keyof typeof StaffPerson];
 
 export interface StaffAccount {
     readonly email: string;
@@ -24,10 +17,10 @@ export interface StaffAccount {
     readonly password: string;
 }
 
-const PASSWORD_SETTINGS = {
-    eigenaar: 'LOCAL_OWNER_PASSWORD',
-    medewerker: 'LOCAL_STAFF_PASSWORD',
-} as const satisfies Readonly<Record<StaffPerson, string>>;
+export const STAFF_NAMES = {
+    [Role.Owner]: 'Eva Eigenaar',
+    [Role.Staff]: 'Mees Medewerker',
+} as const satisfies Readonly<Record<Role, string>>;
 
 const CODE_TIME = 30_000;
 const SPARE_TIME = 1000;
@@ -47,20 +40,8 @@ const factorAnswer = z.object({
     secret: z.string(),
 });
 
-function emailOf(person: StaffPerson): string {
-    const found = staff.find(({ key }) => key === person);
-    if (found === undefined) {
-        throw new Error(`The invented data has no ${person}.`);
-    }
-    return found.email;
-}
-
-function passwordOf(person: StaffPerson): string {
-    return readSetting(PASSWORD_SETTINGS[person]);
-}
-
-export function sessionFile(person: StaffPerson): string {
-    return path.join(OUTPUT_FOLDER, `session-${person}.json`);
+export function sessionFile(role: Role): string {
+    return path.join(OUTPUT_FOLDER, `session-${role}.json`);
 }
 
 function secretFile({ name }: StaffAccount): string {
@@ -105,7 +86,7 @@ async function readSecret(person: StaffAccount): Promise<string> {
     const file = secretFile(person);
     if (!existsSync(file)) {
         throw new Error(
-            `The second step of ${person.email} was set up outside these tests. Use a local shop with fresh start data.`,
+            `The second step of ${person.email} was set up outside these tests.`,
         );
     }
     return (await readFile(file, 'utf8')).trim();
@@ -174,17 +155,6 @@ export async function signInAs(
     if (!session.ok()) {
         throw new Error(`${person.name} got no session.`);
     }
-}
-
-export async function signInStaff(
-    request: APIRequestContext,
-    person: StaffPerson,
-): Promise<void> {
-    await signInAs(request, {
-        email: emailOf(person),
-        name: person,
-        password: passwordOf(person),
-    });
 }
 
 export async function signInAtSite(request: APIRequestContext): Promise<void> {

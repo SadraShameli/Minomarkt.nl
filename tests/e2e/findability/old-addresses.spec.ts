@@ -1,10 +1,19 @@
-import { expect, test } from '../fixtures/shop.ts';
-import { categoryOf } from '../menu/catalogue-steps.ts';
-import addresses from './addresses.json' with { type: 'json' };
-import { expectOneStep, ONE_PROJECT, onSite, openOnce } from './look.ts';
+import { randomUUID } from 'node:crypto';
 
-const PIZZAS = `/product-category/${categoryOf('pizzas').address}/`;
-const MOVED_SHOP = process.env.MOVED_SHOP_ADDRESS;
+import { test } from '../content/content-test.ts';
+import { readSetting } from '../fixtures/settings.ts';
+import { expect } from '../fixtures/shop.ts';
+import { OWN_ADDRESS } from '../fixtures/store.ts';
+import { categoryPage } from '../menu/shop-data.ts';
+import addresses from './addresses.json' with { type: 'json' };
+import {
+    expectOneStep,
+    LONGEST_FOLLOWING,
+    ONE_PROJECT,
+    onSite,
+    openOnce,
+} from './look.ts';
+
 const AT_ONCE = 5;
 
 const STATUS: Readonly<Record<string, number>> = {
@@ -23,12 +32,8 @@ test.beforeEach(({}, { project }) => {
 test('every old address of the list opens the right page', async ({
     request,
 }) => {
-    test.skip(
-        MOVED_SHOP === undefined,
-        'The list names real pages. Give MOVED_SHOP_ADDRESS, the shop with the moved data of a rehearsal.',
-    );
     test.setTimeout(10 * 60_000);
-    const { origin } = new URL(MOVED_SHOP ?? '');
+    const { origin } = new URL(readSetting('SITE_ADDRESS'));
     const wrong: string[] = [];
     const waiting = [...addresses];
     async function work(): Promise<void> {
@@ -42,10 +47,6 @@ test('every old address of the list opens the right page', async ({
     }
     await Promise.all(Array.from({ length: AT_ONCE }, work));
     expect(wrong).toEqual([]);
-    expect(
-        await openOnce(request, `${origin}//afhalen//`),
-        'the server in front takes double slashes out',
-    ).toEqual({ goesTo: '/producten/', status: 308 });
 });
 
 test('Next.js takes double slashes out when nothing in front does', async ({
@@ -57,25 +58,50 @@ test('Next.js takes double slashes out when nothing in front does', async ({
     });
 });
 
-for (const [from, to] of [
-    ['/oude-winkel/', '/winkel/'],
-    ['/oude-winkel', '/winkel/'],
-    ['/Oude-Winkel', '/winkel/'],
-    ['/oude%2Dwinkel/', '/winkel/'],
-    ['/oude-pizzas', PIZZAS],
-    [
-        '/oude-pizzas/?utm_source=qr&utm_medium=tas',
-        `${PIZZAS}?utm_source=qr&utm_medium=tas`,
-    ],
-    ['/winkel', '/winkel/'],
-] as const) {
-    test(`${from} goes to ${to} in one step`, async ({ request }) => {
-        await expectOneStep(request, from, to);
-    });
-}
+test('an address without its slash gets it in one step', async ({ request }) => {
+    await expectOneStep(request, '/contact', '/contact/');
+});
 
-test('a redirect that is off does nothing', async ({ request }) => {
-    expect(await openOnce(request, onSite('/actie/'))).toEqual({
+test('an old address goes to a category in one step, however it is written', async ({
+    content,
+    menu,
+    request,
+}) => {
+    test.slow();
+    const [category] = await menu.categories();
+    if (category === undefined) {
+        throw new Error('The menu has no category.');
+    }
+    const to = categoryPage(category);
+    const old = `${OWN_ADDRESS}${randomUUID().slice(0, 8)}`;
+    await content.make('redirects', {
+        from: `/${old}/`,
+        to: { type: 'custom', url: to },
+    });
+    await expect(() => expectOneStep(request, `/${old}/`, to)).toPass(
+        LONGEST_FOLLOWING,
+    );
+    for (const [from, target] of [
+        [`/${old}`, to],
+        [`/${old.toUpperCase()}`, to],
+        [`/${old.replace('-', '%2D')}/`, to],
+        [
+            `/${old}/?utm_source=qr&utm_medium=tas`,
+            `${to}?utm_source=qr&utm_medium=tas`,
+        ],
+    ] as const) {
+        await expectOneStep(request, from, target);
+    }
+});
+
+test('a redirect that is off does nothing', async ({ content, request }) => {
+    const old = `/${OWN_ADDRESS}${randomUUID().slice(0, 8)}/`;
+    await content.make('redirects', {
+        from: old,
+        on: false,
+        to: { type: 'custom', url: '/' },
+    });
+    expect(await openOnce(request, onSite(old))).toEqual({
         goesTo: null,
         status: 404,
     });

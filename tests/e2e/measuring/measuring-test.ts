@@ -2,6 +2,7 @@ import type { BrowserContext, Request, Route } from '@playwright/test';
 
 import { readSetting } from '../fixtures/settings.ts';
 import { inventVisitorAddress, test as base } from '../fixtures/shop.ts';
+import { dishPage } from '../menu/shop-data.ts';
 import {
     HIT_ADDRESS,
     MAPS_SCRIPT,
@@ -23,11 +24,11 @@ export const Outside = {
 } as const;
 export type Outside = (typeof Outside)[keyof typeof Outside];
 
-export const FOUND_DISH = {
-    id: 'verzonnen_gerecht',
-    name: 'Burger Moestuin',
-    url: '/product/burger-moestuin/',
-} as const;
+export interface FoundDish {
+    readonly id: string;
+    readonly name: string;
+    readonly url: string;
+}
 
 export const SEARCH_LIST = 'proef_gerechten';
 
@@ -46,7 +47,6 @@ const HOSTS: readonly (readonly [RegExp, Outside])[] = [
     [/^apis\.google\.com$/, Outside.Reviews],
     [/^insights\.(?:[a-z]+\.)?algolia\.io$/, Outside.AlgoliaClicks],
     [/\.(?:algolia\.net|algolianet\.com)$/, Outside.Algolia],
-    [/^bezorgen\.example\.test$/, Outside.Delivery],
 ];
 
 const SCRIPTS = new Map<Outside, string>([
@@ -74,10 +74,6 @@ interface AskedService {
     readonly address: URL;
     readonly content: string;
     readonly service: Outside;
-}
-
-function serviceOf({ hostname }: URL): Outside | null {
-    return HOSTS.find(([host]) => host.test(hostname))?.[1] ?? null;
 }
 
 function asIfLive(text: string): string {
@@ -131,6 +127,11 @@ export class PretendServices {
     private isMapSilent = false;
     private readonly waitingMaps: (() => Promise<void>)[] = [];
 
+    public constructor(
+        public readonly found: FoundDish,
+        private readonly deliveryUrl: string,
+    ) {}
+
     public async connect(context: BrowserContext): Promise<void> {
         await context.route(/^https?:/, async (route) => {
             const request = route.request();
@@ -169,6 +170,17 @@ export class PretendServices {
         await Promise.all(this.waitingMaps.splice(0).map((answer) => answer()));
     }
 
+    private serviceOf({ hostname }: URL): Outside | null {
+        const known = HOSTS.find(([host]) => host.test(hostname));
+        return (
+            known?.[1] ??
+            (URL.canParse(this.deliveryUrl) &&
+            new URL(this.deliveryUrl).hostname === hostname
+                ? Outside.Delivery
+                : null)
+        );
+    }
+
     private keeps(request: Request): boolean {
         const address = new URL(request.url());
         const { href } = address;
@@ -187,7 +199,7 @@ export class PretendServices {
             this.recordings += 1;
             return true;
         }
-        const service = serviceOf(address);
+        const service = this.serviceOf(address);
         if (service === null) {
             return false;
         }
@@ -204,7 +216,7 @@ export class PretendServices {
             await route.abort('blockedbyclient');
             return;
         }
-        const service = serviceOf(new URL(route.request().url()));
+        const service = this.serviceOf(new URL(route.request().url()));
         if (service === Outside.Maps && this.isMapSilent) {
             this.waitingMaps.push(() => this.answerScript(route, service));
             return;
@@ -240,7 +252,7 @@ export class PretendServices {
     }
 
     private async answerSearch(route: Route): Promise<void> {
-        const { id, name, url } = FOUND_DISH;
+        const { id, name, url } = this.found;
         await route.fulfill({
             headers: {
                 'access-control-allow-headers': '*',
@@ -299,8 +311,12 @@ export class PretendServices {
 }
 
 export const test = base.extend<{ services: PretendServices }>({
-    services: async ({ context }, use) => {
-        const services = new PretendServices();
+    services: async ({ context, menu, settings }, use) => {
+        const dish = await menu.dish();
+        const services = new PretendServices(
+            { id: 'verzonnen_gerecht', name: dish.name, url: dishPage(dish) },
+            settings.restaurant.deliveryUrl,
+        );
         await services.connect(context);
         await use(services);
     },

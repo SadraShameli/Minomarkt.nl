@@ -1,7 +1,9 @@
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import type { BrowserContext, Page } from '@playwright/test';
 
+import { searchWordOf } from '../fixtures/found-menu.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import { InventedAlgolia } from './invented-algolia.ts';
+import { InventedAlgolia, toRecords } from './invented-algolia.ts';
 import { SearchField } from './search-field.ts';
 
 const TOKEN_COOKIE = '_ALGOLIA';
@@ -17,18 +19,26 @@ async function answerNotice(page: Page, answer: string): Promise<void> {
     await page.getByRole('button', { exact: true, name: answer }).click();
 }
 
-async function searchAndOpenResult(page: Page): Promise<void> {
+async function searchAndOpenResult(page: Page, dish: Dish): Promise<void> {
     const field = new SearchField(page);
     await field.opener.click();
-    await field.input.fill('kompas');
-    await field.result('Pizza Kompas').click({ modifiers: ['ControlOrMeta'] });
+    await field.input.fill(searchWordOf(dish));
+    await field
+        .result(dish.name)
+        .first()
+        .click({ modifiers: ['ControlOrMeta'] });
 }
 
-test('before a yes nothing is counted or kept', async ({ context, page }) => {
-    const algolia = new InventedAlgolia(page);
+test('before a yes nothing is counted or kept', async ({
+    context,
+    menu,
+    page,
+}) => {
+    const dish = await menu.dish();
+    const algolia = new InventedAlgolia(page, toRecords([dish]));
     await algolia.start();
     await page.goto('/contact/');
-    await searchAndOpenResult(page);
+    await searchAndOpenResult(page, dish);
     expect(algolia.questions).not.toHaveLength(0);
     for (const question of algolia.questions) {
         expect(question).toMatchObject({
@@ -44,18 +54,20 @@ test('before a yes nothing is counted or kept', async ({ context, page }) => {
 
 test('after a yes a click is counted and kept for 14 days', async ({
     context,
+    menu,
     page,
 }) => {
-    const algolia = new InventedAlgolia(page);
+    const dish = await menu.dish();
+    const algolia = new InventedAlgolia(page, toRecords([dish]));
     await algolia.start();
     await page.goto('/contact/');
     await answerNotice(page, 'Accepteren');
-    await searchAndOpenResult(page);
+    await searchAndOpenResult(page, dish);
     await expect
         .poll(() =>
             algolia.events.filter(({ eventType }) => eventType === 'click'),
         )
-        .toMatchObject([{ objectIDs: ['pizza-kompas'] }]);
+        .toMatchObject([{ objectIDs: [dish.address] }]);
     const token = await cookieOf(context, TOKEN_COOKIE);
     expect(algolia.questions.at(-1)).toMatchObject({
         analytics: true,
@@ -63,22 +75,24 @@ test('after a yes a click is counted and kept for 14 days', async ({
         userToken: token?.value,
     });
     const clicks = await cookieOf(context, CLICKS_COOKIE);
-    expect(decodeURIComponent(clicks?.value ?? '')).toContain('pizza-kompas');
+    expect(decodeURIComponent(clicks?.value ?? '')).toContain(dish.address);
     const daysLeft = ((clicks?.expires ?? 0) - Date.now() / 1000) / DAY_SECONDS;
     expect(Math.round(daysLeft)).toBe(DAYS_KEPT);
 });
 
 test('a withdrawn yes stops the counting at once', async ({
     context,
+    menu,
     page,
 }) => {
-    const algolia = new InventedAlgolia(page);
+    const dish = await menu.dish();
+    const algolia = new InventedAlgolia(page, toRecords([dish]));
     await algolia.start();
     await page.goto('/contact/');
     await answerNotice(page, 'Accepteren');
     await answerNotice(page, 'Beheer toestemming');
     await answerNotice(page, 'Weiger');
-    await searchAndOpenResult(page);
+    await searchAndOpenResult(page, dish);
     expect(algolia.questions.at(-1)).toMatchObject({
         analytics: false,
         clickAnalytics: false,

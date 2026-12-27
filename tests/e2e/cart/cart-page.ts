@@ -1,12 +1,9 @@
-import type { dishes, packages } from '@minomarkt/scripts/seed/catalogue';
+import type { Dish, Package } from '@minomarkt/shared/shapes/catalogue';
 import type { Locator, Page } from '@playwright/test';
 
 import { expect } from '../fixtures/shop.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
-import { dishOf, dishPage, packageOf, packagePage } from '../menu/shop-data.ts';
-
-export type DishKey = (typeof dishes)[number]['key'];
-export type PackageKey = (typeof packages)[number]['key'];
+import { dishPage, packagePage } from '../menu/shop-data.ts';
 
 export const CART = '/cart/';
 export const CHECKOUT = '/afrekenen/';
@@ -31,13 +28,13 @@ export class CartPage {
     }
 
     public async addDish(
-        key: DishKey,
+        dish: Dish,
         choice?: { readonly group: string; readonly label: string },
     ): Promise<void> {
         const before = await this.steps.count();
-        await this.page.goto(dishPage(key));
+        await this.page.goto(dishPage(dish));
         await this.steps.orderButton().click();
-        if (dishOf(key).choiceGroups.length > 0) {
+        if (dish.hasChoices) {
             await this.steps.isReady();
             if (choice) {
                 await this.steps.choice(choice.group, choice.label).check();
@@ -48,9 +45,9 @@ export class CartPage {
         await this.steps.cartHolds(before + 1);
     }
 
-    public async addPackage(key: PackageKey): Promise<void> {
+    public async addPackage(one: Package): Promise<void> {
         const before = await this.steps.count();
-        await this.page.goto(packagePage(key));
+        await this.page.goto(packagePage(one));
         await this.steps.orderButton().click();
         await this.steps.cartHolds(before + 1);
     }
@@ -67,14 +64,6 @@ export class CartPage {
                 name,
             }),
         });
-    }
-
-    public dish(key: DishKey): Locator {
-        return this.line(dishOf(key).name);
-    }
-
-    public package(key: PackageKey): Locator {
-        return this.line(packageOf(key).name);
     }
 
     public amount(line: Locator): Locator {

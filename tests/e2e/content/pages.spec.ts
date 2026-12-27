@@ -1,8 +1,7 @@
-import { GONE_DISH } from '@minomarkt/scripts/seed/pages';
-
 import { type ContentRecord, refusalOf, siteAddress } from '../pages/content.ts';
 import { expect, ownName, test } from './content-test.ts';
 
+const GONE_DISH = 'prod_verdwenen';
 const PLANNED_WITHIN_MS = 180_000;
 
 const DAY_IN_WORDS = new Intl.DateTimeFormat('nl-NL', {

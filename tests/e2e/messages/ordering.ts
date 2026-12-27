@@ -2,6 +2,7 @@ import { randomInt, randomUUID } from 'node:crypto';
 
 import type { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { momentOf } from '@minomarkt/shared/dates';
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { RefundPreview, RefundWhat } from '@minomarkt/shared/shapes/refund';
 import {
@@ -19,11 +20,6 @@ import { expect } from '../fixtures/shop.ts';
 import { dishPage } from '../menu/shop-data.ts';
 import { forgetSharedLimits } from '../requests/requests.ts';
 import { sendConfirmed } from '../settings/settings-page.ts';
-
-export const DISH = {
-    key: 'salade-boomgaard',
-    name: 'Salade Boomgaard',
-} as const;
 
 const ORDER_PAGE = /\/afrekenen\/order-received\/(\d+)\//;
 const PLACE_TIME = 30_000;
@@ -69,15 +65,16 @@ async function placeOrder(
     page: Page,
     { email, firstName, phone }: Customer,
     way: RegExp,
+    dish: Dish,
 ): Promise<void> {
-    await page.goto(dishPage(DISH.key));
+    await page.goto(dishPage(dish));
     await page
         .getByRole('main')
         .getByRole('button', { name: /^Bestellen/ })
         .first()
         .click();
     await expect(
-        page.getByText(`${DISH.name} toegevoegd aan winkelmandje`).first(),
+        page.getByText(`${dish.name} toegevoegd aan winkelmandje`).first(),
     ).toBeVisible();
     await page.goto('/afrekenen/');
     await page.getByLabel('Voornaam').fill(firstName);
@@ -110,8 +107,9 @@ async function numberOnPage(page: Page): Promise<string> {
 export async function orderInCash(
     page: Page,
     customer: Customer,
+    dish: Dish,
 ): Promise<string> {
-    await placeOrder(page, customer, /Contant/);
+    await placeOrder(page, customer, /Contant/, dish);
     return numberOnPage(page);
 }
 
@@ -120,8 +118,9 @@ export async function orderOnline(
     mollie: MolliePage,
     customer: Customer,
     choice: PaymentChoice,
+    dish: Dish,
 ): Promise<void> {
-    await placeOrder(page, customer, /iDEAL/);
+    await placeOrder(page, customer, /iDEAL/, dish);
     await mollie.answer(choice);
 }
 

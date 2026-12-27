@@ -3,16 +3,13 @@ import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
+import type { CatalogueMaker } from '../fixtures/catalogue-maker.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
 
 export const ONE_PROJECT = 'computer chromium';
 export const LONGEST_FOLLOWING_MS = 75_000;
 const LOOK_AGAIN_MS = 3000;
 
-const HIDDEN_CATEGORY = 'proef-winkeltje';
-const Category = z.object({
-    product_categories: z.array(z.object({ id: z.string() })).length(1),
-});
 const Saved = z.object({ productId: z.string() });
 const Read = z.object({ version: z.string().nullable() });
 
@@ -28,9 +25,13 @@ export interface OwnDish {
 }
 
 class OwnDishes {
+    private category: Promise<{ readonly id: string }> | null = null;
     private readonly made: string[] = [];
 
-    public constructor(private readonly owner: Page) {}
+    public constructor(
+        private readonly owner: Page,
+        private readonly maker: CatalogueMaker,
+    ) {}
 
     public async make({ name, shortText = '' }: NewDish): Promise<OwnDish> {
         const address = `verzonnen-${randomUUID()}`;
@@ -62,6 +63,14 @@ class OwnDishes {
         expect(answer.status(), await answer.text()).toBe(200);
     }
 
+    public async switchOff(id: string): Promise<void> {
+        const answer = await this.owner.request.post(
+            '/admin/shop/availability',
+            { data: { id, seen: 'on', wanted: 'off' } },
+        );
+        expect(answer.status(), await answer.text()).toBe(200);
+    }
+
     public async remove(id: string): Promise<void> {
         const answer = await this.owner.request.delete(`/admin/products/${id}`);
         expect(answer.ok()).toBe(true);
@@ -75,20 +84,14 @@ class OwnDishes {
     }
 
     private async categoryId(): Promise<string> {
-        const answer = await this.owner.request.get(
-            '/admin/product-categories',
-            { params: { fields: 'id', handle: HIDDEN_CATEGORY } },
-        );
-        const [category] = Category.parse(
-            await answer.json(),
-        ).product_categories;
-        return category?.id ?? '';
+        this.category ??= this.maker.hiddenCategory();
+        return (await this.category).id;
     }
 }
 
 export const test = base.extend<{ ownDishes: OwnDishes }>({
-    ownDishes: async ({ ownerPage }, use) => {
-        const ownDishes = new OwnDishes(ownerPage);
+    ownDishes: async ({ make, ownerPage }, use) => {
+        const ownDishes = new OwnDishes(ownerPage, make);
         await use(ownDishes);
         await ownDishes.removeMade();
     },

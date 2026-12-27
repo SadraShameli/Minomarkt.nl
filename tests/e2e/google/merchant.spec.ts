@@ -8,54 +8,45 @@ import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { dashboard, inDatabase } from '../access/own-staff.ts';
-import { dishOf } from '../menu/shop-data.ts';
+import type { CatalogueMaker, OwnDish } from '../fixtures/catalogue-maker.ts';
+import type { FoundMenu } from '../fixtures/found-menu.ts';
 import { sendConfirmed } from '../settings/settings-page.ts';
 import {
     ARRIVES_WITHIN_MS,
-    type DishKey,
     expect,
     type GoogleShop,
     type SentProduct,
     test,
 } from './google-shop.ts';
 
-const DISH = 'burger-tractor';
 const IN_STOCK = 'IN_STOCK';
 const OUT_OF_STOCK = 'OUT_OF_STOCK';
 const DAYS_AT_GOOGLE = 25;
 const DAY_MS = 86_400_000;
 
-const IDS = [
-    ['pizza-zonnewijzer', 'gla_1001'],
-    ['pizza-kompas', 'gla_1002'],
-    ['calzone-vuurtoren', 'gla_1003'],
-    ['kumpir-wolkenveld', 'gla_1004'],
-    ['kumpir-duinpad', 'gla_1005'],
-    ['plaatbrood-molenwiek', 'gla_1006'],
-    ['plaatbrood-regenboog', 'gla_1007'],
-    ['rol-noorderwind', 'gla_1008'],
-    ['rol-tuinhek', 'gla_1009'],
-    ['bak-driehoog', 'gla_1010'],
-    ['bak-groentedek', 'gla_1011'],
-    ['schaal-kampvuur', 'gla_1012'],
-    ['feestschaal-lantaarn', 'gla_1013'],
-    ['gemiste-feestschaal', 'gla_1014'],
-    ['gehakt-per-kilo', 'gla_1015'],
-    ['burger-tractor', 'gla_1016'],
-    ['burger-moestuin', 'gla_1017'],
-    ['salade-vijver', 'gla_1018'],
-    ['salade-boomgaard', 'gla_1019'],
-    ['limonade-vlierwolk', 'gla_1020'],
-    ['water-bron', 'gla_1021'],
-    ['thee-ochtendmist', 'gla_1022'],
-    ['yoghurtdrank-sneeuw', 'gla_1023'],
-    ['taart-honingraat', 'gla_1024'],
-    ['pudding-schemer', 'gla_1025'],
-    ['linnen-tas', 'gla_1026'],
-] as const satisfies readonly (readonly [DishKey, string])[];
-
 const Made = z.object({ id: z.string() });
 const Again = z.array(z.object({ next_attempt_at: z.coerce.date() })).length(1);
+
+async function makeListed(
+    make: CatalogueMaker,
+    menu: FoundMenu,
+): Promise<OwnDish> {
+    const [category] = await menu.categories();
+    const photo = (await menu.listed()).find((dish) => dish.photo)?.photo;
+    if (category === undefined || !photo) {
+        throw new Error('The menu needs a category and a dish with a photo.');
+    }
+    const { address, alternativeText, id } = photo;
+    const dish = await make.dish({
+        change: {
+            category_ids: [category.id],
+            photos: [{ address, alternativeText, photo_id: id }],
+        },
+        details: { hidden: false },
+    });
+    await menu.shown(dish);
+    return dish;
+}
 
 async function sendAll(google: GoogleShop): Promise<void> {
     await google.fillIn();
@@ -66,31 +57,31 @@ async function sendAll(google: GoogleShop): Promise<void> {
 
 async function sentProduct(
     google: GoogleShop,
-    key: DishKey,
+    dish: OwnDish,
 ): Promise<SentProduct> {
-    const product = await google.productOf(key);
+    const product = await google.productOf(dish);
     if (product === null) {
-        throw new Error(`Google has no ${key}.`);
+        throw new Error(`Google has no ${dish.name}.`);
     }
     return product;
 }
 
 async function expectAtGoogle(
     google: GoogleShop,
-    key: DishKey,
+    dish: OwnDish,
     attributes: Record<string, unknown>,
 ): Promise<void> {
     await expect
         .poll(
-            async () => (await google.productOf(key))?.productAttributes ?? {},
+            async () => (await google.productOf(dish))?.productAttributes ?? {},
             { timeout: ARRIVES_WITHIN_MS },
         )
         .toMatchObject(attributes);
 }
 
-async function expectGone(google: GoogleShop, key: DishKey): Promise<void> {
+async function expectGone(google: GoogleShop, dish: OwnDish): Promise<void> {
     await expect
-        .poll(() => google.productOf(key), { timeout: ARRIVES_WITHIN_MS })
+        .poll(() => google.productOf(dish), { timeout: ARRIVES_WITHIN_MS })
         .toBeNull();
 }
 
@@ -147,33 +138,35 @@ async function giveOffer(
 test.describe('the dishes in Merchant Center', () => {
     test.describe.configure({ timeout: ARRIVES_WITHIN_MS * 3 });
 
-    test('scenario 3.1: follow every change of a dish', async ({ google }) => {
+    test('scenario 3.1: follow every change of a dish', async ({
+        google,
+        make,
+        menu,
+    }) => {
+        const dish = await makeListed(make, menu);
         await sendAll(google);
-        const before = await sentProduct(google, DISH);
+        const before = await sentProduct(google, dish);
         expect(before.productAttributes.imageLink).toBeDefined();
-        const id = await google.idOf(DISH);
-        const { dish: salad } = await google.readDish(
-            await google.idOf('salade-vijver'),
-        );
-        await google.changeDish(DISH, {
-            category_ids: salad.category_ids,
+        const [, category] = await menu.categories();
+        await google.changeDish(dish, {
+            category_ids: [category?.id],
             description: 'Een nieuwe verzonnen tekst.',
             photos: [],
             price_cents: 951,
-            title: 'Burger Trekker',
+            title: 'Verzonnen trekker',
         });
-        await expectAtGoogle(google, DISH, {
+        await expectAtGoogle(google, dish, {
             description: 'Een nieuwe verzonnen tekst.',
             price: { amountMicros: '9510000' },
-            productTypes: ['Salades'],
-            title: 'Burger Trekker',
+            productTypes: [category?.name],
+            title: 'Verzonnen trekker',
         });
-        const after = await sentProduct(google, DISH);
+        const after = await sentProduct(google, dish);
         expect(after.productAttributes.imageLink).toBeUndefined();
         expect(after.offerId).toBe(before.offerId);
 
-        await giveOffer(google, id, 799);
-        await expectAtGoogle(google, DISH, {
+        await giveOffer(google, dish.id, 799);
+        await expectAtGoogle(google, dish, {
             price: { amountMicros: '9510000' },
             salePrice: { amountMicros: '7990000' },
         });
@@ -181,29 +174,32 @@ test.describe('the dishes in Merchant Center', () => {
 
     test('scenario 3.2: say when a dish is off or sold out', async ({
         google,
+        make,
+        menu,
     }) => {
+        const dish = await makeListed(make, menu);
         await sendAll(google);
-        const id = await google.idOf(DISH);
-        await expectAtGoogle(google, DISH, { availability: IN_STOCK });
+        const { id } = dish;
+        await expectAtGoogle(google, dish, { availability: IN_STOCK });
         await switchDish(google, id, 'off');
         try {
-            await expectAtGoogle(google, DISH, {
+            await expectAtGoogle(google, dish, {
                 availability: OUT_OF_STOCK,
             });
         } finally {
             await switchDish(google, id, 'on');
         }
-        await expectAtGoogle(google, DISH, { availability: IN_STOCK });
+        await expectAtGoogle(google, dish, { availability: IN_STOCK });
 
         const before = await setStock(google, id, 0);
         try {
-            await expectAtGoogle(google, DISH, {
+            await expectAtGoogle(google, dish, {
                 availability: OUT_OF_STOCK,
             });
         } finally {
             await setStock(google, id, before);
         }
-        await expectAtGoogle(google, DISH, { availability: IN_STOCK });
+        await expectAtGoogle(google, dish, { availability: IN_STOCK });
     });
 
     for (const [name, change] of [
@@ -212,22 +208,30 @@ test.describe('the dishes in Merchant Center', () => {
     ] as const) {
         test(`scenario 3.3: leave when a dish is ${name}`, async ({
             google,
+            make,
+            menu,
         }) => {
+            const dish = await makeListed(make, menu);
             await sendAll(google);
-            const { offerId } = await sentProduct(google, DISH);
-            await google.changeDish(DISH, change);
-            await expectGone(google, DISH);
+            const { offerId } = await sentProduct(google, dish);
+            await google.changeDish(dish, change);
+            await expectGone(google, dish);
             await google.putBack();
-            await expectAtGoogle(google, DISH, {
-                title: dishOf(DISH).name,
+            await expectAtGoogle(google, dish, {
+                title: dish.name,
             });
-            expect((await sentProduct(google, DISH)).offerId).toBe(offerId);
+            expect((await sentProduct(google, dish)).offerId).toBe(offerId);
         });
     }
 
-    test('scenario 3.4: are sent again after 25 days', async ({ google }) => {
+    test('scenario 3.4: are sent again after 25 days', async ({
+        google,
+        make,
+        menu,
+    }) => {
+        const dish = await makeListed(make, menu);
         await sendAll(google);
-        const id = await google.idOf(DISH);
+        const { id } = dish;
         const readAgain = () =>
             inDatabase(async (sql) => {
                 const [row] = Again.parse([
@@ -238,76 +242,83 @@ test.describe('the dishes in Merchant Center', () => {
         const daysLeft = async () =>
             Math.round(((await readAgain()).getTime() - Date.now()) / DAY_MS);
         expect(await daysLeft()).toBe(DAYS_AT_GOOGLE);
-        await google.forgetProduct(await sentProduct(google, DISH));
+        await google.forgetProduct(await sentProduct(google, dish));
         await google.runJob();
-        expect(await google.productOf(DISH)).toBeNull();
+        expect(await google.productOf(dish)).toBeNull();
         await inDatabase(
             (sql) =>
                 sql`update "outside_copy" set "next_attempt_at" = now() where "service" = ${OutsideCopyService.Merchant} and "subject" = ${id}`,
         );
         await google.runJob();
-        await expectAtGoogle(google, DISH, { title: dishOf(DISH).name });
+        await expectAtGoogle(google, dish, { title: dish.name });
         expect(await daysLeft()).toBe(DAYS_AT_GOOGLE);
     });
 
     test('scenario 3.5: keep the ids they had, each of them once', async ({
         google,
+        make,
+        menu,
     }) => {
+        const dish = await makeListed(make, menu);
         await sendAll(google);
-        const readIds = () =>
-            Promise.all(
-                IDS.map(async ([key]) => [
-                    key,
-                    (await google.productOf(key))?.offerId,
-                ]),
-            );
-        expect(await readIds()).toEqual(IDS);
-        const before = (await google.products()).length;
-        await google.changeDish(DISH, { title: 'Burger Trekker' });
-        await expectAtGoogle(google, DISH, { title: 'Burger Trekker' });
+        const readIds = async () =>
+            (await google.products()).map(({ offerId }) => offerId).toSorted();
+        const before = await readIds();
+        expect(new Set(before).size).toBe(before.length);
+        const [known = null] = await menu.listed();
+        const sent = known && (await google.productOf(known));
+        expect(sent?.offerId).toBe(`gla_${known?.googleId}`);
+        await google.changeDish(dish, { title: 'Verzonnen trekker' });
+        await expectAtGoogle(google, dish, { title: 'Verzonnen trekker' });
         await google.runJob();
-        expect(await readIds()).toEqual(IDS);
-        expect(await google.products()).toHaveLength(before);
+        expect(await readIds()).toEqual(before);
     });
 
     test('scenario 3.6: arrive while Google refuses one of them', async ({
         google,
+        make,
+        menu,
     }) => {
+        const dish = await makeListed(make, menu);
+        const other = await makeListed(make, menu);
         await sendAll(google);
         const reason = 'Verzonnen reden van Google';
-        await google.refuse(await sentProduct(google, DISH), reason);
-        await google.changeDish('burger-moestuin', {
-            title: 'Burger Achtertuin',
+        await google.refuse(await sentProduct(google, dish), reason);
+        await google.changeDish(other, {
+            title: 'Verzonnen achtertuin',
         });
         const { products } = await google.runJob();
         expect(products.verdict).toEqual({
             refused: 1,
-            shown: [{ name: dishOf(DISH).name, reason }],
+            shown: [{ name: dish.name, reason }],
         });
-        await expectAtGoogle(google, 'burger-moestuin', {
-            title: 'Burger Achtertuin',
+        await expectAtGoogle(google, other, {
+            title: 'Verzonnen achtertuin',
         });
     });
 
     test('scenario 3.7: get a change whose message was lost', async ({
         google,
+        make,
+        menu,
     }) => {
+        const dish = await makeListed(make, menu);
         await sendAll(google);
-        const id = await google.idOf(DISH);
+        const { id } = dish;
         const rename = async (name: string): Promise<void> => {
             await inDatabase(
                 (sql) =>
                     sql`update "product" set "title" = ${name} where "id" = ${id}`,
             );
         };
-        google.undoLater(() => rename(dishOf(DISH).name));
-        await rename('Burger zonder bericht');
-        expect((await sentProduct(google, DISH)).productAttributes.title).toBe(
-            dishOf(DISH).name,
+        google.undoLater(() => rename(dish.name));
+        await rename('Verzonnen zonder bericht');
+        expect((await sentProduct(google, dish)).productAttributes.title).toBe(
+            dish.name,
         );
         await google.runJob();
-        expect((await sentProduct(google, DISH)).productAttributes.title).toBe(
-            'Burger zonder bericht',
+        expect((await sentProduct(google, dish)).productAttributes.title).toBe(
+            'Verzonnen zonder bericht',
         );
     });
 

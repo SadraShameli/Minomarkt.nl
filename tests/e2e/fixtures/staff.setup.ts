@@ -1,18 +1,32 @@
-import { test as setup } from '@playwright/test';
+import { Role } from '@minomarkt/shared/values/people';
+import { expect, test as setup } from '@playwright/test';
 
-import {
-    sessionFile,
-    signInAtSite,
-    signInStaff,
-    StaffPerson,
-} from './staff.ts';
+import { makePerson, signInByCall } from '../access/own-staff.ts';
+import { useTestKey } from './mollie-key.ts';
+import { readSetting } from './settings.ts';
+import { sessionFile, signInAtSite, STAFF_NAMES } from './staff.ts';
+import { openStore } from './store.ts';
 
-for (const person of Object.values(StaffPerson)) {
-    setup(`${person} signs in`, async ({ request }) => {
-        await signInStaff(request, person);
-        if (person === StaffPerson.Staff) {
-            await signInAtSite(request);
+setup('the shop is filled, open and not live', async ({ playwright }) => {
+    expect(['local', 'test']).toContain(readSetting('SHOP_MODE'));
+    const store = await openStore(playwright);
+    const { dishes } = await store.menu();
+    expect(dishes, 'the data was moved to this shop').not.toEqual([]);
+    const { orderingOn } = await store.status();
+    expect(orderingOn, 'ordering is on').toBe(true);
+    await store.close();
+});
+
+for (const role of Object.values(Role)) {
+    setup(`${role} signs in`, async ({ request }) => {
+        await signInByCall(
+            { request },
+            await makePerson(request, role, STAFF_NAMES[role]),
+        );
+        await signInAtSite(request);
+        if (role === Role.Owner) {
+            await useTestKey(request);
         }
-        await request.storageState({ path: sessionFile(person) });
+        await request.storageState({ path: sessionFile(role) });
     });
 }

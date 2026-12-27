@@ -5,7 +5,14 @@ import type { Download, Page } from '@playwright/test';
 import { expect } from '../fixtures/shop.ts';
 import { ONE_PROJECT } from '../menu/shop-data.ts';
 import { siteAddress } from '../pages/content.ts';
-import { BoardSteps, DESIGN, fileName, ready, test } from './board-steps.ts';
+import {
+    type BoardDesign,
+    BoardSteps,
+    DesignKind,
+    fileName,
+    ready,
+    test,
+} from './board-steps.ts';
 
 const ENTRY = Buffer.from('PK\u0001\u0002', 'latin1');
 const ENTRY_NAME_LENGTH = 28;
@@ -14,16 +21,25 @@ const PICTURE_WIDTH = 16;
 const PICTURE_HEIGHT = 20;
 const REAL_FILE_MS = 60_000;
 const PHOTO_FAULT = JSON.stringify({
-    photo: 'Rol Noorderwind',
-    text: 'de foto van Rol Noorderwind laadt niet.',
+    photo: 'Verzonnen rol',
+    text: 'de foto van Verzonnen rol laadt niet.',
 });
 const BUNDLE = /^menu-mino-\d{4}-\d{2}-\d{2}\.zip$/;
 const PAGE_BOX = /\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)\s*\]/g;
 
-const TWO_KINDS = `?selection=${DESIGN.Classic.address}:1,${DESIGN.Table.address}:grill,${DESIGN.Table.address}:kapsalon`;
-const TWO_SCREENS = `?selection=${DESIGN.Creme.address}:grill,${DESIGN.Creme.address}:snacks`;
-const GRILL = `menu-${DESIGN.Creme.address}-grill.png`;
-const SNACKS = `menu-${DESIGN.Creme.address}-snacks.png`;
+interface TwoScreens {
+    readonly grill: string;
+    readonly question: string;
+    readonly snacks: string;
+}
+
+function twoScreensOf({ address }: BoardDesign): TwoScreens {
+    return {
+        grill: `menu-${address}-grill.png`,
+        question: `?selection=${address}:grill,${address}:snacks`,
+        snacks: `menu-${address}-snacks.png`,
+    };
+}
 
 function namesInBundle(bundle: Buffer): string[] {
     const names: string[] = [];
@@ -53,7 +69,7 @@ async function saved(
 
 test(
     '3.1 and 3.4 everything comes in one bundle',
-    async ({ staffBoard: board }) => {
+    async ({ designOf, staffBoard: board }) => {
         const asked = await board.pretendFiles(ready);
         await board.open();
         const download = await saved(board.page, () =>
@@ -63,20 +79,23 @@ test(
         const names = asked.map(fileName);
         expect(namesInBundle(await bytesOf(download))).toEqual(names);
         for (const { address } of [
-            DESIGN.Table,
-            DESIGN.GrillMenu,
-            DESIGN.MenuCard,
-            DESIGN.Trifold,
+            designOf(DesignKind.Table),
+            designOf(DesignKind.GrillMenu),
+            designOf(DesignKind.MenuCard),
+            designOf(DesignKind.Trifold),
         ]) {
             expect(names).toContain(`menu-${address}.pdf`);
         }
         const forTv = [
-            ...(await board.screenNames(DESIGN.Classic)),
-            ...(await board.screenNames(DESIGN.Creme)),
+            ...(await board.screenNames(designOf(DesignKind.Classic))),
+            ...(await board.screenNames(designOf(DesignKind.Creme))),
         ];
-        expect(names.filter((name) => name.endsWith('.png'))).toHaveLength(
-            forTv.length,
+        const ofTv = [DesignKind.Classic, DesignKind.Creme].map(
+            (kind) => `menu-${designOf(kind).address}-`,
         );
+        expect(
+            names.filter((name) => ofTv.some((start) => name.startsWith(start))),
+        ).toHaveLength(forTv.length);
         await expect(
             board.message(`${names.length} bestanden gedownload`),
         ).toBeVisible();
@@ -84,16 +103,20 @@ test(
 );
 
 test('3.2 only what is on the receipt comes, as the chosen kinds', async ({
+    designOf,
     staffBoard: board,
 }) => {
     const asked = await board.pretendFiles(ready);
-    await board.open(TWO_KINDS);
+    const { address } = designOf(DesignKind.Table);
+    const classic = designOf(DesignKind.Classic).address;
+    await board.open(
+        `?selection=${classic}:1,${address}:grill,${address}:kapsalon`,
+    );
     await board.choosePrintKind('PNG');
     await expect(board.receipt).toContainText('1 PDF en 2 PNG');
     await saved(board.page, () => board.downloadButton('Download 3').click());
-    const { address } = DESIGN.Table;
     expect(asked.map(fileName)).toEqual([
-        `menu-${DESIGN.Classic.address}-1.png`,
+        `menu-${classic}-1.png`,
         `menu-${address}-grill.png`,
         `menu-${address}-kapsalon.png`,
         `menu-${address}.pdf`,
@@ -108,22 +131,25 @@ test('3.2 only what is on the receipt comes, as the chosen kinds', async ({
     ).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('2.1 the files are dark too', async ({ staffBoard: board }) => {
+test('2.1 the files are dark too', async ({ designOf, staffBoard: board }) => {
+    const { grill, question, snacks } = twoScreensOf(designOf(DesignKind.Creme));
     const asked = await board.pretendFiles(ready);
-    await board.open(`${TWO_SCREENS}&theme=dark`);
+    await board.open(`${question}&theme=dark`);
     await saved(board.page, () => board.downloadButton().first().click());
     expect(asked.map(fileName)).toEqual([
-        GRILL.replace('.png', '-donker.png'),
-        SNACKS.replace('.png', '-donker.png'),
+        grill.replace('.png', '-donker.png'),
+        snacks.replace('.png', '-donker.png'),
     ]);
     expect(asked[0]?.searchParams.get('theme')).toBe('dark');
 });
 
 test('3.5 a stopped download saves what was ready', async ({
+    designOf,
     staffBoard: board,
 }) => {
-    await board.pretendFiles((name) => (name === GRILL ? ready(name) : null));
-    await board.open(TWO_SCREENS);
+    const { grill, question } = twoScreensOf(designOf(DesignKind.Creme));
+    await board.pretendFiles((name) => (name === grill ? ready(name) : null));
+    await board.open(question);
     const download = await saved(board.page, async () => {
         await board.downloadButton().first().click();
         await expect(board.receipt).toContainText('1 van 2 klaar');
@@ -133,15 +159,17 @@ test('3.5 a stopped download saves what was ready', async ({
         ).toBeDisabled();
         await board.downloadButton('Stoppen').click();
     });
-    expect(download.suggestedFilename()).toBe(GRILL);
+    expect(download.suggestedFilename()).toBe(grill);
     await expect(board.downloadButton().first()).toBeVisible();
 });
 
 test('3.5 a download that is stopped at once saves nothing', async ({
+    designOf,
     staffBoard: board,
 }) => {
+    const { question } = twoScreensOf(designOf(DesignKind.Creme));
     await board.pretendFiles(() => null);
-    await board.open(TWO_SCREENS);
+    await board.open(question);
     await board.downloadButton().first().click();
     await board.downloadButton('Stoppen').click();
     await expect(
@@ -150,22 +178,24 @@ test('3.5 a download that is stopped at once saves nothing', async ({
 });
 
 test('3.6 the receipt names the photo, and only that file is made again', async ({
+    designOf,
     staffBoard: board,
 }) => {
+    const { grill, question, snacks } = twoScreensOf(designOf(DesignKind.Creme));
     let isPhotoThere = false;
     const asked = await board.pretendFiles((name) =>
-        name === SNACKS && !isPhotoThere
+        name === snacks && !isPhotoThere
             ? { body: PHOTO_FAULT, status: 502 }
             : ready(name),
     );
-    await board.open(TWO_SCREENS);
+    await board.open(question);
     const first = await saved(board.page, () =>
         board.downloadButton().first().click(),
     );
-    expect(first.suggestedFilename()).toBe(GRILL);
+    expect(first.suggestedFilename()).toBe(grill);
     await expect(board.receipt).toContainText('Niet alles is gelukt');
     await expect(board.receipt).toContainText(
-        'de foto van Rol Noorderwind laadt niet.',
+        'de foto van Verzonnen rol laadt niet.',
     );
 
     isPhotoThere = true;
@@ -173,12 +203,16 @@ test('3.6 the receipt names the photo, and only that file is made again', async 
     const again = await saved(board.page, () =>
         board.downloadButton('Opnieuw proberen').click(),
     );
-    expect(again.suggestedFilename()).toBe(SNACKS);
-    expect(asked.map(fileName)).toEqual([SNACKS]);
+    expect(again.suggestedFilename()).toBe(snacks);
+    expect(asked.map(fileName)).toEqual([snacks]);
 });
 
-test('without internet the receipt says so', async ({ staffBoard: board }) => {
-    await board.open(TWO_SCREENS);
+test('without internet the receipt says so', async ({
+    designOf,
+    staffBoard: board,
+}) => {
+    const { question } = twoScreensOf(designOf(DesignKind.Creme));
+    await board.open(question);
     await board.page.context().setOffline(true);
     await board.downloadButton().first().click();
     await expect(board.receipt).toContainText('er is geen internet.');
@@ -186,11 +220,13 @@ test('without internet the receipt says so', async ({ staffBoard: board }) => {
 });
 
 test('a visitor signs in first and finds the receipt back', async ({
+    designOf,
     page,
     staffPage,
 }) => {
+    const { question } = twoScreensOf(designOf(DesignKind.Creme));
     const visitor = new BoardSteps(page);
-    await visitor.open(TWO_SCREENS);
+    await visitor.open(question);
     await expect(visitor.downloadButton()).toHaveCount(0);
     await expect(
         visitor.receipt.getByRole('button', { name: 'Inloggen' }),
@@ -198,22 +234,28 @@ test('a visitor signs in first and finds the receipt back', async ({
 
     await staffPage.context().clearCookies({ name: '__Host-staff' });
     const staff = new BoardSteps(staffPage);
-    await staff.signIn(TWO_SCREENS);
+    await staff.signIn(question);
     await expect(staff.receipt).toContainText('2 gekozen');
 });
 
-test('who is signed out meanwhile is told', async ({ staffBoard: board }) => {
+test('who is signed out meanwhile is told', async ({
+    designOf,
+    staffBoard: board,
+}) => {
+    const { question } = twoScreensOf(designOf(DesignKind.Creme));
     await board.pretendFiles(() => ({ body: '{}', status: 401 }));
-    await board.open(TWO_SCREENS);
+    await board.open(question);
     await board.downloadButton().first().click();
     await expect(board.receipt).toContainText('je bent niet meer ingelogd.');
 });
 
 test('3.7 the screens of the last time come back', async ({
+    designOf,
     staffBoard: board,
 }) => {
+    const { question } = twoScreensOf(designOf(DesignKind.Creme));
     await board.pretendFiles(ready);
-    await board.open(TWO_SCREENS);
+    await board.open(question);
     await saved(board.page, () => board.downloadButton().first().click());
     await board.open();
     await expect(board.receipt).toContainText('leeg');
@@ -234,9 +276,10 @@ test.describe('from the render service', () => {
     });
 
     test('3.3 two pages are one PDF of the right paper', async ({
+        designOf,
         staffBoard: board,
     }) => {
-        const { address } = DESIGN.Table;
+        const { address } = designOf(DesignKind.Table);
         await board.open(`?selection=${address}:grill,${address}:kapsalon`);
         const download = await saved(
             board.page,
@@ -257,15 +300,17 @@ test.describe('from the render service', () => {
     });
 
     test('3.4 one TV screen is a picture under its own name', async ({
+        designOf,
         staffBoard: board,
     }) => {
-        await board.open(`?selection=${DESIGN.Creme.address}:grill`);
+        const { grill } = twoScreensOf(designOf(DesignKind.Creme));
+        await board.open(`?selection=${designOf(DesignKind.Creme).address}:grill`);
         const download = await saved(
             board.page,
             () => board.downloadButton().first().click(),
             REAL_FILE_MS,
         );
-        expect(download.suggestedFilename()).toBe(GRILL);
+        expect(download.suggestedFilename()).toBe(grill);
         const picture = await bytesOf(download);
         expect([
             picture.readUInt32BE(PICTURE_WIDTH),
@@ -275,7 +320,8 @@ test.describe('from the render service', () => {
 
     test('a made-up file is not there, and nothing for a visitor', async ({
         request,
-        staffBoard: { page },
+        staffBoard: { page,
+    },
     }) => {
         for (const name of ['menu-bestaat-niet.pdf', 'iets-anders.png']) {
             const address = siteAddress(`/menu-bestanden/${name}`);

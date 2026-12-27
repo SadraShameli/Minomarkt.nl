@@ -4,6 +4,7 @@ import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
+import { z } from 'zod';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { keepInside } from '../fixtures/borders.ts';
@@ -22,6 +23,16 @@ import {
 } from './requests.ts';
 
 const SEND_CATERING = 'Aanvraag versturen';
+
+const Catering = z.object({
+    amounts: z
+        .object({
+            portions: z
+                .array(z.object({ advice: z.string(), name: z.string() }))
+                .nullish(),
+        })
+        .nullish(),
+});
 
 test('1.1 the catering form asks no email address', async ({ page }) => {
     await page.goto('/catering/');
@@ -216,12 +227,21 @@ test('6.1 a link leads to the form with its title', async ({ page }) => {
     await expect(formWith(page, 'Versturen')).toBeInViewport();
 });
 
-test('6.2 the advice about amounts stands above the form', async ({ page }) => {
-    await page.goto('/catering/');
+test('6.2 the advice about amounts stands above the form', async ({
+    page,
+    pages,
+}) => {
+    const { address, blocks } = await pages.withBlock('catering');
+    const { amounts } = Catering.parse(
+        blocks.find(({ blockType }) => blockType === 'catering'),
+    );
+    test.skip(!amounts?.portions?.length, 'The page gives no advice.');
+    await page.goto(address);
     const main = page.getByRole('main');
-    await expect(main.getByText('Hoeveel heb je nodig?')).toBeVisible();
-    await expect(main.getByText('Een schaal voor twee mensen')).toBeVisible();
-    await expect(main.getByText('Een stuk per persoon')).toBeVisible();
+    for (const { advice, name } of amounts?.portions ?? []) {
+        await expect(main.getByText(name).first()).toBeVisible();
+        await expect(main.getByText(advice).first()).toBeVisible();
+    }
 });
 
 test.describe('without scripts', () => {

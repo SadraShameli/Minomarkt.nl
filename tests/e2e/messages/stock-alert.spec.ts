@@ -8,23 +8,18 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
+import type { CatalogueMaker, OwnDish } from '../fixtures/catalogue-maker.ts';
 import type { KeptMessages } from '../fixtures/messages.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
-    dishOf,
     dishPage,
     LONGEST_CACHE_MS,
     ONE_PROJECT,
-    shopIdOf,
 } from '../menu/shop-data.ts';
-import {
-    readGroup,
-    saveGroup,
-    sendConfirmed,
-} from '../settings/settings-page.ts';
+import { readGroup, saveGroup } from '../settings/settings-page.ts';
 
-const DISH = 'bak-groentedek';
 const PAGE = '/voorraadmelding/';
+const LONGEST_TEST_MS = 420_000;
 const LINK = /\/voorraadmelding\/\?[^\s"')\]]+/;
 
 const KINDS = [
@@ -35,20 +30,46 @@ const KINDS = [
 
 const Kinds = z.record(z.string(), z.boolean());
 
-async function switchAlerts(owner: Page, isOn: boolean): Promise<void> {
-    const { content } = await readGroup(owner, SettingGroup.Messages);
-    const changed = Object.fromEntries(KINDS.map((kind) => [kind, isOn]));
-    await saveGroup(owner, SettingGroup.Messages, {
-        kinds: { ...Kinds.parse(content.kinds), ...changed },
+async function setAvailable(
+    make: CatalogueMaker,
+    { id }: OwnDish,
+    isOn: boolean,
+): Promise<void> {
+    await make.do('/admin/shop/availability', {
+        id,
+        seen: isOn ? 'off' : 'on',
+        wanted: isOn ? 'on' : 'off',
     });
 }
 
-async function setDish(owner: Page, wanted: 'off' | 'on'): Promise<void> {
-    await sendConfirmed(owner, '/admin/shop/availability', {
-        id: await shopIdOf(owner, dishOf(DISH)),
-        seen: wanted === 'on' ? 'off' : 'on',
-        wanted,
-    });
+async function makeSoldOut(make: CatalogueMaker): Promise<OwnDish> {
+    const dish = await make.dish();
+    await setAvailable(make, dish, false);
+    return dish;
+}
+
+async function withAlerts(
+    owner: Page,
+    isOn: boolean,
+    work: () => Promise<void>,
+): Promise<void> {
+    const { content } = await readGroup(owner, SettingGroup.Messages);
+    const before = Kinds.parse(content.kinds);
+    const kinds = {
+        ...before,
+        ...Object.fromEntries(KINDS.map((kind) => [kind, isOn])),
+    };
+    const isOther = KINDS.some((kind) => before[kind] !== isOn);
+    if (isOther) {
+        await saveGroup(owner, SettingGroup.Messages, { kinds });
+    }
+    try {
+        await work();
+    } finally {
+        if (isOther) {
+            await saveGroup(owner, SettingGroup.Messages, { kinds: before });
+        }
+    }
 }
 
 async function linkIn(
@@ -76,28 +97,41 @@ test.describe('a stock alert', () => {
         );
     });
 
-    test('is nowhere while the function is off', async ({ page }) => {
-        const answer = await page.goto(`${PAGE}?code=verzonnen`);
-        expect(answer?.status()).toBe(404);
-        await page.goto(dishPage(DISH));
-        await expect(
-            page.getByRole('button', { name: 'Mail mij' }),
-        ).toHaveCount(0);
+    test('is nowhere while the function is off', async ({
+        make,
+        ownerPage,
+        page,
+    }) => {
+        test.setTimeout(LONGEST_TEST_MS);
+        const dish = await makeSoldOut(make);
+        await withAlerts(ownerPage, false, async () => {
+            await expect(async () => {
+                const answer = await page.goto(`${PAGE}?code=verzonnen`);
+                expect(answer?.status()).toBe(404);
+                await page.goto(dishPage(dish));
+                await expect(
+                    page.getByRole('heading', { level: 1, name: dish.name }),
+                ).toBeVisible({ timeout: 2000 });
+                await expect(
+                    page.getByRole('button', { name: 'Mail mij' }),
+                ).toHaveCount(0, { timeout: 2000 });
+            }).toPass({ timeout: LONGEST_CACHE_MS });
+        });
     });
 
     test('is confirmed, told once and stopped', async ({
+        make,
         messages,
         ownerPage,
         page,
     }) => {
-        test.setTimeout(420_000);
+        test.setTimeout(LONGEST_TEST_MS);
         const receiver = `melding-${randomUUID()}@example.test`;
-        let isDishOn = false;
-        await switchAlerts(ownerPage, true);
-        try {
+        const dish = await makeSoldOut(make);
+        await withAlerts(ownerPage, true, async () => {
             const ask = page.getByRole('button', { name: 'Mail mij' });
             await expect(async () => {
-                await page.goto(dishPage(DISH));
+                await page.goto(dishPage(dish));
                 await expect(ask).toBeVisible({ timeout: 2000 });
             }).toPass({ timeout: LONGEST_CACHE_MS });
             await page
@@ -119,8 +153,7 @@ test.describe('a stock alert', () => {
                 receiver,
             });
 
-            await setDish(ownerPage, 'on');
-            isDishOn = true;
+            await setAvailable(make, dish, true);
             const stop = await linkIn(
                 messages,
                 MessageKind.StockAlertBack,
@@ -143,11 +176,6 @@ test.describe('a stock alert', () => {
                     receiver,
                 }),
             ).toHaveLength(1);
-        } finally {
-            if (isDishOn) {
-                await setDish(ownerPage, 'off');
-            }
-            await switchAlerts(ownerPage, false);
-        }
+        });
     });
 });

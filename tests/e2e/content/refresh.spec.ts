@@ -1,3 +1,4 @@
+import { PageLink } from '@minomarkt/web/src/content/utilities/page-link-list';
 
 import { siteAddress } from '../pages/content.ts';
 import { expect, ownName, test } from './content-test.ts';
@@ -53,7 +54,9 @@ test('a page of one visitor holds nothing of another', async ({
     context,
     newVisitor,
     page,
+    pages,
 }) => {
+    const { address } = await pages.chosen(PageLink.About);
     const mark = ownName('sessie').replace(' ', '-');
     await context.addCookies([
         {
@@ -64,9 +67,9 @@ test('a page of one visitor holds nothing of another', async ({
             value: mark,
         },
     ]);
-    await page.goto('/over-ons/');
+    await page.goto(address);
     const other = await newVisitor();
-    const answer = await other.goto(siteAddress('/over-ons/'));
+    const answer = await other.goto(siteAddress(address));
     expect(await answer?.text()).not.toContain(mark);
     expect(answer?.headers()['set-cookie']).toBeUndefined();
 });

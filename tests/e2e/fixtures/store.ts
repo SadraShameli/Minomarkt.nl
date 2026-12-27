@@ -5,14 +5,20 @@ import {
     type CartDetails,
     CartView,
 } from '@minomarkt/shared/shapes/cart';
-import { Menu } from '@minomarkt/shared/shapes/catalogue';
+import { type Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import { PlacedOrder } from '@minomarkt/shared/shapes/order';
-import { type ChosenTime, ShopStatus } from '@minomarkt/shared/shapes/pickup';
-import { DishAvailability } from '@minomarkt/shared/values/catalogue';
+import {
+    type ChosenTime,
+    type PickupDay,
+    ShopStatus,
+} from '@minomarkt/shared/shapes/pickup';
+import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
+import { DishAvailability, DishUnit } from '@minomarkt/shared/values/catalogue';
 import {
     PayMethod,
     PickupTimeState,
+    VatClass,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import {
@@ -44,6 +50,30 @@ export interface CartWish {
     readonly packageAddress?: string;
 }
 
+export const OWN_ADDRESS = 'verzonnen-';
+export const OWN_COUPON = 'VERZONNEN';
+
+const LIGHT_GRAMS = 500;
+
+export function isPlain(dish: Dish): boolean {
+    return (
+        dish.availability === DishAvailability.Available &&
+        dish.unit === DishUnit.Piece &&
+        dish.vatClass === VatClass.Low &&
+        dish.priceCents !== null &&
+        dish.offer === null &&
+        dish.preorder === null &&
+        dish.stock === null &&
+        dish.depositCents === 0 &&
+        (dish.weightGrams ?? 0) <= LIGHT_GRAMS &&
+        !dish.priceFrom &&
+        !dish.hasChoices &&
+        !dish.onePerOrder &&
+        !dish.hiddenFromList &&
+        !dish.address.startsWith(OWN_ADDRESS)
+    );
+}
+
 function inventPhone(): string {
     return `0${randomInt(FIRST_PHONE, LAST_PHONE)}`;
 }
@@ -60,16 +90,25 @@ export class Store {
         return ShopStatus.parse(await answer.json());
     }
 
+    public async settings(): Promise<SiteSettings> {
+        const answer = await this.request.get('/store/shop/settings');
+        return SiteSettings.parse(await answer.json());
+    }
+
     public async cart(cartId: string): Promise<CartView> {
         const answer = await this.request.get(`/store/shop/cart/${cartId}`);
         return CartView.parse(await answer.json());
     }
 
-    public async freeTimes(cartId: string): Promise<readonly ChosenTime[]> {
+    public async pickupDays(cartId: string): Promise<readonly PickupDay[]> {
         const answer = await this.request.get('/store/shop/pickup', {
             params: { cart: cartId },
         });
-        return PickupForCart.parse(await answer.json()).days.flatMap(
+        return PickupForCart.parse(await answer.json()).days;
+    }
+
+    public async freeTimes(cartId: string): Promise<readonly ChosenTime[]> {
+        return (await this.pickupDays(cartId)).flatMap(
             ({ day, times }) =>
                 times
                     .filter(({ state }) => state === PickupTimeState.Free)
@@ -114,7 +153,7 @@ export class Store {
             ),
         );
         if (pickup === undefined) {
-            throw new Error('The invented shop has no free ordinary time.');
+            throw new Error('The shop has no free ordinary time.');
         }
         const { amounts } = await this.send(`/${cartId}/details`, CartView, {
             details: {
@@ -150,22 +189,22 @@ export class Store {
         });
     }
 
-    public async order(way: WayToPay = WayToPay.Cash): Promise<PlacedOrder> {
-        const placed = await this.tryToPlace(await this.fillCart(way));
+    public async order(
+        way: WayToPay = WayToPay.Cash,
+        wish: CartWish = {},
+    ): Promise<PlacedOrder> {
+        const placed = await this.tryToPlace(await this.fillCart(way, wish));
         expect(placed.ok(), `place: ${placed.status()}`).toBe(true);
         return PlacedOrder.parse(await placed.json());
     }
 
     private async findDish(address?: string): Promise<string> {
         const dish = (await this.menu()).dishes.find((one) =>
-            address === undefined
-                ? one.availability === DishAvailability.Available &&
-                  !one.hasChoices
-                : one.address === address,
+            address === undefined ? isPlain(one) : one.address === address,
         );
         if (dish === undefined) {
             throw new Error(
-                `The invented menu has no ${address ?? 'dish without choices'}.`,
+                `The menu has no ${address ?? 'dish without choices'}.`,
             );
         }
         return dish.id;
@@ -176,7 +215,7 @@ export class Store {
             (one) => one.address === address,
         );
         if (found === undefined) {
-            throw new Error(`The invented menu has no ${address}.`);
+            throw new Error(`The menu has no ${address}.`);
         }
         return {
             items: found.items.map(({ id }) => ({ choices: [], itemId: id })),

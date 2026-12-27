@@ -12,7 +12,6 @@ import {
 } from '@minomarkt/medusa/src/modules/system/order-pass';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import type { OrderCartInput } from '@minomarkt/medusa/src/workflows/place/check-before-order';
-import { makeCatalogue } from '@minomarkt/scripts/seed/shop';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     OrderState,
@@ -23,9 +22,9 @@ import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { makeDish } from '../cart/cart-shop.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import { crashOrder } from './crashed-order.ts';
-import { findStartDishes } from './invented-order.ts';
 import { fillTime, inputFor, newCart, nextTime, place } from './ordering.ts';
 
 const PASS = 'verzonnen-code';
@@ -54,8 +53,7 @@ beforeAll(async () => {
     shop = await startShop();
     orders = shop.scope.resolve<OrdersService>(ORDERS_MODULE);
     pickup = shop.scope.resolve<PickupService>(PICKUP_MODULE);
-    await makeCatalogue(shop.scope);
-    [dishId = ''] = await findStartDishes(shop.scope, 1);
+    dishId = (await makeDish(shop.scope, 'Soep', 5.5)).productId;
 });
 
 afterAll(() => shop.stop());

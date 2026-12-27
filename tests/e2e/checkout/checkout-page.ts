@@ -1,6 +1,7 @@
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import type { Locator, Page } from '@playwright/test';
 
-import { CartPage, type DishKey } from '../cart/cart-page.ts';
+import { CartPage } from '../cart/cart-page.ts';
 import { expect } from '../fixtures/shop.ts';
 
 export const Way = {
@@ -53,8 +54,8 @@ export class CheckoutPage {
         });
     }
 
-    public order(key: DishKey): Promise<void> {
-        return new CartPage(this.page).addDish(key);
+    public order(dish: Dish): Promise<void> {
+        return new CartPage(this.page).addDish(dish);
     }
 
     public async open(): Promise<void> {
@@ -62,8 +63,8 @@ export class CheckoutPage {
         await expect(this.submit).toBeVisible();
     }
 
-    public async start(key: DishKey): Promise<void> {
-        await this.order(key);
+    public async start(dish: Dish): Promise<void> {
+        await this.order(dish);
         await this.open();
     }
 

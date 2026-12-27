@@ -1,12 +1,15 @@
+import { amountText } from '@minomarkt/shared/amounts';
+import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import type { Page, Route } from '@playwright/test';
 import { z } from 'zod';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
-import { expect, test } from '../fixtures/shop.ts';
 import { OrderSteps } from './order-steps.ts';
-import { dishOf, packageOf, packagePage } from './shop-data.ts';
+import { CENTS, expect, test } from './own-menu.ts';
+import { LONGEST_CACHE_MS, packagePage } from './shop-data.ts';
 
 const ONE_PACKAGE = 1;
+const THIN_CENTS = CENTS.Pizza + CENTS.Other - CENTS.Discount;
 
 const WindowAnswer = z.looseObject({
     dishes: z.array(
@@ -47,19 +50,16 @@ function stepButton(page: Page, name: string) {
     return new OrderSteps(page).window.getByRole('button', { name });
 }
 
-test('goes dish by dish and adds everything as one', async ({ page }) => {
+test('goes dish by dish and adds everything as one', async ({ own, page }) => {
     const steps = new OrderSteps(page);
-    const [sun, compass] = [
-        dishOf('pizza-zonnewijzer'),
-        dishOf('pizza-kompas'),
-    ];
-    await steps.open(packagePage('gezin'));
+    const { otherPizza: compass, pair, pizza: sun } = own;
+    await steps.open(packagePage(pair));
     await expect(steps.submit).toContainText('Volgende');
     await expect(stepButton(page, sun.name)).toHaveAttribute(
         'aria-current',
         'step',
     );
-    await steps.costs('38,20');
+    await steps.costs(amountText(THIN_CENTS + CENTS.Filled).slice(1));
     await steps.scrollsNotSideways();
     await expectAccessible(page);
     await steps.submit.click();
@@ -78,28 +78,31 @@ test('goes dish by dish and adds everything as one', async ({ page }) => {
     await steps.cartHolds(ONE_PACKAGE);
 });
 
-test('keeps every choice when going back', async ({ page }) => {
+test('keeps every choice when going back', async ({ own, page }) => {
     const steps = new OrderSteps(page);
-    await steps.open(packagePage('gezin'));
+    await steps.open(packagePage(own.pair));
     const back = steps.window.getByRole('button', { name: 'Terug' });
     await expect(back).toHaveCount(0);
     await steps.choice('Bodem', 'Dun').click();
-    await steps.costs('35,85');
+    await steps.costs(amountText(THIN_CENTS).slice(1));
     await steps.submit.click();
     await expect(back).toBeVisible();
     await back.click();
     await expect(steps.choice('Bodem', 'Dun')).toBeChecked();
-    await steps.costs('35,85');
+    await steps.costs(amountText(THIN_CENTS).slice(1));
     await expect(back).toHaveCount(0);
 });
 
-test('a jump over an unfinished dish goes back to it', async ({ page }) => {
+test('a jump over an unfinished dish goes back to it', async ({
+    own,
+    page,
+}) => {
     await page.route('**/api/menu/packages/*', withoutStartAnswer);
     const steps = new OrderSteps(page);
-    await steps.open(packagePage('gezin'));
-    await stepButton(page, dishOf('pizza-kompas').name).click();
+    await steps.open(packagePage(own.pair));
+    await stepButton(page, own.otherPizza.name).click();
     await expect(
-        stepButton(page, dishOf('pizza-zonnewijzer').name),
+        stepButton(page, own.pizza.name),
     ).toHaveAttribute('aria-current', 'step');
     await expect(steps.group('Bodem')).toContainText(
         'Maak nog een keuze bij Bodem.',
@@ -107,10 +110,11 @@ test('a jump over an unfinished dish goes back to it', async ({ page }) => {
 });
 
 test('a package without required choices goes straight into the cart', async ({
+    menu,
     page,
 }) => {
     const steps = new OrderSteps(page);
-    await page.goto(packagePage('duo'));
+    await page.goto(packagePage(await menu.package()));
     await expect(steps.orderButton()).toContainText(
         /Hele pakket in winkelmandje|In winkelmandje/,
     );
@@ -120,46 +124,67 @@ test('a package without required choices goes straight into the cart', async ({
 });
 
 test('a package with a dish that is off is refused by name', async ({
+    make,
+    own,
     page,
 }) => {
+    test.setTimeout(3 * LONGEST_CACHE_MS);
     const steps = new OrderSteps(page);
-    await page.goto(packagePage('niet-te-bestellen'));
+    const dish = await make.dish();
+    const pack = await make.package(
+        [
+            { amount: 1, dish },
+            { amount: 1, dish: own.plain },
+        ],
+        { rule: PriceRule.Sum },
+    );
+    await make.do('/admin/shop/availability', {
+        id: dish.id,
+        seen: 'on',
+        wanted: 'off',
+    });
+    await expect
+        .poll(async () => (await page.goto(packagePage(pack)))?.status(), {
+            timeout: LONGEST_CACHE_MS,
+        })
+        .toBe(200);
     await expect(page.getByText('Uitverkocht').first()).toBeVisible();
     await steps.orderButton().click();
     await expect(
         page
-            .getByText(`${dishOf('bak-groentedek').name} is niet`, {
-                exact: false,
-            })
+            .getByText(`${dish.name} is niet`, { exact: false })
             .first(),
     ).toBeVisible();
     await steps.cartHolds(0);
 });
 
 test('the page names allergens and amounts before ordering', async ({
+    own,
     page,
 }) => {
-    await page.goto(packagePage('duo'));
+    const { gluten, milk, plain, roll, rollWithPlain } = own;
+    const cents = (roll.priceCents ?? 0) + (plain.priceCents ?? 0);
+    await page.goto(packagePage(rollWithPlain));
     const contents = page
         .getByRole('listitem')
         .filter({ has: page.getByRole('heading', { level: 3 }) });
     await expect(
-        contents.filter({ hasText: dishOf('burger-tractor').name }),
-    ).toContainText('Allergenen: Gluten, Melk, Sesamzaad');
+        contents.filter({ hasText: roll.name }),
+    ).toContainText(`Allergenen: ${gluten.name}, ${milk.name}`);
     const receipt = page.getByRole('complementary', {
         name: 'Prijsoverzicht',
     });
-    await expect(receipt).toContainText('22,72');
-    await expect(receipt).toContainText('2,84');
-    await expect(receipt).toContainText('19,88');
+    for (const amount of [cents, CENTS.Discount, cents - CENTS.Discount]) {
+        await expect(receipt).toContainText(amountText(amount).slice(1));
+    }
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        packageOf('duo').name,
+        rollWithPlain.name,
     );
 });
 
-test('is ordered with the keys only', async ({ page }) => {
+test('is ordered with the keys only', async ({ own, page }) => {
     const steps = new OrderSteps(page);
-    await page.goto(packagePage('lunch'));
+    await page.goto(packagePage(own.rollWithPlain));
     await steps.orderButton().focus();
     await page.keyboard.press('Enter');
     await steps.isReady();

@@ -1,46 +1,58 @@
-import {
-    articles,
-    type Page,
-    pages,
-} from '@minomarkt/scripts/seed/pages';
+import type { FoundPages } from '../fixtures/found-pages.ts';
 
-interface ShownPage {
+export interface ShownPage {
     readonly address: string;
     readonly name: string;
+    readonly status: number;
 }
 
-const SCREENS_OF_A_VISITOR: ReadonlySet<string> = new Set([
-    '/account/',
-    '/afrekenen/',
-    '/cart/',
-]);
+const OK = 200;
+const NOT_FOUND = 404;
 
-function isPublic({ password, state }: Page): boolean {
-    return state.kind === 'published' && password === null;
-}
-
-export const PAGES_OF_VISITORS: readonly ShownPage[] = pages
-    .filter(({ address }) => SCREENS_OF_A_VISITOR.has(address))
-    .map(({ address, title }) => ({ address, name: title }));
-
-export const PUBLIC_PAGES: readonly ShownPage[] = [
-    ...pages
-        .filter(
-            (page) => isPublic(page) && !SCREENS_OF_A_VISITOR.has(page.address),
-        )
-        .map(({ address, title }) => ({ address, name: title })),
-    ...articles
-        .filter(({ state }) => state.kind === 'published')
-        .slice(0, 1)
-        .map(({ address }) => ({
-            address: `/kennisbank/${address}/`,
-            name: 'Artikel',
-        })),
-    { address: '/pakketten/', name: 'Pakketten' },
-    { address: '/?s=pizza', name: 'Zoeken' },
+const PAGES_OF_VISITORS: readonly ShownPage[] = [
+    { address: '/account/', name: 'Account', status: OK },
+    { address: '/afrekenen/', name: 'Afrekenen', status: OK },
+    { address: '/cart/', name: 'Winkelmandje', status: OK },
 ];
 
-export const PAGES_WITH_OTHER_ANSWER = [
-    { address: '/besloten/', name: 'Besloten pagina', status: 200 },
-    { address: '/dit-adres-is-er-niet/', name: 'Onbekend adres', status: 404 },
-] as const;
+const FIXED_PAGES: readonly ShownPage[] = [
+    { address: '/pakketten/', name: 'Pakketten', status: OK },
+    { address: '/?s=pizza', name: 'Zoeken', status: OK },
+];
+
+const UNKNOWN: ShownPage = {
+    address: '/dit-adres-is-er-niet/',
+    name: 'Onbekend adres',
+    status: NOT_FOUND,
+};
+
+export async function readPublicPages(
+    pages: FoundPages,
+): Promise<readonly ShownPage[]> {
+    const kinds = new Map<string, ShownPage>();
+    for (const { address, blocks, title } of await pages.open()) {
+        const kind = blocks[0]?.blockType ?? 'text';
+        const isOfVisitor = PAGES_OF_VISITORS.some(
+            (page) => page.address === address,
+        );
+        if (!isOfVisitor && !kinds.has(kind)) {
+            kinds.set(kind, { address, name: title, status: OK });
+        }
+    }
+    const [article] = (await pages.articles()).filter(
+        ({ isPublished }) => isPublished,
+    );
+    return [
+        ...kinds.values(),
+        ...(article
+            ? [{ address: article.address, name: article.title, status: OK }]
+            : []),
+        ...FIXED_PAGES,
+    ];
+}
+
+export async function readAllPages(
+    pages: FoundPages,
+): Promise<readonly ShownPage[]> {
+    return [...(await readPublicPages(pages)), ...PAGES_OF_VISITORS, UNKNOWN];
+}

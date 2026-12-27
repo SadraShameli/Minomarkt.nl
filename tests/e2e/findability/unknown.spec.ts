@@ -38,8 +38,6 @@ test('the owner sees an unknown address with its number of times, without what s
 for (const address of [
     '/onbekend/foto.jpg',
     '/product/bestaat-echt-niet/',
-    '/in-de-maak/',
-    '/voor-later/',
 ]) {
     test(`${address} is a real 404`, async ({ request }) => {
         const answer = await request.get(onSite(address));

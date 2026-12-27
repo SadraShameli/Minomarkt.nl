@@ -22,6 +22,7 @@ test.afterEach(async () => {
 });
 
 test('with a key of Bird a customer without an address gets everything by SMS', async ({
+    menu,
     messages,
     newVisitor,
     page,
@@ -33,7 +34,7 @@ test('with a key of Bird a customer without an address gets everything by SMS', 
 
     const customer = inventCustomer(false);
     const inbox = new Inbox(messages, customer);
-    const number = await orderInCash(page, customer);
+    const number = await orderInCash(page, customer, await menu.dish());
     const confirmed = await inbox.oneSms(MessageKind.OrderConfirmedSms);
     expect(textOf(confirmed)).toContain(`Bestelling ${number}`);
     expect(confirmed.text).toMatch(PRIVATE_PAGE);

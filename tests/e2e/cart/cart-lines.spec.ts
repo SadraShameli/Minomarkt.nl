@@ -1,26 +1,17 @@
 import { randomUUID } from 'node:crypto';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import type { Page } from '@playwright/test';
 
 import { AccountPage } from '../account/account-page.ts';
 import { readSetting } from '../fixtures/settings.ts';
-import { expect, test } from '../fixtures/shop.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
-import {
-    dishOf,
-    dishPage,
-    ONE_PROJECT,
-    packageOf,
-    shopIdOf,
-} from '../menu/shop-data.ts';
-import { CART, CartPage, CHECKOUT, type DishKey } from './cart-page.ts';
+import { dishPage, ONE_PROJECT } from '../menu/shop-data.ts';
+import { expect, test } from '../pages/catalogue.ts';
+import { CART, CartPage, CHECKOUT } from './cart-page.ts';
+import { makeCoupon, TWO_EUROS } from './discount-steps.ts';
 
 const SLOW_MS = 1500;
-const MINT = { group: 'Saus', label: 'Muntsaus' };
-const PEPPER = { group: 'Saus', label: 'Pepersaus' };
-const COUPON = 'PROEF5';
-const OTHER_COUPON = 'PROEFSTUK';
 
 async function applyCoupon(cart: CartPage, code: string): Promise<void> {
     const overview = cart.overview();
@@ -33,31 +24,14 @@ async function applyCoupon(cart: CartPage, code: string): Promise<void> {
     ).toBeVisible();
 }
 
-async function setDish(
-    owner: Page,
-    key: DishKey,
-    wanted: 'off' | 'on',
-): Promise<void> {
-    const saved = await owner.request.post(
-        new URL('/admin/shop/availability', readSetting('DASHBOARD_ADDRESS'))
-            .href,
-        {
-            data: {
-                id: await shopIdOf(owner, dishOf(key)),
-                seen: wanted === 'on' ? 'off' : 'on',
-                wanted,
-            },
-        },
-    );
-    expect(saved.ok()).toBe(true);
-}
-
 test('1.1 a message and the number in the header follow a new dish', async ({
+    menu,
     page,
 }) => {
     const cart = new CartPage(page);
-    const { name } = dishOf('calzone-vuurtoren');
-    await cart.addDish('calzone-vuurtoren');
+    const dish = await menu.dish();
+    const { name } = dish;
+    await cart.addDish(dish);
     const message = cart.message(`${name} toegevoegd aan winkelmandje`);
     await expect(message).toBeVisible();
     await expect(page.locator('header a[href="/cart/"]')).toContainText(
@@ -65,30 +39,36 @@ test('1.1 a message and the number in the header follow a new dish', async ({
     );
     await message.getByRole('link', { name: 'Winkelmandje bekijken' }).click();
     await expect(page).toHaveURL(CART);
-    await expect(cart.dish('calzone-vuurtoren')).toBeVisible();
+    await expect(cart.line(dish.name)).toBeVisible();
 });
 
 test('1.2 equal dishes become one line, other choices their own', async ({
+    menu,
     page,
 }) => {
     const cart = new CartPage(page);
-    await cart.addDish('rol-noorderwind', MINT);
-    await cart.addDish('rol-noorderwind', MINT);
-    await cart.addDish('rol-noorderwind', PEPPER);
+    const { dish, group, labels } = await menu.dishWithChoice();
+    const [first, second] = labels;
+    await cart.addDish(dish, { group, label: first });
+    await cart.addDish(dish, { group, label: first });
+    await cart.addDish(dish, { group, label: second });
     await cart.open();
     await expect(cart.lines).toHaveCount(2);
     await expect(cart.amount(cart.lines.first())).toHaveValue('2');
-    await expect(cart.lines.first()).toContainText('Muntsaus');
-    await expect(cart.lines.last()).toContainText('Pepersaus');
+    await expect(cart.lines.first()).toContainText(first);
+    await expect(cart.lines.last()).toContainText(second);
 });
 
 test('1.3 quick presses show at once and go out as one change', async ({
+    menu,
     page,
 }) => {
     const cart = new CartPage(page);
-    await cart.addDish('calzone-vuurtoren');
+    const dish = await menu.dish();
+    await cart.addDish(dish);
     await cart.open();
-    const line = cart.dish('calzone-vuurtoren');
+    const line = cart.line(dish.name);
+    const costs = amountText(5 * (dish.priceCents ?? 0));
     const changes = cart.countChanges();
     const more = cart.more(line);
     await more.evaluate((button: HTMLButtonElement) => {
@@ -99,53 +79,61 @@ test('1.3 quick presses show at once and go out as one change', async ({
     await expect(cart.amount(line)).toHaveValue('5');
     await cart.holds(5);
     expect(changes()).toBe(1);
-    await expect(line).toContainText('52,45');
-    await expect(cart.overview()).toContainText('52,45');
+    await expect(line).toContainText(costs);
+    await expect(cart.overview()).toContainText(costs);
 });
 
-test('1.5 changed choices stay in place and become equal', async ({ page }) => {
+test('1.5 changed choices stay in place and become equal', async ({
+    menu,
+    page,
+}) => {
     const cart = new CartPage(page);
     const steps = new OrderSteps(page);
-    const { name } = dishOf('rol-noorderwind');
-    await cart.addDish('rol-noorderwind', MINT);
-    await cart.addDish('calzone-vuurtoren');
-    await cart.addDish('rol-noorderwind', PEPPER);
+    const { dish, group, labels } = await menu.dishWithChoice();
+    const [first, second, third] = labels;
+    await cart.addDish(dish, { group, label: first });
+    await cart.addDish(await menu.dish());
+    await cart.addDish(dish, { group, label: second });
     await cart.open();
     const change = (line = cart.lines.first()) =>
-        line.getByRole('button', { name: `Wijzigen: ${name}` });
+        line.getByRole('button', { name: `Wijzigen: ${dish.name}` });
 
     await change().click();
     await steps.isReady();
-    await expect(steps.choice('Saus', 'Muntsaus')).toBeChecked();
-    await steps.choice('Saus', 'Zonder saus').check();
+    await expect(steps.choice(group, first)).toBeChecked();
+    await steps.choice(group, third).check();
     await expect(steps.submit).toContainText('Opslaan');
     await steps.submit.click();
     await steps.isGone();
-    await expect(cart.lines.first()).toContainText('Zonder saus');
+    await expect(cart.lines.first()).toContainText(third);
     await expect(cart.lines).toHaveCount(3);
 
     await change(cart.lines.last()).click();
     await steps.isReady();
-    await steps.choice('Saus', 'Zonder saus').check();
+    await steps.choice(group, third).check();
     await steps.submit.click();
     await steps.isGone();
     await expect(cart.lines).toHaveCount(2);
     await cart.holds(3);
 });
 
-test('1.7 a package changes and goes as a whole', async ({ page }) => {
+test('1.7 a package changes and goes as a whole', async ({ menu, page }) => {
     const cart = new CartPage(page);
-    const { name } = packageOf('duo');
-    await cart.addPackage('duo');
+    const found = await menu.package();
+    const { items, name, priceCents } = found;
+    const cents = priceCents ?? 0;
+    const [item = { dishId: '', pieces: 0 }] = items;
+    const dish = await menu.dishOf(item);
+    await cart.addPackage(found);
     await cart.open();
-    const line = cart.package('duo');
-    await expect(line).toContainText('19,88');
+    const line = cart.line(name);
+    await expect(line).toContainText(amountText(cents));
     await expect(line).toContainText('Je bespaart');
     await expect(line.getByRole('spinbutton')).toHaveCount(1);
     await cart.more(line).click();
-    await expect(line).toContainText('39,76');
+    await expect(line).toContainText(amountText(2 * cents));
     await expect(line).toContainText(
-        `Aantal: 4 ${dishOf('burger-tractor').name}`,
+        `Aantal: ${2 * item.pieces} ${dish.name}`,
     );
     await line
         .getByRole('button', { name: `Verwijder pakket ${name}` })
@@ -155,13 +143,15 @@ test('1.7 a package changes and goes as a whole', async ({ page }) => {
 });
 
 test('1.9 the checkout waits for a change that is under way', async ({
+    menu,
     page,
 }) => {
     const cart = new CartPage(page);
-    await cart.addDish('calzone-vuurtoren');
+    const dish = await menu.dish();
+    await cart.addDish(dish);
     await cart.open();
     await cart.slowDown(SLOW_MS);
-    await cart.more(cart.dish('calzone-vuurtoren')).click();
+    await cart.more(cart.line(dish.name)).click();
     await cart.checkout().click();
     await expect(page).toHaveURL(CART);
     await expect(page).toHaveURL(CHECKOUT);
@@ -170,10 +160,14 @@ test('1.9 the checkout waits for a change that is under way', async ({
     ).toContainText('2 producten');
 });
 
-test('a dish is added once when its answer got lost', async ({ page }) => {
+test('a dish is added once when its answer got lost', async ({
+    menu,
+    page,
+}) => {
     const cart = new CartPage(page);
-    await cart.addDish('taart-honingraat');
-    await page.goto(dishPage('calzone-vuurtoren'));
+    const dish = await menu.dish();
+    await cart.addDish(await menu.dish({ place: 1 }));
+    await page.goto(dishPage(dish));
     await cart.loseNextAnswer();
     const order = new OrderSteps(page).orderButton();
     await order.click();
@@ -182,9 +176,7 @@ test('a dish is added once when its answer got lost', async ({ page }) => {
     ).toBeVisible();
     await order.click();
     await expect(
-        cart.message(
-            `${dishOf('calzone-vuurtoren').name} toegevoegd aan winkelmandje`,
-        ),
+        cart.message(`${dish.name} toegevoegd aan winkelmandje`),
     ).toBeVisible();
     await cart.holds(2);
 });
@@ -192,60 +184,71 @@ test('a dish is added once when its answer got lost', async ({ page }) => {
 test.describe('without scripts', () => {
     test.use({ javaScriptEnabled: false });
 
-    test('a dish goes to the cart and says so', async ({ page }) => {
-        await page.goto(dishPage('calzone-vuurtoren'));
+    test('a dish goes to the cart and says so', async ({ menu, page }) => {
+        const dish = await menu.dish();
+        await page.goto(dishPage(dish));
         await new OrderSteps(page).orderButton().click();
         await expect(page).toHaveURL(CART);
         await expect(
-            page.getByText(
-                `${dishOf('calzone-vuurtoren').name} toegevoegd aan winkelmandje`,
-            ),
+            page.getByText(`${dish.name} toegevoegd aan winkelmandje`),
         ).toBeVisible();
     });
 });
 
-test('1.9 the cart stays when that change is refused', async ({ page }) => {
+test('1.9 the cart stays when that change is refused', async ({
+    menu,
+    page,
+    settings,
+}) => {
     const cart = new CartPage(page);
-    const { name } = dishOf('calzone-vuurtoren');
-    await cart.addDish('calzone-vuurtoren');
+    const { maxPerDish } = settings.ordering;
+    const dish = await menu.dish();
+    const { name } = dish;
+    await cart.addDish(dish);
     await cart.open();
-    const line = cart.dish('calzone-vuurtoren');
-    await cart.amount(line).fill('21');
+    const line = cart.line(name);
+    await cart.amount(line).fill(String(maxPerDish + 1));
     await cart.checkout().click();
     await expect(
-        cart.message(`Maximaal 20× ${name} per bestelling.`),
+        cart.message(`Maximaal ${maxPerDish}× ${name} per bestelling.`),
     ).toBeVisible();
     await expect(page).toHaveURL(CART);
     await expect(cart.amount(line)).toHaveValue('1');
 });
 
-test('2.1 a guest finds the cart back', async ({ context, page }) => {
-    await new CartPage(page).addDish('calzone-vuurtoren');
+test('2.1 a guest finds the cart back', async ({ context, menu, page }) => {
+    const dish = await menu.dish();
+    await new CartPage(page).addDish(dish);
     await page.close();
     const cart = new CartPage(await context.newPage());
     await cart.open();
-    await expect(cart.dish('calzone-vuurtoren')).toBeVisible();
+    await expect(cart.line(dish.name)).toBeVisible();
 });
 
 test('2.2 and 2.3 signing in joins both carts and their coupons', async ({
+    menu,
     messages,
     newVisitor,
+    ownerPage,
     page,
 }) => {
     test.slow();
     const maker = new AccountPage(page, messages);
     const email = await maker.makeAccount(MessageKind.SignInLinkNew);
+    const dish = await menu.dish();
+    const ownCoupon = await makeCoupon(ownerPage, { discount: TWO_EUROS });
+    const guestCoupon = await makeCoupon(ownerPage);
     const own = new CartPage(page);
-    await own.addDish('calzone-vuurtoren');
+    await own.addDish(dish);
     await own.open();
-    await applyCoupon(own, OTHER_COUPON);
+    await applyCoupon(own, ownCoupon);
 
     const visitor = await newVisitor();
     const guest = new CartPage(visitor);
-    await guest.addDish('calzone-vuurtoren');
-    await guest.addDish('taart-honingraat');
+    await guest.addDish(dish);
+    await guest.addDish(await menu.dish({ place: 1 }));
     await guest.open();
-    await applyCoupon(guest, COUPON);
+    await applyCoupon(guest, guestCoupon);
     const account = new AccountPage(visitor, messages);
     await account.askLink(email);
     await account.open(await account.linkInMail(MessageKind.SignInLink, email));
@@ -254,16 +257,15 @@ test('2.2 and 2.3 signing in joins both carts and their coupons', async ({
 
     await guest.open();
     await expect(guest.lines).toHaveCount(2);
-    await expect(guest.amount(guest.dish('calzone-vuurtoren'))).toHaveValue(
-        '2',
-    );
-    for (const code of [COUPON, OTHER_COUPON]) {
+    await expect(guest.amount(guest.line(dish.name))).toHaveValue('2');
+    for (const code of [ownCoupon, guestCoupon]) {
         await expect(guest.overview()).toContainText(code);
     }
 });
 
 test('2.4 a dish that went off closes the checkout', async ({
-    ownerPage,
+    make,
+    menu,
     page,
 }, { project }) => {
     test.skip(
@@ -271,20 +273,21 @@ test('2.4 a dish that went off closes the checkout', async ({
         'All browsers share the dishes of one shop.',
     );
     const cart = new CartPage(page);
-    await cart.addDish('yoghurtdrank-sneeuw');
-    await setDish(ownerPage, 'yoghurtdrank-sneeuw', 'off');
-    try {
-        await cart.open();
-        const line = cart.dish('yoghurtdrank-sneeuw');
-        await expect(line).toContainText('Niet op voorraad');
-        await expect(
-            cart.overview().getByRole('button', { name: 'Naar afrekenen' }),
-        ).toBeDisabled();
-        await cart.bin(line).click();
-        await expect(cart.title).toHaveText('Je winkelmandje is leeg');
-    } finally {
-        await setDish(ownerPage, 'yoghurtdrank-sneeuw', 'on');
-    }
+    const dish = await menu.shown(await make.dish());
+    await cart.addDish(dish);
+    await make.do('/admin/shop/availability', {
+        id: dish.id,
+        seen: 'on',
+        wanted: 'off',
+    });
+    await cart.open();
+    const line = cart.line(dish.name);
+    await expect(line).toContainText('Niet op voorraad');
+    await expect(
+        cart.overview().getByRole('button', { name: 'Naar afrekenen' }),
+    ).toBeDisabled();
+    await cart.bin(line).click();
+    await expect(cart.title).toHaveText('Je winkelmandje is leeg');
 });
 
 test('an unknown cart is a new empty one', async ({ context, page }) => {
@@ -310,9 +313,11 @@ test('an unknown cart is a new empty one', async ({ context, page }) => {
 test('a visitor without scripts reads the cart', async ({
     browser,
     context,
+    menu,
     page,
 }) => {
-    await new CartPage(page).addDish('calzone-vuurtoren');
+    const dish = await menu.dish();
+    await new CartPage(page).addDish(dish);
     const still = await browser.newContext({
         baseURL: readSetting('SITE_ADDRESS'),
         ignoreHTTPSErrors: true,
@@ -321,7 +326,7 @@ test('a visitor without scripts reads the cart', async ({
     });
     const cart = new CartPage(await still.newPage());
     await cart.open();
-    await expect(cart.dish('calzone-vuurtoren')).toContainText('Aantal: 1');
+    await expect(cart.line(dish.name)).toContainText('Aantal: 1');
     await expect(cart.bin(cart.lines.first())).toBeHidden();
     await cart.checkout().click();
     await expect(cart.page).toHaveURL(CHECKOUT);

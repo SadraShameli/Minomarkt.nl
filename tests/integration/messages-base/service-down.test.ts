@@ -8,7 +8,6 @@ import {
     readMessages,
     readMessagesOfOrder,
 } from '@minomarkt/medusa/src/workflows/messages/message-overview';
-import { makeCatalogue } from '@minomarkt/scripts/seed/shop';
 import { ShopMode } from '@minomarkt/shared/mode';
 import {
     AlertKind,
@@ -21,7 +20,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { addDays } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { findStartDishes } from '../money/invented-order.ts';
+import { makeDish } from '../cart/cart-shop.ts';
 import { inputFor, newCart, place } from '../money/ordering.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
@@ -50,8 +49,7 @@ beforeAll(async () => {
     });
     system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
     await saveSender();
-    await makeCatalogue(shop.scope);
-    [dishId = ''] = await findStartDishes(shop.scope, 1);
+    dishId = (await makeDish(shop.scope, 'Soep', 5.5)).productId;
 });
 
 afterAll(() => shop.stop());

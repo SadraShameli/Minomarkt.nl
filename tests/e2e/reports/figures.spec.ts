@@ -171,7 +171,8 @@ test('scenario 15: only the person who asked gets the file with all orders', asy
     await expect(link).toBeVisible({ timeout: BACKGROUND_TIME });
     const address = (await link.getAttribute('href')) ?? '';
     const file = await ownerPage.request.get(address);
-    expect(await file.text()).toContain('Nummer;Geplaatst op');
+    const isWhole = (await file.text()).includes('Nummer;Geplaatst op');
+    expect(isWhole, 'the file has its heading').toBe(true);
     expect((await staffPage.request.get(address)).status()).toBe(404);
     const id = new URL(address, 'https://example.test').searchParams.get('id');
     await inDatabase(

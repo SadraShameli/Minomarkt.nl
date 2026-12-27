@@ -10,8 +10,6 @@ import { OrderSteps } from '../menu/order-steps.ts';
 import { CheckoutPage, Way } from './checkout-page.ts';
 import { OrderPage, OrderTitle } from './order-page.ts';
 
-const DISH = 'taart-honingraat';
-const OTHER_DISH = 'limonade-vlierwolk';
 const LONG = 420_000;
 const PAUSE_MS = 1000;
 const SLOW_MS = 1500;
@@ -27,13 +25,14 @@ test.afterEach(async () => {
 });
 
 test('a failed payment is paid again, and the dishes stay until then', async ({
+    menu,
     mollie,
     page,
 }) => {
     const checkout = new CheckoutPage(page);
     const order = new OrderPage(page);
     const cart = new OrderSteps(page);
-    await checkout.start(DISH);
+    await checkout.start(await menu.dish());
     await checkout.fill(Way.Ideal);
     await checkout.submit.click();
     await mollie.answer(PaymentChoice.Failed);
@@ -53,12 +52,13 @@ test('a failed payment is paid again, and the dishes stay until then', async ({
 });
 
 test('a stopped payment is changed to paying in the shop', async ({
+    menu,
     mollie,
     page,
 }) => {
     const checkout = new CheckoutPage(page);
     const order = new OrderPage(page);
-    await checkout.start(DISH);
+    await checkout.start(await menu.dish());
     await checkout.fill(Way.Ideal);
     await checkout.submit.click();
     await mollie.answer(PaymentChoice.Canceled);
@@ -72,18 +72,19 @@ test('a stopped payment is changed to paying in the shop', async ({
 });
 
 test('a change in the cart after a failed payment opens it again', async ({
+    menu,
     mollie,
     page,
 }) => {
     const checkout = new CheckoutPage(page);
     const order = new OrderPage(page);
-    await checkout.start(DISH);
+    await checkout.start(await menu.dish());
     await checkout.fill(Way.Ideal);
     await checkout.submit.click();
     await mollie.answer(PaymentChoice.Failed);
     await checkout.received();
     const address = page.url();
-    await checkout.order(OTHER_DISH);
+    await checkout.order(await menu.dish({ place: 1 }));
     await order.open({ address });
     await order.says(OrderTitle.Cancelled);
     await expect.poll(() => new OrderSteps(page).count()).toBe(2);
@@ -92,9 +93,9 @@ test('a change in the cart after a failed payment opens it again', async ({
 test.describe('a second tab while the first one is paying', () => {
     let second: Page;
 
-    test.beforeEach(async ({ page }) => {
+    test.beforeEach(async ({ menu, page }) => {
         const checkout = new CheckoutPage(page);
-        await checkout.start(DISH);
+        await checkout.start(await menu.dish());
         await checkout.fill(Way.Ideal);
         await checkout.submit.click();
         await page.waitForURL((address) => address.pathname.includes('/pay/'));
@@ -142,11 +143,12 @@ test.describe('a second tab while the first one is paying', () => {
 });
 
 test('nothing of the form changes while the order is placed', async ({
+    menu,
     mollie,
     page,
 }) => {
     const checkout = new CheckoutPage(page);
-    await checkout.start(DISH);
+    await checkout.start(await menu.dish());
     await checkout.fill(Way.Ideal);
     await page.route('**/afrekenen/', async (route) => {
         await new Promise((resolve) => {
@@ -164,12 +166,13 @@ test('nothing of the form changes while the order is placed', async ({
 });
 
 test('"Bestelling wijzigen" brings everything back to the cart', async ({
+    menu,
     mollie,
     page,
 }) => {
     const checkout = new CheckoutPage(page);
     const order = new OrderPage(page);
-    await checkout.start(DISH);
+    await checkout.start(await menu.dish());
     await checkout.note.fill('Zonder ui');
     await checkout.fill(Way.Ideal);
     await checkout.submit.click();

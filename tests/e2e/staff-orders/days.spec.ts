@@ -1,9 +1,13 @@
-import { pickupDays } from '@minomarkt/scripts/seed/people';
+import { randomUUID } from 'node:crypto';
+
 import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import { AttentionKind } from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
 import type { Locator, Page } from '@playwright/test';
 
+import { STAFF_NAMES } from '../fixtures/staff.ts';
+import { changeHours, closeDay, reopenDay } from '../settings/settings-page.ts';
 import {
     agree,
     chooseInMenu,
@@ -15,8 +19,10 @@ import {
     withTimeAfter,
 } from './desk.ts';
 
-const PLACES_PER_TIME = 5;
 const FAR_AWAY = 40;
+const CLOSED_IN_DAYS = 43;
+const SHORTER_IN_DAYS = 45;
+const SHORTER = { closes: '18:00', opens: '14:00' } as const;
 const REASON = 'Verzonnen feest';
 
 function dayInWords(day: Day): string {
@@ -38,10 +44,11 @@ function cardOfDay(page: Page, day: Day): Locator {
 test('scenario 9: a move shows both times, and a full time asks twice', async ({
     desk,
     ownerPage,
+    settings,
 }) => {
     const order = await desk.order({ chooseTime: withTimeAfter });
     const { day, end, start } = order.pickup;
-    await desk.fillTime(day, end, PLACES_PER_TIME);
+    await desk.fillTime(day, end, settings.pickup.ordersPerSlot);
     await openOrder(ownerPage, order);
     await chooseInMenu(ownerPage, order, 'Afhaaltijd verzetten…');
     const drawer = ownerPage.getByRole('dialog');
@@ -57,7 +64,7 @@ test('scenario 9: a move shows both times, and a full time asks twice', async ({
     await expect(question(ownerPage)).toContainText(`${start}–${end}`);
     await agree(ownerPage, 'Verzetten');
     await expect(question(ownerPage)).toContainText(
-        `Alle ${PLACES_PER_TIME} plaatsen zijn bezet. Toch inplannen?`,
+        `Alle ${settings.pickup.ordersPerSlot} plaatsen zijn bezet. Toch inplannen?`,
     );
     expect((await desk.read(order)).pickup?.start).toBe(start);
     await agree(ownerPage, 'Verzetten');
@@ -72,36 +79,43 @@ test('scenario 9: a move shows both times, and a full time asks twice', async ({
 });
 
 test('scenario 10: staff read the planned days and why they differ', async ({
-    staffPage,
     desk,
+    ownerPage,
+    staffPage,
 }) => {
-    const closed = pickupDays.find(({ isClosed }) => isClosed);
-    const shorter = pickupDays.find(({ isClosed }) => !isClosed);
-    const { otherDays } = await desk.store.status();
-    await open(staffPage, '/afhalen?tab=days');
-    const closedDay = otherDays.find((one) => one.closed && one.opens === null);
-    const shorterDay = otherDays.find(({ opens }) => opens === shorter?.opens);
-    if (closedDay === undefined || shorterDay === undefined) {
-        throw new Error(
-            'The planned days of the start data are over. Load fresh start data.',
+    const today = dayOf(new Date());
+    const closed = addDays(today, CLOSED_IN_DAYS);
+    const shorter = addDays(today, SHORTER_IN_DAYS);
+    const reason = `Verzonnen schoonmaak ${randomUUID().slice(0, 8)}`;
+    const known = (await desk.store.status()).otherDays.map(({ day }) => day);
+    expect(known).not.toContain(closed);
+    expect(known).not.toContain(shorter);
+    await closeDay(ownerPage, closed, reason);
+    await changeHours(ownerPage, shorter, { hours: SHORTER, seen: null });
+    try {
+        await open(staffPage, '/afhalen?tab=days');
+        await expect(
+            staffPage.getByText(reason, { exact: true }),
+        ).toBeVisible();
+        await expect(cardOfDay(staffPage, shorter)).toContainText(
+            `Afhalen van ${SHORTER.opens} tot ${SHORTER.closes}`,
         );
-    }
-    await expect(
-        staffPage.getByText(closed?.reason ?? '', { exact: true }),
-    ).toBeVisible();
-    await expect(cardOfDay(staffPage, shorterDay.day)).toContainText(
-        `Afhalen van ${shorter?.opens} tot ${shorter?.closes}`,
-    );
-    await expect(cardOfDay(staffPage, shorterDay.day)).toContainText(
-        'Andere uren dan normaal',
-    );
-    await expect(
-        staffPage
-            .getByText(/^\d{2}:\d{2}–\d{2}:\d{2} · .*plaatsen vrij$/)
-            .first(),
-    ).toBeVisible();
-    for (const name of ['Dag sluiten…', 'Heropenen…']) {
-        await expect(staffPage.getByRole('button', { name })).toHaveCount(0);
+        await expect(cardOfDay(staffPage, shorter)).toContainText(
+            'Andere uren dan normaal',
+        );
+        await expect(
+            staffPage
+                .getByText(/^\d{2}:\d{2}–\d{2}:\d{2} · .*plaatsen vrij$/)
+                .first(),
+        ).toBeVisible();
+        for (const name of ['Dag sluiten…', 'Heropenen…']) {
+            await expect(staffPage.getByRole('button', { name })).toHaveCount(
+                0,
+            );
+        }
+    } finally {
+        await reopenDay(ownerPage, closed);
+        await changeHours(ownerPage, shorter, { hours: null, seen: SHORTER });
     }
 });
 
@@ -136,7 +150,9 @@ test('scenarios 10 and 11: a day closes with its orders and opens again', async 
     expect(otherDays.find((one) => one.day === day)?.closed).toBe(true);
     expect((await desk.read(order)).pickup?.day).toBe(day);
     const card = cardOfDay(ownerPage, day);
-    await expect(card).toContainText(`${REASON} · door Eva Eigenaar`);
+    await expect(card).toContainText(
+        `${REASON} · door ${STAFF_NAMES[Role.Owner]}`,
+    );
     const affected = card
         .getByRole('listitem')
         .filter({ hasText: `#${order.number}` });
@@ -148,7 +164,9 @@ test('scenarios 10 and 11: a day closes with its orders and opens again', async 
     await expect(affected).toContainText('Klant weet het');
 
     await card.getByRole('button', { name: 'Heropenen…' }).click();
-    await expect(question(ownerPage)).toContainText('van 12:00 tot 21:00');
+    await expect(question(ownerPage)).toContainText(
+        /van \d\d:\d\d tot \d\d:\d\d/,
+    );
     await agree(ownerPage, 'Ja, heropen deze dag');
     await expect(
         ownerPage.getByText('De sluiting is opgeheven.'),

@@ -6,7 +6,6 @@ import {
 } from '@minomarkt/tests/fakes/mollie/store';
 import { addMinutes, dayOf, momentOf } from '@minomarkt/shared/dates';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
-import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
 import { OrderForStaff, PlacedOrder } from '@minomarkt/shared/shapes/order';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { RefundPreview, RefundWhat } from '@minomarkt/shared/shapes/refund';
@@ -21,11 +20,6 @@ import { type CartWish, openStore, type Store } from '../fixtures/store.ts';
 import { ONE_PROJECT } from '../menu/shop-data.ts';
 import { type Customer, inventCustomer } from '../messages/ordering.ts';
 import { forgetSharedLimits } from '../requests/requests.ts';
-
-export const SALAD = 'salade-boomgaard';
-export const CAKE = 'taart-honingraat';
-export const LEMONADE = 'limonade-vlierwolk';
-export const BAG = 'proef-linnen-tas';
 
 const ORDERS = '/admin/shop/orders';
 const MINUTES_PER_TIME = 15;
@@ -44,6 +38,7 @@ export interface OrderWish extends Pick<
     CartWish,
     'chooseTime' | 'dishAddresses' | 'packageAddress'
 > {
+    readonly customer?: Customer;
     readonly hasEmail?: boolean;
     readonly way?: WayToPay;
 }
@@ -135,17 +130,15 @@ export class Desk {
         chooseTime = (times) => times[randomInt(times.length)],
         dishAddresses,
         hasEmail = false,
+        customer = inventCustomer(hasEmail),
         packageAddress,
         way = WayToPay.Cash,
     }: OrderWish = {}): Promise<DeskOrder> {
-        const customer = inventCustomer(hasEmail);
         const { email, phone } = customer;
         const cart = await this.store.fillCart(way, {
             chooseTime,
             details: { phone, ...(email !== null && { email }) },
-            dishAddresses:
-                dishAddresses ??
-                (packageAddress === undefined ? [SALAD] : undefined),
+            dishAddresses,
             packageAddress,
         });
         const placed = await this.store.tryToPlace(cart);
@@ -269,30 +262,6 @@ export class Desk {
             expectedTotalCents: amounts.total.netCents,
         });
         return PlacedOrder.parse(placed).orderId;
-    }
-
-    public async dishId(address: string): Promise<string> {
-        const { dishes } = await this.store.menu();
-        const dish = dishes.find((one) => one.address === address);
-        if (dish === undefined) {
-            throw new Error(`The invented menu has no ${address}.`);
-        }
-        return dish.id;
-    }
-
-    public async choices(
-        address: string,
-        labels: readonly string[],
-    ): Promise<ChoiceAnswers> {
-        const { dishes } = await this.store.menu();
-        const groups =
-            dishes.find((one) => one.address === address)?.choiceGroups ?? [];
-        return groups.flatMap(({ choices, id: groupId }) => {
-            const choiceIds = choices
-                .filter(({ label }) => labels.includes(label))
-                .map(({ id }) => id);
-            return choiceIds.length === 0 ? [] : [{ choiceIds, groupId }];
-        });
     }
 
     public async stockOf(address: string): Promise<number | null> {

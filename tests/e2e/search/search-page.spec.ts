@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
+import type { Page } from '@playwright/test';
+
 import { expectAccessible } from '../fixtures/accessibility.ts';
+import type { FoundMenu } from '../fixtures/found-menu.ts';
+import type { FoundPages } from '../fixtures/found-pages.ts';
 import {
     expect,
     foundCard,
@@ -15,20 +19,50 @@ const DISHES_PER_PAGE = 15;
 const MORE_THAN_A_PAGE = 17;
 const LONGEST_TYPING_MS = 5800;
 
-test('a word shows its results per kind', async ({ page }) => {
-    await page.goto('/?s=aardappel');
+function resultsOf(page: Page) {
+    return page
+        .getByRole('region', { name: 'Gerechten' })
+        .getByRole('heading', { level: 3 });
+}
+
+async function sharedWord(menu: FoundMenu, pages: FoundPages) {
+    const dishes = await menu.listed();
+    for (const article of await pages.articles()) {
+        const words = article.isPublished
+            ? (article.title.toLowerCase().match(/[a-z]{5,}/g) ?? [])
+            : [];
+        for (const word of words) {
+            const dish = dishes.find(({ name }) =>
+                name.toLowerCase().split(/\s+/).includes(word),
+            );
+            if (dish !== undefined) {
+                return { article, dish, word };
+            }
+        }
+    }
+    throw new Error('No article and dish share a word.');
+}
+
+test('a word shows its results per kind', async ({ menu, page, pages }) => {
+    const { article, dish, word } = await sharedWord(menu, pages);
+    await page.goto(`/?s=${word}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        /^\d+ resultaten voor “aardappel”$/,
+        new RegExp(`^\\d+ resultaten voor “${word}”$`),
     );
-    await expect(foundCard(page, 'Aardappel Wolkenveld')).toBeVisible();
+    await expect(foundCard(page, dish.name).first()).toBeVisible();
     await expect(
         page.getByRole('region', { name: 'Kennisbank' }),
-    ).toContainText('Een aardappel vullen');
+    ).toContainText(article.title);
     await expectAccessible(page);
 });
 
-test('a chosen kind stands alone, and in the address', async ({ page }) => {
-    await page.goto('/?s=aardappel');
+test('a chosen kind stands alone, and in the address', async ({
+    menu,
+    page,
+    pages,
+}) => {
+    const { word } = await sharedWord(menu, pages);
+    await page.goto(`/?s=${word}`);
     const kinds = page.getByRole('group', { name: 'Soort' });
     await kinds.getByRole('link', { name: 'Kennisbank' }).click();
     await expect(page).toHaveURL(/_site_type=article/);
@@ -38,7 +72,7 @@ test('a chosen kind stands alone, and in the address', async ({ page }) => {
     await expect(
         page
             .getByRole('region', { name: 'Kennisbank' })
-            .getByRole('link', { name: 'Een aardappel vullen' })
+            .getByRole('link')
             .and(page.locator(':focus')),
     ).toHaveCount(1);
     await page.reload();
@@ -129,7 +163,7 @@ test('the back button brings the word back', async ({ page }) => {
     const words = page.getByRole('list', { name: 'Probeer een zoekwoord' });
     await page.goto('/?s=');
     await words.getByRole('link', { name: 'pizza' }).click();
-    await expect(foundCard(page, 'Pizza Kompas')).toBeVisible();
+    await expect(resultsOf(page).first()).toBeVisible();
     await expect(input).toHaveValue('pizza');
     await page.goBack();
     await expect(words).toBeVisible();
@@ -160,7 +194,7 @@ test.describe('without scripts', () => {
         await input.fill('pizza');
         await input.press('Enter');
         await expect(page).toHaveURL(/\/\?s=pizza$/);
-        await expect(foundCard(page, 'Pizza Kompas')).toBeVisible();
+        await expect(resultsOf(page).first()).toBeVisible();
         await expect(new SearchField(page).results).toHaveCount(0);
     });
 });

@@ -2,15 +2,13 @@ import { randomUUID } from 'node:crypto';
 
 import { OrderState } from '@minomarkt/shared/values/order';
 
-import { expect, findOrder, type ShownOrder, test } from './printing.ts';
-
-const isPickedUp = ({ state }: ShownOrder): boolean =>
-    state === OrderState.PickedUp;
+import { expect, makeOrder, test } from './printing.ts';
 
 test('a receipt can be downloaded on both papers with one number (scenario 17)', async ({
     staffPage,
+    store,
 }) => {
-    const order = await findOrder(staffPage, isPickedUp);
+    const order = await makeOrder(store, staffPage, OrderState.PickedUp);
     const address = `/admin/shop/orders/${order.id}/receipt`;
     const numbers: string[] = [];
     for (const paper of ['a4', 'thermal']) {
@@ -35,8 +33,8 @@ test('a receipt can be downloaded on both papers with one number (scenario 17)',
     expect(new Set(numbers).size).toBe(1);
 });
 
-test('staff download from the order page', async ({ staffPage }) => {
-    const order = await findOrder(staffPage, isPickedUp);
+test('staff download from the order page', async ({ staffPage, store }) => {
+    const order = await makeOrder(store, staffPage, OrderState.PickedUp);
     await staffPage.goto(`/app/orders/${order.id}`);
     const download = staffPage.waitForEvent('download');
     await staffPage.getByRole('button', { name: /^PDF: Bon/ }).click();
@@ -45,8 +43,11 @@ test('staff download from the order page', async ({ staffPage }) => {
     );
 });
 
-test('a company gets one invoice (scenario 19)', async ({ staffPage }) => {
-    const order = await findOrder(staffPage, isPickedUp);
+test('a company gets one invoice (scenario 19)', async ({
+    staffPage,
+    store,
+}) => {
+    const order = await makeOrder(store, staffPage, OrderState.PickedUp);
     const company = `Voorbeeld ${randomUUID().slice(0, 8)} B.V.`;
     const make = async (): Promise<void> => {
         await staffPage.getByRole('button', { name: 'Factuur maken…' }).click();
@@ -72,8 +73,9 @@ test('a company gets one invoice (scenario 19)', async ({ staffPage }) => {
 test('a receipt stays closed without the private key (scenario 23)', async ({
     page,
     staffPage,
+    store,
 }) => {
-    const { number } = await findOrder(staffPage, isPickedUp);
+    const { number } = await makeOrder(store, staffPage, OrderState.PickedUp);
     const ask = async (asked: string, question: string) => {
         const answer = await page.request.get(
             `/afrekenen/order-received/${asked}/bon/${question}`,

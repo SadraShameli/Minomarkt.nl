@@ -1,12 +1,16 @@
 import { randomUUID } from 'node:crypto';
 
 import type { Role } from '@minomarkt/shared/values/people';
-import type { APIRequestContext, APIResponse, Page } from '@playwright/test';
+import {
+    type APIRequestContext,
+    type APIResponse,
+    expect,
+    type Page,
+} from '@playwright/test';
 import { generateSync } from 'otplib';
 import { z } from 'zod';
 
 import { readSetting } from '../fixtures/settings.ts';
-import { expect } from '../fixtures/shop.ts';
 
 const CODE_TIME = 30_000;
 const SPARE_TIME = 1000;
@@ -57,16 +61,17 @@ async function jsonOf<Answer>(
 export async function makePerson(
     request: APIRequestContext,
     role: Role,
+    name?: string,
 ): Promise<OwnPerson> {
     const key = randomUUID();
     const person = {
         email: `${key}@example.test`,
         id: `staff_${key}`,
-        name: `Verzonnen ${key.slice(0, 8)}`,
+        name: name ?? `Verzonnen ${key.slice(0, 8)}`,
         password: `wachtwoord-${key}`,
         userId: `user_${key}`,
     };
-    const { email, id, name, password, userId } = person;
+    const { email, id, password, userId } = person;
     await inDatabase(
         (sql) =>
             sql`insert into "invite" ("id", "email", "token", "expires_at") values (${`invite_${key}`}, ${email}, ${key}, now() + interval '1 hour')`,
@@ -86,17 +91,16 @@ export async function makePerson(
             await work`delete from "invite" where "id" = ${`invite_${key}`}`;
             await work`insert into "user" ("id", "email") values (${userId}, ${email})`;
             await work`update "auth_identity" set "app_metadata" = jsonb_build_object('user_id', ${userId}::text) where "id" in (select "auth_identity_id" from "provider_identity" where "entity_id" = ${email})`;
-            await work`insert into "staff_member" ("id", "user_id", "email", "role", "name") values (${id}, ${userId}, ${email}, ${role}, ${name})`;
+            await work`insert into "staff_member" ("id", "user_id", "email", "role", "name") values (${id}, ${userId}, ${email}, ${role}, ${person.name})`;
         }),
     );
     return person;
 }
 
 export async function signInByCall(
-    page: Page,
+    { request }: Pick<Page, 'request'>,
     { email, password }: OwnPerson,
 ): Promise<void> {
-    const { request } = page;
     const { token } = await jsonOf(
         await request.post(dashboard('/auth/user/emailpass'), {
             data: { email, password },

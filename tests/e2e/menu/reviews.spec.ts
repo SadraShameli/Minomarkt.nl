@@ -1,13 +1,15 @@
 import { randomUUID } from 'node:crypto';
 
-import { customers } from '@minomarkt/scripts/seed/people';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { WayToPay } from '@minomarkt/shared/values/order';
 import { ReviewState } from '@minomarkt/shared/values/people';
 import type { Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 
 import { AccountPage } from '../account/account-page.ts';
-import { readSetting } from '../fixtures/settings.ts';
-import { expect, test } from '../fixtures/shop.ts';
+import { addEarlierOrders } from '../account/customer-orders.ts';
+import { handOver } from '../customers/invented.ts';
+import { expect, test } from './own-menu.ts';
 import { dishPage, LONGEST_CACHE_MS, ONE_PROJECT } from './shop-data.ts';
 
 const THANKS =
@@ -77,11 +79,12 @@ async function decide(
 }
 
 test('a visitor sends a review that waits for approval', async ({
+    own,
     ownerPage,
     page,
 }) => {
     const text = ownText();
-    const form = await openForm(page, dishPage('burger-moestuin'));
+    const form = await openForm(page, dishPage(own.plain));
     await choose(form, text);
     await introduce(form);
     await send(form);
@@ -93,9 +96,10 @@ test('a visitor sends a review that waits for approval', async ({
 });
 
 test('each field says what is wrong and keeps what was typed', async ({
+    own,
     page,
 }) => {
-    const form = await openForm(page, dishPage('burger-moestuin'));
+    const form = await openForm(page, dishPage(own.plain));
     await send(form);
     for (const fault of [
         'Kies een aantal sterren.',
@@ -119,8 +123,8 @@ test('each field says what is wrong and keeps what was typed', async ({
     await expect(form.getByLabel('Naam')).toHaveValue('Verzonnen Gast');
 });
 
-test('the stars can be chosen with the keys only', async ({ page }) => {
-    const form = await openForm(page, dishPage('burger-moestuin'));
+test('the stars can be chosen with the keys only', async ({ own, page }) => {
+    const form = await openForm(page, dishPage(own.plain));
     await form.getByRole('radio', { name: '1 ster' }).focus();
     await page.keyboard.press('Space');
     await page.keyboard.press('ArrowRight');
@@ -129,11 +133,12 @@ test('the stars can be chosen with the keys only', async ({ page }) => {
 });
 
 test('a filled hidden field looks sent but reaches nobody', async ({
+    own,
     ownerPage,
     page,
 }) => {
     const text = ownText();
-    const form = await openForm(page, dishPage('burger-moestuin'));
+    const form = await openForm(page, dishPage(own.plain));
     await choose(form, text);
     await introduce(form);
     await form.locator('#review-trap').evaluate((field) => {
@@ -144,10 +149,10 @@ test('a filled hidden field looks sent but reaches nobody', async ({
     expect(await findWaiting(ownerPage, text)).toBeUndefined();
 });
 
-test('the sixth review within an hour is refused', async ({ page }) => {
+test('the sixth review within an hour is refused', async ({ own, page }) => {
     test.slow();
     for (let turn = 0; turn <= PER_HOUR; turn += 1) {
-        const form = await openForm(page, dishPage('burger-moestuin'));
+        const form = await openForm(page, dishPage(own.plain));
         await choose(form, ownText());
         await introduce(form);
         await send(form);
@@ -159,21 +164,27 @@ test('the sixth review within an hour is refused', async ({ page }) => {
 
 test('a buyer is marked after approval, with the answer of the shop', async ({
     messages,
+    own,
     ownerPage,
     page,
+    store,
 }, { project }) => {
     test.skip(
         project.name !== ONE_PROJECT,
         'An approved review counts for the whole shop.',
     );
     test.setTimeout(3 * LONGEST_CACHE_MS);
-    const noor = customers.find(({ key }) => key === 'noor');
     const text = ownText();
-    await new AccountPage(page, messages).signIn(
-        noor?.email ?? '',
-        readSetting('LOCAL_CUSTOMER_PASSWORD'),
+    const email = await new AccountPage(page, messages).makeAccount(
+        MessageKind.SignInLinkNew,
     );
-    const form = await openForm(page, dishPage('pudding-schemer'));
+    const { orderId } = await store.order(WayToPay.Cash, {
+        details: { email },
+        dishAddresses: [own.plain.address],
+    });
+    await handOver(ownerPage, orderId);
+    await addEarlierOrders(page);
+    const form = await openForm(page, dishPage(own.plain));
     await expect(form.getByLabel('Naam')).toBeHidden();
     await choose(form, text);
     await send(form);
@@ -211,7 +222,7 @@ test('a buyer is marked after approval, with the answer of the shop', async ({
     }
 });
 
-test('the key of a review link leaves the address', async ({ page }) => {
-    await page.goto(`${dishPage('burger-moestuin')}?key=verzonnen-sleutel`);
-    await expect(page).toHaveURL(dishPage('burger-moestuin'));
+test('the key of a review link leaves the address', async ({ own, page }) => {
+    await page.goto(`${dishPage(own.plain)}?key=verzonnen-sleutel`);
+    await expect(page).toHaveURL(dishPage(own.plain));
 });

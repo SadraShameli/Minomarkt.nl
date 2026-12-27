@@ -2,24 +2,21 @@ import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
-import { OrderState } from '@minomarkt/shared/values/order';
+import { WayToPay } from '@minomarkt/shared/values/order';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
+import { inventEmail } from '../account/account-page.ts';
+import { handOver } from '../customers/invented.ts';
 import type { KeptMessages } from '../fixtures/messages.ts';
 import { expect, test } from '../fixtures/shop.ts';
 
-const RECEIVER = 'sam@example.test';
 const NOTE = 'Klant heeft zich afgemeld voor beoordelingsverzoeken.';
 const KEY_IN_LINK = /[?&]key=([^&\s)\]"]+)/;
 
-const Orders = z.object({ orders: z.array(z.object({ id: z.string() })) });
-
 const Order = z.object({
-    contact: z.object({ email: z.string().nullable() }),
     id: z.string(),
     notes: z.array(z.object({ text: z.string() })),
-    state: z.enum(OrderState),
 });
 
 type Order = z.infer<typeof Order>;
@@ -29,24 +26,11 @@ async function readOrder(page: Page, id: string): Promise<Order> {
     return Order.parse(await answer.json());
 }
 
-async function findPickedUp(page: Page): Promise<Order> {
-    const list = await page.request.get('/admin/orders?fields=id&limit=100');
-    for (const { id } of Orders.parse(await list.json()).orders) {
-        const order = await readOrder(page, id);
-        if (
-            order.state === OrderState.PickedUp &&
-            order.contact.email === RECEIVER
-        ) {
-            return order;
-        }
-    }
-    throw new Error('The invented data has no such order.');
-}
-
 async function readKey(
     page: Page,
     messages: KeptMessages,
     { id }: Order,
+    receiver: string,
 ): Promise<string> {
     await page.goto(`/app/orders/${id}`);
     await page.getByRole('button', { name: 'Bericht sturen' }).click();
@@ -59,7 +43,7 @@ async function readKey(
     const { text } = await messages.waitFor({
         channel: MessageChannel.Email,
         kind: MessageKind.OrderDetails,
-        receiver: RECEIVER,
+        receiver,
     });
     const key = KEY_IN_LINK.exec(text)?.[1];
     if (key === undefined) {
@@ -72,13 +56,15 @@ test('one button stops the requests, opening the link does not', async ({
     messages,
     page,
     staffPage,
-}, { project }) => {
-    test.skip(
-        project.name !== 'computer chromium',
-        'The refusal of one address is shared by all browsers',
-    );
-    const order = await findPickedUp(staffPage);
-    const key = await readKey(staffPage, messages, order);
+    store,
+}) => {
+    const receiver = inventEmail();
+    const { orderId } = await store.order(WayToPay.Cash, {
+        details: { email: receiver },
+    });
+    await handOver(staffPage, orderId);
+    const order = await readOrder(staffPage, orderId);
+    const key = await readKey(staffPage, messages, order, receiver);
     const atOnce = await page.request.get(`/api/afmelden?key=${key}`);
     expect(atOnce.url()).toContain('/afmelden/?');
     await page.goto(`/afmelden/?key=${key}`);

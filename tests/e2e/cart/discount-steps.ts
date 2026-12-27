@@ -1,16 +1,15 @@
 import { randomUUID } from 'node:crypto';
 
-import type { dishes } from '@minomarkt/scripts/seed/catalogue';
-import type { Locator, Page } from '@playwright/test';
+import { addDays, dayOf } from '@minomarkt/shared/dates';
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { z } from 'zod';
 
-import { dashboard } from '../access/own-staff.ts';
-import { expect } from '../fixtures/shop.ts';
+import { dashboard, inDatabase } from '../access/own-staff.ts';
+import { OWN_COUPON } from '../fixtures/store.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
 import { dishPage } from '../menu/shop-data.ts';
 import { sendConfirmed } from '../settings/settings-page.ts';
-
-type DishKey = (typeof dishes)[number]['key'];
 
 const CART = '/cart/';
 const CHECKOUT = '/afrekenen/';
@@ -53,7 +52,7 @@ export async function makeCoupon(
         readonly startsOn?: string | null;
     } = {},
 ): Promise<string> {
-    const code = `E${randomUUID().slice(0, 8).toUpperCase()}`;
+    const code = `${OWN_COUPON}${randomUUID().slice(0, 8).toUpperCase()}`;
     await sendConfirmed(owner, '/admin/shop/coupons', {
         code,
         conditions: { ...NO_CONDITIONS, ...conditions },
@@ -61,6 +60,17 @@ export async function makeCoupon(
         endsOn: null,
         startsOn,
     });
+    return code;
+}
+
+export async function makeExpiredCoupon(owner: Page): Promise<string> {
+    const code = await makeCoupon(owner, {
+        startsOn: addDays(dayOf(new Date()), -2),
+    });
+    await inDatabase(
+        (sql) =>
+            sql`update "promotion_campaign" set "ends_at" = now() - interval '1 day' where "id" in (select "campaign_id" from "promotion" where "code" = ${code})`,
+    );
     return code;
 }
 
@@ -106,10 +116,10 @@ export class DiscountSteps {
         });
     }
 
-    public async order(key: DishKey, pieces = 1): Promise<void> {
+    public async order(dish: Dish, pieces = 1): Promise<void> {
         const steps = new OrderSteps(this.page);
         const before = await steps.count();
-        await this.page.goto(dishPage(key));
+        await this.page.goto(dishPage(dish));
         const more = this.page
             .getByRole('button', { name: 'Verhogen' })
             .filter({ visible: true })
@@ -192,7 +202,7 @@ export class DiscountSteps {
         await this.line(name).getByRole('button', { name: 'Verhogen' }).click();
     }
 
-    public async says(text: string): Promise<void> {
+    public async says(text: RegExp | string): Promise<void> {
         await expect(
             this.page.getByText(text).filter({ visible: true }).first(),
         ).toBeVisible();

@@ -9,7 +9,6 @@ import type { Locator, Page } from '@playwright/test';
 
 import { expect, test as base } from '../fixtures/shop.ts';
 import { type CartWish, openStore, type Store } from '../fixtures/store.ts';
-import { dishOf } from '../menu/shop-data.ts';
 import { forgetSharedLimits } from '../requests/requests.ts';
 import { AccountPage } from './account-page.ts';
 
@@ -21,10 +20,6 @@ const STEPS = [
 ] as const;
 
 const ORDERS_IN_LIST = '/account/bestellingen/';
-
-export const CALZONE = dishOf('calzone-vuurtoren');
-export const BURGER = dishOf('burger-moestuin');
-export const FLATBREAD = dishOf('plaatbrood-molenwiek');
 
 export interface OwnOrder extends PlacedOrder {
     readonly pickup: ChosenTime;
@@ -86,9 +81,7 @@ export class CustomerOrders {
         const cart = await this.store.fillCart(way, {
             chooseTime,
             details: { email, ...(phone !== undefined && { phone }) },
-            dishAddresses:
-                dishAddresses ??
-                (packageAddress === undefined ? [CALZONE.address] : []),
+            dishAddresses,
             packageAddress,
         });
         const placed = await this.store.tryToPlace(cart);
@@ -125,19 +118,6 @@ export class CustomerOrders {
             throw new Error(`No day has ${start} free.`);
         }
         return found.day;
-    }
-
-    public async allergenIds(
-        names: readonly string[],
-    ): Promise<readonly string[]> {
-        const { terms } = await this.store.menu();
-        return names.map((name) => {
-            const term = terms.find((one) => one.name === name);
-            if (term === undefined) {
-                throw new Error(`The invented menu has no ${name}.`);
-            }
-            return term.id;
-        });
     }
 }
 

@@ -18,7 +18,7 @@ function readSetting(name) {
     const value = __ENV[name];
     if (!value) {
         throw new Error(
-            `${name} is missing. Start the shop with "bun run local" and run this with "bun run test:load".`,
+            `${name} is missing. Start the shop with "bun run dev" and run this with "bun run test:load".`,
         );
     }
     return value;

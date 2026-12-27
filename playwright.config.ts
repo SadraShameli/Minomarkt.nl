@@ -22,6 +22,7 @@ const config = defineConfig({
     expect: { timeout: 10_000 },
     forbidOnly: true,
     fullyParallel: true,
+    globalTeardown: './tests/e2e/fixtures/leave-as-found.ts',
     outputDir: OUTPUT_FOLDER,
     projects: [
         {

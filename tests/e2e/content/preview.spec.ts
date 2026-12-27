@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 import { siteAddress } from '../pages/content.ts';
 import { expect, ownName, test } from './content-test.ts';
 
@@ -63,20 +65,27 @@ test('a changed menu shows in its preview only, until it is published', async ({
 }) => {
     const menu = await content.find('menus', 'place', 'footer');
     const text = ownName('Nieuwe link');
-    const saved = await content.ask('PATCH', `/menus/${menu.id}?draft=true`, {
-        _status: 'draft',
-        items: [
-            ...(menu.items as object[]),
+    const saveDraft = (items: unknown) =>
+        content.ask('PATCH', `/menus/${menu.id}?draft=true`, {
+            _status: 'draft',
+            items,
+        });
+    const before = z.array(z.unknown()).parse(menu.items);
+    try {
+        const saved = await saveDraft([
+            ...before,
             { kind: 'own_address', text, url: '/contact/' },
-        ],
-    });
-    expect(saved.status(), await saved.text()).toBe(200);
-    const { page } = content;
-    await page.goto(siteAddress(`/voorbeeld/menus/${menu.id}/`));
-    await expect(page.getByRole('link', { name: text })).toHaveCount(1);
-    const visitor = await newVisitor();
-    await visitor.goto(siteAddress('/'));
-    await expect(visitor.getByRole('link', { name: text })).toHaveCount(0);
+        ]);
+        expect(saved.status(), await saved.text()).toBe(200);
+        const { page } = content;
+        await page.goto(siteAddress(`/voorbeeld/menus/${menu.id}/`));
+        await expect(page.getByRole('link', { name: text })).toHaveCount(1);
+        const visitor = await newVisitor();
+        await visitor.goto(siteAddress('/'));
+        await expect(visitor.getByRole('link', { name: text })).toHaveCount(0);
+    } finally {
+        await saveDraft(before);
+    }
 });
 
 test('a dish preview with a wrong code opens nothing', async ({ page }) => {

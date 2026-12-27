@@ -1,12 +1,13 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type { Page } from '@playwright/test';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
-import { expect, test } from '../fixtures/shop.ts';
+import { searchPage } from './catalogue-steps.ts';
 import { openWindow, OrderSteps } from './order-steps.ts';
-import { dishOf, dishPage, packagePage } from './shop-data.ts';
+import { expect, test } from './own-menu.ts';
+import { dishPage, packagePage } from './shop-data.ts';
 
 const CATALOGUE = '/producten/';
-const CATEGORY = '/product-category/proef-pizzas/';
 const PHONE_WIDTH = 801;
 const WAIT_MS = 1500;
 
@@ -35,11 +36,14 @@ const PANELS: Readonly<Record<string, (page: Page) => Promise<void>>> = {
 };
 
 test('a card opens the window with everything about the dish', async ({
+    menu,
     page,
 }) => {
     const steps = new OrderSteps(page);
-    const { name, shortText } = dishOf('pizza-zonnewijzer');
-    await page.goto(CATEGORY);
+    const { dish, group } = await menu.dishWithChoice();
+    const { name } = dish;
+    const address = searchPage(dish);
+    await page.goto(address);
     await page
         .getByRole('button', { name: `Bestellen ${name}` })
         .filter({ visible: true })
@@ -47,24 +51,24 @@ test('a card opens the window with everything about the dish', async ({
     await steps.isReady();
     const title = steps.window.getByRole('heading', { name });
     await expect(title).toBeFocused();
-    await expect(steps.window).not.toContainText(shortText);
-    await expect(steps.window).toContainText('Een verzonnen pizza met groente');
-    await expect(steps.window).toContainText('Vegetarisch');
-    await expect(steps.window).toContainText('Allergenen: Gluten, Melk');
-    await expect(steps.group('Bodem')).toBeVisible();
-    await expect(page).toHaveURL(CATEGORY);
+    await expect(steps.window).toContainText('Allergenen');
+    await expect(steps.group(group)).toBeVisible();
+    await expect(page).toHaveURL(address);
     await expectAccessible(page);
 });
 
 for (const [way, close] of Object.entries(WAYS_TO_CLOSE)) {
-    test(`closes with ${way} on the same page and place`, async ({ page }) => {
+    test(`closes with ${way} on the same page and place`, async ({
+        own,
+        page,
+    }) => {
         const steps = new OrderSteps(page);
         await page.goto('/');
-        await steps.open(dishPage('pizza-kompas'));
+        await steps.open(dishPage(own.otherPizza));
         const place = await page.evaluate(() => scrollY);
         await close(steps);
         await steps.isGone();
-        await expect(page).toHaveURL(dishPage('pizza-kompas'));
+        await expect(page).toHaveURL(dishPage(own.otherPizza));
         expect(await page.evaluate(() => scrollY)).toBe(place);
         await expect(steps.orderButton()).toBeFocused();
         await page.goBack();
@@ -72,25 +76,25 @@ for (const [way, close] of Object.entries(WAYS_TO_CLOSE)) {
     });
 }
 
-test('opens again after going back and forward', async ({ page }) => {
+test('opens again after going back and forward', async ({ own, page }) => {
     const steps = new OrderSteps(page);
     await page.goto('/');
-    await steps.open(dishPage('pizza-kompas'));
+    await steps.open(dishPage(own.otherPizza));
     await page.goBack();
     await steps.isGone();
     await page.goBack();
     await expect(page).toHaveURL('/');
     await page.goForward();
-    await expect(page).toHaveURL(dishPage('pizza-kompas'));
+    await expect(page).toHaveURL(dishPage(own.otherPizza));
     await steps.isGone();
     await steps.orderButton().click();
     await steps.isReady();
 });
 
-test('closes when a phone swipes it down', async ({ page, viewport }) => {
+test('closes when a phone swipes it down', async ({ own, page, viewport }) => {
     test.skip((viewport?.width ?? 0) >= PHONE_WIDTH, 'Only a phone swipes.');
     const steps = new OrderSteps(page);
-    await steps.open(dishPage('pizza-kompas'));
+    await steps.open(dishPage(own.otherPizza));
     const box = await steps.window.boundingBox();
     const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
     const y = (box?.y ?? 0) + 8;
@@ -101,16 +105,22 @@ test('closes when a phone swipes it down', async ({ page, viewport }) => {
     await steps.isGone();
 });
 
-test('a dish without choices goes straight into the cart', async ({ page }) => {
+test('a dish without choices goes straight into the cart', async ({
+    own,
+    page,
+}) => {
     const steps = new OrderSteps(page);
-    await page.goto(dishPage('burger-moestuin'));
+    await page.goto(dishPage(own.plain));
     await page
         .getByRole('button', { name: 'Verhogen' })
         .filter({ visible: true })
         .first()
         .click();
     await expect(
-        page.getByText('14,58').filter({ visible: true }).first(),
+        page
+            .getByText(amountText(2 * (own.plain.priceCents ?? 0)))
+            .filter({ visible: true })
+            .first(),
     ).toBeVisible();
     await steps.orderButton().click();
     await steps.cartHolds(2);
@@ -118,10 +128,11 @@ test('a dish without choices goes straight into the cart', async ({ page }) => {
 });
 
 test('the same dish ordered twice from one page counts twice', async ({
+    own,
     page,
 }) => {
     const steps = new OrderSteps(page);
-    await steps.open(dishPage('pizza-kompas'));
+    await steps.open(dishPage(own.otherPizza));
     await steps.submit.click();
     await steps.isGone();
     await steps.cartHolds(1);
@@ -132,9 +143,9 @@ test('the same dish ordered twice from one page counts twice', async ({
     await steps.cartHolds(2);
 });
 
-test('a dish is ordered with the keys only', async ({ page }) => {
+test('a dish is ordered with the keys only', async ({ own, page }) => {
     const steps = new OrderSteps(page);
-    await page.goto(dishPage('pizza-zonnewijzer'));
+    await page.goto(dishPage(own.pizza));
     await steps.orderButton().focus();
     await page.keyboard.press('Enter');
     await steps.isReady();
@@ -147,11 +158,14 @@ test('a dish is ordered with the keys only', async ({ page }) => {
     await steps.cartHolds(1);
 });
 
-for (const address of [dishPage('pizza-kompas'), packagePage('gezin')]) {
-    test(`a press before ${address} has come to life opens the window`, async ({
+for (const kind of ['dish', 'package'] as const) {
+    test(`a press before the page of a ${kind} has come to life opens the window`, async ({
+        own,
         page,
     }) => {
         const steps = new OrderSteps(page);
+        const address =
+            kind === 'dish' ? dishPage(own.otherPizza) : packagePage(own.pair);
         await page.goto(address, { waitUntil: 'commit' });
         const button = steps.orderButton();
         await button.waitFor();
@@ -163,7 +177,7 @@ for (const address of [dishPage('pizza-kompas'), packagePage('gezin')]) {
     });
 }
 
-test('a slow window opens at once and waits softly', async ({ page }) => {
+test('a slow window opens at once and waits softly', async ({ own, page }) => {
     await page.route('**/api/menu/dishes/*', async (route) => {
         await new Promise((resolve) => {
             setTimeout(resolve, WAIT_MS);
@@ -171,20 +185,21 @@ test('a slow window opens at once and waits softly', async ({ page }) => {
         await route.continue();
     });
     const steps = new OrderSteps(page);
-    await page.goto(dishPage('pizza-kompas'));
+    await page.goto(dishPage(own.otherPizza));
     await steps.orderButton().click();
     await expect(steps.window.locator('[aria-busy=true]')).toBeVisible();
     await steps.isReady();
 });
 
 test('a window that cannot be loaded closes with a message', async ({
+    own,
     page,
 }) => {
     await page.route('**/api/menu/dishes/*', (route) =>
         route.fulfill({ status: 500 }),
     );
     const steps = new OrderSteps(page);
-    await page.goto(dishPage('pizza-kompas'));
+    await page.goto(dishPage(own.otherPizza));
     await steps.orderButton().click();
     await expect(
         page.getByText(/kon niet worden geladen|Er ging iets mis/).first(),
@@ -198,7 +213,7 @@ test('a card that is still sliding in opens at the first tap', async ({
 }) => {
     test.skip((viewport?.width ?? 0) >= PHONE_WIDTH, 'As on a phone.');
     const steps = new OrderSteps(page);
-    await page.goto(CATEGORY);
+    await page.goto('/producten/');
     const button = page
         .locator('[data-entered=waiting], [data-entered=entering]')
         .getByRole('button', { name: /^Bestellen/ })
@@ -213,9 +228,12 @@ test('a card that is still sliding in opens at the first tap', async ({
 test.describe('with reduced motion', () => {
     test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-    test('the window opens and closes without moving', async ({ page }) => {
+    test('the window opens and closes without moving', async ({
+        own,
+        page,
+    }) => {
         const steps = new OrderSteps(page);
-        await steps.open(dishPage('pizza-kompas'));
+        await steps.open(dishPage(own.otherPizza));
         const moving = await steps.window.evaluate(
             (dialog) =>
                 dialog.getAnimations({ subtree: true }).filter(({ effect }) => {
@@ -255,12 +273,13 @@ test.describe('panels on a phone', () => {
 });
 
 test('the back button closes the search on a phone', async ({
+    own,
     page,
     viewport,
 }) => {
     test.skip((viewport?.width ?? 0) >= PHONE_WIDTH, 'Only on a phone.');
     await page.goto('/');
-    await page.goto(dishPage('pizza-kompas'));
+    await page.goto(dishPage(own.otherPizza));
     const field = page.getByRole('banner').getByRole('combobox');
     await page
         .getByRole('banner')
@@ -271,20 +290,23 @@ test('the back button closes the search on a phone', async ({
     await expect(field).toBeVisible();
     await page.goBack();
     await expect(field).toBeHidden();
-    await expect(page).toHaveURL(dishPage('pizza-kompas'));
+    await expect(page).toHaveURL(dishPage(own.otherPizza));
 });
 
 test.describe('without scripts', () => {
     test.use({ javaScriptEnabled: false });
 
-    test('a dish without choices can still be ordered', async ({ page }) => {
-        await page.goto(dishPage('burger-moestuin'));
+    test('a dish without choices can still be ordered', async ({
+        own,
+        page,
+    }) => {
+        await page.goto(dishPage(own.plain));
         await page
             .getByRole('button', { name: /^Bestellen/ })
             .filter({ visible: true })
             .first()
             .click();
-        await expect(page).toHaveURL(dishPage('burger-moestuin'));
+        await expect(page).toHaveURL(dishPage(own.plain));
         await new OrderSteps(page).cartHolds(1);
     });
 });

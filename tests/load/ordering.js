@@ -8,7 +8,8 @@ export { setup } from './shop.js';
 const TIME_TO_FILL_CARTS = 60_000;
 const DONE = 200;
 const REFUSED = 409;
-const FEW_PORTIONS = 20;
+const SCARCE = 'verzonnen-druk';
+const OF_A_TEST = 'verzonnen-';
 const TIME_IS_FULL = ['time_full'];
 const DISH_IS_GONE = ['not_enough_stock', 'dish_off'];
 
@@ -29,10 +30,14 @@ function choosePlainDish(dishes, isWanted) {
 
 function chooseDishes(shop) {
     const { dishes } = shop.read('menu', '/menu').json();
-    const plenty = choosePlainDish(dishes, ({ stock }) => stock === null);
+    const plenty = choosePlainDish(
+        dishes,
+        ({ address, stock }) =>
+            stock === null && !address.startsWith(OF_A_TEST),
+    );
     const scarce = choosePlainDish(
         dishes,
-        ({ stock }) => stock !== null && stock > 0 && stock <= FEW_PORTIONS,
+        ({ address, stock }) => address === SCARCE && stock > 0,
     );
     if (!plenty || !scarce) {
         fail(

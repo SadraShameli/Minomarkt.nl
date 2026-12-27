@@ -1,28 +1,25 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Browser, Locator, Page } from '@playwright/test';
 
 import { expect, test as base } from '../fixtures/shop.ts';
 import { siteAddress } from '../pages/content.ts';
 
-export const DESIGN = {
-    Classic: { address: 'proefscherm-klassiek', name: 'Proefscherm klassiek' },
-    Creme: { address: 'proefscherm-creme', name: 'Proefscherm crème' },
-    Table: {
-        address: 'proefkaart-voor-op-tafel',
-        name: 'Proefkaart voor op tafel',
-    },
-    GrillMenu: {
-        address: 'proefmenu-van-de-grill',
-        name: 'Proefmenu van de grill',
-    },
-    MenuCard: { address: 'proefmenukaart', name: 'Proefmenukaart' },
-    Trifold: { address: 'proeffolder', name: 'Proeffolder' },
+export const DesignKind = {
+    Classic: 'classic',
+    Creme: 'creme',
+    GrillMenu: 'grillmenu',
+    MenuCard: 'menucard',
+    Table: 'table',
+    Trifold: 'trifold',
 } as const;
+export type DesignKind = (typeof DesignKind)[keyof typeof DesignKind];
 
-type InventedDesign = (typeof DESIGN)[keyof typeof DESIGN];
+export interface BoardDesign {
+    readonly address: string;
+    readonly name: string;
+}
 
 const BOARD = '/menu-tv/';
 const FILES = '**/menu-bestanden/**';
-const DESIGNS = Object.keys(DESIGN).length;
 const LONGEST_SIGN_IN = 30_000;
 
 export class BoardSteps {
@@ -34,7 +31,7 @@ export class BoardSteps {
 
     public async open(question = ''): Promise<void> {
         await this.page.goto(siteAddress(`${BOARD}${question}`));
-        await expect(this.page.locator('[data-design]')).toHaveCount(DESIGNS);
+        await expect(this.page.locator('[data-design]').first()).toBeVisible();
     }
 
     public async signIn(question = ''): Promise<void> {
@@ -45,27 +42,27 @@ export class BoardSteps {
         });
     }
 
-    public card({ address }: InventedDesign): Locator {
+    public card({ address }: BoardDesign): Locator {
         return this.page.locator(`[data-design="${address}"]`);
     }
 
-    public next(design: InventedDesign): Locator {
+    public next(design: BoardDesign): Locator {
         return this.card(design).getByRole('button', {
             name: `Volgende van ${design.name}`,
         });
     }
 
-    public previous(design: InventedDesign): Locator {
+    public previous(design: BoardDesign): Locator {
         return this.card(design).getByRole('button', {
             name: `Vorige van ${design.name}`,
         });
     }
 
-    public currentScreen(design: InventedDesign): Locator {
+    public currentScreen(design: BoardDesign): Locator {
         return this.card(design).locator('[data-current-screen]');
     }
 
-    public screenNames(design: InventedDesign): Promise<string[]> {
+    public screenNames(design: BoardDesign): Promise<string[]> {
         return this.card(design)
             .locator('[data-slot="carousel-item"] > a')
             .evaluateAll((links) =>
@@ -74,11 +71,13 @@ export class BoardSteps {
     }
 
     public async goToScreen(
-        design: InventedDesign,
-        name: RegExp,
+        design: BoardDesign,
+        name: string,
     ): Promise<Locator> {
         const names = await this.screenNames(design);
-        const place = names.findIndex((one) => name.test(one));
+        const place = names.findIndex((one) =>
+            one.toLowerCase().includes(name.toLowerCase()),
+        );
         expect(place, `${name} is a screen of ${design.name}`).not.toBe(-1);
         for (let step = 0; step < place; step += 1) {
             await this.next(design).click();
@@ -90,7 +89,7 @@ export class BoardSteps {
         return this.currentScreen(design);
     }
 
-    public async view(design: InventedDesign): Promise<Page> {
+    public async view(design: BoardDesign): Promise<Page> {
         const opened = this.page.waitForEvent('popup');
         await this.currentScreen(design).click();
         return opened;
@@ -151,7 +150,40 @@ export function ready(name: string) {
     return { body: `inhoud van ${name}`, status: 200 };
 }
 
-export const test = base.extend<{ staffBoard: BoardSteps }>({
+async function readBoard(browser: Browser): Promise<readonly BoardDesign[]> {
+    const page = await browser.newPage();
+    await page.goto(siteAddress(BOARD));
+    const cards = page.locator('[data-design]');
+    await expect(cards.first()).toBeVisible();
+    const designs = await cards.evaluateAll((parts) =>
+        parts.map((part) => ({
+            address: part.getAttribute('data-design') ?? '',
+            name: part.querySelector('h3')?.textContent.trim() ?? '',
+        })),
+    );
+    await page.close();
+    return designs;
+}
+
+interface BoardFixtures {
+    readonly designOf: (kind: DesignKind) => BoardDesign;
+    readonly staffBoard: BoardSteps;
+}
+
+export const test = base.extend<BoardFixtures>({
+    designOf: async ({ browser, pages }, use) => {
+        const known = await pages.designs();
+        const board = await readBoard(browser);
+        await use((kind) => {
+            const found = board.find(({ name }) =>
+                known.some((one) => one.design === kind && one.name === name),
+            );
+            if (found === undefined) {
+                throw new Error(`The board has no design of the kind ${kind}.`);
+            }
+            return found;
+        });
+    },
     staffBoard: async ({ staffPage }, use) => {
         await use(new BoardSteps(staffPage));
     },

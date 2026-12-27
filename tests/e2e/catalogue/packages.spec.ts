@@ -1,14 +1,11 @@
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import type { Locator } from '@playwright/test';
-import { z } from 'zod';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
-import { dishOf, packageOf } from '../menu/shop-data.ts';
 import {
     changeWholeShop,
     expect,
     ownName,
-    read,
     refusalOf,
     send,
     test,
@@ -16,10 +13,6 @@ import {
 
 const FORM = 'Pakket';
 const AMOUNTS = ['Gerechten samen', 'Korting', 'Klanten betalen'] as const;
-
-const Products = z.object({
-    products: z.array(z.object({ id: z.string() })).length(1),
-});
 
 changeWholeShop();
 
@@ -38,14 +31,19 @@ async function showsAmounts(
 }
 
 test('scenario 22: the price follows the rule and the dishes, as in the cart', async ({
+    make,
     owner,
 }) => {
-    const { products } = await read(
-        owner.page,
-        `/admin/products?fields=id&handle=${packageOf('duo').address}`,
-        Products,
+    const first = await make.dish({ priceCents: 799 });
+    const second = await make.dish({ priceCents: 337 });
+    const pack = await make.package(
+        [
+            { amount: 2, dish: first },
+            { amount: 2, dish: second },
+        ],
+        { percentHundredths: 1250, rule: PriceRule.Percent },
     );
-    await owner.open(`/pakketten/${products[0]?.id ?? ''}`);
+    await owner.open(`/pakketten/${pack.id}`);
     const form = owner.form(FORM);
     await showsAmounts(form, ['22,72', '2,84', '19,88']);
     await expectAccessible(owner.page, { within: 'main' });
@@ -60,12 +58,9 @@ test('scenario 22: the price follows the rule and the dishes, as in the cart', a
     await owner.field(form, 'Korting in euro').fill('2.50');
     await showsAmounts(form, ['22,72', '2,50', '20,22']);
     await owner.choose(form, 'Prijsregel', 'Prijs van de gerechten samen');
-    await owner
-        .field(form, `Aantal van ${dishOf('burger-tractor').name}`)
-        .fill('4');
-    await owner
-        .field(form, `Aantal van ${dishOf('limonade-vlierwolk').name}`)
-        .fill('4');
+    for (const { name } of [first, second]) {
+        await owner.field(form, `Aantal van ${name}`).fill('4');
+    }
     await showsAmounts(form, ['45,44', '0,00', '45,44']);
 
     await form.getByRole('button', { name: 'Terugzetten' }).click();

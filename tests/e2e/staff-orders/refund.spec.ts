@@ -3,6 +3,7 @@ import {
     OrderState,
     RefundState,
     RefundWay,
+    VatClass,
 } from '@minomarkt/shared/values/order';
 import type { Locator, Page } from '@playwright/test';
 import { z } from 'zod';
@@ -10,14 +11,10 @@ import { z } from 'zod';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import {
-    BAG,
-    CAKE,
     type DeskOrder,
     euros,
     expect,
-    LEMONADE,
     openOrder,
-    SALAD,
     section,
     test,
 } from './desk.ts';
@@ -62,17 +59,19 @@ async function countAtMollie(paymentId: string): Promise<number> {
 
 test(
     'scenario 16: one dish of three goes back, and the order keeps its state',
-    async ({ desk, mollie, ownerPage, page }) => {
+    async ({ desk, menu, mollie, ownerPage, page }) => {
+        const cake = await menu.dish({ place: 1 });
+        const others = [await menu.dish(), await menu.dish({ place: 2 })];
         const order = await desk.paid(page, mollie, {
-            dishAddresses: [SALAD, CAKE, LEMONADE],
+            dishAddresses: [cake, ...others].map(({ address }) => address),
         });
         const { lines, paidCents } = await desk.read(order);
-        const cake = lines.find(({ name }) => name === 'Taart Honingraat');
-        const cents = cake?.amounts[0]?.netCents ?? 0;
+        const line = lines.find(({ name }) => name === cake.name);
+        const cents = line?.amounts[0]?.netCents ?? 0;
         expect(cents).toBeGreaterThan(0);
 
         const modal = await startRefund(ownerPage, order);
-        await modal.getByLabel('Taart Honingraat').fill('1');
+        await modal.getByLabel(cake.name).fill('1');
         await giveReason(modal);
         await expect(modal).toContainText('Btw 9%');
         await expect(modal).toContainText(REASON);
@@ -96,12 +95,17 @@ test(
 
 test('scenario 17: a free amount is shown per VAT rate before it goes', async ({
     desk,
+    make,
+    menu,
     mollie,
     ownerPage,
     page,
 }) => {
+    const bag = await menu.shown(
+        await make.dish({ change: { vat_class: VatClass.High } }),
+    );
     const order = await desk.paid(page, mollie, {
-        dishAddresses: [SALAD, BAG],
+        dishAddresses: [(await menu.dish({ from: 500 })).address, bag.address],
     });
     const modal = await startRefund(ownerPage, order);
     await chooseAmount(modal, '5,00');

@@ -5,7 +5,6 @@ import { z } from 'zod';
 
 import { ownName, test as contentTest } from '../content/content-test.ts';
 import { expect } from '../fixtures/shop.ts';
-import { dishOf, shopIdOf } from '../menu/shop-data.ts';
 import { refusalOf } from '../pages/content.ts';
 import { test as dishTest } from '../search/own-dishes.ts';
 import {
@@ -129,6 +128,7 @@ test('a dish takes its old address along', async ({ ownDishes, request }) => {
 });
 
 test('a package takes its old address along', async ({
+    menu,
     ownerPage,
     request,
 }) => {
@@ -140,10 +140,7 @@ test('a package takes its old address along', async ({
             items: [
                 {
                     amount: 1,
-                    product_id: await shopIdOf(
-                        ownerPage,
-                        dishOf('burger-tractor'),
-                    ),
+                    product_id: (await menu.dish()).id,
                 },
             ],
             title: ownName('Pakket'),
@@ -242,9 +239,9 @@ test('a new page on an old address wins, and the redirect is off', async ({
     const old = ownAddress();
     const { id } = await content.make('redirects', {
         from: `/${old}/`,
-        to: { type: 'custom', url: '/winkel/' },
+        to: { type: 'custom', url: '/pakketten/' },
     });
-    await untilItMoves(request, `/${old}/`, '/winkel/');
+    await untilItMoves(request, `/${old}/`, '/pakketten/');
     await content.make('pages', {
         _status: 'published',
         address: old,

@@ -1,22 +1,34 @@
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { RefundPreview } from '@minomarkt/shared/shapes/refund';
-import { OrderState } from '@minomarkt/shared/values/order';
+import type { ReportView } from '@minomarkt/shared/shapes/report';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
 import { inDatabase } from '../access/own-staff.ts';
+import { handOver } from '../customers/invented.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import { downloadText, findOrder, readView, rowsOf } from './report-page.ts';
+import { StaffOrder } from '../messages/ordering.ts';
+import { sendConfirmed } from '../settings/settings-page.ts';
+import {
+    downloadText,
+    payOrder,
+    readOrder,
+    readView,
+    rowsOf,
+} from './report-page.ts';
 
 const TODAY = dayOf(new Date());
 const TOTAL = 'Totaal, grondslag en btw om aan te geven';
 const NET = 6;
 const SMALL_REFUND_CENTS = 100;
 
-const Numbered = z.object({ visible_number: z.coerce.number() });
-const Changed = Numbered.extend({ id: z.string() });
+const Changed = z.object({
+    id: z.string(),
+    visible_number: z.coerce.number(),
+});
+const PreviewKey = z.object({ key: z.string() });
 const Lost = z.object({ id: z.string(), mollie_id: z.string() });
 const Question = z.object({
     code: z.literal(ProblemCode.NeedsConfirmation),
@@ -52,11 +64,19 @@ async function refundSmall(page: Page, orderId: string): Promise<void> {
     expect(done.ok()).toBe(true);
 }
 
-test('the tax report of a year is right', async ({ ownerPage }) => {
+function differencesOf(view: ReportView): readonly unknown[] {
+    return rowsOf(view, 'Verschillen').map(([number]) => String(number));
+}
+
+test('the tax report of a year holds a new order without a difference', async ({
+    ownerPage,
+    store,
+}) => {
+    const { number, orderId } = await store.order();
+    await handOver(ownerPage, orderId);
     const view = await readView(ownerPage, YEAR);
-    expect(rowsOf(view, 'Verschillen')).toEqual([]);
+    expect(differencesOf(view)).not.toContain(number);
     await ownerPage.goto('/app/btw');
-    await expect(ownerPage.getByText(/^Klopt: /)).toBeVisible();
     await expect(
         ownerPage.getByRole('heading', { name: 'Btw-percentages' }),
     ).toBeVisible();
@@ -64,16 +84,14 @@ test('the tax report of a year is right', async ({ ownerPage }) => {
 });
 
 test('scenario 2: a refund of today leaves the days before alone', async ({
+    mollie,
     ownerPage,
+    page,
+    store,
 }) => {
     const past = taxOf(addDays(TODAY, -364), addDays(TODAY, -1));
-    const order = await findOrder(
-        ownerPage,
-        ({ paidCents, refunds, state }) =>
-            state === OrderState.PickedUp &&
-            paidCents > SMALL_REFUND_CENTS &&
-            refunds.length === 0,
-    );
+    const order = await payOrder({ mollie, owner: ownerPage, page, store });
+    await handOver(ownerPage, order.id);
     const [pastBefore, todayBefore] = await Promise.all([
         readView(ownerPage, past),
         readView(ownerPage, taxOf(TODAY, TODAY)),
@@ -91,13 +109,16 @@ test('scenario 2: a refund of today leaves the days before alone', async ({
 });
 
 test('scenario 3: sale and refund of a cancelled order are both there', async ({
+    mollie,
     ownerPage,
+    page,
+    store,
 }) => {
-    const order = await findOrder(
-        ownerPage,
-        ({ refunds, state }) =>
-            state === OrderState.Cancelled && refunds.length > 0,
-    );
+    const order = await payOrder({ mollie, owner: ownerPage, page, store });
+    await new StaffOrder(ownerPage, order.number).cancel();
+    await expect
+        .poll(async () => (await readOrder(ownerPage, order.id)).refunds.length)
+        .toBe(1);
     const file = await ownerPage.request.get(
         `${YEAR.replace('/tax?', '/tax/file?')}&report=tax-lines&type=csv`,
     );
@@ -115,14 +136,17 @@ test('scenario 3: sale and refund of a cancelled order are both there', async ({
 });
 
 test('scenario 11: a payment that is missing here stands at Mollie', async ({
+    mollie,
     ownerPage,
+    page,
+    store,
 }) => {
+    const order = await payOrder({ mollie, owner: ownerPage, page, store });
     const lost = await inDatabase(async (sql) => {
         const [row] = await sql<
             unknown[]
         >`select "id", "mollie_id" from "mollie_payment"
-            where "outcome" = 'booked' and "mollie_id" is not null
-            order by "paid_at" desc limit 1`;
+            where "order_id" = ${order.id} and "outcome" = 'booked'`;
         const { id, mollie_id: number } = Lost.parse(row);
         return { id, number };
     });
@@ -145,34 +169,47 @@ test('scenario 11: a payment that is missing here stands at Mollie', async ({
 });
 
 test('scenario 16: an order made cheaper is lower once', async ({
+    menu,
+    mollie,
     ownerPage,
+    page,
+    store,
 }) => {
-    const cheaper = await inDatabase(async (sql) => {
-        const rows: unknown = await sql`select distinct "record"."visible_number"
-            from "refund_record" as "refund"
-            join "order_record" as "record"
-                on "record"."order_id" = "refund"."order_id"
-            where "refund"."purpose" = 'difference'
-                and "refund"."state" in ('at_mollie', 'done')`;
-        return z
-            .array(Numbered)
-            .parse(rows)
-            .map((row) => row.visible_number);
+    const dishes = [await menu.dish(), await menu.dish({ place: 1 })];
+    const order = await payOrder(
+        { mollie, owner: ownerPage, page, store },
+        { dishAddresses: dishes.map(({ address }) => address) },
+    );
+    const address = `/admin/shop/orders/${order.id}/change`;
+    const wanted = {
+        lines: order.lines.slice(0, 1).map(({ id }) => ({
+            lineId: id,
+            pieces: 1,
+        })),
+    };
+    const preview = await ownerPage.request.post(`${address}/preview`, {
+        data: wanted,
     });
-    test.skip(
-        cheaper.length === 0,
-        'The invented data has no order that became cheaper.',
-    );
+    const { key } = PreviewKey.parse(await preview.json());
+    await sendConfirmed(ownerPage, address, {
+        ...wanted,
+        previewKey: key,
+        seenState: order.state,
+        work: 'order',
+    });
+    await expect
+        .poll(async () => (await readOrder(ownerPage, order.id)).refunds.length)
+        .toBe(1);
     const view = await readView(ownerPage, YEAR);
-    const wrong = rowsOf(view, 'Verschillen').map(([number]) => number);
-    expect(wrong.filter((number) => cheaper.includes(Number(number)))).toEqual(
-        [],
-    );
+    expect(differencesOf(view)).not.toContain(order.number);
 });
 
 test('a difference is shown with its order and in every file', async ({
     ownerPage,
+    store,
 }) => {
+    const { orderId } = await store.order();
+    await handOver(ownerPage, orderId);
     const changed = await inDatabase(async (sql) => {
         const [row] = await sql<
             unknown[]
@@ -182,8 +219,7 @@ test('a difference is shown with its order and in every file', async ({
                 on "record"."order_id" = "amount"."order_id"
             join "amount_row" as "row"
                 on "row"."order_id" = "amount"."order_id"
-            where "record"."state" = 'picked_up'
-                and "row"."tax_day" >= ${addDays(TODAY, -30)}
+            where "record"."order_id" = ${orderId}
             limit 1`;
         const { id, visible_number: number } = Changed.parse(row);
         return { id, number: String(number) };

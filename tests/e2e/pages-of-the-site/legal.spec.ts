@@ -1,10 +1,14 @@
+import { PageLink } from '@minomarkt/web/src/content/utilities/page-link-list';
+
 import { expect, test } from '../fixtures/shop.ts';
 
-const PRIVACY = '/privacybeleid/';
-const COOKIES = '/cookiebeleid/';
+const LEGAL = [PageLink.Privacy, PageLink.Cookies] as const;
 
-test('the contents lead to each part under the header', async ({ page }) => {
-    await page.goto(COOKIES);
+test('the contents lead to each part under the header', async ({
+    page,
+    pages,
+}) => {
+    await page.goto((await pages.chosen(PageLink.Cookies)).address);
     const contents = page.getByRole('navigation', { name: 'Inhoud' });
     const opener = page.getByRole('button', { name: 'Inhoud' });
     if (await opener.isVisible()) {
@@ -21,15 +25,16 @@ test('the contents lead to each part under the header', async ({ page }) => {
         .toBeGreaterThan((header?.y ?? 0) + (header?.height ?? 0));
 });
 
-test('the privacy page leads to the switches', async ({ page }) => {
-    await page.goto(PRIVACY);
+test('the privacy page leads to the switches', async ({ page, pages }) => {
+    await page.goto((await pages.chosen(PageLink.Privacy)).address);
+    const { address } = await pages.chosen(PageLink.Cookies);
     await page.getByRole('link', { name: 'Beheer toestemming' }).click();
-    await expect(page).toHaveURL(new RegExp(`${COOKIES}#`));
+    await expect(page).toHaveURL(new RegExp(`${address}#`));
     await expect(page.locator('[data-consent-switches]')).toBeInViewport();
 });
 
-test('a fold of the privacy page opens and closes', async ({ page }) => {
-    await page.goto(PRIVACY);
+test('a fold of the privacy page opens and closes', async ({ page, pages }) => {
+    await page.goto((await pages.chosen(PageLink.Privacy)).address);
     const folds = page.locator('[data-fold]');
     const first = folds.first().getByRole('button');
     const second = folds.nth(1).getByRole('button');
@@ -41,9 +46,12 @@ test('a fold of the privacy page opens and closes', async ({ page }) => {
     await expect(first).toHaveAttribute('aria-expanded', 'false');
 });
 
-for (const address of [PRIVACY, COOKIES]) {
-    test(`${address} prints as a plain document`, async ({ page }) => {
-        await page.goto(address);
+for (const link of LEGAL) {
+    test(`the page ${link} prints as a plain document`, async ({
+        page,
+        pages,
+    }) => {
+        await page.goto((await pages.chosen(link)).address);
         await page.emulateMedia({ media: 'print' });
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         await expect(page.getByRole('banner')).toBeHidden();

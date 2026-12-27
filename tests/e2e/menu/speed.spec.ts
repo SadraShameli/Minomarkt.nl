@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 
+import type { FoundMenu } from '../fixtures/found-menu.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { openWindow, OrderSteps } from './order-steps.ts';
 import { dishPage } from './shop-data.ts';
@@ -12,7 +13,7 @@ const EARLY_PHOTOS = 4;
 const CATEGORY = '[data-menu-category]';
 
 const PAGES = {
-    'the dish page': dishPage('pizza-zonnewijzer'),
+    'the dish page': null,
     'the home page': '/',
     'the menu card': '/menu/',
     'the order page': '/producten/',
@@ -95,11 +96,19 @@ test.beforeEach(({ viewport }) => {
     );
 });
 
-for (const [name, address] of Object.entries(PAGES)) {
+async function addressOf(
+    menu: FoundMenu,
+    known: string | null,
+): Promise<string> {
+    return known ?? dishPage((await menu.dishWithChoice()).dish);
+}
+
+for (const [name, known] of Object.entries(PAGES)) {
     test(`${name} hurries at most one photo, which can be seen`, async ({
+        menu,
         page,
     }) => {
-        await page.goto(address);
+        await page.goto(await addressOf(menu, known));
         const main = page.getByRole('main');
         const first = main.locator('img[fetchpriority=high]');
         expect(await first.count()).toBeLessThanOrEqual(1);
@@ -114,6 +123,7 @@ for (const [name, address] of Object.entries(PAGES)) {
 
     test(`${name} is good on the three measures`, async ({
         browserName,
+        menu,
         page,
     }) => {
         test.skip(
@@ -125,7 +135,9 @@ for (const [name, address] of Object.entries(PAGES)) {
             rate: SLOWER_COMPUTER,
         });
         await followSpeed(page);
-        await page.goto(address, { waitUntil: 'networkidle' });
+        await page.goto(await addressOf(menu, known), {
+            waitUntil: 'networkidle',
+        });
         const { largestPaintMs } = await readSpeed(page);
         expect(largestPaintMs).toBeGreaterThan(0);
         expect(largestPaintMs).toBeLessThanOrEqual(GOOD.largestPaintMs);
@@ -144,10 +156,10 @@ for (const [name, address] of Object.entries(PAGES)) {
     });
 }
 
-test('the window is loaded when a dish is ordered', async ({ page }) => {
+test('the window is loaded when a dish is ordered', async ({ menu, page }) => {
     const scripts = followScripts(page);
     const steps = new OrderSteps(page);
-    await page.goto(dishPage('pizza-zonnewijzer'), {
+    await page.goto(dishPage((await menu.dishWithChoice()).dish), {
         waitUntil: 'networkidle',
     });
     const before = scripts.size;
@@ -168,9 +180,9 @@ test('the filters are loaded when they are opened', async ({ page }) => {
     expect(scripts.size).toBeGreaterThan(before);
 });
 
-test('the review form is loaded when it comes near', async ({ page }) => {
+test('the review form is loaded when it comes near', async ({ menu, page }) => {
     const scripts = followScripts(page);
-    await page.goto(dishPage('pizza-zonnewijzer'), {
+    await page.goto(dishPage((await menu.dishWithChoice()).dish), {
         waitUntil: 'networkidle',
     });
     const form = page.getByRole('form', { name: 'Schrijf een beoordeling' });

@@ -1,4 +1,6 @@
-import { expect, type Page, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+import { expect, test } from '../fixtures/shop.ts';
 
 function footerOf(page: Page) {
     return page.locator('footer[data-site-footer]').first();
@@ -9,10 +11,11 @@ test.beforeEach(async ({ page }) => {
     await footerOf(page).scrollIntoViewIfNeeded();
 });
 
-test('opens WhatsApp in a new tab', async ({ page }) => {
-    const links = footerOf(page).getByRole('link', { name: 'WhatsApp' });
-    await expect(links.first()).toHaveAttribute('target', '_blank');
-    await expect(links.first()).toHaveAttribute('rel', /noopener/);
+test('opens a social page in a new tab', async ({ page, settings }) => {
+    const [social] = settings.company.socials;
+    const link = footerOf(page).locator(`a[href="${social?.url}"]`).first();
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', /noopener/);
 });
 
 test('stays readable after a walk to the top and back', async ({ page }) => {
@@ -30,8 +33,9 @@ test('stays readable after a walk to the top and back', async ({ page }) => {
 
 test('shows every group once it is scrolled to', async ({ page }) => {
     const footer = footerOf(page);
-    for (const title of ['Bezoek ons', 'Contact', 'Volg ons', 'Pakketpunt']) {
-        const heading = footer.getByRole('heading', { name: title });
+    const headings = await footer.getByRole('heading').all();
+    expect(headings.length).toBeGreaterThan(1);
+    for (const heading of headings) {
         await heading.scrollIntoViewIfNeeded();
         await expect(heading).toHaveCSS('opacity', '1');
     }

@@ -1,6 +1,7 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { readSetting } from '../fixtures/settings.ts';
+import { expect, test } from '../fixtures/shop.ts';
 import { addDish } from '../measuring/visit.ts';
 
 const ERROR = { kind: 'error', text: 'Er is iets verzonnens misgegaan.' };
@@ -75,9 +76,9 @@ test('opens the stack under the mouse', async ({ page }) => {
     await expect(messages).toContainText(DONE.text);
 });
 
-test('stands off every bar', async ({ page }) => {
+test('stands off every bar', async ({ menu, page }) => {
     const messages = messagesOf(page);
-    await addDish(page);
+    await addDish(page, await menu.dish());
     await expect(messages).toHaveCSS('opacity', '1');
     const message = await messages.boundingBox();
     if (!message) {

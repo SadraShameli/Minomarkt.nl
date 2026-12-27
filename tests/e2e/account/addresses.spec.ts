@@ -4,7 +4,7 @@ import type { Locator, Page } from '@playwright/test';
 import { OrderSteps } from '../menu/order-steps.ts';
 import { dishPage } from '../menu/shop-data.ts';
 import type { AccountPage } from './account-page.ts';
-import { CALZONE, expect, test } from './customer-orders.ts';
+import { expect, test } from './customer-orders.ts';
 
 const ADDRESSES = '/account/adres/';
 const SHORT_WAIT_MS = 1000;
@@ -151,6 +151,7 @@ test('6.3 another default address leaves exactly one', async ({
 
 test('6.4 without a default the checkout uses the first address', async ({
     account,
+    menu,
     page,
 }) => {
     await account.makeAccount(MessageKind.SignInLinkNew);
@@ -167,7 +168,7 @@ test('6.4 without a default the checkout uses the first address', async ({
     await expect(defaultMarks(page)).toHaveCount(0);
 
     const steps = new OrderSteps(page);
-    await page.goto(dishPage(CALZONE.key));
+    await page.goto(dishPage(await menu.dish()));
     await steps.orderButton().click();
     await steps.cartHolds(1);
     await page.goto('/afrekenen/');

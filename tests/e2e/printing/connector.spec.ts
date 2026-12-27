@@ -4,7 +4,6 @@ import { momentOf } from '@minomarkt/shared/dates';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import {
     JobState,
-    OrderState,
     PaperLayout,
 } from '@minomarkt/shared/values/order';
 import { Behaviour } from '@minomarkt/tests/fakes/printer';
@@ -13,11 +12,10 @@ import { z } from 'zod';
 import {
     choosePrinting,
     expect,
-    findOrder,
+    makeOrder,
     pairStation,
     printOrder,
     readJobs,
-    type ShownOrder,
     test,
     withdrawStation,
 } from './printing.ts';
@@ -32,9 +30,6 @@ const Claimed = z.object({
 
 const LEASE_AND_MORE = 130_000;
 
-const isPrintable = ({ state }: ShownOrder): boolean =>
-    state === OrderState.Received;
-
 test.describe.configure({ mode: 'serial', timeout: 240_000 });
 
 test.skip(
@@ -46,8 +41,9 @@ test('the unchanged connector prints a receipt once (scenarios 8 and 12)', async
     printer,
     staffPage,
     station,
+    store,
 }) => {
-    const order = await findOrder(staffPage, isPrintable);
+    const order = await makeOrder(store, staffPage);
     const jobId = await printOrder(staffPage, order);
     expect(await printer.connect(station)).toContain(
         `${jobId}: ${JobState.Submitted}`,
@@ -66,13 +62,14 @@ test('a receipt is drawn as a PDF for an A4 printer', async ({
     printer,
     staffPage,
     station,
+    store,
 }) => {
     const sheet = await pairStation(ownerPage, PaperLayout.A4);
     await choosePrinting(ownerPage, {
         paper: PaperLayout.A4,
         stationId: sheet.id,
     });
-    const order = await findOrder(staffPage, isPrintable);
+    const order = await makeOrder(store, staffPage);
     const jobId = await printOrder(staffPage, order);
     expect(await printer.connect(sheet, 'ipp')).toContain(
         `${jobId}: ${JobState.Submitted}`,
@@ -89,8 +86,9 @@ test('a broken connection leaves an uncertain job, and staff must look first (sc
     printer,
     staffPage,
     station,
+    store,
 }) => {
-    const order = await findOrder(staffPage, isPrintable);
+    const order = await makeOrder(store, staffPage);
     await printOrder(staffPage, order);
     printer.behave(Behaviour.Halfway);
     await printer.connect(station);
@@ -120,8 +118,9 @@ test('an order that changed is not printed (scenario 4)', async ({
     printer,
     staffPage,
     station,
+    store,
 }) => {
-    const order = await findOrder(staffPage, isPrintable);
+    const order = await makeOrder(store, staffPage);
     const { day, start } = ChosenTime.parse(order.pickup);
     await printOrder(staffPage, order);
     const delayed = await staffPage.request.post(
@@ -150,9 +149,10 @@ test('two connectors of one station print each receipt once (scenario 11)', asyn
     printer,
     staffPage,
     station,
+    store,
 }) => {
     const other = await pairStation(ownerPage);
-    const order = await findOrder(staffPage, isPrintable);
+    const order = await makeOrder(store, staffPage);
     const jobId = await printOrder(staffPage, order);
     expect(await printer.connect(other)).not.toContain(jobId);
     const said = await Promise.all([
@@ -168,8 +168,9 @@ test('a wrong key learns nothing (scenario 10)', async ({
     printer,
     staffPage,
     station,
+    store,
 }) => {
-    const order = await findOrder(staffPage, isPrintable);
+    const order = await makeOrder(store, staffPage);
     const jobId = await printOrder(staffPage, order);
     const stranger = { id: station.id, key: 'a'.repeat(64) };
     const said = await printer.connect(stranger);
@@ -182,8 +183,9 @@ test('a connector that stops while it sends leaves the job uncertain (scenario 7
     page,
     staffPage,
     station,
+    store,
 }) => {
-    const order = await findOrder(staffPage, isPrintable);
+    const order = await makeOrder(store, staffPage);
     const jobId = await printOrder(staffPage, order);
     const headers = {
         'x-mino-print-key': station.key,

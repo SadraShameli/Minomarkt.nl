@@ -2,16 +2,16 @@ import type { Locator } from '@playwright/test';
 
 import { expect, test } from '../fixtures/shop.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
-import { dishOf } from '../menu/shop-data.ts';
+import { categoryPage } from '../menu/shop-data.ts';
 import { CheckoutPage, Way } from './checkout-page.ts';
 
-const DISH = 'taart-honingraat';
 const PHONE_WIDTH = 801;
 const LETTER_MS = 80;
 const CHOICE_MS = 1000;
 const LONGEST_MS = 120_000;
 
 test('from the menu to the order at the pace of a person', async ({
+    menu,
     page,
     viewport,
 }) => {
@@ -28,10 +28,13 @@ test('from the menu to the order at the pace of a person', async ({
     const steps = new OrderSteps(page);
     const checkout = new CheckoutPage(page);
 
-    await page.goto('/product-category/proef-toetjes/');
+    const dish = await menu.dish();
+    const { categories } = await menu.read();
+    const category = categories.find(({ id }) => dish.categoryIds.includes(id));
+    await page.goto(category ? categoryPage(category) : '/producten/');
     const startedAt = Date.now();
     await choose(
-        page.getByRole('button', { name: `${dishOf(DISH).name} bestellen` }),
+        page.getByRole('button', { name: `${dish.name} bestellen` }),
     );
     await steps.cartHolds(1);
     await page.waitForTimeout(CHOICE_MS);

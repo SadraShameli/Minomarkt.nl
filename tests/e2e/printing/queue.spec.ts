@@ -5,15 +5,11 @@ import { JobState, OrderState } from '@minomarkt/shared/values/order';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import {
     expect,
-    findOrder,
+    makeOrder,
     printOrder,
     readJobs,
-    type ShownOrder,
     test,
 } from './printing.ts';
-
-const isPrintable = ({ state }: ShownOrder): boolean =>
-    state === OrderState.Preparing || state === OrderState.Ready;
 
 test('the queue shows its parts, and says when nothing is there', async ({
     staffPage,
@@ -60,8 +56,8 @@ test('a test receipt opens without a printer (scenario 16)', async ({
 
 test(
     'staff cancel a waiting job and ask a new one (scenarios 2, 5 and 9)',
-    async ({ staffPage, station }) => {
-        const order = await findOrder(staffPage, isPrintable);
+    async ({ staffPage, station, store }) => {
+        const order = await makeOrder(store, staffPage, OrderState.Preparing);
         const jobId = await printOrder(staffPage, order);
         const second = await staffPage.request.post(
             '/admin/shop/printing/jobs',
@@ -105,8 +101,9 @@ test(
 test('the preview shows the receipt and changes no job', async ({
     staffPage,
     station,
+    store,
 }) => {
-    const order = await findOrder(staffPage, isPrintable);
+    const order = await makeOrder(store, staffPage, OrderState.Preparing);
     const jobId = await printOrder(staffPage, order);
     await staffPage.goto('/app/bonnen');
     await staffPage.getByPlaceholder(/Zoek op bestelnummer/).fill(jobId);

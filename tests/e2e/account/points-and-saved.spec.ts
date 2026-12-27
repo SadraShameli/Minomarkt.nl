@@ -4,10 +4,7 @@ import type { Locator, Page } from '@playwright/test';
 import { dishPage } from '../menu/shop-data.ts';
 import {
     addEarlierOrders,
-    BURGER,
-    CALZONE,
     expect,
-    FLATBREAD,
     test,
 } from './customer-orders.ts';
 
@@ -85,14 +82,14 @@ test('7.1 balance, value, goal and history agree', async ({
 
 test(
     '7.4 undo puts a removed dish back in its place',
-    async ({ account, page }) => {
+    async ({ account, menu, page }) => {
         await account.makeAccount(MessageKind.SignInLinkNew);
         await account.open(SAVED);
         await expect(
             page.getByRole('heading', { name: 'Je verlanglijst is nog leeg.' }),
         ).toBeVisible();
-        for (const { key } of [CALZONE, BURGER, FLATBREAD]) {
-            await page.goto(dishPage(key));
+        for (const place of [0, 1, 2]) {
+            await page.goto(dishPage(await menu.dish({ place })));
             const opening = page.locator('[data-slot=panels] > section');
             await heartOf(opening.first()).click();
             await expect(heartOf(opening.first())).toHaveAttribute(
