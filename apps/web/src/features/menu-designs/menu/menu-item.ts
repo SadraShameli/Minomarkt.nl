@@ -15,6 +15,7 @@ import type { MenuWords } from './menu-words';
 
 const NUMBER_BEFORE_WORD = /(\d)\s+/g;
 const FIXED_SPACE = '\u00A0';
+const NOT_PLAIN = /[^a-z0-9]/g;
 
 export interface MenuPrice {
     readonly deposit: string;
@@ -86,13 +87,24 @@ function optionsOf(
         }));
 }
 
+function plainLetters(text: string): string {
+    return text.normalize('NFKD').toLowerCase().replaceAll(NOT_PLAIN, '');
+}
+
 function descriptionOf(dish: Dish, locale: Locale): string {
-    const ingredients = namesOf(dish, TermKind.Ingredient);
-    const title = dish.name.toLocaleLowerCase(locale);
-    const repeatsTitle = ingredients.every((name) =>
-        title.includes(name.toLocaleLowerCase(locale)),
+    const title = plainLetters(dish.googleName ?? dish.name);
+    const ingredients = dish.terms.filter(
+        ({ kind }) => kind === TermKind.Ingredient,
     );
-    return repeatsTitle ? '' : nameList(ingredients, locale);
+    const repeatsTitle = ingredients.every(({ address }) =>
+        title.includes(plainLetters(address)),
+    );
+    return repeatsTitle
+        ? ''
+        : nameList(
+              ingredients.map(({ name }) => name),
+              locale,
+          );
 }
 
 export function toMenuItem(

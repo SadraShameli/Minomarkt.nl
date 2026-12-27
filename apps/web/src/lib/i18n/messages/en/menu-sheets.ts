@@ -29,7 +29,7 @@ export const menuSheets: Translated<typeof source> = {
         extra: '{choice} + {amount}',
         from: 'From',
         fromOf: '{dish} from',
-        with: 'with {side} + {amount}',
+        with: '{side} + {amount}',
     },
     sides: {
         back: 'Back',
