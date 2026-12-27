@@ -49,10 +49,14 @@ interface AskPasswordProps {
 }
 
 export function AskPassword({ onSent, reason }: AskPasswordProps) {
+    const common = useTranslations('common');
     const faults = useTranslations('faults');
     const problems = useTranslations('problems.account');
     const t = useTranslations('signIn');
-    const schema = useMemo(() => askPasswordEntry(t), [t]);
+    const schema = useMemo(
+        () => askPasswordEntry({ common, signIn: t }),
+        [common, t],
+    );
     const { formState, handleSubmit, register, setError } =
         useForm<AskPasswordEntry>({
             defaultValues: { email: '' },
@@ -69,7 +73,7 @@ export function AskPassword({ onSent, reason }: AskPasswordProps) {
                 'email',
                 {
                     message:
-                        askFault(t, problems, answer) ?? faults('general'),
+                        askFault({ common }, problems, answer) ?? faults('general'),
                 },
                 { shouldFocus: true },
             );
@@ -105,7 +109,7 @@ export function AskPassword({ onSent, reason }: AskPasswordProps) {
                     {...register('email')}
                     autoComplete="username"
                     error={errors.email?.message}
-                    label={wholeEmailWord(t('card.email'))}
+                    label={wholeEmailWord(common('email'))}
                 />
                 <Button
                     aria-disabled={isSubmitting}

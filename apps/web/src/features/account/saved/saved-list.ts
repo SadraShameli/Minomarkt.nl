@@ -14,6 +14,7 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
+import type { Translator } from '~/lib/i18n/translator';
 import { plainText, plainWords } from '~/lib/plain-words';
 
 export const SavedParameter = {
@@ -160,10 +161,8 @@ export function emptyAdvice(
 }
 
 export function clearLabel(
-    t: AccountTexts,
+    t: Translator<'common'>,
     { kind, word }: SavedQuestion,
 ): string {
-    return word !== '' && kind === ''
-        ? t('frame.clearWord')
-        : t('frame.clearFilters');
+    return word !== '' && kind === '' ? t('clearWord') : t('clearFilters');
 }

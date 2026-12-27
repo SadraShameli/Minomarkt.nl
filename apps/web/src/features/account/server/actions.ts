@@ -105,12 +105,13 @@ export async function submitDetails(
     if (isProblem(account)) {
         return account;
     }
-    const [accountTexts, signIn] = await Promise.all([
+    const [accountTexts, common, signIn] = await Promise.all([
         getTranslations('account'),
+        getTranslations('common'),
         getTranslations('signIn'),
     ]);
     const checked = checkedDetails(
-        { account: accountTexts, signIn },
+        { account: accountTexts, common, signIn },
         account,
     ).safeParse(parsed.data.entry);
     if (!checked.success) {

@@ -10,26 +10,27 @@ import {
 import {
     emailField,
     type SignInTexts,
+    type SignInWords,
 } from '~/features/account/sign-in/schema';
 
 export const LEAST_LETTERS = 8;
 
-export function askPasswordEntry(t: SignInTexts) {
-    return z.object({ email: emailField(t) });
+export function askPasswordEntry(texts: SignInTexts) {
+    return z.object({ email: emailField(texts) });
 }
 export type AskPasswordEntry = z.infer<ReturnType<typeof askPasswordEntry>>;
 
 export function askFault(
-    t: SignInTexts,
+    { common }: Pick<SignInTexts, 'common'>,
     problems: AccountProblems,
     problem: Refusal,
 ): string | null {
     return problem.code === ProblemCode.InvalidEmail
-        ? t('errors.invalidEmail')
+        ? common('invalidEmail')
         : accountProblemText(problems, problem, AccountMoment.SetPassword);
 }
 
-export function newPasswordEntry(t: SignInTexts) {
+export function newPasswordEntry(t: SignInWords) {
     const required = (field: string) =>
         z.string().min(1, {
             abort: true,

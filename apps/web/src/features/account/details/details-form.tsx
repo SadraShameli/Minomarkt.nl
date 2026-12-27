@@ -62,13 +62,14 @@ interface DetailsFormProps {
 }
 
 export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
+    const common = useTranslations('common');
     const problems = useTranslations('problems.account');
     const signIn = useTranslations('signIn');
     const t = useTranslations('account');
     const followRefusal = useRefusal();
     const schema = useMemo(
-        () => checkedDetails({ account: t, signIn }, account),
-        [account, signIn, t],
+        () => checkedDetails({ account: t, common, signIn }, account),
+        [account, common, signIn, t],
     );
     const router = useRouter();
     const stored = detailsOf(account, address);
@@ -128,7 +129,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                 break;
             }
             case ProblemCode.InvalidEmail: {
-                explain('email', signIn('errors.invalidEmail'));
+                explain('email', common('invalidEmail'));
                 break;
             }
             case ProblemCode.NotAllowed: {
@@ -209,7 +210,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                             autoComplete="email"
                             defaultValue={defaultValues?.email}
                             error={errors.email?.message}
-                            label={wholeEmailWord(t('details.email'))}
+                            label={wholeEmailWord(common('email'))}
                         />
                         {account.hasPassword && (
                             <FormPasswordField

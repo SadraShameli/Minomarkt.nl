@@ -56,6 +56,7 @@ function PointsHistory({
     settings,
 }: PointsHistoryProps) {
     const t = useTranslations('account');
+    const common = useTranslations('common');
     const everything = pointsListAddress({ kind: null, page: 1 });
 
     return (
@@ -72,7 +73,7 @@ function PointsHistory({
             </Enter>
             <Enter effect={EntranceEffect.Rise}>
                 <ListStatus
-                    clearLabel={t('frame.clearFilters')}
+                    clearLabel={common('clearFilters')}
                     count={t('points.count', { count: total })}
                     isClearShown={kind !== null}
                     url={everything}
@@ -88,7 +89,7 @@ function PointsHistory({
                     />
                 ) : (
                     <ListEmpty
-                        clearLabel={t('frame.clearFilters')}
+                        clearLabel={common('clearFilters')}
                         text={t('frame.otherFilter')}
                         title={t('points.noneFound')}
                         url={everything}

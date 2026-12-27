@@ -1,4 +1,4 @@
-import { amountText } from '@minomarkt/shared/amounts';
+import { amountText, keptTogether } from '@minomarkt/shared/amounts';
 import { dateText } from '@minomarkt/shared/format';
 import type { OwnPoints } from '@minomarkt/shared/shapes/account';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
@@ -60,15 +60,21 @@ const Width = {
 const NUMBER =
     'text-[20px] leading-[1.2] font-extrabold tracking-[-0.01em] desktop:text-[26px] desktop:leading-[1.2]';
 
-function signedPoints(points: number): string {
+function signedPoints(points: number, locale: Locale): string {
     if (points === 0) {
         return '0';
     }
-    return points > 0 ? `+${points}` : `${MINUS}${Math.abs(points)}`;
+    return keptTogether(
+        points > 0 ? `+${points}` : `${MINUS}${Math.abs(points)}`,
+        locale,
+    );
 }
 
 function signedAmount(cents: number, locale: Locale): string {
-    return `${cents < 0 ? MINUS : ''}${amountText(Math.abs(cents), { locale })}`;
+    return keptTogether(
+        `${cents < 0 ? MINUS : ''}${amountText(Math.abs(cents), { locale })}`,
+        locale,
+    );
 }
 
 interface PointsTableProps {
@@ -144,9 +150,7 @@ function PointsRow({
                 className={cn(CELL, 'text-end max-desktop:[grid-area:2/2]')}
                 role="cell"
             >
-                {hasValue && (
-                    <span dir="ltr">{signedAmount(valueCents, locale)}</span>
-                )}
+                {hasValue && signedAmount(valueCents, locale)}
             </TableCell>
             <TableCell
                 className={cn(
@@ -156,7 +160,7 @@ function PointsRow({
                 )}
                 role="cell"
             >
-                <span dir="ltr">{signedPoints(points)}</span>
+                {signedPoints(points, locale)}
             </TableCell>
         </TableRow>
     );
@@ -264,7 +268,7 @@ export function PointsTable({
                             )}
                             role="cell"
                         >
-                            <span dir="ltr">{balance}</span>
+                            {keptTogether(String(balance), locale)}
                         </TableCell>
                     </TableRow>
                 </TableFooter>

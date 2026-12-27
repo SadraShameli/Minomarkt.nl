@@ -4,7 +4,7 @@ import { LONGEST_NAME } from '@minomarkt/shared/shapes/basics';
 import * as z from 'zod';
 
 import type { AccountTexts } from '~/features/account/account-texts';
-import type { SignInTexts } from '~/features/account/sign-in/schema';
+import type { SignInWords } from '~/features/account/sign-in/schema';
 
 export const ADDRESS_TEXTS = [
     'address_1',
@@ -22,7 +22,7 @@ export type AddressText = (typeof ADDRESS_TEXTS)[number];
 
 export interface AddressTexts {
     readonly account: AccountTexts;
-    readonly signIn: SignInTexts;
+    readonly signIn: SignInWords;
 }
 
 const DUTCH_POSTCODE = /^\d{4}[A-Z]{2}$/;

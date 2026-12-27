@@ -2,8 +2,9 @@ import { conjunctionText } from '@minomarkt/shared/format';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import type { Locale } from '@minomarkt/shared/values/locale';
 
-import type { AccountTexts } from '~/features/account/account-texts';
 import type { MotionStyle } from '~/components/motion/timing';
+import type { AccountTexts } from '~/features/account/account-texts';
+import { nameList } from '~/lib/name-list';
 
 const LINES = 2;
 const LONGEST_LINE = 60;
@@ -61,7 +62,7 @@ export function titleOfNames(
                 ? full
                 : t('orders.more', {
                       count: names.length - shown,
-                      names: names.slice(0, shown).join(t('separator')),
+                      names: nameList(names.slice(0, shown), locale),
                   });
         const fitsFrom = shown === fewest ? 0 : shortestLine(text);
         if (fitsFrom >= fitsUntil || fitsFrom > LONGEST_LINE) {

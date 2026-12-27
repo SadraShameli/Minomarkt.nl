@@ -3,7 +3,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Term } from '@minomarkt/shared/shapes/choices';
 import type { SaveAllergensInput } from '@minomarkt/shared/shapes/own-dishes';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useId, useState, useTransition } from 'react';
 
 import { MessageType, showMessage } from '~/components/messages';
@@ -13,6 +13,7 @@ import { submitAllergens } from '~/features/account/server/actions';
 import { useVisitor } from '~/features/menu';
 import { answerInTime } from '~/lib/answer-in-time';
 import { useRouter } from '~/lib/i18n/navigation';
+import { nameList } from '~/lib/name-list';
 
 import { useAllergenFault } from './use-allergen-fault';
 
@@ -30,15 +31,19 @@ interface AllergenConsentProps {
 
 export function AllergenConsentCard({ allergens }: AllergenConsentProps) {
     const id = useId();
-    const t = useTranslations('account');
+    const t = useTranslations('account.allergens');
+    const locale = useLocale();
     const refusalText = useAllergenFault();
     const router = useRouter();
     const { keepAllergens } = useVisitor();
     const [isAnswered, setIsAnswered] = useState(false);
     const [isSending, startSending] = useTransition();
-    const title = t('allergens.questionTitle');
-    const text = t('allergens.question', {
-        names: allergens.map(({ name }) => name).join(t('separator')),
+    const title = t('questionTitle');
+    const text = t('question', {
+        names: nameList(
+            allergens.map(({ name }) => name),
+            locale,
+        ),
     });
     const yes: SaveAllergensInput = {
         allergenIds: allergens.map((allergen) => allergen.id),
@@ -63,9 +68,7 @@ export function AllergenConsentCard({ allergens }: AllergenConsentProps) {
             keepAllergens(saved.allergens);
             showMessage({
                 kind: MessageType.Success,
-                text: wish.consent
-                    ? t('allergens.kept')
-                    : t('allergens.removed'),
+                text: wish.consent ? t('kept') : t('removed'),
             });
             focusPageTitle();
             setIsAnswered(true);
@@ -97,14 +100,14 @@ export function AllergenConsentCard({ allergens }: AllergenConsentProps) {
                     onClick={() => answer(yes)}
                     variant="dark"
                 >
-                    {t('allergens.yes')}
+                    {t('yes')}
                 </Button>
                 <Button
                     aria-disabled={isSending}
                     onClick={() => answer({ consent: false })}
                     variant="dark"
                 >
-                    {t('allergens.no')}
+                    {t('no')}
                 </Button>
             </CardFooter>
         </Card>

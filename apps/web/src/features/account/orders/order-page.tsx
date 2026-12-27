@@ -142,11 +142,8 @@ function OrderOpening({ order, state }: OrderPartProps) {
                         <h2 className="self-end text-[15px] leading-[1.3] desktop:text-[18px]">
                             {momentLabel}
                         </h2>
-                        <p
-                            className="col-start-2 row-span-2 row-start-1 text-[clamp(24px,6.7vw,37px)] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap tabular-nums desktop:text-[44px]"
-                            dir="ltr"
-                        >
-                            <Digits>{pickupClockText(pickup)}</Digits>
+                        <p className="col-start-2 row-span-2 row-start-1 text-[clamp(24px,6.7vw,37px)] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap tabular-nums desktop:text-[44px]">
+                            <Digits>{pickupClockText(pickup, locale)}</Digits>
                         </p>
                         <p className="self-start text-[16px] leading-[1.3] font-bold desktop:text-[20px]">
                             {pickupDayText(t, {

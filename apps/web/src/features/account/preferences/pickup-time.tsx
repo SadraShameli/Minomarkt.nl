@@ -1,9 +1,6 @@
+import { keptTogether } from '@minomarkt/shared/amounts';
 import type { ClockTime } from '@minomarkt/shared/shapes/basics';
-import {
-    Direction,
-    directionOf,
-    type Locale,
-} from '@minomarkt/shared/values/locale';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId } from 'react';
 
@@ -18,8 +15,6 @@ import {
 } from '~/features/account/account-part';
 
 const NO_PREFERENCE = '';
-const KEPT_TOGETHER_START = '\u2066';
-const KEPT_TOGETHER_END = '\u2069';
 
 function rangeFrom(
     start: ClockTime,
@@ -28,10 +23,10 @@ function rangeFrom(
 ): string {
     const [hours = 0, minutes = 0] = start.split(':').map(Number);
     const end = new Date(Date.UTC(2000, 0, 1, hours, minutes + slotMinutes));
-    const range = `${start}–${end.toISOString().slice(11, 16)}`;
-    return directionOf(locale) === Direction.RightToLeft
-        ? `${KEPT_TOGETHER_START}${range}${KEPT_TOGETHER_END}`
-        : range;
+    return keptTogether(
+        `${start}–${end.toISOString().slice(11, 16)}`,
+        locale,
+    );
 }
 
 interface PickupTimeProps {

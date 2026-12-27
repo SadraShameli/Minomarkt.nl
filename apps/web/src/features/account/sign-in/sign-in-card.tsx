@@ -97,7 +97,7 @@ interface SignInFault {
 }
 
 function useSignInFault(): (problem: Refusal) => SignInFault {
-    const errors = useTranslations('signIn.errors');
+    const common = useTranslations('common');
     const faults = useTranslations('faults');
     const problems = useTranslations('problems.account');
 
@@ -106,7 +106,7 @@ function useSignInFault(): (problem: Refusal) => SignInFault {
         text:
             accountProblemText(problems, problem, AccountMoment.SignIn) ??
             (problem.code === ProblemCode.InvalidEmail
-                ? errors('invalidEmail')
+                ? common('invalidEmail')
                 : faults('general')),
     });
 }
@@ -130,13 +130,17 @@ export function SignInCard({
     onLinkSent,
     returnTo,
 }: SignInCardProps) {
+    const common = useTranslations('common');
     const t = useTranslations('signIn');
     const signInFault = useSignInFault();
     const [isPasswordShown, setIsPasswordShown] = useState(false);
     const schema = useMemo(
         (): z.ZodType<SignInEntry, SignInEntry> =>
-            isPasswordShown ? passwordEntry(t) : linkEntry(t),
-        [isPasswordShown, t],
+            (isPasswordShown ? passwordEntry : linkEntry)({
+                common,
+                signIn: t,
+            }),
+        [common, isPasswordShown, t],
     );
     const {
         clearErrors,
@@ -227,7 +231,7 @@ export function SignInCard({
                         {...register('email')}
                         autoComplete="username"
                         error={errors.email?.message}
-                        label={wholeEmailWord(t('card.email'))}
+                        label={wholeEmailWord(common('email'))}
                     />
                 </CardPart>
                 {!isPasswordShown && (

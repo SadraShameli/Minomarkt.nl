@@ -41,6 +41,7 @@ interface FoundOrdersProps {
 
 function FoundOrders({ around, own, question }: FoundOrdersProps) {
     const t = useTranslations('account');
+    const common = useTranslations('common');
     const { orders, perKind, total } = own;
     const { kind, page, search } = question;
     const asked = { kind: kindWord(kind), page, word: search };
@@ -64,7 +65,7 @@ function FoundOrders({ around, own, question }: FoundOrdersProps) {
             </Enter>
             <Enter effect={EntranceEffect.Rise}>
                 <ListStatus
-                    clearLabel={clearLabel(t, asked)}
+                    clearLabel={clearLabel(common, asked)}
                     count={t('orders.count', { count: total })}
                     isClearShown={kind !== null || search !== ''}
                     url={EVERYTHING}
@@ -83,7 +84,7 @@ function FoundOrders({ around, own, question }: FoundOrdersProps) {
                     </ul>
                 ) : (
                     <ListEmpty
-                        clearLabel={clearLabel(t, asked)}
+                        clearLabel={clearLabel(common, asked)}
                         heading={<h2 />}
                         text={emptyAdvice(t, asked)}
                         title={t('orders.noneFound')}

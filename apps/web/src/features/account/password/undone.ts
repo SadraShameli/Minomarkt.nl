@@ -1,6 +1,6 @@
 import { EmailUndoResult } from '@minomarkt/shared/shapes/sign-in';
 
-import type { SignInTexts } from '~/features/account/sign-in/schema';
+import type { SignInWords } from '~/features/account/sign-in/schema';
 import { routes } from '~/lib/routes';
 
 export const UNDO_PARAMETER = 'hersteld';
@@ -14,7 +14,7 @@ export function passwordAddressAfterUndo(result: EmailUndoResult): string {
     return `${routes.account.password}?${parameters}`;
 }
 
-export function undoneText(t: SignInTexts, asked: unknown): string | null {
+export function undoneText(t: SignInWords, asked: unknown): string | null {
     switch (asked) {
         case CONFIRMED: {
             return t('newPassword.undone.confirmed');

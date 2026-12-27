@@ -19,6 +19,7 @@ import { newPasswordEntry } from '~/features/account/password/schema';
 import {
     emailField,
     type SignInTexts,
+    type SignInWords,
 } from '~/features/account/sign-in/schema';
 
 export const ADDRESS_NAMES = [
@@ -62,7 +63,7 @@ export function isSameEmail(one: string, other: string): boolean {
 }
 
 export function checkedDetails(
-    texts: AddressTexts,
+    texts: AddressTexts & SignInTexts,
     { email: stored, hasPassword }: Pick<Account, 'email' | 'hasPassword'>,
 ) {
     return DetailsEntry.extend({
@@ -71,7 +72,7 @@ export function checkedDetails(
         city: optional(texts),
         company: optional(texts),
         displayName: requiredName(texts, 'displayName'),
-        email: emailField(texts.signIn),
+        email: emailField(texts),
         firstName: requiredName(texts, 'firstName'),
         lastName: requiredName(texts, 'lastName'),
         phone: phoneOrNothing(texts),
@@ -103,7 +104,7 @@ export function detailsOf(
     };
 }
 
-export function passwordChange(t: SignInTexts) {
+export function passwordChange(t: SignInWords) {
     return z.intersection(
         newPasswordEntry(t),
         z.object({

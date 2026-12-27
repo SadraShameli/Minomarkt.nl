@@ -46,6 +46,7 @@ function SavedResults({
     readonly list: SavedList;
 }) {
     const t = useTranslations('account');
+    const common = useTranslations('common');
     const { choices, dishes, pages, question, total } = list;
 
     return (
@@ -67,8 +68,8 @@ function SavedResults({
             </Enter>
             <Enter effect={EntranceEffect.Rise}>
                 <ListStatus
-                    clearLabel={clearLabel(t, question)}
-                    count={t('saved.count', { count: total })}
+                    clearLabel={clearLabel(common, question)}
+                    count={common('count.dishes', { count: total })}
                     isClearShown={question.kind !== '' || question.word !== ''}
                     url={EVERYTHING}
                 />
@@ -78,7 +79,7 @@ function SavedResults({
                     <SavedTiles depositMode={depositMode} dishes={dishes} />
                 ) : (
                     <ListEmpty
-                        clearLabel={clearLabel(t, question)}
+                        clearLabel={clearLabel(common, question)}
                         heading={<h2 />}
                         text={emptyAdvice(t, question)}
                         title={t('saved.noneFound')}

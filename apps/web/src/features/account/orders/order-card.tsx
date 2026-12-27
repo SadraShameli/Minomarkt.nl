@@ -13,9 +13,9 @@ import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
 import { pickupDayText } from '~/features/account/dates';
 import { OrderTitle, titleOfOrder } from '~/features/account/frame/order-title';
-import { PickupClock } from '~/features/account/frame/pickup-clock';
 import { orderAddress } from '~/features/account/frame/sections';
 import { differenceText, type OrderAround, orderState } from '~/features/order';
+import { pickupClockText } from '~/lib/dutch';
 import { Link } from '~/lib/i18n/navigation';
 import { cn } from '~/lib/utils';
 
@@ -134,7 +134,7 @@ function StateLine({ around, order }: OrderCardProps) {
                                       locale,
                                       today,
                                   }),
-                                  <PickupClock key="clock" pickup={pickup} />,
+                                  pickupClockText(pickup, locale),
                               ]),
                     ]}
                 />
@@ -149,7 +149,7 @@ function StateLine({ around, order }: OrderCardProps) {
                 <Parts
                     parts={[
                         pickupDayText(t, { day: pickup.day, locale, today }),
-                        <PickupClock key="clock" pickup={pickup} />,
+                        pickupClockText(pickup, locale),
                     ]}
                 />
             </p>

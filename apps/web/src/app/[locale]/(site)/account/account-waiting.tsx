@@ -68,9 +68,10 @@ export async function AccountWaiting({
 }: {
     readonly section: AccountSection;
 }) {
-    const [session, answer, t] = await Promise.all([
+    const [session, answer, common, t] = await Promise.all([
         readSession(),
         readSettings(),
+        getTranslations('common'),
         getTranslations('account'),
     ]);
     const settings = isProblem(answer) ? null : answer;
@@ -78,7 +79,7 @@ export async function AccountWaiting({
     return (
         <div aria-busy>
             <span className="sr-only" role="status">
-                {t('frame.waiting')}
+                {common('wait')}
             </span>
             {session === null ? (
                 <Panels className={ACCOUNT_ROOM}>

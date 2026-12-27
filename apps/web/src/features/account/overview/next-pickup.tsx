@@ -22,7 +22,6 @@ import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
 import { pickupDayText } from '~/features/account/dates';
 import { titleOfOrder } from '~/features/account/frame/order-title';
-import { PickupClock } from '~/features/account/frame/pickup-clock';
 import { OrderAction } from '~/features/account/orders/order-action';
 import {
     OrderStepToTake,
@@ -167,9 +166,7 @@ function NextPickup({
                         })}
                     </span>{' '}
                     <span className={TIME}>
-                        <span dir="ltr">
-                            <Digits>{pickupClockText(pickup)}</Digits>
-                        </span>
+                        <Digits>{pickupClockText(pickup, locale)}</Digits>
                     </span>
                 </h2>
                 {steps.length > 0 && (
@@ -237,10 +234,7 @@ function LatestOrder({ around, beat, order }: OrderCardProps) {
                                               today: dayOf(new Date()),
                                           }),
                                       }),
-                                      <PickupClock
-                                          key="clock"
-                                          pickup={pickup}
-                                      />,
+                                      pickupClockText(pickup, locale),
                                       total,
                                   ]
                                 : [

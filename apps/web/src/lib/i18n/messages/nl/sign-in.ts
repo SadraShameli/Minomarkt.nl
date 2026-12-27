@@ -15,7 +15,6 @@ export const signIn = {
         title: 'Met een account',
     },
     card: {
-        email: 'E-mailadres',
         forgotten: 'Wachtwoord vergeten?',
         google: 'Doorgaan met Google',
         next: 'Ga verder',
@@ -33,7 +32,6 @@ export const signIn = {
         currentPassword: 'Vul je huidige wachtwoord in.',
         emailTooLong:
             'Dit e-mailadres is te lang. Gebruik een adres van maximaal {maximum} tekens.',
-        invalidEmail: 'Vul een geldig e-mailadres in.',
         passwordsDiffer: 'Wachtwoorden komen niet overeen.',
         required: '{field} is een verplicht veld.',
         tooLong: 'Gebruik maximaal {maximum} tekens.',
