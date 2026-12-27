@@ -25,7 +25,7 @@ const MARKER_COOKIE = {
 
 export async function readSession(): Promise<string | null> {
     const store = await cookies();
-    return store.get(CUSTOMER_COOKIE.name)?.value || null;
+    return (store.get(CUSTOMER_COOKIE.name)?.value ?? '') || null;
 }
 
 export function sessionInHeader(header: string): string | null {
@@ -34,7 +34,7 @@ export function sessionInHeader(header: string): string | null {
         .split(';')
         .map((part) => part.trim())
         .find((part) => part.startsWith(start));
-    return cookie?.slice(start.length) || null;
+    return (cookie?.slice(start.length) ?? '') || null;
 }
 
 export async function writeSession({
