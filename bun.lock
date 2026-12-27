@@ -235,6 +235,7 @@
       "name": "@minomarkt/print",
       "version": "0.1.0",
       "dependencies": {
+        "@minomarkt/emails": "workspace:*",
         "@minomarkt/shared": "workspace:*",
         "@minomarkt/theme": "workspace:*",
         "@tailwindcss/postcss": "catalog:",

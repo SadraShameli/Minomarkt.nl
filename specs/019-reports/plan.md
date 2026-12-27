@@ -41,7 +41,7 @@ apps/medusa/src/
 │   ├── tax.ts                 only amount_row
 │   └── mollie.ts              comparison
 ├── workflows/reports/         make-report.ts, make-tax-report.ts, send-report.ts, table-file.ts, stored-file.ts,
-│                              file-layout.tsx and file-layout.css: the layout of a report file
+│                              the layout of a report file is packages/print/src/report/page.tsx
 ├── jobs/                      morning-report.ts, evening-report.ts, google-figures.ts
 ├── api/admin/shop/figures/    route.ts, file/route.ts, owner/route.ts, requests/[name]/route.ts,
 │                              standard/[name]/route.ts

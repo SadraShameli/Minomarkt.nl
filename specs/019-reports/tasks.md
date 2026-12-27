@@ -172,7 +172,7 @@ Rules: `[P]` can run side by side with other `[P]` tasks of the same group once 
 ## Files, addresses and pages
 
 - [x] **P19-T024** Workflows for files: PDF, image and table; one layout as HTML for the render service; large tables in the background
-  - Files: `apps/medusa/src/workflows/reports/make-report.ts`, `apps/medusa/src/workflows/reports/make-tax-report.ts`, `apps/medusa/src/workflows/reports/table-file.ts`, `apps/medusa/src/workflows/reports/stored-file.ts`, `apps/medusa/src/workflows/reports/stored-file.test.ts`, `apps/medusa/src/workflows/reports/file-layout.tsx`, `apps/medusa/src/workflows/reports/file-layout.css`, `apps/medusa/src/workflows/reports/table-file.test.ts`
+  - Files: `apps/medusa/src/workflows/reports/make-report.ts`, `apps/medusa/src/workflows/reports/make-tax-report.ts`, `apps/medusa/src/workflows/reports/table-file.ts`, `apps/medusa/src/workflows/reports/stored-file.ts`, `apps/medusa/src/workflows/reports/stored-file.test.ts`, `packages/print/src/report/page.tsx`, `packages/print/src/styles/report.css`, `apps/medusa/src/workflows/reports/table-file.test.ts`
   - Lines: Downloads: PDF; Downloads: image and table file; Download sales figures; Download the tax report
   - Holds: files of the background encrypted in `report_file` with person and end; the order export, always in the background
   - Waits for: P01-T007; P02-T001 to T011; P03-T005, T021; P19-T004, T021, T032
