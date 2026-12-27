@@ -10,8 +10,8 @@ The pictures are not in git, because the repository is public and they show real
 
 | Picture | Folder on the computer of the lead | Name of the file |
 | --- | --- | --- |
-| Current shop | `shop/.local/pages-for-the-owner/today/` | `<name>-390.png` for a phone, `<name>-1280.png` for a computer |
-| New shop | `shop/.local/pages-for-the-owner/new/` | The same names, so both pictures lie next to each other |
+| Current shop | `.local/pages-for-the-owner/today/` | `<name>-390.png` for a phone, `<name>-1280.png` for a computer |
+| New shop | `.local/pages-for-the-owner/new/` | The same names, so both pictures lie next to each other |
 
 `tests/e2e/pages-of-the-site/look.spec.ts` takes the pictures of the new shop. They land in `shop/test-results/`; the lead puts them in the folder above. Pictures for the owner are taken after a rehearsal of the move, so both show the same dishes and texts. The lines marked with * are not in that test: the lead takes these pictures by hand. A state means: not made yet, ready to look at, asked.
 

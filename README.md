@@ -1,136 +1,117 @@
-# Minomarkt.nl
+# The New Minomarkt Shop
 
-Minomarkt.nl is the website and online ordering storefront for Mino Markt, a Turkish food shop in Alkmaar, Netherlands.
+The site for customers (Next.js, with Payload for the pages) and the shop system behind it (Medusa, with its dashboard for staff). Everything runs on Bun.
 
-- Browse the menu, including Turkish pizzas (lahmacun) and meal deals.
-- Search for dishes and view ingredient and allergen information.
-- Choose a pickup time and pay online through WooCommerce checkout.
-- Submit catering enquiries.
+| Read                                                | For                                       |
+| --------------------------------------------------- | ----------------------------------------- |
+| [CLAUDE.md](CLAUDE.md)                              | The rules for code in this folder         |
+| [building.md](specs/001-nextjs-shop/building.md) | How an agent builds and reports           |
+| [plan.md](specs/001-nextjs-shop/plan.md)         | How it fits together, and the folder tree |
+| [contracts/](specs/001-nextjs-shop/contracts/)   | What the parts agree on                   |
+| [roadmap.md](specs/001-nextjs-shop/roadmap.md)   | Who builds what, and who owns which file  |
 
-## Stack
+## Folders
 
-- WordPress and WooCommerce, with a custom theme in the repository root.
-- PHP 8.5 and Composer, with Timber rendering Twig templates.
-- Bun and Vite for assets, with TypeScript, React and SCSS.
-- Docker Compose for local development, with Nginx, MySQL and Redis.
+| Folder                                                        | Holds                                                                                               |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `apps/web`                                                    | The site, with Payload inside it                                                                    |
+| `apps/medusa`                                                 | The shop system: server, worker and dashboard from the same code                                    |
+| `apps/render`                                                 | Makes PDF files and images                                                                          |
+| `packages/`                                                   | What the apps share: types, money, theme, messages, printing                                        |
+| `tests/`                                                      | Browser tests, example carts, load tests                                                            |
+| `infra/`                                                      | Local start, invented data, images, the final round                                                 |
+| `docker-compose.dokploy.yml`, `docker-compose.production.yml` | The shop on the server. Dokploy builds and starts it from these, see [running.md](infra/running.md) |
 
-## Project layout
+## Start
 
-| Path | Purpose |
-| --- | --- |
-| `functions.php`, `src/` | Theme entry point and application code. Composer maps the `App` namespace to `src/` via PSR-4. |
-| `views/`, `woocommerce/` | Twig templates and WooCommerce template overrides. |
-| `assets/` | Frontend and admin scripts, styles and static assets. |
-| `.wordpress/plugins/`, `.wordpress/mu-plugins/` | Bundled WordPress plugins and must-use plugins. |
-| `.wordpress/maintenance.php` | Page WordPress shows with status 503 while the site is being updated. |
-| `content/` | Branding and product imagery. |
-| `docker/`, `Makefile` | Container configuration and local development commands. |
-| `.github/workflows/`, `deployment/` | Deployment workflow and WP-CLI helpers. |
-| `docs/` | Architecture and integration notes. |
-| `tests/e2e/` | Tests that use the shop in a real browser. Never deployed. |
+Needed: Bun 1.5.0 and Docker, which must be running. `mkcert` is optional: with it the browser trusts the local address at once.
 
-## Local development
+Run from `shop/`:
 
-Use macOS or Linux with Make, PHP 8.5, Composer 2, Bun, Docker with Compose v2 and BuildKit, and `mkcert`. The deployment workflow uses Bun 1.5.0. The [Docker guide](docker/README.md) covers HTTPS and the host setup that may require administrator access.
+| Command               | Does                                                                                                                                                                             |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun install`         | Installs all parts                                                                                                                                                               |
+| `bun run local`       | Starts the databases, Medusa, the worker, the site and the render service, with invented data. The screen shows the addresses, and a staff member and a customer to sign in with |
+| `bun run local:empty` | The same with tables and settings, but no dishes, customers or orders                                                                                                            |
+| `bun run mails`       | Shows every mail, SMS and Telegram text, and the messages that the local shop kept                                                                                               |
+| `bun run printer`     | A pretend printer for the print connector                                                                                                                                        |
 
-From the repository root, copy the example configuration, start the stack and install dependencies, then start Vite for live reload.
+An agent starts the shop only when its brief says so, because everyone on this computer shares it.
 
-```sh
-cp .env.example .env
-make install
-bun run dev
-```
+Locally nothing goes outside: messages are kept on the computer, and a pretend Mollie answers the payments. It proves nothing about money.
 
-`make install` runs `make up`, installs Composer and Bun dependencies, and builds the theme assets. `make up` sets up the local host and ports through the development Compose wrapper. Open <https://minomarktnl.test/>. Use `make dev-urls` to print the development URLs or `make down` to stop the stack. On a fresh database, set up WordPress and activate the theme and required plugins to serve the storefront.
+## Modes
 
-## Build and checks
+`SHOP_MODE` is `local`, `test` or `live`. Without it the shop is `test`, and no message reaches a real customer. What may go outside in each mode is in the [plan of P01](specs/002-base/plan.md#decisions).
 
-| Command | Purpose |
-| --- | --- |
-| `bun run build` | Build production assets. |
-| `bun run lint` | Check formatting, TypeScript lint and SCSS lint. |
-| `bun run typecheck` | Run the TypeScript compiler without emitting files. |
-| `composer run lint` | Apply PHP and Twig formatting fixes, then run PHPStan. |
-| `make lint` | Sort package metadata, apply frontend lint fixes, type-check and run the Composer checks. |
+## Settings
 
-To find out why a page is slow, see [Profiling](docker/README.md#profiling).
+`.env.example` has the names of the settings, without values. `bun run local` writes `.env.local` with free ports and new random keys. Git ignores that file; never commit it or copy live keys into it.
 
-### Tests in the browser
+## When a start fails
 
-The tests order, pay and scroll like a customer. They find their dishes and prices in the shop itself, so a new menu or price does not break them.
+| What you see                                     | What to do                                                                                                              |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Docker is not running, or another version of Bun | Start Docker, or install Bun 1.5.0, and start again                                                                     |
+| The start stopped halfway                        | Start again. It goes on where it was; nothing has to be cleaned by hand                                                 |
+| A program names a setting and stops              | That setting is missing or wrong in `.env.local`. Compare the names with `.env.example`. The value is never shown       |
+| The shop refuses the pretend Mollie              | It works only with `SHOP_MODE=local`                                                                                    |
+| A port is taken by another program               | Ports are chosen once and kept in `.env.local`. Stop the other program, or remove the port's line there and start again |
+| A loader of invented data is named as missing    | That part is not merged yet. The start goes on without it                                                               |
+| One program stops, the others run                | Its last lines are on the screen with its name. Repair that and start again                                             |
+| The browser warns about the certificate          | Without `mkcert` that happens once. Accept it for `localhost`                                                           |
+| You cannot stay signed in                        | Open the `https://localhost` address from the screen, not the port of the program itself                                |
+| A package is not found                           | Run `bun install` in `shop/`, not in a folder below it                                                                  |
 
-| Command | Purpose |
-| --- | --- |
-| `bun run test:e2e` | Everything, on the local site: phone, small phone, computer and iPhone browser. |
-| `bun run test:e2e:core` | The short set, about 2 minutes: ordering, paying and the homepage. |
-| `bun run test:e2e:live` | A look at <https://minomarkt.nl>, right after a release. It puts one dish in a cart and stops at the checkout. |
+Still stuck: report the program's name and its last lines, without keys or addresses. Do not remove databases, containers or volumes: others use them.
 
-Before the first run, install the browsers with `bunx playwright install chromium webkit`. The local site has to run (`make up`) with a production build, and Mollie needs its test key.
+## Checks and the final round
 
-What to know:
+Tests, lint, format, type check and builds are blocked until every line of the shop is written and merged. Then the lead opens the final round, `bun run final-round`, on the owner's word. What it checks is in [quickstart.md](specs/001-nextjs-shop/quickstart.md#the-final-round).
 
-- The tests check the site that runs now, so the checkout of the running containers. The first lines of a run name its commit.
-- They start a second PHP and nginx (`docker/development/e2e/`) and stop them again. Those read the same files and database, but cannot change files, send mail or messages, or reach anything outside except Mollie in test mode. Google is measured there with an invented number, and nothing leaves the computer.
-- Every order and cart of a test carries a mark. They are removed after each run, and what a broken run left behind goes at the start of the next one. Only order numbers are skipped.
-- A run takes about 8 to 10 minutes. It prints the load of the computer, how many answers of the shop were slow and how often the test browser had stopped drawing. With a load above 60, or answers of more than 10 seconds, a test can run out of time: run it again when it is quieter, and do not give the test more time.
-- Start one run at a time. A second run stops the first one.
-- `bunx playwright show-report tests/e2e/.output/report` shows what went wrong. That folder stays out of git.
-- `old-faults.spec.ts` puts earlier faults back inside the browser and expects the checks to fail. Add a case there with every new check.
+| Command                                            | Does                                                                                                       |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `bun install --frozen-lockfile`                    | First of all, in a new folder: the round itself needs its packages. The round repeats it as its first step |
+| `bun run final-round`                              | The whole round, from the beginning                                                                        |
+| `bun run final-round --failed`                     | Only what is red or did not run yet                                                                        |
+| `bun run final-round --done <step> "what you saw"` | Ticks a step that a person checks. The report names these steps                                            |
 
-Not covered yet: the forms, the account and search. Check those by hand. See [CLAUDE.md](CLAUDE.md) for code conventions and verification guidance.
+The report stands in `.local/final-round/report.md`, in Dutch. The round is green only when everything passed in one go on one version.
 
-## Deployment
+**Where it runs.** On the owner's Mac, and on the owner's PC when it takes part. Never on the server, and nothing is built at GitHub. Settings in `.env.local`, never in git:
 
-The [Hostinger workflow](.github/workflows/deploy-theme.yml) builds and syncs the theme over SSH. Every merge to `release` starts it, so a merge goes live and closes the shop for a few minutes. It can also be started by hand. There are no version tags or GitHub releases. In order, it:
+| Setting                 | Means                                                                                                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FINAL_ROUND_MACHINES`  | `mac` (without a setting), `pc,mac` or `pc`. With `mac` everything runs on the Mac alone. The example carts need the Mac                                      |
+| `FINAL_ROUND_PC`        | `<user>@<address>` of the PC on the private network                                                                                                           |
+| `FINAL_ROUND_PC_FOLDER` | The folder in the home of that user, `minomarkt-final-round` without a setting. The round empties it at every start, and refuses a folder that is not its own |
 
-1. Decides whether the standard plugins must go along. They do on a manual run, or when `.wordpress/plugins` differs from the commit in `domains/<domain>/.deployed-revision` (the last deploy that finished) or from the one in the theme's `.release-revision`. Without a `.deployed-revision` no deploy has finished yet, and they always go along.
-2. Checks with `deployment/check-content.php` that every page, block, category and photo that the one-time change needs is there. The deploy stops here when something is missing, while the shop is still open. When the change has been done before, there is nothing to check.
-3. Saves the database as `~/backups/<domain>/<UTC time>-<commit>.sql.gz` on the server, outside the public folder, and keeps the last five and everything of the last 14 days. The deploy stops here when that fails, before anything has changed.
-4. Closes the shop with `wp-content/maintenance.php`. It stays closed until step 6, however long the deploy takes. The screen also empties the LiteSpeed page cache and the PHP code cache, and it tries again every minute.
-5. Syncs the theme, the plugins when needed, and the must-use plugins (without Object Cache Pro and without deleting files of the host). Files of earlier builds in `dist/assets` stay for 30 days after they were replaced, because open and stored pages still ask for them (`deployment/old-assets.sh`).
-6. Verifies the credentials and the object cache, opens the shop, then tries the homepage, Eten bestellen, the cart and the checkout with a dish in a test cart. No order is placed.
+Before the round, on the Mac:
 
-After the first release with the double opt-in, run `wp mino newsletter template` once on the server. It puts the confirmation mail in Brevo and can be run again after a change to that mail. Until then newsletter signups are kept and wait; nobody is added without a click.
+1. Commit everything in `shop/` and stop `bun run local`.
+2. Install k6 (`brew install k6`), `wp`, and the browsers: `bunx --bun --no-install playwright install chromium webkit`.
+3. Give Docker 8 GB of memory: Docker Desktop, Settings, Resources.
+4. Put `CURRENT_SHOP_FOLDER` in `.env.local`, the folder of the current shop on this computer, and start that shop with its database.
+5. Make `.env.release` with `MOLLIE_TEST_KEY`, for the money checks at Mollie itself. Today's shop keeps that key in the option `mollie-payments-for-woocommerce_test_api_key`: read only that name with `wp option get`, straight into the file, and never show it. Do not search on a part of the name, because that also finds the live key. These checks need internet, and refuse a key that does not start with `test_`. The round hands the key only to the step that needs it, also on the PC, and writes it nowhere.
+6. Close what uses much memory, and start between 06:00 and 17:00.
 
-Close every wp-admin tab before a release that changes the content of pages: saving an old tab afterwards puts the old content back. `wp mino content upgrade --again --dry-run` shows after the release whether that happened, and without `--dry-run` it repairs it. It does not look at the photos of Winkel and the photos beside the questions of Contact and Catering: run the photo script of the release again for those. That script only fills an empty spot and leaves another photo alone.
+Once on the PC, with Debian:
 
-When a deploy stops halfway, the shop stays closed on purpose. Run the deploy again, or go back as described below. To open the shop by hand, delete `public_html/.maintenance` on the server.
+1. Docker with its compose and buildx plugins, k6, and the Bun of `package.json` in `~/.bun`. The user of the round has number 1000, may use Docker, and signs in with a key of the Mac.
+2. Start the round once, which brings the code, and stop it with Ctrl+C after the first look. Then, in `~/minomarkt-final-round/shop`: `bunx --bun --no-install playwright install --with-deps chromium webkit`.
+3. A firewall lets containers reach the computer itself, because the pretend Mollie and Telegram run beside them. The PC does not go to sleep by itself.
 
-### Photos
+`bun infra/final-round/ready.ts` says what is still missing, in a few seconds. The round starts with the same look on each computer, and goes on with everything that is possible.
 
-The photos on Home, Winkel, Contact, Catering and Pakketten come from WordPress. An empty photo field means no photo on that spot; the theme has no photos of its own, only logos and drawings.
+What the round does by itself:
 
-Every photo is offered as AVIF first, with the normal WebP, JPEG or PNG behind it, through `<picture>` in `views/components/photo.twig`. The server never chooses by the `Accept` header, so a CDN or page cache cannot mix them up. The copies are in `wp-content/uploads/mino-avif`, apart from the files of Smush and LiteSpeed.
+- **The order.** Types, then lint, format, Stylelint and Knip, then the unit tests, then the images, then everything that needs a running shop. The next group starts when the one before is done, also when something in it is red.
+- **A fault stops nothing.** Every step has a longest time and its own log, and the report names all faults at once. Only when the shop does not start, or runs another version, the steps in that shop wait for the next time.
+- **A step in which no test ran is red**, and a file of which nothing ran in any step stands under "Zonder test".
+- **Memory.** Every part in `infra/final-round/parts.ts` says how much it needs, at most 7 GB with its containers, and what goes over it is ended. The Mac does one part at a time. The PC does as many next to each other as fit, with one shop at a time. A part starts only when a quarter of the memory stays free. On the Mac the memory of the containers does not count for that, because Docker keeps it. A computer with less than a quarter free stops at once. The programs in the containers get the same settings, rights and health checks as on the server, and the shop counts as started when Docker calls all four healthy. Containers have limits in `infra/local/image.yaml` and `compose.yaml`, and the images are built by a builder with a limit.
+- **Speed** is measured with nothing else on that computer, on the PC when it takes part. Today's shop is measured just before the new one: 50 visits, reading only. Nothing of that is committed.
+- **After a repair:** commit, then `--failed`. When all is green: the whole round once more.
 
-After the first release with this, make the copies of the existing photos once on the server:
+What only a run can prove stands in [lines.md](infra/final-round/lines.md), from the reports of the agents. Each numbered row is a step that a person ticks; below them stand the tests that prove the other lines, and what waits for the server.
 
-1. `wp mino photos make --dry-run` counts what is missing and estimates the disk space.
-2. `wp mino photos make --seconds=300` works for five minutes. Run it again until it says that all photos are ready. It may be stopped at any moment. At the end of each run it empties the page cache.
-
-New and replaced photos wait in a queue. `wp mino schedule run` makes their copies within five minutes; until then visitors get the normal file. A file whose AVIF would not be smaller keeps the normal file.
-
-To switch AVIF off at once, delete the folder `wp-content/uploads/mino-avif` and empty the page cache. Photos then use the normal files. `wp mino photos make` makes the folder again. Keep AVIF and WebP off in Smush and LiteSpeed, otherwise the same work is done twice.
-
-### Way back
-
-All commands run on your own computer, from this repository. `deployment/` holds the scripts; each one is sent to the server over SSH.
-
-1. Before a release that updates or removes plugins, save the version that is live now: `ssh <server> 'bash -s -- <domain> 1.17' < deployment/keep-version.sh`. It copies the theme, plugins and must-use plugins, and refuses to overwrite an earlier copy. Live plugins can be newer than the ones in this repository.
-2. To go back, first cancel a deploy that still runs, then: `ssh <server> 'bash -s -- <domain> 1.17' < deployment/go-back.sh`. It closes the shop, puts the copy back, empties the caches and opens the shop. It needs neither GitHub nor a working new version, and orders made after the release stay. When it stops halfway the shop stays closed; run it again. A cut connection does not stop the work on the server, so a second run refuses while the first one still works.
-3. Going back to 1.17 or older also needs Complianz, Gravity Forms with its ACF add-on and FacetWP with its Relevanssi add-on switched on, and the old revision of Cookiebeleid and Privacybeleid, because the old theme does not know their new blocks. A script for that can be given as the third word of step 2; it runs before the shop opens. Entries sent after the release stay in the table `mino_form_entries`, which the old theme does not show.
-   Going back to 2.1 ignores the photos and texts that `wp mino content upgrade` put in the pages. When a page was edited in 2.1 after that, 2.1 has dropped those new fields of the edited blocks. Run `wp mino content upgrade --again` after the next deploy: it fills only what is missing and leaves texts and photos of the owner alone. `--dry-run` shows what it would do.
-   2.1 finds its pages and dish groups by their first address. When the owner changed the address of a page or a category, first give it the old one back in WordPress, and let the catering button on the homepage point to `/catering/` again. `wp option get mino_former_page_addresses` and `wp option get mino_former_category_addresses` show the old addresses with the number of the page or category. Without this, those pages lose their design and those dishes leave the homepage.
-4. Only when the data itself is broken, restore a backup: `ssh <server> 'bash -s -- <domain> <file>.sql.gz' < deployment/restore-database.sh`. **This takes away every order, account and form entry made after that backup.** The script closes the shop, pauses the jobs of WP-CLI, waits until running jobs have ended, and first saves the newest data as `before-restore-<date>.gz`, which no deploy removes. The orders that are gone can be read from that file. When the import stops halfway, run it again: the last lines name the file with the complete newest data, also in `~/backups/<domain>/restores.txt`. To open the shop by hand after a stopped restore, delete both `public_html/.maintenance` and `public_html/wp-content/mu-plugins/0-pause.php`, or the jobs of WP-CLI stay off.
-5. Open the menu, cart and checkout.
-
-Without a copy of step 1: merge a pull request that reverts the change. This sends the theme and plugins as they were, but it cannot start when the new version crashes WordPress while the shop is closed by the old workflow.
-
-A deploy keeps the last five database backups, and every backup of the last 14 days.
-
-The workflow uses the GitHub Actions secrets `SSH_HOST`, `SSH_USER`, `SSH_PORT`, `SSH_DOMAIN`, `SSH_PRIVATE_KEY` and `SSH_KNOWN_HOSTS`, and the repository variable `HOSTINGER_DEPLOY_HANDOFF`.
-
-Bundled third-party WordPress plugins keep their own licences.
-
-## Licence
-
-Proprietary. All rights reserved. No licence is granted; see [LICENSE](LICENSE).
+For the other parts the round starts its own shop from the images it built, with `SHOP_MODE=local`, a new database and the invented data. Afterwards that shop is thrown away, with the kept messages and the payments of the pretend Mollie in `.local`. The same shop to look at, after the images are built: `bun infra/local/start.ts --image <commit>`.

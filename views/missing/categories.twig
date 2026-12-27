@@ -1,5 +1,0 @@
-<section class="mino-panel mino-missing-choices" data-mino-missing-choices>
-    <h2 class="mino-missing__heading" id="mino-missing-categories" data-mino-missing-reveal>{{ include('components/words.twig', {text: categories.title}, with_context: false) }}</h2>
-    {{ include('components/category-cards.twig', {cards: categories.cards, titleId: 'mino-missing-categories', data: {'mino-missing-reveal': ''}}, with_context: false) }}
-    {{ include('components/arrow-link.twig', {class: 'mino-missing__link', url: categories.url, label: categories.overviewLabel|e, data: {'mino-missing-reveal': ''}}, with_context: false) }}
-</section>

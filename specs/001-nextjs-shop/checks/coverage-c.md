@@ -4,7 +4,7 @@ Lines 149 to 228 of [coverage.md](../coverage.md): 37 actions and 33 commands. C
 
 **Open lines: none. Repaired: 4.**
 
-Files are under `shop/apps/medusa/src/`.
+Files are under `apps/medusa/src/`.
 
 ## Staff actions
 

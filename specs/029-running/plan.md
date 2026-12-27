@@ -5,15 +5,15 @@
 ## Files
 
 ```text
-shop/packages/observing/ cleaning of error reports, Sentry's settings, measuring
-shop/apps/medusa/        instrument.ts, src/workflows/running/, src/jobs/clean-up.ts,
+packages/observing/ cleaning of error reports, Sentry's settings, measuring
+apps/medusa/        instrument.ts, src/workflows/running/, src/jobs/clean-up.ts,
                          src/subscribers/errors/settings-changed.ts,
                          src/scripts/measure.ts, src/scripts/after-restore.ts
-shop/apps/web/           src/instrumentation.ts, src/instrumentation-client.ts, src/app/global-error.tsx
-shop/infra/
+apps/web/           src/instrumentation.ts, src/instrumentation-client.ts, src/app/global-error.tsx
+infra/
 ├── release/             step.ts, publishable-key.ts
 └── running.md           the guide for release, way back, restore and alarms
-shop/docker-compose.dokploy.yml, shop/docker-compose.production.yml
+docker-compose.dokploy.yml, docker-compose.production.yml
 ```
 
 ## What is used

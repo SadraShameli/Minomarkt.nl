@@ -45,7 +45,7 @@ Medusa's own tables get four indexes of ours, for finding people: the digits of 
 
 ## Own tables, by module
 
-Each module is a folder in `shop/apps/medusa/src/modules/`.
+Each module is a folder in `apps/medusa/src/modules/`.
 
 ### `dish`
 

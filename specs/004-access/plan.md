@@ -34,7 +34,7 @@ Nothing here was run for this plan. "Read" means read in the source of Medusa 2.
 
 ## Files
 
-All under `shop/apps/medusa/src/`, unless another folder is named.
+All under `apps/medusa/src/`, unless another folder is named.
 
 | File | Holds |
 | --- | --- |
@@ -51,7 +51,7 @@ All under `shop/apps/medusa/src/`, unless another folder is named.
 | `api/rules/types.ts`, `index.ts`, `medusa-admin.ts`, `medusa-store.ts`, `medusa-auth.ts`, `access.ts` | The lists of open addresses |
 | `api/rules/<part>.ts` | One file per part, made empty here and then owned by that part |
 | `api/limits/visitor.ts`, `count.ts`, `apply.ts` | Who the visitor is, the counter, the middleware |
-| `shop/packages/shared/src/limits.ts` | `LIMITS`, the table below. The only file of that package that is P03's (roadmap.md, "Files with one owner") |
+| `packages/shared/src/limits.ts` | `LIMITS`, the table below. The only file of that package that is P03's (roadmap.md, "Files with one owner") |
 | `api/admin/shop/me/route.ts` | Own person, role, second step ready |
 | `api/admin/shop/confirmations/cancel/route.ts` | Cancel a question |
 | `api/admin/shop/content-link/route.ts`, `api/internal/staff/exchange/route.ts`, `check/route.ts` | Medusa's half of the content sign-in |
@@ -65,7 +65,7 @@ All under `shop/apps/medusa/src/`, unless another folder is named.
 | `admin/components/access/` | `useStaff`, `OwnerOnly`, `useConfirmedAction` |
 | `admin/widgets/second-step.tsx`, `admin/routes/inhoud/[state]/page.tsx` | To the set-up page; to the content admin |
 | `scripts/make-owner.ts` | The first owner, and a reset when the only owner lost their phone |
-| `shop/tests/e2e/access/` | Browser tests |
+| `tests/e2e/access/` | Browser tests |
 
 **Asked from the lead**, because these files are the lead's: in `medusa-config.ts` a session name `__Host-medusa` with 10 hours, `cookieOptions: { secure: true, sameSite: "lax", path: "/" }` (outside production Medusa leaves out `Secure`, and a browser then refuses a `__Host-` cookie, read in `express-loader.js`), `mfa.disable_policy: "session"`, `mfa.encryption_key` from the environment, `authMethodsPerActor.user: ["emailpass"]`, and the `redis` package that Medusa itself uses as a dependency of the app for the counter. `disable_policy` matters: with `"challenge"` the owner cannot reset a lost phone, because Medusa then asks for its code (read and seen).
 

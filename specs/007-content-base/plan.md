@@ -34,7 +34,7 @@ No screen of this part is made with shadcn: Payload's admin is ready (C5). The o
 ## Files
 
 ```text
-shop/apps/web/src/
+apps/web/src/
 ├── payload.config.ts
 ├── content/
 │   ├── lists/           make-lists.ts and the lists it makes
@@ -52,11 +52,11 @@ shop/apps/web/src/
 │                        page-password.ts
 ├── components/photo/    photo.tsx
 └── app/                 (payload)/, staff/, internal/, (site)/voorbeeld/
-shop/apps/medusa/src/
+apps/medusa/src/
 ├── api/internal/photos/, api/admin/shop/photos/, api/rules/content.ts
 ├── workflows/content/       replace-photo.ts, photo-use.ts
 └── subscribers/site/        refresh.ts
-shop/tests/e2e/content/
+tests/e2e/content/
 ```
 
 ## Decisions

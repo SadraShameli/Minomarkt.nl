@@ -1,1 +1,0 @@
-export { ClassicVariant } from './ClassicVariant';

@@ -4,7 +4,7 @@ Lines 664 to 737 of [coverage.md](../coverage.md). Checked by reading: every fie
 
 **Open lines: none. Repaired: 2. Different on purpose: 3 fields.** The line "Coupon" is partly my own work and needs another reader.
 
-Without another folder, files are under `shop/apps/web/src/`. `M/` is `shop/apps/medusa/src/`.
+Without another folder, files are under `apps/web/src/`. `M/` is `apps/medusa/src/`.
 
 ## Fields that today's shop does not use
 
@@ -27,7 +27,7 @@ Public pages do not show dishes that are drafts or hidden, choices that are off 
 | A table menu | `content/designs/table.ts` | built | 14 settings |
 | A grill menu | `content/designs/grillmenu.ts` | built | 10 settings |
 | A menu card for print | `content/designs/menucard.ts` | built | 25 settings |
-| Own settings and downloads as image, PDF or bundle | `features/menu-designs/files/files-to-make.ts`, `shop/apps/render/src/` | built | All 128 settings compared by script: same name, label and start value, and each is used by its design. Order, on and off, drafts. PDF has real letters: different on purpose, differences.md, "You, the owner" |
+| Own settings and downloads as image, PDF or bundle | `features/menu-designs/files/files-to-make.ts`, `apps/render/src/` | built | All 128 settings compared by script: same name, label and start value, and each is used by its design. Order, on and off, drafts. PDF has real letters: different on purpose, differences.md, "You, the owner" |
 
 ## Page blocks
 
@@ -90,4 +90,4 @@ Fields stand in `blocks/<name>/config.ts`. A field that a known page does not us
 | Search when Algolia is down | `features/search/server/search-fallback.ts` | built | Page and suggestions. Fewer words: differences.md, "Customers: looking and choosing" |
 | The hint "order before ... for today" | `features/pickup-status/order-hint.ts` | built | Last 75 minutes, as today. Also on days with other hours: differences.md |
 | Light and dark on the menu board | `features/menu-designs/board/theme-choice.tsx` | built | In the address and remembered |
-| The owner's second domain | `shop/docker-compose.production.yml` | built | Temporary redirect. It starts to work when the domain points to the new server (L049) |
+| The owner's second domain | `docker-compose.production.yml` | built | Temporary redirect. It starts to work when the domain points to the new server (L049) |

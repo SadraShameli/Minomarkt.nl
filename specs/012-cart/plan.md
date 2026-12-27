@@ -37,7 +37,7 @@ Nothing here was run. Facts about today's shop come from its code, facts about M
 
 ## Files
 
-Web files are under `shop/apps/web/src/`, Medusa files under `shop/apps/medusa/src/`.
+Web files are under `apps/web/src/`, Medusa files under `apps/medusa/src/`.
 
 | Folder | Holds |
 | --- | --- |

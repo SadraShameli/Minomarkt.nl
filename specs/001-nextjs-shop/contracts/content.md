@@ -14,7 +14,7 @@
 
 ## Reading
 
-`shop/apps/web/src/server/` holds the only two doors: `shop.ts` (Medusa, with the site key) and `content.ts` (Payload's own functions in the same process). Pages and actions use only these. Both use the cache names below. `session.ts` is the only file that writes the cookie of a signed-in customer. All three are P06's.
+`apps/web/src/server/` holds the only two doors: `shop.ts` (Medusa, with the site key) and `content.ts` (Payload's own functions in the same process). Pages and actions use only these. Both use the cache names below. `session.ts` is the only file that writes the cookie of a signed-in customer. All three are P06's.
 
 Medusa reads from the site only through the internal addresses in [between-parts.md](between-parts.md#internal-addresses): photos, page records for the search, and the categories of the menu page (`GET /internal/menu-book`, P27).
 
@@ -48,7 +48,7 @@ Owners edit everything. Staff have no rights in Payload, because the inventory g
 
 ## Page blocks
 
-One folder per block in `shop/apps/web/src/blocks/<name>/`, with the fields (`config.ts`) and the part that shows it (`<name>.tsx`). The 26 names and their fields are the list in inventory.md, "Page blocks". Blocks that are a screen (cart, checkout, account, menu) only place the feature; the feature lives in `src/features/`.
+One folder per block in `apps/web/src/blocks/<name>/`, with the fields (`config.ts`) and the part that shows it (`<name>.tsx`). The 26 names and their fields are the list in inventory.md, "Page blocks". Blocks that are a screen (cart, checkout, account, menu) only place the feature; the feature lives in `src/features/`.
 
 | Agreement | Detail |
 | --- | --- |

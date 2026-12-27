@@ -1,6 +1,6 @@
 # Contract: Shared Types
 
-One package for everything two parts exchange: `shop/packages/shared`. TypeScript and zod 4, no other dependency than `libphonenumber-js` and the date library. Site, Medusa, dashboard pages, Telegram, emails and tests import from it. Nobody writes the same list or shape a second time.
+One package for everything two parts exchange: `packages/shared`. TypeScript and zod 4, no other dependency than `libphonenumber-js` and the date library. Site, Medusa, dashboard pages, Telegram, emails and tests import from it. Nobody writes the same list or shape a second time.
 
 Owner: P02, the money group of the foundation. Two files belong to others: `src/mode.ts` to P01 and `src/limits.ts` to P03. A change is announced, and applied to every user of it in the same merge.
 

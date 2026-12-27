@@ -1,6 +1,6 @@
 # Check G: Reports, Printing, Form Requests and Data that Moves
 
-Lines 573 to 663 of [coverage.md](../coverage.md), read against [inventory.md](../inventory.md) and the code of the current shop. Judged by reading: nothing was started and no test was run. Files without a start stand in `shop/apps/medusa/src/`.
+Lines 573 to 663 of [coverage.md](../coverage.md), read against [inventory.md](../inventory.md) and the code of the current shop. Judged by reading: nothing was started and no test was run. Files without a start stand in `apps/medusa/src/`.
 
 | Part | Lines | Built | Different on purpose | Open |
 | --- | --- | --- | --- | --- |
@@ -63,7 +63,7 @@ All reports go through `workflows/reports/asked-report.ts`. The page "Cijfers" a
 | cancel | `workflows/printing/handle-print-job.ts` | built |
 | reprint | `workflows/printing/print-receipt.ts` | built; page, order and `/printer opnieuw` |
 | and a check before an uncertain job is tried again | `workflows/printing/handle-print-job.ts` | built; asks to confirm, and the confirmation counts for that attempt only |
-| The connector's code and the pairing of the computers in the shop | `shop/packages/connector/src/print-connector/main.ts` | built; all 13 files, and the four of the protocol in `shop/packages/print`, are byte for byte those of today. The four addresses and headers are the same. Changing the start command on the computers is P30-T031 |
+| The connector's code and the pairing of the computers in the shop | `packages/connector/src/print-connector/main.ts` | built; all 13 files, and the four of the protocol in `packages/print`, are byte for byte those of today. The four addresses and headers are the same. Changing the start command on the computers is P30-T031 |
 
 ## Form requests
 

@@ -97,7 +97,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
 
 - [x] **P01-T017** [P] Set up the unit and module tests.
   - Files: `vitest.config.ts`, `tests/integration/start.ts`
-  - Holds: unit tests in `tests/` of each app and package (shop/CLAUDE.md, "Tests"); tests of modules and workflows against a started Medusa with an own empty database, as research.md chose; `happy-dom` and `@testing-library/react` for the `.test.tsx` files, whose lines in `package.json` the lead adds (L008)
+  - Holds: unit tests in `tests/` of each app and package (CLAUDE.md, "Tests"); tests of modules and workflows against a started Medusa with an own empty database, as research.md chose; `happy-dom` and `@testing-library/react` for the `.test.tsx` files, whose lines in `package.json` the lead adds (L008)
   - Lines: FR-089
   - Waits for: P01-T003
   - Done when: a part can add a `.test.ts` file without touching this setup
@@ -117,7 +117,7 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Files: `bunfig.toml` (the parts `[lint]` and `[fmt]`), `lint/`, `stylelint.config.ts`, `knip.config.ts`
   - Holds: no comments, no `any`, no red, no colour outside the theme, no import across a border of "Who may use whom", no call to an outside service without `mayLeave`
   - Waits for: P01-T001
-  - Done when: each rule of `shop/CLAUDE.md` that a program can check is in one of these files
+  - Done when: each rule of `CLAUDE.md` that a program can check is in one of these files
 - [x] **P01-T021** [P] Write the final round.
   - Files: `infra/final-round/{run,parts,report,missing}.ts`, `infra/final-round/{report,missing}.test.ts`
   - Holds: `make-files` before the first check; the 14 parts of quickstart.md, side by side where they can; the lock; only the failed parts again; one report that the owner can read; the list of parts and flows without a test

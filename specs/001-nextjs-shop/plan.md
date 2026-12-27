@@ -78,7 +78,7 @@ Checked before writing and again after the contracts.
 - [x] **The live shop keeps working**: its folder is not touched, its deploy ignores `shop/`; way back in [switch-plan.md](switch-plan.md).
 - [x] **Customer data**: "How long data stays" in [data-model.md](data-model.md); old data never in git.
 - [x] **One source of truth**: "Who owns what" in [content.md](contracts/content.md); schemas in [shared-types.md](contracts/shared-types.md).
-- [x] **Look and words**: `shop/CLAUDE.md` and one Tailwind theme.
+- [x] **Look and words**: `CLAUDE.md` and one Tailwind theme.
 - [x] **Checks and authority**: [quickstart.md](quickstart.md).
 
 | Constraint | Where this plan keeps it |
@@ -106,7 +106,7 @@ Checked before writing and again after the contracts.
 | C23, C24 | The questions for the owner are only the two lists under "What only the owner can give", asked in one go |
 | C25 | admin-api.md; pages and widgets inside Medusa's dashboard |
 | C26 | Bun images, `bunfig.toml`; no tool of the shop needs Node.js. Vitest, k6 and Playwright with Chromium ran on Bun on 26 December; Playwright's WebKit did not get that far, see "Not proven yet". |
-| C27 | `shop/CLAUDE.md`; only invented values. All texts say "je", also the legal pages, the cookie notice and the cookie list |
+| C27 | `CLAUDE.md`; only invented values. All texts say "je", also the legal pages, the cookie notice and the cookie list |
 | C28 | Four consent signals to Tag Manager; no link between Analytics and Ads |
 | C29, C37 | No trials; the money checks open the final round, and "Not proven yet" names the rest |
 | C30 | `review`, with the order line for a real buyer |
@@ -179,7 +179,7 @@ One small group builds this first, because everything else stands on it. The exa
 
 | Step | What | Waits for |
 | --- | --- | --- |
-| F1 | Folder, Bun workspaces, configuration, `shop/CLAUDE.md`, local start with one command | |
+| F1 | Folder, Bun workspaces, configuration, `CLAUDE.md`, local start with one command | |
 | F2 | `packages/shared` and `packages/money`, with the 112 example carts written from the current code | F1 |
 | F3 | `packages/theme`, all shadcn components, header, footer, basic page | F1 |
 | F4 | Modules `dish`, `choices`, `packages`, `pickup`, `coupons`, `points`, `orders`, `payments`, `ledger`, `system`, `staff`, `people`, `reviews`, `requests`, `telegram`, `printing`, `documents`, with their tables and links. Of `printing`, `documents`, `people`, `reviews`, `requests` and `telegram` only the tables; the work belongs to their parts | F2 |

@@ -2,7 +2,7 @@
 
 **Spec**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md)
 
-Paths without a folder in front are under `shop/apps/medusa/src/`. "Lines" of the settings name the group; every line of that group stands by its exact name in the table of the same name in [plan.md](plan.md), "Every setting", and is part of the task. `[P]` can run side by side with the other tasks whose waits are done. Every task waits for P03-T013 and P03-T023. The other waits stand at each task, as in [roadmap.md](../001-nextjs-shop/roadmap.md#exact-waits). Tests are written and not run.
+Paths without a folder in front are under `apps/medusa/src/`. "Lines" of the settings name the group; every line of that group stands by its exact name in the table of the same name in [plan.md](plan.md), "Every setting", and is part of the task. `[P]` can run side by side with the other tasks whose waits are done. Every task waits for P03-T013 and P03-T023. The other waits stand at each task, as in [roadmap.md](../001-nextjs-shop/roadmap.md#exact-waits). Tests are written and not run.
 
 ## Group A: Frame of the settings
 
@@ -186,22 +186,22 @@ Each command is one file in `scripts/shop/`, with its test next to it, and only 
   - Lines: "Commands for": Telegram commands and webhook, screens as text
   - Waits for: P28-T030, P17-T011, P17-T014, P17-T020 to P17-T025, P17-T029 to P17-T031
   - Done when: all 33 screens can be written as text, with the role of the named person
-- [x] **P28-T037** [P] **Content.** `shop/apps/web/src/content/tools/photos.ts`, `photos.test.ts`, and the two script names for the lead.
+- [x] **P28-T037** [P] **Content.** `apps/web/src/content/tools/photos.ts`, `photos.test.ts`, and the two script names for the lead.
   - Lines: "Commands for": content upgrade, photos. Legal texts have no command: the owner edits them in Payload (C57)
   - Waits for: P06-T006, P06-T017, P23-T031
   - Done when: `content:upgrade test` shows which changes wait, and `content:photos` can be stopped and goes on where it was
 
 ## Group G: Browser tests
 
-- [x] **P28-T038** [P] **Settings.** `shop/tests/e2e/settings/settings.spec.ts`: change phone number, hours, a limit and a key; a wrong value; two owners at once; an earlier version; a day with other hours; staff refused.
+- [x] **P28-T038** [P] **Settings.** `tests/e2e/settings/settings.spec.ts`: change phone number, hours, a limit and a key; a wrong value; two owners at once; an earlier version; a day with other hours; staff refused.
   - Lines: FR-039, FR-055 as far as settings go
   - Waits for: P28-T005 to P28-T019, P28-T042
   - Done when: story 1 is followed step by step
-- [x] **P28-T039** [P] **Ordering off and on.** `shop/tests/e2e/settings/ordering.spec.ts`: stop while someone is at the checkout, the menu, paying an open order, an order by hand, start again; the hour of opening on the site; the owner's test order with its link, while another browser still reads that ordering is off, and a second order with the same link that is refused.
+- [x] **P28-T039** [P] **Ordering off and on.** `tests/e2e/settings/ordering.spec.ts`: stop while someone is at the checkout, the menu, paying an open order, an order by hand, start again; the hour of opening on the site; the owner's test order with its link, while another browser still reads that ordering is off, and a second order with the same link that is refused.
   - Lines: FR-023
   - Waits for: P28-T020, P28-T043, P01-T018, P11-T020, P12-T023, P13-T020, P16-T014
   - Done when: story 2 is followed step by step
-- [x] **P28-T040** [P] **Staff, log and status.** `shop/tests/e2e/settings/staff.spec.ts`, `log.spec.ts`, `status.spec.ts`.
+- [x] **P28-T040** [P] **Staff, log and status.** `tests/e2e/settings/staff.spec.ts`, `log.spec.ts`, `status.spec.ts`.
   - Lines: FR-041, FR-042
   - Waits for: P28-T024, P28-T027, P28-T029
   - Done when: stories 3, 4 and 5 are followed step by step, with a pretend bot, printer and mail service

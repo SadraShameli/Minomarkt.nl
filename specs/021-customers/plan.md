@@ -39,7 +39,7 @@ Decided per screen, read in the source of the dashboard 2.25.5. The place, the m
 ## Files
 
 ```text
-shop/apps/medusa/src/
+apps/medusa/src/
 ├── workflows/customers/
 │   ├── read/                  find-people.ts, person.ts, person-orders.ts, points-history.ts,
 │   │                          points-list.ts, coupons.ts, reviews.ts, person-data.ts
@@ -69,7 +69,7 @@ shop/apps/medusa/src/
     ├── components/coupons/     form.tsx
     ├── lib/customers/api.ts
     └── i18n/customers.ts
-shop/tests/e2e/customers/
+tests/e2e/customers/
 ```
 
 ## Finding

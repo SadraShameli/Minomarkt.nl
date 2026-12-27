@@ -1,6 +1,6 @@
 # Tasks P02: Money
 
-**Input**: [spec.md](spec.md), [plan.md](plan.md), [carts.md](carts.md), [cart-amounts.md](cart-amounts.md) | **Rules**: `shop/CLAUDE.md`, [money-rules.md](../001-nextjs-shop/money-rules.md), [owner-constraints.md](../001-nextjs-shop/owner-constraints.md)
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [carts.md](carts.md), [cart-amounts.md](cart-amounts.md) | **Rules**: `CLAUDE.md`, [money-rules.md](../001-nextjs-shop/money-rules.md), [owner-constraints.md](../001-nextjs-shop/owner-constraints.md)
 
 - All paths are under `shop/`. `medusa/` stands for `apps/medusa/src/`.
 - **A** and **B** are the two builders, **R** is the second reader. R writes no code of this part.

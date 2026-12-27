@@ -45,7 +45,7 @@ Command was looked at too: shadcn builds it on `cmdk`, a second system next to B
 
 ## Files
 
-Web files are under `shop/apps/web/src/`, Medusa files under `shop/apps/medusa/src/`.
+Web files are under `apps/web/src/`, Medusa files under `apps/medusa/src/`.
 
 | Folder | Holds |
 | --- | --- |

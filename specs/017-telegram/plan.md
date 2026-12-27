@@ -27,7 +27,7 @@ As research.md says. Read in its type file (1.5.0, `menu.d.ts`, line 590): "Send
 ## Files
 
 ```text
-shop/apps/medusa/src/
+apps/medusa/src/
 ├── telegram/
 │   ├── bot.ts                 one grammY bot per connection, middleware in fixed order
 │   ├── access.ts              person, chat, role; the screen with the own Telegram number
@@ -51,13 +51,13 @@ shop/apps/medusa/src/
     ├── wp-json/mino/v1/telegram/webhook/[channel]/route.ts
     ├── admin/shop/telegram/{commands,connect}/route.ts
     └── rules/telegram.ts
-shop/packages/emails/src/chat/       markup.ts (bold, links, parts that fold out, cutting at 4,096;
+packages/emails/src/chat/       markup.ts (bold, links, parts that fold out, cutting at 4,096;
                                      used by screens, cards and alerts), buttons.ts, codes.ts, texts,
                                      and one file per alert:
                                      topic, sound, text, buttons, still useful; general.ts for the
                                      alerts without an own file; staff-log.ts for the topic "Log"; report.ts. Shown by "bun run mails"
-shop/tests/telegram/                 tests with a pretend Telegram; pretend/ also runs in the local start
-shop/apps/medusa/src/start-data/050-telegram.ts   the bot, chats and people of the local shop
+tests/telegram/                 tests with a pretend Telegram; pretend/ also runs in the local start
+apps/medusa/src/start-data/050-telegram.ts   the bot, chats and people of the local shop
 ```
 
 Unit tests stand in `tests/` of the app or package, under the same path.

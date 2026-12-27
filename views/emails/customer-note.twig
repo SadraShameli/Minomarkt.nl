@@ -1,5 +1,0 @@
-{% extends 'emails/order.twig' %}
-{% set intro = __('Er is een notitie toegevoegd aan je bestelling:', 'minomarkt') %}
-{% block action %}
-    {{ include('emails/parts/quote.twig', {html: customer_note_html}) }}
-{% endblock %}

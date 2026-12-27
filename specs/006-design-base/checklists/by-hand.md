@@ -1,6 +1,6 @@
 # Checklist P05: Looked at by hand
 
-**Purpose**: What a program cannot judge for SC-013. The rest stands in `shop/tests/e2e/design-base/accessibility.spec.ts` and runs by itself. | **Feature**: [../spec.md](../spec.md)
+**Purpose**: What a program cannot judge for SC-013. The rest stands in `tests/e2e/design-base/accessibility.spec.ts` and runs by itself. | **Feature**: [../spec.md](../spec.md)
 
 Walk with VoiceOver in Safari on a Mac and an iPhone, and with NVDA in Firefox on Windows, over `/onderdelen/` and then over each of the 14 flows. Write each fault down with page, part and screen reader.
 

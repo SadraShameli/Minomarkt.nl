@@ -1,74 +1,100 @@
 import { defineConfig, devices } from '@playwright/test';
-import path from 'node:path';
 
-import { OUTPUT, SITE } from './server/run.ts';
+import {
+    OUTPUT_FOLDER,
+    readSetting,
+    REPORT_FOLDER,
+} from './fixtures/settings.ts';
 
-const CORE = /@core/;
-const LAYOUT = /@layout/;
-const COMPUTER_ONLY = /@computer/;
-const PHONE_ONLY = /@phone/;
-const PHONE = {
-    ...devices['Desktop Chrome'],
-    deviceScaleFactor: 2,
-    hasTouch: true,
-    isMobile: true,
-    viewport: { height: 844, width: 390 },
-} as const;
+const STAFF_PROJECT = 'staff sign-in';
+const WHOLE_SHOP_PROJECT = 'whole shop';
+const WHOLE_SHOP_TESTS = [
+    '**/checkout/test-order.spec.ts',
+    '**/google/*.spec.ts',
+    '**/messages/sms.spec.ts',
+    '**/reports/*.spec.ts',
+    '**/settings/*.spec.ts',
+];
 
-export default defineConfig({
-    expect: { timeout: 12_000 },
+const PHONE_SCREEN = { height: 844, width: 390 };
+const COMPUTER_SCREEN = { height: 900, width: 1440 };
+const REACHES_LOCAL_SHOP = {
+    launchOptions: { args: ['--disable-features=LocalNetworkAccessChecks'] },
+};
+
+const config = defineConfig({
+    expect: { timeout: 10_000 },
     forbidOnly: true,
     fullyParallel: true,
-    globalSetup: './global-setup.ts',
-    outputDir: path.join(OUTPUT, 'results'),
+    outputDir: OUTPUT_FOLDER,
     projects: [
-        { grepInvert: COMPUTER_ONLY, name: 'phone', use: PHONE },
         {
-            grep: LAYOUT,
-            grepInvert: COMPUTER_ONLY,
-            name: 'small phone',
-            use: { ...PHONE, viewport: { height: 640, width: 360 } },
+            name: STAFF_PROJECT,
+            teardown: WHOLE_SHOP_PROJECT,
+            testMatch: 'fixtures/staff.setup.ts',
+            timeout: 180_000,
         },
         {
-            grepInvert: PHONE_ONLY,
-            name: 'computer',
+            fullyParallel: false,
+            name: WHOLE_SHOP_PROJECT,
+            testIgnore: [],
+            testMatch: WHOLE_SHOP_TESTS,
+            timeout: 240_000,
             use: {
                 ...devices['Desktop Chrome'],
-                viewport: { height: 900, width: 1440 },
+                ...REACHES_LOCAL_SHOP,
+                viewport: COMPUTER_SCREEN,
+            },
+            workers: 1,
+        },
+        {
+            dependencies: [STAFF_PROJECT],
+            name: 'phone chromium',
+            use: {
+                ...devices['Pixel 7'],
+                ...REACHES_LOCAL_SHOP,
+                viewport: PHONE_SCREEN,
             },
         },
         {
-            grep: CORE,
-            grepInvert: COMPUTER_ONLY,
-            name: 'iphone',
+            dependencies: [STAFF_PROJECT],
+            name: 'phone webkit',
+            use: { ...devices['iPhone 15'], viewport: PHONE_SCREEN },
+        },
+        {
+            dependencies: [STAFF_PROJECT],
+            name: 'computer chromium',
             use: {
-                ...devices['iPhone 15'],
-                viewport: { height: 844, width: 390 },
+                ...devices['Desktop Chrome'],
+                ...REACHES_LOCAL_SHOP,
+                viewport: COMPUTER_SCREEN,
             },
+        },
+        {
+            dependencies: [STAFF_PROJECT],
+            name: 'computer webkit',
+            use: { ...devices['Desktop Safari'], viewport: COMPUTER_SCREEN },
         },
     ],
     reporter: [
         ['list'],
-        ['html', { open: 'never', outputFolder: path.join(OUTPUT, 'report') }],
+        ['html', { open: 'never', outputFolder: REPORT_FOLDER }],
     ],
     retries: 0,
-    testDir: './specs',
+    testDir: '.',
+    testIgnore: WHOLE_SHOP_TESTS,
+    testMatch: '**/*.spec.ts',
     timeout: 60_000,
     use: {
-        actionTimeout: 12_000,
-        baseURL: SITE.origin,
+        actionTimeout: 10_000,
+        baseURL: readSetting('SITE_ADDRESS'),
         ignoreHTTPSErrors: true,
         locale: 'nl-NL',
-        navigationTimeout: 25_000,
         screenshot: 'only-on-failure',
         serviceWorkers: 'block',
         timezoneId: 'Europe/Amsterdam',
-        trace: {
-            mode: 'retain-on-failure',
-            screenshots: false,
-            snapshots: true,
-            sources: false,
-        },
+        trace: 'retain-on-failure',
     },
-    workers: 2,
 });
+
+export default config;

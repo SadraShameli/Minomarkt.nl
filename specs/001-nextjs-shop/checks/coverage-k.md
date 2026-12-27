@@ -2,7 +2,7 @@
 
 Line 717 of [coverage.md](../coverage.md), read again because its first reader had made a part of it. Checked by reading: WooCommerce's coupon screen, `class-wc-discounts.php` and `class-wc-coupon.php`, what `src/` adds, and the new code from the form to the cart, the order and the refund. Nothing was run.
 
-`M/` is `shop/apps/medusa/src/`.
+`M/` is `apps/medusa/src/`.
 
 | Line | Main file | Result | Seen |
 | --- | --- | --- | --- |

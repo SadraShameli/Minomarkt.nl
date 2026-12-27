@@ -28,14 +28,14 @@ next-seo and next-sitemap were refused in research.md: Next.js does it. Next.js 
 ## Files
 
 ```text
-shop/apps/web/src/
+apps/web/src/
 ├── features/addresses/      index.ts, resolve.ts, address-book.ts, fixed-addresses.ts, old-photo.ts, unknown.ts
 ├── features/findability/    index.ts, titles.ts, descriptions.ts, metadata.ts, structured-data.tsx, structured-data/
 ├── content/plugins/moved-addresses.ts
 ├── app/internal/addresses/, app/internal/moved/
 └── app/                     sitemap.ts, robots.ts, llms.txt/, feed/, .well-known/change-password/, wp-content/uploads/
-shop/apps/medusa/src/subscribers/addresses/moved.ts, jobs/moved-addresses.ts
-shop/tests/e2e/findability/
+apps/medusa/src/subscribers/addresses/moved.ts, jobs/moved-addresses.ts
+tests/e2e/findability/
 ```
 
 `proxy.ts` belongs to the lead. This part gives it one function, `answerFor(request)`, and the lead calls it.

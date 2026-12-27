@@ -1,9 +1,0 @@
-{% set p = payment|default(mino_payment_context()) %}
-<div id="payment" class="woocommerce-checkout-payment mino-payment">
-    {{ include('checkout/payment-methods.twig', {payment: p}, with_context: false) }}
-    {{ p.afterPaymentHtml|raw }}
-    {{ p.beforeSubmitHtml|raw }}
-    {{ include('checkout/place-order.twig', {payment: p, name: 'woocommerce_checkout_place_order'}, with_context: false) }}
-    {{ p.afterSubmitHtml|raw }}
-    {{ p.nonceField|raw }}
-</div>

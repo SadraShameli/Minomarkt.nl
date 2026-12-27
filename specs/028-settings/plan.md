@@ -23,7 +23,7 @@ The fields were read from the current code (`src/ThirdParty/ACF/Options/`, `src/
 
 ## Files
 
-All under `shop/apps/medusa/src/`, unless another folder is named.
+All under `apps/medusa/src/`, unless another folder is named.
 
 | Files | Holds |
 | --- | --- |
@@ -47,10 +47,10 @@ All under `shop/apps/medusa/src/`, unless another folder is named.
 | `modules/system/status/` | `collect.ts` with `readStatus`, `jobs.ts`, `chats.ts`, `printers.ts`, `connections.ts` |
 | `scripts/shop.ts`, `scripts/shop-runner/` | The runner |
 | `scripts/shop/` | One file per command, found by its name. `mails.ts` in it is P20's |
-| `shop/apps/web/src/content/tools/` | `photos.ts` |
-| `shop/tests/e2e/settings/` | Browser tests |
+| `apps/web/src/content/tools/` | `photos.ts` |
+| `tests/e2e/settings/` | Browser tests |
 
-**Asked from the lead**: the scripts `shop` in `shop/package.json` (`medusa exec ./src/scripts/shop.ts`), and `content:upgrade` and `content:photos` in `shop/apps/web/package.json`.
+**Asked from the lead**: the scripts `shop` in `package.json` (`medusa exec ./src/scripts/shop.ts`), and `content:upgrade` and `content:photos` in `apps/web/package.json`.
 
 ## How a settings page works
 

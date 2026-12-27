@@ -7,7 +7,7 @@ Every agent that writes code for the new shop reads this file first, then the fi
 ## Before the first line
 
 1. `git switch -c <your branch> nextjs-shop-build`. Your brief gives the name; it starts with `nextjs-shop-`. You work in your own worktree and nowhere else.
-2. Read [owner-constraints.md](owner-constraints.md), [shop/CLAUDE.md](../../shop/CLAUDE.md) when it exists, `spec.md`, `plan.md` and your tasks in the folder of your part, and only those contracts in `contracts/` and sections of research.md that your tasks and plan point to.
+2. Read [owner-constraints.md](owner-constraints.md), [CLAUDE.md](../../CLAUDE.md) when it exists, `spec.md`, `plan.md` and your tasks in the folder of your part, and only those contracts in `contracts/` and sections of research.md that your tasks and plan point to.
 3. Look at the code that is already there. Use what exists; never write a second version of it.
 
 ## The owner's hard rules
@@ -18,7 +18,7 @@ Every agent that writes code for the new shop reads this file first, then the fi
 4. Same design as now, in Tailwind, with the parts of shadcn from `components/ui`. Staff screens use Medusa's own dashboard with its own components, and Payload's own admin.
 5. Bun only: `bun`, `bunx`, `bun --bun`. Never `node`, `npm`, `npx`, `pnpm` or `yarn`.
 6. The repository is public: no customer data, secrets, server addresses, private names or sales figures. Invented data only. Invented phone numbers are `06 000000xx` and `020 000 xxxx`.
-   After every change of a Payload field run `payload migrate:create <name>` in `shop/apps/web` and commit its files: nothing makes those tables by itself any more. A local shop made before this stops at the start and prints the command to begin again once.
+   After every change of a Payload field run `payload migrate:create <name>` in `apps/web` and commit its files: nothing makes those tables by itself any more. A local shop made before this stops at the start and prints the command to begin again once.
 7. No comments in any file. Names explain the code. No `any`, fixed values as `as const` or enums, colours only from the theme, never red, Dutch texts with "je".
    Imports are short: `~/...` is `src/` in `apps/web` and `apps/medusa`, other parts by name (`@minomarkt/medusa/src/...`, `@minomarkt/tests/...`). A branch from before 27 December turns them with `bun ~/.claude/projects/-Users-sadrashameli-Personal-minomarkt/tool/short-paths.ts "$PWD"` in its own `shop/`, commits, and only then merges `nextjs-shop-build`. Without a reason to merge, leave it: the lead does it.
 8. Simple code: no dead code, no options that nobody uses, no second way for the same thing.

@@ -1,1 +1,0 @@
-{% for word in text|split(' ') %}<span class="mino-words__word"><span class="mino-words__letters">{{ word|e }}</span></span>{{ loop.last ? '' : ' ' }}{% endfor %}

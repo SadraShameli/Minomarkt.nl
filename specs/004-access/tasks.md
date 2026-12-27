@@ -2,7 +2,7 @@
 
 **Spec**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md)
 
-Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run side by side with the other tasks whose waits are done. Everything waits for P01-T005. The other waits stand at each task, as in [roadmap.md](../001-nextjs-shop/roadmap.md#exact-waits). Tests are written and not run.
+Paths without a folder in front are under `apps/medusa/src/`. `[P]` can run side by side with the other tasks whose waits are done. Everything waits for P01-T005. The other waits stand at each task, as in [roadmap.md](../001-nextjs-shop/roadmap.md#exact-waits). Tests are written and not run.
 
 ## Group A: Foundation of access
 
@@ -44,7 +44,7 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
 
 ## Group C: Limits
 
-- [x] **P03-T008** [P] **The table of limits.** `shop/packages/shared/src/limits.ts`, `limits.test.ts`. `LIMITS` with number, period, "without counter", subject, place and text key.
+- [x] **P03-T008** [P] **The table of limits.** `packages/shared/src/limits.ts`, `limits.test.ts`. `LIMITS` with number, period, "without counter", subject, place and text key.
   - Lines: all 40 in the table "The limits" of [plan.md](plan.md): Ajax nonce, Ajax bundle, Ajax coupon, Ajax cart, Checkout submit, Product review, Site form, Form start, Form mail total, Doubtful form mail, Doubtful newsletter entry, Form receipt, Login ip, Login user, Lost password ip, Lost password identifier, Register ip, Google sign in ip, Reorder, Reorder click, Magic link ip, Magic link email, Email change, Magic link ip day, Account mail total, Staff password mail, Chat webhook volume, Chat webhook auth fail, Product options, Postcode, Newsletter webhook, Newsletter invite, Newsletter invite total, Pickup slots, Admin interaction, Admin personal data, Measuring refusal, Own search, Menu files, Page password
   - Waits for: nothing
   - Done when: the test compares every number and "without counter" with the inventory
@@ -123,15 +123,15 @@ Paths without a folder in front are under `shop/apps/medusa/src/`. `[P]` can run
 
 ## Group H: Browser tests
 
-- [x] **P03-T024** [P] **Signing in and roles.** `shop/tests/e2e/access/sign-in.spec.ts`: first sign-in with set-up, sign-in with code and with a recovery code, removal and change of role at the next click, refused page for staff, hidden menu items, content admin in the same and in another browser.
+- [x] **P03-T024** [P] **Signing in and roles.** `tests/e2e/access/sign-in.spec.ts`: first sign-in with set-up, sign-in with code and with a recovery code, removal and change of role at the next click, refused page for staff, hidden menu items, content admin in the same and in another browser.
   - Lines: base for FR-041 (P28)
   - Waits for: P03-T013 to P03-T018
   - Done when: story 1 of the spec is followed step by step
-- [x] **P03-T025** [P] **Confirm and limits.** `shop/tests/e2e/access/confirm.spec.ts`, `limits.spec.ts`: confirm, press twice, cancel, expire; six wrong passwords; the sentence a customer reads.
+- [x] **P03-T025** [P] **Confirm and limits.** `tests/e2e/access/confirm.spec.ts`, `limits.spec.ts`: confirm, press twice, cancel, expire; six wrong passwords; the sentence a customer reads.
   - Lines: FR-040, FR-067
   - Waits for: P03-T010, P03-T013
   - Done when: stories 2 and 3 are followed step by step
-- [x] **P03-T026** [P] **Closed addresses.** `shop/tests/e2e/access/closed.spec.ts`: calls every address of the closed lists as nobody, customer, staff and owner; Telegram and printer proofs; `/static`, `/store`, `/internal`, `/hooks` and `/health` on the staff address; a request from outside that brings its own `x-site-key` and `x-visitor-ip` on a machine address; Medusa's own exports and imports.
+- [x] **P03-T026** [P] **Closed addresses.** `tests/e2e/access/closed.spec.ts`: calls every address of the closed lists as nobody, customer, staff and owner; Telegram and printer proofs; `/static`, `/store`, `/internal`, `/hooks` and `/health` on the staff address; a request from outside that brings its own `x-site-key` and `x-visitor-ip` on a machine address; Medusa's own exports and imports.
   - Lines: FR-069
   - Waits for: P03-T007, P03-T019, P03-T020
   - Done when: story 4 and part 12 of the final round are covered

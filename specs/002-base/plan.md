@@ -126,4 +126,4 @@ The two rows with keys and signing in are there because the owner and staff prep
 | C7 | Setup of the tests and the list of flows |
 | C15 | All in `shop/`, on branch `nextjs-shop`; only the workflow file stands in `.github/` |
 | C26 | Bun images; `node` in that image is a link to Bun; no `npm`, `npx`, `pnpm` or `yarn` in any script |
-| C27 | `shop/CLAUDE.md`; invented data only |
+| C27 | `CLAUDE.md`; invented data only |

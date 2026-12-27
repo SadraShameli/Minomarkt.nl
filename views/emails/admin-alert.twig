@@ -1,9 +1,0 @@
-{% extends 'emails/layout.twig' %}
-{% set preheader = paragraphs|first ?: rows|map(row => row.label ~ ' ' ~ row.value)|join(' · ') %}
-{% block content %}
-    {% for paragraph in paragraphs %}
-        {{ include('emails/parts/text.twig', {text: paragraph}) }}
-    {% endfor %}
-    {% if rows %}{{ include('emails/parts/rows.twig') }}{% endif %}
-    {% if action_url %}{{ include('emails/parts/button.twig', {url: action_url, label: action_label ?: __('Bekijk in wp-admin', 'minomarkt')}) }}{% endif %}
-{% endblock %}

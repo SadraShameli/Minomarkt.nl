@@ -1,1 +1,0 @@
-export { GrillMenuVariant } from './GrillMenuVariant';

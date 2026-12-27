@@ -28,7 +28,7 @@ Refused before, with numbers in research.md: medusa-analytics-studio, Agilo, RSC
 ## Files
 
 ```text
-shop/apps/medusa/src/
+apps/medusa/src/
 ├── workflows/reports/read/
 │   ├── period.ts              period, comparison, Dutch days, closed periods
 │   ├── order-facts.ts         per order: day, state, origin, way of paying, notes
@@ -51,7 +51,7 @@ shop/apps/medusa/src/
     ├── routes/cijfers/        page.tsx with tabs, parts next to it
     ├── routes/btw/            page.tsx, parts next to it
     └── i18n/reports.ts
-shop/tests/e2e/reports/
+tests/e2e/reports/
 ```
 
 "Btw" also holds the rates with a start date. That block and its address `GET` and `POST /tax/rates` (`tax.rate`, owner, with confirmation) are made here; the workflow `set-vat-rate` and the reading of `vat_rate` are P02's (FR-053).

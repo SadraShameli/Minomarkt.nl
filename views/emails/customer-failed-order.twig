@@ -1,5 +1,0 @@
-{% extends 'emails/order.twig' %}
-{% set intro = __('Helaas is de betaling voor je bestelling mislukt. Probeer het opnieuw via onderstaande knop.', 'minomarkt') %}
-{% block action %}
-    {{ include('emails/parts/button.twig', {url: pay_url, label: __('Bestelling betalen', 'minomarkt')}) }}
-{% endblock %}

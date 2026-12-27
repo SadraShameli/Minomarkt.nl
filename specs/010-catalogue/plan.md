@@ -30,7 +30,7 @@ Everything in this part stands in Medusa's dashboard and is made with Medusa's c
 ## Files
 
 ```text
-shop/apps/medusa/src/
+apps/medusa/src/
 ├── workflows/catalogue/     one file per workflow, read/ for what other parts read
 ├── api/admin/price-lists/   route.ts, [id]/route.ts, [id]/prices/batch/route.ts, [id]/products/route.ts: Medusa's addresses, ours
 ├── api/admin/shop/          availability/, dishes/, terms/, choice-groups/, packages/, offers/,
@@ -44,7 +44,7 @@ shop/apps/medusa/src/
 │   ├── components/catalogue/ photo choice, order list, version list, choice rules
 │   └── i18n/catalogue.ts
 └── start-data/              110-terms, 120-choices, 130-packages, 140-dish-details, 145-coupons
-shop/tests/e2e/catalogue/
+tests/e2e/catalogue/
 ```
 
 ## Where each field lives

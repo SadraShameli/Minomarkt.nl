@@ -23,7 +23,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
 
 - [x] **P18-T001 Protocol and connector, moved unchanged**
   - Files: `packages/print/src/printing/protocol.ts`, `contracts.ts`, `PaperFormat.ts`, `ReceiptError.ts` in the same folder, `packages/print/package.json`, `packages/print/tsconfig.json`, `packages/connector/src/print-connector/` (the 13 files of `assets/print-connector`), `packages/connector/package.json`, `packages/connector/tsconfig.json`
-  - Does: copies the files without changing a letter; both `tsconfig.json` files point `~/printing/*` and `~/print-connector/*` to their new place. This part fills the `package.json` of both packages once; the one of `packages/print` gets the script `make-files`, which starts `src/styles/compile.ts` and which P01's turbo step runs before every local start and in the image build. The scripts `print:connector` and `print:pair` in `shop/package.json` are asked from the lead
+  - Does: copies the files without changing a letter; both `tsconfig.json` files point `~/printing/*` and `~/print-connector/*` to their new place. This part fills the `package.json` of both packages once; the one of `packages/print` gets the script `make-files`, which starts `src/styles/compile.ts` and which P01's turbo step runs before every local start and in the image build. The scripts `print:connector` and `print:pair` in `package.json` are asked from the lead
   - Lines: FR-043, The connector's code and the pairing of the computers in the shop
   - Waits for: nothing
   - Done when: every moved file equals the old one, and the name of the key store, the address in the key's name and the place of the journal are the same, so a paired computer stays paired

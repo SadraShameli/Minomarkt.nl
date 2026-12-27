@@ -29,7 +29,7 @@ Read in the current code: `src/ThirdParty/Google/{OAuth,Http,BusinessProfile}`, 
 
 ## Files
 
-All under `shop/apps/medusa/src/` unless another folder is named.
+All under `apps/medusa/src/` unless another folder is named.
 
 ```text
 lib/google/                     client.ts, connection.ts, permissions.ts, errors.ts
@@ -43,8 +43,8 @@ api/admin/shop/google/          connect/route.ts, callback/route.ts, menu/route.
 api/rules/google.ts             P03 made it empty for this part
 admin/components/google/        connection.tsx, menu-preview.tsx
 admin/i18n/google.ts
-shop/apps/web/src/app/internal/menu-book/route.ts
-shop/tests/e2e/google/
+apps/web/src/app/internal/menu-book/route.ts
+tests/e2e/google/
 ```
 
 **The lead's work** (L008): `google-auth-library` in the Medusa app, exact, and nothing else.

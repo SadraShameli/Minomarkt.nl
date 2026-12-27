@@ -19,7 +19,7 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md), with the numbe
 - "rehearsal": only the moved data can show it.
 - "-": nothing to look at, the line ends with WordPress or is left out on purpose ([differences.md](../001-nextjs-shop/differences.md)).
 
-`M/` is `shop/apps/medusa/src/`, `W/` is `shop/apps/web/src/`; other paths start in `shop/`.
+`M/` is `apps/medusa/src/`, `W/` is `apps/web/src/`; other paths start in `shop/`.
 
 ## Live values
 

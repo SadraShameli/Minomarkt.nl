@@ -1,22 +1,15 @@
-.DS_Store
-Thumbs.db
-
-/logs
-
-/node_modules/
-/vendor/
-/dist/
+node_modules/
+dist/
+.next/
+.medusa/
+.turbo/
+next-env.d.ts
+*.tsbuildinfo
 
 .env
 .env.*
+!.env.example
 
-/certs/
-
-.php-cs-fixer.cache
-.twig-cs-fixer.cache
-
-!.wordpress/uploads/.gitkeep
-.wordpress/uploads/*
-tsconfig.tsbuildinfo
-
-/tests/e2e/.output/
+/test-results/
+/playwright-report/
+/.local/

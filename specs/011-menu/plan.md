@@ -69,7 +69,7 @@ Waiting: buttons show nothing extra. Lists, prices and windows use Skeleton with
 
 ## Files
 
-Web files are under `shop/apps/web/src/`, Medusa files under `shop/apps/medusa/src/`.
+Web files are under `apps/web/src/`, Medusa files under `apps/medusa/src/`.
 
 | Folder | Holds |
 | --- | --- |

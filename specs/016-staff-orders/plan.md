@@ -22,7 +22,7 @@ Facts about Medusa were read in the source of 2.25.5 (`@medusajs/dashboard`, `ui
 
 ## Files
 
-All under `shop/apps/medusa/src/`, tests next to the code.
+All under `apps/medusa/src/`, tests next to the code.
 
 ```text
 api/rules/staff-orders.ts                       this part's rows for ADMIN_RULES, and what is hidden on the order page
@@ -54,7 +54,7 @@ admin/components/orders/                        order-card, order-actions, state
                                                 refund-modal/, order-form/, change-compare
 admin/lib/orders/                               api.ts, query-keys.ts, actions-per-state.ts
 admin/i18n/orders.ts
-shop/tests/e2e/staff-orders/
+tests/e2e/staff-orders/
 ```
 
 ## Which contract gives what

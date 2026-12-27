@@ -2,7 +2,7 @@
 
 **Plan**: [plan.md](plan.md), rules A1 to A12 and R1 to R4 | **Expected amounts**: [cart-amounts.md](cart-amounts.md) | **Proves**: SC-002, money check 4
 
-112 carts. Each is one entry in `shop/tests/carts/`, with its input and the expected amounts per line, per rate and in total. All dishes and prices are invented. Every cart names every rule it needs, so two people reach the same cents. **Builder A does not open cart-amounts.md before T016 and T017 are written.**
+112 carts. Each is one entry in `tests/carts/`, with its input and the expected amounts per line, per rate and in total. All dishes and prices are invented. Every cart names every rule it needs, so two people reach the same cents. **Builder A does not open cart-amounts.md before T016 and T017 are written.**
 
 ## How the expected amounts are made
 

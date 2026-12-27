@@ -117,7 +117,7 @@ These tasks come back at every merge.
 Starts on the owner's word, after every line is written, refactored and merged (C6). It runs on the owner's PC and Mac, never on the server (C50), and builds its own images (C51). The lead starts it with `bun run final-round`, which does L022 to L029 in the right order, keeps the result per part and goes on after a fault. The number in brackets is the row in [quickstart.md](quickstart.md#the-final-round).
 
 - [ ] **L021** Open the round
-  - Does: Fills `shop/infra/final-round/lines.md` with the lines from all reports. Prepares both computers as in the [README](../../shop/README.md#checks-and-the-final-round), chooses them with `FINAL_ROUND_MACHINES`, and stops every other program. Makes the file `.claude/final-round`, which opens the hook and the command. Removes `.claude/building`, which must never reach `release`: it would block the checks of the current shop too
+  - Does: Fills `infra/final-round/lines.md` with the lines from all reports. Prepares both computers as in the [README](../../README.md#checks-and-the-final-round), chooses them with `FINAL_ROUND_MACHINES`, and stops every other program. Makes the file `.claude/final-round`, which opens the hook and the command. Removes `.claude/building`, which must never reach `release`: it would block the checks of the current shop too
   - Waits for: L019, L020, L006, L014
   - Done when: `bun infra/final-round/ready.ts` has nothing to say, and the checks may run only on this branch
 - [ ] **L025** Types, then lint, format, Stylelint, Knip (4)
@@ -239,7 +239,7 @@ The work is in P30; these tasks are what the lead decides and joins around it. E
 After day 8 and on the owner's word. The git history stays (C32).
 
 - [ ] **L045** Check the start command of the print connector
-  - Does: P30-T031 changed it before the switch, from the old folder to `shop/packages/connector`. Look on each computer in the shop that nothing starts from the old folder any more
+  - Does: P30-T031 changed it before the switch, from the old folder to `packages/connector`. Look on each computer in the shop that nothing starts from the old folder any more
   - Waits for: L042
   - Done when: A receipt is printed after a restart of each computer
 - [ ] **L046** Take out the bridge to the old shop

@@ -2,7 +2,7 @@
 
 **For**: the final round | **Part**: [P24](../plan.md) | **Date**: 2026-12-26
 
-A browser test cannot do or judge the lines below. Do them once on the local shop, on `/menu-tv/`. The other scenarios of the [spec](../spec.md) have a test in `shop/tests/e2e/menu-designs/`; the number of the scenario stands in the name of the test.
+A browser test cannot do or judge the lines below. Do them once on the local shop, on `/menu-tv/`. The other scenarios of the [spec](../spec.md) have a test in `tests/e2e/menu-designs/`; the number of the scenario stands in the name of the test.
 
 | Scenario | Do | Right when | Done |
 | --- | --- | --- | --- |

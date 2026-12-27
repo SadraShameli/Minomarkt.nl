@@ -2,7 +2,7 @@
 
 Medusa allows one handler per hook. Each hook below has one file and one owner. Nobody else adds a handler. Read from Medusa 2.25.5's source on 26 December 2026.
 
-All files are in `shop/apps/medusa/src/workflows/hooks/`. Owner of all: P02, the money group of the foundation.
+All files are in `apps/medusa/src/workflows/hooks/`. Owner of all: P02, the money group of the foundation.
 
 | Workflow and hook | File | What the handler does |
 | --- | --- | --- |

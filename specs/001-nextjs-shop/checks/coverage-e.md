@@ -1,6 +1,6 @@
 # Lines 316 to 424: settings and background work
 
-**Read on**: 2026-12-26, from the code of `nextjs-shop-build` at `214f25f7`. Lines of P02 and P10 are left out: another reader checks them. Paths without `apps/` or `packages/` start in `shop/apps/medusa/src/`, the others in `shop/`. Judged by reading: no shop was started and no test was run.
+**Read on**: 2026-12-26, from the code of `nextjs-shop-build` at `214f25f7`. Lines of P02 and P10 are left out: another reader checks them. Paths without `apps/` or `packages/` start in `apps/medusa/src/`, the others in `shop/`. Judged by reading: no shop was started and no test was run.
 
 "The move" is the writer of P30-T004. It stands in the private folder, not in this repository, so this check did not see it. A start value "= today" was compared with "Live values" in [inventory.md](../inventory.md).
 

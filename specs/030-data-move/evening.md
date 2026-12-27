@@ -1,6 +1,6 @@
 # The Evening of the Switch
 
-**Steps, times and reasons**: [switch-plan.md](../001-nextjs-shop/switch-plan.md) | **Server**: [running.md](../../shop/infra/running.md) | **Task**: P30-T025
+**Steps, times and reasons**: [switch-plan.md](../001-nextjs-shop/switch-plan.md) | **Server**: [running.md](../../infra/running.md) | **Task**: P30-T025
 
 The 24 steps of switch-plan.md under the same numbers, with their commands. Follow it from top to bottom. A step starts only when the one before it is good. Nothing here was run yet: the two rehearsals (P30-T027 and T028) fill in "Measured" and repair the text.
 

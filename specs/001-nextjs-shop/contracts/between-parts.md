@@ -37,13 +37,13 @@ The worker loads no routes. Its state is the note that the job `worker-state` wr
 
 **Settings of the error reports.** The key `settings:errors` holds the whole group `errors` as JSON. Medusa writes it at `shop.settings.changed`, and the job `worker-state` writes it again every minute (P29). Every program looks at it every 10 seconds, through `packages/observing`.
 
-Every program looks every 10 seconds, in one file of P01, `shop/infra/docker/restart-watch.ts`, which the start command of the image loads first. A program stops in the normal way when the mark is new to it **and** the program before it in the order has started with that id. The server in front starts it again. So never two stop at the same time, and commands such as `medusa exec` do not watch. When a program does not come back within 5 minutes, the next ones stay up and "Status" says so.
+Every program looks every 10 seconds, in one file of P01, `infra/docker/restart-watch.ts`, which the start command of the image loads first. A program stops in the normal way when the mark is new to it **and** the program before it in the order has started with that id. The server in front starts it again. So never two stop at the same time, and commands such as `medusa exec` do not watch. When a program does not come back within 5 minutes, the next ones stay up and "Status" says so.
 
 The other addresses: the site's calls to Medusa in [store-api.md](store-api.md), the dashboard in [admin-api.md](admin-api.md), and what the internet can reach in [machine-addresses.md](machine-addresses.md).
 
 ## Shared read functions
 
-Dashboard, Telegram, reports and commands read only through these. Each gets `scope` (Medusa's container) as its first argument and returns a shape of [shared-types.md](shared-types.md). None checks a role: the caller did that. All paths are under `shop/apps/medusa/src/`.
+Dashboard, Telegram, reports and commands read only through these. Each gets `scope` (Medusa's container) as its first argument and returns a shape of [shared-types.md](shared-types.md). None checks a role: the caller did that. All paths are under `apps/medusa/src/`.
 
 | Function | Part | File | Input | Output | Used by |
 | --- | --- | --- | --- | --- | --- |
@@ -81,13 +81,13 @@ These read for one screen or one customer and are not shared. They have other na
 
 ## Calls to a part that is not merged yet
 
-Import by path and name, and go on. Nothing is type checked before the final round, so no part waits for these. A task starts when the exact tasks that it waits for are merged into `nextjs-shop-build`. Only the step from there to `nextjs-shop` waits for P02's last reading (P02-T062). Paths without a folder in front are under `shop/apps/medusa/src/`.
+Import by path and name, and go on. Nothing is type checked before the final round, so no part waits for these. A task starts when the exact tasks that it waits for are merged into `nextjs-shop-build`. Only the step from there to `nextjs-shop` waits for P02's last reading (P02-T062). Paths without a folder in front are under `apps/medusa/src/`.
 
 ### From P01
 
 | Function | Path | Signature |
 | --- | --- | --- |
-| `mayLeave` | `shop/packages/shared/src/mode.ts` | `(service, receiver?) => boolean`. Every call to the outside asks it first |
+| `mayLeave` | `packages/shared/src/mode.ts` | `(service, receiver?) => boolean`. Every call to the outside asks it first |
 
 ### From P02
 
@@ -95,7 +95,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | --- | --- | --- |
 | `withOrderLock`, `withCartLock`, `underSmallLock` | `lib/locks.ts` | `withOrderLock(id, steps)` and `withCartLock(id, steps)` around the steps of a workflow; `underSmallLock(scope, SmallLock.<name>(...), work)` in a step. `SmallLock` makes every other name of [workflows.md](workflows.md#rules-for-every-workflow) |
 | `lockedTransaction` | `lib/locked-transaction.ts` | `(scope, lock, repository, work)`: the small lock, and inside it the same lock in PostgreSQL for the one transaction that counts and writes. For everything that may be taken only once |
-| `ShopProblem`, `readProblem` | `shop/packages/shared/src/problems.ts`, `lib/problem.ts` | `throwProblem(code, values)`; `readProblem(error) => ShopProblem or null` |
+| `ShopProblem`, `readProblem` | `packages/shared/src/problems.ts`, `lib/problem.ts` | `throwProblem(code, values)`; `readProblem(error) => ShopProblem or null` |
 | `personKeys` | `lib/person-key.ts` | `({ email?, phone? }) => { emailKey?, phoneKey? }`. Not in `packages/shared`, because its key is secret and the browser loads that package |
 | `readVatClasses`, `writePriceChange`, `writeVersion` | `workflows/catalogue/read-vat-classes.ts`, `write-price-change.ts`, `write-version.ts` | The VAT class of dishes, and two steps for P10. No dish is published without a class: `requirePublishableDish` in `may-publish.ts` |
 | Points service | `modules/points/service.ts` | `hold`, `finish`, `giveOrder`, `giveBack`, `earn`, `reverse`, `add`, `expire`, `readBalance`, `expiringBy`, `nextExpiry`. `scope` comes first in all that write, and each has a key: a moment that can come again needs a new key, such as one with the id of the state change. Held points change with `hold`, pending ones with `earn`. `giveOrder` and `finish` give `false` when nothing was there. Never call one inside its own small lock |
@@ -108,8 +108,8 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `sendRefund` | `workflows/refunds/send-refund.ts` | The only function that sends money back. Its own run, never a step inside a cancel. Started only when no lock on the order is held |
 | `takeAgain` | `workflows/payments/take-again.ts` | Place, stock, coupon and points once more, for paying again, another way of paying and a late payment |
 | `readCustomerOrder` | `workflows/orders/read/customer-order.ts` (P13-T004) | `(scope, orderId) => Promise<CustomerOrder>`: `OrderView` with who collects, when it was paid, the private address and the address for ordering again. The one reading of an order for its page, mails and receipts (P13, P18, P20) |
-| `calculateAmounts`, `divideAmount`, `refundAmounts`, `changeAmounts`, `moveAmounts` | `shop/packages/money/src/` | Pure, whole cents |
-| `coolingOff` | `shop/packages/shared/src/cooling-off.ts` | `(lines) => { answer: CoolingOff, dishes }` |
+| `calculateAmounts`, `divideAmount`, `refundAmounts`, `changeAmounts`, `moveAmounts` | `packages/money/src/` | Pure, whole cents |
+| `coolingOff` | `packages/shared/src/cooling-off.ts` | `(lines) => { answer: CoolingOff, dishes }` |
 
 ### From P03
 
@@ -157,32 +157,32 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 
 | Function | Part | Path | Used by |
 | --- | --- | --- | --- |
-| `measure` | P05 | `shop/apps/web/src/lib/measure.ts`: `(event: BrowserEvent) => void`. Keeps events until P26 connects it, and does nothing without consent. `connectMeasure(send)` in the same file connects it; `connectMeasure(null)` after a refusal drops the kept events and ignores new ones | P26 only |
+| `measure` | P05 | `apps/web/src/lib/measure.ts`: `(event: BrowserEvent) => void`. Keeps events until P26 connects it, and does nothing without consent. `connectMeasure(send)` in the same file connects it; `connectMeasure(null)` after a refusal drops the kept events and ignores new ones | P26 only |
 | `orderPassWorks`, `useOrderPass` | P28 | `modules/system/order-pass.ts`: `(scope, code) => Promise<boolean>`; `useOrderPass` lets it work once and gives the used pass with its `staffId`, or `null`; `putOrderPassBack(scope, pass)` when the order failed after it, until the same moment as before | P02 (`place-order`), P13 |
-| `startMeasuring`, `stopMeasuring`, `readMeasurements`, `removeMeasurement`, `measurementFile` | P29 | `shop/packages/observing/src/measuring.ts`; `SpeedMeasurement` of shared-types.md | P28, P29's commands |
-| `showMissingPart` | P05 | `shop/apps/web/src/components/messages/messages.ts`: "Dit onderdeel kon niet worden geladen." with "Pagina vernieuwen", once per page | P11, P15, P26 |
-| `PageBase` | P05 | `shop/apps/web/src/components/frame/page-base.tsx` (P05-T035): everything both outer layouts share, see below | P05, P13 |
-| `forgetMeasuring` | P26 | `shop/apps/medusa/src/workflows/measuring/forget.ts`: `(orderIds)` removes the measuring values of these orders and the visitor token at Algolia | P21 |
-| All functions per event, `openPrivatePage`, `algoliaMeasuring`, half a card in view | P26 | `shop/apps/web/src/features/measuring/index.ts` (P26-T001, merged early) | P11 to P15, P22, P23 |
-| `isPrivateAddress` | P26 | `shop/apps/web/src/features/measuring/private-address.ts`: `(address) => boolean`. By its own path, so `proxy.ts` loads nothing else of that feature | `proxy.ts` |
+| `startMeasuring`, `stopMeasuring`, `readMeasurements`, `removeMeasurement`, `measurementFile` | P29 | `packages/observing/src/measuring.ts`; `SpeedMeasurement` of shared-types.md | P28, P29's commands |
+| `showMissingPart` | P05 | `apps/web/src/components/messages/messages.ts`: "Dit onderdeel kon niet worden geladen." with "Pagina vernieuwen", once per page | P11, P15, P26 |
+| `PageBase` | P05 | `apps/web/src/components/frame/page-base.tsx` (P05-T035): everything both outer layouts share, see below | P05, P13 |
+| `forgetMeasuring` | P26 | `apps/medusa/src/workflows/measuring/forget.ts`: `(orderIds)` removes the measuring values of these orders and the visitor token at Algolia | P21 |
+| All functions per event, `openPrivatePage`, `algoliaMeasuring`, half a card in view | P26 | `apps/web/src/features/measuring/index.ts` (P26-T001, merged early) | P11 to P15, P22, P23 |
+| `isPrivateAddress` | P26 | `apps/web/src/features/measuring/private-address.ts`: `(address) => boolean`. By its own path, so `proxy.ts` loads nothing else of that feature | `proxy.ts` |
 | `checkPreviewCode` | P10 | `workflows/catalogue/preview-code.ts` | P11 |
 | `makeLink`, `lookAtLink`, `useLink` | P14 | `modules/people/service.ts` | P11, P20, P22 |
-| `useConsent`, `whenAllowed`, `allowMap` | P26 | `shop/apps/web/src/features/consent/index.ts` | P13, P23 |
-| `ShopMap` | P26 | `shop/apps/web/src/components/map/` | P13, P23 |
-| `OrderActions` | P11 defines, P12 fills | `shop/apps/web/src/features/menu/order-actions.ts`; also `countOf`: the number of items in the whole cart, a package as one; and `piecesPerDish`: all pieces of each dish, also those in packages | P11, P12, P14, P15 |
+| `useConsent`, `whenAllowed`, `allowMap` | P26 | `apps/web/src/features/consent/index.ts` | P13, P23 |
+| `ShopMap` | P26 | `apps/web/src/components/map/` | P13, P23 |
+| `OrderActions` | P11 defines, P12 fills | `apps/web/src/features/menu/order-actions.ts`; also `countOf`: the number of items in the whole cart, a package as one; and `piecesPerDish`: all pieces of each dish, also those in packages | P11, P12, P14, P15 |
 | `choiceText` | P11 | `packages/shared/src/choices/choice-text.ts`: how a chosen answer is written, for cart, orders, receipts and mails | P12, P13, P18, P20 |
 | `dish-text.ts` | P11 | `workflows/menu/dish-text.ts` (P11-T002): the text of a card | P27 |
-| `searchSite` | P15 | `shop/apps/web/src/features/search/server/index.ts` (P15-T008) | P11, P23 |
+| `searchSite` | P15 | `apps/web/src/features/search/server/index.ts` (P15-T008) | P11, P23 |
 | `PickupStatus`, `orderState`, `OrderLines`, `OrderAmounts`, `OrderSteps`, `PayPart` | P13 | `features/pickup-status/index.ts`, `features/order/index.ts` | P11, P14, P23 |
 | `readOrderingForVisitor` | P13 | `features/pickup-status` (P13-T029): may this visitor order; the lead gives it to `VisitorProvider` as `readOrdering` (L011) | P11 |
-| `forPages` | P23 | `shop/apps/web/src/content/page-fields.ts` (P23-T038): `(block, fields) => fields` with the help text per page, and without the fields that a page does not show | P11, P12, P22, P26 |
+| `forPages` | P23 | `apps/web/src/content/page-fields.ts` (P23-T038): `(block, fields) => fields` with the help text per page, and without the fields that a page does not show | P11, P12, P22, P26 |
 | `SignInCard`, `AccountFrame`, `accountAddress` | P14 | `features/account/index.ts` | P13 |
 | `OrderAgainButton` | P14 | `features/order-again/index.ts` | P13, P14 |
 | `endSessions` | P14 | `workflows/account/customer-token.ts`: `(customerId)` | P21 |
 | `ReceiptLinks` | P18 | `features/receipt/index.ts` | P13, P14 |
 | `document.content` | P18 | `modules/documents/models/document.ts`: the fixed fields of the receipt under the names of the shape `Receipt`, always with `number`, `madeOn`, `seller`, `rates` and `total` | P20 |
-| `/afrekenen/order-received/<number>/bon/?key=&document=` | P18 | `shop/apps/web/src/app/(site)/afrekenen/order-received/[number]/bon/route.ts`: passes `document` on to `GET /orders/:id/receipt` | P20 |
-| `OrderMessages` | P20 | `shop/apps/medusa/src/admin/components/order-messages.tsx`: `{ orderId }`, the section "Berichten" | P16 |
+| `/afrekenen/order-received/<number>/bon/?key=&document=` | P18 | `apps/web/src/app/(site)/afrekenen/order-received/[number]/bon/route.ts`: passes `document` on to `GET /orders/:id/receipt` | P20 |
+| `OrderMessages` | P20 | `apps/medusa/src/admin/components/order-messages.tsx`: `{ orderId }`, the section "Berichten" | P16 |
 | `maySendPasswordLink` | P28 | `workflows/staff/may-send-password-link.ts`: `(scope, userId) => Promise<boolean>`; counts the limit "Staff password mail" | P20 |
 | `removeLooseAddresses(scope, before?)` | P29 | `workflows/running/clean-up/addresses.ts`: removes addresses that no order or cart uses, made before that moment, without it older than 1 day. `erase-person` calls it with the moment of now, after it changed the orders and carts | P21 |
 | `removeCarts(scope, cartIds)` | P29 | `workflows/running/clean-up/carts.ts`: removes carts with their addresses, holds and payment collections. The caller holds the lock of each cart | P21 |
@@ -191,11 +191,11 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `googleClient` | P27 | `lib/google/client.ts`: `(permission) => Promise<client>` or a refusal | P19 |
 | `NewsletterForm`, `RequestForm`, `RequestStart` | P22 | `features/requests/index.ts` | P05, P23 |
 | `findRequestsOfPerson`, `eraseRequestsOfPerson`, `forgetContact` | P22 | `workflows/requests/person-requests.ts`, `workflows/newsletter/forget-contact.ts` | P21 |
-| `openPage` | P06 | `shop/apps/web/src/server/page-password.ts` | P23 |
-| `readSession`, `writeSession`, `clearSession` | P06 | `shop/apps/web/src/server/session.ts` | P11 to P14 |
-| `answerFor` | P25 | `shop/apps/web/src/features/addresses/index.ts`: `(request)` | `proxy.ts` (lead) |
+| `openPage` | P06 | `apps/web/src/server/page-password.ts` | P23 |
+| `readSession`, `writeSession`, `clearSession` | P06 | `apps/web/src/server/session.ts` | P11 to P14 |
+| `answerFor` | P25 | `apps/web/src/features/addresses/index.ts`: `(request)` | `proxy.ts` (lead) |
 
-Files under `features/` without a folder in front are in `shop/apps/web/src/`.
+Files under `features/` without a folder in front are in `apps/web/src/`.
 
 ### Places in the site's frame
 
