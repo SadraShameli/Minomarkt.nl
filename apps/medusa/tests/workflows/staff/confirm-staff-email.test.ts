@@ -71,7 +71,7 @@ describe('confirming a new address of oneself', () => {
         expect(flows.raiseAlert).toHaveBeenCalledExactlyOnceWith({
             kind: 'staff_email_changed',
             subject: {
-                event: 'authver_1',
+                event: expect.any(String),
                 id: COOK.id,
                 type: 'staff_member',
             },

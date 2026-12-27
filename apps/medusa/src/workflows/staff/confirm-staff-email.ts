@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import {
@@ -128,7 +130,7 @@ const confirmStep = createStep(
             email: askedEmail,
         });
         const changed: ChangedStaffEmail = {
-            event: confirmed.id,
+            event: randomUUID(),
             name,
             newEmail: askedEmail,
             oldEmail: before,
