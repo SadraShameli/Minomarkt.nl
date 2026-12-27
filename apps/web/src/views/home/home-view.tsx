@@ -15,10 +15,9 @@ import { neededBlock, otherBlocks } from '~/views/parts/page-blocks';
 import type { ViewProps } from '~/views/types';
 
 import { CateringLayer } from './catering-layer';
-import { DishShow } from './dishes/on-demand';
 import { type HomeData, readHomeData } from './home-data';
-import { LayerStack } from './layer-stack';
 import { FIRST_PANEL, LayerPlace, PANEL_MARK } from './layers';
+import { DishShow, LayerStack } from './on-demand';
 import { ReviewsLayer } from './reviews-layer';
 import { ShopLayer } from './shop-layer';
 import { StepsLayer } from './steps-layer';
