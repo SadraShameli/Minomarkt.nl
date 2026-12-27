@@ -98,14 +98,19 @@ describe('/cijfers', () => {
             expect(text).not.toContain(label);
         }
         expect(text).toContain('[PDF] [PNG] [Tabel]');
+        expect(text).toContain('Je ziet de cijfers van vandaag.');
+        expect(await open(Role.Staff)).not.toContain('Je ziet');
     });
 
     it('gives staff only today with a button of the owner', async () => {
-        await figures.screens?.[0]?.open(contextOf(Role.Staff), {
-            page: 1,
-            subject: 'own.2026-12-01.2026-12-31',
-        });
+        const screen = await figures.screens?.[0]?.open(
+            contextOf(Role.Staff),
+            { page: 1, subject: 'own.2026-12-01.2026-12-31' },
+        );
         expect(askedQuestion()).toEqual(TODAY);
+        expect(screen && toText(screen)).toContain(
+            'Alleen de eigenaar kan een andere periode bekijken.',
+        );
     });
 
     it.each(['2026-12-01 2026-12-31', '1-12-2026 t/m 31-12-2026'])(
