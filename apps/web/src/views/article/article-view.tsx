@@ -16,7 +16,6 @@ import {
 } from '~/server/content/articles';
 import { readPageLinks } from '~/server/content/page-links';
 import { type OpenPage, readPageById } from '~/server/content/pages';
-import { readRedirects } from '~/server/content/redirects';
 import { readMenu, readSettings } from '~/server/shop';
 import { ArticleCards } from '~/views/parts/article-card';
 import {
@@ -52,10 +51,9 @@ async function readCateringPage(): Promise<OpenPage | null> {
 }
 
 async function ArticleEnd({ article }: { readonly article: Article }) {
-    const [menu, settings, redirects, links, catering, t] = await Promise.all([
+    const [menu, settings, links, catering, t] = await Promise.all([
         readMenu(),
         readSettings(),
-        readRedirects(),
         readPageLinks(),
         readCateringPage(),
         getTranslations('pages'),
@@ -75,7 +73,7 @@ async function ArticleEnd({ article }: { readonly article: Article }) {
             depositMode={settings.ordering.depositMode}
             dishes={
                 invitation.isOrder && !isProblem(menu)
-                    ? articleDishes(article.text, menu, redirects)
+                    ? articleDishes(article.text, menu)
                     : []
             }
             invitation={invitation}

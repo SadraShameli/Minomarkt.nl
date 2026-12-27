@@ -127,7 +127,7 @@ export async function readLocalAddresses(
     await requireThing(scope, kind, id);
     const rows = await scope
         .resolve<DishService>(DISH_MODULE)
-        .listLocalAddresses({ is_current: true, kind, thing_id: id });
+        .listLocalAddresses({ kind, thing_id: id });
     const addressIn = (locale: OtherLocale): string | null =>
         rows.find((row) => row.locale === locale)?.address ?? null;
     return {
@@ -151,6 +151,6 @@ export async function isLocalAddressTaken(
 ): Promise<boolean> {
     const rows = await scope
         .resolve<DishService>(DISH_MODULE)
-        .listLocalAddresses({ address, is_current: true, kind: [...kinds] });
+        .listLocalAddresses({ address, kind: [...kinds] });
     return rows.some(({ thing_id }) => thing_id !== ownId);
 }

@@ -138,10 +138,10 @@ test('labels and a word leave only what fits, in the address too', async ({
     await expect.poll(() => dishNames(page)).not.toContain(other.name);
     const greens = await dishNames(page);
     expect(greens).toContain(green.name);
-    await expect(page).toHaveURL(/_menu_labels=vegetarian/);
+    await expect(page).toHaveURL(/kenmerk=vegetarisch/);
 
     await page.getByRole('main').getByRole('searchbox').fill(word);
-    await expect(page).toHaveURL(new RegExp(`_menu_search=${word}`));
+    await expect(page).toHaveURL(new RegExp(`zoek=${word}`));
     const fits = async (): Promise<boolean> => {
         const names = await dishNames(page);
         return (

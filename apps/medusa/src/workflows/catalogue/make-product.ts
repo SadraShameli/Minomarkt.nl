@@ -37,7 +37,6 @@ async function freeHandle(
             ),
         scope.resolve<DishService>(DISH_MODULE).listLocalAddresses({
             address: { $like: `${wanted}%` },
-            is_current: true,
             kind: [AddressKind.Dish, AddressKind.Package],
         }),
     ]);

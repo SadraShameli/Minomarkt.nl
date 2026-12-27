@@ -40,7 +40,6 @@ const done = {
     finishedJobs: 1,
     photosPassedOn: 2,
     photosWaiting: 0,
-    unknownAddresses: 3,
 };
 
 beforeEach(() => {
@@ -80,7 +79,7 @@ it.each([
 describe('the site', () => {
     it('cleans up itself and gives its numbers', async () => {
         ask.mockResolvedValue(Response.json(done));
-        expect(await cleanUpSite()).toBe(6);
+        expect(await cleanUpSite()).toBe(3);
         const request = ask.mock.calls[0]?.[1];
         expect(sentAddress(ask)).toBe(
             'http://site.example.test/internal/clean-up',

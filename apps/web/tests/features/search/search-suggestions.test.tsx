@@ -138,7 +138,7 @@ describe('the field with suggestions', () => {
             screen
                 .getByRole('link', { name: 'Alle resultaten bekijken' })
                 .getAttribute('href'),
-        ).toBe('/?s=kip');
+        ).toBe('/zoeken/?zoek=kip');
     });
 
     it('asks once after a pause in typing', async () => {
@@ -243,6 +243,6 @@ it('shows the favourites in the panel before a word is typed', () => {
 
 it('is a plain field with a name before the scripts run', () => {
     const page = renderToString(<SearchSuggestions {...usual} />);
-    expect(page).toContain('name="s"');
+    expect(page).toContain('name="zoek"');
     expect(page).toContain('type="search"');
 });

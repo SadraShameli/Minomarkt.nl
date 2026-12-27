@@ -93,14 +93,14 @@ describe('saving a category', () => {
     it('keeps every field, and what others wrote', async () => {
         const id = await makeCategory(shop.scope);
         await changeCategoryMetadata(shop.scope, id, {
-            reported_address: 'verzonnen',
+            written_by_another: 'verzonnen',
         });
         expect(await save(id, FILLED)).toHaveLength(7);
         expect((await readCategory(shop.scope, id)).category).toEqual(FILLED);
         expect((await storedCategory(id)).metadata).toMatchObject({
             photo_address: '/api/media/file/verzonnen.webp',
             photo_id: '7',
-            reported_address: 'verzonnen',
+            written_by_another: 'verzonnen',
         });
         expect(await save(id, FILLED)).toEqual([]);
     });

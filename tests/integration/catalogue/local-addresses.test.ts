@@ -59,7 +59,7 @@ function save(thingId: string, addresses: Partial<typeof NONE>) {
     });
 }
 
-it('keeps an address per language, and the one before', async () => {
+it('keeps one address per language, and frees the one before', async () => {
     const id = await makeIngredient(randomUUID());
     const [first, second] = [randomUUID(), randomUUID()];
     await save(id, { pl: first });
@@ -68,9 +68,14 @@ it('keeps an address per language, and the one before', async () => {
         ...NONE,
         pl: second,
     });
-    const { current, former } = await readEveryAddress(shop.scope);
+    const { current } = await readEveryAddress(shop.scope);
     expect(current[id]).toEqual({ pl: second });
-    expect(former).toContainEqual({ address: first, id });
+    const other = await makeIngredient(randomUUID());
+    await save(other, { pl: first });
+    await save(id, {});
+    const after = await readEveryAddress(shop.scope);
+    expect(after.current[other]).toEqual({ pl: first });
+    expect(after.current[id]).toBeUndefined();
 });
 
 it('refuses the address of another, in both directions', async () => {

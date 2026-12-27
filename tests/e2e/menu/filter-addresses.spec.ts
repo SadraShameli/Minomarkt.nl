@@ -31,7 +31,7 @@ async function labelAddresses(
             tags.some((tag) => tag.id === id),
         );
         if (names.length <= DISHES_ON_PAGE) {
-            const asked = `${ORDER_PAGE}?_product_labels=${address}`;
+            const asked = `${ORDER_PAGE}?kenmerk=${address}`;
             return [{ asked, names, right: asked }];
         }
     }
@@ -46,42 +46,42 @@ async function filterAddresses(
         await namesIn(menu, first),
         await namesIn(menu, first, second),
     ];
-    const both = `${ORDER_PAGE}?_product_category=${first.address},${second.address}`;
+    const both = `${ORDER_PAGE}?categorie=${first.address},${second.address}`;
     const ingredient = await termOnOnePage(menu, TermKind.Ingredient);
     const allergen = await termOnOnePage(menu, TermKind.Allergen);
     const { category, fitting, term } = await narrowed(menu);
-    const divided = `${categoryPage(category)}?_product_ingredients=${term.address}`;
+    const divided = `${categoryPage(category)}?ingredient=${term.address}`;
     return [
         {
-            asked: `${ORDER_PAGE}?_product_category=${first.address}`,
+            asked: `${ORDER_PAGE}?categorie=${first.address}`,
             names: ofFirst,
             right: categoryPage(first),
         },
         {
-            asked: `${ORDER_PAGE}?_product_category=${first.address}&_paged=99`,
+            asked: `${ORDER_PAGE}?categorie=${first.address}&pagina=99`,
             names: ofFirst,
             right: categoryPage(first),
         },
         { asked: both, names: ofBoth, right: both },
         {
-            asked: `${ORDER_PAGE}?_product_category=${first.address}&_product_category=${second.address}`,
+            asked: `${ORDER_PAGE}?categorie=${first.address}&categorie=${second.address}`,
             names: ofBoth,
             right: both,
         },
         {
-            asked: `${ORDER_PAGE}?_product_category=${first.address},bestaat-niet`,
+            asked: `${ORDER_PAGE}?categorie=${first.address},bestaat-niet`,
             names: ofFirst,
             right: categoryPage(first),
         },
         {
-            asked: `${ORDER_PAGE}?_product_ingredients=${ingredient.address}`,
+            asked: `${ORDER_PAGE}?ingredient=${ingredient.address}`,
             names: await namesWith(menu, ingredient),
-            right: `${ORDER_PAGE}?_product_ingredients=${ingredient.address}`,
+            right: `${ORDER_PAGE}?ingredient=${ingredient.address}`,
         },
         {
-            asked: `${ORDER_PAGE}?_product_allergens=${allergen.address}`,
+            asked: `${ORDER_PAGE}?allergeen=${allergen.address}`,
             names: await namesWith(menu, allergen),
-            right: `${ORDER_PAGE}?_product_allergens=${allergen.address}`,
+            right: `${ORDER_PAGE}?allergeen=${allergen.address}`,
         },
         { asked: divided, names: fitting, right: divided },
         ...(await labelAddresses(menu)),
@@ -105,8 +105,8 @@ test('a page number that is too high goes to the last page', async ({
     page,
 }) => {
     const steps = new CatalogueSteps(page);
-    await page.goto(`${ORDER_PAGE}?_paged=99`);
-    await expect(page).toHaveURL(/\?_paged=\d$/);
+    await page.goto(`${ORDER_PAGE}?pagina=99`);
+    await expect(page).toHaveURL(/\?pagina=\d$/);
     await expect(
         page
             .getByRole('navigation', { name: 'Paginering van gerechten' })
@@ -116,7 +116,7 @@ test('a page number that is too high goes to the last page', async ({
 });
 
 test('a filter that never existed is left out', async ({ page }) => {
-    await page.goto(`${ORDER_PAGE}?_product_category=bestaat-niet`);
+    await page.goto(`${ORDER_PAGE}?categorie=bestaat-niet`);
     await expect(page).toHaveURL(ORDER_PAGE);
 });
 
@@ -124,16 +124,16 @@ test('the filters of the menu card and packages stand in the address', async ({
     menu,
     page,
 }) => {
-    await page.goto('/menu/?_menu_labels=vegetarian');
+    await page.goto('/menu/?kenmerk=vegetarisch');
     await expect(
         page.getByRole('button', { name: 'Vegetarisch' }),
     ).toHaveAttribute('aria-pressed', 'true');
-    await page.goto('/menu/?_menu_search=proef');
+    await page.goto('/menu/?zoek=proef');
     await expect(page.getByRole('main').getByRole('searchbox')).toHaveValue(
         'proef',
     );
     const pack = await menu.package();
-    await page.goto(`/pakketten/?_bundle_search=${searchWordOf(pack)}`);
+    await page.goto(`/pakketten/?zoek=${searchWordOf(pack)}`);
     await expect(
         page
             .getByRole('region', { name: 'Pakketten' })

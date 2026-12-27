@@ -31,6 +31,7 @@ export type Choice = z.infer<typeof Choice>;
 export const ChoiceGroup = z.object({
     id: Id,
     title: z.string(),
+    dutchTitle: z.string().optional(),
     helpText: z.string(),
     kind: z.enum(ChoiceKind),
     required: z.boolean(),

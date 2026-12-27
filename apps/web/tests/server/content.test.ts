@@ -14,11 +14,9 @@ import { readMenus } from '~/server/content/menus';
 import { readPageLinks } from '~/server/content/page-links';
 import { readPage, readPageById, readPages } from '~/server/content/pages';
 import { readQuestions } from '~/server/content/questions';
-import { readRedirects, redirectToShopItem } from '~/server/content/redirects';
 import { readSearchPages } from '~/server/content/search-pages';
 import { readGlobal, readSite } from '~/server/content/site';
 import { readPackagesTitleLanguages } from '~/server/content/title-languages';
-import { noteUnknownAddress } from '~/server/content/unknown-addresses';
 
 type Row = Readonly<Record<string, unknown>>;
 
@@ -741,43 +739,6 @@ describe('the other doors', () => {
         ]);
     });
 
-    it('give each kind of redirect that is on', async () => {
-        const row = { madeBy: 'owner', on: true };
-        const reference = { relationTo: 'pages', value: PLANNED };
-        stored.redirects = [
-            { ...row, from: '/a/', to: { type: 'custom', url: '/b/' } },
-            { ...row, from: '/c/', to: { reference, type: 'reference' } },
-            {
-                ...row,
-                from: '/d/',
-                to: { dish: 'prod_1', shopKind: 'dish', type: 'shop' },
-            },
-            { from: '/e/', madeBy: 'move', on: false, to: {} },
-            { ...row, from: '/f/', to: { type: 'gone' }, type: null },
-            {
-                ...row,
-                from: '/g/',
-                to: { type: 'custom', url: '/h/' },
-                type: '307',
-            },
-        ];
-        const redirects = await readRedirects();
-        expect(redirects.map(({ isTemporary }) => isTemporary)).toEqual([
-            false,
-            false,
-            false,
-            false,
-            true,
-        ]);
-        expect(redirects.map(({ goal }) => goal)).toEqual([
-            { address: '/b/', type: 'address' },
-            { collection: 'pages', record: null, type: 'content' },
-            { id: 'prod_1', kind: 'dish', type: 'shop' },
-            { type: 'gone' },
-            { address: '/h/', type: 'address' },
-        ]);
-    });
-
     it('give the topics with their own search texts', async () => {
         stored.topics = [
             {
@@ -814,91 +775,6 @@ describe('the other doors', () => {
             },
         ]);
     });
-
-    it('keep every redirect when one goes to a page that was deleted', async () => {
-        const row = { madeBy: 'itself', on: true };
-        stored.redirects = [
-            { ...row, from: '/a/', to: { type: 'reference' } },
-            { ...row, from: '/b/', to: { reference: null, type: 'reference' } },
-            {
-                ...row,
-                from: '/e/',
-                to: { reference: { relationTo: 'pages' }, type: 'reference' },
-            },
-            { ...row, from: '/c/', to: { type: 'custom', url: '/d/' } },
-        ];
-        const redirects = await readRedirects();
-        expect(redirects.map(({ goal }) => goal)).toEqual([
-            { collection: null, record: null, type: 'content' },
-            { collection: null, record: null, type: 'content' },
-            { collection: 'pages', record: null, type: 'content' },
-            { address: '/d/', type: 'address' },
-        ]);
-    });
-});
-
-describe('an unknown address', () => {
-    const payload = {
-        count: vi.fn(),
-        create: vi.fn(),
-        db: { updateOne: vi.fn() },
-        delete: vi.fn(),
-        find,
-    };
-
-    beforeEach(() => {
-        vi.resetAllMocks();
-        getPayload.mockResolvedValue(payload);
-        payload.count.mockResolvedValue({ totalDocs: 1 });
-        payload.db.updateOne.mockResolvedValue(null);
-    });
-
-    it('is counted again when it is known', async () => {
-        payload.db.updateOne.mockResolvedValue({ id: 1 });
-        await noteUnknownAddress('/weg/');
-        const data: unknown = expect.objectContaining({ times: { $inc: 1 } });
-        expect(payload.db.updateOne).toHaveBeenCalledWith(
-            expect.objectContaining({
-                data,
-                where: { address: { equals: '/weg/' } },
-            }),
-        );
-        expect(payload.create).not.toHaveBeenCalled();
-    });
-
-    it('is stored the first time', async () => {
-        await noteUnknownAddress('/weg/');
-        const data: unknown = expect.objectContaining({
-            address: '/weg/',
-            times: 1,
-        });
-        expect(payload.create).toHaveBeenCalledWith(
-            expect.objectContaining({ data }),
-        );
-        expect(payload.delete).not.toHaveBeenCalled();
-    });
-
-    it('is counted when someone else stored it just before', async () => {
-        payload.create.mockRejectedValue(new Error('Not unique'));
-        payload.db.updateOne
-            .mockResolvedValueOnce(null)
-            .mockResolvedValueOnce({ id: 1 });
-        await expect(noteUnknownAddress('/weg/')).resolves.toBeUndefined();
-        payload.db.updateOne.mockResolvedValue(null);
-        await expect(noteUnknownAddress('/weg/')).rejects.toThrow('unique');
-    });
-
-    it('pushes out the one seen least and longest ago', async () => {
-        payload.count.mockResolvedValue({ totalDocs: 2001 });
-        find.mockResolvedValue({ docs: [{ id: 5 }] });
-        await noteUnknownAddress('/weg/');
-        expect(find).toHaveBeenCalledWith(
-            expect.objectContaining({ limit: 1, sort: ['times', 'lastSeen'] }),
-        );
-        expect(payload.delete).toHaveBeenCalledWith(
-            expect.objectContaining({ where: { id: { in: [5] } } }),
-        );
-    });
 });
 
 describe('the search', () => {
@@ -917,87 +793,5 @@ describe('the search', () => {
             ['pages-1', '/over-ons/'],
             ['articles-1', '/kennisbank/kebab/'],
         ]);
-    });
-});
-
-describe('a redirect to something in the shop', () => {
-    const OLD = '/categorie/oud/';
-    const NEW = '/categorie/nieuw/';
-    const MOVED = {
-        id: 'pcat_1',
-        kind: 'category',
-        newPath: NEW,
-        oldPath: OLD,
-    } as const;
-    const DATA = {
-        from: OLD,
-        madeBy: 'itself',
-        on: true,
-        to: { category: 'pcat_1', shopKind: 'category', type: 'shop' },
-        type: '308',
-    };
-    const rows = new Map<string, { id: number; madeBy: string; on: boolean }>();
-    const payload = { create: vi.fn(), find: vi.fn(), update: vi.fn() };
-
-    beforeEach(() => {
-        vi.resetAllMocks();
-        rows.clear();
-        getPayload.mockResolvedValue(payload);
-        payload.find.mockImplementation(
-            ({ where }: { where: { from: { equals: string } } }) => {
-                const row = rows.get(where.from.equals);
-                const { from, to } = DATA;
-                return Promise.resolve({
-                    docs: row ? [{ from, to, ...row }] : [],
-                });
-            },
-        );
-    });
-
-    it('is made once', async () => {
-        await redirectToShopItem(MOVED);
-        expect(payload.create).toHaveBeenCalledExactlyOnceWith({
-            collection: 'redirects',
-            data: DATA,
-        });
-        rows.set(OLD, { id: 1, madeBy: 'itself', on: true });
-        await redirectToShopItem(MOVED);
-        expect(payload.create).toHaveBeenCalledTimes(1);
-        expect(payload.update).toHaveBeenCalledExactlyOnceWith({
-            collection: 'redirects',
-            data: DATA,
-            id: 1,
-        });
-    });
-
-    it('switches off a redirect at the new address', async () => {
-        rows.set(NEW, { id: 2, madeBy: 'itself', on: true });
-        await redirectToShopItem(MOVED);
-        expect(payload.update).toHaveBeenCalledExactlyOnceWith({
-            collection: 'redirects',
-            data: { on: false },
-            id: 2,
-        });
-    });
-
-    it('leaves a redirect of the owner, unless it is off', async () => {
-        rows.set(OLD, { id: 3, madeBy: 'owner', on: true });
-        await redirectToShopItem(MOVED);
-        expect(payload.update).not.toHaveBeenCalled();
-        rows.set(OLD, { id: 3, madeBy: 'owner', on: false });
-        await redirectToShopItem(MOVED);
-        expect(payload.update).toHaveBeenCalledTimes(1);
-    });
-
-    it('is changed when someone else made it just before', async () => {
-        payload.create.mockImplementation(() => {
-            rows.set(OLD, { id: 4, madeBy: 'itself', on: true });
-            return Promise.reject(new Error('Not unique'));
-        });
-        await redirectToShopItem(MOVED);
-        expect(payload.update).toHaveBeenCalledTimes(1);
-        rows.clear();
-        payload.create.mockRejectedValue(new Error('No database'));
-        await expect(redirectToShopItem(MOVED)).rejects.toThrow('No database');
     });
 });

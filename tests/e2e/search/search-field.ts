@@ -37,7 +37,7 @@ export class SearchField {
     }
 
     public async openOnPage(): Promise<void> {
-        await this.page.goto('/?s=');
+        await this.page.goto('/zoeken/');
         await this.page
             .getByRole('searchbox', { name: 'Zoeken op de site' })
             .click();

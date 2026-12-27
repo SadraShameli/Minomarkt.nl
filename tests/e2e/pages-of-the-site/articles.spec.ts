@@ -40,7 +40,7 @@ test('a topic shows its articles, and the back button all of them', async ({
     const before = await linksOn(page);
     expect(before).not.toHaveLength(0);
     await page.getByRole('link', { exact: true, name: topic.name }).click();
-    await expect(page).toHaveURL(`${ADDRESS}?_kb_category=${topic.address}`);
+    await expect(page).toHaveURL(`${ADDRESS}?onderwerp=${topic.address}`);
     await expect
         .poll(async () =>
             (await linksOn(page)).every((link) =>
@@ -72,11 +72,11 @@ test.describe('without scripts', () => {
         pages,
     }) => {
         const { topic } = await findTopic(pages);
-        await page.goto(`${ADDRESS}?_kb_category=${topic.address}`);
+        await page.goto(`${ADDRESS}?onderwerp=${topic.address}`);
         await expect(cardsOn(page)).not.toHaveCount(0);
         await page.goto(ADDRESS);
         await page.getByRole('searchbox').fill('pizza');
         await page.getByRole('searchbox').press('Enter');
-        await expect(page).toHaveURL(/_kb_search=pizza/);
+        await expect(page).toHaveURL(/zoek=pizza/);
     });
 });

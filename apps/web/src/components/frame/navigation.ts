@@ -3,6 +3,7 @@ import { CategoryPlace } from '@minomarkt/shared/values/catalogue';
 
 import type { PageLink } from '~/components/page/arrow-link';
 import type { MenuSectionPlace } from '~/features/menu/card';
+import { Parameter } from '~/lib/parameters';
 import { routes } from '~/lib/routes';
 import type { MenuItemView, MenuLinkView } from '~/server/content/menus';
 
@@ -36,7 +37,6 @@ export interface NavigationSource {
     readonly sections: readonly MenuSectionPlace[];
 }
 
-const CATEGORY_PARAMETER = '_product_category';
 const SEPARATOR = ',';
 const ANY_SITE = 'https://site.example.test';
 
@@ -70,7 +70,7 @@ function linkedCategories(links: readonly NavigationLink[]): Set<string> {
     return new Set(
         links.flatMap(({ url }) => {
             const chosen =
-                new URL(url, ANY_SITE).searchParams.get(CATEGORY_PARAMETER) ??
+                new URL(url, ANY_SITE).searchParams.get(Parameter.Category) ??
                 '';
             return [pathOf(url), ...chosen.split(SEPARATOR).filter(Boolean)];
         }),

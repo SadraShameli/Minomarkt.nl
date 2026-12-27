@@ -15,7 +15,7 @@ import { ONE_PROJECT, onSite, ownAddressOf } from './look.ts';
 
 const LONGEST_DESCRIPTION = 160;
 const LONGEST_MS = 300_000;
-const SEARCH = '/?s=pizza';
+const SEARCH = '/zoeken/?zoek=pizza';
 
 async function forSearch(
     menu: FoundMenu,
@@ -156,7 +156,7 @@ test('a dish without own texts follows the rules of today', async ({
 test('a filter or a campaign does not change the address for Google', async ({
     page,
 }) => {
-    for (const parameters of ['?_product_search=kaas', '?utm_source=qr']) {
+    for (const parameters of ['?zoek=kaas', '?utm_source=qr']) {
         await page.goto(`/producten/${parameters}`);
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
             'href',
@@ -168,11 +168,11 @@ test('a filter or a campaign does not change the address for Google', async ({
 test('a second page of a list has its own title and address', async ({
     page,
 }) => {
-    await page.goto('/producten/?_paged=2');
+    await page.goto('/producten/?pagina=2');
     await expect(page).toHaveTitle(/ \| Pagina 2$/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
         'href',
-        onSite('/producten/?_paged=2'),
+        onSite('/producten/?pagina=2'),
     );
 });
 

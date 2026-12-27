@@ -25,7 +25,5 @@ export function readNames(menu: Menu): ShopItemNames {
         ),
         [ShopItemKind.Dish]: namesOf(menu.dishes),
         [ShopItemKind.Package]: namesOf(menu.packages),
-        [ShopItemKind.Tag]: namesOf(menu.dishes.flatMap(({ tags }) => tags)),
-        [ShopItemKind.Term]: namesOf(menu.terms),
     };
 }

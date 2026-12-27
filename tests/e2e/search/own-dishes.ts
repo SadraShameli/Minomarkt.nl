@@ -109,7 +109,7 @@ export async function untilSearchShows(
     timeout = LONGEST_FOLLOWING_MS,
 ): Promise<void> {
     await expect(async () => {
-        await page.goto(`/?s=${encodeURIComponent(word)}`);
+        await page.goto(`/zoeken/?zoek=${encodeURIComponent(word)}`);
         await look();
     }).toPass({ intervals: [LOOK_AGAIN_MS], timeout });
 }

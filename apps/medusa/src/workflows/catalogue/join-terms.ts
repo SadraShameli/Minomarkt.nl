@@ -10,9 +10,7 @@ import {
 import {
     createRemoteLinkStep,
     dismissRemoteLinkStep,
-    emitEventStep,
 } from '@medusajs/medusa/core-flows';
-import { ShopEvent } from '@minomarkt/shared/events';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { z } from 'zod';
@@ -92,12 +90,6 @@ const planJoin = createStep(
                     .map((id) => linkTo(module, id, termId)),
             ),
             dishIds,
-            moved: {
-                id: termId,
-                kind: kept.kind,
-                newAddress: kept.address,
-                oldAddress: gone.address,
-            },
             removed: parts.flatMap(({ ids, module }) =>
                 ids.map((id) => linkTo(module, id, goneId)),
             ),
@@ -137,29 +129,22 @@ const moveAvoidedAllergen = createStep(
     },
 );
 
-const moveLocalAddresses = createStep(
-    'move-local-addresses',
-    async ({ goneId, termId }: JoinTermsInput, { container }) => {
+const removeLocalAddresses = createStep(
+    'remove-local-addresses',
+    async ({ goneId }: JoinTermsInput, { container }) => {
         const dishes = container.resolve<DishService>(DISH_MODULE);
-        const rows = await dishes.listLocalAddresses({ thing_id: goneId });
-        const before = rows.map(({ id, is_current, thing_id }) => ({
-            id,
-            is_current,
-            thing_id,
-        }));
-        await dishes.updateLocalAddresses(
-            before.map(({ id }) => ({
-                id,
-                is_current: false,
-                thing_id: termId,
-            })),
+        const rows = await dishes.listLocalAddresses(
+            { thing_id: goneId },
+            { select: ['id'] },
         );
-        return new StepResponse(null, before);
+        const ids = rows.map(({ id }) => id);
+        await dishes.softDeleteLocalAddresses(ids);
+        return new StepResponse(null, ids);
     },
-    async (before, { container }) => {
+    async (ids, { container }) => {
         await container
             .resolve<DishService>(DISH_MODULE)
-            .updateLocalAddresses(before ?? []);
+            .restoreLocalAddresses(ids ?? []);
     },
 );
 
@@ -186,7 +171,7 @@ export const joinTerms = createWorkflow('join-terms', (input: JoinTermsInput) =>
         createRemoteLinkStep(plan.added);
         dismissRemoteLinkStep(plan.removed);
         moveAvoidedAllergen(input);
-        moveLocalAddresses(input);
+        removeLocalAddresses(input);
         softDeleteTerm({ termId: input.goneId });
         writeVersion(
             transform({ input, plan }, (data) => ({
@@ -195,10 +180,6 @@ export const joinTerms = createWorkflow('join-terms', (input: JoinTermsInput) =>
             })),
         );
         tellDishesChanged({ productIds: plan.onlyByChoiceIds });
-        emitEventStep({
-            data: plan.moved,
-            eventName: ShopEvent.AddressChanged,
-        });
         logCatalogue(CatalogueWork.JoinTerms, input, {
             items: [input.goneId],
             subject: input.termId,

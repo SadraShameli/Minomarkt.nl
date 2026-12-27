@@ -14,7 +14,7 @@ export async function readOwnAddresses(
 ): Promise<ReadonlyMap<string, string>> {
     const rows = await scope
         .resolve<DishService>(DISH_MODULE)
-        .listLocalAddresses({ is_current: true, locale });
+        .listLocalAddresses({ locale });
     return new Map(rows.map(({ address, thing_id }) => [thing_id, address]));
 }
 
@@ -25,15 +25,8 @@ export async function readEveryAddress(
         .resolve<DishService>(DISH_MODULE)
         .listLocalAddresses({});
     const current: Record<string, LocalAddresses> = {};
-    for (const { address, is_current, locale, thing_id } of rows) {
-        if (is_current) {
-            current[thing_id] = { ...current[thing_id], [locale]: address };
-        }
+    for (const { address, locale, thing_id } of rows) {
+        current[thing_id] = { ...current[thing_id], [locale]: address };
     }
-    return {
-        current,
-        former: rows
-            .filter(({ is_current }) => !is_current)
-            .map(({ address, thing_id }) => ({ address, id: thing_id })),
-    };
+    return { current };
 }

@@ -357,12 +357,6 @@ const FIRST_STORED: readonly (readonly [string, z.ZodType, object])[] = [
 ];
 
 const FIRST_EVENTS = {
-    [ShopEvent.AddressChanged]: {
-        id: 'term_1',
-        kind: 'allergen',
-        newAddress: 'noten',
-        oldAddress: 'noot',
-    },
     [ShopEvent.DishChanged]: {
         categoryIds: [],
         dishIds: ['dish_soup'],

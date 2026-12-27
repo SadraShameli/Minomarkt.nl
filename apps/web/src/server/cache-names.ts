@@ -7,7 +7,6 @@ export const CacheName = {
     Content: 'content',
     Menus: 'menus',
     Site: 'site',
-    Redirects: 'redirects',
 } as const;
 
 export type CacheName = (typeof CacheName)[keyof typeof CacheName];

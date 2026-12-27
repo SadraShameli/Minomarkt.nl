@@ -52,12 +52,12 @@ describe('the address of the list of articles', () => {
     it('reads the parameters of today', () => {
         expect(
             askedArticles({
-                _kb_category: 'koken',
-                _kb_search: ' halal ',
-                _paged: '2',
+                onderwerp: 'koken',
+                zoek: ' halal ',
+                pagina: '2',
             }),
         ).toEqual({ page: 2, topic: 'koken', word: 'halal' });
-        expect(askedArticles({ _kb_search: ['a', 'b'], _paged: '-1' })).toEqual(
+        expect(askedArticles({ zoek: ['a', 'b'], pagina: '-1' })).toEqual(
             { page: 1, topic: '', word: '' },
         );
     });
@@ -66,7 +66,7 @@ describe('the address of the list of articles', () => {
         expect(articlesAddress(ADDRESS)).toBe(ADDRESS);
         expect(
             articlesAddress(ADDRESS, { page: 2, topic: 'koken', word: 'a b' }),
-        ).toBe('/kennisbank/?_kb_search=a+b&_kb_category=koken&_paged=2');
+        ).toBe('/kennisbank/?zoek=a+b&onderwerp=koken&pagina=2');
     });
 });
 
@@ -76,23 +76,23 @@ describe('the list of articles', () => {
         expect(idsOf(first)).toEqual(['1', '2', '3', '4', '5']);
         expect(first).toMatchObject({
             isFirstLarge: true,
-            pages: [ADDRESS, `${ADDRESS}?_paged=2`],
+            pages: [ADDRESS, `${ADDRESS}?pagina=2`],
             total: 7,
         });
-        expect(idsOf(listFor({ _paged: '2' }))).toEqual(['6', '7']);
-        expect(listFor({ _kb_category: 'samen-eten' }).isFirstLarge).toBe(
+        expect(idsOf(listFor({ pagina: '2' }))).toEqual(['6', '7']);
+        expect(listFor({ onderwerp: 'samen-eten' }).isFirstLarge).toBe(
             false,
         );
     });
 
     it('shows the last page for a page that is too high', () => {
-        const list = listFor({ _paged: '99' });
+        const list = listFor({ pagina: '99' });
         expect(list.question.page).toBe(2);
         expect(idsOf(list)).toEqual(['6', '7']);
     });
 
     it('offers topics with articles, the largest first', () => {
-        const { choices } = listFor({ _kb_category: 'koken' });
+        const { choices } = listFor({ onderwerp: 'koken' });
         expect(choices.map(({ isActive, label }) => [label, isActive])).toEqual(
             [
                 ['Alles', false],
@@ -100,25 +100,25 @@ describe('the list of articles', () => {
                 ['Koken', true],
             ],
         );
-        expect(choices[1]?.url).toBe(`${ADDRESS}?_kb_category=samen-eten`);
+        expect(choices[1]?.url).toBe(`${ADDRESS}?onderwerp=samen-eten`);
     });
 
     it('shows everything for a topic that nobody knows', () => {
-        const list = listFor({ _kb_category: 'weg' });
+        const list = listFor({ onderwerp: 'weg' });
         expect(list.total).toBe(7);
         expect(list.question.topic).toBe('');
         expect(list.choices[0]?.isActive).toBe(true);
     });
 
     it('is empty for a topic without articles', () => {
-        const list = listFor({ _kb_category: 'leeg' });
+        const list = listFor({ onderwerp: 'leeg' });
         expect(list.total).toBe(0);
         expect(list.pages).toHaveLength(1);
         expect(list.question.topic).toBe('leeg');
     });
 
     it('turns off a topic that has nothing with the word', () => {
-        const { choices } = listFor({ _kb_search: 'x' }, [article(1, cooking)]);
+        const { choices } = listFor({ zoek: 'x' }, [article(1, cooking)]);
         expect(
             choices.map(({ isAvailable, label }) => [label, isAvailable]),
         ).toEqual([
@@ -127,7 +127,7 @@ describe('the list of articles', () => {
             ['Koken', true],
         ]);
         expect(choices[2]?.url).toBe(
-            `${ADDRESS}?_kb_search=x&_kb_category=koken`,
+            `${ADDRESS}?zoek=x&onderwerp=koken`,
         );
     });
 
