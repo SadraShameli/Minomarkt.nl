@@ -192,7 +192,7 @@ export const account: Translated<typeof source> = {
         more: '{names} und noch {count}',
         noneFound: 'Keine Bestellungen gefunden',
         notFound: 'Bestellung nicht gefunden',
-        number: 'Bestellung #{number}',
+        number: 'Bestellung {number}',
         pages: 'Seiten der Bestellungen',
         pickupMoment: 'Abholzeit:',
         products:

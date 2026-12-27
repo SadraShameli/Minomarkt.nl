@@ -14,6 +14,7 @@ import { Photo } from '~/components/photo/photo';
 import { pickupDayText } from '~/features/account/dates';
 import { OrderTitle, titleOfOrder } from '~/features/account/frame/order-title';
 import { orderAddress } from '~/features/account/frame/sections';
+import { orderNumberText } from '~/features/account/order-number';
 import { differenceText, type OrderAround, orderState } from '~/features/order';
 import { pickupClockText } from '~/lib/dutch';
 import { Link } from '~/lib/i18n/navigation';
@@ -226,7 +227,7 @@ export function OrderCard({ around, order }: OrderCardProps) {
                 <p className={DETAILS}>
                     <Parts
                         parts={[
-                            `#${number}`,
+                            orderNumberText(number, locale),
                             dateText(placedAt, locale),
                             timeOf(new Date(placedAt)),
                         ]}

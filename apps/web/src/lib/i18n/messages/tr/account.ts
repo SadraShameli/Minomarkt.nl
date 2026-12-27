@@ -189,7 +189,7 @@ export const account: Translated<typeof source> = {
         more: '{names} ve {count} ürün daha',
         noneFound: 'Sipariş bulunamadı',
         notFound: 'Sipariş bulunamadı',
-        number: 'Sipariş #{number}',
+        number: 'Sipariş {number}',
         pages: 'Sipariş sayfaları',
         pickupMoment: 'Teslim alma zamanı:',
         products: '{count, plural, one {{count} ürün} other {{count} ürün}}',

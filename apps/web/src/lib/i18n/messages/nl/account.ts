@@ -187,7 +187,7 @@ export const account = {
         more: '{names} en nog {count}',
         noneFound: 'Geen bestellingen gevonden',
         notFound: 'Bestelling niet gevonden',
-        number: 'Bestelling #{number}',
+        number: 'Bestelling {number}',
         pages: 'Paginering van bestellingen',
         pickupMoment: 'Afhaalmoment:',
         products:

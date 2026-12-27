@@ -191,7 +191,7 @@ export const account: Translated<typeof source> = {
         more: '{names} і ще {count}',
         noneFound: 'Замовлень не знайдено',
         notFound: 'Замовлення не знайдено',
-        number: 'Замовлення #{number}',
+        number: 'Замовлення {number}',
         pages: 'Сторінки замовлень',
         pickupMoment: 'Час отримання:',
         products:

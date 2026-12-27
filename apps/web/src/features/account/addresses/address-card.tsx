@@ -136,7 +136,9 @@ export function AddressCard({
             <address className="mt-1 mb-4 grid text-[16px] wrap-anywhere desktop:mt-2 desktop:mb-6 desktop:text-[19px]">
                 {lines.map((line, index) => (
                     <span key={index}>
-                        <bdi>{line}</bdi>
+                        <bdi dir={line === address.phone ? 'ltr' : undefined}>
+                            {line}
+                        </bdi>
                     </span>
                 ))}
             </address>

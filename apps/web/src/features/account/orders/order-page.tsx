@@ -25,6 +25,7 @@ import {
     AccountSection,
 } from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
+import { orderNumberText } from '~/features/account/order-number';
 import {
     OrderAmounts,
     type OrderAround,
@@ -117,7 +118,9 @@ function OrderOpening({ order, state }: OrderPartProps) {
                     >
                         <Parts
                             parts={[
-                                t('orders.number', { number }),
+                                t('orders.number', {
+                                    number: orderNumberText(number, locale),
+                                }),
                                 dateText(placedAt, locale),
                                 timeOf(new Date(placedAt)),
                             ]}
@@ -199,7 +202,7 @@ function PickupDetails({
             label: t('collector'),
             value: `${contact.firstName} ${contact.lastName}`.trim(),
         },
-        { label: t('phone'), value: contact.phone },
+        { direction: 'ltr', label: t('phone'), value: contact.phone },
         { label: t('note'), value: note },
     ].filter(({ value }) => value);
 
@@ -207,14 +210,14 @@ function PickupDetails({
         rows.length > 0 && (
             <OrderCard title={t('pickup')}>
                 <dl>
-                    {rows.map(({ label, value }) => (
+                    {rows.map(({ direction, label, value }) => (
                         <div
                             className="flex justify-between gap-space-16-20 py-[5px]"
                             key={label}
                         >
                             <dt>{label}</dt>
                             <dd className="min-w-0 text-end font-bold wrap-anywhere">
-                                <bdi>{value}</bdi>
+                                <bdi dir={direction}>{value}</bdi>
                             </dd>
                         </div>
                     ))}

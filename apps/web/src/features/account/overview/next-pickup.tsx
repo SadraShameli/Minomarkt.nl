@@ -22,6 +22,7 @@ import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
 import { pickupDayText } from '~/features/account/dates';
 import { titleOfOrder } from '~/features/account/frame/order-title';
+import { orderNumberText } from '~/features/account/order-number';
 import { OrderAction } from '~/features/account/orders/order-action';
 import {
     OrderStepToTake,
@@ -186,7 +187,7 @@ function NextPickup({
                     <strong>{stateLabel(order, around)}</strong>
                     <Parts
                         parts={[
-                            `#${order.number}`,
+                            orderNumberText(order.number, locale),
                             piecesText(t, order),
                             amountText(order.amounts.total.netCents, {
                                 locale,

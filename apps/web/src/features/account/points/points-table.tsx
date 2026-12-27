@@ -27,6 +27,7 @@ import {
     TableRow,
 } from '~/components/ui/table';
 import { orderAddress } from '~/features/account/frame/sections';
+import { orderNumberText } from '~/features/account/order-number';
 import { Link } from '~/lib/i18n/navigation';
 import { cn } from '~/lib/utils';
 
@@ -141,7 +142,9 @@ function PointsRow({
                         href={orderAddress(orderNumber)}
                     >
                         <span className="link-line">
-                            {t('orders.number', { number: orderNumber })}
+                            {t('orders.number', {
+                                number: orderNumberText(orderNumber, locale),
+                            })}
                         </span>
                     </Link>
                 )}

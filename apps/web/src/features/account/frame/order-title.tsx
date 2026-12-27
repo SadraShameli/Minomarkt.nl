@@ -4,6 +4,7 @@ import type { Locale } from '@minomarkt/shared/values/locale';
 
 import type { MotionStyle } from '~/components/motion/timing';
 import type { AccountTexts } from '~/features/account/account-texts';
+import { orderNumberText } from '~/features/account/order-number';
 import { nameList } from '~/lib/name-list';
 
 const LINES = 2;
@@ -82,7 +83,7 @@ export function titleOfOrder(
     const names = [...new Set(lines.map(({ name }) => name).filter(Boolean))];
     return titleOfNames(
         t,
-        names.length === 0 ? [t('orders.number', { number })] : names,
+        names.length === 0 ? [t('orders.number', { number: orderNumberText(number, locale) })] : names,
         locale,
     );
 }

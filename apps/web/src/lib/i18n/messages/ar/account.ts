@@ -16,7 +16,7 @@ export const account: Translated<typeof source> = {
         errors: {
             noNumber: 'رقم المنزل ناقص.',
             phone: 'أدخل رقم هاتف صحيحًا.',
-            postcode: 'أدخل رمزًا بريديًا مثل 1234 AB.',
+            postcode: 'أدخل رمزًا بريديًا مثل ⁦1234 AB⁩.',
         },
         labels: {
             address_1: 'الشارع',
@@ -186,7 +186,7 @@ export const account: Translated<typeof source> = {
         more: '{names} و{count} غيرها',
         noneFound: 'لم نجد أي طلبات',
         notFound: 'لم نجد الطلب',
-        number: 'الطلب #{number}',
+        number: 'الطلب {number}',
         pages: 'صفحات الطلبات',
         pickupMoment: 'موعد الاستلام:',
         products:
