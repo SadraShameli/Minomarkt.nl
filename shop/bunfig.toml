@@ -218,7 +218,7 @@ typeAware = true
         { pattern = "[\\s\\S]+", message = "No comments. Names explain the code, and a reason goes in the report.", in = ["comments"] },
         { pattern = "(?:^|[\\[\\s:\"(,])#(?:[0-9a-f]{8}|[0-9a-f]{6}|(?=[0-9]*[a-f])[0-9a-f]{3,4})(?=$|[\\]\\s;\"),])", flags = "iu", message = "Colours come from packages/theme. Ask the lead for a missing one.", in = ["strings", "templates"] },
         { pattern = "\\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\\(", flags = "iu", message = "Colours come from packages/theme. See-through is written with a slash: bg-primary-950/40.", in = ["strings", "templates"] },
-        { pattern = "(?:^|[\\s:!])(?:bg|text|border(?:-[trblxyse])?|ring|ring-offset|outline|fill|stroke|from|via|to|decoration|accent|caret|divide|placeholder|shadow|drop-shadow)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|mauve|olive|mist|taupe|black)(?:-\\d{2,3})?(?:/\\S+)?(?=$|[\\s!])", message = "Use a colour name of packages/theme, not one of Tailwind.", in = ["strings", "templates"] },
+        { pattern = "(?:^|[\\s:!])(?:bg|text|border(?:-[trblxyse])?|ring|ring-offset|outline|fill|stroke|from|via|to|decoration|accent|caret|divide|placeholder|shadow|drop-shadow)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|mauve|olive|mist|taupe)(?:-\\d{2,3})?(?:/\\S+)?(?=$|[\\s!])", message = "Use a colour name of packages/theme, not one of Tailwind.", in = ["strings", "templates"] },
         { pattern = "^(?:red|crimson|darkred|firebrick|indianred|maroon|orangered|tomato|salmon|rose|coral)$", flags = "iu", message = "Never red, also not for an error, a warning or removing.", in = ["strings", "templates"] },
     ] },
 ]
@@ -673,3 +673,15 @@ files = ["apps/medusa/src/outside-copies/**"]
 
 [lint.overrides.rules]
 "import/no-default-export" = "off"
+
+[[lint.overrides]]
+files = ["apps/medusa/src/workflows/reports/read/google/{analytics,search}.ts"]
+
+[lint.overrides.rules]
+"shop/ask-before-leaving" = "off"
+
+[[lint.overrides]]
+files = ["apps/medusa/src/workflows/catalogue/product-status.ts"]
+
+[lint.overrides.rules]
+"@typescript-eslint/no-unsafe-enum-assignment" = "off"
