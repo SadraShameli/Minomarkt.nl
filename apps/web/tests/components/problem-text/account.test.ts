@@ -1,12 +1,20 @@
 import { LimitName } from '@minomarkt/shared/limits';
 import { type ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { Locale, LOCALES } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import {
     AccountMoment,
-    accountProblemText,
+    accountProblemText as textOfProblem,
 } from '~/components/problem-text/account';
+
+const dutch = translatorIn(Locale.Dutch, 'problems.account');
+
+function accountProblemText(problem: ShopProblem, moment: AccountMoment) {
+    return textOfProblem(dutch, problem, moment);
+}
 
 const PASSWORD_LINK =
     'Deze link is ongeldig of al gebruikt. Vraag een nieuwe aan.';
@@ -186,5 +194,34 @@ describe('too many tries', () => {
                 AccountMoment.SignIn,
             ),
         ).toBe(LATER);
+    });
+});
+
+describe.each(LOCALES)('every refusal in %s', (locale) => {
+    const t = translatorIn(locale, 'problems.account');
+    const every = [
+        ...TEXTS.map(([problem]) => problem),
+        ...[
+            LimitName.LoginUser,
+            LimitName.MagicLinkIp,
+            LimitName.AccountMailTotal,
+        ].map(attemptsAt),
+    ];
+
+    it.each(Object.values(AccountMoment))('is a sentence at %s', (moment) => {
+        for (const problem of every) {
+            const text = textOfProblem(t, problem, moment);
+            expect(text).toMatch(/\.$/);
+            expect(text).not.toContain(problem.code);
+            expect(text).not.toMatch(/[{}]|problems\./);
+        }
+    });
+
+    it('is not the Dutch one', () => {
+        for (const problem of locale === Locale.Dutch ? [] : every) {
+            expect(textOfProblem(t, problem, AccountMoment.SignIn)).not.toBe(
+                accountProblemText(problem, AccountMoment.SignIn),
+            );
+        }
     });
 });

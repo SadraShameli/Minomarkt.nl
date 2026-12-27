@@ -117,7 +117,7 @@ One moment decides: `keptUntil`, which Medusa writes on the cart itself. The coo
 | `GET` and `POST /me/dishes`, `GET` and `POST /me/allergens`                          | Saved dishes; allergens to avoid with consent                                                       | P11  | Cart change                                        |
 | `GET /postcode`                                                                      | Address by postcode                                                                                 | P14  | Postcode                                           |
 | `POST /privacy`, `/privacy/confirm`                                                  | Asks a copy or erasing; confirms it with the code of the mail                                       | P14  | Site form                                          |
-| `POST /privacy/file`                                                                 | The file with the own data, with the code of the mail, for 7 days                                   | P21  | Site form                                          |
+| `POST /privacy/file`                                                                 | The file with the own data, with the code of the mail, for 7 days, in the language of the page where it was asked                                   | P21  | Site form                                          |
 | `POST /mailbox/confirm`                                                              | The shop's new mailbox counts from now on, with the code of the mail                                | P20  | Site form                                          |
 
 `Register ip` and `Account mail total` count inside the workflows of P14.

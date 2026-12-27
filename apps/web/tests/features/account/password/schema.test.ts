@@ -1,9 +1,13 @@
+import { Locale } from '@minomarkt/shared/values/locale';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
-import { NewPasswordEntry } from '~/features/account/password/schema';
+import { newPasswordEntry } from '~/features/account/password/schema';
+
+const entry = newPasswordEntry(translatorIn(Locale.Dutch, 'signIn'));
 
 function faultsOf(password: string, repeated: string) {
-    const result = NewPasswordEntry.safeParse({ password, repeated });
+    const result = entry.safeParse({ password, repeated });
     return (result.error?.issues ?? []).map(({ message, path }) => [
         path.join('.'),
         message,

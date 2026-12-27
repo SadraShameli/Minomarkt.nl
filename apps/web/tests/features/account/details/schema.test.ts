@@ -1,12 +1,21 @@
 import type { Account } from '@minomarkt/shared/shapes/account';
+import { Locale } from '@minomarkt/shared/values/locale';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import {
     checkedDetails,
     type DetailsEntry,
     detailsOf,
-    PasswordChange,
+    passwordChange,
 } from '~/features/account/details/schema';
+
+const signIn = translatorIn(Locale.Dutch, 'signIn');
+const TEXTS = {
+    account: translatorIn(Locale.Dutch, 'account'),
+    common: translatorIn(Locale.Dutch, 'common'),
+    signIn,
+};
 
 const ACCOUNT = {
     customerId: 'cus_1',
@@ -21,7 +30,10 @@ function faultsOf(
     changes: Partial<DetailsEntry>,
     account: Partial<Account> = {},
 ): Record<string, string> {
-    const checked = checkedDetails({ ...ACCOUNT, ...account }).safeParse({
+    const checked = checkedDetails(TEXTS, {
+        ...ACCOUNT,
+        ...account,
+    }).safeParse({
         ...detailsOf(ACCOUNT, null),
         ...changes,
     });
@@ -85,7 +97,7 @@ describe('another password', () => {
             'Wachtwoorden komen niet overeen.',
         ],
     ])('explains "%s", "%s", "%s"', (current, password, repeated, text) => {
-        const checked = PasswordChange.safeParse({
+        const checked = passwordChange(signIn).safeParse({
             currentPassword: current,
             password,
             repeated,

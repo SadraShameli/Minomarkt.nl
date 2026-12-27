@@ -3,7 +3,9 @@ import {
     AccountPlace,
     EmailUndoResult,
 } from '@minomarkt/shared/shapes/sign-in';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { LinkKind, PrivacyKind } from '@minomarkt/shared/values/people';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { submitLink } from '~/features/account/link/actions';
@@ -59,7 +61,7 @@ it('asks a new password when an unproven one was removed', async () => {
     expect(await submitLink(LinkKind.ClaimOrders)).toEqual({
         address: '/account/wachtwoord-vergeten/?hersteld=confirmed',
     });
-    expect(undoneText('confirmed')).toBe(
+    expect(undoneText(translatorIn(Locale.Dutch, 'signIn'), 'confirmed')).toBe(
         'Je e-mailadres is bevestigd. Je oude wachtwoord werkt niet meer. Kies een nieuw wachtwoord.',
     );
     expect(mocks.startSession).toHaveBeenCalledOnce();

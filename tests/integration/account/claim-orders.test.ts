@@ -20,6 +20,7 @@ import {
     readPointsOfClaim,
 } from '@minomarkt/medusa/src/workflows/account/claim-orders';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     AmountPart,
@@ -117,7 +118,11 @@ function confirm(address = email) {
 }
 
 function claim(key: string = randomUUID()) {
-    return claimOrders(shop.scope, { customerId, key });
+    return claimOrders(shop.scope, {
+        customerId,
+        key,
+        language: Locale.Dutch,
+    });
 }
 
 function balance() {
