@@ -3,6 +3,8 @@ import type { RateAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { Day, VatRate as Rate } from '@minomarkt/shared/shapes/basics';
 import { VatClass } from '@minomarkt/shared/values/order';
 
+import { removeFunctions } from '~/lib/remove-functions';
+
 import { AmountRow } from './models/amount-row.ts';
 import { VatRate } from './models/vat-rate.ts';
 
@@ -16,9 +18,7 @@ const AMOUNT_ROW_EDITS = [
     'restoreAmountRows',
 ] as const;
 
-for (const name of AMOUNT_ROW_EDITS) {
-    Reflect.deleteProperty(GeneratedService.prototype, name);
-}
+removeFunctions(GeneratedService, AMOUNT_ROW_EDITS);
 
 type KeptFunctions = Omit<
     InstanceType<typeof GeneratedService>,
