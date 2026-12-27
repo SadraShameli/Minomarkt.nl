@@ -82,3 +82,11 @@ it('takes the same fault with other words for the same one', () => {
 
     expect(tell).toHaveBeenCalledOnce();
 });
+
+it('is silent when a sender leaves halfway, not when our line breaks', () => {
+    const reset = { code: 'ECONNRESET' };
+    breaks('kinds', Object.assign(new Error('aborted'), reset));
+    expect(tell).not.toHaveBeenCalled();
+    breaks('kinds', Object.assign(new Error('read ECONNRESET'), reset));
+    expect(tell).toHaveBeenCalledOnce();
+});
