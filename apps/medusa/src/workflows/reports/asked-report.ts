@@ -201,7 +201,7 @@ async function readView(
 ): Promise<ReportView> {
     switch (asked.report) {
         case ReportName.Figures: {
-            return readStaffFigures(scope, asked.question, { now });
+            return readStaffFigures(scope, asked.question, now);
         }
         case ReportName.Morning: {
             return readMorningReport(scope, now);

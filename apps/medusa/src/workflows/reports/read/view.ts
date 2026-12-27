@@ -145,8 +145,8 @@ export function buildReport({
     period,
     title,
 }: ReportParts): ReportView {
-    if (!Object.values(DateName).includes(date) || contents.trim() === '') {
-        throw new Error(`The report "${title}" does not name its date.`);
+    if (contents.trim() === '') {
+        throw new Error(`The report "${title}" does not say what is in it.`);
     }
     return ReportView.parse({
         title,

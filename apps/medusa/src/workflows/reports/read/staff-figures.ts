@@ -83,11 +83,6 @@ const PERIOD_WORDS: Readonly<Record<PeriodChoice, string>> = {
     [PeriodChoice.Own]: 'in deze periode',
 };
 
-export interface FiguresOptions {
-    readonly compared?: boolean;
-    readonly now?: Date;
-}
-
 export interface Sold {
     readonly orders: number;
     readonly valueCents: number;
@@ -538,16 +533,15 @@ function compare(
 export async function readStaffFigures(
     scope: MedusaContainer,
     question: PeriodQuestion,
-    { compared = true, now = new Date() }: FiguresOptions = {},
+    now: Date = new Date(),
 ): Promise<ReportView> {
     const period = periodOf(question, now);
     const figures = await readFigures(scope, period, now);
     const isEmpty = figures.totalOrders === 0;
     const nothing = `Er zijn geen bestellingen ${PERIOD_WORDS[question.choice]}.`;
-    const comparison =
-        isEmpty || !compared
-            ? []
-            : await compare(scope, question, figures, now, period);
+    const comparison = isEmpty
+        ? []
+        : await compare(scope, question, figures, now, period);
     return buildReport({
         blocks: isEmpty
             ? [textBlock('Verkoop', nothing)]
