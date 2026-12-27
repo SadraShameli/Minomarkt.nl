@@ -318,6 +318,16 @@ export const medusaAdmin: PartRules = {
         },
         { address: '/admin/payments/:id/capture', methods: [Method.Post] },
         { address: '/admin/payments/:id/refund', methods: [Method.Post] },
+        { address: '/admin/price-lists', methods: [Method.Post] },
+        {
+            address: '/admin/price-lists/:id',
+            methods: [Method.Delete, Method.Post],
+        },
+        {
+            address: '/admin/price-lists/:id/prices/batch',
+            methods: [Method.Post],
+        },
+        { address: '/admin/price-lists/:id/products', methods: [Method.Post] },
         { address: '/admin/price-preferences', methods: [Method.Post] },
         {
             address: '/admin/price-preferences/:id',
