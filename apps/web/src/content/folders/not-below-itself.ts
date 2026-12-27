@@ -31,10 +31,11 @@ async function readParent(
 
 export const notBelowItself: CollectionBeforeValidateHook = async ({
     data,
+    operation,
     originalDoc,
     req,
 }) => {
-    if (!originalDoc || !data?.folder) {
+    if (operation === 'create' || !data?.folder) {
         return;
     }
     const own = String(Saved.parse(originalDoc).id);

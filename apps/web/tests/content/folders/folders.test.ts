@@ -33,7 +33,8 @@ function move(id: number | undefined, folder: unknown): Promise<unknown> {
         notBelowItself({
             collection,
             data: { folder },
-            originalDoc: id === undefined ? undefined : { id },
+            operation: id === undefined ? 'create' : 'update',
+            originalDoc: id === undefined ? {} : { id },
             req: { payload: { findByID } } as unknown as PayloadRequest,
         } as unknown as MoveArguments),
     );
