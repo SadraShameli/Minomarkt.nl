@@ -116,13 +116,12 @@ async function ownAddress({
     return customer.email?.toLowerCase() ?? null;
 }
 
-function orderAgainSubject(call: LimitedCall): string | null {
-    const { request } = call;
+function orderAgainSubject({ request }: LimitedCall): string | null {
     const [address = ''] = request.originalUrl.split('?', 1);
     const person =
         request.auth_context?.actor_id ||
         readText(request.body, 'cartId') ||
-        visitorSubject(call);
+        readText(request.body, 'key');
     return join(person, address);
 }
 
