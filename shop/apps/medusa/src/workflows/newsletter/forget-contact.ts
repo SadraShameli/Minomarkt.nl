@@ -1,8 +1,8 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 
-import { BrevoResult } from '../../lib/brevo/answers.ts';
-import { openBrevo } from '../../lib/brevo/client.ts';
-import { personKeys } from '../../lib/person-key.ts';
+import { BrevoResult } from '~/lib/brevo/answers';
+import { openBrevo } from '~/lib/brevo/client';
+import { personKeys } from '~/lib/person-key';
 import { forgetSignups } from './end-signups.ts';
 
 export interface ForgottenContact {

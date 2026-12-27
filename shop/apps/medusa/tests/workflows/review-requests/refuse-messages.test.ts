@@ -5,10 +5,10 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { RefusalKind } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
-import { refuseMessages } from '../../../src/workflows/review-requests/refuse-messages.ts';
+import { readProblem } from '~/lib/problem';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import { refuseMessages } from '~/workflows/review-requests/refuse-messages';
 
 interface Row {
     readonly [name: string]: unknown;

@@ -1,7 +1,7 @@
 import { AmountPart } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { depositOf } from '../../../src/workflows/place/save-line-amounts.ts';
+import { depositOf } from '~/workflows/place/save-line-amounts';
 
 const goods = (amount: number, deposit: number) => ({
     amount,

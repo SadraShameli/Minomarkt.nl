@@ -2,8 +2,8 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { refuseInput } from '../../modules/system/settings/change.ts';
+import { throwProblem } from '~/lib/problem';
+import { refuseInput } from '~/modules/system/settings/change';
 
 const Group = z.enum(SettingGroup);
 

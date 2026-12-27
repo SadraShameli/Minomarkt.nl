@@ -4,12 +4,12 @@ import { AmountRowKind } from '@minomarkt/shared/values/order';
 import {
     standingRows,
     type StoredRow,
-} from '../../place/write-amount-rows.ts';
+} from '~/workflows/place/write-amount-rows';
 import {
     moneyForStaff,
     type MoneyRows,
     readMoneyRows,
-} from '../../staff-orders/read/order-money.ts';
+} from '~/workflows/staff-orders/read/order-money';
 import { type ReportOrder, type WayPaid, wayPaid } from './order-facts.ts';
 
 export const SALE_KINDS: readonly AmountRowKind[] = [

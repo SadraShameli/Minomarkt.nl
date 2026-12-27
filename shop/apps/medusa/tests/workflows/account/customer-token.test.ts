@@ -4,13 +4,13 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import { isIssuedAfter } from '../../../src/lib/session.ts';
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
+import { isIssuedAfter } from '~/lib/session';
+import { PEOPLE_MODULE } from '~/modules/people/index';
 import {
     firstSecondAfter,
     isLongSession,
     makeSession,
-} from '../../../src/workflows/account/customer-token.ts';
+} from '~/workflows/account/customer-token';
 
 const SECRET = 'invented-secret-with-enough-characters';
 const NOW = new Date('2027-01-09T12:00:10.400Z');

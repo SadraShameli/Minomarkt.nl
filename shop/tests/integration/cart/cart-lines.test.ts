@@ -17,16 +17,16 @@ import {
 import { ActorKind, RefusalKind } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
-import { DISH_MODULE } from '../../../apps/medusa/src/modules/dish/index.ts';
-import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
-import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
 import {
     readMessages,
     saveMessages,
-} from '../../../apps/medusa/src/workflows/account/save-messages.ts';
-import { setDetails } from '../../../apps/medusa/src/workflows/cart/set-details.ts';
+} from '@minomarkt/medusa/src/workflows/account/save-messages';
+import { setDetails } from '@minomarkt/medusa/src/workflows/cart/set-details';
 import { accountsOf, newAddress } from '../account/accounts.ts';
 import {
     choicesOf,

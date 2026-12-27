@@ -13,9 +13,9 @@ import type { ClockTime } from '@minomarkt/shared/shapes/basics';
 import type { ActorKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { readSettings } from '~/modules/system/settings/read';
 
 export interface SavePickupTimeInput {
     readonly actor: {

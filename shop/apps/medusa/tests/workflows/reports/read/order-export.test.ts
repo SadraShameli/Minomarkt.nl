@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     OrderExportQuestion,
     readOrderExport,
-} from '../../../../src/workflows/reports/read/order-export.ts';
+} from '~/workflows/reports/read/order-export';
 import {
     DAY,
     idOf,
@@ -20,7 +20,7 @@ import {
     tablesOf,
 } from './pretend-shop.ts';
 
-vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: vi.fn(),
 }));
 

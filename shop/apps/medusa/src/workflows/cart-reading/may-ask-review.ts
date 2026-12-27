@@ -1,9 +1,9 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { RefusalKind } from '@minomarkt/shared/values/people';
 
-import { personKeys } from '../../lib/person-key.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
+import { personKeys } from '~/lib/person-key';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
 import type { ShopCart } from '../cart/read-cart.ts';
 
 export async function mayAskReview(

@@ -2,8 +2,8 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { z } from 'zod';
 
-import { removeLooseAddresses } from '../../running/clean-up/addresses.ts';
-import { removeCarts } from '../../running/clean-up/carts.ts';
+import { removeLooseAddresses } from '~/workflows/running/clean-up/addresses';
+import { removeCarts } from '~/workflows/running/clean-up/carts';
 import { phoneDigitsOf } from '../read/find-people.ts';
 import { DIGITS_OF_PHONE } from '../read/person-rows.ts';
 import {

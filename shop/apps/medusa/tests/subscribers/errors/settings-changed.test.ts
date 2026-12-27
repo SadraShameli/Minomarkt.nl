@@ -5,13 +5,13 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import listener, {
     config,
-} from '../../../src/subscribers/errors/settings-changed.ts';
+} from '~/subscribers/errors/settings-changed';
 
 const { writeErrorSettings } = vi.hoisted(() => ({
     writeErrorSettings: vi.fn(),
 }));
 
-vi.mock('../../../src/workflows/running/write-error-settings.ts', () => ({
+vi.mock('~/workflows/running/write-error-settings', () => ({
     writeErrorSettings,
 }));
 

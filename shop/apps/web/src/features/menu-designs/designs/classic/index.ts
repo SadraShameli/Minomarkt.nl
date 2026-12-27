@@ -1,6 +1,6 @@
 import type { classicSettings } from '~/content/designs/classic';
 
-import { SCREEN_FORMATS } from '../../format/screen-format';
+import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
 import { DesignKey, DesignPurpose, defineDesign } from '../design';
 import { MeasuredScreens } from './measured-screens';
 

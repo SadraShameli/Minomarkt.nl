@@ -1,8 +1,8 @@
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { Page } from '@playwright/test';
 
-import { pages } from '../../../infra/start-data/data/pages.ts';
-import { settings } from '../../../infra/start-data/data/settings.ts';
+import { pages } from '@minomarkt/infra/start-data/data/pages';
+import { settings } from '@minomarkt/infra/start-data/data/settings';
 import { expect, test } from '../fixtures/shop.ts';
 import { categoryOf } from '../menu/catalogue-steps.ts';
 import {

@@ -5,11 +5,11 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
-import { LinkMail, NOT_ASKED } from '../../layout/link-mail.tsx';
-import { onSite } from '../../lib/addresses.ts';
-import { untilExpired } from '../../lib/useful.ts';
-import { PersonalLinkValues } from '../../lib/values.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { LinkMail, NOT_ASKED } from '@minomarkt/emails/layout/link-mail';
+import { onSite } from '@minomarkt/emails/lib/addresses';
+import { untilExpired } from '@minomarkt/emails/lib/useful';
+import { PersonalLinkValues } from '@minomarkt/emails/lib/values';
 
 export const passwordReset = defineMessage({
     kind: MessageKind.PasswordReset,

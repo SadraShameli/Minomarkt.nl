@@ -4,21 +4,21 @@ import type {
 } from '@medusajs/framework/http';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { GET } from '../../../src/api/admin/invites/route.ts';
+import { GET } from '~/api/admin/invites/route';
 
 const { graph, requireStaff } = vi.hoisted(() => ({
     graph: vi.fn(),
     requireStaff: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/staff/access/require-staff.ts', () => ({
+vi.mock('~/modules/staff/access/require-staff', () => ({
     requireStaff,
 }));
-vi.mock('../../../src/workflows/staff/change-staff.ts', () => ({
+vi.mock('~/workflows/staff/change-staff', () => ({
     runStaffChange: vi.fn(),
     StaffWork: {},
 }));
-vi.mock('../../../src/workflows/staff/medusa-staff.ts', () => ({
+vi.mock('~/workflows/staff/medusa-staff', () => ({
     wantedFromEmail: vi.fn(),
 }));
 

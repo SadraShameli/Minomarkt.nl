@@ -3,12 +3,12 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     StandardQuestion,
     StandardReport,
-} from '../../../../../src/workflows/reports/read/standard/question.ts';
-import { readStandardReport } from '../../../../../src/workflows/reports/read/standard/read.ts';
+} from '~/workflows/reports/read/standard/question';
+import { readStandardReport } from '~/workflows/reports/read/standard/read';
 import { NAMES_WHAT_COUNTS } from '../blocks.ts';
 import { DAY, pretendShop } from '../pretend-shop.ts';
 
-vi.mock('../../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: vi.fn(),
 }));
 

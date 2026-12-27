@@ -4,7 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import SecondStep from '../../../src/admin/widgets/second-step.tsx';
+import SecondStep from '~/admin/widgets/second-step';
 
 const PERSON = {
     email: 'invented@example.test',

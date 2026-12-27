@@ -3,9 +3,9 @@ import type { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { max, subMinutes } from 'date-fns';
 
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { readSettings } from '~/modules/system/settings/read';
 
 const MOVED_WITHIN_MINUTES = 1;
 

@@ -7,7 +7,7 @@ import { Modules } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { z } from 'zod';
 
-import { throwProblem } from '../../../../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 
 const NOT_FINISHED = 'pending';
 

@@ -10,21 +10,21 @@ import type { NamedPhoto } from '@minomarkt/shared/shapes/photos';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
-import { choiceGroups } from '../../../../infra/start-data/data/choices.ts';
-import { staff } from '../../../../infra/start-data/data/customers.ts';
+import { choiceGroups } from '@minomarkt/infra/start-data/data/choices';
+import { staff } from '@minomarkt/infra/start-data/data/customers';
 import {
     type DishKey,
     dishes,
-} from '../../../../infra/start-data/data/dishes.ts';
-import type { Moment } from '../../../../infra/start-data/data/moment.ts';
+} from '@minomarkt/infra/start-data/data/dishes';
+import type { Moment } from '@minomarkt/infra/start-data/data/moment';
 import {
     photos,
     type PhotoKey,
-} from '../../../../infra/start-data/data/photos.ts';
+} from '@minomarkt/infra/start-data/data/photos';
 import {
     type TermKey,
     terms,
-} from '../../../../infra/start-data/data/terms.ts';
+} from '@minomarkt/infra/start-data/data/terms';
 import { CHOICES_MODULE } from '../modules/choices';
 import type { ChoicesService } from '../modules/choices/service';
 import { DISH_MODULE } from '../modules/dish';

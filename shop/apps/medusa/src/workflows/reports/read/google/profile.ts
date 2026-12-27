@@ -4,8 +4,8 @@ import { GooglePermission } from '@minomarkt/shared/settings/google';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';
 
-import { askGoogle, googleClient } from '../../../../lib/google/client.ts';
-import { readSettings } from '../../../../modules/system/settings/read.ts';
+import { askGoogle, googleClient } from '~/lib/google/client';
+import { readSettings } from '~/modules/system/settings/read';
 import { daysOf, type Period } from '../period.ts';
 import {
     type GoogleSource,

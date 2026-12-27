@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Offer } from '~/features/cart/welcome/welcome-state';
 import { WelcomeTicket } from '~/features/cart/welcome/welcome-ticket';
 
-import { EXAMPLE_CART } from '../../checkout/example-cart';
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 
 const { hasOrderedBefore, page } = vi.hoisted(() => ({
     hasOrderedBefore: vi.fn(),

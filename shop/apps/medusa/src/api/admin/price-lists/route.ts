@@ -6,11 +6,11 @@ import type { HttpTypes } from '@medusajs/framework/types';
 import { fetchPriceList } from '@medusajs/medusa/api/admin/price-lists/helpers';
 import type { AdminCreatePriceListType } from '@medusajs/medusa/api/admin/price-lists/validators';
 
-import { asOfferWork } from '../../../workflows/catalogue/price-list-work.ts';
+import { asOfferWork } from '~/workflows/catalogue/price-list-work';
 import {
     NO_PRICES,
     setOffer,
-} from '../../../workflows/catalogue/set-offer.ts';
+} from '~/workflows/catalogue/set-offer';
 
 export async function POST(
     request: AuthenticatedMedusaRequest<AdminCreatePriceListType>,

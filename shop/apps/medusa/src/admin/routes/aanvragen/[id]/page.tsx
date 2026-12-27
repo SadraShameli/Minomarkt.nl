@@ -6,10 +6,10 @@ import { type ReactNode, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
-import { LiveKind } from '../../../../lib/live-change.ts';
-import { askShop } from '../../../components/access/ask-shop.ts';
-import { useLive } from '../../../lib/live.ts';
-import { momentText } from '../../../lib/moment-text.ts';
+import { LiveKind } from '~/lib/live-change';
+import { askShop } from '~/admin/components/access/ask-shop';
+import { useLive } from '~/admin/lib/live';
+import { momentText } from '~/admin/lib/moment-text';
 import { RequestActions } from '../parts/actions.tsx';
 import {
     readRequest,

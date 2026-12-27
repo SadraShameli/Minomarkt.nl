@@ -2,9 +2,9 @@ import { Notice } from '@minomarkt/emails/chat/texts';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { TELEGRAM_MODULE } from '../../apps/medusa/src/modules/telegram/index.ts';
-import type { TelegramService } from '../../apps/medusa/src/modules/telegram/service.ts';
-import { repairCards } from '../../apps/medusa/src/workflows/telegram/repair-cards.ts';
+import { TELEGRAM_MODULE } from '@minomarkt/medusa/src/modules/telegram/index';
+import type { TelegramService } from '@minomarkt/medusa/src/modules/telegram/service';
+import { repairCards } from '@minomarkt/medusa/src/workflows/telegram/repair-cards';
 import { FORUM_CHAT } from './pretend/server.ts';
 import {
     OWNER,

@@ -8,10 +8,10 @@ import { MedusaService } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { CouponUseState } from '@minomarkt/shared/values/order';
 
-import { lockedTransaction } from '../../lib/locked-transaction.ts';
-import { SmallLock } from '../../lib/locks.ts';
-import type { personKeys } from '../../lib/person-key.ts';
-import { throwProblem } from '../../lib/problem.ts';
+import { lockedTransaction } from '~/lib/locked-transaction';
+import { SmallLock } from '~/lib/locks';
+import type { personKeys } from '~/lib/person-key';
+import { throwProblem } from '~/lib/problem';
 import { CouponRule } from './models/coupon-rule.ts';
 import { CouponUse } from './models/coupon-use.ts';
 

@@ -8,10 +8,10 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { actorOf } from '../../../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../../../modules/staff/access/require-staff.ts';
-import { makeInvoice } from '../../../../../../workflows/documents/make-invoice.ts';
-import { readBody } from '../../../../../../workflows/settings/input.ts';
+import { actorOf } from '~/modules/staff/access/log';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { makeInvoice } from '~/workflows/documents/make-invoice';
+import { readBody } from '~/workflows/settings/input';
 
 const Body = z.object({ buyer: Buyer });
 

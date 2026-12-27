@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 
-import { MollieStore } from '../../../../infra/local/mollie/store.ts';
+import { MollieStore } from '@minomarkt/infra/local/mollie/store';
 
 let folder: string;
 

@@ -8,12 +8,12 @@ import {
 } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
-import { POINTS_MODULE } from '../../../apps/medusa/src/modules/points/index.ts';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import {
     PointsCause,
     type PointsService,
-} from '../../../apps/medusa/src/modules/points/service.ts';
+} from '@minomarkt/medusa/src/modules/points/service';
 import { type StartedShop, startShop } from '../start.ts';
 
 const NEVER = { enabled: true, expiry: PointsExpiry.Never, expiryDays: 365 };

@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { z } from 'zod';
 
-import { GROUP_PAGES } from '../../../../components/settings/groups/index.ts';
-import { OwnerPage } from '../../../../components/settings/owner-page.tsx';
+import { GROUP_PAGES } from '~/admin/components/settings/groups/index';
+import { OwnerPage } from '~/admin/components/settings/owner-page';
 
 const Group = z.enum(SettingGroup);
 

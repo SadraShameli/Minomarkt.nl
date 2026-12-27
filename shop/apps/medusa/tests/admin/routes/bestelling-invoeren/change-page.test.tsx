@@ -3,10 +3,10 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import ChangeOrderPage from '../../../../src/admin/routes/bestelling-invoeren/[id]/page.tsx';
-import { assembleOrder } from '../../../../src/workflows/staff-orders/read/read-order.ts';
-import { inventFacts } from '../../../workflows/staff-orders/invent-facts.ts';
-import { showInDashboard } from '../../components/orders/pretend-dashboard.tsx';
+import ChangeOrderPage from '~/admin/routes/bestelling-invoeren/[id]/page';
+import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
+import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
+import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 
 const { prompt, staff } = vi.hoisted(() => ({
     prompt: vi.fn(),
@@ -15,7 +15,7 @@ const { prompt, staff } = vi.hoisted(() => ({
 
 vi.mock('@medusajs/dashboard/components', () => ({ Combobox: () => null }));
 
-vi.mock('../../../../src/admin/components/access/ask-question.tsx', () => ({
+vi.mock('~/admin/components/access/ask-question', () => ({
     askQuestion: prompt,
 }));
 
@@ -25,7 +25,7 @@ vi.mock('react-i18next', () => {
     return { useTranslation: () => ({ t }) };
 });
 
-vi.mock('../../../../src/admin/components/access/use-staff.ts', () => ({
+vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => staff,
 }));
 

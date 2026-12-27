@@ -7,15 +7,15 @@ import {
     RefundState,
 } from '@minomarkt/shared/values/order';
 
-import { readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { CashPayment } from '../../modules/payments/models/cash-payment.ts';
-import type { Chargeback } from '../../modules/payments/models/chargeback.ts';
-import type { MolliePayment } from '../../modules/payments/models/mollie-payment.ts';
-import type { RefundRecord } from '../../modules/payments/models/refund-record.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
+import { readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { CashPayment } from '~/modules/payments/models/cash-payment';
+import type { Chargeback } from '~/modules/payments/models/chargeback';
+import type { MolliePayment } from '~/modules/payments/models/mollie-payment';
+import type { RefundRecord } from '~/modules/payments/models/refund-record';
+import type { PaymentsService } from '~/modules/payments/service';
 import { readLines } from './save-line-amounts.ts';
 import {
     readRows,

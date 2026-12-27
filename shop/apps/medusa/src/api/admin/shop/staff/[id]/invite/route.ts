@@ -6,8 +6,8 @@ import type {
 import {
     type StaffAnswer,
     StaffWork,
-} from '../../../../../../workflows/staff/change-staff.ts';
-import { NoDetails, startStaffChange } from '../../start-change.ts';
+} from '~/workflows/staff/change-staff';
+import { NoDetails, startStaffChange } from '~/api/admin/shop/staff/start-change';
 
 export function POST(
     request: AuthenticatedMedusaRequest,

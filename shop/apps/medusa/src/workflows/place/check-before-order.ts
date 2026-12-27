@@ -24,11 +24,10 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { throwProblem } from '~/lib/problem';
+import { orderPassWorks } from '~/modules/system/order-pass';
 import { comingOpening } from '~/modules/system/settings/coming-opening';
-
-import { throwProblem } from '../../lib/problem.ts';
-import { orderPassWorks } from '../../modules/system/order-pass.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { readSettings } from '~/modules/system/settings/read';
 import { calculateCart } from '../cart/apply-amounts.ts';
 import { requireLinesToOrder } from '../cart/check-line.ts';
 import { readCart } from '../cart/read-cart.ts';

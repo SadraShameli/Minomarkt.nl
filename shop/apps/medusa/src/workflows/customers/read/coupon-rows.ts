@@ -11,9 +11,9 @@ import type { CouponConditions } from '@minomarkt/shared/shapes/coupon';
 import { CouponUseState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { COUPONS_MODULE } from '../../../modules/coupons/index.ts';
-import type { CouponsService } from '../../../modules/coupons/service.ts';
-import { kindOf, readAllowedEmails } from '../../cart/check-coupon.ts';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponsService } from '~/modules/coupons/service';
+import { kindOf, readAllowedEmails } from '~/workflows/cart/check-coupon';
 import type { CouponDiscount, CouponInput } from '../coupon-input.ts';
 
 const moment = z.coerce.date().nullable();

@@ -10,11 +10,11 @@ import {
 import { createMollieClient } from '@mollie/api-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { readRecord } from '../../apps/medusa/src/modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../apps/medusa/src/modules/orders/service.ts';
-import { STAFF_MODULE } from '../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../apps/medusa/src/modules/staff/service.ts';
+import { readRecord } from '@minomarkt/medusa/src/modules/orders/history';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { FlowTag } from '../flows.ts';
 import { PretendMollie } from '../money/mollie.ts';
 import { saveMollieKey } from '../money/setup.ts';

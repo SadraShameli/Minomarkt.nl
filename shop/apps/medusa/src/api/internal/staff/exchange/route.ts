@@ -2,7 +2,7 @@ import { zodValidator } from '@medusajs/framework';
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import * as z from 'zod';
 
-import { exchangeContentCode } from '../../../../modules/staff/access/content-code.ts';
+import { exchangeContentCode } from '~/modules/staff/access/content-code';
 
 const ExchangeInput = z.strictObject({
     code: z.string().min(1).max(200),

@@ -2,7 +2,7 @@ import type { MedusaResponse } from '@medusajs/framework/http';
 import { MedusaError } from '@medusajs/framework/utils';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { POST } from '../../../../../src/api/admin/invites/accept/route.ts';
+import { POST } from '~/api/admin/invites/accept/route';
 
 const flows = vi.hoisted(() => ({
     accept: vi.fn(),
@@ -14,7 +14,7 @@ vi.mock('@medusajs/medusa/core-flows', () => ({
     acceptInviteWorkflow: () => ({ run: flows.accept }),
 }));
 vi.mock('@sentry/bun', () => ({ captureException: flows.captureException }));
-vi.mock('../../../../../src/workflows/staff/link-invited-staff.ts', () => ({
+vi.mock('~/workflows/staff/link-invited-staff', () => ({
     linkInvitedStaff: () => ({ run: flows.link }),
 }));
 

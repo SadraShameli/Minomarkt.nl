@@ -25,7 +25,7 @@ import { type FormEvent, type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 
-import { LiveKind } from '../../lib/live-change.ts';
+import { LiveKind } from '~/lib/live-change';
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import { SeveralOrders } from '../components/orders/several-orders.tsx';
 import { StateBadge } from '../components/orders/state-badge.tsx';

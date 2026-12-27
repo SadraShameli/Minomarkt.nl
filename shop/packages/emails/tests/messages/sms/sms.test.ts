@@ -6,11 +6,11 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import type { MailOrSmsKind, ShopDetails } from '../../../src/define.ts';
-import { countParts, MOST_PARTS } from '../../../src/lib/sms-text.ts';
-import { MESSAGES } from '../../../src/registry.ts';
-import { samples } from '../../../src/samples/index.ts';
-import { shop as example } from '../../shop.ts';
+import type { MailOrSmsKind, ShopDetails } from '@minomarkt/emails/define';
+import { countParts, MOST_PARTS } from '@minomarkt/emails/lib/sms-text';
+import { MESSAGES } from '@minomarkt/emails/registry';
+import { samples } from '@minomarkt/emails/samples/index';
+import { shop as example } from '@minomarkt/emails/tests/shop';
 
 const shop: ShopDetails = { ...example, name: 'Mino Grill & Toast' };
 

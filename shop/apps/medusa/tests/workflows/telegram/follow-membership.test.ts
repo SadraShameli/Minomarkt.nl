@@ -2,15 +2,15 @@ import { asValue } from '@medusajs/framework/awilix';
 import { createMedusaContainer } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { TELEGRAM_MODULE } from '../../../src/modules/telegram/index.ts';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import {
     followMembership,
     type Membership,
-} from '../../../src/workflows/telegram/follow-membership.ts';
+} from '~/workflows/telegram/follow-membership';
 
 const { raise } = vi.hoisted(() => ({ raise: vi.fn() }));
 
-vi.mock('../../../src/workflows/messages/raise-alert.ts', async () => {
+vi.mock('~/workflows/messages/raise-alert', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     const step = sdk.createStep('raise-alert', async (input: unknown) => {
         raise(input);

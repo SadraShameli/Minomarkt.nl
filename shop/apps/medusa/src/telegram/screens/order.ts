@@ -3,9 +3,9 @@ import { Sign } from '@minomarkt/emails/chat/texts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 
-import { readProblem } from '../../lib/problem.ts';
-import { findRecord } from '../../workflows/staff-orders/read/find-record.ts';
-import { readOrder } from '../../workflows/staff-orders/read/read-order.ts';
+import { readProblem } from '~/lib/problem';
+import { findRecord } from '~/workflows/staff-orders/read/find-record';
+import { readOrder } from '~/workflows/staff-orders/read/read-order';
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
 import { orderScreen } from '../card.ts';

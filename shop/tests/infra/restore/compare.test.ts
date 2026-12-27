@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { type Figures, findDifferences } from '../../../infra/restore/compare.ts';
+import { type Figures, findDifferences } from '@minomarkt/infra/restore/compare';
 
 const ORDERS = 'medusa: rows of public."order"';
 const NEWEST = 'medusa: newest order';

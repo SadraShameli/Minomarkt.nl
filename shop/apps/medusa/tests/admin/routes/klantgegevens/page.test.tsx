@@ -3,11 +3,11 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import PeoplePage from '../../../../src/admin/routes/klantgegevens/page.tsx';
+import PeoplePage from '~/admin/routes/klantgegevens/page';
 
 const { askShop } = vi.hoisted(() => ({ askShop: vi.fn() }));
 
-vi.mock('../../../../src/admin/components/access/ask-shop.ts', () => ({
+vi.mock('~/admin/components/access/ask-shop', () => ({
     askShop,
 }));
 

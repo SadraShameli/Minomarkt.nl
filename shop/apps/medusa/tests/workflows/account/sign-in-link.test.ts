@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
     readTarget,
     writeTarget,
-} from '../../../src/workflows/account/ask-sign-in-link.ts';
+} from '~/workflows/account/ask-sign-in-link';
 
 const EMAIL = 'noor@example.test';
 

@@ -26,11 +26,10 @@ import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 
+import { withCartLock } from '~/lib/locks';
+import { readProblem, throwProblem } from '~/lib/problem';
 import { comingOpening } from '~/modules/system/settings/coming-opening';
-
-import { withCartLock } from '../../lib/locks.ts';
-import { readProblem, throwProblem } from '../../lib/problem.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { readSettings } from '~/modules/system/settings/read';
 import { againWhenShort } from '../cart/again-when-short.ts';
 import { answerOnce } from '../cart/change-cart.ts';
 import {

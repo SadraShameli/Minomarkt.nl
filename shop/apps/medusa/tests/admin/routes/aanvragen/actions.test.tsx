@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     RequestActions,
     useHandleMany,
-} from '../../../../src/admin/routes/aanvragen/parts/actions.tsx';
+} from '~/admin/routes/aanvragen/parts/actions';
 import { inventRequest } from './invent-request.ts';
 
 const { run, staff, toast } = vi.hoisted(() => ({
@@ -18,11 +18,11 @@ vi.mock('@medusajs/ui', async (load) => ({
     ...(await load<object>()),
     toast,
 }));
-vi.mock('../../../../src/admin/components/access/use-staff.ts', () => ({
+vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => staff,
 }));
 vi.mock(
-    '../../../../src/admin/components/access/use-confirmed-action.tsx',
+    '~/admin/components/access/use-confirmed-action',
     () => ({ useConfirmedAction: () => ({ isRunning: false, run }) }),
 );
 

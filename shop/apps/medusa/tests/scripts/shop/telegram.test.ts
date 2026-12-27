@@ -3,23 +3,23 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readTelegramStatus } from '../../../src/modules/system/status/chats.ts';
-import telegram from '../../../src/scripts/shop/telegram.ts';
-import { readSetupPlan } from '../../../src/telegram/setup.ts';
+import { readTelegramStatus } from '~/modules/system/status/chats';
+import telegram from '~/scripts/shop/telegram';
+import { readSetupPlan } from '~/telegram/setup';
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 
-vi.mock('../../../src/modules/system/status/chats.ts', async (load) => ({
+vi.mock('~/modules/system/status/chats', async (load) => ({
     ...(await load<
-        typeof import('../../../src/modules/system/status/chats.ts')
+        typeof import('~/modules/system/status/chats')
     >()),
     readTelegramStatus: vi.fn(),
 }));
-vi.mock('../../../src/telegram/setup.ts', async (load) => ({
-    ...(await load<typeof import('../../../src/telegram/setup.ts')>()),
+vi.mock('~/telegram/setup', async (load) => ({
+    ...(await load<typeof import('~/telegram/setup')>()),
     readSetupPlan: vi.fn(),
 }));
-vi.mock('../../../src/workflows/telegram/telegram-setup.ts', () => ({
+vi.mock('~/workflows/telegram/telegram-setup', () => ({
     telegramSetup: () => ({ run }),
 }));
 

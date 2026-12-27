@@ -3,7 +3,7 @@ import { Modules } from '@medusajs/framework/utils';
 import type { Category, Menu } from '@minomarkt/shared/shapes/catalogue';
 import { z } from 'zod';
 
-import { readEnvironment } from '../../environment.ts';
+import { readEnvironment } from '~/environment';
 import { assembleCatalogue } from '../menu/read-catalogue.ts';
 import {
     readStoredCatalogue,

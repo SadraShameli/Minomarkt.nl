@@ -22,12 +22,12 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../modules/staff/access/confirm.ts';
-import { actorOf, writeLog } from '../../modules/staff/access/log.ts';
+} from '~/modules/staff/access/confirm';
+import { actorOf, writeLog } from '~/modules/staff/access/log';
 import {
     ALL_MEASUREMENTS,
     type MeasureBody,

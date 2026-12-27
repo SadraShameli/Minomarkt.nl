@@ -2,7 +2,7 @@ import { dayOf } from '@minomarkt/shared/dates';
 import { OrderState } from '@minomarkt/shared/values/order';
 import type { Page } from '@playwright/test';
 
-import { orders } from '../../../infra/start-data/data/orders.ts';
+import { orders } from '@minomarkt/infra/start-data/data/orders';
 import { forgetDishOfOrder } from '../account/customer-rows.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { dishOf } from '../menu/shop-data.ts';

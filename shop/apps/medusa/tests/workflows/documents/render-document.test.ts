@@ -12,14 +12,14 @@ import {
     inventOrder,
     inventReceipt,
     SOUP,
-} from '../../../../../packages/print/tests/samples.ts';
-import { readProblem, throwProblem } from '../../../src/lib/problem.ts';
-import { PrintRefusal } from '../../../src/modules/printing/refusals.ts';
+} from '@minomarkt/print/tests/samples';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { PrintRefusal } from '~/modules/printing/refusals';
 import {
     downloadReceipt,
     FileKind,
     renderTest,
-} from '../../../src/workflows/documents/render-document.ts';
+} from '~/workflows/documents/render-document';
 
 const known = vi.hoisted(() => ({
     documentFor: vi.fn(),
@@ -52,27 +52,27 @@ vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 vi.mock('@minomarkt/print/styles/stylesheets', () => ({
     readStylesheet: async () => '@page{margin:0}',
 }));
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         RENDER_URL: 'http://render.example.test',
         SITE_KEY: 'invented-site-key',
     }),
 }));
-vi.mock('../../../src/modules/staff/access/log.ts', () => ({
+vi.mock('~/modules/staff/access/log', () => ({
     writeLog: known.writeLog,
     writeRefused: vi.fn(),
 }));
-vi.mock('../../../src/workflows/orders/read/customer-order.ts', () => ({
+vi.mock('~/workflows/orders/read/customer-order', () => ({
     readCustomerOrder: known.readCustomerOrder,
 }));
-vi.mock('../../../src/workflows/staff-orders/read/find-record.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord: async () => ({ order_id: 'order_invented' }),
 }));
-vi.mock('../../../src/workflows/documents/make-document.ts', () => ({
+vi.mock('~/workflows/documents/make-document', () => ({
     documentFor: known.documentFor,
 }));
 vi.mock(
-    '../../../src/workflows/documents/receipt-source.ts',
+    '~/workflows/documents/receipt-source',
     async () => ({
         readSeller: async () => ({ name: 'Voorbeeldzaak' }),
         refusePrint: (state: string) =>

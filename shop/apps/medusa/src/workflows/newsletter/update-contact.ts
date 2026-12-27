@@ -14,20 +14,20 @@ import { dayOf } from '@minomarkt/shared/dates';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { subMinutes } from 'date-fns';
 
-import { BrevoResult } from '../../lib/brevo/answers.ts';
+import { BrevoResult } from '~/lib/brevo/answers';
 import {
     type BrevoContact,
     isNewsletterOn,
     openBrevo,
-} from '../../lib/brevo/client.ts';
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import { fingerprintOf } from '../../lib/outside-copy.ts';
-import { personKeys } from '../../lib/person-key.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrderRecord } from '../../modules/orders/models/order-record.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
+} from '~/lib/brevo/client';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { fingerprintOf } from '~/lib/outside-copy';
+import { personKeys } from '~/lib/person-key';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrderRecord } from '~/modules/orders/models/order-record';
+import type { OrdersService } from '~/modules/orders/service';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
 
 const LISTENER_MINUTES = 10;
 

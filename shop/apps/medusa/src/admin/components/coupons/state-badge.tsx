@@ -1,7 +1,7 @@
 import { Badge, StatusBadge } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 
-import { CouponState } from '../../../workflows/customers/coupon-state.ts';
+import { CouponState } from '~/workflows/customers/coupon-state';
 import type { CouponForStaff } from './read-coupons.ts';
 
 const COLORS = {

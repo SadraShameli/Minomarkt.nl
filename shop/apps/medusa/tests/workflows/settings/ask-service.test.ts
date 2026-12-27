@@ -7,7 +7,7 @@ import {
     askBrevoList,
     askPostcode,
     askTelegram,
-} from '../../../src/workflows/settings/ask-service.ts';
+} from '~/workflows/settings/ask-service';
 
 const calls = vi.hoisted(() => ({
     fetch: vi.fn(),
@@ -21,7 +21,7 @@ vi.mock('grammy', () => ({
         getMe = calls.getMe;
     },
 }));
-vi.mock('../../../src/lib/brevo/client.ts', () => ({
+vi.mock('~/lib/brevo/client', () => ({
     readBrevoAccount: vi.fn(),
     readBrevoList: calls.readBrevoList,
 }));

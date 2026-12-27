@@ -8,9 +8,9 @@ import * as z from 'zod';
 import {
     SeveralAnswer,
     SkippedOrder,
-} from '../../../workflows/staff-orders/shapes.ts';
-import { ORDER_ADDRESSES, refusalOf } from '../../lib/orders/api.ts';
-import { useOrderAnswer } from '../../lib/orders/use-order-answer.ts';
+} from '~/workflows/staff-orders/shapes';
+import { ORDER_ADDRESSES, refusalOf } from '~/admin/lib/orders/api';
+import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 
 type Chosen = Pick<OrderInShort, 'id' | 'number' | 'state'>;

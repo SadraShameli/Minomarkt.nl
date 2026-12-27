@@ -10,13 +10,13 @@ import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
+import { readProblem } from '~/lib/problem';
+import { ORDERS_MODULE } from '~/modules/orders/index';
 import {
     sendOrderMessage,
     type SendOrderMessageInput,
-} from '../../../src/workflows/order-messages/send-order-message.ts';
-import { SendOrderMessageBody } from '../../../src/workflows/order-messages/shapes.ts';
+} from '~/workflows/order-messages/send-order-message';
+import { SendOrderMessageBody } from '~/workflows/order-messages/shapes';
 
 const calls = vi.hoisted(() => ({
     facts: vi.fn(),
@@ -25,19 +25,19 @@ const calls = vi.hoisted(() => ({
     writeRefused: vi.fn(),
 }));
 
-vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+vi.mock('~/workflows/orders/whole-order', () => ({
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
 }));
-vi.mock('../../../src/workflows/order-messages/order-facts.ts', () => ({
+vi.mock('~/workflows/order-messages/order-facts', () => ({
     readOrderFacts: calls.facts,
 }));
-vi.mock('../../../src/workflows/orders/order-messages.ts', () => ({
+vi.mock('~/workflows/orders/order-messages', () => ({
     smsValuesOf: () => ({ name: 'Femke', number: '1042' }),
 }));
-vi.mock('../../../src/modules/staff/access/log.ts', () => ({
+vi.mock('~/modules/staff/access/log', () => ({
     writeRefused: calls.writeRefused,
 }));
-vi.mock('../../../src/workflows/access/log-action.ts', async () => {
+vi.mock('~/workflows/access/log-action', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         logAction: sdk.createStep('log-action', async (entry: unknown) => {
@@ -46,7 +46,7 @@ vi.mock('../../../src/workflows/access/log-action.ts', async () => {
         }),
     };
 });
-vi.mock('../../../src/workflows/messages/queue-message.ts', async () => {
+vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         queueMessage: sdk.createStep(

@@ -4,16 +4,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     analyticsSource,
     channelOf,
-} from '../../../../../src/workflows/reports/read/google/analytics.ts';
-import { unavailableBlock } from '../../../../../src/workflows/reports/read/google/source.ts';
+} from '~/workflows/reports/read/google/analytics';
+import { unavailableBlock } from '~/workflows/reports/read/google/source';
 
 const { googleClient, readSettings } = vi.hoisted(() => ({
     googleClient: vi.fn(),
     readSettings: vi.fn(),
 }));
 
-vi.mock('../../../../../src/lib/google/client.ts', () => ({ googleClient }));
-vi.mock('../../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/lib/google/client', () => ({ googleClient }));
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings,
 }));
 

@@ -5,14 +5,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     giveBackMails,
     planMails,
-} from '../../../src/workflows/requests/mails.ts';
+} from '~/workflows/requests/mails';
 
 const { counts, state } = vi.hoisted(() => ({
     counts: new Map<string, number>(),
     state: { isSilent: false, kinds: {} as Record<string, boolean> },
 }));
 
-vi.mock('../../../src/api/limits/count.ts', () => ({
+vi.mock('~/api/limits/count', () => ({
     countAttempt: async (name: LimitName, subject: string) => {
         if (state.isSilent) {
             return { allowed: false, waitSeconds: 60 };
@@ -27,7 +27,7 @@ vi.mock('../../../src/api/limits/count.ts', () => ({
         counts.set(key, (counts.get(key) ?? 0) - 1);
     },
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => ({ kinds: state.kinds }),
 }));
 

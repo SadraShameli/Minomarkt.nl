@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 
 import { cn } from '~/lib/utils';
 
-import { CategoryGroups, Subtitle } from '../../kit/items';
-import { DishPhoto } from '../../kit/photos';
-import type { MenuIndex } from '../../menu/menu-index';
+import { CategoryGroups, Subtitle } from '~/features/menu-designs/kit/items/index';
+import { DishPhoto } from '~/features/menu-designs/kit/photos';
+import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
 import { PANEL, TITLE } from './trifold-sheet';
 
 const LISTS = [

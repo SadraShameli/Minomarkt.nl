@@ -5,7 +5,7 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { FlowTag } from '../../flows.ts';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { keepInside } from '../fixtures/borders.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';

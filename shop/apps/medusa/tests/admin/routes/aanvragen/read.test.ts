@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     readRequest,
     readRequests,
-} from '../../../../src/admin/routes/aanvragen/parts/read.ts';
+} from '~/admin/routes/aanvragen/parts/read';
 import { inventRequest } from './invent-request.ts';
 
 const ask = vi.fn();

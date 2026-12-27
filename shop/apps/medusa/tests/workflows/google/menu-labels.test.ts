@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
     dishLabelOf,
     labelOf,
-} from '../../../src/workflows/google/menu-labels.ts';
-import { readMenuFault } from '../../../src/workflows/google/menu-fault.ts';
+} from '~/workflows/google/menu-labels';
+import { readMenuFault } from '~/workflows/google/menu-fault';
 
 const LONG = 'pizza '.repeat(200);
 

@@ -1,8 +1,8 @@
-import { dishes as inventedDishes } from '../../../../../infra/start-data/data/dishes';
+import { dishes as inventedDishes } from '@minomarkt/infra/start-data/data/dishes';
 import type {
     PageBlock,
     siteTexts,
-} from '../../../../../infra/start-data/data/pages';
+} from '@minomarkt/infra/start-data/data/pages';
 
 type Values = Record<string, unknown>;
 

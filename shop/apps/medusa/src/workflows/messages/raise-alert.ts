@@ -22,10 +22,10 @@ import {
 import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { STAFF_MODULE } from '../../modules/staff/index.ts';
-import type { StaffService } from '../../modules/staff/service.ts';
-import type { NewMessage } from '../../modules/system/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
+import type { NewMessage } from '~/modules/system/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { type OpenChat, readOpenChats } from './open-chats.ts';
 import {
     personMessage,

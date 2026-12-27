@@ -10,7 +10,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 
 const StoredList = z.object({
     ends_at: z.coerce.date().nullable(),

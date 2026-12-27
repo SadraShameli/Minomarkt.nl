@@ -15,8 +15,8 @@ import {
 import { roundToCents } from '@minomarkt/money';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
 
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
 import { idOfActor } from '../place/change-state.ts';
 import { CASH_PROVIDER_ID } from '../place/payment-session.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';

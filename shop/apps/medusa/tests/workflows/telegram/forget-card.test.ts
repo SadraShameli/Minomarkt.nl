@@ -4,17 +4,17 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { Api } from 'grammy';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
-import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
-import { TELEGRAM_MODULE } from '../../../src/modules/telegram/index.ts';
-import { connectBot } from '../../../src/telegram/connection.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
+import { connectBot } from '~/telegram/connection';
 import {
     assembleOrder,
     readOrder,
-} from '../../../src/workflows/staff-orders/read/read-order.ts';
-import { forgetCard } from '../../../src/workflows/telegram/forget-card.ts';
-import { forgetMessages } from '../../../src/workflows/telegram/forget-messages.ts';
-import { moveChat } from '../../../src/workflows/telegram/move-chat.ts';
+} from '~/workflows/staff-orders/read/read-order';
+import { forgetCard } from '~/workflows/telegram/forget-card';
+import { forgetMessages } from '~/workflows/telegram/forget-messages';
+import { moveChat } from '~/workflows/telegram/move-chat';
 import {
     at,
     inventFacts,
@@ -25,10 +25,10 @@ import {
 const { raise } = vi.hoisted(() => ({ raise: vi.fn() }));
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../../src/telegram/connection.ts', () => ({
+vi.mock('~/telegram/connection', () => ({
     connectBot: vi.fn(),
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', async () => {
+vi.mock('~/workflows/messages/raise-alert', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     const step = sdk.createStep('raise-alert', async (alert: unknown) => {
         raise(alert);
@@ -40,10 +40,10 @@ vi.mock('../../../src/workflows/messages/raise-alert.ts', async () => {
     };
 });
 vi.mock(
-    '../../../src/workflows/staff-orders/read/read-order.ts',
+    '~/workflows/staff-orders/read/read-order',
     async (importOriginal) => ({
         ...(await importOriginal<
-            typeof import('../../../src/workflows/staff-orders/read/read-order.ts')
+            typeof import('~/workflows/staff-orders/read/read-order')
         >()),
         readOrder: vi.fn(),
     }),

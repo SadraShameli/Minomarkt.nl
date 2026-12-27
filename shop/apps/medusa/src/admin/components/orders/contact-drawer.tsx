@@ -7,8 +7,8 @@ import {
     ORDER_ADDRESSES,
     type OrderRefusal,
     refusalOf,
-} from '../../lib/orders/api.ts';
-import { useOrderAnswer } from '../../lib/orders/use-order-answer.ts';
+} from '~/admin/lib/orders/api';
+import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import {
     ContactFields,

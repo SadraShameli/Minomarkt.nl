@@ -5,9 +5,9 @@ import type {
 import type { ClaimedOrders } from '@minomarkt/shared/shapes/account';
 import { ActionInput } from '@minomarkt/shared/shapes/answers';
 
-import { requireCustomer } from '../../../../../modules/people/access/require-customer.ts';
-import { claimOrders } from '../../../../../workflows/account/claim-orders.ts';
-import { readInput } from '../../../../read-input.ts';
+import { requireCustomer } from '~/modules/people/access/require-customer';
+import { claimOrders } from '~/workflows/account/claim-orders';
+import { readInput } from '~/api/read-input';
 
 export async function POST(
     { auth_context, body, scope }: AuthenticatedMedusaRequest<unknown>,

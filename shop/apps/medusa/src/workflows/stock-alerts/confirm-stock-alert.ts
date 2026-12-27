@@ -13,8 +13,8 @@ import type { CodeInput } from '@minomarkt/shared/shapes/answers';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { hashLinkCode } from '../../modules/people/link-code.ts';
+import { throwProblem } from '~/lib/problem';
+import { hashLinkCode } from '~/modules/people/link-code';
 import { readMenu } from '../menu/read-menu.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { mailDishOf } from './alert-dish.ts';

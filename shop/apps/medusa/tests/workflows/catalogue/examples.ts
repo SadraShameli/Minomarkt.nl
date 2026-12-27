@@ -2,7 +2,7 @@ import { ProductStatus } from '@medusajs/framework/utils';
 import { DishUnit, VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';
 
-import type { DishVersion } from '../../../src/workflows/catalogue/write-version.ts';
+import type { DishVersion } from '~/workflows/catalogue/write-version';
 
 export const dish: DishVersion = {
     allow_backorder: false,

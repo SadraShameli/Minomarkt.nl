@@ -16,16 +16,16 @@ import {
 } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import {
     PICKUP_MODULE,
-} from '../../../apps/medusa/src/modules/pickup/index.ts';
+} from '@minomarkt/medusa/src/modules/pickup/index';
 import type {
     Booking,
     PickupService,
     TakeRequest,
-} from '../../../apps/medusa/src/modules/pickup/service.ts';
-import { TimeRule } from '../../../apps/medusa/src/modules/pickup/times.ts';
+} from '@minomarkt/medusa/src/modules/pickup/service';
+import { TimeRule } from '@minomarkt/medusa/src/modules/pickup/times';
 import { type StartedShop, startShop } from '../start.ts';
 
 const rules = {

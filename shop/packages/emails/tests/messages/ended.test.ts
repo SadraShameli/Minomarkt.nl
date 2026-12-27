@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { describe, expect, it } from 'vitest';
 
-import type { MailOrSmsKind } from '../../src/define.ts';
-import { ENDED_MESSAGES } from '../../src/messages/ended.ts';
-import { MESSAGES } from '../../src/registry.ts';
+import type { MailOrSmsKind } from '@minomarkt/emails/define';
+import { ENDED_MESSAGES } from '@minomarkt/emails/messages/ended';
+import { MESSAGES } from '@minomarkt/emails/registry';
 
 const INVENTORY = new URL(
     '../../../../../specs/001-nextjs-shop/inventory.md',

@@ -9,7 +9,7 @@ import { z } from 'zod';
 import {
     Compound,
     writeCompounds,
-} from '../../workflows/search/compounds.ts';
+} from '~/workflows/search/compounds';
 
 const Fields = z.record(z.string(), z.unknown());
 

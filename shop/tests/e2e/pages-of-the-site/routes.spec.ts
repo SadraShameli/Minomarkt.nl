@@ -1,4 +1,4 @@
-import { pages } from '../../../infra/start-data/data/pages.ts';
+import { pages } from '@minomarkt/infra/start-data/data/pages';
 import { expect, test } from '../fixtures/shop.ts';
 
 const livePages = pages.filter(

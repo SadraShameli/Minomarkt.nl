@@ -6,8 +6,8 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { POST } from '../../../../../src/api/admin/shop/people/find/route.ts';
-import { readProblem } from '../../../../../src/lib/problem.ts';
+import { POST } from '~/api/admin/shop/people/find/route';
+import { readProblem } from '~/lib/problem';
 
 const calls = vi.hoisted(() => ({
     findPeople: vi.fn(),
@@ -18,32 +18,32 @@ const calls = vi.hoisted(() => ({
     readPointsHistory: vi.fn(),
 }));
 
-vi.mock('../../../../../src/modules/staff/access/log.ts', () => ({
+vi.mock('~/modules/staff/access/log', () => ({
     actorOf: ({ id }: { id: string }) => ({ staffId: id }),
     logView: calls.logView,
 }));
-vi.mock('../../../../../src/modules/staff/access/require-staff.ts', () => ({
+vi.mock('~/modules/staff/access/require-staff', () => ({
     requireStaff: async () => ({ id: 'staff_1', role: Role.Staff }),
 }));
 vi.mock(
-    '../../../../../src/workflows/customers/read/account-details.ts',
+    '~/workflows/customers/read/account-details',
     () => ({ readAccountDetails: vi.fn() }),
 );
-vi.mock('../../../../../src/workflows/customers/read/data-preview.ts', () => ({
+vi.mock('~/workflows/customers/read/data-preview', () => ({
     previewPersonData: calls.previewPersonData,
 }));
-vi.mock('../../../../../src/workflows/customers/read/find-people.ts', () => ({
+vi.mock('~/workflows/customers/read/find-people', () => ({
     findPeople: calls.findPeople,
 }));
-vi.mock('../../../../../src/workflows/customers/read/person.ts', () => ({
+vi.mock('~/workflows/customers/read/person', () => ({
     readPerson: calls.readPerson,
 }));
 vi.mock(
-    '../../../../../src/workflows/customers/read/person-orders.ts',
+    '~/workflows/customers/read/person-orders',
     () => ({ readPersonOrders: calls.readPersonOrders }),
 );
 vi.mock(
-    '../../../../../src/workflows/customers/read/points-history.ts',
+    '~/workflows/customers/read/points-history',
     () => ({ readPointsHistory: calls.readPointsHistory }),
 );
 

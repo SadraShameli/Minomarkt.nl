@@ -4,8 +4,8 @@ import { Sign } from '@minomarkt/emails/chat/texts';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireRole } from '../../modules/staff/access/require-staff.ts';
-import { telegramSetup } from '../../workflows/telegram/telegram-setup.ts';
+import { requireRole } from '~/modules/staff/access/require-staff';
+import { telegramSetup } from '~/workflows/telegram/telegram-setup';
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import type { TelegramPart } from '../part.ts';

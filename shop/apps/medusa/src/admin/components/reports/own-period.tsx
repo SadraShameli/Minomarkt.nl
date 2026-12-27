@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { OwnPeriod } from '../../../workflows/reports/read/period.ts';
+import { OwnPeriod } from '~/workflows/reports/read/period';
 import { DayField } from './fields.tsx';
 import type { Question } from './use-question.ts';
 

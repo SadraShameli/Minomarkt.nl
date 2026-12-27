@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     decryptText,
     encryptText,
-} from '../../../../src/modules/system/settings/cipher.ts';
+} from '~/modules/system/settings/cipher';
 
 const MAIN_KEY = 'invented-main-key-with-enough-characters';
 const OTHER_KEY = 'another-main-key-with-enough-characters';

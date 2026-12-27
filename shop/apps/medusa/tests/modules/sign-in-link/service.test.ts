@@ -2,7 +2,7 @@ import type { AuthIdentityProviderService } from '@medusajs/framework/types';
 import { MedusaError } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SignInLinkService } from '../../../src/modules/sign-in-link/service.ts';
+import { SignInLinkService } from '~/modules/sign-in-link/service';
 
 const EMAIL = 'noor@example.test';
 const IDENTITY = { id: 'authid_1', provider_identities: [] };

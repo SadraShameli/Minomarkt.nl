@@ -2,7 +2,7 @@ import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import type { AdminProduct, DetailWidgetProps } from '@medusajs/framework/types';
 import { useTranslation } from 'react-i18next';
 
-import type { DishForStaff } from '../../workflows/catalogue/read/read-dishes.ts';
+import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 import {
     DishForm,
     DishWidget,

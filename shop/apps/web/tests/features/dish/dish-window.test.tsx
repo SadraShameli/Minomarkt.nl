@@ -13,7 +13,7 @@ import {
     OrderActionsContext,
 } from '~/features/menu/order-actions';
 
-import { sampleChoice, sampleDish, sampleGroup } from '../../sample-dish';
+import { sampleChoice, sampleDish, sampleGroup } from '@minomarkt/web/tests/sample-dish';
 
 const { addDish, reload, visitor } = vi.hoisted(() => ({
     addDish: vi.fn(),

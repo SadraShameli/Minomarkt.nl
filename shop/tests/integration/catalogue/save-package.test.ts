@@ -6,18 +6,18 @@ import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { PACKAGES_MODULE } from '../../../apps/medusa/src/modules/packages/index.ts';
-import type { PackagesService } from '../../../apps/medusa/src/modules/packages/service.ts';
-import { calculatePackage } from '../../../apps/medusa/src/workflows/catalogue/read/read-packages.ts';
-import { readLastVersionId } from '../../../apps/medusa/src/workflows/catalogue/read-version.ts';
+import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
+import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
+import { calculatePackage } from '@minomarkt/medusa/src/workflows/catalogue/read/read-packages';
+import { readLastVersionId } from '@minomarkt/medusa/src/workflows/catalogue/read-version';
 import {
     savePackage,
     type SavedPackage,
-} from '../../../apps/medusa/src/workflows/catalogue/save-package.ts';
-import type { PackageChange } from '../../../apps/medusa/src/workflows/catalogue/schemas.ts';
-import { PACKAGE_TYPE } from '../../../apps/medusa/src/lib/hidden-products.ts';
-import { readPackageContent } from '../../../apps/medusa/src/workflows/catalogue/write-version.ts';
-import { readCatalogue } from '../../../apps/medusa/src/workflows/menu/read-catalogue.ts';
+} from '@minomarkt/medusa/src/workflows/catalogue/save-package';
+import type { PackageChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
+import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
+import { readPackageContent } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
+import { readCatalogue } from '@minomarkt/medusa/src/workflows/menu/read-catalogue';
 import { type StartedShop, startShop } from '../start.ts';
 import {
     actOf,

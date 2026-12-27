@@ -4,14 +4,14 @@ import type {
 } from '@medusajs/framework/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { GoogleSignInService } from '../../../src/modules/google-sign-in/service.ts';
+import { GoogleSignInService } from '~/modules/google-sign-in/service';
 
 const calls = vi.hoisted(() => ({ readKey: vi.fn(), readSettings: vi.fn() }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SITE_ADDRESS: 'https://example.test' }),
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => calls);
+vi.mock('~/modules/system/settings/read', () => calls);
 
 const identities = {
     create: vi.fn(),

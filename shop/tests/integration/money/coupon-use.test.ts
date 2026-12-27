@@ -15,18 +15,18 @@ import {
 import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
-import { COUPONS_MODULE } from '../../../apps/medusa/src/modules/coupons/index.ts';
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
 import type {
     CouponPerson,
     CouponsService,
-} from '../../../apps/medusa/src/modules/coupons/service.ts';
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index.ts';
-import type { PaymentsService } from '../../../apps/medusa/src/modules/payments/service.ts';
-import { settleUses } from '../../../apps/medusa/src/workflows/customers/settle-coupon-use.ts';
+} from '@minomarkt/medusa/src/modules/coupons/service';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { settleUses } from '@minomarkt/medusa/src/workflows/customers/settle-coupon-use';
 import { type StartedShop, startShop } from '../start.ts';
 
 const CODE = 'VERZONNEN10';

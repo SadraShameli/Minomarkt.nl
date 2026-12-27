@@ -8,7 +8,7 @@ import {
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { AddCouponInput } from '@minomarkt/shared/shapes/cart';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import { codesOf } from './apply-amounts.ts';
 import { isOnCart, readRememberedCode } from './apply-remembered.ts';
 import { changeCartOnce, changeOf, REFRESH } from './change-cart.ts';

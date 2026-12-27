@@ -8,8 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { startMollie } from '../../../../../infra/local/mollie/server.ts';
-import { PaymentChoice } from '../../../../../infra/local/mollie/store.ts';
+import { startMollie } from '@minomarkt/infra/local/mollie/server';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import {
     closeOneAttempt,
     lookUpAttempt,
@@ -18,11 +18,11 @@ import {
     repeatAttempt,
     saveAnswerOfMollie,
     sendNewAttempt,
-} from '../../../src/workflows/payments/attempts.ts';
+} from '~/workflows/payments/attempts';
 import {
     isWanted,
     openAttempt,
-} from '../../../src/workflows/payments/start-payment.ts';
+} from '~/workflows/payments/start-payment';
 import { ORDER, pretendPayments, WANTED } from './pretend-payments.ts';
 
 const MINUTE = 60_000;
@@ -33,17 +33,17 @@ const { place, readKey } = vi.hoisted(() => ({
     readKey: vi.fn(),
 }));
 
-vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+vi.mock('~/workflows/orders/whole-order', () => ({
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
 }));
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SITE_ADDRESS: SHOP, ...place }),
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readKey,
     readSettings: vi.fn(),
 }));
-vi.mock('../../../src/workflows/staff-orders/read/read-order.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/read-order', () => ({
     readOrder: vi.fn(),
 }));
 

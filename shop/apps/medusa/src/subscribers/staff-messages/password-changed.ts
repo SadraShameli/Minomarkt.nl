@@ -4,9 +4,9 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind, Role } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { listen } from '../../lib/listen.ts';
-import { raiseAlertAlone } from '../../workflows/messages/raise-alert.ts';
-import { findStaff } from '../../workflows/staff-messages/find-staff.ts';
+import { listen } from '~/lib/listen';
+import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
+import { findStaff } from '~/workflows/staff-messages/find-staff';
 
 const ChangedPassword = z.object({
     auth_identity_id: z.string().min(1),

@@ -7,7 +7,7 @@ import type {
 import { VatClass } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { VatService } from '../../../src/modules/vat/service.ts';
+import { VatService } from '~/modules/vat/service';
 
 const DEPOSIT = 'prod_deposit';
 

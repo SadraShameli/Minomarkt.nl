@@ -5,9 +5,9 @@ import { captureException } from '@sentry/bun';
 import { subHours, subMinutes } from 'date-fns';
 import { z } from 'zod';
 
-import { readEnvironment } from '../../environment.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
+import { readEnvironment } from '~/environment';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 
 export const BACKUP_CHECK = 'backup-check';
 
