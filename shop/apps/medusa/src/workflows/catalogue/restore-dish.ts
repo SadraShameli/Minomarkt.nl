@@ -50,9 +50,11 @@ const planDishRestore = createStep(
             throwProblem(ProblemCode.NotFound, {});
         }
         const before = await readDishContent(container, productId);
-        const now = await photosOfNow(earlier.photos, before.photos);
-        const gone = await findGoneOfDish(container, earlier);
-        const stored = await readDishChoiceRows(container, productId);
+        const [now, gone, stored] = await Promise.all([
+            photosOfNow(earlier.photos, before.photos),
+            findGoneOfDish(container, earlier),
+            readDishChoiceRows(container, productId),
+        ]);
         const left = withoutGone(earlier, gone);
         const choices = putChoicesBack(left.choices, stored.choices);
         const details = left.details ?? before.details;
