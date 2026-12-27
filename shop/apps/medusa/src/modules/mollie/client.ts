@@ -43,7 +43,7 @@ const HttpStatus = {
     ServerError: 500,
 } as const;
 
-const UNSURE_STATUSES: readonly number[] = new Set([
+const UNSURE_STATUSES: ReadonlySet<number> = new Set([
     HttpStatus.BadRequest,
     HttpStatus.RequestTimeout,
     HttpStatus.Conflict,
