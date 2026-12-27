@@ -304,7 +304,6 @@ export async function CatalogueScreen({
                     </Panels>
                     <MeasureResults
                         filters={{
-                            [FilterName.ProductAllergens]: selection.allergens,
                             [FilterName.ProductCategory]: selection.categories,
                             [FilterName.ProductIngredients]:
                                 selection.ingredients,
