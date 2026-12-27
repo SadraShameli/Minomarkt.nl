@@ -1,8 +1,8 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 import {
-    explicitLocalePath,
     hasLanguage,
+    insideLocalePath,
     localizedPath,
     splitLocale,
 } from '@minomarkt/shared/locale-path';
@@ -19,7 +19,7 @@ import {
 } from '@minomarkt/shared/values/locale';
 import { NextRequest, NextResponse } from 'next/server';
 
-import { answerFor } from '~/features/addresses';
+import { answerFor, localPathOf } from '~/features/addresses';
 import {
     isFile,
     isPlaceWithoutLanguage,
@@ -155,7 +155,7 @@ function showInside(
 ): NextResponse {
     const target = new URL(plain.url);
     if (hasLanguage(path)) {
-        target.pathname = explicitLocalePath(path, locale);
+        target.pathname = insideLocalePath(path, locale);
     } else if (path === plain.nextUrl.pathname) {
         return NextResponse.next({ ...init, request: { headers } });
     } else {
@@ -210,7 +210,14 @@ function sendToLanguage(asked: Asked): NextResponse | null {
             : null;
     return wanted === null
         ? null
-        : sendTo(asked, localizedPath(plain.nextUrl.pathname, wanted), 307);
+        : sendTo(
+              asked,
+              localizedPath(
+                  localPathOf(plain.nextUrl.pathname, wanted),
+                  wanted,
+              ),
+              307,
+          );
 }
 
 function sendToSlash(request: NextRequest, asked: Asked): NextResponse | null {

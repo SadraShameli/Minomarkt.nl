@@ -1,4 +1,5 @@
 import { logger } from '@minomarkt/observability/logger';
+import { Locale } from '@minomarkt/shared/values/locale';
 import * as z from 'zod';
 
 import { LONGEST_KEPT_MS } from '~/lib/longest-kept';
@@ -10,6 +11,11 @@ const LEAST_BETWEEN_MS = 1000;
 
 export const StoredAddressBook = z.object({
     live: z.array(z.string()),
+    local: z
+        .array(
+            z.tuple([z.string(), z.partialRecord(z.enum(Locale), z.string())]),
+        )
+        .default([]),
     redirects: z.array(z.tuple([z.string(), z.string().nullable()])),
     removed: z.array(z.string()).default([]),
     temporary: z.array(z.string()).default([]),
@@ -45,7 +51,15 @@ export function keepAddressBook(
         try {
             const stored = StoredAddressBook.parse(await ask(book === null));
             book = {
+                dutch: new Map(
+                    stored.local.flatMap(([dutch, paths]) =>
+                        Object.values(paths).map(
+                            (path) => [path, dutch] as const,
+                        ),
+                    ),
+                ),
                 live: new Set(stored.live),
+                local: new Map(stored.local),
                 redirects: new Map(stored.redirects),
                 removed: new Set(stored.removed),
                 temporary: new Set(stored.temporary),

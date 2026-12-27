@@ -1,3 +1,5 @@
+import type { Locale } from '@minomarkt/shared/values/locale';
+
 import { cleanAddress } from '~/content/utilities/redirect-values';
 import { decodePath } from '~/lib/paths';
 
@@ -44,10 +46,21 @@ export function isForOthers(address: string): boolean {
     return path === null || isOwnPath(path);
 }
 
+export function pathInLanguage(
+    path: string,
+    locale: Locale,
+    { dutch, live, local }: AddressBook,
+): string {
+    const known = live.has(path) ? path : (dutch.get(path) ?? path);
+    return local.get(known)?.[locale] ?? known;
+}
+
 export function resolveAddress(
     address: string,
-    { live, redirects, removed, temporary }: AddressBook,
+    book: AddressBook,
+    locale: Locale,
 ): AddressAnswer {
+    const { dutch, live, redirects, removed, temporary } = book;
     const asked = new URL(`${ANY_SITE}${address}`);
     const askedPath = decodePath(asked.pathname);
     if (askedPath === null || isForOthers(address)) {
@@ -61,10 +74,16 @@ export function resolveAddress(
         if (path === null) {
             return GONE;
         }
-        if (place.origin !== ANY_SITE || live.has(path) || isOwnPath(path)) {
-            return path === askedPath && place.origin === ANY_SITE
-                ? PAGE
-                : moved(addParameters(place, asked.searchParams), isTemporary);
+        if (place.origin !== ANY_SITE) {
+            return moved(addParameters(place, asked.searchParams), isTemporary);
+        }
+        if (live.has(path) || dutch.has(path) || isOwnPath(path)) {
+            const right = pathInLanguage(path, locale, book);
+            if (right === askedPath) {
+                return PAGE;
+            }
+            place.pathname = right;
+            return moved(addParameters(place, asked.searchParams), isTemporary);
         }
         if (removed.has(path)) {
             return REMOVED;

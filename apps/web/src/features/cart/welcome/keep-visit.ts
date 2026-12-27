@@ -1,6 +1,7 @@
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import type { NextRequest, NextResponse } from 'next/server';
 
-import { readWelcomePage } from '~/features/addresses';
+import { localPathOf, readWelcomePage } from '~/features/addresses';
 import { isPersonOpeningPage } from '~/lib/requests';
 import { SIGNED_IN_MARKER } from '~/lib/signed-in-marker';
 
@@ -14,7 +15,8 @@ export function keepWelcomeVisit(
         return;
     }
     const page = readWelcomePage();
-    if (page?.address !== new URL(request.url).pathname) {
+    const { pathname } = new URL(request.url);
+    if (page?.address !== localPathOf(pathname, DEFAULT_LOCALE)) {
         return;
     }
     const { secondsKept, value } = newVisit(

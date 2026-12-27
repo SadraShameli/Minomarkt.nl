@@ -1,7 +1,6 @@
 export interface EarlySettings {
     readonly choiceCookie: string;
     readonly choiceRevision: number;
-    readonly languages: readonly string[];
     readonly measurementId: string;
     readonly privateParameters: readonly string[];
     readonly privatePaths: readonly string[];
@@ -87,10 +86,7 @@ function startEarly(settings: EarlySettings): void {
         security_storage: 'granted',
     } satisfies ConsentSignals);
 
-    const [, first = '', ...rest] = window.location.pathname.split('/');
-    const path = settings.languages.includes(first)
-        ? `/${rest.join('/')}/`
-        : `${window.location.pathname}/`;
+    const path = `${window.location.pathname}/`;
     const search = new URLSearchParams(window.location.search);
     Object.assign(window, {
         isPrivateLanding:

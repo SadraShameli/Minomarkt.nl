@@ -1,7 +1,11 @@
 'use client';
 
-import { hasLanguage, splitLocale } from '@minomarkt/shared/locale-path';
-import { createNavigation } from 'next-intl/navigation';
+import {
+    hasLanguage,
+    localizedPath,
+    splitLocale,
+} from '@minomarkt/shared/locale-path';
+import { useLocale } from 'next-intl';
 import NextLink, { useLinkStatus } from 'next/link';
 import { type ComponentProps, useEffect, useState } from 'react';
 
@@ -9,11 +13,7 @@ import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { isUnder } from '~/lib/paths';
 import { folders } from '~/lib/routes';
 
-import { routing } from './routing';
-
 type LinkProps = Omit<ComponentProps<typeof NextLink>, 'locale'>;
-
-const { Link: LinkInLanguage } = createNavigation(routing);
 
 const OF_ONE_VISITOR = [
     folders.account,
@@ -70,16 +70,15 @@ export function Link({
     ...props
 }: LinkProps) {
     const [isReached, setIsReached] = useState(false);
-    const Shown =
-        typeof href === 'string' && !hasLanguage(href)
-            ? NextLink
-            : LinkInLanguage;
+    const locale = useLocale();
     const isAhead =
         prefetch === undefined && mayLoadAhead({ href, target: props.target });
 
     return (
-        <Shown
-            href={href}
+        <NextLink
+            href={
+                typeof href === 'string' ? localizedPath(href, locale) : href
+            }
             {...props}
             onFocus={(event) => {
                 setIsReached(true);
@@ -93,6 +92,6 @@ export function Link({
         >
             {children}
             <LeavingPage />
-        </Shown>
+        </NextLink>
     );
 }

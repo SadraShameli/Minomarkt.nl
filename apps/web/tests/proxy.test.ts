@@ -11,7 +11,9 @@ import { config, proxy } from '~/proxy';
 
 const SITE = 'https://shop.example.test';
 
-const { answerFor, MEDUSA_URL, readWelcomePage, SITE_KEY } = vi.hoisted(() => ({
+const { answerFor, localPathOf, MEDUSA_URL, readWelcomePage, SITE_KEY } =
+    vi.hoisted(() => ({
+    localPathOf: vi.fn<(path: string, locale: string) => string>(),
     readWelcomePage: vi.fn(),
     answerFor:
         vi.fn<
@@ -26,7 +28,11 @@ const { answerFor, MEDUSA_URL, readWelcomePage, SITE_KEY } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/environment', () => ({ environment: { MEDUSA_URL, SITE_KEY } }));
-vi.mock('~/features/addresses', () => ({ answerFor, readWelcomePage }));
+vi.mock('~/features/addresses', () => ({
+    answerFor,
+    localPathOf,
+    readWelcomePage,
+}));
 
 interface Question {
     readonly headers?: Readonly<Record<string, string>>;
@@ -58,6 +64,7 @@ function namesPassedOn(response: Response): readonly string[] {
 
 beforeEach(() => {
     answerFor.mockReset().mockResolvedValue(null);
+    localPathOf.mockReset().mockImplementation((path) => path);
     readWelcomePage.mockReset().mockReturnValue({
         address: '/welkom/',
         days: { cartDays: 2, cartDaysAccount: 7 },
@@ -519,7 +526,9 @@ describe('the language in an address', () => {
         ['/en', 'en', '/en'],
         ['/en/menu/?a=1', 'en', '/en/menu/?a=1'],
         ['/ar?s=kip', 'ar', '/ar/zoeken/?s=kip'],
-        ['/uk/afrekenen/', 'uk', '/uk/afrekenen/'],
+        ['/uk/checkout/', 'uk', '/uk/afrekenen/'],
+        ['/pl/danie/kapsalon/', 'pl', '/pl/product/kapsalon/'],
+        ['/de/konto/adresse/', 'de', '/de/account/adres/'],
     ])('of %s is %s and shows %s', async (path, locale, page) => {
         const response = await ask(path);
         expect(response.headers.has('location')).toBe(false);
@@ -549,7 +558,9 @@ describe('the language in an address', () => {
         ['/en/', '/en'],
         ['/en/menu', '/en/menu/'],
         ['/EN/menu/', '/en/menu/'],
-        ['/tr/product/kapsalon?a=1', '/tr/product/kapsalon/?a=1'],
+        ['/tr/product/kapsalon?a=1', '/tr/yemek/kapsalon/?a=1'],
+        ['/pl/cart/', '/pl/koszyk/'],
+        ['/pl/warenkorb', '/pl/koszyk/'],
     ])('is written in one way: %s', async (path, target) => {
         const response = await ask(path);
         expect(response.status).toBe(308);
@@ -619,11 +630,11 @@ describe('the language in an address', () => {
     });
 
     it('keeps the rules for scripts and private pages', async () => {
-        const checkout = await askPolicy('/en/afrekenen/');
+        const checkout = await askPolicy('/en/checkout/');
         expect(checkout.policy).toBe(NO_COOKIES);
-        const pay = await askPolicy('/ar/afrekenen/order-pay/1042/');
+        const pay = await askPolicy('/ar/checkout/pay/1042/');
         expect(pay.policy).toBe(ONLY_MOLLIE);
-        const order = await ask('/uk/afrekenen/order-received/1042/?key=a');
+        const order = await ask('/uk/checkout/order-received/1042/?key=a');
         expect(order.headers.get('referrer-policy')).toBe('strict-origin');
     });
 });
@@ -668,6 +679,22 @@ describe('the language a visitor gets', () => {
         const response = await askPage(path, { accepted: 'en' });
         expect(response.headers.has('location')).toBe(false);
         expect(passedOn(response, 'x-next-intl-locale')).toBe('nl');
+    });
+
+    it('gets the words of its own at once', async () => {
+        localPathOf.mockReturnValue('/product/salatka/');
+        const response = await askPage('/product/kipsalade/', {
+            accepted: 'pl',
+        });
+        expect(localPathOf).toHaveBeenCalledWith('/product/kipsalade/', 'pl');
+        expect(response.headers.get('location')).toBe(
+            `${SITE}/pl/danie/salatka/`,
+        );
+    });
+
+    it('goes back to Dutch from a word of another language', async () => {
+        const response = await askPage('/nl/koszyk/', { accepted: 'pl' });
+        expect(response.headers.get('location')).toBe(`${SITE}/cart/`);
     });
 
     it('never moves an action', async () => {

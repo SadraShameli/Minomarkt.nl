@@ -1,6 +1,6 @@
 import {
     explicitLocalePath,
-    languageAlternates,
+    insideLocalePath,
     localizedPath,
     splitLocale,
 } from '@minomarkt/shared/locale-path';
@@ -14,8 +14,18 @@ describe('the language of an address', () => {
         ['/en', 'en', '/'],
         ['/en/', 'en', '/'],
         ['/en?s=pizza', 'en', '/?s=pizza'],
-        ['/tr/cart/?a=1', 'tr', '/cart/?a=1'],
+        ['/tr/sepet/?a=1', 'tr', '/cart/?a=1'],
+        ['/tr/cart/', 'tr', '/cart/'],
+        ['/tr/warenkorb/', 'tr', '/cart/'],
+        ['/nl/koszyk/', 'nl', '/cart/'],
         ['/AR/cart/', 'ar', '/cart/'],
+        ['/koszyk/', null, '/koszyk/'],
+        [
+            '/pl/kasa/zamowienie-przyjete/1042/paragon/?key=a',
+            'pl',
+            '/afrekenen/order-received/1042/bon/?key=a',
+        ],
+        ['/pl/danie/kasa/', 'pl', '/product/kasa/'],
         ['/entree/', null, '/entree/'],
         ['/depot/', null, '/depot/'],
     ])('is taken off %s', (address, locale, pathname) => {
@@ -28,6 +38,12 @@ describe('the language of an address', () => {
         ['/#vragen', Locale.English, '/en#vragen'],
         ['/cart/', Locale.Arabic, '/ar/cart/'],
         ['/cart/', Locale.Dutch, '/cart/'],
+        ['/cart/', Locale.Polish, '/pl/koszyk/'],
+        ['/product-category/dania/', Locale.Polish, '/pl/kategoria/dania/'],
+        ['/cookiebeleid/', Locale.Ukrainian, '/uk/cookie-policy/'],
+        ['/account/adres/', Locale.German, '/de/konto/adresse/'],
+        ['/product/menu/#reviews', Locale.German, '/de/gericht/menu/#reviews'],
+        ['/account/link/open?code=a', Locale.German, '/de/konto/link/open?code=a'],
         ['/en/cart/', Locale.Dutch, '/cart/'],
         ['/en/cart/', Locale.English, '/en/cart/'],
         ['/en/cart/', Locale.Ukrainian, '/uk/cart/'],
@@ -52,7 +68,7 @@ describe('the language of an address', () => {
         expect(explicitLocalePath(address, Locale.Dutch)).toBe(address);
     });
 
-    it.each(['/feeds/', '/apis/', '/foo.php', '/product/7.5-cola/'])(
+    it.each(['/feeds/', '/apis/', '/foo.php', '/onbekend/7.5-cola/'])(
         'is put before a page that only looks like one without: %s',
         (address) => {
             expect(localizedPath(address, Locale.English)).toBe(
@@ -66,27 +82,10 @@ describe('the language of an address', () => {
         expect(explicitLocalePath('/en/cart/', Locale.Dutch)).toBe('/nl/cart/');
     });
 
-    it('gives Google every language, and Dutch for all others', () => {
-        expect(languageAlternates('/pakketten/', LOCALES)).toEqual({
-            ar: '/ar/pakketten/',
-            de: '/de/pakketten/',
-            en: '/en/pakketten/',
-            fa: '/fa/pakketten/',
-            nl: '/pakketten/',
-            pl: '/pl/pakketten/',
-            tr: '/tr/pakketten/',
-            uk: '/uk/pakketten/',
-            'x-default': '/pakketten/',
-        });
-    });
-
-    it('leaves out a language that the page does not have', () => {
-        expect(
-            languageAlternates('/pakketten/', [Locale.Dutch, Locale.Polish]),
-        ).toEqual({
-            nl: '/pakketten/',
-            pl: '/pl/pakketten/',
-            'x-default': '/pakketten/',
-        });
+    it('is all that changes for a page inside the site', () => {
+        expect(insideLocalePath('/cart/', Locale.Polish)).toBe('/pl/cart/');
+        expect(insideLocalePath('/?s=pizza', Locale.Polish)).toBe(
+            '/pl?s=pizza',
+        );
     });
 });

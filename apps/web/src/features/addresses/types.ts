@@ -1,4 +1,5 @@
 import type { CartDays } from '@minomarkt/shared/cart-days';
+import type { Locale } from '@minomarkt/shared/values/locale';
 
 export const AddressAnswerKind = {
     Page: 'page',
@@ -30,8 +31,12 @@ export interface WelcomePage {
     readonly days: CartDays;
 }
 
+export type LocalPaths = Readonly<Partial<Record<Locale, string>>>;
+
 export interface AddressBook {
+    readonly dutch: ReadonlyMap<string, string>;
     readonly live: ReadonlySet<string>;
+    readonly local: ReadonlyMap<string, LocalPaths>;
     readonly redirects: ReadonlyMap<string, string | null>;
     readonly removed: ReadonlySet<string>;
     readonly temporary: ReadonlySet<string>;

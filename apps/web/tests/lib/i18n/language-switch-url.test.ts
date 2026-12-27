@@ -5,13 +5,14 @@ import { languageSwitchUrl } from '~/lib/i18n/language-switch-url';
 it.each([
     ['/cart/', '', '', 'en', '/en/cart/'],
     [
-        '/en/producten/',
+        '/en/order-food/',
         '?_diet=halal',
         '#gerechten',
         'ar',
-        '/ar/producten/?_diet=halal#gerechten',
+        '/ar/order-food/?_diet=halal#gerechten',
     ],
-    ['/tr/cart/', '', '', 'nl', '/nl/cart/'],
+    ['/tr/sepet/', '', '', 'nl', '/nl/cart/'],
+    ['/tr/sepet/', '', '', 'pl', '/pl/koszyk/'],
     ['/de', '?s=kip', '', 'uk', '/uk?s=kip'],
 ] as const)(
     'opens the same page from %s%s%s in %s',

@@ -1,6 +1,7 @@
+import { Locale } from '@minomarkt/shared/values/locale';
 import { describe, expect, it } from 'vitest';
 
-import { resolveAddress } from '~/features/addresses/resolve';
+import { resolveAddress as resolveIn } from '~/features/addresses/resolve';
 import {
     type AddressAnswer,
     AddressAnswerKind,
@@ -8,6 +9,19 @@ import {
 } from '~/features/addresses/types';
 
 const book: AddressBook = {
+    dutch: new Map([
+        ['/product/pizza-probna/', '/product/pizza-test/'],
+        ['/product/test-pizza/', '/product/pizza-test/'],
+    ]),
+    local: new Map([
+        [
+            '/product/pizza-test/',
+            {
+                en: '/product/test-pizza/',
+                pl: '/product/pizza-probna/',
+            },
+        ],
+    ]),
     live: new Set([
         '/',
         '/café/',
@@ -38,6 +52,10 @@ const book: AddressBook = {
     temporary: new Set(['/actie/']),
     welcome: null,
 };
+
+function resolveAddress(address: string, known: AddressBook) {
+    return resolveIn(address, known, Locale.Dutch);
+}
 
 const page: AddressAnswer = { kind: AddressAnswerKind.Page };
 const gone: AddressAnswer = { kind: AddressAnswerKind.Gone };
@@ -141,5 +159,30 @@ describe('resolveAddress', () => {
 
     it('prefers a live page to a redirect', () => {
         expect(resolveAddress('/contact/', book)).toEqual(page);
+    });
+});
+
+describe('the word of a dish in a language', () => {
+    it.each([
+        [Locale.Polish, '/product/pizza-probna/'],
+        [Locale.English, '/product/test-pizza/'],
+        [Locale.German, '/product/pizza-test/'],
+        [Locale.Dutch, '/product/pizza-test/'],
+    ])('is the page itself in %s, and all others go there', (locale, own) => {
+        for (const asked of [
+            '/product/pizza-probna/',
+            '/product/pizza-test/',
+            '/product/test-pizza/',
+        ]) {
+            expect(resolveIn(`${asked}?a=1`, book, locale)).toEqual(
+                asked === own ? page : moved(`${own}?a=1`),
+            );
+        }
+    });
+
+    it('is right at once after an old redirect', () => {
+        expect(resolveIn('/eerste/', book, Locale.Polish)).toEqual(
+            moved('/product/pizza-probna/'),
+        );
     });
 });

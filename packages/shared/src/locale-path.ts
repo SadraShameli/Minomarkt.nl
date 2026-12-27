@@ -1,8 +1,9 @@
+import { pathInWords } from './address-words.ts';
 import { DEFAULT_LOCALE, type Locale, LOCALES } from './values/locale.ts';
 
-const DEFAULT_ALTERNATE = 'x-default';
 const OWN_PAGE = /^\/(?![/\\])/;
 const HOME = /^\/(?=$|[?#])/;
+const PATH = /^[^?#]*/;
 const WITHOUT_LANGUAGE =
     /^\/(?:\.well-known|_next|admin|api|feed|internal|mail|menu-bestanden|menu-scherm|monitoring|print|staff|voorbeeld)(?=$|[/?#])/;
 const FILES_OF_THE_SITE =
@@ -17,6 +18,10 @@ export function hasLanguage(address: string): boolean {
     return !WITHOUT_LANGUAGE.test(address) && !FILES_OF_THE_SITE.test(address);
 }
 
+function inWords(address: string, locale: Locale): string {
+    return address.replace(PATH, (path) => pathInWords(path, locale));
+}
+
 export function splitLocale(pathname: string): LocalizedPath {
     const segment = /^\/([^/?#]*)/.exec(pathname)?.[1]?.toLowerCase();
     const locale = LOCALES.find((candidate) => candidate === segment) ?? null;
@@ -24,7 +29,17 @@ export function splitLocale(pathname: string): LocalizedPath {
         return { locale, pathname };
     }
     const rest = pathname.slice(locale.length + 1);
-    return { locale, pathname: rest.startsWith('/') ? rest : `/${rest}` };
+    return {
+        locale,
+        pathname: inWords(
+            rest.startsWith('/') ? rest : `/${rest}`,
+            DEFAULT_LOCALE,
+        ),
+    };
+}
+
+export function insideLocalePath(address: string, locale: Locale): string {
+    return `/${locale}${address.replace(HOME, '')}`;
 }
 
 export function explicitLocalePath(address: string, locale: Locale): string {
@@ -32,7 +47,7 @@ export function explicitLocalePath(address: string, locale: Locale): string {
         return address;
     }
     const { pathname } = splitLocale(address);
-    return `/${locale}${pathname.replace(HOME, '')}`;
+    return insideLocalePath(inWords(pathname, locale), locale);
 }
 
 export function localizedPath(address: string, locale: Locale): string {
@@ -42,16 +57,4 @@ export function localizedPath(address: string, locale: Locale): string {
     return locale === DEFAULT_LOCALE
         ? splitLocale(address).pathname
         : explicitLocalePath(address, locale);
-}
-
-export function languageAlternates(
-    address: string,
-    locales: readonly Locale[],
-): Readonly<Record<string, string>> {
-    return {
-        ...Object.fromEntries(
-            locales.map((locale) => [locale, localizedPath(address, locale)]),
-        ),
-        [DEFAULT_ALTERNATE]: localizedPath(address, DEFAULT_LOCALE),
-    };
 }
