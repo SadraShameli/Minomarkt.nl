@@ -58,7 +58,7 @@ This part makes every mail and SMS of the shop: text, look, moment and condition
 - An order without an email address and with an SMS that cannot be sent: staff get the alert "call the customer".
 - A name with special letters makes an SMS longer. The text is written to fit one part with an ordinary name and may be two parts, never more than three.
 - A refund that is divided over two payments gives one mail.
-- A link in an old mail works until it expires, and then says what to do.
+- A link in a mail works until it expires, and then says what to do.
 - A customer objects to review requests after the request was planned: nothing goes out.
 - The owner puts a wrong step back and staff do it again: "ready" is not sent a second time.
 - A mail about sign-in never says whether another address has an account: the page answers the same for every address, and only the owner of that address reads which mail came.

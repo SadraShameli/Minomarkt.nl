@@ -603,11 +603,11 @@ One connection that fails stops nothing. Telegram or the printer must work befor
 
 | Connection | Do | Good when |
 | --- | --- | --- |
-| **Telegram** | `shop "shop.js telegram connect person=$OWNER test"` shows the plan, then the same with `confirm`. It gives every bot the new secret and the commands; the address stays the same, and the old shop's secret ends with it | `shop 'shop.js telegram status'` shows every bot connected. **OWNER** sends a command, such as `/vandaag`, and gets an answer |
+| **Telegram** | `shop "shop.js telegram connect person=$OWNER test"` shows the plan, then the same with `confirm`. It gives every bot the new address (`https://$SITE/api/webhooks/telegram/<bot>`), the new secret and the commands, and the old shop's secret ends with it | `shop 'shop.js telegram status'` shows every bot connected. **OWNER** sends a command, such as `/vandaag`, and gets an answer |
 | **Merchant Center, off** | In Merchant Center, end the source and the connection of the old plugin. The lead does it in the browser where the owner is signed in. **OWNER** only when Google asks to sign in | The old source is gone |
 | **Merchant Center, on** | `shop "shop.js jobs run name=google-menu person=$OWNER confirm"`: it also sends the dishes that Google does not have yet | One source, and a known dish stands there **once**, with the same id |
-| **Brevo** | Nothing: address and key stay the same | "Status" shows it connected |
-| **Print connectors** | Nothing: address and key stay the same | "Status" shows each paired station online. A computer that is off at night comes in step 18 |
+| **Brevo** | **By hand, there is no command for it:** Brevo still tells somebody's unsubscribing to the address of the old shop. Copy the new one at Instellingen, "Nieuwsbrief" (`https://$SITE/api/webhooks/brevo?token=…`; never show it, the token is a secret). At Brevo, under the webhooks for marketing mail, put it in the place of the old address; the event stays "unsubscribed". The key and the list stay the same | A test address that unsubscribes at Brevo is off in the shop within a minute, and "Status" shows Brevo connected |
+| **Print connectors** | On each computer of the shop, by `packages/connector/README.md`, "Een gekoppelde computer bijwerken": the new version was put there days before; now stop the old task and start the new one. `--site`, `--station` and `--printer` stay, and so does the pairing. **An old program prints nothing any more**, because its address is gone. Whoever is not there at night does it in step 18, before line 11 | "Bonnen" says "Connector online" for each station within 45 seconds |
 
 **Pause until 08:00**, when the time allows it. Nothing watches from outside (C47), so before the pause and once an hour the lead opens the home page.
 
@@ -622,9 +622,9 @@ On a phone without Wi-Fi and on a computer, each time in a new private window. T
 | 1 | Home page and menu | Photos, prices and "weer open op" are there |
 | 2 | A dish with choices, and a package | Price changes with the choices. Allergens are there |
 | 3 | Cart and checkout | It says that ordering is off, and until when. Nothing can be paid |
-| 4 | **OWNER** or staff sign in to an own customer account with the old password | Old orders and the balance of points are there. Take also one of somebody who works here and orders as a customer: orders and points come along for them too. |
+| 4 | **OWNER** or staff sign in to an own customer account with a link by mail, and choose a password at "Gegevens" | Old orders and the balance of points are there. The old password is refused, and the text names the link by mail and Google. Take also one of somebody who works here and orders as a customer: orders and points come along for them too. |
 | 5 | A sign-in with Google | The same account |
-| 6 | Old addresses: a dish, a category, an article, a printed QR code, and an order link from an old mail | The page itself or one redirect |
+| 6 | Old addresses: a dish, a category, an article, a topic, a printed QR code, the link to stop messages from an old mail, and the link to an order from an old mail | The page itself or one redirect. The link to an order works because its number and key moved with it |
 | 7 | `robots.txt`, `sitemap.xml` and the second domain | The sitemap has only addresses of the shop; the second domain leads to it |
 | 8 | **Staff** sign in at the staff address, each with their own password and second step | Everybody gets in |
 | 9 | Board "Afhalen" | The orders for today and later stand there, with time and dishes. **Look first for each number of `paid-at-mollie.txt`**: when its time is today or already over, staff call the customer now |
@@ -699,7 +699,13 @@ Planned 09:55 | at most 45 min | measured: – | decides: **OWNER**
 - **Good:** the first order of a customer is on the board, in Telegram and on paper, and the customer's confirmation went out ("Status", messages).
 - **When it fails:** "Bestellen stoppen", repair, and "Bestellen weer aanzetten". Orders that are in stay.
 
+**Orders that are still open** (`shop "shop.js orders open person=$OWNER"` lists them). Their customers have a mail of the old shop. Its link to the order works, but its links to the account and to order again do not, and its photos are gone. So each of them gets the confirmation once more, with the new links. **There is no command for it:** `shop.js mails send` only sends tests to staff. Staff open each order, block "Berichten", "Bericht sturen", choose the confirmation, "Versturen". Whoever has no address that works is called. It can wait until the first quiet moment, and an order for today comes first.
+
 **Staff**, as soon as ordering is open, for each number of `paid-at-mollie.txt`: open the order, block "Berichten", "Bericht sturen", choose the confirmation of the order, "Versturen". It then says "Verstuurd". Whoever has no address that works is called.
+
+**Customers and their password.** Nobody has one after the switch. Whoever signs in reads how: a link by mail, or Google. The shop sends no mail about it by itself. A mail to every customer with an account is possible, for example through Brevo to who wants the newsletter; **only on the OWNER's word**, and not on this evening.
+
+**The limit for account mails.** All customers together get at most 30 links by mail in one day (`LimitName.AccountMailTotal`). On the first days after the switch many may ask for one, and number 31 reads that it can only be done tomorrow. **OWNER decides before the evening** whether that number goes up.
 
 ### 24. The code goes to `release`
 
@@ -738,7 +744,7 @@ The second reader ticks each line, and keeps the list all evening.
 | Jobs | 5 | 21 once, 22 for good | Old on; new were never on |
 | Mail | 5 | 14 to the owner, 20 for one order, 22 | Old on |
 | Mollie's messages | 4 (503) | 16, because the address leads there | Old on: Mollie repeats them |
-| Telegram | 5; its secret ends in 17 | 17 | Nothing changed |
+| Telegram | 5; its secret and address end in 17 | 17 | Nothing changed |
 | Merchant Center | 17 | 17 | Nothing changed |
 | Google's menu, search and Brevo | 5 | 14 search, 17 Google, 20 Brevo | Old on |
 | Printers | 5 | 16, with the address | Old on |
@@ -778,7 +784,7 @@ Press "Deploy", in the mode `test`; the four programs were stopped in part 1. It
 
 | Step | What |
 | --- | --- |
-| Before | Switch Dokploy's notifications to Telegram on; yes to every copy of the live shop; yes to the small pull request to `release` and its hour, some days before; sign in at Merchant Center, GitHub and the staff address in the browser of the evening; tell staff; choose the hour that visitors read |
+| Before | Say how many account mails may go out in a day in the first weeks (now 30), because no password moves; switch Dokploy's notifications to Telegram on; yes to every copy of the live shop; yes to the small pull request to `release` and its hour, some days before; sign in at Merchant Center, GitHub and the staff address in the browser of the evening; tell staff; choose the hour that visitors read |
 | 1 | "Go", and whether 11 and 15 may go on by themselves when all is green |
 | 2 | Yes to the merge that takes the start by a push away |
 | 3 | Say that the evening report arrived |

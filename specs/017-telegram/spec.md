@@ -152,7 +152,7 @@ Only the forms the owner chose in the settings appear here (FR-056).
 
 ### Other names for a command
 
-The old names keep working and add the hint "Gebruik voortaan /…": `today`, `pending`, `order`, `note`, `notes`, `pickupall`, `uitverkocht`, `dag`, `stats`, `analytics`, `reschedule`, `help`. An unknown command suggests the nearest one that the person may use, when at most two letters differ. When that command needs nothing more, its button stands below.
+Each command has one name. An unknown command suggests the nearest one that the person may use, when at most two letters differ. When that command needs nothing more, its button stands below.
 
 ## The order card
 
@@ -187,7 +187,7 @@ Putting a step back and one step for several orders, besides "Opgehaald", are in
 
 **When a card is posted.** A chat gets a new card at an event it chose: new, preparing, ready, cancelled, picked up. Every other change only updates a card that is already there: delay, move, not picked up, a step that the owner put back, refund, order change, a payment that came in late. An online order gets its first card when it is paid (M12).
 
-**A card of the old shop.** A tap changes nothing. The answer says that the button is old and offers "Open bestelling #n" for the current order (FR-037).
+**A button that the bot does not know**, such as one on a card from before the switch. A tap changes nothing. The answer is "Deze knop of opdracht werkt niet meer. Er is niets veranderd. Open het menu met /menu." (FR-037).
 
 ## The alerts
 
@@ -244,7 +244,7 @@ A group with topics gets five, made by the bot: Bestellingen, Meldingen, Rapport
 8. **Given** a form halfway, **When** the server restarts, **Then** the next answer continues at the same question.
 9. **Given** a form halfway, **When** the person sends "stop" or another command, **Then** the form ends and nothing was changed.
 10. **Given** Telegram is down for ten minutes, **When** it is back, **Then** each card shows the newest state and each alert that is still useful arrives once.
-11. **Given** a card of the old shop, **When** a button is pressed, **Then** nothing changes and the current order can be opened.
+11. **Given** a button that the bot does not know, **When** it is pressed, **Then** nothing changes and the answer says that it no longer works.
 12. **Given** the bot was removed from a group, **When** an order comes in, **Then** the other chats still get it and an alert there says which group lost it.
 13. **Given** an order that was finished 90 days ago, **When** the clean-up runs, **Then** its card holds no personal data as far as Telegram allows a change.
 

@@ -228,7 +228,7 @@ Only the owner, while the order waits for payment, is received or is being prepa
 11. **Given** a closed day, **When** the owner reopens it, **Then** the normal hours count again. When those hours are closed too, the answer says so.
 12. **Given** a paid order, **When** staff cancel and confirm, **Then** the money goes back once and points, coupon, place and stock are free again.
 13. **Given** a cancel whose refund Mollie refuses, **When** staff look at the order, **Then** it says "Annuleren loopt", the amount and the two ways on.
-14. **Given** a part of a name, a phone number typed as 06 or +31, an email, a dish, a day of ordering, a pickup day and time, a state or a payment state, alone or together, **When** staff search, **Then** the right orders show, newest first, also those of the old shop with their old number.
+14. **Given** a part of a name, a phone number typed as 06 or +31, an email, a dish, a day of ordering, a pickup day and time, a state or a payment state, alone or together, **When** staff search, **Then** the right orders show, newest first, also moved ones, by the number that the customer knows.
 15. **Given** an old order with a dish that no longer exists, **When** staff open it, **Then** name, choices, price and VAT of that time show.
 16. **Given** a paid order with three dishes, **When** the owner refunds one, **Then** only that amount goes back, with its VAT and points, and the order keeps its state.
 17. **Given** an order with dishes at two VAT rates, **When** the owner refunds a free amount, **Then** the preview shows the part per rate before confirming.

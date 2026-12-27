@@ -27,7 +27,7 @@ For the owner: Google Analytics keeps getting the same events as now, with the s
 4. **Given** a choice, **When** it is saved, **Then** the notice goes away, a screen reader hears what was saved, and it does not come back for a year.
 5. **Given** the notice would cover a main button or a field of the checkout, **When** a page opens, **Then** it waits or steps aside until that place is free.
 6. **Given** the cookie button or a link to the choice, **When** it is pressed, **Then** the notice opens with the present choice, can be closed without a change, and the focus returns to the button.
-7. **Given** a visitor who made a choice in the old shop, **When** they open the new shop, **Then** that choice counts and no notice shows.
+7. **Given** a visitor without a choice in this shop, **When** they open it, **Then** the notice asks, and until the answer only what a new visitor allows runs.
 8. **Given** two open tabs, **When** the choice changes in one, **Then** the other follows when it is looked at.
 
 ### 2. Refusing and changing

@@ -234,7 +234,7 @@ Cards on the page: the text on the cooling-off period; pickup time ("Afhaalmomen
 
 ## The pay page, `/afrekenen/order-pay/<number>/?key=`
 
-"Betaling afronden", the pickup time, the ways to pay, the order, and the same last button, total and conditions as the checkout: "Nu betalen", or "Bestelling bevestigen" for paying in the shop. An order with nothing to pay any more goes to the private page. An order that cannot be paid shows the text of row 5 to 8. Links of the old shop have extra words in the address (`pay_for_order=true`); they are ignored.
+"Betaling afronden", the pickup time, the ways to pay, the order, and the same last button, total and conditions as the checkout: "Nu betalen", or "Bestelling bevestigen" for paying in the shop. An order with nothing to pay any more goes to the private page. An order that cannot be paid shows the text of row 5 to 8. Extra words in the address are ignored.
 
 The current shop asks to sign in or to type the email address on some of these links. That ends: the key is the proof (FR-018).
 
@@ -274,7 +274,6 @@ While ordering is off for everybody, the owner can place one real order through 
 - An old order with a dish that no longer exists shows its name, choices and price of that time, without a link.
 - No scripts: the private page can be read and its buttons work. The checkout asks for scripts, because the card fields and the live amounts need them; it says so with the phone number.
 - A cart with only drinks, or with a drink next to food: the text on the cooling-off period changes with it, also when the cart changes in another tab.
-- The old address `/bestelling-ontvangen/<number>/` goes to the private page, with the key when it has one. Without a key the page says that the order cannot be shown, as in scenario 4.2.
 - A name with only spaces, or a text with signs of code: refused or shown as plain text.
 
 ## Own components, and why

@@ -177,7 +177,7 @@ Site and routes use the same schemas of `packages/shared/src/shapes/`; nobody wr
 | `POST /orders/:id/again` | `OrderAgainInput` in `checkout.ts` | `OrderedAgain` in `checkout.ts` |
 | `GET /orders/:id/receipt` | `?key=&document=`, the id of an `OrderReceipt`; without it the newest receipt | PDF |
 | `POST /account/sign-in` | `PasswordSignInInput` in `sign-in.ts`, as all shapes of `/account` | `SignedIn`: token, until when the cookie stays (empty: until the browser closes), new account or not |
-| `POST /account/link`, `/link/look`, `/link/use` | `SignInLinkInput`, `CodeInput`, `CodeInput` | `Received`, `LinkView`, `SignedInByLink`: with `addedOrders`, and `passwordCode` when a password from before the address was proven was removed, also one from the old shop |
+| `POST /account/link`, `/link/look`, `/link/use` | `SignInLinkInput`, `CodeInput`, `CodeInput` | `Received`, `LinkView`, `SignedInByLink`: with `addedOrders`, and `passwordCode` when a password from before the address was proven was removed |
 | `POST /account/google/start`, `/finish`, `/disconnect` | `GoogleStartInput`, `GoogleFinishInput`, nothing | `GoogleStart`, `GoogleFinished`: after signing in with the same `passwordCode`, `Received` |
 | `POST /account/password`, `/password/set`, `/password/change` | `PasswordLinkInput`, `SetPasswordInput`, `ChangePasswordInput` | `Received`, `Session`, `Session` |
 | `POST /account/email`, `/email/confirm`, `/email/undo` | `EmailChangeInput`, `CodeInput`, `CodeInput` | `Received`, `EmailChanged`: the same `passwordCode`, `EmailUndone` |
@@ -264,8 +264,6 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | `_clck`, `_clsk` | Clarity | 1 year, 1 day | Yes | Statistics | P26 |
 | `_ALGOLIA` | Visitor token of Algolia | 6 months | Yes | Statistics | P26 |
 | `mino_algolia_attribution` | The last 20 clicked dishes with their search | 14 days | Yes | Statistics | P26 |
-
-`mino_consent` is not in the list, because the shop never writes it. It holds the choice a visitor made in the old shop. The first visit takes that choice over in `mino_cookies` and removes `mino_consent`.
 
 ### Only for staff
 
