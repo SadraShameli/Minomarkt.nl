@@ -1,7 +1,5 @@
 [install]
-linker = "isolated"
 publicHoistPattern = ["@medusajs/*"]
-exact = true
 
 [fmt]
 ignorePatterns = [
