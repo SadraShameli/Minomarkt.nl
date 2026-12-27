@@ -9,6 +9,7 @@ import {
     type AccountMoment,
     accountProblemText,
 } from '~/components/problem-text/account';
+import { letGo } from '~/lib/leaving';
 
 export function showFault(text: string): void {
     showMessage({ kind: MessageType.Error, text });
@@ -23,6 +24,7 @@ export function useRefusal(): FollowRefusal {
     return (problem, moment) => {
         switch (problem.code) {
             case ProblemCode.NotAllowed: {
+                letGo();
                 window.location.reload();
                 break;
             }

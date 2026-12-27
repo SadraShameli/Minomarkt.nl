@@ -199,3 +199,33 @@ test('an address can be changed, and a mistake is explained', async ({
     await expect(cardOf(page, HOME)).toContainText('Bedachtestraat 1');
     await expect(cardOf(page, HOME)).toContainText('1000 SD');
 });
+
+test('a typed address is not lost by cancelling or Back', async ({
+    account,
+    page,
+}) => {
+    await account.makeAccount(MessageKind.SignInLinkNew);
+    await addAddress(account, HOME, false);
+    await page.getByRole('link', { name: 'Bewerk adres: Thuis' }).click();
+    const street = field(page, 'Straat');
+    await street.fill('Bedachtestraat');
+    const question = page.getByRole('alertdialog', {
+        name: 'Weet je zeker dat je weg wilt?',
+    });
+    const cancel = page
+        .getByRole('main')
+        .getByRole('link', { name: 'Annuleren' });
+    for (const leave of [
+        () => cancel.click(),
+        () => page.evaluate(() => window.history.back()),
+    ]) {
+        await leave();
+        await question.getByRole('button', { name: 'Blijven' }).click();
+        await expect(question).toBeHidden();
+        await expect(street).toHaveValue('Bedachtestraat');
+    }
+    await cancel.click();
+    await question.getByRole('button', { name: 'Toch weggaan' }).click();
+    await expect(cardOf(page, HOME)).toBeVisible();
+    await expect(question).toBeHidden();
+});

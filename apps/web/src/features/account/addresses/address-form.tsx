@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useMemo } from 'react';
 import { Controller, FormProvider, useForm } from 'react-hook-form';
 
+import { LeaveQuestion } from '~/components/leave-question';
 import { MessageType, showMessage } from '~/components/messages';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { ButtonLink } from '~/components/page/button-link';
@@ -29,6 +30,7 @@ import {
     AccountSection,
 } from '~/features/account/frame/sections';
 import { useRouter } from '~/lib/i18n/navigation';
+import { letGo } from '~/lib/leaving';
 import {
     afterPhoneCheck,
     isPhoneSoFar,
@@ -111,6 +113,7 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
         await change({
             ask: () => submitAddress({ entry, id, owner }),
             onDone: () => {
+                letGo();
                 showMessage({
                     kind: MessageType.Success,
                     text: t('addresses.saved'),
@@ -203,6 +206,7 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
                     </FieldGroup>
                 </form>
             </FormProvider>
+            <LeaveQuestion hasOwnSearch isTyped={form.formState.isDirty} />
         </AccountPart>
     );
 }

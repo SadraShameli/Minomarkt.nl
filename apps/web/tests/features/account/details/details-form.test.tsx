@@ -1,6 +1,6 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Account } from '@minomarkt/shared/shapes/account';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -182,4 +182,14 @@ describe('DetailsForm', () => {
             expect.objectContaining({ firstName: 'Sam' }),
         );
     });
+});
+
+it('is not left with a changed name without a question', async () => {
+    const closesAtOnce = (): boolean =>
+        window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+    show();
+    expect(closesAtOnce()).toBe(true);
+    fireEvent.input(input(/^Voornaam/), { target: { value: 'Sam' } });
+    await act(() => vi.dynamicImportSettled());
+    expect(closesAtOnce()).toBe(false);
 });

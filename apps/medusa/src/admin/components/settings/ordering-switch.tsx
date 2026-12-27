@@ -16,6 +16,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 import { fromLocal } from '~/admin/lib/local-moment';
 
 import {
@@ -96,6 +97,7 @@ export function OrderingSwitch() {
     const { t } = useTranslation('settings');
     const { data } = useOrderingState();
     const { isRunning, run } = useConfirmedAction();
+    useLeaveQuestion(reason.trim() !== '' || reopensAt !== '');
     const client = useQueryClient();
 
     async function turn(on: boolean): Promise<void> {
@@ -104,6 +106,10 @@ export function OrderingSwitch() {
             body: on ? { on } : { on, reason, reopensAt: fromLocal(reopensAt) },
             title: t(on ? 'ordering.start' : 'ordering.stop'),
         });
+        if (turned.isDone) {
+            setReason('');
+            setReopensAt('');
+        }
         if (!('isCancelled' in turned)) {
             await Promise.all([
                 client.invalidateQueries({ queryKey: STATE_KEY }),

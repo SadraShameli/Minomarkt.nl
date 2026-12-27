@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { typedForms } from '~/admin/components/access/typed-forms';
 import TaxPage from '~/admin/routes/btw/page';
 import { TaxPeriod } from '~/admin/routes/btw/parts/tax-period';
 import { periodAround } from '~/workflows/reports/read/period';
@@ -133,7 +134,9 @@ describe('the VAT percentages', () => {
                 target: { value },
             });
         };
+        expect(typedForms.isAny()).toBe(false);
         fill('rates.newPercent', '9,5');
+        expect(typedForms.isAny()).toBe(true);
         fill('rates.firstDay', '2020-01-01');
         expect(button.hasAttribute('disabled')).toBe(true);
         fill('rates.firstDay', '2999-01-01');
