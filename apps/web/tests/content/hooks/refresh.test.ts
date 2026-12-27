@@ -94,7 +94,7 @@ describe('the hook', () => {
         expect(names()).toEqual(['content', 'site']);
     });
 
-    it('is quiet for a draft and for the data move', async () => {
+    it('is quiet for a draft and when it is asked to be', async () => {
         void change('pages', { _status: 'draft' });
         void change('pages', { _status: 'draft' }, { _status: 'draft' });
         void change('quotes', {}, undefined, requestOf(NO_REFRESH));

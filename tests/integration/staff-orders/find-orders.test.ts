@@ -178,7 +178,7 @@ describe('findOrders', () => {
     });
 
     it.each([
-        ['the old number', { words: '312' }, [OLD]],
+        ['the number', { words: '312' }, [OLD]],
         ['the number with a sign', { words: `#${PAID}` }, [PAID]],
         ['a part of a name', { words: 'voorb' }, [CASH, PAID]],
         ['first and last name', { words: 'sem voorbeeld' }, [PAID]],

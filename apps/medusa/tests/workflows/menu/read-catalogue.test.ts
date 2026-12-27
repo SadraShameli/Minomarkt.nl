@@ -226,7 +226,7 @@ describe('a dish', () => {
 });
 
 describe('the order of dishes', () => {
-    it('is their position and then their old number', () => {
+    it('is their position and then their number at Google', () => {
         const numbered = (id: string, number: string) =>
             makeProduct(id, { metadata: { google_id: number } });
         const { dishes } = assembleCatalogue(

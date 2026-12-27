@@ -46,7 +46,6 @@ describe('the robots file', () => {
                     '/api/',
                     '/voorbeeld/',
                     '/*?s=',
-                    '/*?add-to-cart=',
                 ],
                 userAgent: '*',
             },

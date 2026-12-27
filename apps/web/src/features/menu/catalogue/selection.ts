@@ -65,7 +65,6 @@ export interface FormerAddress {
 }
 
 const SEPARATOR = ',';
-const LIST_MARK = '[]';
 const LONGEST_WORD = 100;
 const ANY_SITE = 'https://shop.example.test';
 
@@ -130,22 +129,7 @@ const PARSERS = {
     page: parseAsInteger.withDefault(1),
 };
 
-const LIST_PARSERS = {
-    categories: severalValues,
-    ingredients: severalValues,
-    allergens: severalValues,
-    labels: severalValues,
-};
-
-const LIST_KEYS = {
-    categories: `${CatalogueParameter.Categories}${LIST_MARK}`,
-    ingredients: `${CatalogueParameter.Ingredients}${LIST_MARK}`,
-    allergens: `${CatalogueParameter.Allergens}${LIST_MARK}`,
-    labels: `${CatalogueParameter.Labels}${LIST_MARK}`,
-} as const;
-
 const loadValues = createLoader(PARSERS, { urlKeys: KEYS });
-const loadLists = createLoader(LIST_PARSERS, { urlKeys: LIST_KEYS });
 const serialize = createSerializer(PARSERS, { urlKeys: KEYS });
 
 function tagsOf(dishes: readonly Dish[], locale: Locale): Named[] {
@@ -296,9 +280,9 @@ export function selectionOf(
     place: CataloguePlace | null,
     book: CatalogueBook,
 ): Selection {
-    const parameters = asked instanceof URLSearchParams ? asked : { ...asked };
-    const values = loadValues(parameters);
-    const lists = loadLists(parameters);
+    const values = loadValues(
+        asked instanceof URLSearchParams ? asked : { ...asked },
+    );
     const known = (kind: PlaceKind, chosen: readonly string[]): string[] => {
         const found = chosen.filter((address) =>
             isKnown(book, { address, kind }),
@@ -307,23 +291,19 @@ export function selectionOf(
             ? [place.address]
             : found;
     };
-    const both = (name: keyof typeof LIST_PARSERS): string[] => [
-        ...new Set([...values[name], ...lists[name]]),
-    ];
-    const labels = both('labels');
     return {
-        allergens: known(PlaceKind.Allergen, both('allergens')).filter(
+        allergens: known(PlaceKind.Allergen, values.allergens).filter(
             (address) =>
                 place?.kind !== PlaceKind.Allergen || place.address !== address,
         ),
         categories: known(
             PlaceKind.Category,
-            currentCategories(book, both('categories')),
+            currentCategories(book, values.categories),
         ),
-        ingredients: known(PlaceKind.Ingredient, both('ingredients')),
+        ingredients: known(PlaceKind.Ingredient, values.ingredients),
         labels: LABELS.filter(
             (label) =>
-                labels.includes(LABEL_PLACES[label].address) &&
+                values.labels.includes(LABEL_PLACES[label].address) &&
                 !isPlaceOfLabel(label, place),
         ),
         place,
@@ -397,10 +377,8 @@ export function rightAddress(
     const page = Math.min(askedPage(asked.parameters), pages);
     const right = new URL(addressOfSelection(selection, book, page), ANY_SITE);
     const names: readonly string[] = Object.values(KEYS);
-    const listNames: readonly string[] = Object.values(LIST_KEYS);
     const isRight =
         pathOf(asked.path) === pathOf(right.pathname) &&
-        listNames.every((name) => asked.parameters[name] === undefined) &&
         names.every(
             (name) =>
                 (asked.parameters[name] ?? '') ===
@@ -410,7 +388,7 @@ export function rightAddress(
         return null;
     }
     for (const [name, value] of Object.entries(asked.parameters)) {
-        if (!names.includes(name) && !listNames.includes(name)) {
+        if (!names.includes(name)) {
             for (const one of [value ?? []].flat()) {
                 right.searchParams.append(name, one);
             }
