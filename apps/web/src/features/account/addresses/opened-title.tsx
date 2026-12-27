@@ -1,8 +1,6 @@
 'use client';
 
-import { type ComponentProps, useEffect } from 'react';
-
-import { Link } from '~/lib/i18n/navigation';
+import { useEffect } from 'react';
 
 let isFocusExpected = false;
 
@@ -19,25 +17,4 @@ export function FocusOpenedTitle({ titleId }: { readonly titleId: string }) {
     }, [titleId]);
 
     return null;
-}
-
-function loadForm(): void {
-    import('./address-form').catch(() => undefined);
-}
-
-export function OpeningLink(
-    props: Omit<
-        ComponentProps<typeof Link>,
-        'onFocus' | 'onNavigate' | 'onPointerEnter' | 'scroll'
-    >,
-) {
-    return (
-        <Link
-            {...props}
-            onFocus={loadForm}
-            onNavigate={expectFocus}
-            onPointerEnter={loadForm}
-            scroll={false}
-        />
-    );
 }
