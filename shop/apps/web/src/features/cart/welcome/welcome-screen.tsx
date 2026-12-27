@@ -20,6 +20,12 @@ import { WelcomeTicket } from './welcome-ticket';
 const STEPS =
     'mb-0 desktop:mt-[calc(48px+var(--step-drawing)*0.36)] desktop:mb-0 low:mt-[calc(48px+var(--step-drawing)*0.36)] low:mb-0 lowest:mt-[calc(48px+var(--step-drawing)*0.36)] lowest:mb-0 [&>li]:bg-primary-100 [&_h3]:text-balance';
 
+const FAVOURITES = {
+    link: 'mt-3.5 smallest:mt-2 desktop:mt-8 max-desktop:[&_a]:text-[16px] smallest:[&_a]:text-[14px]',
+    text: 'mt-[11px] max-w-[44ch] short:mt-1.5 short:leading-[1.35]',
+    track: 'mt-space-14 short:mt-space-14 desktop:mt-10',
+} as const;
+
 export async function WelcomeScreen({
     block,
     page,
@@ -53,9 +59,12 @@ export async function WelcomeScreen({
                         depositMode={welcome.depositMode}
                         dishes={favourites.dishes}
                         link={favourites.link}
+                        linkClassName={FAVOURITES.link}
                         listName={ListName.ProductSelection}
                         text={favourites.text}
+                        textClassName={FAVOURITES.text}
                         title={favourites.title}
+                        trackClassName={FAVOURITES.track}
                     />
                 </Panel>
             )}

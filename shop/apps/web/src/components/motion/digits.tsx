@@ -7,7 +7,10 @@ function digitStyle(place: number): MotionStyle {
 export function Digits({ children }: { readonly children: string }) {
     return (
         <>
-            <span aria-hidden="true" className="whitespace-nowrap">
+            <span
+                aria-hidden="true"
+                className="hidden whitespace-nowrap in-entering:inline"
+            >
                 {[...children].map((digit, place) =>
                     digit.trim() === '' ? (
                         digit
@@ -26,7 +29,7 @@ export function Digits({ children }: { readonly children: string }) {
                     ),
                 )}
             </span>
-            <span className="sr-only select-none">{children}</span>
+            <span className="in-entering:sr-only">{children}</span>
         </>
     );
 }

@@ -25,7 +25,12 @@ function CartDishes({ place, ...row }: PlacedDishesProps) {
     return (
         row.dishes.length > 0 && (
             <Panel ref={place} tone={PanelTone.Light}>
-                <DishRow {...row} listName={ListName.ProductSelection} />
+                <DishRow
+                    {...row}
+                    linkClassName="mt-3.5 desktop:mt-5"
+                    listName={ListName.ProductSelection}
+                    trackClassName="short:mt-5 desktop:mt-9"
+                />
             </Panel>
         )
     );
