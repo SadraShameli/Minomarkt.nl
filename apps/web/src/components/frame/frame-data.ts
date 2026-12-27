@@ -8,6 +8,7 @@ import { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { getTranslations } from 'next-intl/server';
 import { unstable_rethrow } from 'next/navigation';
+import { connection } from 'next/server';
 import { cache } from 'react';
 import * as z from 'zod';
 
@@ -16,6 +17,7 @@ import { routeAddress } from '~/components/map/shop-map';
 import { MenuPlace } from '~/content/collections/menus';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import type { Translator } from '~/lib/i18n/translator';
+import { presentMoment } from '~/lib/present-moment';
 import { routes } from '~/lib/routes';
 import type { LinkView } from '~/server/content-view';
 import { type MenuItemView, readMenus } from '~/server/content/menus';
@@ -171,17 +173,21 @@ function pagesOf(links: PageLinksView | null, phone: string): PageAddresses {
 }
 
 export const readFrame = cache(async (): Promise<FrameData> => {
+    const answers = await Promise.all([
+        askOrNull(readSettings),
+        askOrNull(readStatus),
+        askOrNull(readMenu),
+        readOrNull(readMenus),
+        readOrNull(readMenuSections),
+        readOrNull(readPageLinks),
+        readOrNull(() => readGlobal('footer', FooterChoices)),
+        readOrNull(readLogos),
+    ]);
+    if (answers.includes(null)) {
+        await connection();
+    }
     const [settings, status, menu, menus, sections, pageLinks, choices, logos] =
-        await Promise.all([
-            askOrNull(readSettings),
-            askOrNull(readStatus),
-            askOrNull(readMenu),
-            readOrNull(readMenus),
-            readOrNull(readMenuSections),
-            readOrNull(readPageLinks),
-            readOrNull(() => readGlobal('footer', FooterChoices)),
-            readOrNull(readLogos),
-        ]);
+        answers;
     const t = await getTranslations('frame');
     const company = settings?.company ?? null;
     const pages = pagesOf(pageLinks, company?.phone ?? '');
@@ -213,7 +219,7 @@ export const readFrame = cache(async (): Promise<FrameData> => {
             routeAddress: settings && routeAddress(settings.keys),
             shopName: SHOP_NAME,
             showsSocials: choices?.settings.showSocials ?? true,
-            year: dayOf(new Date()).slice(0, 4),
+            year: dayOf(new Date(presentMoment())).slice(0, 4),
         },
         header: {
             contactUrl: pages.contact,

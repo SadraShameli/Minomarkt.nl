@@ -13,6 +13,7 @@ const content = vi.hoisted(() => ({
     readPageLinks: vi.fn(),
 }));
 const captureError = vi.hoisted(() => vi.fn());
+const connection = vi.hoisted(() => vi.fn());
 
 vi.mock('server-only', () => ({}));
 vi.mock('react', async (load) => ({
@@ -20,6 +21,7 @@ vi.mock('react', async (load) => ({
     cache: <Read>(read: Read) => read,
 }));
 vi.mock('next/navigation', () => ({ unstable_rethrow: () => undefined }));
+vi.mock('next/server', () => ({ connection }));
 vi.mock('@minomarkt/observability/logger', () => ({ captureError }));
 vi.mock('~/server/shop', () => shop);
 vi.mock('~/server/content/menus', () => content);
@@ -83,6 +85,7 @@ async function readFrame() {
 beforeEach(() => {
     vi.resetModules();
     captureError.mockReset();
+    connection.mockReset().mockResolvedValue(undefined);
     shop.readSettings.mockResolvedValue(settingsWith(DELIVERY));
     shop.readMenu.mockResolvedValue({
         categories: [],
@@ -119,6 +122,19 @@ describe('readFrame', () => {
         expect(footer.routeAddress).toContain('destination_place_id=place');
         expect(header.contactUrl).toBe('/bezoek/');
         expect(captureError).not.toHaveBeenCalled();
+        expect(connection).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['the shop', () => shop.readMenu.mockResolvedValue(REFUSAL)],
+        [
+            'the content',
+            () => content.readMenus.mockRejectedValue(new Error('no menus')),
+        ],
+    ])('is for this visit only when %s gave no answer', async (_, fail) => {
+        fail();
+        await readFrame();
+        expect(connection).toHaveBeenCalledOnce();
     });
 
     it('links categories and packages to their own page', async () => {
