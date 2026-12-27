@@ -1,6 +1,12 @@
 import { SENTRY_TUNNEL } from '@minomarkt/observability/report-options';
-import { init, serveTunnelIntegration } from '@sentry/nextjs';
+import {
+    init,
+    rewriteFramesIntegration,
+    serveTunnelIntegration,
+} from '@sentry/nextjs';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants.js';
+
+import { withAbsoluteFilename } from '~/features/error-reports/frames';
 
 export { captureRequestError as onRequestError } from '@sentry/nextjs';
 
@@ -12,10 +18,12 @@ export async function register(): Promise<void> {
         return;
     }
     await import('zod/compile');
+    await import('~/environment');
     const { startReports } = await import('@minomarkt/observability/sentry');
     startReports({
         integrations: [
             serveTunnelIntegration({ ...SENTRY_TUNNEL, intercept: false }),
+            rewriteFramesIntegration({ iteratee: withAbsoluteFilename }),
         ],
         program: 'web',
         start: init,
