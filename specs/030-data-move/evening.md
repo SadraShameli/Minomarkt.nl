@@ -849,7 +849,7 @@ Planned 09:55 | at most 45 min | measured: – | decides: **OWNER**
 
 **Customers and their password.** Nobody has one after the switch. Whoever signs in reads how: a link by mail, or Google. The shop sends no mail about it by itself. A mail to every customer with an account is possible, for example through Brevo to who wants the newsletter; **only on the OWNER's word**, and not on this evening.
 
-**The limit for mails about accounts.** Links to sign in, to choose a password and to make an account share a limit, so that mails about orders always go first (C93). Whoever meets it reads that hardly any or no mails for accounts go out today, and to try again tomorrow. Signing in with Google works all the same, and ordering needs no account. The owner gets an alert. The numbers stand in [mail-records.md](../../docs/mail-records.md#how-many-mails), and "Status" shows it.
+**The limit for mails about accounts.** Links to sign in, to choose a password and to make an account share a limit, so that mails about orders always go first (C93). At the limit of a day the page says to try again tomorrow. At the limit of 31 days it says that no mail can be sent now, and to use a password or Google, or to contact us. Signing in with Google works all the same, and ordering needs no account. The owner gets an alert. The numbers stand in [mail-records.md](../../docs/mail-records.md#how-many-mails), and "Status" shows it.
 
 ### 24. The code goes to `release`
 
