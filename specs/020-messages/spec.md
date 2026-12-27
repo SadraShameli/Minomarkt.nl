@@ -59,7 +59,8 @@ This part makes every mail and SMS of the shop: text, look, moment and condition
 - A name with special letters makes an SMS longer. The text is written to fit one part with an ordinary name and may be two parts, never more than three.
 - A refund that is divided over two payments gives one mail.
 - A link in a mail works until it expires, and then says what to do.
-- A customer objects to review requests after the request was planned: nothing goes out.
+- A customer refuses review requests or reminders, or stops a stock alert, after the mail was planned or queued: nothing goes out. The refusal is read again just before sending, because a mail can wait for room in the month.
+- A review request that had to wait and finds 7 days over since the pickup is not sent any more.
 - The owner puts a wrong step back and staff do it again: "ready" is not sent a second time.
 - A mail about sign-in never says whether another address has an account: the page answers the same for every address, and only the owner of that address reads which mail came.
 - The closed-day reason, notes for staff and prices of other orders are never in a customer's mail.

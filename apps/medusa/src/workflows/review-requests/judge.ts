@@ -3,7 +3,10 @@ import type { LinkAddress } from '@minomarkt/emails/lib/addresses';
 import { shownAddress } from '@minomarkt/shared/placed';
 import type { ReviewsSettings } from '@minomarkt/shared/settings/reviews';
 import { OrderState } from '@minomarkt/shared/values/order';
-import { ReviewRequestState } from '@minomarkt/shared/values/people';
+import {
+    RefusalKind,
+    ReviewRequestState,
+} from '@minomarkt/shared/values/people';
 import { subDays } from 'date-fns';
 
 import type { OrderRow } from '~/modules/orders/history';
@@ -11,10 +14,9 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
+import { hasRefusal } from '~/workflows/messages/has-refusal';
 import { readUsable } from '~/workflows/messages/person-message';
 import type { CustomerOrder } from '~/workflows/orders/read/customer-order';
-
-import { refusesReviews } from './refuses-reviews';
 
 const MOST_DISHES = 5;
 
@@ -125,7 +127,7 @@ export async function judgeOrder(
     if (record.handed_over_together) {
         return ReviewSkip.HandedOverTogether;
     }
-    if (await refusesReviews(scope, record.email_key)) {
+    if (await hasRefusal(scope, record.email_key, RefusalKind.Review)) {
         return ReviewSkip.Stopped;
     }
     if (
