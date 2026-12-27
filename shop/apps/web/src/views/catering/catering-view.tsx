@@ -2,7 +2,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import * as z from 'zod';
 
-import { readPrivacyUrl } from '~/blocks/form/form';
+import { FormValues, readPrivacyUrl } from '~/blocks/form/form';
 import { readPortions } from '~/blocks/form/portions';
 import { DrawingName } from '~/components/drawings';
 import { TurningDrawing } from '~/components/drawings/turning-drawing';
@@ -47,29 +47,6 @@ const PLATTER = [
 
 const PLATTER_ON_PHONE =
     'max-desktop:absolute max-desktop:bottom-0 max-desktop:left-[calc(50%-var(--platter)/2)] max-desktop:w-(--platter)';
-
-const FormValues = z.object({
-    amountsArticle: z
-        .object({
-            address: z.string().nullable(),
-            id: z.string(),
-            name: z.string(),
-        })
-        .nullish(),
-    amountsTitle: Words,
-    form: z.enum(FormKind).nullish(),
-    portions: z
-        .array(
-            z.object({
-                advice: Words,
-                dish: z.string().nullish(),
-                name: z.string(),
-            }),
-        )
-        .nullish(),
-    text: Words,
-    title: Words,
-});
 
 const OccasionValues = z.object({ parts: PartValues, title: Words });
 const ReviewValues = z.object({ button: LinkValue, title: Words });
