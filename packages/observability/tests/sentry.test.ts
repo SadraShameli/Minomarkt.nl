@@ -34,15 +34,13 @@ describe('a program without Next.js', () => {
 
     it('knows the addresses of the site and of its own program', () => {
         startReports('medusa', ['price-lists']);
-        const report = getClient()
-            ?.getOptions()
-            .beforeSend?.(
-                {
-                    transaction: 'GET /afrekenen/price-lists/noor/:id',
-                    type: undefined,
-                },
-                {},
-            );
+        const report = getClient()?.getOptions().beforeSend?.(
+            {
+                transaction: 'GET /afrekenen/price-lists/noor/:id',
+                type: undefined,
+            },
+            {},
+        );
         expect(report).toMatchObject({
             transaction: 'GET /afrekenen/price-lists/*/:id',
         });

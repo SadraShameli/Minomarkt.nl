@@ -132,10 +132,7 @@ function answerProblem(problem: RenderProblem): Response {
     return Response.json(
         {
             ...(problem.code === RenderError.Failed && {
-                cause: cleanText(
-                    String(problem.cause),
-                    CHOICES.addressWords,
-                ),
+                cause: cleanText(String(problem.cause), CHOICES.addressWords),
             }),
             code: problem.code,
             text: problem.message,
