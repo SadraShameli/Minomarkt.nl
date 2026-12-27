@@ -179,6 +179,7 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
                     <Input
                         autoCapitalize="characters"
                         autoComplete="off"
+                        className="rounded-pill px-space-20-24"
                         enterKeyHint="done"
                         maxLength={LONGEST_CODE}
                         onChange={({ target }) => {
