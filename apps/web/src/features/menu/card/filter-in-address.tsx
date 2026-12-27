@@ -1,5 +1,5 @@
 import { useQueryStates } from 'nuqs';
-import { useLayoutEffect } from 'react';
+import { useEffectEvent, useLayoutEffect } from 'react';
 
 import { MENU_FILTER_KEYS, MENU_FILTER_PARSERS } from './menu-filter-state';
 
@@ -20,9 +20,11 @@ export function FilterInAddress({
         urlKeys: MENU_FILTER_KEYS,
     });
 
+    const tell = useEffectEvent(onRead);
+
     useLayoutEffect(() => {
-        onRead({ asked, setAsked });
-    }, [asked, onRead, setAsked]);
+        tell({ asked, setAsked });
+    }, [asked, setAsked]);
 
     return null;
 }

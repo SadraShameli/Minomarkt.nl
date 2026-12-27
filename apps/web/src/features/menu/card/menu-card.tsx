@@ -110,6 +110,12 @@ export function MenuCard({ anchor, categories }: MenuCardProps) {
         shown: filter,
         skipFade,
     } = useCalmChange(state.filter, area);
+    const follow = (read: AddressFilter): void => {
+        if (inAddress === null && read.asked.labels.length > 0) {
+            skipFade();
+        }
+        setInAddress(read);
+    };
     const isFiltered = isFiltering(filter);
     const shown = useMemo(
         () => filterCard(categories, filter),
@@ -142,7 +148,7 @@ export function MenuCard({ anchor, categories }: MenuCardProps) {
             id={anchor}
             ref={card}
         >
-            {isInBrowser && <FilterInAddress onRead={setInAddress} />}
+            {isInBrowser && <FilterInAddress onRead={follow} />}
             {shown.length > 0 && <MenuSide categories={shown} guide={guide} />}
             <MeasureResults
                 filters={{ [FilterName.MenuLabel]: state.labels }}
