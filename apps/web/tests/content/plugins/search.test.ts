@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { search } from '~/content/plugins/search';
 
 vi.mock('~/environment', () => ({ environment: {} }));
-vi.mock('~/content/lists/made-blocks', () => ({ blocks: [] }));
+vi.mock('~/content/lists/made', () => ({ blocks: [] }));
 
 const store = {
     create: vi.fn(),
