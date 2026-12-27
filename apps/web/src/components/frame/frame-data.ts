@@ -8,7 +8,6 @@ import { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { getTranslations } from 'next-intl/server';
 import { unstable_rethrow } from 'next/navigation';
-import { connection } from 'next/server';
 import { cache } from 'react';
 import * as z from 'zod';
 
@@ -173,21 +172,17 @@ function pagesOf(links: PageLinksView | null, phone: string): PageAddresses {
 }
 
 export const readFrame = cache(async (): Promise<FrameData> => {
-    const answers = await Promise.all([
-        askOrNull(readSettings),
-        askOrNull(readStatus),
-        askOrNull(readMenu),
-        readOrNull(readMenus),
-        readOrNull(readMenuSections),
-        readOrNull(readPageLinks),
-        readOrNull(() => readGlobal('footer', FooterChoices)),
-        readOrNull(readLogos),
-    ]);
-    if (answers.includes(null)) {
-        await connection();
-    }
     const [settings, status, menu, menus, sections, pageLinks, choices, logos] =
-        answers;
+        await Promise.all([
+            askOrNull(readSettings),
+            askOrNull(readStatus),
+            askOrNull(readMenu),
+            readOrNull(readMenus),
+            readOrNull(readMenuSections),
+            readOrNull(readPageLinks),
+            readOrNull(() => readGlobal('footer', FooterChoices)),
+            readOrNull(readLogos),
+        ]);
     const t = await getTranslations('frame');
     const company = settings?.company ?? null;
     const pages = pagesOf(pageLinks, company?.phone ?? '');

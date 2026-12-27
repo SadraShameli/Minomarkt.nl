@@ -111,6 +111,7 @@ import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SpamChallenge } from '@minomarkt/shared/shapes/spam-check';
 import type { FormKind } from '@minomarkt/shared/values/requests';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { io } from 'next/cache';
 import { cache } from 'react';
 import * as z from 'zod';
 
@@ -327,6 +328,9 @@ async function askForEverybody<Shape extends z.ZodType<object>>(
             },
         );
     } catch (error) {
+        if (!isGone(error)) {
+            await io();
+        }
         if (error instanceof Refused) {
             return error.refusal;
         }
