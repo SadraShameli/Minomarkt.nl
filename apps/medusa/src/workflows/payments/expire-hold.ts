@@ -119,7 +119,8 @@ const closeForExpiry = createStep(
         }
         const attempts = await readAttempts(container, orderId);
         let isPaid = attempts.some(isPaidButNotSettled);
-        for (const attempt of attempts.filter(isOpenAttempt)) {
+        const open = attempts.filter(isOpenAttempt);
+        for (const attempt of open) {
             const known =
                 attempt.state === PaymentState.Creating
                     ? await lookUpAttempt(container, attempt)
