@@ -19,7 +19,7 @@ const SWITCHES = [
 interface MessagesProps {
     readonly choices: MessageChoices;
     readonly isNewsletterOn: boolean;
-    readonly onChoose: (choice: Partial<MessageChoices>) => void;
+    readonly onChoose: (name: keyof MessageChoices, isOn: boolean) => void;
 }
 
 export function Messages({ choices, isNewsletterOn, onChoose }: MessagesProps) {
@@ -47,9 +47,7 @@ export function Messages({ choices, isNewsletterOn, onChoose }: MessagesProps) {
                         </FieldContent>
                         <Switch
                             checked={choices[name]}
-                            onCheckedChange={(isOn) =>
-                                onChoose({ [name]: isOn })
-                            }
+                            onCheckedChange={(isOn) => onChoose(name, isOn)}
                         />
                     </Field>
                 ))}
