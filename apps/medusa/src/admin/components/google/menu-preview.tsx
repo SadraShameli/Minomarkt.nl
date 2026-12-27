@@ -71,9 +71,10 @@ function DishRow({ item }: { readonly item: Item }) {
     const { t } = useTranslation('google');
     const {
         attributes: { dietaryRestriction, spiciness },
-        labels: [{ description }],
+        labels,
         options,
     } = item;
+    const [{ description }] = labels;
     const marks = [
         ...dietaryRestriction.map((diet) => t(`diets.${diet}`)),
         ...(spiciness === undefined ? [] : [t('menu.spicy')]),
@@ -104,10 +105,8 @@ function DishRow({ item }: { readonly item: Item }) {
 
 function MenuSection({ section }: { readonly section: Section }) {
     const { t } = useTranslation('google');
-    const {
-        items,
-        labels: [{ description, displayName }],
-    } = section;
+    const { items, labels } = section;
+    const [{ description, displayName }] = labels;
     return (
         <section aria-label={displayName}>
             <div className="bg-ui-bg-subtle px-6 py-3">

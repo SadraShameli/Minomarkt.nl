@@ -35,7 +35,7 @@ const WithEmail = z.union([
     z.object({ email: z.email() }).transform(({ email }) => email),
     z
         .object({ emails: z.tuple([z.email()]) })
-        .transform(({ emails: [email] }) => email),
+        .transform(({ emails }) => emails[0]),
 ]);
 
 function nameOf(email: string): string {

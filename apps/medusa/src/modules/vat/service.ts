@@ -40,7 +40,8 @@ export class VatService implements ITaxProvider {
             .filter(
                 ({ line_item }) => line_item.product_id !== depositProductId,
             )
-            .map(({ line_item, rates: [rule] }) => {
+            .map(({ line_item, rates: rules }) => {
+                const [rule] = rules;
                 const vatClass = ClassOfRule.safeParse(rule?.code);
                 if (!rule || !vatClass.success) {
                     throw new MedusaError(

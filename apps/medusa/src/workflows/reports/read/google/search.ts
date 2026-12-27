@@ -88,7 +88,7 @@ export const searchSource: GoogleSource = {
         );
         return (
             days
-                .map(({ keys: [day] }) => day)
+                .map(({ keys }) => keys[0])
                 .toSorted()
                 .at(-1) ?? throwSourceFault(SourceFault.NoFigures)
         );
@@ -106,9 +106,9 @@ export const searchSource: GoogleSource = {
                 { label: 'Klikken', value: total?.clicks ?? 0 },
                 { label: 'Vertoningen', value: total?.impressions ?? 0 },
             ],
-            words: words.map(({ clicks, keys: [word] }) => ({
+            words: words.map(({ clicks, keys }) => ({
                 clicks,
-                word,
+                word: keys[0],
             })),
         };
     },

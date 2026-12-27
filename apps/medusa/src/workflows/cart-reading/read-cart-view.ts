@@ -103,7 +103,8 @@ function removedOf(
     { notes }: ShopCart,
     { dishes }: SaleNow,
 ): CartView['removed'] {
-    return notes.removedLines.flatMap(({ key, lines: [first], position }) => {
+    return notes.removedLines.flatMap(({ key, lines, position }) => {
+        const [first] = lines;
         const name =
             first?.package?.name ?? dishes.get(first?.dishId ?? '')?.dish.name;
         return name === undefined ? [] : [{ key, name, position }];

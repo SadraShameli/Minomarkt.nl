@@ -280,7 +280,8 @@ async function readStock(
         .array(StoredVariant)
         .parse(data)
         .filter(({ allow_backorder }) => !allow_backorder)
-        .map(({ id, inventory_items: [item] }) => {
+        .map(({ id, inventory_items: items }) => {
+            const [item] = items;
             const [level] = item?.inventory?.location_levels ?? [];
             return {
                 id,

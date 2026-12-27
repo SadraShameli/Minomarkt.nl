@@ -62,12 +62,8 @@ function signOf({ state }: CouponForStaff): Sign {
     return state === CouponState.Active ? Sign.Coupon : Sign.Off;
 }
 
-function usedText({
-    coupon: {
-        conditions: { timesInTotal },
-    },
-    used,
-}: CouponForStaff): string {
+function usedText({ coupon, used }: CouponForStaff): string {
+    const { timesInTotal } = coupon.conditions;
     return timesInTotal === null
         ? `${used}× gebruikt`
         : `${used} van ${timesInTotal}× gebruikt`;
@@ -75,15 +71,12 @@ function usedText({
 
 function couponLine(found: CouponForStaff): Line {
     const {
-        coupon: {
-            code: name,
-            conditions: { minimumCents },
-            endsOn,
-        },
+        coupon: { code: name, conditions, endsOn },
         discount,
         madeAt,
         state,
     } = found;
+    const { minimumCents } = conditions;
     const parts = [
         discount,
         usedText(found),

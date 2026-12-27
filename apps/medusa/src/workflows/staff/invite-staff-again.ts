@@ -93,9 +93,10 @@ export const inviteStaffAgain = createWorkflow(
             { input, invites, member },
             ({
                 input: { channel, key, person, staffId },
-                invites: [invite],
+                invites: given,
                 member: invited,
             }) => {
+                const [invite] = given;
                 if (!invite) {
                     throw new Error('Medusa gave no invitation back');
                 }
