@@ -3,16 +3,16 @@ import { join } from 'node:path';
 
 import { expect, it } from 'vitest';
 
-import { CONNECTIONS } from '../../../apps/medusa/src/database-pool.ts';
-import { CONTENT_CONNECTIONS } from '../../../apps/web/src/database-pool.ts';
-import { SHOP_FOLDER } from '../../../infra/final-round/missing.ts';
+import { CONNECTIONS } from '@minomarkt/medusa/src/database-pool';
+import { CONTENT_CONNECTIONS } from '@minomarkt/web/src/database-pool';
+import { SHOP_FOLDER } from '@minomarkt/infra/final-round/missing';
 import {
     describeApplications,
     Place,
     Program,
     RELEASED_PROGRAMS,
     UpdateOrder,
-} from '../../../infra/release/applications.ts';
+} from '@minomarkt/infra/release/applications';
 
 const KEPT_FOR_POSTGRES = 3;
 const SHORT_QUESTIONS = 13;

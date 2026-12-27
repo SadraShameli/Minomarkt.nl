@@ -4,13 +4,13 @@ import {
     describeSteps,
     PARTS,
     Stage,
-} from '../../../infra/final-round/parts.ts';
+} from '@minomarkt/infra/final-round/parts';
 import {
     isInOneGo,
     type Result,
     type Round,
     writeReport,
-} from '../../../infra/final-round/report.ts';
+} from '@minomarkt/infra/final-round/report';
 
 const COMMIT = 'a'.repeat(40);
 const OLDER_COMMIT = 'b'.repeat(40);
@@ -124,7 +124,7 @@ describe('a round that is not green', () => {
             }),
         );
 
-        expect(report).toContain('Fout: 1. Nog open: 0. Zonder test: 0.');
+        expect(report).toContain('Fout: 1. Nog open: 0. Ontbreekt: 0.');
         expect(report).toMatch(/\| 2 \| .* \| Fout \|/);
         expect(report).toContain('one paid order');
         expect(report).toContain('.local/final-round/money.log');

@@ -4,7 +4,7 @@ import { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { PrivacyKind, PrivacyState } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { askShop } from '../../components/access/ask-shop.ts';
+import { askShop } from '~/admin/components/access/ask-shop';
 
 const PEOPLE = '/admin/shop/people';
 

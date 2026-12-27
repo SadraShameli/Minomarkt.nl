@@ -6,7 +6,7 @@ import {
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
 import type { Locator, Page } from '@playwright/test';
 
-import { pickupDays } from '../../../infra/start-data/data/settings.ts';
+import { pickupDays } from '@minomarkt/infra/start-data/data/settings';
 import { expect, test } from '../fixtures/shop.ts';
 
 const ORDER_PAGE = '/producten/';

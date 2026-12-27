@@ -6,8 +6,8 @@ import {
 } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readEveningReport } from '../../../../src/workflows/reports/read/evening.ts';
-import { readMorningReport } from '../../../../src/workflows/reports/read/morning.ts';
+import { readEveningReport } from '~/workflows/reports/read/evening';
+import { readMorningReport } from '~/workflows/reports/read/morning';
 import { barsOf, figuresOf, rowsOf, textOf, titlesOf } from './blocks.ts';
 import {
     DAY,
@@ -24,11 +24,11 @@ const { readAvailability, readSettings } = vi.hoisted(() => ({
     readSettings: vi.fn(),
 }));
 
-vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings,
 }));
 vi.mock(
-    '../../../../src/workflows/catalogue/read/read-availability.ts',
+    '~/workflows/catalogue/read/read-availability',
     () => ({ readAvailability }),
 );
 

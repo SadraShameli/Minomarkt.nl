@@ -5,14 +5,14 @@ import type {
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     type RestoredVersion,
     RestoreVersionBody,
     startRestoring,
-} from '../../../../../../workflows/catalogue/restore-version.ts';
-import { confirmedOr } from '../../../../../../workflows/catalogue/schemas.ts';
-import { readInput } from '../../../../../read-input.ts';
+} from '~/workflows/catalogue/restore-version';
+import { confirmedOr } from '~/workflows/catalogue/schemas';
+import { readInput } from '~/api/read-input';
 
 export async function POST(
     { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,

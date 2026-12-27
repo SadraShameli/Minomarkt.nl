@@ -1,8 +1,8 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { ReactNode } from 'react';
 
-import type { MenuIndex } from '../../menu/menu-index';
-import { sizeGroups } from '../../menu/menu-item';
+import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
+import { sizeGroups } from '~/features/menu-designs/menu/menu-item';
 import { ItemList } from './item-list';
 import { SizeHeader } from './size-header';
 

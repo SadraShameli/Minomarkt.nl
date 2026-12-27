@@ -14,9 +14,9 @@ import {
     PickupTimeState,
 } from '@minomarkt/shared/values/order';
 
-import { lockedTransaction } from '../../lib/locked-transaction.ts';
-import { SmallLock } from '../../lib/locks.ts';
-import { throwProblem } from '../../lib/problem.ts';
+import { lockedTransaction } from '~/lib/locked-transaction';
+import { SmallLock } from '~/lib/locks';
+import { throwProblem } from '~/lib/problem';
 import { isHeld, laterEnd, type TimeSpan } from './count.ts';
 import { PickupBooking } from './models/pickup-booking.ts';
 import { PickupDay } from './models/pickup-day.ts';
@@ -27,6 +27,7 @@ import {
     judgeTime,
     type OfferedDay,
     offerDays,
+    openHoursOf,
     type PickupRules,
     type Situation,
     TimeRule,
@@ -192,6 +193,14 @@ export class PickupService extends MedusaService({
         return time.isFull && !isHeldAt(own, time, now)
             ? PickupTimeState.Full
             : PickupTimeState.Free;
+    }
+
+    async isClosedOn(
+        day: Day,
+        { hours }: Pick<PickupRules, 'hours'>,
+    ): Promise<boolean> {
+        const otherDays = await this.listPickupDays({ day });
+        return openHoursOf(day, { hours, otherDays }) === null;
     }
 
     take(
@@ -483,14 +492,21 @@ export class PickupService extends MedusaService({
         const now = new Date();
         const wanted = withDates(wantedPlace);
         const day = dayOfWanted(wanted);
-        const time = judgeTime(
-            wanted,
-            await this.readSituation(now, [day], rules, own, context),
+        const situation = await this.readSituation(
+            now,
+            [day],
+            rules,
+            own,
+            context,
         );
+        const time = judgeTime(wanted, situation);
         const label =
             wanted.rule === TimeRule.Offered
                 ? wanted.chosen
                 : chosenTimeOf(wanted);
+        if (time === null && openHoursOf(day, situation) === null) {
+            return throwProblem(ProblemCode.DayClosed, { day });
+        }
         if (time === null) {
             return throwProblem(ProblemCode.TimeNotOffered, label);
         }

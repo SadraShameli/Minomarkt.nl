@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { RedisClient } from 'bun';
 
-import { chooseSubnet } from '../../infra/local/project.ts';
+import { chooseSubnet } from '@minomarkt/infra/local/project';
 import { findFreePort, LOCALHOST, SHOP_FOLDER } from './places.ts';
 import { runCommand, type Settings } from './run-command.ts';
 

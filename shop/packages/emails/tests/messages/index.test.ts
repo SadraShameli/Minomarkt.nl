@@ -7,11 +7,11 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { ALERT_MAILS, ALERT_VALUES } from '../../src/lib/alerts.ts';
-import { messages } from '../../src/messages/index.ts';
-import { MESSAGES } from '../../src/registry.ts';
-import { samples } from '../../src/samples/index.ts';
-import { alertSamples } from '../../src/samples/shop.ts';
+import { ALERT_MAILS, ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
+import { messages } from '@minomarkt/emails/messages/index';
+import { MESSAGES } from '@minomarkt/emails/registry';
+import { samples } from '@minomarkt/emails/samples/index';
+import { alertSamples } from '@minomarkt/emails/samples/shop';
 import { shop } from '../shop.ts';
 
 const kinds = Object.values(MessageKind).filter(

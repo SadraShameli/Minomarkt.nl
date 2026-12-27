@@ -3,10 +3,10 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { ReviewState } from '@minomarkt/shared/values/people';
 import { subDays } from 'date-fns';
 
-import { REVIEWS_MODULE } from '../../modules/reviews/index.ts';
-import type { ReviewsService } from '../../modules/reviews/service.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
+import { REVIEWS_MODULE } from '~/modules/reviews/index';
+import type { ReviewsService } from '~/modules/reviews/service';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 import { readDishPhotos } from '../messages/dish-photos.ts';
 import { AlertPlace, raiseAlertAlone } from '../messages/raise-alert.ts';
 import type { ReviewRow } from './approve-review.ts';

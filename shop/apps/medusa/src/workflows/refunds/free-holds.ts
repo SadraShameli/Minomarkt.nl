@@ -3,10 +3,10 @@ import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import { BookingState, CouponUseState } from '@minomarkt/shared/values/order';
 
-import { COUPONS_MODULE } from '../../modules/coupons/index.ts';
-import type { CouponsService } from '../../modules/coupons/service.ts';
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
-import type { PickupService } from '../../modules/pickup/service.ts';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponsService } from '~/modules/coupons/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
 
 interface FreedHolds {
     readonly bookingId: string | null;

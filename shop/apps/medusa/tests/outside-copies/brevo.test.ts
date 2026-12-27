@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import brevo, {
     optOutSubject,
     pickupSubject,
-} from '../../src/outside-copies/brevo.ts';
+} from '~/outside-copies/brevo';
 
 const { alertAboutOptOut, findPickupsToSend, sendOptOut } = vi.hoisted(() => ({
     alertAboutOptOut: vi.fn(),
@@ -13,11 +13,11 @@ const { alertAboutOptOut, findPickupsToSend, sendOptOut } = vi.hoisted(() => ({
     sendOptOut: vi.fn(),
 }));
 
-vi.mock('../../src/workflows/newsletter/send-opt-out.ts', () => ({
+vi.mock('~/workflows/newsletter/send-opt-out', () => ({
     alertAboutOptOut,
     sendOptOut,
 }));
-vi.mock('../../src/workflows/newsletter/update-contact.ts', () => ({
+vi.mock('~/workflows/newsletter/update-contact', () => ({
     findPickupsToSend,
     updateContact: vi.fn(),
 }));

@@ -5,7 +5,7 @@ import {
 } from '~/features/menu-designs/menu/menu-index';
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 
-import { sampleItem } from '../../menu/sample-item';
+import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
 
 const BUSINESS: Business = {
     addressLine: 'Voorbeeldstraat 1, 1234 AB Voorbeeldstad',

@@ -5,7 +5,7 @@ import {
 } from '@minomarkt/shared/values/catalogue';
 import { describe, expect, it } from 'vitest';
 
-import { readExtras } from '../../../src/workflows/cart-reading/read-extras.ts';
+import { readExtras } from '~/workflows/cart-reading/read-extras';
 import { makeDish } from '../menu/examples.ts';
 
 function category(id: string, kind: CategoryKind): Category {

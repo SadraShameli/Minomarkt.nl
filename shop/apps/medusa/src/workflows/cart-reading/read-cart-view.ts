@@ -10,7 +10,7 @@ import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { readSettings } from '~/modules/system/settings/read';
 import { type CalculatedCart, calculateCart } from '../cart/apply-amounts.ts';
 import { readWelcomeCode, wantsPoints } from '../cart/apply-remembered.ts';
 import {
@@ -104,18 +104,13 @@ function couponsOf(
 
 function welcomeOf(
     { notes }: ShopCart,
-    { amounts, coupons }: CalculatedCart,
+    { coupons }: CalculatedCart,
     welcomeCode: string | null,
 ): CartView['welcome'] {
     const offer = coupons.find(({ code }) => code === welcomeCode);
-    const problem = offer?.problem ?? null;
     return {
         remembered: notes.rememberedWelcome && welcomeCode !== null,
         applied: offer !== undefined && staysOnCart(offer),
-        missingCents:
-            problem?.code === ProblemCode.CouponMinimum
-                ? problem.values.amountCents - amounts.goodsCents
-                : 0,
     };
 }
 
@@ -227,7 +222,7 @@ export async function readCartView(
                   cartId,
                   customerId: cart.customer?.id ?? null,
               }),
-        mayAskReview(scope, cart, order?.orderId ?? null),
+        mayAskReview(scope, cart),
     ]);
     const { amounts, coupons } = calculated;
     const { depositMode } = ordering;

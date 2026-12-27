@@ -7,11 +7,11 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { subMinutes } from 'date-fns';
 
-import { describeError } from '../../lib/describe-error.ts';
-import { readSendFault } from '../../lib/sending.ts';
-import { readSmsState, SmsState } from '../../modules/bird/service.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
+import { describeError } from '~/lib/describe-error';
+import { readSendFault } from '~/lib/sending';
+import { readSmsState, SmsState } from '~/modules/bird/service';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 import { raiseSmsFailed } from './message-alerts.ts';
 import type { MessageRow } from './message-row.ts';
 

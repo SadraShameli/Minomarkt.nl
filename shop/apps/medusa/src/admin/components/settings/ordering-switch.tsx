@@ -14,8 +14,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { fromLocal } from '../../lib/local-moment.ts';
-import { momentText } from '../../lib/moment-text.ts';
+import { fromLocal } from '~/admin/lib/local-moment';
+import { momentText } from '~/admin/lib/moment-text';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import { lastChangeOf } from './last-change.ts';
 import {

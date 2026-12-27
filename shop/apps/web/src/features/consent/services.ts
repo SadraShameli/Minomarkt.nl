@@ -180,6 +180,14 @@ export const SERVICES: readonly ConsentService[] = [
         stored: [],
     },
     {
+        name: 'Google Tag Manager',
+        kind: ConsentKind.Statistics,
+        start: ServiceStart.UntilRefused,
+        use: 'Start Google Analytics en Clarity en geeft je keuze voor cookies door aan Google. Laadt vanaf je eerste bezoek, tot je statistieken en marketing weigert. Google krijgt dan je IP-adres en gegevens van je browser.',
+        sharing: sharedWith('Google'),
+        stored: [],
+    },
+    {
         name: 'Google Analytics',
         kind: ConsentKind.Statistics,
         start: ServiceStart.UntilRefused,
@@ -244,7 +252,7 @@ export const SERVICES: readonly ConsentService[] = [
         name: 'Sentry-opnamen',
         kind: ConsentKind.Statistics,
         start: ServiceStart.AfterYes,
-        use: 'Neemt soms op hoe een pagina werkt, zodat we fouten vinden. Alle tekst en alles wat je invult, is verborgen. Start pas na je toestemming. Alleen een foutmelding zonder je gegevens gaat ook zonder toestemming naar Sentry.',
+        use: 'Neemt soms op hoe een pagina werkt, zodat we fouten vinden. Alle tekst en alles wat je invult, is verborgen. Start pas na je toestemming. Foutmeldingen en metingen van de snelheid kunnen ook zonder toestemming naar Sentry gaan. Wat daarin staat, lees je in ons privacybeleid.',
         sharing: sharedWith('Sentry'),
         stored: [
             inTab(
@@ -253,6 +261,14 @@ export const SERVICES: readonly ConsentService[] = [
                 'Tot je het tabblad sluit',
             ),
         ],
+    },
+    {
+        name: 'Google-advertenties',
+        kind: ConsentKind.Marketing,
+        start: ServiceStart.AfterYes,
+        use: 'Google mag gegevens over je bezoek en je bestelling gebruiken om een profiel te maken, advertenties op andere sites op jou af te stemmen en te meten of ze werken. Op onze site staan geen advertenties. Start pas na je toestemming.',
+        sharing: sharedWith('Google'),
+        stored: [],
     },
     {
         name: 'Google Maps',

@@ -3,23 +3,23 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { AddDishInput } from '@minomarkt/shared/shapes/cart';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { changeCart } from '../../../../../src/api/store/shop/cart/answer-with-cart.ts';
-import type { VisitorRequest } from '../../../../../src/api/store/shop/visitor.ts';
-import { readProblem, throwProblem } from '../../../../../src/lib/problem.ts';
+import { changeCart } from '~/api/store/shop/cart/answer-with-cart';
+import type { VisitorRequest } from '~/api/store/shop/visitor';
+import { readProblem, throwProblem } from '~/lib/problem';
 
 const { readCartView, requireOwnCart } = vi.hoisted(() => ({
     readCartView: vi.fn(),
     requireOwnCart: vi.fn(),
 }));
 
-vi.mock('../../../../../src/workflows/cart/write-notes.ts', () => ({
+vi.mock('~/workflows/cart/write-notes', () => ({
     readNotes: async () => ({ discountOrder: ['ZOMER'] }),
 }));
 vi.mock(
-    '../../../../../src/workflows/cart-reading/read-cart-view.ts',
+    '~/workflows/cart-reading/read-cart-view',
     () => ({ readCartView }),
 );
-vi.mock('../../../../../src/workflows/checkout/own-cart.ts', () => ({
+vi.mock('~/workflows/checkout/own-cart', () => ({
     requireOwnCart,
 }));
 

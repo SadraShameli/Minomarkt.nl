@@ -15,8 +15,8 @@ import type {
 } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { orderWaiting } from '../place/order-received.ts';
 import { askMollie } from './settle-payment.ts';

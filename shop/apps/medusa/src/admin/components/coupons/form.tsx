@@ -24,8 +24,8 @@ import {
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { isErasedAddress } from '../../../workflows/customers/coupon-input.ts';
-import { erasedText } from '../../../workflows/customers/coupon-lines.ts';
+import { isErasedAddress } from '~/workflows/customers/coupon-input';
+import { erasedText } from '~/workflows/customers/coupon-lines';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import { CALM_WHEN_WRONG, FieldFrame } from '../settings/field-frame.tsx';
 import {
@@ -266,6 +266,7 @@ function CouponForm({
         defaultValues: valuesOf(coupon?.coupon ?? null),
     });
     const { isDirty } = form.formState;
+    const [seen] = useState(coupon?.savedState);
     const isLocked = coupon?.isUsed ?? false;
     const erasedAddresses = (
         coupon?.coupon.conditions.allowedEmails ?? []
@@ -302,7 +303,7 @@ function CouponForm({
                   }
                 : {
                       address: addressOf(coupon.id),
-                      body: { coupon: read.coupon, switchOn: false },
+                      body: { coupon: read.coupon, seen, switchOn: false },
                       title: t('questions.change'),
                   },
         );
@@ -311,6 +312,12 @@ function CouponForm({
             toast.success(t(coupon === null ? 'done.made' : 'done.changed'));
             onSaved(SavedCoupon.parse(saved.answer).id);
             return;
+        }
+        if (
+            'problem' in saved &&
+            saved.problem?.code === ProblemCode.ChangedMeanwhile
+        ) {
+            await queryClient.invalidateQueries({ queryKey: COUPONS_KEY });
         }
         if (
             'problem' in saved &&

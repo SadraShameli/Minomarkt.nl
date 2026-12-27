@@ -3,7 +3,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import {
     ACTION_NAMES,
     RESULT_NAMES,
-} from '../../modules/staff/access/log-texts.ts';
+} from '~/modules/staff/access/log-texts';
 import { blocks, fields, notices } from './fields/all.ts';
 
 interface GroupText {
@@ -269,6 +269,7 @@ const status = {
         offers: 'Aanbiedingen',
         'order-accounts': 'Accounts bij bestellingen',
         'order-alerts': 'Meldingen over bestellingen',
+        'ordering-reopens': 'Herinnering dat bestellen nog uit staat',
         'outside-copies': 'Diensten bijwerken',
         'privacy-requests': 'Privacyverzoeken',
         'publish-planned': 'Geplande gerechten',

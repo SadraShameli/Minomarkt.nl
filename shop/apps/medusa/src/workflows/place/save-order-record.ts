@@ -10,9 +10,9 @@ import type { Contact } from '@minomarkt/shared/shapes/people';
 import { OrderState, type WayToPay } from '@minomarkt/shared/values/order';
 import type { Channel } from '@minomarkt/shared/values/people';
 
-import { personKeys } from '../../lib/person-key.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+import { personKeys } from '~/lib/person-key';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 
 const ACCESS_KEY_BYTES = 32;
 

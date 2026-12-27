@@ -11,8 +11,8 @@ import { PaperLayout } from '@minomarkt/shared/values/order';
 import { type FormEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useConfirmedAction } from '../../components/access/use-confirmed-action.tsx';
-import { PairedStation, PRINT_ADDRESSES } from '../../lib/printing/api.ts';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { PairedStation, PRINT_ADDRESSES } from '~/admin/lib/printing/api';
 import { PaperSelect } from './receipt-preview.tsx';
 
 const LONGEST_NAME = 80;

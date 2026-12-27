@@ -20,19 +20,19 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';
 
-import { readEnvironment } from '../../environment.ts';
-import { throwProblem } from '../../lib/problem.ts';
+import { readEnvironment } from '~/environment';
+import { throwProblem } from '~/lib/problem';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../modules/staff/access/confirm.ts';
-import { actorOf, writeRefused } from '../../modules/staff/access/log.ts';
+} from '~/modules/staff/access/confirm';
+import { actorOf, writeRefused } from '~/modules/staff/access/log';
 import {
     hashOrderPass,
     removeOrderPass,
     saveOrderPass,
-} from '../../modules/system/order-pass.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+} from '~/modules/system/order-pass';
+import { readSettings } from '~/modules/system/settings/read';
 import { logAction } from '../access/log-action.ts';
 
 const CODE_BYTES = 32;

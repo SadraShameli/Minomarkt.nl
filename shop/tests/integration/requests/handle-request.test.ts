@@ -10,19 +10,19 @@ import {
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
-import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
-import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
-import { REQUESTS_MODULE } from '../../../apps/medusa/src/modules/requests/index.ts';
-import type { RequestsService } from '../../../apps/medusa/src/modules/requests/service.ts';
-import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
+import { REQUESTS_MODULE } from '@minomarkt/medusa/src/modules/requests/index';
+import type { RequestsService } from '@minomarkt/medusa/src/modules/requests/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import {
     askToHandle,
     handleConfirmed,
     openRequest,
-} from '../../../apps/medusa/src/workflows/requests/handle-request.ts';
-import { possibleActions } from '../../../apps/medusa/src/workflows/requests/request-views.ts';
+} from '@minomarkt/medusa/src/workflows/requests/handle-request';
+import { possibleActions } from '@minomarkt/medusa/src/workflows/requests/request-views';
 import { type StartedShop, startShop } from '../start.ts';
 
 let shop: StartedShop;

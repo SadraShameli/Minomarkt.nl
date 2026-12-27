@@ -7,11 +7,11 @@ import {
 import { senderOf } from '@minomarkt/emails/lib/sender';
 import { z } from 'zod';
 
-import type { MailContent, MailDetails } from '../../modules/lettermint/service.ts';
+import type { MailContent, MailDetails } from '~/modules/lettermint/service';
 import type {
     ChatContent,
     ChatDetails,
-} from '../../modules/telegram-chat/service.ts';
+} from '~/modules/telegram-chat/service';
 import type { MessageRow } from './message-row.ts';
 import type { Sending } from './notification.ts';
 import type { OpenChat } from './open-chats.ts';

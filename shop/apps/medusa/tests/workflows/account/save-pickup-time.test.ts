@@ -6,14 +6,14 @@ import { ActorKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
+import { PEOPLE_MODULE } from '~/modules/people/index';
 import {
     keepOffered,
     offeredTimes,
     savePickupTime,
-} from '../../../src/workflows/account/save-pickup-time.ts';
+} from '~/workflows/account/save-pickup-time';
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async (group: SettingGroup) =>
         group === SettingGroup.Hours
             ? HoursSettings.parse({})
@@ -53,6 +53,18 @@ describe('the times to choose from', () => {
         expect(times[0]).toBe('12:00');
         expect(times.at(-1)).toBe('21:00');
         expect(times).toHaveLength(19);
+    });
+
+    it('are the real times of each day, also with other openings', () => {
+        expect(
+            offeredTimes(
+                hoursOf(
+                    { closes: '12:45', opens: '12:00' },
+                    { closes: '12:45', opens: '12:10' },
+                ),
+                { slotMinutes: 15 },
+            ),
+        ).toEqual(['12:00', '12:10', '12:15', '12:25', '12:30']);
     });
 
     it('are none when every day is closed', () => {

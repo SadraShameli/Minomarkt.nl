@@ -4,8 +4,8 @@ import type {
 } from '@medusajs/framework/http';
 import type { Received } from '@minomarkt/shared/shapes/answers';
 
-import { requireCustomer } from '../../../../../../modules/people/access/require-customer.ts';
-import { disconnectGoogle } from '../../../../../../workflows/account/google.ts';
+import { requireCustomer } from '~/modules/people/access/require-customer';
+import { disconnectGoogle } from '~/workflows/account/google';
 
 export async function POST(
     { auth_context, scope }: AuthenticatedMedusaRequest<unknown>,

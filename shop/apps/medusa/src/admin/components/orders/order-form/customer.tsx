@@ -9,7 +9,7 @@ import {
     CUSTOMERS_KEY,
     findPeople,
     type FoundPerson,
-} from '../../../lib/customers/api.ts';
+} from '~/admin/lib/customers/api';
 import { ContactFields, type ContactTexts } from '../contact-fields.tsx';
 
 const FEWEST_LETTERS = 2;

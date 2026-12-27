@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { categories, dishes } from '../../../infra/start-data/data/dishes.ts';
+import { categories, dishes } from '@minomarkt/infra/start-data/data/dishes';
 import { expect } from '../fixtures/shop.ts';
 
 type Dish = (typeof dishes)[number];

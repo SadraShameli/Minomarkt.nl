@@ -8,8 +8,8 @@ import {
 import { OrderState } from '@minomarkt/shared/values/order';
 import { subHours } from 'date-fns';
 
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 import { readOpenChats } from '../messages/open-chats.ts';
 import { syncCards } from './sync-card.ts';
 

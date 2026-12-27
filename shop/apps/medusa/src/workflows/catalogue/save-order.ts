@@ -16,11 +16,11 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { withCatalogueLock } from '../../lib/locks.ts';
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { DishService } from '../../modules/dish/service.ts';
-import { PACKAGES_MODULE } from '../../modules/packages/index.ts';
-import type { PackagesService } from '../../modules/packages/service.ts';
+import { withCatalogueLock } from '~/lib/locks';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
+import { PACKAGES_MODULE } from '~/modules/packages/index';
+import type { PackagesService } from '~/modules/packages/service';
 import { logAction } from '../access/log-action.ts';
 import { readDishList } from './read/read-dishes.ts';
 import { readPackageList } from './read/read-packages.ts';

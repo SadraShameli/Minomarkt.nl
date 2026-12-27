@@ -1,7 +1,7 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
 
-import { FlowTag } from '../../flows.ts';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { AccountPage } from '../account/account-page.ts';
 import { CheckoutPage } from '../checkout/checkout-page.ts';
 import { expect, test } from '../fixtures/shop.ts';

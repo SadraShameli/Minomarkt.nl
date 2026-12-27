@@ -7,7 +7,7 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
 import {
     Action,
     DishLinks,
@@ -16,12 +16,12 @@ import {
     OrderAgain,
     Paragraph,
     TextLink,
-} from '../../layout/blocks.tsx';
-import { Mail } from '../../layout/layout.tsx';
-import { onSite, LinkAddress } from '../../lib/addresses.ts';
-import { withShopName } from '../../lib/subject.ts';
-import { whileOrderIs } from '../../lib/useful.ts';
-import { PersonValues } from '../../lib/values.ts';
+} from '@minomarkt/emails/layout/blocks';
+import { Mail } from '@minomarkt/emails/layout/layout';
+import { onSite, LinkAddress } from '@minomarkt/emails/lib/addresses';
+import { withShopName } from '@minomarkt/emails/lib/subject';
+import { whileOrderIs } from '@minomarkt/emails/lib/useful';
+import { PersonValues } from '@minomarkt/emails/lib/values';
 
 const MOST_DISHES = 5;
 const TEXT =

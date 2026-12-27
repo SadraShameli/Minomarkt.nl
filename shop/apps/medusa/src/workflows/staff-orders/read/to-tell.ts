@@ -13,15 +13,15 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { PICKUP_MODULE } from '../../../modules/pickup/index.ts';
-import type { PickupService } from '../../../modules/pickup/service.ts';
-import { STAFF_MODULE } from '../../../modules/staff/index.ts';
-import type { StaffService } from '../../../modules/staff/service.ts';
-import { SYSTEM_MODULE } from '../../../modules/system/index.ts';
-import type { SystemService } from '../../../modules/system/service.ts';
-import { subjectText, SubjectType } from '../../messages/person-message.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { subjectText, SubjectType } from '~/workflows/messages/person-message';
 import { readInShort } from './order-in-short.ts';
 
 export interface OrderToTell {

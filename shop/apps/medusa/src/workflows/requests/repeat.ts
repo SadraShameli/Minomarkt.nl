@@ -15,11 +15,11 @@ import {
 } from '@minomarkt/shared/values/requests';
 import { subHours } from 'date-fns';
 
-import { personKeys } from '../../lib/person-key.ts';
-import { throwProblem } from '../../lib/problem.ts';
-import { REQUESTS_MODULE } from '../../modules/requests/index.ts';
-import type { FormRequest } from '../../modules/requests/models/form-request.ts';
-import type { RequestsService } from '../../modules/requests/service.ts';
+import { personKeys } from '~/lib/person-key';
+import { throwProblem } from '~/lib/problem';
+import { REQUESTS_MODULE } from '~/modules/requests/index';
+import type { FormRequest } from '~/modules/requests/models/form-request';
+import type { RequestsService } from '~/modules/requests/service';
 
 const REPEAT_HOURS = 24;
 

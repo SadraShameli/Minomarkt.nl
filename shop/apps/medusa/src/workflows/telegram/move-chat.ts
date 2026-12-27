@@ -9,10 +9,10 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
-import { TELEGRAM_MODULE } from '../../modules/telegram/index.ts';
-import type { TelegramService } from '../../modules/telegram/service.ts';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
+import type { TelegramService } from '~/modules/telegram/service';
 import { raiseAlert } from '../messages/raise-alert.ts';
 
 const NO_MESSAGE = 0;

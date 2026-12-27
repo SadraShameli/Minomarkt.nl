@@ -8,10 +8,10 @@ import { momentOf } from '@minomarkt/shared/dates';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { NOT_PICKED_UP_YET } from '../workflows/orders/move-order.ts';
 import { askToMove } from '../workflows/staff-orders/move-with-question.ts';
 import { findRecord } from '../workflows/staff-orders/read/find-record.ts';
 import { readInShort } from '../workflows/staff-orders/read/order-in-short.ts';
@@ -56,7 +56,7 @@ export async function readMovable(
     number: string,
 ): Promise<MovableOrder | null> {
     const [order] = await readInShort(scope, [await findRecord(scope, number)]);
-    return order && order.pickup && NOT_PICKED_UP_YET.includes(order.state)
+    return order && order.pickup && TO_BE_PICKED_UP.includes(order.state)
         ? order
         : null;
 }

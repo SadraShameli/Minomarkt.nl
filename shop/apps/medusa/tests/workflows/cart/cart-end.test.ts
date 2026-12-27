@@ -4,7 +4,7 @@ import {
     type CartStay,
     endOfCart,
     laterEndOfCart,
-} from '../../../src/workflows/cart/cart-end.ts';
+} from '~/workflows/cart/cart-end';
 
 const DAYS = { cartDays: 2, cartDaysAccount: 7 };
 const NOW = new Date('2027-01-09T12:00:00.000Z');

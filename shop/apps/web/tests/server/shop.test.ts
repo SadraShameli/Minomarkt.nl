@@ -10,12 +10,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
     addDish,
+    askReviewQuestion,
+    askWithdrawal,
     cancelOrder,
     changeLine,
     changeWayOfPaying,
     checkOrderPass,
     findAddress,
     makeCart,
+    orderAgain,
     placeOrder,
     readCart,
     readCustomerOfSession,
@@ -33,15 +36,23 @@ import {
     signInWithPassword,
 } from '~/server/shop';
 
-const { incoming, KEY, readHeaders, readSession, SITE_KEY } = vi.hoisted(
-    () => ({
-        incoming: new Map<string, string>(),
-        KEY: 'pk_invented',
-        readHeaders: vi.fn(),
-        readSession: vi.fn(),
-        SITE_KEY: 'invented-key-of-this-test-only-1',
-    }),
-);
+const {
+    earlier,
+    incoming,
+    keepAs,
+    KEY,
+    readHeaders,
+    readSession,
+    SITE_KEY,
+} = vi.hoisted(() => ({
+    earlier: [] as unknown[],
+    incoming: new Map<string, string>(),
+    keepAs: vi.fn(),
+    KEY: 'pk_invented',
+    readHeaders: vi.fn(),
+    readSession: vi.fn(),
+    SITE_KEY: 'invented-key-of-this-test-only-1',
+}));
 
 vi.mock('~/environment', () => ({
     environment: {
@@ -52,6 +63,23 @@ vi.mock('~/environment', () => ({
 }));
 vi.mock('next/headers', () => ({ headers: readHeaders }));
 vi.mock('~/server/session', () => ({ readSession }));
+vi.mock('next/cache', () => ({
+    unstable_cache: (
+        read: () => Promise<unknown>,
+        _name: string[],
+        keeping: object,
+    ) => {
+        keepAs(keeping);
+        return async () => {
+            const [old] = earlier.splice(0);
+            if (old === undefined) {
+                return read();
+            }
+            read().catch(() => undefined);
+            return old;
+        };
+    },
+}));
 
 const PLACE = 'http://medusa.example.test:9000/store/shop';
 const MENU = { categories: [], dishes: [], packages: [], terms: [] };
@@ -59,7 +87,6 @@ const STATUS = {
     daysAhead: 7,
     leadMinutes: 20,
     now: '2027-01-09T12:00:00Z',
-    onlyThisVisitor: false,
     orderingOn: true,
     otherDays: [],
     pickupHours: [],
@@ -127,7 +154,7 @@ const EMPTY_CART = {
     removed: [],
     reviewRefused: false,
     way: null,
-    welcome: { applied: false, missingCents: 0, remembered: false },
+    welcome: { applied: false, remembered: false },
 };
 
 const ask = vi.fn<typeof fetch>();
@@ -186,8 +213,9 @@ describe('what everybody may see', () => {
         ask.mockResolvedValue(Response.json(MENU));
         await expect(readMenu()).resolves.toEqual(MENU);
         expect(lastAddress()).toBe(`${PLACE}/menu`);
-        expect(ask.mock.lastCall?.[1]).toMatchObject({
-            next: { revalidate: 60, tags: ['menu'] },
+        expect(keepAs).toHaveBeenLastCalledWith({
+            revalidate: 60,
+            tags: ['menu'],
         });
         expect(lastHeaders().get('x-site-key')).toBe(SITE_KEY);
         expect(lastHeaders().get('x-publishable-api-key')).toBe(KEY);
@@ -204,9 +232,61 @@ describe('what everybody may see', () => {
 
     it('follows the settings and the hours in the status', async () => {
         ask.mockResolvedValue(Response.json(STATUS));
-        await expect(readStatus()).resolves.toEqual(STATUS);
-        expect(ask.mock.lastCall?.[1]).toMatchObject({
-            next: { revalidate: 60, tags: ['settings', 'hours'] },
+        await expect(readStatus()).resolves.toEqual({
+            ...STATUS,
+            now: expect.any(String),
+        });
+        expect(keepAs).toHaveBeenLastCalledWith({
+            revalidate: 60,
+            tags: ['settings', 'hours'],
+        });
+    });
+
+    describe('and is older than 60 seconds', () => {
+        beforeEach(() => {
+            earlier.push({ readAt: Date.now() - 60_000, value: STATUS });
+        });
+
+        it('is asked again before the page is made', async () => {
+            const closed = { ...STATUS, orderingOn: false };
+            ask.mockResolvedValue(Response.json(closed));
+            await expect(readStatus()).resolves.toMatchObject({
+                orderingOn: false,
+            });
+            expect(ask).toHaveBeenCalledTimes(1);
+        });
+
+        it('stays when the shop gives no answer', async () => {
+            ask.mockRejectedValue(new TypeError('fetch failed'));
+            await expect(readStatus()).resolves.toMatchObject({
+                orderingOn: true,
+            });
+        });
+
+        it('names the moment of showing, not the moment of asking', async () => {
+            const before = Date.now();
+            ask.mockRejectedValue(new TypeError('fetch failed'));
+            const status = await readStatus();
+            expect(isProblem(status)).toBe(false);
+            expect(
+                isProblem(status) ? 0 : Date.parse(status.now),
+            ).toBeGreaterThanOrEqual(before);
+        });
+
+        it('is gone when the shop says so', async () => {
+            ask.mockResolvedValue(new Response(null, { status: 404 }));
+            await expect(readStatus()).resolves.toEqual({
+                code: ProblemCode.NotFound,
+                values: {},
+            });
+        });
+    });
+
+    it('is a refusal when nothing was kept and the shop is silent', async () => {
+        ask.mockRejectedValue(new TypeError('fetch failed'));
+        await expect(readMenu()).resolves.toEqual({
+            code: ProblemCode.Busy,
+            values: {},
         });
     });
 });
@@ -244,10 +324,10 @@ describe('what belongs to one visitor', () => {
 
     it('asks the status with a pass afresh', async () => {
         ask.mockResolvedValue(
-            Response.json({ ...STATUS, onlyThisVisitor: true }),
+            Response.json({ ...STATUS, orderingOn: true }),
         );
         await expect(readStatus('pass')).resolves.toMatchObject({
-            onlyThisVisitor: true,
+            orderingOn: true,
         });
         expect(lastHeaders().get('x-order-pass')).toBe('pass');
         expect(ask.mock.lastCall?.[1]).toMatchObject({ cache: 'no-store' });
@@ -416,6 +496,17 @@ describe('no good answer', () => {
         ],
         ['cancel', () => cancelOrder(OWN_ORDER, ACTION)],
         ['returned', () => settlePayment(OWN_ORDER)],
+        ['withdraw', () => askWithdrawal(OWN_ORDER, ACTION)],
+        ['review-question', () => askReviewQuestion(OWN_ORDER)],
+        [
+            'again',
+            () =>
+                orderAgain(OWN_ORDER, {
+                    ...ACTION,
+                    cartId: null,
+                    fromLink: false,
+                }),
+        ],
     ])('waits 45 seconds for %s', async (address, tell) => {
         const timeout = vi.spyOn(AbortSignal, 'timeout');
         ask.mockResolvedValue(new Response(null, { status: 404 }));

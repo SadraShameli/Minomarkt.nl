@@ -7,8 +7,8 @@ import type {
 import type { Role } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { loadFolder } from '../../lib/load-folder.ts';
-import { hasRole } from '../../modules/staff/access/require-staff.ts';
+import { loadFolder } from '~/lib/load-folder';
+import { hasRole } from '~/modules/staff/access/require-staff';
 import { type CommandName, COMMANDS } from '../command-list.ts';
 import type { Form } from '../forms/base.ts';
 import type {

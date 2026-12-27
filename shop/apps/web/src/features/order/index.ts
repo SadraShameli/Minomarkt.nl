@@ -21,7 +21,7 @@ export { OrderSteps } from './order-steps';
 export type { CardFieldsHandle } from './pay/card-fields';
 export type { CardSettings } from './pay/mollie-script';
 export { PayPart } from './pay/pay-part';
-export type { Seller } from './pay/seller-details';
+export { type Seller, sellerOf } from './pay/seller-details';
 export {
     type ChosenWay,
     lastButtonText,

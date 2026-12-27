@@ -13,15 +13,15 @@ import { BookingState, VatDay } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { HiddenProduct } from '../../lib/hidden-products.ts';
-import { LEDGER_MODULE } from '../../modules/ledger/index.ts';
-import type { LedgerService } from '../../modules/ledger/service.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
-import type { PickupService } from '../../modules/pickup/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
-import type { VatContext } from '../../modules/vat/service.ts';
+import { HiddenProduct } from '~/lib/hidden-products';
+import { LEDGER_MODULE } from '~/modules/ledger/index';
+import type { LedgerService } from '~/modules/ledger/service';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { readSettings } from '~/modules/system/settings/read';
+import type { VatContext } from '~/modules/vat/service';
 
 const WithId = z.object({ id: z.string() });
 

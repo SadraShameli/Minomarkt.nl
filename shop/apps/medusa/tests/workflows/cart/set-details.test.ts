@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
-import { NEW_NOTES } from '../../../src/workflows/cart/read-cart.ts';
-import { planDetails } from '../../../src/workflows/cart/set-details.ts';
+import { readProblem } from '~/lib/problem';
+import { NEW_NOTES } from '~/workflows/cart/read-cart';
+import { planDetails } from '~/workflows/cart/set-details';
 import { cartWith, rowOf } from './shop-cart.ts';
 
 const NOW = new Date('2026-12-30T12:00:00.000Z');

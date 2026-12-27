@@ -5,11 +5,12 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { TELEGRAM_MODULE } from '../../../src/modules/telegram/index.ts';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import {
+    readChatsForOwner,
     saveChats,
     type WantedChat,
-} from '../../../src/workflows/settings/save-chats.ts';
+} from '~/workflows/settings/save-chats';
 
 const calls = vi.hoisted(() => ({
     createTelegramChats: vi.fn(),
@@ -21,10 +22,10 @@ const calls = vi.hoisted(() => ({
     updateTelegramChats: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: calls.readSettings,
 }));
-vi.mock('../../../src/workflows/access/log-action.ts', async () => {
+vi.mock('~/workflows/access/log-action', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         logAction: sdk.createStep('log-action', async (line: unknown) => {
@@ -68,9 +69,10 @@ const CHAT: WantedChat = {
 
 let scope: MedusaContainer;
 
-function save(...chats: WantedChat[]) {
+async function save(...chats: WantedChat[]) {
+    const { savedState: seen } = await readChatsForOwner(scope);
     return saveChats(scope).run({
-        input: { chats, key: 'invented-key', person: owner },
+        input: { chats, key: 'invented-key', person: owner, seen },
     });
 }
 
@@ -103,6 +105,31 @@ describe('the chats of Telegram', () => {
             last_fault: null,
             topics: null,
         });
+    });
+
+    it('refuses a list that somebody else changed meanwhile', async () => {
+        const { savedState: seen } = await readChatsForOwner(scope);
+        const added = { ...STORED, chat_id: '-1003', id: 'tgchat_2' };
+        calls.listTelegramChats.mockResolvedValue([STORED, added]);
+        await expect(
+            saveChats(scope).run({
+                input: {
+                    chats: [CHAT],
+                    key: 'invented-key',
+                    person: owner,
+                    seen,
+                },
+            }),
+        ).rejects.toMatchObject({ code: 'shop:changed_meanwhile' });
+        expect(calls.softDeleteTelegramChats).not.toHaveBeenCalled();
+    });
+
+    it('sees no change in a topic that the bot made', async () => {
+        const { savedState } = await readChatsForOwner(scope);
+        calls.listTelegramChats.mockResolvedValue([
+            { ...STORED, topics: { orders: 4, requests: 5 } },
+        ]);
+        expect((await readChatsForOwner(scope)).savedState).toBe(savedState);
     });
 
     it('refuses a number twice at one bot', async () => {

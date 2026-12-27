@@ -6,13 +6,13 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import type { ReleaseResult } from '../../modules/lettermint/service.ts';
+import { throwProblem } from '~/lib/problem';
+import type { ReleaseResult } from '~/modules/lettermint/service';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../modules/staff/access/confirm.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
+} from '~/modules/staff/access/confirm';
+import { actorOf } from '~/modules/staff/access/log';
 import { releaseAddress } from '../messages/release-address.ts';
 import { readPerson } from './read/person.ts';
 import {

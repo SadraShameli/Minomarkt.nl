@@ -5,14 +5,14 @@ import { dayOf } from '@minomarkt/shared/dates';
 import { Day } from '@minomarkt/shared/shapes/basics';
 import { useTranslation } from 'react-i18next';
 
-import { OwnerOnly } from '../../components/access/owner-only.tsx';
-import { StoredFile } from '../../components/reports/downloads.tsx';
-import { Choice, DayField } from '../../components/reports/fields.tsx';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { StoredFile } from '~/admin/components/reports/downloads';
+import { Choice, DayField } from '~/admin/components/reports/fields';
 import {
     ownPeriodOf,
     OwnPeriodFields,
-} from '../../components/reports/own-period.tsx';
-import { useQuestion } from '../../components/reports/use-question.ts';
+} from '~/admin/components/reports/own-period';
+import { useQuestion } from '~/admin/components/reports/use-question';
 import { Mollie } from './parts/mollie.tsx';
 import { Rates } from './parts/rates.tsx';
 import { TaxReport } from './parts/report.tsx';

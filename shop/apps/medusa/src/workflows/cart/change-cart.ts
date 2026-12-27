@@ -24,9 +24,9 @@ import type {
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { withCartLock } from '../../lib/locks.ts';
-import { throwProblem } from '../../lib/problem.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { withCartLock } from '~/lib/locks';
+import { throwProblem } from '~/lib/problem';
+import { readSettings } from '~/modules/system/settings/read';
 import { CHECKED_LINES } from '../hooks/cart-lines.ts';
 import { laterEndOfCart, readCartStay } from './cart-end.ts';
 import { CHECKED_COUPONS } from './check-coupon.ts';

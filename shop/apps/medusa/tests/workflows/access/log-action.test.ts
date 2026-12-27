@@ -12,14 +12,14 @@ import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { LoggedAction } from '../../../src/modules/staff/access/log-details.ts';
-import { STAFF_MODULE } from '../../../src/modules/staff/index.ts';
-import type { NewLogRow } from '../../../src/modules/staff/service.ts';
-import { TELEGRAM_MODULE } from '../../../src/modules/telegram/index.ts';
+import { LoggedAction } from '~/modules/staff/access/log-details';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { NewLogRow } from '~/modules/staff/service';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import {
     logAction,
     type LogActionInput,
-} from '../../../src/workflows/access/log-action.ts';
+} from '~/workflows/access/log-action';
 
 interface Queued {
     readonly key: string;
@@ -34,7 +34,7 @@ const { queue } = vi.hoisted(() => ({
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 
-vi.mock('../../../src/workflows/messages/queue-message.ts', async () => {
+vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         queueMessage: sdk.createStep(

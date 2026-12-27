@@ -11,14 +11,14 @@ import {
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
-import type { NewLink } from '../../../src/modules/people/service.ts';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { NewLink } from '~/modules/people/service';
 import {
     type AccountLinkKind,
     linkAddress,
     makeOneTimeLink,
     useOneTimeLink,
-} from '../../../src/workflows/account/one-time-links.ts';
+} from '~/workflows/account/one-time-links';
 
 const people = {
     deleteOneTimeLinks: vi.fn(),

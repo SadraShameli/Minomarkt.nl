@@ -9,10 +9,10 @@ import { captureException } from '@sentry/bun';
 import { addDays, subDays } from 'date-fns';
 import { z } from 'zod';
 
-import { POINTS_MODULE } from '../../../modules/points/index.ts';
-import type { NextExpiry } from '../../../modules/points/lots.ts';
-import type { PointsService } from '../../../modules/points/service.ts';
-import { readSettings } from '../../../modules/system/settings/read.ts';
+import { POINTS_MODULE } from '~/modules/points/index';
+import type { NextExpiry } from '~/modules/points/lots';
+import type { PointsService } from '~/modules/points/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { PointsFilter } from '../points-filter.ts';
 
 export const BALANCES_PER_PAGE = 20;

@@ -6,20 +6,18 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
+    ChangedAddressInput,
     CorrectionWork,
-    CustomerAddressInput,
-} from '../../../../../../../workflows/customers/correction-input.ts';
-import {
-    NothingElse,
-    readAct,
-} from '../../../../../../../workflows/customers/staff-act.ts';
+    RemovedAddressInput,
+} from '~/workflows/customers/correction-input';
+import { readAct } from '~/workflows/customers/staff-act';
 import {
     type CorrectedCustomer,
     startCorrecting,
-} from '../../../../../../../workflows/customers/start-correcting.ts';
-import { readBody } from '../../../../../../../workflows/settings/input.ts';
+} from '~/workflows/customers/start-correcting';
+import { readBody } from '~/workflows/settings/input';
 
 export async function POST(
     { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,
@@ -37,10 +35,11 @@ export async function POST(
             { channel: Channel.Dashboard, person },
             readBody(Id, params.id),
             { addressId, works: [CorrectionWork.Address] },
-            readAct(CustomerAddressInput, body),
-            (address) => ({
+            readAct(ChangedAddressInput, body),
+            ({ seen, ...address }) => ({
                 address,
                 addressId,
+                seen,
                 work: CorrectionWork.Address,
             }),
         ),
@@ -63,8 +62,12 @@ export async function DELETE(
             { channel: Channel.Dashboard, person },
             readBody(Id, params.id),
             { addressId, works: [CorrectionWork.RemoveAddress] },
-            readAct(NothingElse, body ?? {}),
-            () => ({ addressId, work: CorrectionWork.RemoveAddress }),
+            readAct(RemovedAddressInput, body),
+            ({ seen }) => ({
+                addressId,
+                seen,
+                work: CorrectionWork.RemoveAddress,
+            }),
         ),
     );
 }

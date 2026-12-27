@@ -11,9 +11,9 @@ import { PaperLayout } from '@minomarkt/shared/values/order';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { PrintJobView } from '../../../workflows/printing/read/board-shape.ts';
-import { momentText } from '../../lib/moment-text.ts';
-import { FileKind, PRINT_ADDRESSES } from '../../lib/printing/api.ts';
+import type { PrintJobView } from '~/workflows/printing/read/board-shape';
+import { momentText } from '~/admin/lib/moment-text';
+import { FileKind, PRINT_ADDRESSES } from '~/admin/lib/printing/api';
 
 const PAPERS = Object.values(PaperLayout);
 

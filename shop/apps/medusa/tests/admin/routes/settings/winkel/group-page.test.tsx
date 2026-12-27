@@ -2,20 +2,20 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import SettingGroupPage from '../../../../../src/admin/routes/settings/winkel/[group]/page.tsx';
+import SettingGroupPage from '~/admin/routes/settings/winkel/[group]/page';
 
 const { ask, useStaff } = vi.hoisted(() => ({
     ask: vi.fn(),
     useStaff: vi.fn(),
 }));
 
-vi.mock('../../../../../src/admin/components/access/ask-shop.ts', () => ({
+vi.mock('~/admin/components/access/ask-shop', () => ({
     askShop: ask,
 }));
-vi.mock('../../../../../src/admin/components/access/use-staff.ts', () => ({
+vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff,
 }));
-vi.mock('../../../../../src/admin/components/settings/groups/index.ts', () => ({
+vi.mock('~/admin/components/settings/groups/index', () => ({
     GROUP_PAGES: { pickup: () => 'the form' },
 }));
 

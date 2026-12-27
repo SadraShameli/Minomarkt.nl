@@ -2,8 +2,8 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { throwProblem } from '../../../src/lib/problem.ts';
-import { startCart } from '../../../src/workflows/cart-reading/start-cart.ts';
+import { throwProblem } from '~/lib/problem';
+import { startCart } from '~/workflows/cart-reading/start-cart';
 
 const { findCartOfAccount, keep, run } = vi.hoisted(() => ({
     findCartOfAccount: vi.fn(),
@@ -11,13 +11,13 @@ const { findCartOfAccount, keep, run } = vi.hoisted(() => ({
     run: vi.fn(),
 }));
 
-vi.mock('../../../src/workflows/cart/join-carts.ts', () => ({
+vi.mock('~/workflows/cart/join-carts', () => ({
     findCartOfAccount,
 }));
-vi.mock('../../../src/workflows/cart/keep-cart.ts', () => ({
+vi.mock('~/workflows/cart/keep-cart', () => ({
     keepCart: () => ({ run: keep }),
 }));
-vi.mock('../../../src/workflows/cart/make-cart.ts', () => ({
+vi.mock('~/workflows/cart/make-cart', () => ({
     makeCart: () => ({ run }),
 }));
 

@@ -3,16 +3,16 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     chooseDelivery,
     DeliveryWay,
-} from '../../../src/workflows/orders/hand-over.ts';
+} from '~/workflows/orders/hand-over';
 
-vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+vi.mock('~/workflows/orders/whole-order', () => ({
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlert: vi.fn(),
     raiseAlertAlone: vi.fn(),
 }));
-vi.mock('../../../src/workflows/messages/queue-message.ts', () => ({
+vi.mock('~/workflows/messages/queue-message', () => ({
     MESSAGE_OFF: 'off',
     queueMessage: vi.fn(() => ({ config: vi.fn() })),
 }));

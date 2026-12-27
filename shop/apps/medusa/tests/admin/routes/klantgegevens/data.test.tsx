@@ -5,18 +5,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     GuestData,
     PersonDataTab,
-} from '../../../../src/admin/routes/klantgegevens/parts/data.tsx';
+} from '~/admin/routes/klantgegevens/parts/data';
 
 const { askShop, run } = vi.hoisted(() => ({
     askShop: vi.fn(),
     run: vi.fn(),
 }));
 
-vi.mock('../../../../src/admin/components/access/ask-shop.ts', () => ({
+vi.mock('~/admin/components/access/ask-shop', () => ({
     askShop,
 }));
 vi.mock(
-    '../../../../src/admin/components/access/use-confirmed-action.tsx',
+    '~/admin/components/access/use-confirmed-action',
     () => ({ useConfirmedAction: () => ({ isRunning: false, run }) }),
 );
 

@@ -3,14 +3,14 @@ import { describe, expect, it } from 'vitest';
 import {
     checkChoices,
     choicePriceCents,
-} from '../../src/choices/check-choices.ts';
-import { visibleGroups } from '../../src/choices/visible-groups.ts';
+} from '@minomarkt/shared/choices/check-choices';
+import { visibleGroups } from '@minomarkt/shared/choices/visible-groups';
 import type {
     Choice,
     ChoiceAnswers,
     ChoiceGroup,
     Term,
-} from '../../src/shapes/choices.ts';
+} from '@minomarkt/shared/shapes/choices';
 
 const milk: Term = {
     id: 'milk',

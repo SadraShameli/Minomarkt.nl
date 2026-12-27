@@ -6,14 +6,14 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { addMinutes } from 'date-fns';
 
-import type { OrderRow } from '../../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { PICKUP_MODULE } from '../../../modules/pickup/index.ts';
-import type { Booking, PickupService } from '../../../modules/pickup/service.ts';
-import { LOG_DETAILS } from '../../../modules/staff/access/log-details.ts';
-import { STAFF_MODULE } from '../../../modules/staff/index.ts';
-import type { StaffService } from '../../../modules/staff/service.ts';
+import type { OrderRow } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { Booking, PickupService } from '~/modules/pickup/service';
+import { LOG_DETAILS } from '~/modules/staff/access/log-details';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
 
 export interface BookedOrder {
     readonly booking: Booking;

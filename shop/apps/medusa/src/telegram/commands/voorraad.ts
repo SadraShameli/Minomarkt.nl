@@ -4,11 +4,11 @@ import { code, type Line } from '@minomarkt/emails/chat/markup';
 import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { Role } from '@minomarkt/shared/values/people';
 
-import type { AvailabilityItem } from '../../workflows/catalogue/availability.ts';
+import type { AvailabilityItem } from '~/workflows/catalogue/availability';
 import {
     readAllAvailability,
     readAvailability,
-} from '../../workflows/catalogue/read/read-availability.ts';
+} from '~/workflows/catalogue/read/read-availability';
 import { HOME_BUTTON, textScreen } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { toScreen, wordsOf } from '../order-list.ts';

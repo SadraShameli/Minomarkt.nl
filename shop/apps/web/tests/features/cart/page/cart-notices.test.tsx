@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { CartNotices } from '~/features/cart/page/cart-notices';
 
-import { EXAMPLE_CART } from '../../checkout/example-cart';
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 
 vi.mock('~/features/menu', () =>
     vi.importActual('~/features/menu/availability-badge'),

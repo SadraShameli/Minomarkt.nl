@@ -5,11 +5,11 @@ import type {
 } from '@medusajs/framework/http';
 import * as z from 'zod';
 
-import { readEnvironment } from '../../../../environment.ts';
+import { readEnvironment } from '~/environment';
 import {
     ContentState,
     makeContentCode,
-} from '../../../../modules/staff/access/content-code.ts';
+} from '~/modules/staff/access/content-code';
 
 const LinkInput = z.strictObject({ state: ContentState });
 

@@ -5,8 +5,8 @@ import type {
 import { dayOf } from '@minomarkt/shared/dates';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
-import { exportDishes } from '../../../../../workflows/catalogue/export-dishes.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { exportDishes } from '~/workflows/catalogue/export-dishes';
 
 export async function GET(
     { auth_context: auth, scope }: AuthenticatedMedusaRequest,

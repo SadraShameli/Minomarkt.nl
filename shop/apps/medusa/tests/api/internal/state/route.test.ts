@@ -1,11 +1,11 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { GET } from '../../../../src/api/internal/state/route';
+import { GET } from '~/api/internal/state/route';
 
 const { askStores } = vi.hoisted(() => ({ askStores: vi.fn() }));
 
-vi.mock('../../../../src/environment', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         MEDUSA_DATABASE_URL: 'postgres://medusa:invented@127.0.0.1:1/medusa',
         REDIS_URL: 'redis://127.0.0.1:1',

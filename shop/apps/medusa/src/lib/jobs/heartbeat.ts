@@ -2,7 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 
-import { readEnvironment } from '../../environment.ts';
+import { readEnvironment } from '~/environment';
 import { describeError } from '../describe-error.ts';
 
 const LONGEST_WAIT_MS = 10_000;

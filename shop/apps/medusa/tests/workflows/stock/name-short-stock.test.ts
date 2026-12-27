@@ -2,8 +2,8 @@ import { MedusaError } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { describe, expect, it } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
-import { nameShortStock } from '../../../src/workflows/stock/name-short-stock.ts';
+import { readProblem } from '~/lib/problem';
+import { nameShortStock } from '~/workflows/stock/name-short-stock';
 import {
     DISH,
     DISH_VARIANT,

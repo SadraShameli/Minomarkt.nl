@@ -4,7 +4,7 @@ import { Button, Container, Heading, Text } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import { PACKAGE_TYPE } from '../../lib/hidden-products.ts';
+import { PACKAGE_TYPE } from '~/lib/hidden-products';
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 
 export default function PackageEditor({

@@ -12,13 +12,13 @@ import {
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     CHECKED_LINES,
     checkNewCart,
     requireCheckedLines,
     requireSameRegion,
-} from '../../../src/workflows/hooks/cart-lines.ts';
+} from '~/workflows/hooks/cart-lines';
 
 const NETHERLANDS = { currency_code: 'eur', countries: [{ iso_2: 'nl' }] };
 const REGION = { id: 'reg_nl', currency_code: 'eur' };

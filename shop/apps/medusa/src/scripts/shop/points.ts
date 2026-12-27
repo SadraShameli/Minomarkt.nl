@@ -9,28 +9,28 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { POINTS_MODULE } from '../../modules/points/index.ts';
-import { balanceOf } from '../../modules/points/lots.ts';
-import type { PointsService } from '../../modules/points/service.ts';
-import { logView } from '../../modules/staff/access/log.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { POINTS_MODULE } from '~/modules/points/index';
+import { balanceOf } from '~/modules/points/lots';
+import type { PointsService } from '~/modules/points/service';
+import { logView } from '~/modules/staff/access/log';
+import { readSettings } from '~/modules/system/settings/read';
 import {
     correctPointsNow,
     isReferenceBooked,
     planCorrection,
     PointsCorrection,
-} from '../../workflows/customers/correct-points.ts';
+} from '~/workflows/customers/correct-points';
 import {
     expireAllPoints,
     type NightOfPoints,
-} from '../../workflows/customers/expire-points.ts';
-import { findAccountId } from '../../workflows/customers/read/find-account.ts';
-import { readCustomersWithPoints } from '../../workflows/customers/read/points-balances.ts';
+} from '~/workflows/customers/expire-points';
+import { findAccountId } from '~/workflows/customers/read/find-account';
+import { readCustomersWithPoints } from '~/workflows/customers/read/points-balances';
 import {
     pointsNeverExpire,
     PointsQuestion,
     readPointsFigures,
-} from '../../workflows/reports/read/points.ts';
+} from '~/workflows/reports/read/points';
 import {
     actorFrom,
     defineCommand,

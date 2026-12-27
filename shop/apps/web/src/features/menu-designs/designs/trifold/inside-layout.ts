@@ -2,10 +2,10 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 
 import type { trifoldSettings } from '~/content/designs/trifold';
 
-import type { DesignValues } from '../../design-fields';
-import { type Placement, unplacedCategories } from '../../kit/overflow';
-import type { MenuIndex } from '../../menu/menu-index';
-import { type MenuItem, sizesOf } from '../../menu/menu-item';
+import type { DesignValues } from '~/features/menu-designs/design-fields';
+import { type Placement, unplacedCategories } from '~/features/menu-designs/kit/overflow/index';
+import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
+import { type MenuItem, sizesOf } from '~/features/menu-designs/menu/menu-item';
 
 const COLUMN_UNITS = 60.5;
 const FLAP_HEAD_UNITS = 6;

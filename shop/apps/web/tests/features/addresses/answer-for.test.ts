@@ -87,6 +87,22 @@ describe('the welcome page', () => {
     });
 });
 
+describe('the first visitor after a start', () => {
+    it.each([
+        ['/about/', 308],
+        ['/voorbij/', 410],
+        ['/weg/', 404],
+    ])('gets the right answer for %s', async (path, status) => {
+        const open = await start(false);
+        expect((await open(path))?.status).toBe(status);
+    });
+
+    it('sees a page that is there', async () => {
+        const open = await start(false);
+        expect(await open('/contact/')).toBeNull();
+    });
+});
+
 describe('the answer before the page starts', () => {
     it.each([
         ['/about', '/contact/'],

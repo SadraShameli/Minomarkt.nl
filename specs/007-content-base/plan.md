@@ -181,7 +181,34 @@ A block stores Medusa ids only. The field `shopItems` (kind: dish, category or p
 
 ### Refreshing
 
-One address, `POST /internal/refresh`, takes names and calls `revalidateTag(name, { expire: 0 })`, so the next visitor gets the new page at once (read: Next.js docs, `revalidateTag`). Two senders use it: the one subscriber in Medusa for `shop.dish.changed` and `shop.settings.changed` (no other part refreshes the site for these), and one hook for all Payload collections and globals. Payload also uses the address and not the function, because its planned job runs outside a request, where Next.js cannot clear a cache. After 60 seconds a cached read counts as old. Next.js still gives that old answer once, to the next visitor, and renews it behind it (read: `unstable-cache.js`). So 60 seconds alone never bring a page that was missing: whoever fills the databases outside the programs tells the site. The start data does that itself at its end (`infra/start-data/run.ts`), and on the server `web` always starts after the data is in.
+One address, `POST /internal/refresh`, takes names and calls `revalidateTag(name, { expire: 0 })`, so the next visitor gets the new page at once (read: Next.js docs, `revalidateTag`). Two senders use it: the one subscriber in Medusa for `shop.dish.changed` and `shop.settings.changed` (no other part refreshes the site for these), and one hook for all Payload collections and globals. Payload also uses the address and not the function, because its planned job runs outside a request, where Next.js cannot clear a cache. After 60 seconds a cached read counts as old. Next.js alone still gives that old answer once, to the next visitor, also after a whole night, and renews it behind it (read: `unstable-cache.js`, `patch-fetch.js`). So `server/keep.ts` keeps the time of reading with the answer: when it is older than its limit, the visitor waits for the new answer that Next.js is already fetching. Only when that fails or takes longer than 2 seconds does the old answer stay, so a silent Medusa or Payload does not empty the pages. "This does not exist" is an answer too, and ends the old one. Next.js' own limit for this, `expire` of `cacheLife`, needs `cacheComponents`, which stays off (research.md). Whoever fills the databases outside the programs still tells the site. The start data does that itself at its end (`infra/start-data/run.ts`), and on the server `web` always starts after the data is in.
+
+### When a page is made, and how old it can be
+
+Read in the source of Next.js 16.5.3 and in every file of `apps/web/src/app`. No page is made at the build. **Every page is made at every visit; what is kept is the data, not the page.** One line in a layout decides that for all pages below it: `await connection()` in `(site)/layout.tsx`, `await headers()` in `(checkout)/layout.tsx`. A page therefore never exports `generateStaticParams`, `dynamic` or `revalidate`: with an empty `generateStaticParams` Next.js calls the page static, and the line in the layout then makes each visit a fault 500, only on a built site. `tests/app/when-made.test.ts` guards this.
+
+| Address | Made | Data kept, and emptied by | Oldest possible |
+| --- | --- | --- | --- |
+| Pages of `(site)`: home, content pages, articles, order page, lists, dishes, packages, search | Every visit, by the layout | Menu, dish, package: `menu`. Settings, status: `settings`, `hours`. Payload: `content` and its own names | 60 seconds. The moment for "open now" is always that of the visit |
+| Search at Algolia | Every visit | Found numbers per word, by time only. Names and prices come from the menu | 10 minutes for which dishes are found, 60 seconds for what they show |
+| `(site)/account/**`, `mijn-gegevens`, `afmelden`, `winkelmail`, `voorraadmelding`, `nieuwsbrief/bevestigd`, `order-received`, the receipt | Every visit, by the layout and by the session or the question | What belongs to the visitor: never. Around it: as above | Own data 0, frame 60 seconds |
+| `(checkout)/**` | Every visit, by the layout (`headers()`) | Cart, order, times: never. Settings: as above | Own data 0, settings 60 seconds |
+| `(preview)/**`, a dish with a preview code | Every visit | The draft: never | 0 |
+| `(payload)/**` | Every visit, by Payload's own layout | Payload keeps nothing here | 0 |
+| `/api/menu/dishes`, `/api/menu/packages` | Every visit | As the dish page; the browser keeps an opened window 60 seconds more | 2 minutes; ordering reads the price again |
+| `sitemap.xml`, `robots.txt` | Every visit, only because each has its own `connection()`: Next.js makes these two at the build otherwise | As the pages | 60 seconds |
+| `feed`, `llms.txt`, `/internal/menu-book`, `search-pages`, `menu-designs` | Every visit; a route with `GET` is never kept by itself | As the pages | 60 seconds |
+| Old and unknown addresses (`proxy.ts`) | Every visit | The list of addresses, in memory: renewed behind a visit after 10 seconds, waited for after 60 seconds and after a start. An unknown address asks again at once | 2 minutes, 60 seconds for an unknown address |
+| `/mail/logo.png` | Every visit | Settings as above; the mail program may keep the picture 1 day | 1 day |
+| `/mail/gabarito-latin.woff2` | **At the build** (`force-static`), the only one | Nothing: a file of the image | Until the next version |
+| All other routes: `staff/**`, `api/**`, `/internal/**`, `.well-known`, `wp-admin`, `wp-content`, `voorbeeld`, `bestelling-ontvangen`, `menu-bestanden` | Every visit | Nothing of their own | 0 |
+| The two fault pages of Next.js itself, `/_not-found` and `/_global-error` | At the build | No data in them | Until the next version |
+
+"Oldest possible" counts while Medusa and Payload answer. When they are silent, the last answer stays until they are back or the site starts again. The settings can be 5 seconds older, because Medusa keeps them that long itself.
+
+The browser keeps no page that was loaded ahead: no link loads a whole page ahead. An answer above 2 MB is not kept at all (Next.js' own limit); the log then says so at every visit.
+
+At the build Next.js tries each page without a part in brackets once, to see whether it is static. So such a page awaits its question, session or `connection()` before it asks for data: there is no Medusa or Payload then.
 
 ### Planning
 

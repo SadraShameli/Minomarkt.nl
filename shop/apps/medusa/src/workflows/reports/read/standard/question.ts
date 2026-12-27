@@ -5,7 +5,7 @@ import type { ReportBlock, ReportValue } from '@minomarkt/shared/shapes/report';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import type { StoredRow } from '../../../place/write-amount-rows.ts';
+import type { StoredRow } from '~/workflows/place/write-amount-rows';
 import {
     addMoney,
     netOf,

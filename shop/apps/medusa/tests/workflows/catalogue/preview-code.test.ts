@@ -1,15 +1,15 @@
 import { CodeInput } from '@minomarkt/shared/shapes/answers';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { encryptText } from '../../../src/modules/system/settings/cipher.ts';
+import { encryptText } from '~/modules/system/settings/cipher';
 import {
     checkPreviewCode,
     makePreviewCode,
-} from '../../../src/workflows/catalogue/preview-code.ts';
+} from '~/workflows/catalogue/preview-code';
 
 const { readEnvironment } = vi.hoisted(() => ({ readEnvironment: vi.fn() }));
 
-vi.mock('../../../src/environment.ts', () => ({ readEnvironment }));
+vi.mock('~/environment', () => ({ readEnvironment }));
 
 const HOUR_MS = 60 * 60 * 1000;
 

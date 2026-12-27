@@ -3,8 +3,8 @@ import type { Context, DAL } from '@medusajs/framework/types';
 import { MedusaService } from '@medusajs/framework/utils';
 import type { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 
-import { databaseLockedTransaction } from '../../lib/locked-transaction.ts';
-import type { SmallLock } from '../../lib/locks.ts';
+import { databaseLockedTransaction } from '~/lib/locked-transaction';
+import type { SmallLock } from '~/lib/locks';
 import { FormRequest } from './models/form-request';
 import { FormRequestEvent } from './models/form-request-event';
 

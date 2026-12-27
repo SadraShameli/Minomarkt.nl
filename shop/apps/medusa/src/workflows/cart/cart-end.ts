@@ -6,7 +6,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { addDays, max } from 'date-fns';
 import { z } from 'zod';
 
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { readSettings } from '~/modules/system/settings/read';
 import { StoredNotes } from './read-cart.ts';
 
 const StoredStay = z.object({

@@ -1,7 +1,7 @@
 import { addMinutes } from '@minomarkt/shared/dates';
 import { expect, it } from 'vitest';
 
-import { atMoment } from '../../src/start-data/clock.ts';
+import { atMoment } from '~/start-data/clock';
 
 const RealDate = Date;
 const LONG_AGO = new Date('2020-02-03T10:00:00.000Z');

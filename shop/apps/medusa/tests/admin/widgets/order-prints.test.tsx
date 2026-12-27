@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import OrderPrints from '../../../src/admin/widgets/order-prints.tsx';
+import OrderPrints from '~/admin/widgets/order-prints';
 import { inventBoard } from '../routes/bonnen/invent-job.ts';
 
 const known = vi.hoisted(() => ({
@@ -15,16 +15,16 @@ const known = vi.hoisted(() => ({
     useOrder: vi.fn(),
 }));
 
-vi.mock('../../../src/admin/lib/orders/use-order.ts', () => ({
+vi.mock('~/admin/lib/orders/use-order', () => ({
     useOrder: known.useOrder,
 }));
 vi.mock(
-    '../../../src/admin/components/access/use-confirmed-action.tsx',
+    '~/admin/components/access/use-confirmed-action',
     () => ({
         useConfirmedAction: () => ({ isRunning: false, run: vi.fn() }),
     }),
 );
-vi.mock('../../../src/admin/lib/printing/api.ts', async (load) => ({
+vi.mock('~/admin/lib/printing/api', async (load) => ({
     ...(await load<object>()),
     downloadFile: known.downloadFile,
     printAgain: known.printAgain,

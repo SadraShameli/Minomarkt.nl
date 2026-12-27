@@ -5,12 +5,12 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     ledger,
     PATH_ORDER,
-} from '../../../../../packages/money/tests/orders.ts';
-import { PaymentDecision } from '../../../src/workflows/payments/decide-payment.ts';
-import { alertsOfSettle } from '../../../src/workflows/payments/settle-payment.ts';
-import { rowsToSellAgain } from '../../../src/workflows/place/sell-again.ts';
+} from '@minomarkt/money/tests/orders';
+import { PaymentDecision } from '~/workflows/payments/decide-payment';
+import { alertsOfSettle } from '~/workflows/payments/settle-payment';
+import { rowsToSellAgain } from '~/workflows/place/sell-again';
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readKey: vi.fn(),
     readSettings: vi.fn(),
 }));

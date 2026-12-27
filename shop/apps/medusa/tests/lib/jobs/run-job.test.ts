@@ -2,14 +2,14 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { captureException } from '@sentry/bun';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { reportGoodTurn } from '../../../src/lib/jobs/heartbeat.ts';
+import { reportGoodTurn } from '~/lib/jobs/heartbeat';
 import {
     defineJob,
     JobOutcome,
     runJobOnce,
-} from '../../../src/lib/jobs/run-job.ts';
-import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
-import type { JobTurn } from '../../../src/modules/system/service.ts';
+} from '~/lib/jobs/run-job';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { JobTurn } from '~/modules/system/service';
 
 interface Run {
     complete: boolean;
@@ -36,14 +36,14 @@ const { alert, loadFolder, settings } = vi.hoisted(() => ({
 }));
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../../src/lib/jobs/heartbeat.ts', () => ({
+vi.mock('~/lib/jobs/heartbeat', () => ({
     reportGoodTurn: vi.fn(),
 }));
-vi.mock('../../../src/lib/load-folder.ts', () => ({ loadFolder }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/lib/load-folder', () => ({ loadFolder }));
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => settings,
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: () => ({ run: alert }),
 }));
 

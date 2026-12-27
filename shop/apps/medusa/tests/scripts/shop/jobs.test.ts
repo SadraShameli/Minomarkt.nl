@@ -3,7 +3,7 @@ import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import jobs from '../../../src/scripts/shop/jobs.ts';
+import jobs from '~/scripts/shop/jobs';
 
 const { loadJobs, readJobs, runJobOnce, settings, writeLog } = vi.hoisted(() => ({
     loadJobs: vi.fn(),
@@ -13,7 +13,7 @@ const { loadJobs, readJobs, runJobOnce, settings, writeLog } = vi.hoisted(() => 
     writeLog: vi.fn(),
 }));
 
-vi.mock('../../../src/lib/jobs/run-job.ts', () => ({
+vi.mock('~/lib/jobs/run-job', () => ({
     JobOutcome: {
         AlreadyRan: 'already_ran',
         Done: 'done',
@@ -23,16 +23,16 @@ vi.mock('../../../src/lib/jobs/run-job.ts', () => ({
     loadJobs,
     runJobOnce,
 }));
-vi.mock('../../../src/modules/staff/access/log.ts', async (load) => ({
+vi.mock('~/modules/staff/access/log', async (load) => ({
     ...(await load<
-        typeof import('../../../src/modules/staff/access/log.ts')
+        typeof import('~/modules/staff/access/log')
     >()),
     writeLog,
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => settings,
 }));
-vi.mock('../../../src/workflows/messages/message-overview.ts', () => ({
+vi.mock('~/workflows/messages/message-overview', () => ({
     readJobs,
 }));
 

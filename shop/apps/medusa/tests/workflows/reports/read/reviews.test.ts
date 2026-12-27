@@ -3,7 +3,7 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { ReviewState } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readReviewFigures } from '../../../../src/workflows/reports/read/reviews.ts';
+import { readReviewFigures } from '~/workflows/reports/read/reviews';
 import { figuresOf, rowsOf } from './blocks.ts';
 import { pretendShop, type Tables } from './pretend-shop.ts';
 
@@ -21,11 +21,11 @@ const { judgeReviewRequests, ReviewSkip, readSettings } = vi.hoisted(() => ({
     readSettings: vi.fn(),
 }));
 
-vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings,
 }));
 vi.mock(
-    '../../../../src/workflows/review-requests/send-review-requests.ts',
+    '~/workflows/review-requests/send-review-requests',
     () => ({ judgeReviewRequests, ReviewSkip }),
 );
 

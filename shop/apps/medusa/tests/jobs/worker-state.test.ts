@@ -3,11 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import writeWorkerState, {
     config,
     WORKER_STATE,
-} from '../../src/jobs/worker-state';
+} from '~/jobs/worker-state';
 
 const { set } = vi.hoisted(() => ({ set: vi.fn() }));
 
-vi.mock('../../src/lib/redis', () => ({
+vi.mock('~/lib/redis', () => ({
     withRedis: (work: (redis: unknown) => unknown) => work({ set }),
 }));
 

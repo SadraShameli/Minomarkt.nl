@@ -16,16 +16,16 @@ import {
 } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import {
     PICKUP_MODULE,
-} from '../../../apps/medusa/src/modules/pickup/index.ts';
+} from '@minomarkt/medusa/src/modules/pickup/index';
 import type {
     Booking,
     PickupService,
     TakeRequest,
-} from '../../../apps/medusa/src/modules/pickup/service.ts';
-import { TimeRule } from '../../../apps/medusa/src/modules/pickup/times.ts';
+} from '@minomarkt/medusa/src/modules/pickup/service';
+import { TimeRule } from '@minomarkt/medusa/src/modules/pickup/times';
 import { type StartedShop, startShop } from '../start.ts';
 
 const rules = {
@@ -312,7 +312,7 @@ describe('a closed day', () => {
     it('is refused as soon as it is closed', async () => {
         await pickup.createPickupDays({ day, closed: true });
         expect(await problemOf(take('cart_closed'))).toBe(
-            ProblemCode.TimeNotOffered,
+            ProblemCode.DayClosed,
         );
         const days = await pickup.readDays({
             ...rules,
@@ -320,5 +320,27 @@ describe('a closed day', () => {
             leaveOut: null,
         });
         expect(days).toEqual([]);
+    });
+
+    it('still takes a payment that came late', async () => {
+        const time = {
+            startsAt: momentOf(day, '12:00'),
+            endsAt: momentOf(day, '12:30'),
+        };
+        const late = { holdUntil: null, mayGoOver: { person: null } };
+        expect(
+            await problemOf(
+                take('cart_late', {
+                    ...late,
+                    wanted: { rule: TimeRule.Payable, ...time },
+                }),
+            ),
+        ).toBe(ProblemCode.DayClosed);
+        expect(
+            await take('cart_late', {
+                ...late,
+                wanted: { rule: TimeRule.Any, ...time },
+            }),
+        ).toMatchObject({ day, hold_until: null });
     });
 });

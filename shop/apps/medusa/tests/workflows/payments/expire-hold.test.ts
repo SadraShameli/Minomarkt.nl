@@ -6,15 +6,15 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import { throwProblem } from '../../../src/lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import {
     hasEnded,
     isPaidButNotSettled,
     mayPayAgain,
-} from '../../../src/workflows/payments/expire-hold.ts';
-import { isCouponGone } from '../../../src/workflows/payments/take-again.ts';
+} from '~/workflows/payments/expire-hold';
+import { isCouponGone } from '~/workflows/payments/take-again';
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readKey: vi.fn(),
     readSettings: vi.fn(),
 }));

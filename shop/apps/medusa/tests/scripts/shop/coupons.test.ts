@@ -2,7 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import coupons from '../../../src/scripts/shop/coupons.ts';
+import coupons from '~/scripts/shop/coupons';
 
 const { carryOut, readCoupons, requirePossible } = vi.hoisted(() => ({
     carryOut: vi.fn(),
@@ -10,22 +10,22 @@ const { carryOut, readCoupons, requirePossible } = vi.hoisted(() => ({
     requirePossible: vi.fn(),
 }));
 
-vi.mock('../../../src/workflows/customers/start-coupon.ts', () => ({
+vi.mock('~/workflows/customers/start-coupon', () => ({
     carryOut,
 }));
 vi.mock(
-    '../../../src/workflows/customers/check-coupon-change.ts',
+    '~/workflows/customers/check-coupon-change',
     async (load) => ({
         ...(await load<
-            typeof import('../../../src/workflows/customers/check-coupon-change.ts')
+            typeof import('~/workflows/customers/check-coupon-change')
         >()),
         readCouponNames: async () => new Map(),
         requirePossible,
     }),
 );
-vi.mock('../../../src/workflows/customers/read/coupons.ts', async (load) => ({
+vi.mock('~/workflows/customers/read/coupons', async (load) => ({
     ...(await load<
-        typeof import('../../../src/workflows/customers/read/coupons.ts')
+        typeof import('~/workflows/customers/read/coupons')
     >()),
     readCoupons,
 }));

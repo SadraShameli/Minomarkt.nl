@@ -1,7 +1,10 @@
 import { useRef, useState } from 'react';
 
 import { showMessage } from '~/components/messages';
-import { answerInTime } from '~/lib/answer-in-time';
+import {
+    answerInTime,
+    LONGEST_WAIT_FOR_ORDER_MS,
+} from '~/lib/answer-in-time';
 import type { OrderAccess } from '~/server/shop';
 
 import { submitOrderAgain } from './actions';
@@ -24,8 +27,9 @@ export function useOrderAgain({ fromLink, order }: OrderedOrder) {
         }
         setIsBusy(true);
         const attempt = (key.current ??= crypto.randomUUID());
-        const messages = await answerInTime(() =>
-            submitOrderAgain({ fromLink, key: attempt, order }),
+        const messages = await answerInTime(
+            () => submitOrderAgain({ fromLink, key: attempt, order }),
+            LONGEST_WAIT_FOR_ORDER_MS,
         );
         if (typeof messages === 'string') {
             setIsBusy(false);

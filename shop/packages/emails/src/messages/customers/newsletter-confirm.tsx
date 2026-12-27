@@ -5,9 +5,9 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
-import { LinkMail, NOT_ASKED } from '../../layout/link-mail.tsx';
-import { always } from '../../lib/useful.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { LinkMail, NOT_ASKED } from '@minomarkt/emails/layout/link-mail';
+import { always } from '@minomarkt/emails/lib/useful';
 
 export const newsletterConfirm = defineMessage({
     kind: MessageKind.NewsletterConfirm,

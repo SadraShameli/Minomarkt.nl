@@ -3,12 +3,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { useConfirmedAction } from '../../../components/access/use-confirmed-action.tsx';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import {
     ERASE_ADDRESS,
     type PersonToHandle,
     PRIVACY_KEY,
-} from '../../../lib/customers/data-api.ts';
+} from '~/admin/lib/customers/data-api';
 
 const Asked = z.object({ waitsForOrders: z.boolean() });
 

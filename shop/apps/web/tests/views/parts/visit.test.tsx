@@ -8,7 +8,7 @@ import {
     VisitWords,
 } from '~/views/parts/visit';
 
-import { facts } from '../../features/findability/structured-data/facts';
+import { facts } from '@minomarkt/web/tests/features/findability/structured-data/facts';
 import { blockOf, textOf } from '../page';
 
 const { readSettings, readStatus } = vi.hoisted(() => ({

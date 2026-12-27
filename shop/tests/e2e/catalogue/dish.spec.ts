@@ -6,7 +6,7 @@ import {
 import { WayToPay } from '@minomarkt/shared/values/order';
 import type { Page } from '@playwright/test';
 
-import { FlowTag } from '../../flows.ts';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { dashboard, inDatabase } from '../access/own-staff.ts';
 import { CartPage } from '../cart/cart-page.ts';
 import { CheckoutPage } from '../checkout/checkout-page.ts';

@@ -4,14 +4,14 @@ import {
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { loadJobs } from '../../lib/jobs/run-job.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
+import { loadJobs } from '~/lib/jobs/run-job';
+import { SYSTEM_MODULE } from '~/modules/system/index';
 import type {
     LastJobRun,
     MessageCount,
     Period,
     SystemService,
-} from '../../modules/system/service.ts';
+} from '~/modules/system/service';
 import { findMessage, type MessageRow } from './message-row.ts';
 import { subjectOf, subjectText, SubjectType } from './person-message.ts';
 

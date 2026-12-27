@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { keptMetadata } from '../../../src/workflows/catalogue/keep-category.ts';
-import { fieldsOfCategory } from '../../../src/workflows/catalogue/read/read-category.ts';
-import { CategoryInput } from '../../../src/workflows/catalogue/schemas.ts';
+import { keptMetadata } from '~/workflows/catalogue/keep-category';
+import { fieldsOfCategory } from '~/workflows/catalogue/read/read-category';
+import { CategoryInput } from '~/workflows/catalogue/schemas';
 
 const NAMED = { home_name: 'Pizza', home_name_of: 'Verzonnen pizza’s' };
 

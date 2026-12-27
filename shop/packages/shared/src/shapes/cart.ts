@@ -146,7 +146,6 @@ export const CartView = z.object({
     welcome: z.object({
         remembered: z.boolean(),
         applied: z.boolean(),
-        missingCents: Cents,
     }),
     extras: z.array(DishCard).max(6),
     contact: Contact.partial(),
@@ -165,7 +164,6 @@ export const CartView = z.object({
             spendable: z.int().nonnegative(),
             spendableCents: Cents,
             spent: z.int().nonnegative(),
-            spentCents: Cents,
             earned: z.int().nonnegative(),
             earnedCents: Cents,
             needed: z.int().nonnegative(),

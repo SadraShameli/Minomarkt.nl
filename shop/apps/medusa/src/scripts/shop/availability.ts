@@ -8,9 +8,9 @@ import { z } from 'zod';
 import {
     type AvailabilityItem,
     AvailabilityState,
-} from '../../workflows/catalogue/availability.ts';
-import { readAvailability } from '../../workflows/catalogue/read/read-availability.ts';
-import { startSettingAvailability } from '../../workflows/catalogue/set-availability.ts';
+} from '~/workflows/catalogue/availability';
+import { readAvailability } from '~/workflows/catalogue/read/read-availability';
+import { startSettingAvailability } from '~/workflows/catalogue/set-availability';
 import {
     type CommandWork,
     defineCommand,

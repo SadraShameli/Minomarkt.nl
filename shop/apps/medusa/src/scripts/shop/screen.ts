@@ -1,8 +1,8 @@
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { COMMANDS } from '../../telegram/command-list.ts';
-import { findAsked, readAsText } from '../../telegram/read-as-text.ts';
+import { COMMANDS } from '~/telegram/command-list';
+import { findAsked, readAsText } from '~/telegram/read-as-text';
 import {
     defineCommand,
     defineWork,

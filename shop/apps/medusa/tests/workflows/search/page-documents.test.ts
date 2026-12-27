@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readPageDocuments } from '../../../src/workflows/search/page-documents.ts';
+import { readPageDocuments } from '~/workflows/search/page-documents';
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         SITE_KEY: 'invented-site-key',
         SITE_URL: 'http://site.example.test',

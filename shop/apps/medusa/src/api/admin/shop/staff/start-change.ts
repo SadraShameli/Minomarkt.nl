@@ -5,15 +5,15 @@ import type {
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';
 
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
-import { readBody } from '../../../../workflows/settings/input.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { readBody } from '~/workflows/settings/input';
 import {
     askStaffChange,
     confirmStaffChange,
     type StaffAnswer,
     type StaffChange,
     type StaffWork,
-} from '../../../../workflows/staff/change-staff.ts';
+} from '~/workflows/staff/change-staff';
 
 const Confirmed = z.strictObject({ confirmation: z.string().min(1).max(200) });
 

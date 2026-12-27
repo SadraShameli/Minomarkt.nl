@@ -6,9 +6,9 @@ import type { Buyer } from '@minomarkt/shared/shapes/receipt';
 import type { PaperLayout } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
 
-import { PrintBoard } from '../../../workflows/printing/read/board-shape.ts';
-import { askShop } from '../../components/access/ask-shop.ts';
-import { printing } from '../../i18n/printing.ts';
+import { PrintBoard } from '~/workflows/printing/read/board-shape';
+import { askShop } from '~/admin/components/access/ask-shop';
+import { printing } from '~/admin/i18n/printing';
 
 const PRINTING = '/admin/shop/printing';
 const ORDERS = '/admin/shop/orders';

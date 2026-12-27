@@ -4,9 +4,9 @@ import {
     connectionState,
     fingerprintOfClient,
     saveConnection,
-} from '../../../src/lib/google/connection.ts';
-import { permissionsIn } from '../../../src/lib/google/permissions.ts';
-import type { SystemService } from '../../../src/modules/system/service.ts';
+} from '~/lib/google/connection';
+import { permissionsIn } from '~/lib/google/permissions';
+import type { SystemService } from '~/modules/system/service';
 import {
     CLIENT,
     keysOf,
@@ -19,15 +19,15 @@ const calls = vi.hoisted(() => ({
     readSettings: vi.fn(),
 }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => pretendEnvironment,
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     forgetSettings: vi.fn(),
     readKey: calls.readKey,
     readSettings: calls.readSettings,
 }));
-vi.mock('../../../src/modules/system/settings/change.ts', () => ({
+vi.mock('~/modules/system/settings/change', () => ({
     encryptKeys: (keys: Record<string, string>) =>
         Object.fromEntries(
             Object.keys(keys).map((name) => [name, 'encrypted']),

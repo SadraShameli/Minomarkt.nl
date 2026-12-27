@@ -4,14 +4,14 @@ import type {
 } from '@medusajs/framework/http';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { connectionState } from '../../../../../lib/google/connection.ts';
-import type { GoogleConnectionState } from '../../../../../lib/google/permissions.ts';
-import { requireSessionId } from '../../../../../lib/google/session-id.ts';
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
+import { connectionState } from '~/lib/google/connection';
+import type { GoogleConnectionState } from '~/lib/google/permissions';
+import { requireSessionId } from '~/lib/google/session-id';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     type GoogleConnectionStart,
     startGoogleConnection,
-} from '../../../../../workflows/google/start-google-connection.ts';
+} from '~/workflows/google/start-google-connection';
 
 export async function GET(
     { auth_context: auth, scope }: AuthenticatedMedusaRequest,

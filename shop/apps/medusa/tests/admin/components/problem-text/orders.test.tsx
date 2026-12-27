@@ -4,7 +4,7 @@ import { render } from '@testing-library/react';
 import { useTranslation } from 'react-i18next';
 import { describe, expect, it, vi } from 'vitest';
 
-import { orderProblemText } from '../../../../src/admin/components/problem-text/orders.ts';
+import { orderProblemText } from '~/admin/components/problem-text/orders';
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (key: string) => key }),

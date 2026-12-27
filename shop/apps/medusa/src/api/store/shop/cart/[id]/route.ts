@@ -1,8 +1,8 @@
 import type { MedusaResponse } from '@medusajs/framework/http';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 
-import { readCartView } from '../../../../../workflows/cart-reading/read-cart-view.ts';
-import type { VisitorRequest } from '../../visitor.ts';
+import { readCartView } from '~/workflows/cart-reading/read-cart-view';
+import type { VisitorRequest } from '~/api/store/shop/visitor';
 import { requireCartOfVisitor } from '../answer-with-cart.ts';
 
 export async function GET(

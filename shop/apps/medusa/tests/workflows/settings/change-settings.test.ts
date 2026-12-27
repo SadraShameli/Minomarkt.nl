@@ -5,12 +5,12 @@ import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { throwProblem } from '../../../src/lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import {
     SaveSettingsBody,
     startRestoring,
     startSaving,
-} from '../../../src/workflows/settings/change-settings.ts';
+} from '~/workflows/settings/change-settings';
 
 const calls = vi.hoisted(() => ({
     afterSettings: vi.fn(),
@@ -26,37 +26,37 @@ const calls = vi.hoisted(() => ({
     writeRefused: vi.fn(),
 }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         SETTINGS_KEY: 'invented-settings-key-for-the-tests-only',
     }),
 }));
-vi.mock('../../../src/modules/staff/access/confirm.ts', () => ({
+vi.mock('~/modules/staff/access/confirm', () => ({
     askConfirmation: calls.askConfirmation,
     useConfirmation: calls.useConfirmation,
 }));
-vi.mock('../../../src/modules/staff/access/log.ts', () => ({
+vi.mock('~/modules/staff/access/log', () => ({
     actorOf: ({ id }: StaffPerson) => ({ staffId: id }),
     writeLog: calls.writeLog,
     writeRefused: calls.writeRefused,
 }));
-vi.mock('../../../src/workflows/shop-mailbox/change-mailbox.ts', () => ({
+vi.mock('~/workflows/shop-mailbox/change-mailbox', () => ({
     changeMailbox: () => ({ run: calls.changeMailbox }),
 }));
-vi.mock('../../../src/workflows/settings/after-settings.ts', () => ({
+vi.mock('~/workflows/settings/after-settings', () => ({
     afterSettings: () => ({ run: calls.afterSettings }),
 }));
-vi.mock('../../../src/workflows/settings/check-settings.ts', () => ({
+vi.mock('~/workflows/settings/check-settings', () => ({
     checkSettings: calls.checkSettings,
 }));
-vi.mock('../../../src/workflows/settings/read/owner-settings.ts', () => ({
+vi.mock('~/workflows/settings/read/owner-settings', () => ({
     readSettingRow: calls.readSettingRow,
     readVersionContent: calls.readVersionContent,
 }));
-vi.mock('../../../src/workflows/settings/save-settings.ts', () => ({
+vi.mock('~/workflows/settings/save-settings', () => ({
     saveSettings: () => ({ run: calls.saveSettings }),
 }));
-vi.mock('../../../src/workflows/settings/restore-settings.ts', () => ({
+vi.mock('~/workflows/settings/restore-settings', () => ({
     restoreSettings: () => ({ run: calls.restoreSettings }),
 }));
 

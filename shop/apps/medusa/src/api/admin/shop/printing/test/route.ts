@@ -3,13 +3,13 @@ import type {
     MedusaResponse,
 } from '@medusajs/framework/http';
 
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     FileQuestion,
     renderTest,
-} from '../../../../../workflows/documents/render-document.ts';
-import { readBody } from '../../../../../workflows/settings/input.ts';
-import { sendFile } from '../../../../send-file.ts';
+} from '~/workflows/documents/render-document';
+import { readBody } from '~/workflows/settings/input';
+import { sendFile } from '~/api/send-file';
 
 export async function GET(
     { auth_context: auth, query, scope }: AuthenticatedMedusaRequest,

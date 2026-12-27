@@ -7,7 +7,7 @@ import { captureException } from '@sentry/bun';
 import { RateLimiterRedis } from 'rate-limiter-flexible';
 import { createClient } from 'redis';
 
-import { readEnvironment } from '../../environment.ts';
+import { readEnvironment } from '~/environment';
 
 const MINUTE_IN_MS = 60_000;
 const LONGEST_FIRST_CONNECT_IN_MS = 1000;

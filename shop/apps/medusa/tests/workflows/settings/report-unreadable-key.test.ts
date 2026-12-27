@@ -4,7 +4,7 @@ import { OutsideService } from '@minomarkt/shared/mode';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { reportUnreadableKey } from '../../../src/workflows/settings/report-unreadable-key.ts';
+import { reportUnreadableKey } from '~/workflows/settings/report-unreadable-key';
 
 interface Raised {
     readonly kind: string;
@@ -14,7 +14,7 @@ interface Raised {
 
 const { raised } = vi.hoisted(() => ({ raised: [] as Raised[] }));
 
-vi.mock('../../../src/workflows/messages/raise-alert.ts', async () => {
+vi.mock('~/workflows/messages/raise-alert', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     const raise = sdk.createStep('raise-alert', async (alert: Raised) => {
         raised.push(alert);

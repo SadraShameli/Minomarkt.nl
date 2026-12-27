@@ -4,9 +4,9 @@ import type { Payload } from 'payload';
 import { ShopItemKind } from '~/content/fields/shop-items';
 import { environment } from '~/environment';
 
-import { choiceGroups } from '../../../../../infra/start-data/data/choices';
-import { categories, dishes } from '../../../../../infra/start-data/data/dishes';
-import { packages } from '../../../../../infra/start-data/data/packages';
+import { choiceGroups } from '@minomarkt/infra/start-data/data/choices';
+import { categories, dishes } from '@minomarkt/infra/start-data/data/dishes';
+import { packages } from '@minomarkt/infra/start-data/data/packages';
 import {
     articles,
     GONE_DISH,
@@ -16,8 +16,8 @@ import {
     questions,
     quotes,
     topics,
-} from '../../../../../infra/start-data/data/pages';
-import { photos } from '../../../../../infra/start-data/data/photos';
+} from '@minomarkt/infra/start-data/data/pages';
+import { photos } from '@minomarkt/infra/start-data/data/photos';
 import { findOne, tellSkipped } from './tools';
 
 const LONGEST_ANSWER_MS = 30_000;

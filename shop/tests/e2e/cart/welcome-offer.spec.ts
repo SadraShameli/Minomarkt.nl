@@ -1,9 +1,9 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
 
-import { PaymentChoice } from '../../../infra/local/mollie/store.ts';
-import { coupons } from '../../../infra/start-data/data/coupons.ts';
-import { FlowTag } from '../../flows.ts';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { coupons } from '@minomarkt/infra/start-data/data/coupons';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { AccountPage } from '../account/account-page.ts';
 import { CheckoutPage, Way } from '../checkout/checkout-page.ts';
 import { expect, test } from '../fixtures/shop.ts';
