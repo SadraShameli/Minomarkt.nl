@@ -107,7 +107,9 @@ test('a dish without own texts follows the rules of today', async ({
     expect(description).toContain(
         `Bestel online bij ${SHOP_NAME} in ${locality}, ${city} en haal je eten op.`,
     );
-    expect([...description].length).toBeLessThanOrEqual(LONGEST_DESCRIPTION);
+    expect(Array.from(description).length).toBeLessThanOrEqual(
+        LONGEST_DESCRIPTION,
+    );
 });
 
 test('a filter or a campaign does not change the address for Google', async ({

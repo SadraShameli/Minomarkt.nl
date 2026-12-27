@@ -9,6 +9,7 @@ import { expectAccessible } from '../fixtures/accessibility.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { openStore } from '../fixtures/store.ts';
+import { refusalOf } from '../pages/catalogue.ts';
 import {
     downloadText,
     figureOf,
@@ -77,7 +78,7 @@ test('scenario 9: staff may not see last month in any way', async ({
     ];
     const countRefused = (): Promise<number> =>
         inDatabase(async (sql) => {
-            const rows = await sql`select "id" from "action_log"
+            const rows = await sql<unknown[]>`select "id" from "action_log"
                 where "result" = ${ActionResult.Refused}`;
             return rows.length;
         });
@@ -85,7 +86,7 @@ test('scenario 9: staff may not see last month in any way', async ({
     for (const address of refused) {
         const answer = await staffPage.request.get(address);
         expect(answer.ok(), address).toBe(false);
-        expect((await answer.json()).code, address).toBe(
+        expect((await refusalOf(answer)).code, address).toBe(
             ProblemCode.NotAllowed,
         );
     }

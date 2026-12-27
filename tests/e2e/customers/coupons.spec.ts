@@ -5,6 +5,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { CouponUseState } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import type { Page } from '@playwright/test';
+import { z } from 'zod';
 
 import { dashboard, doConfirmed, inDatabase } from '../access/own-staff.ts';
 import { expect, test } from '../fixtures/shop.ts';
@@ -29,15 +30,18 @@ const NO_CONDITIONS = {
     timesPerPerson: null,
 };
 
+const Coupon = z.object({ id: z.string() });
+
 function newCode(): string {
     return `PW${randomUUID().slice(0, 8).toUpperCase()}`;
 }
 
 async function idOf(code: string): Promise<string> {
     const [row] = await inDatabase(
-        (sql) => sql`select "id" from "promotion" where "code" = ${code}`,
+        (sql) =>
+            sql<unknown[]>`select "id" from "promotion" where "code" = ${code}`,
     );
-    return String(row?.id);
+    return Coupon.parse(row).id;
 }
 
 async function makeByCall(page: Page): Promise<{ code: string; id: string }> {

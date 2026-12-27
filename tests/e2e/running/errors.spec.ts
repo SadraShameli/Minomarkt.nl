@@ -59,9 +59,13 @@ test('8 an error report holds nothing of the customer', async ({ page }) => {
     const reports = await catchReports(page);
     await switchReportsOn(page);
     await page.goto('/contact/');
-    await page.evaluate(() => {
-        document.cookie = 'invented=verzonnen-koekje; path=/';
-    });
+    await page.context().addCookies([
+        {
+            name: 'invented',
+            url: new URL('/', page.url()).href,
+            value: 'verzonnen-koekje',
+        },
+    ]);
     await page.getByLabel('Naam').first().fill(TYPED.name);
     await page.getByLabel('E-mailadres').first().fill(TYPED.email);
     await page.getByLabel('Bericht').first().fill(TYPED.phone);

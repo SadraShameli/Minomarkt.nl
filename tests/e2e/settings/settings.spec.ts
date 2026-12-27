@@ -1,4 +1,5 @@
 import { addDays, dayOf } from '@minomarkt/shared/dates';
+import { PlacedOrder } from '@minomarkt/shared/shapes/order';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { Weekday } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
@@ -138,7 +139,7 @@ test.describe('the settings of the shop', () => {
         const cart = await store.fillCart();
         const placed = await store.tryToPlace(cart);
         expect(placed.ok()).toBe(true);
-        const { number, orderId } = await placed.json();
+        const { number, orderId } = PlacedOrder.parse(await placed.json());
         await openGroup(page, SettingGroup.Hours);
         await closingTime(page, cart.pickup).fill(cart.pickup.start);
         await save(page);
@@ -150,8 +151,7 @@ test.describe('the settings of the shop', () => {
             .poll(
                 async () =>
                     (await store.freeTimes(other.cartId))
-                        .filter(({ day }) => day === cart.pickup.day)
-                        .at(-1)?.end,
+                        .findLast(({ day }) => day === cart.pickup.day)?.end,
                 { timeout: ON_SITE_WITHIN_MS },
             )
             .toBe(cart.pickup.start);

@@ -30,7 +30,8 @@ async function isFocusUncovered(page: Page): Promise<boolean> {
 
         return (
             shown != null &&
-            (activeElement?.contains(shown) || shown.contains(activeElement))
+            (activeElement?.contains(shown) === true ||
+                shown.contains(activeElement))
         );
     });
 }

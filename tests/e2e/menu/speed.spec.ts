@@ -198,8 +198,11 @@ test('categories far below wait, and a link still lands on them', async ({
     await expect
         .poll(() =>
             last.evaluate((category) => {
-                const landing = Number.parseFloat(
-                    getComputedStyle(category).scrollMarginTop,
+                const landing = Number(
+                    getComputedStyle(category).scrollMarginTop.replace(
+                        'px',
+                        '',
+                    ),
                 );
                 const { top } = category.getBoundingClientRect();
                 const lowest =
