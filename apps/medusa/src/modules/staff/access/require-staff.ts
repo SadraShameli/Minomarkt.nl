@@ -12,7 +12,7 @@ import { isIssuedAfter, throwUnauthorized } from '~/lib/session';
 
 import { STAFF_MODULE } from '../index.ts';
 import type { StaffService } from '../service.ts';
-import { STAFF_ACTIONS } from './actions.ts';
+import { roleFor } from './actions.ts';
 import { actorOf, writeRefused } from './log.ts';
 import { findMember, type Member, toStaffPerson } from './staff-person.ts';
 
@@ -50,7 +50,7 @@ export async function requireRole(
     action: StaffAction,
     channel: Channel,
 ): Promise<StaffPerson> {
-    if (!hasRole(person, STAFF_ACTIONS[action].role)) {
+    if (!hasRole(person, roleFor(action))) {
         await writeRefused(scope, actorOf(person), {
             action,
             channel,

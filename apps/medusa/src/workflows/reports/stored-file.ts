@@ -7,7 +7,7 @@ import {
 import { addHours, addMinutes } from 'date-fns';
 
 import { throwProblem } from '~/lib/problem';
-import { STAFF_ACTIONS } from '~/modules/staff/access/actions';
+import { roleFor } from '~/modules/staff/access/actions';
 import type { StaffActor } from '~/modules/staff/access/log';
 import { hasRole } from '~/modules/staff/access/require-staff';
 import { SYSTEM_MODULE } from '~/modules/system/index';
@@ -87,7 +87,7 @@ async function findOwnRow(
     const isOpen =
         row?.person === person.staffId &&
         (row.ends_at === null || row.ends_at > new Date()) &&
-        hasRole(person, STAFF_ACTIONS[actionFor(row.kind)].role);
+        hasRole(person, roleFor(actionFor(row.kind)));
     return isOpen ? row : throwProblem(ProblemCode.NotFound, {});
 }
 

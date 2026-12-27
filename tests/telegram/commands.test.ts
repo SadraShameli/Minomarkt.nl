@@ -3,8 +3,12 @@ import { Notice } from '@minomarkt/emails/chat/texts';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { COMMANDS } from '@minomarkt/medusa/src/telegram/command-list';
+import { readParts } from '@minomarkt/medusa/src/telegram/commands/index';
 import { readAsText } from '@minomarkt/medusa/src/telegram/read-as-text';
 import { readCoupons } from '@minomarkt/medusa/src/workflows/customers/read/coupons';
+import {
+    STAFF_TABLE,
+} from '@minomarkt/medusa/tests/modules/staff/access/staff-table';
 import { Role } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
@@ -49,6 +53,18 @@ beforeAll(async () => {
 });
 
 afterAll(() => telegramShop.stop());
+
+describe('the buttons', () => {
+    it('start only what may start in Telegram', async () => {
+        const { actions } = await readParts();
+        const started = [...actions.values()].flatMap(
+            ({ action }) => action ?? [],
+        );
+        expect(
+            started.filter((action) => !STAFF_TABLE[action].isInTelegram),
+        ).toEqual([]);
+    });
+});
 
 describe('every command', () => {
     it.each(COMMANDS)('/$name answers the owner', async ({ name }) => {

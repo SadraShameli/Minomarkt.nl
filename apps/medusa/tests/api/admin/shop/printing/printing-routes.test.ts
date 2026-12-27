@@ -15,7 +15,7 @@ import { POST as revoke } from '~/api/admin/shop/printing/stations/[id]/revoke/r
 import { POST as pair } from '~/api/admin/shop/printing/stations/route';
 import { findRule } from '~/api/rules/index';
 import { readProblem } from '~/lib/problem';
-import { STAFF_ACTIONS } from '~/modules/staff/access/actions';
+import { roleFor } from '~/modules/staff/access/actions';
 
 const work = vi.hoisted(() => ({
     askToPair: vi.fn(),
@@ -100,7 +100,7 @@ describe('the addresses for printing', () => {
         const rule = findRule(method, `/admin/shop/${address}`);
         expect(rule?.role).toBe(role);
         if (rule && 'action' in rule && rule.action) {
-            expect(STAFF_ACTIONS[rule.action].role).toBe(role);
+            expect(roleFor(rule.action)).toBe(role);
         }
     });
 

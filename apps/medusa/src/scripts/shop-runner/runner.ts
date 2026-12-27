@@ -8,7 +8,7 @@ import { z } from 'zod';
 
 import { loadNamedFiles } from '~/lib/load-folder';
 import { readProblem } from '~/lib/problem';
-import { Confirm, STAFF_ACTIONS } from '~/modules/staff/access/actions';
+import { asksFirst, holdsPersonalData } from '~/modules/staff/access/actions';
 import { requireRole } from '~/modules/staff/access/require-staff';
 import { findMember, toStaffPerson } from '~/modules/staff/access/staff-person';
 import { STAFF_MODULE } from '~/modules/staff/index';
@@ -179,7 +179,7 @@ async function findPerson(
 
 function needsPerson(work: CommandWork, isTest: boolean): boolean {
     const isPersonal =
-        work.action !== undefined && STAFF_ACTIONS[work.action].personalData;
+        work.action !== undefined && holdsPersonalData(work.action);
     return isPersonal || (work.changes && !work.withoutPerson && !isTest);
 }
 
@@ -204,8 +204,7 @@ function needsConfirm(work: CommandWork): boolean {
     return (
         work.changes &&
         (work.needsConfirm === true ||
-            (work.action !== undefined &&
-                STAFF_ACTIONS[work.action].confirm !== Confirm.Never))
+            (work.action !== undefined && asksFirst(work.action)))
     );
 }
 

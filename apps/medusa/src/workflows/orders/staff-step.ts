@@ -17,7 +17,7 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem, throwProblem } from '~/lib/problem';
 import { StepKind } from '~/modules/orders/history';
-import { STAFF_ACTIONS } from '~/modules/staff/access/actions';
+import { roleFor } from '~/modules/staff/access/actions';
 import { writeRefused } from '~/modules/staff/access/log';
 import { hasRole } from '~/modules/staff/access/require-staff';
 
@@ -42,8 +42,7 @@ type StepEvent = typeof ShopEvent.OrderChanged | typeof ShopEvent.OrderPickedUp;
 function mayDo(actor: Actor, action: StaffAction): boolean {
     return (
         actor.kind === ActorKind.System ||
-        (actor.kind === ActorKind.Staff &&
-            hasRole(actor, STAFF_ACTIONS[action].role))
+        (actor.kind === ActorKind.Staff && hasRole(actor, roleFor(action)))
     );
 }
 

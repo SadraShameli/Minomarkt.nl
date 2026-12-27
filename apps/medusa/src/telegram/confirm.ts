@@ -13,7 +13,7 @@ import type { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { parseISO } from 'date-fns';
 
 import { readProblem } from '../lib/problem.ts';
-import { STAFF_ACTIONS } from '../modules/staff/access/actions.ts';
+import { holdsPersonalData } from '../modules/staff/access/actions.ts';
 import {
     askConfirmation,
     type AskedQuestion,
@@ -86,7 +86,7 @@ export function questionScreen(
     };
     return {
         isPrivate: true,
-        isProtected: STAFF_ACTIONS[action].personalData,
+        isProtected: holdsPersonalData(action),
         rows: [
             [
                 {
