@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,14 +15,12 @@ vi.mock('~/workflows/customers/start-coupon', () => ({
     carryOut,
 }));
 vi.mock('~/workflows/customers/check-coupon-change', async (load) => ({
-    ...(await load<
-        typeof import('~/workflows/customers/check-coupon-change')
-    >()),
+    ...(await load<object>()),
     readCouponNames: async () => new Map(),
     requirePossible,
 }));
 vi.mock('~/workflows/customers/read/coupons', async (load) => ({
-    ...(await load<typeof import('~/workflows/customers/read/coupons')>()),
+    ...(await load<object>()),
     readCoupons,
 }));
 
@@ -46,10 +45,12 @@ describe('coupons make', () => {
         [{ amount: '7,50', kind: 'fixed' }, 'op de hele bestelling.'],
     ])('reads %j', async (words, text) => {
         expect(await look(words)).toEqual({
-            lines: expect.arrayContaining([
-                'Code: ZOMER10.',
-                expect.stringContaining(text),
-            ]),
+            lines: matching(
+                expect.arrayContaining([
+                    'Code: ZOMER10.',
+                    expect.stringContaining(text),
+                ]),
+            ),
         });
         expect(carryOut).not.toHaveBeenCalled();
     });
