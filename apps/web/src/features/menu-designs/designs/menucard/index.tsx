@@ -5,21 +5,40 @@ import {
     DesignPurpose,
 } from '~/features/menu-designs/designs/design';
 import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
-import { extraScreens } from '~/features/menu-designs/kit/overflow/index';
+import { placeRest } from '~/features/menu-designs/kit/overflow/index';
 
 import { Back } from './back';
 import { Cover } from './cover';
 import { GrillPage } from './grill-page';
 import { PizzaPage } from './pizza-page';
 
-const FORMAT = SCREEN_FORMATS.a4Portrait;
-
 export const menuCard = defineDesign<typeof menucardSettings>({
-    format: FORMAT,
+    format: SCREEN_FORMATS.a4Portrait,
     key: DesignKey.MenuCard,
     purpose: DesignPurpose.Print,
     screens: (source) => {
         const { menu, t, values } = source;
+        const columns = {
+            menucard_back_categories: values.menucard_back_categories,
+            menucard_grill_left_categories:
+                values.menucard_grill_left_categories,
+            menucard_grill_right_categories:
+                values.menucard_grill_right_categories,
+        };
+        const filled = {
+            ...source,
+            values: {
+                ...values,
+                ...placeRest(menu, columns, {
+                    boxedDishes: new Set(),
+                    placedCategories: new Set([
+                        ...values.menucard_pizza_categories,
+                        ...values.menucard_back_split_categories,
+                        ...Object.values(columns).flat(),
+                    ]),
+                }),
+            },
+        };
 
         return [
             {
@@ -33,29 +52,15 @@ export const menuCard = defineDesign<typeof menucardSettings>({
                 title: values.menucard_pizza_title,
             },
             {
-                content: <GrillPage {...source} />,
+                content: <GrillPage {...filled} />,
                 key: 'grill',
                 title: values.menucard_grill_title,
             },
             {
-                content: <Back {...source} />,
+                content: <Back {...filled} />,
                 key: 'achterkant',
                 title: t('sides.back'),
             },
-            ...extraScreens({
-                format: FORMAT,
-                menu,
-                placement: {
-                    boxedDishes: new Set(),
-                    placedCategories: new Set([
-                        ...values.menucard_pizza_categories,
-                        ...values.menucard_grill_left_categories,
-                        ...values.menucard_grill_right_categories,
-                        ...values.menucard_back_categories,
-                        ...values.menucard_back_split_categories,
-                    ]),
-                },
-            }),
         ];
     },
     size: 'a4Portrait',

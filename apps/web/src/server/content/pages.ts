@@ -2,12 +2,14 @@ import 'server-only';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { Locale } from '@minomarkt/shared/values/locale';
+import { getLocale, getTranslations } from 'next-intl/server';
 import type { SelectType } from 'payload';
 import { cache } from 'react';
 import * as z from 'zod';
 
 import { LinkKind } from '~/content/fields/link';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
+import { withBoardTitle } from '~/features/menu-designs/board/board-title';
 import { mapPaths, type PagePaths } from '~/lib/page-paths';
 import { pageCacheName } from '~/server/cache-names';
 import { addressOf } from '~/server/content-address';
@@ -58,6 +60,8 @@ const PageRow = z.object({
     title: z.string(),
     updatedAt: z.string(),
 });
+
+const MENU_BOARD = 'menu-board';
 
 const PageDocument = z.object({
     blocks: Rows,
@@ -183,6 +187,17 @@ export function pageOfDraft(found: unknown): Promise<OpenPage> {
     );
 }
 
+async function withUsualTitle(page: OpenPage): Promise<OpenPage> {
+    if (!page.blocks.some(({ blockType }) => blockType === MENU_BOARD)) {
+        return page;
+    }
+    const [locale, t] = await Promise.all([
+        getLocale(),
+        getTranslations('menuBoard'),
+    ]);
+    return withBoardTitle(page, locale, t('title'));
+}
+
 const readPublicPage = cache(
     async (summary: PageSummary): Promise<OpenPage | null> => {
         const { id } = summary;
@@ -204,7 +219,9 @@ const readPublicPage = cache(
                 },
             }),
         );
-        return page === undefined ? null : openPageOf(summary, page);
+        return page === undefined
+            ? null
+            : withUsualTitle(await openPageOf(summary, page));
     },
 );
 

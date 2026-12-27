@@ -106,6 +106,7 @@ export const menuBoard: Translated<typeof source> = {
         light: 'Light',
         title: 'Background',
     },
+    title: 'Menu for TV and print',
     view: 'View {screen}',
     withoutScripts:
         'This page needs JavaScript for the menus. Turn it on and try again.',

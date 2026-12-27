@@ -28647,12 +28647,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "name": {
-          "name": "name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
         "design": {
           "name": "design",
           "type": "enum_menu_designs_design",
@@ -28819,6 +28813,12 @@
       "name": "menu_designs_locales",
       "schema": "",
       "columns": {
+        "name": {
+          "name": "name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "creme_creme_special_title": {
           "name": "creme_creme_special_title",
           "type": "varchar",
@@ -29431,12 +29431,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_name": {
-          "name": "version_name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
         "version_design": {
           "name": "version_design",
           "type": "enum__menu_designs_v_version_design",
@@ -29737,6 +29731,12 @@
       "name": "_menu_designs_v_locales",
       "schema": "",
       "columns": {
+        "version_name": {
+          "name": "version_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "version_creme_creme_special_title": {
           "name": "version_creme_creme_special_title",
           "type": "varchar",
@@ -34976,6 +34976,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "41cc7a34-f2f1-4716-8005-1f21212921ed",
+  "id": "0811e4f0-faf3-4132-83df-838b94452d94",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

@@ -98,6 +98,7 @@ export const menuBoard = {
         light: 'Licht',
         title: 'Achtergrond',
     },
+    title: 'Menu TV',
     view: 'Bekijk {screen}',
     withoutScripts:
         'Voor de menukaarten heeft deze pagina JavaScript nodig. Zet het aan en probeer het opnieuw.',

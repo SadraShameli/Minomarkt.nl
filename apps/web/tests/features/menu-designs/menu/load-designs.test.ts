@@ -40,6 +40,7 @@ beforeEach(() => {
     readMenuDesigns.mockResolvedValue([
         {
             design: 'table',
+            dutchName: 'Tafelmenu A5',
             id: '1',
             name: 'Tafelmenu A5',
             settings: {
@@ -89,6 +90,16 @@ describe('the designs with their menu', () => {
                 categories: [{ id: 'pizza', itemIds: ['margherita'] }],
                 items: [{ id: 'margherita' }],
             },
+        });
+    });
+
+    it('keep their Dutch address, and have the usual name without a name', async () => {
+        const [design] = (await readMenuDesigns()) as { name: string }[];
+        readMenuDesigns.mockResolvedValue([
+            { ...design, dutchName: 'Op tafel', name: '' },
+        ]);
+        await expect(loadDesigns()).resolves.toMatchObject({
+            designs: [{ address: 'op-tafel', name: 'Tafelmenu A5' }],
         });
     });
 

@@ -106,6 +106,7 @@ export const menuBoard: Translated<typeof source> = {
         light: 'Hell',
         title: 'Hintergrund',
     },
+    title: 'Speisekarte für TV und Druck',
     view: '{screen} ansehen',
     withoutScripts:
         'Für die Speisekarten braucht diese Seite JavaScript. Schalte es ein und versuch es noch einmal.',

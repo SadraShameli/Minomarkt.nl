@@ -2,10 +2,9 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { ReactNode } from 'react';
 
 import type { DesignScreen } from '~/features/menu-designs/designs/design';
-import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
 import { extraPages } from '~/features/menu-designs/kit/overflow/index';
 
-import { ExtraScreen } from './extra-screen';
+import { EXTRA_ROOM, ExtraScreen } from './extra-screen';
 import { GrillScreen } from './grill-screen';
 import { PizzaScreen } from './pizza-screen';
 import {
@@ -92,9 +91,9 @@ export function cremeScreens(source: CremeSource): DesignScreen[] {
 
     const extra = extraPages({
         drinks,
-        format: SCREEN_FORMATS.tv,
         menu,
         placement,
+        room: EXTRA_ROOM,
     }).map((page, place) => {
         const title = menu.title(page.categoryIds);
         return {

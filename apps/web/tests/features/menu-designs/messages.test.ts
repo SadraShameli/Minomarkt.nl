@@ -21,6 +21,7 @@ const SAME_IN_MORE = new Set([
     'Download {count}',
     'QR · Thuisbezorgd',
     'Spareribs',
+    'Tri-fold A4',
     'Stoppen',
     'grill.',
 ]);

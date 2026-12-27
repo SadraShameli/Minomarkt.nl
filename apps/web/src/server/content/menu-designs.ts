@@ -1,6 +1,7 @@
 import 'server-only';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { flattenAllFields } from 'payload';
 import { cache } from 'react';
 import * as z from 'zod';
@@ -16,40 +17,64 @@ import {
     Key,
     PUBLISHED,
     readKept,
+    Words,
 } from './read';
 
 const DesignRow = z.looseObject({
     design: z.enum(DesignKey),
     id: Key,
-    name: z.string(),
+    name: Words,
 });
+
+const DesignRows = z.object({
+    dutch: z.array(DesignRow),
+    rows: z.array(DesignRow),
+});
+
+const SHOWN = {
+    collection: 'menu-designs',
+    sort: BY_HAND,
+    where: { and: [PUBLISHED, { on: { equals: true } }] },
+} as const;
 
 export interface MenuDesignView {
     readonly design: DesignKey;
+    readonly dutchName: string;
     readonly id: Id;
     readonly name: string;
     readonly settings: ContentValues;
 }
 
 export const readMenuDesigns = cache(async (): Promise<MenuDesignView[]> => {
-    const kept = await readKept('menu designs', [], (payload, { locale }) =>
-        findAll(
-            payload,
-            { fallbackLocale: false, locale },
-            {
-                collection: 'menu-designs',
-                sort: BY_HAND,
-                where: { and: [PUBLISHED, { on: { equals: true } }] },
-            },
-        ),
+    const kept = await readKept(
+        'menu designs',
+        [],
+        async (payload, { locale }) => {
+            const rowsIn = (language: Locale) =>
+                findAll(
+                    payload,
+                    { fallbackLocale: false, locale: language },
+                    SHOWN,
+                );
+            const rows = await rowsIn(locale);
+            return {
+                dutch:
+                    locale === DEFAULT_LOCALE
+                        ? rows
+                        : await rowsIn(DEFAULT_LOCALE),
+                rows,
+            };
+        },
     );
-    const rows = z.array(DesignRow).parse(kept);
+    const { dutch, rows } = DesignRows.parse(kept);
+    const dutchNames = new Map(dutch.map(({ id, name }) => [id, name]));
     return Promise.all(
         rows.map(async ({ design, id, name, ...settings }) => {
             const fields =
                 designs.find(({ slug }) => slug === design)?.fields ?? [];
             return {
                 design,
+                dutchName: dutchNames.get(id) ?? '',
                 id,
                 name,
                 settings: await viewOf(

@@ -37,7 +37,7 @@ describe('trifold', () => {
         ]);
     });
 
-    it('adds a page for dishes without room', () => {
+    it('never has a third side, however long the menu is', () => {
         const names = ['a', 'b', 'c', 'd', 'e'];
         const menu = menuOf(
             Object.fromEntries(
@@ -45,11 +45,13 @@ describe('trifold', () => {
             ),
         );
 
-        expect(
-            screensOf(menu)
-                .map(({ key }) => key)
-                .slice(0, 3),
-        ).toEqual(['buitenkant', 'binnenkant', 'meer-1']);
+        const screens = screensOf(menu);
+        expect(screens.map(({ key }) => key)).toEqual([
+            'buitenkant',
+            'binnenkant',
+        ]);
+        showSide(1, screens);
+        expect(screen.getAllByText('e-25')).toHaveLength(1);
     });
 
     it('shows how to order, with the code of the delivery service', () => {

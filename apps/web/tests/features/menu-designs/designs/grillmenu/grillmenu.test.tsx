@@ -96,17 +96,14 @@ function show(place: number, stored: Record<string, unknown> = {}) {
 afterEach(cleanup);
 
 describe('the grill menu', () => {
-    it('has two sides and a page for what has no place', () => {
-        const { screens } = show(0);
+    it('has two sides, with a place on the back for what has none', () => {
+        const { screens } = show(1);
         expect(screens.map(({ key }) => key)).toEqual([
             'voorkant',
             'achterkant',
-            'meer-1',
         ]);
-        cleanup();
-        render(screens[2]?.content);
         expect(screen.getByText('Cola')).toBeDefined();
-        expect(screen.queryByText('Wrap')).toBeNull();
+        expect(screen.getByText('Wrap')).toBeDefined();
     });
 
     it('names its categories, or shows the title of the owner', () => {
