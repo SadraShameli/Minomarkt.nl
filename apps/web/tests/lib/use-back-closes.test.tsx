@@ -1,6 +1,6 @@
 import { isAtWindow } from '@minomarkt/web/tests/at-window';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useBackCloses } from '~/lib/use-back-closes';
 
@@ -21,6 +21,10 @@ async function goBack(): Promise<void> {
         window.history.back();
     });
 }
+
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 beforeEach(() => {
     window.history.pushState({ page: 'before' }, '', '/');
@@ -61,6 +65,19 @@ describe('the back button', () => {
         expect(closeBehind).toHaveBeenCalledTimes(1);
         expect(address()).toBe(PAGE);
     });
+});
+
+it('leaves an empty step again after the forward button', async () => {
+    const { rerender } = open();
+    rerender({ isOpen: false });
+    await waitFor(() => expect(isAtWindow()).toBe(false));
+    const back = vi.spyOn(window.history, 'back');
+    await act(async () => {
+        window.history.forward();
+    });
+    await waitFor(() => expect(isAtWindow()).toBe(false));
+    expect(back).toHaveBeenCalledOnce();
+    expect(address()).toBe(PAGE);
 });
 
 describe('an address that changes in between', () => {

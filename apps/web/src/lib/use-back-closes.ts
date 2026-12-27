@@ -147,7 +147,10 @@ function changeAddress(
     });
 }
 
-function watch(): void {
+export function watchBack(): void {
+    if (writers !== null) {
+        return;
+    }
     const { history } = window;
     writers = {
         [AddressChange.Push]: history.pushState.bind(history),
@@ -195,7 +198,7 @@ function release(held: OpenWindow): void {
 }
 
 if (typeof window !== 'undefined') {
-    watch();
+    watchBack();
 }
 
 export function useBackCloses(isOpen: boolean, close: () => void): void {
