@@ -1,6 +1,5 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
-
 import { useLocale, useTranslations } from 'next-intl';
 
 import { PointsPizza } from '~/components/drawings/points-pizza';

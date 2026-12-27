@@ -1,5 +1,4 @@
 import type { OrderView } from '@minomarkt/shared/shapes/order';
-
 import { useLocale, useTranslations } from 'next-intl';
 
 import { ButtonLink } from '~/components/page/button-link';

@@ -1,6 +1,5 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { DepositMode } from '@minomarkt/shared/values/order';
-
 import { useTranslations } from 'next-intl';
 
 import { DrawingName } from '~/components/drawings/names';

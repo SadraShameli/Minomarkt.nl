@@ -1,5 +1,4 @@
 import type { MessageChoices } from '@minomarkt/shared/shapes/account';
-
 import { useTranslations } from 'next-intl';
 
 import {

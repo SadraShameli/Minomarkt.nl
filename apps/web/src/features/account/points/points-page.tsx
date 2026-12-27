@@ -3,7 +3,6 @@ import type {
     PointsQuestion,
 } from '@minomarkt/shared/shapes/account';
 import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
-
 import { useLocale, useTranslations } from 'next-intl';
 
 import {
