@@ -14,7 +14,7 @@ import {
 } from './read-settings.ts';
 import { textKeyOf } from './settings-context.ts';
 
-type Translate = ReturnType<typeof useTranslation>['t'];
+type Translate = ReturnType<typeof useTranslation<'settings'>>['t'];
 
 type Leaf = readonly [path: string, value: unknown];
 

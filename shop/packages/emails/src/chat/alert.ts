@@ -118,7 +118,7 @@ export function defineAlert<const Kind extends AlertKind>(
         topic = ChatTopic.Alerts,
     }: Alert<Kind>,
 ): ChatMessage {
-    return defineChatMessage({
+    return defineChatMessage<(typeof ALERT_VALUES)[Kind]>({
         audience,
         buttons: (values, shop) =>
             tell(values).links.map((link) => [link(shop)]),

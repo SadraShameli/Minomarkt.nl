@@ -58,6 +58,21 @@ export interface SavedTerm {
     readonly termId: string;
 }
 
+interface WrittenTerm {
+    readonly moved: {
+        readonly id: string;
+        readonly kind: TermKind;
+        readonly newAddress: string;
+        readonly oldAddress: string;
+    } | null;
+    readonly saved: SavedTerm;
+}
+
+interface UndoTerm {
+    readonly before: StoredTerm | null;
+    readonly termId: string;
+}
+
 export async function dishesWithTerms(
     scope: MedusaContainer,
     termIds: readonly string[],
@@ -101,7 +116,7 @@ async function makeTerm(
     dishes: DishService,
     kind: TermKind,
     wanted: TermInput,
-): Promise<{ moved: null; saved: SavedTerm }> {
+): Promise<WrittenTerm> {
     const last = await dishes.listDishTerms({ kind }, { select: ['id'] });
     const { id } = await dishes.createDishTerms({
         ...wanted,
@@ -126,7 +141,7 @@ const writeTerm = createStep(
                 null,
             );
             const made = await makeTerm(dishes, target.kind, wanted);
-            return new StepResponse(made, {
+            return new StepResponse<WrittenTerm, UndoTerm>(made, {
                 before: null,
                 termId: made.saved.termId,
             });
@@ -154,7 +169,7 @@ const writeTerm = createStep(
                       newAddress: after.address,
                       oldAddress: before.address,
                   };
-        return new StepResponse(
+        return new StepResponse<WrittenTerm, UndoTerm>(
             {
                 moved,
                 saved: {

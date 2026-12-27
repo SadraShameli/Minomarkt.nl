@@ -15,14 +15,20 @@ const TOTAL = 'text-right text-18 font-bold tabular-nums';
 
 export interface SummaryDish extends Pick<
     CartLine,
-    'id' | 'name' | 'photo' | 'pieceCents' | 'pieces' | 'totalCents'
+    | 'id'
+    | 'name'
+    | 'photo'
+    | 'pieceCents'
+    | 'pieces'
+    | 'position'
+    | 'totalCents'
 > {
     readonly choices: OrderedChoices;
 }
 
 export interface SummaryPackage extends Pick<
     CartPackage,
-    'key' | 'name' | 'pieces' | 'savingCents' | 'totalCents'
+    'key' | 'name' | 'pieces' | 'position' | 'savingCents' | 'totalCents'
 > {
     readonly lines: readonly SummaryDish[];
 }
