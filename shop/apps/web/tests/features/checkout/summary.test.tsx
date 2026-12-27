@@ -61,6 +61,7 @@ const CART: CartView = {
             pieces: 1,
             position: 0,
             problems: [],
+            hasChoices: false,
             savingCents: 300,
             totalCents: 2700,
         },
