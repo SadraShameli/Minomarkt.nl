@@ -27,7 +27,7 @@ import { logAction, type LogActionInput } from '../access/log-action.ts';
 import { settleOrderPoints } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
 import { withMoneyFirst } from '../orders/whole-order.ts';
-import { closeAttempt } from '../payments/close-attempt.ts';
+import { closeAttempt } from '../payments/attempts.ts';
 import {
     readActorOfChange,
     readOrderRecord,

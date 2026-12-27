@@ -24,8 +24,10 @@ import type { PaymentsService } from '~/modules/payments/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 
+import { stoppedChange } from '../orders/stopped-change.ts';
 import { withMoneyFirst } from '../orders/whole-order.ts';
 import { readOrderRecord } from '../place/change-state.ts';
+import { stoppedCancel } from '../refunds/stopped-cancel.ts';
 import {
     isOpenAttempt,
     lookUpAttempt,
@@ -36,7 +38,6 @@ import {
 } from './attempts.ts';
 import { handleMessage } from './handle-message.ts';
 import { askMollie } from './settle-payment.ts';
-import { planStoppedWork } from './stopped-work.ts';
 import {
     planChargebacks,
     planOpenChargebacks,
@@ -53,6 +54,13 @@ import {
 } from './sync-refunds.ts';
 
 export const SYNC_PAYMENTS = 'sync-payments';
+
+export interface StoppedWork {
+    readonly find: (scope: MedusaContainer, settled: Date) => Promise<string[]>;
+    readonly finish: (scope: MedusaContainer, orderId: string) => Promise<void>;
+}
+
+const STOPPED_WORK: readonly StoppedWork[] = [stoppedChange, stoppedCancel];
 
 const MINUTES_PER_TURN = 4;
 const MINUTES_FOR_THE_FIRST_TRY = 1;
@@ -189,6 +197,19 @@ async function planAttempts(scope: MedusaContainer): Promise<SyncWork[]> {
         ...(await readUnfinished(scope, before)),
     ]);
     return [...orderIds].map((orderId) => () => askAgain(scope, orderId));
+}
+
+async function planStoppedWork(
+    scope: MedusaContainer,
+    settled: Date,
+): Promise<SyncWork[]> {
+    const found = await Promise.all(
+        STOPPED_WORK.map(async ({ find, finish }) => {
+            const orderIds = await find(scope, settled);
+            return orderIds.map((orderId) => () => finish(scope, orderId));
+        }),
+    );
+    return found.flat();
 }
 
 async function hasNothingAtMollie(scope: MedusaContainer): Promise<boolean> {

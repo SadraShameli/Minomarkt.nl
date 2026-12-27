@@ -420,9 +420,6 @@ export const ExpireHoldInput = z.union([
 ]);
 export type ExpireHoldInput = z.infer<typeof ExpireHoldInput>;
 
-export const EndUnpaidInput = z.object({ orderId: Id });
-export type EndUnpaidInput = z.infer<typeof EndUnpaidInput>;
-
 export const OrderStepInput = OrderInput.extend(Seen.shape);
 export type OrderStepInput = z.infer<typeof OrderStepInput>;
 

@@ -1,5 +1,6 @@
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { generateEntityId } from '@medusajs/framework/utils';
+import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { addMinutes } from '@minomarkt/shared/dates';
 import {
     PaymentOutcome,
@@ -250,3 +251,28 @@ export async function closeOneAttempt(
         }
     }
 }
+
+export interface ClosedAttempts {
+    readonly closedIds: readonly string[];
+    readonly paidId: string | null;
+}
+
+export const closeAttempt = createStep(
+    { name: 'close-attempt', maxRetries: 0 },
+    async ({ orderId }: { orderId: string }, { container }) => {
+        const open = (await readAttempts(container, orderId)).filter(
+            isOpenAttempt,
+        );
+        const closed: AttemptRow[] = [];
+        for (const attempt of open) {
+            closed.push(await closeOneAttempt(container, attempt));
+        }
+        const answer: ClosedAttempts = {
+            closedIds: closed.map(({ id }) => id),
+            paidId:
+                closed.find(({ state }) => state === PaymentState.Paid)?.id ??
+                null,
+        };
+        return new StepResponse(answer);
+    },
+);

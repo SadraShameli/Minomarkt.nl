@@ -17,8 +17,7 @@ import { throwProblem } from '~/lib/problem';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 
-import { readAttempts } from '../payments/attempts.ts';
-import { closeAttempt } from '../payments/close-attempt.ts';
+import { closeAttempt, readAttempts } from '../payments/attempts.ts';
 import { settlePayment } from '../payments/settle-payment.ts';
 import { checkedOrderId } from './staff-step.ts';
 import { withWholeOrder } from './whole-order.ts';

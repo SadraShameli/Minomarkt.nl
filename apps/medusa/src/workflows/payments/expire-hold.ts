@@ -8,7 +8,10 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { emitEventStep } from '@medusajs/medusa/core-flows';
+import {
+    cancelOrderWorkflow,
+    emitEventStep,
+} from '@medusajs/medusa/core-flows';
 import { addMinutes, momentOf } from '@minomarkt/shared/dates';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -22,7 +25,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
-import { withCartLock } from '~/lib/locks';
+import { withCartLock, withOrderLock } from '~/lib/locks';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type { CouponsService } from '~/modules/coupons/service';
@@ -320,3 +323,16 @@ export async function expireHold(
     const { result: isFreed } = await expireCheckout(scope).run({ input });
     return isFreed ? HoldEnd.Freed : HoldEnd.NotEnded;
 }
+
+export const freeLostOrder = createWorkflow(
+    'free-lost-order',
+    (input: WorkflowData<{ orderId: string }>) => {
+        withOrderLock(input.orderId, () => {
+            freeDishStock({ orderId: input.orderId });
+            cancelOrderWorkflow.runAsStep({
+                input: { order_id: input.orderId },
+            });
+        });
+        return new WorkflowResponse(input.orderId);
+    },
+);

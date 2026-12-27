@@ -1,6 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 
-import type { StoppedWork } from '../payments/stopped-work.ts';
+import type { StoppedWork } from '../payments/sync-payments.ts';
 import {
     findOrdersWithStoppedChange,
     readStoppedChanges,

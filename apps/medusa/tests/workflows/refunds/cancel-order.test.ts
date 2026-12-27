@@ -29,9 +29,6 @@ vi.mock('~/workflows/messages/queue-message', () => ({
     MESSAGE_OFF: 'off',
     queueMessage: vi.fn(() => ({ config: vi.fn() })),
 }));
-vi.mock('~/workflows/payments/close-attempt', () => ({
-    closeAttempt: vi.fn(),
-}));
 vi.mock('~/workflows/staff-orders/read/read-order', () => ({
     readOrder: vi.fn(),
 }));

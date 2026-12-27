@@ -29,7 +29,7 @@ import { withWholeOrder } from '../orders/whole-order.ts';
 import { readOrderRecord, refuseOrder } from '../place/change-state.ts';
 import { receiveOrder } from '../place/finish-order.ts';
 import { CASH_PROVIDER_ID } from '../place/payment-session.ts';
-import { closeAttempt } from './close-attempt.ts';
+import { closeAttempt } from './attempts.ts';
 import {
     cancelWaitingSessions,
     findOpenCollection,

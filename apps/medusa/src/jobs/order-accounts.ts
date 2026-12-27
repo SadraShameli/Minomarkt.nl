@@ -5,9 +5,7 @@ import { subMinutes } from 'date-fns';
 import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
 import { ORDERS_MODULE } from '../modules/orders/index.ts';
 import type { OrdersService } from '../modules/orders/service.ts';
-import {
-    giveAskedAccount,
-} from '../workflows/account/make-account-from-order.ts';
+import { giveAskedAccount } from '../workflows/account/make-account-from-order.ts';
 
 const MINUTES_FOR_THE_EVENT = 10;
 
