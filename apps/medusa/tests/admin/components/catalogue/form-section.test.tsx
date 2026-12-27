@@ -92,6 +92,27 @@ describe('a form of the catalogue', () => {
         expect(screen.queryByRole('button', { name: 'form.save' })).toBeNull();
     });
 
+    it('makes a whole number of a typed amount', async () => {
+        const sent = vi.fn();
+        showWithShop(
+            <FormSection
+                isSaving={false}
+                onSave={async (typed) => {
+                    sent(typed);
+                    return { answer: null, isSaved: true };
+                }}
+                title="Voorraad"
+                values={{ number: 1 }}
+            >
+                <NumberField name="number" />
+            </FormSection>,
+            () => ({}),
+        );
+        type('number', '2.6');
+        press('form.save');
+        await waitFor(() => expect(sent).toHaveBeenCalledWith({ number: 3 }));
+    });
+
     it('sends cents for a typed price', async () => {
         const asked = showWithShop(<DishForm />, () => ({}));
         expect(field('price_cents').value).toBe('9.5');

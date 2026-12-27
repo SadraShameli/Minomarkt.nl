@@ -62,6 +62,7 @@ function fieldsOf(group: SettingGroup): FieldPlace {
     return {
         emptyText: '',
         nameOf: (name) => `content.${name}`,
+        onlyWholeNumbers: false,
         textKeyOf: (name) => textKeyOf(group, name),
     };
 }

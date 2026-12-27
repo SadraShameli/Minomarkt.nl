@@ -61,7 +61,7 @@ describe('the list of coupons', () => {
             total: 0,
         }));
         await screen.findByText('empty');
-        expect(asked[0]?.address).toBe('/admin/shop/coupons?page=1');
+        expect(asked[0]?.address).toBe('/admin/shop/coupons?page=1&words=');
     });
 
     it('is not for staff, and asks nothing for them', async () => {

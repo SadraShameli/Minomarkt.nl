@@ -4,6 +4,7 @@ import { useController, useFormContext } from 'react-hook-form';
 export interface FieldPlace {
     readonly emptyText: '' | null;
     readonly nameOf: (name: string) => string;
+    readonly onlyWholeNumbers: boolean;
     readonly textKeyOf: (name: string) => string;
 }
 
@@ -26,7 +27,7 @@ export function useField(
     name: string,
     { hint, textName = name }: OwnTexts = {},
 ) {
-    const { emptyText, nameOf, textKeyOf } = useFieldPlace();
+    const { emptyText, nameOf, onlyWholeNumbers, textKeyOf } = useFieldPlace();
     const { control } = useFormContext();
     const { field, fieldState } = useController({
         control,
@@ -43,6 +44,7 @@ export function useField(
         },
         onBlur: field.onBlur,
         onChange: field.onChange,
+        onlyWholeNumbers,
         ref: field.ref,
         value,
     };

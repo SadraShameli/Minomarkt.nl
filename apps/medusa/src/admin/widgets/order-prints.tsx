@@ -69,12 +69,17 @@ function Receipts({
         documentId: string | undefined,
     ): Promise<void> {
         setIsBusy(true);
-        const problem = await downloadFile(
-            PRINT_ADDRESSES.receipt(orderId, { documentId, kind, paper }),
-        );
-        setIsBusy(false);
-        if (problem !== null) {
-            toast.warning(t(problem.key, problem.values));
+        try {
+            const problem = await downloadFile(
+                PRINT_ADDRESSES.receipt(orderId, { documentId, kind, paper }),
+            );
+            if (problem !== null) {
+                toast.warning(t(problem.key, problem.values));
+            }
+        } catch {
+            toast.warning(t('problems.general'));
+        } finally {
+            setIsBusy(false);
         }
     }
 

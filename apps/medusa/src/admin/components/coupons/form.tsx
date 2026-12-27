@@ -60,6 +60,7 @@ const Ids = z.array(z.string());
 const COUPON_FIELDS: FieldPlace = {
     emptyText: '',
     nameOf: (name) => name,
+    onlyWholeNumbers: false,
     textKeyOf: (name) => `coupons:fields.${name}`,
 };
 

@@ -16,6 +16,7 @@ import { type ChangedValues, changedValues } from './changed-values.ts';
 const CATALOGUE_FIELDS: FieldPlace = {
     emptyText: null,
     nameOf: (name) => name,
+    onlyWholeNumbers: true,
     textKeyOf: (name) => `catalogue:${fieldKeyOf(name)}`,
 };
 

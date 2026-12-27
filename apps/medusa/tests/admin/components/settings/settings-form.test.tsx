@@ -100,6 +100,17 @@ describe('a form of the settings', () => {
         });
     });
 
+    it('refuses half a day, and does not make it a whole one', async () => {
+        answerSettings(SettingGroup.Pickup);
+        show(SettingGroup.Pickup, <NumberField name="daysAhead" />);
+        const days = await screen.findByLabelText<HTMLInputElement>(DAYS);
+        fireEvent.change(days, { target: { value: '2.5' } });
+        expect(days.value).toBe('2.5');
+        save();
+        expect(await screen.findByRole('alert')).toBeDefined();
+        expect(ask).toHaveBeenCalledOnce();
+    });
+
     it('shows a wrong value at its field and sends nothing', async () => {
         answerSettings(SettingGroup.Pickup);
         show(SettingGroup.Pickup, <NumberField name="daysAhead" />);

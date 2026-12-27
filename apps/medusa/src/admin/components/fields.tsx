@@ -161,12 +161,18 @@ export function NumberField({
     step = isPrice ? CENT : 1,
     ...texts
 }: NumberFieldProps) {
-    const { frame, onBlur, onChange, ref, value } = useField(name, texts);
-    const isWhole = scale !== 1 || Number.isInteger(step);
+    const { frame, onBlur, onChange, onlyWholeNumbers, ref, value } = useField(
+        name,
+        texts,
+    );
 
     function toValue(typed: string): number | null {
-        const scaled = Number(typed) * scale;
-        return typed === '' ? null : isWhole ? Math.round(scaled) : scaled;
+        if (typed === '') {
+            return null;
+        }
+        return scale === 1 && !onlyWholeNumbers
+            ? Number(typed)
+            : Math.round(Number(typed) * scale);
     }
 
     return (
@@ -175,8 +181,10 @@ export function NumberField({
                 <Input
                     {...control}
                     className={CALM_WHEN_WRONG}
-                    inputMode={Number.isInteger(step) ? 'numeric' : 'decimal'}
-                    min={0}
+                    inputMode={
+                        onlyWholeNumbers && scale === 1 ? 'numeric' : 'decimal'
+                    }
+                    min={onlyWholeNumbers ? 0 : undefined}
                     onBlur={onBlur}
                     onChange={({ target }) => onChange(toValue(target.value))}
                     ref={ref}
