@@ -27,7 +27,6 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
   - Lines: FR-043, The connector's code and the pairing of the computers in the shop
   - Waits for: nothing
   - Done when: every moved file equals the old one, and the name of the key store, the address in the key's name and the place of the journal are the same, so a paired computer stays paired
-  - Tests: `packages/connector/src/unchanged.test.ts` compares each file with a saved SHA-256
 
 - [x] **P18-T002 [P] Content of a receipt and its fingerprint**
   - Files: `packages/print/src/receipt/build-receipt.ts`, `connector-data.ts`, `fingerprint.ts`, `texts.ts` in the same folder
