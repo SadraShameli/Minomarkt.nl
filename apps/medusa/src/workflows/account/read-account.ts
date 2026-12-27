@@ -6,6 +6,7 @@ import { BookingState } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { textOrNull } from '~/lib/text-or-null';
 import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
@@ -32,7 +33,7 @@ function nameToShow(
     email: string,
 ): string {
     const [beforeAt = ''] = email.split('@', 1);
-    return displayName || firstName || beforeAt;
+    return textOrNull(displayName) ?? textOrNull(firstName) ?? beforeAt;
 }
 
 async function readProviders(

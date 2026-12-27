@@ -72,7 +72,7 @@ async function confirmAlert(
     }
     return underAddressLock(scope, alert.email, async () => {
         const present = await findAlert(scope, alert.id);
-        if (present === null || present.stopped_at !== null) {
+        if (present?.stopped_at !== null) {
             return throwProblem(ProblemCode.LinkExpired, {});
         }
         if (present.confirmed_at !== null) {

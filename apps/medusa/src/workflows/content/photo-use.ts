@@ -127,7 +127,7 @@ export async function findPhoto(
             ({ metadata }) => metadata?.photo_id === photoId,
         ),
         packages: details.flatMap(({ id, product_id, square_photo: square }) =>
-            square && String(square.photo_id) === photoId
+            square?.photo_id === photoId
                 ? [
                       {
                           address: square.address,

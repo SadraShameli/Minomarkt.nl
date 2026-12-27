@@ -35,6 +35,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { textOrNull } from '~/lib/text-or-null';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 import { DOCUMENTS_MODULE } from '~/modules/documents/index';
@@ -75,6 +76,7 @@ import {
     addColumns,
     amountsOfRemovedLines,
     orderAmounts,
+    pointsToShow,
 } from '~/workflows/staff-orders/read/order-lines';
 
 import { orderAddresses } from '../order-addresses.ts';
@@ -636,10 +638,7 @@ export async function readCustomerOrder(
         lines,
         amountsOfRemovedLines({ money: { lines: rows, refunds } }),
         depositOf(rows),
-        {
-            earned: points?.earned || points?.expected || 0,
-            spent: points?.spent ?? 0,
-        },
+        pointsToShow(points),
     );
     const answer = coolingOff(
         lines.map(({ dishId, name }) => {
@@ -713,7 +712,7 @@ export async function readCustomerOrder(
             firstName: contact?.first_name ?? '',
             lastName: contact?.last_name ?? '',
             phone: contact?.phone ?? '',
-            email: stored.email || null,
+            email: textOrNull(stored.email),
         },
         placedAt: record.placed_at.toISOString(),
         receivedAt: momentOf(record.received_at),

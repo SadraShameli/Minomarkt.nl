@@ -35,7 +35,7 @@ export async function originOf(
     origin: OrderOrigin,
 ): Promise<OrderOrigin> {
     try {
-        const mark = await scope
+        const mark: unknown = await scope
             .resolve(Modules.CACHING)
             .get({ key: keyOf(cartId) });
         return Mark.safeParse(mark).success

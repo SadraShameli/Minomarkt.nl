@@ -32,6 +32,8 @@ import {
 
 const CHECKOUT_MINUTES = 5;
 
+const OrderLinks = z.array(z.object({ order_id: z.string() }));
+
 const StartOfOrder = z.object({
     id: z.string(),
     over_the_limit_by: z.string().nullish(),
@@ -55,7 +57,8 @@ export async function findOrderOfCart(
             fields: ['order_id'],
             filters: { cart_id: cartId },
         });
-    return data[0]?.order_id ?? null;
+    const [link] = OrderLinks.parse(data);
+    return link?.order_id ?? null;
 }
 
 export async function readPreorderDay(

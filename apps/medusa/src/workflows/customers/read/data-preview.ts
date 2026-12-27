@@ -4,6 +4,7 @@ import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
+import { textOrNull } from '~/lib/text-or-null';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
@@ -169,7 +170,7 @@ export async function previewPersonData(
     ]);
     return {
         hasAccount: account !== null,
-        name: account?.name || (orders[0]?.name ?? ''),
+        name: textOrNull(account?.name) ?? orders[0]?.name ?? '',
         orders,
         parts: parts.map(({ records, title }) => ({
             count: records.length,

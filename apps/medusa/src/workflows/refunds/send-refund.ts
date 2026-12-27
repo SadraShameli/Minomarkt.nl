@@ -52,6 +52,8 @@ import {
     saveReturnRecord,
 } from './save-refund-records.ts';
 
+const ALL_DONE: string = TransactionState.DONE;
+
 const EQUAL_REFUND_WAITS_MINUTES = 60;
 const REFUSED = 'Mollie heeft de terugbetaling geweigerd.';
 const FAILED_LATER = 'Mollie heeft de terugbetaling later afgekeurd.';
@@ -577,17 +579,13 @@ const saveReturn = createWorkflow(
 );
 
 export function answerOf(error: unknown): RefundAnswer {
-    switch (readProblem(error)?.code) {
-        case ProblemCode.RefundWaiting: {
-            return RefundAnswer.Waiting;
-        }
-        case ProblemCode.RefundRefused: {
-            return RefundAnswer.Refused;
-        }
-        default: {
-            return RefundAnswer.NoAnswer;
-        }
+    const code = readProblem(error)?.code;
+    if (code === ProblemCode.RefundWaiting) {
+        return RefundAnswer.Waiting;
     }
+    return code === ProblemCode.RefundRefused
+        ? RefundAnswer.Refused
+        : RefundAnswer.NoAnswer;
 }
 
 function faultOf({
@@ -597,7 +595,7 @@ function faultOf({
     readonly errors: readonly { readonly error: unknown }[];
     readonly transaction: WorkflowTransaction;
 }): unknown {
-    return transaction.getState() === String(TransactionState.DONE)
+    return transaction.getState() === ALL_DONE
         ? null
         : (errors[0]?.error ?? new Error('The workflow gave no error.'));
 }

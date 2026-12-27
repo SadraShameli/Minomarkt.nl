@@ -144,19 +144,14 @@ async function readChats(
     { kind, values }: Alert,
 ): Promise<OpenChat[]> {
     const chats = await readOpenChats(scope);
-    switch (kind) {
-        case AlertKind.BotBlocked:
-        case AlertKind.BotRemoved: {
-            return chats.filter(({ last_fault }) => last_fault !== kind);
-        }
-        case AlertKind.RequestNew: {
-            const { form } = ALERT_VALUES[kind].parse(values).request;
-            return chats.filter(({ forms }) => forms.includes(form));
-        }
-        default: {
-            return chats;
-        }
+    if (kind === AlertKind.BotBlocked || kind === AlertKind.BotRemoved) {
+        return chats.filter(({ last_fault }) => last_fault !== kind);
     }
+    if (kind === AlertKind.RequestNew) {
+        const { form } = ALERT_VALUES[kind].parse(values).request;
+        return chats.filter(({ forms }) => forms.includes(form));
+    }
+    return chats;
 }
 
 async function readOwnersChats(scope: MedusaContainer): Promise<Set<string>> {

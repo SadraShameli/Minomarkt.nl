@@ -164,7 +164,7 @@ async function tellFirstFailure(
     failure: MenuFailure | null,
 ): Promise<void> {
     const row = await readOutsideCopy(scope, COPY);
-    if (row === null || row.attempts !== 1) {
+    if (row?.attempts !== 1) {
         return;
     }
     const since = row.failing_since ?? row.updated_at;
@@ -222,7 +222,9 @@ async function sendMenu(
     const failure = failureOf(fault);
     await tellFirstFailure(scope, failure);
     if (failure === null) {
-        throw fault;
+        throw fault instanceof Error
+            ? fault
+            : new Error('The menu was not sent', { cause: fault });
     }
     return { failure, state: MenuRunState.Failed };
 }

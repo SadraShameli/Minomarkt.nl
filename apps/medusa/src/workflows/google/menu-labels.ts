@@ -23,7 +23,7 @@ export interface MenuLabel {
 }
 
 export function cutText(text: string, longest: number): string {
-    return [...text.replace(SPACE, ' ').trim()]
+    return Array.from(text.replace(SPACE, ' ').trim())
         .slice(0, longest)
         .join('')
         .trimEnd();
@@ -46,7 +46,7 @@ export function dishLabelOf(
         return labelOf(dish.name, text);
     }
     const ending = ` (${cutText(choice, Number.POSITIVE_INFINITY)})`;
-    const room = LONGEST_NAME - [...ending].length;
+    const room = LONGEST_NAME - Array.from(ending).length;
     return room < 1
         ? throwMenuFault(MenuFault.ChoicesTooLong, dish)
         : labelOf(`${cutText(dish.name, room)}${ending}`, text);

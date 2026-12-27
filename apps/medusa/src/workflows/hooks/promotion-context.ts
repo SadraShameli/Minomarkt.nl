@@ -50,12 +50,12 @@ export function requireKnownCodes(start: unknown): void {
 async function readCouponsThatCount(
     scope: MedusaContainer,
     medusaCart: unknown,
-    action: PromotionActions,
+    action: unknown,
     promoCodes: readonly string[],
 ): Promise<string[]> {
     const cart = CartWithCodes.parse(medusaCart);
     const codes =
-        action === PromotionActions.REPLACE
+        z.enum(PromotionActions).parse(action) === PromotionActions.REPLACE
             ? promoCodes
             : [...codesOn(cart), ...promoCodes];
     if (codes.length === 0) {

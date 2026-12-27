@@ -56,7 +56,7 @@ export async function handleMessage(
         { id: messageId },
         { take: 1 },
     );
-    if (!message || message.handled_at !== null) {
+    if (message?.handled_at !== null) {
         return;
     }
     const attempts = message.attempts + 1;

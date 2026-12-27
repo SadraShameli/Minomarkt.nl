@@ -21,6 +21,14 @@ const LineNotes = z.object({
     package: OrderedPackage.pick({ key: true, packageId: true }).nullish(),
 });
 
+const StoredLines = z.array(
+    z.object({
+        id: z.string(),
+        metadata: LineNotes.nullish(),
+        product_id: z.string().nullish(),
+    }),
+);
+
 type Sold = Map<string, number>;
 
 function add(sold: Sold, productId: string, pieces: number): void {
@@ -49,14 +57,16 @@ async function countOrders(
             fields: ['id', 'product_id', 'metadata'],
             filters: { id: amounts.map((row) => row.line_item_id) },
         });
-    const lines = new Map(data.map((line) => [line.id, line]));
+    const lines = new Map(
+        StoredLines.parse(data).map((line) => [line.id, line]),
+    );
     const copies = new Map<string, string>();
     for (const { amount, line_item_id, order_id } of amounts) {
         const line = lines.get(line_item_id);
         if (line?.product_id) {
             add(sold, line.product_id, amount);
         }
-        const copy = LineNotes.parse(line?.metadata ?? {}).package;
+        const copy = line?.metadata?.package;
         if (copy?.packageId) {
             copies.set(`${order_id}:${copy.key}`, copy.packageId);
         }
@@ -70,9 +80,8 @@ async function countSold(scope: MedusaContainer, now: Date): Promise<Sold> {
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
     const since = momentOf(addDays(dayOf(now), -COUNTED_DAYS), timeOf(now));
     const sold: Sold = new Map();
-    let last = '';
-    while (true) {
-        const records = await orders.listOrderRecords(
+    const readAfter = (last: string) =>
+        orders.listOrderRecords(
             {
                 id: { $gt: last },
                 placed_at: { $gte: since },
@@ -84,17 +93,18 @@ async function countSold(scope: MedusaContainer, now: Date): Promise<Sold> {
                 take: ORDERS_AT_ONCE,
             },
         );
-        const newest = records.at(-1);
-        if (newest === undefined) {
-            return sold;
-        }
+    let records = await readAfter('');
+    let newest = records.at(-1);
+    while (newest !== undefined) {
         await countOrders(
             scope,
             records.map((record) => record.order_id),
             sold,
         );
-        last = newest.id;
+        records = await readAfter(newest.id);
+        newest = records.at(-1);
     }
+    return sold;
 }
 
 export async function readSalesRanks(

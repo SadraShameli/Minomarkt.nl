@@ -99,7 +99,9 @@ export function isDueAgain(
         case RefundState.Waiting: {
             return addMinutes(last, AGAIN_AFTER_WAITING_MINUTES) <= now;
         }
-        default: {
+        case RefundState.AtMollie:
+        case RefundState.Done:
+        case RefundState.Failed: {
             return false;
         }
     }
@@ -114,7 +116,9 @@ export function endOfRefund(status: RefundStatus): RefundEnd['state'] | null {
         case RefundStatus.Canceled: {
             return RefundState.Failed;
         }
-        default: {
+        case RefundStatus.Queued:
+        case RefundStatus.Pending:
+        case RefundStatus.Processing: {
             return null;
         }
     }
@@ -246,14 +250,12 @@ async function sendAgain(
     refund: RefundRow,
     payment: AttemptRow | undefined,
 ): Promise<void> {
-    if (payment?.outcome === PaymentOutcome.PaidBack) {
-        await returnPayment(scope, {
-            orderId: refund.order_id,
-            paymentId: payment.id,
-        });
-    } else {
-        await sendSavedRefunds(scope, [refund.id]);
-    }
+    await (payment?.outcome === PaymentOutcome.PaidBack
+        ? returnPayment(scope, {
+              orderId: refund.order_id,
+              paymentId: payment.id,
+          })
+        : sendSavedRefunds(scope, [refund.id]));
     await tellNoAnswer(scope, refund.id);
 }
 

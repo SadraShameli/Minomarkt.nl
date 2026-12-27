@@ -297,10 +297,7 @@ export async function readWaitingWork(
     return {
         failedJobs: jobs
             .filter(
-                ({ lastRun }) =>
-                    lastRun !== null &&
-                    lastRun.finished_at !== null &&
-                    !lastRun.complete,
+                ({ lastRun }) => lastRun?.finished_at && !lastRun.complete,
             )
             .map(({ name }) => name),
         uncertainPrints,

@@ -8,20 +8,13 @@ export const LONGEST_ROW = 6;
 const { Desserts, Drinks, Salads } = CategoryKind;
 
 function companionsOf(kind: CategoryKind): readonly CategoryKind[] {
-    switch (kind) {
-        case Drinks: {
-            return [];
-        }
-        case Desserts: {
-            return [Drinks];
-        }
-        case Salads: {
-            return [Drinks, Desserts];
-        }
-        default: {
-            return [Drinks, Salads, Desserts];
-        }
+    if (kind === Drinks) {
+        return [];
     }
+    if (kind === Desserts) {
+        return [Drinks];
+    }
+    return kind === Salads ? [Drinks, Desserts] : [Drinks, Salads, Desserts];
 }
 
 function inTurn(rows: readonly (readonly Dish[])[]): Dish[] {

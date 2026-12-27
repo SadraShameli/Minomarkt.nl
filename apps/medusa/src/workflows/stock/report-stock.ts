@@ -14,12 +14,20 @@ import {
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { z } from 'zod';
 
 import { readSettings } from '~/modules/system/settings/read';
 
 import { readDishPhotos } from '../messages/dish-photos.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import type { StockChange } from './stock-levels.ts';
+
+const NumberedOrders = z.array(
+    z.object({
+        custom_display_id: z.string().nullish(),
+        display_id: z.union([z.number(), z.string()]).nullish(),
+    }),
+);
 
 type StockAlert =
     | typeof AlertKind.StockLow
@@ -145,7 +153,8 @@ async function readOrderNumber(
         },
         { throwIfKeyNotFound: true },
     );
-    return String(data[0]?.custom_display_id ?? data[0]?.display_id);
+    const [order] = NumberedOrders.parse(data);
+    return String(order?.custom_display_id ?? order?.display_id);
 }
 
 async function takeAlertsBack(

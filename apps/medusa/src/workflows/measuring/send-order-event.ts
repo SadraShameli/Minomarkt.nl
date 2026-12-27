@@ -137,9 +137,11 @@ export async function prepareOrderEvent(
         return withoutEvent(EventAnswer.Never);
     }
     const measuring = readKeptMeasuring(record);
+    if (measuring === null) {
+        return withoutEvent(EventAnswer.Never);
+    }
     const moment = momentOf(record, event);
     if (
-        measuring === null ||
         measuring.clientId === null ||
         moment === null ||
         isTooOld(moment) ||

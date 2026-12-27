@@ -57,9 +57,9 @@ export const CouponInput = z
         note: z.string().trim().max(LONGEST_NOTE).default(''),
         startsOn: Day.nullable(),
     })
-    .superRefine(({ conditions, discount, endsOn, startsOn }, { addIssue }) => {
+    .superRefine(({ conditions, discount, endsOn, startsOn }, context) => {
         const refuse = (...path: (number | string)[]): void =>
-            addIssue({ code: 'custom', path });
+            context.addIssue({ code: 'custom', path });
         if (conditions.minimumCents === 0) {
             refuse('conditions', 'minimumCents');
         }

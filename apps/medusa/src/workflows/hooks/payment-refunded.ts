@@ -23,7 +23,7 @@ const RefundsOfPayment = z.object({
     refunds: z.array(
         z.object({
             idempotency_key: z.string().nullish(),
-            status: z.string(),
+            status: z.enum(RefundStatus),
         }),
     ),
 });

@@ -14,6 +14,22 @@ import type { OrdersService } from '~/modules/orders/service';
 
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
 
+const OrdersWithDishes = z.array(
+    z.object({
+        id: z.string(),
+        items: z
+            .array(
+                z
+                    .object({
+                        product_title: z.string().nullish(),
+                        title: z.string().nullish(),
+                    })
+                    .nullish(),
+            )
+            .nullish(),
+    }),
+);
+
 const PER_PAGE = 10;
 const MOST_WORDS = 6;
 const SHORTEST_WORD = 2;

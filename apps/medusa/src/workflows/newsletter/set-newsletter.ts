@@ -41,7 +41,7 @@ async function readAddress(
     scope: MedusaContainer,
     customerId: string,
 ): Promise<Address> {
-    const customer = await scope
+    const customer: { readonly email: string | null } = await scope
         .resolve(Modules.CUSTOMER)
         .retrieveCustomer(customerId, { select: ['email'] });
     const email = customer.email?.trim().toLowerCase();

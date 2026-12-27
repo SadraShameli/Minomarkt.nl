@@ -100,9 +100,7 @@ export async function readPrivacyRequests(
                         : (names.get(row.person) ?? null),
                 sources: Object.entries(
                     SourceStates.parse(row.source_states),
-                ).flatMap(([name, state]) =>
-                    state ? [{ name, ...state }] : [],
-                ),
+                ).map(([name, state]) => ({ name, ...state })),
                 state: row.state,
                 waitsFor: await readWaitsFor(scope, row),
             })),

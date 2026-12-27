@@ -57,6 +57,10 @@ const Fulfillments = z.array(
     }),
 );
 
+const OrdersWithFulfillments = z.array(
+    z.object({ fulfillments: Fulfillments.nullish() }),
+);
+
 async function readOpenFulfillment(scope: MedusaContainer, orderId: string) {
     const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
         {
@@ -71,7 +75,8 @@ async function readOpenFulfillment(scope: MedusaContainer, orderId: string) {
         },
         { throwIfKeyNotFound: true },
     );
-    return Fulfillments.parse(data[0]?.fulfillments ?? []).find(
+    const [order] = OrdersWithFulfillments.parse(data);
+    return (order?.fulfillments ?? []).find(
         ({ canceled_at }) => !canceled_at,
     );
 }

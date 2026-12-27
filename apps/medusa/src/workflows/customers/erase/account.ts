@@ -3,6 +3,7 @@ import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { deleteCustomersWorkflow } from '@medusajs/medusa/core-flows';
 import { z } from 'zod';
 
+import { textOrNull } from '~/lib/text-or-null';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 
@@ -177,7 +178,7 @@ export const account: PersonSource = {
             ...part(
                 'Adressen',
                 customers.flatMap(({ addresses }) =>
-                    (addresses ?? []).map((address) => ({
+                    addresses.map((address) => ({
                         lines: lines({
                             Naam: [address.first_name, address.last_name]
                                 .filter(Boolean)
@@ -190,7 +191,7 @@ export const account: PersonSource = {
                             Plaats: address.city,
                             Telefoonnummer: address.phone,
                         }),
-                        title: address.address_name || 'Adres',
+                        title: textOrNull(address.address_name) ?? 'Adres',
                     })),
                 ),
             ),

@@ -3,6 +3,8 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import type { ReportBlock, ReportValue } from '@minomarkt/shared/shapes/report';
 import { z } from 'zod';
 
+import { textOrNull } from '~/lib/text-or-null';
+
 import { momentsOf, type Period } from '../period.ts';
 import { cents, count, dayOfMoment, text } from '../view.ts';
 import {
@@ -182,9 +184,9 @@ function customerRow(
         account?.created_at ?? orders.at(-1)?.record.placed_at ?? null;
     return [
         text(
-            fullName(account) ||
-                contact?.name ||
-                account?.email ||
+            textOrNull(fullName(account)) ??
+                textOrNull(contact?.name) ??
+                textOrNull(account?.email) ??
                 ERASED_CUSTOMER,
         ),
         text(account === undefined ? 'Gast' : 'Account'),

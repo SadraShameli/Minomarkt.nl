@@ -16,6 +16,7 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
+import { filled } from '~/lib/filled';
 import { throwProblem } from '~/lib/problem';
 import { actorOf } from '~/modules/staff/access/log';
 
@@ -178,16 +179,25 @@ export const saveStaff = createWorkflow(
                 Boolean(given.verification?.verified_at),
             ).then(() => {
                 useKnownEmailStep(
-                    transform({ asked }, (given) => given.asked!),
+                    transform({ asked }, (given) => filled(given.asked)),
                 );
             });
             return { asked, member, numbers, verification };
         });
         const work = transform(
-            { input, saved },
+            {
+                asked: saved.asked,
+                input,
+                member: saved.member,
+                numbers: saved.numbers,
+                verification: saved.verification,
+            },
             ({
+                asked,
                 input: { channel, key, person, staffId },
-                saved: { asked, member, numbers, verification },
+                member,
+                numbers,
+                verification,
             }) => ({
                 answer: {
                     waitsForEmail: asked !== null && !verification?.verified_at,

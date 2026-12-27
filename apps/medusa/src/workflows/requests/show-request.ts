@@ -2,8 +2,11 @@ import type { InferTypeOf } from '@medusajs/framework/types';
 import type { MailRequest } from '@minomarkt/emails/lib/values';
 import { RequestForms } from '@minomarkt/shared/shapes/requests';
 import type { FormKind } from '@minomarkt/shared/values/requests';
+import { z } from 'zod';
 
 import type { FormRequest } from '~/modules/requests/models/form-request';
+
+const Answer = z.coerce.string();
 
 export type RequestRow = Omit<InferTypeOf<typeof FormRequest>, 'events'>;
 
@@ -18,7 +21,7 @@ function shownAnswers(form: FormKind, answers: RequestRow['answers']) {
     ].flatMap(({ label, value }) =>
         value === undefined || value === null || value === ''
             ? []
-            : [{ label, value: String(value) }],
+            : [{ label, value: Answer.parse(value) }],
     );
 }
 

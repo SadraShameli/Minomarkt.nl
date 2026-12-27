@@ -45,7 +45,7 @@ const OrdersWithStates = z.array(
             .array(
                 z
                     .object({ canceled_at: z.unknown(), id: z.string() })
-                    .nullable(),
+                    .nullish(),
             )
             .nullish(),
     }),

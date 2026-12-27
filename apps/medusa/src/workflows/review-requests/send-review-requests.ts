@@ -37,7 +37,7 @@ import { FINAL_STATES, judgeOrder, ReviewSkip } from './judge.ts';
 import { planReviewRequest } from './plan-review-request.ts';
 import { dishesToReview, stopAddresses } from './review-links.ts';
 
-export { ReviewSkip };
+export { ReviewSkip } from './judge.ts';
 
 const DAYS_AFTER_DUE = 7;
 

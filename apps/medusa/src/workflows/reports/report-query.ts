@@ -53,7 +53,10 @@ export function readAsked(
     query: unknown,
     known: { readonly name?: unknown; readonly report?: ReportName } = {},
 ): AskedReport {
-    const flat = readBody(FlatQuestion, { ...Object(query), ...known });
+    const flat = readBody(FlatQuestion, {
+        ...(typeof query === 'object' ? query : {}),
+        ...known,
+    });
     const ownPeriod =
         flat.from === undefined && flat.to === undefined
             ? undefined

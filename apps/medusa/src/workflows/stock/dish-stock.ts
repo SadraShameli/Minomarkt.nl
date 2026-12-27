@@ -100,6 +100,8 @@ const DishLines = z.array(
     }),
 );
 
+const OrdersWithLines = z.array(z.object({ items: DishLines.nullish() }));
+
 const Fulfillments = z.array(
     z.object({
         canceled_at: z.unknown(),
@@ -112,6 +114,10 @@ const Fulfillments = z.array(
             }),
         ),
     }),
+);
+
+const OrdersWithFulfillments = z.array(
+    z.object({ fulfillments: Fulfillments.nullish() }),
 );
 
 const GivenBackRows = z.array(
@@ -158,7 +164,8 @@ async function readDishLines(
         },
         { throwIfKeyNotFound: true },
     );
-    return DishLines.parse(data[0]?.items ?? []).flatMap((line) =>
+    const [order] = OrdersWithLines.parse(data);
+    return (order?.items ?? []).flatMap((line) =>
         line.variant_id === null
             ? []
             : [
@@ -249,7 +256,8 @@ export async function readUsedPieces(
         },
         { throwIfKeyNotFound: true },
     );
-    return Fulfillments.parse(data[0]?.fulfillments ?? [])
+    const [order] = OrdersWithFulfillments.parse(data);
+    return (order?.fulfillments ?? [])
         .filter(({ canceled_at }) => !canceled_at)
         .flatMap(({ items, location_id }) =>
             items.flatMap((item) =>

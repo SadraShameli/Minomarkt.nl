@@ -2,6 +2,8 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import type { PersonForStaff } from '@minomarkt/shared/shapes/people';
 import { ActorKind } from '@minomarkt/shared/values/people';
 
+import { textOrNull } from '~/lib/text-or-null';
+
 import {
     DIGITS_OF_PHONE,
     type MatchedPeople,
@@ -110,7 +112,7 @@ export function toFoundPerson(row: PersonRow): FoundPerson {
     const phones = [row.known_phone, row.phone];
     return {
         contact: {
-            email: row.email || null,
+            email: textOrNull(row.email),
             ...(first.firstName || first.lastName ? first : second),
             phone: (account ? phones : phones.toReversed()).find(Boolean) ?? '',
         },

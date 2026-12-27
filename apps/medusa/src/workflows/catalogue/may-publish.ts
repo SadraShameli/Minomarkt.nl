@@ -1,4 +1,4 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
+import type { MedusaContainer, ProductDTO } from '@medusajs/framework/types';
 import { Modules, ProductStatus } from '@medusajs/framework/utils';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
@@ -6,6 +6,8 @@ import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { throwProblem } from '~/lib/problem';
 
 import type { DishVersion, VersionContent } from './write-version.ts';
+
+export const ONLINE: ProductDTO['status'] = ProductStatus.PUBLISHED;
 
 export const UNCHECKED_ALLERGENS =
     'De allergenen van dit gerecht zijn nog niet gecontroleerd. Klanten lezen dan dat ze niet zijn gecontroleerd. Wil je het gerecht toch op de site zetten?';
@@ -72,7 +74,7 @@ export async function requirePublishablePackage(
         if (!dish || dish.deleted_at) {
             throwProblem(ProblemCode.DishGone, named);
         }
-        if (dish.status !== ProductStatus.PUBLISHED) {
+        if (dish.status !== ONLINE) {
             throwProblem(ProblemCode.DishOff, named);
         }
     }

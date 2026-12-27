@@ -119,9 +119,13 @@ async function readUsedCoupons(
 }
 
 function kindOf(promotion: Promotion | null): string | null {
-    switch (promotion?.application_method?.type) {
+    const method = promotion?.application_method;
+    if (!method?.type) {
+        return null;
+    }
+    switch (method.type) {
         case ApplicationMethodType.PERCENTAGE: {
-            return `${promotion?.application_method?.value}% korting`;
+            return `${method.value}% korting`;
         }
         case ApplicationMethodType.FIXED: {
             return 'Vast bedrag';

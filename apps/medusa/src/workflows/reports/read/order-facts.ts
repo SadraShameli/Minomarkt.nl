@@ -37,7 +37,7 @@ const MAYBE_NEVER_RECEIVED: ReadonlySet<OrderState> = new Set([
     OrderState.Cancelled,
 ]);
 
-export { ReportDate };
+export { ReportDate } from './report-date.ts';
 
 export const OtherWay = {
     Cash: WayToPay.Cash,

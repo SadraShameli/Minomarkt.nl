@@ -1,4 +1,8 @@
+import { z } from 'zod';
+
 export const ROWS_AT_ONCE = 500;
+
+export const StoredRows = z.array(z.object({ id: z.string() }));
 
 interface Row {
     readonly id: string;

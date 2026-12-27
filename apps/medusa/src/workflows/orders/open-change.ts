@@ -12,6 +12,8 @@ import { ChangeOrderInput } from '@minomarkt/shared/shapes/order';
 import { WayToPay } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
+import { idsOf } from '~/lib/ids-of';
+
 const Pieces = z.int().nonnegative();
 
 export const OpenChange = z.object({
@@ -117,7 +119,7 @@ export async function removeUnfinishedCredit(
     if (data.length > 0) {
         await scope
             .resolve(Modules.ORDER)
-            .deleteOrderChanges(data.map(({ id }) => id));
+            .deleteOrderChanges(idsOf(data));
     }
 }
 

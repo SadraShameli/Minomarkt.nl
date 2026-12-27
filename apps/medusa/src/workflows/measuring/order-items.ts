@@ -31,6 +31,8 @@ const OrderLines = z.array(
     }),
 );
 
+const OrdersWithItems = z.array(z.object({ items: z.unknown() }));
+
 const GoogleProduct = z.object({
     id: z.string(),
     metadata: z.object({ google_id: z.string().optional() }).nullable(),
@@ -103,8 +105,9 @@ export async function readPaidOrder(
             filters: { id: orderId },
         }),
     ]);
+    const [order] = OrdersWithItems.parse(data);
     return {
-        lines: paidLines(rows, data[0]?.items ?? []),
+        lines: paidLines(rows, order?.items ?? []),
         totalCents: rows.reduce((total, row) => total + row.net_cents, 0),
     };
 }

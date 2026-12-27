@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { Modules, ProductStatus } from '@medusajs/framework/utils';
+import { Modules } from '@medusajs/framework/utils';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import {
     AlertKind,
@@ -15,6 +15,7 @@ import type { SystemService } from '~/modules/system/service';
 import { subjectOf, subjectText } from '../messages/person-message.ts';
 import { AlertPlace, raiseAlertAlone } from '../messages/raise-alert.ts';
 import { readDishVariantIds } from './dish-variant.ts';
+import { ONLINE } from './may-publish.ts';
 import { readVatClasses } from './read-vat-classes.ts';
 import { readSubjects } from './subjects.ts';
 import { countedStock, readVariantStock } from './variant-stock.ts';
@@ -97,8 +98,7 @@ async function readDishes(
         .filter(({ id }) => dishIds.has(id))
         .map(({ id, status, title }) => ({
             id,
-            isOnlineOrPlanned:
-                status === ProductStatus.PUBLISHED || plannedIds.has(id),
+            isOnlineOrPlanned: status === ONLINE || plannedIds.has(id),
             title,
         }));
 }

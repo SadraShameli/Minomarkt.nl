@@ -26,6 +26,7 @@ import {
     PrivacyState,
 } from '@minomarkt/shared/values/people';
 
+import { idsOf } from '~/lib/ids-of';
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import { personKeys } from '~/lib/person-key';
 import { throwProblem } from '~/lib/problem';
@@ -106,7 +107,7 @@ async function readOrderIdsOfAccount(
             fields: ['id'],
             filters: { customer_id: customer.id },
         });
-    return data.map(({ id }) => id);
+    return idsOf(data);
 }
 
 async function hasOpenOrders(

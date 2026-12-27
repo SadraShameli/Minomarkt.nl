@@ -14,6 +14,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { HiddenProduct } from '~/lib/hidden-products';
+import { idsOf } from '~/lib/ids-of';
 import { LEDGER_MODULE } from '~/modules/ledger/index';
 import type { LedgerService } from '~/modules/ledger/service';
 import { ORDERS_MODULE } from '~/modules/orders/index';
@@ -28,6 +29,8 @@ const WithId = z.object({ id: z.string() });
 const NotesOfCart = z.object({
     shop: CartNotes.pick({ pickup: true }).optional(),
 });
+
+const CartsWithNotes = z.array(z.object({ metadata: NotesOfCart.nullish() }));
 
 async function countsPickupDay(): Promise<boolean> {
     const { vatDay } = await readSettings(SettingGroup.Ordering);
@@ -50,8 +53,8 @@ async function readTaxDayOfCart(
         },
         { throwIfKeyNotFound: true },
     );
-    const { shop } = NotesOfCart.parse(data[0]?.metadata ?? {});
-    return shop?.pickup?.day ?? today;
+    const [cart] = CartsWithNotes.parse(data);
+    return cart?.metadata?.shop?.pickup?.day ?? today;
 }
 
 export async function readTaxDayOfOrder(
@@ -97,7 +100,7 @@ async function readVatContext(
     return {
         taxDay,
         rates,
-        depositProductId: data[0]?.id ?? null,
+        depositProductId: idsOf(data)[0] ?? null,
     };
 }
 

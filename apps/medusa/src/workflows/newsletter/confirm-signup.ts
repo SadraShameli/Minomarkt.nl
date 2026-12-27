@@ -67,11 +67,10 @@ async function finish(
     id: string,
 ): Promise<SignupState> {
     const signup = await findSignup(scope, id);
-    if (
-        signup === null ||
-        signup.contact === null ||
-        signup.state === SignupState.Cancelled
-    ) {
+    if (signup === null) {
+        return SignupState.Cancelled;
+    }
+    if (signup.contact === null || signup.state === SignupState.Cancelled) {
         return SignupState.Cancelled;
     }
     if (signup.state === SignupState.Accepted) {

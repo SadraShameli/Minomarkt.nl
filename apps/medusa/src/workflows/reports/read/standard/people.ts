@@ -3,6 +3,8 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
+import { textOrNull } from '~/lib/text-or-null';
+
 export const ERASED_CUSTOMER = 'Verwijderde klant';
 
 const NEVER_RECEIVED: readonly OrderState[] = [
@@ -141,9 +143,12 @@ export async function readContacts(
                 id,
                 {
                     accountId: customer?.has_account ? customer.id : null,
-                    email: email || null,
-                    name: fullName(address) || email || ERASED_CUSTOMER,
-                    phone: address?.phone || null,
+                    email: textOrNull(email),
+                    name:
+                        textOrNull(fullName(address)) ??
+                        textOrNull(email) ??
+                        ERASED_CUSTOMER,
+                    phone: textOrNull(address?.phone),
                 },
             ]),
     );

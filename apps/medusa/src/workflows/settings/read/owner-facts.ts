@@ -103,8 +103,7 @@ async function readWaitingMailbox(
             { order: { created_at: 'DESC', id: 'DESC' }, take: 1 },
         );
     const isOpen =
-        link !== undefined &&
-        link.used_at === null &&
+        link?.used_at === null &&
         (link.expires_at === null || new Date(link.expires_at) > new Date());
     return isOpen ? link.target : null;
 }

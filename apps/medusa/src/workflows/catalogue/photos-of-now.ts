@@ -1,5 +1,7 @@
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 
+import { textOrNull } from '~/lib/text-or-null';
+
 import { readPhotoOfNow } from '../content/ask-photos.ts';
 import { GoneKind, type GonePart } from './gone-parts.ts';
 import type { DishVersion, PackageVersion } from './write-version.ts';
@@ -49,7 +51,7 @@ export async function photosOfNow(
     return {
         gone: found.flatMap(({ now, photo }) =>
             now === null && photo.photo_id !== null
-                ? [goneOf(photo.photo_id, photo.alternativeText || null)]
+                ? [goneOf(photo.photo_id, textOrNull(photo.alternativeText))]
                 : [],
         ),
         photos: found.flatMap(({ now }) => now ?? []),

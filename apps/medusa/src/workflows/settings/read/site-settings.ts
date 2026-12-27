@@ -1,4 +1,7 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
+import type {
+    ApplicationMethodDTO,
+    MedusaContainer,
+} from '@medusajs/framework/types';
 import {
     ApplicationMethodType,
     ContainerRegistrationKeys,
@@ -24,6 +27,10 @@ import {
     readConfirmationWays,
 } from '~/modules/system/settings/services-on';
 import { readSearchList } from '~/workflows/search/read-search-list';
+
+interface StoredMethod extends Pick<ApplicationMethodDTO, 'type'> {
+    readonly value?: number | null;
+}
 
 const NO_OFFER = { enabled: false } as const;
 
@@ -52,7 +59,7 @@ async function readWelcome(
         }),
     ]);
     const code = promotion?.code;
-    const method = promotion?.application_method;
+    const method: StoredMethod | undefined = promotion?.application_method;
     const value = method?.value;
     if (
         !code ||

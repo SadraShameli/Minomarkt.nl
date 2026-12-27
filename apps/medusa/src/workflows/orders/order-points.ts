@@ -18,6 +18,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { captureException } from '@sentry/bun';
+import { z } from 'zod';
 
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import { readProblem } from '~/lib/problem';
@@ -32,6 +33,13 @@ import {
     type SentAlert,
     takeAlertsBack,
 } from './alerts.ts';
+
+const NamedCustomers = z.array(
+    z.object({
+        first_name: z.string().nullish(),
+        last_name: z.string().nullish(),
+    }),
+);
 
 type Entry = InferTypeOf<typeof PointsEntry>;
 
@@ -339,7 +347,10 @@ async function readCustomerName(
             fields: ['first_name', 'last_name'],
             filters: { id: customerId },
         });
-    return [data[0]?.first_name, data[0]?.last_name].filter(Boolean).join(' ');
+    const [customer] = NamedCustomers.parse(data);
+    return [customer?.first_name, customer?.last_name]
+        .filter(Boolean)
+        .join(' ');
 }
 
 async function alertsOfBalance(

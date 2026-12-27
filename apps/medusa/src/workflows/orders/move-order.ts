@@ -44,6 +44,8 @@ const OrderedDishes = z
         ),
     );
 
+const OrdersWithDishes = z.array(z.object({ items: OrderedDishes.nullish() }));
+
 async function readPreorderedDish(
     scope: MedusaContainer,
     orderId: string,
@@ -57,7 +59,8 @@ async function readPreorderedDish(
         },
         { throwIfKeyNotFound: true },
     );
-    const dishes = OrderedDishes.parse(data[0]?.items ?? []);
+    const [order] = OrdersWithDishes.parse(data);
+    const dishes = order?.items ?? [];
     const details = await scope
         .resolve<DishService>(DISH_MODULE)
         .listDishDetails({

@@ -21,6 +21,7 @@ import { ActorKind, ReviewState } from '@minomarkt/shared/values/people';
 import { subHours } from 'date-fns';
 import { z } from 'zod';
 
+import { idsOf } from '~/lib/ids-of';
 import { SmallLock, underSmallLock, withOrderLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
 import { DISH_MODULE } from '~/modules/dish/index';
@@ -31,6 +32,25 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
+
+const NamedCustomers = z.array(z.object({ first_name: z.string().nullish() }));
+
+const OrdersWithLines = z.array(
+    z.object({
+        id: z.string(),
+        items: z
+            .array(
+                z
+                    .object({
+                        id: z.string(),
+                        product_id: z.string().nullish(),
+                        quantity: z.coerce.number(),
+                    })
+                    .nullable(),
+            )
+            .nullish(),
+    }),
+);
 
 const REPEAT_HOURS = 24;
 
@@ -111,7 +131,7 @@ async function readPickedUpOrders(
             filters: { customer_id: customerId },
         });
     const byAccount = await orders.listOrderRecords(
-        { order_id: own.map(({ id }) => id), state: OrderState.PickedUp },
+        { order_id: idsOf(own), state: OrderState.PickedUp },
         { order: { picked_up_at: 'DESC' } },
     );
     return [
@@ -221,8 +241,9 @@ const readReviewerNameStep = createStep(
                 filters: { id: actor.customerId },
             }),
         ]);
+        const [customer] = NamedCustomers.parse(data);
         return new StepResponse<string | null>(
-            [profile?.display_name, data[0]?.first_name].find(Boolean) ?? null,
+            [profile?.display_name, customer?.first_name].find(Boolean) ?? null,
         );
     },
 );

@@ -166,11 +166,26 @@ function couponTotals(amounts: readonly LineAmounts[]): Amounts['coupons'] {
     return [...totals].map(([code, cents]) => ({ code, cents, pieces: null }));
 }
 
+interface PointsToShow {
+    readonly earned: number;
+    readonly spent: number;
+}
+
+export function pointsToShow(
+    points: (PointsToShow & { readonly expected: number }) | null,
+): PointsToShow {
+    if (points === null) {
+        return { earned: 0, spent: 0 };
+    }
+    const { earned, expected, spent } = points;
+    return { earned: earned === 0 ? expected : earned, spent };
+}
+
 export function orderAmounts(
     lines: readonly OrderLine[],
     removed: readonly LineAmounts[],
     depositCents: number,
-    points: { readonly earned: number; readonly spent: number },
+    points: PointsToShow,
 ): Amounts {
     const amounts = [...lines.flatMap((line) => line.amounts), ...removed];
     return {

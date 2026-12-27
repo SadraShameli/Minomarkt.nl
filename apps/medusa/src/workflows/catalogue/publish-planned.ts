@@ -87,11 +87,9 @@ async function publish(
         productId,
         version,
     };
-    if (subject === VersionSubject.Package) {
-        await savePackage(scope).run({ input });
-    } else {
-        await saveDish(scope).run({ input });
-    }
+    await (subject === VersionSubject.Package
+        ? savePackage(scope).run({ input })
+        : saveDish(scope).run({ input }));
 }
 
 async function tellRefused(

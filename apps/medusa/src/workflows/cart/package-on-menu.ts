@@ -10,12 +10,15 @@ import type {
     PackagePrice,
 } from '@minomarkt/shared/shapes/catalogue';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
+import { z } from 'zod';
 
 import { takeTurns, type Turn } from '~/lib/do-each';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
 
 import { toPackagePrice } from '../menu/read-catalogue.ts';
+
+const NamedPackages = z.array(z.object({ id: z.string(), title: z.string() }));
 
 type Contents = PackageLine['items'];
 
@@ -77,23 +80,25 @@ export async function readPackagesNow(
         turn(() => service.listPackageDetails({ product_id: ids })),
         turn(() => service.listPackageItems({ package_id: ids })),
     ]);
-    const packages = data.map(({ id, title }): PackageOnMenu => {
-        const rule = details.find(({ product_id }) => product_id === id);
-        return {
-            id,
-            items: items
-                .filter(({ package_id }) => package_id === id)
-                .map(({ amount, product_id }) => ({
-                    dishId: product_id,
-                    pieces: amount,
-                })),
-            name: title,
-            price: toPackagePrice(
-                rule?.price_rule ?? PriceRule.Sum,
-                rule?.value ?? 0,
-            ),
-        };
-    });
+    const packages = NamedPackages.parse(data).map(
+        ({ id, title }): PackageOnMenu => {
+            const rule = details.find(({ product_id }) => product_id === id);
+            return {
+                id,
+                items: items
+                    .filter(({ package_id }) => package_id === id)
+                    .map(({ amount, product_id }) => ({
+                        dishId: product_id,
+                        pieces: amount,
+                    })),
+                name: title,
+                price: toPackagePrice(
+                    rule?.price_rule ?? PriceRule.Sum,
+                    rule?.value ?? 0,
+                ),
+            };
+        },
+    );
     return {
         lostKeys: [
             ...new Set(

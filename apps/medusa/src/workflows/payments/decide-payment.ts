@@ -53,7 +53,12 @@ function decideBooking(state: OrderState): PaymentDecision {
         case OrderState.CancelRequested: {
             return PaymentDecision.BookForCancel;
         }
-        default: {
+        case OrderState.Received:
+        case OrderState.Preparing:
+        case OrderState.Ready:
+        case OrderState.PickedUp:
+        case OrderState.NotPickedUp:
+        case OrderState.Cancelled: {
             return PaymentDecision.Book;
         }
     }
@@ -115,7 +120,11 @@ function decideUnfinished({
                 ? PaymentDecision.SellAgain
                 : PaymentDecision.Nothing;
         }
-        default: {
+        case OrderState.Received:
+        case OrderState.Preparing:
+        case OrderState.Ready:
+        case OrderState.PickedUp:
+        case OrderState.Cancelled: {
             return PaymentDecision.Nothing;
         }
     }
@@ -144,7 +153,9 @@ export function decidePayment(facts: PaymentFacts): PaymentDecision {
         case PaymentState.Expired: {
             return PaymentDecision.Ended;
         }
-        default: {
+        case PaymentState.Creating:
+        case PaymentState.Open:
+        case PaymentState.Replaced: {
             return PaymentDecision.Nothing;
         }
     }

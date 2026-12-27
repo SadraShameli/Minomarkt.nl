@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { z } from 'zod';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
@@ -38,6 +39,8 @@ import { readGivenBack, readUsedPieces } from '../stock/dish-stock.ts';
 import { readCodedLines } from './coded-lines.ts';
 import { divideRefund } from './save-refund-records.ts';
 import { equalRefundWaitsUntil } from './send-refund.ts';
+
+const OrdersWithEmail = z.array(z.object({ email: z.string().nullish() }));
 
 type StockQuestion = RefundPreview['stockQuestions'][number];
 
@@ -194,7 +197,8 @@ async function readMessages(
             { throwIfKeyNotFound: true },
         );
     const { kinds } = await readSettings(SettingGroup.Messages);
-    const hasEmail = Boolean(data[0]?.email);
+    const [order] = OrdersWithEmail.parse(data);
+    const hasEmail = Boolean(order?.email);
     const wanted: MessageKind[] = [];
     if (cancelsOrder) {
         wanted.push(
