@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     createStep,
@@ -54,7 +52,7 @@ export const PointsCorrection = z.strictObject({
 export type PointsCorrection = z.infer<typeof PointsCorrection>;
 
 export const AskedCorrection = PointsCorrection.extend({
-    key: ActionKey.default(() => randomUUID()),
+    key: ActionKey.default(() => crypto.randomUUID()),
 });
 
 type AskedCorrection = z.infer<typeof AskedCorrection>;
@@ -187,7 +185,7 @@ export async function planCorrection(
     scope: MedusaContainer,
     customerId: string,
     correction: PointsCorrection,
-    key = `correct-points:${randomUUID()}`,
+    key = `correct-points:${crypto.randomUUID()}`,
 ): Promise<PlannedCorrection> {
     const { points, reason } = correction;
     const expiresAt = expiryOfCorrection(correction, new Date());
@@ -261,7 +259,7 @@ export function correctPointsNow(
     act: StaffAct,
     customerId: string,
     correction: PointsCorrection,
-    reference: string = randomUUID(),
+    reference: string = crypto.randomUUID(),
 ): Promise<CorrectedPoints | null> {
     const about = { action: StaffAction.PointsCorrect, subject: customerId };
     return logFault(scope, act, about, async () => {

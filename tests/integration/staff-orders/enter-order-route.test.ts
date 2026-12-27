@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
 import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
@@ -37,7 +35,7 @@ async function newMember(): Promise<string> {
     await shop.scope.resolve<PointsService>(POINTS_MODULE).add(shop.scope, {
         customerId: id,
         expiresAt: null,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
         orderId: null,
         person: noor.staffId,
         points: POINTS,
@@ -53,7 +51,7 @@ async function keepStock({ variantId }: MadeProduct, stocked: number) {
         .updateProductVariants(variantId, { manage_inventory: true });
     const inventory = scope.resolve(Modules.INVENTORY);
     const { id } = await inventory.createInventoryItems({
-        sku: randomUUID(),
+        sku: crypto.randomUUID(),
     });
     const [location] = await scope
         .resolve(Modules.STOCK_LOCATION)
@@ -110,7 +108,7 @@ describe('entering an order for a guest', () => {
         const { body } = await desk.previewed(
             desk.wanted({ dishes: dishes() }),
         );
-        const draft = { ...body, key: randomUUID() };
+        const draft = { ...body, key: crypto.randomUUID() };
         const orderId = await desk.confirmed(
             codeOf(await problemOf(desk.send(draft))),
         );

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
@@ -25,13 +23,13 @@ let points: PointsService;
 
 async function makePaidOrder(state: OrderState, goodsCents = 2350) {
     const customerId = await makeCustomer(shop.scope, {
-        email: `${randomUUID()}@example.test`,
+        email: `${crypto.randomUUID()}@example.test`,
     });
     const orderId = await makeOrder(shop.scope, { customerId, state });
     const line = {
         amount: 1,
         coupon_cents: 0,
-        line_item_id: `item_${randomUUID()}`,
+        line_item_id: `item_${crypto.randomUUID()}`,
         name: 'Verzonnen gerecht',
         order_id: orderId,
         package_cents: 0,
@@ -92,7 +90,7 @@ describe('checkOrderPoints', () => {
         await points.createPointsEntries({
             cause: PointsCause.Refunded,
             customer_id: customerId,
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             kind: PointsKind.Reversed,
             points: -20,
             state: PointsState.Final,

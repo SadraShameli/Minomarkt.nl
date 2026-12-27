@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import {
     createStep,
@@ -258,7 +256,7 @@ export function exportForStaff(
             action,
             channel: act.channel,
             details: {},
-            key: `export-person:${randomUUID()}`,
+            key: `export-person:${crypto.randomUUID()}`,
             person: actorOf(act.person),
             result: ActionResult.Done,
             subject: person.customerIds[0] ?? person.orderIds[0] ?? null,

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { Modules } from '@medusajs/framework/utils';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
@@ -51,12 +49,14 @@ async function send(
 }
 
 async function fillCart(language: Locale): Promise<CartView & { id: string }> {
-    const { answer } = await send(language, 'cart', { key: randomUUID() });
+    const { answer } = await send(language, 'cart', {
+        key: crypto.randomUUID(),
+    });
     const { cartId } = CartAnswer.parse(answer);
     const filled = await send(language, `cart/${cartId}/dishes`, {
         choices: [{ choiceIds: [choiceId], groupId }],
         dishId,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
         pieces: 2,
     });
     return { ...CartView.parse(filled.answer), id: cartId };
@@ -70,14 +70,14 @@ async function orderIn(language: Locale) {
             firstName: 'Anna',
             phone: '0612345678',
         },
-        key: randomUUID(),
+        key: crypto.randomUUID(),
     });
     hours += 1;
     const { answer } = await send(language, `cart/${cart.id}/place`, {
         agreedChanges: [],
         cardToken: null,
         expectedTotalCents: cart.amounts.total.netCents,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
         measuring: null,
         method: null,
         orderPass: null,
@@ -186,7 +186,7 @@ describe('the names of dishes', () => {
         const { answer } = await send(Locale.Turkish, `cart/${id}/dishes`, {
             choices: [{ choiceIds: ['choice_unknown'], groupId }],
             dishId,
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             pieces: 1,
         });
         expect(answer).toMatchObject({

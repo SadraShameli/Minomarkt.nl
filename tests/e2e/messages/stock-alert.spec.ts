@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import {
     MessageChannel,
     MessageKind,
@@ -122,7 +120,7 @@ test.describe('a stock alert', () => {
         page,
     }) => {
         test.setTimeout(LONGEST_TEST_MS);
-        const receiver = `melding-${randomUUID()}@example.test`;
+        const receiver = `melding-${crypto.randomUUID()}@example.test`;
         const dish = await makeSoldOut(make);
         await withAlerts(ownerPage, true, async () => {
             const ask = page.getByRole('button', { name: 'Mail mij' });

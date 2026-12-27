@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import {
     createStep,
@@ -91,7 +89,7 @@ async function fill(chosen: ReturnType<typeof nextTime>): Promise<void> {
         await pickup.take(shop.scope, {
             pickup: await readSettings('pickup'),
             hours: await readSettings('hours'),
-            owner: { cartId: `cart_${randomUUID()}` },
+            owner: { cartId: `cart_${crypto.randomUUID()}` },
             wanted: { rule: TimeRule.Offered, chosen, onlyDay: null },
             holdUntil: null,
             mayGoOver: null,
@@ -100,7 +98,7 @@ async function fill(chosen: ReturnType<typeof nextTime>): Promise<void> {
 }
 
 async function newPromotion(timesInTotal: number | null = null) {
-    const code = `V${randomUUID().slice(0, 8).toUpperCase()}`;
+    const code = `V${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     const promotion = await shop.scope
         .resolve(Modules.PROMOTION)
         .createPromotions({
@@ -126,12 +124,12 @@ async function newCustomer(balance: number): Promise<string> {
     const customer = await shop.scope
         .resolve(Modules.CUSTOMER)
         .createCustomers({
-            email: `${randomUUID()}@example.test`,
+            email: `${crypto.randomUUID()}@example.test`,
             has_account: true,
         });
     await points.add(shop.scope, {
         customerId: customer.id,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
         points: balance,
         reason: 'Verzonnen',
         person: 'user_invented',
@@ -160,8 +158,8 @@ async function newCart(
     const [item] = await service.addLineItems(cart.id, [
         {
             title: 'Verzonnen soep',
-            product_id: `prod_${randomUUID()}`,
-            variant_id: `variant_${randomUUID()}`,
+            product_id: `prod_${crypto.randomUUID()}`,
+            variant_id: `variant_${crypto.randomUUID()}`,
             quantity: 1,
             unit_price: cents / 100,
             is_custom_price: true,
@@ -191,7 +189,7 @@ async function newOrder(
         email: 'anna@example.test',
         items: [{ title: 'Verzonnen soep', quantity: 1, unit_price: 20 }],
     });
-    const cartId = `cart_${randomUUID()}`;
+    const cartId = `cart_${crypto.randomUUID()}`;
     await shop.scope.resolve(ContainerRegistrationKeys.LINK).create([
         {
             [Modules.ORDER]: { order_id: order.id },
@@ -208,14 +206,14 @@ async function newOrder(
         order_id: order.id,
         state: OrderState.PaymentExpired,
         visible_number: lastNumber,
-        access_key: randomUUID(),
+        access_key: crypto.randomUUID(),
         way_to_pay: WayToPay.Online,
         channel: Channel.Site,
         placed_at: new Date(),
     });
     await orders.createOrderLineAmounts({
         order_id: order.id,
-        line_item_id: `ordli_${randomUUID()}`,
+        line_item_id: `ordli_${crypto.randomUUID()}`,
         amount: 1,
         name: 'Verzonnen soep',
         choices: null,
@@ -404,7 +402,7 @@ describe('taking everything again for an order', () => {
         );
         await coupons.createCouponUses({
             promotion_id: id,
-            order_id: `order_${randomUUID()}`,
+            order_id: `order_${crypto.randomUUID()}`,
         });
         expect(await problemOf(again(input(orderId)))).toBe(
             ProblemCode.CouponUsed,
@@ -423,7 +421,7 @@ describe('taking everything again for an order', () => {
         await fill(chosen);
         await coupons.createCouponUses({
             promotion_id: id,
-            order_id: `order_${randomUUID()}`,
+            order_id: `order_${crypto.randomUUID()}`,
         });
         expect(await problemOf(again(input(orderId)))).toBe(
             ProblemCode.TimeFull,

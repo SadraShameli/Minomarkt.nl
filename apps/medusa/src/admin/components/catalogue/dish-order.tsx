@@ -3,6 +3,8 @@ import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { AskingWindow } from '~/admin/components/access/asking-window';
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 import { NotRead } from '~/admin/components/not-read';
 
 import { useCatalogueSave, useDishes } from './catalogue-client';
@@ -25,6 +27,7 @@ interface OrderTabProps {
 
 function OrderTab({ query, subject }: OrderTabProps) {
     const [moved, setMoved] = useState<readonly Listed[] | null>(null);
+    useLeaveQuestion(moved !== null);
     const { t } = useTranslation('catalogue');
     const { isSaving, save } = useCatalogueSave();
     const items = moved ?? query.data;
@@ -97,7 +100,12 @@ function OrderTabs() {
                 ))}
             </Tabs.List>
             {tabs.map(({ asked, subject }) => (
-                <Tabs.Content className="pt-6" key={subject} value={subject}>
+                <Tabs.Content
+                    className="pt-6 data-[state=inactive]:hidden"
+                    forceMount
+                    key={subject}
+                    value={subject}
+                >
                     <OrderTab query={asked} subject={subject} />
                 </Tabs.Content>
             ))}
@@ -106,9 +114,10 @@ function OrderTabs() {
 }
 
 export function DishOrder() {
+    const [isOpen, setIsOpen] = useState(false);
     const { t } = useTranslation('catalogue');
     return (
-        <FocusModal>
+        <AskingWindow as={FocusModal} onOpenChange={setIsOpen} open={isOpen}>
             <FocusModal.Trigger asChild>
                 <Button size="small" type="button" variant="secondary">
                     {t('listOrder.title')}
@@ -122,6 +131,6 @@ export function DishOrder() {
                     <OrderTabs />
                 </FocusModal.Body>
             </FocusModal.Content>
-        </FocusModal>
+        </AskingWindow>
     );
 }

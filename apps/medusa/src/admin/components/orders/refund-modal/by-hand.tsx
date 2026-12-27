@@ -70,6 +70,7 @@ export function ByHand({ onClose, onRecorded, order, refundId }: ByHandProps) {
             description={t('byHand.explanation')}
             isReady={isFilled}
             isRunning={isRunning}
+            isTyped={reason.trim() !== ''}
             onClose={onClose}
             onSave={record}
             saveText={t('byHand.record')}

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import {
     type MailMessage,
     renderMail,
@@ -94,7 +92,7 @@ export async function sendTestMail(
         shop,
     );
     const { from, replyTo, route } = senderOf(message, values, shop);
-    const id = `test_${randomUUID()}`;
+    const id = `test_${crypto.randomUUID()}`;
     const shown =
         readMode() === ShopMode.Live ? { html } : await takePicturesAlong(html);
     const content = {

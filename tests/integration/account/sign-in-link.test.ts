@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import {
     countAttempt,
     isReached,
@@ -272,7 +270,7 @@ describe('the link', () => {
 
     it('removes a Google account that was connected before', async () => {
         const id = await accounts.makeAccount(email, false);
-        await accounts.addGoogle(newAddress(), randomUUID(), id);
+        await accounts.addGoogle(newAddress(), crypto.randomUUID(), id);
         const earlier = await accounts.tokenOf(id);
         const used = await post('link/use', {
             code: await makeCode(LinkKind.SignIn, id),
@@ -289,7 +287,7 @@ describe('the link', () => {
     it('removes password and Google of who never proved the address', async () => {
         const id = await accounts.makeAccount(email, false);
         await accounts.addPassword(email, id, PASSWORD);
-        await accounts.addGoogle(newAddress(), randomUUID(), id, true);
+        await accounts.addGoogle(newAddress(), crypto.randomUUID(), id, true);
         const earlier = await accounts.tokenOf(id);
         const used = await post('link/use', {
             code: await makeCode(LinkKind.SignIn, id),
@@ -305,7 +303,7 @@ describe('the link', () => {
 
     it('keeps a Google account that proved this address', async () => {
         const id = await accounts.makeAccount(email, false);
-        const number = randomUUID();
+        const number = crypto.randomUUID();
         await accounts.addGoogle(email.toUpperCase(), number, id);
         const earlier = await accounts.tokenOf(id);
         await post('link/use', { code: await makeCode(LinkKind.SignIn, id) });
@@ -315,7 +313,7 @@ describe('the link', () => {
 
     it('leaves Google alone once the address was confirmed', async () => {
         const id = await accounts.makeAccount(email);
-        const number = randomUUID();
+        const number = crypto.randomUUID();
         await accounts.addGoogle(newAddress(), number, id);
         await post('link/use', { code: await makeCode(LinkKind.SignIn, id) });
         expect(await accounts.providersOf(id)).toContain(`google:${number}`);
@@ -359,7 +357,7 @@ describe('the link', () => {
             subject: null,
             target: null,
         });
-        for (const wrong of [code, randomUUID()]) {
+        for (const wrong of [code, crypto.randomUUID()]) {
             for (const path of ['link/look', 'link/use']) {
                 const answer = await post(path, { code: wrong });
                 expect(await answer.json()).toMatchObject({

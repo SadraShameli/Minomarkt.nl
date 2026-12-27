@@ -7,6 +7,7 @@ import { LONGEST_NOTE } from '@minomarkt/shared/values/lengths';
 import { type SubmitEvent, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 import { OrderSection } from '~/admin/components/orders/order-section';
 import { askOrders, ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
@@ -16,6 +17,7 @@ function AddNote({ orderId }: { readonly orderId: string }) {
     const key = useRef(crypto.randomUUID());
     const [isRunning, setIsRunning] = useState(false);
     const [text, setText] = useState('');
+    useLeaveQuestion(text.trim() !== '');
     const { show, take } = useOrderAnswer();
     const { t } = useTranslation('orders');
 

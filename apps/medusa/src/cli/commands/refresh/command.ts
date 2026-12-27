@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { defineCommand } from 'citty';
@@ -25,7 +23,7 @@ export const command = defineCommand({
                     input: {
                         actor: actorOf(person),
                         channel: Channel.System,
-                        key: randomUUID(),
+                        key: crypto.randomUUID(),
                     },
                 });
                 if (result.unanswered.length > 0) {

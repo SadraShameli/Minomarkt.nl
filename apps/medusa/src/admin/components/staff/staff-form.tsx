@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 import {
     CALM_WHEN_WRONG,
     type ControlProps,
@@ -69,7 +70,7 @@ export function StaffForm({ member, onSaved }: StaffFormProps) {
     const { t } = useTranslation('settings');
     const client = useQueryClient();
     const { isRunning, run } = useConfirmedAction();
-    const { control, handleSubmit, setError } = useForm<
+    const { control, formState, handleSubmit, setError } = useForm<
         Entry,
         unknown,
         Checked
@@ -83,6 +84,7 @@ export function StaffForm({ member, onSaved }: StaffFormProps) {
         },
         resolver: zodResolver(StaffEntry),
     });
+    const letGo = useLeaveQuestion(formState.isDirty);
     const email = useController({ control, name: 'email' });
     const name = useController({ control, name: 'name' });
     const on = useController({ control, name: 'on' });
@@ -116,6 +118,7 @@ export function StaffForm({ member, onSaved }: StaffFormProps) {
             title: t(member === null ? 'staff.add' : 'staff.change'),
         });
         if (saved.isDone) {
+            letGo();
             onSaved(StaffAnswer.parse(saved.answer));
             return;
         }

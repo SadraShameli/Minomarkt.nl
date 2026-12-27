@@ -46,6 +46,7 @@
         "grammy": "1.48.1",
         "lettermint": "3.4.0",
         "mollie-api-typescript": "catalog:",
+        "ora": "10.0.0",
         "papaparse": "5.7.2",
         "react": "catalog:",
         "react-dom": "catalog:",

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { type MailOrSmsKind, MESSAGES, renderMail } from '@minomarkt/emails';
 import { textsIn } from '@minomarkt/emails/texts/index';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
@@ -83,7 +81,10 @@ describe.each([Locale.Arabic, Locale.Polish])(
 
         it('reminds in that language', async () => {
             const orderId = await orderIn(language);
-            await sendReminders(shop.scope, { again: randomUUID(), orderId });
+            await sendReminders(shop.scope, {
+                again: crypto.randomUUID(),
+                orderId,
+            });
             const mail = await mailOf(MessageKind.OrderReminder, orderId);
             expect(mail.language).toBe(language);
             expect(mail.html).toContain(` lang="${language}"`);
@@ -93,7 +94,11 @@ describe.each([Locale.Arabic, Locale.Polish])(
         it('asks to pay in that language', async () => {
             const orderId = await orderIn(language);
             await queuePaymentLink(shop.scope).run({
-                input: { attemptId: randomUUID(), isChange: true, orderId },
+                input: {
+                    attemptId: crypto.randomUUID(),
+                    isChange: true,
+                    orderId,
+                },
             });
             const mail = await mailOf(MessageKind.PaymentLink, orderId);
             expect(mail.language).toBe(language);
@@ -110,7 +115,7 @@ describe.each([Locale.Arabic, Locale.Polish])(
                 order_id: orderId,
             });
             await records.updateOrderRecords({
-                email_key: randomUUID(),
+                email_key: crypto.randomUUID(),
                 id: record?.id ?? '',
                 picked_up_at: new Date(),
                 state: OrderState.PickedUp,

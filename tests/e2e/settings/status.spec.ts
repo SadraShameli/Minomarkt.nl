@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import {
     MessageChannel,
     MessageKind,
@@ -106,7 +104,7 @@ test.describe('the page Status', () => {
 
     test('puts a job that failed on top, with what to do', async () => {
         const { page } = owner;
-        const id = `jobrun_${randomUUID()}`;
+        const id = `jobrun_${crypto.randomUUID()}`;
         await inDatabase(
             (sql) =>
                 sql`insert into "job_run" ("id", "job", "turn", "started_at", "finished_at", "complete", "error") values (${id}, 'morning-report', ${id}, now(), now(), false, 'Verzonnen fout')`,
@@ -133,7 +131,7 @@ test.describe('the page Status', () => {
 
     test('says in words that a printer is silent', async () => {
         const { page } = owner;
-        const id = `station-${randomUUID()}`;
+        const id = `station-${crypto.randomUUID()}`;
         const name = `Verzonnen printer ${id.slice(-6)}`;
         await inDatabase(
             (sql) =>

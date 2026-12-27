@@ -64,7 +64,7 @@ it('lets a job start again that was cut off an hour ago', async () => {
             and: expect.arrayContaining([
                 { processing: { equals: true } },
                 { updatedAt: { less_than: '2027-04-10T01:00:00.000Z' } },
-            ]),
+            ]) as unknown,
         },
     });
 });

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { Modules, PromotionStatus } from '@medusajs/framework/utils';
 import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
 import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
@@ -36,7 +34,7 @@ let coupons: CouponsService;
 let owner: StaffPerson;
 
 function newCode(): string {
-    return `V${randomUUID().slice(0, 8).toUpperCase()}`;
+    return `V${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 }
 
 function couponOf(changes: Record<string, unknown> = {}): CouponInput {
@@ -220,7 +218,7 @@ describe('changing a coupon', () => {
         const coupon = couponOf();
         const id = await make(coupon);
         await coupons.createCouponUses({
-            order_id: `order_${randomUUID()}`,
+            order_id: `order_${crypto.randomUUID()}`,
             promotion_id: id,
             state: CouponUseState.Used,
         });
@@ -321,7 +319,7 @@ describe('changing a coupon', () => {
 
         const used = await make(couponOf());
         await coupons.createCouponUses({
-            order_id: `order_${randomUUID()}`,
+            order_id: `order_${crypto.randomUUID()}`,
             promotion_id: used,
             state: CouponUseState.GivenBack,
         });

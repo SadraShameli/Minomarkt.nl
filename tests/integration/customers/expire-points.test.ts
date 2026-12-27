@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
@@ -51,7 +49,7 @@ async function add(
     const { id } = await points.createPointsEntries({
         cause: PointsCause.PickedUp,
         customer_id: customerId,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
         kind: amount > 0 ? PointsKind.Earned : PointsKind.Redeemed,
         points: amount,
         state: PointsState.Final,
@@ -79,7 +77,7 @@ afterAll(() => shop.stop());
 
 beforeEach(async () => {
     customerId = await makeCustomer(shop.scope, {
-        email: `${randomUUID()}@example.test`,
+        email: `${crypto.randomUUID()}@example.test`,
     });
 });
 
@@ -116,7 +114,7 @@ describe('the night of points', () => {
         await add(80, subDays(new Date(), 3));
         await add(20, subDays(new Date(), 2), { kind: PointsKind.Redeemed });
         customerId = await makeCustomer(shop.scope, {
-            email: `${randomUUID()}@example.test`,
+            email: `${crypto.randomUUID()}@example.test`,
         });
         await add(50, subDays(new Date(), 400), {
             expires_at: subDays(new Date(), 1),
@@ -153,7 +151,7 @@ describe('the night of points', () => {
                 amount: 1,
                 coupon_cents: 0,
                 gross_cents: 1000,
-                line_item_id: `item_${randomUUID()}`,
+                line_item_id: `item_${crypto.randomUUID()}`,
                 name: 'Verzonnen gerecht',
                 net_cents: 1000,
                 order_id: orderId,

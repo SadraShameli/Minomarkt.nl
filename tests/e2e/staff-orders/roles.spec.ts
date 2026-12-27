@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { staffOrders } from '@minomarkt/medusa/src/api/rules/staff-orders';
 import { Access } from '@minomarkt/medusa/src/api/rules/types';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
@@ -50,7 +48,10 @@ test('scenario 26: every action of the owner is refused for staff, and logged', 
             data:
                 method === 'GET'
                     ? undefined
-                    : { key: randomUUID(), seenState: OrderState.Received },
+                    : {
+                          key: crypto.randomUUID(),
+                          seenState: OrderState.Received,
+                      },
             method,
         });
         expect(answer.status(), `${method} ${path}`).toBe(403);

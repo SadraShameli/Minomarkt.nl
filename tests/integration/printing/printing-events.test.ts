@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { DOCUMENTS_MODULE } from '@minomarkt/medusa/src/modules/documents/index';
 import type { DocumentsService } from '@minomarkt/medusa/src/modules/documents/service';
 import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
@@ -181,7 +179,7 @@ describe('an event of an order, twice', () => {
         const refund = await payments.createRefundRecords({
             amount_cents: 100,
             cash_payment_id: cash.id,
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             order_id: orderId,
             purpose: RefundPurpose.Order,
             requested_at: now,

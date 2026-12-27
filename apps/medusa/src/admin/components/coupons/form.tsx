@@ -1,10 +1,10 @@
 import { Combobox } from '@medusajs/dashboard/components';
-import { Button, Drawer, Text, toast, usePrompt } from '@medusajs/ui';
+import { Button, Drawer, Text, toast } from '@medusajs/ui';
 import { DiscountKind } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { LONGEST_NOTE } from '@minomarkt/shared/values/lengths';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
     FormProvider,
     useForm,
@@ -14,7 +14,9 @@ import {
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
+import { AskingWindow } from '~/admin/components/access/asking-window';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 import { useDishes } from '~/admin/components/catalogue/catalogue-client';
 import {
     type FieldPlace,
@@ -63,8 +65,6 @@ const COUPON_FIELDS: FieldPlace = {
 
 interface CouponFormProps {
     readonly coupon: OpenedCoupon | null;
-    readonly onClose: () => void;
-    readonly onEdited: (isEdited: boolean) => void;
     readonly onSaved: (id: string) => void;
 }
 
@@ -141,25 +141,20 @@ function DishFields() {
     );
 }
 
-function CouponForm({ coupon, onClose, onEdited, onSaved }: CouponFormProps) {
+function CouponForm({ coupon, onSaved }: CouponFormProps) {
     const { t } = useTranslation('coupons');
     const queryClient = useQueryClient();
     const { isRunning, run } = useConfirmedAction();
     const form = useForm<CouponFormValues>({
         defaultValues: valuesOf(coupon?.coupon ?? null),
     });
-    const { isDirty } = form.formState;
+    const letGo = useLeaveQuestion(form.formState.isDirty);
     const [seen] = useState(coupon?.savedState);
     const isLocked = coupon?.isUsed ?? false;
     const erasedAddresses = (
         coupon?.coupon.conditions.allowedEmails ?? []
     ).filter(isErasedAddress);
     const erased = erasedText(erasedAddresses);
-
-    useEffect(() => {
-        onEdited(isDirty);
-        return () => onEdited(false);
-    }, [isDirty, onEdited]);
 
     function showFaults(faults: readonly CouponField[]): void {
         for (const [index, name] of faults.entries()) {
@@ -197,6 +192,7 @@ function CouponForm({ coupon, onClose, onEdited, onSaved }: CouponFormProps) {
         if (saved.isDone) {
             await queryClient.invalidateQueries({ queryKey: COUPONS_KEY });
             toast.success(t(coupon === null ? 'done.made' : 'done.changed'));
+            letGo();
             onSaved(SavedCoupon.parse(saved.answer).id);
             return;
         }
@@ -267,9 +263,11 @@ function CouponForm({ coupon, onClose, onEdited, onSaved }: CouponFormProps) {
                     <LongTextField longest={LONGEST_NOTE} name="note" />
                 </Drawer.Body>
                 <Drawer.Footer>
-                    <Button onClick={onClose} type="button" variant="secondary">
-                        {t('form.cancel')}
-                    </Button>
+                    <Drawer.Close asChild>
+                        <Button type="button" variant="secondary">
+                            {t('form.cancel')}
+                        </Button>
+                    </Drawer.Close>
                     <Button isLoading={isRunning} type="submit">
                         {t('form.save')}
                     </Button>
@@ -286,39 +284,22 @@ function isListOpen({ target }: KeyboardEvent): boolean {
     );
 }
 
+interface CouponDrawerProps extends CouponFormProps {
+    readonly isOpen: boolean;
+    readonly onClose: () => void;
+}
+
 export function CouponDrawer({
     coupon,
     isOpen,
     onClose,
     onSaved,
-}: Omit<CouponFormProps, 'onEdited'> & { readonly isOpen: boolean }) {
-    const [isEdited, setIsEdited] = useState(false);
-    const prompt = usePrompt();
+}: CouponDrawerProps) {
     const { t } = useTranslation('coupons');
-    const { t: access } = useTranslation('access');
-
-    async function leave(): Promise<void> {
-        const mayLeave =
-            !isEdited ||
-            (await prompt({
-                cancelText: access('leave.stay'),
-                confirmText: access('leave.leave'),
-                description: access('leave.text'),
-                title: access('leave.title'),
-                variant: 'confirmation',
-            }));
-        if (mayLeave) {
-            onClose();
-        }
-    }
 
     return (
-        <Drawer
-            onOpenChange={(opens) => {
-                if (!opens) {
-                    void leave();
-                }
-            }}
+        <AskingWindow
+            onOpenChange={(opens) => !opens && onClose()}
             open={isOpen}
         >
             <Drawer.Content
@@ -326,9 +307,6 @@ export function CouponDrawer({
                 onEscapeKeyDown={(event) => {
                     if (isListOpen(event)) {
                         event.preventDefault();
-                    } else if (isEdited) {
-                        event.preventDefault();
-                        setTimeout(() => void leave(), 0);
                     }
                 }}
             >
@@ -342,14 +320,9 @@ export function CouponDrawer({
                     </Drawer.Title>
                 </Drawer.Header>
                 <FieldPlaceContext value={COUPON_FIELDS}>
-                    <CouponForm
-                        coupon={coupon}
-                        onClose={() => void leave()}
-                        onEdited={setIsEdited}
-                        onSaved={onSaved}
-                    />
+                    <CouponForm coupon={coupon} onSaved={onSaved} />
                 </FieldPlaceContext>
             </Drawer.Content>
-        </Drawer>
+        </AskingWindow>
     );
 }

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 
 import { type ReviewForStaff, REVIEWS } from './read';
 
@@ -19,6 +20,9 @@ export function Answer({ onDone, review }: AnswerProps) {
     const { isRunning, run } = useConfirmedAction();
     const [isWriting, setIsWriting] = useState(false);
     const [text, setText] = useState(review.answer ?? '');
+    const letGo = useLeaveQuestion(
+        isWriting && text !== (review.answer ?? ''),
+    );
 
     async function save(answer: string | null): Promise<void> {
         const outcome = await run({
@@ -27,6 +31,7 @@ export function Answer({ onDone, review }: AnswerProps) {
             title: t('reviews.answer.title'),
         });
         if (outcome.isDone) {
+            letGo();
             setIsWriting(false);
             setText(answer ?? '');
         }

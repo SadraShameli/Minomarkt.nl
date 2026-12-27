@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { ProductCategoryDTO } from '@medusajs/framework/types';
 import { Modules, ProductStatus } from '@medusajs/framework/utils';
 import {
@@ -66,7 +64,7 @@ async function create(rank?: number, parentId?: string): Promise<string> {
             product_categories: [
                 {
                     is_active: true,
-                    name: `Verzonnen ${randomUUID()}`,
+                    name: `Verzonnen ${crypto.randomUUID()}`,
                     parent_category_id: parentId,
                     rank,
                 },
@@ -123,7 +121,7 @@ describe("a category in Medusa's own screen", () => {
         await updateProductCategoriesWorkflow(shop.scope).run({
             input: {
                 selector: { id },
-                update: { name: `Nieuw ${randomUUID()}` },
+                update: { name: `Nieuw ${crypto.randomUUID()}` },
             },
         });
         expect((await readCategory(shop.scope, id)).category).toEqual({

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
@@ -41,7 +39,7 @@ function start(
 
 function newCustomer(): Promise<string> {
     return makeCustomer(shop.scope, {
-        email: `${randomUUID()}@example.test`,
+        email: `${crypto.randomUUID()}@example.test`,
         first_name: 'Noor',
     });
 }
@@ -62,7 +60,7 @@ beforeEach(async () => {
             amount: 1,
             coupon_cents: 0,
             gross_cents: 2300,
-            line_item_id: `item_${randomUUID()}`,
+            line_item_id: `item_${crypto.randomUUID()}`,
             name: 'Verzonnen gerecht',
             net_cents: 2300,
             order_id: orderId,

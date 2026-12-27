@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { test as base } from '../fixtures/shop.ts';
 import { ContentAdmin } from '../pages/content.ts';
 
@@ -17,7 +15,7 @@ export const test = base.extend<ContentFixtures>({
 });
 
 export function ownName(name: string): string {
-    return `${name} ${randomUUID().slice(0, 8)}`;
+    return `${name} ${crypto.randomUUID().slice(0, 8)}`;
 }
 
 export { expect } from '../fixtures/shop.ts';

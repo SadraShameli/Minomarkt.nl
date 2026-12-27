@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 
 import { z } from 'zod';
@@ -558,7 +557,7 @@ export class MollieStore {
     }
 
     private newId(prefix: string): string {
-        return prefix + randomUUID().replaceAll('-', '').slice(0, 12);
+        return prefix + crypto.randomUUID().replaceAll('-', '').slice(0, 12);
     }
 
     private moment(wait = 0): string {

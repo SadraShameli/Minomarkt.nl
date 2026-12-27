@@ -22,6 +22,7 @@ import { z } from 'zod';
 
 import { readFromShop } from '~/admin/components/access/read-shop';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 import { Ticks } from '~/admin/components/fields';
 
 import { FieldFrame } from './field-frame';
@@ -211,6 +212,7 @@ interface LoadedChatsProps {
 
 function LoadedChats({ bots, onSaved, stored }: LoadedChatsProps) {
     const [chats, setChats] = useState<readonly Chat[]>(stored.chats);
+    const letGo = useLeaveQuestion(chats !== stored.chats);
     const [wrong, setWrong] = useState<readonly string[]>([]);
     const { isRunning, run } = useConfirmedAction();
     const { t } = useTranslation('settings');
@@ -243,6 +245,7 @@ function LoadedChats({ bots, onSaved, stored }: LoadedChatsProps) {
             title: t('notices.telegram.saveChats'),
         });
         if (saved.isDone) {
+            letGo();
             if (Saved.parse(saved.answer).isFollowedUp) {
                 toast.success(t('form.saved'));
             } else {

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { Channel } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
@@ -25,7 +23,7 @@ export async function logWork<Answer>(
             action: StaffAction.JobRun,
             channel: Channel.System,
             details: {},
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             person: actorOf(person),
             result,
             subject,

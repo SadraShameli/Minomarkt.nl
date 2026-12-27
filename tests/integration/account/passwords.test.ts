@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import {
     countAttempt,
     isReached,
@@ -122,7 +120,7 @@ describe('a password through a link', () => {
     ])(
         '%s Google when the address was proven before: %s',
         async (_, isProven) => {
-            const number = randomUUID();
+            const number = crypto.randomUUID();
             await accounts.people.changeProfile(customerId, {
                 confirmed_email: isProven ? email : null,
             });

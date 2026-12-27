@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type {
     InferTypeOf,
     MedusaContainer,
@@ -243,7 +241,7 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
         shownWhen,
     }: NewChoiceGroup): Promise<TestChoiceGroup> {
         const service = this.scope.resolve<ChoicesService>(CHOICES_MODULE);
-        const name = `Keuze ${randomUUID()}`;
+        const name = `Keuze ${crypto.randomUUID()}`;
         const group = await service.createChoiceGroups({
             kind,
             required: isRequired,
@@ -280,7 +278,7 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
         const [type] = await products.listProductTypes({
             value: PACKAGE_TYPE,
         });
-        const name = `pakket-${randomUUID()}`;
+        const name = `pakket-${crypto.randomUUID()}`;
         const { id } = await products.createProducts({
             handle: name,
             status: ProductStatus.PUBLISHED,
@@ -309,7 +307,7 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
         percent,
         rule = {},
     }: NewCoupon): Promise<string> {
-        const code = `V${randomUUID().slice(0, 8).toUpperCase()}`;
+        const code = `V${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
         const promotions = this.scope.resolve(Modules.PROMOTION);
         const { id } = await promotions.createPromotions({
             application_method:
@@ -346,7 +344,7 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
         const { id } = await this.scope
             .resolve(Modules.CUSTOMER)
             .createCustomers({
-                email: `${randomUUID()}@example.test`,
+                email: `${crypto.randomUUID()}@example.test`,
                 has_account: true,
             });
         if (points > 0) {
@@ -355,7 +353,7 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
                 .add(this.scope, {
                     customerId: id,
                     expiresAt: null,
-                    key: randomUUID(),
+                    key: crypto.randomUUID(),
                     orderId: null,
                     person: 'user_invented',
                     points,
@@ -385,7 +383,7 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
         coupons = [],
         customerId,
         dishes = [],
-        email = `${randomUUID()}@example.test`,
+        email = `${crypto.randomUUID()}@example.test`,
         packageIds = [],
         pickup = this.nextTime(),
         points = 0,
@@ -615,7 +613,7 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
             customerId === undefined
                 ? { kind: ActorKind.Guest }
                 : { customerId, kind: ActorKind.Customer };
-        return { actor, channel: Channel.Site, key: randomUUID() };
+        return { actor, channel: Channel.Site, key: crypto.randomUUID() };
     }
 
     private async newProduct(
@@ -626,7 +624,7 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
         const [profile] = await this.scope
             .resolve(Modules.FULFILLMENT)
             .listShippingProfiles();
-        const name = `gerecht-${randomUUID()}`;
+        const name = `gerecht-${crypto.randomUUID()}`;
         const { result } = await createProductsWorkflow(this.scope).run({
             input: {
                 products: [

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
@@ -42,7 +40,7 @@ export async function POST(
     }
     await useConfirmation(scope, person, confirmation, { action, channel });
     const { result } = await refreshSite(scope).run({
-        input: { actor: actorOf(person), channel, key: randomUUID() },
+        input: { actor: actorOf(person), channel, key: crypto.randomUUID() },
     });
     response.json(result);
 }

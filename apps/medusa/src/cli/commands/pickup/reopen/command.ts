@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { defineCommand } from 'citty';
 import { z } from 'zod';
@@ -33,7 +31,7 @@ export const command = defineCommand({
                 await carryOutReopening(
                     scope,
                     { ...FROM_HERE, person },
-                    { day, key: randomUUID() },
+                    { day, key: crypto.randomUUID() },
                 );
                 ui.lines([...lines, 'Gedaan.']);
             },

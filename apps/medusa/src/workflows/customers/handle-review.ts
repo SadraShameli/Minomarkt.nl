@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import {
     createStep,
@@ -247,7 +245,7 @@ export function handleReview(
     body: HandleReviewInput,
 ): Promise<HandledReview> {
     const about = { action: StaffAction.ReviewHandle, subject: reviewId };
-    const input = { ...act, key: `review:${randomUUID()}`, reviewId };
+    const input = { ...act, key: `review:${crypto.randomUUID()}`, reviewId };
     return logFault(scope, act, about, async () => {
         const { result } =
             'state' in body

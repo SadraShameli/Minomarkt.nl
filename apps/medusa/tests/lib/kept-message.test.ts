@@ -5,8 +5,8 @@ import { z } from 'zod';
 
 import { keepMessage } from '~/lib/kept-message';
 
-const { place } = vi.hoisted(() => ({
-    place: { MESSAGES_FOLDER: '/kept/messages' as string | undefined },
+const place = vi.hoisted((): { MESSAGES_FOLDER: string | undefined } => ({
+    MESSAGES_FOLDER: '/kept/messages',
 }));
 
 vi.mock('~/environment', () => ({ readEnvironment: () => place }));

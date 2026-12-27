@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { LockMode } from '@medusajs/framework/mikro-orm/core';
 import type { SqlEntityManager } from '@medusajs/framework/mikro-orm/knex';
 import type {
@@ -183,7 +181,7 @@ export class PrintingService extends MedusaService({
             const message = JOB_MESSAGES.made;
             const made = await this.createPrintJobs(
                 {
-                    id: randomUUID(),
+                    id: crypto.randomUUID(),
                     request_id: requestId,
                     order_id: orderId,
                     station_id: input.stationId,

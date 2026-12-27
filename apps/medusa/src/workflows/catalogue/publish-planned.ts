@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProductStatus } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -80,7 +78,7 @@ async function publish(
     const act: CatalogueAct = {
         actor: { kind: ActorKind.System },
         channel: Channel.System,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
     };
     const input = {
         ...act,

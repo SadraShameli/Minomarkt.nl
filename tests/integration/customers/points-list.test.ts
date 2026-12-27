@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import {
     PointsCause,
@@ -29,7 +27,7 @@ async function customerWith(
     ...entries: readonly (readonly [number, PointsState])[]
 ): Promise<string> {
     const id = await makeCustomer(shop.scope, {
-        email: `${randomUUID()}@example.test`,
+        email: `${crypto.randomUUID()}@example.test`,
         first_name: 'Noor',
         last_name: 'Verzonnen',
     });
@@ -37,7 +35,7 @@ async function customerWith(
         entries.map(([amount, state]) => ({
             cause: PointsCause.Correction,
             customer_id: id,
-            key: randomUUID(),
+            key: crypto.randomUUID(),
             kind: amount > 0 ? PointsKind.Earned : PointsKind.Reversed,
             points: amount,
             state,

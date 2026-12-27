@@ -67,6 +67,23 @@ describe('coupons make', () => {
         expect(output).toContain(flags[0]);
         expect(carryOut).not.toHaveBeenCalled();
     });
+
+    it.each(['--limit', '--minimum', '--until'])(
+        'refuses %s at the end without its value',
+        async (flag) => {
+            const { exitCode, output } = await make(
+                '--amount',
+                '10',
+                '--kind',
+                'percent',
+                ...OWNER_CONFIRMS,
+                flag,
+            );
+            expect(exitCode).toBe(1);
+            expect(output).toContain(flag);
+            expect(carryOut).not.toHaveBeenCalled();
+        },
+    );
 });
 
 describe('coupons list', () => {

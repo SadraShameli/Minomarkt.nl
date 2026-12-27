@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
 import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
@@ -73,7 +71,7 @@ describe('reading coupons', () => {
         const { phoneKey } = personKeys({ phone: PHONE });
         await coupons.createCouponUses([
             {
-                order_id: `order_${randomUUID()}`,
+                order_id: `order_${crypto.randomUUID()}`,
                 promotion_id: couponId,
                 state: CouponUseState.GivenBack,
             },
@@ -102,8 +100,8 @@ describe('reading coupons', () => {
     });
 
     it('counts the uses of each coupon by itself', async () => {
-        const other = `promo_${randomUUID()}`;
-        const unused = `promo_${randomUUID()}`;
+        const other = `promo_${crypto.randomUUID()}`;
+        const unused = `promo_${crypto.randomUUID()}`;
         await coupons.createCouponUses([
             { promotion_id: other, state: CouponUseState.Held },
             { promotion_id: other, state: CouponUseState.Used },

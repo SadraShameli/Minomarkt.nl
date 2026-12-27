@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { Notice } from '@minomarkt/emails/chat/texts';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
@@ -44,7 +42,7 @@ function inputFor({ id }: InventedOrder) {
     return {
         actor: telegramShop.staff,
         channel: Channel.Dashboard,
-        key: randomUUID(),
+        key: crypto.randomUUID(),
         orderId: id,
     };
 }

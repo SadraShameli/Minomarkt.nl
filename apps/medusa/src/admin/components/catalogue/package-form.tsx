@@ -248,11 +248,11 @@ export function PackageForm({ onSaved, stored }: PackageFormProps) {
     const { t } = useTranslation('catalogue');
     const { isSaving, save } = useCatalogueSave();
 
-    async function send(
+    function send(
         { handle, status, ...typed }: PackageValues,
         change: ChangedValues<PackageValues>,
     ) {
-        const outcome = await save(
+        return save(
             stored === null
                 ? { address: PACKAGES, body: typed, title: t('form.sure') }
                 : {
@@ -261,10 +261,6 @@ export function PackageForm({ onSaved, stored }: PackageFormProps) {
                       title: t('form.sure'),
                   },
         );
-        if (outcome.isSaved) {
-            onSaved?.(SavedPackage.parse(outcome.answer).productId);
-        }
-        return outcome;
     }
 
     return (
@@ -272,6 +268,9 @@ export function PackageForm({ onSaved, stored }: PackageFormProps) {
             explanation={stored === null ? t('packages.newHint') : undefined}
             isSaving={isSaving}
             onSave={send}
+            onSaved={(answer) =>
+                onSaved?.(SavedPackage.parse(answer).productId)
+            }
             title={t('packages.form')}
             values={stored === null ? NEW_PACKAGE : valuesOf(stored)}
         >

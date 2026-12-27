@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { Role } from '@minomarkt/shared/values/people';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
@@ -78,7 +76,7 @@ test.describe('while ordering is off', () => {
     test('a code that is wrong or missing says that ordering is off', async ({
         page,
     }) => {
-        for (const address of [`${PAGE}?code=${randomUUID()}`, PAGE]) {
+        for (const address of [`${PAGE}?code=${crypto.randomUUID()}`, PAGE]) {
             await page.goto(address);
             await expect(page.getByRole('main')).toContainText(OFF);
             await expect(

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import { readOrderNumbers } from '~/modules/orders/order-numbers';
 import { POINTS_MODULE } from '~/modules/points/index';
@@ -29,7 +27,7 @@ export const points: PersonSource = {
                     );
                     await service.updatePointsEntries({
                         data: {
-                            customer_id: `erased_${randomUUID()}`,
+                            customer_id: `erased_${crypto.randomUUID()}`,
                             reason: null,
                         },
                         selector: { id: entries.map(({ id }) => id) },

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { transform } from '@medusajs/framework/workflows-sdk';
 import type { Actor, StaffPerson } from '@minomarkt/shared/shapes/staff';
@@ -79,7 +77,7 @@ export function asStaff<Result>(
     {
         action,
         channel = Channel.Dashboard,
-        key = randomUUID(),
+        key = crypto.randomUUID(),
         subject,
     }: {
         action: CatalogueAction;

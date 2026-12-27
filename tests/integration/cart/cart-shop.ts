@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     ContainerRegistrationKeys,
@@ -160,7 +158,7 @@ export async function makePackage(
     const products = scope.resolve(Modules.PRODUCT);
     const [type] = await products.listProductTypes({ value: PACKAGE_TYPE });
     const { id: packageId } = await products.createProducts({
-        handle: `pakket-${randomUUID()}`,
+        handle: `pakket-${crypto.randomUUID()}`,
         status: ProductStatus.PUBLISHED,
         title: 'Verzonnen pakket',
         type_id: type?.id,
@@ -213,7 +211,7 @@ export async function makeCoupon(
     } = {},
 ): Promise<{ readonly code: string; readonly id: string }> {
     const coupon = CouponInput.parse({
-        code: `V${randomUUID().slice(0, 8)}`,
+        code: `V${crypto.randomUUID().slice(0, 8)}`,
         conditions: { ...NO_CONDITIONS, ...conditions },
         discount,
         endsOn: null,
@@ -295,7 +293,7 @@ export class Visitor {
     public async change(
         path: string,
         body: object = {},
-        key: string = randomUUID(),
+        key: string = crypto.randomUUID(),
     ): Promise<CartView> {
         return this.viewOf(path, await this.send(path, { key, ...body }));
     }
@@ -368,14 +366,14 @@ export class Visitor {
 
     private send(path: string, body: object, method = 'POST') {
         return this.ask(`/${this.cartId}/${path}`, {
-            body: JSON.stringify({ key: randomUUID(), ...body }),
+            body: JSON.stringify({ key: crypto.randomUUID(), ...body }),
             method,
         });
     }
 
     private post(path: string, body: object) {
         return this.ask(path, {
-            body: JSON.stringify({ key: randomUUID(), ...body }),
+            body: JSON.stringify({ key: crypto.randomUUID(), ...body }),
             method: 'POST',
         });
     }

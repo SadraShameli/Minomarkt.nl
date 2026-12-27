@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     createStep,
@@ -330,7 +328,7 @@ export async function handleJob(
                         confirmed?.jobId === jobId ? confirmed.attempt : null,
                     from: job.state,
                     jobId,
-                    key: randomUUID(),
+                    key: crypto.randomUUID(),
                     orderId: job.order_id,
                     work,
                 },

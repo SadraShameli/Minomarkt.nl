@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { getAuthContextFromJwtToken } from '@medusajs/framework/http';
 import { requireCustomer } from '@minomarkt/medusa/src/modules/people/access/require-customer';
 import { underAddressLocks } from '@minomarkt/medusa/src/workflows/account/email-address';
@@ -67,7 +65,7 @@ afterAll(async () => {
 
 beforeEach(() => {
     email = newAddress();
-    visitor = randomUUID();
+    visitor = crypto.randomUUID();
 });
 
 describe('the end of every way to sign in', () => {
@@ -111,7 +109,7 @@ describe('the end of every way to sign in', () => {
 
     it('puts a confirmed account on Google', async () => {
         const id = await accounts.makeAccount(email);
-        const google = await accounts.addGoogle(email, randomUUID());
+        const google = await accounts.addGoogle(email, crypto.randomUUID());
         const { newAccount } = await finish(google.id, SignInWay.Google);
         expect(newAccount).toBe(false);
         expect(await accounts.providersOf(id)).toHaveLength(1);
@@ -119,7 +117,7 @@ describe('the end of every way to sign in', () => {
 
     it('keeps Google away from an address that was never confirmed', async () => {
         const id = await accounts.makeAccount(email, false);
-        const google = await accounts.addGoogle(email, randomUUID());
+        const google = await accounts.addGoogle(email, crypto.randomUUID());
         expect(await problemOf(finish(google.id, SignInWay.Google))).toBe(
             'address_in_use',
         );
@@ -145,7 +143,7 @@ describe('the end of every way to sign in', () => {
     it('refuses an identity whose account is gone', async () => {
         const google = await accounts.addGoogle(
             email,
-            randomUUID(),
+            crypto.randomUUID(),
             'cus_invented',
         );
         expect(await problemOf(finish(google.id, SignInWay.Google))).toBe(

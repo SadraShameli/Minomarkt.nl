@@ -1,11 +1,9 @@
-import { randomUUID } from 'node:crypto';
-
 import { expect, test } from './printing.ts';
 
 test('the owner pairs a station, sees its key once and withdraws it (scenarios 13 and 14)', async ({
     ownerPage,
 }) => {
-    const name = `Proefprinter ${randomUUID().slice(0, 8)}`;
+    const name = `Proefprinter ${crypto.randomUUID().slice(0, 8)}`;
     await ownerPage.goto('/app/bonnen');
     const pair = ownerPage.getByRole('button', {
         name: 'Printer koppelen',

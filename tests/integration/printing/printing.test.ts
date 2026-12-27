@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
@@ -76,7 +74,7 @@ describe('the board', () => {
         const orderId = await newSoupOrder(shop, dish);
         await loseEvent(orderId, addMinutes(new Date(), -60));
         await catchUpPrinting(shop.scope);
-        const broken = `order_${randomUUID()}`;
+        const broken = `order_${crypto.randomUUID()}`;
         await printingOf(shop).makeJob(
             inventJob(stationId, { orderId: broken }),
         );
