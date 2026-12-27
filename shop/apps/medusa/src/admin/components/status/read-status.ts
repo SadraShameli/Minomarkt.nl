@@ -121,20 +121,8 @@ const Connections = z.object({
 
 export type Connections = z.infer<typeof Connections>;
 
-const Copy = z.object({ good: z.boolean(), lastGoodAt: moment });
-
-const Backup = z.object({
-    changes: Copy,
-    copies: z
-        .object({ copy: Copy, photos: Copy, restoreTest: Copy })
-        .nullable(),
-});
-
-export type Backup = z.infer<typeof Backup>;
-
 const Attention = z.object({
     concern: z.enum([
-        'backup_late',
         'bot_disconnected',
         'company_name_missing',
         'google_permission',
@@ -172,7 +160,6 @@ const ShopStatus = z.object({
     status: z
         .object({
             attention: z.array(Attention),
-            backup: part(Backup.nullable()),
             connections: part(Connections),
             jobs: part(z.array(Job)),
             messages: part(Messages),

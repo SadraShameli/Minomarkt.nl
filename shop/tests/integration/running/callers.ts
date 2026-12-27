@@ -23,7 +23,6 @@ export const CALLERS: Readonly<Record<string, Reach>> = {
     'apps/medusa/src/admin/lib/printing/api.ts': OWN_PROGRAM,
     'apps/medusa/src/lib/brevo/client.ts': OutsideService.Brevo,
     'apps/medusa/src/lib/google/client.ts': OutsideService.Google,
-    'apps/medusa/src/lib/jobs/heartbeat.ts': OutsideService.ErrorReports,
     'apps/medusa/src/lib/postcode/client.ts': OutsideService.AddressLookup,
     'apps/medusa/src/modules/algolia/client.ts': OutsideService.Algolia,
     'apps/medusa/src/modules/bird/client.ts': OutsideService.Sms,

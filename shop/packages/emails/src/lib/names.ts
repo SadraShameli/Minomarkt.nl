@@ -7,7 +7,7 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 
-import { BackupPart, KeyedService, KeyFault, SmsFault } from './alerts.ts';
+import { KeyedService, KeyFault, SmsFault } from './alerts.ts';
 
 export const PAY_METHOD_NAMES = {
     [PayMethod.Ideal]: 'iDEAL',
@@ -55,13 +55,6 @@ export const SMS_FAULT_TEXTS = {
     [SmsFault.Refused]: 'De sms is geweigerd.',
     [SmsFault.NotDelivered]: 'De sms is niet aangekomen.',
 } as const satisfies Readonly<Record<SmsFault, string>>;
-
-export const BACKUP_PART_NAMES = {
-    [BackupPart.Changes]: 'wijzigingen versturen',
-    [BackupPart.Copy]: 'volledige kopie',
-    [BackupPart.Photos]: "kopie van de foto's",
-    [BackupPart.RestoreTest]: 'test om de kopie terug te zetten',
-} as const satisfies Readonly<Record<BackupPart, string>>;
 
 export const CHANNEL_NAMES = {
     [MessageChannel.Email]: 'E-mail',

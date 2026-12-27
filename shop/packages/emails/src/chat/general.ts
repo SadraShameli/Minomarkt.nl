@@ -175,18 +175,4 @@ export const generalAlerts: readonly ChatMessage[] = [
             links: [toPage(DashboardPage.Status)],
         }),
     }),
-    defineAlert(AlertKind.BackupLate, {
-        label: 'Reservekopie loopt achter',
-        tell: (values) => ({
-            ...technicalText(values),
-            links: [toPage(DashboardPage.Status)],
-        }),
-    }),
-    defineAlert(AlertKind.RestoreCheck, {
-        label: 'Betalingen zonder bestelling',
-        tell: (values) => ({
-            ...technicalText(values),
-            links: [toPage(DashboardPage.Status)],
-        }),
-    }),
 ];

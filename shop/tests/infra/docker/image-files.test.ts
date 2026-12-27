@@ -22,14 +22,12 @@ import { ImageMap } from './image-map.ts';
 const SHOP = resolve(import.meta.dirname, '../../..');
 const SHOP_FILE = 'infra/docker/shop.Dockerfile';
 const RENDER_FILE = 'infra/docker/render.Dockerfile';
-const POSTGRES_FILE = 'infra/docker/postgres.Dockerfile';
 const BUILD_STAGE = 'build';
 
 const OUTSIDE_MEDUSA = /\/src\/(?:admin|start-data)\//;
 const PROGRAM_FILE = /(?:^|[\s"'`/[])((?:[\w-]+\/)*[\w-]+\.(?:mjs|ts))\b/g;
 const SCRIPT = /[\w-]+\.sh\b/g;
 const MEDUSA_SCRIPT = /^\| `([\w-]+)` \|/gm;
-const COPIED_BY_HAND = /\/usr\/local\/(?:bin|share)\/[\w./-]+/g;
 
 const SHOP_STARTS = [
     'infra/docker/restart-watch.ts',
@@ -43,9 +41,7 @@ const SHOP_STARTS = [
 const RENDER_STARTS = [
     'apps/render/instrument.ts',
     'apps/render/src/server.ts',
-    'apps/render/watch/check-shop.ts',
 ];
-const POSTGRES_STARTS = ['infra/restore/compare.ts'];
 
 function read(path: string): string {
     return readFileSync(join(SHOP, path), 'utf8');
@@ -89,15 +85,9 @@ describe('every file that a program needs is in its image', () => {
         ).toEqual([]);
     });
 
-    it('the program for pictures, and the look at the shop', () => {
+    it('the program for pictures', () => {
         expect(
             faultsOf(new ImageMap(SHOP, RENDER_FILE), RENDER_STARTS),
-        ).toEqual([]);
-    });
-
-    it('the database', () => {
-        expect(
-            faultsOf(new ImageMap(SHOP, POSTGRES_FILE), POSTGRES_STARTS),
         ).toEqual([]);
     });
 
@@ -110,23 +100,20 @@ describe('every file that a program needs is in its image', () => {
 });
 
 describe('every start is one of those above', () => {
-    const postgres = new ImageMap(SHOP, POSTGRES_FILE);
     const known = [
         ...[...SHOP_STARTS, ...RENDER_STARTS].map((path) =>
             path.replace(/\.mts$/, '.mjs'),
         ),
-        ...POSTGRES_STARTS.flatMap((path) => postgres.placesOf(path)),
     ];
     const isKnown = (path: string) =>
         known.some((start) => start === path || start.endsWith(`/${path}`));
 
-    it('in the Dockerfiles, the scripts and the second server', () => {
+    it('in the Dockerfiles and the scripts', () => {
         const texts = [
             ...[SHOP_FILE, RENDER_FILE].map(
                 (file) => read(file).split(/\nFROM /).at(-1) ?? '',
             ),
-            ...filesOf('infra/{docker,postgres,postgres/first}/*.sh').map(read),
-            read('infra/watch/compose.yaml'),
+            ...filesOf('infra/docker/*.sh').map(read),
         ]
             .join('\n')
             .split('\n')
@@ -175,16 +162,12 @@ describe('every start is one of those above', () => {
 });
 
 describe('every script that is named stands in an image', () => {
-    const postgres = new ImageMap(SHOP, POSTGRES_FILE);
     const shop = new ImageMap(SHOP, SHOP_FILE);
-    const scripts = filesOf('infra/{docker,postgres}/*.sh');
+    const scripts = filesOf('infra/docker/*.sh');
     const placesOf = (name: string) =>
         scripts
             .filter((path) => basename(path) === name)
-            .flatMap((path) => [
-                ...postgres.placesOf(path),
-                ...shop.placesOf(path),
-            ]);
+            .flatMap((path) => shop.placesOf(path));
 
     it('in the panel and the guide', () => {
         const commands = describeApplications(Place.Live).flatMap(
@@ -196,26 +179,10 @@ describe('every script that is named stands in an image', () => {
         const named = new Set(
             foundIn([...commands, read('infra/running.md')].join('\n'), SCRIPT),
         );
-        expect(named).toContain('photos.sh');
+        expect(named).toContain('start.sh');
         expect([...named].filter((name) => placesOf(name).length === 0)).toEqual(
             [],
         );
-    });
-
-    it('in the scripts of the database', () => {
-        const places = new Set(
-            filesOf('infra/**/*').flatMap((path) => postgres.placesOf(path)),
-        );
-        const named = filesOf('infra/postgres/**/*.sh').flatMap((path) =>
-            foundIn(read(path), COPIED_BY_HAND),
-        );
-        const missing = named.filter(
-            (path) =>
-                !places.has(path) &&
-                !['/usr/local/bin/bun', '/usr/local/bin/restic'].includes(path),
-        );
-        expect(named).toContain('/usr/local/share/shop/compare.ts');
-        expect(missing).toEqual([]);
     });
 });
 

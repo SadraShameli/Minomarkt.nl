@@ -9,7 +9,6 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
-import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
@@ -20,10 +19,9 @@ import type { DocumentsService } from '~/modules/documents/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { forgetSettings } from '~/modules/system/settings/read';
-import { raiseAlertAlone } from '../messages/raise-alert.ts';
 import { SYNC_PAYMENTS } from '../payments/sync-payments.ts';
 import { restart } from '../system/restart.ts';
-import { type PaymentToFind, readMissingPayments } from './missing-payments.ts';
+import { readMissingPayments } from './missing-payments.ts';
 import { writeErrorSettings } from './write-error-settings.ts';
 
 export const NUMBERS_SKIPPED = 100;
@@ -102,29 +100,6 @@ const bookPaymentsStep = createStep(
     },
 );
 
-interface TellInput extends AfterRestoreInput {
-    readonly missing: readonly PaymentToFind[];
-}
-
-const tellStaffStep = createStep(
-    { maxRetries: 0, name: 'tell-staff-of-payments' },
-    async ({ missing, restoredAt }: TellInput, { container }) => {
-        if (missing.length > 0) {
-            await raiseAlertAlone(container).run({
-                input: {
-                    kind: AlertKind.RestoreCheck,
-                    subject: {
-                        id: new Date(restoredAt).getTime().toString(36),
-                        type: 'restore',
-                    },
-                    values: { payments: missing.length },
-                },
-            });
-        }
-        return new StepResponse(null);
-    },
-);
-
 const startJobsStep = createStep(
     { maxRetries: 0, name: 'start-jobs' },
     async (_: AfterRestoreInput, { container }) => {
@@ -142,7 +117,6 @@ export const afterRestore = createWorkflow(
         skipNumbersStep(input);
         const missing = findMissingPaymentsStep(input);
         bookPaymentsStep(input);
-        tellStaffStep({ missing, restoredAt: input.restoredAt });
         startJobsStep(input);
         restart.runAsStep({
             input: transform({ input }, ({ input: { restoredAt } }) => ({

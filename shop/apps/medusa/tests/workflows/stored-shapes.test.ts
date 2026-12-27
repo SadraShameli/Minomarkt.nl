@@ -34,7 +34,6 @@ import {
     sharesOf,
 } from '~/workflows/refunds/refund-shares';
 import { showRequest } from '~/workflows/requests/show-request';
-import { BackupResult } from '~/workflows/running/read-backup-state';
 import { readConfirmed } from '~/workflows/staff-orders/confirmation';
 
 const { useConfirmation } = vi.hoisted(() => ({ useConfirmation: vi.fn() }));
@@ -234,8 +233,6 @@ const openChange = {
     way: 'online',
 };
 
-const good = { good: true, lastGoodAt: MOMENT };
-
 const FIRST_STORED: readonly (readonly [string, z.ZodType, object])[] = [
     ['version of a dish', VersionContent, dishVersion],
     ['version of a package', VersionContent, packageVersion],
@@ -259,19 +256,6 @@ const FIRST_STORED: readonly (readonly [string, z.ZodType, object])[] = [
         'log row of a moved order',
         LOG_DETAILS[StaffAction.OrderMove],
         { newStart: MOMENT, oldStart: MOMENT },
-    ],
-    [
-        'result of the backup check',
-        BackupResult,
-        {
-            changes: good,
-            copies: {
-                copy: good,
-                day: '2027-01-09',
-                photos: good,
-                restoreTest: good,
-            },
-        },
     ],
     [
         'progress of an erasure',

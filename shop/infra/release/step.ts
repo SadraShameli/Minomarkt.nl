@@ -20,6 +20,7 @@ const PAGE_MILLISECONDS = 30_000;
 const LONGEST_ASK = 8 * 60_000;
 const TIME_BETWEEN_QUESTIONS = 3_000;
 const PAGES_AT_ONCE = 4;
+const PAGES_FOR_ORDERING = ['/', '/producten/', '/cart/', '/afrekenen/'];
 const PAGE_ADDRESS = /^\/(?:pakketten|product|product-category)\/[^/]+\/$/;
 
 const settingsSchema = z.object({
@@ -119,7 +120,22 @@ async function readPublishableKey(): Promise<string> {
     return found.token;
 }
 
+async function makeDatabases(): Promise<void> {
+    const { MEDUSA_DATABASE_URL, PAYLOAD_DATABASE_URL } = z
+        .object({ MEDUSA_DATABASE_URL: z.url(), PAYLOAD_DATABASE_URL: z.url() })
+        .parse(process.env);
+    const name = new URL(PAYLOAD_DATABASE_URL).pathname.slice(1);
+    await using server = new Bun.SQL(MEDUSA_DATABASE_URL, { max: 1 });
+    const found = await server`
+        SELECT 1 FROM pg_database WHERE datname = ${name}
+    `;
+    if (found.length === 0) {
+        await server`CREATE DATABASE ${server(name)}`;
+    }
+}
+
 async function changeTables(): Promise<void> {
+    await makeDatabases();
     await run(
         'apps/medusa/.medusa/server',
         [
@@ -226,18 +242,33 @@ async function ask(program: string | undefined): Promise<void> {
     throw new StepProblem(`${program}: ${fault}`);
 }
 
-async function openPages(): Promise<void> {
+function pageOpener(): (path: string) => Promise<Response> {
     const settings = readSettings();
     const headers = {
         'x-forwarded-host': new URL(settings.SITE_ADDRESS).host,
         'x-forwarded-proto': 'https',
     };
-    const open = (path: string): Promise<Response> =>
+    return (path) =>
         fetch(new URL(path, settings.SITE_URL), {
             headers,
             redirect: 'manual',
             signal: AbortSignal.timeout(PAGE_MILLISECONDS),
         });
+}
+
+async function lookAtShop(): Promise<void> {
+    const open = pageOpener();
+    for (const path of PAGES_FOR_ORDERING) {
+        const { status } = await open(path);
+        if (status >= 400) {
+            throw new StepProblem(`${path} answers ${status}`);
+        }
+        console.log(`${path} is good`);
+    }
+}
+
+async function openPages(): Promise<void> {
+    const open = pageOpener();
     const sitemap = await open('/sitemap.xml');
     const paths = sitemap.ok ? readPagePaths(await sitemap.text()) : [];
     if (paths.length === 0) {
@@ -270,6 +301,8 @@ async function runCommand(words: readonly string[]): Promise<void> {
     switch (command) {
         case StepCommand.ChangeTables:
             return changeTables();
+        case StepCommand.LookAtShop:
+            return lookAtShop();
         case StepCommand.OpenPages:
             return openPages();
         case 'ask':

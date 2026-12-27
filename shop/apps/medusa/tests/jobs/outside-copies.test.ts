@@ -34,7 +34,6 @@ const { loadFolder } = vi.hoisted(() => ({
 }));
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('~/lib/jobs/heartbeat', () => ({ reportGoodTurn: vi.fn() }));
 vi.mock('~/lib/load-folder', () => ({ loadFolder }));
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => ({ jobsStopped: false }),

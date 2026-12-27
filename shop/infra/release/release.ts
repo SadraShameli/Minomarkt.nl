@@ -1,9 +1,5 @@
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
-import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
-import type { ShopMode } from '@minomarkt/shared/mode';
 import { z } from 'zod';
 
 import { Place, Program, RELEASED_PROGRAMS } from './applications.ts';
@@ -14,12 +10,8 @@ import { isCommit, messageOf, RunningShop } from './running-shop.ts';
 import {
     readDokploySettings,
     readGitHubSettings,
-    readServer,
     tellProblem,
 } from './settings.ts';
-
-const CHECK_SHOP = resolve(import.meta.dirname, '../../apps/render/watch/check-shop.ts');
-const CHECK_MILLISECONDS = 5 * 60_000;
 
 export const ReleaseForm = {
     Normal: 'normal',
@@ -28,14 +20,7 @@ export const ReleaseForm = {
 
 export type ReleaseForm = (typeof ReleaseForm)[keyof typeof ReleaseForm];
 
-export interface ShopCheck {
-    readonly address: string;
-    readonly form: ReleaseForm;
-    readonly mode: ShopMode;
-}
-
 export interface Outside {
-    readonly checkShop: (check: ShopCheck) => Promise<boolean>;
     readonly hasImages: (commit: string) => Promise<boolean>;
     readonly isReplaced: (commit: string, branch: string) => Promise<boolean>;
     readonly say: (text: string) => void;
@@ -121,7 +106,11 @@ async function runSteps(
     };
 
     begin('Step 2: save the data');
-    await shop.save();
+    if (form === ReleaseForm.First) {
+        outside.say('The shop was never live, so there is nothing to save');
+    } else {
+        await shop.save();
+    }
     await requireNewest(release);
 
     begin('Step 3: change the tables');
@@ -143,10 +132,7 @@ async function runSteps(
     }
 
     begin('Step 6: look at the shop');
-    const { address, mode } = shop;
-    if (!(await outside.checkShop({ address, form, mode }))) {
-        throw new ReleaseProblem('the shop does not work as it should');
-    }
+    await shop.look();
     await tellPages(release);
 
     begin('Step 7: write the good commit down');
@@ -226,36 +212,6 @@ export async function runRelease(release: Release): Promise<void> {
     }
 }
 
-function shopChecker(server: string | null): Outside['checkShop'] {
-    return async ({ address, form, mode }) => {
-        const settings: Record<string, string> = {
-            SHOP_CHECK_ADDRESS: address,
-            SHOP_CHECK_EXPECTS: form === ReleaseForm.First ? 'closed' : 'open',
-            SHOP_CHECK_MODE: mode,
-        };
-        for (const name of ['CHROMIUM_PATH', 'HOME', 'PATH']) {
-            const value = process.env[name];
-            if (value !== undefined) {
-                settings[name] = value;
-            }
-        }
-        if (server !== null) {
-            settings.SHOP_CHECK_SERVER = server;
-        }
-        const check = spawn(process.execPath, [CHECK_SHOP, '--once'], {
-            env: settings,
-            stdio: ['ignore', 'inherit', 'ignore'],
-            timeout: CHECK_MILLISECONDS,
-        });
-        try {
-            const [code] = await once(check, 'exit');
-            return code === 0;
-        } catch {
-            throw new ReleaseProblem('the check of the shop did not start');
-        }
-    };
-}
-
 if (import.meta.main) {
     try {
         const { values } = parseArgs({
@@ -279,7 +235,6 @@ if (import.meta.main) {
             commit: values.commit,
             form: values.first ? ReleaseForm.First : ReleaseForm.Normal,
             outside: {
-                checkShop: shopChecker(values.first ? readServer() : null),
                 hasImages: (commit) => hasImages(commit, github),
                 isReplaced: (commit, branch) =>
                     isReplaced(commit, branch, github),

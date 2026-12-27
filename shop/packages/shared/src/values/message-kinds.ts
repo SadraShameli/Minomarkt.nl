@@ -137,8 +137,6 @@ export const AlertKind = {
     FiguresDiffer: 'figures_differ',
     EraseFailed: 'erase_failed',
     JobFailed: 'job_failed',
-    BackupLate: 'backup_late',
-    RestoreCheck: 'restore_check',
 } as const;
 
 export type AlertKind = (typeof AlertKind)[keyof typeof AlertKind];

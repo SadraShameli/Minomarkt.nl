@@ -51,4 +51,4 @@ It also carries what the roadmap gives P01 without a line of its own: folder, Bu
 
 ## Not in this part
 
-Tables and money, with the script that sets up every shop (P02), shadcn and the theme (P05), Payload's collections (P06), the image with pgBackRest, backup, release, watching and the search for secrets (P29), the code of the print connector (P18), the texts of messages (P20).
+Tables and money, with the script that sets up every shop (P02), shadcn and the theme (P05), Payload's collections (P06), the database, copies, release and the search for secrets (P29), the code of the print connector (P18), the texts of messages (P20).

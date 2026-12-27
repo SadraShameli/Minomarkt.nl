@@ -59,7 +59,7 @@ Medusa's bus on Redis tries an event **once** when nothing else is set: one faul
 | `shop.dish.changed`: site, search lists, Merchant Center, checks of the dish | The site keeps nothing longer than 60 seconds; `outside-copies` repairs both search lists every 5 minutes and makes a missing one again, `refresh-search` makes both again every night; the first step of `google-menu`; the job `offers` for `dish_no_vat` and `preorder_no_limit` | P06, P15, P27, P10 |
 | Medusa's events for products, variants, categories, tags, price lists and stock levels: sending `shop.dish.changed` | The same nets as the row above: 60 seconds at the site, `outside-copies` and `refresh-search`, `google-menu`, `offers` | P10 |
 | `shop.address.changed`, renamed addresses | `moved-addresses` | P25 |
-| `shop.settings.changed`: site, search, error reports | 60 seconds; `refresh-search`; `backup-check` writes the group `errors` in Redis again | P06, P15, P29 |
+| `shop.settings.changed`: site, search, error reports | 60 seconds; `refresh-search`; `worker-state` writes the group `errors` in Redis again | P06, P15, P29 |
 | `user.created`: linking an accepted invitation | `invitations` | P28 |
 | `auth.password_reset`, `auth.verification_requested` for staff | None: the person asks again, and nothing else hangs on it | P20 |
 | `auth.credentials_updated` for staff | None: the password is changed, only the notice is missing | P20 |
@@ -177,8 +177,6 @@ One list, `AlertKind`. "Raised by" calls `raiseAlert`; P17 writes the text for t
 | `figures_differ` | The two ways of adding up a period are not equal (FR-052) | P19 | On, owner's chats | `shop_technical`, on |
 | `erase_failed` | A request to erase is not finished after 7 days | P21 | On, owner's chats | `shop_technical`, on |
 | `job_failed` | A part of the clean-up failed, or a job failed three times in a row | P04, P29 | On | `shop_technical`, on |
-| `backup_late` | Changes were not sent for 5 minutes, or a copy or restore test is too old | P29 | On | `shop_technical`, on |
-| `restore_check` | Payments without an order after a restore | P29 | On | `shop_technical`, on |
 
 A failed alert never gives a new alert: it is shown under "Status" and goes to Sentry.
 
@@ -205,7 +203,6 @@ Medusa's scheduled jobs, in the worker only, made with `defineJob` of P04. Each 
 | `check-choice-stock` | Every 5 minutes | Stock of choices | P10 |
 | `sync-payments` | Every 5 minutes | | P02 |
 | `outside-copies` | Every 5 minutes | Tries again what an outside service did not take | P04 |
-| `backup-check` | Every 5 minutes: were the changes sent. 06:00: copies, photos and restore test | Backup finished and readable | P29 |
 | `return-availability`, `publish-planned`, `offers` | Every 15 minutes | Start and end of offers | P10 |
 | `end-unpaid` | Every 15 minutes | Unpaid orders | P02 |
 | `privacy-requests` | Every 15 minutes | | P21 |
@@ -223,7 +220,7 @@ Medusa's scheduled jobs, in the worker only, made with `defineJob` of P04. Each 
 | `review-requests` | 11:00 | Review requests | P20 |
 | `evening-report` | 21:00 | Evening report | P19 |
 
-"Smaller copies of new photos" needs no job any more: `next/image` makes them when asked. Each job reports to Uptime Kuma when it is done; silence gives an alert.
+"Smaller copies of new photos" needs no job any more: `next/image` makes them when asked.
 
 **`outside-copies`** is one job of P04 with one file per service in `apps/medusa/src/outside-copies/<service>.ts`. A file gives the sender, the waiting times, the greatest age and, where the table "When a listener fails" says so, `findMissing`.
 

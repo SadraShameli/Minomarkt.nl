@@ -11,7 +11,6 @@ import {
 } from './alerts.ts';
 import { dateText, dayText, momentText } from './dutch.ts';
 import {
-    BACKUP_PART_NAMES,
     KEY_FAULT_TEXTS,
     SERVICE_NAMES,
 } from './names.ts';
@@ -53,8 +52,6 @@ export type TechnicalValues = AlertValues<
     | typeof AlertKind.FiguresDiffer
     | typeof AlertKind.EraseFailed
     | typeof AlertKind.JobFailed
-    | typeof AlertKind.BackupLate
-    | typeof AlertKind.RestoreCheck
 >;
 
 function minutesText(minutes: number): string {
@@ -281,30 +278,6 @@ export function technicalText(values: TechnicalValues): AlertText {
                         values.part ? ` (${values.part})` : ''
                     } is mislukt op ${momentText(values.failedAt)}.`,
                     'Bekijk de status van de taken.',
-                ],
-            };
-        case AlertKind.BackupLate:
-            return {
-                title: 'Reservekopie loopt achter',
-                paragraphs: [
-                    `Dit onderdeel loopt achter: ${BACKUP_PART_NAMES[values.part]}. ${
-                        values.lastGoodAt
-                            ? `De laatste keer dat het lukte was ${momentText(values.lastGoodAt)}.`
-                            : 'Het is nog niet eerder gelukt.'
-                    }`,
-                    'Bekijk de status van de reservekopieën.',
-                ],
-            };
-        case AlertKind.RestoreCheck:
-            return {
-                title: 'Betalingen zonder bestelling',
-                paragraphs: [
-                    `Na het terugzetten van de kopie ${
-                        values.payments === 1
-                            ? 'is er 1 betaling'
-                            : `zijn er ${values.payments} betalingen`
-                    } zonder bestelling.`,
-                    'Controleer ze bij Mollie en neem contact op met de klant.',
                 ],
             };
     }

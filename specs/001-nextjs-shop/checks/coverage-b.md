@@ -64,8 +64,8 @@ Everything of the shop stands under `shop/`. `M/` is `apps/medusa/src/`, `W/` is
 | FR-080 | none | open | P30-T034 |
 | FR-081 | none | open | P30-T023 and T033 |
 | FR-082 | `.github/workflows/deploy-theme.yml` | built | `shop/`, `specs/` and `.github/` start no deploy |
-| FR-083 | `infra/postgres/` | open | Changes and photos go to the second server, a restore test every quarter, missing payments in `M/workflows/running/missing-payments.ts`. The proof before the switch is part 13 of the final round |
-| FR-084 | `infra/watch/monitors.md`, `M/modules/system/status/collect.ts` | built | At most 300 seconds by its own table. Uptime Kuma still has to be set up |
+| FR-083 | `infra/release/applications.ts` | built | Dokploy copies both databases every hour and the photos every night (C47). Missing payments in `M/workflows/running/missing-payments.ts`. The proof is part 13 of the final round |
+| FR-084 | `M/modules/system/status/collect.ts` | built | The shop's own alerts and Dokploy's notifications. Nothing watches from outside (C47) |
 | FR-085 | `infra/release/release.ts` | built | Save, stop at a fault, look at the shop, go back to the last good version with the orders kept |
 | FR-086 | `packages/shared/src/mode.ts` | built | Without a setting the mode is `test`: only named receivers, only a test key, `noindex` on every answer |
 | FR-087 | `specs/001-nextjs-shop/coverage.md` | open | Closes when no line is open |

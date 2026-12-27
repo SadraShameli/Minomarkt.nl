@@ -149,7 +149,6 @@ const status = {
     blocks: {
         alerts: 'Meldingen van de laatste 7 dagen',
         attention: 'Hier moet je naar kijken',
-        backup: 'Reservekopieën',
         connections: 'Verbindingen',
         failed: 'Berichten die niet aankomen',
         jobs: 'Automatische taken',
@@ -174,10 +173,6 @@ const status = {
         times: 'Wanneer',
     },
     concerns: {
-        backup_late: {
-            title: 'Reservekopie loopt achter: {{name}}',
-            todo: 'Laat de server nakijken. De winkel werkt gewoon door.',
-        },
         bot_disconnected: {
             title: 'De Telegram-bot {{name}} is niet verbonden',
             todo: 'Controleer de sleutel en druk op "Verbinding vernieuwen".',
@@ -231,14 +226,6 @@ const status = {
             todo: 'Vul het in bij Bedrijfsgegevens. Het hoort op elke bon.',
         },
     },
-    copies: {
-        changes: 'Laatste wijzigingen',
-        copy: 'Hele kopie',
-        photos: 'Foto’s',
-        restore_test: 'Proef met terugzetten',
-    },
-    copyGood: 'in orde, laatst {{time}}',
-    copyLate: 'loopt achter, laatst {{time}}',
     go: 'Hier regel je dat',
     good: 'Alles werkt.',
     health: {
@@ -249,7 +236,6 @@ const status = {
         stopped: 'Gestopt',
     },
     jobNames: {
-        'backup-check': 'Reservekopieën nakijken',
         'best-sellers': 'Volgorde van populaire gerechten',
         'check-choice-stock': 'Voorraad van keuzes',
         'check-prices': 'Prijzen nakijken',
@@ -284,7 +270,6 @@ const status = {
     lastSent: 'Laatst gelukt: {{time}}',
     lastUpdate: 'Laatste bericht van Telegram: {{time}}',
     noAlerts: 'Er waren geen meldingen.',
-    noCopies: 'De reservekopieën zijn nog niet nagekeken.',
     noMessages: 'Er staat niets open en er is niets mislukt.',
     noneFailed: 'Alle berichten zijn aangekomen.',
     noPrinters: 'Er is geen printer gekoppeld.',

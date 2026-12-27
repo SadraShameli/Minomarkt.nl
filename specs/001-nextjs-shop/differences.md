@@ -162,6 +162,16 @@ These two are among the 112 example orders. In the other 110 every amount must s
 | Some mails stop: about updates of WordPress and plugins, the weekly overview of mail, and the ones about shipping | WordPress stops, and the shop sends no parcels. "Status" in the dashboard shows what failed |
 | WPMU DEV no longer counts visitors | You chose Google Analytics as the only one |
 
+## Copies and watching
+
+This follows from your choice for no second server (27 December 2026).
+
+| What | What it means for you |
+| --- | --- |
+| Dokploy copies the orders every hour, and the photos every night | When the disk of the server breaks, at most one hour of orders is gone. What was paid stands at Mollie, so those customers can be found and called |
+| Nobody looks at the shop from outside | When the whole server is away, no message comes. You or a customer notice it first |
+| Dokploy sends no message about a full disk | Somebody has to look now and then; the guide says when |
+
 ## Needs your answer
 
 These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give), "What only the owner can give". What you already answered on 26 and 27 December 2026 is not asked again: the amounts, this list as it stood on 26 December, the packages, Uptime Kuma, and no accounts at Bird and Postcode.eu.

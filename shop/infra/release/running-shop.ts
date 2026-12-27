@@ -6,26 +6,28 @@ import { z } from 'zod';
 import { ShopMode } from '@minomarkt/shared/mode';
 import { PUBLISHABLE_KEY_SETTING } from './publishable-key.ts';
 import {
+    DATABASES,
     describeApplications,
     HostSetting,
+    HOURLY,
     imageOf,
     nameOf,
     type Place,
     Program,
     RELEASED_PROGRAMS,
     type ReleasedProgram,
-    SAVE_SCHEDULE,
     StepCommand,
 } from './applications.ts';
 import {
     type Dokploy,
     type DokployApplication,
+    type DokployDatabase,
     ReleaseProblem,
 } from './dokploy.ts';
 import { findDifferences } from './find-differences.ts';
 import type { Given } from './wanted-domains.ts';
 
-const SAVE_MINUTES = 60;
+const SAVE_MINUTES = 30;
 const PAGES_MINUTES = 20;
 
 const ASK_COMMANDS: Readonly<Record<ReleasedProgram, StepCommand>> = {
@@ -65,6 +67,7 @@ interface KnownApplication {
 interface ShopParts {
     readonly address: string;
     readonly applications: ReadonlyMap<Program, KnownApplication>;
+    readonly database: DokployDatabase;
     readonly dokploy: Dokploy;
     readonly environmentId: string;
     readonly given: Given;
@@ -87,6 +90,7 @@ export class RunningShop {
     readonly address: string;
     readonly mode: ShopMode;
     readonly #applications: ReadonlyMap<Program, KnownApplication>;
+    readonly #database: DokployDatabase;
     readonly #dokploy: Dokploy;
     readonly #environmentId: string;
     readonly #given: Given;
@@ -97,6 +101,7 @@ export class RunningShop {
         this.address = parts.address;
         this.mode = parts.mode;
         this.#applications = parts.applications;
+        this.#database = parts.database;
         this.#dokploy = parts.dokploy;
         this.#environmentId = parts.environmentId;
         this.#given = parts.given;
@@ -119,7 +124,17 @@ export class RunningShop {
         }
         const applications = new Map<Program, KnownApplication>();
         let note: Note = {};
+        const databaseId = environment.postgres.find(
+            ({ name }) => name === nameOf(place, Program.Postgres),
+        )?.postgresId;
+        if (databaseId === undefined) {
+            throw new ReleaseProblem('Dokploy has no database of the shop');
+        }
+        const database = await dokploy.readDatabase(databaseId);
         for (const program of Object.values(Program)) {
+            if (program === Program.Postgres) {
+                continue;
+            }
             const id = environment.applications.find(
                 ({ name }) => name === nameOf(place, program),
             )?.applicationId;
@@ -137,6 +152,7 @@ export class RunningShop {
         return new RunningShop({
             address: settings.data[HostSetting.Site],
             applications,
+            database,
             dokploy,
             environmentId,
             given,
@@ -193,7 +209,17 @@ export class RunningShop {
     }
 
     async save(): Promise<void> {
-        await this.#run(Program.Postgres, SAVE_SCHEDULE, SAVE_MINUTES);
+        for (const name of DATABASES) {
+            const copy = this.#database.backups.find(
+                ({ customName }) => customName === `${name}-${HOURLY}`,
+            );
+            if (copy === undefined) {
+                throw new ReleaseProblem(
+                    `Dokploy makes no hourly copy of ${name}`,
+                );
+            }
+            await this.#dokploy.makeCopy(copy.backupId, SAVE_MINUTES);
+        }
     }
 
     async deploy(program: Program, commit: string): Promise<void> {
@@ -228,6 +254,10 @@ export class RunningShop {
         await this.#run(Program.Step, ASK_COMMANDS[program], 12);
     }
 
+    async look(): Promise<void> {
+        await this.#run(Program.Step, StepCommand.LookAtShop, 5);
+    }
+
     async openPages(): Promise<readonly string[]> {
         const run = await this.#run(
             Program.Step,
@@ -245,7 +275,7 @@ export class RunningShop {
         await this.#dokploy.stop(id);
         await this.#dokploy.waitUntilStopped(
             appName,
-            this.#find(Program.Postgres).appName,
+            this.#database.appName,
         );
     }
 

@@ -10,7 +10,6 @@ const calls = vi.hoisted(() => ({
     done: [] as string[],
     missing: [] as object[],
     outcome: 'done',
-    raise: vi.fn(),
 }));
 
 vi.mock('~/lib/jobs/run-job', () => ({
@@ -34,14 +33,6 @@ vi.mock('~/modules/system/index', () => ({
 }));
 vi.mock('~/modules/system/settings/read', () => ({
     forgetSettings: vi.fn(),
-}));
-vi.mock('~/workflows/messages/raise-alert', () => ({
-    raiseAlertAlone: () => ({
-        run: async ({ input }: { input: unknown }) => {
-            calls.done.push('alert');
-            calls.raise(input);
-        },
-    }),
 }));
 vi.mock('~/workflows/payments/sync-payments', () => ({
     SYNC_PAYMENTS: 'sync-payments',
@@ -98,7 +89,6 @@ beforeEach(() => {
     calls.done.length = 0;
     calls.missing = [];
     calls.outcome = 'done';
-    calls.raise.mockReset();
 });
 
 describe('after a restore', () => {
@@ -112,22 +102,10 @@ describe('after a restore', () => {
             'documents +100',
             'list',
             'sync-payments',
-            'alert',
             'jobs on',
             'restart',
         ]);
-        expect(calls.raise).toHaveBeenCalledWith(
-            expect.objectContaining({
-                kind: 'restore_check',
-                values: { payments: 1 },
-            }),
-        );
         expect(result).toEqual(calls.missing);
-    });
-
-    it('raises no alert when every payment has its order', async () => {
-        await run();
-        expect(calls.raise).not.toHaveBeenCalled();
     });
 
     it('leaves the jobs off when the payments were not booked', async () => {

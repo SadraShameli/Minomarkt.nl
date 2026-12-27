@@ -1,5 +1,4 @@
 import { followMeasuring } from '@minomarkt/observing/measuring';
-import { followMemory } from '@minomarkt/observing/memory';
 import { startReports } from '@minomarkt/observing/sentry';
 import { init } from '@sentry/bun';
 
@@ -11,7 +10,6 @@ if (REDIS_URL && SHOP_PROGRAM) {
         redisAddress: REDIS_URL,
         start: init,
     });
-    await followMemory(SHOP_PROGRAM, REDIS_URL);
     if (MEASUREMENTS_FOLDER) {
         await followMeasuring({
             folder: MEASUREMENTS_FOLDER,

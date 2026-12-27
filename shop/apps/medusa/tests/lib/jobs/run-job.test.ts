@@ -2,7 +2,6 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { captureException } from '@sentry/bun';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { reportGoodTurn } from '~/lib/jobs/heartbeat';
 import {
     defineJob,
     JobOutcome,
@@ -36,9 +35,6 @@ const { alert, loadFolder, settings } = vi.hoisted(() => ({
 }));
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('~/lib/jobs/heartbeat', () => ({
-    reportGoodTurn: vi.fn(),
-}));
 vi.mock('~/lib/load-folder', () => ({ loadFolder }));
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => settings,
@@ -132,7 +128,7 @@ describe('a job', () => {
         expect(runs).toHaveLength(1);
     });
 
-    it('writes its result and reports the good turn', async () => {
+    it('writes its result', async () => {
         const work = async () => ({ sent: 3 });
         await defineJob({ name: 'invented', times: '09:00', work })(scope);
         expect(runs[0]).toMatchObject({
@@ -141,10 +137,6 @@ describe('a job', () => {
             result: { sent: 3 },
             turn: '2027-01-09',
         });
-        expect(reportGoodTurn).toHaveBeenCalledExactlyOnceWith(
-            scope,
-            'invented',
-        );
     });
 
     it('waits for its time without using its turn', async () => {
@@ -175,7 +167,7 @@ describe('a job that fails', () => {
         },
     });
 
-    it('writes no personal data and does not report', async () => {
+    it('writes no personal data', async () => {
         await failing(scope);
         expect(runs[0]).toMatchObject({
             complete: false,
@@ -184,7 +176,6 @@ describe('a job that fails', () => {
         });
         expect(JSON.stringify(logger.error.mock.calls)).not.toContain('anna');
         expect(captureException).toHaveBeenCalledOnce();
-        expect(reportGoodTurn).not.toHaveBeenCalled();
     });
 
     it('alerts from the third failure in a row with one key', async () => {

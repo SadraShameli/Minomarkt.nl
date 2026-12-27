@@ -104,24 +104,3 @@ describe('the pretend Telegram', () => {
         );
     });
 });
-
-describe('the monitors of the jobs', () => {
-    it('are read as job name and address', () => {
-        const monitors = { messages: 'https://monitor.example.test/push/1' };
-        const read = readEnvironment({
-            ...complete,
-            JOB_MONITORS: JSON.stringify(monitors),
-        });
-        expect(read.JOB_MONITORS).toEqual(monitors);
-    });
-
-    it.each(['no json', '{"messages":"invented-secret"}'])(
-        'refuses wrong monitors without showing them: %s',
-        (text) => {
-            const read = () =>
-                readEnvironment({ ...complete, JOB_MONITORS: text });
-            expect(read).toThrow('JOB_MONITORS');
-            expect(read).not.toThrow('invented-secret');
-        },
-    );
-});

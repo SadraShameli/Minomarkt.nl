@@ -27,7 +27,6 @@ The site passes these on to Medusa, except the ones that say "answered by the si
 | `POST /wp-json/mino/v1/newsletter/brevo?token=` | Brevo | The secret in the address, as now | 200; 401 for a wrong secret; 503 when storing failed, so Brevo sends it again | P22 |
 | `POST /api/mail-events` | Lettermint | Lettermint's signature over the unchanged body, so its rule keeps the raw body (`preserveRawBody`, P03) | 200 | P04 |
 | `POST /api/afmelden?` | Mail programs, with one click | The key in the address | 200. Answered by the site | P20 |
-| `GET /api/shop-check` | Uptime Kuma | A key in the header | "Good" or "not good" per part, without numbers or names. `?parts=orders,mollie` asks for some parts; an unknown one gives 400. Answered by the site, which asks Medusa's `/internal/check` | P29 |
 
 One address for old and new Mollie payments is on purpose: after going back to the old shop, payments of the new one still arrive there ([switch-plan.md](../switch-plan.md)).
 
@@ -68,7 +67,7 @@ The print connector's rules stay: a lease of 120 seconds, stored as a hash; the 
 | `/api/measuring/refusal` | Refusing statistics | P26 |
 | `/api/menu/dishes/<address>`, `/api/menu/packages/<address>` | `GET`: what the window of a dish or package needs, with the few settings it shows. Never kept by the browser; the site's server reads it through `readDish` and `readPackage`, and from the menu when the limit "Product options" is reached | P11 |
 
-Payload's collections never have the names `requests`, `measuring`, `menu`, `afmelden`, `mail-events` or `shop-check`.
+Payload's collections never have the names `requests`, `measuring`, `menu`, `afmelden` or `mail-events`.
 
 | Special address | Does | Part |
 | --- | --- | --- |

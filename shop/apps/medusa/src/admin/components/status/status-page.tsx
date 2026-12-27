@@ -5,7 +5,7 @@ import { momentText } from '~/admin/lib/moment-text';
 import { SystemActions } from '../settings/system-actions.tsx';
 import { Attention } from './attention.tsx';
 import { Block } from './block.tsx';
-import { Connections, Copies } from './connections.tsx';
+import { Connections } from './connections.tsx';
 import { Jobs } from './jobs.tsx';
 import { Alerts, FailedMessages, MessageCounts } from './messages.tsx';
 import { Printers } from './printers.tsx';
@@ -70,9 +70,6 @@ export function StatusPage() {
             </Block>
             <Block name="connections" part={status.connections}>
                 {(connections) => <Connections {...connections} />}
-            </Block>
-            <Block name="backup" part={status.backup}>
-                {(backup) => <Copies backup={backup} />}
             </Block>
             <Speed />
             <SystemActions />

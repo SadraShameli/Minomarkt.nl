@@ -70,12 +70,10 @@ jobs:
             - name: Release or go back
               working-directory: shop
               env:
-                  CHROMIUM_PATH: /usr/bin/google-chrome
                   DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
                   DOKPLOY_ENVIRONMENT_ID: ${{ secrets.DOKPLOY_ENVIRONMENT_ID }}
                   DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
                   GITHUB_TOKEN: ${{ github.token }}
-                  SHOP_SERVER: ${{ secrets.SHOP_SERVER }}
               run: |
                   case $GITHUB_EVENT_NAME:$GITHUB_REF in
                       workflow_dispatch:*)

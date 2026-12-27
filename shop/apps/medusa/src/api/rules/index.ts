@@ -21,7 +21,6 @@ import { pages } from './pages.ts';
 import { printing } from './printing.ts';
 import { reports } from './reports.ts';
 import { requests } from './requests.ts';
-import { running } from './running.ts';
 import { search } from './search.ts';
 import { settings } from './settings.ts';
 import { staffOrders } from './staff-orders.ts';
@@ -53,7 +52,6 @@ const PARTS: readonly PartRules[] = [
     printing,
     reports,
     requests,
-    running,
     search,
     settings,
     staffOrders,

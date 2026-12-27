@@ -159,7 +159,6 @@ A part that sees something raises it with `raiseAlert`, in the same workflow. Th
 | `mailbox_confirm`, `mailbox_changed` | P20 |
 | `payment_way_on` | P28 |
 | `job_failed` | P04, P29 |
-| `backup_late`, `restore_check` | P29 |
 | `order_due`, `order_overdue`, `bot_removed`, `bot_promoted`, `chat_renumbered` | This part |
 
 `order_new` and `order_cancelled` are the card itself. `welcome_twice` is a note that P02 writes on the order; the card shows it and no message goes out.

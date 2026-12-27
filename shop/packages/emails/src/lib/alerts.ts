@@ -65,15 +65,6 @@ export const KeyFault = {
 
 export type KeyFault = (typeof KeyFault)[keyof typeof KeyFault];
 
-export const BackupPart = {
-    Changes: 'changes',
-    Copy: 'copy',
-    Photos: 'photos',
-    RestoreTest: 'restore_test',
-} as const;
-
-export type BackupPart = (typeof BackupPart)[keyof typeof BackupPart];
-
 const Email = z.email().max(LONGEST_EMAIL);
 const aboutOrder = { orderId: Id, number: z.string() };
 const aboutCustomer = { customerId: Id, name: z.string() };
@@ -302,15 +293,6 @@ export const ALERT_VALUES = {
         part: z.string().nullable(),
         failedAt: Moment,
     }),
-    [AlertKind.BackupLate]: z.object({
-        alert: z.literal(AlertKind.BackupLate),
-        part: z.enum(BackupPart),
-        lastGoodAt: Moment.nullable(),
-    }),
-    [AlertKind.RestoreCheck]: z.object({
-        alert: z.literal(AlertKind.RestoreCheck),
-        payments: Pieces,
-    }),
 } as const satisfies Readonly<Record<AlertKind, z.ZodType>>;
 
 export type AlertValues<Kind extends AlertKind> = z.infer<
@@ -366,6 +348,4 @@ export const ALERT_MAILS = {
     [AlertKind.FiguresDiffer]: MessageKind.ShopTechnical,
     [AlertKind.EraseFailed]: MessageKind.ShopTechnical,
     [AlertKind.JobFailed]: MessageKind.ShopTechnical,
-    [AlertKind.BackupLate]: MessageKind.ShopTechnical,
-    [AlertKind.RestoreCheck]: MessageKind.ShopTechnical,
 } as const satisfies Readonly<Record<AlertKind, MessageKind | null>>;

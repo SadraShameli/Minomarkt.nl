@@ -89,7 +89,6 @@ describe('the slash at the end', () => {
         '/account/link/open',
         '/admin',
         '/admin/collections/pages',
-        '/api/shop-check',
         '/menu-bestanden/kaart',
         '/print/receipt-a4.css',
         '/sitemap.xml',

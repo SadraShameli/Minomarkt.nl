@@ -65,8 +65,6 @@ function useNameOf() {
                 });
             case 'google_permission':
                 return tGoogle(`permissions.${subject}.name`);
-            case 'backup_late':
-                return t(`status.copies.${subject}`);
             default:
                 return isService(subject) ? SERVICE_NAMES[subject] : subject;
         }

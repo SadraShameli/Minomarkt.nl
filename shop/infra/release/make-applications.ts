@@ -6,13 +6,20 @@ import { z } from 'zod';
 
 import {
     type Application,
+    DATABASE_COPIES,
+    DATABASE_PASSWORD,
+    DATABASE_USER,
+    DATABASES,
     describeApplications,
+    describeDatabase,
     headerRules,
     HostSetting,
     imageOf,
     missingSettings,
     nameOf,
     networkOf,
+    PHOTO_COPIES,
+    photosOf,
     Place,
     Program,
     RELEASED_PROGRAMS,
@@ -213,12 +220,101 @@ async function makeSchedules(made: Made): Promise<void> {
     }
 }
 
+async function makeDatabase(
+    making: Making,
+    given: Given,
+    known: string | undefined,
+    destinationId: string,
+): Promise<void> {
+    const { commit, dokploy, environmentId, place } = making;
+    const name = nameOf(place, Program.Postgres);
+    const dockerImage = imageOf(Program.Postgres, commit);
+    const postgresId =
+        known ??
+        (await dokploy.createDatabase({
+            appName: name,
+            databaseName: DATABASES[0],
+            databasePassword: readGiven(given, DATABASE_PASSWORD),
+            databaseUser: DATABASE_USER,
+            dockerImage,
+            environmentId,
+            name,
+        }));
+    await dokploy.change('postgres.update', {
+        ...swarmFields(place, describeDatabase(place)),
+        dockerImage,
+        postgresId,
+    });
+    const { backups } = await dokploy.readDatabase(postgresId);
+    for (const database of DATABASES) {
+        for (const { keepLatestCount, name: when, schedule } of DATABASE_COPIES) {
+            const wanted = {
+                customName: `${database}-${when}`,
+                database,
+                enabled: true,
+                keepLatestCount,
+                schedule,
+            };
+            const found = backups.find(
+                ({ customName }) => customName === wanted.customName,
+            );
+            if (found === undefined) {
+                await dokploy.change('backup.create', {
+                    ...wanted,
+                    backupType: 'database',
+                    databaseType: 'postgres',
+                    destinationId,
+                    postgresId,
+                    prefix: name,
+                });
+            } else {
+                requireSame(wanted, found, `The copy ${wanted.customName}`);
+            }
+        }
+    }
+}
+
+function requireSame(wanted: object, found: object, what: string): void {
+    if (!Bun.deepMatch({ ...wanted }, { ...found })) {
+        throw new ReleaseProblem(
+            `${what} has other times or numbers in Dokploy. Change it there`,
+        );
+    }
+}
+
+async function makePhotoCopies(
+    { dokploy, place }: Making,
+    applicationId: string,
+    destinationId: string,
+): Promise<void> {
+    const wanted = {
+        ...PHOTO_COPIES,
+        enabled: true,
+        volumeName: photosOf(place),
+    };
+    const found = (await dokploy.readVolumeCopies(applicationId)).find(
+        ({ volumeName }) => volumeName === wanted.volumeName,
+    );
+    if (found !== undefined) {
+        requireSame(wanted, found, 'The copy of the photos');
+        return;
+    }
+    await dokploy.change('volumeBackups.create', {
+        ...wanted,
+        applicationId,
+        destinationId,
+        prefix: nameOf(place, Program.Web),
+        serviceType: 'application',
+        turnOff: false,
+    });
+}
+
 async function makeOne(
     making: Making,
     application: Application,
     known: ReadonlyMap<string, string>,
     given: Given,
-): Promise<void> {
+): Promise<string> {
     const { commit, dokploy, environmentId, place } = making;
     const { program } = application;
     const name = nameOf(place, program);
@@ -251,6 +347,7 @@ async function makeOne(
     await makeDomains(made);
     await makeRedirects(made);
     await makeSchedules(made);
+    return applicationId;
 }
 
 export async function makeApplications(making: Making): Promise<void> {
@@ -270,10 +367,19 @@ export async function makeApplications(making: Making): Promise<void> {
             applicationId,
         ]),
     );
+    const destinationId = await dokploy.readDestination();
     await makeNetwork(making);
     await makeHeaderRules(making);
+    const database = environment.postgres.find(
+        ({ name }) => name === nameOf(place, Program.Postgres),
+    );
+    await makeDatabase(making, given, database?.postgresId, destinationId);
+    say(`${Program.Postgres} is described`);
     for (const application of applications) {
-        await makeOne(making, application, known, given);
+        const id = await makeOne(making, application, known, given);
+        if (application.program === Program.Web) {
+            await makePhotoCopies(making, id, destinationId);
+        }
         say(`${application.program} is described`);
     }
 }

@@ -353,7 +353,6 @@ Filters: result, person, channel, action, order number, from and until. 50 lines
 | Telegram | Per bot: connected, waiting messages, last error, last delivery; per chat: on, last delivery | Telegram, `telegram_chat` |
 | Printers | Per station: name, paper, last seen, online, message; waiting and uncertain jobs | `readPrinting` of P18 |
 | Connections | Mollie, Lettermint, Bird, Brevo, Algolia, Google (four permissions apart, through `connectionState` of P27), Postcode.eu, Sentry: set, last success, last error, what waits | `outside_copy`, settings, a light call where the service has one |
-| Backup | Last backup and last check | Job `backup-check` |
 | Snelheidsmeting | As the page "Snelheidsmeting" of today: whether measuring runs, until when and for what; "Starten" with a time (15 minutes, at most a day), a share of the visits (2%), a kind (page, dashboard, address for machines, job) and "alleen langzamer dan ... ms"; "Stoppen"; the list of measurements with number of files and size, download, and "Verwijderen" with a question. Owner only | The functions of P29 in `packages/observing` |
 
 Calls to outside services run side by side and stop after 3 seconds. The answer is kept for 30 seconds. Late means: twice its own time without a good run, or a daily job more than one hour after its time. State is always written in words with an icon; urgent uses the shop's own dark colour, never red (C27). Staff see only the messages that keep failing, without the button; the rest is for the owner. When `running.jobsStopped` is on, that stands on top.

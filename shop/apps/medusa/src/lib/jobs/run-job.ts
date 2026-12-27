@@ -14,7 +14,6 @@ import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
 import { describeError } from '../describe-error.ts';
 import { loadFolder } from '../load-folder.ts';
 import { dueTurn, scheduleOf, turnByHand } from './dutch-clock.ts';
-import { reportGoodTurn } from './heartbeat.ts';
 
 const JOBS_FOLDER = join(__dirname, '../../jobs');
 const FAILURES_BEFORE_ALERT = 3;
@@ -139,7 +138,6 @@ async function runTurn(
         finished_at: new Date(),
         result,
     });
-    await reportGoodTurn(scope, job);
     return { outcome: JobOutcome.Done, result };
 }
 
