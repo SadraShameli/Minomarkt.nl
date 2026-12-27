@@ -470,6 +470,10 @@ describe('a cancelled order', () => {
         expect(rowOf({ ...view, refunds: [] })).toBe(21);
     });
 
+    it('is not on its way when the bank gave it back and nobody sent it', () => {
+        expect(rowOf({ ...view, refunds: [], owedCents: 2500 })).toBe(23);
+    });
+
     it('forgets a failed refund that was tried again', () => {
         const failed: [RefundState, number] = [RefundState.Failed, 2500];
         expect(

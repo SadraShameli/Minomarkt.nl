@@ -305,7 +305,7 @@ function rowOfCancelled(view: OrderView): OrderRow {
     if (left === 0) {
         return OrderRow.CancelledMoneyBack;
     }
-    return hasFailed && left > onItsWay
+    return (hasFailed || view.owedCents > 0) && left > onItsWay
         ? OrderRow.CancelledRefundFailed
         : OrderRow.CancelledMoneyOnItsWay;
 }
