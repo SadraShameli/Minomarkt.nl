@@ -1,7 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
-import type { AmountPart, AmountRowKind } from '@minomarkt/shared/values/order';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
@@ -49,27 +47,6 @@ const CONTENTS = [
     'Zonder namen.',
 ].join(' ');
 
-export interface ComparedLine {
-    readonly kind: AmountRowKind;
-    readonly netCents: number;
-    readonly orderNumber: number;
-    readonly part: AmountPart;
-    readonly taxDay: Day;
-    readonly vatCents: number;
-    readonly vatRate: number;
-}
-
-export interface LineBesideOld extends Omit<
-    ComparedLine,
-    'netCents' | 'vatCents'
-> {
-    readonly newNetCents: number | null;
-    readonly newVatCents: number | null;
-    readonly oldNetCents: number | null;
-    readonly oldVatCents: number | null;
-    readonly reason: string;
-}
-
 interface NumberedRow {
     readonly orderNumber: number;
     readonly row: StoredRow;
@@ -102,79 +79,6 @@ async function readNumberedRows(
             return { orderNumber, row };
         })
         .toSorted((one, other) => one.orderNumber - other.orderNumber);
-}
-
-export async function readTaxLines(
-    scope: MedusaContainer,
-    period: Period,
-): Promise<ComparedLine[]> {
-    return (await readNumberedRows(scope, period)).map(
-        ({ orderNumber, row }) => ({
-            kind: row.kind,
-            netCents: row.net_cents,
-            orderNumber,
-            part: row.part,
-            taxDay: row.tax_day,
-            vatCents: row.vat_cents,
-            vatRate: row.vat_rate,
-        }),
-    );
-}
-
-function keyOf({
-    kind,
-    orderNumber,
-    part,
-    taxDay,
-    vatRate,
-}: ComparedLine): string {
-    return [orderNumber, kind, taxDay, part, vatRate].join(':');
-}
-
-function addUp(
-    lines: readonly ComparedLine[] | undefined,
-    column: 'netCents' | 'vatCents',
-): number | null {
-    return lines?.reduce((total, line) => total + line[column], 0) ?? null;
-}
-
-export function layBesideOld(
-    ours: readonly ComparedLine[],
-    old: readonly ComparedLine[],
-    reasons: ReadonlyMap<number, string> = new Map(),
-): LineBesideOld[] {
-    const newLines = Map.groupBy(ours, keyOf);
-    const oldLines = Map.groupBy(old, keyOf);
-    const all = Map.groupBy([...ours, ...old], keyOf);
-    return [...all]
-        .flatMap(([key, [first]]) => {
-            if (first === undefined) {
-                return [];
-            }
-            const { kind, orderNumber, part, taxDay, vatRate } = first;
-            return [
-                {
-                    kind,
-                    newNetCents: addUp(newLines.get(key), 'netCents'),
-                    newVatCents: addUp(newLines.get(key), 'vatCents'),
-                    oldNetCents: addUp(oldLines.get(key), 'netCents'),
-                    oldVatCents: addUp(oldLines.get(key), 'vatCents'),
-                    orderNumber,
-                    part,
-                    reason: reasons.get(orderNumber) ?? '',
-                    taxDay,
-                    vatRate,
-                },
-            ];
-        })
-        .toSorted((one, other) => one.orderNumber - other.orderNumber);
-}
-
-export function differsFromOld(line: LineBesideOld): boolean {
-    return (
-        line.newNetCents !== line.oldNetCents ||
-        line.newVatCents !== line.oldVatCents
-    );
 }
 
 export async function readTaxLinesReport(

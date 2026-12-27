@@ -88,7 +88,7 @@ Everything of the shop stands under `shop/`. `M/` is `apps/medusa/src/`, `W/` is
 | SC-009 | `tests/e2e/staff-orders/day.spec.ts` | open, ready | The day with staff itself is still to come |
 | SC-010 | `specs/001-nextjs-shop/switch-plan.md` | open | Closing planned at 21:10, opening before 12:00 |
 | SC-011 | `docs/measuring.md` | open | After the launch. The two periods and the steps are written |
-| SC-012 | `M/workflows/reports/read/tax-lines.ts` | open | The report per line next to the old one is built; the three quarters need the moved orders |
+| SC-012 | `M/workflows/reports/read/tax-lines.ts` | open | The report per line is built, and laying it next to the old one is a script of the data move; the three quarters need the moved orders |
 | SC-013 | `tests/e2e/design-base/accessibility.spec.ts` | open, ready | WCAG 2.2 AA by machine and keyboard. The screen reader is done by hand |
 | SC-014 | `specs/001-nextjs-shop/inventory.md` | open | Closes with the last line, P30-T030 |
 

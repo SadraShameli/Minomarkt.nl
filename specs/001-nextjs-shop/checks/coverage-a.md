@@ -60,4 +60,4 @@ For the clean-up; none of these makes a line above open.
 - `medusa/modules/staff/access/telegram-person.ts`: `requireTelegramPerson`. Removed on 2026-12-27
 - `medusa/workflows/reports/read/tax.ts`: `readTaxReport`, only used by tests. Removed on 2026-12-27
 - `forgetCompounds`, `menuFileAddress`, and `errorSchema`, `pairedSchema` and `requestedSchema` in `packages/print/src/printing/contracts.ts`.
-- Waiting for the data move (P30), so keep: `readTaxLines`, `differsFromOld`, `layBesideOld`, `drawingOfOldIcon`.
+- Waiting for the data move (P30), so keep: `drawingOfOldIcon`.
