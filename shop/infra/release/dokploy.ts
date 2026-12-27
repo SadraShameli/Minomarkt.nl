@@ -5,6 +5,7 @@ import { z } from 'zod';
 const ANSWER_MILLISECONDS = 60_000;
 const TIME_BETWEEN_QUESTIONS = 10_000;
 const QUESTIONS = 12;
+const DEPLOY_MINUTES = 15;
 const ASK_AGAIN: readonly number[] = [408, 429];
 
 const RunStatus = {
@@ -33,7 +34,20 @@ const environmentSchema = z.object({
 
 const applicationSchema = z.object({
     appName: z.string().min(1),
+    args: z.unknown(),
     description: z.string().nullable(),
+    dockerImage: z.string().nullable(),
+    env: z.unknown(),
+    healthCheckSwarm: z.unknown(),
+    logDriverSwarm: z.unknown(),
+    memoryLimit: z.unknown(),
+    networkSwarm: z.unknown(),
+    replicas: z.unknown(),
+    restartPolicySwarm: z.unknown(),
+    rollbackConfigSwarm: z.unknown(),
+    stopGracePeriodSwarm: z.unknown(),
+    ulimitsSwarm: z.unknown(),
+    updateConfigSwarm: z.unknown(),
     domains: z.array(
         z.object({
             certificateType: z.string(),
@@ -207,7 +221,7 @@ export class Dokploy {
                 (await this.#readDeploys(applicationId)).find(
                     (run) => run.title === title,
                 ),
-            minutes: 20,
+            minutes: DEPLOY_MINUTES,
             what: 'The deploy',
         });
     }

@@ -15,6 +15,7 @@ import {
     StepCommand,
     swarmFields,
     wantedSettings,
+    wwwRedirect,
 } from '@minomarkt/infra/release/applications';
 import { makeApplications } from '@minomarkt/infra/release/make-applications';
 import { PretendDokploy } from './pretend-dokploy.ts';
@@ -249,6 +250,10 @@ describe('how a program is replaced', () => {
                 512 * 1024 ** 2,
             );
             expect(swarm.ulimitsSwarm).toHaveLength(1);
+            expect(swarm.logDriverSwarm).toEqual({
+                Name: 'json-file',
+                Options: { 'max-file': '3', 'max-size': '10m' },
+            });
         },
     );
 
@@ -449,6 +454,60 @@ describe('the list for a new server', () => {
             );
         expect(isMissing(Place.Live)).toBe(true);
         expect(isMissing(Place.Test)).toBe(false);
+    });
+});
+
+describe('www in front of the address', () => {
+    const { permanent, regex, replacement } = wwwRedirect(
+        'https://shop.example.test',
+    );
+    const follow = (address: string) =>
+        address.replace(
+            new RegExp(regex),
+            replacement.replace('${1}', () => '$1'),
+        );
+
+    it('goes to the same page for good', () => {
+        expect(permanent).toBe(true);
+        expect(follow('https://www.shop.example.test/menu/?a=b')).toBe(
+            'https://shop.example.test/menu/?a=b',
+        );
+        expect(follow('https://www.shop.example.test/')).toBe(
+            'https://shop.example.test/',
+        );
+    });
+
+    it.each([
+        'https://shop.example.test/www.shop.example.test/',
+        'https://wwwxshop.example.test/',
+    ])('leaves %s alone', (address) => {
+        expect(follow(address)).toBe(address);
+    });
+
+    it('has a certificate of its own, only for the live shop', async () => {
+        await make();
+        expect(dokploy.find('web').domains).toContainEqual(
+            expect.objectContaining({
+                customCertResolver: 'invented',
+                host: 'www.shop.example.test',
+                https: true,
+                path: '/',
+            }),
+        );
+        expect(
+            describeApplications(Place.Test).flatMap(({ addresses }) =>
+                addresses.filter(({ prefix }) => prefix !== undefined),
+            ),
+        ).toEqual([]);
+    });
+
+    it('is added to a server that has only the second domain', async () => {
+        await make();
+        dokploy.find('web').redirects = dokploy
+            .find('web')
+            .redirects.filter(({ permanent: isForGood }) => !isForGood);
+        await make();
+        expect(dokploy.find('web').redirects).toHaveLength(2);
     });
 });
 
