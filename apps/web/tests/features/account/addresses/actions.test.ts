@@ -16,6 +16,9 @@ const shop = vi.hoisted(() => ({
     removeAddress: vi.fn(),
 }));
 
+vi.mock('~/server/session', () => ({
+    readSession: () => Promise.resolve('invented-token'),
+}));
 vi.mock('~/server/shop', () => shop);
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
 

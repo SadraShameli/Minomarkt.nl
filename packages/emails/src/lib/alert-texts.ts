@@ -1,5 +1,11 @@
 import { amountText } from '@minomarkt/shared/amounts';
-import { dateText, dayText, momentText } from '@minomarkt/shared/format';
+import {
+    dateText,
+    dayText,
+    momentText,
+    numberText,
+} from '@minomarkt/shared/format';
+import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -49,6 +55,7 @@ export type TechnicalValues = AlertValues<
     | typeof AlertKind.FiguresDiffer
     | typeof AlertKind.EraseFailed
     | typeof AlertKind.JobFailed
+    | typeof AlertKind.MailLimitReached
 >;
 
 function minutesText(minutes: number): string {
@@ -293,6 +300,24 @@ export function technicalText(values: TechnicalValues): AlertText {
                     'Bekijk de status van de taken.',
                 ],
             };
+        }
+        case AlertKind.MailLimitReached: {
+            const most = numberText(LIMITS[values.limit].number);
+            return values.limit === LimitName.AccountMailTotal
+                ? {
+                      title: 'Even geen mails voor accounts',
+                      paragraphs: [
+                          `Er zijn ${most} mails voor accounts gevraagd in een dag. Meer gaan er niet uit, dus klanten krijgen even geen link om in te loggen of een wachtwoord te kiezen.`,
+                          'Inloggen met Google en mails over bestellingen werken gewoon. Morgen gaan de links weer uit.',
+                      ],
+                  }
+                : {
+                      title: 'Even geen mails voor nieuwe accounts',
+                      paragraphs: [
+                          `Er zijn ${most} links voor een nieuw account gevraagd in een dag. Meer gaan er niet uit. Misschien vult iemand verzonnen adressen in.`,
+                          'Klanten met een account krijgen hun mails gewoon. Een account maken met Google werkt ook.',
+                      ],
+                  };
         }
     }
 }

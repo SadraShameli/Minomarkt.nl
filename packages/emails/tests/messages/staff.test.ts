@@ -54,6 +54,18 @@ describe('mails for staff who sign in, and the mailbox of the shop', () => {
         expect(text).toContain('nieuw@example.test');
     });
 
+    it('tells the shop who signs in with another address', async () => {
+        const { text } = await writeMail(MessageKind.ShopStaffEmailChanged, {
+            name: 'Verzonnen Kok',
+            newEmail: 'nieuw@example.test',
+            oldEmail: 'oud@example.test',
+            staffId: 'staff_voorbeeld',
+        });
+        expect(text).toContain('Verzonnen Kok logt vanaf nu in');
+        expect(text).toContain('nieuw@example.test');
+        expect(text).toContain('oud@example.test');
+    });
+
     it.each([MessageKind.StaffInvite, MessageKind.ShopMailboxConfirm])(
         '%s is not sent after its link ended',
         (kind) => {

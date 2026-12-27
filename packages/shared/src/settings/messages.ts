@@ -80,6 +80,7 @@ const kinds = {
     [MessageKind.ShopReviewNew]: on,
     [MessageKind.ShopAccountNew]: on,
     [MessageKind.ShopPasswordChanged]: on,
+    [MessageKind.ShopStaffEmailChanged]: on,
     [MessageKind.ShopEmailByHand]: on,
     [MessageKind.ShopPrivacyRequest]: on,
     [MessageKind.ShopOptOutFailed]: on,
@@ -118,6 +119,7 @@ const chatAlerts = {
     [AlertKind.ReviewNew]: on,
     [AlertKind.AccountNew]: off,
     [AlertKind.PasswordChanged]: off,
+    [AlertKind.StaffEmailChanged]: off,
     [AlertKind.EmailByHand]: off,
     [AlertKind.PrivacyRequest]: off,
     [AlertKind.OptOutFailed]: off,
@@ -141,6 +143,7 @@ const chatAlerts = {
     [AlertKind.FiguresDiffer]: on,
     [AlertKind.EraseFailed]: on,
     [AlertKind.JobFailed]: on,
+    [AlertKind.MailLimitReached]: on,
 } satisfies Readonly<Record<AlertKind, z.ZodType>>;
 
 export const MessagesSettings = z.object({

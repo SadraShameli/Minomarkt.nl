@@ -2,6 +2,8 @@ import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import { useQueries } from '@tanstack/react-query';
 import { useLocation } from 'react-router-dom';
 
+import { pagePerson } from '~/admin/components/access/page-person';
+
 export const PAGE_OF_ZONE = {
     'customer.details': /^\/customers\/[^/]+/,
     'order.details': /^\/orders\/[^/]+/,
@@ -19,9 +21,9 @@ function layoutKeyOf(zone: string) {
 }
 
 async function readLayout(zone: string): Promise<unknown> {
-    const answer = await fetch(`/admin/layouts/${zone}/configuration`, {
-        credentials: 'include',
-    });
+    const answer = await pagePerson.ask(
+        `/admin/layouts/${zone}/configuration`,
+    );
     if (!answer.ok) {
         throw new Error(`The layout of ${zone} was not given`);
     }

@@ -122,6 +122,8 @@ export const account = {
         title: 'Account',
     },
     frame: {
+        alreadySignedOut:
+            'Je was hier al uitgelogd. Er is nu een ander account ingelogd.',
         everything: 'Alles',
         kind: 'Soort',
         navigation: {

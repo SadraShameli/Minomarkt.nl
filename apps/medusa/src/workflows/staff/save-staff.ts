@@ -21,7 +21,11 @@ import { throwProblem } from '~/lib/problem';
 import { actorOf } from '~/modules/staff/access/log';
 import { logAction } from '~/workflows/access/log-action';
 
-import { readIdentity, writeStaffEmail } from './confirm-staff-email';
+import {
+    readIdentity,
+    tellNewStaffEmail,
+    writeStaffEmail,
+} from './confirm-staff-email';
 import type { StaffChanges } from './staff-input';
 import {
     refuseLosingLastOwner,
@@ -99,8 +103,15 @@ export interface SaveStaffInput extends StaffAct {
 interface AskedEmail {
     readonly email: string;
     readonly identityId: string;
+    readonly name: string;
+    readonly oldEmail: string;
     readonly staffId: string;
     readonly userId: string;
+}
+
+interface AskedBefore {
+    readonly asked_email: string | null;
+    readonly id: string;
 }
 
 const saveMemberStep = createStep(
@@ -120,7 +131,10 @@ const saveMemberStep = createStep(
             refuseOneself(person, staffId);
             await refuseLosingLastOwner(container, member);
         }
+        const askedEmail =
+            changes.email === member.email ? null : member.asked_email;
         const next = {
+            asked_email: askedEmail,
             id: staffId,
             name: changes.name ?? member.name,
             on,
@@ -132,13 +146,17 @@ const saveMemberStep = createStep(
         await staffOf(container).updateStaffMembers(next);
         return new StepResponse(
             {
-                fields: (['name', 'on', 'role'] as const).filter(
-                    (field) => next[field] !== member[field],
-                ),
+                fields: [
+                    ...(['name', 'on', 'role'] as const).filter(
+                        (field) => next[field] !== member[field],
+                    ),
+                    ...(askedEmail === member.asked_email ? [] : ['email']),
+                ],
                 on,
                 role,
             },
             {
+                asked_email: member.asked_email,
                 id: staffId,
                 name: member.name,
                 on: member.on,
@@ -155,14 +173,17 @@ const saveMemberStep = createStep(
 );
 
 const askEmailStep = createStep(
-    'read-new-staff-email',
+    'ask-new-staff-email',
     async (
         { changes: { email }, staffId }: SaveStaffInput,
         { container },
-    ): Promise<StepResponse<AskedEmail | null>> => {
+    ): Promise<StepResponse<AskedEmail | null, AskedBefore | null>> => {
         const member = await requireMember(container, staffId);
         if (email === undefined || email === member.email) {
-            return new StepResponse<AskedEmail | null>(null);
+            return new StepResponse<AskedEmail | null, AskedBefore | null>(
+                null,
+                null,
+            );
         }
         if (member.user_id === null) {
             return throwProblem(ProblemCode.NotPossibleNow, {
@@ -176,12 +197,26 @@ const askEmailStep = createStep(
             container,
             member.user_id,
         );
-        return new StepResponse<AskedEmail | null>({
-            email,
-            identityId,
-            staffId,
-            userId: member.user_id,
+        await staffOf(container).updateStaffMembers({
+            asked_email: email,
+            id: staffId,
         });
+        return new StepResponse<AskedEmail | null, AskedBefore | null>(
+            {
+                email,
+                identityId,
+                name: member.name,
+                oldEmail: member.email,
+                staffId,
+                userId: member.user_id,
+            },
+            { asked_email: member.asked_email, id: staffId },
+        );
+    },
+    async (before, { container }) => {
+        if (before) {
+            await staffOf(container).updateStaffMembers(before);
+        }
     },
 );
 
@@ -191,8 +226,12 @@ const useKnownEmailStep = createStep(
         const { email: before } = await container
             .resolve(Modules.USER)
             .retrieveUser(asked.userId);
-        await writeStaffEmail(container, asked);
-        return new StepResponse(null, { ...asked, email: before });
+        await writeStaffEmail(container, { ...asked, askedEmail: null });
+        return new StepResponse(null, {
+            ...asked,
+            askedEmail: asked.email,
+            email: before,
+        });
     },
     async (before, { container }) => {
         if (before) {
@@ -230,8 +269,18 @@ export const saveStaff = createWorkflow(
             when('staff-email-is-confirmed-before', { verification }, (given) =>
                 Boolean(given.verification?.verified_at),
             ).then(() => {
-                useKnownEmailStep(
-                    transform({ asked }, (given) => filled(given.asked)),
+                const known = transform({ asked }, (given) =>
+                    filled(given.asked),
+                );
+                useKnownEmailStep(known);
+                tellNewStaffEmail(
+                    transform({ input, known }, (given) => ({
+                        event: given.input.key,
+                        name: given.known.name,
+                        newEmail: given.known.email,
+                        oldEmail: given.known.oldEmail,
+                        staffId: given.known.staffId,
+                    })),
                 );
             });
             return { asked, member, numbers, verification };

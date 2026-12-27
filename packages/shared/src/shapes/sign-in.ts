@@ -52,6 +52,7 @@ export const LinkView = z.object({
     kind: z.enum(LinkKind),
     email: z.string().nullable(),
     newAccount: z.boolean(),
+    needsSignIn: z.boolean(),
     privacyKind: z.enum(PrivacyKind).nullable(),
 });
 export type LinkView = z.infer<typeof LinkView>;

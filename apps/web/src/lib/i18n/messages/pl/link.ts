@@ -68,6 +68,10 @@ export const link: Translated<typeof source> = {
     },
     privacy:
         'W naszej <link>polityce prywatności</link> przeczytasz, co robimy z Twoimi danymi.',
+    signInFirst: {
+        text: 'Nowy adres e-mail możesz potwierdzić tylko po zalogowaniu na konto, którego dotyczy ta zmiana. Otwórz ten link na urządzeniu, na którym masz już otwarte swoje konto. Możesz też zalogować się tutaj adresem e-mail używanym do tej pory, a potem jeszcze raz kliknąć link w e-mailu. To nie Twoja prośba? Nie musisz nic robić: nic się nie zmieni.',
+        title: 'Najpierw się zaloguj',
+    },
     signingIn: 'Trwa logowanie',
     signingInAs: 'Trwa logowanie jako <strong>{email}</strong>',
     toAccount: 'Przejdź do konta',

@@ -5,19 +5,22 @@ import { AllergenConsent } from '@minomarkt/shared/values/people';
 
 import { PartMessages } from '~/components/part-messages';
 import { AllergenConsentCard } from '~/features/account/preferences/allergen-consent';
-import { readSession } from '~/server/session';
 
-import { readAllergensOnce } from './own';
+import { readAllergensOnce, readOwnAccount, whenSignedIn } from './own';
 
 export async function AllergenQuestion() {
-    if ((await readSession()) === null) {
+    const account = await whenSignedIn(readOwnAccount);
+    if (isProblem(account)) {
         return null;
     }
     const own = await readAllergensOnce();
 
     return isProblem(own) || own.consent !== AllergenConsent.ToAsk ? null : (
         <PartMessages parts={['account']}>
-            <AllergenConsentCard allergens={own.allergens} />
+            <AllergenConsentCard
+                allergens={own.allergens}
+                customerId={account.customerId}
+            />
         </PartMessages>
     );
 }

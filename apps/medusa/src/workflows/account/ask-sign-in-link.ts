@@ -4,10 +4,10 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     createWorkflow,
     transform,
+    when,
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { LimitName } from '@minomarkt/shared/limits';
 import type { Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
@@ -17,11 +17,10 @@ import {
 } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { isReached } from '~/api/limits/count';
 import { queueMessage } from '~/workflows/messages/queue-message';
 import { findStaff } from '~/workflows/staff-messages/find-staff';
 
-import { countAccountMail } from './allow-mail';
+import { countAccountMail, mayMailNewAddress } from './allow-mail';
 import { cleanAddress } from './email-address';
 import { findCustomerId } from './finish-sign-in';
 import { mailLink } from './mail-link';
@@ -57,7 +56,13 @@ export function readTarget(target: string | null): Target | null {
 const sendSignInLink = createWorkflow(
     'ask-sign-in-link',
     (input: WorkflowData<SignInLinkMail>) => {
-        countAccountMail(MessageKind.SignInLink);
+        when(
+            'the-address-has-an-account',
+            { input },
+            (given) => given.input.customerId !== null,
+        ).then(() => {
+            countAccountMail(MessageKind.SignInLink);
+        });
         return new WorkflowResponse(
             mailLink(
                 transform({ input }, ({ input: given }) => ({
@@ -119,10 +124,7 @@ export async function askSignInLink(
             });
             return;
         }
-        if (
-            visitor === null ||
-            !(await isReached(LimitName.RegisterIp, visitor)).allowed
-        ) {
+        if (visitor === null || !(await mayMailNewAddress(scope, visitor))) {
             return;
         }
     }

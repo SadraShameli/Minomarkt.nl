@@ -1,6 +1,8 @@
 import type { AuthContext } from '@medusajs/framework/http';
 import { MedusaError } from '@medusajs/framework/utils';
 
+export const STAFF_SESSION_MS = 10 * 60 * 60 * 1000;
+
 export function throwUnauthorized(): never {
     throw new MedusaError(MedusaError.Types.UNAUTHORIZED, 'Unauthorized');
 }

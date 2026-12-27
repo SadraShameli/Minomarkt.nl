@@ -48,10 +48,15 @@ const ALLERGEN = cn(
 
 interface AllergenSettingsProps {
     readonly allergens: readonly Term[];
+    readonly customerId: Id;
     readonly own: OwnAllergens;
 }
 
-export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
+export function AllergenSettings({
+    allergens,
+    customerId,
+    own,
+}: AllergenSettingsProps) {
     const t = useTranslations('account.allergens');
     const refusalText = useAllergenFault();
     const id = useId();
@@ -72,7 +77,9 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
     function send(wish: SaveAllergensInput): void {
         setIsAgreeing(wish.consent);
         startSending(async () => {
-            const answer = await answerInTime(() => submitAllergens(wish));
+            const answer = await answerInTime(() =>
+                submitAllergens(wish, customerId),
+            );
             if (typeof answer === 'string') {
                 showMessage({ kind: MessageType.Error, text: answer });
                 return;

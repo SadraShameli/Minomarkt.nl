@@ -1,3 +1,4 @@
+import { LimitName } from '@minomarkt/shared/limits';
 import {
     Cents,
     Day,
@@ -182,6 +183,12 @@ export const ALERT_VALUES = {
         email: Email,
         changedAt: Moment,
     }),
+    [AlertKind.StaffEmailChanged]: z.object({
+        staffId: Id,
+        name: z.string(),
+        oldEmail: Email,
+        newEmail: Email,
+    }),
     [AlertKind.EmailByHand]: z.object({
         ...aboutCustomer,
         oldEmail: Email,
@@ -283,6 +290,13 @@ export const ALERT_VALUES = {
         part: z.string().nullable(),
         failedAt: Moment,
     }),
+    [AlertKind.MailLimitReached]: z.object({
+        alert: z.literal(AlertKind.MailLimitReached),
+        limit: z.enum([
+            LimitName.AccountMailTotal,
+            LimitName.NewAddressMailTotal,
+        ]),
+    }),
 } as const satisfies Readonly<Record<AlertKind, z.ZodType>>;
 
 export type AlertValues<Kind extends AlertKind> = z.infer<
@@ -314,6 +328,7 @@ export const ALERT_MAILS = {
     [AlertKind.ReviewNew]: MessageKind.ShopReviewNew,
     [AlertKind.AccountNew]: MessageKind.ShopAccountNew,
     [AlertKind.PasswordChanged]: MessageKind.ShopPasswordChanged,
+    [AlertKind.StaffEmailChanged]: MessageKind.ShopStaffEmailChanged,
     [AlertKind.EmailByHand]: MessageKind.ShopEmailByHand,
     [AlertKind.PrivacyRequest]: MessageKind.ShopPrivacyRequest,
     [AlertKind.OptOutFailed]: MessageKind.ShopOptOutFailed,
@@ -337,4 +352,5 @@ export const ALERT_MAILS = {
     [AlertKind.FiguresDiffer]: MessageKind.ShopTechnical,
     [AlertKind.EraseFailed]: MessageKind.ShopTechnical,
     [AlertKind.JobFailed]: MessageKind.ShopTechnical,
+    [AlertKind.MailLimitReached]: MessageKind.ShopTechnical,
 } as const satisfies Readonly<Record<AlertKind, MessageKind | null>>;

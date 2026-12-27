@@ -24,3 +24,14 @@ it('reads a name with both scripts from the right', () => {
     expect(directionOfText(cola)).toBe(Direction.RightToLeft);
     expect(directionOfText('Coca-Cola 330 ml')).toBe(Direction.LeftToRight);
 });
+
+it('keeps a name in Arabic letters apart between Dutch words', () => {
+    expect(isolated('نور', Locale.Dutch)).toBe('\u2068نور\u2069');
+    expect(isolated('Noor', Locale.Dutch)).toBe('Noor');
+});
+
+it('closes every line, because a new line ends the sign', () => {
+    expect(isolated('بدون بصل.\n\nBel even', Locale.Dutch)).toBe(
+        '\u2068بدون بصل.\u2069\n\nBel even',
+    );
+});

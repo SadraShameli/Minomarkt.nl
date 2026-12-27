@@ -41,8 +41,12 @@ type SavableDish = Pick<
     | 'priceCents'
 >;
 
-interface Keeper extends Pick<Visitor, 'keepSavedDishes' | 'reload'> {
+interface Keeper extends Pick<
+    Visitor,
+    'customerId' | 'keepSavedDishes' | 'reload'
+> {
     readonly fault: string;
+    readonly otherCustomer: string;
     readonly t: Translator<'common.wishlist'>;
 }
 
@@ -115,13 +119,27 @@ async function send(
     formerPlace: number,
     keeper: Keeper,
 ): Promise<void> {
-    const answer = await answerInTime(() => submitSavedDish(input));
+    const answer = await answerInTime(() =>
+        submitSavedDish(input, keeper.customerId),
+    );
     wishes.waiting -= 1;
     if (typeof answer !== 'string' && !isProblem(answer)) {
         if (wishes.waiting === 0) {
             show(answer.dishIds, keeper);
         }
         confirm(dish, input.saved, formerPlace, keeper);
+        return;
+    }
+    if (
+        typeof answer !== 'string' &&
+        answer.code === ProblemCode.ChangedMeanwhile
+    ) {
+        showMessage({
+            kind: MessageType.Error,
+            source: MessageSource.SavedDishes,
+            text: keeper.otherCustomer,
+        });
+        await keeper.reload();
         return;
     }
     takeBack(input, formerPlace, keeper);
@@ -171,6 +189,7 @@ export function SaveDish({
 }) {
     const t = useTranslations('common.wishlist');
     const faults = useTranslations('faults');
+    const problems = useTranslations('problems.account');
     const visitor = useVisitor();
     const { savedDishIds } = visitor;
 
@@ -195,6 +214,7 @@ export function SaveDish({
                 wish(dish, isPressed, null, {
                     ...visitor,
                     fault: faults('general'),
+                    otherCustomer: problems('otherCustomer'),
                     t,
                 });
             }}

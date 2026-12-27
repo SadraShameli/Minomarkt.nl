@@ -37,7 +37,7 @@ export const account: PartRules = {
         },
         {
             address: '/store/shop/me/claim',
-            limit: [LimitName.MagicLinkEmail],
+            limit: [LimitName.MagicLinkEmail, LimitName.MagicLinkEmailTotal],
             method: Method.Post,
             role: Access.Customer,
         },
@@ -53,6 +53,7 @@ export const account: PartRules = {
                 LimitName.MagicLinkIp,
                 LimitName.MagicLinkIpDay,
                 LimitName.MagicLinkEmail,
+                LimitName.MagicLinkEmailTotal,
             ],
             method: Method.Post,
             role: Access.Site,
@@ -60,7 +61,7 @@ export const account: PartRules = {
         {
             address: '/store/shop/account/link/look',
             method: Method.Post,
-            role: Access.Site,
+            role: Access.GuestOrCustomer,
         },
         {
             address: '/store/shop/account/link/use',
@@ -87,7 +88,11 @@ export const account: PartRules = {
         },
         {
             address: '/store/shop/account/sign-in',
-            limit: [LimitName.LoginIp, LimitName.LoginUser],
+            limit: [
+                LimitName.LoginIp,
+                LimitName.LoginUser,
+                LimitName.LoginUserTotal,
+            ],
             method: Method.Post,
             role: Access.Site,
         },
@@ -98,7 +103,12 @@ export const account: PartRules = {
         },
         {
             address: '/store/shop/account/password',
-            limit: [LimitName.LostPasswordIp, LimitName.LostPasswordIdentifier],
+            limit: [
+                LimitName.LostPasswordIp,
+                LimitName.MagicLinkIpDay,
+                LimitName.LostPasswordIdentifier,
+                LimitName.LostPasswordIdentifierTotal,
+            ],
             method: Method.Post,
             role: Access.Site,
         },
@@ -109,7 +119,7 @@ export const account: PartRules = {
         },
         {
             address: '/store/shop/account/password/change',
-            limit: [LimitName.LoginUser],
+            limit: [LimitName.LoginUser, LimitName.LoginUserTotal],
             method: Method.Post,
             role: Access.Customer,
         },
@@ -118,7 +128,9 @@ export const account: PartRules = {
             limit: [
                 LimitName.EmailChange,
                 LimitName.MagicLinkEmail,
+                LimitName.MagicLinkEmailTotal,
                 LimitName.LoginUser,
+                LimitName.LoginUserTotal,
             ],
             method: Method.Post,
             role: Access.Customer,
@@ -126,7 +138,7 @@ export const account: PartRules = {
         {
             address: '/store/shop/account/email/confirm',
             method: Method.Post,
-            role: Access.Site,
+            role: Access.GuestOrCustomer,
         },
         {
             address: '/store/shop/account/email/undo',

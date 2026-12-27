@@ -124,6 +124,8 @@ export const account: Translated<typeof source> = {
         title: 'Hesap',
     },
     frame: {
+        alreadySignedOut:
+            'Burada zaten çıkış yapmıştın. Şu anda başka bir hesap açık.',
         everything: 'Tümü',
         kind: 'Tür',
         navigation: {

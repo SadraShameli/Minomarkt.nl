@@ -71,6 +71,7 @@ export const MessageKind = {
     ShopReviewNew: 'shop_review_new',
     ShopAccountNew: 'shop_account_new',
     ShopPasswordChanged: 'shop_password_changed',
+    ShopStaffEmailChanged: 'shop_staff_email_changed',
     ShopEmailByHand: 'shop_email_by_hand',
     ShopPrivacyRequest: 'shop_privacy_request',
     ShopOptOutFailed: 'shop_opt_out_failed',
@@ -111,6 +112,7 @@ export const AlertKind = {
     ReviewNew: 'review_new',
     AccountNew: 'account_new',
     PasswordChanged: 'password_changed',
+    StaffEmailChanged: 'staff_email_changed',
     EmailByHand: 'email_by_hand',
     PrivacyRequest: 'privacy_request',
     OptOutFailed: 'opt_out_failed',
@@ -134,6 +136,7 @@ export const AlertKind = {
     FiguresDiffer: 'figures_differ',
     EraseFailed: 'erase_failed',
     JobFailed: 'job_failed',
+    MailLimitReached: 'mail_limit_reached',
 } as const;
 
 export type AlertKind = (typeof AlertKind)[keyof typeof AlertKind];

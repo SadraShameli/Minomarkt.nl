@@ -62,6 +62,7 @@ import {
     shopPointsSkipped,
     shopPrivacyRequest,
     shopReviewNew,
+    shopStaffEmailChanged,
 } from './shop-customer-alerts.ts';
 import {
     shopFormDoubtful,
@@ -179,6 +180,7 @@ export const messages: readonly (MailMessage | SmsMessage)[] = [
     shopOrderCancelled,
     shopOrderFailed,
     shopPasswordChanged,
+    shopStaffEmailChanged,
     shopPrivacyRequest,
     shopReviewNew,
     shopStockLow,

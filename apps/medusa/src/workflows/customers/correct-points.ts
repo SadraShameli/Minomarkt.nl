@@ -9,6 +9,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import { dayOf, momentOf } from '@minomarkt/shared/dates';
 import { dayText } from '@minomarkt/shared/format';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
@@ -214,7 +215,7 @@ export async function planCorrection(
             reason,
         },
         lines: [
-            `Klant: ${name}.`,
+            `Klant: ${fromPerson(name)}.`,
             `Saldo nu: ${pointsText(balance)}.`,
             `Nieuw saldo: ${pointsText(balance + points)}.`,
             `Reden: ${reason}`,

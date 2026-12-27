@@ -3,11 +3,15 @@ import { DepositMode } from '@minomarkt/shared/values/order';
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PageOf } from '~/features/account/frame/page-owner';
 import { SavedPlace, SavedTiles } from '~/features/account/saved/saved-place';
 
 const { refresh, visitor } = vi.hoisted(() => ({
     refresh: vi.fn(),
-    visitor: { isSignedIn: true, savedDishIds: [] as string[] },
+    visitor: {
+        customerId: 'cus_1' as string | null,
+        savedDishIds: [] as string[],
+    },
 }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
@@ -24,12 +28,14 @@ const IDS = ['one', 'two', 'three'];
 
 function page(dishIds: readonly string[] = IDS) {
     return (
-        <SavedPlace dishIds={dishIds} empty={<p>Nog leeg</p>}>
-            <SavedTiles
-                depositMode={DepositMode.Off}
-                dishes={dishIds.map((id) => ({ id }) as DishCard)}
-            />
-        </SavedPlace>
+        <PageOf customerId="cus_1">
+            <SavedPlace dishIds={dishIds} empty={<p>Nog leeg</p>}>
+                <SavedTiles
+                    depositMode={DepositMode.Off}
+                    dishes={dishIds.map((id) => ({ id }) as DishCard)}
+                />
+            </SavedPlace>
+        </PageOf>
     );
 }
 
@@ -38,7 +44,7 @@ const tileOf = (id: string) => screen.getByText(id).closest('li');
 beforeEach(() => {
     vi.clearAllMocks();
     HTMLElement.prototype.scrollIntoView = vi.fn();
-    visitor.isSignedIn = true;
+    visitor.customerId = 'cus_1';
     visitor.savedDishIds = IDS;
 });
 
@@ -78,11 +84,21 @@ describe('SavedPlace', () => {
         expect(screen.getByText('one')).toBeTruthy();
     });
 
+    it('does not follow the list of somebody else', () => {
+        const { rerender } = render(page());
+        visitor.customerId = 'cus_2';
+        visitor.savedDishIds = ['one'];
+        rerender(page());
+
+        expect(document.querySelector('[data-leaving]')).toBeNull();
+        expect(refresh).not.toHaveBeenCalled();
+    });
+
     it('takes nothing away while the lists of the visitor are not there', () => {
-        visitor.isSignedIn = false;
+        visitor.customerId = null;
         visitor.savedDishIds = [];
         const { rerender } = render(page());
-        visitor.isSignedIn = true;
+        visitor.customerId = 'cus_1';
         visitor.savedDishIds = [...IDS];
         rerender(page());
 

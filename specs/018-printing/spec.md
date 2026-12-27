@@ -24,7 +24,7 @@ The VAT number of the shop is empty today. Every receipt needs it, so the owner 
 | While nothing is there | "Wachtrij laden…", "Geen printtaken in deze weergave.", "Selecteer een bestelling om de bon en taakgeschiedenis te bekijken."                                                                                                                                                                   |
 | Settings, owner only   | Default paper, default station with that paper, "Nieuwe betaalde bestellingen automatisch vrijgeven", pair a station                                                                                                                                                                            |
 
-All active jobs are shown, and the last 100 that are done. The page asks for news every 5 seconds, as now. On a small screen the list and the preview take turns, with "Terug naar wachtrij".
+All active jobs are shown, and the last 100 that are done. The page asks for news every 5 seconds, as now, also in a hidden tab, so the sound plays there too. A browser may slow a hidden tab down to once a minute. On a small screen the list and the preview take turns, with "Terug naar wachtrij".
 
 **Sound** is off until someone switches it on in that browser, because browsers demand that. It plays once when one or more new jobs appear. If it cannot play: "Geluid is niet beschikbaar. Schakel het opnieuw in en controleer het browsergeluid."
 

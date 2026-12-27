@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { LimitName } from '@minomarkt/shared/limits';
 import {
     MessageChannel,
     MessageKind,
@@ -34,11 +35,19 @@ export function inventPassword(): string {
     return `verzonnen ${randomUUID().slice(0, 8)}`;
 }
 
+const MAIL_LIMITS = [
+    LimitName.AccountMailTotal,
+    LimitName.NewAddressMailIp,
+    LimitName.NewAddressMailTotal,
+];
+
 async function forgetMailTotal(): Promise<void> {
     const redis = new Bun.RedisClient(readSetting('REDIS_URL'));
     try {
-        const keys = await redis.keys('limit:account_mail_total:*');
-        await Promise.all(keys.map((key) => redis.del(key)));
+        const keys = await Promise.all(
+            MAIL_LIMITS.map((name) => redis.keys(`limit:${name}:*`)),
+        );
+        await Promise.all(keys.flat().map((key) => redis.del(key)));
     } finally {
         redis.close();
     }

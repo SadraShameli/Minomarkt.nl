@@ -14,6 +14,7 @@ import { worksOf } from '~/admin/components/staff/staff-table';
 
 const ask = vi.fn<PretendFetch>();
 const COOK: StaffMember = {
+    askedEmail: null,
     email: 'cook@example.test',
     id: 'staff_cook',
     invitation: null,
@@ -43,6 +44,7 @@ const INVITED: StaffMember = {
 };
 
 let answers: Response[];
+let staff: StaffMember[];
 
 function sent(): unknown[] {
     return ask.mock.calls.flatMap(([address, request]) =>
@@ -57,6 +59,7 @@ async function show() {
 
 beforeEach(() => {
     answers = [];
+    staff = [COOK, INVITED];
     vi.stubGlobal('fetch', ask);
     ask.mockImplementation(async (address, init) => {
         if (init.method !== 'GET') {
@@ -70,7 +73,7 @@ beforeEach(() => {
                       role: Role.Owner,
                       userId: 'user_owner',
                   }
-                : { staff: [COOK, INVITED] },
+                : { staff },
         );
     });
 });
@@ -142,6 +145,39 @@ describe('the page of staff', () => {
             expect(email.getAttribute('aria-invalid')).toBe('true'),
         );
     });
+
+    it.each([COOK.email, 'asked@example.test'])(
+        'sends %s while another address waits, so it stops or is mailed again',
+        async (typed) => {
+            staff = [{ ...COOK, askedEmail: 'asked@example.test' }];
+            await show();
+            expect(screen.getByText('staff.askedEmail')).toBeTruthy();
+            fireEvent.pointerDown(
+                screen.getByRole('button', {
+                    name: 'staff.change: Invented Cook',
+                }),
+                { button: 0, ctrlKey: false },
+            );
+            fireEvent.click(
+                await screen.findByRole('menuitem', { name: 'staff.change' }),
+            );
+            const email = await screen.findByLabelText<HTMLInputElement>(
+                'staff.fields.email.label',
+            );
+            expect(email.value).toBe('asked@example.test');
+            fireEvent.change(email, { target: { value: typed } });
+            answers = [Response.json({ link: null, waitsForEmail: false })];
+            fireEvent.submit(email);
+            await waitFor(() =>
+                expect(sent()).toEqual([
+                    [
+                        `/admin/shop/staff/${COOK.id}`,
+                        { email: typed, seen: 'seen_1', work: 'save' },
+                    ],
+                ]),
+            );
+        },
+    );
 
     it('marks a Telegram number of somebody else', async () => {
         await show();

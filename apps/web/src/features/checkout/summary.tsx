@@ -54,7 +54,7 @@ export function Summary({
             )}
             effect={EntranceEffect.Card}
             ref={summary}
-            render={<aside data-messages-beside="" />}
+            render={<aside />}
         >
             <div className="mb-space-16-20 flex items-baseline justify-between gap-space-14-16 large-text:flex-wrap">
                 <h2

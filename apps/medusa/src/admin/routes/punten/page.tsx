@@ -61,7 +61,9 @@ function History({ customerId, name }: { customerId: string; name: string }) {
             <Drawer.Content>
                 <Drawer.Header>
                     <Drawer.Title>{t('points.history')}</Drawer.Title>
-                    <Drawer.Description>{name}</Drawer.Description>
+                    <Drawer.Description>
+                        <bdi>{name}</bdi>
+                    </Drawer.Description>
                 </Drawer.Header>
                 <Drawer.Body className="overflow-auto">
                     <PersonBlock
@@ -98,7 +100,9 @@ function BalanceRow({ customer }: { readonly customer: Balance }) {
     return (
         <Table.Row>
             <Table.Cell>
-                <Link to={`/customers/${customerId}`}>{shown}</Link>
+                <Link to={`/customers/${customerId}`}>
+                    <bdi>{shown}</bdi>
+                </Link>
             </Table.Cell>
             <Table.Cell>{customer.balance}</Table.Cell>
             <Table.Cell>{customer.pending || ''}</Table.Cell>

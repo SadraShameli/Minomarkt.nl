@@ -4,9 +4,12 @@ import { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { pagePerson } from '~/admin/components/access/page-person';
+
 const UNAUTHORIZED = 401;
 const FIELD =
     'input:not([type="search"]), select, textarea, [role="checkbox"], [role="combobox"], [role="radio"], [role="switch"]';
+const KEEPS_NOTHING = '[data-keeps-nothing]';
 const EVENTS = ['focus', 'pageshow', 'popstate'] as const;
 
 async function readStaffId(): Promise<string | null | undefined> {
@@ -28,22 +31,18 @@ async function readStaffId(): Promise<string | null | undefined> {
 
 export default function SessionWatch() {
     const { t } = useTranslation('access');
-    const staffId = useRef<string | null>(null);
+    const isLooking = useRef(false);
     const changedField = useRef<Element | null>(null);
 
     const look = useEffectEvent(async (): Promise<void> => {
-        if (document.visibilityState !== 'visible') {
+        if (isLooking.current) {
             return;
         }
+        isLooking.current = true;
         const current = await readStaffId();
-        if (current === undefined) {
+        isLooking.current = false;
+        if (current === undefined || pagePerson.isStill(current)) {
             return;
-        }
-        if (current !== null) {
-            staffId.current ??= current;
-            if (current === staffId.current) {
-                return;
-            }
         }
         if (changedField.current?.isConnected) {
             toast.warning(t('session.ended'), {
@@ -64,13 +63,21 @@ export default function SessionWatch() {
     useEffect(() => {
         const ended = new AbortController();
         const { signal } = ended;
-        const see = (): void => {
+        const lookNow = (): void => {
             void look();
         };
+        const see = (): void => {
+            if (document.visibilityState === 'visible') {
+                lookNow();
+            }
+        };
+        const stopWatching = pagePerson.watch(lookNow);
         const noteChange = ({ target }: Event): void => {
             const field =
                 target instanceof Element ? target.closest(FIELD) : null;
-            changedField.current = field ?? changedField.current;
+            if (field && !field.closest(KEEPS_NOTHING)) {
+                changedField.current = field;
+            }
         };
         for (const event of EVENTS) {
             window.addEventListener(event, see, { signal });
@@ -83,6 +90,7 @@ export default function SessionWatch() {
         document.addEventListener('input', noteChange, { signal });
         see();
         return () => {
+            stopWatching();
             ended.abort();
         };
     }, []);

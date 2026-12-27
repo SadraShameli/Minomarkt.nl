@@ -830,7 +830,7 @@ Planned 09:55 | at most 45 min | measured: – | decides: **OWNER**
 
 **Customers and their password.** Nobody has one after the switch. Whoever signs in reads how: a link by mail, or Google. The shop sends no mail about it by itself. A mail to every customer with an account is possible, for example through Brevo to who wants the newsletter; **only on the OWNER's word**, and not on this evening.
 
-**The limit for account mails.** All customers together get at most 300 links by mail in one day (`LimitName.AccountMailTotal`), enough for the first days, when many choose a new password.
+**The limit for account mails.** All customers together get at most 2000 links by mail in one day (`LimitName.AccountMailTotal`), enough for the first days, when many choose a new password. Who has no account yet counts apart, with 300 (`LimitName.NewAddressMailTotal`), so invented addresses use nothing of the 2000. Strangers with accounts of their own can use some of it: one visitor at most 100 a day. When one of the two is reached, the owner gets an alert. The plan at Lettermint must allow it: [how many mails](../../docs/mail-records.md#how-many-mails).
 
 ### 24. The code goes to `release`
 

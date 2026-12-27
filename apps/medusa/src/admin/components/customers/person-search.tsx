@@ -41,7 +41,7 @@ function Result({
             >
                 <span className="flex flex-wrap items-center gap-2">
                     <Text as="span" size="small" weight="plus">
-                        {name || t('people.noName')}
+                        <bdi>{name || t('people.noName')}</bdi>
                     </Text>
                     <Badge size="2xsmall">
                         {t(

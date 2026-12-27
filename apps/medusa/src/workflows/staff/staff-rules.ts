@@ -27,6 +27,7 @@ export interface StaffAct {
 export type Member = Pick<
     InferTypeOf<typeof StaffMember>,
     | 'accounts'
+    | 'asked_email'
     | 'email'
     | 'id'
     | 'name'

@@ -16,7 +16,7 @@ The shop is one Compose service in Dokploy, set up as sadra.nl. Dokploy reads [d
     docker volume create <app>_media
     ```
 
-    The network is for Traefik and the programs that need the internet. The two disks hold what exists only once, the databases and the photos. They belong to no deploy, so "Deploy with Fresh Volumes" and deleting the service leave them alone.
+    The network is for Traefik and the two programs it sends visitors to, `web` and `medusa`. The two disks hold what exists only once, the databases and the photos. They belong to no deploy, so "Deploy with Fresh Volumes" and deleting the service leave them alone.
 
 3. "Advanced", "Command". It stands here because Dokploy keeps it in its own database:
 
@@ -109,7 +109,9 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 | Here                                                                                 | Why                                                                                              |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | `medusa` may make tables in its own database, and owns its search tables             | Every rebuild of the search list makes a new table and drops an old one (`search/dist/utils/seeding.js:327`, `versions.js:100`, `search-postgres/dist/services/postgres-search.js:109` and `:168` of Medusa 2.25.5) |
-| `medusa`, `worker` and `migrate` are in `edge` too, beside the site and Traefik      | They call Mollie, Google, Algolia and the mail; staff open the dashboard in `medusa`             |
+| `medusa` is in `edge` too, beside the site and Traefik                               | Staff open the dashboard in `medusa`. Both programs also reach the internet through it           |
+| `worker` and `migrate` are in a network `outside`, which Compose makes itself        | They call Mollie, Google, Algolia and the mail, and nobody calls them: Traefik is not in it      |
+| `apps/medusa/instrument.mts` gives Medusa's server `KEEP_ALIVE_TIMEOUT`              | Medusa has no setting for it, and Bun closes a quiet connection after 5 seconds while Traefik keeps it for 90: staff could get a 502. It listens to Node's event `tracing:net.server.listen:asyncStart` |
 | The disk `media` is made by hand, as that of the database                            | It holds the only photos of the owner                                                            |
 | The container of `database` is not read-only                                         | Compose writes the file that makes the second database into it, and refuses that for a read-only one |
 | `render` may start 512 processes, the others 256                                     | Chromium starts many for each page. Not measured yet                                             |
@@ -117,7 +119,7 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 | Redis                                                                                | Medusa keeps its events, locks and workflows in it                                               |
 | Four programs (`web`, `medusa`, `worker`, `render`) from three images instead of one | Medusa runs apart from its worker, the site is Next.js with Payload, and `render` needs Chromium |
 | `migrate` runs Medusa's and Payload's own commands, with the packages in the image   | Both make their own tables, there is no `migrate.js` of Drizzle                                  |
-| `migrate` has internet, through `edge`                                               | Medusa makes a new or changed search list at Algolia while it migrates                           |
+| `migrate` has internet, through `outside`                                            | Medusa makes a new or changed search list at Algolia while it migrates                           |
 | The compiled site keeps copies of photos on the disk `photo_cache`                   | A photo is made in 14 sizes and kinds. Without a disk every visitor waits for that again         |
 | `migrate`, `medusa` and `worker` are not compiled                                    | Medusa cannot be, see below, and Payload reads its migrations from a folder                      |
 | `medusa` and `worker` get 120 seconds to stop, `web` 60                              | A lock on an order or cart lasts 120 seconds, so work that has started can finish. Placing an order takes at most 45 |

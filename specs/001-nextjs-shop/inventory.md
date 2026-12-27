@@ -218,7 +218,7 @@ The newsletter itself is written and sent in Brevo, with the shop's template the
 
 - **Also sent today, missing in the test list (3):** Maak je account aan; Inloggen op je account; E-mailadres handmatig terugzetten
 
-"Maak je account aan" goes to a new address that asks for a sign-in link, "Inloggen op je account" to a staff member who asks for one, and "E-mailadres handmatig terugzetten" to the shop's mailbox when an address could not be put back by itself.
+"Maak je account aan" goes to a new address that asks for a sign-in link, "Inloggen op je account" to a staff member who asks for one, "E-mailadres handmatig terugzetten" to the shop's mailbox when an address could not be put back by itself, and "Inlogadres van een medewerker gewijzigd" to the same mailbox.
 
 "Inloglink na afrekenen" can only start for an order with the mark "make an account" (`src/ThirdParty/Checkout/GuestCheckout.php`). No screen in today's code sets that mark, so no new order sends it. The mail and its moment are still built (C1): when an order with that mark is received or paid, a new customer is made and gets the link.
 
@@ -385,12 +385,31 @@ The names are the ones in the code. The last column is what happens when the cou
 
 **New in the new shop.** Today nothing limits these. The first two are added because one starts a browser on the server and the other can be guessed. The last two take the work of a busy evening out of "Admin interaction" and "Admin personal data", which today count only in Telegram: they only stop a program that runs wild:
 
-| New limit     | Limit             | Without counter |
-| ------------- | ----------------- | --------------- |
-| Menu files    | 120 in 10 minutes | Refuse          |
-| Page password | 10 in 15 minutes  | Refuse          |
-| Counter work  | 300 in 1 minute   | Let through     |
-| Counter view  | 300 in 1 minute   | Let through     |
+| New limit                      | Limit             | Without counter |
+| ------------------------------ | ----------------- | --------------- |
+| Menu files                     | 120 in 10 minutes | Refuse          |
+| Page password                  | 10 in 15 minutes  | Refuse          |
+| Counter work                   | 300 in 1 minute   | Let through     |
+| Counter view                   | 300 in 1 minute   | Let through     |
+| Login user total               | 100 in 15 minutes | Refuse          |
+| Magic link email total         | 15 in 1 hour      | Refuse          |
+| Lost password identifier total | 15 in 1 hour      | Refuse          |
+| New address mail ip            | 50 in 1 day       | Refuse          |
+| New address mail total         | 300 in 1 day      | Refuse          |
+
+**Limits that count otherwise than today**, each with its reason:
+
+| Limit                                                  | Number        | Why                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------ | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Account mail total                                     | 2000 in 1 day | Mails about an account that exists, and the one that tells a staff member where to sign in. In the first weeks after the switch such a mail is the only way in besides Google, so a busy day must fit, and strangers with some accounts of their own must not use it up |
+| New address mail total                                 | 300 in 1 day  | Links to make an account. Apart from the 2000, so invented addresses never use the room of customers                                                                                                                                                                    |
+| New address mail ip                                    | 50 in 1 day   | One stranger cannot use up the 300 alone. Not lower, because phones of one provider share an address                                                                                                                                                                    |
+| Login user, Magic link email, Lost password identifier | 5             | One account or address **for one visitor**, so a stranger never uses up the tries or links of the customer                                                                                                                                                              |
+| Login user total                                       | 100           | One account for all visitors together: against guessing from many places                                                                                                                                                                                                |
+| Magic link email total, Lost password identifier total | 15 in 1 hour  | One address for all visitors together: nobody's mailbox is flooded                                                                                                                                                                                                      |
+| Staff password mail                                    | 15 in 1 hour  | The mails that really go to one person. As many as the total above it, so a stranger does not use up the link of the owner, and an hour, so it is never closed for a day                                                                                                |
+
+"Login user" and "Lost password identifier" count staff apart from customers. An order mail counts in none of these. When "Account mail total" or "New address mail total" is reached, the shop gets the alert `mail_limit_reached`, once a day for each, and Sentry gets the name of the limit. What this asks of the mail service: [mail-records.md](../../docs/mail-records.md#how-many-mails).
 
 A page that refreshes itself is not counted by "Admin personal data", so two open pages of the dashboard never block each other.
 

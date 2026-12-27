@@ -138,7 +138,7 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /google/connect`                                       | State of the connection with Google: each permission by itself, and the return address                                                                                                                                                                                          | Owner                                 | P27  |
 | `GET /google/callback`, `/google/menu`                      | Return from Google; preview of the Google menu                                                                                                                                                                                                                                  | Owner                                 | P27  |
 | `GET /staff`, `/staff/:id`                                  | Staff with accounts, second step, last sign-in and open invitation                                                                                                                                                                                                              | Owner                                 | P28  |
-| `POST /staff/email/confirm`                                 | A new address of oneself counts, with the code of the mail; for the page `/app/verify`                                                                                                                                                                                          | Staff                                 | P28  |
+| `POST /staff/email/confirm`                                 | A new address of oneself counts, with the code of the mail, only when the owner filled in that address for this person; for the page `/app/verify`                                                                                                                              | Staff                                 | P28  |
 | `GET /telegram/chats`, `POST /telegram/chats`               | The chats of the bots; saving them is `settings.change`                                                                                                                                                                                                                         | Owner                                 | P28  |
 | `GET /status`                                               | Jobs, Telegram, printer, connections, messages. Staff get only the messages that keep failing                                                                                                                                                                                   | Staff                                 | P28  |
 
@@ -210,7 +210,7 @@ Use only the plain zone names below. Medusa 2.25.5 still accepts the old endings
 
 The zones for price lists and promotions exist in Medusa 2.25.5 (named by the first review).
 
-Open pages ask again every 10 seconds with `refetchInterval` of TanStack Query, and the board every 5 seconds. A new order is on the screen within that time.
+Open pages ask again every 10 seconds with `refetchInterval` of TanStack Query, and the board every 5 seconds. A new order is on the screen within that time. A hidden tab asks nothing and asks at once when it is seen again. Only the print queue goes on in a hidden tab, because it plays the sound of a new order.
 
 ## Telegram
 

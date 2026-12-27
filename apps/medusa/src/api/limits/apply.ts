@@ -14,7 +14,7 @@ import {
 } from '@minomarkt/shared/limits';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
-import { Channel } from '@minomarkt/shared/values/people';
+import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
@@ -104,8 +104,14 @@ function readProof(request: MedusaRequest, proof: Proof): string | null {
     }
 }
 
-function visitorSubject({ request, rule }: LimitedCall): string | null {
-    const visitor = readVisitor(request, rule.address);
+function visitorSubject(
+    name: LimitName,
+    { request, rule }: LimitedCall,
+): string | null {
+    const visitor = readVisitor(request, rule.address, name);
+    if (rule.role === Access.StaffSignIn) {
+        return join(ActorKind.Staff, visitor);
+    }
     if (visitor !== null || rule.role !== Access.Machine) {
         return visitor;
     }
@@ -136,27 +142,46 @@ async function ownAddress({
     return emailOf(customer)?.toLowerCase() ?? null;
 }
 
+async function accountName(call: LimitedCall): Promise<string | null> {
+    const { role } = call.rule;
+    const kind =
+        role === Access.StaffSignIn ? ActorKind.Staff : ActorKind.Customer;
+    const name =
+        role === Access.Customer ? await ownAddress(call) : typedAddress(call);
+    return join(kind, name);
+}
+
+async function addressOfMail(call: LimitedCall): Promise<string | null> {
+    const { limit, role } = call.rule;
+    return role === Access.Customer && !limit?.includes(LimitName.EmailChange)
+        ? ownAddress(call)
+        : typedAddress(call);
+}
+
 async function subjectOf(
     name: LimitName,
     call: LimitedCall,
 ): Promise<string | null> {
     const { customerId, rule, staffId } = call;
     const { subject } = LIMITS[name];
-    const isCustomer = rule.role === Access.Customer;
     switch (subject) {
         case LimitSubject.Visitor: {
-            return visitorSubject(call);
+            return visitorSubject(name, call);
         }
         case LimitSubject.VisitorAndForm: {
-            return join(visitorSubject(call), formOf(call));
+            return join(visitorSubject(name, call), formOf(call));
+        }
+        case LimitSubject.VisitorAndAccount: {
+            return join(visitorSubject(name, call), await accountName(call));
         }
         case LimitSubject.AccountName: {
-            return isCustomer ? ownAddress(call) : typedAddress(call);
+            return accountName(call);
         }
         case LimitSubject.Email: {
-            return isCustomer && !rule.limit?.includes(LimitName.EmailChange)
-                ? ownAddress(call)
-                : typedAddress(call);
+            return addressOfMail(call);
+        }
+        case LimitSubject.VisitorAndEmail: {
+            return join(visitorSubject(name, call), await addressOfMail(call));
         }
         case LimitSubject.Customer: {
             return customerId ?? null;

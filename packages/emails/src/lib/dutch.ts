@@ -1,6 +1,11 @@
 import { dayText, dayWithoutYearText } from '@minomarkt/shared/format';
+import { isolated } from '@minomarkt/shared/isolated';
 import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
-import type { Locale } from '@minomarkt/shared/values/locale';
+import { Locale } from '@minomarkt/shared/values/locale';
+
+export function fromPerson(text: string): string {
+    return isolated(text, Locale.Dutch);
+}
 
 export function pickupText(
     { day, start, end }: ChosenTime,

@@ -22,6 +22,9 @@ It is part of the foundation. The pages for settings, staff and the log are P28.
 6. **Given** an address that a Medusa update or a plugin adds, **When** anybody opens it, **Then** it is refused until someone puts it on the list.
 7. **Given** a user of Medusa without a row in `staff_member`, **When** they sign in, **Then** they reach nothing.
 8. **Given** a dashboard that stays open, **When** the session ended elsewhere or somebody else signed in, and the person comes back to it, **Then** the page closes and asks to sign in; when a field was changed, it says so first and reloads only on the button.
+9. **Given** a dashboard that stays in view, such as the order board on a tablet, **When** the session ends, **Then** the first question that the shop refuses closes the page in the same way, and the page asks nothing more. Ticks and filters on the order board and the print queue are nothing to lose, so they do not keep the page open.
+10. **Given** a page of one staff member, **When** somebody else signs in in another tab, **Then** nothing that the first page asks is done or logged under the name of the second, and the page closes. Every question of our own screens names the person of the page, in one place (`page-person.ts`), and the guard compares it with the session. Medusa's own screens name nobody: they close as soon as the page looks or one of our questions is refused, but a press in between still counts for whoever is signed in.
+11. **Given** a session of 10 hours ago, **When** something uses it, **Then** it is over, also when a page asked on by itself all that time. Medusa keeps the stored session longer at every question, so the shop counts from the sign-in.
 
 ### Story 2: Confirm once (P1)
 
@@ -33,10 +36,10 @@ It is part of the foundation. The pages for settings, staff and the log are P28.
 
 ### Story 3: Limits that stop guessing, not customers (P1)
 
-1. **Given** five wrong passwords for one account, **When** a sixth try comes, also from another address, **Then** it is refused for the rest of the 15 minutes, with the sentence of today.
+1. **Given** five wrong passwords of one visitor for one account, **When** that visitor tries a sixth time, **Then** it is refused for the rest of the 15 minutes, also with the right password, with the sentence of today. Somebody else, such as the customer, still signs in. From all visitors together one account gets 100 wrong tries in 15 minutes: that takes at least twenty visitors at once. Staff count apart from customers, also when both sit in the shop on the same network.
 2. **Given** a customer who signs in correctly many times, **When** they do it again, **Then** nothing is refused, because only wrong tries count.
 3. **Given** Redis does not answer, **When** someone signs in, **Then** it is refused; **When** someone changes the cart, **Then** it goes through. Each limit follows its own column in the inventory.
-4. **Given** a visitor with an IPv6 address, **When** they change the last half of it, **Then** they still count as the same visitor.
+4. **Given** a visitor with an IPv6 address, **When** they use another address of their own network, **Then** they still count as the same visitor. One home can have a whole /48, so every limit against guessing and against mails counts a /48 as one visitor. A limit that lets through without its counter only slows shopping, and counts a /56: phones of one provider can share a /48, and they may not stop each other from ordering. `visitorOf` of `packages/observability` is the only place that makes this key, also for the site.
 5. **Given** a visitor who sends a made-up `x-visitor-ip` from the internet, **When** it reaches Medusa, **Then** it is ignored.
 6. **Given** ten calls to Telegram's address with a wrong secret, **When** Telegram itself calls next, **Then** its message still comes in.
 

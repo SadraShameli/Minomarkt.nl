@@ -68,30 +68,51 @@ describe('the addresses of an account', () => {
     });
 
     it.each([
-        ['account/sign-in', [LimitName.LoginIp, LimitName.LoginUser]],
+        [
+            'account/sign-in',
+            [
+                LimitName.LoginIp,
+                LimitName.LoginUser,
+                LimitName.LoginUserTotal,
+            ],
+        ],
         [
             'account/link',
             [
                 LimitName.MagicLinkIp,
                 LimitName.MagicLinkIpDay,
                 LimitName.MagicLinkEmail,
+                LimitName.MagicLinkEmailTotal,
             ],
         ],
         [
             'account/password',
-            [LimitName.LostPasswordIp, LimitName.LostPasswordIdentifier],
+            [
+                LimitName.LostPasswordIp,
+                LimitName.MagicLinkIpDay,
+                LimitName.LostPasswordIdentifier,
+                LimitName.LostPasswordIdentifierTotal,
+            ],
         ],
-        ['account/password/change', [LimitName.LoginUser]],
+        [
+            'account/password/change',
+            [LimitName.LoginUser, LimitName.LoginUserTotal],
+        ],
         [
             'account/email',
             [
                 LimitName.EmailChange,
                 LimitName.MagicLinkEmail,
+                LimitName.MagicLinkEmailTotal,
                 LimitName.LoginUser,
+                LimitName.LoginUserTotal,
             ],
         ],
         ['account/google/finish', [LimitName.GoogleSignInIp]],
-        ['me/claim', [LimitName.MagicLinkEmail]],
+        [
+            'me/claim',
+            [LimitName.MagicLinkEmail, LimitName.MagicLinkEmailTotal],
+        ],
         ['orders/:id/again', [LimitName.Reorder]],
         ['privacy', [LimitName.SiteForm]],
     ])('%s counts what the contract names', (address, limits) => {

@@ -23,6 +23,7 @@ export function usePrintBoard() {
             ),
         queryKey: PRINT_KEYS.board,
         refetchInterval: ASK_EVERY_MS,
+        refetchIntervalInBackground: true,
         ...LIVE_QUERY,
     });
 

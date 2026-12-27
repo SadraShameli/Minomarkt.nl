@@ -1,6 +1,7 @@
 'use client';
 
 import { amountText } from '@minomarkt/shared/amounts';
+import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import { Check, ExclamationMark } from 'lucide-react';
@@ -75,6 +76,7 @@ const ScreenState = {
 type ScreenState = (typeof ScreenState)[keyof typeof ScreenState];
 
 export interface CartScreenProps extends Omit<OverviewProps, 'cart'> {
+    readonly customerId: Id | null;
     readonly depositMode: DepositMode;
     readonly favourites: readonly ShownDish[];
     readonly introduction: string;
@@ -92,7 +94,7 @@ interface ShownCart {
     readonly state: ScreenState;
 }
 
-function useShownCart(loaded: CartAnswer): ShownCart {
+function useShownCart(loaded: CartAnswer, customerId: Id | null): ShownCart {
     const {
         count,
         isChanging,
@@ -106,6 +108,11 @@ function useShownCart(loaded: CartAnswer): ShownCart {
     const isUnknown = startedWith !== start || isReading;
     const first = loaded.kept?.cart ?? null;
     const shown = cart ?? (isUnknown ? first : null);
+
+    useLayoutEffect(
+        () => store.standOnPageOf(customerId),
+        [customerId, store],
+    );
 
     useLayoutEffect(() => {
         store.startWith(start);
@@ -332,6 +339,7 @@ function FilledCart({
 }
 
 export function CartScreen({
+    customerId,
     depositMode,
     favourites,
     introduction,
@@ -344,7 +352,7 @@ export function CartScreen({
     ...overview
 }: CartScreenProps) {
     const common = useTranslations('common');
-    const { cart, isReading, state } = useShownCart(loaded);
+    const { cart, isReading, state } = useShownCart(loaded, customerId);
     const allDishes: PageLink = {
         title: common('allDishes'),
         url: orderUrl,

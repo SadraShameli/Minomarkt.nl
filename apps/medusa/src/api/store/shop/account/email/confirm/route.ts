@@ -1,14 +1,20 @@
-import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
+import type { MedusaResponse } from '@medusajs/framework/http';
 import { CodeInput } from '@minomarkt/shared/shapes/basics';
 import type { EmailChanged } from '@minomarkt/shared/shapes/sign-in';
 
 import { readInput } from '~/api/read-input';
+import { customerIdOf, type VisitorRequest } from '~/api/store/shop/visitor';
 import { confirmEmailChange } from '~/workflows/account/email-change';
 
 export async function POST(
-    { body, scope }: MedusaRequest,
+    request: VisitorRequest,
     response: MedusaResponse<EmailChanged>,
 ): Promise<void> {
-    const { code } = readInput(CodeInput, body);
-    response.json(await confirmEmailChange(scope, code));
+    const { code } = readInput(CodeInput, request.body);
+    response.json(
+        await confirmEmailChange(request.scope, {
+            code,
+            customerId: customerIdOf(request),
+        }),
+    );
 }

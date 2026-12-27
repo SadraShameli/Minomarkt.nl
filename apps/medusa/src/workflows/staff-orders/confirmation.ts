@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
@@ -85,6 +86,6 @@ export function orderLine({
     return [
         `#${number}`,
         ...(pickup === null ? [] : [`${pickup.start}–${pickup.end}`]),
-        ...(name === '' ? [] : [name]),
+        ...(name === '' ? [] : [fromPerson(name)]),
     ].join(' · ');
 }

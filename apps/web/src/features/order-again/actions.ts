@@ -2,7 +2,7 @@
 
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
-import { ActionKey } from '@minomarkt/shared/shapes/basics';
+import { ActionKey, Id } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { OrderedAgain } from '@minomarkt/shared/shapes/checkout';
 import type { OrderAgain } from '@minomarkt/shared/shapes/order';
@@ -12,7 +12,9 @@ import * as z from 'zod';
 
 import { PassedFor, passMessages } from '~/components/messages/pass-messages';
 import { readShopWords } from '~/components/problem-text/read-shop-words';
+import { refusalForOther } from '~/features/account/server/own';
 import { localPathsOf } from '~/features/addresses/menu-places';
+import { refusalText } from '~/features/cart/cart-texts';
 import { changeCart } from '~/features/cart/server/cart-calls';
 import {
     keepCart,
@@ -35,18 +37,25 @@ const AskedAgain = z.object({
         key: z.string().min(1).max(200).nullable(),
         number: z.string().min(1).max(50),
     }),
+    owner: Id.nullable(),
 });
 type AskedAgain = z.infer<typeof AskedAgain>;
+type AddedAgain = Omit<AskedAgain, 'owner'>;
 
 const NOT_THIS_ORDER: Refusal = {
     code: ProblemCode.NotPossibleNow,
     values: { at: null, person: null, state: null },
 };
 
+const STAYS_HERE: ReadonlySet<ProblemCode> = new Set([
+    ProblemCode.Busy,
+    ProblemCode.ChangedMeanwhile,
+]);
+
 async function addToNewCart({
     order,
     ...input
-}: AskedAgain): Promise<OrderedAgain | Refusal> {
+}: AddedAgain): Promise<OrderedAgain | Refusal> {
     const answer = await orderAgain(order, { ...input, cartId: null });
     if (!isProblem(answer)) {
         await keepCart(answer.cartId, answer.cart);
@@ -54,7 +63,7 @@ async function addToNewCart({
     return answer;
 }
 
-async function addToCart(asked: AskedAgain): Promise<OrderedAgain | Refusal> {
+async function addToCart(asked: AddedAgain): Promise<OrderedAgain | Refusal> {
     const visitor = await readCartOfVisitor();
     if (visitor === null) {
         return addToNewCart(asked);
@@ -117,17 +126,28 @@ async function measure({ again, cart }: OrderedAgain): Promise<void> {
     }
 }
 
-export async function submitOrderAgain(sent: AskedAgain): Promise<boolean> {
+async function addForOwner({
+    owner,
+    ...asked
+}: AskedAgain): Promise<OrderedAgain | Refusal> {
+    return (await refusalForOther(owner)) ?? addToCart(asked);
+}
+
+export async function submitOrderAgain(
+    sent: AskedAgain,
+): Promise<string | true> {
     const asked = AskedAgain.safeParse(sent);
-    const answer = asked.success ? await addToCart(asked.data) : NOT_THIS_ORDER;
+    const answer = asked.success
+        ? await addForOwner(asked.data)
+        : NOT_THIS_ORDER;
+    const words = await readShopWords();
     if (!isProblem(answer)) {
         await measure(answer);
-    } else if (answer.code === ProblemCode.Busy) {
-        return false;
+    } else if (STAYS_HERE.has(answer.code)) {
+        return refusalText(answer, words);
     }
-    const [t, words, menu] = await Promise.all([
+    const [t, menu] = await Promise.all([
         getTranslations('cart.again'),
-        readShopWords(),
         readMenu(),
     ]);
     await passMessages(

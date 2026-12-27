@@ -96,6 +96,7 @@ vi.mock('~/modules/staff/access/require-staff', async (load) => ({
 interface Asked {
     readonly auth?: AuthContext;
     readonly key?: string;
+    readonly pageOf?: string;
     readonly query?: object;
     readonly session?: { auth_context?: AuthContext };
 }
@@ -114,7 +115,8 @@ async function ask(method: string, url: string, asked: Asked = {}) {
     const [path = ''] = url.split('?', 1);
     const request = {
         auth_context: asked.auth,
-        get: (name: string) => (name === 'x-site-key' ? asked.key : undefined),
+        get: (name: string) =>
+            ({ 'x-page-person': asked.pageOf, 'x-site-key': asked.key })[name],
         headers: {},
         method,
         path,
@@ -256,6 +258,26 @@ describe('staff', () => {
         expect(doubles.applyLimits).toHaveBeenCalledWith(
             expect.objectContaining({ staffId: PERSON.id }),
         );
+    });
+
+    it('works from a page that was made for the same person', async () => {
+        const { passed } = await ask('POST', '/admin/shop/orders/one/step', {
+            auth: STAFF,
+            pageOf: PERSON.id,
+        });
+        expect(passed).toBe(true);
+    });
+
+    it('does and logs nothing for a page of somebody else', async () => {
+        const address = '/admin/shop/settings/points';
+        const { error, passed } = await ask('GET', address, {
+            auth: STAFF,
+            pageOf: 'staff_other',
+        });
+        expect(passed).toBe(false);
+        expect(answerTo(error).response.status).toHaveBeenCalledWith(401);
+        expect(doubles.requireStaff).not.toHaveBeenCalled();
+        expect(doubles.writeRefused).not.toHaveBeenCalled();
     });
 
     it('refuses an address of the owner', async () => {

@@ -1,9 +1,13 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { WayToPay } from '@minomarkt/shared/values/order';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { submitOrder } from '~/features/checkout/actions';
+import { saveDetails, submitOrder } from '~/features/checkout/actions';
 
-const { placeOrder } = vi.hoisted(() => ({ placeOrder: vi.fn() }));
+const { placeOrder, setDetails } = vi.hoisted(() => ({
+    placeOrder: vi.fn(),
+    setDetails: vi.fn(),
+}));
 
 vi.mock('next/headers', () => ({
     headers: () => Promise.resolve(new Headers()),
@@ -22,9 +26,14 @@ vi.mock('~/features/pickup-status/pass-cookie', () => ({
     forgetPassCode: () => Promise.resolve(),
     readPassCode: () => Promise.resolve(null),
 }));
+vi.mock('~/server/session', () => ({
+    readSession: () => Promise.resolve('invented-token'),
+}));
 vi.mock('~/server/shop', () => ({
     placeOrder,
+    readCustomer: () => Promise.resolve({ customer: { id: 'cus_1' } }),
     readSettings: () => Promise.resolve({ google: { measurementId: '' } }),
+    setDetails,
 }));
 
 const ADDRESS = '/afrekenen/bestelling-ontvangen/1/?key=abc';
@@ -35,6 +44,7 @@ const SENT = {
     expectedTotalCents: 2100,
     key: 'one-key-per-page',
     method: null,
+    owner: 'cus_1',
     pickup: { day: '2027-01-13', end: '18:15', start: '18:00' },
     pickupConfirmed: true,
     way: WayToPay.Cash,
@@ -56,4 +66,34 @@ it.each([
         payAddress,
     });
     await expect(submitOrder(SENT)).resolves.toEqual({ next });
+});
+
+it('sends whose page it is no further than the site', async () => {
+    placeOrder.mockResolvedValue({
+        address: ADDRESS,
+        number: '1',
+        orderId: 'order_1',
+        payAddress: null,
+    });
+    await submitOrder(SENT);
+    expect(placeOrder.mock.lastCall?.[1]).not.toHaveProperty('owner');
+});
+
+it('orders and saves nothing for another customer', async () => {
+    const refused = {
+        kept: undefined,
+        problem: { code: ProblemCode.ChangedMeanwhile },
+    };
+    expect(await submitOrder({ ...SENT, owner: 'cus_2' })).toMatchObject(
+        refused,
+    );
+    expect(
+        await saveDetails({
+            details: { firstName: 'Noor' },
+            key: 'one-key-per-page',
+            owner: 'cus_2',
+        }),
+    ).toMatchObject(refused);
+    expect(placeOrder).not.toHaveBeenCalled();
+    expect(setDetails).not.toHaveBeenCalled();
 });

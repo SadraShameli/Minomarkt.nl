@@ -1,3 +1,4 @@
+import { LimitName } from '@minomarkt/shared/limits';
 import {
     AlertKind,
     MessageChannel,
@@ -286,6 +287,12 @@ export const alertSamples: AlertSamples = {
             name: 'Sem Voorbeeld',
         }),
     ],
+    [AlertKind.StaffEmailChanged]: usual({
+        name: 'Sem Voorbeeld',
+        newEmail: 'nieuw@example.test',
+        oldEmail: 'sem@example.test',
+        staffId: 'staff_voorbeeld',
+    }),
     [AlertKind.EmailByHand]: usual({
         ...customer,
         oldEmail: 'oud@example.test',
@@ -412,6 +419,16 @@ export const alertSamples: AlertSamples = {
             failedAt: NOW,
             job: 'reminders',
             part: null,
+        }),
+    ],
+    [AlertKind.MailLimitReached]: [
+        named('Mails voor accounts', {
+            alert: AlertKind.MailLimitReached,
+            limit: LimitName.AccountMailTotal,
+        }),
+        named('Mails voor nieuwe accounts', {
+            alert: AlertKind.MailLimitReached,
+            limit: LimitName.NewAddressMailTotal,
         }),
     ],
 };
