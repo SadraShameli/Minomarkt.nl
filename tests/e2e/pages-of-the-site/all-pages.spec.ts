@@ -1,9 +1,9 @@
 import type { Page } from '@playwright/test';
 
-import { expectAccessible, walkWithTab } from '../fixtures/accessibility.ts';
+import { expectAccessible } from '../fixtures/accessibility.ts';
+import { scrollDown } from '../fixtures/scroll-down.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { readKindsOfPage } from '../languages/in-language.ts';
-import { chooseBefore, NOTHING } from '../measuring/visit.ts';
 import { readPublicPages } from './page-addresses.ts';
 
 const FAILED_LOAD = 'Failed to load resource';
@@ -29,25 +29,6 @@ function collectFaults(page: Page): string[] {
         }
     });
     return faults;
-}
-
-async function scrollDown(page: Page): Promise<void> {
-    await page.evaluate(async () => {
-        const frame = () =>
-            new Promise((resolve) => {
-                requestAnimationFrame(resolve);
-            });
-        for (
-            let top = 0;
-            top < document.documentElement.scrollHeight;
-            top += innerHeight / 2
-        ) {
-            scrollTo({ behavior: 'instant', top });
-            await frame();
-        }
-        scrollTo({ behavior: 'instant', top: 0 });
-        await frame();
-    });
 }
 
 declare global {
@@ -187,24 +168,6 @@ test.describe('for everybody', () => {
                 await page.goto(address);
                 await scrollDown(page);
                 await expectAccessible(page);
-            });
-        }
-    });
-
-    test('a page of every kind can be walked with Tab', async ({
-        context,
-        menu,
-        page,
-        pages,
-    }) => {
-        await chooseBefore(context, NOTHING);
-        for (const { address, name } of await readKindsOfPage(
-            menu,
-            pages,
-        )) {
-            await test.step(name, async () => {
-                await page.goto(address);
-                await walkWithTab(page);
             });
         }
     });

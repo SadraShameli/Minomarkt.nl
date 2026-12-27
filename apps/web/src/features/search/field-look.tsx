@@ -18,7 +18,7 @@ interface Look {
 }
 
 const BARE =
-    'h-auto rounded-none border-0 bg-transparent has-[[data-slot=input-group-control]:focus-visible]:outline-0 has-[>[data-align=inline-end]]:[&>input]:pe-0 has-[>[data-align=inline-start]]:[&>input]:ps-0 [&_input]:px-0 [&_input]:text-inherit [&_input]:text-ellipsis [&_input]:placeholder:text-inherit [&_input::-webkit-search-cancel-button]:hidden';
+    'h-auto rounded-none border-0 bg-transparent has-[[data-slot=input-group-control]:focus-visible]:outline-0 has-[[data-slot=input-group-control]:focus-visible]:shadow-[0_3px_0_currentColor] has-[>[data-align=inline-end]]:[&>input]:pe-0 has-[>[data-align=inline-start]]:[&>input]:ps-0 [&_input]:px-0 [&_input]:text-inherit [&_input]:text-ellipsis [&_input]:placeholder:text-inherit [&_input::-webkit-search-cancel-button]:hidden';
 
 const LOOKS: Readonly<Record<FieldLook, Look>> = {
     [FieldLook.Page]: {

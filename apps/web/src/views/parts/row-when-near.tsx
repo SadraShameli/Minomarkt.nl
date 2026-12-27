@@ -1,7 +1,7 @@
 'use client';
 
 import { useInView } from 'motion/react';
-import { Children, useRef } from 'react';
+import { Children, useRef, useState } from 'react';
 
 import type { MovingRowProps } from '~/components/page/moving-row';
 import { onDemand, useLatePart } from '~/lib/on-demand';
@@ -41,13 +41,19 @@ function StillRow({
                 {heading}
             </div>
             <div
-                className="-mx-gutter no-scrollbar overflow-auto px-gutter"
+                className="-mx-gutter -mb-1.5 no-scrollbar scroll-px-gutter overflow-auto px-gutter pb-1.5"
                 data-slot="carousel-content"
+                onFocus={({ target }) =>
+                    target.scrollIntoView({
+                        block: 'nearest',
+                        inline: 'nearest',
+                    })
+                }
             >
                 <ul
                     aria-label={label}
                     className={cn(
-                        'mt-5 flex gap-3 desktop:mt-6 desktop:gap-5 short:mt-4',
+                        "mt-5 flex gap-3 after:w-px after:flex-none after:content-[''] desktop:mt-6 desktop:gap-5 short:mt-4",
                         trackClassName,
                     )}
                 >
@@ -69,10 +75,21 @@ export function RowWhenNear(props: RowProps) {
     const place = useRef<HTMLDivElement>(null);
     const isNear = useInView(place, { margin: ONE_SCREEN_AHEAD, once: true });
     const loaded = useLatePart(movingRow, isNear);
+    const [hasFocus, setHasFocus] = useState(false);
+    const [mayMove, setMayMove] = useState(false);
+    if (!mayMove && isNear && loaded && !hasFocus) {
+        setMayMove(true);
+    }
 
     return (
-        <div ref={place}>
-            {isNear && loaded ? (
+        <div
+            onBlur={({ currentTarget, relatedTarget }) =>
+                setHasFocus(currentTarget.contains(relatedTarget))
+            }
+            onFocus={() => setHasFocus(true)}
+            ref={place}
+        >
+            {mayMove && loaded ? (
                 <loaded.MovingRow {...props} />
             ) : (
                 <StillRow {...props} />

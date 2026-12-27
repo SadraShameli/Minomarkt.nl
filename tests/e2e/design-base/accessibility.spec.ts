@@ -1,14 +1,12 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { expectAccessible, walkWithTab } from '../fixtures/accessibility.ts';
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import { openReady } from '../fixtures/ready.ts';
 import { expectNothingSideways } from '../fixtures/sideways.ts';
-import { chooseBefore, NOTHING, noticeOf } from '../measuring/visit.ts';
+import { chooseBefore, NOTHING } from '../measuring/visit.ts';
+import { FRAME_PAGE, OPENED, openFilters } from './opened.ts';
 
-const FRAME_PAGE = '/contact/';
-const LIST_PAGE = '/producten/';
 const PAGES_WITH_ROWS = ['/winkel/', '/over-ons/'];
-const PHONE_WIDTH = 801;
 const SMALLEST_SIZE = 44;
 const LONGEST_OWN_MOVEMENT_MS = 5000;
 const SPARE_MS = 1000;
@@ -18,56 +16,6 @@ const NARROW_SCREENS = {
 } as const;
 const HEADER = 'header:not(main header)';
 const FRAME = [HEADER, '[data-messages-above=bar]', 'footer'] as const;
-
-function barOf(page: Page): Locator {
-    return page.getByRole('banner');
-}
-
-function messagesOf(page: Page): Locator {
-    return page.locator('[data-sonner-toast][data-removed=false]');
-}
-
-async function openFilters(page: Page): Promise<void> {
-    await page.goto(LIST_PAGE);
-    await page
-        .getByRole('main')
-        .getByRole('button', { name: /^Filters/ })
-        .filter({ visible: true })
-        .click();
-    await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible();
-}
-
-const OPENED: Readonly<Record<string, (page: Page) => Promise<void>>> = {
-    'a message': async (page) => {
-        await page.goto(LIST_PAGE);
-        await page.context().setOffline(true);
-        await page.getByRole('link', { exact: true, name: 'Pagina 2' }).click();
-        await expect(messagesOf(page)).toHaveCount(1);
-        await page.context().setOffline(false);
-    },
-    'a window': openFilters,
-    'the cookie notice': async (page) => {
-        await page.context().clearCookies();
-        await page.goto(FRAME_PAGE);
-        await expect(noticeOf(page)).toBeVisible();
-    },
-    'the menu': async (page) => {
-        await page.goto(FRAME_PAGE);
-        const isPhone = (page.viewportSize()?.width ?? 0) < PHONE_WIDTH;
-        const opener = isPhone
-            ? barOf(page).getByRole('button', { exact: true, name: 'Menu' })
-            : barOf(page)
-                  .getByRole('navigation', { name: 'Hoofdnavigatie' })
-                  .getByRole('button')
-                  .first();
-        await opener.click();
-        await expect(
-            isPhone
-                ? page.getByRole('dialog', { name: 'Menu' })
-                : page.locator('[data-slot=navigation-menu-popup]').first(),
-        ).toBeVisible();
-    },
-};
 
 test.beforeEach(async ({ context }) => {
     await chooseBefore(context, NOTHING);
@@ -91,14 +39,6 @@ test.describe('with reduced motion', () => {
         }) => {
             await open(page);
             await expectAccessible(page);
-        });
-
-        test(`${name} can be walked with Tab when it is open`, async ({
-            page,
-        }) => {
-            test.slow();
-            await open(page);
-            await walkWithTab(page);
         });
 
         for (const [size, screen] of Object.entries(NARROW_SCREENS)) {
