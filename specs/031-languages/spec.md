@@ -27,7 +27,7 @@ The owner wants the languages that are really used a lot in the Netherlands for 
 
 The figures by origin are of 2025, from allecijfers.nl on data of CBS. Russian is left out for now: no figure was found for it. A browser in Russian gets its next language, or Dutch.
 
-**Adding a language** is its code and its line in `packages/shared/src/values/locale.ts`, its names of days and months in `format.ts`, its folder of texts in the site and in the mails, a migration of Payload, its list in `workflows/search/search-lists.ts`, and a new script in `migration-scripts/` that runs `shop-languages.ts` again. The type check names every place that is missing. **Removing one** is the same backwards; its code in a stored order then reads as Dutch.
+**Adding a language** is its code and its line in `packages/shared/src/values/locale.ts`, its names of days and months in `date-words.ts`, its folder of texts in the site and in the mails, a migration of Payload, its list in `workflows/search/search-lists.ts`, and a new script in `migration-scripts/` that runs `shop-languages.ts` again. The type check names every place that is missing. **Removing one** is the same backwards; its code in a stored order then reads as Dutch.
 
 ## Followed
 
@@ -70,7 +70,7 @@ Step 2 is only for a person who opens a page. It never happens to a search robot
 
 The cookie is written only when the choice differs from what the browser asks for, so most visitors have none. It is functional: the visitor asked for it.
 
-The language menu stands in the header, in the phone menu and in the footer. It names each language in that language, without flags. It opens the same page with the same filters. The links work without scripts.
+The language menu stands in the header, in the phone menu and in the footer. It names each language in that language, without flags. It opens the same page with the same filters. The links work without scripts. In the header it is a list of links in the browser's own `popover`: Tab goes through it, Escape and a press beside it close it. CSS anchors keep it under its button; a browser without them gets the place measured when it opens.
 
 ### How a language reaches the code
 
