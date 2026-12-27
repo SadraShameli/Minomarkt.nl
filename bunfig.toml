@@ -763,13 +763,6 @@ files = ["infra/**"]
 "import/no-relative-packages" = "off"
 
 [[lint.overrides]]
-files = ["tests/e2e/**"]
-
-[lint.overrides.rules]
-"react/exhaustive-deps" = "off"
-"react/rules-of-hooks" = "off"
-
-[[lint.overrides]]
 files = ["tests/load/**/*.js"]
 globals = { __ENV = "readonly" }
 
