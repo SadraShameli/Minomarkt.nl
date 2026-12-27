@@ -188,9 +188,10 @@ describe('changing an order', () => {
             code: ProblemCode.PaymentUnanswered,
             values: {},
         });
+        const text: unknown = expect.stringContaining('nog gecontroleerd');
         await expect(submitChange(press)).resolves.toMatchObject({
             after: AfterPress.Stay,
-            text: expect.stringContaining('nog gecontroleerd'),
+            text,
         });
         expect(cookie.keepCart).not.toHaveBeenCalled();
     });
@@ -222,8 +223,9 @@ describe('changing an order', () => {
         await expect(cancelWithoutScripts(null, form())).resolves.toEqual(
             lookAgain,
         );
+        const key: unknown = expect.stringMatching(/.{8,}/);
         expect(doors.cancelOrder).toHaveBeenCalledExactlyOnceWith(ORDER, {
-            key: expect.stringMatching(/.{8,}/),
+            key,
         });
     });
 
