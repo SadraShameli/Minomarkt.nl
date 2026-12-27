@@ -6,7 +6,7 @@ import { ListGroup } from '@minomarkt/shared/shapes/search';
 import { liteClient } from 'algoliasearch/lite';
 import * as z from 'zod';
 
-import { inTime } from '~/lib/answer-in-time';
+import { inTime } from '~/lib/in-time';
 import { keep } from '~/server/keep';
 import { readSettings } from '~/server/shop';
 

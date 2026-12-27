@@ -2,7 +2,7 @@ import type { LiteClient } from 'algoliasearch/lite';
 import type { InstantSearchProps } from 'react-instantsearch';
 import * as z from 'zod';
 
-import { inTime } from '~/lib/answer-in-time';
+import { inTime } from '~/lib/in-time';
 
 import {
     askFallback,
