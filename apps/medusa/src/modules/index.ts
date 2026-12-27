@@ -36,4 +36,5 @@ export const shopModules: InputConfigModules = [
         resolve: '@medusajs/medusa/tax',
         options: { providers: [{ resolve: './src/modules/vat', id: 'vat' }] },
     },
+    { resolve: '@medusajs/medusa/translation' },
 ];

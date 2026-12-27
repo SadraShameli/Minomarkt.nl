@@ -2,6 +2,7 @@ import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import {
     ContainerRegistrationKeys,
     ProductStatus,
+    toHandle,
 } from '@medusajs/framework/utils';
 import { Photo, type Rating } from '@minomarkt/shared/shapes/catalogue';
 import {
@@ -85,7 +86,11 @@ const StoredProduct = z.object({
         }),
     ),
     categories: manyOf(WithId),
-    tags: manyOf(z.object({ id: z.string(), value: z.string() })),
+    tags: manyOf(
+        z
+            .object({ id: z.string(), value: z.string() })
+            .transform((tag) => ({ ...tag, address: toHandle(tag.value) })),
+    ),
     dish_terms: manyOf(WithId),
     variants: manyOf(z.object({ id: z.string(), sku: text })),
 });

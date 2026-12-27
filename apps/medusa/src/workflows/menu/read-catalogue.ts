@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { toHandle } from '@medusajs/framework/utils';
 import { packageSaving } from '@minomarkt/money';
 import { choicePriceCents } from '@minomarkt/shared/choices/check-choices';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
@@ -22,6 +21,7 @@ import {
     PriceRule,
     TermKind,
 } from '@minomarkt/shared/values/catalogue';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 
 import { textOrNull } from '~/lib/text-or-null';
 import { fieldsOfCategory } from '~/workflows/catalogue/read/read-category';
@@ -35,6 +35,7 @@ import {
 import { offerNow } from './dish-price';
 import { availabilityOf, isOrderable, preorderOf } from './dish-state';
 import { namesOfIngredients } from './dish-text';
+import { storedInLanguage } from './in-language';
 import {
     type PhotoFacts,
     readStoredCatalogue,
@@ -254,10 +255,10 @@ function toSaleDish(
         details?.order_until ?? null,
     );
     const photos = photosOf(product);
-    const tags = product.tags.map(({ id, value }) => ({
+    const tags = product.tags.map(({ address, id, value }) => ({
         id,
         name: value,
-        address: toHandle(value),
+        address,
     }));
     const isVegetarian = terms.some(
         ({ address, kind }) =>
@@ -585,10 +586,12 @@ export function assembleCatalogue(stored: StoredCatalogue, now: Date): Menu {
 export async function readCatalogue(
     scope: MedusaContainer,
     draftId: string | null = null,
+    language: Locale = DEFAULT_LOCALE,
 ): Promise<Menu> {
     const now = new Date();
+    const stored = await readStoredCatalogue(scope, draftId, now);
     return assembleCatalogue(
-        await readStoredCatalogue(scope, draftId, now),
+        await storedInLanguage(scope, language, stored),
         now,
     );
 }

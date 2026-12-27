@@ -9,7 +9,7 @@ export const DishChoice = model
         choice: model.belongsTo(() => Choice, { mappedBy: 'dishes' }),
         available: model.boolean().nullable(),
         price_cents: model.number().nullable(),
-        label: model.text().nullable(),
+        label: model.text().translatable().nullable(),
         variant_id: model.text().nullable(),
         off_until: model.dateTime().nullable(),
         off_by: model.text().nullable(),

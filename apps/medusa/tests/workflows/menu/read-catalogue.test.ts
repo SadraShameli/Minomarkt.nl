@@ -206,7 +206,7 @@ describe('a dish', () => {
             dishes: [
                 makeProduct('pizza', {
                     dish_terms: [{ id: 'diet' }],
-                    tags: [{ id: 'tag', value: 'Pittig' }],
+                    tags: [{ address: 'pittig', id: 'tag', value: 'Scharf' }],
                 }),
             ],
             terms: [
