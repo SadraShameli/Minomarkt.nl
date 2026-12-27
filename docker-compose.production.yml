@@ -49,6 +49,9 @@ x-app-environment: &app-environment
 x-report-environment: &report-environment
     SENTRY_DSN: ${SENTRY_DSN:-}
 
+x-answer-environment: &answer-environment
+    KEEP_ALIVE_TIMEOUT: '95000'
+
 x-web-environment: &web-environment
     MEDUSA_PUBLISHABLE_KEY: ${MEDUSA_PUBLISHABLE_KEY:?set pk_ and 64 random letters and digits}
     MEDUSA_URL: http://medusa:9000
@@ -95,7 +98,7 @@ services:
                 condition: service_healthy
         networks:
             - backend
-            - edge
+            - outside
         healthcheck:
             disable: true
         deploy:
@@ -112,8 +115,7 @@ services:
             target: web
         image: localhost/${APP_NAME}/web:current
         environment:
-            <<: [*app-environment, *report-environment, *web-environment]
-            KEEP_ALIVE_TIMEOUT: '95000'
+            <<: [*app-environment, *report-environment, *answer-environment, *web-environment]
         tmpfs:
             - /tmp:size=64m
         volumes:
@@ -178,7 +180,7 @@ services:
     medusa:
         <<: *medusa
         environment:
-            <<: [*app-environment, *report-environment, *medusa-environment]
+            <<: [*app-environment, *report-environment, *answer-environment, *medusa-environment]
             WORKER_MODE: server
         tmpfs:
             - /tmp:size=64m
@@ -222,7 +224,7 @@ services:
                 condition: service_completed_successfully
         networks:
             - backend
-            - edge
+            - outside
         stop_grace_period: 120s
         deploy:
             resources:
@@ -369,6 +371,7 @@ networks:
     edge:
         external: true
         name: ${APP_NAME}
+    outside:
 
 volumes:
     database:
