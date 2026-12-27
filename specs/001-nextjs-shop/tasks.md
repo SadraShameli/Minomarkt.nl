@@ -28,7 +28,7 @@ On the owner's word, on the Windows VPS, never on the server (C50, C54). In turn
 
 ### Looked at by people
 
-- [ ] Every mail on a real phone, light and dark; a day of test orders by staff (SC-009); one sign-in with a real Google account; Tag Manager in preview; a real receipt from the shop's printer.
+- [ ] Every mail on a real phone, light and dark; a day of test orders by staff (SC-009); one sign-in with a real Google account; Tag Manager in preview; a real receipt from the shop's printer, also one with an Arabic name and note, which a `tcp:` printer prints as a picture.
 - [ ] The lines marked "look" in [inventory-check.md](../030-data-move/inventory-check.md).
 - [ ] The files of the menu designs, made by the render service from the menu of the shop itself. Every file opens under its own name on Windows, a Mac and an iPhone, and downloading everything on a phone does not close the page.
 - [ ] The menu board `/menu-tv/`: swiping with a finger on an iPhone and an Android phone goes one screen at a time, and every text of all six designs can be read in dark.
@@ -56,7 +56,7 @@ What must come out stands in [spec.md of P30](../030-data-move/spec.md).
 - [ ] Prove the certificate (the owner said yes to making it with lego) and the mail of the new sender, days before the evening.
 - [ ] Practise `live` on the place `test` of the new server, from step 12 to 23 without the address records, with invented data and test accounts.
 - [ ] Look that the old server has what closing needs, days before: [Each step was seen before](../030-data-move/evening.md#each-step-was-seen-before).
-- [ ] Staff in the prepared shop: invitation, password, second step, Telegram. The print connector on each computer gets its new start command. One more run from empty, after which the same password still works.
+- [ ] Staff in the prepared shop: invitation, password, second step, Telegram. The print connector on each computer gets its new start command. Each of those computers has Edge or Chrome. One more run from empty, after which the same password still works.
 - [ ] The tax report next to three past quarters (SC-012), and the lines marked "rehearsal" in [inventory-check.md](../030-data-move/inventory-check.md).
 
 ## The switch
