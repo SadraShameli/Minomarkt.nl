@@ -14,7 +14,7 @@ const { store } = vi.hoisted(() => ({
 vi.mock('next/headers', () => ({ cookies: () => Promise.resolve(store) }));
 
 const START = {
-    language: Locale.En,
+    language: Locale.English,
     purpose: GooglePurpose.SignIn,
     returnTo: AccountPlace.Checkout,
     state: 'invented-state',
