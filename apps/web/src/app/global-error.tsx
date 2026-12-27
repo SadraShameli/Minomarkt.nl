@@ -5,23 +5,26 @@ import './globals.css';
 import { directionOf } from '@minomarkt/shared/values/locale';
 import { useEffect } from 'react';
 
+import { ErrorNumber } from '~/components/page/error-number';
 import { Button } from '~/components/ui/button';
 import { LETTERS } from '~/fonts/fonts';
 import { OtherLetters } from '~/fonts/other-letters';
+import { errorNumber } from '~/lib/error-number';
 import { pageFaults } from '~/lib/i18n/page-faults';
 
 interface Fault {
-    readonly error: Error & { digest?: string };
+    readonly error: Error;
 }
 
 export default function GlobalError({ error }: Fault) {
-    const { general, locale, retry, title } = pageFaults();
+    const { general, locale, number: label, retry, title } = pageFaults();
+    const number = errorNumber(error);
 
     useEffect(() => {
-        if (error.digest === undefined) {
+        if (number === null) {
             reportError(error);
         }
-    }, [error]);
+    }, [error, number]);
 
     return (
         <html className={LETTERS} dir={directionOf(locale)} lang={locale}>
@@ -37,6 +40,9 @@ export default function GlobalError({ error }: Fault) {
                     <Button onClick={() => window.location.reload()}>
                         {retry}
                     </Button>
+                    {number !== null && (
+                        <ErrorNumber label={label} number={number} />
+                    )}
                 </main>
             </body>
         </html>

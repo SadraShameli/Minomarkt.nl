@@ -4,6 +4,7 @@ export const faults = {
     leaveAnyway: 'Toch weggaan',
     leaveTitle: 'Weet je zeker dat je weg wilt?',
     missingPart: 'Dit onderdeel kon niet worden geladen.',
+    number: 'Foutnummer:',
     outdated:
         'De winkel is net vernieuwd. Laad de pagina opnieuw en probeer het nog een keer.',
     page: 'Deze pagina kon niet worden geladen. Probeer het opnieuw of bel ons.',

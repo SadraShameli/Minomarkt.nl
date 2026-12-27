@@ -79,7 +79,7 @@ const STOP_MESSAGES = 'mino_review_optout';
 const ONLY_HTTPS = 'upgrade-insecure-requests';
 
 export const config = {
-    matcher: '/((?!_next/static/|_next/image|api/media(?:/|$)).*)',
+    matcher: '/((?!_next/static/|_next/image|api/media(?:/|$)|monitoring$).*)',
 };
 
 interface Asked {

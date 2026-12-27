@@ -8,7 +8,7 @@ import {
     PromotionStatus,
 } from '@medusajs/framework/utils';
 import { toCents } from '@minomarkt/money';
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import { dayOf } from '@minomarkt/shared/dates';
 import { TEST_KEY_PREFIX } from '@minomarkt/shared/mode';
 import type { SearchSettings } from '@minomarkt/shared/settings/search';
@@ -101,7 +101,7 @@ async function readListName(
         const names = await readSearchLists(scope);
         return names[language] ?? names[DEFAULT_LOCALE] ?? null;
     } catch (error) {
-        captureRepeated(
+        captureError(
             new Error('The names of the search lists cannot be read', {
                 cause: error,
             }),

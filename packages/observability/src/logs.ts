@@ -1,6 +1,6 @@
 import { format } from 'node:util';
 
-import { cleanLogLine } from './clean.ts';
+import { cleanLogLine } from './scrub.ts';
 
 const METHODS = ['debug', 'error', 'info', 'log', 'warn'] as const;
 

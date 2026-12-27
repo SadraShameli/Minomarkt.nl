@@ -1,5 +1,16 @@
-import { startBrowserReports } from '~/features/error-reports/browser-reports';
+import {
+    reportRouterTransition,
+    startBrowserReports,
+} from '@minomarkt/observability/browser-reports';
 
-void startBrowserReports();
+import {
+    noteTransition,
+    startRecording,
+} from '~/features/error-reports/start-recording';
 
-export { followRouterTransition as onRouterTransitionStart } from '~/features/error-reports/browser-reports';
+void startBrowserReports(startRecording);
+
+export function onRouterTransitionStart(address: string, kind: string): void {
+    noteTransition(address);
+    void reportRouterTransition(address, kind);
+}

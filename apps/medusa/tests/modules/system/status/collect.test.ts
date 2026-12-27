@@ -3,7 +3,7 @@ import type {
     MedusaResponse,
 } from '@medusajs/framework/http';
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import { Settings } from '@minomarkt/shared/settings/groups';
 import { Role } from '@minomarkt/shared/values/people';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -25,7 +25,7 @@ const calls = vi.hoisted(() => ({
 }));
 
 vi.mock('@minomarkt/observability/logger', () => ({
-    captureRepeated: vi.fn(),
+    captureError: vi.fn(),
 }));
 vi.mock('~/environment', () => ({
     readEnvironment: () => ({
@@ -175,7 +175,7 @@ describe('the status of the shop', () => {
         const status = await readStatus(scope);
         expect(status.printers).toEqual({ isRead: false });
         expect(status.messages.isRead).toBe(true);
-        expect(captureRepeated).toHaveBeenCalledExactlyOnceWith(fault, {
+        expect(captureError).toHaveBeenCalledExactlyOnceWith(fault, {
             tag: 'status',
         });
     });

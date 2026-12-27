@@ -507,6 +507,9 @@ describe('where the proxy runs', () => {
         ['/api/media/file/photo.avif', false],
         ['/_next/static/chunk.js', false],
         ['/_next/image', false],
+        ['/monitoring', false],
+        ['/monitoring/x', true],
+        ['/monitorings', true],
     ])('answers for %s: %s', (url, runs) => {
         expect(unstable_doesMiddlewareMatch({ config, url })).toBe(runs);
     });

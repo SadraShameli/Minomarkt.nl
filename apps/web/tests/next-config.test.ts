@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+const DSN = 'https://invented@errors.example.test/1';
 const TOKEN = 'invented-token';
 const GIGABYTE = 1024 ** 3;
 
@@ -25,6 +26,7 @@ beforeEach(() => {
     vi.stubEnv('SITE_AOT', undefined);
     vi.stubEnv('TURBOPACK', '1');
     vi.stubEnv('NEXT_DEPLOYMENT_ID', '0123abc');
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', DSN);
     vi.stubEnv('SENTRY_AUTH_TOKEN', TOKEN);
     vi.stubEnv('SENTRY_ORG', 'invented-shop');
     vi.stubEnv('SENTRY_PROJECT', 'invented-site');
@@ -48,6 +50,23 @@ describe('the settings of Next.js', () => {
         vi.stubEnv('SENTRY_AUTH_TOKEN', undefined);
         const whole = await loadConfig();
         expect(whole.productionBrowserSourceMaps).toBeUndefined();
+    });
+
+    it('know nothing of Sentry without an address for reports', async () => {
+        vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', undefined);
+        const whole = await loadConfig();
+        expect(whole.env).toEqual({ NEXT_PUBLIC_SENTRY_DSN: '' });
+        expect(whole.compiler?.runAfterProductionCompile).toBeUndefined();
+        expect(whole.productionBrowserSourceMaps).toBeUndefined();
+    });
+
+    it('say the version in a header, so files keep their names', async () => {
+        const { headers } = await loadConfig();
+        const versions = ((await headers?.()) ?? [])
+            .flatMap((rule) => rule.headers)
+            .filter(({ key }) => key === 'Server-Timing');
+        expect(versions).toHaveLength(1);
+        expect(versions[0]?.value).toContain('0123abc');
     });
 
     it('keep the folder of the workspace', async () => {

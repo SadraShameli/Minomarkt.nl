@@ -38,6 +38,7 @@ const testCases: readonly Case[] = [
     [OutsideService.GoogleSignIn, undefined, true],
     [OutsideService.AddressLookup, undefined, true],
     [OutsideService.ErrorReports, undefined, false],
+    [OutsideService.ErrorReports, 'http://a@127.0.0.1/1', false],
 ];
 
 beforeEach(() => {
@@ -72,6 +73,16 @@ describe('mayLeave in local', () => {
         expect(mayLeave(service)).toBe(false);
         expect(mayLeave(service, 'staff@example.test')).toBe(false);
         expect(mayLeave(service, 'test_invented')).toBe(false);
+    });
+
+    it.each([
+        ['http://invented@127.0.0.1:4400/1', true],
+        ['http://invented@localhost:4400/1', true],
+        ['https://invented@errors.example.test/1', false],
+        ['https://localhost@errors.example.test/1', false],
+    ])('sends reports to %s: %s', (receiver, leaves) => {
+        vi.stubEnv('SHOP_MODE', ShopMode.Local);
+        expect(mayLeave(OutsideService.ErrorReports, receiver)).toBe(leaves);
     });
 });
 

@@ -1,6 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { MessageState } from '@minomarkt/shared/values/message-kinds';
 
@@ -36,7 +36,7 @@ async function wakeWorker(
             })),
         );
     } catch (error) {
-        captureRepeated(
+        captureError(
             new Error(
                 'The worker was not woken for a message, so the job messages sends it',
                 { cause: error },

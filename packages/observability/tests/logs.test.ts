@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { cleanLogLine } from '../src/clean.ts';
 import { cleanLogs } from '../src/logs.ts';
+import { cleanLogLine } from '../src/scrub.ts';
 
 const TOKEN = 'invented-token';
 

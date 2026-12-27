@@ -1,5 +1,6 @@
 'use client';
 
+import { nameVisitor } from '@minomarkt/observability/browser-reports';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { type ReactNode, useState } from 'react';
 
@@ -43,6 +44,7 @@ export function SignOut({
             showMessage({ kind: 'error', text: answer });
             return;
         }
+        nameVisitor(null);
         emptyTab();
         openAddress(
             isProblem(answer)

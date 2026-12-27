@@ -1,4 +1,4 @@
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ListGroup } from '@minomarkt/shared/values/search';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -28,7 +28,7 @@ const {
 
 vi.mock('@minomarkt/observability/logger', async (load) => ({
     ...(await load<object>()),
-    captureRepeated: vi.fn(),
+    captureError: vi.fn(),
 }));
 vi.mock('algoliasearch/lite', () => ({ liteClient }));
 vi.mock('next/cache', () => ({
@@ -83,7 +83,7 @@ function setSearch(values: object = {}): void {
 
 beforeEach(() => {
     vi.stubEnv('SHOP_MODE', 'test');
-    vi.mocked(captureRepeated).mockClear();
+    vi.mocked(captureError).mockClear();
     liteClient.mockReset().mockReturnValue({ searchForHits });
     setSearch();
     searchForHits.mockReset().mockResolvedValue({
@@ -161,7 +161,7 @@ describe('our own search takes over', () => {
     ])('after %s', async (_name, fault) => {
         searchForHits.mockRejectedValue(fault);
         await expect(searchSite('kip')).resolves.toEqual(OURS);
-        const [error] = vi.mocked(captureRepeated).mock.calls[0] ?? [];
+        const [error] = vi.mocked(captureError).mock.calls[0] ?? [];
         expect(String(error)).toBe(
             'Error: Algolia did not answer a search: Error',
         );

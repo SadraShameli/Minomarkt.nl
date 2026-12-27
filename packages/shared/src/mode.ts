@@ -32,12 +32,14 @@ const Permission = {
     TestKey: 'test-key',
     TestReceiver: 'test-receiver',
     TestIndex: 'test-index',
+    OwnComputer: 'own-computer',
 } as const;
 
 type Permission = (typeof Permission)[keyof typeof Permission];
 
 export const TEST_KEY_PREFIX = 'test_';
 const TEST_INDEX_PREFIX = 'test_';
+const OWN_COMPUTER: ReadonlySet<string> = new Set(['127.0.0.1', 'localhost']);
 
 const PERMISSIONS: Readonly<
     Record<OutsideService, Readonly<Record<ShopMode, Permission>>>
@@ -108,7 +110,7 @@ const PERMISSIONS: Readonly<
         live: Permission.Always,
     },
     'error-reports': {
-        local: Permission.Never,
+        local: Permission.OwnComputer,
         test: Permission.Never,
         live: Permission.Always,
     },
@@ -134,6 +136,12 @@ function isTestReceiver(receiver: string): boolean {
         .some((entry) => entry !== '' && entry === wanted);
 }
 
+function isOwnComputer(receiver: string): boolean {
+    return (
+        URL.canParse(receiver) && OWN_COMPUTER.has(new URL(receiver).hostname)
+    );
+}
+
 export function mayLeave(service: OutsideService, receiver = ''): boolean {
     const permission = PERMISSIONS[service][readMode()];
     switch (permission) {
@@ -151,6 +159,9 @@ export function mayLeave(service: OutsideService, receiver = ''): boolean {
         }
         case Permission.TestIndex: {
             return receiver.startsWith(TEST_INDEX_PREFIX);
+        }
+        case Permission.OwnComputer: {
+            return isOwnComputer(receiver);
         }
     }
 }

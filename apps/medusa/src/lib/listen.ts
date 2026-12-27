@@ -1,5 +1,6 @@
 import type { SubscriberArgs, SubscriberConfig } from '@medusajs/framework';
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { withoutCaller } from '@minomarkt/observability/caller';
 import { captureError } from '@minomarkt/observability/logger';
 import {
     SHOP_EVENT_CONTENT,
@@ -63,18 +64,19 @@ export function listen<const Event extends string>(
         await handler(heard);
     }
 
-    async function listener(args: SubscriberArgs): Promise<void> {
+    async function hearAndReport(args: SubscriberArgs): Promise<void> {
         try {
             await hear(args);
         } catch (error) {
             if (readProblem(error) === null) {
-                captureError(error, {
-                    fields: { listener: name },
-                    tag: 'listeners',
-                });
+                captureError(error, { tag: `listener ${name}` });
             }
             throw error;
         }
+    }
+
+    function listener(args: SubscriberArgs): Promise<void> {
+        return withoutCaller(() => hearAndReport(args));
     }
 
     Object.defineProperty(listener, 'name', { value: name });

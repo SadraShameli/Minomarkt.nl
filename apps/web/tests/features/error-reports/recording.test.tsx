@@ -23,10 +23,12 @@ const PRIVATE = '/afrekenen/bestelling-ontvangen/1/?key=invented';
 
 const stop = vi.fn();
 const addIntegration = vi.fn();
+const options = {};
+const getOptions = vi.fn(() => options);
 
 async function follow() {
     const recording = await import('~/features/error-reports/recording');
-    recording.recordWhenAllowed({ addIntegration });
+    recording.recordWhenAllowed({ addIntegration, getOptions });
     return recording;
 }
 
@@ -56,6 +58,10 @@ describe('a recording', () => {
         await follow();
         await sayYes();
         expect(addIntegration).toHaveBeenCalledTimes(1);
+        expect(options).toEqual({
+            replaysOnErrorSampleRate: 1,
+            replaysSessionSampleRate: 0,
+        });
         expect(sentry.replayIntegration.mock.calls[0]?.[0]).toMatchObject({
             blockAllMedia: true,
             maskAllInputs: true,

@@ -1,4 +1,4 @@
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,7 +11,7 @@ const { SITE, SITE_KEY } = vi.hoisted(() => ({
 
 vi.mock('@minomarkt/observability/logger', async (load) => ({
     ...(await load<object>()),
-    captureRepeated: vi.fn(),
+    captureError: vi.fn(),
 }));
 vi.mock('~/environment', () => ({
     environment: {
@@ -46,7 +46,7 @@ function headersWithoutPlace(extra: Record<string, string> = {}): Headers {
 }
 
 beforeEach(() => {
-    vi.mocked(captureRepeated).mockClear();
+    vi.mocked(captureError).mockClear();
     vi.stubGlobal('fetch', ask);
     ask.mockResolvedValue(Response.json(PERSON));
 });
@@ -85,7 +85,7 @@ describe('readStaff', () => {
         async (status) => {
             ask.mockResolvedValue(new Response(null, { status }));
             await expect(readStaff(headersOf())).resolves.toBeNull();
-            expect(captureRepeated).not.toHaveBeenCalled();
+            expect(captureError).not.toHaveBeenCalled();
         },
     );
 
@@ -114,7 +114,7 @@ describe('readStaff', () => {
     ])('takes %s as not signed in, and reports it', async (_, answer) => {
         ask.mockImplementation(answer);
         await expect(readStaff(headersOf())).resolves.toBeNull();
-        expect(captureRepeated).toHaveBeenCalledOnce();
+        expect(captureError).toHaveBeenCalledOnce();
     });
 
     it('gives up after three seconds', async () => {

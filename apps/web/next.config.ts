@@ -10,9 +10,7 @@ import { PHOTO_SETTINGS } from './src/content/utilities/photo-settings.ts';
 
 const {
     NEXT_DEPLOYMENT_ID: version,
-    SENTRY_AUTH_TOKEN: authToken,
-    SENTRY_ORG: org,
-    SENTRY_PROJECT: project,
+    NEXT_PUBLIC_SENTRY_DSN: reportsTo = '',
 } = process.env;
 
 const isAotBuild = process.env.SITE_AOT === '1';
@@ -48,6 +46,7 @@ const config: NextConfig = {
     ...(!isProduction && { logging: { browserToTerminal: true } }),
     cacheMaxMemorySize: BYTES_OF_KEPT_PAGES,
     devIndicators: false,
+    env: { NEXT_PUBLIC_SENTRY_DSN: reportsTo },
     experimental: {
         ...(isAotBuild && { isrFlushToDisk: false }),
         cpus: Math.max(
@@ -106,12 +105,15 @@ function colourHintsForAdmin(whole: NextConfig): NextConfig {
 
 const siteConfig = colourHintsForAdmin(withPayload(withNextIntl(config)));
 
-export default withSentryConfig(siteConfig, {
-    ...(authToken && { authToken }),
-    ...(org && { org }),
-    ...(project && { project }),
-    buildTimeInstrumentation: false,
-    release: { ...(version && { name: version }), setCommits: false },
-    sourcemaps: { delete: true },
-    telemetry: false,
-});
+export default reportsTo === ''
+    ? siteConfig
+    : withSentryConfig(siteConfig, {
+          buildTimeInstrumentation: false,
+          release: {
+              ...(version && { name: version }),
+              inject: false,
+              setCommits: false,
+          },
+          sourcemaps: { delete: true },
+          telemetry: false,
+      });

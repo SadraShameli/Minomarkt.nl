@@ -8,6 +8,7 @@
         ".": {
             "entry": [
                 "scripts/*.ts",
+                "tests/e2e/build-shop.ts",
                 "tests/load/*.{js,ts}",
                 "tests/money/{stopped-program,write-watch}.ts",
                 "tests/stubs/*.ts"
@@ -64,6 +65,7 @@
     "ignoreBinaries": ["k6"],
     "ignoreIssues": {
         "apps/medusa/src/cli/base/**": ["exports"],
-        "packages/emails/previews/**": ["exports"]
+        "packages/emails/previews/**": ["exports"],
+        "packages/observability/src/server-sentry.ts": ["exports"]
     }
 }

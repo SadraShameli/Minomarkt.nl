@@ -5,7 +5,7 @@ import type {
     SearchSeedContext,
 } from '@medusajs/framework/types';
 import { MedusaError, Modules, search } from '@medusajs/framework/utils';
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import { SHOP_EVENT_CONTENT, ShopEvent } from '@minomarkt/shared/events';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import {
@@ -150,7 +150,7 @@ async function readPagesOrNothing(
     try {
         return await readPageDocuments(language);
     } catch (error) {
-        captureRepeated(
+        captureError(
             new Error('The pages for the search cannot be read', {
                 cause: error,
             }),

@@ -1,8 +1,8 @@
 import { subscribe } from 'node:diagnostics_channel';
 import { Server } from 'node:http';
 
+import { cleanLogs } from '@minomarkt/observability/logs';
 import { startReports } from '@minomarkt/observability/sentry';
-import { init } from '@sentry/bun';
 
 const LISTENS = 'tracing:net.server.listen:asyncStart';
 
@@ -22,7 +22,5 @@ if (KEEP_ALIVE_TIMEOUT !== undefined) {
     });
 }
 
-startReports({
-    program: WORKER_MODE === 'worker' ? 'worker' : 'medusa',
-    start: init,
-});
+cleanLogs();
+startReports(WORKER_MODE === 'worker' ? 'worker' : 'medusa');

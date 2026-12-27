@@ -1,4 +1,4 @@
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -8,7 +8,7 @@ import {
 
 vi.mock('@minomarkt/observability/logger', async (load) => ({
     ...(await load<object>()),
-    captureRepeated: vi.fn(),
+    captureError: vi.fn(),
 }));
 
 function bookOf(...live: string[]): StoredAddressBook {
@@ -30,7 +30,7 @@ function addressesOf(
 beforeEach(() => {
     vi.useFakeTimers();
     ask.mockReset();
-    vi.mocked(captureRepeated).mockClear();
+    vi.mocked(captureError).mockClear();
 });
 
 afterEach(() => {
@@ -155,6 +155,6 @@ describe('the list of addresses', () => {
         fail();
         await vi.advanceTimersByTimeAsync(10_000);
         expect(addressesOf(await keeper.readAgain())).toEqual(['/']);
-        expect(captureRepeated).toHaveBeenCalledTimes(1);
+        expect(captureError).toHaveBeenCalledTimes(1);
     });
 });

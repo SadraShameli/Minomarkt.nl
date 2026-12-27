@@ -6,7 +6,7 @@ const SITE = 'https://shop.example.test';
 
 vi.mock('@minomarkt/observability/logger', async (load) => ({
     ...(await load<object>()),
-    captureRepeated: vi.fn(),
+    captureError: vi.fn(),
 }));
 vi.mock('~/environment', () => ({
     environment: {

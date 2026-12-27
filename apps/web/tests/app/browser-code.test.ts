@@ -68,7 +68,10 @@ describe('the code that a page loads at once', () => {
             withLate: false,
         });
         expect([...files].map(shortName)).toContain(
-            'src/features/error-reports/browser-reports.ts',
+            '../../packages/observability/src/browser-reports.ts',
+        );
+        expect([...files].map(shortName)).not.toContain(
+            'src/features/error-reports/recording.ts',
         );
         expect(
             [...packages.keys()].filter((address) =>
