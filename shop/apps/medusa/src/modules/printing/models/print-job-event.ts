@@ -11,5 +11,4 @@ export const PrintJobEvent = model
         time: model.dateTime(),
         message: model.text().nullable(),
         person: model.text().nullable(),
-    })
-    .indexes([{ on: ['job_id', 'time'] }]);
+    });

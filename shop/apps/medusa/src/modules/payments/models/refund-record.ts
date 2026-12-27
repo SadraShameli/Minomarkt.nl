@@ -38,13 +38,12 @@ export const RefundRecord = model
         { on: ['mollie_payment_id'], where: 'mollie_payment_id IS NOT NULL' },
         { on: ['cash_payment_id'], where: 'cash_payment_id IS NOT NULL' },
         { on: ['refund_id'], where: 'refund_id IS NOT NULL' },
-        { on: ['change_id'], where: 'change_id IS NOT NULL' },
-        { on: ['retry_of'], where: 'retry_of IS NOT NULL' },
         {
             on: ['state'],
             where: "state IN ('requested', 'waiting', 'at_mollie')",
         },
         { on: ['requested_at'] },
+        { on: ['updated_at'] },
     ])
     .checks([
         {

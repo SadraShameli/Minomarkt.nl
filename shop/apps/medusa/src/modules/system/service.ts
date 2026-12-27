@@ -225,12 +225,31 @@ export interface AddedMessage extends NewMessage {
 }
 
 const LAST_JOB_RUNS = `
-    select distinct on ("job", "complete")
-        "job", "turn", "started_at", "finished_at", "complete", "result",
-        "error"
-    from "job_run"
-    where "deleted_at" is null
-    order by "job", "complete", "started_at" desc
+    with recursive "known" as (
+        (
+            select "job" from "job_run" where "deleted_at" is null
+            order by "job" limit 1
+        )
+        union all
+        select (
+            select "job_run"."job" from "job_run"
+            where "job_run"."deleted_at" is null
+                and "job_run"."job" > "known"."job"
+            order by "job_run"."job" limit 1
+        )
+        from "known" where "known"."job" is not null
+    )
+    select "run".* from "known"
+    cross join (values (true), (false)) as "outcome" ("complete")
+    cross join lateral (
+        select "job", "turn", "started_at", "finished_at", "complete",
+            "result", "error"
+        from "job_run"
+        where "job_run"."deleted_at" is null
+            and "job_run"."job" = "known"."job"
+            and "job_run"."complete" = "outcome"."complete"
+        order by "started_at" desc limit 1
+    ) as "run"
 `;
 
 const COUNT_MESSAGES = `

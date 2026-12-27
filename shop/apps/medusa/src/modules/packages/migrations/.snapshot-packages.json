@@ -258,15 +258,6 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_package_details_deleted_at\" ON \"package_details\" (\"deleted_at\") WHERE deleted_at IS NULL"
         },
         {
-          "keyName": "IDX_package_details_position",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_package_details_position\" ON \"package_details\" (\"position\") WHERE deleted_at IS NULL"
-        },
-        {
           "keyName": "IDX_package_details_publish_at",
           "columnNames": [],
           "composite": false,
@@ -274,15 +265,6 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_package_details_publish_at\" ON \"package_details\" (\"publish_at\") WHERE publish_at IS NOT NULL AND deleted_at IS NULL"
-        },
-        {
-          "keyName": "IDX_package_details_sales_rank",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_package_details_sales_rank\" ON \"package_details\" (\"sales_rank\") WHERE sales_rank IS NOT NULL AND deleted_at IS NULL"
         },
         {
           "keyName": "package_details_pkey",

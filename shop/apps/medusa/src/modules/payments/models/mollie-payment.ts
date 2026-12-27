@@ -30,7 +30,6 @@ export const MolliePayment = model
         { on: ['order_id', 'attempt'] },
         { on: ['payment_session_id'], where: 'payment_session_id IS NOT NULL' },
         { on: ['payment_id'], where: 'payment_id IS NOT NULL' },
-        { on: ['state'], where: "state IN ('creating', 'open', 'pending')" },
         { on: ['outcome'], where: "outcome IN ('paid_back', 'shown')" },
         { on: ['paid_at'], where: 'paid_at IS NOT NULL' },
         {
@@ -38,4 +37,5 @@ export const MolliePayment = model
             on: ['state', 'created_at'],
             where: "outcome = 'none'",
         },
+        { on: ['updated_at'] },
     ]);
