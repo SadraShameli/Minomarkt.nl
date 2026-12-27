@@ -1,4 +1,4 @@
-import { Modules } from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
 import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
@@ -14,10 +14,12 @@ import {
     enterOrder,
     previewEnteredOrder,
 } from '@minomarkt/medusa/src/workflows/orders/enter-order';
+import { sendLostPaymentLinks } from '@minomarkt/medusa/src/workflows/orders/lost-payment-links';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { EnterOrderInput } from '@minomarkt/shared/shapes/order';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     OrderState,
     PickupTimeState,
@@ -28,6 +30,7 @@ import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
+import { subMinutes } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -163,6 +166,34 @@ describe('entering an order', () => {
             .resolve<SystemService>(SYSTEM_MODULE)
             .listMessages({ kind: 'payment_link' });
         expect(links).toHaveLength(1);
+    });
+
+    it('finds a link that was never queued', async () => {
+        const { orderId } = await enterOrder(
+            shop.scope,
+            await wantedOrder({ way: WayToPay.Online }),
+        );
+        const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
+        const linksOf = () =>
+            system.listMessages({
+                kind: MessageKind.PaymentLink,
+                subject: `order:${orderId}`,
+            });
+        await system.deleteMessages((await linksOf()).map(({ id }) => id));
+        const record = await recordOf(orderId);
+        const before = subMinutes(new Date(), 10);
+        await orders.updateOrderRecords({
+            id: record?.id ?? '',
+            placed_at: before,
+        });
+        await shop.scope
+            .resolve(ContainerRegistrationKeys.PG_CONNECTION)('order_record')
+            .where({ order_id: orderId })
+            .update({ created_at: before });
+        await sendLostPaymentLinks(shop.scope);
+        expect(await linksOf()).toHaveLength(1);
+        await sendLostPaymentLinks(shop.scope);
+        expect(await linksOf()).toHaveLength(1);
     });
 
     it('removes the cart after a refusal, and can be tried again', async () => {

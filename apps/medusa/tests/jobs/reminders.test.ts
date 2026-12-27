@@ -8,6 +8,7 @@ import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 
 const calls = vi.hoisted(() => ({
+    paymentLinks: vi.fn(),
     readMailStart: vi.fn(),
     refund: vi.fn(),
     sendReminders: vi.fn(),
@@ -23,6 +24,9 @@ vi.mock('~/workflows/messages/mail-start', async (original) => ({
 }));
 vi.mock('~/workflows/order-messages/queue-refund-message', () => ({
     queueRefundMessage: () => ({ run: calls.refund }),
+}));
+vi.mock('~/workflows/orders/lost-payment-links', () => ({
+    sendLostPaymentLinks: calls.paymentLinks,
 }));
 vi.mock('~/workflows/order-messages/send-reminders', () => ({
     sendReminders: calls.sendReminders,
@@ -59,6 +63,7 @@ function refund(id: string, changes: object = {}) {
 beforeEach(() => {
     vi.resetAllMocks();
     calls.readMailStart.mockResolvedValue(subDays(new Date(), 7));
+    calls.paymentLinks.mockResolvedValue(3);
     calls.sendReminders.mockResolvedValue(2);
     calls.sendStockAlerts.mockResolvedValue(1);
     listMessages.mockResolvedValue([]);
@@ -68,6 +73,7 @@ beforeEach(() => {
 describe('the job reminders', () => {
     it('finds a refund and a dish whose event was lost', async () => {
         expect(await remindCustomers(scope)).toEqual({
+            paymentLinks: 3,
             refunds: 1,
             reminders: 2,
             stockAlerts: 1,
@@ -117,6 +123,7 @@ describe('the job reminders', () => {
         calls.sendReminders.mockRejectedValue(new Error('invented fault'));
         await expect(remindCustomers(scope)).rejects.toThrow('Not every part');
         expect(calls.refund).toHaveBeenCalledOnce();
+        expect(calls.paymentLinks).toHaveBeenCalledOnce();
         expect(calls.sendStockAlerts).toHaveBeenCalledOnce();
     });
 });
