@@ -504,7 +504,7 @@ shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
 | Parts of the shop, also Mollie's live key | `unseen --header "x-check-key: $(cat "$MOVE/evening/check-key")" "https://$SITE/api/shop-check"`. The key stands in that file only, never in a command | `200`. With `503` the answer names the part. The part `mollie` is good only when its live key gives a list of ways to pay. No key of Bird or Postcode.eu is no fault (C45) |
 | Search | `/zoeken/` in that browser; and the number of records at Algolia | A known dish is found. The number of records is that of the dishes, packages, pages and articles that may be found |
 | Mail | `shop "shop.js mails send to=$OWNER only=password_reset person=$OWNER confirm"` (its names: `shop "shop.js mails list"`) | **OWNER** has it, not in spam. It is a test text with an invented link |
-| SMS | "Status" | Says "niet ingesteld". The shop has no account for text messages (C45), so nobody gets one and nothing waits for it |
+| SMS | "Status" | "Bird (sms)" says "Uit". The shop has no account for text messages (C45), so nobody gets one and nothing waits for it |
 | Staff | **OWNER** opens the staff address and signs in with the password and second step of before | The page "Bestellingen" opens |
 | Quiet | "Status" and Instellingen, "Automatische taken" and "Online bestellen" | "Alle taken stoppen" is on. Ordering is off, with the hour of `OPENS`. No key is unreadable, and none is missing except those of text messages and addresses (C45) |
 
