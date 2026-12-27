@@ -41,7 +41,7 @@ Medusa's own tables come first. An own table exists only where Medusa has no fie
 | Sent mail, SMS and Telegram | Notification, with a unique key | See [contracts/events-and-messages.md](contracts/events-and-messages.md) |
 | VAT | Tax region NL with a low and a high rate, and one rule per dish | No rate for "everything else". The percentage comes from `vat_rate`. A dish without a rule cannot be published |
 
-Medusa's own tables get four indexes of ours, for finding people: the digits of the phone number on `order_address` and `customer` (with the extension `pg_trgm`, so a part of a number is found), and the address in small letters on `order` and `customer`. The migration script `search-indexes.ts` makes them, because it runs after the tables of every module.
+Medusa's own tables get four indexes of ours, for finding people: the digits of the phone number on `order_address` and `customer` (with the extension `pg_trgm`, so a part of a number is found), and the address in small letters on `order` and `customer`. The migration script `search-indexes.ts` makes them, because it runs after the tables of every module. A fifth one, on `created_at` of `order`, holds only the orders that are not finished (`metadata.placing`), so the jobs that look for them every minute never read the orders of the old shop; `job-indexes.ts` makes it.
 
 ## Own tables, by module
 

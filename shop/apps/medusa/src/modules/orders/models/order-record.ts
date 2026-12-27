@@ -44,4 +44,10 @@ export const OrderRecord = model
         { on: ['received_at'], where: 'received_at IS NOT NULL' },
         { on: ['picked_up_at'], where: 'picked_up_at IS NOT NULL' },
         { on: ['ended_at'], where: 'ended_at IS NOT NULL' },
+        { on: ['updated_at'] },
+        {
+            name: 'IDX_order_record_asked_account',
+            on: ['received_at'],
+            where: 'wants_account AND received_at IS NOT NULL',
+        },
     ]);
