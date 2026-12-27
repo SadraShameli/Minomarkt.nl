@@ -144,7 +144,7 @@ Each task makes one export and one writer.
 
 ## Comparison and way back
 
-- [ ] **P30-T022** [P] Write the comparison.
+- [x] **P30-T022** [P] Write the comparison.
   - Files: private `compare/`, `reports/`
   - Holds: the plan's table; own queries on both sides; differences by old number; one line at the end, green or red; the VAT per quarter for P19
   - Lines: FR-075, SC-003
