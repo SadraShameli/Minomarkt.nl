@@ -469,11 +469,11 @@ describe('whose report it is', () => {
     });
 
     it.each([
-        ['a cookie somebody made up', () => new Response('{}', { status: 401 })],
-        ['a Medusa that is broken', () => new Response('{}', { status: 500 })],
-    ])('is nobody with %s', async (_, answer) => {
+        ['a cookie somebody made up', 401],
+        ['a Medusa that is broken', 500],
+    ])('is nobody with %s', async (_, status) => {
         readSession.mockResolvedValue('invented-token');
-        ask.mockResolvedValue(answer());
+        ask.mockResolvedValue(new Response('{}', { status }));
         await expect(readCustomerId()).resolves.toBeNull();
     });
 

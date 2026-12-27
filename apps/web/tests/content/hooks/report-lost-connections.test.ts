@@ -1,8 +1,9 @@
 import { EventEmitter } from 'node:events';
 
-import { reportLostConnections } from '~/content/hooks/report-lost-connections';
 import type { Payload } from 'payload';
 import { expect, it, vi } from 'vitest';
+
+import { reportLostConnections } from '~/content/hooks/report-lost-connections';
 
 const { captureError, forNobody } = vi.hoisted(() => ({
     captureError: vi.fn(),
