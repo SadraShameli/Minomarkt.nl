@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import {
     OrderState,
     PaymentOutcome,
@@ -23,7 +24,13 @@ import {
     startChanging,
 } from '../../../apps/medusa/src/workflows/staff-orders/confirm-change.ts';
 import { readOrder } from '../../../apps/medusa/src/workflows/staff-orders/read/read-order.ts';
-import { makeDish, makePackage, unpublish } from '../cart/cart-shop.ts';
+import {
+    changePriceRule,
+    makeDish,
+    type MadePackage,
+    makePackage,
+    unpublish,
+} from '../cart/cart-shop.ts';
 import type { MadeProduct } from '../catalogue/catalogue.ts';
 import { inventStaff, problemOf } from '../money/invented-order.ts';
 import { guest, inputFor, nextTime, place } from '../money/ordering.ts';
@@ -91,6 +98,36 @@ async function payOnline(orderId: string): Promise<void> {
             paid_at: new Date(),
             state: PaymentState.Paid,
         });
+}
+
+async function cartWith(
+    { itemIds, packageId }: MadePackage,
+): Promise<string> {
+    const { scope } = shop;
+    const { cartId } = (await makeCart(scope).run({ input: guest() }))
+        .result;
+    await addPackage(scope).run({
+        input: {
+            ...guest(),
+            cartId,
+            items: itemIds.map((itemId) => ({ choices: [], itemId })),
+            packageId,
+            pieces: 1,
+        },
+    });
+    await setDetails(scope).run({
+        input: {
+            ...guest(),
+            cartId,
+            details: {
+                email: 'anna@example.test',
+                firstName: 'Anna',
+                phone: '0612345678',
+                pickup: nextTime(),
+            },
+        },
+    });
+    return cartId;
 }
 
 beforeAll(async () => {
@@ -221,29 +258,7 @@ describe('changing a package', () => {
             ],
             200,
         );
-        const { cartId } = (await makeCart(scope).run({ input: guest() }))
-            .result;
-        await addPackage(scope).run({
-            input: {
-                ...guest(),
-                cartId,
-                items: gone.itemIds.map((itemId) => ({ choices: [], itemId })),
-                packageId: gone.packageId,
-                pieces: 1,
-            },
-        });
-        await setDetails(scope).run({
-            input: {
-                ...guest(),
-                cartId,
-                details: {
-                    email: 'anna@example.test',
-                    firstName: 'Anna',
-                    phone: '0612345678',
-                    pickup: nextTime(),
-                },
-            },
-        });
+        const cartId = await cartWith(gone);
         await unpublish(scope, gone.packageId);
         const { orderId } = await place(scope, await inputFor(scope, cartId));
         const { amounts } = await readOrder(scope, orderId);
@@ -255,6 +270,28 @@ describe('changing a package', () => {
         expect(preview.differenceCents).toBe(550);
         expect(preview.new.total.netCents).toBe(1650);
         expect(preview.new.packages).toMatchObject([{ savingCents: 0 }]);
+    });
+
+    it('keeps the price rule with which it was sold', async () => {
+        const { scope } = shop;
+        const lunch = await makePackage(
+            scope,
+            [
+                [dish.productId, 1],
+                [salad.productId, 1],
+            ],
+            200,
+        );
+        const cartId = await cartWith(lunch);
+        await changePriceRule(scope, lunch, PriceRule.Percent, 1000);
+        const { orderId } = await place(scope, await inputFor(scope, cartId));
+        await changePriceRule(scope, lunch, PriceRule.FixedDiscount, 500);
+
+        const { preview } = await wantedChange(orderId, 1, {
+            newDishes: [soup(dish.productId, 1)],
+        });
+        expect(preview.differenceCents).toBe(550);
+        expect(preview.new.packages).toMatchObject([{ savingCents: 110 }]);
     });
 });
 

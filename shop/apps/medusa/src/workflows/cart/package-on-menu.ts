@@ -4,17 +4,26 @@ import {
     ProductStatus,
 } from '@medusajs/framework/utils';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
-import type { Package, PackageLine } from '@minomarkt/shared/shapes/catalogue';
+import type {
+    Package,
+    PackageLine,
+    PackagePrice,
+} from '@minomarkt/shared/shapes/catalogue';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
 
 import { PACKAGES_MODULE } from '../../modules/packages/index.ts';
 import type { PackagesService } from '../../modules/packages/service.ts';
+import { toPackagePrice } from '../menu/read-catalogue.ts';
 
 type Contents = PackageLine['items'];
 
-interface PackageOnMenu extends Pick<Package, 'id' | 'name'> {
+interface PackageOnMenu extends Pick<Package, 'id' | 'name' | 'price'> {
     readonly items: Contents;
-    readonly rule: PriceRule;
+}
+
+export interface PackagesNow {
+    readonly lostKeys: readonly string[];
+    readonly prices: ReadonlyMap<string, PackagePrice>;
 }
 
 type OrderedCopy = Pick<PackageLine, 'items' | 'packageId' | 'price'>;
@@ -34,9 +43,9 @@ export function problemOfCopy(
     if (offered === undefined) {
         return { code: ProblemCode.PackageGone, values: {} };
     }
-    const { id, items, name, rule } = offered;
+    const { id, items, name, price } = offered;
     const lostItsRule =
-        rule === PriceRule.Sum && ordered.price.rule !== PriceRule.Sum;
+        price.rule === PriceRule.Sum && ordered.price.rule !== PriceRule.Sum;
     return lostItsRule || contentsOf(items) !== contentsOf(ordered.items)
         ? {
               code: ProblemCode.PackageIncomplete,
@@ -45,12 +54,12 @@ export function problemOfCopy(
         : null;
 }
 
-export async function readLostPackageKeys(
+export async function readPackagesNow(
     scope: MedusaContainer,
     copies: readonly PackageLine[],
-): Promise<string[]> {
+): Promise<PackagesNow> {
     if (copies.length === 0) {
-        return [];
+        return { lostKeys: [], prices: new Map() };
     }
     const ids = [...new Set(copies.map(({ packageId }) => packageId))];
     const service = scope.resolve<PackagesService>(PACKAGES_MODULE);
@@ -63,24 +72,31 @@ export async function readLostPackageKeys(
         service.listPackageDetails({ product_id: ids }),
         service.listPackageItems({ package_id: ids }),
     ]);
-    const packages = data.map(({ id, title }): PackageOnMenu => ({
-        id,
-        items: items
-            .filter(({ package_id }) => package_id === id)
-            .map(({ amount, product_id }) => ({
-                dishId: product_id,
-                pieces: amount,
-            })),
-        name: title,
-        rule:
-            details.find(({ product_id }) => product_id === id)?.price_rule ??
-            PriceRule.Sum,
-    }));
-    return [
-        ...new Set(
-            copies
-                .filter((copy) => problemOfCopy(copy, packages) !== null)
-                .map(({ key }) => key),
-        ),
-    ];
+    const packages = data.map(({ id, title }): PackageOnMenu => {
+        const rule = details.find(({ product_id }) => product_id === id);
+        return {
+            id,
+            items: items
+                .filter(({ package_id }) => package_id === id)
+                .map(({ amount, product_id }) => ({
+                    dishId: product_id,
+                    pieces: amount,
+                })),
+            name: title,
+            price: toPackagePrice(
+                rule?.price_rule ?? PriceRule.Sum,
+                rule?.value ?? 0,
+            ),
+        };
+    });
+    return {
+        lostKeys: [
+            ...new Set(
+                copies
+                    .filter((copy) => problemOfCopy(copy, packages) !== null)
+                    .map(({ key }) => key),
+            ),
+        ],
+        prices: new Map(packages.map(({ id, price }) => [id, price])),
+    };
 }

@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     ContainerRegistrationKeys,
@@ -208,7 +210,7 @@ export function adjustmentsOf(
 
 export function changedPrices(lines: readonly CartRow[]): CartRow[] {
     return lines.filter(
-        ({ choices, dishCents, saved }) =>
+        ({ choices, dishCents, package: copy, saved }) =>
             !saved.isTaxInclusive ||
             !saved.isCustomPrice ||
             roundToCents(saved.unitPrice) !==
@@ -216,7 +218,8 @@ export function changedPrices(lines: readonly CartRow[]): CartRow[] {
             choices.some(
                 ({ priceCents }, index) =>
                     priceCents !== saved.choices[index]?.priceCents,
-            ),
+            ) ||
+            !isDeepStrictEqual(copy?.price, saved.package?.price),
     );
 }
 
@@ -287,12 +290,12 @@ async function writePrices(
         return;
     }
     await scope.resolve(Modules.CART).updateLineItems(
-        lines.map(({ choices, dishCents, id }) => ({
+        lines.map(({ choices, dishCents, id, package: copy }) => ({
             selector: { id },
             data: {
                 is_custom_price: true,
                 is_tax_inclusive: true,
-                metadata: { choices },
+                metadata: { choices, package: copy },
                 unit_price: toEuros(priceOfPiece({ choices, dishCents })),
             },
         })),
@@ -382,7 +385,10 @@ async function undoPrices(
                 data: {
                     is_custom_price: saved.isCustomPrice,
                     is_tax_inclusive: saved.isTaxInclusive,
-                    metadata: { choices: saved.choices },
+                    metadata: {
+                        choices: saved.choices,
+                        package: saved.package,
+                    },
                     unit_price: saved.unitPrice,
                 },
             })),

@@ -266,6 +266,37 @@ describe('a line with another price than today', () => {
             moved,
         ]);
     });
+
+    it('is found by another price rule of its package', () => {
+        const copy = {
+            itemId: 'item_grill',
+            items: [{ dishId: 'grill', pieces: 1 }],
+            key: 'copy_1',
+            name: 'Voorbeeld',
+            packageId: 'pack_1',
+            pieces: 1,
+            price: { discountCents: 200, rule: PriceRule.FixedDiscount },
+        };
+        const same = rowOf('grill', 1, { package: copy });
+        const cheaper = {
+            ...same,
+            package: {
+                ...copy,
+                price: { discountCents: 300, rule: PriceRule.FixedDiscount },
+            },
+        };
+        const other = {
+            ...same,
+            package: {
+                ...copy,
+                price: { percentHundredths: 1000, rule: PriceRule.Percent },
+            },
+        };
+        expect(changedPrices([same, cheaper, other])).toEqual([
+            cheaper,
+            other,
+        ]);
+    });
 });
 
 describe('taking the amounts back', () => {
