@@ -39,7 +39,7 @@ export const access = {
         link_expired: 'Deze link werkt niet meer.',
         link_unknown: 'Deze link hoort niet bij jouw account.',
         mail_limit:
-            'Er zijn vandaag te veel accountmails verstuurd. Probeer het morgen opnieuw.',
+            'Er zijn te veel accountmails verstuurd. Probeer het later opnieuw.',
         message_off:
             'Deze mail staat uit in de instellingen. Zet die eerst aan.',
         no_answer:

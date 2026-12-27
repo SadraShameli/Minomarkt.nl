@@ -1,7 +1,8 @@
 import type * as Emails from '@minomarkt/emails';
 import { alertSamples } from '@minomarkt/emails/samples/shop';
-import { AlertKind } from '@minomarkt/shared/values/message-kinds';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MAIL_MONTHS, MailMonth } from '@minomarkt/shared/mail-month';
+import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
     type AlertInput,
@@ -70,6 +71,10 @@ function inputOf(kind: AlertKind, more: Partial<AlertInput> = {}): AlertInput {
 
 async function raise(input: AlertInput): Promise<void> {
     await raiseAlertAlone(shop.scope).run({ input });
+}
+
+function useMonth(kind: MessageKind, number: number): void {
+    shop.mailsOfMonth.push(...Array.from({ length: number }, () => ({ kind })));
 }
 
 function places(): (string | null)[] {
@@ -159,6 +164,20 @@ describe('raiseAlert', () => {
         expect(places().includes('mailbox')).toBe(isMailed);
     });
 
+    it.each([
+        ['lettermint', false],
+        ['mollie', true],
+    ])('mails about the key of %s: %s', async (service, isMailed) => {
+        const input = inputOf(AlertKind.KeysUnreadable);
+        await raise({ ...input, values: { ...input.values, service } });
+        expect(places().includes('mailbox')).toBe(isMailed);
+    });
+
+    it('never mails that the mails are used up', async () => {
+        await raise(inputOf(AlertKind.MailLimitReached));
+        expect(places()).toEqual(['dashboard', ...IN_EVERY_CHAT]);
+    });
+
     it('passes over a blocked chat only in the alert about it', async () => {
         shop.chats.splice(
             0,
@@ -202,5 +221,54 @@ describe('raiseAlert', () => {
     it.each(Object.values(AlertKind))('can raise %s', async (kind) => {
         await raise(inputOf(kind));
         expect(places()).toContain('dashboard');
+    });
+});
+
+describe('an alert when the mails of its part are used', () => {
+    const LIMIT = 'alert:mail_limit_reached:mail_month_shop:2027-01';
+
+    beforeEach(() => {
+        vi.useFakeTimers({
+            now: new Date('2027-01-09T12:00:00Z'),
+            toFake: ['Date'],
+        });
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('goes to the dashboard and the chats, and tells that once', async () => {
+        useMonth(MessageKind.ShopTechnical, MAIL_MONTHS[MailMonth.Shop]);
+        const input = inputOf(AlertKind.JobFailed);
+        for (const event of ['event_1', 'event_2']) {
+            await raise({ ...input, subject: { ...input.subject, event } });
+        }
+        expect(places()).not.toContain('mailbox');
+        const told = shop.rows.filter(({ key }) => key.startsWith(LIMIT));
+        expect(told.map(({ place }) => place)).toEqual([
+            'dashboard',
+            ...IN_EVERY_CHAT,
+        ]);
+    });
+
+    it('is still mailed when no chat gets it', async () => {
+        useMonth(MessageKind.ShopTechnical, MAIL_MONTHS[MailMonth.Shop]);
+        shop.chats.length = 0;
+        await raise(inputOf(AlertKind.JobFailed));
+        expect(places()).toEqual(['dashboard', 'mailbox']);
+    });
+
+    it('is not mailed about a visitor, also without a chat', async () => {
+        useMonth(MessageKind.ShopReviewNew, MAIL_MONTHS[MailMonth.Strangers]);
+        shop.chats.length = 0;
+        await raise(inputOf(AlertKind.ReviewNew));
+        expect(places()).toEqual(['dashboard', 'dashboard']);
+    });
+
+    it('is always mailed about an order', async () => {
+        useMonth(MessageKind.OrderConfirmed, 1000);
+        await raise(inputOf(AlertKind.RefundFailed));
+        expect(places()).toContain('mailbox');
     });
 });

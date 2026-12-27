@@ -34,6 +34,7 @@ export interface Pretend {
         request: string;
     };
     readonly logger: { error: ReturnType<typeof vi.fn> };
+    readonly mailsOfMonth: { kind: string }[];
     readonly rows: AddedMessage[];
     readonly scope: MedusaContainer;
 }
@@ -84,6 +85,7 @@ export function makePretend(): Pretend {
         request: 'nl',
     };
     const logger = { error: vi.fn() };
+    const mailsOfMonth: Pretend['mailsOfMonth'] = [];
     const scope = createMedusaContainer();
     scope.register(
         SYSTEM_MODULE,
@@ -98,8 +100,10 @@ export function makePretend(): Pretend {
                 rows.push(...added);
                 return added;
             },
-            listMessages: async ({ key }: { key: string[] }) =>
-                rows.filter((row) => key.includes(row.key)),
+            listMessages: async ({ key }: { key?: string[] }) =>
+                key === undefined
+                    ? mailsOfMonth
+                    : rows.filter((row) => key.includes(row.key)),
             removeUnsentMessages: async (ids: readonly string[]) => {
                 const kept = rows.filter(
                     ({ channel, id, state }) =>
@@ -150,5 +154,15 @@ export function makePretend(): Pretend {
     );
     scope.register(ContainerRegistrationKeys.LOGGER, asValue(logger));
     scope.register(Modules.EVENT_BUS, asValue(pretendEventBus(emit)));
-    return { blocked, chats, contact, emit, languages, logger, rows, scope };
+    return {
+        blocked,
+        chats,
+        contact,
+        emit,
+        languages,
+        logger,
+        mailsOfMonth,
+        rows,
+        scope,
+    };
 }

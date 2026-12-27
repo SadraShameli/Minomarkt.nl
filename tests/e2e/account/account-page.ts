@@ -35,6 +35,7 @@ export function inventPassword(): string {
 
 const MAIL_LIMITS = [
     LimitName.AccountMailTotal,
+    LimitName.MagicLinkIpDay,
     LimitName.NewAddressMailIp,
     LimitName.NewAddressMailTotal,
 ];

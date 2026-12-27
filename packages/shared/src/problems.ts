@@ -105,6 +105,7 @@ export type CouponAddress = (typeof CouponAddress)[keyof typeof CouponAddress];
 export const MailLimitPeriod = {
     Day: 'day',
     Hour: 'hour',
+    Month: 'month',
 } as const;
 
 export type MailLimitPeriod =

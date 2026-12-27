@@ -279,6 +279,13 @@
             }
         },
         {
+            "kind": "mail_limit_reached",
+            "values": {
+                "alert": "mail_limit_reached",
+                "limit": "mail_month_accounts"
+            }
+        },
+        {
             "kind": "request_new",
             "values": {
                 "request": {

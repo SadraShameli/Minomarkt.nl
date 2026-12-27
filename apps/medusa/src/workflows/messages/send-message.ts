@@ -1,13 +1,14 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { SmsFault } from '@minomarkt/emails/lib/alerts';
 import { captureError } from '@minomarkt/observability/logger';
+import { DAYS_OF_MAIL_MONTH } from '@minomarkt/shared/mail-month';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     MessageChannel,
     MessageResult,
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
-import { addMinutes } from 'date-fns';
+import { addDays, addMinutes } from 'date-fns';
 
 import { throwProblem } from '~/lib/problem';
 import { readSendFault, type SendFault, SendFaultName } from '~/lib/sending';
@@ -34,11 +35,13 @@ import { readOpenChats } from './open-chats';
 import { readUsable, subjectOf } from './person-message';
 import { openContent, type SavedContent, sealContent } from './saved-content';
 import { switchToSms } from './switch-to-sms';
+import { tellNearlyUsed } from './tell-mail-limit';
 import { readPresent, withPresentPickup } from './useful';
 
 const UNKNOWN_FAULT = 'unknown';
 const NO_SENDER = 'no_sender';
 const MINUTES_FOR_A_SENDER = 30;
+const MINUTES_FOR_ROOM = 60;
 
 const NotNeeded = {
     Late: 'late',
@@ -163,6 +166,29 @@ function nextMoment(
     return isRisky ? null : next;
 }
 
+async function waitLonger(
+    scope: MedusaContainer,
+    { row }: Attempt,
+    minutes: number,
+    error: string,
+): Promise<void> {
+    await systemOf(scope).updateMessages({
+        attempts: row.attempts - 1,
+        due_at: addMinutes(new Date(), minutes),
+        id: row.id,
+        last_error: error,
+        lease_until: null,
+        state: MessageState.Open,
+    });
+}
+
+function mayWaitForRoom({ row }: Attempt, fault: SendFault | null): boolean {
+    return (
+        fault?.name === SendFaultName.MailsRefused &&
+        addDays(row.created_at, DAYS_OF_MAIL_MONTH) > new Date()
+    );
+}
+
 async function handleFault(
     scope: MedusaContainer,
     attempt: Attempt,
@@ -184,6 +210,10 @@ async function handleFault(
     if (fault !== null) {
         await raiseKeyProblem(scope, row.channel, fault.name);
     }
+    if (mayWaitForRoom(attempt, fault)) {
+        await waitLonger(scope, attempt, MINUTES_FOR_ROOM, error);
+        return;
+    }
     const mayBeSent =
         (content?.mayBeSent ?? false) || (fault?.mayBeSent ?? true);
     const next = nextMoment(attempt, fault, mayBeSent);
@@ -203,17 +233,10 @@ async function handleFault(
 
 async function waitForSender(
     scope: MedusaContainer,
-    { row }: Attempt,
+    attempt: Attempt,
 ): Promise<void> {
-    await raiseNoSender(scope, row);
-    await systemOf(scope).updateMessages({
-        attempts: row.attempts - 1,
-        due_at: addMinutes(new Date(), MINUTES_FOR_A_SENDER),
-        id: row.id,
-        last_error: NO_SENDER,
-        lease_until: null,
-        state: MessageState.Open,
-    });
+    await raiseNoSender(scope, attempt.row);
+    await waitLonger(scope, attempt, MINUTES_FOR_A_SENDER, NO_SENDER);
 }
 
 async function makeForPerson(
@@ -315,6 +338,9 @@ async function trySending(
               }));
         if (sending !== null) {
             await closeSent(scope, attempt, await sendNow(scope, sending));
+            if (row.channel === MessageChannel.Email) {
+                await tellNearlyUsed(scope);
+            }
         }
     } catch (error) {
         await handleFault(scope, { content, earlier, row }, error);

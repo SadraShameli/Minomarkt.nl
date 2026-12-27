@@ -47,6 +47,7 @@ describe('a fault of sending', () => {
         ['key_missing', false, false],
         ['key_refused', false, false],
         ['key_reused', true, true],
+        ['mails_refused', false, false],
         ['no_answer', false, true],
         ['no_credit', false, false],
         ['receiver_blocked', true, false],

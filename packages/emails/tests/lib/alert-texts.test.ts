@@ -1,8 +1,15 @@
 import {
     settingsOfService,
     setupText,
+    technicalText,
 } from '@minomarkt/emails/lib/alert-texts';
-import { KeyedService, KeyFault } from '@minomarkt/emails/lib/alerts';
+import {
+    ALERT_VALUES,
+    KeyedService,
+    KeyFault,
+} from '@minomarkt/emails/lib/alerts';
+import { LimitName } from '@minomarkt/shared/limits';
+import { MailMonth } from '@minomarkt/shared/mail-month';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { describe, expect, it } from 'vitest';
@@ -26,6 +33,12 @@ describe('the alert about a service that does not work', () => {
         );
     });
 
+    it('says that the mails wait when Lettermint takes none', () => {
+        expect(
+            textsOf(KeyedService.Lettermint, KeyFault.MailsRefused).join(' '),
+        ).toContain('De mails blijven wachten');
+    });
+
     it.each([
         [KeyedService.Algolia, SettingGroup.Search],
         [KeyedService.Brevo, SettingGroup.Newsletter],
@@ -35,5 +48,35 @@ describe('the alert about a service that does not work', () => {
         [KeyedService.Telegram, SettingGroup.Telegram],
     ])('leads for %s to the settings of %s', (service, group) => {
         expect(settingsOfService(service)).toBe(group);
+    });
+});
+
+describe('the alert about used mails', () => {
+    function textOf(limit: LimitName | MailMonth): string {
+        const { paragraphs, title } = technicalText(
+            ALERT_VALUES[AlertKind.MailLimitReached].parse({
+                alert: AlertKind.MailLimitReached,
+                limit,
+            }),
+        );
+        return [title, ...paragraphs].join(' ');
+    }
+
+    it('speaks of tomorrow only for the limit of a day', () => {
+        expect(textOf(LimitName.AccountMailTotal)).toContain('Morgen');
+        for (const limit of Object.values(MailMonth)) {
+            expect(textOf(limit)).not.toMatch(/morgen|vandaag/i);
+        }
+    });
+
+    it.each([
+        [LimitName.AccountMailTotal, '20 mails'],
+        [LimitName.NewAddressMailTotal, '10 links'],
+        [MailMonth.Accounts, '90 mails'],
+        [MailMonth.Strangers, '60 mails'],
+        [MailMonth.Shop, '50 meldingen'],
+        [MailMonth.All, '240 van de 300 mails'],
+    ])('names the number of %s', (limit, number) => {
+        expect(textOf(limit)).toContain(number);
     });
 });

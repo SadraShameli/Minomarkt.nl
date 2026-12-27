@@ -1,6 +1,7 @@
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
+const MONTH = 31 * DAY;
 
 export const LimitName = {
     CartStart: 'cart_start',
@@ -28,6 +29,7 @@ export const LimitName = {
     MagicLinkEmail: 'magic_link_email',
     MagicLinkEmailTotal: 'magic_link_email_total',
     EmailChange: 'email_change',
+    PasswordChange: 'password_change',
     MagicLinkIpDay: 'magic_link_ip_day',
     AccountMailTotal: 'account_mail_total',
     NewAddressMailIp: 'new_address_mail_ip',
@@ -150,7 +152,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.ProductReview]: {
         counts: LimitCounts.Every,
         number: 5,
-        seconds: HOUR,
+        seconds: DAY,
         subject: LimitSubject.Visitor,
         text: LimitText.Review,
         withoutCounter: WithoutCounter.LetThrough,
@@ -173,7 +175,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     },
     [LimitName.FormMailTotal]: {
         counts: LimitCounts.Every,
-        number: 30,
+        number: 10,
         seconds: DAY,
         subject: LimitSubject.Everybody,
         text: LimitText.General,
@@ -181,7 +183,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     },
     [LimitName.DoubtfulFormMail]: {
         counts: LimitCounts.Every,
-        number: 10,
+        number: 3,
         seconds: DAY,
         subject: LimitSubject.Everybody,
         text: LimitText.General,
@@ -238,7 +240,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.LostPasswordIdentifier]: {
         counts: LimitCounts.Every,
         number: 5,
-        seconds: HOUR,
+        seconds: DAY,
         subject: LimitSubject.VisitorAndAccount,
         text: LimitText.General,
         withoutCounter: WithoutCounter.Refuse,
@@ -246,7 +248,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.LostPasswordIdentifierTotal]: {
         counts: LimitCounts.Every,
         number: 15,
-        seconds: HOUR,
+        seconds: MONTH,
         subject: LimitSubject.AccountName,
         text: LimitText.General,
         withoutCounter: WithoutCounter.Refuse,
@@ -286,7 +288,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.MagicLinkEmail]: {
         counts: LimitCounts.Every,
         number: 5,
-        seconds: HOUR,
+        seconds: DAY,
         subject: LimitSubject.VisitorAndEmail,
         text: LimitText.General,
         withoutCounter: WithoutCounter.Refuse,
@@ -294,22 +296,30 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.MagicLinkEmailTotal]: {
         counts: LimitCounts.Every,
         number: 15,
-        seconds: HOUR,
+        seconds: MONTH,
         subject: LimitSubject.Email,
         text: LimitText.General,
         withoutCounter: WithoutCounter.Refuse,
     },
     [LimitName.EmailChange]: {
-        counts: LimitCounts.Every,
+        counts: LimitCounts.Accepted,
         number: 5,
-        seconds: DAY,
+        seconds: MONTH,
+        subject: LimitSubject.Customer,
+        text: LimitText.General,
+        withoutCounter: WithoutCounter.Refuse,
+    },
+    [LimitName.PasswordChange]: {
+        counts: LimitCounts.Accepted,
+        number: 5,
+        seconds: MONTH,
         subject: LimitSubject.Customer,
         text: LimitText.General,
         withoutCounter: WithoutCounter.Refuse,
     },
     [LimitName.MagicLinkIpDay]: {
         counts: LimitCounts.Every,
-        number: 100,
+        number: 10,
         seconds: DAY,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -317,7 +327,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     },
     [LimitName.AccountMailTotal]: {
         counts: LimitCounts.Every,
-        number: 2000,
+        number: 20,
         seconds: DAY,
         subject: LimitSubject.Everybody,
         text: LimitText.AccountMail,
@@ -325,7 +335,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     },
     [LimitName.NewAddressMailIp]: {
         counts: LimitCounts.Every,
-        number: 50,
+        number: 5,
         seconds: DAY,
         subject: LimitSubject.Visitor,
         text: LimitText.AccountMail,
@@ -333,7 +343,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     },
     [LimitName.NewAddressMailTotal]: {
         counts: LimitCounts.Every,
-        number: 300,
+        number: 10,
         seconds: DAY,
         subject: LimitSubject.Everybody,
         text: LimitText.AccountMail,
@@ -341,8 +351,8 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     },
     [LimitName.StaffPasswordMail]: {
         counts: LimitCounts.Every,
-        number: 15,
-        seconds: HOUR,
+        number: 5,
+        seconds: DAY,
         subject: LimitSubject.StaffMember,
         text: LimitText.General,
         withoutCounter: WithoutCounter.Refuse,

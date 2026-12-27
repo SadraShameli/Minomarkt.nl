@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { LimitName } from '@minomarkt/shared/limits';
+import { MAIL_MONTHS, MailMonth } from '@minomarkt/shared/mail-month';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,6 +14,7 @@ const calls = vi.hoisted(() => ({
     countAttempt: vi.fn(),
     giveBackAttempt: vi.fn(),
     isReached: vi.fn(),
+    listMessages: vi.fn(),
     raise: vi.fn(),
 }));
 
@@ -27,27 +29,34 @@ vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: () => ({ run: calls.raise }),
 }));
 
-const scope = {} as MedusaContainer;
+const scope = { resolve: () => calls } as unknown as MedusaContainer;
 const ROOM = { allowed: true, waitSeconds: 0 };
 const FULL = { allowed: false, waitSeconds: 60 };
 
 const ask = () => requireRoomForMail(scope, MessageKind.SignInLink);
 const askNew = () => mayMailNewAddress(scope, '192.0.2.1');
 
-function alertOf(limit: LimitName) {
+function alertOf(limit: LimitName | MailMonth, period = '2027-01-09') {
     return {
         input: {
             kind: 'mail_limit_reached',
-            subject: { id: `${limit}:2027-01-09`, type: 'limit' },
+            subject: { id: `${limit}:${period}`, type: 'limit' },
             values: { limit },
         },
     };
+}
+
+function used(kind: MessageKind, number: number): void {
+    calls.listMessages.mockResolvedValue(
+        Array.from({ length: number }, () => ({ kind })),
+    );
 }
 
 beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2027-01-09T12:00:00Z') });
     calls.countAttempt.mockResolvedValue(ROOM);
     calls.isReached.mockResolvedValue(ROOM);
+    calls.listMessages.mockResolvedValue([]);
     calls.raise.mockResolvedValue({ result: { ids: ['msg_1'] } });
 });
 
@@ -71,7 +80,7 @@ describe('the mails for accounts of one day', () => {
         const alert = alertOf(LimitName.AccountMailTotal);
         expect(calls.raise.mock.calls).toEqual([[alert], [alert]]);
         expect(calls.captureError).toHaveBeenCalledExactlyOnceWith(
-            new Error('The limit account_mail_total of a day is reached'),
+            new Error('The limit account_mail_total is reached'),
         );
     });
 
@@ -111,5 +120,29 @@ describe('the mails to new addresses of one day', () => {
             '192.0.2.1',
         );
         expect(calls.raise).not.toHaveBeenCalled();
+    });
+});
+
+describe('the mails for accounts of one month', () => {
+    it('are refused when they are used up, without counting the day', async () => {
+        used(MessageKind.SignInLink, MAIL_MONTHS[MailMonth.Accounts]);
+        await expect(ask()).rejects.toMatchObject({
+            code: 'shop:mail_limit',
+            message: '{"period":"month"}',
+        });
+        expect(calls.isReached).not.toHaveBeenCalled();
+        expect(calls.raise).toHaveBeenCalledExactlyOnceWith(
+            alertOf(MailMonth.Accounts, '2027-01'),
+        );
+    });
+
+    it('stay when strangers used up theirs', async () => {
+        used(MessageKind.SignInLinkNew, MAIL_MONTHS[MailMonth.Strangers]);
+        await expect(ask()).resolves.toBeUndefined();
+        expect(await askNew()).toBe(false);
+        expect(calls.countAttempt).not.toHaveBeenCalled();
+        expect(calls.raise).toHaveBeenCalledExactlyOnceWith(
+            alertOf(MailMonth.Strangers, '2027-01'),
+        );
     });
 });

@@ -112,7 +112,7 @@ Texts of the consent, all new:
 - Unknown values in a filter address are ignored. An unknown dish, package or term gives the "not found" page with status 404, decided before anything is sent.
 - A category with only drinks counts "dranken", not "gerechten".
 - A dish without a photo shows the shop's own empty picture. A dish photo is never described as a photo from the kitchen.
-- A review with a filled hidden field, or a sixth one within an hour, is treated as in "Limits on attempts".
+- A review with a filled hidden field, or a sixth one within a day, is treated as in "Limits on attempts".
 - The visitor signs in or out in another tab: hearts and warnings follow when the tab comes back. The lists come with the id of their customer, so nothing of one customer stays for the next, and a heart is saved only for the customer whose hearts were shown.
 
 ## Rules worth writing down

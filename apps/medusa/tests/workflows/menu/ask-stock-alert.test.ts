@@ -16,6 +16,7 @@ const calls = vi.hoisted(() => ({
     deleteOneTimeLinks: vi.fn(),
     deleteStockAlerts: vi.fn(),
     giveBackAttempt: vi.fn(),
+    hasMonthRoom: vi.fn(),
     listStockAlerts: vi.fn(),
     makeLink: vi.fn(),
     queueMessage: vi.fn(),
@@ -36,6 +37,9 @@ vi.mock('~/modules/system/settings/read', () => ({
 }));
 vi.mock('~/workflows/menu/read-catalogue', () => ({
     readCatalogue: calls.readCatalogue,
+}));
+vi.mock('~/workflows/messages/tell-mail-limit', () => ({
+    hasMonthRoom: calls.hasMonthRoom,
 }));
 vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
@@ -74,6 +78,7 @@ beforeEach(() => {
         asValue({ execute: (_: string, work: () => unknown) => work() }),
     );
     calls.countAttempt.mockResolvedValue({ allowed: true, waitSeconds: 0 });
+    calls.hasMonthRoom.mockResolvedValue(true);
     calls.readSettings.mockResolvedValue({
         kinds: { stock_alert_confirm: true },
     });
@@ -146,6 +151,14 @@ it('mails one address at most as often as the newsletter does', async () => {
     );
     expect(calls.createStockAlerts).toHaveBeenCalledOnce();
     expect(calls.makeLink).not.toHaveBeenCalled();
+    expect(calls.queueMessage).not.toHaveBeenCalled();
+});
+
+it('keeps the wish without a mail when the month is used up', async () => {
+    calls.hasMonthRoom.mockResolvedValue(false);
+    await ask();
+    expect(calls.createStockAlerts).toHaveBeenCalledOnce();
+    expect(calls.countAttempt).not.toHaveBeenCalled();
     expect(calls.queueMessage).not.toHaveBeenCalled();
 });
 

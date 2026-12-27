@@ -1,4 +1,5 @@
 import { LimitName } from '@minomarkt/shared/limits';
+import { MailMonth } from '@minomarkt/shared/mail-month';
 import {
     AlertKind,
     MessageChannel,
@@ -429,6 +430,22 @@ export const alertSamples: AlertSamples = {
         named('Mails voor nieuwe accounts', {
             alert: AlertKind.MailLimitReached,
             limit: LimitName.NewAddressMailTotal,
+        }),
+        named('Accounts deze maand', {
+            alert: AlertKind.MailLimitReached,
+            limit: MailMonth.Accounts,
+        }),
+        named('Formulieren deze maand', {
+            alert: AlertKind.MailLimitReached,
+            limit: MailMonth.Strangers,
+        }),
+        named('Meldingen deze maand', {
+            alert: AlertKind.MailLimitReached,
+            limit: MailMonth.Shop,
+        }),
+        named('Bijna alles deze maand', {
+            alert: AlertKind.MailLimitReached,
+            limit: MailMonth.All,
         }),
     ],
 };
