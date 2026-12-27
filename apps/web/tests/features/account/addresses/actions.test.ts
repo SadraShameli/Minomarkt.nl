@@ -124,6 +124,16 @@ describe('saving an address', () => {
         expect(shop.changeAddress).not.toHaveBeenCalled();
     });
 
+    it('counts an address that is gone already as removed', async () => {
+        shop.removeAddress.mockResolvedValue({
+            code: ProblemCode.NotFound,
+            values: {},
+        });
+        expect(
+            await submitRemoval({ id: 'cuaddr_1', owner: 'cus_1' }),
+        ).toEqual({ received: true });
+    });
+
     it('tells a session that ended from a fault', async () => {
         const chosen = { id: 'cuaddr_1', owner: 'cus_1' };
         const busy = { code: ProblemCode.Busy, values: {} };

@@ -102,9 +102,16 @@ export async function submitRemoval(
     chosen: ChosenAddress,
 ): Promise<Received | Refusal> {
     const parsed = ChosenAddress.safeParse(chosen);
-    return parsed.success
-        ? asOwner(parsed.data.owner, () => removeAddress(parsed.data.id))
-        : REFUSED;
+    if (!parsed.success) {
+        return REFUSED;
+    }
+    const { id, owner } = parsed.data;
+    return asOwner(owner, async () => {
+        const answer = await removeAddress(id);
+        return isProblem(answer) && answer.code === ProblemCode.NotFound
+            ? { received: true }
+            : answer;
+    });
 }
 
 export async function submitDefault(

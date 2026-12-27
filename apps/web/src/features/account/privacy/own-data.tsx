@@ -1,6 +1,7 @@
 'use client';
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { PrivacyAsked } from '@minomarkt/shared/shapes/privacy';
 import { PrivacyKind } from '@minomarkt/shared/values/people';
 import { useTranslations } from 'next-intl';
@@ -28,7 +29,7 @@ function askedText(
         : t('ownData.eraseAsked');
 }
 
-export function OwnData() {
+export function OwnData({ customerId }: { readonly customerId: Id }) {
     const t = useTranslations('account');
     const followRefusal = useRefusal();
     const answerPlace = useRef<HTMLParagraphElement>(null);
@@ -47,7 +48,9 @@ export function OwnData() {
             return;
         }
         startAsking(async () => {
-            const answer = await answerInTime(() => submitPrivacy({ kind }));
+            const answer = await answerInTime(() =>
+                submitPrivacy({ kind }, customerId),
+            );
             setIsQuestionOpen(false);
             if (typeof answer === 'string') {
                 showFault(answer);
