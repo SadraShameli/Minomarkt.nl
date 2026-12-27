@@ -31,6 +31,65 @@ const QUERIES = [
         where "wants_account" = true and "received_at" < now()
             and "deleted_at" is null`,
     ],
+    [
+        'IDX_reservation_item_held',
+        `select "id" from "reservation_item"
+        where "quantity" > 0 and "external_id" like 'ordli_%:%'
+            and "created_at" < now() and "deleted_at" is null`,
+    ],
+    [
+        'IDX_pickup_booking_starts_at',
+        `select "id" from "pickup_booking"
+        where "order_id" is not null and "state" = 'active'
+            and "starts_at" > now() and "deleted_at" is null`,
+    ],
+    [
+        'IDX_pickup_booking_ends_at',
+        `select "id" from "pickup_booking"
+        where "order_id" is not null and "state" = 'active'
+            and "ends_at" < now() and "deleted_at" is null`,
+    ],
+    [
+        'IDX_pickup_booking_of_order',
+        `select "id" from "pickup_booking"
+        where "order_id" in ('one', 'two') and "deleted_at" is null`,
+    ],
+    [
+        'IDX_message_kind_created_at',
+        `select "id" from "message"
+        where "kind" = 'dish_no_vat' and "place" = 'dashboard'
+            and "deleted_at" is null`,
+    ],
+    [
+        'IDX_message_sent_with_values',
+        `select "id" from "message"
+        where "state" = 'sent' and "values" is not null
+            and "sent_at" < now() and "deleted_at" is null`,
+    ],
+    [
+        'IDX_message_sms_to_follow',
+        `select "id" from "message"
+        where "channel" = 'sms' and "state" = 'sent' and "result" is null
+            and "service_number" is not null and "sent_at" > now()
+            and "deleted_at" is null`,
+    ],
+    [
+        'IDX_outside_copy_service_lease_until',
+        `select "id" from "outside_copy"
+        where "service" = 'brevo' and "lease_until" < now()
+            and "deleted_at" is null`,
+    ],
+    [
+        'IDX_order_state_change_changed_at',
+        `select "id" from "order_state_change"
+        where "changed_at" > now() and "deleted_at" is null`,
+    ],
+    [
+        'IDX_mollie_payment_not_settled',
+        `select "id" from "mollie_payment"
+        where "outcome" = 'none' and "state" in ('open', 'paid')
+            and "deleted_at" is null`,
+    ],
 ] as const;
 
 let shop: StartedShop;

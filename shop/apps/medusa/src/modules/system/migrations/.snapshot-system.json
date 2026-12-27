@@ -629,6 +629,33 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_message_service_number\" ON \"message\" (\"service_number\") WHERE deleted_at IS NULL"
         },
         {
+          "keyName": "IDX_message_kind_created_at",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_message_kind_created_at\" ON \"message\" (\"kind\", \"created_at\") WHERE deleted_at IS NULL"
+        },
+        {
+          "keyName": "IDX_message_sent_with_values",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_message_sent_with_values\" ON \"message\" (\"sent_at\") WHERE state = 'sent' AND values IS NOT NULL AND deleted_at IS NULL"
+        },
+        {
+          "keyName": "IDX_message_sms_to_follow",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_message_sms_to_follow\" ON \"message\" (\"sent_at\") WHERE channel = 'sms' AND state = 'sent' AND result IS NULL AND deleted_at IS NULL"
+        },
+        {
           "keyName": "message_pkey",
           "columnNames": [
             "id"
@@ -906,6 +933,15 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_outside_copy_service_next_attempt_at\" ON \"outside_copy\" (\"service\", \"next_attempt_at\") WHERE deleted_at IS NULL"
+        },
+        {
+          "keyName": "IDX_outside_copy_service_lease_until",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_outside_copy_service_lease_until\" ON \"outside_copy\" (\"service\", \"lease_until\") WHERE lease_until IS NOT NULL AND deleted_at IS NULL"
         },
         {
           "keyName": "outside_copy_pkey",

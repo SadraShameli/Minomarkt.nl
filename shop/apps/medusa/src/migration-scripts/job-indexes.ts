@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 
+import { HELD_CHOICES_INDEX } from '~/workflows/catalogue/check-choice-stock';
 import { UNFINISHED_ORDERS_INDEX } from '~/workflows/place/unfinished-orders';
 
 export default async function makeJobIndexes({
@@ -8,7 +9,7 @@ export default async function makeJobIndexes({
 }: {
     container: MedusaContainer;
 }): Promise<void> {
-    await container
-        .resolve(ContainerRegistrationKeys.PG_CONNECTION)
-        .raw(UNFINISHED_ORDERS_INDEX);
+    const database = container.resolve(ContainerRegistrationKeys.PG_CONNECTION);
+    await database.raw(UNFINISHED_ORDERS_INDEX);
+    await database.raw(HELD_CHOICES_INDEX);
 }

@@ -17,4 +17,5 @@ export const OrderStateChange = model
     .indexes([
         { on: ['order_id', 'changed_at'] },
         { on: ['to_state', 'changed_at'] },
+        { on: ['changed_at'] },
     ]);

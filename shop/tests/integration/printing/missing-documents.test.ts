@@ -15,6 +15,7 @@ import {
     handleJob,
     JobWork,
 } from '@minomarkt/medusa/src/workflows/printing/handle-print-job';
+import { readOrdersWithReceiptMail } from '@minomarkt/medusa/src/workflows/documents/receipt-mail';
 import { printFirst } from '@minomarkt/medusa/src/workflows/printing/print-receipt';
 import { inventDish, type InventedDish } from '../money/invented-order.ts';
 import { type StartedShop, startShop } from '../start.ts';
@@ -142,5 +143,11 @@ describe('the job for missing documents', () => {
             .update({ updated_at: minutesAgo(20) });
         await runTwice();
         expect(await receiptMails(orderId)).toHaveLength(1);
+        expect([
+            ...(await readOrdersWithReceiptMail(shop.scope, [
+                orderId,
+                'order_invented',
+            ])),
+        ]).toEqual([orderId]);
     });
 });

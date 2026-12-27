@@ -131,6 +131,7 @@ const FORGET_MESSAGES = `
 const EMPTY_SENT_MESSAGES = `
     update "message" set "values" = null, "updated_at" = now()
     where "state" = ? and "values" is not null and "sent_at" < ?
+        and "deleted_at" is null
 `;
 
 const COUNT_SEARCH_WORD = `

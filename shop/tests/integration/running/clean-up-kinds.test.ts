@@ -437,6 +437,28 @@ describe('the clean-up', () => {
         expect(await holds({ table: 'cart' }, cartId)).toBe(true);
     });
 
+    it('keeps a guest with an order, and removes one without', async () => {
+        const customers = shop.scope.resolve(Modules.CUSTOMER);
+        const makeGuest = async (name: string) => {
+            const { id } = await customers.createCustomers({
+                email: `${name}@example.test`,
+            });
+            await database()('customer')
+                .where({ id })
+                .update({ created_at: subDays(NOW, 400) });
+            return id;
+        };
+        const buyer = await makeGuest('koper');
+        const visitor = await makeGuest('bezoeker');
+        await shop.scope
+            .resolve(Modules.ORDER)
+            .createOrders({ currency_code: 'eur', customer_id: buyer });
+        await removeGuestsWithoutOrder(shop.scope);
+        const people = { table: 'customer' };
+        expect(await holds(people, buyer)).toBe(true);
+        expect(await holds(people, visitor)).toBe(false);
+    });
+
     it('removes the old address after a change of the order', async () => {
         const orders = shop.scope.resolve(Modules.ORDER);
         const order = await orders.createOrders({

@@ -1104,6 +1104,15 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_mollie_payment_paid_at\" ON \"mollie_payment\" (\"paid_at\") WHERE paid_at IS NOT NULL AND deleted_at IS NULL"
         },
         {
+          "keyName": "IDX_mollie_payment_not_settled",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_mollie_payment_not_settled\" ON \"mollie_payment\" (\"state\", \"created_at\") WHERE outcome = 'none' AND deleted_at IS NULL"
+        },
+        {
           "keyName": "mollie_payment_pkey",
           "columnNames": [
             "id"

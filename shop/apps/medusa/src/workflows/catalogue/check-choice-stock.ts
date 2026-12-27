@@ -64,6 +64,11 @@ const PHASES = {
     [OrderState.Cancelled]: ChoicePhase.Free,
 } as const satisfies Readonly<Record<OrderState, ChoicePhase>>;
 
+export const HELD_CHOICES_INDEX = `
+    create index if not exists "IDX_reservation_item_held"
+        on "reservation_item" ("created_at")
+        where "quantity" > 0 and "deleted_at" is null`;
+
 const HeldRows = z.array(
     z.object({ external_id: z.string(), inventory_item_id: z.string() }),
 );

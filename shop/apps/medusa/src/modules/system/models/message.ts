@@ -30,4 +30,15 @@ export const Message = model
         { on: ['person'] },
         { on: ['receiver'] },
         { on: ['service_number'] },
+        { on: ['kind', 'created_at'] },
+        {
+            name: 'IDX_message_sent_with_values',
+            on: ['sent_at'],
+            where: "state = 'sent' AND values IS NOT NULL",
+        },
+        {
+            name: 'IDX_message_sms_to_follow',
+            on: ['sent_at'],
+            where: "channel = 'sms' AND state = 'sent' AND result IS NULL",
+        },
     ]);
