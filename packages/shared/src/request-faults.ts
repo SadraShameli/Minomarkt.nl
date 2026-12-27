@@ -1,6 +1,5 @@
 import type * as z from 'zod';
 
-import { cleanPhone } from './phone.ts';
 import {
     DetailFault,
     type ProblemCode,
@@ -22,6 +21,8 @@ export type RequestFault = ProblemValues<
 
 export type TypedAnswers = Readonly<Record<string, unknown>>;
 
+type CleanPhone = (typed: string) => string | null;
+
 const ANSWERS: Readonly<Record<FormKind, z.ZodType>> = {
     [FormKind.Catering]: CateringAnswers,
     [FormKind.Contact]: ContactAnswers,
@@ -34,7 +35,11 @@ function textOf(value: unknown): string {
         : '';
 }
 
-function isPossible(kind: RequestFieldKind, typed: string): boolean {
+function isPossible(
+    kind: RequestFieldKind,
+    typed: string,
+    cleanPhone: CleanPhone,
+): boolean {
     switch (kind) {
         case RequestFieldKind.Date: {
             const day = dayOfTyped(typed);
@@ -56,6 +61,7 @@ function faultOf(
     { kind, longest, name: field, required }: RequestField,
     typed: string,
     isRefused: boolean,
+    cleanPhone: CleanPhone,
 ): RequestFault | null {
     if (typed === '') {
         return required ? { fault: DetailFault.Required, field } : null;
@@ -63,7 +69,7 @@ function faultOf(
     if (longest !== null && typed.length > longest) {
         return { fault: DetailFault.TooLong, field, maximum: longest };
     }
-    return isRefused || !isPossible(kind, typed)
+    return isRefused || !isPossible(kind, typed, cleanPhone)
         ? { fault: DetailFault.Invalid, field }
         : null;
 }
@@ -71,6 +77,7 @@ function faultOf(
 export function requestFaults(
     form: FormKind,
     answers: TypedAnswers,
+    cleanPhone: CleanPhone,
 ): RequestFault[] {
     const refused = new Set(
         ANSWERS[form]
@@ -82,6 +89,7 @@ export function requestFaults(
             field,
             textOf(answers[field.name]),
             refused.has(field.name),
+            cleanPhone,
         );
         return fault === null ? [] : [fault];
     });

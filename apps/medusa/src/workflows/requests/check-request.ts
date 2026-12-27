@@ -1,3 +1,4 @@
+import { cleanPhone } from '@minomarkt/shared/phone';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { requestFaults } from '@minomarkt/shared/request-faults';
 import { RequestInput } from '@minomarkt/shared/shapes/requests';
@@ -22,6 +23,7 @@ export function checkRequest<Form extends FormKind>(
     const faults = requestFaults(
         form,
         Typed.safeParse(body).data?.answers ?? {},
+        cleanPhone,
     );
     if (input.success && faults.length === 0) {
         return input.data as Extract<RequestInput, { form: Form }>;
