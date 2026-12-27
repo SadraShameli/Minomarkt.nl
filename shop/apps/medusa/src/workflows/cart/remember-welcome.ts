@@ -16,8 +16,10 @@ import { readOpenCart } from './read-cart.ts';
 const planRememberedWelcome = createStep(
     'plan-remembered-welcome',
     async ({ cartId }: RememberWelcomeInput, { container }) => {
-        const cart = await readOpenCart(container, cartId);
-        const code = await readWelcomeCode(container);
+        const [cart, code] = await Promise.all([
+            readOpenCart(container, cartId),
+            readWelcomeCode(container),
+        ]);
         return new StepResponse(
             changeOf(cart.id, {
                 answer: code ?? throwProblem(ProblemCode.NotFound, {}),

@@ -95,11 +95,23 @@ describe('requireCustomer', () => {
         );
     });
 
-    it('reads the database at every call', async () => {
+    it('reads the database once per request', async () => {
         const { listCustomerProfiles, scope } = makeScope();
-        await requireCustomer(scope, AUTH);
-        await requireCustomer(scope, AUTH);
+        const request = { ...AUTH };
+        await readCustomer(scope, request);
+        await requireCustomer(scope, request);
+        expect(listCustomerProfiles).toHaveBeenCalledTimes(1);
+        await requireCustomer(scope, { ...AUTH });
         expect(listCustomerProfiles).toHaveBeenCalledTimes(2);
+    });
+
+    it('never gives an answer of another request', async () => {
+        const request = { ...AUTH };
+        await requireCustomer(makeScope().scope, request);
+        const { scope } = makeScope({ customers: [], profiles: [] });
+        await expect(requireCustomer(scope, request)).rejects.toMatchObject(
+            UNAUTHORIZED,
+        );
     });
 });
 

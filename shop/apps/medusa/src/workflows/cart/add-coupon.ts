@@ -23,17 +23,21 @@ import { readOpenCart } from './read-cart.ts';
 const planAddedCoupon = createStep(
     'plan-added-coupon',
     async ({ cartId, code: typedCode }: AddCouponInput, { container }) => {
-        const cart = await readOpenCart(container, cartId);
-        const code = await findCode(container, typedCode);
-        const remembered = await readRememberedCode(container, cart);
+        const [cart, code] = await Promise.all([
+            readOpenCart(container, cartId),
+            findCode(container, typedCode),
+        ]);
+        const [remembered, lonely] = await Promise.all([
+            readRememberedCode(container, cart),
+            codeThatStandsAlone(container, [code]),
+        ]);
         const present = codesOf(cart).filter(
             (other) => other !== remembered || isOnCart(cart, other),
         );
         if (present.includes(code)) {
             throwProblem(ProblemCode.CouponAlreadyAdded, { code });
         }
-        const standsAlone =
-            (await codeThatStandsAlone(container, [code])) !== null;
+        const standsAlone = lonely !== null;
         const staying = standsAlone ? [] : present;
         const checked = await checkCoupons(container, cart, [
             ...staying,
