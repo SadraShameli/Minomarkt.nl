@@ -7,13 +7,13 @@ For the owner to approve. The text comes on the page "Privacybeleid" in Payload,
 1. the organisation stands in the EU (Sentry fixes this when it is made, and it cannot be changed later);
 2. errors and page times are kept 30 days.
 
-The five facts in it: account ID, internet address, page times of one visit in ten, Sentry in the EU, 30 days. The address goes with an error, not with the page times. Recordings are not in this text: they stay as they are, only after a yes to statistics. The table of cookies and storage does not change, because these reports store nothing in the browser.
+The six facts in it: account ID, internet address, kind of browser, page times of one visit in ten, Sentry in the EU, 30 days. The address goes with an error, not with the page times. Recordings are not in this text: they stay as they are, only after a yes to statistics. The table of cookies and storage does not change, because these reports store nothing in the browser.
 
 ## Dutch, the source
 
 **Foutmeldingen en snelheid**
 
-Gaat er iets mis op onze site, dan krijgen we een foutmelding via Sentry, een dienst die fouten voor ons bijhoudt. Daarin staan je internetadres (IP-adres) en, als je bent ingelogd, het nummer van je account. Je naam en e-mailadres sturen we niet mee. Bij één op de tien bezoeken meten we ook hoe snel onze pagina's laden. Sentry bewaart dit alles in de Europese Unie, 30 dagen lang.
+Gaat er iets mis op onze site, dan krijgen we een foutmelding via Sentry, een dienst die fouten voor ons bijhoudt. Daarin staan je internetadres (IP-adres), welke browser je gebruikt en, als je bent ingelogd, het nummer van je account. Je naam en e-mailadres sturen we niet mee. Bij één op de tien bezoeken meten we ook hoe snel onze pagina's laden. Sentry bewaart dit alles in de Europese Unie, 30 dagen lang.
 
 ## English
 
