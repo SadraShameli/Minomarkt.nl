@@ -14,7 +14,7 @@ vi.mock('~/workflows/google/compare-products', async (original) => ({
     compareProducts: calls.compareProducts,
 }));
 vi.mock('~/workflows/google/sync-google-menu', () => ({
-    syncGoogleMenu: () => ({ run: calls.syncMenu }),
+    syncGoogleMenu: calls.syncMenu,
 }));
 
 const scope = {
@@ -25,7 +25,7 @@ beforeEach(() => {
     vi.resetAllMocks();
     calls.compareProducts.mockResolvedValue({ state: 'off' });
     calls.listJobRuns.mockResolvedValue([]);
-    calls.syncMenu.mockResolvedValue({ result: { state: 'off' } });
+    calls.syncMenu.mockResolvedValue({ state: 'off' });
 });
 
 describe('the hourly work for Google', () => {

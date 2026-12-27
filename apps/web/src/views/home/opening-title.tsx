@@ -2,7 +2,8 @@
 
 import type { ShopStatus } from '@minomarkt/shared/shapes/pickup';
 
-import { RevealMovement } from '~/components/motion/details';
+import { EntranceEffect } from '~/components/motion/effects';
+import { SplitWords } from '~/components/motion/split-title';
 import { useClock } from '~/components/page/opening-status';
 import { openingAt, openingOfDay } from '~/components/page/opening-text';
 import { cn } from '~/lib/utils';
@@ -40,10 +41,10 @@ export function OpeningTitle({
                 text.length > LONGEST_SHORT ? LONG : SHORT,
                 'leading-none',
             )}
-            moving={{ movement: RevealMovement.Title, time: 1000 }}
+            effect={EntranceEffect.Title}
             render={<h2 />}
         >
-            {text}
+            <SplitWords>{text}</SplitWords>
         </LayerReveal>
     );
 }

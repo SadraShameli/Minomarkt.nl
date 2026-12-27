@@ -21,7 +21,7 @@ import { readRequest, readRequests } from '~/workflows/requests/read-requests';
 
 const saved = vi.hoisted(() => new Map<string, string>());
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/telegram/access', () => ({
     AskedKind: { Command: 'command' },
     openPersonal: vi.fn(),

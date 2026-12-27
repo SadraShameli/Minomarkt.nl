@@ -3,7 +3,6 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
-import { MARK_POPS } from '~/components/motion/details';
 import { Digits } from '~/components/motion/digits';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -103,10 +102,10 @@ function Condition({ children }: { readonly children: string }) {
     return (
         <Enter
             className="grid grid-cols-[var(--spacing-size-20-22)_minmax(0,1fr)] gap-space-9-10 text-pretty"
-            effect={EntranceEffect.Item}
+            effect={EntranceEffect.Slide}
             render={<li />}
         >
-            <span className={cn(MARK_POPS, 'h-size-20-22 text-primary-600')}>
+            <span className="h-size-20-22 text-primary-600 in-entering:animate-enter-mark">
                 <Icon
                     className="size-size-20-22 [stroke-width:2.8]"
                     name={IconName.Check}

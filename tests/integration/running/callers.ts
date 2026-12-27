@@ -18,6 +18,7 @@ const SOURCE = /^(?:apps|packages)\/[^/]+\/src\/.+\.tsx?$/;
 export const CALLERS: Readonly<Record<string, Reach>> = {
     'apps/medusa/src/admin/components/access/ask-shop.ts': OWN_PROGRAM,
     'apps/medusa/src/admin/lib/printing/api.ts': OWN_PROGRAM,
+    'apps/medusa/src/lib/ask-site.ts': OWN_PROGRAM,
     'apps/medusa/src/lib/brevo/client.ts': OutsideService.Brevo,
     'apps/medusa/src/lib/google/client.ts': OutsideService.Google,
     'apps/medusa/src/lib/postcode/client.ts': OutsideService.AddressLookup,
@@ -28,14 +29,11 @@ export const CALLERS: Readonly<Record<string, Reach>> = {
     'apps/medusa/src/modules/lettermint/service.ts': OutsideService.Mail,
     'apps/medusa/src/modules/mollie/client.ts': OutsideService.Mollie,
     'apps/medusa/src/modules/telegram-chat/service.ts': OutsideService.Telegram,
-    'apps/medusa/src/subscribers/site/refresh.ts': OWN_PROGRAM,
     'apps/medusa/src/telegram/bot.ts': OutsideService.Telegram,
     'apps/medusa/src/telegram/connection.ts': OutsideService.Telegram,
-    'apps/medusa/src/workflows/content/ask-photos.ts': OWN_PROGRAM,
     'apps/medusa/src/workflows/documents/render-document.ts': OWN_PROGRAM,
     'apps/medusa/src/workflows/measuring/send-algolia-order.ts':
         OutsideService.Statistics,
-    'apps/medusa/src/workflows/search/page-documents.ts': OWN_PROGRAM,
     'apps/medusa/src/workflows/settings/ask-service.ts':
         OutsideService.KeyCheck,
     'apps/web/src/components/map/map-canvas.tsx': OutsideService.Google,

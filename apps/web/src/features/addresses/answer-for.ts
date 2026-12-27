@@ -1,3 +1,4 @@
+import { logger } from '@minomarkt/observability/logger';
 import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
 import { environment } from '@minomarkt/web/src/environment';
 import { after, type NextRequest, NextResponse } from 'next/server';
@@ -112,7 +113,7 @@ export async function answerFor(
     try {
         return await findAnswer(request, headers);
     } catch (error) {
-        console.error(
+        logger.error(
             `An address was not looked up: ${error instanceof Error ? error.name : 'unknown'}`,
         );
         return null;

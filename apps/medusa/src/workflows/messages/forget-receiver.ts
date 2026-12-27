@@ -1,11 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    createStep,
-    createWorkflow,
-    StepResponse,
-    type WorkflowData,
-    WorkflowResponse,
-} from '@medusajs/framework/workflows-sdk';
 import { cleanPhone } from '@minomarkt/shared/phone';
 import { MessageState } from '@minomarkt/shared/values/message-kinds';
 
@@ -24,7 +17,7 @@ const STILL_WAITING: ReadonlySet<MessageState> = new Set([
 ]);
 
 export interface ForgetReceiverInput {
-    readonly before?: Date | string;
+    readonly before?: Date;
     readonly email?: string | null;
     readonly orderIds?: readonly string[];
     readonly phone?: string | null;
@@ -114,22 +107,16 @@ async function forgetOld(
     return { messages, notifications: await forgetOldSendings(scope, before) };
 }
 
-const forgetReceiverStep = createStep(
-    'forget-receiver',
-    async (input: ForgetReceiverInput, { container }) => {
-        const person = await forgetPerson(container, input);
-        const old = input.before
-            ? await forgetOld(container, new Date(input.before))
-            : { messages: 0, notifications: 0 };
-        return new StepResponse<Forgotten>({
-            messages: person.messages + old.messages,
-            notifications: person.notifications + old.notifications,
-        });
-    },
-);
-
-export const forgetReceiver = createWorkflow(
-    'forget-receiver',
-    (input: WorkflowData<ForgetReceiverInput>) =>
-        new WorkflowResponse(forgetReceiverStep(input)),
-);
+export async function forgetReceiver(
+    scope: MedusaContainer,
+    input: ForgetReceiverInput,
+): Promise<Forgotten> {
+    const person = await forgetPerson(scope, input);
+    const old = input.before
+        ? await forgetOld(scope, input.before)
+        : { messages: 0, notifications: 0 };
+    return {
+        messages: person.messages + old.messages,
+        notifications: person.notifications + old.notifications,
+    };
+}

@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { captureError } from '@minomarkt/observability/logger';
 import { receiptPage } from '@minomarkt/print/layout/render';
 import { connectorData } from '@minomarkt/print/receipt/connector-data';
 import { STYLESHEETS } from '@minomarkt/print/styles/stylesheets';
@@ -7,7 +8,6 @@ import type {
     ClaimedJob,
 } from '@minomarkt/shared/shapes/print-connector';
 import { JobState } from '@minomarkt/shared/values/order';
-import { captureException } from '@sentry/bun';
 import { subMinutes } from 'date-fns';
 
 import { readEnvironment } from '~/environment';
@@ -104,7 +104,7 @@ export async function claimNextJob(
                 return { job: claimed };
             }
         } catch (error) {
-            captureException(error);
+            captureError(error);
             faults.push(error);
             await noteUnreadable(scope, job);
         }

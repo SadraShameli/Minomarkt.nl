@@ -19,7 +19,7 @@ const PANEL =
     'missing-page grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(max-content,1fr)_auto] gap-7 pb-[85px] max-desktop:[@media(max-height:700px)]:gap-3.5 max-desktop:[@media(max-height:639px)]:gap-3 max-desktop:[@media(min-height:741px)]:min-h-0 max-desktop:[@media(min-height:741px)]:pb-panel desktop:gap-[30px] desktop:pb-32 desktop:first:pt-[132px] desktop:portrait:min-h-0 desktop:portrait:gap-10 desktop:portrait:pb-panel desktop:[@media(max-height:499px)]:gap-[100px]';
 
 const RISES =
-    'motion-safe:animate-[entrance-rise_0.8s_var(--ease-soft)_backwards]';
+    'motion-safe:animate-[enter-move_0.8s_var(--ease-soft)_backwards]';
 
 const APPEARS =
     'motion-safe:animate-[enter-appear_0.8s_var(--ease-soft)_backwards]';

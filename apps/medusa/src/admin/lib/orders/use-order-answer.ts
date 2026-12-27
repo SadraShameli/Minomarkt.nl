@@ -1,11 +1,11 @@
 import { toast } from '@medusajs/ui';
-import type { ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
-import { type OrderRefusal, RefusalKind, refusalOf } from './api.ts';
-import { ORDER_KEYS } from './query-keys.ts';
+import { type OrderRefusal, refusalOf } from './api.ts';
+import { ORDER_KEYS } from './use-order.ts';
 
 export function useOrderAnswer() {
     const client = useQueryClient();
@@ -20,9 +20,9 @@ export function useOrderAnswer() {
         refresh();
     }
 
-    function show({ key, kind, values }: OrderRefusal): void {
+    function show({ key, problem, values }: OrderRefusal): void {
         const text = t(key, values);
-        if (kind === RefusalKind.Done) {
+        if (problem?.code === ProblemCode.AlreadyDone) {
             toast.info(text);
         } else {
             toast.warning(text);

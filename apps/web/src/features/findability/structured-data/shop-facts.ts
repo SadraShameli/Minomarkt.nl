@@ -5,11 +5,14 @@ import {
     SocialIcon,
 } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
-import type { GeoCoordinates, ImageObject, PostalAddress } from 'schema-dts';
+import type {
+    GeoCoordinates,
+    IdReference,
+    ImageObject,
+    PostalAddress,
+} from 'schema-dts';
 
 import type { PhotoView } from '~/content/utilities/photo-from-media';
-
-import { withoutEmpty } from './without-empty';
 
 export const STORE_NAME = 'Mino Markt';
 export const CURRENCY = 'EUR';
@@ -95,7 +98,7 @@ export function phone({ settings }: ShopFacts): string {
     return cleanPhone(settings.company.phone) ?? '';
 }
 
-export function postalAddress({ settings }: ShopFacts): PostalAddress | null {
+function postalAddress({ settings }: ShopFacts): PostalAddress | null {
     const { city, postcode, street } = settings.company.address;
     return street === '' || city === ''
         ? null
@@ -109,7 +112,7 @@ export function postalAddress({ settings }: ShopFacts): PostalAddress | null {
           });
 }
 
-export function placeOnMap({ settings }: ShopFacts): GeoCoordinates | null {
+function placeOnMap({ settings }: ShopFacts): GeoCoordinates | null {
     const { latitude, longitude } = settings.company.address;
     return latitude === null || longitude === null
         ? null
@@ -137,4 +140,66 @@ export function pictureNode(
         url: address,
         width: photo.width?.toString() ?? null,
     });
+}
+
+export const NodeName = {
+    Catering: 'catering',
+    Menu: 'menu',
+    Organization: 'schema-publishing-organization',
+    OrganizationLogo: 'schema-organization-logo',
+    Restaurant: 'restaurant',
+    Store: 'store',
+    Website: 'schema-website',
+    WebsiteIcon: 'schema-site-logo',
+} as const;
+
+export type NodeName = (typeof NodeName)[keyof typeof NodeName];
+
+export function nodeId(name: NodeName, siteAddress: string): string {
+    return new URL(`/#${name}`, siteAddress).href;
+}
+
+export function referTo(name: NodeName, siteAddress: string): IdReference {
+    return { '@id': nodeId(name, siteAddress) };
+}
+
+type WithoutEmpty<Node extends { readonly '@type': string }> = Pick<
+    Node,
+    '@type'
+> & {
+    [Key in Exclude<keyof Node, '@type'>]?: Exclude<Node[Key], null>;
+};
+
+function isEmpty(value: unknown): boolean {
+    return (
+        value === null ||
+        value === undefined ||
+        value === '' ||
+        (Array.isArray(value) && value.length === 0)
+    );
+}
+
+export function withoutEmpty<const Node extends { readonly '@type': string }>(
+    node: Node,
+): WithoutEmpty<Node> {
+    return Object.fromEntries(
+        Object.entries(node).filter(([, value]) => !isEmpty(value)),
+    ) as WithoutEmpty<Node>;
+}
+
+const FREE_PARKING = {
+    '@type': 'LocationFeatureSpecification',
+    name: 'Gratis parkeren',
+    value: true,
+} as const;
+
+export function localBusiness(facts: ShopFacts) {
+    return {
+        address: postalAddress(facts),
+        amenityFeature: [FREE_PARKING],
+        email: facts.settings.company.email,
+        geo: placeOnMap(facts),
+        parentOrganization: referTo(NodeName.Organization, facts.siteAddress),
+        telephone: phone(facts),
+    } as const;
 }

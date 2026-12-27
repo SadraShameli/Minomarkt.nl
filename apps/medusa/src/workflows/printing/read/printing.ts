@@ -1,10 +1,10 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { sumColumns } from '@minomarkt/money';
+import { captureError } from '@minomarkt/observability/logger';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { BookingState, PaymentOutcome } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import type { OrderRow } from '~/modules/orders/history';
@@ -133,7 +133,7 @@ async function readOrders(
                 });
                 return [[record.order_id, order] as const];
             } catch (error) {
-                captureException(error);
+                captureError(error);
                 return [];
             }
         }),

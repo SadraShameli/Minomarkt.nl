@@ -1,93 +1,48 @@
 import { defineRouteConfig } from '@medusajs/admin-sdk';
 import { Envelope } from '@medusajs/icons';
-import {
-    Badge,
-    Button,
-    Container,
-    Heading,
-    Select,
-    Tabs,
-    Text,
-} from '@medusajs/ui';
+import { Badge, Container, Heading, Tabs } from '@medusajs/ui';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useSearchParams } from 'react-router-dom';
 
+import { readFromShop, repeatOf } from '~/admin/components/access/read-shop';
 import { useStaff } from '~/admin/components/access/use-staff';
+import { Choice } from '~/admin/components/filters';
+import { NotRead } from '~/admin/components/not-read';
 import { OldContent } from '~/admin/components/old-content';
+import { useQuestion } from '~/admin/components/reports/use-question';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
+import { askedOf, FIRST_PAGE } from '~/admin/lib/list-question';
 import { RequestView } from '~/workflows/requests/request-views';
 
 import { useHandleMany } from './parts/actions.tsx';
-import { readRequests, REQUESTS_KEY } from './parts/read.ts';
+import { FoundRequests, REQUESTS, REQUESTS_KEY } from './parts/read.ts';
 import { RequestsTable } from './parts/table.tsx';
 
-const ALL = 'all';
 const PERIODS = ['7', '30', '90'] as const;
-
-interface ChoiceProps {
-    readonly choices: readonly {
-        readonly text: string;
-        readonly value: string;
-    }[];
-    readonly label: string;
-    readonly onChoose: (value: string) => void;
-    readonly value: string;
-}
-
-function Choice({ choices, label, onChoose, value }: ChoiceProps) {
-    return (
-        <div className="w-48">
-            <Select onValueChange={onChoose} size="small" value={value}>
-                <Select.Trigger aria-label={label}>
-                    <Select.Value />
-                </Select.Trigger>
-                <Select.Content>
-                    {choices.map((choice) => (
-                        <Select.Item key={choice.value} value={choice.value}>
-                            {choice.text}
-                        </Select.Item>
-                    ))}
-                </Select.Content>
-            </Select>
-        </div>
-    );
-}
 
 export default function RequestsPage() {
     const { t } = useTranslation('requests');
-    const navigate = useNavigate();
-    const [question, setQuestion] = useSearchParams();
+    const { asked, change, valueOf } = useQuestion();
+    const question = askedOf(asked);
     const { isOwner } = useStaff();
     const view =
-        Object.values(RequestView).find(
-            (one) => one === question.get('view'),
-        ) ?? RequestView.Inbox;
-    const page = Math.max(1, Math.trunc(Number(question.get('page')) || 1));
+        Object.values(RequestView).find((one) => one === valueOf('view')) ??
+        RequestView.Inbox;
     const query = useQuery({
         placeholderData: keepPreviousData,
-        queryFn: ({ client, queryKey }) =>
-            readRequests(question, client.getQueryData(queryKey) !== undefined),
+        queryFn: (context) =>
+            readFromShop(
+                `${REQUESTS}?${question}`,
+                FoundRequests,
+                repeatOf(context),
+            ),
         queryKey: [...REQUESTS_KEY, 'list', question.toString()],
         ...ASKS_AGAIN,
         ...LIVE_QUERY,
     });
     const { data, isError, isPending, refetch } = query;
     const handleMany = useHandleMany(refetch);
-
-    function change(name: string, value: string | null): void {
-        const next = new URLSearchParams(question);
-        if (value === null || value === '') {
-            next.delete(name);
-        } else {
-            next.set(name, value);
-        }
-        if (name !== 'page') {
-            next.delete('page');
-        }
-        setQuestion(next, { replace: true });
-    }
 
     return (
         <Container className="p-0">
@@ -99,7 +54,10 @@ export default function RequestsPage() {
                     </Badge>
                 )}
             </div>
-            <Tabs onValueChange={(next) => change('view', next)} value={view}>
+            <Tabs
+                onValueChange={(next) => change({ ...FIRST_PAGE, view: next })}
+                value={view}
+            >
                 <Tabs.List className="flex-wrap px-6 pb-4">
                     {Object.values(RequestView).map((one) => (
                         <Tabs.Trigger key={one} value={one}>
@@ -111,45 +69,36 @@ export default function RequestsPage() {
             </Tabs>
             <OldContent className="mx-6 mb-4" query={query} />
             {isError && data === undefined ? (
-                <div className="flex flex-col items-start gap-y-4 px-6 py-4">
-                    <Text>{t('failed')}</Text>
-                    <Button onClick={() => void refetch()} variant="secondary">
-                        {t('retry')}
-                    </Button>
-                </div>
+                <NotRead className="px-6 py-4" query={query} />
             ) : (
                 <RequestsTable
                     filters={
                         <>
                             <Choice
-                                choices={[
-                                    { text: t('filters.allForms'), value: ALL },
-                                    ...Object.values(FormKind).map((form) => ({
-                                        text: t(`forms.${form}`),
-                                        value: form,
-                                    })),
-                                ]}
+                                all={t('filters.allForms')}
+                                choices={Object.values(FormKind).map((form) => [
+                                    form,
+                                    t(`forms.${form}`),
+                                ])}
+                                hidesLabel
                                 label={t('filters.form')}
-                                onChoose={(form) =>
-                                    change('form', form === ALL ? null : form)
+                                onChange={(form) =>
+                                    change({ ...FIRST_PAGE, form })
                                 }
-                                value={question.get('form') ?? ALL}
+                                value={valueOf('form')}
                             />
                             <Choice
-                                choices={[
-                                    { text: t('filters.allDays'), value: ALL },
-                                    ...PERIODS.map((days) => ({
-                                        text: t('filters.days', {
-                                            count: Number(days),
-                                        }),
-                                        value: days,
-                                    })),
-                                ]}
+                                all={t('filters.allDays')}
+                                choices={PERIODS.map((days) => [
+                                    days,
+                                    t('filters.days', { count: Number(days) }),
+                                ])}
+                                hidesLabel
                                 label={t('filters.period')}
-                                onChoose={(days) =>
-                                    change('days', days === ALL ? null : days)
+                                onChange={(days) =>
+                                    change({ ...FIRST_PAGE, days })
                                 }
-                                value={question.get('days') ?? ALL}
+                                value={valueOf('days')}
                             />
                         </>
                     }
@@ -157,16 +106,9 @@ export default function RequestsPage() {
                     isOwner={isOwner}
                     key={view}
                     onHandle={handleMany}
-                    onOpen={(id) =>
-                        void navigate(`/aanvragen/${encodeURIComponent(id)}`)
-                    }
-                    onPage={(next) => change('page', String(next))}
-                    onWords={(words) => change('words', words)}
-                    page={page}
                     requests={data?.requests ?? []}
                     total={data?.total ?? 0}
                     view={view}
-                    words={question.get('words') ?? ''}
                 />
             )}
         </Container>

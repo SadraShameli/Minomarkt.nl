@@ -15,7 +15,7 @@ const { printing } = vi.hoisted(() => ({
     },
 }));
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/workflows/printing/print-content', () => ({
     readPrintContent: async () => {
         throw new Error('Invented fault');

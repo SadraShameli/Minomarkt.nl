@@ -1,13 +1,13 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import type { AdminOrder, DetailWidgetProps } from '@medusajs/framework/types';
 import { Button, Label, Text, Textarea } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
 import { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { type SubmitEvent, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { OrderSection } from '../components/orders/order-section.tsx';
-import { momentText } from '../lib/moment-text.ts';
 import { askOrders, ORDER_ADDRESSES } from '../lib/orders/api.ts';
 import { useOrderAnswer } from '../lib/orders/use-order-answer.ts';
 

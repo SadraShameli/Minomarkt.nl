@@ -21,6 +21,8 @@ const SPACES_THAT_HOLD: readonly RegExp[] = [
     /(?<=plein|straat|laan|weg) (?=\d)/gu,
     /(?<=\b0\d{2}) (?=\d{3} \d{4}\b)/gu,
     /(?<=\b0\d{2}\u00A0\d{3}) (?=\d{4}\b)/gu,
+    /(?<=\b06) (?=\d{4} \d{4}\b)/gu,
+    /(?<=\b06\u00A0\d{4}) (?=\d{4}\b)/gu,
     new RegExp(`(?<=${WORD_START}De) (?=Mare(?![\\p{L}\\p{N}_]))`, 'gu'),
 ];
 

@@ -3,7 +3,7 @@ import { Role } from '@minomarkt/shared/values/people';
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
-import { askShop } from '../access/ask-shop.ts';
+import { readFromShop } from '../access/read-shop.ts';
 
 export const STAFF_LIST = '/admin/shop/staff';
 export const STAFF_LIST_KEY = ['shop', 'staff'] as const;
@@ -37,14 +37,9 @@ export const StaffAnswer = z.object({
     waitsForEmail: z.boolean(),
 });
 
-async function readStaff(): Promise<readonly StaffMember[]> {
-    const asked = await askShop(STAFF_LIST);
-    if (!asked.isDone) {
-        throw new Error('The staff could not be read');
-    }
-    return StaffList.parse(asked.answer).staff;
-}
-
 export function useStaffList() {
-    return useQuery({ queryFn: readStaff, queryKey: STAFF_LIST_KEY });
+    return useQuery({
+        queryFn: async () => (await readFromShop(STAFF_LIST, StaffList)).staff,
+        queryKey: STAFF_LIST_KEY,
+    });
 }

@@ -1,4 +1,5 @@
 import { ShopMap } from '~/components/map/shop-map';
+import { EntranceEffect } from '~/components/motion/effects';
 import { OpeningHours } from '~/components/page/opening-hours';
 import { orderingOffText } from '~/components/problem-text/checkout';
 import { cn } from '~/lib/utils';
@@ -23,12 +24,8 @@ const TEXT =
 const FACTS =
     'desktop:mt-[calc(var(--fact-size)*0.36+clamp(16px,3.4svh,38px))] desktop:mb-[clamp(18px,3svh,40px)] lowest:mt-[calc(var(--fact-size)*0.36+14px)] lowest:mb-3.5 lowest:[--fact-size:52px] tablet:grid-flow-row tablet:grid-cols-2 tablet:gap-y-[calc(var(--fact-size)*0.36+10px)] upright:mb-12 upright:grid-flow-row upright:grid-cols-2 upright:gap-y-[calc(var(--fact-size)*0.36+10px)]';
 
-const HOURS = [
-    'unrevealed:opacity-0 upright:[&_:is(td,tbody_th)]:h-19',
-    '[&_tr]:in-revealing:animate-reveal [&_tr]:[--reveal-name:entrance-deal] [&_tr]:[--reveal-time:600ms] [&_thead_tr]:[--reveal-time:700ms] [&_thead_tr]:[--reveal-wait:0ms]',
-    '[&_tbody_tr:nth-child(1)]:[--reveal-wait:70ms] [&_tbody_tr:nth-child(2)]:[--reveal-wait:140ms] [&_tbody_tr:nth-child(3)]:[--reveal-wait:210ms] [&_tbody_tr:nth-child(4)]:[--reveal-wait:280ms] [&_tbody_tr:nth-child(5)]:[--reveal-wait:350ms] [&_tbody_tr:nth-child(6)]:[--reveal-wait:420ms] [&_tbody_tr:nth-child(7)]:[--reveal-wait:490ms]',
-    '[&_[aria-current=date]>*]:in-revealing:animate-[entrance-today_900ms_var(--ease-soft)_800ms_backwards]',
-].join(' ');
+const HOURS =
+    'upright:[&_:is(td,tbody_th)]:h-19 [&_[aria-current=date]>*]:in-entering:animate-[entrance-today_900ms_var(--ease-soft)_800ms_backwards]';
 
 const MAP =
     'mt-4 aspect-square desktop:absolute desktop:right-gutter desktop:bottom-16 desktop:mt-0 desktop:w-[clamp(296px,min(24vw,42svh),380px)] upright:top-[min(var(--visit-photo)-72px,100%-var(--map-size)-90px)] upright:bottom-auto upright:w-(--map-size) upright:[--map-size:min(50vw-var(--spacing-gutter)-24px,34svh)]';
@@ -69,7 +66,10 @@ export function ShopLayer({
                 <LayerText className={TEXT}>{sentences.join(' ')}</LayerText>
                 <LayerFacts className={FACTS} facts={facts} />
                 {status && (
-                    <LayerReveal className={HOURS}>
+                    <LayerReveal
+                        className={HOURS}
+                        effect={EntranceEffect.Table}
+                    >
                         <OpeningHours
                             now={status.now}
                             pickupHours={status.pickupHours}

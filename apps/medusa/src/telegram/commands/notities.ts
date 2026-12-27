@@ -1,9 +1,4 @@
-import {
-    ActionCode,
-    ButtonKind,
-    ScreenCode,
-    writeButton,
-} from '@minomarkt/emails/chat/buttons';
+import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import {
     bold,
     code,
@@ -17,7 +12,6 @@ import {
     Sign,
     STATE_SIGNS,
 } from '@minomarkt/emails/chat/texts';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import type {
     HistoryEntry,
     OrderForStaff,
@@ -25,11 +19,10 @@ import type {
 import { HistoryKind } from '@minomarkt/shared/values/order';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 
-import { readProblem } from '~/lib/problem';
 import { readOrder } from '~/workflows/staff-orders/read/read-order';
 
 import { openPersonal } from '../access.ts';
-import { HOME_BUTTON } from '../answer.ts';
+import { HOME_BUTTON, orMissing } from '../answer.ts';
 import { customerNoteLines, historyText, timingLines } from '../card-lines.ts';
 import { isFinished } from '../card.ts';
 import type { ShopContext } from '../context.ts';
@@ -37,6 +30,7 @@ import { type ListPlace, listPlaceOn, toOrder } from '../list-place.ts';
 import {
     orderListLine,
     readNumbered,
+    toAction,
     toScreen,
     wordsOf,
 } from '../order-list.ts';
@@ -90,14 +84,11 @@ export function notesScreen(
         isProtected: true,
         rows: [
             [
-                {
-                    data: writeButton({
-                        code: ActionCode.OrderNote,
-                        kind: ButtonKind.Action,
-                        subject: number,
-                    }),
-                    text: `${Sign.Add} Notitie toevoegen`,
-                },
+                toAction(
+                    ActionCode.OrderNote,
+                    `${Sign.Add} Notitie toevoegen`,
+                    number,
+                ),
             ],
         ],
         sections: [
@@ -167,16 +158,14 @@ async function show(
         await openPersonal(shop, ScreenCode.Notes, 'notes');
         return notesListScreen(await readFound(shop, '', page));
     }
-    try {
-        const order = await readOrder(shop.scope, subject);
-        await openPersonal(shop, ScreenCode.Notes, order.id);
-        return notesScreen(order, listPlaceOn(context));
-    } catch (error) {
-        if (readProblem(error)?.code !== ProblemCode.NotFound) {
-            throw error;
-        }
-        return orderNotFound(subject);
-    }
+    return orMissing(
+        async () => {
+            const order = await readOrder(shop.scope, subject);
+            await openPersonal(shop, ScreenCode.Notes, order.id);
+            return notesScreen(order, listPlaceOn(context));
+        },
+        () => orderNotFound(subject),
+    );
 }
 
 const part: TelegramPart = {

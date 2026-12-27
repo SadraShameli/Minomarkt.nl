@@ -3,10 +3,10 @@ import type {
     AdminCustomer,
     DetailWidgetProps,
 } from '@medusajs/framework/types';
+import { dateText } from '@minomarkt/emails/lib/dutch';
 import { useTranslation } from 'react-i18next';
 
 import { Line, PersonBlock, Row } from '../components/customers/block.tsx';
-import { dateText } from '../components/customers/texts.ts';
 
 export default function CustomerAllergens({
     data: { id },

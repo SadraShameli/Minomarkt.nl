@@ -7,16 +7,17 @@ import type { MenuItem, MenuLeaf, MenuSection } from 'schema-dts';
 import { LinkKind } from '~/content/fields/link';
 import { addressOf } from '~/server/content-address';
 
-import { nodeId, NodeName } from './ids';
 import { stateOfDish } from './offer';
 import {
     CURRENCY,
     fullAddress,
     LANGUAGE,
+    nodeId,
+    NodeName,
     photoAddress,
     type ShopFacts,
+    withoutEmpty,
 } from './shop-facts';
-import { withoutEmpty } from './without-empty';
 
 type Site = Pick<ShopFacts, 'siteAddress'>;
 

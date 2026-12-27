@@ -19,13 +19,14 @@ import { z } from 'zod';
 
 import type { TermForOwner } from '~/workflows/catalogue/read/read-terms';
 
+import { readFromShop } from '../access/read-shop.ts';
+import { LongTextField, TextField } from '../fields.tsx';
+import { NotRead } from '../not-read.tsx';
 import {
     CATALOGUE_KEY,
-    readFromShop,
     useCatalogueSave,
     useTerms,
 } from './catalogue-client.ts';
-import { LongTextField, TextField } from './form-fields.tsx';
 import { FormSection } from './form-section.tsx';
 
 const TERMS_ADDRESS = '/admin/shop/terms';
@@ -286,16 +287,13 @@ function KnownTerm({
 }) {
     const { t } = useTranslation('catalogue');
     const { isSaving, save } = useCatalogueSave();
-    const { data: term, isError } = useQuery({
+    const known = useQuery({
         queryFn: () => readTerm(termId),
         queryKey: [...CATALOGUE_KEY, 'term', termId],
     });
+    const { data: term } = known;
     if (term === undefined) {
-        return (
-            <Text role={isError ? 'alert' : 'status'}>
-                {t(isError ? 'terms.failed' : 'form.wait')}
-            </Text>
-        );
+        return <NotRead query={known} />;
     }
 
     return (

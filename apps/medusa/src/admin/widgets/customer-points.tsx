@@ -7,9 +7,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Line, PersonBlock, Row } from '../components/customers/block.tsx';
-import { Pages } from '../components/customers/pages.tsx';
 import { PointsTable } from '../components/customers/points-table.tsx';
 import { dayText, signedPoints } from '../components/customers/texts.ts';
+import { Pages } from '../components/pages.tsx';
 import type { PersonPage } from '../lib/customers/api.ts';
 import { CorrectPoints } from '../routes/punten/parts/correct.tsx';
 

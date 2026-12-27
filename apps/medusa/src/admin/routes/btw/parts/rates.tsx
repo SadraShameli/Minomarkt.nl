@@ -17,9 +17,10 @@ import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { askShop } from '~/admin/components/access/ask-shop';
+import { readFromShop } from '~/admin/components/access/read-shop';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
-import { Choice } from '~/admin/components/reports/fields';
+import { Choice } from '~/admin/components/filters';
+import { NotRead } from '~/admin/components/not-read';
 import { REPORTS_KEY } from '~/admin/components/reports/read-report';
 import { shortDayText } from '~/workflows/reports/read/view';
 
@@ -38,14 +39,6 @@ const StoredRates = z.object({
     ),
 });
 type StoredRates = z.infer<typeof StoredRates>['rates'];
-
-async function readRates(): Promise<StoredRates> {
-    const asked = await askShop(ADDRESS);
-    if (!asked.isDone) {
-        throw new Error('The VAT rates could not be read');
-    }
-    return StoredRates.parse(asked.answer).rates;
-}
 
 function rateOf(percent: string): number | null {
     const words = percent.trim().replace(',', '.');
@@ -128,12 +121,10 @@ function ChangeRate({ onDone }: { readonly onDone: () => Promise<unknown> }) {
             onSubmit={(event) => void change(event)}
         >
             <Choice
-                choices={Object.fromEntries(
-                    Object.values(VatClass).map((one) => [
-                        one,
-                        t(`rates.classes.${one}`),
-                    ]),
-                )}
+                choices={Object.values(VatClass).map((one) => [
+                    one,
+                    t(`rates.classes.${one}`),
+                ])}
                 label={t('rates.class')}
                 onChange={setVatClass}
                 value={vatClass}
@@ -179,10 +170,11 @@ function ChangeRate({ onDone }: { readonly onDone: () => Promise<unknown> }) {
 export function Rates() {
     const { t } = useTranslation('reports');
     const client = useQueryClient();
-    const { data, isError, isPending, refetch } = useQuery({
-        queryFn: readRates,
+    const query = useQuery({
+        queryFn: async () => (await readFromShop(ADDRESS, StoredRates)).rates,
         queryKey: RATES_KEY,
     });
+    const { data } = query;
     return (
         <Container className="divide-y p-0">
             <div className="px-6 py-4">
@@ -191,22 +183,8 @@ export function Rates() {
                     {t('rates.hint')}
                 </Text>
             </div>
-            {isPending && (
-                <Text className="px-6 py-4" role="status" size="small">
-                    {t('loading')}
-                </Text>
-            )}
-            {isError && (
-                <div className="flex items-center gap-x-4 px-6 py-4">
-                    <Text size="small">{t('faults.failed')}</Text>
-                    <Button
-                        onClick={() => void refetch()}
-                        size="small"
-                        variant="secondary"
-                    >
-                        {t('retry')}
-                    </Button>
-                </div>
+            {data === undefined && (
+                <NotRead className="px-6 py-4" query={query} />
             )}
             {data && <RatesTable rates={data} />}
             {data && (

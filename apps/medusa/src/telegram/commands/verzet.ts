@@ -1,8 +1,6 @@
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
-import { ProblemCode } from '@minomarkt/shared/problems';
 
-import { readProblem } from '~/lib/problem';
-
+import { orMissing } from '../answer.ts';
 import { askNewTime } from '../ask-new-time.ts';
 import type { ShopContext } from '../context.ts';
 import { readDay, readTime } from '../forms/values.ts';
@@ -53,18 +51,12 @@ async function move(context: ShopContext): Promise<Screen> {
 const part: TelegramPart = {
     command: {
         name: 'verzet',
-        open: async (context) => {
-            try {
-                return await move(context);
-            } catch (error) {
-                if (readProblem(error)?.code !== ProblemCode.NotFound) {
-                    throw error;
-                }
-                return orderNotFound(
-                    readNumbered(wordsOf(context))?.number ?? '',
-                );
-            }
-        },
+        open: (context) =>
+            orMissing(
+                () => move(context),
+                () =>
+                    orderNotFound(readNumbered(wordsOf(context))?.number ?? ''),
+            ),
     },
 };
 

@@ -1,10 +1,10 @@
 import { Button, clx, InlineTip } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { dayOf, timeOf } from '@minomarkt/shared/dates';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
 import { LIVE_MS, useIsOld } from '../lib/fresh.ts';
-import { momentText } from '../lib/moment-text.ts';
 
 interface OldContentProps {
     readonly className?: string;
@@ -41,7 +41,7 @@ export function OldContent({
                 size="small"
                 variant="transparent"
             >
-                {t('old.retry')}
+                {t('reading.retry')}
             </Button>
         </InlineTip>
     );

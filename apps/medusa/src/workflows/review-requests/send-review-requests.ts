@@ -8,13 +8,13 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
 import {
     MessageKind,
     MessageResult,
 } from '@minomarkt/shared/values/message-kinds';
 import { ReviewRequestState } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { subDays } from 'date-fns';
 
 import { SmallLock, underSmallLock } from '~/lib/locks';
@@ -147,7 +147,7 @@ export async function judgeReviewRequests(
 ): Promise<JudgedRequest[]> {
     const { faults, judged } = await judgeEach(scope, now);
     if (faults.length > 0) {
-        captureException(
+        captureError(
             new AggregateError(faults, 'Not every request was judged'),
         );
     }

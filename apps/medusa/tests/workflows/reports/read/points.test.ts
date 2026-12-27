@@ -14,12 +14,12 @@ import {
 import { figuresOf, rowsOf, textOf, titlesOf } from './blocks.ts';
 import { pretendShop } from './pretend-shop.ts';
 
-const { captureException, readSettings } = vi.hoisted(() => ({
-    captureException: vi.fn(),
+const { captureError, readSettings } = vi.hoisted(() => ({
+    captureError: vi.fn(),
     readSettings: vi.fn(),
 }));
 
-vi.mock('@sentry/bun', () => ({ captureException }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError }));
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings,
 }));
@@ -59,7 +59,7 @@ function report(entries: readonly Entry[], days = 30) {
 }
 
 beforeEach(() => {
-    captureException.mockReset();
+    captureError.mockReset();
     readSettings
         .mockReset()
         .mockResolvedValue(
@@ -205,7 +205,7 @@ describe('the points that expire', () => {
         expect(figuresOf(points, 'Verval onbekend')).toEqual({
             'Klanten om te controleren': 1,
         });
-        expect(captureException).toHaveBeenCalledOnce();
+        expect(captureError).toHaveBeenCalledOnce();
     });
 });
 

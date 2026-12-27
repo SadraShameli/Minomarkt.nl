@@ -5,19 +5,18 @@ import { USUAL_ADDRESSES } from '~/components/frame/page-addresses';
 import { environment } from '~/environment';
 import { aiText } from '~/features/findability/ai-text';
 import { readArticles, readPageLinks, readPages } from '~/server/content';
-import { readMenu, readSettings, readStatus } from '~/server/shop';
+import { readMenu, readSettings } from '~/server/shop';
 
 export async function GET(): Promise<Response> {
     await connection();
-    const [menu, settings, status, articles, links, pages] = await Promise.all([
+    const [menu, settings, articles, links, pages] = await Promise.all([
         readMenu(),
         readSettings(),
-        readStatus(),
         readArticles(),
         readPageLinks(),
         readPages(),
     ]);
-    if (isProblem(menu) || isProblem(settings) || isProblem(status)) {
+    if (isProblem(menu) || isProblem(settings)) {
         return new Response(null, { status: 503 });
     }
     const { articles: articlesPage } = links;
@@ -33,7 +32,6 @@ export async function GET(): Promise<Response> {
             [links.menu?.address, links.order?.address].find(
                 (address) => address && isShown(address),
             ) ?? USUAL_ADDRESSES.order,
-        pickupHours: status.pickupHours,
         settings,
         siteAddress: environment.SITE_ADDRESS,
     });

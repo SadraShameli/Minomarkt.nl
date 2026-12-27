@@ -9,7 +9,7 @@ import { ListStatus } from '~/components/page/list-status';
 import { Pager } from '~/components/page/pager';
 import { readArticles, readTopics } from '~/server/content';
 import { ArticleCards } from '~/views/parts/article-card';
-import { cardsOf } from '~/views/parts/article-cards';
+import { cardsOf } from '~/views/parts/article-facts';
 
 import { findArticles } from './find-articles';
 import {

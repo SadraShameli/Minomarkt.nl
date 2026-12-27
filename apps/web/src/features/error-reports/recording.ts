@@ -1,53 +1,47 @@
-import { cleanAddress } from '@minomarkt/observability/clean';
-import {
-    addEventProcessor,
-    type Event,
-    replayIntegration,
-} from '@sentry/nextjs';
+import { ConsentKind } from '@minomarkt/shared/values/people';
+import type { init } from '@sentry/nextjs';
 
-type Replay = ReturnType<typeof replayIntegration>;
+import { beforeStatisticsStop, whenAllowed } from '~/features/consent/consent';
+import { isPrivateAddress } from '~/features/measuring/private-address';
 
-const HIDDEN_ATTRIBUTES = ['alt', 'aria-label', 'href', 'placeholder', 'title'];
+import type { makeReplay } from './replay';
 
-export function cleanRecording(event: Event): Event {
-    if (event.type !== 'replay_event') {
-        return event;
-    }
-    const addresses: unknown = Reflect.get(event, 'urls');
-    const urls = Array.isArray(addresses)
-        ? addresses.map((address) => cleanAddress(String(address)))
-        : [];
-    return Object.assign(
-        { ...event, request: undefined, user: undefined },
-        { urls },
-    );
+type Client = NonNullable<ReturnType<typeof init>>;
+
+let replay: null | ReturnType<typeof makeReplay> = null;
+let mayRecord = false;
+
+function isWanted(): boolean {
+    return mayRecord;
 }
 
-export class Recording {
-    readonly #add: (integration: Replay) => void;
-    #replay: Replay | null = null;
-
-    constructor(add: (integration: Replay) => void) {
-        this.#add = add;
+async function start(client: Pick<Client, 'addIntegration'>): Promise<void> {
+    mayRecord = true;
+    const { makeReplay } = await import('./replay');
+    if (isWanted()) {
+        replay = makeReplay();
+        client.addIntegration(replay);
     }
+}
 
-    start(): void {
-        if (this.#replay !== null) {
-            return;
+function stop(): void {
+    mayRecord = false;
+    void replay?.stop({ flush: false });
+}
+
+export function recordWhenAllowed(
+    client: Pick<Client, 'addIntegration'>,
+): void {
+    whenAllowed(ConsentKind.Statistics, () => {
+        if (!isPrivateAddress(window.location.href)) {
+            void start(client);
         }
-        addEventProcessor(cleanRecording);
-        this.#replay = replayIntegration({
-            beforeAddRecordingEvent: () => null,
-            blockAllMedia: true,
-            maskAllInputs: true,
-            maskAllText: true,
-            maskAttributes: HIDDEN_ATTRIBUTES,
-            networkDetailAllowUrls: [],
-        });
-        this.#add(this.#replay);
-    }
+    });
+    beforeStatisticsStop(stop);
+}
 
-    stop(): void {
-        void this.#replay?.stop({ flush: false });
+export function stopBeforePrivatePage(address: string): void {
+    if (isPrivateAddress(new URL(address, window.location.href).href)) {
+        stop();
     }
 }

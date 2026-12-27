@@ -1,34 +1,4 @@
-import { useInView } from 'motion/react';
-import type { RefObject } from 'react';
-
 import { type Turn, waitsOf } from './timing';
-
-export const EntranceStart = {
-    AtEdge: 'at-edge',
-    Inside: 'inside',
-} as const;
-
-export type EntranceStart = (typeof EntranceStart)[keyof typeof EntranceStart];
-
-const START_MARGINS = {
-    [EntranceStart.AtEdge]: '0px 0px 0px 0px',
-    [EntranceStart.Inside]: '0px 0px -9% 0px',
-} as const;
-
-export interface PartInView {
-    readonly hasReachedStart: boolean;
-    readonly isOnScreen: boolean;
-}
-
-export function usePartInView(
-    part: RefObject<Element | null>,
-    start: EntranceStart,
-): PartInView {
-    const isOnScreen = useInView(part);
-    const hasReachedStart = useInView(part, { margin: START_MARGINS[start] });
-
-    return { hasReachedStart, isOnScreen };
-}
 
 export function isBelowScreen(element: Element): boolean {
     const { height, top } = element.getBoundingClientRect();

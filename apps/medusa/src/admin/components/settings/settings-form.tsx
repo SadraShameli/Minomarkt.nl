@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Alert, Button, Container, Heading, Text, toast } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { ProblemCode, type ProblemValues } from '@minomarkt/shared/problems';
 import { SettingKeys, Settings } from '@minomarkt/shared/settings/groups';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -9,9 +10,10 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { momentText } from '~/admin/lib/moment-text';
-
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
+import { changedValues } from '../catalogue/changed-values.ts';
+import { type FieldPlace, FieldPlaceContext } from '../field-place.ts';
+import { NotRead } from '../not-read.tsx';
 import {
     addressOf,
     type LoadedSettings,
@@ -21,6 +23,7 @@ import {
 import {
     SettingsContext,
     type SettingsFormValues,
+    textKeyOf,
 } from './settings-context.ts';
 
 type Clash = ProblemValues<typeof ProblemCode.ChangedMeanwhile>;
@@ -55,16 +58,13 @@ function schemaOf(
     });
 }
 
-function changedContent(
-    before: Readonly<Record<string, unknown>>,
-    after: Readonly<Record<string, unknown>>,
-): Record<string, unknown> {
-    return Object.fromEntries(
-        Object.entries(after).filter(
-            ([field, value]) =>
-                JSON.stringify(value) !== JSON.stringify(before[field]),
-        ),
-    );
+function fieldsOf(group: SettingGroup): FieldPlace {
+    return {
+        emptyText: '',
+        nameOf: (name) => `content.${name}`,
+        onlyWholeNumbers: false,
+        textKeyOf: (name) => textKeyOf(group, name),
+    };
 }
 
 export function Block({
@@ -103,13 +103,14 @@ function LoadedForm({ children, group, loaded, onSaved }: LoadedFormProps) {
         () => ({ facts: loaded.facts, group, keyStates: loaded.keys }),
         [group, loaded.facts, loaded.keys],
     );
+    const fields = useMemo(() => fieldsOf(group), [group]);
 
     async function save(
         { content, keys }: SettingsFormValues,
         version: string | null,
     ): Promise<void> {
         const body = {
-            content: changedContent(loaded.content, content),
+            content: changedValues(loaded.content, content),
             keys,
             version,
         };
@@ -201,7 +202,9 @@ function LoadedForm({ children, group, loaded, onSaved }: LoadedFormProps) {
                             </Button>
                         </Alert>
                     )}
-                    {children}
+                    <FieldPlaceContext value={fields}>
+                        {children}
+                    </FieldPlaceContext>
                     <div className="flex justify-end">
                         <Button isLoading={isRunning} type="submit">
                             {t(
@@ -221,17 +224,16 @@ interface SettingsFormProps extends Pick<
     LoadedFormProps,
     'children' | 'group'
 > {
-    readonly alsoReads?: QueryKey;
+    readonly alsoReads?: readonly QueryKey[];
 }
 
 export function SettingsForm({
-    alsoReads,
+    alsoReads = [],
     children,
     group,
 }: SettingsFormProps) {
-    const { t } = useTranslation('settings');
     const client = useQueryClient();
-    const { data, dataUpdatedAt, isError, refetch } = useQuery({
+    const query = useQuery({
         gcTime: 0,
         queryFn: () => readSettings(group),
         queryKey: settingsKey(group),
@@ -239,24 +241,20 @@ export function SettingsForm({
         refetchOnWindowFocus: false,
         staleTime: Number.POSITIVE_INFINITY,
     });
+    const { data, dataUpdatedAt, refetch } = query;
     if (data === undefined) {
         return (
-            <Container className="flex flex-col items-start gap-y-4">
-                <Text>{t(isError ? 'form.failed' : 'form.wait')}</Text>
-                {isError && (
-                    <Button onClick={() => void refetch()} variant="secondary">
-                        {t('form.retry')}
-                    </Button>
-                )}
+            <Container>
+                <NotRead query={query} />
             </Container>
         );
     }
 
     async function readAgain(): Promise<void> {
         await refetch();
-        if (alsoReads !== undefined) {
-            await client.invalidateQueries({ queryKey: alsoReads });
-        }
+        await Promise.all(
+            alsoReads.map((queryKey) => client.invalidateQueries({ queryKey })),
+        );
     }
 
     return (

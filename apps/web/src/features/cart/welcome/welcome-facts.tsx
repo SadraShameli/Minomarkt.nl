@@ -85,7 +85,7 @@ export function WelcomeFacts({
     return (
         <Panel className={cn(photo && WITH_PHOTO)} tone={PanelTone.Light}>
             {photo && (
-                <Enter className={PHOTO} effect={EntranceEffect.Unroll}>
+                <Enter className={PHOTO} effect={EntranceEffect.Rise}>
                     <div className="relative h-full">
                         <Photo
                             boxShape={1}
@@ -104,7 +104,7 @@ export function WelcomeFacts({
                     {facts.map((fact) => (
                         <Enter
                             className="grid grid-cols-[5.375rem_minmax(0,1fr)] gap-x-3 gap-y-1 border-b-2 border-primary-200 py-space-12-14 last:border-b-0 last:pb-0 max-desktop:text-[16px] max-desktop:leading-[1.4] desktop:grid-cols-[8rem_minmax(0,1fr)] desktop:gap-x-6 narrow:grid-cols-[minmax(0,1fr)] large-text:grid-cols-[minmax(0,1fr)]"
-                            effect={EntranceEffect.Topic}
+                            effect={EntranceEffect.Slide}
                             key={fact.label}
                         >
                             <dt className="font-extrabold">{fact.label}</dt>

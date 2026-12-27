@@ -7,9 +7,9 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LoggedAction } from '~/modules/staff/access/log-details';
@@ -29,7 +29,7 @@ const { queue } = vi.hoisted(() => ({
     queue: vi.fn<(message: Queued) => void>(),
 }));
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 
 vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
@@ -221,7 +221,7 @@ describe('logAction', () => {
         await run(REFRESH);
         expect(rows).toHaveLength(1);
         expect(queue).toHaveBeenCalledTimes(2);
-        expect(captureException).toHaveBeenCalledOnce();
+        expect(captureError).toHaveBeenCalledOnce();
     });
 
     it('adds a failed row when the workflow is undone', async () => {

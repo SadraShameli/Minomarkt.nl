@@ -12,7 +12,7 @@ const content = vi.hoisted(() => ({
     readMenus: vi.fn(),
     readPageLinks: vi.fn(),
 }));
-const captureException = vi.hoisted(() => vi.fn());
+const captureError = vi.hoisted(() => vi.fn());
 
 vi.mock('server-only', () => ({}));
 vi.mock('react', async (load) => ({
@@ -20,7 +20,7 @@ vi.mock('react', async (load) => ({
     cache: <Read>(read: Read) => read,
 }));
 vi.mock('next/navigation', () => ({ unstable_rethrow: () => undefined }));
-vi.mock('@sentry/nextjs', () => ({ captureException }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError }));
 vi.mock('~/server/shop', () => shop);
 vi.mock('~/server/content', () => content);
 vi.mock('~/components/map/map-canvas', () => ({ MapCanvas: () => null }));
@@ -79,7 +79,7 @@ async function readFrame() {
 
 beforeEach(() => {
     vi.resetModules();
-    captureException.mockReset();
+    captureError.mockReset();
     shop.readSettings.mockResolvedValue(settingsWith(DELIVERY));
     shop.readMenu.mockResolvedValue({
         categories: [],
@@ -118,7 +118,7 @@ describe('readFrame', () => {
         expect(header.visit?.address).toBe(
             'Voorbeeldstraat 1 in Voorbeeldstad',
         );
-        expect(captureException).not.toHaveBeenCalled();
+        expect(captureError).not.toHaveBeenCalled();
     });
 
     it('links categories and packages to their own page', async () => {
@@ -214,7 +214,7 @@ describe('readFrame', () => {
         expect(addresses).toEqual(['/menu/', '/contact/']);
         expect(footer.links.map(({ address }) => address)).toEqual(addresses);
         expect(footer.legalLinks).toEqual([]);
-        expect(captureException).toHaveBeenCalledWith(fault);
+        expect(captureError).toHaveBeenCalledWith(fault, { tag: 'frame' });
     });
 
     it('stands without settings, so without a logo', async () => {
@@ -225,7 +225,7 @@ describe('readFrame', () => {
         expect(header.shopName).not.toBe('');
         expect(footer.routeAddress).toBeNull();
         expect(bar).toEqual({ deliveryUrl: '', isOrderingOn: true });
-        expect(captureException).toHaveBeenCalledOnce();
+        expect(captureError).toHaveBeenCalledOnce();
     });
 
     it('leaves out the hours when they are not known', async () => {

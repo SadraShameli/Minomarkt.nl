@@ -4,7 +4,7 @@ import type {
 } from '@medusajs/framework/http';
 import type { HttpTypes } from '@medusajs/framework/types';
 import { acceptInviteWorkflow } from '@medusajs/medusa/core-flows';
-import { captureException } from '@sentry/bun';
+import { captureError } from '@minomarkt/observability/logger';
 import * as z from 'zod';
 
 import { throwUnauthorized } from '~/lib/session';
@@ -52,7 +52,7 @@ export async function POST(
     try {
         await linkInvitedStaff(scope).run({ input: { userId: user.id } });
     } catch (error) {
-        captureException(error);
+        captureError(error);
     }
     response.json({ user });
 }

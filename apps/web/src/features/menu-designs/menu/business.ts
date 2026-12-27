@@ -7,12 +7,10 @@ import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { Weekday } from '@minomarkt/shared/values/order';
 
 import { word } from '~/features/menu-designs/words';
+import { phoneText } from '~/lib/phone-text';
 
 const DELIVERY_SERVICE = 'Thuisbezorgd';
 const WEEK = Object.values(Weekday);
-const DUTCH_NUMBER = 10;
-const MOBILE_START = '06';
-const NOT_A_DIGIT = /\D/g;
 
 type HoursGroup = HoursForSite['groups'][number];
 type HoursDay = HoursGroup['days'][number];
@@ -45,16 +43,6 @@ export interface Business {
 
 function joined(parts: readonly string[], separator: string): string {
     return parts.filter((part) => part !== '').join(separator);
-}
-
-export function phoneText(phone: string): string {
-    const digits = phone.replaceAll(NOT_A_DIGIT, '');
-    if (digits.length !== DUTCH_NUMBER) {
-        return phone;
-    }
-    return digits.startsWith(MOBILE_START)
-        ? `${digits.slice(0, 2)} ${digits.slice(2, 6)} ${digits.slice(6)}`
-        : `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6)}`;
 }
 
 function hoursOf({ closed, closes, opens }: HoursDay): string {

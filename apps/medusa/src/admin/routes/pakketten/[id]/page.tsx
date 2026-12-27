@@ -1,4 +1,4 @@
-import { Button, Container, Heading, Text } from '@medusajs/ui';
+import { Container, Heading, Text } from '@medusajs/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -9,6 +9,7 @@ import { usePackage } from '~/admin/components/catalogue/package-client';
 import { PackageForm } from '~/admin/components/catalogue/package-form';
 import { PreviewButton } from '~/admin/components/catalogue/preview-button';
 import { VersionList } from '~/admin/components/catalogue/version-list';
+import { NotRead } from '~/admin/components/not-read';
 
 const LIST = '/pakketten';
 const NEW = 'nieuw';
@@ -53,22 +54,12 @@ function NewPackage() {
 function StoredPackage({ id }: { readonly id: string }) {
     const { t } = useTranslation('catalogue');
     const navigate = useNavigate();
-    const { data, isError, refetch } = usePackage(id);
+    const query = usePackage(id);
+    const { data } = query;
     if (data === undefined) {
         return (
             <Top title={t('packages.title')}>
-                <Text size="small">
-                    {t(isError ? 'form.failed' : 'form.wait')}
-                </Text>
-                {isError && (
-                    <Button
-                        onClick={() => void refetch()}
-                        size="small"
-                        variant="secondary"
-                    >
-                        {t('packages.retry')}
-                    </Button>
-                )}
+                <NotRead query={query} />
             </Top>
         );
     }

@@ -1,13 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    createStep,
-    createWorkflow,
-    StepResponse,
-    type WorkflowData,
-    WorkflowResponse,
-} from '@medusajs/framework/workflows-sdk';
 import { toEuros } from '@minomarkt/money';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import type { AlgoliaClick } from '@minomarkt/shared/shapes/measuring';
@@ -233,22 +226,9 @@ export async function pushAlgoliaOrder({
     return { answer: EventAnswer.Sent, fingerprint: fingerprintOf(events) };
 }
 
-const prepareAlgoliaOrderStep = createStep(
-    'prepare-algolia-order',
-    async (input: AlgoliaOrderInput, { container }) =>
-        new StepResponse(await prepareAlgoliaOrder(container, input)),
-);
-
-const pushAlgoliaOrderStep = createStep(
-    'push-algolia-order',
-    async (prepared: Prepared) =>
-        new StepResponse(await pushAlgoliaOrder(prepared)),
-);
-
-export const sendAlgoliaOrder = createWorkflow(
-    'send-algolia-order',
-    (input: WorkflowData<AlgoliaOrderInput>) =>
-        new WorkflowResponse(
-            pushAlgoliaOrderStep(prepareAlgoliaOrderStep(input)),
-        ),
-);
+export async function sendAlgoliaOrder(
+    scope: MedusaContainer,
+    input: AlgoliaOrderInput,
+): Promise<EventResult> {
+    return pushAlgoliaOrder(await prepareAlgoliaOrder(scope, input));
+}

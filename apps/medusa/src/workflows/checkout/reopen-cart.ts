@@ -8,6 +8,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     type CartNotes,
@@ -27,7 +28,6 @@ import {
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { withCartLock } from '~/lib/locks';
@@ -243,7 +243,7 @@ const closeOldOrder = createStep(
                 throw error;
             }
             if (readProblem(error) === null) {
-                captureException(error);
+                captureError(error);
             }
         }
         return new StepResponse(undefined);
@@ -513,9 +513,7 @@ async function reopenOnce(
         }
         return viewOfOrder(scope, orderId);
     }
-    await addOldDiscounts(scope)
-        .run({ input: reopening })
-        .catch(captureException);
+    await addOldDiscounts(scope).run({ input: reopening }).catch(captureError);
     return answerFrom(scope, reopening);
 }
 

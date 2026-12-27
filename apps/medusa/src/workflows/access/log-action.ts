@@ -6,10 +6,10 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 
 import { type LogEntry, writeLog } from '~/modules/staff/access/log';
 import { LoggedAction } from '~/modules/staff/access/log-details';
@@ -59,9 +59,9 @@ function isTold({ action, details, result }: LogActionInput): boolean {
 }
 
 function reportLostLine(action: LoggedAction, cause: unknown): void {
-    captureException(
+    captureError(
         new Error('A line for the topic Log was not queued', { cause }),
-        { tags: { action } },
+        { fields: { action }, tag: 'staff-log' },
     );
 }
 

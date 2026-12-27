@@ -6,6 +6,7 @@ import {
 } from '@minomarkt/shared/values/requests';
 import { subDays, subMinutes } from 'date-fns';
 
+import { doEach } from '../lib/do-each.ts';
 import { defineJob } from '../lib/jobs/run-job.ts';
 import { PEOPLE_MODULE } from '../modules/people/index.ts';
 import type { PeopleService } from '../modules/people/service.ts';
@@ -78,29 +79,24 @@ export async function findDueSignups(
 export async function sendWaitingSignups(
     scope: MedusaContainer,
 ): Promise<Readonly<Record<string, number>>> {
-    const faults: unknown[] = [];
     const missing = await findRequestsWithoutSignup(scope);
-    for (const requestId of missing) {
-        try {
-            await signup(scope).run({ input: { requestId } });
-        } catch (error) {
-            faults.push(error);
-        }
-    }
     const states: Record<string, number> = {};
-    for (const id of await findDueSignups(scope)) {
-        try {
-            const { result: state } = await sendSignup(scope).run({
-                input: { signupId: id },
-            });
-            states[state] = (states[state] ?? 0) + 1;
-        } catch (error) {
-            faults.push(error);
-        }
-    }
-    if (faults.length > 0) {
-        throw new AggregateError(faults, 'Not every signup was handled');
-    }
+    await doEach(
+        [
+            ...missing.map(
+                (requestId) => () =>
+                    signup(scope).run({ input: { requestId } }),
+            ),
+            async () =>
+                doEach(await findDueSignups(scope), async (signupId) => {
+                    const { result: state } = await sendSignup(scope).run({
+                        input: { signupId },
+                    });
+                    states[state] = (states[state] ?? 0) + 1;
+                }),
+        ],
+        (work: () => Promise<unknown>) => work(),
+    );
     return { missing: missing.length, ...states };
 }
 

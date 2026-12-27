@@ -131,15 +131,14 @@ One moment decides: `keptUntil`, which Medusa writes on the cart itself. The coo
 | `POST /newsletter/confirm` | The link in the mail | P22 | |
 | `POST /refusals` | Stop link of review requests and reminders (P20), refusal of measuring with Google's visitor number (`refuse-measuring` of P26) | P20 | Measuring refusal |
 
-Every limit of the inventory, with its number and what happens without a counter, is one table in `packages/shared/src/limits.ts` (P03), on `rate-limiter-flexible` with Redis. Three limits are new in that table:
+Every limit of the inventory, with its number and what happens without a counter, is one table in `packages/shared/src/limits.ts` (P03), on `rate-limiter-flexible` with Redis. Two limits are new in that table:
 
 | Limit | Number | Without counter | Counts |
 | --- | --- | --- | --- |
 | Page password | 10 in 15 minutes | Refuse | Wrong tries on the site (P06) |
-| Error reports | 200 in 10 minutes | Refuse | `POST /monitoring` on the site (P29) |
 | Own search | 300 in 1 hour | Let through | `GET /search`, `POST /search/words` (P15) |
 
-The site counts the first three itself, on the same Redis and with the same table. A refresh that a dashboard page makes by itself is not counted under "Admin personal data": the page sends the header `x-own-refresh: 1`, which counts it under "Admin own refresh" (120 in 1 minute) instead, and never skips the check of the person.
+The site counts the first itself, on the same Redis, with the same table and the same `LimitCounters` of `packages/observability`. `POST /monitoring` on the site passes error reports of a browser on to our own address at Sentry, without the address of the visitor. It refuses a report of more than 1 MB and has no limit per visitor: Sentry's tunnel has none, and Sentry limits what our address may send. A refresh that a dashboard page makes by itself is not counted under "Admin personal data": the page sends the header `x-own-refresh: 1`, which counts it under "Admin own refresh" (120 in 1 minute) instead, and never skips the check of the person.
 
 ### What is sent and answered
 
@@ -300,7 +299,7 @@ The browser asks Algolia directly with the search-only key, as today. Clicks are
 | List | Provider | Holds | Used |
 | --- | --- | --- | --- |
 | `site` | `algolia`, our own provider on Medusa's `AbstractSearchProviderService` (P15) | Dishes, packages, pages and articles | Always, when `search.enabled` is on |
-| `dishes` | Medusa's own `search-postgres`, in Dutch | Dishes and packages | When Algolia does not answer within 2 seconds. Pages then come from Payload's search collection |
+| `dishes` | Medusa's own `search-postgres`, in Dutch | Dishes and packages | When Algolia does not answer within 2 seconds. Pages and articles then come from the site's own list of page records |
 
 **Why a provider and not an own subscriber.** Read on 26 December 2026 in Medusa 2.25.5 and its documentation. Medusa has an official guide for an own Search Module provider, and calls its older Algolia guide deprecated. The three things we need fit in it:
 
@@ -314,8 +313,8 @@ What Medusa then does for us: starts at events, fills a new list next to the old
 
 | Agreement | Detail |
 | --- | --- |
-| Event | Both definitions name `shop.dish.changed` in `events` |
-| Name of the list | Medusa gives each rebuild an own name (`..._v2`). The provider returns that name in `provider_metadata.index` of a search. P15's `readSearchList` reads it, and `GET /settings` gives it to the browser |
+| Event | Both definitions name `shop.dish.changed` in `events`. Before the first filling Medusa warns in the log that a list has no version yet |
+| Name of the list | Medusa gives each rebuild an own name (`..._v2`). P15's `readSearchList` reads the name in use from Medusa's own tables `search_index` and `search_index_version`, so look at it again at each update of Medusa. `GET /settings` gives it to the browser |
 | Name in front | `index_prefix` holds the environment, and is one that no other shop uses |
 | Keys | The provider reads them with `readKey` at each call, so new keys count without a restart. The Search Module gives a provider no access to our settings by itself. Without a key, when search is off, or when `mayLeave` says no, it answers "succeeded" and sends nothing |
 | Asking a list | Through the Search Module itself, by the name of the list. Our own search gives ids; cards come from the menu |

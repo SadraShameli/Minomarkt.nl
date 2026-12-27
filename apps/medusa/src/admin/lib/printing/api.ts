@@ -1,11 +1,11 @@
 import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
-import type { Buyer } from '@minomarkt/shared/shapes/receipt';
 import type { PaperLayout } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
 
-import { askShop } from '~/admin/components/access/ask-shop';
 import { printing } from '~/admin/i18n/printing';
 import { PrintBoard } from '~/workflows/printing/read/board-shape';
+
+import { saveFile } from '../save-file.ts';
 
 const PRINTING = '/admin/shop/printing';
 const ORDERS = '/admin/shop/orders';
@@ -68,21 +68,10 @@ export const PairedStation = z.object({
 });
 export type PairedStation = z.infer<typeof PairedStation>;
 
-const MadeJob = z.object({ id: z.string() });
-const MadeInvoice = z.object({ id: z.string(), number: z.string() });
-
 export interface PrintProblem {
     readonly key: string;
     readonly values: Readonly<Record<string, string>>;
 }
-
-export type PrintAnswer<Content> =
-    | { readonly answer: Content; readonly isDone: true }
-    | {
-          readonly isAnswered: boolean;
-          readonly isDone: false;
-          readonly problem: PrintProblem;
-      };
 
 function hasReason(
     state: string | null,
@@ -94,7 +83,13 @@ function hasText(code: string): code is keyof typeof printing.problems {
     return Object.hasOwn(printing.problems, code);
 }
 
-export function explainPrintProblem(problem: ShopProblem | null): PrintProblem {
+export function explainPrintProblem(
+    problem: ShopProblem | null,
+    isUnanswered = false,
+): PrintProblem {
+    if (isUnanswered) {
+        return { key: 'problems.no_answer', values: {} };
+    }
     if (problem === null) {
         return { key: 'problems.general', values: {} };
     }
@@ -116,36 +111,6 @@ export function explainPrintProblem(problem: ShopProblem | null): PrintProblem {
             : 'problems.general',
         values: {},
     };
-}
-
-export async function askPrinting<Content>(
-    address: `/admin/shop/${string}`,
-    content: z.ZodType<Content>,
-    body?: Readonly<Record<string, unknown>>,
-): Promise<PrintAnswer<Content>> {
-    const asked = await askShop(address, { body }).catch(() => null);
-    if (asked === null) {
-        return {
-            isAnswered: false,
-            isDone: false,
-            problem: { key: 'problems.no_answer', values: {} },
-        };
-    }
-    if (!asked.isDone) {
-        return {
-            isAnswered: asked.problem !== null,
-            isDone: false,
-            problem: explainPrintProblem(asked.problem),
-        };
-    }
-    const answer = content.safeParse(asked.answer);
-    return answer.success
-        ? { answer: answer.data, isDone: true }
-        : {
-              isAnswered: false,
-              isDone: false,
-              problem: { key: 'problems.invalid_answer', values: {} },
-          };
 }
 
 const UNAUTHORIZED = 401;
@@ -179,19 +144,14 @@ export async function readPrintBoard(
 
 const waiting = new Map<string, string>();
 
-export async function printAgain(
-    orderId: string,
-): Promise<PrintAnswer<z.infer<typeof MadeJob>>> {
+export function requestIdOf(orderId: string): string {
     const requestId = waiting.get(orderId) ?? crypto.randomUUID();
     waiting.set(orderId, requestId);
-    const asked = await askPrinting(PRINT_ADDRESSES.jobs, MadeJob, {
-        orderId,
-        requestId,
-    });
-    if (!asked.isDone && asked.isAnswered) {
-        waiting.delete(orderId);
-    }
-    return asked;
+    return requestId;
+}
+
+export function forgetRequest(orderId: string): void {
+    waiting.delete(orderId);
 }
 
 export function forgetShownRequests({ jobs }: Pick<PrintBoard, 'jobs'>): void {
@@ -202,47 +162,16 @@ export function forgetShownRequests({ jobs }: Pick<PrintBoard, 'jobs'>): void {
     }
 }
 
-export function makeInvoice(
-    orderId: string,
-    buyer: Buyer,
-): Promise<PrintAnswer<z.infer<typeof MadeInvoice>>> {
-    return askPrinting(PRINT_ADDRESSES.invoice(orderId), MadeInvoice, {
-        buyer,
-    });
-}
-
-const FILE_NAME = /filename="([^"]+)"/;
-
 export async function downloadFile(
     address: `/admin/shop/${string}`,
-): Promise<PrintAnswer<string>> {
+): Promise<PrintProblem | null> {
     const response = await fetch(address, { credentials: 'include' }).catch(
         () => null,
     );
-    if (response === null) {
-        return {
-            isAnswered: false,
-            isDone: false,
-            problem: { key: 'problems.general', values: {} },
-        };
+    if (response?.ok) {
+        await saveFile(response, 'bon');
+        return null;
     }
-    if (!response.ok) {
-        const refusal: unknown = await response.json().catch(() => null);
-        return {
-            isAnswered: true,
-            isDone: false,
-            problem: explainPrintProblem(
-                ShopProblem.safeParse(refusal).data ?? null,
-            ),
-        };
-    }
-    const [, name = 'bon'] =
-        FILE_NAME.exec(response.headers.get('content-disposition') ?? '') ?? [];
-    const file = URL.createObjectURL(await response.blob());
-    const link = document.createElement('a');
-    link.download = name;
-    link.href = file;
-    link.click();
-    URL.revokeObjectURL(file);
-    return { answer: name, isDone: true };
+    const refusal: unknown = await response?.json().catch(() => null);
+    return explainPrintProblem(ShopProblem.safeParse(refusal).data ?? null);
 }

@@ -2,7 +2,7 @@ import type { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { bold, type Section } from '@minomarkt/emails/chat/markup';
 import { reportSections } from '@minomarkt/emails/chat/report';
 import { REPORT_ROWS } from '@minomarkt/emails/chat/report-message';
-import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
+import type { Sign } from '@minomarkt/emails/chat/texts';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
 
 import {
@@ -12,17 +12,19 @@ import {
 
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
-import { toScreen } from '../order-list.ts';
-import type { Screen } from '../screen.ts';
+import { refreshButton } from '../order-list.ts';
+import type { Screen, ScreenButton } from '../screen.ts';
 
 export interface ReportLook {
+    readonly back?: ScreenButton;
     readonly code: ScreenCode;
     readonly folded?: {
         readonly blocks: ReadonlySet<string>;
         readonly title: string;
     };
+    readonly isProtected?: boolean;
     readonly page: number;
-    readonly rows: NonNullable<Screen['rows']>;
+    readonly rows?: Screen['rows'];
     readonly sign: Sign;
     readonly subject?: string;
 }
@@ -54,21 +56,23 @@ function foldSome(
 
 export function reportScreen(
     view: ReportView,
-    { code, folded, page: wanted, rows, sign, subject = '' }: ReportLook,
+    {
+        back,
+        code,
+        folded,
+        isProtected = false,
+        page: wanted,
+        rows,
+        sign,
+        subject = '',
+    }: ReportLook,
 ): Screen {
     const { page, sections, total } = reportSections(view, wanted, REPORT_ROWS);
+    const refresh = refreshButton(code, subject, page);
     return {
-        back: [
-            toScreen(
-                code,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
-                subject,
-                page,
-            ),
-            HOME_BUTTON,
-        ],
+        back: back ? [back, refresh] : [refresh, HOME_BUTTON],
         isPrivate: true,
-        isProtected: false,
+        isProtected,
         pages: { code, page, subject, total },
         rows,
         sections: foldSome(sections, folded),

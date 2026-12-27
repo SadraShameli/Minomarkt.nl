@@ -7,7 +7,7 @@ import {
 } from '@medusajs/framework/utils';
 import { z } from 'zod';
 
-import { FinderJob, listen } from '~/lib/listen';
+import { listen } from '~/lib/listen';
 import {
     dishesLinkedTo,
     dishesWithStockLevel,
@@ -57,7 +57,6 @@ const listener = listen(
             CATEGORY_EVENTS.has(event) ? [id] : [],
         );
     },
-    { foundBy: FinderJob.OutsideCopies },
 );
 
 export default listener;

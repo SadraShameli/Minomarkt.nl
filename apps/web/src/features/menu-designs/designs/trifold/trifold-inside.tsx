@@ -1,16 +1,6 @@
-import { DarkPanel, SideTitleBox } from '~/features/menu-designs/kit/boxes';
-import {
-    ChipList,
-    Facts,
-    ItemList,
-    Legend,
-} from '~/features/menu-designs/kit/items/index';
-import {
-    KnownGroup,
-    PIZZA_FACT_GROUPS,
-} from '~/features/menu-designs/menu/fact';
-import { optionValues } from '~/features/menu-designs/menu/menu-item';
-import { word } from '~/features/menu-designs/words';
+import { GlazePanel, SideTitleBox } from '~/features/menu-designs/kit/boxes';
+import { Facts, Legend } from '~/features/menu-designs/kit/items/index';
+import { PIZZA_FACT_GROUPS } from '~/features/menu-designs/menu/fact';
 
 import { MenuColumn } from './menu-column';
 import { TrifoldSheet, type TrifoldSideProps } from './trifold-sheet';
@@ -31,7 +21,6 @@ const ROOM = [
 
 export function TrifoldInside({ layout, menu, values }: TrifoldSideProps) {
     const shared = { excluded: layout.boxedDishes, menu };
-    const panelItems = menu.itemsById(values.trifold_middle_panel_products);
 
     return (
         <TrifoldSheet className={`${LETTERS} ${ROOM}`}>
@@ -48,18 +37,12 @@ export function TrifoldInside({ layout, menu, values }: TrifoldSideProps) {
                 title={values.trifold_middle_title}
             >
                 <div className="mt-auto flex flex-col gap-[6px] pt-[8px]">
-                    {panelItems.length > 0 && (
-                        <DarkPanel title={values.trifold_middle_panel_title}>
-                            <ItemList items={panelItems} />
-                            <ChipList
-                                names={optionValues(
-                                    panelItems,
-                                    KnownGroup.Glaze,
-                                ).map(({ label }) => label)}
-                                title={word('choose_glaze')}
-                            />
-                        </DarkPanel>
-                    )}
+                    <GlazePanel
+                        items={menu.itemsById(
+                            values.trifold_middle_panel_products,
+                        )}
+                        title={values.trifold_middle_panel_title}
+                    />
                     <Facts
                         facts={menu.facts(
                             values.trifold_left_categories,

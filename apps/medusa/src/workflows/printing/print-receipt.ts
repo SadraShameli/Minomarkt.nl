@@ -8,6 +8,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { ActorInput } from '@minomarkt/shared/shapes/staff';
 import { ActorKind } from '@minomarkt/shared/values/people';
@@ -15,7 +16,6 @@ import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { subHours, subMinutes } from 'date-fns';
 import { z } from 'zod';
 
@@ -289,7 +289,7 @@ export async function catchUpPrinting(scope: MedusaContainer): Promise<void> {
         try {
             await printFirst(scope, orderId);
         } catch (error) {
-            captureException(error);
+            captureError(error);
         }
     }
 }

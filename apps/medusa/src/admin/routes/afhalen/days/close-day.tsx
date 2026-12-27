@@ -1,4 +1,4 @@
-import { Button, Drawer, Input, Label, Text, toast } from '@medusajs/ui';
+import { Input, Label, Text, toast } from '@medusajs/ui';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { LONGEST_SHORT_REASON } from '@minomarkt/shared/shapes/basics';
@@ -6,7 +6,8 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
-import { Refusal } from '~/admin/components/orders/refund-modal/refusal';
+import { FormDrawer } from '~/admin/components/orders/form-drawer';
+import { Refusal } from '~/admin/components/problem-text/orders';
 import {
     ORDER_ADDRESSES,
     type OrderRefusal,
@@ -70,75 +71,57 @@ export function CloseDay({ day: first, onClose, onOpen }: CloseDayProps) {
     }
 
     return (
-        <Drawer onOpenChange={(open) => !open && onClose()} open>
-            <Drawer.Content>
-                <Drawer.Header>
-                    <Drawer.Title>{t('days.closeTitle')}</Drawer.Title>
-                    <Drawer.Description>
-                        {t('days.closeExplanation')}
-                    </Drawer.Description>
-                </Drawer.Header>
-                <Drawer.Body className="flex flex-col gap-y-4 overflow-y-auto">
-                    <Refusal refusal={refusal} />
-                    <div className="flex flex-col gap-y-2">
-                        <Label htmlFor={`${id}-day`} size="small" weight="plus">
-                            {t('days.day')}
-                        </Label>
-                        <Input
-                            id={`${id}-day`}
-                            min={dayOf(new Date())}
-                            onChange={({ target }) => setDay(target.value)}
-                            type="date"
-                            value={day}
-                        />
-                    </div>
-                    <div className="flex flex-col gap-y-2">
-                        <Label
-                            htmlFor={`${id}-reason`}
-                            size="small"
-                            weight="plus"
-                        >
-                            {t('refund.reason')}
-                        </Label>
-                        <Input
-                            aria-describedby={`${id}-hint`}
-                            id={`${id}-reason`}
-                            maxLength={LONGEST_SHORT_REASON}
-                            onChange={({ target }) => setReason(target.value)}
-                            value={reason}
-                        />
-                        <Text id={`${id}-hint`} size="small">
-                            {t('days.reasonHint')}
-                        </Text>
-                    </div>
-                    {closedAlready !== '' && (
-                        <>
-                            <Text role="alert" size="small" weight="plus">
-                                {t('days.alreadyClosed')}
-                            </Text>
-                            <AffectedOrders
-                                day={closedAlready}
-                                onOpen={(window) => {
-                                    onClose();
-                                    onOpen(window);
-                                }}
-                            />
-                        </>
-                    )}
-                </Drawer.Body>
-                <Drawer.Footer>
-                    <Drawer.Close asChild>
-                        <Button variant="secondary">{t('refund.back')}</Button>
-                    </Drawer.Close>
-                    <Button
-                        disabled={day === ''}
-                        isLoading={isRunning}
-                        onClick={() => void close()}
-                    >
-                        {t('days.close')}
-                    </Button>
-                </Drawer.Footer>
-            </Drawer.Content>
-        </Drawer>
+        <FormDrawer
+            description={t('days.closeExplanation')}
+            isReady={day !== ''}
+            isRunning={isRunning}
+            onClose={onClose}
+            onSave={close}
+            saveText={t('days.close')}
+            title={t('days.closeTitle')}
+        >
+            <Refusal refusal={refusal} />
+            <div className="flex flex-col gap-y-2">
+                <Label htmlFor={`${id}-day`} size="small" weight="plus">
+                    {t('days.day')}
+                </Label>
+                <Input
+                    id={`${id}-day`}
+                    min={dayOf(new Date())}
+                    onChange={({ target }) => setDay(target.value)}
+                    type="date"
+                    value={day}
+                />
+            </div>
+            <div className="flex flex-col gap-y-2">
+                <Label htmlFor={`${id}-reason`} size="small" weight="plus">
+                    {t('refund.reason')}
+                </Label>
+                <Input
+                    aria-describedby={`${id}-hint`}
+                    id={`${id}-reason`}
+                    maxLength={LONGEST_SHORT_REASON}
+                    onChange={({ target }) => setReason(target.value)}
+                    value={reason}
+                />
+                <Text id={`${id}-hint`} size="small">
+                    {t('days.reasonHint')}
+                </Text>
+            </div>
+            {closedAlready !== '' && (
+                <>
+                    <Text role="alert" size="small" weight="plus">
+                        {t('days.alreadyClosed')}
+                    </Text>
+                    <AffectedOrders
+                        day={closedAlready}
+                        onOpen={(window) => {
+                            onClose();
+                            onOpen(window);
+                        }}
+                    />
+                </>
+            )}
+        </FormDrawer>
     );
 }

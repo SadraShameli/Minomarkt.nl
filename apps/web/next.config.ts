@@ -1,20 +1,21 @@
 import { fileURLToPath } from 'node:url';
 
 import { withPayload } from '@payloadcms/next/withPayload';
+import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
 import {
     PHASE_DEVELOPMENT_SERVER,
-    PHASE_PRODUCTION_BUILD,
     PHASE_PRODUCTION_SERVER,
 } from 'next/constants.js';
 
 import { PHOTO_SETTINGS } from './src/content/utilities/photo-settings.ts';
-import { withSourceMaps } from './src/features/error-reports/source-maps.ts';
 
 const STARTING_PHASES: ReadonlySet<string> = new Set([
     PHASE_DEVELOPMENT_SERVER,
     PHASE_PRODUCTION_SERVER,
 ]);
+
+const isProduction = process.env.NODE_ENV === 'production';
 
 const RELOADING_HEADER = 'Critical-CH';
 
@@ -23,14 +24,27 @@ const workspace = fileURLToPath(new URL('../../', import.meta.url));
 const config: NextConfig = {
     devIndicators: false,
     images: PHOTO_SETTINGS,
+    logging: isProduction ? undefined : { browserToTerminal: true },
     headers: () =>
         Promise.resolve([
             {
                 headers: [
                     { key: 'X-Content-Type-Options', value: 'nosniff' },
                     { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+                    {
+                        key: 'Referrer-Policy',
+                        value: 'strict-origin-when-cross-origin',
+                    },
+                    {
+                        key: 'Permissions-Policy',
+                        value: 'camera=(), microphone=(), geolocation=()',
+                    },
                 ],
                 source: '/:path*',
+            },
+            {
+                headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
+                source: '/staff/:rest*',
             },
         ]),
     outputFileTracingRoot: workspace,
@@ -52,10 +66,19 @@ function colourHintsForAdmin(whole: NextConfig): NextConfig {
     };
 }
 
-export default async function readConfig(phase: string): Promise<NextConfig> {
+async function readConfig(phase: string): Promise<NextConfig> {
     if (STARTING_PHASES.has(phase)) {
         await import('./src/environment.ts');
     }
-    const whole = colourHintsForAdmin(withPayload(config));
-    return phase === PHASE_PRODUCTION_BUILD ? withSourceMaps(whole) : whole;
+    return colourHintsForAdmin(withPayload(config));
 }
+
+export default withSentryConfig(readConfig, {
+    authToken: process.env.SENTRY_AUTH_TOKEN,
+    buildTimeInstrumentation: false,
+    org: process.env.SENTRY_ORG,
+    project: process.env.SENTRY_PROJECT,
+    release: { name: process.env.NEXT_DEPLOYMENT_ID, setCommits: false },
+    sourcemaps: { delete: true },
+    telemetry: false,
+});

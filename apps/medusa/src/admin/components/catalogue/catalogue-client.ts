@@ -1,4 +1,3 @@
-import { toast } from '@medusajs/ui';
 import {
     DetailFault,
     ProblemCode,
@@ -6,8 +5,8 @@ import {
 } from '@minomarkt/shared/problems';
 import { ChoiceKind, TermKind } from '@minomarkt/shared/values/catalogue';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { type QueryKey, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
@@ -21,19 +20,17 @@ import type { RestoredVersion } from '~/workflows/catalogue/restore-version';
 import { PRODUCT_STATUS } from '~/workflows/catalogue/schemas';
 import { DishVersion } from '~/workflows/catalogue/version-shapes';
 
-import { askShop } from '../access/ask-shop.ts';
+import { readFromShop } from '../access/read-shop.ts';
 import {
     type ConfirmedAction,
-    type Refuse,
     useConfirmedAction,
 } from '../access/use-confirmed-action.tsx';
+import { namesOf, useWarning } from '../access/use-warning.ts';
 import { readSettings } from '../settings/read-settings.ts';
 
 export const CATALOGUE_KEY = ['shop', 'catalogue'] as const;
 
 const PRODUCTS = 'products';
-
-const ProductsKey = z.tuple([z.literal(PRODUCTS)], z.unknown());
 
 const MEDUSA_KEYS = [
     'categories',
@@ -154,56 +151,18 @@ export const Restored: z.ZodType<
     productId: z.string(),
 });
 
-export async function readFromShop<Answer>(
-    address: `/admin/shop/${string}`,
-    schema: z.ZodType<Answer>,
-): Promise<Answer> {
-    const asked = await askShop(address);
-    if (!asked.isDone) {
-        throw new Error('The catalogue could not be read');
-    }
-    return schema.parse(asked.answer);
-}
-
 export function dishAddress(id: string) {
     return `/admin/shop/dishes/${id}` as const;
 }
 
-const MedusaProduct = z.object({ product: z.object({ id: z.string() }) });
-
-function useFollowedProduct(id: string, queryKey: QueryKey): void {
-    const queryClient = useQueryClient();
-    const readAgain = useEffectEvent(() => {
-        void queryClient.invalidateQueries(
-            { queryKey },
-            { cancelRefetch: false },
-        );
-    });
-    useEffect(
-        () =>
-            queryClient.getQueryCache().subscribe((event) => {
-                if (
-                    event.type !== 'updated' ||
-                    event.action.type !== 'success' ||
-                    !ProductsKey.safeParse(event.query.queryKey).success
-                ) {
-                    return;
-                }
-                const read = MedusaProduct.safeParse(event.query.state.data);
-                if (read.data?.product.id === id) {
-                    readAgain();
-                }
-            }),
-        [id, queryClient],
-    );
+function keyOfProduct(id: string, part: string) {
+    return [PRODUCTS, 'detail', id, 'shop', part] as const;
 }
 
 export function useDish(id: string) {
-    const queryKey = [...CATALOGUE_KEY, 'dish', id];
-    useFollowedProduct(id, queryKey);
     return useQuery({
         queryFn: () => readFromShop(dishAddress(id), Dish),
-        queryKey,
+        queryKey: keyOfProduct(id, 'dish'),
     });
 }
 
@@ -224,8 +183,6 @@ export function useTerms() {
 }
 
 export function useVersions(productId: string) {
-    const queryKey = [...CATALOGUE_KEY, 'versions', productId];
-    useFollowedProduct(productId, queryKey);
     return useQuery({
         queryFn: async () =>
             (
@@ -234,7 +191,7 @@ export function useVersions(productId: string) {
                     Versions,
                 )
             ).versions,
-        queryKey,
+        queryKey: keyOfProduct(productId, 'versions'),
     });
 }
 
@@ -287,59 +244,35 @@ export function useCatalogueSave() {
     const queryClient = useQueryClient();
     const unanswered = useRef<UnansweredWork | null>(null);
 
-    function stockNowOf(problem: ShopProblem): string {
-        return problem.code === ProblemCode.StockChanged
-            ? (problem.values.now?.toString() ?? t('problems.notCounted'))
-            : '';
-    }
-
-    function namesOf(problem: ShopProblem): string {
+    function valuesOf(problem: ShopProblem): Readonly<Record<string, string>> {
         if (problem.code === ProblemCode.StillUsed) {
-            return problem.values.by.map(({ name }) => name).join(', ');
+            return { names: namesOf(problem.values.by) };
         }
         if (problem.code === ProblemCode.ConditionCircle) {
-            return problem.values.groups.map(({ name }) => name).join(', ');
+            return { names: namesOf(problem.values.groups) };
         }
         if (problem.code === ProblemCode.DetailsMissing) {
-            return [
-                ...new Set(
-                    wrongFieldsOf(problem).map(({ name }) =>
-                        t(`${fieldKeyOf(name)}.label`, {
-                            defaultValue: t('problems.aField'),
-                        }),
-                    ),
-                ),
-            ].join(', ');
+            const names = wrongFieldsOf(problem).map(({ name }) =>
+                t(`${fieldKeyOf(name)}.label`, {
+                    defaultValue: t('problems.aField'),
+                }),
+            );
+            return { names: [...new Set(names)].join(', ') };
         }
         if (problem.code === ProblemCode.StockChanged) {
-            return problem.values.name;
+            const { name, now } = problem.values;
+            return {
+                names: name,
+                now: now?.toString() ?? t('problems.notCounted'),
+            };
         }
         return problem.code === ProblemCode.DishGone ||
             problem.code === ProblemCode.DishOff
-            ? problem.values.dish.name
-            : '';
+            ? { names: problem.values.dish.name }
+            : {};
     }
 
-    const explain: Refuse = (problem, isUnanswered) => {
-        const general = t('access:problems.general');
-        toast.warning(
-            problem === null
-                ? isUnanswered
-                    ? t('access:problems.no_answer')
-                    : general
-                : t(
-                      [
-                          `problems.${problem.code}`,
-                          `access:problems.${problem.code}`,
-                      ],
-                      {
-                          defaultValue: general,
-                          names: namesOf(problem),
-                          now: stockNowOf(problem),
-                      },
-                  ),
-        );
-    };
+    const warn = useWarning('catalogue:problems', valuesOf);
 
     async function readAgain(): Promise<void> {
         await Promise.all(
@@ -356,7 +289,7 @@ export function useCatalogueSave() {
             before?.asked === asked ? before.key : crypto.randomUUID();
         const outcome = await run({
             actionKey,
-            onRefused: explain,
+            onRefused: warn,
             ...action,
         });
         unanswered.current = null;

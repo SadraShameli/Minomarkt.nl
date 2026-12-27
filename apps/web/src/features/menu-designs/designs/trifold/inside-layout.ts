@@ -8,15 +8,14 @@ import {
 } from '~/features/menu-designs/kit/overflow/index';
 import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
 import { type MenuItem, sizesOf } from '~/features/menu-designs/menu/menu-item';
+import { rowsOfList } from '~/features/menu-designs/menu/sections';
 
 const COLUMN_UNITS = 60.5;
 const FLAP_HEAD_UNITS = 6;
 const CLOSING_UNITS = 6;
 const BOX_UNITS = 2.5;
-const HEADER_UNITS = 1.3;
-const LINE_UNITS = 0.85;
-const LINE_CHARACTERS = 72;
 const SHORT_LIST_FROM = 8;
+const ROWS = { lettersPerLine: 72, textLine: 0.85, title: 1.3 };
 
 export type TrifoldValues = DesignValues<typeof trifoldSettings>;
 
@@ -41,16 +40,6 @@ export interface InsideLayout extends Placement {
 interface FilledColumn {
     readonly categoryIds: Id[];
     used: number;
-}
-
-function sectionUnits(items: readonly MenuItem[]): number {
-    return items.reduce(
-        (total, { description }) =>
-            total +
-            1 +
-            Math.ceil(description.length / LINE_CHARACTERS) * LINE_UNITS,
-        HEADER_UNITS,
-    );
 }
 
 function isShortList(items: readonly MenuItem[]): boolean {
@@ -83,7 +72,7 @@ export function insideLayout(
     const fillColumn = (chosen: readonly Id[], used = 0): FilledColumn => {
         const column: FilledColumn = { categoryIds: [], used };
         for (const id of chosen) {
-            const units = sectionUnits(menu.items([id]));
+            const units = rowsOfList(menu.items([id]), ROWS);
             if (
                 column.categoryIds.length > 0 &&
                 column.used + units > COLUMN_UNITS
@@ -113,7 +102,7 @@ export function insideLayout(
             placedCategories.add(id);
             continue;
         }
-        const units = sectionUnits(items);
+        const units = rowsOfList(items, ROWS);
         const roomiest = [left, middle, right, flap].reduce((best, next) =>
             next.used < best.used ? next : best,
         );

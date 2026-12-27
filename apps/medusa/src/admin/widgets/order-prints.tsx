@@ -1,6 +1,15 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import type { AdminOrder, DetailWidgetProps } from '@medusajs/framework/types';
-import { Alert, Button, Container, Heading, Label, Text } from '@medusajs/ui';
+import {
+    Alert,
+    Button,
+    Container,
+    Heading,
+    Label,
+    Text,
+    toast,
+} from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import type {
     OrderForStaff,
     OrderReceipt,
@@ -13,6 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { mayPrint } from '~/modules/printing/job-machine';
 import type { PrintBoard } from '~/workflows/printing/read/board-shape';
 
+import { NotRead } from '../components/not-read.tsx';
 import { OldContent } from '../components/old-content.tsx';
 import { JobBadge } from '../components/printing/job-badge.tsx';
 import {
@@ -20,7 +30,6 @@ import {
     usePrintWork,
 } from '../components/printing/job-buttons.tsx';
 import { LIVE_QUERY } from '../lib/fresh.ts';
-import { momentText } from '../lib/moment-text.ts';
 import { useOrder } from '../lib/orders/use-order.ts';
 import {
     downloadFile,
@@ -28,7 +37,6 @@ import {
     forgetShownRequests,
     PRINT_ADDRESSES,
     PRINT_KEYS,
-    printAgain,
     readPrintBoard,
 } from '../lib/printing/api.ts';
 import { InvoiceDrawer } from '../lib/printing/invoice-drawer.tsx';
@@ -48,13 +56,32 @@ function Receipts({
 }) {
     const { t } = useTranslation('printing');
     const paperId = useId();
-    const { isBusy, work } = usePrintWork();
+    const [isBusy, setIsBusy] = useState(false);
     const [paper, setPaper] = useState<PaperLayout>(PaperLayout.A4);
     const shown: readonly ShownReceipt[] = receipts.some(
         ({ kind }) => kind === DocumentKind.Receipt,
     )
         ? receipts
         : [{ kind: DocumentKind.Receipt }, ...receipts];
+
+    async function download(
+        kind: FileKind,
+        documentId: string | undefined,
+    ): Promise<void> {
+        setIsBusy(true);
+        try {
+            const problem = await downloadFile(
+                PRINT_ADDRESSES.receipt(orderId, { documentId, kind, paper }),
+            );
+            if (problem !== null) {
+                toast.warning(t(problem.key, problem.values));
+            }
+        } catch {
+            toast.warning(t('problems.general'));
+        } finally {
+            setIsBusy(false);
+        }
+    }
 
     return (
         <div className="flex flex-col gap-y-4 px-6 py-4">
@@ -88,18 +115,7 @@ function Receipts({
                                             disabled={isBusy}
                                             key={file}
                                             onClick={() =>
-                                                void work(() =>
-                                                    downloadFile(
-                                                        PRINT_ADDRESSES.receipt(
-                                                            orderId,
-                                                            {
-                                                                documentId: id,
-                                                                kind: file,
-                                                                paper,
-                                                            },
-                                                        ),
-                                                    ),
-                                                )
+                                                void download(file, id)
                                             }
                                             size="small"
                                             variant="secondary"
@@ -126,7 +142,7 @@ function Prints({
 }) {
     const { t } = useTranslation('printing');
     const reasonId = useId();
-    const { isBusy, work } = usePrintWork();
+    const { isRunning, printAgain } = usePrintWork();
     const whyNot = mayPrint(order.state)
         ? board.settings.stationId === null
             ? WhyNot.NoStation
@@ -159,8 +175,8 @@ function Prints({
             <div className="flex flex-col items-start gap-y-1">
                 <Button
                     aria-describedby={whyNot ? reasonId : undefined}
-                    disabled={isBusy || whyNot !== null}
-                    onClick={() => void work(() => printAgain(order.id))}
+                    disabled={isRunning || whyNot !== null}
+                    onClick={() => void printAgain(order.id)}
                     size="small"
                     variant="secondary"
                 >
@@ -200,7 +216,6 @@ export default function OrderPrints({
     }
 
     const isReady = order.data !== undefined && prints !== undefined;
-    const hasFailed = !isReady && (order.isError || board.isError);
     return (
         <Container className="divide-y p-0">
             <div className="flex items-center justify-between gap-4 px-6 py-4">
@@ -210,22 +225,14 @@ export default function OrderPrints({
                 )}
             </div>
             <OldContent className="mx-6 my-4" query={board} />
-            {hasFailed && (
-                <div className="flex flex-col items-start gap-y-4 px-6 py-4">
-                    <Text size="small">{t('order.failed')}</Text>
-                    <Button
-                        onClick={() => void readAgain()}
-                        size="small"
-                        variant="secondary"
-                    >
-                        {t('order.retry')}
-                    </Button>
-                </div>
-            )}
-            {!isReady && !hasFailed && (
-                <Text className="px-6 py-4" size="small">
-                    {t('order.loading')}
-                </Text>
+            {!isReady && (
+                <NotRead
+                    className="px-6 py-4"
+                    query={{
+                        isError: order.isError || board.isError,
+                        refetch: readAgain,
+                    }}
+                />
             )}
             {isReady && (
                 <>

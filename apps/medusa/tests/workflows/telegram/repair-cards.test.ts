@@ -6,7 +6,7 @@ import { readCardsToRepair } from '~/workflows/telegram/read/cards-to-repair';
 import { repairCards } from '~/workflows/telegram/repair-cards';
 import { syncCards } from '~/workflows/telegram/sync-card';
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/workflows/telegram/sync-card', () => ({ syncCards: vi.fn() }));
 vi.mock(
     '~/workflows/telegram/read/cards-to-repair',

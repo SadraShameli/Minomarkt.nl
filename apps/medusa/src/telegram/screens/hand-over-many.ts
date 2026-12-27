@@ -1,12 +1,7 @@
-import {
-    ActionCode,
-    ButtonKind,
-    ScreenCode,
-    writeButton,
-} from '@minomarkt/emails/chat/buttons';
+import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { bold } from '@minomarkt/emails/chat/markup';
 import { problemText } from '@minomarkt/emails/chat/problems';
-import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
+import { Sign } from '@minomarkt/emails/chat/texts';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { Channel, Role } from '@minomarkt/shared/values/people';
@@ -28,7 +23,13 @@ import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
 import { orQuestion } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
-import { countText, orderListLine, toScreen } from '../order-list.ts';
+import {
+    countText,
+    orderListLine,
+    refreshButton,
+    toAction,
+    toScreen,
+} from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
 import { pageOf, type Screen } from '../screen.ts';
 import { readArgument, saveArgument } from '../session-store.ts';
@@ -100,15 +101,7 @@ export function handOverScreen(
     const { items, page, total } = pageOf(ready, wanted);
     const count = ready.filter(({ number }) => numbers.includes(number)).length;
     return {
-        back: [
-            HOME_BUTTON,
-            toScreen(
-                ScreenCode.HandOver,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
-                subject,
-                page,
-            ),
-        ],
+        back: [HOME_BUTTON, refreshButton(ScreenCode.HandOver, subject, page)],
         isPrivate: true,
         isProtected: true,
         items: items.map(({ number }) =>
@@ -126,13 +119,12 @@ export function handOverScreen(
                 : [
                       [
                           {
-                              data: writeButton({
-                                  code: ActionCode.HandOverMany,
-                                  kind: ButtonKind.Action,
+                              ...toAction(
+                                  ActionCode.HandOverMany,
+                                  `Controleer selectie (${count})`,
                                   subject,
-                              }),
+                              ),
                               style: 'primary',
-                              text: `Controleer selectie (${count})`,
                           },
                       ],
                   ],
@@ -266,6 +258,11 @@ const part: TelegramPart = {
             start: check,
         },
     ],
+    command: {
+        name: 'opgehaald',
+        open: (context) => showHandOver(context, { page: 1, subject: '' }),
+        screen: ScreenCode.HandOver,
+    },
     screens: [
         { code: ScreenCode.HandOver, open: showHandOver, role: Role.Staff },
     ],

@@ -4,11 +4,11 @@ import type { DepositMode } from '@minomarkt/shared/values/order';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
-import { SplitTitle } from '~/components/motion/split-title';
 import { ButtonLink } from '~/components/page/button-link';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { DishCard } from '~/features/menu';
 import { unbroken } from '~/lib/unbroken';
+import { PanelTitle } from '~/views/parts/panel-title';
 
 import type { ArticleInvitation } from './article-invitation';
 
@@ -27,9 +27,7 @@ export function ArticleOrder({
         <Panel tone={PanelTone.Sand}>
             <div className="grid gap-x-space-16-20 gap-y-space-11-12 desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-end">
                 <div>
-                    <SplitTitle className="text-[clamp(32px,8.9vw,47px)] leading-[0.88] font-extrabold tracking-[-0.03em] text-balance desktop:text-[clamp(40px,5vw,72px)] large-text:text-[min(32px,14vw)]">
-                        {title}
-                    </SplitTitle>
+                    <PanelTitle>{title}</PanelTitle>
                     <Enter
                         className="mt-[11px] text-pretty desktop:mt-[18px] desktop:max-w-[34em] desktop:text-[22px]"
                         effect={EntranceEffect.Rise}

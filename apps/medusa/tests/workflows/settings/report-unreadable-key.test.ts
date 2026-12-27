@@ -1,4 +1,4 @@
-import { createMedusaContainer } from '@medusajs/framework/utils';
+import type { MedusaContainer } from '@medusajs/framework/types';
 import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
 import { OutsideService } from '@minomarkt/shared/mode';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
@@ -14,20 +14,11 @@ interface Raised {
 
 const { raised } = vi.hoisted(() => ({ raised: [] as Raised[] }));
 
-vi.mock('~/workflows/messages/raise-alert', async () => {
-    const sdk = await import('@medusajs/framework/workflows-sdk');
-    const raise = sdk.createStep('raise-alert', async (alert: Raised) => {
-        raised.push(alert);
-        return new sdk.StepResponse(undefined);
-    });
-    return {
-        raiseAlert: (
-            kind: string,
-            subject: Raised['subject'],
-            values: object,
-        ) => raise({ kind, subject, values }),
-    };
-});
+vi.mock('~/workflows/messages/raise-alert', () => ({
+    raiseAlertAlone: () => ({
+        run: async ({ input }: { input: Raised }) => raised.push(input),
+    }),
+}));
 
 beforeEach(() => {
     raised.splice(0);
@@ -39,8 +30,9 @@ it.each([
     [OutsideService.AddressLookup, 'postcode'],
     [OutsideService.Statistics, 'google'],
 ])('names the service behind the key of %s', async (service, name) => {
-    await reportUnreadableKey(createMedusaContainer()).run({
-        input: { day: '2027-01-09', service },
+    await reportUnreadableKey({} as MedusaContainer, {
+        day: '2027-01-09',
+        service,
     });
     expect(raised[0]?.subject.id).toBe(`${name}:2027-01-09`);
     const values = { ...raised[0]?.values, alert: AlertKind.KeysUnreadable };

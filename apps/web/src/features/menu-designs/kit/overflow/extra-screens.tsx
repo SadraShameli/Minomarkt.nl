@@ -8,7 +8,7 @@ import { Legend, Subtitle } from '~/features/menu-designs/kit/items';
 import { ShopLogo } from '~/features/menu-designs/kit/photos';
 import { Sheet } from '~/features/menu-designs/kit/sheet';
 import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
-import { word } from '~/features/menu-designs/words';
+import { withDots, word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
 import { type ExtraPage, extraPages, type Placement } from './extra-pages';
@@ -72,9 +72,7 @@ function ExtraSheet({
             <footer className="mt-[16px] flex flex-none items-center justify-between gap-[16px] border-t border-kit-line pt-[10px]">
                 <Legend />
                 <span className="text-right text-[12px] leading-[1.4] font-medium text-kit-quiet">
-                    {[business.addressLine, business.phone]
-                        .filter((part) => part !== '')
-                        .join(' · ')}
+                    {withDots([business.addressLine, business.phone])}
                 </span>
             </footer>
         </Sheet>

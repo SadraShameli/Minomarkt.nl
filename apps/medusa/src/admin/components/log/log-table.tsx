@@ -1,10 +1,10 @@
 import { Button, StatusBadge, Table, Text } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import { momentText } from '~/admin/lib/moment-text';
 import { ACTION_NAMES, RESULT_NAMES } from '~/modules/staff/access/log-texts';
 
 import type { LogLine } from './read-log.ts';

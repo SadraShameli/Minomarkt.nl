@@ -1,5 +1,33 @@
-import { reportErrors } from '~/features/error-reports/early-errors';
+import {
+    makeReportOptions,
+    SENTRY_TUNNEL,
+} from '@minomarkt/observability/report-options';
+import { captureRouterTransitionStart, init } from '@sentry/nextjs';
 
-void reportErrors();
+import {
+    recordWhenAllowed,
+    stopBeforePrivatePage,
+} from '~/features/error-reports/recording';
 
-export { tellMove as onRouterTransitionStart } from '~/features/error-reports/early-errors';
+const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
+
+if (dsn) {
+    const client = init({
+        ...makeReportOptions({
+            commit: process.env.NEXT_DEPLOYMENT_ID,
+            dsn,
+            program: 'browser',
+        }),
+        replaysOnErrorSampleRate: 1,
+        replaysSessionSampleRate: 0,
+        tunnel: SENTRY_TUNNEL,
+    });
+    if (client) {
+        recordWhenAllowed(client);
+    }
+}
+
+export function onRouterTransitionStart(address: string, kind: string): void {
+    stopBeforePrivatePage(address);
+    captureRouterTransitionStart(address, kind);
+}

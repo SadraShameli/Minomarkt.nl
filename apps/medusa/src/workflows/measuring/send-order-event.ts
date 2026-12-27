@@ -1,12 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
-import {
-    createStep,
-    createWorkflow,
-    StepResponse,
-    type WorkflowData,
-    WorkflowResponse,
-} from '@medusajs/framework/workflows-sdk';
 import { toEuros } from '@minomarkt/money';
 import { PaymentType } from '@minomarkt/shared/shapes/measuring';
 import {
@@ -213,20 +206,9 @@ async function trackOrderEvent(
     return { answer: EventAnswer.Sent, fingerprint: fingerprintOf(event) };
 }
 
-const prepareOrderEventStep = createStep(
-    'prepare-order-event',
-    async (input: OrderEventInput, { container }) =>
-        new StepResponse(await prepareOrderEvent(container, input)),
-);
-
-const trackOrderEventStep = createStep(
-    'track-order-event',
-    async (prepared: Prepared, { container }) =>
-        new StepResponse(await trackOrderEvent(container, prepared)),
-);
-
-export const sendOrderEvent = createWorkflow(
-    'send-order-event',
-    (input: WorkflowData<OrderEventInput>) =>
-        new WorkflowResponse(trackOrderEventStep(prepareOrderEventStep(input))),
-);
+export async function sendOrderEvent(
+    scope: MedusaContainer,
+    input: OrderEventInput,
+): Promise<EventResult> {
+    return trackOrderEvent(scope, await prepareOrderEvent(scope, input));
+}

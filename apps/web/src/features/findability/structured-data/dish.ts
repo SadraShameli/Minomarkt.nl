@@ -8,8 +8,7 @@ import type { ProductLeaf } from 'schema-dts';
 
 import { lowestPrice, offerNode, stateOfDish } from './offer';
 import { ratingNode, reviewNodes } from './reviews';
-import { fullAddress, type ShopFacts } from './shop-facts';
-import { withoutEmpty } from './without-empty';
+import { fullAddress, type ShopFacts, withoutEmpty } from './shop-facts';
 
 interface ShownDish {
     readonly address: string;

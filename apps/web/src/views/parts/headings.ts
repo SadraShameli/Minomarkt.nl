@@ -6,7 +6,7 @@ import type { ContentBlock, TextNode } from '~/server/content';
 import { anchorsOf } from '~/views/anchors';
 import type { PageContent } from '~/views/types';
 
-import { Words } from './block-values';
+import { BlockNode, Words } from './block-values';
 
 export const HEADING_ID = 'id';
 const CONTENTS_FROM = 3;
@@ -19,7 +19,6 @@ export function headingIdOf(node: unknown): string | undefined {
     return HeadingNode.parse(node)[HEADING_ID];
 }
 
-const Block = z.looseObject({ blockType: z.string(), id: z.string() });
 const BlockTitle = z.object({
     showContent: z.boolean().nullish(),
     title: Words,
@@ -74,7 +73,7 @@ export function markSections(page: Marked): MarkedPage {
 
     const markNode = (node: TextNode): TextNode => {
         if (node.type === 'block') {
-            return { ...node, fields: markBlock(Block.parse(node.fields)) };
+            return { ...node, fields: markBlock(BlockNode.parse(node).fields) };
         }
         if (node.type === 'heading') {
             const title = wordsOf(node).trim();

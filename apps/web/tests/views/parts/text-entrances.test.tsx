@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { TextNode } from '~/server/content';
 import { SiteText } from '~/views/parts/site-text';
+import { adaptWith, isAtTop, isInTopList } from '~/views/parts/text-entrances';
 
 function words(text: string): TextNode {
     return { format: 0, text, type: 'text' };
@@ -55,5 +56,26 @@ describe('the entrances in a text', () => {
     it('are not there unless a view asks for them', () => {
         const { container } = render(<SiteText text={TEXT} />);
         expect(container.querySelector('[data-enter]')).toBeNull();
+    });
+});
+
+describe('adapting the parts of a text', () => {
+    it('changes only the wanted parts of the first level', () => {
+        const mark = (shown: { readonly props: object }) => (
+            <i {...shown.props} />
+        );
+        const { container } = render(
+            <SiteText
+                adapt={(converters) => ({
+                    ...converters,
+                    listitem: adaptWith(converters.listitem, isInTopList, mark),
+                    paragraph: adaptWith(converters.paragraph, isAtTop, mark),
+                })}
+                text={TEXT}
+            />,
+        );
+        expect(container.querySelector('p')).toBeNull();
+        expect(container.querySelectorAll('i')).toHaveLength(3);
+        expect(container.querySelector('li')?.textContent).toBe('Diep');
     });
 });

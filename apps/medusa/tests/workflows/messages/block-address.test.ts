@@ -41,7 +41,7 @@ const { raise, send, state } = vi.hoisted(() => {
     };
 });
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/environment', () => ({
     readEnvironment: () => pretendEnvironment,
 }));
@@ -53,7 +53,7 @@ vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: () => ({ run: raise }),
 }));
 vi.mock('~/workflows/messages/send-message', () => ({
-    sendMessage: () => ({ run: send }),
+    sendOneMessage: send,
 }));
 
 const EMAIL = 'anna@example.test';
@@ -100,7 +100,7 @@ function report(
 }
 
 async function handle(input: MailReport): Promise<void> {
-    await blockAddress(scope).run({ input });
+    await blockAddress(scope, input);
 }
 
 function suppression(event: string, reason: string, value = EMAIL) {
@@ -302,8 +302,8 @@ describe('a message', () => {
             kind: 'order_confirmed_sms',
             state: 'open',
         });
-        expect(send).toHaveBeenCalledExactlyOnceWith({
-            input: { messageId: 'msg_1' },
+        expect(send).toHaveBeenCalledExactlyOnceWith(scope, {
+            messageId: 'msg_1',
         });
         expect(blocks).toHaveLength(1);
     });

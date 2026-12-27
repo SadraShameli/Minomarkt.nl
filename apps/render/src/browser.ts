@@ -1,3 +1,4 @@
+import { logger } from '@minomarkt/observability/logger';
 import puppeteer, {
     type Browser,
     type BrowserContext,
@@ -239,7 +240,7 @@ export class PageBrowser {
             browser.once('disconnected', forget);
             browser.process()?.once('exit', (code, reason) => {
                 if (!started.isEnding) {
-                    console.error(`Chrome ended by itself: ${reason ?? code}`);
+                    logger.error(`Chrome ended by itself: ${reason ?? code}`);
                 }
             });
         }, forget);

@@ -13,10 +13,7 @@ export const requests = {
     unread: '{{count}} ongelezen',
     unreadMark: 'Ongelezen',
     empty: 'Er zijn geen aanvragen in dit overzicht.',
-    failed: 'De aanvragen kunnen nu niet worden geladen.',
-    failedOne: 'Deze aanvraag kan nu niet worden geladen.',
     gone: 'Deze aanvraag bestaat niet meer.',
-    retry: 'Opnieuw proberen',
     back: 'Alle aanvragen',
     views: {
         [RequestView.Inbox]: 'Inbox',
@@ -43,7 +40,6 @@ export const requests = {
         period: 'Periode',
         allDays: 'Hele periode',
         days: 'Afgelopen {{count}} dagen',
-        search: 'Zoek op naam, e-mailadres, telefoon of woord',
     },
     columns: {
         sender: 'Afzender',
@@ -67,13 +63,6 @@ export const requests = {
     changed: '{{count}} gewijzigd.',
     skipped: 'Niet gewijzigd: {{names}}.',
     unknownSender: 'Onbekende afzender',
-    pages: {
-        next: 'Volgende',
-        of: 'van',
-        pages: "pagina's",
-        prev: 'Vorige',
-        results: 'aanvragen',
-    },
     one: {
         answers: 'Antwoorden',
         history: 'Geschiedenis',

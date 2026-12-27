@@ -8,6 +8,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
@@ -21,7 +22,6 @@ import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { SmallLock } from '~/lib/locks';
@@ -417,7 +417,7 @@ async function carryOut(
     try {
         await followNewsletter(scope, input);
     } catch (error) {
-        captureException(
+        captureError(
             new Error(
                 `The signup did not follow the request ${input.requestId}`,
                 { cause: error },

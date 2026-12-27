@@ -1,4 +1,4 @@
-import { Container, Heading, Text, toast } from '@medusajs/ui';
+import { Button, Container, Heading, Text, toast } from '@medusajs/ui';
 import { type ReactNode, useEffect, useEffectEvent, useState } from 'react';
 import {
     type DefaultValues,
@@ -9,11 +9,49 @@ import {
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import type { SaveOutcome } from './catalogue-client.ts';
+import { type FieldPlace, FieldPlaceContext } from '../field-place.ts';
+import { fieldKeyOf, type SaveOutcome } from './catalogue-client.ts';
 import { type ChangedValues, changedValues } from './changed-values.ts';
-import { SaveBar } from './save-bar.tsx';
+
+const CATALOGUE_FIELDS: FieldPlace = {
+    emptyText: null,
+    nameOf: (name) => name,
+    onlyWholeNumbers: true,
+    textKeyOf: (name) => `catalogue:${fieldKeyOf(name)}`,
+};
 
 const FROM_THE_START = { keepDirty: false, keepDirtyValues: false } as const;
+
+interface SaveBarProps {
+    readonly isDirty: boolean;
+    readonly isSaving: boolean;
+    readonly onReset: () => void;
+}
+
+export function SaveBar({ isDirty, isSaving, onReset }: SaveBarProps) {
+    const { t } = useTranslation('catalogue');
+    return isDirty ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-4">
+            <Text className="text-ui-fg-subtle" role="status" size="small">
+                {t('form.notSaved')}
+            </Text>
+            <div className="flex gap-x-2">
+                <Button
+                    disabled={isSaving}
+                    onClick={onReset}
+                    size="small"
+                    type="button"
+                    variant="secondary"
+                >
+                    {t('form.reset')}
+                </Button>
+                <Button isLoading={isSaving} size="small" type="submit">
+                    {t('form.save')}
+                </Button>
+            </div>
+        </div>
+    ) : null;
+}
 
 interface FormSectionProps<Values extends FieldValues> {
     readonly children: ReactNode;
@@ -89,7 +127,9 @@ export function FormSection<Values extends FieldValues>({
                     }}
                 >
                     <div className="flex flex-col gap-y-6 px-6 py-4">
-                        {children}
+                        <FieldPlaceContext value={CATALOGUE_FIELDS}>
+                            {children}
+                        </FieldPlaceContext>
                     </div>
                     <SaveBar
                         isDirty={isDirty}

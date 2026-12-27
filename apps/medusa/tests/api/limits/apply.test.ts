@@ -262,7 +262,6 @@ const COUNTED_IN_THE_WORK: readonly LimitName[] = [
     LimitName.AccountMailTotal,
     LimitName.DoubtfulFormMail,
     LimitName.DoubtfulNewsletterEntry,
-    LimitName.ErrorReports,
     LimitName.FormMailTotal,
     LimitName.FormReceipt,
     LimitName.NewsletterInvite,

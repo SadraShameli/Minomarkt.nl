@@ -2,10 +2,14 @@ import { Combobox } from '@medusajs/dashboard/components';
 import { Trash } from '@medusajs/icons';
 import { IconButton, Input, Text } from '@medusajs/ui';
 import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
+import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { OrderMenu } from '~/workflows/staff-orders/shapes';
+import { readFromShop } from '~/admin/components/access/read-shop';
+import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
+import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
+import { OrderMenu } from '~/workflows/staff-orders/shapes';
 
 import { Choices } from './choices.tsx';
 import {
@@ -14,6 +18,14 @@ import {
     type DraftLine,
     draftPackage,
 } from './draft.ts';
+
+export function useMenu() {
+    return useQuery({
+        queryFn: () => readFromShop(ORDER_ADDRESSES.menu, OrderMenu),
+        queryKey: ORDER_KEYS.menu,
+        refetchOnWindowFocus: false,
+    });
+}
 
 interface DishesProps {
     readonly allergenIdsToAvoid: readonly string[];

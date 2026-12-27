@@ -28,6 +28,8 @@ describe('a text', () => {
         ['a name', `Unknown customer ${PRIVATE.name} here`, PRIVATE.name],
         ['a name in a field', 'first_name=noor, other', 'noor'],
         ['a name in JSON', '{"name":"noor","amount":2}', 'noor'],
+        ['the values of a problem', '{"limit":"login","name":"noor"}', 'noor'],
+        ['what a question was asked with', 'Failed\nparams: a - noor', 'noor'],
         ['a quoted name', "No customer 'Noor'", 'Noor'],
         ['a phone number', `Call ${PRIVATE.phone} now`, '34 56'],
         ['a foreign phone number', 'Call +31 (0)6-12345678', '12345678'],
@@ -189,7 +191,7 @@ describe('a report', () => {
             normalizedRequest: { headers: { cookie: PRIVATE.cookie } },
         },
         server_name: 'private-server',
-        tags: { person: PRIVATE.name, program: 'web' },
+        tags: { person: PRIVATE.name, program: 'web', tag: 'render' },
         transaction: `GET /account/${PRIVATE.key}`,
         user: {
             email: PRIVATE.email,
@@ -228,7 +230,7 @@ describe('a report', () => {
             },
             release: '0123abc',
             request: { method: 'POST', url: '/account/' },
-            tags: { program: 'web' },
+            tags: { program: 'web', tag: 'render' },
             transaction: 'GET /account/*',
         });
     });

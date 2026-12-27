@@ -1,6 +1,6 @@
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { bold, type Section } from '@minomarkt/emails/chat/markup';
-import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
+import { Sign } from '@minomarkt/emails/chat/texts';
 import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { Role } from '@minomarkt/shared/values/people';
@@ -21,6 +21,7 @@ import {
     countText,
     orderButton,
     orderListLine,
+    refreshButton,
     toScreen,
 } from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
@@ -92,12 +93,7 @@ export function openScreen(
                 FILTER_TEXTS[BoardFilter.All],
                 BoardFilter.All,
             ),
-            toScreen(
-                ScreenCode.Open,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
-                filter,
-                page,
-            ),
+            refreshButton(ScreenCode.Open, filter, page),
             toScreen(ScreenCode.HandOver, `${Sign.PickedUp} Afhalen kiezen`),
         ],
         isPrivate: true,

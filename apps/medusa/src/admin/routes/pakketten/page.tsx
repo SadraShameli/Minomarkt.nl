@@ -14,6 +14,7 @@ import { Link } from 'react-router-dom';
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useSiteAddress } from '~/admin/components/catalogue/catalogue-client';
 import { usePackages } from '~/admin/components/catalogue/package-client';
+import { NotRead } from '~/admin/components/not-read';
 import type { ListedPackage } from '~/workflows/catalogue/read/read-packages';
 import { PRODUCT_STATUS } from '~/workflows/catalogue/schemas';
 
@@ -79,7 +80,8 @@ function PackageTable({
 
 function Packages() {
     const { t } = useTranslation('catalogue');
-    const { data, isError, refetch } = usePackages();
+    const query = usePackages();
+    const { data } = query;
     return (
         <Container className="divide-y p-0">
             <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-4">
@@ -89,20 +91,7 @@ function Packages() {
                 </Button>
             </div>
             {data === undefined ? (
-                <div className="flex flex-col items-start gap-y-4 px-6 py-4">
-                    <Text size="small">
-                        {t(isError ? 'form.failed' : 'form.wait')}
-                    </Text>
-                    {isError && (
-                        <Button
-                            onClick={() => void refetch()}
-                            size="small"
-                            variant="secondary"
-                        >
-                            {t('packages.retry')}
-                        </Button>
-                    )}
-                </div>
+                <NotRead className="px-6 py-4" query={query} />
             ) : data.length === 0 ? (
                 <Text className="px-6 py-4" size="small">
                     {t('packages.empty')}

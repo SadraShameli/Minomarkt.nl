@@ -3,13 +3,13 @@ import { amountText } from '@minomarkt/shared/amounts';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { useTranslation } from 'react-i18next';
 
-import { type ChoiceValues, LONGEST_LINE } from './choice-group-values.ts';
 import {
     CustomField,
     NumberField,
     SwitchField,
     TextField,
-} from './form-fields.tsx';
+} from '../fields.tsx';
+import { type ChoiceValues, LONGEST_LINE } from './choice-group-values.ts';
 import { TermChoice } from './term-choice.tsx';
 
 interface ChoiceLineProps {

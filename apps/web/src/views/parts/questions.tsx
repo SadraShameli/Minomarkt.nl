@@ -112,7 +112,7 @@ export function QuestionsPanel({
             {photo && (
                 <Enter
                     className={cn('relative overflow-clip', withPhoto.frame)}
-                    effect={EntranceEffect.Unroll}
+                    effect={EntranceEffect.Rise}
                 >
                     <Photo
                         boxShape={1}

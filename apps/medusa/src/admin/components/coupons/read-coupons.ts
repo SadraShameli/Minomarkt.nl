@@ -1,18 +1,18 @@
 import { Cents, Day, Id, Moment } from '@minomarkt/shared/shapes/basics';
 import { CouponConditions } from '@minomarkt/shared/shapes/coupon';
 import { CouponState, CouponUseState } from '@minomarkt/shared/values/order';
+import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
-import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
 import { CouponDiscount } from '~/workflows/customers/coupon-input';
 
-import { askShop } from '../access/ask-shop.ts';
+import { readFromShop } from '../access/read-shop.ts';
 
 export const COUPONS = '/admin/shop/coupons';
 export const COUPONS_KEY = ['shop', 'coupons'] as const;
 
-const MOST_CHOICES = 1000;
-const HIDDEN: readonly string[] = Object.values(HiddenProduct);
+const CATEGORIES =
+    '/admin/product-categories?limit=1000&order=name&fields=id,name';
 
 const count = z.number().int().nonnegative();
 
@@ -61,17 +61,6 @@ export type OpenedCoupon = z.infer<typeof OpenedCoupon>;
 
 export const SavedCoupon = z.object({ id: Id });
 
-const Dishes = z.object({
-    products: z.array(
-        z.object({
-            handle: z.string(),
-            id: Id,
-            title: z.string(),
-            type: z.object({ value: z.string() }).nullish(),
-        }),
-    ),
-});
-
 const Categories = z.object({
     product_categories: z.array(z.object({ id: Id, name: z.string() })),
 });
@@ -81,60 +70,30 @@ export interface CouponChoice {
     readonly value: string;
 }
 
-export interface CouponChoices {
-    readonly categories: CouponChoice[];
-    readonly dishes: CouponChoice[];
-}
-
 export function addressOf(id: string) {
     return `${COUPONS}/${encodeURIComponent(id)}` as const;
 }
 
-export async function readCoupons(question: URLSearchParams) {
-    const asked = await askShop(`${COUPONS}?${question}`);
-    if (!asked.isDone) {
-        throw new Error('The coupons could not be read');
-    }
-    return FoundCoupons.parse(asked.answer);
+export function readCoupons(question: URLSearchParams) {
+    return readFromShop(`${COUPONS}?${question}`, FoundCoupons);
 }
 
-export async function readCoupon(
-    id: string,
-    page: number,
-): Promise<OpenedCoupon> {
-    const asked = await askShop(`${addressOf(id)}?page=${page}`);
-    if (!asked.isDone) {
-        throw new Error('The coupon could not be read');
-    }
-    return OpenedCoupon.parse(asked.answer);
+export function useCoupon(id: string, page = 1) {
+    return useQuery({
+        placeholderData: (last, query) =>
+            query?.queryKey[2] === id ? last : undefined,
+        queryFn: () =>
+            readFromShop(`${addressOf(id)}?page=${page}`, OpenedCoupon),
+        queryKey: [...COUPONS_KEY, id, page],
+    });
 }
 
-async function readMedusa(address: string): Promise<unknown> {
-    const response = await fetch(address, { credentials: 'include' });
+export async function readCategories(): Promise<CouponChoice[]> {
+    const response = await fetch(CATEGORIES, { credentials: 'include' });
     if (!response.ok) {
-        throw new Error(`${address} could not be read`);
+        throw new Error('The categories could not be read');
     }
-    return response.json();
-}
-
-export async function readCouponChoices(): Promise<CouponChoices> {
-    const [products, categories] = await Promise.all([
-        readMedusa(
-            `/admin/products?limit=${MOST_CHOICES}&order=title&fields=id,title,handle,type.value`,
-        ),
-        readMedusa(
-            `/admin/product-categories?limit=${MOST_CHOICES}&order=name&fields=id,name`,
-        ),
-    ]);
-    return {
-        categories: Categories.parse(categories).product_categories.map(
-            ({ id, name }) => ({ label: name, value: id }),
-        ),
-        dishes: Dishes.parse(products)
-            .products.filter(
-                ({ handle, type }) =>
-                    !HIDDEN.includes(handle) && type?.value !== PACKAGE_TYPE,
-            )
-            .map(({ id, title }) => ({ label: title, value: id })),
-    };
+    return Categories.parse(await response.json()).product_categories.map(
+        ({ id, name }) => ({ label: name, value: id }),
+    );
 }

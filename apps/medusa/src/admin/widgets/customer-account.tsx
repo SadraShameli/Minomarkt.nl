@@ -4,6 +4,7 @@ import type {
     DetailWidgetProps,
 } from '@medusajs/framework/types';
 import { Button } from '@medusajs/ui';
+import { dateText, momentText } from '@minomarkt/emails/lib/dutch';
 import { ActorKind, SignInWay } from '@minomarkt/shared/values/people';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -16,10 +17,8 @@ import { AddressBook } from '../components/customers/address-book.tsx';
 import { Line, PersonBlock, Row } from '../components/customers/block.tsx';
 import { ClaimOrderDrawer } from '../components/customers/claim-order-drawer.tsx';
 import { CorrectionDrawer } from '../components/customers/correction-drawer.tsx';
-import { dateText } from '../components/customers/texts.ts';
 import { useCorrection } from '../components/customers/use-correction.ts';
 import { CUSTOMER_ADDRESSES, type PersonPage } from '../lib/customers/api.ts';
-import { momentText } from '../lib/moment-text.ts';
 
 const Corrected = z.object({ customerId: z.string() });
 

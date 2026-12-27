@@ -1,15 +1,5 @@
 import { Combobox } from '@medusajs/dashboard/components';
-import {
-    Button,
-    Drawer,
-    Input,
-    Select,
-    Switch,
-    Text,
-    Textarea,
-    toast,
-    usePrompt,
-} from '@medusajs/ui';
+import { Button, Drawer, Text, toast, usePrompt } from '@medusajs/ui';
 import { DiscountKind } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
@@ -17,12 +7,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import {
     FormProvider,
-    useController,
     useForm,
     useFormContext,
     useWatch,
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
 
 import {
     CouponWork,
@@ -31,7 +21,20 @@ import {
 import { erasedText } from '~/workflows/customers/coupon-lines';
 
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
-import { CALM_WHEN_WRONG, FieldFrame } from '../settings/field-frame.tsx';
+import { useDishes } from '../catalogue/catalogue-client.ts';
+import {
+    type FieldPlace,
+    FieldPlaceContext,
+    useField,
+} from '../field-place.ts';
+import {
+    ChoiceField,
+    LongTextField,
+    SwitchField,
+    TextField,
+} from '../fields.tsx';
+import { NotRead } from '../not-read.tsx';
+import { FieldFrame } from '../settings/field-frame.tsx';
 import {
     type CouponField,
     type CouponFormValues,
@@ -45,15 +48,18 @@ import {
     COUPONS,
     COUPONS_KEY,
     type OpenedCoupon,
-    readCouponChoices,
+    readCategories,
     SavedCoupon,
 } from './read-coupons.ts';
 
-type NameOf<Value> = {
-    [Name in CouponField]: CouponFormValues[Name] extends Value ? Name : never;
-}[CouponField];
+const Ids = z.array(z.string());
 
-type TextName = Exclude<NameOf<string>, 'kind'>;
+const COUPON_FIELDS: FieldPlace = {
+    emptyText: '',
+    nameOf: (name) => name,
+    onlyWholeNumbers: false,
+    textKeyOf: (name) => `coupons:fields.${name}`,
+};
 
 interface CouponFormProps {
     readonly coupon: OpenedCoupon | null;
@@ -62,153 +68,27 @@ interface CouponFormProps {
     readonly onSaved: (id: string) => void;
 }
 
-interface TextFieldProps {
-    readonly inputMode?: 'decimal' | 'numeric';
-    readonly isLocked?: boolean;
-    readonly name: TextName;
-    readonly type?: 'date' | 'text';
-}
-
-function useField(name: CouponField) {
-    const { control } = useFormContext<CouponFormValues>();
-    const { field, fieldState } = useController({ control, name });
-    return {
-        field,
-        frame: {
-            isEmpty: field.value === '',
-            isWrong: fieldState.invalid,
-            textKey: `coupons:fields.${name}`,
-        },
-    };
-}
-
-function TextField({
-    inputMode,
-    isLocked = false,
-    name,
-    type = 'text',
-}: TextFieldProps) {
-    const { field, frame } = useField(name);
-    return (
-        <FieldFrame {...frame}>
-            {(control) => (
-                <Input
-                    {...control}
-                    className={CALM_WHEN_WRONG}
-                    disabled={isLocked}
-                    inputMode={inputMode}
-                    onBlur={field.onBlur}
-                    onChange={field.onChange}
-                    ref={field.ref}
-                    type={type}
-                    value={String(field.value)}
-                />
-            )}
-        </FieldFrame>
-    );
-}
-
-function LongTextField({
-    maxLength,
-    name,
-}: {
-    readonly maxLength?: number;
-    readonly name: TextName;
-}) {
-    const { field, frame } = useField(name);
-    return (
-        <FieldFrame {...frame}>
-            {(control) => (
-                <Textarea
-                    {...control}
-                    className={CALM_WHEN_WRONG}
-                    maxLength={maxLength}
-                    onBlur={field.onBlur}
-                    onChange={field.onChange}
-                    ref={field.ref}
-                    value={String(field.value)}
-                />
-            )}
-        </FieldFrame>
-    );
-}
-
-function SwitchField({
-    isLocked = false,
-    name,
-}: {
-    readonly isLocked?: boolean;
-    readonly name: NameOf<boolean>;
-}) {
-    const { field, frame } = useField(name);
-    return (
-        <FieldFrame {...frame} isBeside>
-            {(control) => (
-                <Switch
-                    {...control}
-                    checked={field.value === true}
-                    disabled={isLocked}
-                    onBlur={field.onBlur}
-                    onCheckedChange={field.onChange}
-                    ref={field.ref}
-                />
-            )}
-        </FieldFrame>
-    );
-}
-
-function KindField({ isLocked }: { readonly isLocked: boolean }) {
-    const { field, frame } = useField('kind');
-    const { t } = useTranslation('coupons');
-    return (
-        <FieldFrame {...frame}>
-            {(control) => (
-                <Select
-                    disabled={isLocked}
-                    onValueChange={field.onChange}
-                    value={String(field.value)}
-                >
-                    <Select.Trigger
-                        {...control}
-                        onBlur={field.onBlur}
-                        ref={field.ref}
-                    >
-                        <Select.Value />
-                    </Select.Trigger>
-                    <Select.Content>
-                        {Object.values(DiscountKind).map((kind) => (
-                            <Select.Item key={kind} value={kind}>
-                                {t(`kinds.${kind}`)}
-                            </Select.Item>
-                        ))}
-                    </Select.Content>
-                </Select>
-            )}
-        </FieldFrame>
-    );
-}
-
 function ListField({
     choices,
     name,
 }: {
     readonly choices: CouponChoice[];
-    readonly name: NameOf<string[]>;
+    readonly name: string;
 }) {
-    const { field, frame } = useField(name);
+    const { frame, onBlur, onChange, ref, value } = useField(name);
     return (
         <FieldFrame {...frame}>
             {(control) => (
                 <Combobox<string[]>
                     {...control}
                     displayMode="chips"
-                    onBlur={field.onBlur}
+                    onBlur={onBlur}
                     onChange={(chosen) => {
-                        field.onChange(chosen ?? []);
+                        onChange(chosen ?? []);
                     }}
                     options={choices}
-                    ref={field.ref}
-                    value={Array.isArray(field.value) ? field.value : []}
+                    ref={ref}
+                    value={Ids.safeParse(value).data ?? []}
                 />
             )}
         </FieldFrame>
@@ -225,28 +105,32 @@ function PiecesField() {
 
 function DishFields() {
     const { t } = useTranslation('coupons');
-    const { data, isError, refetch } = useQuery({
-        queryFn: readCouponChoices,
-        queryKey: [...COUPONS_KEY, 'choices'],
-    });
-    if (isError) {
+    const asked = {
+        categories: useQuery({
+            queryFn: readCategories,
+            queryKey: [...COUPONS_KEY, 'categories'],
+        }),
+        dishes: useDishes(),
+    };
+    if (asked.categories.isError || asked.dishes.isError) {
         return (
-            <div className="flex flex-col items-start gap-y-2">
-                <Text role="alert" size="small">
-                    {t('form.choicesFailed')}
-                </Text>
-                <Button
-                    onClick={() => void refetch()}
-                    size="small"
-                    type="button"
-                    variant="secondary"
-                >
-                    {t('retry')}
-                </Button>
-            </div>
+            <NotRead
+                failed={t('form.choicesFailed')}
+                query={{
+                    isError: true,
+                    refetch: () =>
+                        Promise.all([
+                            asked.categories.refetch(),
+                            asked.dishes.refetch(),
+                        ]),
+                }}
+            />
         );
     }
-    const { categories = [], dishes = [] } = data ?? {};
+    const { data: categories = [] } = asked.categories;
+    const dishes = (asked.dishes.data ?? [])
+        .map(({ id, name }) => ({ label: name, value: id }))
+        .toSorted((one, other) => one.label.localeCompare(other.label, 'nl'));
     return (
         <>
             <ListField choices={dishes} name="onlyDishIds" />
@@ -344,7 +228,14 @@ function CouponForm({ coupon, onClose, onEdited, onSaved }: CouponFormProps) {
                 <Drawer.Body className="flex flex-1 flex-col gap-y-6 overflow-y-auto">
                     {isLocked && <Text size="small">{t('form.locked')}</Text>}
                     <TextField isLocked={isLocked} name="code" />
-                    <KindField isLocked={isLocked} />
+                    <ChoiceField
+                        choices={Object.values(DiscountKind).map((kind) => ({
+                            label: t(`kinds.${kind}`),
+                            value: kind,
+                        }))}
+                        isLocked={isLocked}
+                        name="kind"
+                    />
                     <TextField
                         inputMode="decimal"
                         isLocked={isLocked}
@@ -373,7 +264,7 @@ function CouponForm({ coupon, onClose, onEdited, onSaved }: CouponFormProps) {
                         isLocked={coupon?.isWelcomeNow}
                         name="isWelcome"
                     />
-                    <LongTextField maxLength={LONGEST_NOTE} name="note" />
+                    <LongTextField longest={LONGEST_NOTE} name="note" />
                 </Drawer.Body>
                 <Drawer.Footer>
                     <Button onClick={onClose} type="button" variant="secondary">
@@ -449,12 +340,14 @@ export function CouponDrawer({
                         )}
                     </Drawer.Title>
                 </Drawer.Header>
-                <CouponForm
-                    coupon={coupon}
-                    onClose={() => void leave()}
-                    onEdited={setIsEdited}
-                    onSaved={onSaved}
-                />
+                <FieldPlaceContext value={COUPON_FIELDS}>
+                    <CouponForm
+                        coupon={coupon}
+                        onClose={() => void leave()}
+                        onEdited={setIsEdited}
+                        onSaved={onSaved}
+                    />
+                </FieldPlaceContext>
             </Drawer.Content>
         </Drawer>
     );

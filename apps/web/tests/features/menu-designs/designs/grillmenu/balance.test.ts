@@ -1,24 +1,29 @@
 import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
 import { describe, expect, it } from 'vitest';
 
-import {
-    balanceColumns,
-    type Section,
-} from '~/features/menu-designs/designs/grillmenu/balance';
+import { balanceColumns } from '~/features/menu-designs/designs/grillmenu/balance';
+import type { Section } from '~/features/menu-designs/menu/sections';
 
 function section(id: string, dishes: number, description = ''): Section {
+    const items = Array.from({ length: dishes }, (_, place) =>
+        sampleItem(`${id}-${place}`, { description }),
+    );
+
     return {
-        id,
-        items: Array.from({ length: dishes }, (_, place) =>
-            sampleItem(`${id}-${place}`, { description }),
-        ),
-        name: id,
+        category: {
+            description: '',
+            id,
+            image: null,
+            itemIds: items.map((item) => item.id),
+            name: id,
+        },
+        items,
     };
 }
 
 function namesIn(sections: readonly Section[]): string[][] {
     return balanceColumns(sections).map((column) =>
-        column.map(({ name }) => name),
+        column.map(({ category }) => category.name),
     );
 }
 

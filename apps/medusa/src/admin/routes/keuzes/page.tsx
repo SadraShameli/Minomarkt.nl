@@ -10,6 +10,7 @@ import {
     NEW_GROUP,
     useChoiceGroups,
 } from '~/admin/components/catalogue/choice-group-client';
+import { NotRead } from '~/admin/components/not-read';
 import { OwnerPage } from '~/admin/components/settings/owner-page';
 import type { ListedGroup } from '~/workflows/catalogue/read/read-choice-groups';
 
@@ -57,7 +58,8 @@ function GroupTable({ groups }: { readonly groups: readonly ListedGroup[] }) {
 
 function Groups() {
     const { t } = useTranslation('catalogue');
-    const { data, isError } = useChoiceGroups();
+    const query = useChoiceGroups();
+    const { data } = query;
     return (
         <Container className="divide-y p-0">
             <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-4">
@@ -68,14 +70,16 @@ function Groups() {
                     </Link>
                 </Button>
             </div>
-            {data !== undefined && data.length > 0 ? (
-                <GroupTable groups={data} />
-            ) : (
+            {data === undefined && (
+                <NotRead className="px-6 py-4" query={query} />
+            )}
+            {data?.length === 0 && (
                 <Text className="px-6 py-4" size="small">
-                    {data === undefined
-                        ? t(isError ? 'form.failed' : 'form.wait')
-                        : t('groups.none')}
+                    {t('groups.none')}
                 </Text>
+            )}
+            {data !== undefined && data.length > 0 && (
+                <GroupTable groups={data} />
             )}
         </Container>
     );

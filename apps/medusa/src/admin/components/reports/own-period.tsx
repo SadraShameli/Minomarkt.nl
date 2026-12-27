@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { OwnPeriod } from '~/workflows/reports/read/period';
 
-import { DayField } from './fields.tsx';
+import { FilterField } from '../filters.tsx';
 import type { Question } from './use-question.ts';
 
 export function OwnPeriodFields({
@@ -13,12 +13,12 @@ export function OwnPeriodFields({
     const { t } = useTranslation('reports');
     return (
         <>
-            <DayField
+            <FilterField
                 label={t('fields.from')}
                 onChange={(from) => change({ from })}
                 value={valueOf('from')}
             />
-            <DayField
+            <FilterField
                 label={t('fields.to')}
                 onChange={(to) => change({ to })}
                 value={valueOf('to')}

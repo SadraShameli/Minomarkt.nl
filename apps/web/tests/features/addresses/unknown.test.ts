@@ -1,3 +1,4 @@
+import { logger } from '@minomarkt/observability/logger';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -60,7 +61,7 @@ describe('an unknown address', () => {
 
     it('breaks nothing when it cannot be kept', async () => {
         const report = vi
-            .spyOn(console, 'error')
+            .spyOn(logger, 'error')
             .mockImplementation(() => undefined);
         send.mockRejectedValue(new Error('No answer'));
         await expect(rememberUnknown(send)('/weg/')).resolves.toBeUndefined();

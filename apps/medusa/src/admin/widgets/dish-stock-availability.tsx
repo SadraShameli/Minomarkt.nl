@@ -17,28 +17,18 @@ import {
     dishAddress,
     useCatalogueSave,
 } from '../components/catalogue/catalogue-client.ts';
-import {
-    changedIn,
-    detailsOf,
-    DishWidget,
-} from '../components/catalogue/dish-widget.tsx';
-import {
-    NumberField,
-    SwitchField,
-} from '../components/catalogue/form-fields.tsx';
+import { detailsOf, DishWidget } from '../components/catalogue/dish-widget.tsx';
 import { FormSection } from '../components/catalogue/form-section.tsx';
+import { NumberField, SwitchField } from '../components/fields.tsx';
+import { NotRead } from '../components/not-read.tsx';
 
 function OnOrOff({ dishId }: { readonly dishId: string }) {
-    const { t } = useTranslation('catalogue');
-    const { data, isError, refetch } = useAvailability({ id: dishId });
+    const query = useAvailability({ id: dishId });
+    const { data, isError, refetch } = query;
     const item = data?.found.find(({ id }) => id === dishId);
 
     if (isError) {
-        return (
-            <Text role="status" size="small">
-                {t('dish.stock.failed')}
-            </Text>
-        );
+        return <NotRead query={query} />;
     }
     return (
         data &&
@@ -78,11 +68,11 @@ function StockForm({ dish }: { readonly dish: DishForStaff }) {
     return (
         <FormSection
             isSaving={isSaving}
-            onSave={(typed) =>
+            onSave={(_, changed) =>
                 save({
                     address: `${dishAddress(dish.id)}/stock`,
                     body: {
-                        ...changedIn(values, typed),
+                        ...changed,
                         seen_number: values.number,
                         version: dish.version,
                     },

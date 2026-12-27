@@ -1,4 +1,5 @@
 import { Badge, Button, Container, Heading, Text } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import type { RequestForStaff } from '@minomarkt/shared/shapes/requests';
 import { RequestAction } from '@minomarkt/shared/values/requests';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -7,18 +8,19 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { askShop } from '~/admin/components/access/ask-shop';
+import { findInShop, repeatOf } from '~/admin/components/access/read-shop';
+import { NotRead } from '~/admin/components/not-read';
 import { OldContent } from '~/admin/components/old-content';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
-import { momentText } from '~/admin/lib/moment-text';
 
 import { RequestActions } from '../parts/actions.tsx';
 import {
-    readRequest,
+    OpenedRequest,
     REQUESTS,
     REQUESTS_KEY,
     senderOf,
 } from '../parts/read.ts';
-import { RequestStatus } from '../parts/status.tsx';
+import { RequestStatus } from '../parts/table.tsx';
 
 const LIST = '/aanvragen';
 
@@ -122,13 +124,17 @@ export default function RequestPage() {
     const navigate = useNavigate();
     const client = useQueryClient();
     const query = useQuery({
-        queryFn: ({ client: cache, queryKey }) =>
-            readRequest(id, cache.getQueryData(queryKey) !== undefined),
+        queryFn: (context) =>
+            findInShop(
+                `${REQUESTS}/${encodeURIComponent(id)}`,
+                OpenedRequest,
+                repeatOf(context),
+            ),
         queryKey: [...REQUESTS_KEY, 'one', id],
         ...ASKS_AGAIN,
         ...LIVE_QUERY,
     });
-    const { data, isError, refetch } = query;
+    const { data } = query;
     const request = data?.request;
     useOpened(request);
 
@@ -140,16 +146,12 @@ export default function RequestPage() {
     }
 
     if (request === undefined) {
-        const isGone = data === null;
         return (
             <Container className="flex flex-col items-start gap-y-4">
-                {(isGone || isError) && (
-                    <Text>{t(isGone ? 'gone' : 'failedOne')}</Text>
-                )}
-                {isError && !isGone && (
-                    <Button onClick={() => void refetch()} variant="secondary">
-                        {t('retry')}
-                    </Button>
+                {data === null ? (
+                    <Text>{t('gone')}</Text>
+                ) : (
+                    <NotRead query={query} />
                 )}
                 <Link to={LIST}>{t('back')}</Link>
             </Container>

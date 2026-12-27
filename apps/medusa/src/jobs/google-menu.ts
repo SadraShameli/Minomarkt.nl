@@ -27,19 +27,12 @@ async function readLastVerdict(
     return result.success ? result.data.products.verdict : null;
 }
 
-async function updateMenu(scope: MedusaContainer) {
-    const { result } = await syncGoogleMenu(scope).run({
-        input: { previewOnly: false },
-    });
-    return result;
-}
-
 export async function updateGoogle(scope: MedusaContainer): Promise<JobResult> {
     const lastVerdict = await readLastVerdict(scope);
     const [products] = await Promise.allSettled([
         compareProducts(scope, { lastVerdict }),
     ]);
-    const menu = await updateMenu(scope);
+    const menu = await syncGoogleMenu(scope, { previewOnly: false });
     if (products.status === 'rejected') {
         throw products.reason;
     }

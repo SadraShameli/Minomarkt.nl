@@ -42,7 +42,7 @@ function Opening({ state }: OpenContentProps) {
         <div className="flex flex-col items-start gap-y-4">
             <Text>{t('content.failed')}</Text>
             <Button onClick={() => void open()} variant="secondary">
-                {t('content.retry')}
+                {t('reading.retry')}
             </Button>
         </div>
     ) : (

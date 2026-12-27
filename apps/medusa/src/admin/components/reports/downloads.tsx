@@ -11,8 +11,9 @@ import { useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 
 import { LIVE_QUERY } from '~/admin/lib/fresh';
+import { saveFile } from '~/admin/lib/save-file';
 
-import { askShop } from '../access/ask-shop.ts';
+import { findInShop } from '../access/read-shop.ts';
 import {
     addressOf,
     type ReportAddress,
@@ -24,14 +25,6 @@ import { FILE } from './use-question.ts';
 const STORED_FILE = '/admin/shop/figures/file';
 const ASK_EVERY_MS = 3000;
 const IN_BACKGROUND = 202;
-const FILE_NAME = /filename="([^"]+)"/;
-
-const FileOutcome = {
-    Gone: 'gone',
-    ...ReportFileState,
-} as const;
-
-type FileOutcome = (typeof FileOutcome)[keyof typeof FileOutcome];
 
 const Started = z.object({ id: z.string() });
 const Stored = z.object({ state: z.enum(ReportFileState) });
@@ -53,15 +46,6 @@ function faultOf(answer: unknown): string {
         : 'files.failed';
 }
 
-function saveFile(name: string, content: Blob): void {
-    const address = URL.createObjectURL(content);
-    const link = document.createElement('a');
-    link.download = name;
-    link.href = address;
-    link.click();
-    URL.revokeObjectURL(address);
-}
-
 export function useFile() {
     const { t } = useTranslation('reports');
     const [parameters, setParameters] = useSearchParams();
@@ -81,10 +65,7 @@ export function useFile() {
             toast.warning(t(faultOf(answer)));
             return;
         }
-        const [, name = 'cijfers'] =
-            FILE_NAME.exec(response.headers.get('content-disposition') ?? '') ??
-            [];
-        saveFile(name, await response.blob());
+        await saveFile(response, 'cijfers');
     }
 
     async function make(
@@ -104,29 +85,20 @@ export function useFile() {
     return { isBusy, make };
 }
 
-async function readState(id: string): Promise<FileOutcome> {
-    const asked = await askShop(`${STORED_FILE}?id=${encodeURIComponent(id)}`, {
-        isOwnRefresh: true,
-    });
-    if (asked.isDone) {
-        return Stored.parse(asked.answer).state;
-    }
-    if (asked.problem?.code === ProblemCode.NotFound) {
-        return FileOutcome.Gone;
-    }
-    throw new Error('The state of the file could not be read');
-}
-
 export function StoredFile() {
     const { t } = useTranslation('reports');
     const [parameters] = useSearchParams();
     const id = parameters.get(FILE) ?? '';
-    const { data = FileOutcome.Working } = useQuery({
+    const { data } = useQuery({
         enabled: id !== '',
-        queryFn: () => readState(id),
+        queryFn: () =>
+            findInShop(`${STORED_FILE}?id=${encodeURIComponent(id)}`, Stored, {
+                isOwnRefresh: true,
+            }),
         queryKey: [...REPORTS_KEY, 'file', id],
         refetchInterval: ({ state }) =>
-            state.data === undefined || state.data === FileOutcome.Working
+            state.data === undefined ||
+            state.data?.state === ReportFileState.Working
                 ? ASK_EVERY_MS
                 : false,
         ...LIVE_QUERY,
@@ -134,10 +106,12 @@ export function StoredFile() {
     if (id === '') {
         return null;
     }
+    const state =
+        data === null ? 'gone' : (data?.state ?? ReportFileState.Working);
     return (
         <div className="flex items-center gap-x-4" role="status">
-            <Text size="small">{t(`files.states.${data}`)}</Text>
-            {data === FileOutcome.Ready && (
+            <Text size="small">{t(`files.states.${state}`)}</Text>
+            {state === ReportFileState.Ready && (
                 <Button asChild size="small" variant="secondary">
                     <a
                         download

@@ -2,12 +2,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import {
-    askOrders,
-    ORDER_ADDRESSES,
-    RefusalKind,
-    refusalOf,
-} from '~/admin/lib/orders/api';
+import { askOrders, ORDER_ADDRESSES, refusalOf } from '~/admin/lib/orders/api';
 
 const ask = vi.fn<typeof fetch>();
 const Answer = z.object({ id: z.string() });
@@ -29,7 +24,6 @@ describe('refusalOf', () => {
             refusalOf({ code: ProblemCode.AlreadyDone, values: NOW }),
         ).toMatchObject({
             key: 'problems.already_done_by',
-            kind: RefusalKind.Done,
             values: { person: 'Sam', time: '17:42' },
         });
         expect(
@@ -46,7 +40,6 @@ describe('refusalOf', () => {
             const values = { ...NOW, start: null };
             expect(refusalOf({ code, values })).toMatchObject({
                 key: `problems.${code}_state`,
-                kind: RefusalKind.Refreshed,
                 values: { state: 'Geannuleerd' },
             });
         },
@@ -64,47 +57,28 @@ describe('refusalOf', () => {
         });
     });
 
-    it('gives what is left to refund at the field', () => {
+    it('gives what is left to refund', () => {
         const refusal = refusalOf({
             code: ProblemCode.RefundTooMuch,
             values: { maximumCents: 1250 },
         });
-        expect(refusal.kind).toBe(RefusalKind.AtField);
         expect(refusal.values.amount).toBe('€12,50');
     });
 
     it.each([
-        [{ code: ProblemCode.TimeFull, values: TIME }, RefusalKind.AtTime],
-        [
-            { code: ProblemCode.TimeNotOffered, values: TIME },
-            RefusalKind.AtTime,
-        ],
-        [
-            { code: ProblemCode.DayClosed, values: { day: TIME.day } },
-            RefusalKind.AtTime,
-        ],
-        [{ code: ProblemCode.RefundWaiting, values: {} }, RefusalKind.Waiting],
-        [{ code: ProblemCode.RefundRefused, values: {} }, RefusalKind.TryAgain],
-        [
-            { code: ProblemCode.PaymentUnanswered, values: {} },
-            RefusalKind.TryAgain,
-        ],
-        [
-            { code: ProblemCode.ConfirmationUsed, values: {} },
-            RefusalKind.AskAgain,
-        ],
-        [
-            { code: ProblemCode.ConfirmationExpired, values: {} },
-            RefusalKind.AskAgain,
-        ],
-        [{ code: ProblemCode.NotAllowed, values: {} }, RefusalKind.Shown],
-        [{ code: ProblemCode.Busy, values: {} }, RefusalKind.Shown],
-        [{ code: ProblemCode.NotFound, values: {} }, RefusalKind.Shown],
-    ] as const)('$code', (problem, kind) => {
-        expect(refusalOf(problem)).toMatchObject({
-            key: `problems.${problem.code}`,
-            kind,
-        });
+        { code: ProblemCode.TimeFull, values: TIME },
+        { code: ProblemCode.TimeNotOffered, values: TIME },
+        { code: ProblemCode.DayClosed, values: { day: TIME.day } },
+        { code: ProblemCode.RefundWaiting, values: {} },
+        { code: ProblemCode.RefundRefused, values: {} },
+        { code: ProblemCode.PaymentUnanswered, values: {} },
+        { code: ProblemCode.ConfirmationUsed, values: {} },
+        { code: ProblemCode.ConfirmationExpired, values: {} },
+        { code: ProblemCode.NotAllowed, values: {} },
+        { code: ProblemCode.Busy, values: {} },
+        { code: ProblemCode.NotFound, values: {} },
+    ] as const)('$code has its own sentence', (problem) => {
+        expect(refusalOf(problem).key).toBe(`problems.${problem.code}`);
     });
 
     it('has one general sentence for the rest', () => {
@@ -151,7 +125,7 @@ describe('askOrders', () => {
         ask.mockRejectedValue(new TypeError('Failed to fetch'));
         expect(await askOrders(address, Answer)).toMatchObject({
             outcome: 'refused',
-            refusal: { kind: RefusalKind.NoAnswer },
+            refusal: { key: 'problems.no_answer', problem: null },
         });
     });
 

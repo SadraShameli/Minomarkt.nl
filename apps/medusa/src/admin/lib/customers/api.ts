@@ -1,4 +1,3 @@
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { Day, Moment } from '@minomarkt/shared/shapes/basics';
 import { PersonForStaff } from '@minomarkt/shared/shapes/people';
 import { NamedPerson } from '@minomarkt/shared/shapes/staff';
@@ -12,7 +11,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
-import { askShop } from '~/admin/components/access/ask-shop';
+import { findInShop, readFromShop } from '~/admin/components/access/read-shop';
 
 const FIND = '/admin/shop/people/find';
 
@@ -129,27 +128,7 @@ export type FoundPerson = z.infer<typeof FoundPerson>;
 const FoundPeople = z.object({ people: z.array(FoundPerson) });
 
 export async function findPeople(words: string): Promise<FoundPerson[]> {
-    const asked = await askShop(FIND, { body: { words } });
-    if (!asked.isDone) {
-        throw new Error('The people could not be read');
-    }
-    return FoundPeople.parse(asked.answer).people;
-}
-
-async function readPersonPage(
-    person: string,
-    { ordersPage, pointsPage }: PersonPages,
-): Promise<PersonPage | null> {
-    const asked = await askShop(FIND, {
-        body: { ordersPage, person, pointsPage },
-    });
-    if (asked.isDone) {
-        return PersonPage.parse(asked.answer);
-    }
-    if (asked.problem?.code === ProblemCode.NotFound) {
-        return null;
-    }
-    throw new Error('The person could not be read');
+    return (await readFromShop(FIND, FoundPeople, { body: { words } })).people;
 }
 
 export interface PersonPages {
@@ -166,7 +145,8 @@ export function usePerson(person: string, pages: PersonPages = FIRST_PAGES) {
             last?.person.guestKey === person
                 ? last
                 : undefined,
-        queryFn: () => readPersonPage(person, pages),
+        queryFn: () =>
+            findInShop(FIND, PersonPage, { body: { ...pages, person } }),
         queryKey: [
             ...CUSTOMERS_KEY,
             person,

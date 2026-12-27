@@ -1,11 +1,11 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
+import { captureError } from '@minomarkt/observability/logger';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { PersonForStaff } from '@minomarkt/shared/shapes/people';
 import { ActorKind, SignInWay } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 
 import { personKeys } from '~/lib/person-key';
 import { throwProblem } from '~/lib/problem';
@@ -68,7 +68,7 @@ async function readPointsOfPerson(
     const [{ balance, free, pending }, expiry] = await Promise.all([
         points.readBalance(customerId),
         readNextExpiry(points, customerId).catch((error: unknown) => {
-            captureException(
+            captureError(
                 new Error('The next expiry of points is unknown', {
                     cause: error,
                 }),

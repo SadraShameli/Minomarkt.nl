@@ -1,4 +1,4 @@
-import { RevealMovement } from '~/components/motion/details';
+import { EntranceEffect } from '~/components/motion/effects';
 import { Photo } from '~/components/photo/photo';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { unbroken } from '~/lib/unbroken';
@@ -11,13 +11,9 @@ const HALF_PAGE_SIZES = '(max-width: 50em) 100vw, 50vw';
 const HALF_PAGE_SHAPE = 0.85;
 
 export const DRAWING_POPS =
-    '[&_[data-movement]>svg]:origin-bottom [&_[data-movement]>svg]:[--drawing-from:translateY(20px)_scale(0.8)] [&_[data-movement]>svg]:in-revealing:animate-reveal-drawing';
+    '[&_[data-movement]>svg]:origin-bottom [&_[data-movement]>svg]:[--drawing-from:translateY(20px)_scale(0.8)] [&_[data-movement]>svg]:in-entering:animate-reveal-drawing';
 
-const FACT = [
-    'unrevealed:opacity-0 revealing:animate-reveal [--reveal-name:entrance-climb] [--reveal-time:800ms] [--reveal-wait:0ms] nth-2:[--reveal-wait:130ms] nth-3:[--reveal-wait:260ms] nth-4:[--reveal-wait:390ms] nth-5:[--reveal-wait:520ms]',
-    '[--drawing-wait:150ms] nth-2:[--drawing-wait:280ms] nth-3:[--drawing-wait:410ms] nth-4:[--drawing-wait:540ms] nth-5:[--drawing-wait:670ms]',
-    DRAWING_POPS,
-].join(' ');
+const FACT = `[--drawing-wait:calc(var(--enter-wait)+150ms)] [--enter-y:90px] ${DRAWING_POPS}`;
 
 export function HalfPagePhoto({
     className,
@@ -29,10 +25,9 @@ export function HalfPagePhoto({
     return (
         <LayerReveal
             className={cn(
-                'relative -mx-gutter h-[46svh] w-screen overflow-clip rounded-b-[28px] desktop:absolute desktop:top-0 desktop:mx-0 desktop:w-[50vw]',
+                'relative -mx-gutter h-[46svh] w-screen overflow-clip rounded-b-[28px] desktop:absolute desktop:top-0 desktop:mx-0 desktop:w-[50vw] entering:animate-[enter-photo_1300ms_var(--ease-soft)_backwards]',
                 className,
             )}
-            moving={{ movement: RevealMovement.Lift, time: 1300 }}
         >
             <Photo
                 boxShape={HALF_PAGE_SHAPE}
@@ -55,11 +50,7 @@ export function LayerText({
         children !== '' && (
             <LayerReveal
                 className={cn('text-[16px] text-balance', className)}
-                moving={{
-                    movement: RevealMovement.Rise,
-                    time: 800,
-                    wait: 100,
-                }}
+                effect={EntranceEffect.Rise}
                 render={<p />}
             >
                 {unbroken(children)}
@@ -79,7 +70,13 @@ export function LayerFacts({
         <Facts
             className={className}
             facts={facts}
-            item={<LayerReveal className={FACT} render={<li />} />}
+            item={
+                <LayerReveal
+                    className={FACT}
+                    effect={EntranceEffect.Rise}
+                    render={<li />}
+                />
+            }
         />
     );
 }

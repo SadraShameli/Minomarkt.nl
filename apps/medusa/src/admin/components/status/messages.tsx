@@ -1,11 +1,10 @@
 import { Button, Text } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { MessageState } from '@minomarkt/shared/values/message-kinds';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-
-import { momentText } from '~/admin/lib/moment-text';
 
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import { type Messages, type ShopMessage, STATUS_KEY } from './read-status.ts';

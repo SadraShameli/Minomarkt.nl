@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload';
 
-import { CONTENT_ACCESS } from '~/content/access/content';
+import { CONTENT_ACCESS } from '~/content/access';
 import { FieldView, linkTarget, newTab } from '~/content/fields/link';
 import { photo } from '~/content/fields/photo';
 import { VERSIONS_WITH_DRAFTS } from '~/content/utilities/versions';

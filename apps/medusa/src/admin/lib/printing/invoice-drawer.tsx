@@ -2,8 +2,13 @@ import { Button, Drawer, Input, Label, Text, toast } from '@medusajs/ui';
 import { Buyer } from '@minomarkt/shared/shapes/receipt';
 import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
 
-import { makeInvoice } from './api.ts';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+
+import { explainPrintProblem, PRINT_ADDRESSES } from './api.ts';
+
+const MadeInvoice = z.object({ number: z.string() });
 
 const FIELDS = [
     { isRequired: true, longest: 200, name: 'company' },
@@ -41,7 +46,7 @@ export function InvoiceDrawer({
     const { t } = useTranslation('printing');
     const formId = useId();
     const [isOpen, setIsOpen] = useState(false);
-    const [isBusy, setIsBusy] = useState(false);
+    const { isRunning, run } = useConfirmedAction();
     const [problem, setProblem] = useState<string | null>(null);
 
     async function make(event: SubmitEvent<HTMLFormElement>): Promise<void> {
@@ -51,14 +56,23 @@ export function InvoiceDrawer({
             setProblem(t('problems.details_missing'));
             return;
         }
-        setIsBusy(true);
-        const made = await makeInvoice(orderId, buyer.data);
-        setIsBusy(false);
+        const made = await run({
+            address: PRINT_ADDRESSES.invoice(orderId),
+            body: { buyer: buyer.data },
+            onRefused: (refused, isUnanswered) => {
+                const { key, values } = explainPrintProblem(
+                    refused,
+                    isUnanswered,
+                );
+                setProblem(t(key, values));
+            },
+            title: t('invoice.title'),
+        });
         if (!made.isDone) {
-            setProblem(t(made.problem.key, made.problem.values));
             return;
         }
-        toast.success(t('invoice.done', { number: made.answer.number }));
+        const { number } = MadeInvoice.parse(made.answer);
+        toast.success(t('invoice.done', { number }));
         setIsOpen(false);
         await onMade();
     }
@@ -110,7 +124,7 @@ export function InvoiceDrawer({
                     <Drawer.Close asChild>
                         <Button variant="secondary">{t('pair.close')}</Button>
                     </Drawer.Close>
-                    <Button form={formId} isLoading={isBusy} type="submit">
+                    <Button form={formId} isLoading={isRunning} type="submit">
                         {t('invoice.make')}
                     </Button>
                 </Drawer.Footer>

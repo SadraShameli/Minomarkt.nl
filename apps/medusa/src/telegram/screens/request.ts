@@ -1,10 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    ActionCode,
-    ButtonKind,
-    ScreenCode,
-    writeButton,
-} from '@minomarkt/emails/chat/buttons';
+import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { bold } from '@minomarkt/emails/chat/markup';
 import { answerLines } from '@minomarkt/emails/chat/request';
 import {
@@ -28,7 +23,7 @@ import {
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readProblem, throwProblem } from '~/lib/problem';
+import { throwProblem } from '~/lib/problem';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
 import { readShopDetails } from '~/workflows/messages/shop-details';
@@ -46,10 +41,10 @@ import {
 import { ACTION_LABELS, RequestView } from '~/workflows/requests/request-views';
 
 import { openPersonal } from '../access.ts';
-import { HOME_BUTTON, textScreen } from '../answer.ts';
+import { HOME_BUTTON, orMissing, textScreen } from '../answer.ts';
 import { resultScreen, showQuestion } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
-import { toScreen } from '../order-list.ts';
+import { refreshButton, toAction, toScreen } from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
 import {
     PAGE_SIZE,
@@ -57,6 +52,7 @@ import {
     pageOf,
     type Screen,
     type ScreenButton,
+    shorten,
 } from '../screen.ts';
 import { readArgument, saveArguments } from '../session-store.ts';
 
@@ -141,13 +137,6 @@ export function listOfDays(typed: string): RequestList {
 
 function daysText(days: Days): string {
     return days === null ? 'Alle datums' : `${days} dagen`;
-}
-
-function shorten(text: string): string {
-    const signs = Array.from(text.replaceAll(/\s+/g, ' '));
-    return signs.length > LONGEST_PREVIEW
-        ? `${signs.slice(0, LONGEST_PREVIEW - 1).join('')}…`
-        : signs.join('');
 }
 
 async function readChosenForms(
@@ -244,7 +233,9 @@ function requestLine(
         `${number}. ${RequestForms[request.form].title}`,
         shortMomentText(request.sentAt),
         ...statusTexts(request, members),
-        ...(first ? [shorten(first.value)] : []),
+        ...(first
+            ? [shorten(first.value.replaceAll(/\s+/g, ' '), LONGEST_PREVIEW)]
+            : []),
     ].join(BETWEEN)}`;
 }
 
@@ -274,15 +265,7 @@ function requestsScreen(
             ? 'Kies eerst formulieren in het dashboard onder ‘Instellingen’, tab Telegram.'
             : 'Er zijn geen inzendingen voor dit overzicht. Kies onderaan een andere periode of map.';
     return {
-        back: [
-            toScreen(
-                ScreenCode.Requests,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
-                subject,
-                page,
-            ),
-            HOME_BUTTON,
-        ],
+        back: [refreshButton(ScreenCode.Requests, subject, page), HOME_BUTTON],
         isPrivate: true,
         isProtected: true,
         items: items.map(({ form, id }, place) =>
@@ -337,14 +320,11 @@ function changeButton(
 ): ScreenButton {
     return action === RequestAction.Assign
         ? toScreen(ScreenCode.RequestPeople, ACTION_LABELS[action], id)
-        : {
-              data: writeButton({
-                  code: ActionCode.RequestHandle,
-                  kind: ButtonKind.Action,
-                  subject: [id, action, revision].join(PIECE),
-              }),
-              text: ACTION_LABELS[action],
-          };
+        : toAction(
+              ActionCode.RequestHandle,
+              ACTION_LABELS[action],
+              [id, action, revision].join(PIECE),
+          );
 }
 
 function changeRows(request: RequestForStaff): ScreenButton[][] {
@@ -383,9 +363,8 @@ function requestScreen(
                 listSubject(back),
                 list === null ? 1 : page,
             ),
-            toScreen(
+            refreshButton(
                 ScreenCode.Request,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
                 [id, listSubject(back)].join(PIECE),
                 page,
             ),
@@ -456,15 +435,8 @@ function requestNotFound(): Screen {
     };
 }
 
-async function orNotFound(work: () => Promise<Screen>): Promise<Screen> {
-    try {
-        return await work();
-    } catch (error) {
-        if (readProblem(error)?.code !== ProblemCode.NotFound) {
-            throw error;
-        }
-        return requestNotFound();
-    }
+function orNotFound(work: () => Promise<Screen>): Promise<Screen> {
+    return orMissing(work, requestNotFound);
 }
 
 export async function showRequests(
@@ -522,14 +494,9 @@ function showPeople(
                 [id, RequestAction.Assign, revision, assignTo].join(PIECE),
             ),
         );
-        const buttons = items.map(({ name }, place) => ({
-            data: writeButton({
-                code: ActionCode.RequestHandle,
-                kind: ButtonKind.Action,
-                subject: subjects[place],
-            }),
-            text: name,
-        }));
+        const buttons = items.map(({ name }, place) =>
+            toAction(ActionCode.RequestHandle, name, subjects[place]),
+        );
         return {
             back: [
                 toScreen(ScreenCode.Request, ButtonText.Back, id),
@@ -600,18 +567,16 @@ async function changedText(
     scope: MedusaContainer,
     id: string,
 ): Promise<string> {
-    try {
-        const { history } = await readRequest(scope, id);
-        const last = history.at(-1)?.text.toLowerCase();
-        return last === undefined
-            ? 'De inzending is bijgewerkt.'
-            : `De inzending is bijgewerkt: ${last}.`;
-    } catch (error) {
-        if (readProblem(error)?.code !== ProblemCode.NotFound) {
-            throw error;
-        }
-        return 'De inzending is definitief verwijderd.';
-    }
+    return orMissing(
+        async () => {
+            const { history } = await readRequest(scope, id);
+            const last = history.at(-1)?.text.toLowerCase();
+            return last === undefined
+                ? 'De inzending is bijgewerkt.'
+                : `De inzending is bijgewerkt: ${last}.`;
+        },
+        () => 'De inzending is definitief verwijderd.',
+    );
 }
 
 const part: TelegramPart = {

@@ -1,8 +1,9 @@
-import { Button, Container, InlineTip, Skeleton, Text } from '@medusajs/ui';
+import { Container, Skeleton, Text } from '@medusajs/ui';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { NotRead } from '~/admin/components/not-read';
 import { OldContent } from '~/admin/components/old-content';
 import { OrderActions } from '~/admin/components/orders/order-actions';
 import { OrderCard } from '~/admin/components/orders/order-card';
@@ -24,7 +25,7 @@ export function BoardFrame({
     readonly children: (board: BoardAnswer) => ReactNode;
     readonly query: BoardQuery;
 }) {
-    const { data, isError, refetch } = query;
+    const { data, isError } = query;
     const { t } = useTranslation('orders');
     if (data === undefined && !isError) {
         return (
@@ -42,22 +43,7 @@ export function BoardFrame({
     return (
         <>
             <OldContent query={query} />
-            {isError && data === undefined && (
-                <InlineTip
-                    label={t('refund.warning')}
-                    role="alert"
-                    variant="warning"
-                >
-                    {t('faults.list')}
-                    <Button
-                        onClick={() => void refetch()}
-                        size="small"
-                        variant="transparent"
-                    >
-                        {t('faults.retry')}
-                    </Button>
-                </InlineTip>
-            )}
+            {data === undefined && <NotRead query={query} />}
             {data?.broken.map(({ id, number }) => (
                 <Container className="p-4" key={id}>
                     <Text size="small" weight="plus">

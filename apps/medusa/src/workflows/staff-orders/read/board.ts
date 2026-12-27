@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { captureError } from '@minomarkt/observability/logger';
 import { addMinutes, dayOf, momentOf } from '@minomarkt/shared/dates';
 import type { Cents, ClockTime, Moment } from '@minomarkt/shared/shapes/basics';
 import { Day } from '@minomarkt/shared/shapes/basics';
@@ -8,7 +9,6 @@ import {
     countsAsOrder,
     TO_BE_PICKED_UP,
 } from '@minomarkt/shared/values/order-steps';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import type { OrderRow } from '~/modules/orders/history';
@@ -300,11 +300,11 @@ async function readEachInShort(
             try {
                 orders.push(...(await readInShort(scope, [record])));
             } catch (error) {
-                captureException(
+                captureError(
                     new Error('An order could not be shown on the board', {
                         cause: error,
                     }),
-                    { tags: { order: record.order_id } },
+                    { fields: { order: record.order_id }, tag: 'board' },
                 );
                 broken.push({
                     id: record.order_id,

@@ -31,7 +31,7 @@ import { readPrinting } from '~/workflows/printing/read/printing';
 
 import { inventShort } from '../invent-short.ts';
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/telegram/access', () => ({
     AskedKind: { Command: 'command' },
     openPersonal: vi.fn(),

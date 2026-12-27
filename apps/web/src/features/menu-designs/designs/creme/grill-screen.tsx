@@ -1,14 +1,10 @@
-import { DarkPanel, SideTitleBox } from '~/features/menu-designs/kit/boxes';
+import { GlazePanel, SideTitleBox } from '~/features/menu-designs/kit/boxes';
 import {
-    ChipList,
     GroupedItems,
     ItemList,
     Legend,
     SectionTitle,
 } from '~/features/menu-designs/kit/items/index';
-import { KnownGroup } from '~/features/menu-designs/menu/fact';
-import { optionValues } from '~/features/menu-designs/menu/menu-item';
-import { word } from '~/features/menu-designs/words';
 
 import { CremeBody, CremeColumn, CremeSheet } from './creme-sheet';
 import { PhotoPair } from './photo-pair';
@@ -21,7 +17,6 @@ export function GrillScreen({
 }: ScreenProps) {
     const left = values.creme_grill_left_categories;
     const right = values.creme_grill_right_categories;
-    const panelItems = menu.itemsById(values.creme_grill_panel_products);
 
     return (
         <CremeSheet
@@ -38,18 +33,10 @@ export function GrillScreen({
                 <ItemList items={menu.items(left, boxed)} />
             </CremeColumn>
             <CremeColumn className="gap-[32px]">
-                {panelItems.length > 0 && (
-                    <DarkPanel title={values.creme_grill_panel_title}>
-                        <ItemList items={panelItems} />
-                        <ChipList
-                            names={optionValues(
-                                panelItems,
-                                KnownGroup.Glaze,
-                            ).map(({ label }) => label)}
-                            title={word('choose_glaze')}
-                        />
-                    </DarkPanel>
-                )}
+                <GlazePanel
+                    items={menu.itemsById(values.creme_grill_panel_products)}
+                    title={values.creme_grill_panel_title}
+                />
                 <PhotoPair
                     isStaggered
                     items={menu.itemsById(values.creme_grill_photos)}

@@ -1,11 +1,11 @@
 import 'server-only';
 
+import { captureError } from '@minomarkt/observability/logger';
 import { dayOf } from '@minomarkt/shared/dates';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
-import { captureException } from '@sentry/nextjs';
 import { unstable_rethrow } from 'next/navigation';
 import { cache } from 'react';
 import * as z from 'zod';
@@ -107,7 +107,7 @@ async function readOrNull<Found>(
         return await read();
     } catch (error) {
         unstable_rethrow(error);
-        captureException(error);
+        captureError(error, { tag: 'frame' });
         return null;
     }
 }
@@ -120,9 +120,9 @@ async function askOrNull<Found extends object>(
         return null;
     }
     if (isProblem(answer)) {
-        captureException(
-            new Error(`The frame got the refusal ${answer.code}.`),
-        );
+        captureError(new Error(`The frame got the refusal ${answer.code}.`), {
+            tag: 'frame',
+        });
         return null;
     }
     return answer;

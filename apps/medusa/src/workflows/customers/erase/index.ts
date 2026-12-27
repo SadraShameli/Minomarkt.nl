@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { captureException } from '@sentry/bun';
+import { captureError } from '@minomarkt/observability/logger';
 
 import { describeError } from '~/lib/describe-error';
 import { mapInGroups } from '~/lib/do-each';
@@ -64,7 +64,7 @@ export async function erasePersonData(
         try {
             results.push({ name, ...(await erase(scope, person)) });
         } catch (error) {
-            captureException(
+            captureError(
                 new Error(`Erasing ${name} failed: ${describeError(error)}`),
             );
             results.push({ erased: 0, isDone: false, name });

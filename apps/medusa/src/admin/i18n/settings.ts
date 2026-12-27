@@ -2,7 +2,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { ACTION_NAMES, RESULT_NAMES } from '~/modules/staff/access/log-texts';
 
-import { blocks, fields, notices } from './fields/all.ts';
+import { blocks, fields, notices } from './fields.ts';
 
 interface GroupText {
     readonly explanation: string;
@@ -97,7 +97,6 @@ const form = {
     none: 'Geen',
     nothing: 'Er is niets veranderd.',
     remove: 'Weghalen',
-    retry: 'Opnieuw proberen',
     save: 'Opslaan',
     saveAnyway: 'Toch opslaan',
     saved: 'Opgeslagen.',
@@ -107,7 +106,6 @@ const form = {
     somebody: 'Iemand anders',
     sure: 'Weet je het zeker?',
     up: 'Omhoog',
-    wait: 'Even geduld.',
 };
 
 const keyStates = {
@@ -320,7 +318,6 @@ const status = {
 };
 
 const system = {
-    away: 'De winkel start nu opnieuw. Dit scherm kijkt vanzelf weer.',
     emptied: 'De site is geleegd en toont nu alles opnieuw.',
     refresh: 'Site opnieuw laden',
     refreshExplanation:
@@ -366,11 +363,8 @@ const log = {
         until: 'Tot en met',
     },
     none: 'Niets gevonden.',
-    of: 'van',
     open: 'Details',
-    pages: 'pagina’s',
     reset: 'Filters wissen',
-    results: 'regels',
     title: 'Logboek',
 };
 
@@ -398,12 +392,9 @@ const content = {
 const photos = {
     allFolders: 'Alle mappen',
     choose: 'Foto kiezen',
-    failed: 'De foto’s kunnen nu niet worden gelezen. Probeer het zo nog eens.',
     folder: 'Map',
     needsText: 'Geef deze foto eerst een beschrijving bij Inhoud.',
-    next: 'Volgende',
     none: 'Geen foto’s gevonden.',
-    previous: 'Vorige',
     remove: 'Weghalen',
     search: 'Zoek op naam',
 };
@@ -428,7 +419,6 @@ const staff = {
             'Deze link klopt niet. Vraag de eigenaar om je adres opnieuw in te vullen.',
         title: 'Nieuw e-mailadres',
     },
-    failed: 'De medewerkers kunnen nu niet worden gelezen. Probeer het zo nog eens.',
     fields: {
         email: {
             fault: 'Dit e-mailadres klopt niet of is al in gebruik.',
@@ -459,7 +449,6 @@ const staff = {
     no: 'Nee',
     off: 'Uit',
     on: 'Aan',
-    openPage: 'Medewerkers openen',
     roles: { owner: 'Eigenaar', staff: 'Medewerker' },
     save: 'Opslaan',
     title: 'Medewerkers',
@@ -475,7 +464,6 @@ const staff = {
 };
 
 const words = {
-    empty: 'leeg',
     off: 'uit',
     on: 'aan',
     shop: 'De winkel zelf',

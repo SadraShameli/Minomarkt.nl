@@ -27,20 +27,12 @@ vi.mock('~/environment', () => ({
         SETTINGS_KEY: 'invented-settings-key-for-the-tests-only',
     }),
 }));
-vi.mock('~/workflows/messages/raise-alert', async () => {
-    const sdk = await import('@medusajs/framework/workflows-sdk');
-    const raise = sdk.createStep(
-        'raise-alert',
-        async (alert: Record<string, unknown>) => {
-            calls.raiseAlert(alert);
-            return new sdk.StepResponse(null);
-        },
-    );
-    return {
-        raiseAlert: (kind: string, subject: unknown, values: unknown) =>
-            raise({ kind, subject, values }),
-    };
-});
+vi.mock('~/workflows/messages/raise-alert', () => ({
+    raiseAlertAlone: () => ({
+        run: ({ input }: { input: unknown }): unknown =>
+            calls.raiseAlert(input),
+    }),
+}));
 vi.mock('~/workflows/settings/read/owner-settings', () => ({
     readSettingRow: calls.readSettingRow,
 }));

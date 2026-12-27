@@ -6,11 +6,11 @@ import type {
 } from '@medusajs/framework/types';
 import { AbstractNotificationProviderService } from '@medusajs/framework/utils';
 import { ChatButtonStyle } from '@minomarkt/emails/define';
+import { captureError } from '@minomarkt/observability/logger';
 import { OutsideService, readMode, ShopMode } from '@minomarkt/shared/mode';
 import { BotKey, botKeyName } from '@minomarkt/shared/settings/telegram';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { Api, GrammyError, InlineKeyboard } from 'grammy';
 import { z } from 'zod';
 
@@ -204,19 +204,15 @@ async function noteChat(
 ): Promise<void> {
     try {
         const input = { bot, chat };
-        if (isBlocked) {
-            const { reportBlockedChat } =
-                await import('~/workflows/messages/report-blocked-chat');
-            await reportBlockedChat(container).run({ input });
-        } else {
-            const { clearBlockedChat } =
-                await import('~/workflows/messages/clear-blocked-chat');
-            await clearBlockedChat(container).run({ input });
-        }
+        const { clearBlockedChat, reportBlockedChat } =
+            await import('~/workflows/messages/blocked-chat');
+        await (isBlocked
+            ? reportBlockedChat(container).run({ input })
+            : clearBlockedChat(container).run({ input }));
     } catch (error) {
-        captureException(
+        captureError(
             new Error('The state of a chat was not noted', { cause: error }),
-            { tags: { bot } },
+            { fields: { bot }, tag: 'telegram' },
         );
     }
 }

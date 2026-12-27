@@ -18,6 +18,7 @@ import { StaffWork } from '~/workflows/staff/staff-input';
 
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import { useStaff } from '../access/use-staff.ts';
+import { NotRead } from '../not-read.tsx';
 import {
     STAFF_LIST,
     STAFF_LIST_KEY,
@@ -48,7 +49,8 @@ export function StaffPage() {
     const [link, setLink] = useState<string | null>(null);
     const [opened, setOpened] = useState<Opened | null>(null);
     const { person } = useStaff();
-    const { data: staff, isError } = useStaffList();
+    const query = useStaffList();
+    const { data: staff } = query;
     const { run } = useConfirmedAction();
     const client = useQueryClient();
     const { t } = useTranslation('settings');
@@ -99,7 +101,7 @@ export function StaffPage() {
             </Text>
             {link !== null && <InviteLink link={link} />}
             {staff === undefined ? (
-                <Text>{t(isError ? 'staff.failed' : 'form.wait')}</Text>
+                <NotRead query={query} />
             ) : (
                 <StaffTable
                     onWork={(kind, member) => void work(kind, member)}

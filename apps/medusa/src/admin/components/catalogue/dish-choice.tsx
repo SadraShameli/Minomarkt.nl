@@ -3,6 +3,7 @@ import { Text } from '@medusajs/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { NotRead } from '../not-read.tsx';
 import { useDishes } from './catalogue-client.ts';
 import { OrderList } from './order-list.tsx';
 
@@ -22,16 +23,13 @@ export function DishChoice({
     withoutId,
 }: DishChoiceProps) {
     const { t } = useTranslation('catalogue');
-    const { data = [], isError } = useDishes();
+    const dishes = useDishes();
+    const { data = [] } = dishes;
     const nameOf = (id: string): string =>
         data.find((dish) => dish.id === id)?.name ?? t('dishes.gone');
     return (
         <div className="flex flex-col gap-y-3">
-            {isError && (
-                <Text role="alert" size="small">
-                    {t('dishes.failed')}
-                </Text>
-            )}
+            {dishes.isError && <NotRead query={dishes} />}
             <OrderList
                 items={dishIds}
                 keyOf={(id) => id}

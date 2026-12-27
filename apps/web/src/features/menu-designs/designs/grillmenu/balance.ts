@@ -1,40 +1,15 @@
-import type { Id } from '@minomarkt/shared/shapes/basics';
+import {
+    rowsOfList,
+    type Section,
+} from '~/features/menu-designs/menu/sections';
 
-import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
-import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
-
-const TITLE_ROWS = 1.6;
-const TEXT_LINE_ROWS = 0.85;
-const LETTERS_PER_LINE = 72;
-
-export interface Section {
-    readonly id: Id;
-    readonly items: readonly MenuItem[];
-    readonly name: string;
-}
-
-export function sectionsOf(
-    menu: MenuIndex,
-    categoryIds: readonly Id[],
-): Section[] {
-    return menu
-        .categoriesById(categoryIds)
-        .map(({ id, name }) => ({ id, items: menu.items([id]), name }))
-        .filter(({ items }) => items.length > 0);
-}
-
-function rowsOf({ items }: Section): number {
-    return items.reduce(
-        (rows, { description }) =>
-            rows +
-            1 +
-            Math.ceil(description.length / LETTERS_PER_LINE) * TEXT_LINE_ROWS,
-        TITLE_ROWS,
-    );
-}
+const ROWS = { lettersPerLine: 72, textLine: 0.85, title: 1.6 };
 
 function totalRows(sections: readonly Section[]): number {
-    return sections.reduce((rows, section) => rows + rowsOf(section), 0);
+    return sections.reduce(
+        (rows, { items }) => rows + rowsOfList(items, ROWS),
+        0,
+    );
 }
 
 export function balanceColumns(

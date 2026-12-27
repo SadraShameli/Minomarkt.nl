@@ -1,10 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    createStep,
-    createWorkflow,
-    StepResponse,
-    WorkflowResponse,
-} from '@medusajs/framework/workflows-sdk';
 import { CHAT_MESSAGES } from '@minomarkt/emails';
 import {
     MessageChannel,
@@ -97,19 +91,13 @@ async function forgetScreens(scope: MedusaContainer): Promise<Forgotten> {
     );
 }
 
-const forgetMessagesStep = createStep(
-    'forget-messages',
-    async (_input: undefined, { container }) => {
-        const alerts = await forgetAlerts(container);
-        const screens = await forgetScreens(container);
-        return new StepResponse({
-            done: alerts.done + screens.done,
-            failed: alerts.failed + screens.failed,
-        });
-    },
-);
-
-export const forgetMessages = createWorkflow(
-    'forget-messages',
-    () => new WorkflowResponse(forgetMessagesStep()),
-);
+export async function forgetMessages(
+    scope: MedusaContainer,
+): Promise<Forgotten> {
+    const alerts = await forgetAlerts(scope);
+    const screens = await forgetScreens(scope);
+    return {
+        done: alerts.done + screens.done,
+        failed: alerts.failed + screens.failed,
+    };
+}

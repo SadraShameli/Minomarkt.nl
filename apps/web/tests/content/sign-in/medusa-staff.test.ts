@@ -1,3 +1,4 @@
+import { logger } from '@minomarkt/observability/logger';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -23,9 +24,10 @@ const HANDLE = 'h'.repeat(43);
 const STATE = 's'.repeat(43);
 const PERSON = { name: 'Eigenaar', role: Role.Owner, userId: 'user_1' };
 
-const ask = vi.fn<
-    (address: string | URL, options?: RequestInit) => Promise<Response>
->();
+const ask =
+    vi.fn<
+        (address: string | URL, options?: RequestInit) => Promise<Response>
+    >();
 
 function headersOf(extra: Record<string, string> = {}): Headers {
     return new Headers({
@@ -41,7 +43,7 @@ function headersWithoutPlace(extra: Record<string, string> = {}): Headers {
 
 beforeEach(() => {
     vi.stubGlobal('fetch', ask);
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
     ask.mockResolvedValue(Response.json(PERSON));
 });
 

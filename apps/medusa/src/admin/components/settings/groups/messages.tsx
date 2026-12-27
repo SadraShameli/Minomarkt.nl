@@ -2,7 +2,8 @@ import { Alert, Container, Heading } from '@medusajs/ui';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useTranslation } from 'react-i18next';
 
-import { SwitchField, TextField } from '../fields.tsx';
+import { SwitchField, TextField } from '~/admin/components/fields';
+
 import { useSettingsPlace } from '../settings-context.ts';
 import { Block, SettingsForm } from '../settings-form.tsx';
 

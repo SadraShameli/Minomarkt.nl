@@ -19,8 +19,10 @@ import {
     writeMemory,
 } from '~/features/menu-designs/board/board-state';
 import { toBoard } from '~/features/menu-designs/board/screens';
-import { FileType } from '~/features/menu-designs/format/file-type';
-import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
+import {
+    FileType,
+    ScreenTheme,
+} from '~/features/menu-designs/format/screen-format';
 
 import { printDesign, tvDesign } from './sample-board';
 

@@ -20,23 +20,23 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { NotRead } from '~/admin/components/not-read';
 import { ChangeCompare } from '~/admin/components/orders/change-compare';
 import { Choices } from '~/admin/components/orders/order-form/choices';
-import { Dishes, LineFrame } from '~/admin/components/orders/order-form/dishes';
+import {
+    Dishes,
+    LineFrame,
+    useMenu,
+} from '~/admin/components/orders/order-form/dishes';
 import {
     answersFromOrder,
     type DraftLine,
     toOrder,
 } from '~/admin/components/orders/order-form/draft';
 import { WayChoice } from '~/admin/components/orders/order-form/payment';
-import {
-    Problem,
-    type Refused,
-} from '~/admin/components/orders/order-form/problem';
-import { useMenu } from '~/admin/components/orders/order-form/use-menu';
+import { Problem, type Refused } from '~/admin/components/problem-text/orders';
 import { askOrders, ORDER_ADDRESSES } from '~/admin/lib/orders/api';
-import { useLatest } from '~/admin/lib/orders/use-latest';
-import { useOrder } from '~/admin/lib/orders/use-order';
+import { useLatest, useOrder } from '~/admin/lib/orders/use-order';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 import { ChangeWork, type OrderMenu } from '~/workflows/staff-orders/shapes';
 
@@ -355,24 +355,14 @@ function LoadedOrder({ orderId }: { readonly orderId: string }) {
     const menu = useMenu();
     const { t } = useTranslation('orders');
     if (order.data === undefined || menu.data === undefined) {
-        return order.isError || menu.isError ? (
-            <div role="alert">
-                <Text size="small">{t('faults.list')}</Text>
-                <Button
-                    onClick={() => {
-                        void order.refetch();
-                        void menu.refetch();
-                    }}
-                    size="small"
-                    variant="secondary"
-                >
-                    {t('faults.retry')}
-                </Button>
-            </div>
-        ) : (
-            <Text role="status" size="small">
-                {t('entry.loading')}
-            </Text>
+        return (
+            <NotRead
+                query={{
+                    isError: order.isError || menu.isError,
+                    refetch: () =>
+                        Promise.all([order.refetch(), menu.refetch()]),
+                }}
+            />
         );
     }
     const { id, number } = order.data;

@@ -1,24 +1,23 @@
 import { Combobox } from '@medusajs/dashboard/components';
 import { Button, Text, toast } from '@medusajs/ui';
-import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
-import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
+import type { ChoiceGroupForOwner } from '~/workflows/catalogue/read/read-choice-groups';
 import type { DishGroupForOwner } from '~/workflows/catalogue/read/read-dish-choices';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 
+import { useField } from '../field-place.ts';
+import { NotRead } from '../not-read.tsx';
 import {
-    CATALOGUE_KEY,
     dishAddress,
-    readFromShop,
     type SaveOutcome,
     useCatalogueSave,
 } from './catalogue-client.ts';
 import { ChoiceAnswers } from './choice-answers.tsx';
-import { useCatalogueField } from './form-fields.tsx';
+import { readChoiceGroup, useChoiceGroups } from './choice-group-client.ts';
 import { FormSection } from './form-section.tsx';
 import { OrderList } from './order-list.tsx';
 import {
@@ -29,34 +28,21 @@ import {
     valuesOf,
 } from './own-choices.ts';
 
-const GROUPS_ADDRESS = '/admin/shop/choice-groups';
+const GroupIds = z.array(z.string());
 
-const GroupList = z.object({
-    groups: z.array(z.object({ id: z.string(), staffName: z.string() })),
-});
-
-const GroupToAdd = z
-    .object({
-        choices: z.array(
-            z.object({
-                available: z.boolean(),
-                id: z.string(),
-                label: z.string(),
-                price_cents: z.number().int().nullable(),
-            }),
-        ),
-        id: z.string(),
-        kind: z.enum(ChoiceKind),
-        staff_name: z.string(),
-        title: z.string(),
-    })
-    .transform(({ choices, staff_name, ...group }): DishGroupForOwner => ({
-        ...group,
-        choices: choices.map(({ available, id, label, price_cents }) => ({
-            id,
-            isAvailableInGroup: available,
+function toDishGroup({
+    choices,
+    id,
+    kind,
+    staff_name,
+    title,
+}: ChoiceGroupForOwner): DishGroupForOwner {
+    return {
+        choices: choices.map((choice) => ({
+            id: choice.id,
+            isAvailableInGroup: choice.available,
             isStartAnswer: false,
-            labelInGroup: label,
+            labelInGroup: choice.label,
             own: {
                 available: null,
                 held: 0,
@@ -65,19 +51,13 @@ const GroupToAdd = z
                 priceCents: null,
                 stock: null,
             },
-            priceCentsInGroup: price_cents,
+            priceCentsInGroup: choice.price_cents,
         })),
+        id,
+        kind,
         staffName: staff_name,
-    }));
-
-const GroupIds = z.array(z.string());
-
-function useGroupList() {
-    return useQuery({
-        queryFn: async () =>
-            (await readFromShop(GROUPS_ADDRESS, GroupList)).groups,
-        queryKey: [...CATALOGUE_KEY, 'choice-groups', 'names'],
-    });
+        title,
+    };
 }
 
 function ChoiceGroups({
@@ -87,11 +67,12 @@ function ChoiceGroups({
 }) {
     const { t } = useTranslation('catalogue');
     const { setValue } = useFormContext();
-    const { onChange, value } = useCatalogueField('group_ids');
+    const { onChange, value } = useField('group_ids');
     const [added, setAdded] = useState<readonly DishGroupForOwner[]>([]);
     const [openId, setOpenId] = useState<string | null>(null);
     const [isAdding, setIsAdding] = useState(false);
-    const { data: listed = [], isError } = useGroupList();
+    const choiceGroups = useChoiceGroups();
+    const { data: listed = [] } = choiceGroups;
     const groupIds = GroupIds.parse(value);
     const known = [...stored, ...added];
     const groups = groupIds.flatMap(
@@ -100,7 +81,7 @@ function ChoiceGroups({
     const opened = groups.find(({ id }) => id === openId);
 
     async function readGroup(id: string): Promise<DishGroupForOwner> {
-        const group = await readFromShop(`${GROUPS_ADDRESS}/${id}`, GroupToAdd);
+        const group = toDishGroup(await readChoiceGroup(id));
         setAdded((before) => [...before, group]);
         return group;
     }
@@ -184,11 +165,7 @@ function ChoiceGroups({
                 placeholder={t('dishChoices.add')}
                 value=""
             />
-            {isError && (
-                <Text role="alert" size="small">
-                    {t('dishChoices.failed')}
-                </Text>
-            )}
+            {choiceGroups.isError && <NotRead query={choiceGroups} />}
             {opened && (
                 <ChoiceAnswers
                     group={opened}

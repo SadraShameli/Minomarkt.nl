@@ -5,7 +5,7 @@ import type {
 } from 'payload';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ownerOnly } from '~/content/access/owner';
+import { ownerOnly } from '~/content/access';
 import { notBelowItself } from '~/content/folders/not-below-itself';
 import { onlyEmpty } from '~/content/folders/only-empty';
 import { guardFolders, nameFoldersInDutch } from '~/content/folders/settings';

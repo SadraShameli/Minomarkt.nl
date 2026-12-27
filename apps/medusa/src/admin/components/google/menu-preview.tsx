@@ -7,7 +7,7 @@ import { z } from 'zod';
 
 import { GoogleDiet, SPICY } from '~/workflows/google/menu-labels';
 
-import { askShop } from '../access/ask-shop.ts';
+import { readFromShop } from '../access/read-shop.ts';
 
 const MENU = '/admin/shop/google/menu';
 const MENU_KEY = ['shop', 'google', 'menu'] as const;
@@ -40,14 +40,6 @@ type Item = z.infer<typeof Item>;
 type Option = z.infer<typeof Option>;
 type Preview = z.infer<typeof Preview>;
 type Section = z.infer<typeof Section>;
-
-async function readPreview(): Promise<Preview> {
-    const asked = await askShop(MENU);
-    if (!asked.isDone) {
-        throw new Error('The preview of the Google menu cannot be read');
-    }
-    return Preview.parse(asked.answer);
-}
 
 function priceText({ attributes: { price } }: Option): string {
     return amountText(
@@ -170,7 +162,7 @@ export function GoogleMenuPreview() {
     } = useQuery({
         enabled: isAsked,
         gcTime: 0,
-        queryFn: readPreview,
+        queryFn: () => readFromShop(MENU, Preview),
         queryKey: MENU_KEY,
         refetchOnReconnect: false,
         refetchOnWindowFocus: false,

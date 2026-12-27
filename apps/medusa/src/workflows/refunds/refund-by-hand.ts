@@ -13,6 +13,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { refundPaymentWorkflow } from '@medusajs/medusa/core-flows';
 import { toEuros } from '@minomarkt/money';
+import { captureError } from '@minomarkt/observability/logger';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Day } from '@minomarkt/shared/shapes/basics';
@@ -27,7 +28,6 @@ import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 
 import { throwProblem } from '~/lib/problem';
 import { readLastChange, readRecord } from '~/modules/orders/history';
@@ -296,7 +296,7 @@ export async function refundByHand(
         try {
             await tellMedusa(scope, { orderId, refundId });
         } catch (error) {
-            captureException(
+            captureError(
                 new Error('Medusa did not take a refund by hand', {
                     cause: error,
                 }),

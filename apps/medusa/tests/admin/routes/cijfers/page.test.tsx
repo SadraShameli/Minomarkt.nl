@@ -147,10 +147,10 @@ describe('the page Cijfers', () => {
     it('says when it is busy, and when it failed', async () => {
         known.askShop.mockResolvedValue({ isDone: false, problem: null });
         show();
-        expect(screen.getByText('loading')).toBeTruthy();
-        await screen.findByText('faults.failed');
+        expect(screen.getByText('reading.wait')).toBeTruthy();
+        await screen.findByText('reading.failed');
         known.askShop.mockResolvedValue({ answer: VIEW, isDone: true });
-        fireEvent.click(screen.getByRole('button', { name: 'retry' }));
+        fireEvent.click(screen.getByRole('button', { name: 'reading.retry' }));
         await screen.findByText('Bestelwaarde');
     });
 

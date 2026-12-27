@@ -16,11 +16,12 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 
-import { askShop } from '~/admin/components/access/ask-shop';
-import { Fault, Line, PersonBlock } from '~/admin/components/customers/block';
-import { Pages } from '~/admin/components/customers/pages';
+import { readFromShop } from '~/admin/components/access/read-shop';
+import { Line, PersonBlock } from '~/admin/components/customers/block';
 import { PointsTable } from '~/admin/components/customers/points-table';
 import { dayText } from '~/admin/components/customers/texts';
+import { NotRead } from '~/admin/components/not-read';
+import { Pages } from '~/admin/components/pages';
 import { CUSTOMERS_KEY } from '~/admin/lib/customers/api';
 
 import { CorrectPoints } from './parts/correct.tsx';
@@ -45,16 +46,6 @@ const FoundBalances = z.object({
     sum: z.int(),
     total: z.int(),
 });
-
-async function readBalances(filter: PointsFilter, page: number) {
-    const asked = await askShop(
-        `/admin/shop/points?filter=${filter}&page=${page}`,
-    );
-    if (!asked.isDone) {
-        throw new Error('The points could not be read');
-    }
-    return FoundBalances.parse(asked.answer);
-}
 
 function History({ customerId, name }: { customerId: string; name: string }) {
     const { t } = useTranslation('customers');
@@ -138,10 +129,15 @@ export default function PointsPage() {
             (one) => one === question.get('filter'),
         ) ?? PointsFilter.All;
     const page = Math.max(1, Math.trunc(Number(question.get('page')) || 1));
-    const { data, isError, isPending, refetch } = useQuery({
-        queryFn: () => readBalances(filter, page),
+    const query = useQuery({
+        queryFn: () =>
+            readFromShop(
+                `/admin/shop/points?filter=${filter}&page=${page}`,
+                FoundBalances,
+            ),
         queryKey: [...CUSTOMERS_KEY, 'balances', filter, page],
     });
+    const { data } = query;
 
     return (
         <Container className="divide-y p-0">
@@ -168,8 +164,9 @@ export default function PointsPage() {
                     ))}
                 </Tabs.List>
             </Tabs>
-            {isPending && <Line>{t('loading')}</Line>}
-            {isError && <Fault onRetry={() => void refetch()} />}
+            {data === undefined && (
+                <NotRead className="px-6 py-4" query={query} />
+            )}
             {data?.customers.length === 0 && <Line>{t('points.nobody')}</Line>}
             {data && data.customers.length > 0 && (
                 <>

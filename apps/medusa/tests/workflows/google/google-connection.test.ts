@@ -1,10 +1,10 @@
 import { asValue } from '@medusajs/framework/awilix';
 import { createMedusaContainer } from '@medusajs/framework/utils';
+import { Role } from '@minomarkt/shared/values/people';
 import {
     outsideSettings,
     startOutside,
 } from '@minomarkt/tests/fakes/outside/server';
-import { Role } from '@minomarkt/shared/values/people';
 import {
     afterAll,
     afterEach,
@@ -30,7 +30,7 @@ const { calls, redis, rows } = vi.hoisted(() => {
     const kept = new Map<string, { ends: number; value: string }>();
     return {
         calls: {
-            captureException: vi.fn(),
+            captureError: vi.fn(),
             changeSetting: vi.fn<(change: SettingChange) => unknown>(),
             logAction: vi.fn(),
             readKey: vi.fn(),
@@ -59,8 +59,8 @@ const { calls, redis, rows } = vi.hoisted(() => {
     };
 });
 
-vi.mock('@sentry/bun', () => ({
-    captureException: calls.captureException,
+vi.mock('@minomarkt/observability/logger', () => ({
+    captureError: calls.captureError,
 }));
 vi.mock('~/environment', () => ({
     readEnvironment: () => ({

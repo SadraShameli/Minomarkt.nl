@@ -11,6 +11,7 @@ function pathOf(name: string): string {
 const config = defineConfig({
     resolve: {
         alias: {
+            'next/font/local': pathOf('tests/stubs/next-font-local.ts'),
             'server-only': pathOf('apps/web/node_modules/server-only/empty.js'),
         },
         tsconfigPaths: true,
@@ -23,9 +24,7 @@ const config = defineConfig({
                 extends: true,
                 test: {
                     environment: 'node',
-                    include: [
-                        '{apps,packages}/*/tests/**/*.test.ts',
-                    ],
+                    include: ['{apps,packages}/*/tests/**/*.test.ts'],
                     name: 'unit',
                 },
             },

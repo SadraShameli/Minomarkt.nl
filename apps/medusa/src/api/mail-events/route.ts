@@ -33,6 +33,6 @@ export async function POST(
         return;
     }
     const report = MailReport.parse(await readGenuine(request, secret.value));
-    await blockAddress(request.scope).run({ input: report });
+    await blockAddress(request.scope, report);
     response.sendStatus(200);
 }

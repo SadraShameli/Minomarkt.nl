@@ -10,7 +10,7 @@ import {
 } from './requests.ts';
 
 async function openRequest(page: Page, name: string): Promise<void> {
-    await openList(page, { words: name });
+    await openList(page, { q: name });
     await page.getByText(name).click();
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
@@ -88,7 +88,7 @@ test('4.4 and 4.5 a request comes back from the bin, or goes for good', async ({
     await press(ownerPage, 'Terug naar inbox');
     await press(ownerPage, 'Naar prullenbak');
     await press(ownerPage, 'Definitief verwijderen');
-    await openList(ownerPage, { view: 'trash', words: name });
+    await openList(ownerPage, { view: 'trash', q: name });
     await expect(
         ownerPage.getByText('Er zijn geen aanvragen in dit overzicht.'),
     ).toBeVisible();
@@ -125,7 +125,7 @@ test('4.8 and 4.9 found requests change together', async ({
     const name = inventName();
     await sendContact(page, { message: 'Eerste vraag', name });
     await sendContact(await newVisitor(), { message: 'Tweede vraag', name });
-    await openList(ownerPage, { days: '7', form: 'contact', words: name });
+    await openList(ownerPage, { days: '7', form: 'contact', q: name });
     await expect(ownerPage.getByText(name)).toHaveCount(2);
     await ownerPage
         .getByRole('checkbox', { name: 'Kies alle aanvragen op deze pagina' })

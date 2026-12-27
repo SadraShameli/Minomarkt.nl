@@ -1,10 +1,15 @@
 import type { CollectionConfig } from 'payload';
 
-import { CONTENT_ACCESS } from '~/content/access/content';
+import { CONTENT_ACCESS } from '~/content/access';
 import { nameAddress } from '~/content/fields/address';
 import { photo } from '~/content/fields/photo';
 import { richText } from '~/content/fields/rich-text';
-import { blocksInText } from '~/content/utilities/blocks-in-text';
+import {
+    followMove,
+    MovedCollection,
+    rememberLastAddress,
+} from '~/content/hooks/moved-addresses';
+import { blocksInText } from '~/content/lists/blocks';
 import { VERSIONS_WITH_DRAFTS } from '~/content/utilities/versions';
 
 export const articles: CollectionConfig = {
@@ -58,6 +63,10 @@ export const articles: CollectionConfig = {
             type: 'date',
         },
     ],
+    hooks: {
+        afterChange: [followMove(MovedCollection.Articles)],
+        beforeChange: [rememberLastAddress(MovedCollection.Articles)],
+    },
     labels: { plural: 'Artikelen', singular: 'Artikel' },
     slug: 'articles',
     versions: VERSIONS_WITH_DRAFTS,

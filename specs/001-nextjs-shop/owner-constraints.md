@@ -76,3 +76,4 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C68 | No seed and no invented shop in the repository. The live database moves over once, by hand (C36); a local shop and the browser tests use that data (27 December 2026) | Yes |
 | C69 | A stock number per sauce or topping stays, and so do both ways to make an offer: at the dish and on the page "Aanbiedingen" (27 December 2026) | Yes |
 | C70 | A password keeps its shortest length of 8 characters, and `docs/business` stays in the repository (27 December 2026) | Yes |
+| C71 | Who refused statistics in the old shop is not recognised: no rule for it in the code, and the cookie question comes once more (27 December 2026) | Yes |

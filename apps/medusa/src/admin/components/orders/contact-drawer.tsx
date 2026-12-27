@@ -1,4 +1,4 @@
-import { Button, Drawer, toast } from '@medusajs/ui';
+import { toast } from '@medusajs/ui';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,12 +11,13 @@ import {
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
+import { Refusal } from '../problem-text/orders.tsx';
 import {
     ContactFields,
     type ContactTexts,
     readContact,
 } from './contact-fields.tsx';
-import { Refusal } from './refund-modal/refusal.tsx';
+import { FormDrawer } from './form-drawer.tsx';
 
 interface ContactDrawerProps {
     readonly onClose: () => void;
@@ -56,33 +57,17 @@ export function ContactDrawer({ onClose, order }: ContactDrawerProps) {
     }
 
     return (
-        <Drawer onOpenChange={(open) => !open && onClose()} open>
-            <Drawer.Content>
-                <Drawer.Header>
-                    <Drawer.Title>
-                        {t('contact.title', { number })}
-                    </Drawer.Title>
-                    <Drawer.Description>
-                        {t('contact.explanation')}
-                    </Drawer.Description>
-                </Drawer.Header>
-                <Drawer.Body className="flex flex-col gap-y-4">
-                    <Refusal refusal={refusal} />
-                    <ContactFields onChange={setTexts} texts={texts} />
-                </Drawer.Body>
-                <Drawer.Footer>
-                    <Drawer.Close asChild>
-                        <Button variant="secondary">{t('refund.back')}</Button>
-                    </Drawer.Close>
-                    <Button
-                        disabled={read.contact === undefined}
-                        isLoading={isRunning}
-                        onClick={() => void save()}
-                    >
-                        {t('contact.save')}
-                    </Button>
-                </Drawer.Footer>
-            </Drawer.Content>
-        </Drawer>
+        <FormDrawer
+            description={t('contact.explanation')}
+            isReady={read.contact !== undefined}
+            isRunning={isRunning}
+            onClose={onClose}
+            onSave={save}
+            saveText={t('contact.save')}
+            title={t('contact.title', { number })}
+        >
+            <Refusal refusal={refusal} />
+            <ContactFields onChange={setTexts} texts={texts} />
+        </FormDrawer>
     );
 }

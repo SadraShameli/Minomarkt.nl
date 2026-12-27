@@ -1,17 +1,16 @@
 import { createHmac } from 'node:crypto';
-import { setTimeout as wait } from 'node:timers/promises';
 
+import {
+    LimitCounters,
+    secondsToWait,
+} from '@minomarkt/observability/limit-counters';
+import { captureError } from '@minomarkt/observability/logger';
 import { LIMITS, LimitSubject, WithoutCounter } from '@minomarkt/shared/limits';
 import type { LimitName } from '@minomarkt/shared/limits';
-import { captureException } from '@sentry/bun';
-import { RateLimiterRedis } from 'rate-limiter-flexible';
-import { createClient } from 'redis';
 
 import { readEnvironment } from '~/environment';
 
 const MINUTE_IN_MS = 60_000;
-const LONGEST_FIRST_CONNECT_IN_MS = 1000;
-const LONGEST_ANSWER_IN_MS = 500;
 const WAIT_WITHOUT_COUNTER_IN_SECONDS = 60;
 
 export interface LimitAnswer {
@@ -23,44 +22,10 @@ const ALLOWED: LimitAnswer = { allowed: true, waitSeconds: 0 };
 
 const reportedInMinute = new Map<LimitName, number>();
 
-let connectionFault: unknown;
-
-async function connect() {
-    const client = createClient({
-        commandOptions: {
-            rejectInFlight: true,
-            timeout: LONGEST_ANSWER_IN_MS,
-        },
-        disableOfflineQueue: true,
-        url: readEnvironment().REDIS_URL,
-    });
-    const keepFault = (fault: unknown): void => {
-        connectionFault = fault;
-    };
-    client.on('error', keepFault);
-    client.on('ready', () => {
-        connectionFault = undefined;
-    });
-    await Promise.race([
-        client.connect().catch(keepFault),
-        wait(LONGEST_FIRST_CONNECT_IN_MS),
-    ]);
-    return client;
-}
-
-let connection: ReturnType<typeof connect> | undefined;
-
-async function counterOf(name: LimitName): Promise<RateLimiterRedis> {
-    connection ??= connect();
-    return new RateLimiterRedis({
-        duration: LIMITS[name].seconds,
-        keyPrefix: `limit:${name}`,
-        points: LIMITS[name].number,
-        rejectIfRedisNotReady: true,
-        storeClient: await connection,
-        useRedisPackage: true,
-    });
-}
+const counters = new LimitCounters(() => ({
+    address: readEnvironment().REDIS_URL,
+    prefix: 'limit',
+}));
 
 export function keyOf(name: LimitName, subject: string | undefined): string {
     const isShared = LIMITS[name].subject === LimitSubject.Everybody;
@@ -78,18 +43,18 @@ function reportOncePerMinute(name: LimitName, fault: unknown): void {
         return;
     }
     reportedInMinute.set(name, minute);
-    captureException(
+    captureError(
         new Error(`The limit ${name} could not be counted`, {
-            cause: connectionFault ?? fault,
+            cause: counters.fault ?? fault,
         }),
-        { tags: { limit: name } },
+        { fields: { limit: name }, tag: 'limits' },
     );
 }
 
 function refusedFor(milliseconds: number): LimitAnswer {
     return {
         allowed: false,
-        waitSeconds: Math.max(1, Math.ceil(milliseconds / 1000)),
+        waitSeconds: secondsToWait(milliseconds),
     };
 }
 
@@ -109,7 +74,7 @@ export async function countAttempt(
 ): Promise<LimitAnswer> {
     const key = keyOf(name, subject);
     try {
-        const counter = await counterOf(name);
+        const counter = await counters.counterOf(name);
         const { consumedPoints, msBeforeNext } = await counter.penalty(key);
         return consumedPoints > LIMITS[name].number
             ? refusedFor(msBeforeNext)
@@ -125,7 +90,7 @@ export async function isReached(
 ): Promise<LimitAnswer> {
     const key = keyOf(name, subject);
     try {
-        const counter = await counterOf(name);
+        const counter = await counters.counterOf(name);
         const count = await counter.get(key);
         return count !== null && count.consumedPoints >= LIMITS[name].number
             ? refusedFor(count.msBeforeNext)
@@ -141,11 +106,7 @@ export async function giveBackAttempt(
 ): Promise<void> {
     const key = keyOf(name, subject);
     try {
-        const counter = await counterOf(name);
-        const count = await counter.get(key);
-        if (count !== null && count.consumedPoints > 0) {
-            await counter.reward(key);
-        }
+        await counters.giveBack(name, key);
     } catch (error) {
         reportOncePerMinute(name, error);
     }

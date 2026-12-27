@@ -1,7 +1,8 @@
 import { Weekday } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { ChoiceField, SwitchField, TextField } from '../fields.tsx';
+import { ChoiceField, SwitchField, TextField } from '~/admin/components/fields';
+
 import { ListField } from '../list-field.tsx';
 import { Notice, useSettingValue } from '../notice.tsx';
 import { Block, SettingsForm } from '../settings-form.tsx';

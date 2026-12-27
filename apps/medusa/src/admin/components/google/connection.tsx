@@ -23,20 +23,14 @@ import {
 } from '~/lib/google/permissions';
 
 import { askShop } from '../access/ask-shop.ts';
+import { readFromShop } from '../access/read-shop.ts';
+import { NotRead } from '../not-read.tsx';
 
 const CONNECT = '/admin/shop/google/connect';
 const CONNECTION_KEY = ['shop', 'google', 'connection'] as const;
 const PERMISSIONS = Object.values(GooglePermission);
 
 const Start = z.object({ address: z.url({ protocol: /^https?$/ }) });
-
-async function readConnection(): Promise<GoogleConnectionState> {
-    const asked = await askShop(CONNECT);
-    if (!asked.isDone) {
-        throw new Error('The connection with Google cannot be read');
-    }
-    return GoogleConnectionState.parse(asked.answer);
-}
 
 function hasState(
     { permissions }: GoogleConnectionState,
@@ -163,14 +157,15 @@ function ConnectButton({
 
 export function GoogleConnection() {
     const { t } = useTranslation('google');
-    const { data: connection, isError } = useQuery({
-        queryFn: readConnection,
+    const query = useQuery({
+        queryFn: () => readFromShop(CONNECT, GoogleConnectionState),
         queryKey: CONNECTION_KEY,
     });
+    const { data: connection, isError } = query;
     if (isError) {
         return (
             <Container>
-                <Text role="status">{t('connection.failed')}</Text>
+                <NotRead query={query} />
             </Container>
         );
     }

@@ -1,7 +1,7 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import type { AdminOrder, DetailWidgetProps } from '@medusajs/framework/types';
 import { Button, Text } from '@medusajs/ui';
-import { dayText } from '@minomarkt/emails/lib/dutch';
+import { dayText, momentText } from '@minomarkt/emails/lib/dutch';
 import { PAY_METHOD_NAMES } from '@minomarkt/emails/lib/names';
 import { PAYMENT_TEXTS } from '@minomarkt/emails/lib/order-texts';
 import { amountText } from '@minomarkt/shared/amounts';
@@ -28,13 +28,12 @@ import {
     type OpenWindow,
     OrderWindows,
 } from '../components/orders/order-windows.tsx';
-import { momentText } from '../lib/moment-text.ts';
 import {
     actionsFor,
     OrderAction,
     whyNotNow,
 } from '../lib/orders/actions-per-state.ts';
-import { useNow } from '../lib/orders/use-now.ts';
+import { useNow } from '../lib/orders/use-order.ts';
 
 const NO_ANSWER_AFTER_MS = 20 * 60_000;
 const BETWEEN = ' · ';

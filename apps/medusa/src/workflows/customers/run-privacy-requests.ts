@@ -1,6 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { captureError } from '@minomarkt/observability/logger';
 import { PrivacyKind, PrivacyState } from '@minomarkt/shared/values/people';
-import { captureException } from '@sentry/bun';
 import { subMinutes } from 'date-fns';
 
 import { describeError } from '~/lib/describe-error';
@@ -38,11 +38,11 @@ async function runEach(
             await runRequest(scope, request);
         } catch (error) {
             failed += 1;
-            captureException(
+            captureError(
                 new Error(
                     `A privacy request did not run: ${describeError(error)}`,
                 ),
-                { tags: { request: request.id } },
+                { fields: { request: request.id }, tag: 'privacy' },
             );
         }
     }

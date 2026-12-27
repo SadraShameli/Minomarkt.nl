@@ -1,89 +1,23 @@
-import { Button, Text, toast } from '@medusajs/ui';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Button, toast } from '@medusajs/ui';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { askShop } from '../access/ask-shop.ts';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
-
-export const BOTS_KEY = ['shop', 'bots'] as const;
-
-const STATUS_KEY = [...BOTS_KEY, 'status'] as const;
-
-const Bots = z.object({
-    status: z.object({
-        telegram: z.discriminatedUnion('isRead', [
-            z.object({
-                content: z.object({
-                    bots: z.array(
-                        z.object({
-                            connection: z.enum([
-                                'connected',
-                                'disconnected',
-                                'no_key',
-                                'off',
-                                'unknown',
-                            ]),
-                            id: z.string(),
-                            lastError: z.string().nullable(),
-                            name: z.string().nullable(),
-                            waiting: z.number().nullable(),
-                        }),
-                    ),
-                }),
-                isRead: z.literal(true),
-            }),
-            z.object({ isRead: z.literal(false) }),
-        ]),
-    }),
-});
+import { BotState } from '../status/parts.tsx';
+import { STATUS_KEY, useShopStatus } from '../status/read-status.ts';
 
 const Refreshed = z.object({
     bots: z.array(z.object({ fault: z.string().nullable() })),
 });
 
-async function readBots() {
-    const asked = await askShop('/admin/shop/status');
-    if (!asked.isDone) {
-        throw new Error('The status could not be read');
-    }
-    const { telegram } = Bots.parse(asked.answer).status;
-    return telegram.isRead ? telegram.content.bots : [];
-}
-
 export function BotConnection({ bot }: { readonly bot: string }) {
-    const { t } = useTranslation('settings');
-    const { data = [] } = useQuery({
-        queryFn: readBots,
-        queryKey: STATUS_KEY,
-    });
-    const found = data.find(({ id }) => id === bot);
-    if (!found) {
-        return null;
-    }
-    const { connection, lastError, name, waiting } = found;
-    return (
-        <div className="flex flex-col gap-y-1">
-            {name !== null && (
-                <Text size="small">{t('notices.telegram.name', { name })}</Text>
-            )}
-            <Text size="small">
-                {t('notices.telegram.connection', {
-                    state: t(`notices.telegram.${connection}`),
-                })}
-            </Text>
-            {waiting !== null && waiting > 0 && (
-                <Text size="small">
-                    {t('notices.telegram.waiting', { number: waiting })}
-                </Text>
-            )}
-            {lastError !== null && (
-                <Text size="small">
-                    {t('notices.telegram.lastError', { error: lastError })}
-                </Text>
-            )}
-        </div>
-    );
+    const { data } = useShopStatus();
+    const telegram = data?.status?.telegram;
+    const found = telegram?.isRead
+        ? telegram.content.bots.find(({ id }) => id === bot)
+        : undefined;
+    return found === undefined ? null : <BotState bot={found} />;
 }
 
 export function BotButtons() {

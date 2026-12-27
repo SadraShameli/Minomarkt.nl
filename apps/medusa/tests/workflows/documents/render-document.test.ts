@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { sentAddress, sentBody } from '@minomarkt/medusa/tests/sent-request';
+import { captureError } from '@minomarkt/observability/logger';
 import {
     inventOrder,
     inventReceipt,
@@ -12,7 +13,6 @@ import {
     PaperLayout,
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
-import { captureException } from '@sentry/bun';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readProblem, throwProblem } from '~/lib/problem';
@@ -51,7 +51,7 @@ const DOCUMENT = {
     number: receipt.number,
 };
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('@minomarkt/print/styles/stylesheets', () => ({
     readStylesheet: async () => '@page{margin:0}',
 }));
@@ -168,7 +168,7 @@ describe('the file of a receipt', () => {
         expect(readProblem(error)?.values).toMatchObject({
             state: PrintRefusal.RenderFailed,
         });
-        expect(captureException).toHaveBeenCalledOnce();
+        expect(captureError).toHaveBeenCalledOnce();
     });
 
     it('does not exist for a document of another order', async () => {
@@ -192,7 +192,7 @@ describe('a page that knows what to say about a long image', () => {
 
     it('says it, and tells Sentry nothing', async () => {
         await expect(render(FileKind.Png, 422)).rejects.toThrow('Choose PDF');
-        expect(captureException).not.toHaveBeenCalled();
+        expect(captureError).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -205,7 +205,7 @@ describe('a page that knows what to say about a long image', () => {
         expect(readProblem(error)?.values).toMatchObject({
             state: PrintRefusal.RenderFailed,
         });
-        expect(captureException).toHaveBeenCalledOnce();
+        expect(captureError).toHaveBeenCalledOnce();
     });
 });
 

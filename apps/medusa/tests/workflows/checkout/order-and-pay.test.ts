@@ -6,13 +6,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { orderAndPay } from '~/workflows/checkout/order-and-pay';
 
-const { captureException, place, start } = vi.hoisted(() => ({
-    captureException: vi.fn(),
+const { captureError, place, start } = vi.hoisted(() => ({
+    captureError: vi.fn(),
     place: vi.fn(),
     start: vi.fn(),
 }));
 
-vi.mock('@sentry/bun', () => ({ captureException }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError }));
 vi.mock('~/workflows/place/place-order', () => ({
     placeOrder: place,
 }));
@@ -90,14 +90,14 @@ describe('ordering and paying', () => {
         async (code) => {
             start.mockImplementation(async () => throwProblem(code, {}));
             expect(await order()).toEqual(PLACED);
-            expect(captureException).not.toHaveBeenCalled();
+            expect(captureError).not.toHaveBeenCalled();
         },
     );
 
     it('reports an unknown fault without what it holds', async () => {
         start.mockRejectedValue(new Error(`Refused ${TOKEN}`));
         expect(await order()).toEqual(PLACED);
-        const [[reported]] = captureException.mock.calls as [[Error]];
+        const [[reported]] = captureError.mock.calls as [[Error]];
         expect(reported.message).not.toContain(TOKEN);
         expect(reported.cause).toBeUndefined();
     });

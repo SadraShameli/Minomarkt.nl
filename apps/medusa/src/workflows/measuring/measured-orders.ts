@@ -1,8 +1,8 @@
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
+import { captureError } from '@minomarkt/observability/logger';
 import { OrderMeasuring } from '@minomarkt/shared/shapes/measuring';
 import { Channel, MeasuringChoice } from '@minomarkt/shared/values/people';
 import type { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { max, sub, subMinutes } from 'date-fns';
 
 import {
@@ -162,8 +162,9 @@ export async function toSentCopy(
             });
         }
         case EventAnswer.Wrong: {
-            captureException(new Error('An order event was refused'), {
-                tags: { service: copy.service, status: result.status },
+            captureError(new Error('An order event was refused'), {
+                fields: { service: copy.service, status: result.status },
+                tag: 'measuring',
             });
             return { fingerprint: null };
         }

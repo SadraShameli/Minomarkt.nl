@@ -7,7 +7,7 @@ import type {
 import { Button, Container, Heading, Text, toast } from '@medusajs/ui';
 import { dateText, dayText } from '@minomarkt/emails/lib/dutch';
 import { CouponState } from '@minomarkt/shared/values/order';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
@@ -24,9 +24,10 @@ import {
     addressOf,
     COUPONS_KEY,
     type OpenedCoupon,
-    readCoupon,
+    useCoupon,
 } from '../components/coupons/read-coupons.ts';
 import { CouponStateBadge } from '../components/coupons/state-badge.tsx';
+import { NotRead } from '../components/not-read.tsx';
 
 const WELCOME_SETTINGS = '/settings/winkel/welcome';
 
@@ -151,22 +152,13 @@ function Actions({
 function Details({ id }: { readonly id: string }) {
     const { t } = useTranslation('coupons');
     const [isChanging, setIsChanging] = useState(false);
-    const {
-        data: coupon,
-        isError,
-        refetch,
-    } = useQuery({
-        queryFn: () => readCoupon(id, 1),
-        queryKey: [...COUPONS_KEY, id, 1],
-    });
+    const query = useCoupon(id);
+    const { data: coupon, isError } = query;
 
     if (isError) {
         return (
-            <Container className="flex flex-col items-start gap-y-4">
-                <Text>{t('failed')}</Text>
-                <Button onClick={() => void refetch()} variant="secondary">
-                    {t('retry')}
-                </Button>
+            <Container>
+                <NotRead query={query} />
             </Container>
         );
     }

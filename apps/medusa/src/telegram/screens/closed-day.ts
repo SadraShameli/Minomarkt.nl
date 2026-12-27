@@ -1,9 +1,4 @@
-import {
-    ActionCode,
-    ButtonKind,
-    ScreenCode,
-    writeButton,
-} from '@minomarkt/emails/chat/buttons';
+import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { ButtonText, shortDayText, Sign } from '@minomarkt/emails/chat/texts';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -27,7 +22,12 @@ import { openPersonal, requireLowestRole } from '../access.ts';
 import { orQuestion, resultScreen } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
 import { type ListPlace, subjectIn } from '../list-place.ts';
-import { orderListLine, toScreen } from '../order-list.ts';
+import {
+    orderListLine,
+    refreshButton,
+    toAction,
+    toScreen,
+} from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
 import { pageOf, type Screen, type ScreenButton } from '../screen.ts';
 
@@ -111,23 +111,9 @@ export function closedDayScreen(
     return {
         back: [
             back,
-            toScreen(
-                ScreenCode.ClosedDayOrders,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
-                day,
-                page,
-            ),
+            refreshButton(ScreenCode.ClosedDayOrders, day, page),
             ...(isOwner && day >= today
-                ? [
-                      {
-                          data: writeButton({
-                              code: ActionCode.PickupReopen,
-                              kind: ButtonKind.Action,
-                              subject: day,
-                          }),
-                          text: 'Heropenen…',
-                      },
-                  ]
+                ? [toAction(ActionCode.PickupReopen, 'Heropenen…', day)]
                 : []),
         ],
         isPrivate: true,

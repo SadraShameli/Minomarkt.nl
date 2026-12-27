@@ -6,9 +6,16 @@ import { ask, fill, savedBody, showGroup } from './show-group.tsx';
 
 const LOCAL = 'fields.telegram.bots.localWebhookUrl.label';
 const content = { bots: [{ id: 'main' }] };
+const NOT_READ = { isRead: false };
 const STATUS = {
     failed: [],
     status: {
+        attention: [],
+        connections: NOT_READ,
+        jobs: NOT_READ,
+        messages: NOT_READ,
+        printers: NOT_READ,
+        readAt: '2030-01-09T12:00:00.000Z',
         telegram: {
             content: {
                 bots: [
@@ -16,10 +23,13 @@ const STATUS = {
                         connection: 'connected',
                         id: 'main',
                         lastError: null,
+                        lastErrorAt: null,
+                        lastUpdateAt: null,
                         name: 'invented_bot',
                         waiting: 0,
                     },
                 ],
+                chats: [],
             },
             isRead: true,
         },
@@ -60,6 +70,6 @@ describe('Telegram', () => {
                 : answer(address, request),
         );
         await shown;
-        expect(await screen.findByText('notices.telegram.name')).toBeTruthy();
+        expect(await screen.findByText('@invented_bot')).toBeTruthy();
     });
 });

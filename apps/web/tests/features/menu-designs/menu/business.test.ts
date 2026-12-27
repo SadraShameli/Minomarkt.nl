@@ -2,7 +2,7 @@ import type { HoursForSite } from '@minomarkt/shared/shapes/site-settings';
 import { Weekday } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { openingRows, phoneText } from '~/features/menu-designs/menu/business';
+import { openingRows } from '~/features/menu-designs/menu/business';
 
 type Day = HoursForSite['groups'][number]['days'][number];
 
@@ -42,15 +42,5 @@ describe('the opening hours', () => {
             { days: 'ma', hours: '12:00–21:00' },
             { days: 'wo', hours: '12:00–21:00' },
         ]);
-    });
-});
-
-describe('the phone number', () => {
-    it.each([
-        ['0200001234', '020 000 1234'],
-        ['06-12345678', '06 1234 5678'],
-        ['+31 20 000 12 34', '+31 20 000 12 34'],
-    ])('%s is shown as %s', (typed, shown) => {
-        expect(phoneText(typed)).toBe(shown);
     });
 });

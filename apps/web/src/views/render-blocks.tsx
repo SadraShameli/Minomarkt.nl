@@ -1,5 +1,4 @@
 import type { ComponentType } from 'react';
-import * as z from 'zod';
 
 import { SCREEN_BLOCKS } from '~/content/utilities/screen-blocks';
 import { cn } from '~/lib/utils';
@@ -8,6 +7,7 @@ import type { ContentBlock } from '~/server/content';
 import { anchorsOf } from './anchors';
 import { BlockBoundary } from './block-boundary';
 import { blockViews } from './block-views';
+import { BlockNode } from './parts/block-values';
 import { SiteText } from './parts/site-text';
 import {
     BlockPlace,
@@ -19,10 +19,6 @@ import {
 
 const BLOCK_VIEWS: Readonly<Record<string, ComponentType<OuterBlockProps>>> =
     blockViews;
-
-const BlockNode = z.object({
-    fields: z.looseObject({ blockType: z.string(), id: z.string() }),
-});
 
 function BlockView(props: BlockProps) {
     const { blockType } = props.block;

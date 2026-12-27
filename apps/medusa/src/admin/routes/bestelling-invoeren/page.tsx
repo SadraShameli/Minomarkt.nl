@@ -12,13 +12,14 @@ import { useNavigate } from 'react-router-dom';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { NotRead } from '~/admin/components/not-read';
 import { readContact } from '~/admin/components/orders/contact-fields';
 import { AmountFacts } from '~/admin/components/orders/order-form/amounts';
 import {
     Customer,
     type CustomerDraft,
 } from '~/admin/components/orders/order-form/customer';
-import { Dishes } from '~/admin/components/orders/order-form/dishes';
+import { Dishes, useMenu } from '~/admin/components/orders/order-form/dishes';
 import {
     allergenIdsOf,
     type DraftLine,
@@ -29,14 +30,10 @@ import {
     type PaymentDraft,
 } from '~/admin/components/orders/order-form/payment';
 import { Pickup } from '~/admin/components/orders/order-form/pickup';
-import {
-    Problem,
-    type Refused,
-} from '~/admin/components/orders/order-form/problem';
-import { useMenu } from '~/admin/components/orders/order-form/use-menu';
+import { Problem, type Refused } from '~/admin/components/problem-text/orders';
 import { type PersonPage, usePerson } from '~/admin/lib/customers/api';
 import { askOrders, ORDER_ADDRESSES } from '~/admin/lib/orders/api';
-import { useLatest } from '~/admin/lib/orders/use-latest';
+import { useLatest } from '~/admin/lib/orders/use-order';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 import {
     EnteredPreview,
@@ -326,26 +323,11 @@ function CustomerEntry({
 
 function NewOrder() {
     const [draft, setDraft] = useState(emptyDraft);
-    const { data: menu, isError, refetch } = useMenu();
-    const { t } = useTranslation('orders');
+    const query = useMenu();
+    const { data: menu } = query;
     const { customerId } = draft.customer;
     if (menu === undefined) {
-        return isError ? (
-            <div role="alert">
-                <Text size="small">{t('faults.list')}</Text>
-                <Button
-                    onClick={() => void refetch()}
-                    size="small"
-                    variant="secondary"
-                >
-                    {t('faults.retry')}
-                </Button>
-            </div>
-        ) : (
-            <Text role="status" size="small">
-                {t('entry.loading')}
-            </Text>
-        );
+        return <NotRead query={query} />;
     }
     const entry = { draft, menu, onChange: setDraft };
     return customerId === null ? (

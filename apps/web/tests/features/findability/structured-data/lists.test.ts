@@ -2,10 +2,12 @@ import type { Category, Dish } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { describe, expect, it } from 'vitest';
 
-import { articleNode } from '~/features/findability/structured-data/article';
 import { listNode } from '~/features/findability/structured-data/list';
 import { menuNode } from '~/features/findability/structured-data/menu';
-import { questionsNode } from '~/features/findability/structured-data/questions';
+import {
+    articleNode,
+    questionsNode,
+} from '~/features/findability/structured-data/pages';
 
 import { SITE } from './facts';
 

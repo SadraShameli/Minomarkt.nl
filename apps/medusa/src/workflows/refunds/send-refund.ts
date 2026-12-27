@@ -22,12 +22,12 @@ import {
     refundPaymentWorkflow,
 } from '@medusajs/medusa/core-flows';
 import { roundToCents, toEuros } from '@minomarkt/money';
+import { captureError } from '@minomarkt/observability/logger';
 import { addMinutes } from '@minomarkt/shared/dates';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, RefundState } from '@minomarkt/shared/values/order';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { readProblem, throwProblem } from '~/lib/problem';
@@ -602,9 +602,7 @@ function faultOf({
 
 function reportUnknown(error: unknown): void {
     if (readProblem(error) === null) {
-        captureException(
-            new Error('A refund stopped halfway', { cause: error }),
-        );
+        captureError(new Error('A refund stopped halfway', { cause: error }));
     }
 }
 

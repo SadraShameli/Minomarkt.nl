@@ -1,4 +1,4 @@
-import type { DeepPartial, FieldValues } from 'react-hook-form';
+import type { FieldValues } from 'react-hook-form';
 
 const DETAILS = 'details';
 
@@ -10,6 +10,10 @@ export type ChangedValues<Values> = {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function recordOf(value: unknown): Record<string, unknown> {
+    return isRecord(value) ? value : {};
 }
 
 function isSame(one: unknown, other: unknown): boolean {
@@ -28,24 +32,24 @@ function isSame(one: unknown, other: unknown): boolean {
 }
 
 function differing(
-    before: unknown,
+    before: Record<string, unknown>,
     typed: Record<string, unknown>,
 ): [string, unknown][] {
-    const known = isRecord(before) ? before : {};
     return Object.entries(typed).filter(
-        ([name, value]) => !isSame(known[name], value),
+        ([name, value]) => !isSame(before[name], value),
     );
 }
 
 export function changedValues<Values extends FieldValues>(
-    before: Readonly<DeepPartial<Values>> | undefined,
+    before: unknown,
     typed: Values,
 ): ChangedValues<Values> {
+    const known = recordOf(before);
     return Object.fromEntries(
-        differing(before, typed).map(([name, value]) => [
+        differing(known, typed).map(([name, value]) => [
             name,
             name === DETAILS && isRecord(value)
-                ? Object.fromEntries(differing(before?.[DETAILS], value))
+                ? Object.fromEntries(differing(recordOf(known[DETAILS]), value))
                 : value,
         ]),
     ) as ChangedValues<Values>;

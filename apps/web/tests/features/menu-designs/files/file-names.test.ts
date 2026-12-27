@@ -7,115 +7,43 @@ import {
     readFault,
     writeFault,
 } from '~/features/menu-designs/files/design-page';
+import { menuFileName } from '~/features/menu-designs/files/file-names';
 import {
-    findMenuFile,
-    type KnownDesign,
-    menuFileName,
-} from '~/features/menu-designs/files/file-names';
-import { FileType } from '~/features/menu-designs/format/file-type';
-import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
-
-const DESIGNS: readonly KnownDesign[] = [
-    { address: 'tv-klassiek', isPrinted: false, screens: null },
-    {
-        address: 'tv-creme',
-        isPrinted: false,
-        screens: ['speciale-pizzas', 'extra-1'],
-    },
-    {
-        address: 'tri-fold-a4',
-        isPrinted: true,
-        screens: ['buitenkant', 'binnenkant', 'meer-1'],
-    },
-    {
-        address: 'tri-fold',
-        isPrinted: true,
-        screens: ['buitenkant', 'binnenkant'],
-    },
-];
-
-function find(
-    name: string,
-    screens: readonly string[] | null = null,
-    theme: ScreenTheme | null = null,
-) {
-    return findMenuFile({ name, screens, theme }, DESIGNS);
-}
+    FileType,
+    ScreenTheme,
+} from '~/features/menu-designs/format/screen-format';
 
 describe('the name of a menu file', () => {
-    it('of one screen is found again for every design and theme', () => {
-        for (const { address, screens } of DESIGNS) {
-            for (const theme of Object.values(ScreenTheme)) {
-                for (const screen of screens ?? ['1', '12']) {
-                    const look = { address, theme, type: FileType.Png };
-                    const name = menuFileName({ ...look, screen });
-                    const file = { ...look, screens: [screen] };
-                    expect(find(name), name).toEqual(file);
-                    expect(find(name, [screen], theme), name).toEqual(file);
-                }
-            }
-        }
-    });
-
-    it('is the one of today', () => {
-        expect(
-            menuFileName({
+    it.each([
+        [
+            'menu-tri-fold-a4-donker.pdf',
+            {
                 address: 'tri-fold-a4',
-                screen: null,
+                screens: ['buitenkant', 'binnenkant'],
                 theme: ScreenTheme.Dark,
                 type: FileType.Pdf,
-            }),
-        ).toBe('menu-tri-fold-a4-donker.pdf');
-        expect(
-            menuFileName({
+            },
+        ],
+        [
+            'menu-tv-klassiek-2.png',
+            {
                 address: 'tv-klassiek',
-                screen: '2',
+                screens: ['2'],
                 theme: ScreenTheme.Light,
                 type: FileType.Png,
-            }),
-        ).toBe('menu-tv-klassiek-2.png');
-    });
-
-    it('of a whole design holds all pages, or the asked ones in order', () => {
-        const name = 'menu-tri-fold-a4.pdf';
-        expect(find(name)?.screens).toEqual([
-            'buitenkant',
-            'binnenkant',
-            'meer-1',
-        ]);
-        expect(find(name, ['meer-1', 'buitenkant'])?.screens).toEqual([
-            'buitenkant',
-            'meer-1',
-        ]);
-    });
-
-    it.each([
-        ['menu-tv-creme.png'],
-        ['menu-tv-creme.pdf'],
-        ['menu-tv-creme-snacks.png'],
-        ['menu-tv-creme-extra-1.pdf'],
-        ['menu-tv-klassiek-0.png'],
-        ['menu-tv-klassiek-100.png'],
-        ['menu-tv-klassiek-1.pdf'],
-        ['menu-tri-fold-a4.png'],
-        ['menu-tri-fold-a4-buitenkant.pdf'],
-        ['menu-tri-fold-a4-buitenkant.jpg'],
-        ['menu-verzonnen-1.png'],
-        ['../menu-tv-klassiek-1.png'],
-        [''],
-    ])('%s is made up', (name) => {
-        expect(find(name)).toBeNull();
-    });
-
-    it('fits what is asked with it', () => {
-        expect(find('menu-tri-fold-a4.pdf', ['verzonnen'])).toBeNull();
-        expect(find('menu-tv-creme-extra-1.png', ['snacks'])).toBeNull();
-        expect(
-            find('menu-tv-creme-extra-1.png', null, ScreenTheme.Dark),
-        ).toBeNull();
-        expect(
-            find('menu-tv-creme-extra-1-donker.png', null, ScreenTheme.Light),
-        ).toBeNull();
+            },
+        ],
+        [
+            'menu-tv-creme-grill-donker.png',
+            {
+                address: 'tv-creme',
+                screens: ['grill'],
+                theme: ScreenTheme.Dark,
+                type: FileType.Png,
+            },
+        ],
+    ])('is %s, as today', (name, file) => {
+        expect(menuFileName(file)).toBe(name);
     });
 });
 

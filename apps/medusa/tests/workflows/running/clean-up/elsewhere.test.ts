@@ -19,14 +19,14 @@ vi.mock('~/environment', () => ({
     }),
 }));
 vi.mock('~/workflows/messages/forget-receiver', () => ({
-    forgetReceiver: () => ({ run }),
+    forgetReceiver: run,
 }));
 
 vi.mock('~/workflows/telegram/forget-card', () => ({
-    forgetCard: () => ({ run }),
+    forgetCard: run,
 }));
 vi.mock('~/workflows/telegram/forget-messages', () => ({
-    forgetMessages: () => ({ run }),
+    forgetMessages: run,
 }));
 
 const DAYS_AGO_90 = new Date('2027-01-10T02:00:00.000Z');
@@ -55,9 +55,9 @@ afterEach(() => {
 });
 
 it('forgets receivers after 90 days and counts both tables', async () => {
-    run.mockResolvedValue({ result: { messages: 3, notifications: 2 } });
+    run.mockResolvedValue({ messages: 3, notifications: 2 });
     expect(await forgetReceivers(scope)).toBe(5);
-    expect(run).toHaveBeenCalledWith({ input: { before: DAYS_AGO_90 } });
+    expect(run).toHaveBeenCalledWith(scope, { before: DAYS_AGO_90 });
 });
 
 it('empties prints of 90 days in small groups until none is left', async () => {

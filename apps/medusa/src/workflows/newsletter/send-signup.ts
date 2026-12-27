@@ -7,10 +7,10 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
 import { LimitName } from '@minomarkt/shared/limits';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { RequestBox, SignupState } from '@minomarkt/shared/values/requests';
-import { captureException } from '@sentry/bun';
 
 import { countAttempt, giveBackAttempt, isReached } from '~/api/limits/count';
 import { readEnvironment } from '~/environment';
@@ -203,7 +203,7 @@ async function askBrevo(
 }
 
 function reportFailure(id: string, progress: SignupProgress): void {
-    captureException(
+    captureError(
         new Error(
             `The newsletter signup ${id} failed after ` +
                 `${progress.attempts} attempts: ${progress.last_answer}`,

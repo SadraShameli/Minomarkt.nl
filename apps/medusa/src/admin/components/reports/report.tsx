@@ -1,4 +1,5 @@
-import { Alert, Button, Container, Heading, Text } from '@medusajs/ui';
+import { Alert, Container, Heading, Text } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { valueText } from '@minomarkt/emails/lib/report-value';
 import {
     type ReportBlock,
@@ -8,16 +9,10 @@ import {
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { momentText } from '~/admin/lib/moment-text';
-
+import { NotRead } from '../not-read.tsx';
 import { OldContent } from '../old-content.tsx';
 import { Chart } from './chart.tsx';
-import {
-    type AskedPart,
-    faultOf,
-    ReportFault,
-    useReport,
-} from './read-report.ts';
+import { type AskedPart, isNotAllowed, useReport } from './read-report.ts';
 import { ReportTable, type Sorting } from './report-table.tsx';
 
 interface TableChoices {
@@ -117,33 +112,15 @@ interface ReportProps extends AskedPart {
 export function Report({ children, mainTable, ...asked }: ReportProps) {
     const { t } = useTranslation('reports');
     const report = useReport(asked);
-    const { data, error, isPending, refetch } = report;
+    const { data, error } = report;
     if (asked.isEnabled === false) {
         return <Text size="small">{t('choosePeriod')}</Text>;
     }
-    if (isPending) {
-        return (
-            <Text role="status" size="small">
-                {t('loading')}
-            </Text>
-        );
-    }
     if (data === undefined) {
-        const fault = faultOf(error);
-        return (
-            <Alert variant="warning">
-                {t(`faults.${fault}`)}
-                {fault === ReportFault.Failed && (
-                    <Button
-                        className="ml-4"
-                        onClick={() => void refetch()}
-                        size="small"
-                        variant="secondary"
-                    >
-                        {t('retry')}
-                    </Button>
-                )}
-            </Alert>
+        return isNotAllowed(error) ? (
+            <Alert variant="warning">{t('faults.notAllowed')}</Alert>
+        ) : (
+            <NotRead query={report} />
         );
     }
     const main = data.blocks.findIndex(

@@ -6,7 +6,7 @@ import {
     MovedKind,
 } from '@minomarkt/shared/shapes/moved-address';
 
-import { readEnvironment } from '~/environment';
+import { tellSite } from '~/lib/ask-site';
 import { describeError } from '~/lib/describe-error';
 
 import { markReported } from './mark-reported.ts';
@@ -17,8 +17,6 @@ import {
     ThingSource,
 } from './read-things.ts';
 
-const LONGEST_ANSWER_MS = 5000;
-
 export interface ReportedAddresses {
     readonly [count: string]: number;
     readonly failed: number;
@@ -26,20 +24,8 @@ export interface ReportedAddresses {
     readonly sent: number;
 }
 
-async function tellSite(moved: MovedAddress): Promise<void> {
-    const { SITE_KEY, SITE_URL } = readEnvironment();
-    const answer = await fetch(new URL('/internal/moved', SITE_URL), {
-        body: JSON.stringify(moved),
-        headers: {
-            'content-type': 'application/json',
-            'x-site-key': SITE_KEY,
-        },
-        method: 'POST',
-        signal: AbortSignal.timeout(LONGEST_ANSWER_MS),
-    });
-    if (!answer.ok) {
-        throw new Error(`The site took no new address: ${answer.status}.`);
-    }
+function tellMoved(moved: MovedAddress): Promise<void> {
+    return tellSite('/internal/moved', moved);
 }
 
 function pathOf(folder: string, address: string): string {
@@ -50,7 +36,7 @@ async function tellMove(
     { address, folder, id, kind }: Thing,
     reported: string,
 ): Promise<void> {
-    await tellSite({
+    await tellMoved({
         kind,
         id,
         oldPath: pathOf(folder, reported),
@@ -122,7 +108,7 @@ export async function reportMovedTerm(
     const [term] = await READ_THINGS[ThingSource.Terms](scope, [id]);
     if (oldAddress !== term?.reported) {
         const folder = termFolder(kind);
-        await tellSite({
+        await tellMoved({
             kind: MovedKind.Term,
             id,
             oldPath: pathOf(folder, oldAddress),

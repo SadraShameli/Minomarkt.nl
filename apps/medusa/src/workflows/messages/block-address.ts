@@ -1,11 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    createStep,
-    createWorkflow,
-    StepResponse,
-    type WorkflowData,
-    WorkflowResponse,
-} from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
 import { dayOf } from '@minomarkt/shared/dates';
 import {
     AlertKind,
@@ -14,7 +8,6 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { BlockReason, RefusalKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { describeError } from '~/lib/describe-error';
@@ -33,7 +26,7 @@ import { raiseMessageFailed } from './message-alerts.ts';
 import { isAlert, type MessageRow } from './message-row.ts';
 import { raiseAlertAlone } from './raise-alert.ts';
 import { openContent } from './saved-content.ts';
-import { sendMessage } from './send-message.ts';
+import { sendOneMessage } from './send-message.ts';
 import { switchToSms } from './switch-to-sms.ts';
 
 const MESSAGE_TAG = 'message';
@@ -202,8 +195,9 @@ async function reportFailed(
     event: ReportKind,
 ): Promise<void> {
     if (isAlert(row)) {
-        captureException(new Error('An alert did not arrive'), {
-            tags: { event, kind: row.kind },
+        captureError(new Error('An alert did not arrive'), {
+            fields: { event, kind: row.kind },
+            tag: 'messages',
         });
     } else {
         await raiseMessageFailed(scope, row);
@@ -219,7 +213,7 @@ async function sendBySms(
         row.values !== null &&
         (await switchToSms(scope, row, openContent(row.values)));
     if (isSwitched) {
-        await sendMessage(scope).run({ input: { messageId: row.id } });
+        await sendOneMessage(scope, { messageId: row.id });
     } else if (hasSmsKind(row.kind)) {
         await reportFailed(scope, row, ReportKind.Suppressed);
     } else {
@@ -326,44 +320,37 @@ async function requireComplete(
     }
 }
 
-const handleReportStep = createStep(
-    'handle-mail-report',
-    async (report: MailReport, { container }) => {
-        const kind = readKind(report);
-        if (kind === null) {
-            return new StepResponse(false);
-        }
-        const system = systemOf(container);
-        const id = await system.claimJobRun({
-            job: REPORTS,
-            repeatsFailed: true,
-            turn: report.id,
-        });
-        if (id === null) {
-            await requireComplete(system, report.id);
-            return new StepResponse(false);
-        }
-        try {
-            await handleReport(container, kind, report);
-        } catch (error) {
-            await system.updateJobRuns({
-                error: describeError(error),
-                finished_at: new Date(),
-                id,
-            });
-            throw error;
-        }
+export async function blockAddress(
+    scope: MedusaContainer,
+    report: MailReport,
+): Promise<void> {
+    const kind = readKind(report);
+    if (kind === null) {
+        return;
+    }
+    const system = systemOf(scope);
+    const id = await system.claimJobRun({
+        job: REPORTS,
+        repeatsFailed: true,
+        turn: report.id,
+    });
+    if (id === null) {
+        await requireComplete(system, report.id);
+        return;
+    }
+    try {
+        await handleReport(scope, kind, report);
+    } catch (error) {
         await system.updateJobRuns({
-            complete: true,
+            error: describeError(error),
             finished_at: new Date(),
             id,
         });
-        return new StepResponse(true);
-    },
-);
-
-export const blockAddress = createWorkflow(
-    'block-address',
-    (report: WorkflowData<MailReport>) =>
-        new WorkflowResponse(handleReportStep(report)),
-);
+        throw error;
+    }
+    await system.updateJobRuns({
+        complete: true,
+        finished_at: new Date(),
+        id,
+    });
+}

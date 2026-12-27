@@ -12,6 +12,7 @@ import {
     toast,
     usePrompt,
 } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
 import { type ComponentProps, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -23,23 +24,20 @@ import {
 } from '~/workflows/catalogue/offer-shapes';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 
-import type { Refuse } from '../components/access/use-confirmed-action.tsx';
+import { type Refuse, useWarning } from '../components/access/use-warning.ts';
 import {
     type SaveOutcome,
     useCatalogueSave,
 } from '../components/catalogue/catalogue-client.ts';
 import { DishWidget } from '../components/catalogue/dish-widget.tsx';
-import {
-    MomentField,
-    NumberField,
-} from '../components/catalogue/form-fields.tsx';
 import { FormSection } from '../components/catalogue/form-section.tsx';
 import {
     refusalOfOffer,
-    useOffersOfDish,
+    useOffers,
     wrongOfferFields,
 } from '../components/catalogue/offers.ts';
-import { momentText } from '../lib/moment-text.ts';
+import { MomentField, NumberField } from '../components/fields.tsx';
+import { NotRead } from '../components/not-read.tsx';
 
 const OFFERS = '/admin/shop/offers';
 
@@ -64,29 +62,17 @@ interface OfferFormProps {
 function useOfferSave(dishId: string) {
     const { t } = useTranslation('catalogue');
     const { isSaving, save } = useCatalogueSave();
+    const warn = useWarning('catalogue:dish.offer.refusals');
 
     const explain: Refuse = (problem, isUnanswered) => {
         const refusal = refusalOfOffer(problem, dishId);
-        const general = t('access:problems.general');
-        if (refusal !== null) {
+        if (refusal === null) {
+            warn(problem, isUnanswered);
+        } else {
             toast.warning(
                 t(`dish.offer.refusals.${refusal.key}`, { ...refusal }),
             );
-            return;
         }
-        toast.warning(
-            problem === null
-                ? isUnanswered
-                    ? t('access:problems.no_answer')
-                    : general
-                : t(
-                      [
-                          `dish.offer.refusals.${problem.code}`,
-                          `access:problems.${problem.code}`,
-                      ],
-                      { defaultValue: general },
-                  ),
-        );
     };
 
     return {
@@ -264,7 +250,8 @@ function OfferRow({
 
 function DishOffers({ dish: { dish, id } }: { readonly dish: DishForStaff }) {
     const { t } = useTranslation('catalogue');
-    const { data, isError, refetch } = useOffersOfDish(id);
+    const query = useOffers({ dish: id });
+    const { data } = query;
     const [openForm, setOpenForm] = useState<string | null>(null);
     const offers =
         data?.filter(({ state }) => state !== OfferState.Ended) ?? [];
@@ -292,17 +279,8 @@ function DishOffers({ dish: { dish, id } }: { readonly dish: DishForStaff }) {
                         </Button>
                     )}
                 </div>
-                {isError && (
-                    <div className="flex flex-col items-start gap-y-4 px-6 py-4">
-                        <Text size="small">{t('form.failed')}</Text>
-                        <Button
-                            onClick={() => void refetch()}
-                            size="small"
-                            variant="secondary"
-                        >
-                            {t('dish.retry')}
-                        </Button>
-                    </div>
+                {query.isError && (
+                    <NotRead className="px-6 py-4" query={query} />
                 )}
                 {data !== undefined && offers.length === 0 && (
                     <Text className="text-ui-fg-subtle px-6 py-4" size="small">

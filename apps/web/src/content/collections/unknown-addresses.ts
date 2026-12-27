@@ -1,7 +1,6 @@
 import type { CollectionConfig, DateField } from 'payload';
 
-import { nobody } from '~/content/access/nobody';
-import { ownerOnly } from '~/content/access/owner';
+import { nobody, ownerOnly } from '~/content/access';
 
 function moment(name: string, label: string): DateField {
     return {

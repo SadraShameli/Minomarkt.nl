@@ -7,7 +7,7 @@ import { actorOf } from '~/modules/staff/access/log';
 import { readStaff, type StaffOverview } from '~/modules/staff/overview';
 
 import type { ShopContext } from '../context.ts';
-import { toScreen } from '../order-list.ts';
+import { refreshButton, toScreen } from '../order-list.ts';
 import type { TelegramPart } from '../part.ts';
 import type { Screen } from '../screen.ts';
 
@@ -41,7 +41,7 @@ function whoScreen(members: readonly Member[], ownId: string): Screen {
     return {
         back: [
             toScreen(ScreenCode.Admin, ButtonText.Back),
-            toScreen(ScreenCode.Who, `${Sign.Refresh} ${ButtonText.Refresh}`),
+            refreshButton(ScreenCode.Who),
         ],
         isPrivate: true,
         isProtected: true,

@@ -5,8 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { throwProblem } from '~/lib/problem';
 import { requireRole } from '~/modules/staff/access/require-staff';
-import analyse from '~/telegram/commands/analyse';
 import cijfers from '~/telegram/commands/cijfers';
+import { joinParts } from '~/telegram/commands/index';
+import reports from '~/telegram/commands/rapporten';
 import type { ShopContext } from '~/telegram/context';
 import { answerShort, deliverFile } from '~/telegram/deliver';
 import { periodForm } from '~/telegram/forms/period';
@@ -15,7 +16,7 @@ import figures from '~/telegram/screens/figures';
 import { readAskedReport } from '~/workflows/reports/asked-report';
 import { makeReport } from '~/workflows/reports/make-report';
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/modules/staff/access/require-staff', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     requireRole: vi.fn(),
@@ -192,10 +193,9 @@ describe('/analyse', () => {
         ['', 'day'],
         ['month', 'month'],
     ])('with "%s" shows the last full %s', async (subject, kind) => {
-        await analyse.screens?.[0]?.open(contextOf(Role.Owner), {
-            page: 1,
-            subject,
-        });
+        await joinParts(reports)
+            .screens.get('an')
+            ?.open(contextOf(Role.Owner), { page: 1, subject });
         expect(askedQuestion()).toEqual({ kind });
     });
 });

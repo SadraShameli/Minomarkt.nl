@@ -30,7 +30,7 @@ const { loadFolder } = vi.hoisted(() => ({
     loadFolder: vi.fn<() => Promise<unknown[]>>(),
 }));
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/lib/load-folder', () => ({ loadFolder }));
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => ({ jobsStopped: false }),
@@ -219,7 +219,7 @@ describe('the job for outside services', () => {
             addRow({ next_attempt_at: NOW, service, subject: 'subject_1' });
         }
         await expect(sendOutsideCopies(scope)).rejects.toThrow(
-            'Not every service',
+            'Not every part',
         );
         expect(good.send).toHaveBeenCalledOnce();
         expect(broken.send).toHaveBeenCalledOnce();

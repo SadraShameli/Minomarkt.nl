@@ -5,9 +5,8 @@ import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readProblem, throwProblem } from '~/lib/problem';
-import aan from '~/telegram/commands/aan';
-import uit from '~/telegram/commands/uit';
-import voorraad, {
+import { joinParts } from '~/telegram/commands/index';
+import stock, {
     allList,
     offList,
     stockScreen,
@@ -22,7 +21,9 @@ import type { AvailabilityItem } from '~/workflows/catalogue/availability';
 import { readAvailability } from '~/workflows/catalogue/read/read-availability';
 import { startSettingAvailability } from '~/workflows/catalogue/set-availability';
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+const { commands } = joinParts(stock);
+
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/telegram/deliver', () => ({
     answerShort: vi.fn(),
     deliver: vi.fn(),
@@ -210,17 +211,19 @@ describe('the lists', () => {
         });
     });
 
-    it.each([uit, aan, voorraad])(
-        'search with the words that were typed',
-        async ({ command }) => {
-            const screen = await command?.open(contextOf(' falafel  wrap '));
+    it.each(['uit', 'aan', 'voorraad'] as const)(
+        '/%s searches with the words that were typed',
+        async (name) => {
+            const screen = await commands
+                .get(name)
+                ?.open(contextOf(' falafel  wrap '));
             expect(saveArgument).toHaveBeenCalledWith(scope, 'falafel wrap');
             expect(screen?.title).toContain('“falafel”');
         },
     );
 
     it('show what is off without words', async () => {
-        const screen = await aan.command?.open(contextOf());
+        const screen = await commands.get('aan')?.open(contextOf());
         expect(saveArgument).not.toHaveBeenCalled();
         expect(screen && toText(screen)).toContain(
             'Er staan geen producten of opties uit',

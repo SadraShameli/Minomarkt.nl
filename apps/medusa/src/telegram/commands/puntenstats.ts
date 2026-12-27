@@ -22,9 +22,9 @@ import { count, periodText } from '~/workflows/reports/read/view';
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
-import { toScreen, wordsOf } from '../order-list.ts';
+import { refreshButton, toScreen, wordsOf } from '../order-list.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
-import { pageOf, type Screen, type ScreenButton } from '../screen.ts';
+import { pageOf, type Screen, type ScreenButton, shorten } from '../screen.ts';
 import { usageScreen } from '../usage.ts';
 
 const BETWEEN = ' · ';
@@ -50,10 +50,7 @@ function shortName(
     { names }: Pick<PointsFacts, 'names'>,
     customerId: string,
 ): string {
-    const signs = Array.from(nameOf(names, customerId));
-    return signs.length > LONGEST_NAME
-        ? `${signs.slice(0, LONGEST_NAME - 1).join('')}…`
-        : signs.join('');
+    return shorten(nameOf(names, customerId), LONGEST_NAME);
 }
 
 function customerButtons(
@@ -107,11 +104,7 @@ export function pointsScreen(facts: PointsFacts, days: number): Screen {
     return {
         back: [
             toScreen(ScreenCode.Figures, ButtonText.Back),
-            toScreen(
-                ScreenCode.PointsFigures,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
-                String(days),
-            ),
+            refreshButton(ScreenCode.PointsFigures, String(days)),
             HOME_BUTTON,
         ],
         isPrivate: true,
@@ -193,12 +186,7 @@ export function expiryScreen(
     return {
         back: [
             toScreen(ScreenCode.PointsFigures, ButtonText.Back, String(days)),
-            toScreen(
-                ScreenCode.PointsFigures,
-                `${Sign.Refresh} ${ButtonText.Refresh}`,
-                subject,
-                page,
-            ),
+            refreshButton(ScreenCode.PointsFigures, subject, page),
             HOME_BUTTON,
         ],
         isPrivate: true,

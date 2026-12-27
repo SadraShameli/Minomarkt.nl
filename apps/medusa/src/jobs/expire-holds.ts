@@ -9,6 +9,7 @@ import {
 import { subMinutes } from 'date-fns';
 import { z } from 'zod';
 
+import { doEach } from '../lib/do-each.ts';
 import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
 import { COUPONS_MODULE } from '../modules/coupons/index.ts';
 import type { CouponsService } from '../modules/coupons/service.ts';
@@ -102,17 +103,7 @@ export async function expireHolds(scope: MedusaContainer): Promise<JobResult> {
             (orderId) => () => freeLostOrder(scope).run({ input: { orderId } }),
         ),
     ];
-    const faults: unknown[] = [];
-    for (const one of work) {
-        try {
-            await one();
-        } catch (error) {
-            faults.push(error);
-        }
-    }
-    if (faults.length > 0) {
-        throw new AggregateError(faults, 'Some holds did not end.');
-    }
+    await doEach(work, (one) => one());
     return { carts: carts.length, lost: lost.length, orders: orders.length };
 }
 

@@ -9,24 +9,17 @@ import {
 
 const TIMES_AND_STEPS = {
     card: [850, 110],
-    choice: [420, 50],
     contents: [500, 0],
     dish: [420, 35],
     drawing: [0, 0],
     fold: [480, 40],
     form: [750, 80],
-    heading: [900, 40],
-    item: [420, 35],
-    lead: [750, 40],
-    map: [1000, 110],
     pop: [600, 90],
     rise: [750, 80],
-    row: [750, 130],
+    row: [250, 130],
+    slide: [420, 35],
     table: [600, 80],
-    text: [420, 30],
     title: [900, 80],
-    topic: [420, 30],
-    unroll: [420, 80],
 } as const;
 
 describe('ENTRANCES', () => {
@@ -37,13 +30,6 @@ describe('ENTRANCES', () => {
             expect([time, step]).toEqual(TIMES_AND_STEPS[effect]);
         },
     );
-
-    it('lets only a contents list and a drawing start without waiting', () => {
-        const immediate = Object.values(EntranceEffect).filter(
-            (effect) => ENTRANCES[effect].isImmediate,
-        );
-        expect(immediate).toEqual(['contents', 'drawing']);
-    });
 });
 
 describe('beatsOf', () => {

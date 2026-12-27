@@ -1,4 +1,5 @@
-import { Button } from '@medusajs/ui';
+import { Alert, Button } from '@medusajs/ui';
+import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 import { ReportFileType } from '@minomarkt/shared/values/staff-actions';
 import { useTranslation } from 'react-i18next';
 
@@ -6,9 +7,34 @@ import { Downloads, useFile } from '~/admin/components/reports/downloads';
 import { Block, Report } from '~/admin/components/reports/report';
 import type { Period } from '~/workflows/reports/read/period';
 
-import { Check, withoutCheck } from './check.tsx';
-
 const TAX_FILE = '/admin/shop/tax/file';
+
+const DIFFERENCES = 'Verschillen';
+const CHECK = 'Controle';
+
+function isCheck({ title }: ReportBlock): boolean {
+    return title === CHECK || title === DIFFERENCES;
+}
+
+function Check({ view }: { readonly view: ReportView }) {
+    const { t } = useTranslation('reports');
+    const differences = view.blocks.find(({ title }) => title === DIFFERENCES);
+    if (differences !== undefined) {
+        return (
+            <>
+                <Alert variant="warning">{t('tax.differ')}</Alert>
+                <Block block={differences} />
+            </>
+        );
+    }
+    return view.blocks
+        .filter(isCheck)
+        .map((block) => <Block block={block} key={block.title} />);
+}
+
+function withoutCheck({ blocks }: ReportView): ReportBlock[] {
+    return blocks.filter((block) => !isCheck(block));
+}
 
 export function TaxReport({ period }: { readonly period: Period | null }) {
     const { t } = useTranslation('reports');

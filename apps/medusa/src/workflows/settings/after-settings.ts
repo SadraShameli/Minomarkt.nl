@@ -5,7 +5,6 @@ import {
     createStep,
     createWorkflow,
     StepResponse,
-    transform,
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
@@ -32,7 +31,7 @@ import {
 } from '~/modules/system/settings/row';
 import { SetupFault } from '~/telegram/setup';
 
-import { raiseAlert } from '../messages/raise-alert.ts';
+import { raiseAlertAlone } from '../messages/raise-alert.ts';
 import { telegramSetup } from '../telegram/telegram-setup.ts';
 import { readSettingRow } from './read/owner-settings.ts';
 import { saveSettings } from './save-settings.ts';
@@ -50,11 +49,6 @@ export interface AfterSettingsInput {
 }
 
 type WayThatGoesOn = PayMethod | typeof WayToPay.Cash;
-
-interface WayOnInput {
-    readonly version: string;
-    readonly way: WayThatGoesOn;
-}
 
 interface SetUpInput {
     readonly saved: AfterSettingsInput;
@@ -177,27 +171,21 @@ const setUpBotsStep = createStep(
     },
 );
 
-const reportWayOn = createWorkflow(
-    'report-payment-way-on',
-    (input: WorkflowData<WayOnInput>) => {
-        const subject = transform({ input }, ({ input: { version, way } }) => ({
-            event: version,
-            id: way,
-            type: 'payment_way',
-        }));
-        const values = transform({ input }, ({ input: { way } }) => ({ way }));
-        raiseAlert(AlertKind.PaymentWayOn, subject, values);
-        return new WorkflowResponse(subject);
-    },
-);
-
 const reportWaysStep = createStep(
     'report-payment-ways-on',
     async (saved: AfterSettingsInput, { container }) => {
         const ways = waysThatGoOn(saved);
         for (const way of ways) {
-            await reportWayOn(container).run({
-                input: { version: saved.version, way },
+            await raiseAlertAlone(container).run({
+                input: {
+                    kind: AlertKind.PaymentWayOn,
+                    subject: {
+                        event: saved.version,
+                        id: way,
+                        type: 'payment_way',
+                    },
+                    values: { way },
+                },
             });
         }
         return new StepResponse(ways);

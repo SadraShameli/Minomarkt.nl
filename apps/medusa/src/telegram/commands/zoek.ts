@@ -31,7 +31,7 @@ import {
 } from '../order-list.ts';
 import { readPage } from '../pages.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
-import { PAGE_SIZE, type PageOf, type Screen } from '../screen.ts';
+import { PAGE_SIZE, type PageOf, type Screen, shorten } from '../screen.ts';
 import { readArgument, saveArgument } from '../session-store.ts';
 import { EVERYTHING } from './voorraad.ts';
 
@@ -48,13 +48,6 @@ export interface SearchResult {
     readonly people: readonly FoundPerson[];
     readonly subject: string;
     readonly words: string;
-}
-
-function shorten(words: string): string {
-    const signs = Array.from(words);
-    return signs.length > LONGEST_SHOWN
-        ? `${signs.slice(0, LONGEST_SHOWN - 1).join('')}…`
-        : words;
 }
 
 function customerSections(people: readonly FoundPerson[]): Section[] {
@@ -166,7 +159,7 @@ function searchScreen({
                       [
                           toScreen(
                               ScreenCode.Stock,
-                              `${Sign.On} Voorraad: “${shorten(words)}”`,
+                              `${Sign.On} Voorraad: “${shorten(words, LONGEST_SHOWN)}”`,
                               subject,
                           ),
                       ],
@@ -189,7 +182,7 @@ function searchScreen({
         title:
             words === ''
                 ? 'Bestellingen en producten zoeken'
-                : `“${shorten(words)}” · ${count} ${
+                : `“${shorten(words, LONGEST_SHOWN)}” · ${count} ${
                       count === 1 ? 'resultaat' : 'resultaten'
                   }`,
     };

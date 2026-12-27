@@ -1,13 +1,12 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '~/lib/listen';
+import { listen } from '~/lib/listen';
 import { handleSaved } from '~/telegram/updates';
 
 const listener = listen(
     ShopEvent.TelegramUpdate,
     'telegram/updates',
     ({ content: { updateId }, scope }) => handleSaved(scope, updateId),
-    { foundBy: FinderJob.OrderAlerts },
 );
 
 export default listener;

@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
 
+import { KnownGroup } from '~/features/menu-designs/menu/fact';
 import {
     type MenuItem,
+    optionValues,
     sizeColumns,
 } from '~/features/menu-designs/menu/menu-item';
+import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
-import { ItemList, SizeHeader } from './items';
+import { ChipList, ItemList, SizeHeader } from './items';
 
 const NOTE_LETTERS =
     'text-[length:max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))] font-medium text-kit-quiet';
@@ -134,5 +137,24 @@ export function DarkPanel({
             </div>
             {children}
         </section>
+    );
+}
+
+export function GlazePanel({
+    items,
+    title,
+}: Pick<ItemBoxProps, 'items' | 'title'>) {
+    return (
+        items.length > 0 && (
+            <DarkPanel title={title}>
+                <ItemList items={items} />
+                <ChipList
+                    names={optionValues(items, KnownGroup.Glaze).map(
+                        ({ label }) => label,
+                    )}
+                    title={word('choose_glaze')}
+                />
+            </DarkPanel>
+        )
     );
 }

@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload';
 
-import { GLOBAL_ACCESS } from '~/content/access/global';
+import { GLOBAL_ACCESS } from '~/content/access';
 import { USUAL_NOT_FOUND } from '~/content/utilities/error-page-texts';
 import { GLOBAL_VERSIONS } from '~/content/utilities/versions';
 

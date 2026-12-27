@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
+import { captureError } from '@minomarkt/observability/logger';
 import { amountText } from '@minomarkt/shared/amounts';
 import type { ShopProblem } from '@minomarkt/shared/problems';
 import { ActionKey } from '@minomarkt/shared/shapes/basics';
@@ -11,7 +12,6 @@ import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { readProblem } from '~/lib/problem';
@@ -103,7 +103,7 @@ async function problemOf(
     } catch (error) {
         const problem = readProblem(error);
         if (problem === null) {
-            captureException(
+            captureError(
                 new Error('A step for one of several orders stopped', {
                     cause: error,
                 }),

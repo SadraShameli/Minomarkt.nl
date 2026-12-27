@@ -1,12 +1,12 @@
 import { defineRouteConfig } from '@medusajs/admin-sdk';
 import { DocumentText } from '@medusajs/icons';
 import { Alert, Button, Container, Heading, Tabs, Text } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { PrintingSettings } from '@minomarkt/shared/settings/printing';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
-import { momentText } from '~/admin/lib/moment-text';
 import { FileKind, PRINT_ADDRESSES } from '~/admin/lib/printing/api';
 import { JobFilter, showJobs } from '~/admin/lib/printing/show-jobs';
 import { usePrintBoard } from '~/admin/lib/printing/use-print-board';

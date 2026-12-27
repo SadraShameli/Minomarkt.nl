@@ -1,10 +1,9 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
+import { rowsOfList } from '~/features/menu-designs/menu/sections';
 
-const TITLE_ROWS = 1.6;
-const TEXT_ROWS = 0.8;
-const SIGNS_PER_ROW = 68;
+const ROWS = { lettersPerLine: 68, textLine: 0.8, title: 1.6 };
 
 export interface PizzaKind {
     readonly id: Id;
@@ -17,15 +16,7 @@ interface FilledColumn {
 }
 
 export function rowsOfKind(items: readonly MenuItem[]): number {
-    return items.length === 0
-        ? 0
-        : items.reduce(
-              (total, { description }) =>
-                  total +
-                  1 +
-                  Math.ceil(description.length / SIGNS_PER_ROW) * TEXT_ROWS,
-              TITLE_ROWS,
-          );
+    return items.length === 0 ? 0 : rowsOfList(items, ROWS);
 }
 
 export function spreadKinds(

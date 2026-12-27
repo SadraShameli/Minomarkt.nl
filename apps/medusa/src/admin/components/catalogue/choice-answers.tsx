@@ -9,12 +9,8 @@ import type {
     DishGroupForOwner,
 } from '~/workflows/catalogue/read/read-dish-choices';
 
-import {
-    ChoiceField,
-    NumberField,
-    TextField,
-    useCatalogueField,
-} from './form-fields.tsx';
+import { useField } from '../field-place.ts';
+import { ChoiceField, NumberField, TextField } from '../fields.tsx';
 import { ownName } from './own-choices.ts';
 
 const LONGEST_NAME = 255;
@@ -42,8 +38,8 @@ function Answer({
 }: AnswerProps) {
     const { t } = useTranslation('catalogue');
     const name = ownName(groupId, id);
-    const { value: available } = useCatalogueField(`${name}.available`);
-    const { value: stock } = useCatalogueField(`${name}.stock`);
+    const { value: available } = useField(`${name}.available`);
+    const { value: stock } = useField(`${name}.stock`);
     const isOn = available ?? isAvailableInGroup;
     return (
         <li className="flex flex-col gap-y-4 py-4">

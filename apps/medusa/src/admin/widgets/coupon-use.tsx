@@ -3,20 +3,20 @@ import type {
     AdminPromotion,
     DetailWidgetProps,
 } from '@medusajs/framework/types';
-import { Button, Container, Heading, Text } from '@medusajs/ui';
+import { Container, Heading, Text } from '@medusajs/ui';
 import { momentText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import {
-    COUPONS_KEY,
     type OpenedCoupon,
-    readCoupon,
+    useCoupon,
 } from '../components/coupons/read-coupons.ts';
+import { NotRead } from '../components/not-read.tsx';
+import { Pages } from '../components/pages.tsx';
 
 const PER_PAGE = 20;
 
@@ -57,30 +57,19 @@ function UseRow({
 function Uses({ id }: { readonly id: string }) {
     const { t } = useTranslation('coupons');
     const [page, setPage] = useState(1);
-    const {
-        data: coupon,
-        isError,
-        refetch,
-    } = useQuery({
-        placeholderData: keepPreviousData,
-        queryFn: () => readCoupon(id, page),
-        queryKey: [...COUPONS_KEY, id, page],
-    });
+    const query = useCoupon(id, page);
+    const { data: coupon, isError } = query;
 
     if (isError) {
         return (
-            <Container className="flex flex-col items-start gap-y-4">
-                <Text>{t('failed')}</Text>
-                <Button onClick={() => void refetch()} variant="secondary">
-                    {t('retry')}
-                </Button>
+            <Container>
+                <NotRead query={query} />
             </Container>
         );
     }
     if (coupon === undefined) {
         return null;
     }
-    const pages = Math.max(1, Math.ceil(coupon.usesTotal / PER_PAGE));
     return (
         <Container className="p-0">
             <Heading className="px-6 py-4" level="h2">
@@ -97,29 +86,12 @@ function Uses({ id }: { readonly id: string }) {
                     ))}
                 </ul>
             )}
-            {pages > 1 && (
-                <div className="flex items-center justify-between gap-2 border-t px-6 py-3">
-                    <Button
-                        disabled={page <= 1}
-                        onClick={() => setPage(page - 1)}
-                        size="small"
-                        variant="secondary"
-                    >
-                        {t('pages.prev')}
-                    </Button>
-                    <Text size="small">
-                        {page} {t('pages.of')} {pages}
-                    </Text>
-                    <Button
-                        disabled={page >= pages}
-                        onClick={() => setPage(page + 1)}
-                        size="small"
-                        variant="secondary"
-                    >
-                        {t('pages.next')}
-                    </Button>
-                </div>
-            )}
+            <Pages
+                onPage={setPage}
+                page={page}
+                perPage={PER_PAGE}
+                total={coupon.usesTotal}
+            />
         </Container>
     );
 }

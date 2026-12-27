@@ -1,4 +1,4 @@
-import { captureException } from '@sentry/bun';
+import { captureError } from '@minomarkt/observability/logger';
 import type * as Grammy from 'grammy';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
@@ -22,7 +22,7 @@ const { answer, clear, place, report } = vi.hoisted(() => {
 
 vi.mock('@medusajs/framework', () => ({ container: {} }));
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 
 vi.mock('grammy', async (importOriginal) => {
     const grammy = await importOriginal<typeof Grammy>();
@@ -46,12 +46,9 @@ vi.mock('~/modules/system/settings/read', () => ({
     readKey: vi.fn(),
 }));
 
-vi.mock('~/workflows/messages/report-blocked-chat', () => ({
-    reportBlockedChat: () => ({ run: report }),
-}));
-
-vi.mock('~/workflows/messages/clear-blocked-chat', () => ({
+vi.mock('~/workflows/messages/blocked-chat', () => ({
     clearBlockedChat: () => ({ run: clear }),
+    reportBlockedChat: () => ({ run: report }),
 }));
 
 const CHAT = '-1001';
@@ -178,7 +175,7 @@ describe('sending', () => {
         expect(clear).toHaveBeenCalledExactlyOnceWith({
             input: { bot: 'shop', chat: CHAT },
         });
-        expect(captureException).toHaveBeenCalledOnce();
+        expect(captureError).toHaveBeenCalledOnce();
         expect(report).not.toHaveBeenCalled();
     });
 
@@ -242,7 +239,7 @@ describe('an answer of Telegram', () => {
         expect(await faultOf(service.send(ALERT))).toMatchObject({
             name: 'receiver_blocked',
         });
-        expect(captureException).toHaveBeenCalledOnce();
+        expect(captureError).toHaveBeenCalledOnce();
     });
 
     it('waits a short time inside the call', async () => {

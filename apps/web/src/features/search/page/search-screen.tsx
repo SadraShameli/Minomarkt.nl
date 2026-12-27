@@ -26,7 +26,7 @@ import {
     readSearchPages,
 } from '~/server/content';
 import { readMenu, readSettings } from '~/server/shop';
-import { cardsOf } from '~/views/parts/article-cards';
+import { cardsOf } from '~/views/parts/article-facts';
 
 import { drawingOfDish, mostDrawn } from './dish-drawing';
 import {

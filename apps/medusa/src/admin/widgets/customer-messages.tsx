@@ -4,6 +4,7 @@ import type {
     DetailWidgetProps,
 } from '@medusajs/framework/types';
 import { Button, Text, toast } from '@medusajs/ui';
+import { dateText } from '@minomarkt/emails/lib/dutch';
 import type { PersonForStaff } from '@minomarkt/shared/shapes/people';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +15,6 @@ import { CorrectionWork } from '~/workflows/customers/correction-input';
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import { useConfirmedAction } from '../components/access/use-confirmed-action.tsx';
 import { Line, PersonBlock, Row } from '../components/customers/block.tsx';
-import { dateText } from '../components/customers/texts.ts';
 import {
     CUSTOMER_ADDRESSES,
     CUSTOMERS_KEY,

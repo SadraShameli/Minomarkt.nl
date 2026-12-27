@@ -4,7 +4,7 @@ import { KitIcon, KitIconName } from '~/features/menu-designs/kit/icons';
 import { OpeningHours } from '~/features/menu-designs/kit/opening-hours';
 import { QrCode } from '~/features/menu-designs/kit/qr-code';
 import type { Business } from '~/features/menu-designs/menu/business';
-import { word } from '~/features/menu-designs/words';
+import { withDots, word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
 import type { TrifoldValues } from './inside-layout';
@@ -24,9 +24,7 @@ function ContactList({ business, values }: OrderPartProps) {
         {
             icon: KitIconName.Pin,
             label: word('pickup_or_visit'),
-            note: [locality, values.trifold_address_note]
-                .filter((part) => part !== '')
-                .join(' · '),
+            note: withDots([locality, values.trifold_address_note]),
             value: addressLine,
         },
         {

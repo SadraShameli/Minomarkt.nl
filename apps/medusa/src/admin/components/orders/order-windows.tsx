@@ -8,10 +8,10 @@ import { useNavigate } from 'react-router-dom';
 
 import { OrderAction } from '~/admin/lib/orders/actions-per-state';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
-import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
-import { readOrders, RefusedReading } from '~/admin/lib/orders/read';
+import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 
+import { readFromShop, RefusedReading } from '../access/read-shop.ts';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import { ContactDrawer } from './contact-drawer.tsx';
 import { MoveDrawer } from './move-drawer.tsx';
@@ -131,16 +131,17 @@ function LoadedWindow({
     readonly onClose: () => void;
     readonly window: OpenWindow;
 }) {
-    const { show } = useOrderAnswer();
+    const { refuse } = useOrderAnswer();
     const { data, error } = useQuery({
         queryFn: () =>
-            readOrders(ORDER_ADDRESSES.order(orderId), OrderForStaff),
+            readFromShop(ORDER_ADDRESSES.order(orderId), OrderForStaff),
         queryKey: ORDER_KEYS.order(orderId),
     });
 
     useEffect(() => {
-        if (error instanceof RefusedReading && data === undefined) {
-            show(error.refusal);
+        if (error !== null && data === undefined) {
+            const isRefused = error instanceof RefusedReading;
+            refuse(isRefused ? error.problem : null, !isRefused);
             onClose();
         }
     });

@@ -12,7 +12,7 @@ import {
     LongTextField,
     SwitchField,
     TextField,
-} from '../components/catalogue/form-fields.tsx';
+} from '../components/fields.tsx';
 
 const LONGEST_LINE = 255;
 

@@ -1,6 +1,6 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '~/lib/listen';
+import { listen } from '~/lib/listen';
 import { planReviewRequest } from '~/workflows/review-requests/plan-review-request';
 
 const listener = listen(
@@ -9,7 +9,6 @@ const listener = listen(
     async ({ content, scope }) => {
         await planReviewRequest(scope).run({ input: content });
     },
-    { foundBy: FinderJob.ReviewRequests },
 );
 
 export default listener;

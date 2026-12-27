@@ -13,6 +13,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
+import { Pages } from '../pages.tsx';
+
 const PER_PAGE = 50;
 const ORDER_COLUMN = 'Bestelling';
 const NUMBER_COLUMN = 'Nummer';
@@ -104,9 +106,9 @@ function Heading({
 
 export function ReportTable({ block, hidden, sorting }: ReportTableProps) {
     const { t } = useTranslation('reports');
-    const [asked, setAsked] = useState(0);
+    const [asked, setAsked] = useState(1);
     const pages = Math.max(1, Math.ceil(block.rows.length / PER_PAGE));
-    const page = Math.min(asked, pages - 1);
+    const page = Math.min(asked, pages);
     const shown = block.columns.flatMap((column, place) =>
         hidden?.has(column) ? [] : [{ column, place }],
     );
@@ -135,7 +137,7 @@ export function ReportTable({ block, hidden, sorting }: ReportTableProps) {
                     </Table.Header>
                     <Table.Body>
                         {block.rows
-                            .slice(page * PER_PAGE, (page + 1) * PER_PAGE)
+                            .slice((page - 1) * PER_PAGE, page * PER_PAGE)
                             .map((row, line) => (
                                 <Table.Row key={line}>
                                     {shown.map(({ column, place }) => (
@@ -159,25 +161,12 @@ export function ReportTable({ block, hidden, sorting }: ReportTableProps) {
                     </Table.Body>
                 </Table>
             </div>
-            {pages > 1 && (
-                <Table.Pagination
-                    canNextPage={page < pages - 1}
-                    canPreviousPage={page > 0}
-                    count={block.rows.length}
-                    nextPage={() => setAsked(page + 1)}
-                    pageCount={pages}
-                    pageIndex={page}
-                    pageSize={PER_PAGE}
-                    previousPage={() => setAsked(page - 1)}
-                    translations={{
-                        next: t('pages.next'),
-                        of: t('pages.of'),
-                        pages: t('pages.pages'),
-                        prev: t('pages.previous'),
-                        results: t('pages.results'),
-                    }}
-                />
-            )}
+            <Pages
+                onPage={setAsked}
+                page={page}
+                perPage={PER_PAGE}
+                total={block.rows.length}
+            />
         </>
     );
 }

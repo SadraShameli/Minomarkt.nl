@@ -6,7 +6,7 @@ import { POST } from '~/api/admin/invites/accept/route';
 
 const flows = vi.hoisted(() => ({
     accept: vi.fn(),
-    captureException: vi.fn(),
+    captureError: vi.fn(),
     findInvitedAddress: vi.fn(),
     link: vi.fn(),
 }));
@@ -14,7 +14,9 @@ const flows = vi.hoisted(() => ({
 vi.mock('@medusajs/medusa/core-flows', () => ({
     acceptInviteWorkflow: () => ({ run: flows.accept }),
 }));
-vi.mock('@sentry/bun', () => ({ captureException: flows.captureException }));
+vi.mock('@minomarkt/observability/logger', () => ({
+    captureError: flows.captureError,
+}));
 vi.mock('~/workflows/staff/link-invited-staff', () => ({
     linkInvitedStaff: () => ({ run: flows.link }),
 }));
@@ -80,7 +82,7 @@ it('knows the new person before it answers', async () => {
 it('answers when linking fails, because a job does it later', async () => {
     flows.link.mockRejectedValue(new Error('invented'));
     expect(await accept()).toHaveBeenCalledWith({ user: USER });
-    expect(flows.captureException).toHaveBeenCalledOnce();
+    expect(flows.captureError).toHaveBeenCalledOnce();
 });
 
 it('refuses a wrong invitation and somebody who is signed in', async () => {

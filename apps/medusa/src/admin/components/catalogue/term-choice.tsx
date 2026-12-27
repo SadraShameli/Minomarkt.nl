@@ -1,8 +1,7 @@
 import { Combobox } from '@medusajs/dashboard/components';
-import { Text } from '@medusajs/ui';
 import type { TermKind } from '@minomarkt/shared/values/catalogue';
-import { useTranslation } from 'react-i18next';
 
+import { NotRead } from '../not-read.tsx';
 import type { ControlProps } from '../settings/field-frame.tsx';
 import { useTerms } from './catalogue-client.ts';
 
@@ -19,8 +18,8 @@ export function TermChoice({
     onChange,
     termIds,
 }: TermChoiceProps) {
-    const { t } = useTranslation('catalogue');
-    const { data = [], isError } = useTerms();
+    const known = useTerms();
+    const { data = [] } = known;
     const terms = data.filter((term) => term.kind === kind);
     const isOfKind = (id: string): boolean =>
         terms.some((term) => term.id === id);
@@ -42,11 +41,7 @@ export function TermChoice({
                 }))}
                 value={termIds.filter(isOfKind)}
             />
-            {isError && (
-                <Text role="alert" size="small">
-                    {t('terms.failed')}
-                </Text>
-            )}
+            {known.isError && <NotRead query={known} />}
         </>
     );
 }

@@ -12,7 +12,7 @@ import type { Screen } from '~/telegram/screen';
 import { BY_COOK, registerStaff } from '../register-staff.ts';
 import { type CliResult, runCli } from '../run-cli.ts';
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/telegram/access', () => ({
     AskedKind: { Command: 'command', Tap: 'tap', Text: 'text' },
     requireLowestRole: vi.fn(),
