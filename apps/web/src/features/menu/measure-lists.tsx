@@ -18,7 +18,10 @@ export type MeasuredFilters = Partial<
 >;
 
 interface MeasureViewedDishProps {
-    readonly dish: Pick<DishCard, 'googleId' | 'name' | 'offer' | 'priceCents'>;
+    readonly dish: Pick<
+        DishCard,
+        'googleId' | 'googleName' | 'name' | 'offer' | 'priceCents'
+    >;
 }
 
 interface MeasureResultsProps {

@@ -32,7 +32,13 @@ import { useVisitor, type Visitor } from './visitor';
 
 type SavableDish = Pick<
     DishCard,
-    'googleId' | 'id' | 'name' | 'offer' | 'photo' | 'priceCents'
+    | 'googleId'
+    | 'googleName'
+    | 'id'
+    | 'name'
+    | 'offer'
+    | 'photo'
+    | 'priceCents'
 >;
 
 interface Keeper extends Pick<Visitor, 'keepSavedDishes' | 'reload'> {

@@ -33,7 +33,9 @@ export default async function CheckoutLayout({
             <PartMessages parts={['cart', 'checkout', 'order']}>
                 <CheckoutPartsProvider>
                     <CheckoutHeader />
-                    <main id={CONTENT_ID}>{children}</main>
+                    <main data-clarity-mask="true" id={CONTENT_ID}>
+                        {children}
+                    </main>
                     <PageFooter />
                     <ArrivedMessages />
                 </CheckoutPartsProvider>

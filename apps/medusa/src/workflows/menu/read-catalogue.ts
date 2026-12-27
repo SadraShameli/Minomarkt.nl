@@ -106,6 +106,16 @@ function localAddressOf(
     return { localAddress: ownAddresses?.get(id) };
 }
 
+function googleFactsOf(
+    { id, metadata }: Pick<StoredProduct, 'id' | 'metadata'>,
+    { dutchNames }: Pick<StoredSale, 'dutchNames'>,
+): Pick<Dish, 'googleId' | 'googleName'> {
+    return {
+        googleId: metadata?.google_id ?? id,
+        googleName: dutchNames?.get(id),
+    };
+}
+
 function termsOf(stored: StoredSale): Term[] {
     return stored.terms.map((term) => ({
         ...toTerm(term),
@@ -292,7 +302,7 @@ function toSaleDish(
     const isSpicy = tags.some(({ address }) => address === SPICY_TAG);
     return {
         id: product.id,
-        googleId: product.metadata?.google_id ?? product.id,
+        ...googleFactsOf(product, stored),
         address: product.handle,
         ...localAddressOf(product, stored),
         name: product.title,
@@ -459,7 +469,7 @@ function itemsOf(
 
 function toSalePackage(
     product: StoredProduct,
-    stored: Pick<StoredSale, 'ownAddresses'> & StoredPackages,
+    stored: Pick<StoredSale, 'dutchNames' | 'ownAddresses'> & StoredPackages,
     dishes: ReadonlyMap<string, SaleDish>,
 ): SalePackage {
     const details = stored.packageDetails.find(
@@ -477,7 +487,7 @@ function toSalePackage(
     const square = details?.square_photo ?? null;
     return {
         id: product.id,
-        googleId: product.metadata?.google_id ?? product.id,
+        ...googleFactsOf(product, stored),
         address: product.handle,
         ...localAddressOf(product, stored),
         name: product.title,
@@ -602,7 +612,8 @@ export function assembleCards(
 
 export function assemblePackages(
     dishes: readonly SaleDish[],
-    stored: Pick<StoredSale, 'ownAddresses' | 'packages'> & StoredPackages,
+    stored: Pick<StoredSale, 'dutchNames' | 'ownAddresses' | 'packages'> &
+        StoredPackages,
 ): SalePackage[] {
     const dishesById = new Map(dishes.map((dish) => [dish.id, dish]));
     return stored.packages

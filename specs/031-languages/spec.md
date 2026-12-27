@@ -84,6 +84,7 @@ sadra.nl, folder `src/lib/i18n` and `src/app/[locale]`. The same names in our sp
 - Filters behind the question mark stay Dutch, also `_kb_category`: they are values, and they survive a change of language.
 - The language menu links with the words that are there; the proxy makes the last step to the word of the dish. `hreflang`, the sitemap and all other links are right at once.
 - A link with a word of another language keeps its number, key and everything else in that one redirect. Only reading is redirected: a POST is answered at once, so nothing that was sent is lost.
+- Google Analytics gets the Dutch name of a dish and a package in every language (`googleName`), so one dish is one line in the reports, also beside `purchase`, which the server sends with the Dutch name.
 - The code knows no address of the shop before this one (C86). What Google knows of it is data in Payload's list of redirects.
 - Google sends people back to `/account/google/` without a prefix, the address that is known there. Mollie gets the address in the language of the order.
 - A link in the text of a category is a Dutch address in every language; `readMenu` gives it the word of the language.
