@@ -50,6 +50,7 @@ export function BagDishes({
                 'relative h-full [&>svg]:absolute [&>svg]:inset-0 [&>svg]:size-full [&>svg]:overflow-visible',
                 className,
             )}
+            dir="ltr"
             ref={ref}
         >
             <OrderBagBack />

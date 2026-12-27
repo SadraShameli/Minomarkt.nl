@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import type { ComponentProps, ReactNode } from 'react';
 
 import type { MotionStyle } from '~/components/motion/timing';
@@ -148,6 +149,7 @@ export function CategoryList({
     readonly count: string;
     readonly rows: readonly ShownCategoryRow[];
 }) {
+    const t = useTranslations('menu.catalogue');
     const { isWaiting } = useList();
 
     return (
@@ -160,7 +162,7 @@ export function CategoryList({
                 <FilterButton className="ms-auto h-11 gap-2 ps-space-12-14 pe-space-16-18 large-text:min-h-11 [@media(scripting:none)]:hidden" />
             </div>
             <ScrollArea
-                aria-label="Categorie"
+                aria-label={t('category')}
                 className="flex min-h-0 flex-auto flex-col rounded-corner-12-14"
                 render={<nav />}
             >

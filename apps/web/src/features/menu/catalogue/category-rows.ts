@@ -4,7 +4,9 @@ import { CategoryKind } from '@minomarkt/shared/values/catalogue';
 import { DrawingName } from '~/components/drawings/names';
 import { DISH_KINDS } from '~/features/menu/dish-kinds';
 
-import { chosenCategories, LABEL_NAMES } from './filter-dishes';
+import type { Translator } from '~/lib/i18n/translator';
+
+import { chosenCategories, type LabelTranslator } from './filter-dishes';
 import {
     addressOfSelection,
     type CatalogueBook,
@@ -36,6 +38,7 @@ export interface CategoryChoice {
 export interface CategoryGroup {
     readonly categories: readonly CategoryChoice[];
     readonly everything: string;
+    readonly isPizza: boolean;
     readonly title: string;
 }
 
@@ -51,8 +54,8 @@ export interface ChosenFilter {
 }
 
 type Categories = Menu['categories'];
+type CatalogueTranslator = Translator<'menu.catalogue'>;
 
-const PIZZAS = 'Pizza’s';
 const PIZZA_ENDING = /\s*pizza.s$/iu;
 const MOST_DRAWN = 3;
 const ANY_SITE = 'https://shop.example.test';
@@ -124,16 +127,17 @@ function filledCategories(
     );
 }
 
-function isPizza({ kind }: Categories[number]): boolean {
+function isPizzaCategory({ kind }: Categories[number]): boolean {
     return kind === CategoryKind.Pizza;
 }
 
 export function categoryRows(
     menu: Menu,
     dishes: readonly Dish[],
+    t: CatalogueTranslator,
 ): CategoryRow[] {
     const filled = filledCategories(menu, dishes);
-    const pizzas = filled.filter(isPizza);
+    const pizzas = filled.filter(isPizzaCategory);
     const rowOf = (name: string, chosen: Categories): CategoryRow => {
         const own = dishesIn(dishes, chosen);
         const addresses = chosen.map(({ address }) => address);
@@ -150,14 +154,14 @@ export function categoryRows(
             categories: [],
             count: dishes.length,
             drawing: DrawingName.OrderBag,
-            name: 'Alles',
+            name: t('everything'),
             photo:
                 menu.packages.find(({ photo }) => photo !== null)?.photo ??
                 null,
         },
-        ...(pizzas.length === 0 ? [] : [rowOf(PIZZAS, pizzas)]),
+        ...(pizzas.length === 0 ? [] : [rowOf(t('pizzas'), pizzas)]),
         ...filled
-            .filter((category) => !isPizza(category))
+            .filter((category) => !isPizzaCategory(category))
             .map((category) => rowOf(category.name, [category])),
     ];
 }
@@ -182,6 +186,7 @@ export function categoryGroups(
     dishes: readonly Dish[],
     links: readonly GroupLink[],
     book: CatalogueBook,
+    t: CatalogueTranslator,
 ): CategoryGroup[] {
     const filled = filledCategories(menu, dishes);
     const choicesOf = (addresses: readonly string[]): CategoryChoice[] =>
@@ -191,15 +196,16 @@ export function categoryGroups(
                 .map(({ name }) => ({ address, name })),
         );
     const pizzas = filled
-        .filter(isPizza)
+        .filter(isPizzaCategory)
         .map(({ address, name }) => ({ address, name }));
     const groups: CategoryGroup[] =
         pizzas.length > 1
             ? [
                   {
                       categories: pizzas,
-                      everything: 'Alle pizza’s',
-                      title: PIZZAS,
+                      everything: t('allPizzas'),
+                      isPizza: true,
+                      title: t('pizzas'),
                   },
               ]
             : [];
@@ -211,7 +217,8 @@ export function categoryGroups(
         if (categories.length > 1 && isNew) {
             groups.push({
                 categories,
-                everything: categories.length === 2 ? 'Allebei' : text,
+                everything: categories.length === 2 ? t('both') : text,
+                isPizza: false,
                 title: text,
             });
         }
@@ -255,8 +262,8 @@ export function groupAround(
     );
 }
 
-export function shortKindName(name: string, { title }: CategoryGroup): string {
-    return title === PIZZAS ? name.replace(PIZZA_ENDING, '') || name : name;
+export function shortKindName(name: string, { isPizza }: CategoryGroup): string {
+    return isPizza ? name.replace(PIZZA_ENDING, '') || name : name;
 }
 
 export function isActiveRow(
@@ -298,6 +305,7 @@ export function chosenFilters(
     selection: Selection,
     groups: readonly CategoryGroup[],
     book: CatalogueBook,
+    t: LabelTranslator,
 ): ChosenFilter[] {
     const { categories, ingredients, labels, place } = selection;
     const isRow =
@@ -322,7 +330,7 @@ export function chosenFilters(
     return [
         ...labels.map((label) => ({
             key: `label:${LABEL_PLACES[label].address}`,
-            name: LABEL_NAMES[label],
+            name: t(label),
             without: {
                 ...selection,
                 labels: labels.filter((one) => one !== label),

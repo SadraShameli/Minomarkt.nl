@@ -2,6 +2,7 @@
 
 import { DishLabel } from '@minomarkt/shared/values/catalogue';
 import { Settings2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { PlainLink } from '~/components/page/plain-link';
 import { Button } from '~/components/ui/button';
@@ -81,6 +82,7 @@ export function pressOption(
 }
 
 export function FilterButton({ className, countClassName }: FilterButtonProps) {
+    const t = useTranslations('menu.catalogue');
     const { chosen, isFilterOpen, setFilterOpen } = useCatalogueWish();
 
     return (
@@ -94,7 +96,7 @@ export function FilterButton({ className, countClassName }: FilterButtonProps) {
             {...{ [FILTER_BUTTON_MARK]: '' }}
         >
             <Settings2 className="size-size-20-22" />
-            Filters
+            {t('filters')}
             {chosen.length > 0 && (
                 <span
                     className={cn(
@@ -103,7 +105,7 @@ export function FilterButton({ className, countClassName }: FilterButtonProps) {
                     )}
                 >
                     {chosen.length}
-                    <span className="sr-only"> gekozen</span>
+                    <span className="sr-only"> {t('chosen')}</span>
                 </span>
             )}
         </Button>
@@ -111,6 +113,8 @@ export function FilterButton({ className, countClassName }: FilterButtonProps) {
 }
 
 export function PlainFilters({ filters }: PlainFiltersProps) {
+    const t = useTranslations('menu.catalogue');
+    const common = useTranslations('common');
     const { book, shown } = useCatalogueWish();
     const start = new URL(
         addressOfSelection(
@@ -160,10 +164,12 @@ export function PlainFilters({ filters }: PlainFiltersProps) {
                 ))}
                 <div className="flex flex-wrap items-center gap-space-11-12">
                     <Button type="submit" variant="dark">
-                        Toon resultaten
+                        {t('showResults')}
                     </Button>
                     <PlainLink className="font-bold" href={book.orderPage}>
-                        <span className="link-line-always">Wis filters</span>
+                        <span className="link-line-always">
+                            {common('clearFilters')}
+                        </span>
                     </PlainLink>
                 </div>
             </form>

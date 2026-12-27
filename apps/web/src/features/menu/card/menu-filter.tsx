@@ -3,7 +3,7 @@
 import { localizedPath } from '@minomarkt/shared/locale-path';
 import { DishLabel } from '@minomarkt/shared/values/catalogue';
 import { Search, X } from 'lucide-react';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -24,7 +24,7 @@ import {
     InputGroupInput,
 } from '~/components/ui/input-group';
 import { Toggle } from '~/components/ui/toggle';
-import { LABELS } from '~/features/menu/dish-labels';
+import { LABEL_ICONS } from '~/features/menu/dish-labels';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
@@ -34,7 +34,6 @@ import type { MenuFilterState } from './use-menu-filter';
 
 export const MENU_WORD_ID = 'menu-word';
 
-const PLACEHOLDER = 'Waar ben je naar op zoek?';
 const FIELD_BUTTON =
     'rounded-full hover:bg-primary-100 focus-visible:rounded-full focus-visible:-outline-offset-3';
 
@@ -45,6 +44,8 @@ export function MenuFilter({
     readonly onSend: () => void;
     readonly state: MenuFilterState;
 }) {
+    const t = useTranslations();
+    const placeholder = t('menu.looking');
     const locale = useLocale();
     const input = useRef<HTMLInputElement>(null);
     const { labels, press, send, type, typed } = state;
@@ -69,7 +70,7 @@ export function MenuFilter({
                 <InputGroup className="h-12 rounded-pill border-0 bg-white px-0.5 desktop:h-14 desktop:px-1.5 has-[>[data-align=inline-end]]:[&>input]:pe-0 has-[>[data-align=inline-start]]:[&>input]:ps-0">
                     <InputGroupAddon className="p-0 has-[>button]:ps-0">
                         <InputGroupButton
-                            aria-label="Zoeken"
+                            aria-label={t('frame.search')}
                             className={FIELD_BUTTON}
                             size="icon-xs"
                             type="submit"
@@ -78,14 +79,14 @@ export function MenuFilter({
                         </InputGroupButton>
                     </InputGroupAddon>
                     <InputGroupInput
-                        aria-label={PLACEHOLDER}
+                        aria-label={placeholder}
                         autoComplete="off"
                         className="px-0 text-16-18 leading-tight font-semibold text-ellipsis large-text:text-[min(18px,6vw)] [&::-webkit-search-cancel-button]:hidden"
                         enterKeyHint="search"
                         id={MENU_WORD_ID}
                         name="s"
                         onChange={({ target }) => type(target.value)}
-                        placeholder={PLACEHOLDER}
+                        placeholder={placeholder}
                         ref={input}
                         type="search"
                         value={typed}
@@ -96,7 +97,7 @@ export function MenuFilter({
                             className="p-0 has-[>button]:pe-0"
                         >
                             <InputGroupButton
-                                aria-label="Zoekterm wissen"
+                                aria-label={t('common.clearSearch')}
                                 className={FIELD_BUTTON}
                                 onClick={() => {
                                     type('');
@@ -113,7 +114,7 @@ export function MenuFilter({
                 </InputGroup>
             </form>
             <div
-                aria-label="Toon alleen"
+                aria-label={t('menu.card.only')}
                 className="flex flex-wrap gap-2 [@media(scripting:none)]:hidden"
                 role="group"
             >
@@ -124,8 +125,8 @@ export function MenuFilter({
                         onPressedChange={() => press(label)}
                         pressed={labels.includes(label)}
                     >
-                        {LABELS[label].icon}
-                        {LABELS[label].text}
+                        {LABEL_ICONS[label]}
+                        {t(`common.dish.labels.${label}`)}
                     </Toggle>
                 ))}
             </div>
@@ -146,6 +147,7 @@ export function MenuResults({
     readonly onClear: () => void;
     readonly result: CardResult;
 }) {
+    const t = useTranslations('menu');
     const { clearLabel, count, text } = result;
     const isEmpty = isFiltered && count === 0;
     const isShown = isFiltered || hasFailed;
@@ -174,7 +176,7 @@ export function MenuResults({
                     role="status"
                 >
                     {hasFailed
-                        ? 'Zoeken lukt nu even niet. Probeer het zo opnieuw.'
+                        ? t('card.failed')
                         : isFiltered && unbroken(text)}
                 </p>
                 {isFiltered && !isEmpty && (
@@ -198,10 +200,10 @@ export function MenuResults({
                 >
                     <EmptyHeader>
                         <EmptyTitle>
-                            <h2>Geen gerechten gevonden</h2>
+                            <h2>{t('noDishes')}</h2>
                         </EmptyTitle>
                         <EmptyDescription>
-                            Probeer een ander woord, zoals döner of pizza.
+                            {t('card.wordExample')}
                         </EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>

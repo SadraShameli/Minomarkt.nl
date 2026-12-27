@@ -151,6 +151,7 @@ export const common: Translated<typeof source> = {
         was: 'Eski fiyat:',
     },
     stockAlert: {
+        asked: 'E-postana bak. Bu bildirim sende henüz yoksa, onaylaman için orada bir bağlantı var.',
         gone: 'Bu yemek yeniden geldi ya da artık sitede yok. Sayfayı yenile.',
         off: 'Şu an haber isteyemezsin.',
         placeholder: 'E-posta adresin',

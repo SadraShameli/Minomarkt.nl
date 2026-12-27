@@ -220,14 +220,11 @@ describe('the ingredients of a dish', () => {
 
     it('leaves them out when the text already is that list', () => {
         expect(
-            ingredientsOf({ description: '', terms, text: 'Tomaat en kaas.' }),
+            ingredientsOf({ descriptionIsIngredients: true, terms }, 'nl'),
         ).toBeNull();
-        expect(
-            ingredientsOf({
-                description: 'Een verse pizza.',
-                terms,
-                text: 'Tomaat, kaas',
-            }),
-        ).toBe('Tomaat, Kaas');
+        const other = { descriptionIsIngredients: false, terms };
+        expect(ingredientsOf(other, 'nl')).toBe('Tomaat, Kaas');
+        expect(ingredientsOf(other, 'ar')).toBe('Tomaat، Kaas');
+        expect(ingredientsOf({ ...other, terms: [] }, 'nl')).toBeNull();
     });
 });

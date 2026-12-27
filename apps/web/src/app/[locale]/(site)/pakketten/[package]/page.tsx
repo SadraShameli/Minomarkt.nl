@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { LinkKind } from '~/content/fields/link';
 import { PackagePage } from '~/features/dish/page/package-page';
@@ -55,17 +56,19 @@ export default async function ShownPackagePage({
         { address, dishes, offered, related },
         menuAnswer,
         { orderPage, shop },
+        t,
     ] = await Promise.all([
         readShownPackage(params),
         readMenu(),
         readPageFacts(),
+        getTranslations('common.package'),
     ]);
     const menu = answered(menuAnswer);
     const breadcrumb = breadcrumbOf(
         {
             current: { address, name: offered.name },
             kind: BreadcrumbKind.Package,
-            packagesPage: { address: routes.packages, name: 'Pakketten' },
+            packagesPage: { address: routes.packages, name: t('title') },
         },
         orderPage,
     );

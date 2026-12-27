@@ -29,7 +29,7 @@ import {
     type Selection,
 } from '~/features/menu/catalogue/selection';
 
-import { BOOK, MENU } from './examples';
+import { BOOK, MENU, WORDS } from './examples';
 
 const { list, move } = vi.hoisted(() => {
     const moved = vi.fn<(address: string, step: string) => void>();
@@ -71,7 +71,12 @@ function show(change: Partial<Selection>, isOpen = false): void {
             <ChosenFilters hasDishes />
             <FilterPlace
                 count="Toon 3 gerechten"
-                filters={catalogueFilters(listedDishes(MENU), selection, MENU)}
+                filters={catalogueFilters(
+                    listedDishes(MENU),
+                    selection,
+                    MENU,
+                    WORDS,
+                )}
             />
         </CatalogueWishProvider>,
     );

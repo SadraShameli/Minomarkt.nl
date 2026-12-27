@@ -1,4 +1,5 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { getLocale } from 'next-intl/server';
 import type { Thing } from 'schema-dts';
 
 import { questionsOf } from '~/blocks/accordion/questions-of';
@@ -89,7 +90,11 @@ async function menuNodes(
     const menu = await readMenu();
     const node = isProblem(menu)
         ? null
-        : menuNode(cardCategories(menu, menuSettings(book)), menu, shop);
+        : menuNode(
+              cardCategories(menu, menuSettings(book), await getLocale()),
+              menu,
+              shop,
+          );
     return node === null
         ? [restaurantNode(shop)]
         : [restaurantNode(shop, node['@id']), node];

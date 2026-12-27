@@ -49,6 +49,7 @@ const [first, ...others] = cardCategories(
         ),
     },
     { categories: null, showsAllergens: true, showsIngredients: true },
+    'nl',
 );
 const CATEGORIES = first
     ? [

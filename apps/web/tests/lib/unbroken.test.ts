@@ -22,6 +22,7 @@ describe('unbroken', () => {
         ['Coca-Cola', 'Coca-\u2060Cola'],
         ['A platter for 2', 'A platter for\u00A02'],
         ['Sonntag, 10. Januar', 'Sonntag,\u00A010.\u00A0Januar'],
+        ['Samstag, 10. April', 'Samstag,\u00A010.\u00A0April'],
         ['Von 16:00 bis 21:00', 'Von 16:00\u00A0bis\u00A021:00'],
         ['10 Ocak 2027', '10\u00A0Ocak\u00A02027'],
         ['من 16:00 إلى 21:00', 'من 16:00\u00A0إلى\u00A021:00'],

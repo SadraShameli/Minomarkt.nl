@@ -1,6 +1,5 @@
 'use client';
 
-import { amountText } from '@minomarkt/shared/amounts';
 import type { DishWithChoices } from '@minomarkt/shared/choices/check-choices';
 import {
     answersOf,
@@ -12,11 +11,17 @@ import type {
     ChoiceGroup as Group,
 } from '@minomarkt/shared/shapes/choices';
 import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { Check, ChevronDown, Plus } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { type ComponentProps, type ReactNode, useId, useState } from 'react';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { cartProblemText } from '~/components/problem-text/cart';
+import {
+    type ShopWords,
+    useShopWords,
+} from '~/components/problem-text/shop-words';
 import { Checkbox } from '~/components/ui/checkbox';
 import {
     Collapsible,
@@ -32,6 +37,8 @@ import {
 import { Label } from '~/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group';
 import { conflictTitle } from '~/features/menu';
+import { extraAmountText } from '~/lib/extra-amount';
+import type { Translator } from '~/lib/i18n/translator';
 import { cn } from '~/lib/utils';
 
 import {
@@ -115,12 +122,21 @@ export function goToGroup(within: Element | null, groupId: Id): void {
     firstControl(within, groupId)?.focus({ preventScroll: true });
 }
 
-function notesOf(choice: Choice, avoidedIds: readonly Id[]): string[] {
+function notesOf(
+    choice: Choice,
+    avoidedIds: readonly Id[],
+    t: Translator<'common'>,
+    locale: Locale,
+): string[] {
     const conflicts = conflictsOfChoice(choice, avoidedIds);
     return [
         choice.text,
         conflicts.length > 0
-            ? conflictTitle(conflicts.map(({ name }) => name))
+            ? conflictTitle(
+                  conflicts.map(({ name }) => name),
+                  t,
+                  locale,
+              )
             : '',
     ].filter((note) => note !== '');
 }
@@ -128,21 +144,30 @@ function notesOf(choice: Choice, avoidedIds: readonly Id[]): string[] {
 function textOfGroup(
     { id, required, title }: Group,
     { lostGroupIds, problems }: ChoiceState,
+    words: ShopWords,
 ): string | null {
     if (lostGroupIds.includes(id)) {
-        return `Je keuze bij ${title} is niet meer beschikbaar. Kies iets anders${required ? '' : ' of bestel zonder'}.`;
+        return words.common(required ? 'window.lost' : 'window.lostOptional', {
+            group: title,
+        });
     }
     const wrong = problems.find(({ groupId }) => groupId === id);
-    return wrong ? cartProblemText(wrong.problem) : null;
+    return wrong ? cartProblemText(wrong.problem, words) : null;
 }
 
 function ruleOf(
     { kind, maximum, required }: Group,
     choices: readonly Choice[],
+    t: Translator<'common'>,
 ): string {
     const hasLimit =
         kind === ChoiceKind.Multiple && maximum > 0 && maximum < choices.length;
-    return `${required ? 'Verplicht' : 'Optioneel'}${hasLimit ? `, maximaal ${maximum}` : ''}`;
+    if (hasLimit) {
+        return t(required ? 'window.requiredMost' : 'window.optionalMost', {
+            maximum: String(maximum),
+        });
+    }
+    return t(required ? 'window.required' : 'window.optional');
 }
 
 function ChoiceTile({
@@ -152,7 +177,9 @@ function ChoiceTile({
     isDescribed,
     isPill,
 }: ChoiceTileProps) {
-    const notes = notesOf(choice, avoidedIds);
+    const t = useTranslations('common');
+    const locale = useLocale();
+    const notes = notesOf(choice, avoidedIds, t, locale);
 
     return (
         <Label
@@ -192,7 +219,7 @@ function ChoiceTile({
             </span>
             {choice.priceCents > 0 && (
                 <span className="flex-none text-15-16 font-semibold tabular-nums">
-                    +{amountText(choice.priceCents)}
+                    {extraAmountText(choice.priceCents, locale)}
                 </span>
             )}
             {children}
@@ -206,6 +233,7 @@ function Choices({
     className,
     renderChoice,
 }: ChoicesProps) {
+    const t = useTranslations('common.window');
     const firstIds = choices.slice(0, SHOWN_AT_FIRST).map(({ id }) => id);
     const [openIds, setOpenIds] = useState<readonly Id[]>(firstIds);
     const [isOpen, setIsOpen] = useState(() =>
@@ -238,8 +266,8 @@ function Choices({
             <CollapsibleTrigger className="group/more mt-2 inline-flex min-h-size-44-48 items-center gap-2 font-bold">
                 <span className="link-line">
                     {isOpen
-                        ? 'Toon minder opties'
-                        : `Toon alle ${choices.length} opties`}
+                        ? t('fewerChoices')
+                        : t('allChoices', { count: choices.length })}
                 </span>
                 <ChevronDown className="size-size-16-18 [stroke-width:2.8] transition-[rotate] duration-300 ease-soft group-aria-expanded/more:rotate-180 motion-reduce:transition-none" />
             </CollapsibleTrigger>
@@ -266,6 +294,8 @@ function layoutOf(
 }
 
 function ChoiceGroup({ avoidedIds, group, onPress, state }: ChoiceGroupProps) {
+    const words = useShopWords();
+    const { common: t, locale } = words;
     const id = useId();
     const choices = group.choices.filter(({ available }) => available);
     const chosenIds = answersOf(state.answers, group.id);
@@ -273,8 +303,8 @@ function ChoiceGroup({ avoidedIds, group, onPress, state }: ChoiceGroupProps) {
     const isPill = !isSingle || (choices.length === 1 && !group.required);
     const isDescribed =
         isSingle &&
-        choices.some((choice) => notesOf(choice, avoidedIds).length > 0);
-    const text = textOfGroup(group, state);
+        choices.some((choice) => notesOf(choice, avoidedIds, t, locale).length > 0);
+    const text = textOfGroup(group, state, words);
     const layout = layoutOf(choices, isPill, isDescribed);
 
     const tileOf = (choice: Choice, control: ReactNode): ReactNode => (
@@ -330,7 +360,7 @@ function ChoiceGroup({ avoidedIds, group, onPress, state }: ChoiceGroupProps) {
                         {group.title}
                     </span>{' '}
                     <span className="flex-none text-15-16 font-semibold tracking-normal">
-                        {ruleOf(group, choices)}
+                        {ruleOf(group, choices, t)}
                     </span>
                 </span>
             </FieldLegend>

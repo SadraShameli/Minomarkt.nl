@@ -1,6 +1,7 @@
 'use client';
 
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
+import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -52,6 +53,7 @@ function isUnavailable({ availability }: PageDish): boolean {
 }
 
 export function DishPhotos({ dish, isLong }: DishPhotosProps) {
+    const t = useTranslations('dish');
     const [first] = dish.photos;
     const [wantedId, setWantedId] = useState(first?.id);
     const [shownId, setShownId] = useState(first?.id);
@@ -133,7 +135,7 @@ export function DishPhotos({ dish, isLong }: DishPhotosProps) {
                     effect={EntranceEffect.Rise}
                     render={
                         <ToggleGroup
-                            aria-label="Foto’s"
+                            aria-label={t('photos')}
                             onValueChange={([id]) => {
                                 if (id !== undefined) {
                                     void choose(id);
@@ -145,7 +147,9 @@ export function DishPhotos({ dish, isLong }: DishPhotosProps) {
                 >
                     {dish.photos.map((photo, place) => (
                         <ToggleGroupItem
-                            aria-label={`Foto ${place + 1}`}
+                            aria-label={t('photo', {
+                                number: String(place + 1),
+                            })}
                             className={CHOICE}
                             key={photo.id}
                             value={photo.id}

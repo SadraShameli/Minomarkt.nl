@@ -25,7 +25,7 @@ import {
     type Selection,
 } from '~/features/menu/catalogue/selection';
 
-import { BOOK, MENU } from './examples';
+import { BOOK, MENU, WORDS } from './examples';
 
 const { list, move } = vi.hoisted(() => {
     const moved = vi.fn();
@@ -57,7 +57,7 @@ vi.mock('~/components/frame/page-bar', () => ({
 vi.mock('~/features/measuring', () => ({ measureTypedWord: vi.fn() }));
 
 const DISHES = listedDishes(MENU);
-const ROWS = categoryRows(MENU, DISHES).map(({ categories, count, name }) => ({
+const ROWS = categoryRows(MENU, DISHES, WORDS.t).map(({ categories, count, name }) => ({
     categories,
     count,
     name,
@@ -73,6 +73,7 @@ const GROUPS = categoryGroups(
         },
     ],
     BOOK,
+    WORDS.t,
 );
 
 function show(change: Partial<Selection>, children: ReactNode): void {

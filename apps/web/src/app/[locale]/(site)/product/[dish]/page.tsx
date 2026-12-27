@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { PartMessages } from '~/components/part-messages';
 import { LinkKind } from '~/content/fields/link';
 import { DishPage } from '~/features/dish/page/dish-page';
 import {
@@ -75,14 +76,16 @@ export default async function ShownDishPage({
     return (
         <main>
             <DishTags dish={dish} />
-            <DishPage
-                menu={menu}
-                orderUrl={orderPage.address}
-                page={page}
-                privacyUrl={privacyUrl}
-                settings={shop.settings}
-                trail={trailOf(breadcrumb)}
-            />
+            <PartMessages parts={['dish']}>
+                <DishPage
+                    menu={menu}
+                    orderUrl={orderPage.address}
+                    page={page}
+                    privacyUrl={privacyUrl}
+                    settings={shop.settings}
+                    trail={trailOf(breadcrumb)}
+                />
+            </PartMessages>
             <StructuredData
                 address={address}
                 nodes={[

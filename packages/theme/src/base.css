@@ -46,7 +46,8 @@
         font-weight: 500;
     }
 
-    :lang(ar) {
+    :lang(ar),
+    :lang(fa) {
         letter-spacing: 0 !important;
     }
 

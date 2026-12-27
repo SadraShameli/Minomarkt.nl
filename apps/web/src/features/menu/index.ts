@@ -27,7 +27,6 @@ export {
 } from './dish-notices';
 export { DishPhoto } from './dish-photo';
 export {
-    depositText,
     DishPrice,
     type PricedDish,
     PriceLook,

@@ -2,6 +2,7 @@ import type { Category, Menu } from '@minomarkt/shared/shapes/catalogue';
 import type { Term } from '@minomarkt/shared/shapes/choices';
 import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
+import { Locale } from '@minomarkt/shared/values/locale';
 
 import {
     categoryDescription,
@@ -9,6 +10,7 @@ import {
     tagDescription,
     termDescription,
 } from '~/features/findability';
+import type { Translator } from '~/lib/i18n/translator';
 
 import type { PlaceTexts } from './catalogue-screen';
 import {
@@ -35,13 +37,18 @@ const TERM_KINDS = {
     [PlaceKind.Ingredient]: TermKind.Ingredient,
 } as const;
 
-function headingOfTerm({ kind, name }: Term): string {
+function headingOfTerm(
+    { kind, name }: Term,
+    t: Translator<'menu.headings'>,
+    locale: Locale,
+): string {
+    const written = locale === Locale.Dutch ? inSentence(name) : name;
     switch (kind) {
         case TermKind.Allergen: {
-            return `Gerechten met geregistreerd allergeen: ${inSentence(name)}`;
+            return t('allergen', { name: written });
         }
         case TermKind.Ingredient: {
-            return `Gerechten met ${inSentence(name)}`;
+            return t('ingredient', { name: written });
         }
         case TermKind.Diet: {
             return name;
@@ -73,12 +80,14 @@ export function findPlace(
 export function placeTexts(
     found: FoundPlace,
     place: Pick<CompanyForSite['address'], 'city' | 'locality'>,
+    t: Translator<'menu.headings'>,
+    locale: Locale,
 ): PlaceTexts {
     switch (found.kind) {
         case PlaceSort.Category: {
             const { name, text } = found.category;
             return {
-                heading: `${name} bestellen`,
+                heading: t('category', { name }),
                 text:
                     text.trim() ||
                     categoryDescription(
@@ -98,7 +107,7 @@ export function placeTexts(
         case PlaceSort.Term: {
             const { term } = found;
             return {
-                heading: headingOfTerm(term),
+                heading: headingOfTerm(term, t, locale),
                 text: term.text.trim() || termDescription(term),
                 title: term.name,
             };

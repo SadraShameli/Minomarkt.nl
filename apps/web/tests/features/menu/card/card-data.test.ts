@@ -115,7 +115,7 @@ function choose(change: Partial<ChosenCategory>): MenuCardSettings {
 }
 
 function only(menu: Menu, settings = AUTOMATIC): CardCategory {
-    const [category] = cardCategories(menu, settings);
+    const [category] = cardCategories(menu, settings, 'nl');
     if (category === undefined) {
         throw new Error('The card has no category.');
     }
@@ -125,7 +125,7 @@ function only(menu: Menu, settings = AUTOMATIC): CardCategory {
 describe('the categories', () => {
     it('are all with a dish, in their own order', () => {
         expect(
-            cardCategories(MENU, AUTOMATIC).map(({ anchor, dishes }) => [
+            cardCategories(MENU, AUTOMATIC, 'nl').map(({ anchor, dishes }) => [
                 anchor,
                 dishes.length,
             ]),
@@ -152,7 +152,7 @@ describe('the categories', () => {
             })),
         };
         expect(
-            cardCategories(menu, AUTOMATIC).map(({ address }) => address),
+            cardCategories(menu, AUTOMATIC, 'nl').map(({ address }) => address),
         ).not.toContain('drinken');
     });
 
@@ -168,7 +168,7 @@ describe('the categories', () => {
                 },
             ],
         };
-        const categories = cardCategories(MENU, settings);
+        const categories = cardCategories(MENU, settings, 'nl');
         expect(categories).toHaveLength(6);
         expect(
             categories
@@ -183,17 +183,18 @@ describe('the categories', () => {
             dishIds: [],
             extraGroupIds: [],
         };
-        const automatic = cardCategories(MENU, AUTOMATIC);
+        const automatic = cardCategories(MENU, AUTOMATIC, 'nl');
         const drinks = automatic.find(({ address }) => address === 'drinken');
         const turned = (drinks?.dishes ?? []).map(({ id }) => id).toReversed();
-        const categories = cardCategories(MENU, {
+        const settings: MenuCardSettings = {
             ...AUTOMATIC,
             categories: [
                 { ...row, categoryId: 'nagerechten' },
                 { ...row, categoryId: 'weg' },
                 { ...row, categoryId: 'drinken', dishIds: turned },
             ],
-        });
+        };
+        const categories = cardCategories(MENU, settings, 'nl');
         expect(categories.map(({ address }) => address)).toEqual([
             'nagerechten',
             'drinken',
@@ -204,6 +205,17 @@ describe('the categories', () => {
                 ),
         ]);
         expect(categories[1]?.dishes.map(({ id }) => id)).toEqual(turned);
+    });
+
+    it('find the sizes in every language by what they are', () => {
+        const translated = { ...SIZE, title: 'الحجم' };
+        const card = only(
+            menuWith(pizza('a', { choiceGroups: [translated] })),
+        );
+        expect(card.dishes[0]?.sizes).toHaveLength(2);
+        const other = { ...SIZE, isSize: false };
+        const plain = only(menuWith(pizza('a', { choiceGroups: [other] })));
+        expect(plain.dishes[0]?.sizes).toEqual([]);
     });
 
     it('split their text after the first sentence', () => {
@@ -220,7 +232,7 @@ describe('the categories', () => {
                 orderUntil: '2027-01-08T12:00:00.000Z',
             },
         });
-        expect(cardCategories(menuWith(ahead), AUTOMATIC)).toEqual([]);
+        expect(cardCategories(menuWith(ahead), AUTOMATIC, 'nl')).toEqual([]);
     });
 });
 

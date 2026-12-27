@@ -1,12 +1,13 @@
 'use client';
 
-import { amountText } from '@minomarkt/shared/amounts';
+import { useLocale, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { MotionStyle } from '~/components/motion/timing';
 import { Button } from '~/components/ui/button';
+import { extraAmountText } from '~/lib/extra-amount';
 import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
@@ -31,6 +32,7 @@ function Fact({
     readonly fact: CardFact;
     readonly isOpen: boolean;
 }) {
+    const locale = useLocale();
     const last = fact.options.length - 1;
 
     return (
@@ -44,7 +46,9 @@ function Fact({
                             {priceCents > 0 && (
                                 <>
                                     {'\u00A0'}
-                                    <strong>+{amountText(priceCents)}</strong>
+                                    <strong>
+                                        {extraAmountText(priceCents, locale)}
+                                    </strong>
                                 </>
                             )}
                             {index < last && ' ·'}
@@ -65,6 +69,7 @@ export function MenuCategory({
 }) {
     const { address, anchor, details, dishes, facts, layout, name, summary } =
         category;
+    const t = useTranslations('menu.card');
     const [isOpen, setIsOpen] = useState(false);
     const titleId = `${anchor}-title`;
     const detailsId = useId();
@@ -124,11 +129,11 @@ export function MenuCategory({
                                     variant="plain"
                                 >
                                     <span className="link-line-always">
-                                        {isOpen ? 'Lees minder' : 'Lees meer'}
+                                        {t(isOpen ? 'less' : 'more')}
                                     </span>
                                     <span className="sr-only">
                                         {' '}
-                                        over {name}
+                                        {t('about', { category: name })}
                                     </span>
                                 </Button>
                             </>

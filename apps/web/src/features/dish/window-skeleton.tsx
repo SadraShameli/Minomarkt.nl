@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import { Skeleton } from '~/components/ui/skeleton';
 
 import {
@@ -8,6 +10,8 @@ import {
 } from './window-layout';
 
 export function WindowSkeleton() {
+    const t = useTranslations('common');
+
     return (
         <OrderWindowLayout
             foot={
@@ -22,7 +26,9 @@ export function WindowSkeleton() {
             }
             sideKind={WindowSide.Photo}
         >
-            <OrderWindowTitle className="sr-only">Laden…</OrderWindowTitle>
+            <OrderWindowTitle className="sr-only">
+                {t('loading')}
+            </OrderWindowTitle>
             <OrderWindowHead
                 smallPhoto={<Skeleton className="size-full rounded-[19px]" />}
             >
