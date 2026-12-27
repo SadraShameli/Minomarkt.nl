@@ -266,6 +266,33 @@ Rules for a late part: a whole part and never one per card, because each shows i
 
 Not split and not a mistake: `check-page-weight.ts` counts what a route loads first. It does not count late parts, so the home page seems 12 kB lighter there and is not.
 
+### What the first load carries
+
+Counted on 27 December from the module graph of 13:04 and the build of 13:29, with today's imports. The sum came within 1% of the measured weights of commit `efb3cd269` for a dish list and the checkout. Sizes are gzip. A new build has to confirm them: `bun run weight`.
+
+| Part | Home | Dish | Not found | Needed at once |
+| --- | --- | --- | --- | --- |
+| React and Next.js | 175 | 175 | 135 to 150 | Yes |
+| Sentry | 85 | 85 | 85 | No: now late |
+| Base UI: header, phone menu, windows, fields | 68 | 69 | 5 | Partly |
+| Own code | 109 | 127 | 7 | Mostly |
+| zod, the small one | up to 20 | up to 20 | up to 20 | Yes; no longer in the start code |
+| Forms: react-hook-form | 0 | 13 | 0 | No: now late |
+| Dates | 10 | 10 | 0 | Yes |
+| tailwind-merge | 8 | 8 | 8 | Yes |
+
+"Not found" is `/_not-found`, what every page brings. A visitor with a wrong address gets `~missing` with the whole frame, about as heavy as the home page.
+
+| Change | Expected |
+| --- | --- |
+| Sentry loads when the page is quiet, or at the first error | 85 kB less on every page; the same bytes come later |
+| The look of a broken page loads when a page breaks | 7 to 17 kB less on every page of the site |
+| The form for a stock alert only for a dish that is sold out | 14 kB less on a dish |
+| A request form only on a page that shows one | 19 kB less on content, articles and dish lists |
+| No large part of Motion on the home page, in the cart and in the checkout | About 41 to 44 kB less each. On the home page and in the cart it was a late part that shows at once, so `bun run weight` does not see it there |
+
+Left: the phone menu (18 to 26 kB, needed at the first press on a phone), the phone number library in the checkout form and in the details of the account (29 kB), Motion on the sign-in card (44 kB, its card changes height), and Google's script loader (7 kB).
+
 ## 5. Running work
 
 | Work | Collision | What to do |
