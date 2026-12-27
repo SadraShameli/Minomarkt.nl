@@ -6,7 +6,7 @@ import { cn } from '~/lib/utils';
 import { ButtonWaiting } from './button-waiting';
 
 const WAITING =
-    'relative cursor-default [-webkit-text-fill-color:transparent] [&_*]:bg-none! [&_svg]:opacity-0';
+    'relative cursor-default disabled:opacity-100! [-webkit-text-fill-color:transparent] [&_*]:bg-none! [&_svg]:opacity-0';
 
 const RESTING = 'cursor-default opacity-45';
 

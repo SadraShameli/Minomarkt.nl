@@ -7,6 +7,7 @@ import type { GoogleStartInput } from '@minomarkt/shared/shapes/sign-in';
 import { AccountMoment } from '~/components/problem-text/account';
 import { showFault, useRefusal } from '~/features/account/details/use-refusal';
 import { answerInTime } from '~/lib/answer-in-time';
+import { openOutside } from '~/lib/i18n/open-address';
 
 import { submitGoogleStart } from './actions';
 
@@ -24,7 +25,7 @@ export function useGoogle(
         } else if (isProblem(answer)) {
             followRefusal(answer, AccountMoment.Google);
         } else {
-            window.location.assign(answer.address);
+            openOutside(answer.address);
         }
     };
 }

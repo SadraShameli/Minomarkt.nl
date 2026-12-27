@@ -27,10 +27,25 @@ async function ask(address = '/contact/') {
     return go;
 }
 
-async function goBack(): Promise<void> {
-    await act(async () => {
-        window.history.back();
+const navigation = Object.assign(new EventTarget(), {
+    traverseTo: vi.fn(() => ({
+        committed: Promise.resolve(),
+        finished: Promise.resolve(),
+    })),
+});
+
+async function goBack(path = '/', cancelable = true): Promise<boolean> {
+    const event = Object.assign(new Event('navigate', { cancelable }), {
+        destination: {
+            key: 'before',
+            url: new URL(path, window.location.href).href,
+        },
+        navigationType: 'traverse',
     });
+    await act(async () => {
+        navigation.dispatchEvent(event);
+    });
+    return !event.defaultPrevented;
 }
 
 function press(name: string): void {
@@ -44,14 +59,15 @@ function closesAtOnce(): boolean {
 }
 
 beforeEach(() => {
-    window.history.pushState({ page: 'before' }, '', '/');
+    vi.stubGlobal('navigation', navigation);
     window.history.pushState({ page: 'catering' }, '', PAGE);
 });
 
 afterEach(async () => {
     cleanup();
     await waitFor(() => expect(isAtWindow()).toBe(false));
-    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
 });
 
 describe('a link away from typed text', () => {
@@ -97,37 +113,41 @@ describe('a link away from typed text', () => {
 describe('Back with typed text', () => {
     it('stays on the page, and asks again after staying', async () => {
         await show();
-        await goBack();
-        expect(window.location.pathname).toBe(PAGE);
+        expect(await goBack()).toBe(false);
         expect(screen.getByRole('alertdialog', { name: TITLE })).toBeDefined();
         press('Blijven');
         await waitFor(() =>
             expect(screen.queryByRole('alertdialog')).toBeNull(),
         );
-        await waitFor(() => expect(isAtWindow()).toBe(true));
-        await goBack();
-        expect(screen.getByRole('alertdialog')).toBeDefined();
+        expect(navigation.traverseTo).not.toHaveBeenCalled();
+        expect(await goBack()).toBe(false);
     });
 
     it('goes to the page before after the answer', async () => {
         await show();
         await goBack();
         await act(async () => press('Toch weggaan'));
-        await waitFor(() => expect(window.location.pathname).toBe('/'));
-        expect(isAtWindow()).toBe(false);
-    });
-
-    it('closes the question when there is no page before', async () => {
-        await show();
-        await goBack();
-        const go = vi
-            .spyOn(window.history, 'go')
-            .mockImplementation(() => undefined);
-        press('Toch weggaan');
-        expect(go).toHaveBeenCalledExactlyOnceWith(-2);
+        expect(navigation.traverseTo).toHaveBeenCalledExactlyOnceWith(
+            'before',
+        );
+        expect(await goBack()).toBe(true);
         await waitFor(() =>
             expect(screen.queryByRole('alertdialog')).toBeNull(),
         );
+    });
+
+    it.each([
+        ['closes a window on the same page', PAGE, true],
+        ['cannot be stopped', '/', false],
+    ])('goes on when it %s', async (_name, path, cancelable) => {
+        await show();
+        expect(await goBack(path, cancelable)).toBe(true);
+        expect(screen.queryByRole('alertdialog')).toBeNull();
+    });
+
+    it('goes on when nothing is typed', async () => {
+        await show(false);
+        expect(await goBack()).toBe(true);
     });
 });
 

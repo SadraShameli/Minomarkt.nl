@@ -101,3 +101,16 @@ it('goes on without the provider', () => {
     result.current(go);
     expect(go).toHaveBeenCalledOnce();
 });
+
+it('shows the page again when Back brings it from memory', () => {
+    const { dataset } = document.documentElement;
+    render(<MovingProvider>{null}</MovingProvider>);
+    dataset.pageLeaving = '';
+    fireEvent(window, new Event('pageshow'));
+    expect(dataset.pageLeaving).toBe('');
+    fireEvent(
+        window,
+        Object.assign(new Event('pageshow'), { persisted: true }),
+    );
+    expect(dataset.pageLeaving).toBeUndefined();
+});

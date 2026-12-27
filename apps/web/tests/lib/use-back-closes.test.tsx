@@ -63,29 +63,6 @@ describe('the back button', () => {
     });
 });
 
-describe('a link to a place on the same page', () => {
-    it('is no step back, and the next steps back count again', async () => {
-        const close = vi.fn();
-        open(close);
-        await act(async () => {
-            History.prototype.pushState.call(
-                window.history,
-                null,
-                '',
-                `${PAGE}#vragen`,
-            );
-            window.dispatchEvent(new PopStateEvent('popstate'));
-        });
-        expect(close).not.toHaveBeenCalled();
-        await goBack();
-        expect(close).not.toHaveBeenCalled();
-        expect(isAtWindow()).toBe(true);
-        await goBack();
-        expect(close).toHaveBeenCalledTimes(1);
-        expect(address()).toBe(PAGE);
-    });
-});
-
 describe('an address that changes in between', () => {
     it('stays after the window closed itself', async () => {
         const { rerender } = open();

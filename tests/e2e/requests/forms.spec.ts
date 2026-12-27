@@ -8,6 +8,7 @@ import { z } from 'zod';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { keepInside } from '../fixtures/borders.ts';
+import { openReady } from '../fixtures/ready.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
     fillContact,
@@ -138,15 +139,21 @@ test('1.7 nothing typed is lost when the shop is silent', async ({ page }) => {
 });
 
 test('typed text is not lost by a link or Back', async ({ page }) => {
-    await page.goto('/contact/');
-    await page.goto('/catering/');
+    await openReady(page, '/');
+    await page
+        .locator('a[href="/catering/"]')
+        .filter({ visible: true })
+        .first()
+        .click();
+    await page.waitForURL('**/catering/');
     const wishes = formWith(page, SEND_CATERING).getByLabel('Wensen');
     await wishes.fill('Blijft staan');
     const question = page.getByRole('alertdialog', {
         name: 'Weet je zeker dat je weg wilt?',
     });
     const homeLink = page.getByRole('banner').getByRole('link').first();
-    for (const leave of [() => homeLink.click(), () => page.goBack()]) {
+    const goBack = () => page.evaluate(() => window.history.back());
+    for (const leave of [() => homeLink.click(), goBack]) {
         await leave();
         await expect(question).toBeVisible();
         await expectAccessible(page);

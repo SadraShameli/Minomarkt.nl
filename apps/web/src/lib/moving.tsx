@@ -56,6 +56,18 @@ export function MovingProvider({ children }: { readonly children: ReactNode }) {
     }, [isMoving]);
 
     useEffect(() => {
+        const showAgain = ({ persisted }: PageTransitionEvent): void => {
+            if (persisted) {
+                delete document.documentElement.dataset.pageLeaving;
+            }
+        };
+        window.addEventListener('pageshow', showAgain);
+        return () => {
+            window.removeEventListener('pageshow', showAgain);
+        };
+    }, []);
+
+    useEffect(() => {
         if (!isWaiting) {
             return undefined;
         }
