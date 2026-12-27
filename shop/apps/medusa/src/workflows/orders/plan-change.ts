@@ -265,6 +265,7 @@ function cartRowOf(
             choices,
             isCustomPrice: true,
             isTaxInclusive: true,
+            package: line.package,
             unitPrice: Number(toEuros(priceOfPiece({ choices, dishCents }))),
         },
         variantId: line.variantId,
