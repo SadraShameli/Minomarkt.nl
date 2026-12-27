@@ -98,7 +98,8 @@ export const pages: Translated<typeof source> = {
             minutes20: '20 minut',
             minutes30: '30 minut',
             months6: '6 miesięcy',
-            orderOrTab: 'Do złożenia zamówienia, wylogowania lub zamknięcia karty',
+            orderOrTab:
+                'Do złożenia zamówienia, wylogowania lub zamknięcia karty',
             refusal:
                 'Do odmowy zgody na statystyki lub samodzielnego usunięcia danych',
             seen: 'Do wyświetlenia, najwyżej 10 minut',

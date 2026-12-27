@@ -104,9 +104,10 @@ export async function planProduct(
             !isDeepStrictEqual(categoryIds, before.category_ids) && {
                 categories: idsOf(categoryIds),
             }),
-        ...(tagIds && !isDeepStrictEqual(tagIds, before.tag_ids) && {
-            tags: idsOf(tagIds),
-        }),
+        ...(tagIds &&
+            !isDeepStrictEqual(tagIds, before.tag_ids) && {
+                tags: idsOf(tagIds),
+            }),
         ...(!isDeepStrictEqual(photos, before.photos) && {
             images: toImages(photos),
             thumbnail: photos[0]?.address ?? null,

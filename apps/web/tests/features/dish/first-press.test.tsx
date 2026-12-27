@@ -3,7 +3,11 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import { OrderWindowPlace } from '~/features/dish/order-window-place';
 
-const { load, move, window: shop } = vi.hoisted(() => ({
+const {
+    load,
+    move,
+    window: shop,
+} = vi.hoisted(() => ({
     load: vi.fn(),
     move: vi.fn<(go: () => Promise<void>) => void>(),
     window: { isOpen: true },

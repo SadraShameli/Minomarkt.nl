@@ -14,7 +14,9 @@ function contactOf(firstName: string, lastName: string) {
 
 describe('what a customer wrote in Arabic letters', () => {
     it('stands apart from the phone number after it', () => {
-        expect(contactOf('نور', 'مثال')).toBe(`\u2068نور مثال\u2069 · ${PHONE}`);
+        expect(contactOf('نور', 'مثال')).toBe(
+            `\u2068نور مثال\u2069 · ${PHONE}`,
+        );
         expect(contactOf('Noor', 'Voorbeeld')).toBe(
             `Noor Voorbeeld · ${PHONE}`,
         );

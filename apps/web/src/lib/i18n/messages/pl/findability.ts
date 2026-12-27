@@ -4,7 +4,8 @@ import type { findability as source } from '~/lib/i18n/messages/nl/findability';
 
 export const findability: Translated<typeof source> = {
     descriptions: {
-        category: '{name}: sprawdź naszą ofertę. Zamów online i odbierz zamówienie w {shop} {town}.',
+        category:
+            '{name}: sprawdź naszą ofertę. Zamów online i odbierz zamówienie w {shop} {town}.',
         dish: 'Zamów online w {shop} {town} i odbierz swoje jedzenie.',
         tag: 'To nasze dania z oznaczeniem „{name}”.',
         term: {

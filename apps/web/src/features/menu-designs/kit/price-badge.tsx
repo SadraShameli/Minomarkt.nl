@@ -40,7 +40,7 @@ export function PriceBadge({
     return (
         <span
             className={cn(
-                'flex size-[calc(220*var(--kit-unit))] rotate-[calc(-8deg*var(--forward))] flex-col items-center justify-center rounded-[50%] bg-kit-accent text-center leading-none text-white shadow-[0_0_0_calc(6*var(--kit-unit))_var(--kit-ground)]',
+                'bg-kit-accent flex size-[calc(220*var(--kit-unit))] rotate-[calc(-8deg*var(--forward))] flex-col items-center justify-center rounded-[50%] text-center leading-none text-white shadow-[0_0_0_calc(6*var(--kit-unit))_var(--kit-ground)]',
                 className,
             )}
         >

@@ -46,15 +46,18 @@ export function menuOf(
     lists: Readonly<Record<string, readonly MenuItem[]>>,
     business: Partial<Business> = {},
 ): MenuIndex {
-    return indexMenu({
-        business: { ...BUSINESS, ...business },
-        categories: Object.entries(lists).map(([name, items]) => ({
-            description: '',
-            id: name,
-            image: null,
-            itemIds: items.map(({ id }) => id),
-            name,
-        })),
-        items: Object.values(lists).flat(),
-    }, DUTCH_MENU);
+    return indexMenu(
+        {
+            business: { ...BUSINESS, ...business },
+            categories: Object.entries(lists).map(([name, items]) => ({
+                description: '',
+                id: name,
+                image: null,
+                itemIds: items.map(({ id }) => id),
+                name,
+            })),
+            items: Object.values(lists).flat(),
+        },
+        DUTCH_MENU,
+    );
 }

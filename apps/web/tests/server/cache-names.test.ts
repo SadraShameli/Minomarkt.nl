@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    CacheName,
-    isCacheName,
-    pageCacheName,
-} from '~/server/cache-names';
+import { CacheName, isCacheName, pageCacheName } from '~/server/cache-names';
 
 describe('cache names', () => {
     it('are the names of the contract', () => {

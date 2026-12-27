@@ -39,15 +39,13 @@ export function newPasswordEntry(t: SignInWords) {
 
     return z
         .object({
-            password: z
-                .string()
-                .check(
-                    required(t('newPassword.choose.password')),
-                    z.refine(
-                        (password) => password.trim().length >= LEAST_LETTERS,
-                        t('errors.tooShort', { minimum: LEAST_LETTERS }),
-                    ),
+            password: z.string().check(
+                required(t('newPassword.choose.password')),
+                z.refine(
+                    (password) => password.trim().length >= LEAST_LETTERS,
+                    t('errors.tooShort', { minimum: LEAST_LETTERS }),
                 ),
+            ),
             repeated: z
                 .string()
                 .check(required(t('newPassword.choose.repeated'))),

@@ -23,9 +23,7 @@ import { readMenu, readMenuWithDraft, readSettings } from '~/server/shop';
 import { readShopFacts } from '~/views/parts/read-shop-facts';
 import { answerOrNull } from '~/views/parts/shop-answer';
 
-function answered<Result extends object>(
-    answer: Refusal | Result,
-): Result {
+function answered<Result extends object>(answer: Refusal | Result): Result {
     return answerOrNull(answer) ?? notFound();
 }
 

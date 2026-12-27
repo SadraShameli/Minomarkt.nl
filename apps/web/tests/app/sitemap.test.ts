@@ -293,9 +293,9 @@ describe('the sitemap', () => {
             '/kennisbank/?onderwerp=deeg',
             '/pl/poradnik/?onderwerp=deeg',
         ]);
-        expect(
-            (await entry('/kennisbank/?onderwerp=deeg'))?.lastModified,
-        ).toBe(LATER);
+        expect((await entry('/kennisbank/?onderwerp=deeg'))?.lastModified).toBe(
+            LATER,
+        );
     });
 
     it('has a page in every language in which it has a name', async () => {

@@ -45,10 +45,7 @@ function show(owner = 'cus_1'): void {
         <main>
             <h1>Hallo</h1>
             <PageOf customerId={owner}>
-                <AllergenConsentCard
-                    allergens={ALLERGENS}
-                    customerId="cus_1"
-                />
+                <AllergenConsentCard allergens={ALLERGENS} customerId="cus_1" />
             </PageOf>
         </main>,
     );

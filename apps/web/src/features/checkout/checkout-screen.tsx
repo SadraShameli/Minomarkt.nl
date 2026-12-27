@@ -72,13 +72,9 @@ function readAroundCart() {
 function formStartOf(
     cart: CartView,
     pickup: LoadedCheckout['pickup'],
-    [
-        status,
-        settings,
-        account,
-        contactUrl,
-        privacyUrl,
-    ]: Awaited<ReturnType<typeof readAroundCart>>,
+    [status, settings, account, contactUrl, privacyUrl]: Awaited<
+        ReturnType<typeof readAroundCart>
+    >,
 ): FormStart | ShopProblem {
     if (pickup === null) {
         return { code: ProblemCode.CartEmpty, values: {} };

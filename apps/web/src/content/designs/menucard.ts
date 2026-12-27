@@ -23,10 +23,7 @@ const cover = {
 } as const;
 
 const pizzaPage = {
-    menucard_pizza_title: text(
-        'Pizzapagina · Titel',
-        ({ pizzas }) => pizzas,
-    ),
+    menucard_pizza_title: text('Pizzapagina · Titel', ({ pizzas }) => pizzas),
     menucard_pizza_categories: categories(
         'Pizzapagina · Categorieën (lopen door over twee kolommen)',
     ),

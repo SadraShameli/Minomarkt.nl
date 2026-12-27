@@ -42,8 +42,7 @@ const LINKS = [
         text: 'Drinken en toetjes',
     },
     {
-        address:
-            '/producten/?categorie=wraps-en-broodjes%2Cturkse-pizza-s',
+        address: '/producten/?categorie=wraps-en-broodjes%2Cturkse-pizza-s',
         text: 'Wraps en Turkse pizza',
     },
     {
@@ -51,8 +50,7 @@ const LINKS = [
         text: 'Nog eens pizza',
     },
     {
-        address:
-            '/producten/?categorie=drinken,nagerechten,wraps-en-broodjes',
+        address: '/producten/?categorie=drinken,nagerechten,wraps-en-broodjes',
         text: 'Van alles',
     },
     {

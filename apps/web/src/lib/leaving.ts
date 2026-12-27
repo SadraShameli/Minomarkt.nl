@@ -59,10 +59,7 @@ async function traverse(key: string, done: () => void): Promise<void> {
     done();
 }
 
-function holdBack(
-    { ask, isLeftFor }: TypedForm,
-    done: () => void,
-): () => void {
+function holdBack({ ask, isLeftFor }: TypedForm, done: () => void): () => void {
     if (!('navigation' in window)) {
         return () => undefined;
     }

@@ -62,7 +62,9 @@ describe('opening Brevo', () => {
         place.BREVO_API_ROOT = 'http://localhost:5002/brevo';
         answerWith(201, { id: 1 });
         const brevo = await openBrevo();
-        expect(await brevo?.invite({ email: EMAIL }, '', Locale.Dutch)).toMatchObject({
+        expect(
+            await brevo?.invite({ email: EMAIL }, '', Locale.Dutch),
+        ).toMatchObject({
             result: BrevoResult.Invited,
         });
         expect(sentAddress(send)).toMatch(
@@ -157,9 +159,9 @@ describe('a call to Brevo', () => {
 
     it('asks once when Brevo is full, busy or silent', async () => {
         answerWith(500);
-        expect((await brevo.invite({ email: EMAIL }, '', Locale.Dutch)).result).toBe(
-            BrevoResult.TryAgain,
-        );
+        expect(
+            (await brevo.invite({ email: EMAIL }, '', Locale.Dutch)).result,
+        ).toBe(BrevoResult.TryAgain);
         send.mockRejectedValueOnce(new Error('Connection closed'));
         expect(await brevo.addToList({ email: EMAIL })).toEqual({
             result: BrevoResult.TryAgain,

@@ -59,7 +59,7 @@ function Heading({
                     />
                 </div>
             )}
-            <h3 className="text-[length:calc(26*var(--kit-unit))] leading-[1.2] font-bold text-balance text-kit-ink">
+            <h3 className="text-kit-ink text-[length:calc(26*var(--kit-unit))] leading-[1.2] font-bold text-balance">
                 {name}
             </h3>
         </div>
@@ -79,7 +79,7 @@ function Sizes({ columns }: { readonly columns: readonly string[] }) {
             >
                 {columns.map((size) => (
                     <span
-                        className="w-[calc(66*var(--kit-unit))] text-end text-[length:min(calc(15*var(--kit-unit)),calc(66*var(--kit-unit)/(0.55*var(--size-letters))))] font-semibold text-kit-quiet"
+                        className="text-kit-quiet w-[calc(66*var(--kit-unit))] text-end text-[length:min(calc(15*var(--kit-unit)),calc(66*var(--kit-unit)/(0.55*var(--size-letters))))] font-semibold"
                         key={size}
                     >
                         <bdi>{size}</bdi>
@@ -98,7 +98,7 @@ function Dish({ columns, item, values }: DishProps) {
             <div className="flex items-baseline justify-between gap-[calc(16*var(--kit-unit))]">
                 <h4
                     className={cn(
-                        'min-w-0 flex-1 text-[length:calc(20*var(--kit-unit))] leading-[1.2] font-semibold text-kit-ink [&_[data-slot=side-price]]:normal-case',
+                        'text-kit-ink min-w-0 flex-1 text-[length:calc(20*var(--kit-unit))] leading-[1.2] font-semibold [&_[data-slot=side-price]]:normal-case',
                         values.classic_uppercase_names && 'uppercase',
                     )}
                 >
@@ -119,12 +119,12 @@ function Dish({ columns, item, values }: DishProps) {
                 )}
             </div>
             {item.description !== '' && (
-                <p className="text-[length:calc(15*var(--kit-unit))] text-pretty text-kit-quiet">
+                <p className="text-kit-quiet text-[length:calc(15*var(--kit-unit))] text-pretty">
                     {item.description}
                 </p>
             )}
             {values.classic_show_allergens && item.allergens !== '' && (
-                <p className="text-[length:calc(12*var(--kit-unit))] text-pretty text-kit-quiet">
+                <p className="text-kit-quiet text-[length:calc(12*var(--kit-unit))] text-pretty">
                     <span className="font-bold">{t('allergens')}</span>{' '}
                     {item.allergens}
                 </p>
@@ -146,7 +146,7 @@ function BlockContent({ block, values }: Omit<BlockViewProps, 'gap'>) {
         case BlockKind.Continued: {
             return (
                 <div className="flex flex-col gap-[calc(12*var(--kit-unit))]">
-                    <span className="text-[length:calc(20*var(--kit-unit))] leading-[calc(31.2*var(--kit-unit))] font-bold text-kit-quiet">
+                    <span className="text-kit-quiet text-[length:calc(20*var(--kit-unit))] leading-[calc(31.2*var(--kit-unit))] font-bold">
                         {t('continued', { title: block.category.name })}
                     </span>
                     <Sizes columns={block.columns} />

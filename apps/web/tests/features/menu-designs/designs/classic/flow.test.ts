@@ -28,30 +28,33 @@ const ROW = 20;
 function menuOf(
     dishes: Readonly<Record<string, readonly MenuItem[]>>,
 ): MenuIndex {
-    return indexMenu({
-        business: {
-            addressLine: '',
-            deliveryService: '',
-            deliveryUrl: '',
-            email: '',
-            locality: '',
-            logo: null,
-            name: SHOP_NAME,
-            openingGroups: [],
-            phone: '',
-            siteHost: '',
-            storePhoto: null,
-            streetAndCity: '',
+    return indexMenu(
+        {
+            business: {
+                addressLine: '',
+                deliveryService: '',
+                deliveryUrl: '',
+                email: '',
+                locality: '',
+                logo: null,
+                name: SHOP_NAME,
+                openingGroups: [],
+                phone: '',
+                siteHost: '',
+                storePhoto: null,
+                streetAndCity: '',
+            },
+            categories: Object.entries(dishes).map(([name, items]) => ({
+                description: '',
+                id: name,
+                image: null,
+                itemIds: items.map(({ id }) => id),
+                name,
+            })),
+            items: Object.values(dishes).flat(),
         },
-        categories: Object.entries(dishes).map(([name, items]) => ({
-            description: '',
-            id: name,
-            image: null,
-            itemIds: items.map(({ id }) => id),
-            name,
-        })),
-        items: Object.values(dishes).flat(),
-    }, DUTCH_MENU);
+        DUTCH_MENU,
+    );
 }
 
 function dishes(name: string, count: number): MenuItem[] {

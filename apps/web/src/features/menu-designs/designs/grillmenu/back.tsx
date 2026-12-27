@@ -1,4 +1,5 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
+
 import type { grillmenuSettings } from '~/content/designs/grillmenu';
 import type { DesignSource } from '~/features/menu-designs/designs/design';
 import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
@@ -38,7 +39,7 @@ function FeaturedDish({ item }: { readonly item: MenuItem }) {
     return (
         <figure className="relative flex min-h-[120px] flex-[1_1_0%] flex-col gap-[10px] pt-[6px]">
             <DishPhoto className="min-h-0 w-full flex-[1_1_0%]" item={item} />
-            <figcaption className="pe-[80px] text-[13px] font-bold text-kit-ink">
+            <figcaption className="text-kit-ink pe-[80px] text-[13px] font-bold">
                 {item.title}
             </figcaption>
             <PriceBadge
@@ -132,7 +133,7 @@ export function GrillMenuBack({
             <footer
                 className={cn(
                     COLUMNS,
-                    'gap-y-[12px] bg-kit-tint px-[34px] pt-[18px] pb-[24px]',
+                    'bg-kit-tint gap-y-[12px] px-[34px] pt-[18px] pb-[24px]',
                 )}
                 data-screen-theme={ScreenTheme.Light}
             >
@@ -150,7 +151,7 @@ export function GrillMenuBack({
                 </div>
                 <div className="flex min-w-0 flex-col gap-[6px]">
                     <span className={LABEL}>{t('orderAndPickUp')}</span>
-                    <span className="text-[26px] leading-none font-bold tracking-[-0.01em] text-kit-ink tabular-nums">
+                    <span className="text-kit-ink text-[26px] leading-none font-bold tracking-[-0.01em] tabular-nums">
                         {business.phone}
                     </span>
                     <span className={STRONG}>{business.siteHost}</span>

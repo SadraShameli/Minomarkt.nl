@@ -73,9 +73,7 @@ async function writeImage(key: string, image: Image): Promise<void> {
 export default class ImageCache extends FileSystemCache {
     override get(...[key, context]: Reading): Promise<Found> {
         const { kind }: { readonly kind: string } = context;
-        return kind === IMAGE
-            ? readImage(key)
-            : super.get(key, context);
+        return kind === IMAGE ? readImage(key) : super.get(key, context);
     }
 
     override set(...[key, value, context]: Writing): Promise<void> {

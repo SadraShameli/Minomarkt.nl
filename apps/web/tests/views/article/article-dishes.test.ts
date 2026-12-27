@@ -63,16 +63,19 @@ describe('the dishes below an article', () => {
                 dish.id === 'cola' ? { ...dish, localAddress: 'kola' } : dish,
             ),
         };
-        expect(
-            articleDishes(linksTo(url), local).map(({ id }) => id),
-        ).toEqual(['cola']);
+        expect(articleDishes(linksTo(url), local).map(({ id }) => id)).toEqual([
+            'cola',
+        ]);
         expect(shown(['/pl/kategoria/kapsalon/'])).toEqual(['k1', 'k2']);
     });
 
     it('come from each linked category in turn', () => {
-        expect(
-            shown(['/categorie/pizza/', '/categorie/kapsalon/']),
-        ).toEqual(['p1', 'k1', 'p2', 'k2']);
+        expect(shown(['/categorie/pizza/', '/categorie/kapsalon/'])).toEqual([
+            'p1',
+            'k1',
+            'p2',
+            'k2',
+        ]);
     });
 
     it('are linked dishes first, each once, and at most four', () => {

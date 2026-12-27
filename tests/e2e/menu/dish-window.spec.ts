@@ -103,7 +103,10 @@ test('the link in the window opens the page of the dish', async ({
         .filter({ visible: true })
         .click();
     await steps.isReady();
-    await steps.window.locator(`a[href="${dishPage(dish)}"]`).first().click();
+    await steps.window
+        .locator(`a[href="${dishPage(dish)}"]`)
+        .first()
+        .click();
     await expect(page).toHaveURL(dishPage(dish));
     await steps.isGone();
     await page.goBack();

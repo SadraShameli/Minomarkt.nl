@@ -190,20 +190,12 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
     [
         'POST',
         `${ACCOUNT}/sign-in`,
-        [
-            LimitName.LoginIp,
-            LimitName.LoginUser,
-            LimitName.LoginUserTotal,
-        ],
+        [LimitName.LoginIp, LimitName.LoginUser, LimitName.LoginUserTotal],
     ],
     [
         'POST',
         '/auth/user/emailpass',
-        [
-            LimitName.LoginIp,
-            LimitName.LoginUser,
-            LimitName.LoginUserTotal,
-        ],
+        [LimitName.LoginIp, LimitName.LoginUser, LimitName.LoginUserTotal],
     ],
     [
         'POST',

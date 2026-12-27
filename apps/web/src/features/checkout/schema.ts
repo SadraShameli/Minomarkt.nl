@@ -69,14 +69,15 @@ export function checkoutEntry(words: ShopWords, isPhone: IsPhone) {
                     textOf({ code: ProblemCode.TimeMissing, values: {} }),
                 ),
             ),
-        pickupConfirmed: z
-            .boolean()
-            .check(
-                z.refine(
-                    (isConfirmed) => isConfirmed,
-                    textOf({ code: ProblemCode.PickupNotConfirmed, values: {} }),
-                ),
+        pickupConfirmed: z.boolean().check(
+            z.refine(
+                (isConfirmed) => isConfirmed,
+                textOf({
+                    code: ProblemCode.PickupNotConfirmed,
+                    values: {},
+                }),
             ),
+        ),
     });
 }
 export type CheckoutEntry = z.input<ReturnType<typeof checkoutEntry>>;

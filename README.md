@@ -42,7 +42,7 @@ Every program answers only this computer. `bun run email:preview` starts the pre
 | `bun run weight:save`                | Makes the weight of the last build, plus a little, the new limits        |
 | `bun run make-files`                 | The colours of the theme first, then the styles for paper that read them |
 | `bun run ncu`                        | Shows newer versions of all packages, to choose from                     |
-| `bun run email:preview`                     | Shows the mails at http://localhost:3001                                 |
+| `bun run email:preview`              | Shows the mails at http://localhost:3001                                 |
 | `bun run cli`                        | The commands of the shop. `--help` works at every level                  |
 
 **The real site** is one program, `apps/web/.next/site`, made with Bun's experimental AOT compiler as in sadra.nl. Build it on the system it must run on. How it differs from development: [deployment.md](docs/deployment.md#the-compiled-site).
@@ -55,7 +55,7 @@ A version that two packages use stands once, in `catalog` of the root `package.j
 | ---------------------------------------- | ------------------------------------- |
 | [AGENTS.md](AGENTS.md)                   | The rules for the code                |
 | [plan.md](specs/001-nextjs-shop/plan.md) | How it fits together, and the folders |
-| [deployment.md](docs/deployment.md)      | Deploy, certificates, restore          |
+| [deployment.md](docs/deployment.md)      | Deploy, certificates, restore         |
 | [measuring.md](docs/measuring.md)        | Google Analytics and Tag Manager      |
 | [mail-records.md](docs/mail-records.md)  | The DNS records for the shop's mail   |
 

@@ -26,7 +26,7 @@ export function PackingBag({
             {PLACES.slice(0, pictures.length).map((place, index) => (
                 <span
                     className={cn(
-                        'absolute top-[21.4%] size-[47.6%] fill-mode-backwards animate-in delay-(--dish-wait) duration-800 ease-soft slide-in-from-top-[200%] [&_svg]:size-full',
+                        'absolute top-[21.4%] size-[47.6%] animate-in delay-(--dish-wait) duration-800 ease-soft fill-mode-backwards slide-in-from-top-[200%] [&_svg]:size-full',
                         place,
                     )}
                     key={place}

@@ -4,8 +4,7 @@ import type { menuBoard as source } from '~/lib/i18n/messages/nl/menu-board';
 
 export const menuBoard: Translated<typeof source> = {
     add: {
-        all:
-            '{count, plural, =1 {Додати до чека} =2 {Додати обидва до чека} one {Додати всі ({count}) до чека} few {Додати всі ({count}) до чека} many {Додати всі ({count}) до чека} other {Додати всі ({count}) до чека}}',
+        all: '{count, plural, =1 {Додати до чека} =2 {Додати обидва до чека} one {Додати всі ({count}) до чека} few {Додати всі ({count}) до чека} many {Додати всі ({count}) до чека} other {Додати всі ({count}) до чека}}',
         page: 'Лише ця сторінка',
         screen: 'Лише цей екран',
     },
@@ -15,8 +14,7 @@ export const menuBoard: Translated<typeof source> = {
     },
     count: {
         both: '{screens} і {pages}',
-        pages:
-            '{count, plural, one {{count} сторінка} few {{count} сторінки} many {{count} сторінок} other {{count} сторінки}}',
+        pages: '{count, plural, one {{count} сторінка} few {{count} сторінки} many {{count} сторінок} other {{count} сторінки}}',
         screens:
             '{count, plural, one {{count} екран} few {{count} екрани} many {{count} екранів} other {{count} екрана}}',
     },
@@ -30,8 +28,7 @@ export const menuBoard: Translated<typeof source> = {
             'Завантажено {count, plural, one {{count} файл} few {{count} файли} many {{count} файлів} other {{count} файла}}, разом у {name}.',
         failed: 'Не все вдалося',
         notMade: 'Не вдалося зберегти екран як файл.',
-        pages:
-            'Завантажити {count, plural, one {{count} сторінку} few {{count} сторінки} many {{count} сторінок} other {{count} сторінки}}',
+        pages: 'Завантажити {count, plural, one {{count} сторінку} few {{count} сторінки} many {{count} сторінок} other {{count} сторінки}}',
         retry: 'Спробувати ще раз',
         screens:
             'Завантажити {count, plural, one {{count} екран} few {{count} екрани} many {{count} екранів} other {{count} екрана}}',
@@ -74,8 +71,7 @@ export const menuBoard: Translated<typeof source> = {
         count: 'обрано {count}',
         empty: 'порожній',
         formats: 'Друкувати як',
-        hint:
-            'Поки порожньо. Оберіть «{button}» біля макета або завантажте все одразу.',
+        hint: 'Поки порожньо. Оберіть «{button}» біля макета або завантажте все одразу.',
         remove: 'Прибрати з чека: {name}',
         removed: 'Прибрано з чека: {name}',
         title: 'Ваш чек',
@@ -86,8 +82,7 @@ export const menuBoard: Translated<typeof source> = {
         screen: 'Прибрати цей екран',
     },
     share: {
-        pages:
-            '{chosen} з {count, plural, one {{count} сторінки} few {{count} сторінок} many {{count} сторінок} other {{count} сторінки}}',
+        pages: '{chosen} з {count, plural, one {{count} сторінки} few {{count} сторінок} many {{count} сторінок} other {{count} сторінки}}',
         screens:
             '{chosen} з {count, plural, one {{count} екрана} few {{count} екранів} many {{count} екранів} other {{count} екрана}}',
         wholePages:

@@ -66,10 +66,7 @@ export function readGoogleReturn(
     return {
         kind: 'error',
         text:
-            accountProblemText(
-                t,
-                { code, values: {} },
-                AccountMoment.Google,
-            ) ?? t('askLater'),
+            accountProblemText(t, { code, values: {} }, AccountMoment.Google) ??
+            t('askLater'),
     };
 }

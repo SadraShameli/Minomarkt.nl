@@ -411,9 +411,7 @@ test('5.1 a dish is counted once per list', async ({
         ).length - 1;
     await card.scrollIntoViewIfNeeded();
     await expect.poll(timesCounted).toBe(1);
-    await page.evaluate(() =>
-        window.scrollTo({ behavior: 'instant', top: 0 }),
-    );
+    await page.evaluate(() => window.scrollTo({ behavior: 'instant', top: 0 }));
     await isObserved(card);
     await letTimePass(page, services);
     await card.scrollIntoViewIfNeeded();

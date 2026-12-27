@@ -4,8 +4,7 @@ import type { menuBoard as source } from '~/lib/i18n/messages/nl/menu-board';
 
 export const menuBoard: Translated<typeof source> = {
     add: {
-        all:
-            '{count, plural, =2 {Beide auf den Bon} one {Auf den Bon} other {Alle {count} auf den Bon}}',
+        all: '{count, plural, =2 {Beide auf den Bon} one {Auf den Bon} other {Alle {count} auf den Bon}}',
         page: 'Nur diese Seite',
         screen: 'Nur diesen Bildschirm',
     },
@@ -28,9 +27,9 @@ export const menuBoard: Translated<typeof source> = {
         doneMany:
             '{count, plural, one {{count} Datei} other {{count} Dateien}} heruntergeladen, zusammen in {name}.',
         failed: 'Nicht alles hat geklappt',
-        notMade: 'Der Bildschirminhalt konnte nicht als Datei gespeichert werden.',
-        pages:
-            '{count, plural, one {{count} Seite} other {{count} Seiten}} herunterladen',
+        notMade:
+            'Der Bildschirminhalt konnte nicht als Datei gespeichert werden.',
+        pages: '{count, plural, one {{count} Seite} other {{count} Seiten}} herunterladen',
         retry: 'Noch einmal versuchen',
         screens:
             '{count, plural, one {{count} Bildschirm} other {{count} Bildschirme}} herunterladen',
@@ -73,8 +72,7 @@ export const menuBoard: Translated<typeof source> = {
         count: '{count} ausgewählt',
         empty: 'leer',
         formats: 'Drucken als',
-        hint:
-            'Noch leer. Wähl bei einem Design „{button}“ oder lade alles auf einmal herunter.',
+        hint: 'Noch leer. Wähl bei einem Design „{button}“ oder lade alles auf einmal herunter.',
         remove: '{name} vom Bon nehmen',
         removed: '{name} vom Bon genommen',
         title: 'Dein Bon',
@@ -85,8 +83,7 @@ export const menuBoard: Translated<typeof source> = {
         screen: 'Diesen Bildschirm entfernen',
     },
     share: {
-        pages:
-            '{chosen} von {count, plural, one {{count} Seite} other {{count} Seiten}}',
+        pages: '{chosen} von {count, plural, one {{count} Seite} other {{count} Seiten}}',
         screens:
             '{chosen} von {count, plural, one {{count} Bildschirm} other {{count} Bildschirmen}}',
         wholePages:

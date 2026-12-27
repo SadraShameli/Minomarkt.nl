@@ -21,9 +21,7 @@ function layoutKeyOf(zone: string) {
 }
 
 async function readLayout(zone: string): Promise<unknown> {
-    const answer = await pagePerson.ask(
-        `/admin/layouts/${zone}/configuration`,
-    );
+    const answer = await pagePerson.ask(`/admin/layouts/${zone}/configuration`);
     if (!answer.ok) {
         throw new Error(`The layout of ${zone} was not given`);
     }

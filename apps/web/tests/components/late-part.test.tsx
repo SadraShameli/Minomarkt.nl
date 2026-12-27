@@ -48,9 +48,7 @@ it('says that a part is missing, and gets it at a press', async () => {
     );
     expect(report).toHaveBeenCalledExactlyOnceWith(OFFLINE);
     pressAgain();
-    expect(
-        await screen.findByText('Eet smakelijk met kapsalon'),
-    ).toBeDefined();
+    expect(await screen.findByText('Eet smakelijk met kapsalon')).toBeDefined();
     expect(showMissingPart).not.toHaveBeenCalled();
 });
 
@@ -62,7 +60,5 @@ it('offers a new page when the file stays away, and keeps its button', async () 
     await waitFor(() => expect(showMissingPart).toHaveBeenCalledOnce());
     ask.mockResolvedValue(Dish);
     pressAgain();
-    expect(
-        await screen.findByText('Eet smakelijk met kapsalon'),
-    ).toBeDefined();
+    expect(await screen.findByText('Eet smakelijk met kapsalon')).toBeDefined();
 });

@@ -274,17 +274,15 @@ export function CheckoutForm({
         }
         const missing: Draft = {
             ...(!isSameCollector(collector, start) && collector),
-            ...(start.pickup === null && firstPickup.start !== null && {
-                pickup: firstPickup.start,
-            }),
+            ...(start.pickup === null &&
+                firstPickup.start !== null && {
+                    pickup: firstPickup.start,
+                }),
         };
         saver.choose({ ...missing, ...draft });
     });
 
-    useLayoutEffect(
-        () => store.standOnPageOf(customerId),
-        [customerId, store],
-    );
+    useLayoutEffect(() => store.standOnPageOf(customerId), [customerId, store]);
 
     useEffect(() => {
         begin();

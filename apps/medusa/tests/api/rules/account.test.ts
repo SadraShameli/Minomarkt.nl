@@ -70,11 +70,7 @@ describe('the addresses of an account', () => {
     it.each([
         [
             'account/sign-in',
-            [
-                LimitName.LoginIp,
-                LimitName.LoginUser,
-                LimitName.LoginUserTotal,
-            ],
+            [LimitName.LoginIp, LimitName.LoginUser, LimitName.LoginUserTotal],
         ],
         [
             'account/link',
@@ -113,10 +109,7 @@ describe('the addresses of an account', () => {
             ],
         ],
         ['account/google/finish', [LimitName.GoogleSignInIp]],
-        [
-            'me/claim',
-            [LimitName.MagicLinkEmail, LimitName.MagicLinkEmailTotal],
-        ],
+        ['me/claim', [LimitName.MagicLinkEmail, LimitName.MagicLinkEmailTotal]],
         ['orders/:id/again', [LimitName.Reorder]],
         ['privacy', [LimitName.SiteForm, LimitName.MagicLinkEmailTotal]],
     ])('%s counts what the contract names', (address, limits) => {

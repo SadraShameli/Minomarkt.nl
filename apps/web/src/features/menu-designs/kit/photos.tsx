@@ -56,7 +56,7 @@ export function PhotoFrame({
         '--photo-focus': focus ? `${focus.x}% ${focus.y}%` : '50% 50%',
     };
     const edge = cn(
-        'border-[length:calc(3*var(--kit-unit))] border-kit-line-strong',
+        'border-kit-line-strong border-[length:calc(3*var(--kit-unit))]',
         isRound ? 'rounded-[50%]' : 'rounded-[calc(28*var(--kit-unit))]',
     );
 
@@ -95,7 +95,7 @@ export function PhotoFrame({
                 <figcaption
                     className={cn(
                         CAPTION_LOOKS[captionPlace],
-                        'absolute z-2 ms-[20px] rounded-pill border-[length:calc(2*var(--kit-unit))] border-kit-line-strong leading-[1.2] font-bold',
+                        'border-kit-line-strong absolute z-2 ms-[20px] rounded-pill border-[length:calc(2*var(--kit-unit))] leading-[1.2] font-bold',
                     )}
                 >
                     {caption}

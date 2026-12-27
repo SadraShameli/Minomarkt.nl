@@ -64,9 +64,7 @@ export async function refusalForOther(
     owner: Id | null,
 ): Promise<Refusal | null> {
     const own = owner === null ? null : await readCustomerOf(owner);
-    return own !== null &&
-        isProblem(own) &&
-        own.code !== ProblemCode.NotAllowed
+    return own !== null && isProblem(own) && own.code !== ProblemCode.NotAllowed
         ? own
         : null;
 }

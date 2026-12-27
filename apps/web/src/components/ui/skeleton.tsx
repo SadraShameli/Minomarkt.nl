@@ -5,7 +5,7 @@ function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
         <div
             data-slot="skeleton"
             className={cn(
-                'rounded-corner-14-16 bg-primary-400/50 shows-late-shape',
+                'shows-late-shape rounded-corner-14-16 bg-primary-400/50',
                 className,
             )}
             {...props}

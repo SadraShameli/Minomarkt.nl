@@ -37,7 +37,7 @@ export function Box({ children, className, isRaised = false }: BoxProps) {
 
 function BoxTitle({ title }: { readonly title: string }) {
     return (
-        <span className="text-[length:max(var(--kit-letter-min),calc(var(--kit-box-title-size,24px)*var(--kit-fit,1)*var(--kit-scale,1)))] leading-[1.2] font-bold text-kit-heading">
+        <span className="text-kit-heading text-[length:max(var(--kit-letter-min),calc(var(--kit-box-title-size,24px)*var(--kit-fit,1)*var(--kit-scale,1)))] leading-[1.2] font-bold">
             {title}
         </span>
     );
@@ -119,12 +119,12 @@ export function DarkPanel({
 }: DarkPanelProps) {
     return (
         <section
-            className="flex flex-col gap-[calc(18*var(--kit-fit-unit))] rounded-[calc(28*var(--kit-fit-unit))] bg-kit-panel px-[calc(36*var(--kit-fit-unit))] py-[calc(30*var(--kit-fit-unit))] text-kit-ink [--kit-item-padding:calc(7*var(--kit-unit))]"
+            className="bg-kit-panel text-kit-ink flex flex-col gap-[calc(18*var(--kit-fit-unit))] rounded-[calc(28*var(--kit-fit-unit))] px-[calc(36*var(--kit-fit-unit))] py-[calc(30*var(--kit-fit-unit))] [--kit-item-padding:calc(7*var(--kit-unit))]"
             data-kit-panel
         >
             <div className="flex items-center justify-between gap-[calc(28*var(--kit-fit-unit))]">
                 <div className="flex flex-col gap-[calc(14*var(--kit-fit-unit))]">
-                    <h2 className="text-[length:max(var(--kit-letter-min),calc(34*var(--kit-fit-unit)))] leading-[1.1] font-bold text-kit-heading">
+                    <h2 className="text-kit-heading text-[length:max(var(--kit-letter-min),calc(34*var(--kit-fit-unit)))] leading-[1.1] font-bold">
                         {title}
                     </h2>
                     {intro !== '' && (

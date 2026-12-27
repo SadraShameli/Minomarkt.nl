@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest';
 import type { Business } from '~/features/menu-designs/menu/business';
 import { indexMenu } from '~/features/menu-designs/menu/menu-index';
 
-import { sampleItem } from './sample-item';
 import { DUTCH_MENU, menuWordsIn } from '../words-in';
+import { sampleItem } from './sample-item';
 
 const BUSINESS: Business = {
     addressLine: '',
@@ -29,26 +29,29 @@ function category(id: string, name: string, itemIds = [id]) {
     return { description: '', id, image: null, itemIds, name };
 }
 
-const MENU = indexMenu({
-    business: BUSINESS,
-    categories: [
-        category('special', 'Speciale pizza’s', ['steak', 'tuna']),
-        category('classic', 'Klassieke pizza’s', ['tuna', 'margherita']),
-        category('kapsalon', 'Kapsalon'),
-        category('dishes', 'Schotels'),
-        category('drinks', 'Dranken'),
-        category('pizza', 'Pizza’s'),
-    ],
-    items: [
-        sampleItem('steak'),
-        sampleItem('tuna', { image: PHOTO }),
-        sampleItem('margherita'),
-        sampleItem('kapsalon'),
-        sampleItem('dishes', { image: PHOTO }),
-        sampleItem('drinks'),
-        sampleItem('pizza'),
-    ],
-}, DUTCH_MENU);
+const MENU = indexMenu(
+    {
+        business: BUSINESS,
+        categories: [
+            category('special', 'Speciale pizza’s', ['steak', 'tuna']),
+            category('classic', 'Klassieke pizza’s', ['tuna', 'margherita']),
+            category('kapsalon', 'Kapsalon'),
+            category('dishes', 'Schotels'),
+            category('drinks', 'Dranken'),
+            category('pizza', 'Pizza’s'),
+        ],
+        items: [
+            sampleItem('steak'),
+            sampleItem('tuna', { image: PHOTO }),
+            sampleItem('margherita'),
+            sampleItem('kapsalon'),
+            sampleItem('dishes', { image: PHOTO }),
+            sampleItem('drinks'),
+            sampleItem('pizza'),
+        ],
+    },
+    DUTCH_MENU,
+);
 
 describe('the title of categories', () => {
     it.each([

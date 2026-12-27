@@ -17,24 +17,27 @@ import { indexMenu } from '~/features/menu-designs/menu/menu-index';
 import { DUTCH_MENU } from '../words-in';
 
 const SOURCE: DesignSource<DesignSettings> = {
-    menu: indexMenu({
-        business: {
-            addressLine: '',
-            deliveryService: '',
-            deliveryUrl: '',
-            email: '',
-            locality: '',
-            logo: null,
-            name: '',
-            openingGroups: [],
-            phone: '',
-            siteHost: '',
-            storePhoto: null,
-            streetAndCity: '',
+    menu: indexMenu(
+        {
+            business: {
+                addressLine: '',
+                deliveryService: '',
+                deliveryUrl: '',
+                email: '',
+                locality: '',
+                logo: null,
+                name: '',
+                openingGroups: [],
+                phone: '',
+                siteHost: '',
+                storePhoto: null,
+                streetAndCity: '',
+            },
+            categories: [],
+            items: [],
         },
-        categories: [],
-        items: [],
-    }, DUTCH_MENU),
+        DUTCH_MENU,
+    ),
     t: DUTCH_MENU.sheets,
     values: {},
 };

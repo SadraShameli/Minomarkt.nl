@@ -229,9 +229,7 @@ test.describe('the notice', () => {
         const other = await context.newPage();
         await other.goto('/over-ons/');
         await expect(noticeOf(other)).toBeVisible();
-        await expect
-            .poll(() => services.detailsOf('page_view').length)
-            .toBe(2);
+        await expect.poll(() => services.detailsOf('page_view').length).toBe(2);
         await press(cardOf(page), 'Weiger');
         await expect(noticeOf(page)).toHaveCount(0);
         await other.evaluate(() =>

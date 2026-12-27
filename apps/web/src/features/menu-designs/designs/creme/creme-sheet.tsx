@@ -94,7 +94,7 @@ export function CremeSheet({
             <div className="absolute inset-x-[56px] top-[48px] bottom-[140px] flex flex-col gap-[28px]">
                 <header
                     className={cn(
-                        'flex items-center justify-between gap-[40px] border-b-[3px] border-kit-accent',
+                        'border-kit-accent flex items-center justify-between gap-[40px] border-b-[3px]',
                         look.head,
                     )}
                 >
@@ -106,7 +106,7 @@ export function CremeSheet({
                     >
                         <h1
                             className={cn(
-                                'overflow-hidden pb-[0.1em] rtl:-mt-[0.16em] rtl:-mb-[0.06em] rtl:pt-[0.16em] rtl:pb-[0.16em] font-bold tracking-[-0.03em] whitespace-nowrap text-kit-ink',
+                                'text-kit-ink overflow-hidden pb-[0.1em] font-bold tracking-[-0.03em] whitespace-nowrap rtl:-mt-[0.16em] rtl:-mb-[0.06em] rtl:pt-[0.16em] rtl:pb-[0.16em]',
                                 look.title,
                                 'leading-[0.95]',
                             )}
@@ -127,7 +127,7 @@ export function CremeSheet({
                                 <span
                                     aria-hidden
                                     className={cn(
-                                        'w-[2px] bg-kit-line',
+                                        'bg-kit-line w-[2px]',
                                         look.divider,
                                     )}
                                 />

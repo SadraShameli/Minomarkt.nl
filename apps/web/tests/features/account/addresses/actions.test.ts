@@ -132,9 +132,9 @@ describe('saving an address', () => {
             code: ProblemCode.NotFound,
             values: {},
         });
-        expect(
-            await submitRemoval({ id: 'cuaddr_1', owner: 'cus_1' }),
-        ).toEqual({ received: true });
+        expect(await submitRemoval({ id: 'cuaddr_1', owner: 'cus_1' })).toEqual(
+            { received: true },
+        );
     });
 
     it('tells a session that ended from a fault', async () => {

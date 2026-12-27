@@ -11,7 +11,10 @@ import {
     ShopLogo,
 } from '~/features/menu-designs/kit/photos';
 import { KnownGroup } from '~/features/menu-designs/menu/fact';
-import { groupTitle, optionLabels } from '~/features/menu-designs/menu/menu-item';
+import {
+    groupTitle,
+    optionLabels,
+} from '~/features/menu-designs/menu/menu-item';
 
 import { type CardProps, CardSheet } from './card';
 
@@ -34,7 +37,7 @@ export function GrillCard({ boxed, source: { menu, values } }: CardProps) {
                         <HalalSeal className="size-[58px]" />
                     </div>
                     <h1
-                        className="mt-[14px] text-[length:calc(58px*var(--kit-title-fit,1))] leading-[0.95] font-bold tracking-[-0.03em] text-kit-ink"
+                        className="text-kit-ink mt-[14px] text-[length:calc(58px*var(--kit-title-fit,1))] leading-[0.95] font-bold tracking-[-0.03em]"
                         data-fit-title
                     >
                         {values.table_grill_title}{' '}

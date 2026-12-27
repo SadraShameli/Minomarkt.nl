@@ -108,10 +108,7 @@ export function findRefusal(address: string, blocks: unknown): string | null {
     return `De webshop gebruikt "${first}" zelf. Kies een ander adres.`;
 }
 
-function findLocalRefusal(
-    address: string,
-    dutch: string,
-): string | null {
+function findLocalRefusal(address: string, dutch: string): string | null {
     const [first = ''] = dutch.split('/', 1);
     return dutch === routes.home || first === ARTICLES || isShopAddress(first)
         ? 'Het adres van deze pagina staat in elke taal vast. Laat dit veld leeg.'

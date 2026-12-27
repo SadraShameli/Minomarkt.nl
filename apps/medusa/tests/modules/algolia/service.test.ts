@@ -1,6 +1,6 @@
-import { Locale } from '@minomarkt/shared/values/locale';
 import type { ResolvedSearchIndexDefinition } from '@medusajs/framework/types';
 import { MedusaError } from '@medusajs/framework/utils';
+import { Locale } from '@minomarkt/shared/values/locale';
 import type {
     BatchDictionaryEntriesProps,
     DictionaryEntry,

@@ -14,7 +14,7 @@ import type { CardSection } from './flow-columns';
 
 function SectionHead({ children }: { readonly children: ReactNode }) {
     return (
-        <div className="mb-[3px] border-b-2 border-kit-accent pb-[4px]">
+        <div className="border-kit-accent mb-[3px] border-b-2 pb-[4px]">
             {children}
         </div>
     );
@@ -44,7 +44,7 @@ export function CardSections({
                 <SectionHead>
                     <SizeHeader columns={first?.columns ?? []}>
                         {isContinued ? (
-                            <span className="text-[12px] font-bold whitespace-nowrap text-kit-quiet">
+                            <span className="text-kit-quiet text-[12px] font-bold whitespace-nowrap">
                                 {t('continued', { title: name })}
                             </span>
                         ) : (
@@ -53,7 +53,7 @@ export function CardSections({
                     </SizeHeader>
                 </SectionHead>
                 {hasIntro && (
-                    <p className="mt-[3px] mb-[4px] text-[length:calc(12px*var(--kit-fit,1))] leading-[1.35] font-medium text-kit-quiet">
+                    <p className="text-kit-quiet mt-[3px] mb-[4px] text-[length:calc(12px*var(--kit-fit,1))] leading-[1.35] font-medium">
                         {description}
                     </p>
                 )}

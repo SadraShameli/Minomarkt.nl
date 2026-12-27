@@ -23,7 +23,7 @@ export function HalalSeal({ className }: { readonly className: string }) {
     return (
         <span
             aria-label={t('halal')}
-            className={cn('inline-block shrink-0 text-kit-heading', className)}
+            className={cn('text-kit-heading inline-block shrink-0', className)}
             role="img"
         >
             <svg

@@ -160,10 +160,7 @@ test.describe('for everybody', () => {
         page,
         pages,
     }) => {
-        for (const { address, name } of await readKindsOfPage(
-            menu,
-            pages,
-        )) {
+        for (const { address, name } of await readKindsOfPage(menu, pages)) {
             await test.step(name, async () => {
                 await page.goto(address);
                 await scrollDown(page);

@@ -8,7 +8,8 @@ const SHOP = fileURLToPath(new URL('../../', import.meta.url));
 const SOURCE = /^(?:apps\/(?:medusa|web)|packages\/[^/]+)\/src\/.+\.tsx?$/;
 const NOT_OURS = /\/(?:cli|migrations)\//;
 const CATCH = /\bcatch\s*(?:\([^)]*\)\s*)?\{/g;
-const WRITES = /\bconsole\.(?:error|warn)\(|logger\s*\.\s*(?:error|warn)\(|LOGGER\)/;
+const WRITES =
+    /\bconsole\.(?:error|warn)\(|logger\s*\.\s*(?:error|warn)\(|LOGGER\)/;
 const REPORTS = /\b(?:captureError|reportError|reportFault)\(|\bthrow\b/;
 
 const ONLY_A_LINE: readonly string[] = [

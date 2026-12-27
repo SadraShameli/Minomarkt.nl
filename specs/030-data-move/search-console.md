@@ -19,18 +19,18 @@ Use the **domain property** of the shop: it covers `www`, `https` and every lang
 
 1. **Sitemap.** Hand in `https://$SITE/sitemap.xml` and remove every other sitemap in the list. Good when it says "Success" with about as many addresses as the shop has pages, times the eight languages; a page without words of its own in a language is left out there.
 2. **Ask for indexing**, one address at a time, through "URL inspection". Google allows only some a day; asking twice does not help. In this order:
-   1. `/`, `/menu/`, `/producten/`, `/catering/`
-   2. The categories that sell most, such as kapsalon and pizza
-   3. `/pakketten/`, then the ten dishes that sell most
-   4. The rest comes through the sitemap
+    1. `/`, `/menu/`, `/producten/`, `/catering/`
+    2. The categories that sell most, such as kapsalon and pizza
+    3. `/pakketten/`, then the ten dishes that sell most
+    4. The rest comes through the sitemap
 3. **Ask for removal**, under "Removals", "New request", "Remove all URLs with this prefix". Do this after 1 and 2. It only hides an old result for about six months; the address itself must be gone, and it is. Without it Google drops them too, only later. Type the slash at the end: `/product` without it also hides `/producten/`.
-   - `https://$SITE/product/`
-   - `https://$SITE/product-category/`
-   - `https://$SITE/product-tag/`
-   - `https://$SITE/allergen/` and `https://$SITE/diet/`
-   - `https://$SITE/afhalen/`, the pages per town that were taken away
+    - `https://$SITE/product/`
+    - `https://$SITE/product-category/`
+    - `https://$SITE/product-tag/`
+    - `https://$SITE/allergen/` and `https://$SITE/diet/`
+    - `https://$SITE/afhalen/`, the pages per town that were taken away
 
-   Never a prefix that the new shop uses: open it first, and it must say "niet gevonden".
+    Never a prefix that the new shop uses: open it first, and it must say "niet gevonden".
 
 4. **Look again** after one, two and four weeks, under "Pages": the new addresses rise, and "Not found (404)" holds only old ones. An old one there is no fault. A new one is.
 

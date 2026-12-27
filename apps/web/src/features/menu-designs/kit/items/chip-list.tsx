@@ -31,7 +31,7 @@ export function ChipList({ isInline = false, names, title }: ChipListProps) {
                     <span
                         className={cn(
                             LETTERS,
-                            'rounded-pill border-[length:calc(2*var(--kit-unit))] border-kit-heading px-[calc(14*var(--kit-fit-unit))] py-[calc(6*var(--kit-fit-unit))] leading-[1.2] whitespace-nowrap text-kit-ink',
+                            'border-kit-heading text-kit-ink rounded-pill border-[length:calc(2*var(--kit-unit))] px-[calc(14*var(--kit-fit-unit))] py-[calc(6*var(--kit-fit-unit))] leading-[1.2] whitespace-nowrap',
                         )}
                         key={name}
                     >

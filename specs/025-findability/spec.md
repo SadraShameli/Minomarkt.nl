@@ -44,7 +44,7 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 
 ## Own code, and why
 
-| Own code                  | Searched                                                                                                 | Why not ready                                                 |
-| ------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Lookup in the proxy       | Next.js guide "Managing redirects at scale"; Payload's website template, which redirects inside the page | The guide expects a fixed file; the template decides too late |
-| Structured data           | next-seo (refused)                                                                                       | The nodes describe this shop                                  |
+| Own code            | Searched                                                                                                 | Why not ready                                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Lookup in the proxy | Next.js guide "Managing redirects at scale"; Payload's website template, which redirects inside the page | The guide expects a fixed file; the template decides too late |
+| Structured data     | next-seo (refused)                                                                                       | The nodes describe this shop                                  |

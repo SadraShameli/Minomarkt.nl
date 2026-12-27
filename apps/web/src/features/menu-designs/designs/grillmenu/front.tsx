@@ -51,9 +51,9 @@ export function GrillMenuFront({
                     business={business}
                     className="block h-[70px] w-auto"
                 />
-                <div className="flex min-w-0 flex-[1_1_0%] flex-col gap-[8px] border-s border-kit-line ps-[28px]">
+                <div className="border-kit-line flex min-w-0 flex-[1_1_0%] flex-col gap-[8px] border-s ps-[28px]">
                     <h1
-                        className="overflow-hidden pb-[0.1em] rtl:-mt-[0.16em] rtl:-mb-[0.06em] rtl:pt-[0.16em] rtl:pb-[0.16em] text-[length:calc(38px*var(--kit-title-fit,1))] leading-[0.95] font-bold tracking-[-0.02em] whitespace-nowrap text-kit-ink"
+                        className="text-kit-ink overflow-hidden pb-[0.1em] text-[length:calc(38px*var(--kit-title-fit,1))] leading-[0.95] font-bold tracking-[-0.02em] whitespace-nowrap rtl:-mt-[0.16em] rtl:-mb-[0.06em] rtl:pt-[0.16em] rtl:pb-[0.16em]"
                         data-fit-title
                     >
                         {menu.titleOr(
@@ -61,7 +61,7 @@ export function GrillMenuFront({
                             categoryIds,
                         )}
                     </h1>
-                    <p className="text-[13px] leading-[1.3] font-medium text-kit-quiet">
+                    <p className="text-kit-quiet text-[13px] leading-[1.3] font-medium">
                         {values.grillmenu_front_intro}
                     </p>
                     <p className={LABEL}>{values.grillmenu_front_eyebrow}</p>
@@ -79,7 +79,7 @@ export function GrillMenuFront({
                 </div>
             </div>
             <footer
-                className="flex flex-col gap-[8px] bg-kit-tint px-[40px] pt-[12px] pb-[22px]"
+                className="bg-kit-tint flex flex-col gap-[8px] px-[40px] pt-[12px] pb-[22px]"
                 data-screen-theme={ScreenTheme.Light}
             >
                 {facts.length > 0 && (
@@ -90,7 +90,7 @@ export function GrillMenuFront({
                                 key={label}
                             >
                                 <span className={LABEL}>{label}</span>
-                                <span className="text-[13px] font-medium text-kit-ink">
+                                <span className="text-kit-ink text-[13px] font-medium">
                                     <FactValues values={answers} />
                                 </span>
                             </div>

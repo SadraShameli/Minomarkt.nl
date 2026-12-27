@@ -279,12 +279,12 @@ Every way ends in the workflow `finish-sign-in`. So the limits, the linking and 
 
 ## Own components, and why
 
-| Own component             | Reason                                                                                                                                                     |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PointsPizza`             | The drawing with ten slices that shows the points. shadcn's Progress is a bar. It is part of today's design, and has the role and values of a progress bar |
-| `GlidingMarker`           | The dark shape that glides to the chosen link, also in the list of contents. Motion's `layoutId` brings 60 kB for this one movement                        |
-| `use-card-glide.ts`       | The white of the sign-in card and its parts glide when its height changes. Motion's `layout` brings 44 kB for this one movement                            |
-| `OrderTitle`              | Shows as many dish names as fit on two lines, in CSS. No component does this                                                                               |
+| Own component       | Reason                                                                                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PointsPizza`       | The drawing with ten slices that shows the points. shadcn's Progress is a bar. It is part of today's design, and has the role and values of a progress bar |
+| `GlidingMarker`     | The dark shape that glides to the chosen link, also in the list of contents. Motion's `layoutId` brings 60 kB for this one movement                        |
+| `use-card-glide.ts` | The white of the sign-in card and its parts glide when its height changes. Motion's `layout` brings 44 kB for this one movement                            |
+| `OrderTitle`        | Shows as many dish names as fit on two lines, in CSS. No component does this                                                                               |
 
 shadcn's component list (65 parts) was read on 26 December 2026.
 

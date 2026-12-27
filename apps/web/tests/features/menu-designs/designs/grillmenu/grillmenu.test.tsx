@@ -47,32 +47,39 @@ const NAMES = {
     wraps: ['Wrap'],
 };
 
-const MENU = indexMenu({
-    business: {
-        addressLine: 'Voorbeeldstraat 1, 1234 AB Voorbeeldstad',
-        deliveryService: 'Thuisbezorgd',
-        deliveryUrl: '',
-        email: '',
-        locality: 'Voorbeeldstad',
-        logo: null,
-        name: 'Voorbeeld',
-        openingGroups: [
-            { isPickup: true, name: 'Afhalen', rows: openingRows(HOURS, DUTCH_MENU) },
-        ],
-        phone: '020 000 0000',
-        siteHost: 'example.test',
-        storePhoto: null,
-        streetAndCity: '',
+const MENU = indexMenu(
+    {
+        business: {
+            addressLine: 'Voorbeeldstraat 1, 1234 AB Voorbeeldstad',
+            deliveryService: 'Thuisbezorgd',
+            deliveryUrl: '',
+            email: '',
+            locality: 'Voorbeeldstad',
+            logo: null,
+            name: 'Voorbeeld',
+            openingGroups: [
+                {
+                    isPickup: true,
+                    name: 'Afhalen',
+                    rows: openingRows(HOURS, DUTCH_MENU),
+                },
+            ],
+            phone: '020 000 0000',
+            siteHost: 'example.test',
+            storePhoto: null,
+            streetAndCity: '',
+        },
+        categories: Object.entries(NAMES).map(([id, itemIds]) => ({
+            description: '',
+            id,
+            image: null,
+            itemIds,
+            name: `Soort ${id}`,
+        })),
+        items: ITEMS,
     },
-    categories: Object.entries(NAMES).map(([id, itemIds]) => ({
-        description: '',
-        id,
-        image: null,
-        itemIds,
-        name: `Soort ${id}`,
-    })),
-    items: ITEMS,
-}, DUTCH_MENU);
+    DUTCH_MENU,
+);
 
 function show(place: number, stored: Record<string, unknown> = {}) {
     const values = readDesignValues(
@@ -89,7 +96,8 @@ function show(place: number, stored: Record<string, unknown> = {}) {
             dishIds: new Set(ITEMS.map(({ id }) => id)),
         },
     );
-    const screens = grillMenu.screens?.({ menu: MENU, t: DUTCH_MENU.sheets, values }) ?? [];
+    const screens =
+        grillMenu.screens?.({ menu: MENU, t: DUTCH_MENU.sheets, values }) ?? [];
     return { ...render(screens[place]?.content), screens };
 }
 

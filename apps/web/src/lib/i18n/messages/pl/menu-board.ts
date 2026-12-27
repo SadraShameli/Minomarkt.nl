@@ -4,8 +4,7 @@ import type { menuBoard as source } from '~/lib/i18n/messages/nl/menu-board';
 
 export const menuBoard: Translated<typeof source> = {
     add: {
-        all:
-            '{count, plural, =2 {Dodaj na paragon (2)} one {Dodaj na paragon} few {Dodaj wszystkie ({count}) na paragon} many {Dodaj wszystkie ({count}) na paragon} other {Dodaj wszystkie ({count}) na paragon}}',
+        all: '{count, plural, =2 {Dodaj na paragon (2)} one {Dodaj na paragon} few {Dodaj wszystkie ({count}) na paragon} many {Dodaj wszystkie ({count}) na paragon} other {Dodaj wszystkie ({count}) na paragon}}',
         page: 'Tylko ta strona',
         screen: 'Tylko ten ekran',
     },
@@ -15,8 +14,7 @@ export const menuBoard: Translated<typeof source> = {
     },
     count: {
         both: '{screens} i {pages}',
-        pages:
-            '{count, plural, one {{count} strona} few {{count} strony} many {{count} stron} other {{count} strony}}',
+        pages: '{count, plural, one {{count} strona} few {{count} strony} many {{count} stron} other {{count} strony}}',
         screens:
             '{count, plural, one {{count} ekran} few {{count} ekrany} many {{count} ekranów} other {{count} ekranu}}',
     },
@@ -30,8 +28,7 @@ export const menuBoard: Translated<typeof source> = {
             'Pobrano {count, plural, one {{count} plik} few {{count} pliki} many {{count} plików} other {{count} pliku}}, razem w {name}.',
         failed: 'Nie wszystko się udało',
         notMade: 'Nie udało się zapisać ekranu jako pliku.',
-        pages:
-            'Pobierz {count, plural, one {{count} stronę} few {{count} strony} many {{count} stron} other {{count} strony}}',
+        pages: 'Pobierz {count, plural, one {{count} stronę} few {{count} strony} many {{count} stron} other {{count} strony}}',
         retry: 'Spróbuj ponownie',
         screens:
             'Pobierz {count, plural, one {{count} ekran} few {{count} ekrany} many {{count} ekranów} other {{count} ekranu}}',
@@ -74,8 +71,7 @@ export const menuBoard: Translated<typeof source> = {
         count: 'wybrano {count}',
         empty: 'pusty',
         formats: 'Drukuj jako',
-        hint:
-            'Jeszcze pusty. Wybierz „{button}” przy projekcie albo pobierz wszystko naraz.',
+        hint: 'Jeszcze pusty. Wybierz „{button}” przy projekcie albo pobierz wszystko naraz.',
         remove: 'Usuń z paragonu: {name}',
         removed: 'Usunięto z paragonu: {name}',
         title: 'Twój paragon',
@@ -86,8 +82,7 @@ export const menuBoard: Translated<typeof source> = {
         screen: 'Usuń ten ekran',
     },
     share: {
-        pages:
-            '{chosen} z {count, plural, one {{count} strony} few {{count} stron} many {{count} stron} other {{count} strony}}',
+        pages: '{chosen} z {count, plural, one {{count} strony} few {{count} stron} many {{count} stron} other {{count} strony}}',
         screens:
             '{chosen} z {count, plural, one {{count} ekranu} few {{count} ekranów} many {{count} ekranów} other {{count} ekranu}}',
         wholePages:

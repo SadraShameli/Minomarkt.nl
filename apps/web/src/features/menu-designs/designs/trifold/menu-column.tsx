@@ -73,7 +73,7 @@ export function MenuColumn({
         <section className={cn(PANEL, LISTS, look.panel)} data-fit-own>
             <header
                 className={cn(
-                    'flex items-center justify-between gap-[12px] border-b-2 border-kit-accent',
+                    'border-kit-accent flex items-center justify-between gap-[12px] border-b-2',
                     look.head,
                 )}
             >

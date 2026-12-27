@@ -4,8 +4,7 @@ import type { menuBoard as source } from '~/lib/i18n/messages/nl/menu-board';
 
 export const menuBoard: Translated<typeof source> = {
     add: {
-        all:
-            '{count, plural, zero {أضف إلى الإيصال} one {أضف إلى الإيصال} two {أضف الاثنين إلى الإيصال} few {أضف الكل إلى الإيصال ({count})} many {أضف الكل إلى الإيصال ({count})} other {أضف الكل إلى الإيصال ({count})}}',
+        all: '{count, plural, zero {أضف إلى الإيصال} one {أضف إلى الإيصال} two {أضف الاثنين إلى الإيصال} few {أضف الكل إلى الإيصال ({count})} many {أضف الكل إلى الإيصال ({count})} other {أضف الكل إلى الإيصال ({count})}}',
         page: 'هذه الصفحة فقط',
         screen: 'هذه الشاشة فقط',
     },
@@ -15,8 +14,7 @@ export const menuBoard: Translated<typeof source> = {
     },
     count: {
         both: '{screens} و{pages}',
-        pages:
-            '{count, plural, zero {{count} صفحة} one {صفحة واحدة} two {صفحتان} few {{count} صفحات} many {{count} صفحة} other {{count} صفحة}}',
+        pages: '{count, plural, zero {{count} صفحة} one {صفحة واحدة} two {صفحتان} few {{count} صفحات} many {{count} صفحة} other {{count} صفحة}}',
         screens:
             '{count, plural, zero {{count} شاشة} one {شاشة واحدة} two {شاشتان} few {{count} شاشات} many {{count} شاشة} other {{count} شاشة}}',
     },
@@ -30,8 +28,7 @@ export const menuBoard: Translated<typeof source> = {
             'تم تنزيل {count, plural, zero {{count} ملف} one {ملف واحد} two {ملفين} few {{count} ملفات} many {{count} ملفًا} other {{count} ملف}} ضمن {name}.',
         failed: 'تعذر تنزيل بعض الملفات',
         notMade: 'تعذر تحويل الشاشة إلى ملف.',
-        pages:
-            'تنزيل {count, plural, zero {{count} صفحة} one {صفحة واحدة} two {صفحتين} few {{count} صفحات} many {{count} صفحة} other {{count} صفحة}}',
+        pages: 'تنزيل {count, plural, zero {{count} صفحة} one {صفحة واحدة} two {صفحتين} few {{count} صفحات} many {{count} صفحة} other {{count} صفحة}}',
         retry: 'حاول مرة أخرى',
         screens:
             'تنزيل {count, plural, zero {{count} شاشة} one {شاشة واحدة} two {شاشتين} few {{count} شاشات} many {{count} شاشة} other {{count} شاشة}}',
@@ -74,8 +71,7 @@ export const menuBoard: Translated<typeof source> = {
         count: 'تم اختيار {count}',
         empty: 'فارغ',
         formats: 'الطباعة بصيغة',
-        hint:
-            'لا يزال فارغًا. اختر «{button}» عند أحد التصاميم، أو نزّل الكل دفعة واحدة.',
+        hint: 'لا يزال فارغًا. اختر «{button}» عند أحد التصاميم، أو نزّل الكل دفعة واحدة.',
         remove: 'إزالة {name} من الإيصال',
         removed: 'تمت إزالة {name} من الإيصال',
         title: 'إيصالك',
@@ -86,8 +82,7 @@ export const menuBoard: Translated<typeof source> = {
         screen: 'إزالة هذه الشاشة',
     },
     share: {
-        pages:
-            '{chosen} من {count, plural, zero {{count} صفحة} one {صفحة واحدة} two {صفحتين} few {{count} صفحات} many {{count} صفحة} other {{count} صفحة}}',
+        pages: '{chosen} من {count, plural, zero {{count} صفحة} one {صفحة واحدة} two {صفحتين} few {{count} صفحات} many {{count} صفحة} other {{count} صفحة}}',
         screens:
             '{chosen} من {count, plural, zero {{count} شاشة} one {شاشة واحدة} two {شاشتين} few {{count} شاشات} many {{count} شاشة} other {{count} شاشة}}',
         wholePages:

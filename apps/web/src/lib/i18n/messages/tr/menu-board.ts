@@ -4,8 +4,7 @@ import type { menuBoard as source } from '~/lib/i18n/messages/nl/menu-board';
 
 export const menuBoard: Translated<typeof source> = {
     add: {
-        all:
-            '{count, plural, =2 {İkisini de fişe ekle} one {Fişe ekle} other {{count} tanesini de fişe ekle}}',
+        all: '{count, plural, =2 {İkisini de fişe ekle} one {Fişe ekle} other {{count} tanesini de fişe ekle}}',
         page: 'Yalnızca bu sayfa',
         screen: 'Yalnızca bu ekran',
     },
@@ -28,8 +27,7 @@ export const menuBoard: Translated<typeof source> = {
             '{count, plural, one {{count} dosya} other {{count} dosya}} indirildi, hepsi {name} içinde.',
         failed: 'Bazı dosyalar indirilemedi',
         notMade: 'Ekran dosyaya dönüştürülemedi.',
-        pages:
-            '{count, plural, one {{count} sayfa} other {{count} sayfa}} indir',
+        pages: '{count, plural, one {{count} sayfa} other {{count} sayfa}} indir',
         retry: 'Tekrar dene',
         screens:
             '{count, plural, one {{count} ekran} other {{count} ekran}} indir',
@@ -72,8 +70,7 @@ export const menuBoard: Translated<typeof source> = {
         count: '{count} seçildi',
         empty: 'boş',
         formats: 'Yazdırma biçimi',
-        hint:
-            'Henüz boş. Bir tasarımda "{button}" düğmesini seç ya da hepsini tek seferde indir.',
+        hint: 'Henüz boş. Bir tasarımda "{button}" düğmesini seç ya da hepsini tek seferde indir.',
         remove: 'Fişten çıkar: {name}',
         removed: 'Fişten çıkarıldı: {name}',
         title: 'Fişin',
@@ -84,8 +81,7 @@ export const menuBoard: Translated<typeof source> = {
         screen: 'Bu ekranı çıkar',
     },
     share: {
-        pages:
-            '{chosen} / {count, plural, one {{count} sayfa} other {{count} sayfa}}',
+        pages: '{chosen} / {count, plural, one {{count} sayfa} other {{count} sayfa}}',
         screens:
             '{chosen} / {count, plural, one {{count} ekran} other {{count} ekran}}',
         wholePages:

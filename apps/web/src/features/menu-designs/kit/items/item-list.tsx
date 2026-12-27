@@ -66,7 +66,7 @@ export function SidePrice({ item }: { readonly item: MenuItem }) {
 
     return dearerSides(item).map(({ label, surcharge }) => (
         <span
-            className="flex-none text-[length:max(var(--kit-letter-min),calc(var(--kit-side-size,calc(23*var(--kit-unit)))*var(--kit-fit,1)))] leading-[1.2] font-medium whitespace-nowrap text-kit-quiet"
+            className="text-kit-quiet flex-none text-[length:max(var(--kit-letter-min),calc(var(--kit-side-size,calc(23*var(--kit-unit)))*var(--kit-fit,1)))] leading-[1.2] font-medium whitespace-nowrap"
             data-slot="side-price"
             key={label}
         >
@@ -97,7 +97,7 @@ function ItemRow({ columns, isLarge, item }: ItemRowProps) {
         >
             <div className="flex min-w-0 items-baseline gap-[calc(12*var(--kit-fit-unit))]">
                 <span
-                    className="min-w-0 text-[length:var(--kit-name-letters)] leading-(--kit-item-leading,1.2) font-semibold wrap-break-word text-kit-ink"
+                    className="text-kit-ink min-w-0 text-[length:var(--kit-name-letters)] leading-(--kit-item-leading,1.2) font-semibold wrap-break-word"
                     data-fit-name
                 >
                     <ItemName item={item} />
@@ -105,10 +105,10 @@ function ItemRow({ columns, isLarge, item }: ItemRowProps) {
                 <SidePrice item={item} />
                 <span
                     aria-hidden
-                    className="min-w-[calc(16*var(--kit-fit-unit))] flex-[1_1_0%] self-center border-b-[length:calc(3*var(--kit-unit))] border-dotted border-kit-line [[data-slot=side-price]+&]:min-w-0"
+                    className="border-kit-line min-w-[calc(16*var(--kit-fit-unit))] flex-[1_1_0%] self-center border-b-[length:calc(3*var(--kit-unit))] border-dotted [[data-slot=side-price]+&]:min-w-0"
                 />
             </div>
-            <span className="col-start-2 row-start-1 flex gap-(--kit-price-gap) self-baseline text-[length:var(--kit-name-letters)] leading-(--kit-item-leading,1.2) font-bold whitespace-nowrap text-kit-heading tabular-nums">
+            <span className="text-kit-heading col-start-2 row-start-1 flex gap-(--kit-price-gap) self-baseline text-[length:var(--kit-name-letters)] leading-(--kit-item-leading,1.2) font-bold whitespace-nowrap tabular-nums">
                 {columns.length > 0 ? (
                     columns.map((size) => (
                         <span
@@ -126,7 +126,7 @@ function ItemRow({ columns, isLarge, item }: ItemRowProps) {
             </span>
             {item.description !== '' && (
                 <p
-                    className="col-span-full text-[length:max(var(--kit-letter-min),calc(var(--kit-item-meta-size,calc(23*var(--kit-unit)))*var(--kit-fit,1)))] leading-(--kit-item-meta-leading,1.3) text-pretty text-kit-quiet"
+                    className="text-kit-quiet col-span-full text-[length:max(var(--kit-letter-min),calc(var(--kit-item-meta-size,calc(23*var(--kit-unit)))*var(--kit-fit,1)))] leading-(--kit-item-meta-leading,1.3) text-pretty"
                     data-slot="item-text"
                 >
                     {item.description}

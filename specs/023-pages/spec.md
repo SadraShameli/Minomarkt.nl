@@ -57,23 +57,23 @@ For the owner: 13 page blocks to fill in, the texts of the 404 page, and the cho
 
 ## Edge cases
 
-| Case                                                                    | What happens                                                                                          |
-| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| A block without its needed content (no questions, no quotes, no photos) | The part is left out, also its title                                                                  |
-| Home page without its block "Homepage"                                  | Payload does not save it and says why                                                                 |
-| A favourite dish is off, gone or has no photo                           | It is skipped. No favourites left: that group is left out                                             |
-| Two blocks of the same kind on a page                                   | The first one takes its place in the design, the next ones stand below in order                       |
-| A block on the home page that its design does not use                   | Not shown, as today; the owner reads so in the preview                                                |
-| A category that may not show on the home page                           | It is not in the row; several kinds of pizza are one button                                           |
-| No row about Google in the figures                                      | The stars and number on the home page are left out                                                    |
-| A quote without text, or with emoji                                     | Skipped; emoji are not shown on the home page                                                         |
-| Fewer dish photos chosen than asked                                     | The menu opening shows what is chosen; none: no photos                                                |
-| A page number that is too high                                          | The last page                                                                                         |
+| Case                                                                    | What happens                                                                      |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| A block without its needed content (no questions, no quotes, no photos) | The part is left out, also its title                                              |
+| Home page without its block "Homepage"                                  | Payload does not save it and says why                                             |
+| A favourite dish is off, gone or has no photo                           | It is skipped. No favourites left: that group is left out                         |
+| Two blocks of the same kind on a page                                   | The first one takes its place in the design, the next ones stand below in order   |
+| A block on the home page that its design does not use                   | Not shown, as today; the owner reads so in the preview                            |
+| A category that may not show on the home page                           | It is not in the row; several kinds of pizza are one button                       |
+| No row about Google in the figures                                      | The stars and number on the home page are left out                                |
+| A quote without text, or with emoji                                     | Skipped; emoji are not shown on the home page                                     |
+| Fewer dish photos chosen than asked                                     | The menu opening shows what is chosen; none: no photos                            |
+| A page number that is too high                                          | The last page                                                                     |
 | A topic without articles                                                | Not offered. Its address, `/kennisbank/?onderwerp=<topic>`, shows the empty state |
-| The search service gives no answer                                      | Kennisbank says so and keeps topics and pages working                                                 |
-| Company data or hours missing                                           | That line is left out                                                                                 |
-| A page is unpublished                                                   | 404, and its links in menus are left out                                                              |
-| A long title                                                            | Letters get smaller until the longest word fits (P05)                                                 |
+| The search service gives no answer                                      | Kennisbank says so and keeps topics and pages working                             |
+| Company data or hours missing                                           | That line is left out                                                             |
+| A page is unpublished                                                   | 404, and its links in menus are left out                                          |
+| A long title                                                            | Letters get smaller until the longest word fits (P05)                             |
 
 ## Own code, and why
 

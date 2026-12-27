@@ -53,8 +53,8 @@ function ShopItemSelectField({
         string | string[] | null
     >({ potentiallyStalePath: pathOfField });
     const known = options ?? [];
-    const unknown = listOf(value).filter(
-        (id) => known.every((option) => option.value !== id),
+    const unknown = listOf(value).filter((id) =>
+        known.every((option) => option.value !== id),
     );
     const change = (chosen: null | ReactSelectOption | ReactSelectOption[]) => {
         if (Array.isArray(chosen)) {

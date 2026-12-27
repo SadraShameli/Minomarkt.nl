@@ -407,11 +407,7 @@ export function packageMetadata(
 ): Metadata {
     return describe(
         {
-            description: packageDescription(
-                shownPackage,
-                dishes,
-                facts.locale,
-            ),
+            description: packageDescription(shownPackage, dishes, facts.locale),
             paths: shownPackage.paths,
             photos: [shownPackage.photo],
             title: pageTitle(shownPackage),

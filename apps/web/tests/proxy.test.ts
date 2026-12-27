@@ -599,9 +599,9 @@ describe('the language in an address', () => {
             expect(response.status).toBe(404);
             expect(response.headers.has('location')).toBe(false);
             expect(passedOn(response, 'x-next-intl-locale')).toBe(locale);
-            expect(
-                new URL(getRewrittenUrl(response) ?? SITE).pathname,
-            ).toBe(`/${locale}/~missing/`);
+            expect(new URL(getRewrittenUrl(response) ?? SITE).pathname).toBe(
+                `/${locale}/~missing/`,
+            );
         }
         expect(answerFor).not.toHaveBeenCalled();
     });

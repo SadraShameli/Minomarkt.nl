@@ -37,7 +37,9 @@ describe('a program without Next.js', () => {
         expect(getClient()?.getIntegrationByName('Http')).toMatchObject({
             serverRequestOptions: { sessions: false },
         });
-        expect(getClient()?.getIntegrationByName('ProcessSession')).toBeUndefined();
+        expect(
+            getClient()?.getIntegrationByName('ProcessSession'),
+        ).toBeUndefined();
     });
 
     it('reports nothing without an address', () => {

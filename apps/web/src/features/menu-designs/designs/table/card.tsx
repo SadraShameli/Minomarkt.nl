@@ -42,7 +42,7 @@ export function CardSheet({
             >
                 {children}
             </div>
-            <footer className="mt-[12px] flex items-center justify-between gap-[12px] border-t border-kit-line pt-[8px] text-[12px] leading-[1.4] font-medium text-kit-quiet">
+            <footer className="border-kit-line text-kit-quiet mt-[12px] flex items-center justify-between gap-[12px] border-t pt-[8px] text-[12px] leading-[1.4] font-medium">
                 {hasLogoBelow && (
                     <ShopLogo
                         business={business}

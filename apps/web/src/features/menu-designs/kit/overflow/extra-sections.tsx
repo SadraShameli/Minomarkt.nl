@@ -24,9 +24,7 @@ export function ExtraSections({ column, drinksClassName }: ExtraSectionsProps) {
         ) : (
             <div className="flex flex-col" key={categoryId}>
                 <SectionTitle
-                    title={
-                        isContinued ? t('continued', { title }) : title
-                    }
+                    title={isContinued ? t('continued', { title }) : title}
                 />
                 <GroupedItems items={items} />
             </div>

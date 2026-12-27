@@ -122,11 +122,9 @@ function toProblem(error: unknown, signal: AbortSignal): RenderProblem {
         return error;
     }
     logger.error('A file could not be made.', error);
-    return new RenderProblem(
-        RenderError.Failed,
-        'The file could not be made',
-        { cause: error },
-    );
+    return new RenderProblem(RenderError.Failed, 'The file could not be made', {
+        cause: error,
+    });
 }
 
 function answerProblem(problem: RenderProblem): Response {

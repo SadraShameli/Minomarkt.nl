@@ -1,9 +1,5 @@
 import { once } from 'node:events';
-import {
-    createServer,
-    type IncomingMessage,
-    type Server,
-} from 'node:http';
+import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { buffer } from 'node:stream/consumers';
 import { setTimeout as wait } from 'node:timers/promises';
 import { gunzipSync } from 'node:zlib';
@@ -38,7 +34,7 @@ async function readBody(request: IncomingMessage): Promise<string> {
 function itemsOf(body: string): SentItem[] {
     return body.split('\n').flatMap((line) => {
         try {
-            return SentItem.parse(JSON.parse(line));
+            return [SentItem.parse(JSON.parse(line))];
         } catch {
             return [];
         }

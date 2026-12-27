@@ -63,10 +63,10 @@ export function DrinksBox({ className, items, title }: DrinksBoxProps) {
                         className="grid grid-cols-[calc(85*var(--kit-fit-unit))_1fr] gap-[calc(23*var(--kit-fit-unit))] text-[length:max(var(--kit-letter-min),calc(25*var(--kit-fit-unit)))] leading-[1.35]"
                         key={key}
                     >
-                        <span className="font-bold text-kit-heading tabular-nums">
+                        <span className="text-kit-heading font-bold tabular-nums">
                             {drinks[0] && <PriceText price={drinks[0].price} />}
                         </span>
-                        <span className="font-medium text-kit-ink">
+                        <span className="text-kit-ink font-medium">
                             {drinks.map(({ id, title: name }, place) => (
                                 <Fragment key={id}>
                                     <span className="whitespace-nowrap">

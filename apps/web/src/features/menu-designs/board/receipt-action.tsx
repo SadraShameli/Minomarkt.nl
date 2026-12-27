@@ -56,9 +56,7 @@ function BusyAction() {
                 max={Math.max(1, steps.length)}
                 value={done}
             />
-            <MainButton onClick={actions.stop}>
-                {t('stop')}
-            </MainButton>
+            <MainButton onClick={actions.stop}>{t('stop')}</MainButton>
         </>
     );
 }
@@ -74,9 +72,7 @@ function FailedAction() {
                 className={cn(STATUS, 'max-[1000px]:col-span-full')}
                 role="status"
             >
-                <strong className={STATUS_TITLE}>
-                    {t('download.failed')}
-                </strong>
+                <strong className={STATUS_TITLE}>{t('download.failed')}</strong>
                 {download.faults.map((fault) => (
                     <span key={fault.screens.map(({ id }) => id).join(',')}>
                         {faultText(fault, words)}
@@ -117,9 +113,7 @@ export function ReceiptExtra({ className }: { readonly className?: string }) {
             size="link"
             variant="link"
         >
-            <span className="link-line">
-                {t(isEmpty ? 'again' : 'clear')}
-            </span>
+            <span className="link-line">{t(isEmpty ? 'again' : 'clear')}</span>
         </Button>
     );
 }
@@ -138,12 +132,8 @@ function SignInButton() {
 
     return (
         <MainButton aria-label={t('signIn')} onClick={goToSignIn}>
-            <span className="max-[1000px]:hidden">
-                {t('signIn')}
-            </span>
-            <span className="min-[1001px]:hidden">
-                {t('signInShort')}
-            </span>
+            <span className="max-[1000px]:hidden">{t('signIn')}</span>
+            <span className="min-[1001px]:hidden">{t('signInShort')}</span>
         </MainButton>
     );
 }

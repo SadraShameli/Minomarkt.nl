@@ -134,7 +134,7 @@ export function SearchOpening({
                 <div className="@container mt-5 pb-[37px] desktop:mt-9 desktop:pb-0 smallest:mt-3 smallest:pb-[26px] low:mt-6">
                     <Enter
                         beat={STATUS_BEAT}
-                        className="line-clamp-3 rtl:-mb-[0.16em] rtl:pb-[0.16em] text-[length:max(14px,min(22px,100cqi/(0.56*max(1,var(--letters)))))] leading-[1.15] font-bold tracking-[-0.02em] text-balance wrap-anywhere desktop:text-[length:max(20px,min(clamp(26px,2.2vw,32px),100cqi/(0.56*max(1,var(--letters)))))]"
+                        className="line-clamp-3 text-[length:max(14px,min(22px,100cqi/(0.56*max(1,var(--letters)))))] leading-[1.15] font-bold tracking-[-0.02em] text-balance wrap-anywhere desktop:text-[length:max(20px,min(clamp(26px,2.2vw,32px),100cqi/(0.56*max(1,var(--letters)))))] rtl:-mb-[0.16em] rtl:pb-[0.16em]"
                         effect={EntranceEffect.Rise}
                         render={<h1 />}
                         style={letters}

@@ -102,7 +102,9 @@ function put(message: ScreenMessage, button?: MessageButton): void {
                 button && {
                     ...button,
                     run: () => {
-                        standing = standing.filter((known) => known.key !== key);
+                        standing = standing.filter(
+                            (known) => known.key !== key,
+                        );
                         button.run();
                     },
                 },
@@ -122,10 +124,7 @@ function put(message: ScreenMessage, button?: MessageButton): void {
 
 export function showMessage(message: ScreenMessage): void {
     const { undo } = message;
-    put(
-        message,
-        undo && { run: undo.run, text: pageFaults().undo },
-    );
+    put(message, undo && { run: undo.run, text: pageFaults().undo });
 }
 
 export function replaceMessages(

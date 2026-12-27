@@ -42,7 +42,10 @@ it('keeps what follows the first category when no category has dishes', () => {
             afterFirst="Kader"
             categoryIds={[]}
             excluded={new Set()}
-            menu={indexMenu({ business, categories: [], items: [] }, DUTCH_MENU)}
+            menu={indexMenu(
+                { business, categories: [], items: [] },
+                DUTCH_MENU,
+            )}
         />,
     );
     expect(textsOf('category-groups')).toEqual(['Kader']);

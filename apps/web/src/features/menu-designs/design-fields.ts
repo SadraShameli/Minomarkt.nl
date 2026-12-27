@@ -166,7 +166,9 @@ function shapeOf(
             return z
                 .string()
                 .nullish()
-                .transform((words) => words?.trim() || setting.start({ locale }));
+                .transform(
+                    (words) => words?.trim() || setting.start({ locale }),
+                );
         }
         case SettingKind.Toggle: {
             return z
