@@ -27,13 +27,10 @@ import type { StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf } from '~/modules/staff/access/log';
 
 import { logAction } from '../access/log-action.ts';
+import { readOpenOrderIds } from '../account/privacy-request.ts';
 import { sealPlan } from './erase-person.ts';
 import { AskedPerson, questionOf } from './privacy-question.ts';
-import {
-    findCheckedPerson,
-    previewPersonData,
-    readOpenOrderIds,
-} from './read/data-preview.ts';
+import { findCheckedPerson, previewPersonData } from './read/data-preview.ts';
 
 export const ErasePersonInput = AskedPerson.strict();
 
