@@ -50,6 +50,8 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C42 | Yes, once more and after the building (27 December 2026): a package with a percentage may come out 1 cent cheaper, and the split between VAT rates may differ a little with the same total | Yes |
 | C43 | The six menu designs are good on the screen (27 December 2026). On paper the owner still prints one of each before the switch | Yes |
 | C44 | No long paths such as `../../../../` in the code. Short names as `~/`, as in sadra.nl and shiftpilot, in every part (27 December 2026) | Yes |
+| C45 | No accounts at Bird (text messages) and Postcode.eu (27 December 2026). Both parts stay in the shop, switched off without a key, and nothing depends on them. This replaces the key of C35, and the text message of C18 until there is one | Yes |
+| C46 | The new shop runs on the owner's own Debian server (27 December 2026) | Yes |
 
 ## Independent reviews
 
