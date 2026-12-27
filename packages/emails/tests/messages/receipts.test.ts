@@ -58,25 +58,6 @@ describe('mails with a receipt', () => {
     });
 });
 
-describe('mails about a withdrawal', () => {
-    it('confirms the request to the customer', async () => {
-        const text = await textOf(MessageKind.WithdrawalReceived);
-        expect(text).toContain(
-            'We hebben je verzoek om deze bestelling te herroepen ontvangen.',
-        );
-        expect(text).toMatch(/Aangevraagd op:\s+10 januari 2027 · 10:00/);
-    });
-
-    it('tells the shop who asks, with a button to the order', async () => {
-        const text = await textOf(MessageKind.ShopWithdrawal);
-        expect(text).toContain('Een klant wil een bestelling herroepen.');
-        expect(text).toContain('Noor Voorbeeld');
-        expect(text).toContain(
-            'https://dashboard.example.test/orders/order_1042',
-        );
-    });
-});
-
 describe('parcels', () => {
     it('have no kind, because the shop sends none', () => {
         const kinds = messages.map(({ kind }) => kind).join(' ');

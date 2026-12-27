@@ -135,7 +135,6 @@ export const privacy = {
             stock_alert_back: 'Weer op voorraad',
             stock_alert_confirm: 'Voorraadmelding bevestigen',
             stock_alert_confirmed: 'Voorraadmelding bevestigd',
-            withdrawal_received: 'Annulering aangevraagd',
         },
         no: 'Nee',
         nothing: 'We hebben geen gegevens van je gevonden.',

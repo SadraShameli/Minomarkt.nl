@@ -12,7 +12,6 @@ import { OwnDataKind } from '~/lib/own-data-kind';
 import {
     addDish,
     askReviewQuestion,
-    askWithdrawal,
     cancelOrder,
     changeLine,
     changeWayOfPaying,
@@ -506,7 +505,6 @@ describe('no good answer', () => {
         ],
         ['cancel', () => cancelOrder(OWN_ORDER, ACTION)],
         ['returned', () => settlePayment(OWN_ORDER)],
-        ['withdraw', () => askWithdrawal(OWN_ORDER, ACTION)],
         ['review-question', () => askReviewQuestion(OWN_ORDER)],
         [
             'again',

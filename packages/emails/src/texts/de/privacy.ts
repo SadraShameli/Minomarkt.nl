@@ -138,7 +138,6 @@ export const privacy: Translated<typeof source> = {
             stock_alert_back: 'Wieder bestellbar',
             stock_alert_confirm: 'Verfügbarkeitsmeldung bestätigen',
             stock_alert_confirmed: 'Verfügbarkeitsmeldung bestätigt',
-            withdrawal_received: 'Stornierung angefragt',
         },
         no: 'Nein',
         nothing: 'Wir haben keine Daten von dir gefunden.',

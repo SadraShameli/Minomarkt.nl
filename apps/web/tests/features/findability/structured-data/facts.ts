@@ -72,7 +72,6 @@ const settings = {
         showPickupNote: true,
         showSavedAddresses: true,
         waysToPay: [],
-        withdrawalEnabled: true,
     },
     restaurant: {
         acceptsReservations: false,

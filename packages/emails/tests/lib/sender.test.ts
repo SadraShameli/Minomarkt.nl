@@ -33,7 +33,6 @@ const ANSWERED_TO_THE_CUSTOMER: Readonly<Record<string, string>> = {
 const DIFFERS_PER_SAMPLE: ReadonlySet<string> = new Set([
     MessageKind.ShopFormNew,
     MessageKind.ShopPasswordChanged,
-    MessageKind.ShopWithdrawal,
 ]);
 
 function replyTo(kind: string, sample: string): string | undefined {
@@ -62,12 +61,6 @@ describe('the sender of a mail', () => {
         [MessageKind.ShopFormNew, 'Catering', shop.email],
         [MessageKind.ShopPasswordChanged, 'Klant', 'noor@example.test'],
         [MessageKind.ShopPasswordChanged, 'Medewerker', shop.email],
-        [
-            MessageKind.ShopWithdrawal,
-            'Binnen de bedenktijd',
-            'noor@example.test',
-        ],
-        [MessageKind.ShopWithdrawal, 'Bedenktijd voorbij', shop.email],
     ])('%s, %s: answers go to %s', (kind, sample, address) => {
         expect(replyTo(kind, sample)).toBe(address);
     });

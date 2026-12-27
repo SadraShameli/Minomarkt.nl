@@ -19,7 +19,6 @@ export const order: Translated<typeof source> = {
         review: 'در Google به ما امتیاز بدهید',
         signIn: 'ورود یا ساخت حساب',
         tryAgain: 'دوباره امتحان کنید',
-        withdraw: 'انصراف از سفارش',
     },
     cards: {
         collector: 'تحویل‌گیرنده',
@@ -53,7 +52,6 @@ export const order: Translated<typeof source> = {
         pointsTakenOff:
             '{count, plural, one {{count} امتیاز Mino این سفارش پس گرفته شد.} other {{count} امتیاز Mino این سفارش پس گرفته شد.}}',
         timeChanged: 'زمان تحویل شما تغییر کرده است.',
-        withdrawalAsked: 'درخواست انصراف شما از این سفارش به دست ما رسید.',
     },
     facts: {
         chosenMoment: 'زمان تحویل انتخابی',
@@ -124,11 +122,6 @@ export const order: Translated<typeof source> = {
             text: 'در این صورت سفارش شما را آماده نمی‌کنیم و زمان تحویلتان آزاد می‌شود.',
             title: 'سفارش لغو شود؟',
             yes: 'لغو سفارش',
-        },
-        withdraw: {
-            text: 'درخواست انصراف شما از این سفارش به دست ما می‌رسد و با شما تماس می‌گیریم.',
-            title: 'از سفارش انصراف می‌دهید؟',
-            yes: 'ارسال درخواست',
         },
     },
     receipts: {

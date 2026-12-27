@@ -10,7 +10,7 @@ import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { SMS_FAULT_TEXTS } from '@minomarkt/emails/lib/names';
 import { always, whileOrderIs } from '@minomarkt/emails/lib/useful';
 import { amountText } from '@minomarkt/shared/amounts';
-import { dayText, momentText } from '@minomarkt/shared/format';
+import { dayText } from '@minomarkt/shared/format';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { LatePayment, OrderState } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
@@ -157,32 +157,6 @@ export const shopWelcomeTwice = defineAlertMail({
             'Er is niets geannuleerd. Beslis zelf of je de korting laat staan.',
         ],
         title: `Welkomstkorting op een extra bestelling: #${number}`,
-    }),
-    isStillUseful: always,
-});
-
-export const shopWithdrawal = defineAlertMail({
-    kind: MessageKind.ShopWithdrawal,
-    label: 'Annulering aangevraagd',
-    values: ALERT_VALUES[AlertKind.Withdrawal],
-    content: (
-        { askedAt, email, name, number, orderId, periodOver, placedAt },
-        shop,
-    ) => ({
-        button: toOrder(orderId, shop),
-        facts: [
-            { label: 'Bestelling', value: `#${number}` },
-            { label: 'Naam', value: name },
-            ...(email ? [{ label: 'E-mail', value: email }] : []),
-            { label: 'Geplaatst op', value: momentText(placedAt) },
-            { label: 'Aangevraagd op', value: momentText(askedAt) },
-        ],
-        paragraphs: [
-            'Een klant wil een bestelling herroepen.',
-            'Het verzoek is aan een bestelling gekoppeld. Er staat een notitie bij die bestelling.',
-            ...(periodOver ? ['Let op: de bedenktijd is voorbij.'] : []),
-        ],
-        title: `Annulering aangevraagd voor bestelling #${number}`,
     }),
     isStillUseful: always,
 });

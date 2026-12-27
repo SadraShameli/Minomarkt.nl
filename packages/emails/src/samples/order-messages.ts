@@ -16,7 +16,6 @@ import {
     PART_REFUND,
     PART_REFUNDED_LINES,
     PICKUP,
-    PLACED_AT,
     REFUNDED_LINES,
 } from './orders.ts';
 import { named, type Samples, usual } from './sample.ts';
@@ -146,12 +145,6 @@ export const orderSamples: Samples<MailOrSmsKind> = {
         order: partRefunded,
         receipt: inventReceipt(PART_REFUND, DocumentKind.RefundReceipt),
         receiptAddress,
-    }),
-    [MessageKind.WithdrawalReceived]: usual({
-        askedAt: '2027-01-10T09:00:00.000Z',
-        firstName: 'Noor',
-        number: '1042',
-        placedAt: PLACED_AT,
     }),
     [MessageKind.OrderReadySms]: usual(text),
     [MessageKind.OrderConfirmedSms]: [

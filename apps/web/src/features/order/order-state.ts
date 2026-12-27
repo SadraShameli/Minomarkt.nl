@@ -61,7 +61,6 @@ export const OrderAction = {
     Refresh: 'refresh',
     Review: 'review',
     SignIn: 'sign_in',
-    Withdraw: 'withdraw',
 } as const;
 
 export type OrderAction = (typeof OrderAction)[keyof typeof OrderAction];
@@ -79,7 +78,6 @@ export const OrderExtra = {
     PointsInvitation: 'points_invitation',
     PointsTakenOff: 'points_taken_off',
     TimeChanged: 'time_changed',
-    WithdrawalAsked: 'withdrawal_asked',
 } as const;
 
 export type OrderExtra = (typeof OrderExtra)[keyof typeof OrderExtra];
@@ -541,11 +539,6 @@ function buttonsOfPlaced(
             OrderAction.Review,
             t('actions.review'),
         ),
-        ...buttonIf(
-            possible.withdraw.possible,
-            OrderAction.Withdraw,
-            t('actions.withdraw'),
-        ),
     ];
 }
 
@@ -722,11 +715,6 @@ export function orderState(
                 view.pickupChanged && TO_BE_PICKED_UP.includes(view.state),
                 OrderExtra.TimeChanged,
                 t('extras.timeChanged'),
-            ),
-            ...lineIf(
-                view.withdrawalAskedAt !== null,
-                OrderExtra.WithdrawalAsked,
-                t('extras.withdrawalAsked'),
             ),
             ...attemptLines(view, around),
             ...moneyLines(view, around),

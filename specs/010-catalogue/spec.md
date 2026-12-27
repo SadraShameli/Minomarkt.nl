@@ -59,7 +59,7 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 
 ### Fresh or packaged
 
-31. **Given** a dish, **When** the owner sets "Verzegeld of verpakt" to yes, no or "Volgens de categorie", **Then** the cart, the checkout and the order show the text on the cooling-off period that belongs to it (P13). A drink counts as sealed when nothing is chosen, every other dish as fresh.
+31. **Given** a dish, **When** the owner sets "Verzegeld of verpakt" to yes, no or "Volgens de categorie", **Then** Google reads whether it can be brought back ([Cooling-off period](../001-nextjs-shop/contracts/store-api.md#cooling-off-period)); no page of the shop says anything about it (C74). A drink counts as sealed when nothing is chosen, every other dish as fresh.
 
 ### Limits of a dish, and offers in Medusa's own screen
 

@@ -135,7 +135,6 @@ export const privacy: Translated<typeof source> = {
             stock_alert_back: 'Знову в продажу',
             stock_alert_confirm: 'Підтвердження сповіщення',
             stock_alert_confirmed: 'Сповіщення підтверджено',
-            withdrawal_received: 'Запит на скасування',
         },
         no: 'Ні',
         nothing: 'Ми не знайшли ваших даних.',

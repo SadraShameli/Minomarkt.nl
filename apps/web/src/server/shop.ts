@@ -695,10 +695,6 @@ export function settlePayment(order: OrderAccess) {
     return tellOrder('/returned', order, {}, OrderView);
 }
 
-export function askWithdrawal(order: OrderAccess, input: ActionInput) {
-    return tellOrder('/withdraw', order, input, OrderView);
-}
-
 export function askReviewQuestion(order: OrderAccess) {
     return tellOrder('/review-question', order, {}, ReviewQuestion);
 }

@@ -358,11 +358,6 @@ export const fields = {
             fault: 'Er moet minstens één manier van betalen aan staan.',
             label: 'Betalen',
         },
-        withdrawalEnabled: {
-            fault: 'Vul eerst bij "Berichten" het adres voor meldingen in.',
-            hint: 'Bij elk verzoek krijgt de klant een bevestiging per e-mail. Jij krijgt een e-mail, en een bericht in Telegram als dat aan staat.',
-            label: 'Knop voor herroepen',
-        },
     },
     pickup: {
         days: {

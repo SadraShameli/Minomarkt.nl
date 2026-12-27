@@ -181,7 +181,6 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
     ['POST', '/store/shop/privacy/confirm', [LimitName.SiteForm]],
     ['POST', '/store/shop/privacy/file', [LimitName.SiteForm]],
     ['POST', '/store/shop/mailbox/confirm', [LimitName.SiteForm]],
-    ['POST', `${ORDER}/withdraw`, [LimitName.SiteForm]],
     ['GET', '/store/shop/requests/challenge', [LimitName.FormStart]],
     ['POST', '/store/shop/requests/start', [LimitName.FormStart]],
     ['POST', `${ACCOUNT}/sign-in`, [LimitName.LoginIp, LimitName.LoginUser]],

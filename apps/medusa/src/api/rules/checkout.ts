@@ -73,11 +73,5 @@ export const checkout: PartRules = {
             method: Method.Post,
             role: Access.GuestOrCustomer,
         },
-        {
-            address: '/store/shop/orders/:id/withdraw',
-            limit: [LimitName.SiteForm],
-            method: Method.Post,
-            role: Access.GuestOrCustomer,
-        },
     ],
 };

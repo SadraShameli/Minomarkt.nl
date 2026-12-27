@@ -19,7 +19,6 @@ export const order: Translated<typeof source> = {
         review: 'قيّمنا على Google',
         signIn: 'سجّل الدخول أو أنشئ حسابًا',
         tryAgain: 'حاول مرة أخرى',
-        withdraw: 'العدول عن الطلب',
     },
     cards: {
         collector: 'من سيستلم الطلب',
@@ -50,7 +49,6 @@ export const order: Translated<typeof source> = {
         pointsTakenOff:
             '{count, plural, zero {لم تُخصم أي نقاط Mino.} one {خُصمت نقطة Mino التي كسبتها من هذا الطلب.} two {خُصمت نقطتا Mino اللتان كسبتهما من هذا الطلب.} few {خُصمت {count} نقاط Mino كسبتها من هذا الطلب.} many {خُصمت {count} نقطة Mino كسبتها من هذا الطلب.} other {خُصمت {count} نقطة Mino كسبتها من هذا الطلب.}}',
         timeChanged: 'تغيّر موعد الاستلام.',
-        withdrawalAsked: 'تلقّينا طلب العدول عن هذا الشراء.',
     },
     facts: {
         chosenMoment: 'موعد الاستلام المختار',
@@ -118,11 +116,6 @@ export const order: Translated<typeof source> = {
             text: 'لن نحضّر طلبك وسيصبح موعد الاستلام متاحًا لغيرك.',
             title: 'إلغاء الطلب؟',
             yes: 'إلغاء الطلب',
-        },
-        withdraw: {
-            text: 'سنتلقّى طلب العدول عن هذا الشراء ونتواصل معك.',
-            title: 'العدول عن الطلب؟',
-            yes: 'إرسال الطلب',
         },
     },
     receipts: {

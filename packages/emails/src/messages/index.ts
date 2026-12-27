@@ -21,7 +21,6 @@ import {
     orderReady,
     orderReceivedShort,
     orderReminder,
-    withdrawalReceived,
 } from './orders.tsx';
 import {
     orderOnHold,
@@ -77,7 +76,6 @@ import {
     shopRefundFailed,
     shopSmsFailed,
     shopWelcomeTwice,
-    shopWithdrawal,
 } from './shop-order-alerts.ts';
 import {
     shopOrderCancelled,
@@ -124,7 +122,6 @@ export const messages: readonly (MailMessage | SmsMessage)[] = [
     receiptPartRefunded,
     receiptRefunded,
     receipt,
-    withdrawalReceived,
     accountCreatedSetPassword,
     accountCreated,
     emailChangeConfirm,
@@ -188,5 +185,4 @@ export const messages: readonly (MailMessage | SmsMessage)[] = [
     shopStockOut,
     shopStockBelow,
     shopTechnical,
-    shopWithdrawal,
 ];

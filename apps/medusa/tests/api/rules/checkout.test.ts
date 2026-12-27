@@ -46,10 +46,6 @@ const EXPECTED: Readonly<
         Access.GuestOrCustomer,
         [LimitName.Reorder],
     ],
-    'POST /store/shop/orders/:id/withdraw': [
-        Access.GuestOrCustomer,
-        [LimitName.SiteForm],
-    ],
 };
 
 const OF_OTHER_PARTS = new Set(['/orders/:id/again', '/orders/:id/receipt']);
