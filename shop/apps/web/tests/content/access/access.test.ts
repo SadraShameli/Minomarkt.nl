@@ -76,7 +76,7 @@ describe('pages and other content', () => {
 });
 
 describe('files', () => {
-    it.each([['the owner', owner], ...OTHERS])(
+    it.each([['the owner', owner], ...OTHERS] as const)(
         'are open one by one for %s',
         (_, req) => {
             const question: AccessArgs = {

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { closedText, refusalText } from '~/features/cart/refusal-text';
 
-import { sampleLine, samplePackage } from './sample-cart';
+import { sampleLine, samplePackage, samplePackageLine } from './sample-cart';
 
 const dish = { id: 'kapsalon', name: 'Kapsalon' };
 const OFF: ShopProblem = { code: 'dish_off', values: { dish } };
@@ -68,7 +68,9 @@ describe('the checkout', () => {
                 packages: [
                     {
                         ...copy,
-                        lines: [sampleLine('one', { problems: [OFF] })],
+                        lines: [
+                            samplePackageLine('one', { problems: [OFF] }),
+                        ],
                     },
                 ],
                 problems: [],

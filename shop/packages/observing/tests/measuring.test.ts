@@ -3,7 +3,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { MeasuredWork } from '@minomarkt/shared/shapes/report';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    afterEach,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    type Mock,
+    vi,
+} from 'vitest';
 
 import { MeasurementStore, newName } from '../src/measurement-store.ts';
 import {
@@ -22,7 +30,7 @@ import {
 import type { Profile } from '../src/profile.ts';
 
 const { redis } = vi.hoisted(() => ({
-    redis: { ends: 0, now: () => 0, value: null as string | null },
+    redis: { ends: 0, now: (): number => 0, value: null as string | null },
 }));
 
 vi.mock('../src/redis.ts', () => ({
@@ -73,8 +81,8 @@ const PROFILE: Profile = {
 let folder: string;
 let chance: number;
 let profiler: {
-    start: ReturnType<typeof vi.fn>;
-    stop: ReturnType<typeof vi.fn>;
+    start: Mock<() => Promise<void>>;
+    stop: Mock<() => Promise<Profile>>;
 };
 
 const place = () => ({ folder, redis: 'redis://invented' });
@@ -111,8 +119,8 @@ beforeEach(async () => {
     folder = await mkdtemp(join(tmpdir(), 'shop-measuring-'));
     chance = 0;
     profiler = {
-        start: vi.fn().mockResolvedValue(undefined),
-        stop: vi.fn().mockResolvedValue(PROFILE),
+        start: vi.fn(() => Promise.resolve()),
+        stop: vi.fn(() => Promise.resolve(PROFILE)),
     };
 });
 

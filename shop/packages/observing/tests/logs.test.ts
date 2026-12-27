@@ -67,7 +67,7 @@ describe('the log of a program', () => {
     });
 
     it('is cleaned when a library writes straight to the stream', () => {
-        const write = vi.fn(() => true);
+        const write = vi.fn<(...parts: unknown[]) => boolean>(() => true);
         const stream = { write };
         const ready = vi.fn();
         cleanLogs(makeOutput().output, [stream]);

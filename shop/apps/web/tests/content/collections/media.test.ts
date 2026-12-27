@@ -52,7 +52,11 @@ async function upload(name: string, mimetype: string, data: Buffer) {
         req,
         throwOnMissingFile: true,
     } as unknown as Parameters<typeof generateFileData>[0]);
-    return { file: files[0]?.buffer ?? Buffer.alloc(0), stored };
+    const [saved] = files;
+    if (saved === undefined || !('buffer' in saved)) {
+        throw new Error(`Nothing is saved of ${name}`);
+    }
+    return { file: saved.buffer, stored };
 }
 
 function photo(width = 200, height = 100) {

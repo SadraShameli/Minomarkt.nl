@@ -78,8 +78,14 @@ describe('pickView', () => {
     });
 
     it('closes a page behind a password, also the home page', () => {
-        const { id, title, updatedAt } = openPage();
-        const page = { id, needsPassword: true, title, updatedAt } as const;
+        const { id, isOutOfGoogle, title, updatedAt } = openPage();
+        const page = {
+            id,
+            isOutOfGoogle,
+            needsPassword: true,
+            title,
+            updatedAt,
+        } as const;
         for (const address of ['/', '/geheim/']) {
             expect(
                 pickView({ ...page, address }, linksTo(PageLink.About, id)),

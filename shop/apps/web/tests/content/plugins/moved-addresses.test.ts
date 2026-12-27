@@ -109,7 +109,7 @@ async function save(
     for (const hook of hooksOf(collection, 'beforeChange')) {
         await hook({ data, operation, originalDoc, req });
     }
-    const doc = { ...originalDoc, ...data, id };
+    const doc: Row = { ...originalDoc, ...data, id };
     if (doc._status !== 'draft') {
         live[collection] = [
             ...rows(collection).filter((candidate) => candidate.id !== id),

@@ -91,6 +91,7 @@ const article = {
     summary: 'Een dunne pizza.',
     title: 'Wat is lahmacun?',
     updatedAt: '2027-01-05T11:00:00.000Z',
+    wordCount: 3,
 };
 
 const topic = {
