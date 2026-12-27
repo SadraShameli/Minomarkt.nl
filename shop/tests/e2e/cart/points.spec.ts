@@ -73,7 +73,7 @@ test(
         await order.open(packagePage('gezin'));
         await order.submit.click();
         await expect(order.submit).toContainText('Bestellen');
-        await order.submit.click();
+        await order.submitAgain();
         await order.cartHolds(1);
         await steps.openCart();
         await steps.says('Je bespaart');

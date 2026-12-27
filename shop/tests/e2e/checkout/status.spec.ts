@@ -9,7 +9,7 @@ import type { Locator, Page } from '@playwright/test';
 import { pickupDays } from '../../../infra/start-data/data/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
 
-const PAGES_WITH_STATUS = ['/producten/', '/', '/contact/'];
+const PAGES_WITH_STATUS = ['/producten/', '/contact/'];
 const PAGE_WITH_FOOTER = '/over-ons/';
 const ORDINARY_DAYS_AHEAD = 2;
 const MINUTE_MS = 60_000;
@@ -105,15 +105,26 @@ test('the hint counts with the hours of a day with other hours', async ({
     ).toHaveText(`Eten afhalen:${FOR_TOMORROW}`);
 });
 
+const MOMENTS_WITHOUT_HINT = [
+    ['11:00', 'Vandaag open van 12:00 tot 21:00'],
+    ['14:00', 'Nu open tot 21:00'],
+    ['21:00', 'Morgen open van 12:00 tot 21:00'],
+] as const;
+
+test('the home page has the opening of now as a title', async ({ page }) => {
+    const day = ordinaryDay();
+    for (const [time, name] of MOMENTS_WITHOUT_HINT) {
+        await openAt(page, '/', day, time);
+        await expect(
+            page.getByRole('main').getByRole('heading', { level: 2, name }),
+        ).toHaveCount(1);
+    }
+});
+
 test('the footer follows the clock too', async ({ page }) => {
     const day = ordinaryDay();
     const footer = statusIn(page.getByRole('contentinfo'));
-    const moments = [
-        ['11:00', 'Vandaag open van 12:00 tot 21:00'],
-        ['14:00', 'Nu open tot 21:00'],
-        ['21:00', 'Morgen open van 12:00 tot 21:00'],
-    ] as const;
-    for (const [time, text] of moments) {
+    for (const [time, text] of MOMENTS_WITHOUT_HINT) {
         await openAt(page, PAGE_WITH_FOOTER, day, time);
         await expect(footer).toContainText(text);
     }

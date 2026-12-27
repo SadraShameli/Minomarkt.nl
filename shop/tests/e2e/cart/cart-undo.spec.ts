@@ -65,7 +65,7 @@ test('two removals can both be undone', async ({ page }) => {
     const cake = dishOf('taart-honingraat').name;
     await cart.bin(cart.line(wrap)).click();
     await expect(cart.lines).toHaveCount(2);
-    await cart.bin(cart.line(cake)).click();
+    await cart.bin(cart.line(cake)).press('Enter');
     await expect(cart.lines).toHaveCount(1);
     await cart.takeBack(wrap);
     await expect(cart.line(wrap)).toBeVisible();

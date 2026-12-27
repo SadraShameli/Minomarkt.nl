@@ -133,7 +133,7 @@ export class DiscountSteps {
 
     public async use(code: string): Promise<void> {
         await this.field.fill(code);
-        await this.apply.click();
+        await this.field.press('Enter');
     }
 
     public async applied(code: string): Promise<void> {

@@ -115,7 +115,7 @@ export class CartPage {
 
     public async takeBack(name: string): Promise<void> {
         await this.page.locator('[data-slot=toast]:not([inert])').hover();
-        await this.undo(name).click();
+        await this.undo(name).press('Enter');
     }
 
     public checkout(): Locator {
