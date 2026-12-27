@@ -1,4 +1,10 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import {
+    act,
+    fireEvent,
+    render,
+    renderHook,
+    screen,
+} from '@testing-library/react';
 import { use, useState } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
@@ -61,6 +67,8 @@ it('marks the page that is left, and says it when it takes long', async () => {
 });
 
 it('goes on without the provider', () => {
-    render(<Pages next={Promise.resolve('Contact')} />);
-    expect(() => fireEvent.click(screen.getByRole('button'))).not.toThrow();
+    const go = vi.fn();
+    const { result } = renderHook(useMove);
+    result.current(go);
+    expect(go).toHaveBeenCalledOnce();
 });
