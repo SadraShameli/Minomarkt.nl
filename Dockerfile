@@ -44,33 +44,37 @@ RUN --mount=type=cache,target=/app/apps/web/.next/cache \
     bun run --cwd=apps/web build
 RUN test -z "$(find apps/web/.next/static -name '*.map')"
 
-FROM ${BUN_IMAGE} AS runtime
+FROM ${BUN_IMAGE} AS medusa
 WORKDIR /app
 ENV MEDUSA_DISABLE_TELEMETRY=true \
     NEXT_TELEMETRY_DISABLED=1 \
-    NODE_ENV=production
+    NODE_ENV=production \
+    PORT=9000
 COPY --link --from=packages /app ./
 COPY --link --from=build /app/tsconfig.json ./
 COPY --link --from=build --exclude=**/node_modules /app/packages ./packages
 COPY --link --from=build /app/apps/medusa/.medusa/server ./apps/medusa/.medusa/server
 COPY --link --from=build /app/apps/web/.env ./apps/medusa/.medusa/server/.env
 COPY --link --from=build --exclude=**/node_modules --exclude=**/.next /app/apps/web ./apps/web
-COPY --from=build --chown=bun:bun /app/apps/web/.next ./apps/web/.next
 RUN install --directory --owner=bun --group=bun /photos
 USER bun
-
-FROM runtime AS medusa
 WORKDIR /app/apps/medusa/.medusa/server
-ENV PORT=9000
 EXPOSE 9000
 HEALTHCHECK --interval=15m --timeout=5s --start-period=5m --start-interval=2s --retries=3 \
     CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && read -r _ code _ <&3 && [[ $code == 200 ]]"]
 CMD ["bun", "--bun", "--preload", "./instrument.mjs", "/app/apps/medusa/node_modules/.bin/medusa", "start"]
 
-FROM runtime AS web
-WORKDIR /app/apps/web
-ENV PORT=3000
+FROM ${BUN_IMAGE} AS web
+WORKDIR /app
+ENV HOSTNAME=0.0.0.0 \
+    NEXT_TELEMETRY_DISABLED=1 \
+    NODE_ENV=production \
+    PORT=3000
+COPY --link --from=build /app/apps/web/.env ./.env
+COPY --link --from=build /app/apps/web/.next/site ./site
+RUN install --directory --owner=bun --group=bun /app/cache /photos
+USER bun
 EXPOSE 3000
 HEALTHCHECK --interval=15m --timeout=5s --start-period=5m --start-interval=2s --retries=3 \
     CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3000 && printf 'GET /robots.txt HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && read -r _ code _ <&3 && [[ $code == 200 ]]"]
-CMD ["bun", "--bun", "node_modules/.bin/next", "start"]
+CMD ["./site"]

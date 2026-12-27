@@ -75,6 +75,8 @@ services:
         environment:
             <<: [*app-environment, *web-environment, *medusa-environment]
             WORKER_MODE: server
+        volumes:
+            - photos:/photos
         depends_on:
             database:
                 condition: service_healthy
