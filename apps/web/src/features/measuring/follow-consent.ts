@@ -11,6 +11,7 @@ import {
     onConsentChange,
 } from '~/features/consent/consent';
 import { connectMeasure } from '~/lib/measure';
+import { apiRoutes } from '~/lib/routes';
 
 import { startClarity, stopClarity } from './clarity';
 import { sendToDataLayer } from './connect';
@@ -63,8 +64,6 @@ function holdHits(holds: boolean): void {
     }
 }
 
-const REFUSAL_ADDRESS = '/api/measuring/refusal';
-
 function signalsOf(consent: Consent): ConsentSignals {
     const ads = isAllowed(ConsentKind.Marketing, consent)
         ? 'granted'
@@ -87,7 +86,7 @@ function tellRefusal(): void {
     if (clientId === null) {
         return;
     }
-    void fetch(REFUSAL_ADDRESS, {
+    void fetch(apiRoutes.refusal, {
         body: JSON.stringify({ clientId }),
         headers: { 'Content-Type': 'application/json' },
         keepalive: true,

@@ -3,7 +3,7 @@ import { COLORS } from '@minomarkt/theme/colors';
 import type { MetadataRoute } from 'next';
 import { connection } from 'next/server';
 
-import { HOME_ADDRESS } from '~/content/fields/address';
+import { routes } from '~/lib/routes';
 import { readSite } from '~/server/content/site';
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
@@ -15,7 +15,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
         icons: icon === null ? [] : [{ sizes: 'any', src: icon.address }],
         lang: 'nl',
         name: SHOP_NAME,
-        start_url: HOME_ADDRESS,
+        start_url: routes.home,
         theme_color: COLORS['primary-700'],
     };
 }

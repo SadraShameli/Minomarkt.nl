@@ -13,10 +13,10 @@ import {
     type SearchParams,
 } from 'nuqs/server';
 
-import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import type { ListChoices } from '~/components/page/list-bar';
 import { cleanWord, severalValues } from '~/features/menu/catalogue/selection';
 import { plainText, plainWords } from '~/lib/plain-words';
+import { routes } from '~/lib/routes';
 
 export const PackagesParameter = {
     Categories: '_bundle_category',
@@ -179,7 +179,7 @@ export function packagesView(menu: Menu, asked: SearchParams): PackagesView {
     const page = Math.min(pages, Math.max(1, values.page));
     const start = (page - 1) * PACKAGES_PER_PAGE;
     const addressFor = (categories: string[], toPage = 1): string =>
-        serialize(PACKAGES_PAGE, { categories, page: toPage, word });
+        serialize(routes.packages, { categories, page: toPage, word });
 
     return {
         active,

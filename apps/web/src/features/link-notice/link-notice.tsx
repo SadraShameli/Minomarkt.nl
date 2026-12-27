@@ -15,10 +15,11 @@ import {
 import { ActionButton } from '~/components/page/page-actions';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
+import { routes } from '~/lib/routes';
 
 import { type LinkAnswer, LinkState, NOTHING_ASKED } from './link-answer';
 
-const HOME = { title: 'Terug naar de homepagina', url: '/' };
+const HOME = { title: 'Terug naar de homepagina', url: routes.home };
 
 export interface LinkText {
     readonly text: string;
@@ -51,7 +52,7 @@ function FailedActions() {
 }
 
 function trailTo(title: string) {
-    return [{ title: 'Home', url: '/' }, { title }];
+    return [{ title: 'Home', url: routes.home }, { title }];
 }
 
 function problemText({ code }: Refusal): string {

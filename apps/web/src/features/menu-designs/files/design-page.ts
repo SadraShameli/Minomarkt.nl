@@ -1,8 +1,8 @@
 import * as z from 'zod';
 
 import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
+import { routes } from '~/lib/routes';
 
-const PAGES = '/menu-scherm';
 const BETWEEN_SCREENS = ',';
 const AFTER_KIND = ':';
 
@@ -38,7 +38,7 @@ export function designPagePath({ address, screens, theme }: AskedPage): string {
         screens: screens.join(BETWEEN_SCREENS),
         theme,
     });
-    return `${PAGES}/${encodeURIComponent(address)}?${question}`;
+    return `${routes.menuDesign(address)}?${question}`;
 }
 
 export function writeFault({ kind, name }: PageFault): string {

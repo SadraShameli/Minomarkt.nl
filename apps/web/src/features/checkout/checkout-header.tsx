@@ -2,6 +2,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import Link from 'next/link';
 
 import { Photo } from '~/components/photo/photo';
+import { routes } from '~/lib/routes';
 import { readSettings } from '~/server/shop';
 
 import { CheckoutSteps } from './checkout-steps';
@@ -19,7 +20,7 @@ export async function CheckoutHeader() {
                 <Link
                     aria-label={`${SITE_NAME}, naar de homepage`}
                     className="tap-target mr-auto shrink-0"
-                    href="/"
+                    href={routes.home}
                     prefetch={false}
                 >
                     {logo === null ? (

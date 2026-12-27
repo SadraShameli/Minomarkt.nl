@@ -1,7 +1,6 @@
 import type { Dish, Photo } from '@minomarkt/shared/shapes/catalogue';
 import { FilterName } from '@minomarkt/shared/shapes/measuring';
 
-import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { List, ListResults } from '~/components/page/list';
@@ -16,6 +15,7 @@ import { DishPhoto } from '~/features/menu/dish-photo';
 import { MeasureResults } from '~/features/menu/measure-lists';
 import { looksInList, PackageCard } from '~/features/menu/package-card';
 import { PHOTO_SIZES } from '~/features/menu/photo-sizes';
+import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
 import { PackagesParameter, type PackagesView } from './packages-selection';
@@ -82,7 +82,7 @@ export function PackagesScreen({
                             placeholder: 'Zoek een pakket',
                             value: view.word,
                         }}
-                        url={PACKAGES_PAGE}
+                        url={routes.packages}
                     />
                     <ListStatus
                         clearLabel={view.clearLabel}
@@ -90,7 +90,7 @@ export function PackagesScreen({
                         isClearShown={
                             view.isFiltered && view.packages.length > 0
                         }
-                        url={PACKAGES_PAGE}
+                        url={routes.packages}
                     />
                     <MeasureResults
                         filters={{
@@ -107,7 +107,7 @@ export function PackagesScreen({
                                 heading={<h2 />}
                                 text={view.advice}
                                 title="Geen pakketten gevonden"
-                                url={PACKAGES_PAGE}
+                                url={routes.packages}
                             />
                         ) : (
                             <ul className="grid grid-cols-1 gap-[11px] min-[640px]:grid-cols-2 desktop:gap-5">

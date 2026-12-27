@@ -9,6 +9,8 @@ import {
     type SearchParams,
 } from 'nuqs/server';
 
+import { folders, routes } from '~/lib/routes';
+
 export const CatalogueParameter = {
     Allergens: '_product_allergens',
     Categories: '_product_category',
@@ -65,14 +67,6 @@ const SEPARATOR = ',';
 const LIST_MARK = '[]';
 const LONGEST_WORD = 100;
 const ANY_SITE = 'https://shop.example.test';
-
-const PLACE_FOLDERS: Readonly<Record<PlaceKind, string>> = {
-    [PlaceKind.Allergen]: 'allergen',
-    [PlaceKind.Category]: 'product-category',
-    [PlaceKind.Diet]: 'diet',
-    [PlaceKind.Ingredient]: 'ingredient',
-    [PlaceKind.Tag]: 'product-tag',
-};
 
 const FIXED_KINDS: ReadonlySet<PlaceKind> = new Set([
     PlaceKind.Allergen,
@@ -172,7 +166,7 @@ function formerCategoriesOf(
     { categories }: Menu,
     moved: readonly FormerAddress[],
 ): Record<string, string> {
-    const folder = `/${PLACE_FOLDERS[PlaceKind.Category]}/`;
+    const folder = `${folders.category}/`;
     return Object.fromEntries(
         moved.flatMap(({ from, id }) => {
             const now = categories.find((category) => category.id === id);
@@ -244,7 +238,7 @@ export function currentCategories(
 }
 
 export function pathOfPlace({ address, kind }: CataloguePlace): string {
-    return `/${PLACE_FOLDERS[kind]}/${address}/`;
+    return routes[kind](address);
 }
 
 export function placeOfPath(
@@ -252,8 +246,9 @@ export function placeOfPath(
     book: CatalogueBook,
 ): CataloguePlace | null {
     const segments = path.split('/').filter(Boolean).map(decodeURIComponent);
+    const folder = `/${segments[0] ?? ''}`;
     const kind = Object.values(PlaceKind).find(
-        (one) => PLACE_FOLDERS[one] === segments[0],
+        (one) => folders[one] === folder,
     );
     const address = segments.length > 1 ? segments.at(-1) : undefined;
     if (kind === undefined || address === undefined) {

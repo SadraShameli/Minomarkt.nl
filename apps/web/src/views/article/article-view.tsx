@@ -2,11 +2,11 @@ import { dateText } from '@minomarkt/shared/format';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { SearchParams } from 'nuqs/server';
 
-import { USUAL_ADDRESSES } from '~/components/frame/page-addresses';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { unbroken } from '~/lib/unbroken';
 import {
     type ArticleView as Article,

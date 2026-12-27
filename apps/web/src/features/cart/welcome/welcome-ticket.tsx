@@ -10,8 +10,8 @@ import { ArrowLink, type PageLink } from '~/components/page/arrow-link';
 import { Button } from '~/components/ui/button';
 import { Card } from '~/components/ui/card';
 import { useCart } from '~/features/cart/cart-provider';
-import { CART_ADDRESS } from '~/features/cart/waiting-link';
 import { useVisitor } from '~/features/menu';
+import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { CopyState, useCopy } from '~/lib/use-copy';
 import { cn } from '~/lib/utils';
@@ -126,7 +126,7 @@ function LinkOfState({
                 <ArrowLink
                     link={{
                         title: 'Bekijk je winkelmandje',
-                        url: CART_ADDRESS,
+                        url: routes.cart,
                     }}
                     prefetch={false}
                 />

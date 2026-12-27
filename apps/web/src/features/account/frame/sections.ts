@@ -1,5 +1,7 @@
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 
+import { folders, routes } from '~/lib/routes';
+
 export const AccountSection = {
     Addresses: 'addresses',
     Details: 'details',
@@ -17,14 +19,14 @@ export type AccountSection =
 export const RETURN_PARAMETER = 'mino_return';
 
 const ADDRESSES: Readonly<Record<AccountSection, string>> = {
-    [AccountSection.Addresses]: '/account/adres/',
-    [AccountSection.Details]: '/account/bewerken/',
-    [AccountSection.Order]: '/account/bestelgegevens/',
-    [AccountSection.Orders]: '/account/bestellingen/',
-    [AccountSection.Overview]: '/account/',
-    [AccountSection.Points]: '/account/loyaliteit/',
-    [AccountSection.Preferences]: '/account/voorkeuren/',
-    [AccountSection.Saved]: '/account/verlanglijst/',
+    [AccountSection.Addresses]: routes.account.addresses,
+    [AccountSection.Details]: routes.account.details,
+    [AccountSection.Order]: `${folders.order}/`,
+    [AccountSection.Orders]: routes.account.orders,
+    [AccountSection.Overview]: routes.account.index,
+    [AccountSection.Points]: routes.account.points,
+    [AccountSection.Preferences]: routes.account.preferences,
+    [AccountSection.Saved]: routes.account.saved,
 };
 
 const PARENTS: Readonly<Partial<Record<AccountSection, AccountSection>>> = {
@@ -55,7 +57,7 @@ export function accountAddress(
 
 const RETURN_ADDRESSES: Readonly<Record<AccountPlace, string>> = {
     [AccountPlace.Addresses]: ADDRESSES[AccountSection.Addresses],
-    [AccountPlace.Checkout]: '/afrekenen/',
+    [AccountPlace.Checkout]: routes.checkout.index,
     [AccountPlace.Dashboard]: ADDRESSES[AccountSection.Overview],
     [AccountPlace.Details]: ADDRESSES[AccountSection.Details],
     [AccountPlace.Preferences]: ADDRESSES[AccountSection.Preferences],
@@ -73,7 +75,5 @@ export function askedPlace(value: unknown): AccountPlace {
 }
 
 export function orderAddress(number: string): string {
-    return `${ADDRESSES[AccountSection.Order]}${encodeURIComponent(number)}/`;
+    return routes.account.order(number);
 }
-
-export const PASSWORD_ADDRESS = '/account/wachtwoord-vergeten/';

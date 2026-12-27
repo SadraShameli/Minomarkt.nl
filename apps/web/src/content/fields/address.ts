@@ -8,11 +8,10 @@ import {
 import * as z from 'zod';
 
 import { isShopAddress } from '~/features/addresses/fixed-addresses';
-
-export const HOME_ADDRESS = '/';
+import { folders, routes } from '~/lib/routes';
 
 const HOME_COPY = 'home';
-const ARTICLES = 'kennisbank';
+const ARTICLES = folders.article.slice(1);
 
 const PLAIN_LETTERS: Readonly<Record<string, string>> = {
     æ: 'ae',
@@ -25,9 +24,9 @@ const PLAIN_LETTERS: Readonly<Record<string, string>> = {
 };
 
 const SCREEN_BLOCKS: Readonly<Record<string, string>> = {
-    account: 'account-dashboard',
-    afrekenen: 'checkout',
-    cart: 'cart',
+    [routes.account.index]: 'account-dashboard',
+    [routes.cart]: 'cart',
+    [routes.checkout.index]: 'checkout',
 };
 
 const Saved = z
@@ -54,7 +53,7 @@ export function cleanAddress(text: string): string {
         .map(cleanPart)
         .filter((part) => part !== '');
     if (parts.length === 0) {
-        return text.trim() === HOME_ADDRESS ? HOME_ADDRESS : '';
+        return text.trim() === routes.home ? routes.home : '';
     }
     return parts.join('/');
 }
@@ -71,7 +70,7 @@ export function findRefusal(address: string, blocks: unknown): string | null {
     if (!isShopAddress(first)) {
         return null;
     }
-    const screen = SCREEN_BLOCKS[address];
+    const screen = SCREEN_BLOCKS[`/${address}/`];
     if (
         screen !== undefined &&
         Blocks.parse(blocks).some(({ blockType }) => blockType === screen)
@@ -144,7 +143,7 @@ const findFreeAddress: FieldHook = async ({
     if (collection === null || typeof value !== 'string' || value === '') {
         return value;
     }
-    const base = `${value === HOME_ADDRESS ? HOME_COPY : value}-kopie`;
+    const base = `${value === routes.home ? HOME_COPY : value}-kopie`;
     let address = base;
     let count = 1;
     while ((await findOwner(req, collection.slug, address)) !== undefined) {

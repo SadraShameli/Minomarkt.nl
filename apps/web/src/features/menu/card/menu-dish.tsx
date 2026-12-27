@@ -16,6 +16,7 @@ import {
 } from '~/features/dish';
 import { LABELS } from '~/features/menu/dish-labels';
 import { useVisitor } from '~/features/menu/visitor';
+import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -123,7 +124,7 @@ export function MenuDish({ dish, layout }: MenuDishProps) {
                 <h3 className="flex flex-wrap items-center gap-x-space-9-10 gap-y-[3px] text-[18px] leading-[1.15] font-extrabold tracking-[-0.015em] desktop:text-[22px]">
                     <Link
                         className="flex-[1_0_100%] after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:inset-x-[-12px] focus-visible:after:inset-y-[5px] focus-visible:after:rounded-corner-14-16 focus-visible:after:outline-3 focus-visible:after:outline-(--focus-ring,var(--color-primary-700))"
-                        href={`/product/${dish.address}/`}
+                        href={routes.dish(dish.address)}
                         onNavigate={(event) => {
                             if (isOrderable) {
                                 event.preventDefault();

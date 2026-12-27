@@ -16,6 +16,7 @@ import {
     PriceLook,
     SaveDish,
 } from '~/features/menu';
+import { routes } from '~/lib/routes';
 
 import { DishForm, type DishFormProps } from './dish-form';
 import { ingredientsOf } from './ingredients';
@@ -33,7 +34,7 @@ export function DishWindow({
     ...form
 }: DishWindowProps) {
     const page = usePathname();
-    const address = `/product/${dish.address}/`;
+    const address = routes.dish(dish.address);
     const text = dish.description || dish.text;
     const ingredients = ingredientsOf(dish);
     const hasPriceDetails =

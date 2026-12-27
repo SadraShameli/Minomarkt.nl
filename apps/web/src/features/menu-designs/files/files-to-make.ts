@@ -7,6 +7,7 @@ import {
     FileType,
     type ScreenTheme,
 } from '~/features/menu-designs/format/screen-format';
+import { routes } from '~/lib/routes';
 
 import { menuFileName } from './file-names';
 
@@ -15,8 +16,6 @@ export interface FileToMake {
     readonly name: string;
     readonly screens: readonly BoardScreen[];
 }
-
-const FILES_PLACE = '/menu-bestanden/';
 
 function fileOf(
     address: string,
@@ -34,7 +33,7 @@ function fileOf(
     });
 
     return {
-        address: `${FILES_PLACE}${encodeURIComponent(name)}?${question}`,
+        address: `${routes.menuFile(name)}?${question}`,
         name,
         screens,
     };

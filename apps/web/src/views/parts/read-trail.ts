@@ -1,13 +1,14 @@
-import { USUAL_ADDRESSES } from '~/components/frame/page-addresses';
 import 'server-only';
+
 import type { TrailLink } from '~/components/page/trail';
-import { HOME_ADDRESS } from '~/content/fields/address';
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import {
     BreadcrumbKind,
     breadcrumbOf,
     type BreadcrumbPage,
     type Crumb,
 } from '~/features/findability';
+import { routes } from '~/lib/routes';
 import type { RecordView } from '~/server/content-view';
 import type { ArticleSummary } from '~/server/content/articles';
 import { readPageLinks } from '~/server/content/page-links';
@@ -38,7 +39,7 @@ export async function readPageBreadcrumb({
     id,
     title,
 }: PageContent): Promise<Breadcrumb> {
-    if (address === HOME_ADDRESS) {
+    if (address === routes.home) {
         return readBreadcrumb({ kind: BreadcrumbKind.Home });
     }
     const { welcome } = await readPageLinks();

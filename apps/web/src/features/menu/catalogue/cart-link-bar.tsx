@@ -3,6 +3,7 @@
 import { PageBar } from '~/components/frame/page-bar';
 import { ButtonLink } from '~/components/page/button-link';
 import { useOrderActions } from '~/features/menu/order-actions';
+import { routes } from '~/lib/routes';
 
 export function CartLinkBar() {
     const { countOf } = useOrderActions();
@@ -16,7 +17,7 @@ export function CartLinkBar() {
         >
             <ButtonLink
                 className="gap-space-11-12"
-                href="/cart/"
+                href={routes.cart}
                 prefetch={false}
                 size="bar"
                 variant="dark"

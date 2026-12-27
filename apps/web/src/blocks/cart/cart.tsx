@@ -5,16 +5,16 @@ import * as z from 'zod';
 
 import { shownPackages } from '~/blocks/bundle/bundle';
 import { shownDishes } from '~/blocks/product-selection/product-selection';
-import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { PassedMessages } from '~/components/messages/passed-messages';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
-import { HOME_ADDRESS } from '~/content/fields/address';
-import { PAGE_LINKS, PageLink } from '~/content/utilities/page-link-list';
+import { PageLink } from '~/content/utilities/page-link-list';
 import { PageBlock } from '~/content/utilities/screen-blocks';
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { CartScreen } from '~/features/cart/page/cart-screen';
 import { readToldCoupons } from '~/features/cart/server/cart-cookie';
 import { loadCart } from '~/features/cart/server/load-cart';
 import { PackageRow } from '~/features/menu';
+import { routes } from '~/lib/routes';
 import { readPageLinks } from '~/server/content/page-links';
 import { readPage } from '~/server/content/pages';
 import { readMenu, readSettings } from '~/server/shop';
@@ -39,10 +39,7 @@ const PackageValues = z.object({ packages: ShopItemIds, title: Words });
 const HomeValues = z.object({ dishes: ShopItemIds });
 
 async function readFavourites(): Promise<DishCard[]> {
-    const [home, menu] = await Promise.all([
-        readPage(HOME_ADDRESS),
-        readMenu(),
-    ]);
+    const [home, menu] = await Promise.all([readPage(routes.home), readMenu()]);
     if (home === null || home.needsPassword || isProblem(menu)) {
         return [];
     }
@@ -71,7 +68,7 @@ export async function Cart({
             readPageBreadcrumb(page).then(trailOf),
         ]);
     const addressOf = (link: PageLink): string =>
-        links[link]?.address ?? `/${PAGE_LINKS[link].usualAddress}/`;
+        links[link]?.address ?? USUAL_ADDRESSES[link];
     const ordering = isProblem(settings) ? null : settings.ordering;
     const packages = firstBlock(blocks, PACKAGES);
     const chosen = packages && PackageValues.parse(packages);
@@ -107,7 +104,7 @@ export async function Cart({
                             dishes={menu.dishes}
                             link={{
                                 title: 'Bekijk alle pakketten',
-                                url: PACKAGES_PAGE,
+                                url: routes.packages,
                             }}
                             packages={offered}
                             title={

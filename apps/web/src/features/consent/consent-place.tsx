@@ -3,12 +3,11 @@ import 'server-only';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { readPageLinks } from '~/server/content/page-links';
 import { readSettings } from '~/server/shop';
 
 import { ConsentRoot } from './notice/root';
-
-const USUAL_POLICY_ADDRESS = '/cookiebeleid/';
 
 export async function ConsentPlace({ nonce }: { nonce?: string }) {
     const [settings, links] = await Promise.all([
@@ -24,7 +23,7 @@ export async function ConsentPlace({ nonce }: { nonce?: string }) {
             mayMeasure={mayLeave(OutsideService.Statistics)}
             measurementId={known?.google.measurementId ?? ''}
             nonce={nonce}
-            policyAddress={links.cookies?.address ?? USUAL_POLICY_ADDRESS}
+            policyAddress={links.cookies?.address ?? USUAL_ADDRESSES.cookies}
         />
     );
 }

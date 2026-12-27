@@ -11,6 +11,7 @@ import { useCart } from '~/features/cart/cart-provider';
 import { openWindow, WindowKind } from '~/features/dish';
 import { cartPackageItem } from '~/features/measuring';
 import { DishPhoto } from '~/features/menu';
+import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 
 import { LineTotal } from './dish-line';
@@ -75,10 +76,7 @@ function DishInPackage({
                     {isGone ? (
                         words
                     ) : (
-                        <Link
-                            className={DISH_LINK}
-                            href={`/product/${address}/`}
-                        >
+                        <Link className={DISH_LINK} href={routes.dish(address)}>
                             {words}
                         </Link>
                     )}

@@ -26,11 +26,9 @@ import { Alert } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { Checkbox } from '~/components/ui/checkbox';
 import { Field, FieldLabel } from '~/components/ui/field';
-import {
-    PASSWORD_ADDRESS,
-    returnAddress,
-} from '~/features/account/frame/sections';
+import { returnAddress } from '~/features/account/frame/sections';
 import { answerInTime } from '~/lib/answer-in-time';
+import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
 import { submitPassword, submitSignInLink } from './actions';
@@ -68,7 +66,7 @@ function PasswordPart({
             />
             <div className="flex flex-wrap items-center justify-between gap-x-space-16-20">
                 {staySignedIn}
-                <Link className={AUTH_LINK} href={PASSWORD_ADDRESS}>
+                <Link className={AUTH_LINK} href={routes.account.password}>
                     <span className="link-line-always">
                         Wachtwoord vergeten?
                     </span>

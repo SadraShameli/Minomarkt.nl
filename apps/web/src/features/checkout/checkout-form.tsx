@@ -46,6 +46,7 @@ import {
     type WaysThatAreOn,
 } from '~/features/order';
 import { holdPress } from '~/lib/press-guard';
+import { routes } from '~/lib/routes';
 import { useFreshPage } from '~/lib/use-fresh-page';
 
 import { saveDetails, submitOrder } from './actions';
@@ -84,7 +85,6 @@ import {
 import { CheckoutPart, filledParts } from './steps-done';
 import { Summary } from './summary';
 
-const CART_PAGE = '/cart/';
 
 const GRID =
     'grid grid-cols-[minmax(0,1fr)] gap-3.5 desktop:gap-6 min-[1001px]:grid-cols-[minmax(0,1fr)_clamp(380px,31vw,440px)] min-[1001px]:grid-rows-[auto_auto_1fr] min-[1001px]:items-start';
@@ -270,7 +270,7 @@ export function CheckoutForm({
         if (orderAddress !== null) {
             openPrivatePage(orderAddress);
         } else if (hasStarted && !isWaiting && !kept?.count) {
-            window.location.replace(CART_PAGE);
+            window.location.replace(routes.cart);
         }
     }, [hasStarted, isWaiting, kept, orderAddress]);
 
@@ -298,7 +298,7 @@ export function CheckoutForm({
             return leaveFor(problem.values.address);
         }
         if (problem.code === ProblemCode.CartEmpty) {
-            return leaveFor(CART_PAGE);
+            return leaveFor(routes.cart);
         }
         if (changesTimes(problem)) {
             await readAgain();

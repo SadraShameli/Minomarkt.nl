@@ -5,7 +5,6 @@ import { FilterName } from '@minomarkt/shared/shapes/measuring';
 import type { ReactNode } from 'react';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
-import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { List } from '~/components/page/list';
@@ -17,6 +16,7 @@ import { PackageTone } from '~/features/menu/package-card';
 import { PackageRow } from '~/features/menu/package-row';
 import { PHOTO_SIZES } from '~/features/menu/photo-sizes';
 import { RowTitle } from '~/features/menu/row-title';
+import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { readSettings, readStatus } from '~/server/shop';
 
@@ -227,7 +227,7 @@ export async function CatalogueScreen({
                                 dishes={menu.dishes}
                                 link={{
                                     title: 'Bekijk alle pakketten',
-                                    url: PACKAGES_PAGE,
+                                    url: routes.packages,
                                 }}
                                 packages={offered}
                                 title={packages.title}

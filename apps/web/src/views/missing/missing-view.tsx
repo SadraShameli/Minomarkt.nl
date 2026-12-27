@@ -3,8 +3,8 @@ import * as z from 'zod';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
-import { HOME_ADDRESS } from '~/content/fields/address';
 import { SiteSearchField } from '~/features/search';
+import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import { readGlobal } from '~/server/content/site';
@@ -55,7 +55,7 @@ export async function MissingView() {
                             )}
                             link={{
                                 title: 'Terug naar de homepagina',
-                                url: HOME_ADDRESS,
+                                url: routes.home,
                             }}
                         />
                     </div>

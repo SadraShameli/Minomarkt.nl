@@ -13,6 +13,7 @@ import type {
 } from 'schema-dts';
 
 import type { PhotoView } from '~/content/utilities/photo-from-media';
+import { routes } from '~/lib/routes';
 
 export const STORE_NAME = 'Mino Markt';
 export const CURRENCY = 'EUR';
@@ -156,7 +157,7 @@ export const NodeName = {
 export type NodeName = (typeof NodeName)[keyof typeof NodeName];
 
 export function nodeId(name: NodeName, siteAddress: string): string {
-    return new URL(`/#${name}`, siteAddress).href;
+    return new URL(`${routes.home}#${name}`, siteAddress).href;
 }
 
 export function referTo(name: NodeName, siteAddress: string): IdReference {

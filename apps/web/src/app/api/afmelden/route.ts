@@ -4,6 +4,7 @@ import type { NextRequest } from 'next/server';
 import { StopLink } from '~/app/(site)/afmelden/stop-link';
 import { NEVER_KEPT, refuse } from '~/app/api/requests/refuse';
 import { isWrongLink } from '~/features/link-notice/link-answer';
+import { routes } from '~/lib/routes';
 import { sendRefusal } from '~/server/shop';
 
 const SEE_OTHER = 303;
@@ -21,7 +22,7 @@ export function GET(request: NextRequest): Response {
     const link = readLink(request);
     const query = link.success ? `?${new URLSearchParams(link.data)}` : '';
     return new Response(null, {
-        headers: { ...NEVER_KEPT, location: `/afmelden/${query}` },
+        headers: { ...NEVER_KEPT, location: `${routes.stopMessages}${query}` },
         status: SEE_OTHER,
     });
 }

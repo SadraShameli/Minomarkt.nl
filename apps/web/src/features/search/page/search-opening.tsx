@@ -14,13 +14,14 @@ import type { SearchData } from '~/features/search/search-data';
 import { SearchField } from '~/features/search/search-field';
 import { EMPTY_TEXT } from '~/features/search/search-forms';
 import type { SuggestedAnswer } from '~/features/search/search-suggestions';
+import { routes } from '~/lib/routes';
 
 import { mostDrawn } from './dish-drawing';
 import { Magnifier } from './magnifier';
 import { searchAddress } from './search-address';
 import { useTypedWords } from './typed-words';
 
-const TRAIL = [{ title: 'Home', url: '/' }, { title: 'Zoeken' }];
+const TRAIL = [{ title: 'Home', url: routes.home }, { title: 'Zoeken' }];
 const CHOICES = ['kapsalon', 'pizza', 'burger', 'catering'];
 const FIELD_TEXT = 'Zoeken';
 
@@ -106,7 +107,7 @@ export function SearchOpening({
                     links={TRAIL}
                 />
                 <form
-                    action="/"
+                    action={routes.home}
                     className="relative col-span-full mt-3 scroll-mt-[77px] desktop:mt-7 low:mt-3"
                     method="get"
                     role="search"

@@ -1,7 +1,7 @@
 import { ArrowLink } from '~/components/page/arrow-link';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
-import { HOME_ADDRESS } from '~/content/fields/address';
 import { USUAL_NOT_FOUND } from '~/content/utilities/error-page-texts';
+import { routes } from '~/lib/routes';
 
 export default function NotFound() {
     return (
@@ -18,7 +18,7 @@ export default function NotFound() {
                         className="mt-space-14-16"
                         link={{
                             title: 'Terug naar de homepagina',
-                            url: HOME_ADDRESS,
+                            url: routes.home,
                         }}
                     />
                 </Panel>

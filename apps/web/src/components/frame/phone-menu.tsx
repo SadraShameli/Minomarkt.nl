@@ -22,6 +22,7 @@ import {
     SheetTitle,
     SheetTrigger,
 } from '~/components/ui/sheet';
+import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -203,7 +204,7 @@ export function PhoneMenu({
                     <div className="mt-[23px] grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-[11px] desktop:mt-6 desktop:gap-2.5 large-text:grid-flow-row">
                         <ButtonLink
                             className={BUTTON}
-                            href="/account/"
+                            href={routes.account.index}
                             onClick={close}
                             variant="dark"
                         >

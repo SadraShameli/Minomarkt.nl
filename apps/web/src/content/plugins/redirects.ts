@@ -13,6 +13,7 @@ import {
     RedirectPeriod,
     RedirectTarget,
 } from '~/content/utilities/redirect-values';
+import { routes } from '~/lib/routes';
 
 const NO_ADDRESS =
     'Vul het oude adres in, bijvoorbeeld /oude-pagina/. De homepage kan geen doorverwijzing zijn.';
@@ -132,7 +133,7 @@ export const redirects = redirectsPlugin({
                 unique: true,
                 validate: (value: unknown) =>
                     (typeof value === 'string' &&
-                        cleanAddress(value) !== '/') ||
+                        cleanAddress(value) !== routes.home) ||
                     NO_ADDRESS,
             },
             { fields: target, label: false, name: 'to', type: 'group' },

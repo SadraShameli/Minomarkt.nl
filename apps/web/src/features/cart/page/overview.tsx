@@ -13,9 +13,10 @@ import { ButtonLink } from '~/components/page/button-link';
 import { orderingOffText } from '~/components/problem-text/checkout';
 import { Button } from '~/components/ui/button';
 import { closedText } from '~/features/cart/cart-texts';
-import { CHECKOUT_ADDRESS, WaitingLink } from '~/features/cart/waiting-link';
+import { WaitingLink } from '~/features/cart/waiting-link';
 import { useVisitor } from '~/features/menu';
 import { startText } from '~/lib/dutch';
+import { routes } from '~/lib/routes';
 
 import { AmountLines } from './amount-lines';
 import { CouponForm } from './coupon-form';
@@ -95,7 +96,7 @@ function CheckoutButton({
         <ButtonLink
             as={WaitingLink}
             className={className}
-            href={CHECKOUT_ADDRESS}
+            href={routes.checkout.index}
         >
             {TO_CHECKOUT}
         </ButtonLink>

@@ -1,7 +1,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { connection } from 'next/server';
 
-import { USUAL_ADDRESSES } from '~/components/frame/page-addresses';
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { environment } from '~/environment';
 import { aiText } from '~/features/findability/ai-text';
 import { readArticles } from '~/server/content/articles';

@@ -38,6 +38,7 @@ import {
 import { OrderButtons } from '~/features/order/order-buttons';
 import { ReceiptLinks } from '~/features/receipt';
 import { pickupClockText } from '~/lib/dutch';
+import { routes } from '~/lib/routes';
 
 const [TITLE_BEAT, DATE_BEAT, TEXT_BEAT, MOMENT_BEAT, STEPS_BEAT] = beatsOf([
     EntranceEffect.Title,
@@ -238,7 +239,7 @@ function ReviewLinks({
                             <ArrowLink
                                 link={{
                                     title: name,
-                                    url: `/product/${address}/#reviews`,
+                                    url: `${routes.dish(address)}#reviews`,
                                 }}
                             />
                         </li>

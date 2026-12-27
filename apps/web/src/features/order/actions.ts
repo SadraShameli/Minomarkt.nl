@@ -10,6 +10,7 @@ import {
     keepCart,
     readCartOfVisitor,
 } from '~/features/cart/server/cart-cookie';
+import { routes } from '~/lib/routes';
 import {
     askReviewQuestion,
     askWithdrawal,
@@ -132,7 +133,7 @@ export async function changeWithoutScripts(
     sent: FormData,
 ): Promise<PressAnswer> {
     const answer = await submitChange(newPress(sent));
-    return answer.after === AfterPress.ToCart ? redirect('/cart/') : answer;
+    return answer.after === AfterPress.ToCart ? redirect(routes.cart) : answer;
 }
 
 export async function cancelWithoutScripts(

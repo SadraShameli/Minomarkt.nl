@@ -10,6 +10,7 @@ import type { CartAnswer } from '~/features/cart/cart-answer';
 import { addedText, refusalText } from '~/features/cart/cart-texts';
 import { SentWish, WishKind } from '~/features/cart/cart-wishes';
 import { DirectOrderField } from '~/features/menu/direct-order-field';
+import { routes } from '~/lib/routes';
 import {
     addCoupon,
     addDish,
@@ -124,7 +125,7 @@ export async function submitDishForm(form: FormData): Promise<void> {
         [messageAfter(answer, dishId, pieces)],
         PassedFor.NextPage,
     );
-    redirect('/cart/');
+    redirect(routes.cart);
 }
 
 export async function askCart(): Promise<CartAnswer> {

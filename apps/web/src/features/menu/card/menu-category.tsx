@@ -8,6 +8,7 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { MotionStyle } from '~/components/motion/timing';
 import { Button } from '~/components/ui/button';
+import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -92,7 +93,7 @@ export function MenuCategory({
                 >
                     <Link
                         className="tap-target"
-                        href={`/product-category/${address}/`}
+                        href={routes.category(address)}
                         prefetch={false}
                     >
                         <span className="link-line link-line-strong">

@@ -1,21 +1,13 @@
-import { HOME_ADDRESS } from '~/content/fields/address';
 import { LinkKind } from '~/content/fields/link';
-import { ShopItemKind } from '~/content/fields/shop-items';
+import type { ShopItemKind } from '~/content/fields/shop-items';
+import { routes } from '~/lib/routes';
 
 type KindWithAddress =
     Exclude<LinkKind, typeof LinkKind.OwnAddress> | typeof ShopItemKind.Tag;
 
-const FOLDERS: Readonly<Record<KindWithAddress, string>> = {
-    [LinkKind.Page]: '',
-    [LinkKind.Article]: 'kennisbank/',
-    [LinkKind.Dish]: 'product/',
-    [LinkKind.Category]: 'product-category/',
-    [LinkKind.Package]: 'pakketten/',
-    [ShopItemKind.Tag]: 'product-tag/',
-};
-
 export function addressOf(kind: KindWithAddress, address: string): string {
-    return address === HOME_ADDRESS
-        ? HOME_ADDRESS
-        : `/${FOLDERS[kind]}${address}/`;
+    if (address === routes.home) {
+        return address;
+    }
+    return kind === LinkKind.Page ? `/${address}/` : routes[kind](address);
 }

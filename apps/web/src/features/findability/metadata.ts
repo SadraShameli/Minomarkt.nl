@@ -10,6 +10,7 @@ import type { Metadata } from 'next';
 
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { isPrivateAddress } from '~/features/measuring';
+import { routes } from '~/lib/routes';
 import type { ArticleView, TopicView } from '~/server/content/articles';
 import type { OpenPage } from '~/server/content/pages';
 import type { SiteView } from '~/server/content/site';
@@ -32,7 +33,9 @@ import {
 } from './titles';
 
 const FEED = {
-    'application/rss+xml': [{ title: `${SHOP_NAME} » feed`, url: '/feed/' }],
+    'application/rss+xml': [
+        { title: `${SHOP_NAME} » feed`, url: routes.feed },
+    ],
 };
 const PAGE_PARAMETER = '_paged';
 const OUT_OF_SEARCH = { follow: true, index: false } as const;

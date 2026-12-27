@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import type { AdminViewServerProps } from 'payload';
 
 import { readStaff } from '~/content/sign-in/medusa-staff';
+import { routes } from '~/lib/routes';
 
 import { OwnersOnly } from './owners-only';
 
@@ -13,7 +14,12 @@ export async function ToStaffAddress({ initPageResult }: AdminViewServerProps) {
     }
     const staff = await readStaff(req.headers);
     if (staff === null) {
-        return <meta content="0;url=/staff/start" httpEquiv="refresh" />;
+        return (
+            <meta
+                content={`0;url=${routes.staff.start}`}
+                httpEquiv="refresh"
+            />
+        );
     }
     if (staff.role === Role.Owner) {
         throw new Error('Payload could not read or store the owner.');

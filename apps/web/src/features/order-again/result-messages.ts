@@ -2,10 +2,10 @@ import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import type { OrderAgain } from '@minomarkt/shared/shapes/order';
 
-import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import type { PassedMessage } from '~/components/messages/passed-message';
 import { cartProblemText } from '~/components/problem-text/cart';
 import { checkoutProblemTexts } from '~/components/problem-text/checkout';
+import { routes } from '~/lib/routes';
 
 const NOT_ORDERED = 'Bestelling kon niet opnieuw worden geplaatst.';
 const NOTHING_LEFT =
@@ -55,9 +55,12 @@ export function againMessages(again: OrderAgain): PassedMessage[] {
             kind,
             link:
                 address === null
-                    ? { address: PACKAGES_PAGE, text: 'Bekijk alle pakketten' }
+                    ? {
+                          address: routes.packages,
+                          text: 'Bekijk alle pakketten',
+                      }
                     : {
-                          address: `${PACKAGES_PAGE}${address}/`,
+                          address: routes.package(address),
                           text: 'Bekijk het pakket',
                       },
             text: sentences(
@@ -76,7 +79,7 @@ export function againMessages(again: OrderAgain): PassedMessage[] {
                     ? {}
                     : {
                           link: {
-                              address: `/product/${address}/`,
+                              address: routes.dish(address),
                               text: `Bekijk ${name}`,
                           },
                       }),

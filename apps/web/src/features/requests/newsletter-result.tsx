@@ -10,6 +10,7 @@ import { ArrowLink } from '~/components/page/arrow-link';
 import { NoticePage } from '~/components/page/notice-page';
 import { NoticeActions, NoticeSign } from '~/components/page/notice-sign';
 import { ActionButton } from '~/components/page/page-actions';
+import { routes } from '~/lib/routes';
 
 import { NEWSLETTER_ANCHOR } from './texts';
 
@@ -45,8 +46,8 @@ const LINK_PROBLEMS: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.LinkUsed,
 ]);
 
-const TRAIL = [{ title: 'Home', url: '/' }, { title: 'Nieuwsbrief' }];
-const HOME = { title: 'Terug naar de homepagina', url: '/' };
+const TRAIL = [{ title: 'Home', url: routes.home }, { title: 'Nieuwsbrief' }];
+const HOME = { title: 'Terug naar de homepagina', url: routes.home };
 const AGAIN = { title: 'Opnieuw aanmelden', url: `#${NEWSLETTER_ANCHOR}` };
 
 export function resultOf(answer: NewsletterAnswer | Refusal): ResultKind {

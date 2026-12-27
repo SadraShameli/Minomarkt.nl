@@ -4,6 +4,7 @@ import { type MouseEvent, useRef } from 'react';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import type { MotionStyle } from '~/components/motion/timing';
 import { Toggle } from '~/components/ui/toggle';
+import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 import type { DishGroup } from '~/views/home/dish-groups';
 
@@ -94,7 +95,7 @@ export function DishCategories({
                             : [
                                   <Link
                                       className={PILL}
-                                      href={`/product-category/${address}/`}
+                                      href={routes.category(address)}
                                       key={key}
                                       prefetch={false}
                                   >

@@ -8,6 +8,7 @@ import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Trail } from '~/components/page/trail';
 import { PageLink } from '~/content/utilities/page-link-list';
 import { ConsentOpener } from '~/features/consent';
+import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import { readPageLinks } from '~/server/content/page-links';
@@ -69,7 +70,7 @@ export async function LegalView({ page, searchParams }: ViewProps) {
                             beat={TRAIL_BEAT}
                             className="max-desktop:col-span-full"
                             links={[
-                                { title: 'Home', url: '/' },
+                                { title: 'Home', url: routes.home },
                                 { title: page.title },
                             ]}
                         />

@@ -2,7 +2,9 @@
 
 import { createContext, type ReactNode, useContext } from 'react';
 
-import { type PageAddresses, USUAL_ADDRESSES } from './page-addresses';
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
+
+import type { PageAddresses } from './page-addresses';
 
 const Addresses = createContext<PageAddresses>(USUAL_ADDRESSES);
 

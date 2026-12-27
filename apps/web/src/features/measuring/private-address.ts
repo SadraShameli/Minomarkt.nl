@@ -1,3 +1,5 @@
+import { folders, routes } from '~/lib/routes';
+
 export const PRIVATE_PARAMETERS = [
     'key',
     'id',
@@ -7,18 +9,18 @@ export const PRIVATE_PARAMETERS = [
 ] as const;
 
 export const PRIVATE_PATHS = [
-    '/afrekenen/order-received/',
-    '/afrekenen/order-pay/',
-    '/afrekenen/testbestelling/',
-    '/account/link/',
-    '/account/google/',
-    '/account/opnieuw/',
-    '/nieuwsbrief/bevestigd/',
-    '/afmelden/',
-    '/voorraadmelding/',
-    '/winkelmail/',
-    '/mijn-gegevens/',
-    '/voorbeeld/',
+    `${folders.orderReceived}/`,
+    `${folders.orderPay}/`,
+    routes.checkout.testOrder,
+    routes.account.link,
+    routes.account.google,
+    routes.account.orderAgain,
+    routes.newsletterResult,
+    routes.stopMessages,
+    routes.stockAlert,
+    routes.shopMailbox,
+    routes.ownData,
+    `${folders.preview}/`,
 ] as const;
 
 const ANY_SITE = 'https://shop.example.test';

@@ -3,8 +3,8 @@ import { CodeInput } from '@minomarkt/shared/shapes/answers';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
 import { AccountMoment } from '~/components/problem-text/account';
+import { routes } from '~/lib/routes';
 
-const LINK_PAGE = '/account/link/';
 export const MOMENT_PARAMETER = 'soort';
 
 const LINKS_IN_MAILS = [
@@ -54,8 +54,8 @@ export function linkPageOf(moment: AccountMoment | null): string {
             ? undefined
             : LINKS_IN_MAILS.find((link) => link.moment === moment)?.word;
     return word
-        ? `${LINK_PAGE}?${new URLSearchParams({ [MOMENT_PARAMETER]: word })}`
-        : LINK_PAGE;
+        ? `${routes.account.link}?${new URLSearchParams({ [MOMENT_PARAMETER]: word })}`
+        : routes.account.link;
 }
 
 export function askedMoment(word: unknown): LinkMoment {

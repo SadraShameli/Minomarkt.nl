@@ -31,6 +31,7 @@ import { refresh } from '~/content/plugins/refresh';
 import { seo } from '~/content/plugins/seo';
 import { CONTENT_CONNECTIONS } from '~/database-pool';
 import { environment } from '~/environment';
+import { routes } from '~/lib/routes';
 
 const LARGEST_FILE_MEGABYTES = 20;
 const LARGEST_FILE_BYTES = LARGEST_FILE_MEGABYTES * 1024 * 1024;
@@ -80,7 +81,7 @@ const built = buildConfig({
             ],
             url: ({ collectionConfig, data }) =>
                 collectionConfig && data.id
-                    ? `/voorbeeld/${collectionConfig.slug}/${data.id}/`
+                    ? routes.preview(collectionConfig.slug, `${data.id}`)
                     : null,
         },
         meta: { defaultOGImageType: 'off', titleSuffix: ' - Minomarkt' },

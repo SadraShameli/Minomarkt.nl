@@ -15,6 +15,7 @@ import {
 } from '~/components/ui/collapsible';
 import { AmountLines, CouponForm, PointsSummary } from '~/features/cart';
 import { holdPlace } from '~/lib/hold-place';
+import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
 import { SUMMARY_BEAT } from './beats';
@@ -65,7 +66,7 @@ export function Summary({
                         {faults.map((fault) => (
                             <p key={fault}>{fault}</p>
                         ))}
-                        <Link href="/cart/" prefetch={false}>
+                        <Link href={routes.cart} prefetch={false}>
                             Pas je winkelmandje aan
                         </Link>
                     </AlertContent>

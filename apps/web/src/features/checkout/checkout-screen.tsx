@@ -14,7 +14,8 @@ import { ArrowLink } from '~/components/page/arrow-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Alert, AlertContent } from '~/components/ui/alert';
-import { PAGE_LINKS, PageLink } from '~/content/utilities/page-link-list';
+import { PageLink } from '~/content/utilities/page-link-list';
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import {
     accountAddress,
     AccountSection,
@@ -23,6 +24,7 @@ import { readCartId } from '~/features/cart/server/cart-cookie';
 import { loadCart } from '~/features/cart/server/load-cart';
 import { cardSettingsOf } from '~/features/order/pay/card-settings';
 import { readPassCode } from '~/features/pickup-status/pass-cookie';
+import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { readPageLinks } from '~/server/content/page-links';
 import { readSession } from '~/server/session';
@@ -39,7 +41,7 @@ import { EmptyCheckout } from './empty-checkout';
 import { shownRefusal } from './place-order';
 import { savedAddressesOf, startCollector } from './start-contact';
 
-const CART_LINK = { title: 'Winkelmandje', url: '/cart/' };
+const CART_LINK = { title: 'Winkelmandje', url: routes.cart };
 
 type FormStart = Omit<CheckoutFormProps, 'firstCart' | 'loaded'>;
 
@@ -53,7 +55,7 @@ async function readAccount(): Promise<MedusaCustomer | null> {
 
 async function addressOf(link: PageLink): Promise<string> {
     const links = await readPageLinks();
-    return links[link]?.address ?? `/${PAGE_LINKS[link].usualAddress}/`;
+    return links[link]?.address ?? USUAL_ADDRESSES[link];
 }
 
 async function readAroundCart() {

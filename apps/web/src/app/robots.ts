@@ -3,16 +3,16 @@ import type { MetadataRoute } from 'next';
 import { connection } from 'next/server';
 
 import { environment } from '~/environment';
+import { apiRoutes, folders, routes } from '~/lib/routes';
 
 const EVERYBODY = '*';
-const PHOTO_FILES = '/api/media/file/';
 const CLOSED_ADDRESSES = [
-    '/cart/',
-    '/afrekenen/',
-    '/account/',
-    '/admin',
-    '/api/',
-    '/voorbeeld/',
+    routes.cart,
+    routes.checkout.index,
+    routes.account.index,
+    folders.admin,
+    `${folders.api}/`,
+    `${folders.preview}/`,
     '/*?s=',
     '/*?add-to-cart=',
 ];
@@ -24,10 +24,10 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     }
     return {
         rules: {
-            allow: PHOTO_FILES,
+            allow: apiRoutes.photoFiles,
             disallow: CLOSED_ADDRESSES,
             userAgent: EVERYBODY,
         },
-        sitemap: new URL('/sitemap.xml', environment.SITE_ADDRESS).href,
+        sitemap: new URL(routes.sitemap, environment.SITE_ADDRESS).href,
     };
 }

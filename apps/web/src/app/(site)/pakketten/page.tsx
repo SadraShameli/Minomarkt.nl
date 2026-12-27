@@ -5,7 +5,6 @@ import { connection } from 'next/server';
 import type { SearchParams } from 'nuqs/server';
 import * as z from 'zod';
 
-import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { LinkKind } from '~/content/fields/link';
 import { packagesTexts } from '~/content/utilities/packages-page-texts';
 import { environment } from '~/environment';
@@ -23,6 +22,7 @@ import {
 } from '~/features/findability';
 import { PackagesScreen } from '~/features/menu/packages/packages-screen';
 import { packagesView } from '~/features/menu/packages/packages-selection';
+import { routes } from '~/lib/routes';
 import { addressOf } from '~/server/content-address';
 import { readGlobal, readSite } from '~/server/content/site';
 import { readMenu, readSettings } from '~/server/shop';
@@ -73,7 +73,7 @@ export async function generateMetadata({
     ]);
     return packagesMetadata(
         {
-            address: PACKAGES_PAGE,
+            address: routes.packages,
             description: texts.googleText,
             photo,
             title: texts.title,
@@ -96,7 +96,7 @@ export default async function PackagesPage({
     const breadcrumb = breadcrumbOf(
         {
             above: [],
-            current: { address: PACKAGES_PAGE, name: 'Pakketten' },
+            current: { address: routes.packages, name: 'Pakketten' },
             kind: BreadcrumbKind.Page,
         },
         orderPage,
@@ -113,12 +113,12 @@ export default async function PackagesPage({
                 view={view}
             />
             <StructuredData
-                address={PACKAGES_PAGE}
+                address={routes.packages}
                 nodes={[
                     organizationNode(shop),
                     websiteNode(shop),
                     listNode(
-                        PACKAGES_PAGE,
+                        routes.packages,
                         view.packages.map(({ address, name }) => ({
                             address: addressOf(LinkKind.Package, address),
                             name,

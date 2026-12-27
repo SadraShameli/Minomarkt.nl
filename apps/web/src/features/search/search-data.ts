@@ -12,12 +12,8 @@ import { cache } from 'react';
 import * as z from 'zod';
 
 import type { DrawingName } from '~/components/drawings/names';
-import {
-    PACKAGES_PAGE,
-    USUAL_ADDRESSES,
-} from '~/components/frame/page-addresses';
-import { HOME_ADDRESS } from '~/content/fields/address';
 import { PageBlock } from '~/content/utilities/screen-blocks';
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import {
     addressOfSelection,
     canBeOrdered,
@@ -30,6 +26,7 @@ import {
     type PricedDish,
     priceNow,
 } from '~/features/menu';
+import { routes } from '~/lib/routes';
 import { addressOf } from '~/server/content-address';
 import { readPageLinks } from '~/server/content/page-links';
 import { readPage } from '~/server/content/pages';
@@ -73,7 +70,7 @@ async function readMenuOrNothing(): Promise<Menu> {
 export const readFavourites = cache(async (): Promise<DishCard[]> => {
     const [menu, home] = await Promise.all([
         readMenuOrNothing(),
-        readPage(HOME_ADDRESS),
+        readPage(routes.home),
     ]);
     const block =
         home !== null && !home.needsPassword
@@ -171,7 +168,7 @@ export const readSearchCategories = cache(
                 count: `${packages.length} ${packages.length === 1 ? 'pakket' : 'pakketten'}`,
                 name: 'Pakketten',
                 photo: pictured?.squarePhoto ?? pictured?.photo ?? null,
-                url: PACKAGES_PAGE,
+                url: routes.packages,
             },
         ];
     },

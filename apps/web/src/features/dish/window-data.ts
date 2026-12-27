@@ -1,5 +1,7 @@
 import type * as z from 'zod';
 
+import { apiRoutes } from '~/lib/routes';
+
 import { DishForWindow, PackageForWindow } from './window-shapes';
 
 const KEPT_MS = 60_000;
@@ -15,13 +17,13 @@ export interface WindowReader<Answer> {
 }
 
 function windowReader<Answer>(
-    place: string,
+    addressOf: (address: string) => string,
     shape: z.ZodType<Answer>,
 ): WindowReader<Answer> {
     const kept = new Map<string, Kept<Answer>>();
 
     async function ask(address: string): Promise<Answer> {
-        const response = await fetch(`${place}/${encodeURIComponent(address)}`);
+        const response = await fetch(addressOf(address));
         if (!response.ok) {
             throw new Error(`The window got status ${response.status}.`);
         }
@@ -50,8 +52,8 @@ function windowReader<Answer>(
     return { forget, read };
 }
 
-export const dishWindows = windowReader('/api/menu/dishes', DishForWindow);
+export const dishWindows = windowReader(apiRoutes.dishWindow, DishForWindow);
 export const packageWindows = windowReader(
-    '/api/menu/packages',
+    apiRoutes.packageWindow,
     PackageForWindow,
 );

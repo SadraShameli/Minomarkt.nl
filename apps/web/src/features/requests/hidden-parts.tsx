@@ -2,10 +2,9 @@ import type { FormKind } from '@minomarkt/shared/values/requests';
 import { type Ref, useId } from 'react';
 
 import { TrapField } from '~/components/page/trap-field';
+import { apiRoutes } from '~/lib/routes';
 
 import { FORM_FIELD, TRAP_FIELD } from './texts';
-
-const START_ADDRESS = '/api/requests/start';
 
 export function HiddenFields({
     form,
@@ -31,7 +30,7 @@ export function StartWithoutScripts() {
                 alt=""
                 className="sr-only"
                 height="1"
-                src={START_ADDRESS}
+                src={apiRoutes.requestStart}
                 width="1"
             />
         </noscript>

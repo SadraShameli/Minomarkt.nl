@@ -6,6 +6,7 @@ import type { ComponentProps } from 'react';
 import { Button } from '~/components/ui/button';
 import { Progress } from '~/components/ui/progress';
 import { word } from '~/features/menu-designs/words';
+import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
 import { useBoard } from './board-context';
@@ -121,7 +122,7 @@ export function ReceiptExtra({ className }: { readonly className?: string }) {
 
 function signInAddress({ pathname, search }: Location): string {
     const back = new URLSearchParams({ return: `${pathname}${search}` });
-    return `/staff/start?${back}`;
+    return `${routes.staff.start}?${back}`;
 }
 
 function goToSignIn(): void {

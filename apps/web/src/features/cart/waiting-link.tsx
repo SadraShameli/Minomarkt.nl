@@ -8,16 +8,14 @@ import { MessageSource, MessageType, showMessage } from '~/components/messages';
 import { WaitingLimit } from '~/components/page/waiting';
 import { TOO_SLOW } from '~/components/problem-text/general';
 import { holdPress } from '~/lib/press-guard';
+import { routes } from '~/lib/routes';
 
 import type { CartStore } from './cart-store';
 import { WishKind } from './cart-wishes';
 
-export const CART_ADDRESS = '/cart/';
-export const CHECKOUT_ADDRESS = '/afrekenen/';
-
 const WAITING_ADDRESSES: ReadonlySet<string> = new Set([
-    CART_ADDRESS,
-    CHECKOUT_ADDRESS,
+    routes.cart,
+    routes.checkout.index,
 ]);
 
 function linkOf({ target }: MouseEvent): HTMLAnchorElement | null {
@@ -80,7 +78,7 @@ export function useWaitingLinks(store: CartStore): void {
             link.ariaBusy = null;
             release();
             const isEmpty = store.read().count === 0;
-            if (mayLeave && !(pathname === CHECKOUT_ADDRESS && isEmpty)) {
+            if (mayLeave && !(pathname === routes.checkout.index && isEmpty)) {
                 router.push(`${pathname}${search}${hash}`);
             }
         },
@@ -97,7 +95,7 @@ export function useWaitingLinks(store: CartStore): void {
         }
         const { cart, isChanging } = store.read();
         const opensOrder =
-            link.pathname === CHECKOUT_ADDRESS &&
+            link.pathname === routes.checkout.index &&
             cart !== null &&
             cart.openOrder !== null;
         if (isChanging || opensOrder) {

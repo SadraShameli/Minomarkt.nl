@@ -14,6 +14,7 @@ import { ShortText } from '~/components/page/short-text';
 import { measureTitle } from '~/components/page/title-measure';
 import { Card } from '~/components/ui/card';
 import { dishItem, measureOpenedCard, watchCard } from '~/features/measuring';
+import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
 import {
@@ -192,7 +193,7 @@ export function DishCard({
                 >
                     <Link
                         className="outline-none after:absolute after:inset-0 after:rounded-(--tile-corner) focus-visible:after:outline-3 focus-visible:after:outline-offset-3 focus-visible:after:outline-(--focus-ring)"
-                        href={`/product/${dish.address}/`}
+                        href={routes.dish(dish.address)}
                         onClick={measureOpening}
                     >
                         <span className="link-line link-line-strong">

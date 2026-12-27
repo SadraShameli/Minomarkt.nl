@@ -2,7 +2,7 @@ import { FormKind } from '@minomarkt/shared/values/requests';
 import * as z from 'zod';
 
 import { Card } from '~/components/ui/card';
-import { PAGE_LINKS, PageLink } from '~/content/utilities/page-link-list';
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { NewsletterForm, RequestForm } from '~/features/requests';
 import { readPageLinks } from '~/server/content/page-links';
 import { Words } from '~/views/parts/block-values';
@@ -18,7 +18,7 @@ const UNNAMED = 'form';
 
 export async function readPrivacyUrl(): Promise<string> {
     const { privacy } = await readPageLinks();
-    return privacy?.address ?? `/${PAGE_LINKS[PageLink.Privacy].usualAddress}/`;
+    return privacy?.address ?? USUAL_ADDRESSES.privacy;
 }
 
 export async function FormCard({

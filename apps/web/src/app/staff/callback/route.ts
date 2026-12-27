@@ -5,6 +5,7 @@ import { STAFF_SESSION, STAFF_STATE } from '~/content/sign-in/cookies';
 import { exchangeCode } from '~/content/sign-in/medusa-staff';
 import { readState } from '~/content/sign-in/return-path';
 import { environment } from '~/environment';
+import { routes } from '~/lib/routes';
 
 const Return = z.object({
     code: z.string().min(1).max(200),
@@ -16,7 +17,7 @@ const REFUSED_PAGE = `<!doctype html>
 <head><meta charset="utf-8"><title>Inloggen is niet gelukt</title></head>
 <body>
 <h1>Inloggen is niet gelukt</h1>
-<p>De link is al gebruikt of te oud. <a href="/staff/start">Probeer het opnieuw</a>.</p>
+<p>De link is al gebruikt of te oud. <a href="${routes.staff.start}">Probeer het opnieuw</a>.</p>
 </body>
 </html>
 `;
