@@ -135,15 +135,15 @@ Medusa 2.25.5 has the Translation Module (`@medusajs/medusa/translation`): a tab
 
 ### Language of an order
 
-| Where                   | Field                                                    | Without it |
-| ----------------------- | -------------------------------------------------------- | ---------- |
-| Cart                    | `CartNotes.language`, written by `place-order`           | `nl`       |
-| Order                   | `order_record.language`                                  | `nl`       |
-| Customer                | `customer_profile.language`, the last one signed in with | `nl`       |
-| Mail or SMS that waits  | `language` in its saved content                          | `nl`       |
-| Stock alert             | `stock_alert.language`, the page where it was asked last | `nl`       |
-| Question about own data | `privacy_request.language`; it outlives the account      | `nl`       |
-| Form | `form_request.language`. The confirmation of a newsletter signup takes it from there, or from the customer | `nl` |
+| Where                   | Field                                                                                                      | Without it |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------- | ---------- |
+| Cart                    | `CartNotes.language`, written by `place-order`                                                             | `nl`       |
+| Order                   | `order_record.language`                                                                                    | `nl`       |
+| Customer                | `customer_profile.language`, the last one signed in with                                                   | `nl`       |
+| Mail or SMS that waits  | `language` in its saved content                                                                            | `nl`       |
+| Stock alert             | `stock_alert.language`, the page where it was asked last                                                   | `nl`       |
+| Question about own data | `privacy_request.language`; it outlives the account                                                        | `nl`       |
+| Form                    | `form_request.language`. The confirmation of a newsletter signup takes it from there, or from the customer | `nl`       |
 
 - The site tells Medusa the language of the visitor in one header, `x-medusa-locale`. A route reads it with `languageOf(request)`.
 - The language at the press on the order button counts, not the one at the first dish: `place-order` writes it in the notes of the cart, and `finish-order` takes it from there, also when it is repaired later.

@@ -17,7 +17,7 @@ const { door, readSettings } = vi.hoisted(() => ({
 
 vi.mock('react', async (load) => ({
     ...(await load<typeof React>()),
-    cache: <Work,>(work: Work) => work,
+    cache: <Work>(work: Work) => work,
 }));
 vi.mock('~/environment', () => ({
     environment: { SITE_ADDRESS: 'https://shop.example.test' },

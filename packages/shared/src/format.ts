@@ -58,10 +58,8 @@ const DUTCH_LANGUAGES = new Intl.DisplayNames(LANGUAGES.nl.tag, {
 
 function dateIn(pattern: string, hasWeekday = false) {
     return (value: Date | string, locale: Locale = DEFAULT_LOCALE): string => {
-        const {
-            day = 'd',
-            withWeekday = (date: string) => `EEEE ${date}`,
-        } = DATE_ORDERS[locale] ?? {};
+        const { day = 'd', withWeekday = (date: string) => `EEEE ${date}` } =
+            DATE_ORDERS[locale] ?? {};
         const date = pattern.replace(FIRST_DAY, day);
         return format(value, hasWeekday ? withWeekday(date) : date, {
             in: inShop,
