@@ -47,10 +47,10 @@ All under `shop/apps/medusa/src/`, unless another folder is named.
 | `modules/system/status/` | `collect.ts` with `readStatus`, `jobs.ts`, `chats.ts`, `printers.ts`, `connections.ts` |
 | `scripts/shop.ts`, `scripts/shop-runner/` | The runner |
 | `scripts/shop/` | One file per command, found by its name. `mails.ts` in it is P20's |
-| `shop/apps/web/src/content/tools/` | `legal-texts.ts`, `photos.ts` |
+| `shop/apps/web/src/content/tools/` | `photos.ts` |
 | `shop/tests/e2e/settings/` | Browser tests |
 
-**Asked from the lead**: the scripts `shop` in `shop/package.json` (`medusa exec ./src/scripts/shop.ts`), and `content:upgrade`, `content:legal` and `content:photos` in `shop/apps/web/package.json`.
+**Asked from the lead**: the scripts `shop` in `shop/package.json` (`medusa exec ./src/scripts/shop.ts`), and `content:upgrade` and `content:photos` in `shop/apps/web/package.json`.
 
 ## How a settings page works
 
@@ -386,7 +386,7 @@ Started in the Medusa container with `bun run shop <words> [name=value]`. Words 
 | both reports | `report morning`, `report evening` | P19, jobs `morning-report` and `evening-report` |
 | forms | `requests recent [days=]`, `requests show id=` | P22, `readRequests` |
 | Google menu | `google-menu` | P27, `sync-google-menu` |
-| legal texts | `content:legal`, in the site's container | Puts the texts of the privacy and cookie page in place when they are not there; the old text stays as a version |
+| legal texts | No command: the owner edits the privacy and cookie page in Payload | C57 |
 | points correction | `points correct customer= points= reason= [reference=]` | P21, `correct-points` |
 | expiry and figures | `points expire`, `points figures [days=]` | P21, `expire-points`; P19, `readPointsFigures` |
 | all mails as a test | `mails list`, `mails send to= [only=] [order=]`, `mails sms to= [only=]`: one SMS, owner only, `mails export` | P20's file `scripts/shop/mails.ts`. A mail only to an address of a staff member |

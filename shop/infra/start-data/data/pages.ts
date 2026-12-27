@@ -175,6 +175,14 @@ export type PageBlock = { anchor?: string } & (
       }
 );
 
+export type TextPart =
+    | { kind: 'introduction' | 'paragraph' | 'title'; text: string }
+    | {
+          kind: 'folds';
+          folds: readonly { question: string; answer: string }[];
+      }
+    | { kind: 'block'; block: 'consent-switches' | 'cookie-list' };
+
 export type Page = {
     key: string;
     title: string;
@@ -182,6 +190,7 @@ export type Page = {
     state: ContentState;
     password: string | null;
     photo: PhotoKey | null;
+    text: readonly TextPart[];
     blocks: readonly PageBlock[];
     searchTitle: string;
     searchDescription: string;
@@ -222,6 +231,7 @@ const plainPage = {
     state: published,
     password: null,
     photo: null,
+    text: [],
     searchTitle: '',
     searchDescription: '',
 } as const satisfies Partial<Page>;
@@ -916,6 +926,33 @@ export const pages: readonly Page[] = [
         key: 'privacybeleid',
         title: 'Privacybeleid',
         address: '/privacybeleid/',
+        text: [
+            {
+                kind: 'introduction',
+                text: 'Deze verzonnen tekst laat zien hoe het privacybeleid eruitziet.',
+            },
+            { kind: 'title', text: 'Wat we bewaren' },
+            {
+                kind: 'folds',
+                folds: [
+                    {
+                        question: 'Bestellingen',
+                        answer: 'Verzonnen bestellingen blijven zolang de proefkeuken bestaat.',
+                    },
+                    {
+                        question: 'Accounts',
+                        answer: 'Een verzonnen account blijft tot je het verwijdert.',
+                    },
+                ],
+            },
+            { kind: 'title', text: 'Je rechten' },
+            {
+                kind: 'paragraph',
+                text: 'Je mag altijd vragen wat we van je bewaren.',
+            },
+            { kind: 'title', text: 'Vragen' },
+            { kind: 'paragraph', text: 'Stel ze aan de proefkeuken.' },
+        ],
         blocks: [],
     },
     {
@@ -924,6 +961,21 @@ export const pages: readonly Page[] = [
         title: 'Cookiebeleid',
         address: '/cookiebeleid/',
         searchDescription: 'Welke verzonnen cookies we gebruiken.',
+        text: [
+            {
+                kind: 'introduction',
+                text: 'Deze verzonnen tekst laat zien hoe het cookiebeleid eruitziet.',
+            },
+            { kind: 'title', text: 'Wat cookies zijn' },
+            {
+                kind: 'paragraph',
+                text: 'Kleine bestanden die een site in je browser bewaart.',
+            },
+            { kind: 'title', text: 'Welke we gebruiken' },
+            { kind: 'block', block: 'cookie-list' },
+            { kind: 'title', text: 'Je keuze' },
+            { kind: 'block', block: 'consent-switches' },
+        ],
         blocks: [],
     },
     {

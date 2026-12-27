@@ -9,7 +9,6 @@
     "description": "The site for customers, with Payload for its pages.",
     "scripts": {
         "build": "bun --bun next build",
-        "content:legal": "bun --bun payload run --disable-transpile ./src/content/tools/command.ts legal",
         "content:photos": "bun --bun payload run --disable-transpile ./src/content/tools/command.ts photos",
         "content:upgrade": "bun --bun payload run --disable-transpile ./src/content/tools/command.ts upgrade",
         "dev": "bun --bun next dev",

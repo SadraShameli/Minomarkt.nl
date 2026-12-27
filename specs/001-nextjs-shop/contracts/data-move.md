@@ -64,7 +64,7 @@ An empty `largeLogo` shows the logo of the header.
 
 **The short name of a category.** Whoever writes `metadata.home_name` writes the name of the category in `metadata.home_name_of` as well; without it the first new name does not empty the short name. A field that is empty in the old shop is left out of the `metadata`, not written as `null`: else `category-upkeep` writes the row again, and with it `updated_at`.
 
-**The two legal texts** come from `shop/infra/legal`, not from the old shop. Each becomes the rich text of its page:
+**The two legal texts** do not come from the old shop. They stand with the private scripts, in `write/legal`, and the move puts them into Payload once, as the rich text of the pages that the old shop chose for privacy and cookies (C57). The converter stands there too. From then on the owner edits them in Payload, and no release writes them again:
 
 | In the file | In the text of the page |
 | --- | --- |

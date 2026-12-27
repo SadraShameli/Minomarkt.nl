@@ -108,7 +108,7 @@ These tasks come back at every merge.
   - Waits for: L018
   - Done when: Every line of the project is final. From here only faults are changed
 - [ ] **L020** Check legal texts and differences
-  - Does: The list of services against what the code really calls, the periods, "je" everywhere, and differences.md against what was built. The owner reads both
+  - Does: The privacy page, which is the list of services, against what the code really calls, the periods, "je" everywhere, and differences.md against what was built. The owner reads both
   - Waits for: L018, P29-T021, P26-T004
   - Done when: The owner approved both
 

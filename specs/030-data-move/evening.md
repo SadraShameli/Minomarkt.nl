@@ -63,6 +63,7 @@ here() { docker exec -i "$(docker ps --quiet --filter name=minomarkt-data-move-e
 7. **After step 10 is green, never start `write/run.ts` or `rehearse.ts` again in `MOVE`.** Both begin by deleting `write/out/numbers.json`, which says which old record became which new one. The way back needs it until day 8. Step 13 keeps it apart with `bun back/run.ts keep`. From then on `write/run.ts` refuses by itself, but **`rehearse.ts` and `export/run.ts` do not**: they first replace the exports of the evening, from which the kept copy of day 8 is made.
 8. On a real copy a script prints only counts, steps and its own sentences. Everything else stands in `reports/logs/`, inside the encrypted place. Read it there, and never put a line of it in a message or a chat.
 9. **From step 8 until step 10 has loaded the new server: never stop Docker, never restart this computer.** The databases of the copy stand in its memory. `bun write/databases.ts save` keeps them in between, inside the place.
+10. The privacy and cookie texts go along with the pages, from `write/legal`. That happens once: afterwards the owner edits them in Payload, and no release writes them again (C57). A last change before the evening is made in `PRIVATE/write/legal`.
 
 ## The copy of the live shop
 
