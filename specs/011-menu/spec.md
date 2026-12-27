@@ -109,7 +109,6 @@ Texts of the consent, all new:
 - All answers of a required group are off: the dish counts as off.
 - A dish goes off, or its preorder closes, while its window is open: the server refuses, and the window that closed at the press opens again with the same choices and the reason.
 - The window takes long to load: it opens at once with soft waiting shapes. When loading fails it closes with a message.
-- A category was renamed: its old name in an address still finds it.
 - Unknown values in a filter address are ignored. An unknown dish, package or term gives the "not found" page with status 404, decided before anything is sent.
 - A category with only drinks counts "dranken", not "gerechten".
 - A dish without a photo shows the shop's own empty picture. A dish photo is never described as a photo from the kitchen.

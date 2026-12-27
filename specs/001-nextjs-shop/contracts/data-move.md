@@ -116,7 +116,7 @@ Found by the check of every line. Each has its place here, and its writer in the
 | Search title and description of a topic of the knowledge base | `meta.title`, `meta.description` of `topics`                                                                        |
 | "noindex" set by hand at a page, article or topic             | `meta.outOfGoogle: true`. Not for cart, checkout, account and the menu board: those are kept out by the site itself |
 
-**Redirects do not move** (C88): the rows of the plugin Redirection, the former addresses of pages and categories, and `_wp_old_slug`. The list "Doorverwijzingen" starts empty. The comparison names each of them as not moved, and is red when the new shop has a redirect after the move.
+**Redirects do not move** (C88): the rows of the plugin Redirection, the former addresses of pages and categories, and `_wp_old_slug`. The new shop has no list of redirects. The comparison names each of them as not moved.
 
 ### Addresses on printed QR codes
 

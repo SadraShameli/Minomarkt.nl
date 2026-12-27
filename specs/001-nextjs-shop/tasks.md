@@ -63,7 +63,7 @@ What must come out stands in [spec.md of P30](../030-data-move/spec.md).
 ## The switch
 
 - [ ] The evening: the 24 steps of [switch-plan.md](switch-plan.md) with the commands of [evening.md](../030-data-move/evening.md). Before the addresses point to the new shop the owner says yes, or stops for that night. After it there is only forward (C60).
-- [ ] Watch every day for a week: payments, also the refund of the owner's test order, messages that fail, unknown addresses, jobs, copies, memory, errors, Search Console.
+- [ ] Watch every day for a week: payments, also the refund of the owner's test order, messages that fail, jobs, copies, memory, errors, Search Console.
 - [ ] Look on each computer in the shop that a receipt is printed after a restart.
 - [ ] Clean up what is left of the old shop: [Cleaning up](../030-data-move/evening.md#cleaning-up). Then the papers of the move go too: `specs/030-data-move`, `contracts/data-move.md`, `switch-plan.md`.
 - [ ] The owner decides about the old hosting (C24). The mailbox and its records stay, and the second domain first points to the new server.
