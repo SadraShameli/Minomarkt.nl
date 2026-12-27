@@ -13,6 +13,7 @@ import {
 } from '~/features/account/orders/order-search';
 import { aroundCustomer } from '~/features/account/orders/order-summary';
 import { readShownOrders } from '~/features/account/server/own-orders';
+import { whenSignedIn } from '~/features/account/server/when-signed-in';
 
 export const metadata: Metadata = { title: 'Mijn bestellingen' };
 
@@ -25,9 +26,13 @@ interface OrdersPageProps {
 async function OwnOrders({
     account,
     question,
+    reading,
     settings,
-}: KnownCustomer & { readonly question: OwnOrdersQuestion }) {
-    const shown = await readShownOrders(question);
+}: KnownCustomer & {
+    readonly question: OwnOrdersQuestion;
+    readonly reading: ReturnType<typeof readShownOrders>;
+}) {
+    const shown = await reading;
 
     return (
         <OrderList
@@ -40,10 +45,13 @@ async function OwnOrders({
 
 export default async function OrdersPage({ searchParams }: OrdersPageProps) {
     const question = askedOrders(await searchParams);
+    const reading = whenSignedIn(() => readShownOrders(question));
 
     return (
         <SignedIn address={ordersListAddress(question)}>
-            {(known) => <OwnOrders {...known} question={question} />}
+            {(known) => (
+                <OwnOrders {...known} question={question} reading={reading} />
+            )}
         </SignedIn>
     );
 }

@@ -3,7 +3,7 @@ import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 import type { ReactNode } from 'react';
 
-import { DrawingName } from '~/components/drawings';
+import { DrawingName } from '~/components/drawings/names';
 import { Digits } from '~/components/motion/digits';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';

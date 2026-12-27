@@ -1,5 +1,3 @@
-import { captureException } from '@sentry/nextjs';
-
 import { startCheckoutAgain } from './events';
 import { startListsAgain } from './list-views';
 import { isPrivateAddress } from './private-address';
@@ -49,7 +47,7 @@ function tellTag(tell: () => void): void {
     try {
         tell();
     } catch (error) {
-        captureException(error);
+        reportError(error);
     }
 }
 

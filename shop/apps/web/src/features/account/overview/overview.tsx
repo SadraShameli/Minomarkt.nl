@@ -5,13 +5,13 @@ import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
-import { readAddresses, readSavedDishes } from '~/server/shop';
 
 import { ACCOUNT_TEXT, AccountFrame } from '../frame/account-frame';
 import { AccountSection } from '../frame/sections';
 import { SignOutOnPhone } from '../frame/sign-out';
 import type { KnownCustomer } from '../frame/signed-in';
 import { aroundCustomer } from '../orders/order-summary';
+import type { OwnLists } from '../server/own-lists';
 import { ClaimOrders } from './claim-orders';
 import { FirstOrder } from './next-pickup';
 import { RecentOrders } from './recent-orders';
@@ -28,18 +28,20 @@ const [TITLE_BEAT, TEXT_BEAT, CARD_BEAT] = beatsOf([
 
 interface OverviewProps extends KnownCustomer {
     readonly isInsteadOfMissingPage?: boolean;
+    readonly lists: OwnLists;
     readonly text?: string;
 }
 
 export async function Overview({
     account,
     isInsteadOfMissingPage = false,
+    lists,
     settings,
     text,
 }: OverviewProps) {
     const [addresses, saved] = await Promise.all([
-        readAddresses(),
-        readSavedDishes(),
+        lists.addresses,
+        lists.saved,
     ]);
     const { emailConfirmed, lastOrders, ordersToClaim, points } = account;
     const around = aroundCustomer(settings);

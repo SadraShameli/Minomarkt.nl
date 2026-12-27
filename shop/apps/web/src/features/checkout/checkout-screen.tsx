@@ -54,22 +54,28 @@ async function addressOf(link: PageLink): Promise<string> {
     return links[link]?.address ?? `/${PAGE_LINKS[link].usualAddress}/`;
 }
 
-async function readFormStart(
-    cart: CartView,
-): Promise<FormStart | ShopProblem> {
+async function readAroundCart() {
     const cartId = await readCartId();
-    if (cartId === null) {
+    return cartId === null
+        ? null
+        : Promise.all([
+              readPassCode().then(readStatus),
+              readSettings(),
+              readPickup(cartId),
+              readAccount(),
+              addressOf(PageLink.Contact),
+              addressOf(PageLink.Privacy),
+          ]);
+}
+
+function formStartOf(
+    cart: CartView,
+    around: Awaited<ReturnType<typeof readAroundCart>>,
+): FormStart | ShopProblem {
+    if (around === null) {
         return { code: ProblemCode.CartEmpty, values: {} };
     }
-    const [status, settings, pickup, account, contactUrl, privacyUrl] =
-        await Promise.all([
-            readPassCode().then(readStatus),
-            readSettings(),
-            readPickup(cartId),
-            readAccount(),
-            addressOf(PageLink.Contact),
-            addressOf(PageLink.Privacy),
-        ]);
+    const [status, settings, pickup, account, contactUrl, privacyUrl] = around;
     if (isProblem(status)) {
         return status;
     }
@@ -179,7 +185,10 @@ export async function CheckoutScreen({
     readonly introduction: string;
     readonly title: string;
 }) {
-    const loaded = await loadCart();
+    const [loaded, around] = await Promise.all([
+        loadCart(),
+        readAroundCart(),
+    ]);
     const { kept, problem } = loaded;
     if (problem?.code === ProblemCode.CartAlreadyOrdered) {
         redirect(problem.values.address);
@@ -197,7 +206,7 @@ export async function CheckoutScreen({
     const start =
         kept === undefined
             ? (problem ?? { code: ProblemCode.Busy, values: {} })
-            : await readFormStart(kept.cart);
+            : formStartOf(kept.cart, around);
 
     return (
         <CheckoutPanel>

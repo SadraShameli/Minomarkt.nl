@@ -44,7 +44,8 @@ export function OrderPhotos({
                         >
                             <Photo
                                 boxShape={1}
-                                isFirst
+                                isEarly
+                                isFirst={place === 0}
                                 photo={{ ...photo, alternativeText: '' }}
                                 sizes={isBeside ? SMALL_SIZES : BIG_SIZES}
                             />
