@@ -22,6 +22,7 @@ export function keepPresses({
     const PRESSABLE =
         'a[href], button, input, label, select, summary, textarea';
     const SITE_SCRIPTS = '/_next/';
+    const WAITING = '[aria-busy="true"]';
     const LONGEST_WAIT = 20_000;
     const LONGEST_SENDING = 30_000;
     const UNTIL_CLICK = 100;
@@ -29,10 +30,12 @@ export function keepPresses({
     const ASK_AGAIN = 50;
 
     const sending = new Set<EventTarget>();
+    const fetchedAgain = new Set<string>();
     let kept: Element[] = [];
     let halted: Animation[] = [];
     let isReady = false;
     let isMissing = false;
+    let isScriptLost = false;
     let endsAt = 0;
     let nextTry = 0;
 
@@ -184,6 +187,52 @@ export function keepPresses({
         }
     };
 
+    const explainShape = (): void => {
+        if (isScriptLost && document.querySelector(WAITING)) {
+            explain();
+        }
+    };
+
+    const loseScript = (lost: HTMLScriptElement): void => {
+        const src = lost.getAttribute('src') ?? lost.src;
+        lost.remove();
+        if (!fetchedAgain.has(src)) {
+            fetchedAgain.add(src);
+            const script = document.createElement('script');
+            script.async = true;
+            script.nonce = lost.nonce;
+            script.src = src;
+            document.head.append(script);
+        } else if (!isReady) {
+            isScriptLost = true;
+            fail();
+            explainShape();
+        }
+    };
+
+    const early = document.querySelectorAll<HTMLScriptElement>(
+        `script[src*="${SITE_SCRIPTS}"]`,
+    );
+
+    const entriesOf = ({ src }: HTMLScriptElement): PerformanceEntryList =>
+        performance.getEntriesByName(src, 'resource');
+
+    const hasFailed = (script: HTMLScriptElement): boolean =>
+        entriesOf(script).some(
+            (entry) => 'responseStatus' in entry && entry.responseStatus === 0,
+        );
+
+    const hasNeverCome = (script: HTMLScriptElement): boolean =>
+        entriesOf(script).length === 0;
+
+    const lookBack = (isLost: (script: HTMLScriptElement) => boolean): void => {
+        for (const script of early) {
+            if (script.isConnected && isLost(script)) {
+                loseScript(script);
+            }
+        }
+    };
+
     const start = (): void => {
         isReady = true;
         endsAt = performance.now() + LONGEST_WAIT;
@@ -245,6 +294,7 @@ export function keepPresses({
     };
 
     document.addEventListener(readyEvent, start);
+    document.addEventListener(readyEvent, explainShape);
     window.addEventListener('click', keep, { capture: true });
     window.addEventListener('click', answerMissingPart);
     window.addEventListener('submit', sendOnce);
@@ -265,10 +315,13 @@ export function keepPresses({
                 target instanceof HTMLScriptElement &&
                 target.src.includes(SITE_SCRIPTS)
             ) {
-                fail();
+                loseScript(target);
             }
         },
         { capture: true },
     );
+    window.addEventListener('DOMContentLoaded', explainShape);
+    window.addEventListener('load', () => lookBack(hasNeverCome));
+    lookBack(hasFailed);
     window.setTimeout(fail, LONGEST_WAIT);
 }

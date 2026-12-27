@@ -10,7 +10,15 @@ import {
 const LONGEST_WAIT = 20_000;
 const LONGEST_SENDING = 30_000;
 
+const SCRIPT = '/_next/static/chunks/page.js';
+const START = {
+    missingPartId: MISSING_PART_ID,
+    readyEvent: PRESSES_READY,
+    typedField: TYPED_FIELD,
+};
+
 let listeners = new AbortController();
+let fetched: (null | string)[] = [];
 const done = vi.fn<(id: string) => void>();
 
 function part(markup: string): HTMLElement {
@@ -34,6 +42,15 @@ function press(element: Element, keys: MouseEventInit = {}): MouseEvent {
     element.dispatchEvent(event);
 
     return event;
+}
+
+function addScript(src: string): HTMLScriptElement {
+    const script = document.createElement('script');
+    script.type = 'text/plain';
+    script.src = src;
+    document.body.append(script);
+
+    return script;
 }
 
 function submit(form: Element): SubmitEvent {
@@ -68,11 +85,15 @@ beforeEach(() => {
         );
     }
     document.body.innerHTML = `<div hidden id="${MISSING_PART_ID}"><p data-lost hidden>Weg</p><button data-reload type="button">Vernieuwen</button><button data-close type="button">Sluiten</button></div>`;
-    keepPresses({
-        missingPartId: MISSING_PART_ID,
-        readyEvent: PRESSES_READY,
-        typedField: TYPED_FIELD,
+    fetched = [];
+    vi.spyOn(document.head, 'append').mockImplementation((...nodes) => {
+        for (const node of nodes) {
+            if (node instanceof HTMLScriptElement) {
+                fetched.push(node.getAttribute('src'));
+            }
+        }
     });
+    keepPresses(START);
 });
 
 afterEach(() => {
@@ -227,6 +248,38 @@ describe('on a part that gets its code later than the page', () => {
         expect(message?.hidden).toBe(false);
         expect(done).not.toHaveBeenCalled();
     });
+});
+
+it('fetches a lost script once more, under the address of the page', () => {
+    const message = document.querySelector<HTMLElement>(`#${MISSING_PART_ID}`);
+    const script = addScript(SCRIPT);
+    script.dispatchEvent(new Event('error'));
+    expect(script.isConnected).toBe(false);
+    expect(fetched).toEqual([SCRIPT]);
+    press(part('<button type="button">Bestellen</button>'));
+    expect(message?.hidden).toBe(true);
+    addScript(SCRIPT).dispatchEvent(new Event('error'));
+    expect(fetched).toEqual([SCRIPT]);
+    expect(message?.hidden).toBe(false);
+});
+
+it('fetches again what failed before anybody listened', () => {
+    const states: Record<string, object[]> = {
+        '/_next/cached.js': [{ decodedBodySize: 0, responseStatus: 200 }],
+        '/_next/failed.js': [{ decodedBodySize: 0, responseStatus: 0 }],
+        '/_next/safari-cached.js': [{ decodedBodySize: 0 }],
+        '/_next/safari-failed.js': [],
+    };
+    for (const src of Object.keys(states)) {
+        addScript(src);
+    }
+    vi.spyOn(performance, 'getEntriesByName').mockImplementation(
+        (name) => states[new URL(name).pathname] as PerformanceEntry[],
+    );
+    keepPresses(START);
+    expect(fetched).toEqual(['/_next/failed.js']);
+    window.dispatchEvent(new Event('load'));
+    expect(fetched).toEqual(['/_next/failed.js', '/_next/safari-failed.js']);
 });
 
 it('says it at the first press when nobody pressed before', () => {
