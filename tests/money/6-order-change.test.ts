@@ -389,4 +389,34 @@ describe('money check 6: an order that changes', () => {
         expect(await shop.checkMoney(orderId)).toMatchObject({ openCents: 0 });
         await cancelToZero(orderId);
     });
+
+    it('refuses a change that a refund at the bank would spoil', async () => {
+        const orderId = await paidOrder(both());
+        const { mollie_id: mollieId } = await shop.newestPayment(orderId);
+        await shop.mollie.chargeBack(mollieId, DISH_CENTS);
+        await syncPayments(shop.scope);
+        const [dishLine, soupLine] = [
+            await lineOf(orderId, 0),
+            await lineOf(orderId, 1),
+        ];
+        const withoutDish = { lines: [{ lineId: dishLine, pieces: 0 }] };
+        const { input } = await prepareChange(
+            shop,
+            owner,
+            orderId,
+            withoutDish,
+        );
+        await refund(orderId, {
+            lines: [{ lineId: soupLine, pieces: 1 }],
+            what: RefundWhat.Lines,
+        });
+        expect(
+            await problemOf(prepareChange(shop, owner, orderId, withoutDish)),
+        ).toEqual({ code: ProblemCode.ChangeNotExact, values: {} });
+        expect(await problemOf(changeOrder(shop.scope, input))).not.toBeNull();
+        expect(
+            (await readOrder(shop.scope, orderId)).amounts.total.netCents,
+        ).toBe(TOTAL_CENTS);
+        await changeDishes(shop, owner, orderId, { newDishes: newSoup() });
+    });
 });

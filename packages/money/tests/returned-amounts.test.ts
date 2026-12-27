@@ -162,37 +162,6 @@ describe('what an order owes after the bank gave money back', () => {
         expect(centsLeftOn(after)).toBe(1899);
     });
 
-    it('known limit: a refund and then a change while the bank has it', () => {
-        const grill = order('grill', 1, { lineId: 'grill' });
-        const beer = order('beer', 1, { lineId: 'beer' });
-        const input = cart([grill, beer, wine]);
-        const lines = ordered(calculateAmounts(input), input.lines);
-        const shares = takenBack(lines, 3000);
-        const atBank = withChargedBack(lines, shares);
-        const refund = refundAmounts(
-            refundOf(atBank, {
-                target: {
-                    what: 'lines',
-                    lines: [{ lineId: 'beer', pieces: 1 }],
-                },
-            }),
-        );
-        const refunded = afterRefund(atBank, refund);
-        const change = changeAmounts({
-            lines: refunded,
-            newOrder: cart([beer, wine]),
-            packages: [],
-        });
-        const { changeRows } = returnedAmounts({
-            lines: afterChange(refunded, change.amounts, input.lines),
-            shares,
-            stillAtBank: [],
-        });
-        const back = changeRows.reduce((sum, row) => sum - row.netCents, 0);
-        expect(refund.amountCents).toBe(370);
-        expect(370 - change.differenceCents + back).toBe(1490);
-    });
-
     it.each([
         [1000, 82, 91],
         [2500, 206, 227],

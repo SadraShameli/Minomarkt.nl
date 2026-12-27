@@ -181,6 +181,7 @@ const OF_OTHER_PARTS: readonly ProblemCode[] = [
     'refund_too_much',
     'refund_waiting',
     'refund_refused',
+    'change_not_exact',
     'not_allowed',
     'needs_confirmation',
     'confirmation_used',

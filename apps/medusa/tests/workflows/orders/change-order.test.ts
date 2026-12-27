@@ -4,7 +4,9 @@ import {
     DiscountKind,
     NOTHING_CHARGED_BACK,
     refundAmounts,
+    shareOfLines,
 } from '@minomarkt/money';
+import { afterRefund as withRefund } from '@minomarkt/money/tests/orders';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Dish, PackageLine } from '@minomarkt/shared/shapes/catalogue';
 import type { ChangeOrderInput } from '@minomarkt/shared/shapes/order';
@@ -316,6 +318,7 @@ function orderFor({
             state,
             way_to_pay: way,
         } as OrderRow,
+        refundsAtBank: null,
     };
 }
 
@@ -386,6 +389,31 @@ describe('a change of a paid order', () => {
             money: { openCents: 550 },
             settlement: Settlement.PayOnline,
         });
+    });
+
+    it('is refused when a refund at the time of a chargeback spoils it', () => {
+        const shares = shareOfLines(paid.allLines, 300);
+        const refunded = {
+            ...paid,
+            allLines: withRefund(paid.allLines, { lines: shares }),
+            refundsAtBank: {
+                isChangedSince: true,
+                refunds: [shares],
+            },
+        };
+        expect(
+            problemOf(() => planChange(refunded, saleWith(), REMOVE_SOUP)),
+        ).toBe(ProblemCode.ChangeNotExact);
+        expect(
+            problemOf(() => planChange(refunded, saleWith(), changeOf())),
+        ).toBeUndefined();
+        const divided = {
+            ...refunded,
+            refundsAtBank: { isChangedSince: false, refunds: [shares] },
+        };
+        expect(
+            problemOf(() => planChange(divided, saleWith(), REMOVE_SOUP)),
+        ).toBeUndefined();
     });
 
     it('asks no payment online when it is paid at pickup (12)', () => {

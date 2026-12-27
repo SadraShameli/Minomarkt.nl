@@ -76,6 +76,7 @@ const problems: {
     [ProblemCode.RefundTooMuch]: { maximumCents: 1500 },
     [ProblemCode.RefundWaiting]: {},
     [ProblemCode.RefundRefused]: {},
+    [ProblemCode.ChangeNotExact]: {},
     [ProblemCode.NotAllowed]: {},
     [ProblemCode.NeedsConfirmation]: {
         code: 'invented',
