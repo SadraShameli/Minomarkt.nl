@@ -36,12 +36,6 @@ import {
     InputGroupInput,
 } from '~/components/ui/input-group';
 import {
-    InputOTP,
-    InputOTPGroup,
-    InputOTPSeparator,
-    InputOTPSlot,
-} from '~/components/ui/input-otp';
-import {
     NativeSelect,
     NativeSelectOption,
 } from '~/components/ui/native-select';
@@ -53,7 +47,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from '~/components/ui/select';
-import { Slider } from '~/components/ui/slider';
 import { Switch } from '~/components/ui/switch';
 import { Textarea } from '~/components/ui/textarea';
 
@@ -244,25 +237,6 @@ export function FieldsExample() {
                         />
                     </Field>
                 </Choices>
-                <Slider
-                    aria-label="Aantal personen"
-                    defaultValue={[40]}
-                    max={200}
-                    min={10}
-                />
-                <InputOTP aria-label="Code uit de sms" maxLength={6}>
-                    <InputOTPGroup>
-                        <InputOTPSlot index={0} />
-                        <InputOTPSlot index={1} />
-                        <InputOTPSlot index={2} />
-                    </InputOTPGroup>
-                    <InputOTPSeparator />
-                    <InputOTPGroup>
-                        <InputOTPSlot index={3} />
-                        <InputOTPSlot index={4} />
-                        <InputOTPSlot index={5} />
-                    </InputOTPGroup>
-                </InputOTP>
                 <Calendar
                     className="max-w-full rounded-corner-28 shadow-popover"
                     disabled={{ before: FIRST_DAY }}

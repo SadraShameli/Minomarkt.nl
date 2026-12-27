@@ -47,30 +47,7 @@ import {
     PaginationNext,
     PaginationPrevious,
 } from '~/components/ui/pagination';
-import {
-    ResizableHandle,
-    ResizablePanel,
-    ResizablePanelGroup,
-} from '~/components/ui/resizable';
 import { ScrollArea } from '~/components/ui/scroll-area';
-import {
-    Sidebar,
-    SidebarContent,
-    SidebarGroup,
-    SidebarGroupContent,
-    SidebarGroupLabel,
-    SidebarMenu,
-    SidebarMenuBadge,
-    SidebarMenuButton,
-    SidebarMenuItem,
-    SidebarProvider,
-} from '~/components/ui/sidebar';
-import {
-    Tabs,
-    TabsContent,
-    TabsList,
-    TabsTrigger,
-} from '~/components/ui/tabs';
 
 const HERE = '#navigation';
 
@@ -93,18 +70,6 @@ const QUESTIONS = [
         answer: 'Bij elk gerecht staat wat erin zit. Vraag het ons gerust als je twijfelt.',
         question: 'Waar vind ik de allergenen?',
     },
-] as const;
-
-const TABS = [
-    { name: 'Bestellingen', text: 'Hier staan je bestellingen.' },
-    { name: 'Punten', text: 'Hier staan je punten.' },
-    { name: 'Gegevens', text: 'Hier staan je gegevens.' },
-] as const;
-
-const ACCOUNT_LINKS = [
-    { count: null, icon: IconName.House, name: 'Overzicht' },
-    { count: 3, icon: IconName.Receipt, name: 'Bestellingen' },
-    { count: null, icon: IconName.Heart, name: 'Bewaard' },
 ] as const;
 
 function Trail() {
@@ -265,82 +230,17 @@ function DishRow({
     );
 }
 
-function AccountTabs() {
+function LongList() {
     return (
-        <Tabs defaultValue={TABS[0].name}>
-            <TabsList aria-label="Account">
-                {TABS.map(({ name }) => (
-                    <TabsTrigger key={name} value={name}>
+        <ScrollArea className="h-40 pr-space-14">
+            <ul>
+                {[...DISHES, ...DISHES].map((name, place) => (
+                    <li className="py-space-10" key={`${name}-${place}`}>
                         {name}
-                    </TabsTrigger>
+                    </li>
                 ))}
-            </TabsList>
-            {TABS.map(({ name, text }) => (
-                <TabsContent key={name} value={name}>
-                    {text}
-                </TabsContent>
-            ))}
-        </Tabs>
-    );
-}
-
-function AccountSidebar() {
-    return (
-        <SidebarProvider className="min-h-0">
-            <Sidebar collapsible="none">
-                <SidebarContent>
-                    <SidebarGroup>
-                        <SidebarGroupLabel>Account</SidebarGroupLabel>
-                        <SidebarGroupContent>
-                            <SidebarMenu>
-                                {ACCOUNT_LINKS.map(
-                                    ({ count, icon, name }, place) => (
-                                        <SidebarMenuItem key={name}>
-                                            <SidebarMenuButton
-                                                isActive={place === 0}
-                                            >
-                                                <Icon name={icon} />
-                                                <span>{name}</span>
-                                            </SidebarMenuButton>
-                                            {count !== null && (
-                                                <SidebarMenuBadge>
-                                                    {count}
-                                                </SidebarMenuBadge>
-                                            )}
-                                        </SidebarMenuItem>
-                                    ),
-                                )}
-                            </SidebarMenu>
-                        </SidebarGroupContent>
-                    </SidebarGroup>
-                </SidebarContent>
-            </Sidebar>
-        </SidebarProvider>
-    );
-}
-
-function Areas() {
-    return (
-        <ResizablePanelGroup className="min-h-40">
-            <ResizablePanel>
-                <ScrollArea className="h-40 pr-space-14">
-                    <ul>
-                        {[...DISHES, ...DISHES].map((name, place) => (
-                            <li
-                                className="py-space-10"
-                                key={`${name}-${place}`}
-                            >
-                                {name}
-                            </li>
-                        ))}
-                    </ul>
-                </ScrollArea>
-            </ResizablePanel>
-            <ResizableHandle aria-label="Breedte aanpassen" withHandle />
-            <ResizablePanel className="pl-space-24">
-                Sleep de lijn om dit deel breder te maken.
-            </ResizablePanel>
-        </ResizablePanelGroup>
+            </ul>
+        </ScrollArea>
     );
 }
 
@@ -354,9 +254,7 @@ export const NavigationExample: Example = function NavigationExample() {
             <MoreText />
             <DishRow count={10} name="Gerechten" />
             <DishRow count={1} name="Alles past" />
-            <AccountTabs />
-            <AccountSidebar />
-            <Areas />
+            <LongList />
         </div>
     );
 };

@@ -326,7 +326,7 @@ What the added packages are for:
 | `simple-icons` | Brand icons of the social links: 13 of the 15 that the owner can choose. |
 | `redis` | The counter of attempts. Medusa's framework asks for `^6.3.0`, so the app takes the same one |
 | `@napi-rs/keyring`, `iconv-lite` | The print connector, which moves unchanged |
-| `class-variance-authority`, `cn`, `cmdk`, `input-otp`, `react-resizable-panels`, `tw-animate-css` | Come along with the shadcn parts that P05 installs, read from shadcn's own list for the style `base-nova` |
+| `class-variance-authority`, `cn`, `tw-animate-css` | Come along with the shadcn parts that P05 installs, read from shadcn's own list for the style `base-nova` |
 | `postcss`, `@tailwindcss/postcss`, `@types/bun`, `@types/qrcode` | Checks and building |
 | `@hookform/resolvers` | Lets react-hook-form check a form with our zod schemas |
 | `eslint-plugin-better-tailwindcss` | Refuses Tailwind classes that our theme does not have; `bun lint` loads it without ESLint, as in sadra.nl |
@@ -340,7 +340,7 @@ What the added packages are for:
 - **`cacheComponents` of Next.js stays off**, unlike sadra.nl. Payload 3's admin still has open faults with it ([19954](https://github.com/payloadcms/payload/issues/19954), [19268](https://github.com/payloadcms/payload/issues/19268)). The site keeps answers of Medusa and Payload with tags and `revalidateTag`, as the plan of P06 says.
 - **`@types/node` 26.6.12** stands only in `apps/web`: Next.js asks for it at its start.
 - **One version per package**: a version that two or more packages use stands once, in the `catalog` of the root `package.json`, as in TradingBot.
-- **recharts:** shadcn's `chart` asks for 3.8.0. We pin 3.11.3 for the site and the dashboard, so there is one version. Its look is checked when the page with all parts is opened.
+- **recharts:** 3.11.3, only for the dashboard. shadcn's `chart` went out of the site, because no page used it.
 - **GraphQL:** Payload asks for 16. Version 17 comes with Medusa's side; `isolated` keeps them apart.
 - `sonner`, `next-themes`, `vaul` and `@shadcn/react` are not added: none of the parts that P05 installs brings them.
 
