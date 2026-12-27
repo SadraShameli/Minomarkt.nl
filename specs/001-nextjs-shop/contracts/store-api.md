@@ -15,14 +15,12 @@
 
 A middleware refuses every address under `/store` that is not listed here. That matters even inside the server's network: Medusa's `GET /store/orders/:id` gives a whole order to anyone who knows its id, without signing in (read in `store/orders/middlewares.js`), and `POST /store/carts/:id/promotions` goes around our amounts (M9).
 
-| Open, Medusa's own                                                                               | Used for                                                      |
-| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| `GET /store/products`, `/store/products/:id`, `/store/product-categories`, `/store/product-tags` | Reading the menu                                              |
-| `GET /store/regions`                                                                             | Start of a cart                                               |
-| `GET` and `POST /store/customers/me`                                                             | Name and phone. The site's schema does not pass `metadata` on |
-| `GET`, `POST`, `DELETE /store/customers/me/addresses`                                            | Addresses                                                     |
+| Open, Medusa's own                                    | Used for         |
+| ----------------------------------------------------- | ---------------- |
+| `GET /store/customers/me`                             | Who is signed in |
+| `GET`, `POST`, `DELETE /store/customers/me/addresses` | Addresses        |
 
-**Closed and replaced:** everything under `/store/carts`, `/store/orders`, `/store/payment-collections`, `/store/shipping-options`, `/store/returns`, `/store/search`, `POST /store/customers`, and for customers all of `/auth/customer/*`, `/auth/verification/*` and `/auth/token/refresh`. A token from those would go around our limits and our linking of accounts; the addresses under `/account` replace them. **Closed, not used:** collections, currencies, locales, types, variants, options, return reasons, payment providers.
+**Closed and replaced:** everything under `/store/carts`, `/store/orders`, `/store/payment-collections`, `/store/shipping-options`, `/store/returns`, `/store/search`, `POST /store/customers`, and for customers all of `/auth/customer/*`, `/auth/verification/*` and `/auth/token/refresh`. A token from those would go around our limits and our linking of accounts; the addresses under `/account` replace them. **Closed, not used:** products, categories, tags, regions, collections, currencies, locales, types, variants, options, return reasons, payment providers.
 
 ## Own addresses
 

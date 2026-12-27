@@ -245,7 +245,7 @@ describe('an address without a rule', () => {
 });
 
 describe('the site key', () => {
-    it.each(['/store/products', '/internal/photos', '/store/customers/me'])(
+    it.each(['/store/shop/menu', '/internal/photos', '/store/customers/me'])(
         'opens %s only when it is right',
         async (address) => {
             for (const key of [undefined, '', 'wrong']) {
@@ -343,18 +343,19 @@ describe('staff', () => {
 });
 
 describe('a customer', () => {
-    it.each([
-        '/store/customers/me',
-        '/store/customers/me/addresses',
-        '/store/customers/me/addresses/one',
-    ])('with an old token reaches nothing on %s', async (address) => {
-        doubles.requireCustomer.mockImplementation(async () =>
-            throwUnauthorized(),
-        );
-        const { error, passed } = await ask('GET', address, { key: SITE_KEY });
-        expect(passed).toBe(false);
-        expect(answerTo(error).response.status).toHaveBeenCalledWith(401);
-    });
+    it.each(['/store/customers/me', '/store/customers/me/addresses'])(
+        'with an old token reaches nothing on %s',
+        async (address) => {
+            doubles.requireCustomer.mockImplementation(async () =>
+                throwUnauthorized(),
+            );
+            const { error, passed } = await ask('GET', address, {
+                key: SITE_KEY,
+            });
+            expect(passed).toBe(false);
+            expect(answerTo(error).response.status).toHaveBeenCalledWith(401);
+        },
+    );
 
     it("is read by Medusa's own check first", async () => {
         await ask('GET', '/store/customers/me', { key: SITE_KEY });

@@ -83,7 +83,7 @@ describe('what is open', () => {
         ['POST', '/auth/user/emailpass', Access.StaffSignIn],
         ['POST', '/auth/mfa/challenges/one/verify', Access.StaffSignIn],
         ['DELETE', '/auth/session', Access.StaffSignIn],
-        ['GET', '/store/products/prod_1', Access.Site],
+        ['GET', '/store/shop/menu', Access.Site],
         ['GET', '/store/customers/me', Access.Customer],
         ['DELETE', '/store/customers/me/addresses/one', Access.Customer],
         ['GET', '/internal/photos', Access.Site],

@@ -204,7 +204,7 @@ export async function readOffers(
     );
 }
 
-export async function readOneOffer(
+async function readOneOffer(
     scope: MedusaContainer,
     id: string,
 ): Promise<OfferForOwner> {
