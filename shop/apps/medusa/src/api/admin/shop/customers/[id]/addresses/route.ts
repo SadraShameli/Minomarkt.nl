@@ -37,6 +37,7 @@ export async function POST(
             (address) => ({
                 address,
                 addressId: null,
+                seen: null,
                 work: CorrectionWork.Address,
             }),
         ),

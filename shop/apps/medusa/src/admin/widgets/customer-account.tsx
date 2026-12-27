@@ -74,7 +74,11 @@ function AccountActions({
                 key={`${firstName}:${lastName}:${phone}`}
                 send={(values) => ({
                     address,
-                    body: { ...values, work: CorrectionWork.Details },
+                    body: {
+                        ...values,
+                        seen: { firstName, lastName, phone },
+                        work: CorrectionWork.Details,
+                    },
                 })}
                 title={t('account.changeDetails')}
             >

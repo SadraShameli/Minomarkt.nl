@@ -59,6 +59,11 @@ function CorrectionForm({
             outcome.problem?.code === ProblemCode.DetailsMissing
         ) {
             setFaults(outcome.problem.values.fields.map(({ field }) => field));
+        } else if (
+            'problem' in outcome &&
+            outcome.problem?.code === ProblemCode.ChangedMeanwhile
+        ) {
+            await client.invalidateQueries({ queryKey: CUSTOMERS_KEY });
         }
     }
 

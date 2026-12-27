@@ -19,6 +19,7 @@ import {
 } from '@medusajs/medusa/core-flows';
 import { ProblemCode } from '@minomarkt/shared/problems';
 
+import { refuseOtherState, stateOf } from '~/workflows/catalogue/state-of';
 import { throwProblem } from '../../lib/problem.ts';
 import {
     CorrectionWork,
@@ -33,14 +34,30 @@ type StoredAddress = Pick<
     'created_at' | 'id' | 'is_default_shipping'
 >;
 
+type AddressFields = Pick<
+    CustomerAddressDTO,
+    | 'address_1'
+    | 'address_2'
+    | 'address_name'
+    | 'city'
+    | 'company'
+    | 'first_name'
+    | 'is_default_shipping'
+    | 'last_name'
+    | 'phone'
+    | 'postal_code'
+>;
+
 interface SaveAddressInput extends CorrectionBase {
     readonly address: CustomerAddressInput;
     readonly addressId: string | null;
     readonly names: { readonly first: string; readonly last: string };
+    readonly seen: string | null;
 }
 
 interface RemoveAddressInput extends CorrectionBase {
     readonly addressId: string;
+    readonly seen: string;
 }
 
 export async function readAddresses(
@@ -55,14 +72,33 @@ export async function readAddresses(
         );
 }
 
-export function requireAddress<Address extends { readonly id: string }>(
+export function savedStateOfAddress(address: AddressFields): string {
+    return stateOf([
+        address.address_1 ?? '',
+        address.address_2 ?? '',
+        address.address_name ?? '',
+        address.city ?? '',
+        address.company ?? '',
+        address.first_name ?? '',
+        address.is_default_shipping,
+        address.last_name ?? '',
+        address.phone ?? '',
+        address.postal_code ?? '',
+    ]);
+}
+
+export function requireSeenAddress<
+    Address extends AddressFields & { readonly id: string },
+>(
     addresses: readonly Address[],
     addressId: string,
+    seen: string | null,
 ): Address {
-    return (
+    const address =
         addresses.find(({ id }) => id === addressId) ??
-        throwProblem(ProblemCode.NotFound, {})
-    );
+        throwProblem(ProblemCode.NotFound, {});
+    refuseOtherState(savedStateOfAddress(address), seen);
+    return address;
 }
 
 export function isDefaultAfterSaving(
@@ -92,12 +128,12 @@ export function nextDefaultAfterRemoving(
 const planAddressStep = createStep(
     'plan-customer-address',
     async (
-        { address, addressId, customerId, names }: SaveAddressInput,
+        { address, addressId, customerId, names, seen }: SaveAddressInput,
         { container },
     ) => {
         const addresses = await readAddresses(container, customerId);
         if (addressId !== null) {
-            requireAddress(addresses, addressId);
+            requireSeenAddress(addresses, addressId, seen);
         }
         return new StepResponse({
             ...address,
@@ -160,11 +196,11 @@ export const correctAddress = createWorkflow(
 const planRemovalStep = createStep(
     'plan-removal-of-address',
     async (
-        { addressId, customerId }: RemoveAddressInput,
+        { addressId, customerId, seen }: RemoveAddressInput,
         { container },
     ) => {
         const addresses = await readAddresses(container, customerId);
-        requireAddress(addresses, addressId);
+        requireSeenAddress(addresses, addressId, seen);
         return new StepResponse({
             nextDefault: nextDefaultAfterRemoving(addresses, addressId),
         });
