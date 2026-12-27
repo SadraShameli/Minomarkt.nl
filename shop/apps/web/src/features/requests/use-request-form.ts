@@ -106,7 +106,7 @@ export function useRequestForm({
             ? null
             : outcomeOf(form, earlier.answers, earlier.answer);
     const outcome = ownOutcome ?? earlierOutcome;
-    const earlierTexts =
+    const earlierTexts: FaultTexts =
         earlierOutcome?.kind === Outcome.Faults ? earlierOutcome.texts : {};
 
     function focusFirst(texts: FaultTexts): void {

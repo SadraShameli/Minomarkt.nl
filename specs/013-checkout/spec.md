@@ -231,7 +231,7 @@ Steps are shown in 9 to 16, each with its drawing: phone, grill, bag and wrap; u
 | An amount is open after an order change | "Nog te betalen: `<bedrag>`" with "Nu betalen", or "Je kunt dit ook betalen bij het afhalen." (new). It never ends the order |
 | A part was refunded | "Terugbetaald `<bedrag>`", or "Terugbetaling onderweg `<bedrag>`" (second new). State and title stay |
 | Everything was refunded after pickup | Same line with the whole amount. The state stays "Opgehaald" |
-| Paid twice, or paid after a cancel | "Je hebt `<bedrag>` te veel betaald. We hebben dit teruggestuurd." (new) |
+| Paid twice, or paid after a cancel | "Je hebt `<bedrag>` te veel betaald. We hebben dit teruggestuurd." (new) for what went back, and "Je hebt `<bedrag>` te veel betaald. Je krijgt dit nog van ons terug." (second new) for what still has to go back |
 | Chargeback | "Je bank heeft je betaling teruggehaald. Bel ons op `<telefoon>`." (new) |
 | A payment could not be booked and is only shown to staff | Nothing on the page; staff call |
 | Points | On their way, earned, taken back or returned, as in P14 |
