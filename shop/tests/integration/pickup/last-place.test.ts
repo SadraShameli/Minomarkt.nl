@@ -321,4 +321,26 @@ describe('a closed day', () => {
         });
         expect(days).toEqual([]);
     });
+
+    it('still takes a payment that came late', async () => {
+        const time = {
+            startsAt: momentOf(day, '12:00'),
+            endsAt: momentOf(day, '12:30'),
+        };
+        const late = { holdUntil: null, mayGoOver: { person: null } };
+        expect(
+            await problemOf(
+                take('cart_late', {
+                    ...late,
+                    wanted: { rule: TimeRule.Payable, ...time },
+                }),
+            ),
+        ).toBe(ProblemCode.DayClosed);
+        expect(
+            await take('cart_late', {
+                ...late,
+                wanted: { rule: TimeRule.Any, ...time },
+            }),
+        ).toMatchObject({ day, hold_until: null });
+    });
 });
