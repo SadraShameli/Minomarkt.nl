@@ -1,7 +1,7 @@
 'use client';
 
 import { useInView } from 'motion/react';
-import { Children, useRef } from 'react';
+import { Children, useRef, useState } from 'react';
 
 import type { MovingRowProps } from '~/components/page/moving-row';
 import { onDemand, useLatePart } from '~/lib/on-demand';
@@ -69,10 +69,21 @@ export function RowWhenNear(props: RowProps) {
     const place = useRef<HTMLDivElement>(null);
     const isNear = useInView(place, { margin: ONE_SCREEN_AHEAD, once: true });
     const loaded = useLatePart(movingRow, isNear);
+    const [hasFocus, setHasFocus] = useState(false);
+    const [mayMove, setMayMove] = useState(false);
+    if (!mayMove && isNear && loaded && !hasFocus) {
+        setMayMove(true);
+    }
 
     return (
-        <div ref={place}>
-            {isNear && loaded ? (
+        <div
+            onBlur={({ currentTarget, relatedTarget }) =>
+                setHasFocus(currentTarget.contains(relatedTarget))
+            }
+            onFocus={() => setHasFocus(true)}
+            ref={place}
+        >
+            {mayMove && loaded ? (
                 <loaded.MovingRow {...props} />
             ) : (
                 <StillRow {...props} />
