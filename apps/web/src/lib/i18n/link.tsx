@@ -98,13 +98,13 @@ export function Link({
                 onFocus?.(event);
             }}
             onNavigate={(event) => {
-                let isStopped = false;
+                const asked = { isStopped: false };
                 onNavigate?.({
                     preventDefault: () => {
-                        isStopped = true;
+                        asked.isStopped = true;
                     },
                 });
-                if (isStopped) {
+                if (asked.isStopped) {
                     event.preventDefault();
                 } else if (typeof address === 'string') {
                     event.preventDefault();

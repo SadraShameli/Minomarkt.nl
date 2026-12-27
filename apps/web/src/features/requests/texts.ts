@@ -8,7 +8,7 @@ import type { Received } from '@minomarkt/shared/shapes/basics';
 import type { NewsletterAnswer } from '@minomarkt/shared/shapes/newsletter';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import {
-    FormKind,
+    type FormKind,
     RequestFieldKind,
     SignupState,
 } from '@minomarkt/shared/values/requests';
