@@ -30,6 +30,7 @@ function Textarea({ className, ...props }: React.ComponentProps<'textarea'>) {
     return (
         <TextareaControl
             data-slot="textarea"
+            dir="auto"
             className={cn(
                 fieldLook,
                 'block field-sizing-content min-h-size-146-170 resize-none px-space-16-20 py-space-14-16',

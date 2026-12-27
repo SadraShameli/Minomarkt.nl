@@ -4,7 +4,7 @@ import type { Translated } from '@minomarkt/shared/translated';
 export const account: Translated<typeof source> = {
     changeConfirm: {
         expiry: 'Bu bağlantı {period} geçerlidir ve bir kez çalışır.',
-        text: 'Bu e-posta adresini {shop} hesabında kullanmak için aşağıdaki düğmeye tıkla. O zamana kadar eski adresin geçerli.',
+        text: 'Bu e-posta adresini {shop} hesabında kullanmak için aşağıdaki düğmeye tıkla. Bunu giriş yaptığın cihazda yap. O zamana kadar eski adresin geçerli.',
         title: 'Yeni e-posta adresini onayla',
     },
     changed: {

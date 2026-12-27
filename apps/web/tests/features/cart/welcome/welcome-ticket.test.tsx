@@ -9,9 +9,9 @@ import type { Offer } from '~/features/cart/welcome/welcome-state';
 import { WelcomeTicket } from '~/features/cart/welcome/welcome-ticket';
 
 const { hasOrderedBefore, page } = vi.hoisted(() => {
-    const page: { cart: CartView | null; isSignedIn: boolean } = {
+    const page: { cart: CartView | null; customerId: string | null } = {
         cart: null,
-        isSignedIn: false,
+        customerId: null,
     };
     return {
         hasOrderedBefore: vi.fn(),
@@ -26,7 +26,7 @@ vi.mock('~/features/cart/welcome/ordered-before', () => ({
     hasOrderedBefore,
 }));
 vi.mock('~/features/menu', () => ({
-    useVisitor: () => ({ isSignedIn: page.isSignedIn }),
+    useVisitor: () => ({ customerId: page.customerId }),
 }));
 vi.mock('~/components/motion/enter', () => ({
     Enter: ({
@@ -72,7 +72,7 @@ beforeEach(() => {
     vi.useFakeTimers();
     vi.stubGlobal('navigator', { clipboard: { writeText } });
     page.cart = null;
-    page.isSignedIn = false;
+    page.customerId = null;
     writeText.mockResolvedValue(undefined);
 });
 
@@ -131,7 +131,7 @@ describe('WelcomeTicket', () => {
     });
 
     it('is not for a customer who ordered before', async () => {
-        page.isSignedIn = true;
+        page.customerId = 'cus_1';
         hasOrderedBefore.mockResolvedValue(true);
         await show();
         expect(

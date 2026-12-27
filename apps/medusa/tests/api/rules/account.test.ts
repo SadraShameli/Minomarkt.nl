@@ -68,7 +68,14 @@ describe('the addresses of an account', () => {
     });
 
     it.each([
-        ['account/sign-in', [LimitName.LoginIp, LimitName.LoginUser]],
+        [
+            'account/sign-in',
+            [
+                LimitName.LoginIp,
+                LimitName.LoginUser,
+                LimitName.LoginUserTotal,
+            ],
+        ],
         [
             'account/link',
             [
@@ -79,15 +86,23 @@ describe('the addresses of an account', () => {
         ],
         [
             'account/password',
-            [LimitName.LostPasswordIp, LimitName.LostPasswordIdentifier],
+            [
+                LimitName.LostPasswordIp,
+                LimitName.MagicLinkIpDay,
+                LimitName.LostPasswordIdentifier,
+            ],
         ],
-        ['account/password/change', [LimitName.LoginUser]],
+        [
+            'account/password/change',
+            [LimitName.LoginUser, LimitName.LoginUserTotal],
+        ],
         [
             'account/email',
             [
                 LimitName.EmailChange,
                 LimitName.MagicLinkEmail,
                 LimitName.LoginUser,
+                LimitName.LoginUserTotal,
             ],
         ],
         ['account/google/finish', [LimitName.GoogleSignInIp]],

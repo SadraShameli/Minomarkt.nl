@@ -4,6 +4,7 @@ import { CouponState, CouponUseState } from '@minomarkt/shared/values/order';
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
+import { pagePerson } from '~/admin/components/access/page-person';
 import { readFromShop } from '~/admin/components/access/read-shop';
 import { CouponDiscount } from '~/workflows/customers/coupon-input';
 
@@ -88,7 +89,7 @@ export function useCoupon(id: string, page = 1) {
 }
 
 export async function readCategories(): Promise<CouponChoice[]> {
-    const response = await fetch(CATEGORIES, { credentials: 'include' });
+    const response = await pagePerson.ask(CATEGORIES);
     if (!response.ok) {
         throw new Error('The categories could not be read');
     }

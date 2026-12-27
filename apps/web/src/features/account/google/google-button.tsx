@@ -11,7 +11,7 @@ import { useGoogle } from './use-google';
 
 export function GoogleButton(start: GoogleStartInput) {
     const t = useTranslations('signIn.card');
-    const goToGoogle = useGoogle();
+    const goToGoogle = useGoogle(null);
     const [isBusy, startGoing] = useTransition();
 
     return (

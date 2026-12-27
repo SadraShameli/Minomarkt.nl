@@ -117,7 +117,7 @@ function useColumns(isOwner: boolean) {
                         {!request.read && (
                             <span className="sr-only">{t('unreadMark')}: </span>
                         )}
-                        {senderOf(request) ?? t('unknownSender')}
+                        <bdi>{senderOf(request) ?? t('unknownSender')}</bdi>
                     </Text>
                 ),
                 header: t('columns.sender'),
@@ -129,7 +129,7 @@ function useColumns(isOwner: boolean) {
                 id: 'form',
             }),
             column.display({
-                cell: ({ row }) => previewOf(row.original),
+                cell: ({ row }) => <bdi>{previewOf(row.original)}</bdi>,
                 header: t('columns.message'),
                 id: 'message',
                 maxSize: 360,

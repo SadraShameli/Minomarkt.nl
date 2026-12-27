@@ -7,6 +7,7 @@ import {
     type Section,
 } from '@minomarkt/emails/chat/markup';
 import { ButtonText, Sign, STATE_SIGNS } from '@minomarkt/emails/chat/texts';
+import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import { shortMomentText } from '@minomarkt/shared/format';
 import type {
     HistoryEntry,
@@ -55,7 +56,9 @@ function recentLines({ history }: OrderForStaff): Line[] {
                     `${entry.person?.name ?? 'systeem'} · ${shortMomentText(entry.at)}`,
                 ),
             ],
-            entry.kind === HistoryKind.Note ? entry.text : historyText(entry),
+            entry.kind === HistoryKind.Note
+                ? fromPerson(entry.text)
+                : historyText(entry),
         ]);
 }
 

@@ -5,6 +5,7 @@ import { PrivacyKind, PrivacyState } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
 import { askShop } from '~/admin/components/access/ask-shop';
+import { pagePerson } from '~/admin/components/access/page-person';
 import { readFromShop } from '~/admin/components/access/read-shop';
 import { saveFile } from '~/admin/lib/save-file';
 
@@ -89,9 +90,8 @@ export async function downloadData(
     person: PersonToHandle,
     type: 'html' | 'json',
 ): Promise<void> {
-    const response = await fetch(`${PEOPLE}/export`, {
+    const response = await pagePerson.ask(`${PEOPLE}/export`, {
         body: JSON.stringify({ ...person, type }),
-        credentials: 'include',
         headers: { 'content-type': 'application/json' },
         method: 'POST',
     });

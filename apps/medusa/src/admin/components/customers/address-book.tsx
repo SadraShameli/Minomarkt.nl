@@ -1,4 +1,5 @@
 import { Badge, Button, Heading, Text } from '@medusajs/ui';
+import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import { useTranslation } from 'react-i18next';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
@@ -159,8 +160,10 @@ export function AddressBook({
                         >
                             <div className="flex items-center gap-x-2">
                                 <Text size="small" weight="plus">
-                                    {address.address_name ||
-                                        t('account.address.noName')}
+                                    <bdi>
+                                        {address.address_name ||
+                                            t('account.address.noName')}
+                                    </bdi>
                                 </Text>
                                 {address.isDefault && (
                                     <Badge size="2xsmall">
@@ -177,6 +180,7 @@ export function AddressBook({
                                     address.phone,
                                 ]
                                     .filter(Boolean)
+                                    .map(fromPerson)
                                     .join(', ')}
                             </Text>
                             <OwnerOnly>

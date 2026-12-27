@@ -2,6 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import {
     LONGEST_EMAIL,
@@ -36,7 +37,7 @@ import { measureReviewSubmit } from '~/features/measuring';
 import { answerInTime } from '~/lib/answer-in-time';
 import { cn } from '~/lib/utils';
 
-import { hasCustomerSession, submitReview } from './review-action';
+import { readReviewer, submitReview } from './review-action';
 import {
     CustomerEntry,
     fieldTextsOf,
@@ -152,12 +153,15 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
     const t = useTranslations('dish.reviews');
     const common = useTranslations('common');
     const faults = useTranslations('faults');
+    const problems = useTranslations('problems.account');
     const texts: ReviewTexts = {
         fault: faults('general'),
         invalidEmail: common('invalidEmail'),
+        otherCustomer: problems('otherCustomer'),
         t,
     };
-    const [isSignedIn, setIsSignedIn] = useState(false);
+    const [reviewer, setReviewer] = useState<Id | null>(null);
+    const isSignedIn = reviewer !== null;
     const [isSent, setIsSent] = useState(false);
     const trap = useRef<HTMLInputElement>(null);
     const isSending = useRef(false);
@@ -173,10 +177,14 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
         });
     const { errors, isSubmitting } = formState;
 
-    useEffect(() => {
-        hasCustomerSession().then(setIsSignedIn, () => {
-            setIsSignedIn(false);
+    function askWho(): void {
+        readReviewer().then(setReviewer, () => {
+            setReviewer(null);
         });
+    }
+
+    useEffect(() => {
+        askWho();
     }, []);
 
     function showProblem(problem: ShopProblem): void {
@@ -198,7 +206,7 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
         );
         if (asksWho) {
             flushSync(() => {
-                setIsSignedIn(false);
+                setReviewer(null);
             });
         }
         for (const [index, { field, text }] of wrong.entries()) {
@@ -213,18 +221,27 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
         isSending.current = true;
         const trapped = trap.current?.value ?? '';
         const answer = await answerInTime(() =>
-            submitReview({
-                ...entry,
-                dishId,
-                orderKey,
-                trap: trapped,
-            }),
+            submitReview(
+                {
+                    ...entry,
+                    dishId,
+                    orderKey,
+                    trap: trapped,
+                },
+                reviewer,
+            ),
         );
         isSending.current = false;
         if (typeof answer === 'string') {
             showMessage({ kind: 'error', source: 'form', text: answer });
         } else if ('code' in answer) {
             showProblem(answer);
+            if (
+                answer.code === ProblemCode.ChangedMeanwhile &&
+                reviewer === null
+            ) {
+                askWho();
+            }
         } else {
             if (trapped === '') {
                 measureReviewSubmit(answer);

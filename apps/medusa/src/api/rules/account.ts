@@ -60,7 +60,7 @@ export const account: PartRules = {
         {
             address: '/store/shop/account/link/look',
             method: Method.Post,
-            role: Access.Site,
+            role: Access.GuestOrCustomer,
         },
         {
             address: '/store/shop/account/link/use',
@@ -87,7 +87,11 @@ export const account: PartRules = {
         },
         {
             address: '/store/shop/account/sign-in',
-            limit: [LimitName.LoginIp, LimitName.LoginUser],
+            limit: [
+                LimitName.LoginIp,
+                LimitName.LoginUser,
+                LimitName.LoginUserTotal,
+            ],
             method: Method.Post,
             role: Access.Site,
         },
@@ -98,7 +102,11 @@ export const account: PartRules = {
         },
         {
             address: '/store/shop/account/password',
-            limit: [LimitName.LostPasswordIp, LimitName.LostPasswordIdentifier],
+            limit: [
+                LimitName.LostPasswordIp,
+                LimitName.MagicLinkIpDay,
+                LimitName.LostPasswordIdentifier,
+            ],
             method: Method.Post,
             role: Access.Site,
         },
@@ -109,7 +117,7 @@ export const account: PartRules = {
         },
         {
             address: '/store/shop/account/password/change',
-            limit: [LimitName.LoginUser],
+            limit: [LimitName.LoginUser, LimitName.LoginUserTotal],
             method: Method.Post,
             role: Access.Customer,
         },
@@ -119,6 +127,7 @@ export const account: PartRules = {
                 LimitName.EmailChange,
                 LimitName.MagicLinkEmail,
                 LimitName.LoginUser,
+                LimitName.LoginUserTotal,
             ],
             method: Method.Post,
             role: Access.Customer,
@@ -126,7 +135,7 @@ export const account: PartRules = {
         {
             address: '/store/shop/account/email/confirm',
             method: Method.Post,
-            role: Access.Site,
+            role: Access.GuestOrCustomer,
         },
         {
             address: '/store/shop/account/email/undo',

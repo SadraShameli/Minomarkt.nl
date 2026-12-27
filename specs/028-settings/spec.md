@@ -38,7 +38,8 @@ The store behind the settings, the check of a person and the log table are P03. 
 3. **Given** a colleague who leaves, **When** the owner removes them and confirms, **Then** dashboard, content admin and Telegram refuse them at the next click. What they did stays in the log with their name.
 4. **Given** a lost phone, **When** the owner resets the second step, **Then** that person sets up a new one at the next sign-in.
 5. **Given** one owner is left, **When** they try to remove themselves or become staff, **Then** it is refused.
-6. **Given** a Telegram number that is already linked, **When** it is given to someone else, **Then** it is refused with the name of who has it.
+6. **Given** a new sign-in address that the owner filled in, **When** that person confirms it with the mail, **Then** it counts and the shop gets the alert that a sign-in address changed. Only the owner can start this, and only the address they filled in last counts.
+7. **Given** a Telegram number that is already linked, **When** it is given to someone else, **Then** it is refused with the name of who has it.
 
 ### Story 4: The log (P2)
 

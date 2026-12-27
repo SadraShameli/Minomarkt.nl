@@ -13,6 +13,7 @@ import {
     telegramText,
     type TelegramValues,
 } from '../lib/alert-texts.ts';
+import { fromPerson } from '../lib/dutch.ts';
 import { PAY_METHOD_NAMES } from '../lib/names.ts';
 import { untilExpired } from '../lib/useful.ts';
 import {
@@ -41,10 +42,10 @@ export const generalAlerts: readonly ChatMessage[] = [
         tell: ({ dish, name, realBuyer, stars, text }) => ({
             links: [toReviews()],
             paragraphs: [
-                `${stars} van 5 sterren van ${name || 'een bezoeker'}, ${
+                `${stars} van 5 sterren van ${fromPerson(name) || 'een bezoeker'}, ${
                     realBuyer ? 'een echte koper' : 'niet als koper herkend'
                 }.`,
-                ...(text === '' ? [] : [text]),
+                ...(text === '' ? [] : [fromPerson(text)]),
                 'Keur de beoordeling goed of af.',
             ],
             sign: Sign.Review,
@@ -131,6 +132,17 @@ export const generalAlerts: readonly ChatMessage[] = [
                 account === ActorKind.Customer
                     ? 'Wachtwoord van een klant gewijzigd'
                     : 'Wachtwoord van een medewerker gewijzigd',
+        }),
+    }),
+    defineAlert(AlertKind.StaffEmailChanged, {
+        label: 'Inlogadres van een medewerker gewijzigd',
+        tell: () => ({
+            links: [toPage(DashboardPage.Staff)],
+            paragraphs: [
+                'Een medewerker logt vanaf nu in met een ander e-mailadres.',
+                'Klopt dit niet? Zet deze medewerker dan uit in het dashboard.',
+            ],
+            title: 'Inlogadres van een medewerker gewijzigd',
         }),
     }),
     defineAlert(AlertKind.PrivacyRequest, {

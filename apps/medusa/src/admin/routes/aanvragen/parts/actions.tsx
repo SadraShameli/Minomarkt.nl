@@ -1,4 +1,5 @@
 import { Button, Select, toast } from '@medusajs/ui';
+import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import type { RequestForStaff } from '@minomarkt/shared/shapes/requests';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { RequestAction } from '@minomarkt/shared/values/requests';
@@ -49,7 +50,9 @@ export function useHandleMany(onDone: () => Promise<unknown>) {
                 toast.success(done);
             } else {
                 toast.warning(done, {
-                    description: t('skipped', { names: names.join(', ') }),
+                    description: t('skipped', {
+                        names: names.map(fromPerson).join(', '),
+                    }),
                 });
             }
         }

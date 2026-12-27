@@ -5,6 +5,7 @@ import {
     writeButton,
 } from '@minomarkt/emails/chat/buttons';
 import { ButtonText, Sign, STATE_SIGNS } from '@minomarkt/emails/chat/texts';
+import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
 import { amountText } from '@minomarkt/shared/amounts';
 import { shortDayText, shortMomentText } from '@minomarkt/shared/format';
@@ -102,7 +103,7 @@ export function orderListLine({
               ]
             : [`Afhalen ${shortDayText(pickup.day)} ${pickup.start}`]),
         ORDER_STATE_NAMES[state],
-        isOpen ? shortName(name) : '',
+        isOpen ? fromPerson(shortName(name)) : '',
         amountText(totalCents),
         toCollectCents > 0
             ? `nog te ontvangen ${amountText(toCollectCents)}`

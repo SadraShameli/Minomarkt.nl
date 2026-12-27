@@ -31,7 +31,7 @@ import { routes } from '~/lib/routes';
 import { readPageLinks } from '~/server/content/page-links';
 import { lookAtLink, readSettings } from '~/server/shop';
 
-import type { LinkMoment } from './link-address';
+import { type LinkMoment, linkPageOf } from './link-address';
 import { LinkColumn } from './link-column';
 import { readLinkCode } from './link-cookie';
 import { deadLinkText, textsOfLink } from './link-texts';
@@ -159,9 +159,18 @@ export async function LinkPage({ moment }: { readonly moment: LinkMoment }) {
     if (!isProblem(link) && link.kind === LinkKind.SetPassword) {
         redirect({ href: routes.account.password, locale: await getLocale() });
     }
-    const texts = isProblem(link)
-        ? null
-        : textsOfLink(await getTranslations('link'), link);
+    const t = await getTranslations('link');
+    if (!isProblem(link) && link.needsSignIn) {
+        return (
+            <SignInPage
+                address={linkPageOf(AccountMoment.EmailChange)}
+                heading={t('signInFirst.title')}
+                notice={t('signInFirst.text')}
+                returnTo={AccountPlace.Details}
+            />
+        );
+    }
+    const texts = isProblem(link) ? null : textsOfLink(t, link);
 
     if (isProblem(link) && moment === AccountMoment.SignIn) {
         return <DeadLink moment={moment} problem={link} />;

@@ -55,6 +55,17 @@ describe('a new request', () => {
         );
     });
 
+    it('keeps an answer in Arabic letters in its own direction', () => {
+        const [sample] = chatSamples[AlertKind.RequestNew] ?? [];
+        const { request } = sample?.values as { request: object };
+        const answers = [{ label: 'Bericht', value: 'بدون بصل.' }];
+        const { text } = CHAT_MESSAGES.find(AlertKind.RequestNew).write(
+            { request: { ...request, answers } },
+            shop,
+        );
+        expect(text).toContain('<b>Bericht: </b>\u2068بدون بصل.\u2069');
+    });
+
     it('writes what a visitor typed as plain text', () => {
         const [sample] = chatSamples[AlertKind.RequestNew] ?? [];
         const { request } = sample?.values as { request: object };

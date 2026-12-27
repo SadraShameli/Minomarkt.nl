@@ -3,6 +3,7 @@ import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import type { PaperLayout } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
 
+import { pagePerson } from '~/admin/components/access/page-person';
 import { printing } from '~/admin/i18n/printing';
 import { saveFile } from '~/admin/lib/save-file';
 import { PrintBoard } from '~/workflows/printing/read/board-shape';
@@ -132,10 +133,10 @@ export async function readPrintBoard(
     const question = orderId
         ? `?${new URLSearchParams({ order: orderId })}`
         : '';
-    const response = await fetch(`${PRINT_ADDRESSES.board}${question}`, {
-        credentials: 'include',
-        headers: isRefresh ? { 'x-own-refresh': '1' } : {},
-    });
+    const response = await pagePerson.ask(
+        `${PRINT_ADDRESSES.board}${question}`,
+        { headers: isRefresh ? { 'x-own-refresh': '1' } : {} },
+    );
     if (!response.ok) {
         throw new BoardFault(response.status);
     }
@@ -165,9 +166,7 @@ export function forgetShownRequests({ jobs }: Pick<PrintBoard, 'jobs'>): void {
 export async function downloadFile(
     address: `/admin/shop/${string}`,
 ): Promise<PrintProblem | null> {
-    const response = await fetch(address, { credentials: 'include' }).catch(
-        () => null,
-    );
+    const response = await pagePerson.ask(address).catch(() => null);
     if (response?.ok) {
         await saveFile(response, 'bon');
         return null;

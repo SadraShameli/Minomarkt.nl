@@ -79,6 +79,7 @@ function Notes({ notes }: Pick<OrderForStaff, 'notes'>) {
                 <li key={note.id}>
                     <Text
                         className="whitespace-pre-wrap"
+                        dir="auto"
                         size="small"
                         weight={note.fromCustomer ? 'plus' : 'regular'}
                     >

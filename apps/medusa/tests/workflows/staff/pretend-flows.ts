@@ -8,10 +8,12 @@ import {
 import { vi } from 'vitest';
 
 export const flows = {
+    confirmVerification: vi.fn(),
     createInvites: vi.fn(),
     deleteInvites: vi.fn(),
     logAction: vi.fn(),
     queueMessage: vi.fn(),
+    raiseAlert: vi.fn(),
     refreshInvites: vi.fn(),
     removeUser: vi.fn(),
     requestVerification: vi.fn(),
@@ -61,3 +63,12 @@ export const queueMessage = createStep(
         return new StepResponse(null);
     },
 );
+
+const raiseAlertStep = createStep('raise-alert', async (alert: unknown) => {
+    flows.raiseAlert(alert);
+    return new StepResponse(null);
+});
+
+export function raiseAlert(kind: string, subject: object, values: object) {
+    return raiseAlertStep({ kind, subject, values });
+}

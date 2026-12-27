@@ -9,7 +9,11 @@ import type { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
-import { isIssuedAfter, throwUnauthorized } from '~/lib/session';
+import {
+    isIssuedAfter,
+    STAFF_SESSION_MS,
+    throwUnauthorized,
+} from '~/lib/session';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
 
@@ -108,7 +112,8 @@ export async function requireStaffSettingUp(
     if (
         auth?.actor_type !== STAFF_ACTOR ||
         !auth.actor_id ||
-        !auth.auth_identity_id
+        !auth.auth_identity_id ||
+        !isIssuedAfter(auth, new Date(Date.now() - STAFF_SESSION_MS))
     ) {
         throwUnauthorized();
     }

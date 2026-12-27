@@ -98,9 +98,13 @@ function OrderCell({ job: { id, order, orderId } }: CellProps) {
                 }}
                 type="button"
             >
-                {order
-                    ? `#${order.number} ${order.customerName}`
-                    : t('board.unreadable')}
+                {order ? (
+                    <>
+                        #{order.number} <bdi>{order.customerName}</bdi>
+                    </>
+                ) : (
+                    t('board.unreadable')
+                )}
             </button>
             {order && (
                 <>

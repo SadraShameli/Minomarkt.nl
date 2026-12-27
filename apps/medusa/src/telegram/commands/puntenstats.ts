@@ -1,6 +1,7 @@
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { bold, type Line } from '@minomarkt/emails/chat/markup';
 import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
+import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import { valueText } from '@minomarkt/emails/lib/report-value';
 import { amountText } from '@minomarkt/shared/amounts';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
@@ -55,7 +56,7 @@ function shortName(
     { names }: Pick<PointsFacts, 'names'>,
     customerId: string,
 ): string {
-    return shorten(nameOf(names, customerId), LONGEST_NAME);
+    return fromPerson(shorten(nameOf(names, customerId), LONGEST_NAME));
 }
 
 function customerButtons(

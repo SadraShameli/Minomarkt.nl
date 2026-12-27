@@ -68,6 +68,10 @@ export const link: Translated<typeof source> = {
     },
     privacy:
         'Read our <link>privacy policy</link> to find out how we use your data.',
+    signInFirst: {
+        text: 'You can only confirm your new email address while you’re signed in to the account you requested it for. Open this link on the device where you’re already signed in. Or sign in here with the email address you’ve used until now, then click the link in the email again. Didn’t request this? Then you don’t have to do anything: nothing will change.',
+        title: 'Sign in first',
+    },
     signingIn: 'Signing you in',
     signingInAs: 'Signing you in as <strong>{email}</strong>',
     toAccount: 'Go to your account',

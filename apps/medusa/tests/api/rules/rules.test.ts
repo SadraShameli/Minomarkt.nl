@@ -42,6 +42,8 @@ describe('what stays closed', () => {
         ['POST', '/auth/customer/emailpass/reset-password'],
         ['POST', '/auth/customer/emailpass/update'],
         ['GET', '/auth/customer/google/callback'],
+        ['POST', '/auth/verification/request'],
+        ['POST', '/auth/verification/confirm'],
         ['POST', '/hooks/payment/mollie'],
         ['GET', '/cloud/auth'],
         ['POST', '/store/carts'],

@@ -25,10 +25,14 @@ function Entry({ entry }: { readonly entry: HistoryEntry }) {
     const reason = 'reason' in entry ? entry.reason : '';
     return (
         <li className="border-b pb-3">
-            <Text className="whitespace-pre-wrap" size="small">
+            <Text className="whitespace-pre-wrap" dir="auto" size="small">
                 {text}
             </Text>
-            {reason !== '' && <Text size="small">{reason}</Text>}
+            {reason !== '' && (
+                <Text dir="auto" size="small">
+                    {reason}
+                </Text>
+            )}
             <Text className="text-ui-fg-subtle" size="small">
                 {momentText(entry.at)} ·{' '}
                 {entry.person?.name ?? t('order.system')}

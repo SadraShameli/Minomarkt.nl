@@ -4,7 +4,7 @@ import type { Translated } from '@minomarkt/shared/translated';
 export const account: Translated<typeof source> = {
     changeConfirm: {
         expiry: 'This link expires in {period} and works once.',
-        text: 'Click the button below to use this email address for your account at {shop}. Until then your old address stays in use.',
+        text: 'Click the button below to use this email address for your account at {shop}. Do this on the device where you’re signed in. Until then your old address stays in use.',
         title: 'Confirm your new email address',
     },
     changed: {

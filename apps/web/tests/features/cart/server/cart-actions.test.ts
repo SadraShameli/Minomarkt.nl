@@ -18,36 +18,40 @@ import { DirectOrderField } from '~/features/menu/direct-order-field';
 
 import { sampleLine, samplePackage } from '../sample-cart';
 
-const { cookie, passMessages, redirect, shop } = vi.hoisted(() => ({
-    cookie: {
-        endOf: vi.fn(),
-        endsSoon: vi.fn(),
-        forgetCart: vi.fn(),
-        forgetVisit: vi.fn(),
-        keepCart: vi.fn(),
-        readCartOfVisitor: vi.fn(),
-        readVisit: vi.fn(),
-    },
-    passMessages: vi.fn(),
-    redirect: vi.fn(),
-    shop: {
-        addCoupon: vi.fn(),
-        addDish: vi.fn(),
-        changeLine: vi.fn(),
-        changePackage: vi.fn(),
-        keepCartLonger: vi.fn(),
-        makeCart: vi.fn(),
-        readCart: vi.fn(),
-        readCheckoutCart: vi.fn(),
-        rememberWelcome: vi.fn(),
-        removeCoupon: vi.fn(),
-        removeLine: vi.fn(),
-        removePackage: vi.fn(),
-        reopenCart: vi.fn(),
-        restoreLine: vi.fn(),
-        setPoints: vi.fn(),
-    },
-}));
+const { cookie, passMessages, readSession, redirect, shop } = vi.hoisted(
+    () => ({
+        cookie: {
+            endOf: vi.fn(),
+            endsSoon: vi.fn(),
+            forgetCart: vi.fn(),
+            forgetVisit: vi.fn(),
+            keepCart: vi.fn(),
+            readCartOfVisitor: vi.fn(),
+            readVisit: vi.fn(),
+        },
+        passMessages: vi.fn(),
+        readSession: vi.fn(),
+        redirect: vi.fn(),
+        shop: {
+            addCoupon: vi.fn(),
+            addDish: vi.fn(),
+            changeLine: vi.fn(),
+            changePackage: vi.fn(),
+            keepCartLonger: vi.fn(),
+            makeCart: vi.fn(),
+            readCart: vi.fn(),
+            readCheckoutCart: vi.fn(),
+            readCustomer: vi.fn(),
+            rememberWelcome: vi.fn(),
+            removeCoupon: vi.fn(),
+            removeLine: vi.fn(),
+            removePackage: vi.fn(),
+            reopenCart: vi.fn(),
+            restoreLine: vi.fn(),
+            setPoints: vi.fn(),
+        },
+    }),
+);
 
 vi.mock('next/navigation', () => ({ redirect }));
 vi.mock('~/components/messages/pass-messages', () => ({
@@ -55,6 +59,7 @@ vi.mock('~/components/messages/pass-messages', () => ({
     passMessages,
 }));
 vi.mock('~/features/cart/server/cart-cookie', () => cookie);
+vi.mock('~/server/session', () => ({ readSession }));
 vi.mock('~/server/shop', () => shop);
 
 const KEY = 'press-0001';
@@ -72,7 +77,7 @@ const BUSY = { code: 'busy', values: {} } as const;
 const NOT_FOUND = { code: 'not_found', values: {} };
 
 function send(wish: CartWish, cancelsOrder = false): Promise<CartAnswer> {
-    return submitWish({ cancelsOrder, key: KEY, wish });
+    return submitWish({ cancelsOrder, key: KEY, owner: null, wish });
 }
 
 function cartWith(changes: Partial<CartView>): CartView {
@@ -476,7 +481,7 @@ describe('a visit to the welcome page', () => {
     ])('%s', async (_, refusal, times) => {
         shop.rememberWelcome.mockResolvedValue(refusal);
         shop.readCart.mockResolvedValue(CHANGED);
-        expect((await askCart()).kept?.cart).toBe(CHANGED);
+        expect((await askCart(null)).kept?.cart).toBe(CHANGED);
         expect(cookie.forgetVisit).toHaveBeenCalledTimes(times);
     });
 
@@ -493,7 +498,7 @@ describe('reading the cart', () => {
         shop.readCart.mockResolvedValue(EXAMPLE_CART);
         shop.keepCartLonger.mockResolvedValue(CHANGED);
         cookie.endOf.mockReturnValue(200);
-        expect(await askCart()).toEqual({
+        expect(await askCart(null)).toEqual({
             kept: { cart: CHANGED, keptUntil: 200 },
             problem: null,
         });
@@ -507,7 +512,7 @@ describe('reading the cart', () => {
         cookie.endsSoon.mockReturnValue(true);
         shop.readCart.mockResolvedValue(CHANGED);
         shop.keepCartLonger.mockResolvedValue(BUSY);
-        expect((await askCart()).kept?.keptUntil).toBe(100);
+        expect((await askCart(null)).kept?.keptUntil).toBe(100);
         expect(cookie.keepCart).not.toHaveBeenCalled();
     });
 
@@ -516,7 +521,48 @@ describe('reading the cart', () => {
         ['was received', ORDERED, ORDERED],
     ])('takes the cookies away when it %s', async (_, refusal, problem) => {
         shop.readCart.mockResolvedValue(refusal);
-        expect(await askCart()).toEqual({ kept: null, problem });
+        expect(await askCart(null)).toEqual({ kept: null, problem });
         expect(cookie.forgetCart).toHaveBeenCalledOnce();
+    });
+});
+
+describe('a page of another customer', () => {
+    const POINTS: CartWish = { kind: WishKind.SetPoints, points: 50 };
+
+    function sendFrom(owner: string): Promise<CartAnswer> {
+        return submitWish({
+            cancelsOrder: false,
+            key: KEY,
+            owner,
+            wish: POINTS,
+        });
+    }
+
+    beforeEach(() => {
+        readSession.mockResolvedValue('invented-token');
+        shop.readCustomer.mockResolvedValue({ customer: { id: 'cus_1' } });
+        shop.setPoints.mockResolvedValue(CHANGED);
+        shop.readCart.mockResolvedValue(CHANGED);
+    });
+
+    it('changes nothing in the cart and reads nothing of it', async () => {
+        const refused = {
+            kept: undefined,
+            problem: { code: 'changed_meanwhile' },
+        };
+        expect(await sendFrom('cus_2')).toMatchObject(refused);
+        expect(await askCart('cus_2')).toMatchObject(refused);
+        expect(shop.setPoints).not.toHaveBeenCalled();
+        expect(shop.readCart).not.toHaveBeenCalled();
+    });
+
+    it('works for its own customer', async () => {
+        expect((await sendFrom('cus_1')).problem).toBeNull();
+        expect(shop.setPoints).toHaveBeenCalledOnce();
+    });
+
+    it('goes on for a guest after signing out', async () => {
+        readSession.mockResolvedValue(null);
+        expect((await sendFrom('cus_2')).problem).toBeNull();
     });
 });

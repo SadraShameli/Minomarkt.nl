@@ -201,7 +201,6 @@ export function Days({ onOpen }: BoardTabProps) {
         queryFn: (context) =>
             readFromShop(ORDER_ADDRESSES.days, DaysAnswer, repeatOf(context)),
         queryKey: ORDER_KEYS.days,
-        refetchOnWindowFocus: false,
         ...ASKS_AGAIN,
         ...LIVE_QUERY,
     });

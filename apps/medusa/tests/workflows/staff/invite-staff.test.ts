@@ -34,6 +34,11 @@ vi.mock('~/workflows/messages/queue-message', async () => ({
         await import('@minomarkt/medusa/tests/workflows/staff/pretend-flows')
     ).queueMessage,
 }));
+vi.mock('~/workflows/messages/raise-alert', async () => ({
+    raiseAlert: (
+        await import('@minomarkt/medusa/tests/workflows/staff/pretend-flows')
+    ).raiseAlert,
+}));
 
 const NEW = 'new@example.test';
 const INVITE = {

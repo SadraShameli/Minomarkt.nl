@@ -4,7 +4,14 @@ import { MedusaError, Modules } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    afterEach,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 import { readProblem } from '~/lib/problem';
 import {
@@ -77,7 +84,12 @@ const listStaffMembers = vi.fn(
         ),
 );
 
+afterEach(() => {
+    vi.useRealTimers();
+});
+
 beforeEach(() => {
+    vi.useFakeTimers({ now: ROLE_CHANGED_AT, toFake: ['Date'] });
     vi.clearAllMocks();
     factors = [{ id: 'mfa_invented' }];
     members = [MEMBER];
@@ -142,6 +154,17 @@ describe('requireStaff', () => {
             UNAUTHORIZED,
         );
         await expect(requireStaffSettingUp(scope, auth)).rejects.toMatchObject(
+            UNAUTHORIZED,
+        );
+    });
+
+    it('ends 10 hours after signing in, also when it is used on', async () => {
+        const signedInAt = (SECOND_OF_CHANGE + 1) * 1000;
+        const hours = 60 * 60 * 1000;
+        vi.setSystemTime(signedInAt + 10 * hours - 1000);
+        expect(await requireStaff(scope, AUTH)).toEqual(PERSON);
+        vi.setSystemTime(signedInAt + 10 * hours);
+        await expect(requireStaff(scope, AUTH)).rejects.toMatchObject(
             UNAUTHORIZED,
         );
     });

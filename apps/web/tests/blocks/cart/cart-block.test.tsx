@@ -22,6 +22,9 @@ vi.mock('~/blocks/product-selection/product-selection', () => ({
 vi.mock('~/components/messages/passed-messages', () => ({
     PassedMessages: () => null,
 }));
+vi.mock('~/features/account/server/own', () => ({
+    readOwnCustomer: () => Promise.resolve({ customer: { id: 'cus_1' } }),
+}));
 vi.mock('~/features/account/server/session-place', () => ({
     SessionPlace: () => null,
 }));
@@ -104,6 +107,7 @@ describe('the block Cart', () => {
     it('works with empty fields', async () => {
         await show();
         expect(shown()).toMatchObject({
+            customerId: 'cus_1',
             introduction: '',
             showsExtras: true,
             title: 'Winkelmandje',

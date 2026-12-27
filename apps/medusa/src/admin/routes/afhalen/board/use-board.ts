@@ -24,7 +24,6 @@ export function useBoard(question: BoardQuestion) {
                 repeatOf(context),
             ),
         queryKey: [...ORDER_KEYS.board, words],
-        refetchOnWindowFocus: false,
         ...ASKS_AGAIN,
         refetchInterval: BOARD_MS,
         ...LIVE_QUERY,
