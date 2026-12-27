@@ -30,7 +30,7 @@ export class Queue {
             };
             const leave = (): void => {
                 this.#waiting.splice(this.#waiting.indexOf(start), 1);
-                reject(signal.reason);
+                reject(reasonOf(signal));
             };
             signal.addEventListener('abort', leave, { once: true });
             this.#waiting.push(start);
@@ -47,9 +47,15 @@ export class Queue {
     }
 }
 
+function reasonOf({ reason }: AbortSignal): Error {
+    return reason instanceof Error
+        ? reason
+        : new Error('The request was stopped', { cause: reason });
+}
+
 function untilAborted<T>(signal: AbortSignal, result: Promise<T>): Promise<T> {
     return new Promise((resolve, reject) => {
-        const stop = (): void => reject(signal.reason);
+        const stop = (): void => reject(reasonOf(signal));
         signal.addEventListener('abort', stop, { once: true });
         result
             .then(resolve, reject)

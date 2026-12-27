@@ -16,7 +16,7 @@ import {
     requireAnswerSize,
 } from './schemas.ts';
 
-const environment = readEnvironment(process.env);
+const environment = readEnvironment();
 const browser = new PageBrowser(environment.chromiumPath, environment.siteKey);
 const queue = new Queue(RENDER_LIMITS.atTheSameTime);
 const siteKeyHash = hash(environment.siteKey);
@@ -65,13 +65,15 @@ const server = Bun.serve({
     fetch: notFound,
 });
 
-process.once('SIGTERM', stop);
-process.once('SIGINT', stop);
+for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+    process.once(signal, () => {
+        void stop().then(() => process.exit(0));
+    });
+}
 
 async function stop(): Promise<void> {
     await server.stop();
     await browser.stop();
-    process.exit(0);
 }
 
 function withKey(handler: Handler): Handler {

@@ -169,7 +169,7 @@ function requireHtmlSize(html: string): void {
 
 function resolvePath(path: string, siteUrl: URL): URL {
     const address = path.startsWith('/') ? URL.parse(path, siteUrl) : null;
-    if (address === null || address.origin !== siteUrl.origin) {
+    if (address?.origin !== siteUrl.origin) {
         throw new RenderProblem(
             RenderError.AddressRefused,
             'Only a path of the site itself can be opened',
