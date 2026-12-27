@@ -9,7 +9,7 @@ const { forgetMeasuring } = vi.hoisted(() => ({ forgetMeasuring: vi.fn() }));
 vi.mock('~/workflows/measuring/forget', () => ({
     forgetMeasuring,
 }));
-vi.mock('~/workflows/newsletter/forget-contact', () => ({
+vi.mock('~/workflows/newsletter/end-signups', () => ({
     forgetContact: vi.fn(),
 }));
 

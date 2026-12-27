@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import type { LinkAddress } from '@minomarkt/emails/lib/addresses';
 import type { ReviewsSettings } from '@minomarkt/shared/settings/reviews';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { ReviewRequestState } from '@minomarkt/shared/values/people';
@@ -13,7 +14,48 @@ import type { ReviewsService } from '~/modules/reviews/service';
 import { readUsable } from '../messages/person-message.ts';
 import type { CustomerOrder } from '../orders/read/customer-order.ts';
 import { refusesReviews } from './refuses-reviews.ts';
-import { dishesToReview } from './review-links.ts';
+
+const MOST_DISHES = 5;
+
+const FROM_THE_MAIL = {
+    utm_source: 'review_request',
+    utm_medium: 'email',
+} as const;
+
+export function stopAddresses(accessKey: string): {
+    readonly stopAddress: LinkAddress;
+    readonly stopAtOnceAddress: LinkAddress;
+} {
+    const key = new URLSearchParams({ key: accessKey });
+    return {
+        stopAddress: `/afmelden/?${key}`,
+        stopAtOnceAddress: `/api/afmelden?${key}`,
+    };
+}
+
+export function dishesToReview(
+    { lines }: Pick<CustomerOrder, 'lines'>,
+    accessKey: string,
+) {
+    const parts = new URLSearchParams({ ...FROM_THE_MAIL, key: accessKey });
+    const visible = new Map(
+        lines.flatMap(({ address, dishId, name, photo }) =>
+            address === null || dishId === null
+                ? []
+                : [
+                      [
+                          dishId,
+                          {
+                              address: `/product/${address}/?${parts}#reviews`,
+                              name,
+                              photo,
+                          },
+                      ] as const,
+                  ],
+        ),
+    );
+    return [...visible.values()].slice(0, MOST_DISHES);
+}
 
 export const DAYS_AFTER_PICKUP = 7;
 

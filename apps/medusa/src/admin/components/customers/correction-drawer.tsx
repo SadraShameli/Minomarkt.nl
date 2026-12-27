@@ -53,7 +53,11 @@ function CorrectionForm({ initial, onDone, send, title }: CorrectionFormProps) {
             'problem' in outcome &&
             outcome.problem?.code === ProblemCode.DetailsMissing
         ) {
-            setFaults(outcome.problem.values.fields.map(({ field }) => field));
+            setFaults(
+                outcome.problem.values.fields.map(
+                    ({ field }) => field.split('.').at(-1) ?? field,
+                ),
+            );
         } else if (
             'problem' in outcome &&
             outcome.problem?.code === ProblemCode.ChangedMeanwhile

@@ -37,7 +37,7 @@ vi.mock('~/workflows/customers/correct-points', async (load) => ({
     correctPointsNow: calls.correctPointsNow,
     planCorrection: calls.planCorrection,
 }));
-vi.mock('~/workflows/customers/read/find-account', () => ({
+vi.mock('~/workflows/customers/read/find-people', () => ({
     findAccountId: async () => 'cus_1',
 }));
 vi.mock('~/workflows/messages/message-overview', () => ({

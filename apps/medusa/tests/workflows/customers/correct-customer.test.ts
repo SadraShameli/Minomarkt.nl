@@ -1,13 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-    isDefaultAfterSaving,
-    nextDefaultAfterRemoving,
-} from '~/workflows/customers/correct-address';
-import {
-    CorrectCustomerInput,
-    CustomerAddressInput,
-} from '~/workflows/customers/correction-input';
+import { isDefaultAfterSaving } from '~/workflows/customers/correct-address';
+import { Correction } from '~/workflows/customers/correction-input';
 
 vi.mock('~/workflows/access/log-action', () => ({
     logAction: vi.fn(),
@@ -25,6 +19,13 @@ const ADDRESS = {
     phone: '',
     postal_code: '1234 ab',
 };
+
+const newAddress = (changes: object = {}) => ({
+    address: { ...ADDRESS, ...changes },
+    addressId: null,
+    seen: null,
+    work: 'address',
+});
 
 const HOME = { id: 'home', is_default_shipping: true };
 const WORK = { id: 'work', is_default_shipping: false };
@@ -45,17 +46,13 @@ describe('one default address', () => {
     ])('is kept for %s', (_, addresses, id, isWanted, isDefault) => {
         expect(isDefaultAfterSaving(addresses, id, isWanted)).toBe(isDefault);
     });
-
-    it('moves when the default is removed', () => {
-        expect(nextDefaultAfterRemoving([HOME, WORK], 'home')).toBe('work');
-        expect(nextDefaultAfterRemoving([HOME, WORK], 'work')).toBeNull();
-        expect(nextDefaultAfterRemoving([HOME], 'home')).toBeNull();
-    });
 });
 
 describe('the fields of a correction', () => {
     it('writes a postcode in one way', () => {
-        expect(CustomerAddressInput.parse(ADDRESS).postal_code).toBe('1234AB');
+        expect(Correction.parse(newAddress())).toMatchObject({
+            address: { postal_code: '1234AB' },
+        });
     });
 
     it.each([
@@ -66,16 +63,13 @@ describe('the fields of a correction', () => {
         ['phone', '123'],
         ['company', 'a'.repeat(101)],
     ])('refuses a wrong %s', (field, value) => {
-        const result = CustomerAddressInput.safeParse({
-            ...ADDRESS,
-            [field]: value,
-        });
-        expect(result.error?.issues[0]?.path).toEqual([field]);
+        const result = Correction.safeParse(newAddress({ [field]: value }));
+        expect(result.error?.issues[0]?.path).toEqual(['address', field]);
     });
 
     it('cleans a phone number and an email address', () => {
         expect(
-            CorrectCustomerInput.parse({
+            Correction.parse({
                 firstName: 'Noor',
                 lastName: '',
                 phone: '06 12 34 56 78',
@@ -84,16 +78,20 @@ describe('the fields of a correction', () => {
             }),
         ).toMatchObject({ phone: '+31612345678' });
         expect(
-            CorrectCustomerInput.parse({
+            Correction.parse({
                 email: ' Noor@Example.TEST ',
                 work: 'email',
             }),
         ).toMatchObject({ email: 'noor@example.test' });
     });
 
-    it('takes no work that has an address of its own', () => {
+    it('changes no address without what was seen', () => {
+        const change = { ...newAddress(), addressId: 'cuaddr_1' };
+        expect(Correction.safeParse(change).error?.issues[0]?.path).toEqual([
+            'seen',
+        ]);
         expect(
-            CorrectCustomerInput.safeParse({ work: 'sign-out' }).success,
-        ).toBe(false);
+            Correction.safeParse({ ...change, seen: 'seen_1' }).success,
+        ).toBe(true);
     });
 });

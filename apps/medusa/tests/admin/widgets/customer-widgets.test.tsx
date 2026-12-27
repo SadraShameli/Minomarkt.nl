@@ -157,7 +157,7 @@ describe('a blocked address', () => {
 
     it('is released by the owner', async () => {
         run.mockResolvedValue({
-            answer: { result: 'released' },
+            answer: { released: 'released' },
             isDone: true,
         });
         show(CustomerMessages, blocked);
@@ -167,7 +167,8 @@ describe('a blocked address', () => {
         await waitFor(() => {
             expect(run).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    address: '/admin/shop/customers/cus_1/address-block',
+                    address: '/admin/shop/customers/cus_1',
+                    body: { work: 'release-address' },
                 }),
             );
         });

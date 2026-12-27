@@ -178,14 +178,14 @@ describe('what an owner can do with a person', () => {
         [
             COOK,
             'staff_owner',
-            ['change', 'passwordLink', 'secondStep', 'remove'],
+            ['save', 'password_link', 'second_step', 'remove'],
         ],
-        [COOK, COOK.id, ['change', 'passwordLink']],
-        [INVITED, 'staff_owner', ['change', 'invite', 'remove']],
+        [COOK, COOK.id, ['save', 'password_link']],
+        [INVITED, 'staff_owner', ['save', 'invite_again', 'remove']],
         [
             { ...COOK, on: false },
             'staff_owner',
-            ['change', 'secondStep', 'remove'],
+            ['save', 'second_step', 'remove'],
         ],
     ])('fits the person', (member, ownId, works) => {
         expect(worksOf(member, ownId)).toEqual(works);

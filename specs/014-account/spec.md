@@ -243,7 +243,7 @@ Read on 26 December 2026 in the published packages `@medusajs/medusa`, `auth`, `
 | Way | Medusa 2.25.5 does this itself | Ours, and why |
 | --- | --- | --- |
 | Password | Provider `emailpass`: scrypt hash, one answer for "unknown address" and "wrong password", equal time for both | The limits "Login ip" and "Login user": Medusa counts nothing here. Making the address small letters without spaces: the provider looks it up exactly as typed. Then our own token |
-| Link by email | Nothing for signing in. Its verification codes need an identity that already exists, and there is none for a new visitor. The official `phone-auth` example keeps its code as a signed text in the identity and does not stop two uses at the same moment | `one_time_link` with kind `sign_in`: hash of the code, 15 minutes, used once by one update that only one request can win. Provider `sign-in-link` only finds or makes the identity of an address after the link was used. Asked through Medusa's own address it always refuses |
+| Link by email | Nothing for signing in. Its verification codes need an identity that already exists, and there is none for a new visitor. The official `phone-auth` example keeps its code as a signed text in the identity and does not stop two uses at the same moment | `one_time_link` with kind `sign_in`: hash of the code, 15 minutes, used once by one update that only one request can win. After the link was used, `use-sign-in-link` finds or makes an identity under the name `sign-in-link` in Medusa's auth module. No provider has that name, so Medusa's own address always refuses it |
 | Google | Provider `google`: address to go to, state that works once, exchange of the code, check of signature, receiver and "email verified". Workflow `validateAuthCallbackWorkflow` | Medusa's state is not tied to the browser, so somebody could finish a sign-in that another browser started. The site keeps the state in a cookie and compares it. Medusa makes a separate identity per way and refuses a second account with the same address, so linking is ours. The return address is always our own fixed one; `callback_url` from outside is never passed on |
 | Connect and disconnect Google | `setAuthAppMetadataWorkflow` puts a customer on an identity; `deleteAuthIdentities` removes one | The rules: who may connect, and what happens when that Google account belongs to somebody else |
 | New account | `createCustomerAccountWorkflow`: makes the customer, checks that the address is that of the identity, refuses a second account | Making `customer_profile` and noting the confirmed address |
@@ -283,7 +283,7 @@ shadcn's component list (65 parts) was read on 26 December 2026.
 | Own code | Reason |
 | --- | --- |
 | Own routes around the auth module | Medusa's routes have no limits, no linking and one length of token for everybody |
-| `sign-in-link` and links | Medusa has none; the example is a pattern for a text message with a code |
+| Links by email | Medusa has none; the example is a pattern for a text message with a code |
 | Email change with undo | Medusa's `updateCustomersWorkflow` changes the address of the customer and is used. Confirming in the new mailbox, the sign-in identity that must follow, and "this was not me" are not in it |
 | `sessions_valid_after` for customers | Medusa does not end a token before its time |
 | `order-again`, `claim-orders` | The shop's own rules on packages, choices and points |

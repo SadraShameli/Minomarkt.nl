@@ -21,9 +21,8 @@ import {
 } from '~/lib/brevo/answers';
 import { type Brevo, type BrevoContact, openBrevo } from '~/lib/brevo/client';
 import { SmallLock, underSmallLock } from '~/lib/locks';
-import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { NewsletterSignup } from '~/modules/people/models/newsletter-signup';
-import type { PeopleService } from '~/modules/people/service';
+import { peopleOf } from '~/modules/people/people-of';
 import { REQUESTS_MODULE } from '~/modules/requests/index';
 import type { RequestsService } from '~/modules/requests/service';
 
@@ -61,10 +60,6 @@ type Signup = InferTypeOf<typeof NewsletterSignup>;
 export interface SignupInput {
     readonly isRetry?: boolean;
     readonly signupId: string;
-}
-
-function peopleOf(scope: MedusaContainer): PeopleService {
-    return scope.resolve<PeopleService>(PEOPLE_MODULE);
 }
 
 async function findSignup(

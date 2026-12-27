@@ -1,4 +1,5 @@
 import {
+    findAccountId,
     findPeople,
     MOST_PEOPLE,
 } from '@minomarkt/medusa/src/workflows/customers/read/find-people';
@@ -49,6 +50,16 @@ beforeAll(async () => {
 });
 
 afterAll(() => shop.stop());
+
+describe('findAccountId', () => {
+    it('knows an account by its id and its whole address', async () => {
+        expect(await findAccountId(shop.scope, accountId)).toBe(accountId);
+        expect(await findAccountId(shop.scope, 'Sem@example.test')).toBe(
+            accountId,
+        );
+        expect(await findAccountId(shop.scope, 'sem@example')).toBeNull();
+    });
+});
 
 describe('findPeople', () => {
     it.each(['06 12 34 56 78', '0612345678', PHONE, '345678'])(

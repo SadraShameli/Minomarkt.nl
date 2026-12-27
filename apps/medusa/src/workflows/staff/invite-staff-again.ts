@@ -24,8 +24,7 @@ import { actorOf } from '~/modules/staff/access/log';
 import { logAction } from '../access/log-action.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { inviteAddress, inviteMessage } from './invite-staff.ts';
-import { withStaffLock } from './staff-lock.ts';
-import { requireMember, type StaffAct } from './staff-rules.ts';
+import { requireMember, type StaffAct, withStaffLock } from './staff-rules.ts';
 
 export interface InviteStaffAgainInput extends StaffAct {
     readonly staffId: string;

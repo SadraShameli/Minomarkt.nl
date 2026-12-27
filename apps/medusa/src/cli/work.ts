@@ -9,7 +9,7 @@ import { z } from 'zod';
 
 import { ui } from '~/cli/ui';
 import { readProblem } from '~/lib/problem';
-import { STAFF_ACTIONS } from '~/modules/staff/access/actions';
+import { holdsPersonalData } from '~/modules/staff/access/actions';
 import { requireRole } from '~/modules/staff/access/require-staff';
 import { findMember, toStaffPerson } from '~/modules/staff/access/staff-person';
 import { STAFF_MODULE } from '~/modules/staff/index';
@@ -163,7 +163,7 @@ export function change<Input>(
         if (flags['dry-run'] === true) {
             if (
                 flags.person !== undefined ||
-                STAFF_ACTIONS[action].personalData
+                holdsPersonalData(action)
             ) {
                 await requirePerson(flags, action);
             }

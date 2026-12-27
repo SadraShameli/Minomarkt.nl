@@ -5,12 +5,15 @@ import {
     PointsCause,
     type PointsService,
 } from '@minomarkt/medusa/src/modules/points/service';
-import { PointsFilter } from '@minomarkt/medusa/src/workflows/customers/points-filter';
 import {
     PointsListQuestion,
     readPointsList,
 } from '@minomarkt/medusa/src/workflows/customers/read/points-list';
-import { PointsKind, PointsState } from '@minomarkt/shared/values/order';
+import {
+    PointsFilter,
+    PointsKind,
+    PointsState,
+} from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';

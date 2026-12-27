@@ -12,7 +12,7 @@ import {
     planCorrection,
     PointsCorrection,
 } from '~/workflows/customers/correct-points';
-import { findAccountId } from '~/workflows/customers/read/find-account';
+import { findAccountId } from '~/workflows/customers/read/find-people';
 
 const LONGEST_REFERENCE = 100;
 const ALREADY_BOOKED =

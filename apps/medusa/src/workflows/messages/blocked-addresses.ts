@@ -2,8 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import type { BlockReason } from '@minomarkt/shared/values/people';
 
 import { personKeys } from '~/lib/person-key';
-import { PEOPLE_MODULE } from '~/modules/people/index';
-import type { PeopleService } from '~/modules/people/service';
+import { peopleOf } from '~/modules/people/people-of';
 
 interface Block {
     readonly at: Date;
@@ -15,10 +14,6 @@ interface Release {
     readonly email: string;
     readonly releasedBy: string;
     readonly until: Date;
-}
-
-function peopleOf(scope: MedusaContainer): PeopleService {
-    return scope.resolve<PeopleService>(PEOPLE_MODULE);
 }
 
 export async function addBlock(

@@ -1,15 +1,13 @@
 import {
     createStep,
-    createWorkflow,
     StepResponse,
     transform,
     type WorkflowData,
-    WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { LimitName } from '@minomarkt/shared/limits';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { ActorKind, LinkKind } from '@minomarkt/shared/values/people';
+import { LinkKind } from '@minomarkt/shared/values/people';
 
 import { countAttempt, giveBackAttempt, isReached } from '~/api/limits/count';
 import type { LimitAnswer } from '~/api/limits/count';
@@ -17,18 +15,11 @@ import { throwProblem } from '~/lib/problem';
 
 import { allowAccountMail } from '../account/allow-mail.ts';
 import type { AccountContact } from '../account/contact.ts';
-import { makeOneTimeLink } from '../account/one-time-links.ts';
-import { queueMessage } from '../messages/queue-message.ts';
-import { CorrectionWork } from './correction-input.ts';
-import { type CorrectionBase, logCorrection } from './correction-line.ts';
+import { mailLink } from '../account/mail-link.ts';
 
 type PasswordLinkKind =
     | typeof MessageKind.AccountCreatedSetPassword
     | typeof MessageKind.PasswordReset;
-
-export interface SendPasswordLinkInput extends CorrectionBase {
-    readonly account: AccountContact;
-}
 
 function requireAllowed({ allowed, waitSeconds }: LimitAnswer): void {
     if (!allowed) {
@@ -64,31 +55,17 @@ export function mailPasswordLink(
 ): void {
     countPasswordMail(account.customerId);
     allowAccountMail(kind);
-    const link = makeOneTimeLink({
-        kind: LinkKind.SetPassword,
-        subject: account.customerId,
-        target: account.email,
-    });
-    queueMessage(
-        transform({ account, link }, ({ account: given, link: made }) => ({
-            key: `account:${kind}:${made.id}`,
+    mailLink(
+        transform({ account }, ({ account: given }) => ({
+            customerId: given.customerId,
             kind,
-            receiver: given.email,
-            subject: { id: given.customerId, type: ActorKind.Customer },
-            values: {
-                address: made.address,
-                expiresAt: made.expiresAt,
-                firstName: given.firstName,
+            link: {
+                kind: LinkKind.SetPassword,
+                subject: given.customerId,
+                target: given.email,
             },
+            receiver: given.email,
+            values: { firstName: given.firstName },
         })),
     );
 }
-
-export const sendPasswordLink = createWorkflow(
-    'send-password-link',
-    (input: WorkflowData<SendPasswordLinkInput>) => {
-        mailPasswordLink(input.account, MessageKind.PasswordReset);
-        logCorrection(input, CorrectionWork.PasswordLink);
-        return new WorkflowResponse(input.customerId);
-    },
-);

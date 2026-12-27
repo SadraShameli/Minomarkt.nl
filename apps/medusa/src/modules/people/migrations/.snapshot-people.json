@@ -336,22 +336,6 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "message_choices": {
-          "name": "message_choices",
-          "type": "jsonb",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "json"
-        },
         "newsletter_consent": {
           "name": "newsletter_consent",
           "type": "boolean",

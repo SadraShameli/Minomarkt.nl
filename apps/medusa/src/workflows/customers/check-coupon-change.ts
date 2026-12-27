@@ -8,26 +8,18 @@ import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { throwProblem } from '~/lib/problem';
+import { escapeLike } from '~/lib/typed-words';
 import { readSettings } from '~/modules/system/settings/read';
 import { refuseOtherState, stateOf } from '~/workflows/catalogue/state-of';
 
 import { readSubjects } from '../catalogue/subjects.ts';
-import type { CouponInput } from './coupon-input.ts';
+import { type CouponInput, CouponWork } from './coupon-input.ts';
 import type { NamesById } from './coupon-lines.ts';
 import {
     type CouponRow,
     findCouponRow,
     wasCouponUsed,
 } from './read/coupon-rows.ts';
-
-export const CouponWork = {
-    Change: 'change',
-    Delete: 'delete',
-    Make: 'make',
-    Stop: 'stop',
-} as const;
-
-export type CouponWork = (typeof CouponWork)[keyof typeof CouponWork];
 
 export type CouponChange =
     | {
@@ -110,7 +102,7 @@ export async function isCodeTaken(
     const found = await scope
         .resolve(Modules.PROMOTION)
         .listPromotions(
-            { code: { $ilike: code.replaceAll('_', String.raw`\_`) } },
+            { code: { $ilike: escapeLike(code) } },
             { select: ['id'] },
         );
     return found.some(({ id }) => id !== ownId);

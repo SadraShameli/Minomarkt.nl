@@ -2,8 +2,11 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { SignupState } from '@minomarkt/shared/values/requests';
 
+import { BrevoResult } from '~/lib/brevo/answers';
+import { mayAskBrevo, openBrevo } from '~/lib/brevo/client';
 import { SmallLock, underSmallLock } from '~/lib/locks';
-import { PEOPLE_MODULE } from '~/modules/people/index';
+import { personKeys } from '~/lib/person-key';
+import { peopleOf } from '~/modules/people/people-of';
 import type { PeopleService } from '~/modules/people/service';
 
 import { cancelled, OPEN_STATES } from './states.ts';
@@ -12,10 +15,6 @@ export type WhoseSignups =
     | { readonly email_key: string }
     | { readonly id: string }
     | { readonly request_id: string };
-
-function peopleOf(scope: MedusaContainer): PeopleService {
-    return scope.resolve<PeopleService>(PEOPLE_MODULE);
-}
 
 async function perAddress(
     scope: MedusaContainer,
@@ -104,4 +103,29 @@ export function eraseSignups(
         await removeLinks(people, ids);
         await people.deleteNewsletterSignups(ids);
     });
+}
+
+export interface ForgottenContact {
+    readonly isForgotten: boolean;
+    readonly status: number | null;
+}
+
+export async function forgetContact(
+    scope: MedusaContainer,
+    email: string,
+): Promise<ForgottenContact> {
+    const { emailKey } = personKeys({ email });
+    if (emailKey === undefined) {
+        return { isForgotten: true, status: null };
+    }
+    await forgetSignups(scope, { email_key: emailKey });
+    if (!mayAskBrevo()) {
+        return { isForgotten: true, status: null };
+    }
+    const brevo = await openBrevo();
+    if (brevo === null) {
+        return { isForgotten: false, status: null };
+    }
+    const { result, status } = await brevo.forget(email.trim().toLowerCase());
+    return { isForgotten: result === BrevoResult.Accepted, status };
 }

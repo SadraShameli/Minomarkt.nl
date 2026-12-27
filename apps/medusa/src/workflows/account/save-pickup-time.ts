@@ -13,9 +13,9 @@ import type { ClockTime } from '@minomarkt/shared/shapes/basics';
 import type { ActorKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { PEOPLE_MODULE } from '~/modules/people/index';
-import type { PeopleService } from '~/modules/people/service';
 import { readSettings } from '~/modules/system/settings/read';
+
+import { changeProfile } from './change-profile.ts';
 
 export interface SavePickupTimeInput {
     readonly actor: {
@@ -53,35 +53,20 @@ export function keepOffered(
     return offered.find((candidate) => candidate === time) ?? null;
 }
 
-const savePickupTimeStep = createStep(
-    'save-preferred-pickup-time',
-    async (
-        { actor: { customerId }, wish }: SavePickupTimeInput,
-        { container },
-    ) => {
-        const time = keepOffered(wish.time, await readOfferedTimes());
-        const before = await container
-            .resolve<PeopleService>(PEOPLE_MODULE)
-            .changeProfile(customerId, { preferred_pickup_time: time });
-        const saved: PreferredTime = { time };
-        return new StepResponse(saved, {
-            customerId,
-            time: before.preferred_pickup_time,
-        });
-    },
-    async (undo, { container }) => {
-        if (undo) {
-            await container
-                .resolve<PeopleService>(PEOPLE_MODULE)
-                .changeProfile(undo.customerId, {
-                    preferred_pickup_time: undo.time,
-                });
-        }
-    },
+const readOfferedWish = createStep(
+    'read-offered-pickup-time',
+    async ({ time }: PreferredTime): Promise<StepResponse<PreferredTime>> =>
+        new StepResponse({ time: keepOffered(time, await readOfferedTimes()) }),
 );
 
 export const savePickupTime = createWorkflow(
     'save-pickup-time',
-    (input: WorkflowData<SavePickupTimeInput>) =>
-        new WorkflowResponse(savePickupTimeStep(input)),
+    (input: WorkflowData<SavePickupTimeInput>) => {
+        const wish = readOfferedWish(input.wish);
+        changeProfile({
+            change: { preferred_pickup_time: wish.time },
+            customerId: input.actor.customerId,
+        });
+        return new WorkflowResponse(wish);
+    },
 );

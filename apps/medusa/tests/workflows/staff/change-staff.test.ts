@@ -5,24 +5,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { throwProblem } from '~/lib/problem';
 import {
-    askStaffChange,
-    confirmStaffChange,
-    type StaffChange,
-    StaffWork,
+    startChangingStaff,
+    startInviting,
 } from '~/workflows/staff/change-staff';
 import {
-    removeInvitation,
-    removeUser,
-    wantedFromEmail,
-} from '~/workflows/staff/medusa-staff';
+    type NewStaff,
+    type StaffRequest,
+    StaffWork,
+} from '~/workflows/staff/staff-input';
 
-import { flows } from './pretend-flows.ts';
-import {
-    memberRow,
-    OWNER,
-    type PretendStaff,
-    pretendStaff,
-} from './pretend-staff.ts';
+import { memberRow, OWNER, pretendStaff } from './pretend-staff.ts';
 
 const calls = vi.hoisted(() => ({
     askConfirmation: vi.fn(),
@@ -74,28 +66,33 @@ vi.mock('~/workflows/staff/send-password-link', () => ({
     sendPasswordLink: calls.sendPasswordLink,
 }));
 
-const REMOVAL: StaffChange = { staffId: 'staff_cook', work: StaffWork.Remove };
+const REMOVAL: StaffRequest = { work: StaffWork.Remove };
+const CODE = { confirmation: 'code' };
+const NEW: NewStaff = {
+    email: 'new.person@example.test',
+    name: 'New Person',
+    role: Role.Staff,
+    telegramNumbers: [],
+};
 
-let shop: PretendStaff;
 let scope: MedusaContainer;
 
 beforeEach(() => {
     vi.resetAllMocks();
-    shop = pretendStaff([
+    ({ scope } = pretendStaff([
         memberRow(OWNER.id, { role: Role.Owner }),
         memberRow('staff_cook'),
-    ]);
-    scope = shop.scope;
+    ]));
 });
 
 describe('a change of staff', () => {
     it('is asked first, and named', async () => {
-        await askStaffChange(scope, OWNER, REMOVAL);
+        await startChangingStaff(scope, OWNER, 'staff_cook', REMOVAL);
         expect(calls.askConfirmation).toHaveBeenCalledExactlyOnceWith(
             scope,
             OWNER,
             'staff.change',
-            REMOVAL,
+            { request: REMOVAL, staffId: 'staff_cook' },
             [
                 expect.stringContaining('Invented Person'),
                 expect.stringContaining('Aanvragen'),
@@ -106,80 +103,63 @@ describe('a change of staff', () => {
     });
 
     it('runs what was confirmed, at its own address only', async () => {
-        calls.useConfirmation.mockResolvedValue(REMOVAL);
-        const confirm = (staffId: string) =>
-            confirmStaffChange(scope, OWNER, 'code', {
-                staffId,
-                work: StaffWork.Remove,
-            });
-        await expect(confirm(OWNER.id)).rejects.toMatchObject({
+        calls.useConfirmation.mockResolvedValue({
+            request: REMOVAL,
+            staffId: 'staff_cook',
+        });
+        await expect(
+            startChangingStaff(scope, OWNER, OWNER.id, CODE),
+        ).rejects.toMatchObject({ code: 'shop:not_found' });
+        await expect(startInviting(scope, OWNER, CODE)).rejects.toMatchObject({
             code: 'shop:not_found',
         });
         expect(calls.removeStaff).not.toHaveBeenCalled();
-        await confirm('staff_cook');
-        expect(calls.removeStaff).toHaveBeenCalledOnce();
-    });
-
-    it('gives the link of an invitation to copy', async () => {
-        const wanted = wantedFromEmail('New.Person@example.test');
-        calls.useConfirmation.mockResolvedValue({ wanted, work: 'invite' });
-        calls.inviteStaff.mockResolvedValue({
-            result: { address: '/invite?token=invented', staffId: 'staff_new' },
-        });
-        expect(
-            await confirmStaffChange(scope, OWNER, 'code', {
-                work: StaffWork.Invite,
-            }),
-        ).toEqual({
-            link: 'https://dashboard.example.test/app/invite?token=invented',
-            waitsForEmail: false,
-        });
-        expect(wanted).toMatchObject({ name: 'new.person', role: Role.Staff });
-    });
-
-    it('writes a refusal in the log', async () => {
-        calls.useConfirmation.mockResolvedValue(REMOVAL);
-        calls.removeStaff.mockImplementation(async () =>
-            throwProblem(ProblemCode.NotAllowed, {}),
-        );
-        await expect(
-            confirmStaffChange(scope, OWNER, 'code', {
-                staffId: 'staff_cook',
-                work: StaffWork.Remove,
-            }),
-        ).rejects.toMatchObject({ code: 'shop:not_allowed' });
-        expect(calls.writeRefused).toHaveBeenCalledOnce();
-        expect(calls.writeLog).not.toHaveBeenCalled();
-    });
-});
-
-describe("Medusa's own buttons", () => {
-    it('remove a user through our workflow', async () => {
-        await removeUser(scope, OWNER, 'user_staff_cook');
+        await startChangingStaff(scope, OWNER, 'staff_cook', CODE);
         expect(calls.removeStaff).toHaveBeenCalledExactlyOnceWith({
             input: expect.objectContaining({
                 staffId: 'staff_cook',
             }) as unknown,
         });
-        expect(flows.removeUser).not.toHaveBeenCalled();
     });
 
-    it('remove a user without a row, but never oneself', async () => {
-        await removeUser(scope, OWNER, 'user_stranger');
-        expect(flows.removeUser).toHaveBeenCalledExactlyOnceWith({
-            userId: 'user_stranger',
+    it('saves only the fields that were sent', async () => {
+        calls.useConfirmation.mockResolvedValue({
+            request: { name: 'Other', seen: 'seen_1', work: StaffWork.Save },
+            staffId: 'staff_cook',
         });
+        calls.saveStaff.mockResolvedValue({ result: { waitsForEmail: false } });
+        await startChangingStaff(scope, OWNER, 'staff_cook', CODE);
+        expect(calls.saveStaff).toHaveBeenCalledExactlyOnceWith({
+            input: expect.objectContaining({
+                changes: { name: 'Other' },
+                seen: 'seen_1',
+            }) as unknown,
+        });
+    });
+
+    it('gives the link of an invitation to copy', async () => {
+        calls.useConfirmation.mockResolvedValue({ wanted: NEW });
+        calls.inviteStaff.mockResolvedValue({
+            result: { address: '/invite?token=invented', staffId: 'staff_new' },
+        });
+        expect(await startInviting(scope, OWNER, CODE)).toEqual({
+            link: 'https://dashboard.example.test/app/invite?token=invented',
+            waitsForEmail: false,
+        });
+    });
+
+    it('writes a refusal in the log', async () => {
+        calls.useConfirmation.mockResolvedValue({
+            request: REMOVAL,
+            staffId: 'staff_cook',
+        });
+        calls.removeStaff.mockImplementation(async () =>
+            throwProblem(ProblemCode.NotAllowed, {}),
+        );
         await expect(
-            removeUser(scope, { ...OWNER, userId: 'user_x' }, 'user_x'),
+            startChangingStaff(scope, OWNER, 'staff_cook', CODE),
         ).rejects.toMatchObject({ code: 'shop:not_allowed' });
-    });
-
-    it('end an invitation together with its row', async () => {
-        shop.members.push(memberRow('staff_new', { user_id: null }));
-        shop.invites.push({ email: 'staff_new@example.test', id: 'invite_1' });
-        await removeInvitation(scope, OWNER, 'invite_1');
-        expect(calls.removeStaff).toHaveBeenCalledExactlyOnceWith({
-            input: expect.objectContaining({ staffId: 'staff_new' }) as unknown,
-        });
+        expect(calls.writeRefused).toHaveBeenCalledOnce();
+        expect(calls.writeLog).not.toHaveBeenCalled();
     });
 });

@@ -11,11 +11,11 @@ import { stateOf } from '~/workflows/catalogue/state-of';
 import { SYSTEM_MODULE } from '../system/index.ts';
 import type { SystemService } from '../system/service.ts';
 import { logView, type StaffActor } from './access/log.ts';
+import { hasSecondStep } from './access/second-step.ts';
 import { STAFF_MODULE } from './index.ts';
 import type { StaffService } from './service.ts';
 
 const SCREEN = 'staff';
-const MFA_ENABLED = 'enabled';
 
 export interface StaffReader {
     readonly channel: Channel;
@@ -61,24 +61,20 @@ export function savedStateOfMember({
     return stateOf([email, name, on, role, numbers.toSorted()]);
 }
 
-async function hasSecondStep(
+async function hasOwnSecondStep(
     scope: MedusaContainer,
     userId: string,
 ): Promise<boolean> {
-    const auth = scope.resolve(Modules.AUTH);
-    const identities = await auth.listAuthIdentities(
-        { app_metadata: { user_id: userId } },
-        { select: ['id'] },
+    const identities = await scope
+        .resolve(Modules.AUTH)
+        .listAuthIdentities(
+            { app_metadata: { user_id: userId } },
+            { select: ['id'] },
+        );
+    const steps = await Promise.all(
+        identities.map(({ id }) => hasSecondStep(scope, id)),
     );
-    const factors = await Promise.all(
-        identities.map(({ id }) =>
-            auth.listAuthMfa(
-                { auth_identity_id: id, status: MFA_ENABLED },
-                { select: ['id'], take: 1 },
-            ),
-        ),
-    );
-    return factors.some(({ length }) => length > 0);
+    return steps.includes(true);
 }
 
 async function readInvitation(
@@ -137,7 +133,7 @@ export async function readStaff(
             savedState: savedStateOfMember(member),
             secondStepDone:
                 member.user_id !== null &&
-                (await hasSecondStep(scope, member.user_id)),
+                (await hasOwnSecondStep(scope, member.user_id)),
             telegramNumbers: member.accounts.map(
                 ({ telegram_user_id }) => telegram_user_id,
             ),

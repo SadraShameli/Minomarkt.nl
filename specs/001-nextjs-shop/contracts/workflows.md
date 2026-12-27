@@ -6,7 +6,7 @@ The site, the dashboard, Telegram, jobs and Mollie's messages change data only t
 
 Every workflow is in one table of this file, with the part that makes it. The name is also its id in Medusa, so no two parts use the same name; the file may have a shorter one. Workflows that only one other workflow or function starts are in [Workflows inside another one](#workflows-inside-another-one). Files with only steps or helper functions of one part are not listed.
 
-Some rows are a function in the file of that name, not a workflow, because it starts more than one run or only reads: `handle-message`, `end-unpaid`, `repair-orders`, `sync-payments`, `enter-order`, `export-dishes`, `forget-contact` and `clean-up`. They stand here because other parts start them in the same way.
+Some rows are a function in the file of that name, not a workflow, because it starts more than one run or only reads: `handle-message`, `end-unpaid`, `repair-orders`, `sync-payments`, `enter-order`, `export-dishes`, `forget-contact` (in `end-signups.ts`) and `clean-up`. They stand here because other parts start them in the same way.
 
 ## Rules for every workflow
 
@@ -254,7 +254,7 @@ Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-di
 | `make-account-from-order` | Event `shop.order.received`, when the order has "wants an account" | A guest order whose customer asked for an account gets one, with the mail `sign_in_link_checkout`. An address that has an account already only marks the order for claiming | P14 |
 | `order-again` | Site, for guests and customers | Into the current cart, today's prices, with `OrderAgain` as answer. Sets the origin `reorder_link` when it came from a link | P14 |
 | `ask-privacy`, `confirm-privacy` | Site | Request for a copy or erasing; after confirming it sends `shop.privacy.confirmed` | P14 |
-| `send-review`, `save-dish-for-customer`, `save-allergens`, `ask-stock-alert` | Site | Review that waits for approval; heart; allergens with consent; stock alert | P11 |
+| `send-review`, `save-dish-for-customer`, `save-allergens`, `ask-stock-alert` | Site | Review that waits for approval, saved together with its alert `review_new`; heart; allergens with consent; stock alert | P11 |
 | `ask-review-question` | Site, private order page | Answers once per received order that the page may ask for a review at Google, and notes the moment on the order | P13 |
 | `ask-withdrawal` | Site, private order page | Request to withdraw, with its two mails. Changes nothing on the order | P13 |
 | `correct-customer`, `send-password-link`, `sign-out-everywhere` | Owner | Corrections of an account | P21 |
@@ -264,11 +264,10 @@ Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-di
 | `disconnect-google-by-staff` | Owner | Takes Google off an account and mails a link for a password | P21 |
 | `correct-points`, `expire-points` | Owner, job | With key and lock per customer; by hand an order and an expiry date may be given | P21 |
 | `check-order-points` | Events of an order | Compares the points of an order with what they should be, and repairs or gives an alert | P21 |
-| `save-coupon` | Owner | Promotion, campaign and `coupon_rule` as one, with the one rule `shop_coupons` on the promotion. Also behind Medusa's own address for promotions | P21 |
+| `save-coupon` | Owner | Promotion, campaign and `coupon_rule` as one, with the one rule `shop_coupons` on the promotion. | P21 |
 | `approve-review`, `answer-review` | Owner | Approved, refused or back to waiting; saves or removes the answer | P21 |
 | `ask-to-erase-person` | Staff, with confirmation | Saves the request and sends `shop.privacy.confirmed`, so erasing by staff takes the same way as a customer's own request | P21 |
-| `erase-person`, `export-person` | Staff; `shop.privacy.confirmed` | Waits for open orders. Removes every sign-in identity, because Medusa's own workflow removes only the first | P21 |
-| `release-waiting-requests` | `shop.order.picked_up`, `shop.order.ended`, `shop.refund.changed`, job | Starts privacy requests that waited for an open order | P21 |
+| `erase-person`, `export-person` | Staff; `shop.privacy.confirmed` | Waits for open orders, which the job `privacy-requests` looks at every 15 minutes. Removes every sign-in identity, because Medusa's own workflow removes only the first | P21 |
 | `refuse-measuring` | Site, through `/refusals` | Removes the measuring values of every order with that visitor number | P26 |
 
 **About `make-account-from-order`.** Today's shop has this moment (`GuestCheckout.php`: an order becomes paid and has the mark `_mino_account_opt_in`), but no screen of today sets the mark. So the function and its mail exist and nothing starts them, as now. Moved orders lose the mark, so nobody gets an account or a mail they do not expect.

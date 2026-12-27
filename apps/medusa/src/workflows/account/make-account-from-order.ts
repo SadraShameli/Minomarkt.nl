@@ -15,7 +15,7 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
-import { ActorKind, LinkKind } from '@minomarkt/shared/values/people';
+import { LinkKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
@@ -25,15 +25,15 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { queueMessage } from '../messages/queue-message.ts';
 import { settleOrderPoints } from '../orders/order-points.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { allowAccountMail } from './allow-mail.ts';
 import { writeTarget } from './ask-sign-in-link.ts';
+import { changeProfile } from './change-profile.ts';
 import { readPointsStep } from './claim-orders.ts';
 import { cleanAddress, isUsable, underAddressLocks } from './email-address.ts';
-import { findCustomerId, keepProfile, makeAccount } from './finish-sign-in.ts';
-import { makeOneTimeLink } from './one-time-links.ts';
+import { findCustomerId, makeAccount } from './finish-sign-in.ts';
+import { mailLink } from './mail-link.ts';
 import { findLinkIdentity } from './use-sign-in-link.ts';
 
 export const ENDED_BY_CANCEL: readonly OrderState[] = [
@@ -191,7 +191,7 @@ const makeAccountFromOrder = createWorkflow(
                         phone: given.found.phone,
                     })),
                 );
-                keepProfile(customerId);
+                changeProfile({ change: {}, customerId });
                 updateOrdersStep(
                     transform({ customerId, orderId }, (given) => ({
                         selector: { id: given.orderId },
@@ -210,29 +210,19 @@ const makeAccountFromOrder = createWorkflow(
                     { newId },
                     (given): string => given.newId ?? '',
                 );
-                const link = makeOneTimeLink(
+                mailLink(
                     transform({ customerId, found }, (given) => ({
-                        kind: LinkKind.SignIn,
-                        subject: given.customerId,
-                        target: writeTarget({
-                            email: given.found.email,
-                            returnTo: AccountPlace.Dashboard,
-                        }),
-                    })),
-                );
-                queueMessage(
-                    transform({ customerId, found, link }, (given) => ({
-                        key: `account:${MessageKind.SignInLinkCheckout}:${given.link.id}`,
+                        customerId: given.customerId,
                         kind: MessageKind.SignInLinkCheckout,
+                        link: {
+                            kind: LinkKind.SignIn,
+                            subject: given.customerId,
+                            target: writeTarget({
+                                email: given.found.email,
+                                returnTo: AccountPlace.Dashboard,
+                            }),
+                        },
                         receiver: given.found.email,
-                        subject: {
-                            id: given.customerId,
-                            type: ActorKind.Customer,
-                        },
-                        values: {
-                            address: given.link.address,
-                            expiresAt: given.link.expiresAt,
-                        },
                     })),
                 );
             });

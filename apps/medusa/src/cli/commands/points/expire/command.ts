@@ -19,7 +19,7 @@ import {
     expireAllPoints,
     type NightOfPoints,
 } from '~/workflows/customers/expire-points';
-import { readCustomersWithPoints } from '~/workflows/customers/read/points-balances';
+import { readCustomersWithPoints } from '~/workflows/customers/read/points-list';
 import { pointsNeverExpire } from '~/workflows/reports/read/points';
 
 const SUBJECT = 'expire-points';

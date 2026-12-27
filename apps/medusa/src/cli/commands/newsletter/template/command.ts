@@ -10,7 +10,7 @@ import { defineCommand } from 'citty';
 import { ui } from '~/cli/ui';
 import { change, CHANGE_ARGS, NoInput } from '~/cli/work';
 import { openBrevo } from '~/lib/brevo/client';
-import { logFault } from '~/workflows/customers/staff-act';
+import { logFault } from '~/modules/staff/access/log-fault';
 import { readShopDetails } from '~/workflows/messages/shop-details';
 import { prepareTemplate } from '~/workflows/newsletter/prepare-template';
 

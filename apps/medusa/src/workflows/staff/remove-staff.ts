@@ -22,13 +22,13 @@ import type { RequestsService } from '~/modules/requests/service';
 import { actorOf } from '~/modules/staff/access/log';
 
 import { logAction } from '../access/log-action.ts';
-import { withStaffLock } from './staff-lock.ts';
 import {
     refuseLosingLastOwner,
     refuseOneself,
     requireMember,
     type StaffAct,
     staffOf,
+    withStaffLock,
 } from './staff-rules.ts';
 
 export interface RemoveStaffInput extends StaffAct {

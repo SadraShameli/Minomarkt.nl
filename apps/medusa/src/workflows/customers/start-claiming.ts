@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { Id } from '@minomarkt/shared/shapes/basics';
@@ -8,10 +6,8 @@ import { z } from 'zod';
 
 import { pointsText } from '~/lib/count-text';
 import { throwProblem } from '~/lib/problem';
-import {
-    askConfirmation,
-    useConfirmation,
-} from '~/modules/staff/access/confirm';
+import { askOrRun, type Confirmed } from '~/modules/staff/access/ask-or-run';
+import type { StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf } from '~/modules/staff/access/log';
 
 import {
@@ -22,20 +18,12 @@ import {
 import { readContact } from '../account/contact.ts';
 import { readCustomerOf } from '../orders/read-order-points.ts';
 import { findKnown } from './find-own-order.ts';
-import {
-    type Confirmed,
-    isConfirmed,
-    logFault,
-    type StaffAct,
-} from './staff-act.ts';
 
 export const ClaimOrderInput = z.strictObject({
     order: z.string().trim().min(1).max(200),
 });
 
 export type ClaimOrderInput = z.infer<typeof ClaimOrderInput>;
-
-const Prepared = z.object({ customerId: Id, orderId: Id });
 
 export interface ClaimedOrder {
     readonly added: PointsOfClaim | null;
@@ -49,12 +37,11 @@ function claimText({ pendingPoints, points }: PointsOfClaim): string {
     return `Erbij: ${pointsText(points)}, en ${pointsText(pendingPoints)} in wacht.`;
 }
 
-async function ask(
+async function planClaim(
     scope: MedusaContainer,
-    { person }: StaffAct,
     customerId: string,
     { order }: ClaimOrderInput,
-): Promise<never> {
+) {
     const [account, record] = await Promise.all([
         readContact(scope, customerId),
         findKnown(scope, order.replace(/^#/, '')),
@@ -77,54 +64,39 @@ async function ask(
         emailKey: null,
         orderId,
     });
-    return askConfirmation(
-        scope,
-        person,
-        StaffAction.CustomerClaim,
-        { customerId, orderId },
-        [
+    return {
+        content: { customerId, orderId },
+        lines: [
             `Bestelling #${record.visible_number} komt op het account van ${account.name || account.email} (${account.email}).`,
             claimText(points),
             'Controleer eerst of deze bestelling echt van deze klant is.',
         ],
-        { subject: customerId },
-    );
+    };
 }
 
-export async function startClaiming(
+export function startClaiming(
     scope: MedusaContainer,
     act: StaffAct,
     customerId: string,
     body: ClaimOrderInput | Confirmed,
 ): Promise<ClaimedOrder> {
-    const { channel, person } = act;
-    const action = StaffAction.CustomerClaim;
-    const about = { action, subject: customerId };
-    if (!isConfirmed(body)) {
-        return logFault(scope, act, about, () =>
-            ask(scope, act, customerId, body),
-        );
-    }
-    const prepared = Prepared.parse(
-        await useConfirmation(scope, person, body.confirmation, {
-            action,
-            channel,
-        }),
-    );
-    return logFault(scope, act, about, async () => {
-        if (prepared.customerId !== customerId) {
-            return throwProblem(ProblemCode.NotFound, {});
-        }
-        const { result } = await claimOrder(scope).run({
-            input: {
-                actor: actorOf(person),
-                channel,
-                customerId,
-                emailKey: null,
-                key: `claim-orders:${randomUUID()}`,
-                orderId: prepared.orderId,
-            },
-        });
-        return { added: result.added ?? null, customerId };
+    return askOrRun(scope, act, body, {
+        action: StaffAction.CustomerClaim,
+        ask: (asked) => planClaim(scope, customerId, asked),
+        content: z.object({ customerId: z.literal(customerId), orderId: Id }),
+        run: async ({ orderId }, key) => {
+            const { result } = await claimOrder(scope).run({
+                input: {
+                    actor: actorOf(act.person),
+                    channel: act.channel,
+                    customerId,
+                    emailKey: null,
+                    key: `claim-orders:${key}`,
+                    orderId,
+                },
+            });
+            return { added: result.added ?? null, customerId };
+        },
+        subject: customerId,
     });
 }

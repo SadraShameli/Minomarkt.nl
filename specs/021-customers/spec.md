@@ -36,7 +36,7 @@ Owner only, with a confirmation that shows old and new.
 | Action | What happens |
 | --- | --- |
 | Name or phone | Changed on the account. Placed orders keep theirs |
-| Addresses | Add, change, delete and choose the default address, with the same fields and checks as in the account (P14): label, first and last name, company, postcode, street, house number, town, phone. Placed orders keep theirs |
+| Addresses | Add, change, delete and choose the default address, with the same fields and checks as in the account (P14): label, first and last name, company, postcode, street, house number, town, phone. When the default is deleted, none is the default until one is chosen. Placed orders keep theirs |
 | Email address | Refused when another account has it. The sign-in with a password moves along, the new address counts as not confirmed, all devices are signed out, open links stop working. The old address gets the mail "Het e-mailadres van je account is gewijzigd" |
 | Account maken voor een gast | A guest with an email address gets an account without a password, with the mail "Nieuw account, wachtwoord instellen". Refused when the address has an account |
 | Bestelling van een gast toevoegen | One order of a guest, by its number, comes on this account. The question names the order, the account and the points that come along. Refused for an order of another account |
@@ -228,7 +228,7 @@ A person with an account and guest orders: both are found by the address and the
 8. **Given** a coupon that is used, **When** the owner opens it, **Then** code and discount are locked and the reason is shown.
 9. **Given** a review of someone who picked up that dish, **When** the owner approves it, **Then** it shows "echte koper" on the site within a minute.
 10. **Given** a staff member, **When** they press "Goedkeuren" through an address by hand, **Then** it is refused and written down.
-11. **Given** a request to erase with an order for tomorrow, **When** the order is picked up, **Then** the erasing runs by itself and staff see it finished.
+11. **Given** a request to erase with an order for tomorrow, **When** the order is picked up, **Then** the erasing runs by itself within 15 minutes and staff see it finished.
 12. **Given** Brevo does not answer while erasing, **When** the rest is done, **Then** the page shows "nog niet gelukt" for Brevo, tries again by itself, and names the address nowhere else.
 13. **Given** a changed email address by the owner, **When** the customer signs in with the old one, **Then** it is refused, and the new one works with the same password.
 14. **Given** an erased person, **When** staff open an old order, **Then** it shows "Verwijderde klant" with all amounts, and the tax report is the same as before.
@@ -261,7 +261,7 @@ Decided per screen, read in the source of the dashboard 2.25.5. The place, the m
 | Forms for making and changing | No. "Nieuwe kortingscode" and "Wijzigen" open our `Drawer` | The form cannot be extended: only the forms of products and a few others ask `getFormFields`. It has fields that must stay empty: automatic, a limit of its own, allocation, tax-inclusive, maximum number. It has no minimum, no limit per person over account, email and phone, and no email addresses |
 | Campaigns | Hidden from the menu | Each coupon has one campaign without a budget, made by `save-coupon` |
 
-**Its addresses for writing** (`POST /admin/promotions`, `POST` and `DELETE /admin/promotions/:id`) are ours too: they run `save-coupon` with the fields that it knows, refuse every other one by name, and start nothing without a confirmation. The addresses below them for rules, and those of campaigns, stay refused by `ADMIN_RULES`. So the form that somebody opens by hand cannot go around the rules.
+**Its addresses for writing** (`POST /admin/promotions`, `POST` and `DELETE /admin/promotions/:id`), those for rules and those of campaigns are refused by `ADMIN_RULES`. So the form that somebody opens by hand changes nothing.
 
 ## Own code, and why
 

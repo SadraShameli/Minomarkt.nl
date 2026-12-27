@@ -10,6 +10,13 @@ const PATTERN = /^[^\s@,;]*@[^\s@,;]+$/;
 
 const positiveCents = z.int().positive();
 
+export const CouponWork = {
+    Change: 'change',
+    Delete: 'delete',
+    Make: 'make',
+    Stop: 'stop',
+} as const;
+
 export const CouponCode = z
     .string()
     .trim()

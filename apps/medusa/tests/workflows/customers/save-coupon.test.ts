@@ -3,19 +3,13 @@ import {
     ApplicationMethodType,
 } from '@medusajs/framework/utils';
 import { DiscountKind } from '@minomarkt/money';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import { readProblem } from '~/lib/problem';
-import { kindOf } from '~/workflows/cart/check-coupon';
+import { kindOf } from '~/workflows/cart/stored-coupons';
 import { changedCouponFields } from '~/workflows/customers/check-coupon-change';
 import { CouponInput } from '~/workflows/customers/coupon-input';
 import { couponLines } from '~/workflows/customers/coupon-lines';
-import {
-    toCouponInput,
-    unknownFieldsOf,
-} from '~/workflows/customers/medusa-coupon';
 import { methodOf } from '~/workflows/customers/save-coupon';
 
 vi.mock('~/workflows/access/log-action', () => ({
@@ -167,51 +161,5 @@ describe('the question', () => {
                 note: 'Verzonnen',
             }).toSorted(),
         ).toEqual(['conditions.timesInTotal', 'note']);
-    });
-});
-
-describe("Medusa's own address", () => {
-    const method = {
-        allocation: ApplicationMethodAllocation.ACROSS,
-        currency_code: 'eur',
-        target_type: 'items',
-        type: ApplicationMethodType.PERCENTAGE,
-        value: 10,
-    };
-
-    it('names every field that we do not know', () => {
-        expect(
-            unknownFieldsOf({
-                application_method: { ...method, max_quantity: 3 },
-                code: 'VERZONNEN10',
-                is_automatic: true,
-                limit: 5,
-                rules: [],
-            }),
-        ).toEqual(['is_automatic', 'limit', 'application_method.max_quantity']);
-    });
-
-    it('keeps the conditions of a stored coupon', () => {
-        const stored = CouponInput.parse(COUPON);
-        expect(toCouponInput({ code: 'ANDERS10' }, stored)).toEqual({
-            ...stored,
-            code: 'ANDERS10',
-        });
-    });
-
-    it('refuses a value with too many decimals', () => {
-        let problem = null;
-        try {
-            toCouponInput(
-                {
-                    application_method: { ...method, value: 1.234 },
-                    code: 'VERZONNEN10',
-                },
-                null,
-            );
-        } catch (error) {
-            problem = readProblem(error);
-        }
-        expect(problem?.code).toBe(ProblemCode.DetailsMissing);
     });
 });

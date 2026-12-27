@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 import { ui } from '~/cli/ui';
 import { change, CHANGE_ARGS } from '~/cli/work';
+import { logFault } from '~/modules/staff/access/log-fault';
 import { couponOf } from '~/telegram/forms/coupon';
 import {
     type AskedField,
@@ -14,12 +15,11 @@ import {
     readAnswer,
 } from '~/telegram/forms/values';
 import {
-    CouponWork,
     readCouponNames,
     requirePossible,
 } from '~/workflows/customers/check-coupon-change';
+import { CouponWork } from '~/workflows/customers/coupon-input';
 import { couponLines } from '~/workflows/customers/coupon-lines';
-import { logFault } from '~/workflows/customers/staff-act';
 import { carryOut } from '~/workflows/customers/start-coupon';
 
 const PERCENT_AT_END = /\s*%$/;

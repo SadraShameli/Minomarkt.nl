@@ -104,7 +104,8 @@ function AccountActions({
                 isLoading={isRunning}
                 onClick={() =>
                     void correct({
-                        address: CUSTOMER_ADDRESSES.passwordLink(customerId),
+                        address,
+                        body: { work: CorrectionWork.PasswordLink },
                         title: t('account.sendPasswordLink'),
                     })
                 }
@@ -117,7 +118,8 @@ function AccountActions({
                 isLoading={isRunning}
                 onClick={() =>
                     void correct({
-                        address: CUSTOMER_ADDRESSES.signOut(customerId),
+                        address,
+                        body: { work: CorrectionWork.SignOut },
                         title: t('account.signOut'),
                     })
                 }

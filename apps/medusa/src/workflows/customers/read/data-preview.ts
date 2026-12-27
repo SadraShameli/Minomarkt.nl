@@ -7,12 +7,7 @@ import { throwProblem } from '~/lib/problem';
 import { textOrNull } from '~/lib/text-or-null';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
-import { PAYMENTS_MODULE } from '~/modules/payments/index';
-import type { PaymentsService } from '~/modules/payments/service';
-import {
-    NOT_FINISHED,
-    REFUND_ENDED,
-} from '~/workflows/account/privacy-request';
+import { readOpenOrderIds } from '~/workflows/account/privacy-request';
 
 import { exportPersonData } from '../erase/index.ts';
 import type { PersonData } from '../erase/source.ts';
@@ -48,31 +43,6 @@ export interface DataPreview {
         readonly title: string;
     }[];
     readonly samePhone: readonly OrderToChoose[];
-}
-
-export async function readOpenOrderIds(
-    scope: MedusaContainer,
-    orderIds: readonly string[],
-): Promise<ReadonlySet<string>> {
-    if (orderIds.length === 0) {
-        return new Set();
-    }
-    const [records, refunds] = await Promise.all([
-        scope
-            .resolve<OrdersService>(ORDERS_MODULE)
-            .listOrderRecords(
-                { order_id: [...orderIds], state: [...NOT_FINISHED] },
-                { select: ['id', 'order_id'] },
-            ),
-        scope.resolve<PaymentsService>(PAYMENTS_MODULE).listRefundRecords(
-            {
-                order_id: [...orderIds],
-                state: { $nin: [...REFUND_ENDED] },
-            },
-            { select: ['id', 'order_id'] },
-        ),
-    ]);
-    return new Set([...records, ...refunds].map((row) => row.order_id));
 }
 
 async function readOwnOrders(

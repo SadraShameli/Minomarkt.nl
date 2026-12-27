@@ -30,17 +30,15 @@ const People = z.object({
 async function confirmed(
     page: Page,
     path: string,
-    method: 'DELETE' | 'POST',
     data: object,
 ): Promise<APIResponse> {
-    const first = await page.request.fetch(path, { data, method });
+    const first = await page.request.post(path, { data });
     if (first.ok()) {
         return first;
     }
     const { values } = Asked.parse(await first.json());
-    const second = await page.request.fetch(path, {
+    const second = await page.request.post(path, {
         data: { confirmation: values.code },
-        method,
     });
     expect(second.ok(), await second.text()).toBe(true);
     return second;
@@ -61,7 +59,7 @@ export class ExtraOwner {
             password: `proef-${randomUUID()}`,
         };
         const { email, password } = account;
-        await confirmed(owner, STAFF, 'POST', {
+        await confirmed(owner, STAFF, {
             email,
             name,
             role: Role.Owner,
@@ -116,14 +114,15 @@ export class ExtraOwner {
 
     public async becomeStaff(): Promise<void> {
         const address = `${STAFF}/${this.id}`;
-        await confirmed(this.owner, address, 'POST', {
+        await confirmed(this.owner, address, {
             role: Role.Staff,
             seen: await savedStateAt(this.owner, address),
+            work: 'save',
         });
     }
 
     public async remove(): Promise<void> {
-        await confirmed(this.owner, `${STAFF}/${this.id}`, 'DELETE', {});
+        await confirmed(this.owner, `${STAFF}/${this.id}`, { work: 'remove' });
         await forgetSecondStep(this.account);
     }
 }

@@ -9,6 +9,8 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';
 
+import { readOrderNumbers } from '~/modules/orders/order-numbers';
+
 import { ORDERS_MODULE } from '../orders/index.ts';
 import type { OrdersService } from '../orders/service.ts';
 import { LoggedAction } from './access/log-details.ts';
@@ -86,26 +88,6 @@ async function findOrder(
         { select: ['order_id'], take: 1 },
     );
     return record?.order_id ?? null;
-}
-
-async function readOrderNumbers(
-    scope: MedusaContainer,
-    subjects: readonly (string | null)[],
-): Promise<ReadonlyMap<string, string>> {
-    const ids = [...new Set(subjects.filter((id) => id !== null))];
-    if (ids.length === 0) {
-        return new Map();
-    }
-    const records = await ordersOf(scope).listOrderRecords(
-        { order_id: ids },
-        { select: ['order_id', 'visible_number'], take: ids.length },
-    );
-    return new Map(
-        records.map(({ order_id, visible_number }) => [
-            order_id,
-            String(visible_number),
-        ]),
-    );
 }
 
 function selectLines(

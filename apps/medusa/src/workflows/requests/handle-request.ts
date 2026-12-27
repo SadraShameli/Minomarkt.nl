@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { Context, MedusaContainer } from '@medusajs/framework/types';
 import {
     createStep,
@@ -36,7 +34,8 @@ import {
     askConfirmation,
     useConfirmation,
 } from '~/modules/staff/access/confirm';
-import { actorOf, writeLog, writeRefused } from '~/modules/staff/access/log';
+import { logFault } from '~/modules/staff/access/log-fault';
+import { actorOf } from '~/modules/staff/access/log';
 import { findMember } from '~/modules/staff/access/staff-person';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
@@ -427,33 +426,6 @@ async function carryOut(
     }
 }
 
-async function handleAndLog(
-    scope: MedusaContainer,
-    input: HandleRequestInput,
-): Promise<void> {
-    const { action, channel, person, requestId: subject } = input;
-    try {
-        await carryOut(scope, input);
-    } catch (error) {
-        const problem = readProblem(error)?.code;
-        const entry = {
-            action: StaffAction.RequestHandle,
-            channel,
-            details: { action, problem },
-            subject,
-        } as const;
-        await (problem === undefined
-            ? writeLog(scope, {
-                  ...entry,
-                  key: randomUUID(),
-                  person: actorOf(person),
-                  result: ActionResult.Failed,
-              })
-            : writeRefused(scope, actorOf(person), entry));
-        throw error;
-    }
-}
-
 function senderOf({ email, name, phone }: RequestRow): string {
     return name ?? email ?? phone ?? 'een onbekende afzender';
 }
@@ -527,14 +499,24 @@ export async function handleConfirmed(
     const skipped: { id: string; problem: ProblemCode }[] = [];
     for (const { id, revision } of requests) {
         try {
-            await handleAndLog(scope, {
-                action,
-                assignTo,
-                channel,
-                person,
-                requestId: id,
-                revision,
-            });
+            await logFault(
+                scope,
+                { channel, person },
+                {
+                    action: StaffAction.RequestHandle,
+                    details: { action },
+                    subject: id,
+                },
+                () =>
+                    carryOut(scope, {
+                        action,
+                        assignTo,
+                        channel,
+                        person,
+                        requestId: id,
+                        revision,
+                    }),
+            );
             changed.push(id);
         } catch (error) {
             const problem = readProblem(error)?.code;

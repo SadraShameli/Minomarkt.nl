@@ -277,6 +277,7 @@ const status = {
         copies: 'kopieën',
         dishes: 'gerechten',
         ended: 'afgesloten',
+        failed: 'mislukt',
         followed: 'nagevraagd',
         found: 'gevonden',
         linked: 'gekoppeld',
@@ -288,7 +289,7 @@ const status = {
         orders: 'bestellingen',
         products: 'producten',
         repaired: 'hersteld',
-        reviewsToldLate: 'late meldingen',
+        requests: 'verzoeken',
     },
     seconds: '{{seconds}} s',
     services: {
@@ -465,10 +466,10 @@ const staff = {
     waitsForEmail:
         'Er is een mail gestuurd naar het nieuwe adres. Het telt na bevestiging.',
     work: {
-        invite: 'Nieuwe uitnodiging sturen',
-        passwordLink: 'Link voor nieuw wachtwoord sturen',
+        invite_again: 'Nieuwe uitnodiging sturen',
+        password_link: 'Link voor nieuw wachtwoord sturen',
         remove: 'Verwijderen',
-        secondStep: 'Tweede stap opnieuw instellen',
+        second_step: 'Tweede stap opnieuw instellen',
     },
     yes: 'Ja',
 };

@@ -12,6 +12,7 @@ import { subDays } from 'date-fns';
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
+import { phoneDigitsIn } from '~/lib/typed-words';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { REQUESTS_MODULE } from '~/modules/requests/index';
@@ -20,10 +21,10 @@ import type { BoxCount, RequestsService } from '~/modules/requests/service';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
 
-import { RequestNote } from './request-notes.ts';
 import {
     countsAsUnread,
     possibleActions,
+    RequestNote,
     RequestView,
     VIEW_CONTENT,
 } from './request-views.ts';
@@ -33,9 +34,6 @@ export const REQUESTS_PER_PAGE = 20;
 
 const PERIODS = [7, 30, 90] as const;
 const LONGEST_WORDS = 200;
-const FEWEST_DIGITS = 4;
-const PHONE_CHARACTERS = /^\+?[\d\s()./-]+$/;
-const COUNTRY_OR_ZERO = /^(?:\+31|0031)0?|^0/;
 const NO_ACCESS = 'geen toegang meer';
 
 export const RequestQuestion = z.object({
@@ -88,18 +86,6 @@ const HISTORY_TEXTS: Readonly<Record<RequestAction | RequestNote, string>> = {
 
 const KnownAction = z.enum(RequestAction);
 const KnownText = z.enum({ ...RequestAction, ...RequestNote });
-
-function phoneDigitsOf(words: string): string | null {
-    if (!PHONE_CHARACTERS.test(words)) {
-        return null;
-    }
-    const digits = words
-        .replace('(0)', '')
-        .replaceAll(/[^\d+]/g, '')
-        .replace(COUNTRY_OR_ZERO, '')
-        .replaceAll(/\D/g, '');
-    return digits.length >= FEWEST_DIGITS ? digits : null;
-}
 
 function numbersOf(counts: readonly BoxCount[]) {
     const add = (box: RequestBox, count: 'closed' | 'total' | 'unread') =>
@@ -236,7 +222,7 @@ export async function readRequests(
             {
                 ...VIEW_CONTENT[view],
                 form,
-                phoneDigits: phoneDigitsOf(words),
+                phoneDigits: phoneDigitsIn(words),
                 since: days === null ? null : subDays(new Date(), days),
                 words,
             },

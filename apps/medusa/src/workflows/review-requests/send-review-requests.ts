@@ -33,9 +33,14 @@ import {
     type QueueMessageInput,
 } from '../messages/queue-message.ts';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
-import { FINAL_STATES, judgeOrder, ReviewSkip } from './judge.ts';
+import {
+    dishesToReview,
+    FINAL_STATES,
+    judgeOrder,
+    ReviewSkip,
+    stopAddresses,
+} from './judge.ts';
 import { planReviewRequest } from './plan-review-request.ts';
-import { dishesToReview, stopAddresses } from './review-links.ts';
 
 export { ReviewSkip } from './judge.ts';
 

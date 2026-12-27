@@ -7,7 +7,6 @@ import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
 
 import { throwProblem } from '~/lib/problem';
-import { SIGN_IN_LINK_PROVIDER } from '~/modules/sign-in-link/service';
 
 import {
     hasPerson,
@@ -17,6 +16,7 @@ import {
 } from './password-identity.ts';
 
 export const GOOGLE_PROVIDER = 'google';
+export const SIGN_IN_LINK_PROVIDER = 'sign-in-link';
 
 const NAMED_BY_ADDRESS: ReadonlySet<string> = new Set([
     PASSWORD_PROVIDER,

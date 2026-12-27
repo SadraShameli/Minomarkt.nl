@@ -38,6 +38,7 @@ vi.mock('~/workflows/customers/correct-points', async (importOriginal) => ({
     startCorrectingPoints: vi.fn(),
 }));
 vi.mock('~/workflows/customers/read/find-people', () => ({
+    findAccountId: async () => 'cus_1',
     findPeople: vi.fn(),
 }));
 vi.mock('~/workflows/customers/read/person', () => ({

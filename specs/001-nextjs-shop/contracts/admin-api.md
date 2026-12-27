@@ -31,9 +31,9 @@ A middleware refuses every address that is not in the table `ADMIN_RULES`: metho
 | Product types | Read | Read |
 | Price lists | Refused | Read and write in Medusa's own screens, called "Aanbiedingen" (P10). The addresses that write are P10's routes on the same address: they run `set-offer`, so overlap, "was" price and price history are always right |
 | Stock, reservations | Read | Stock: read and write. Reservations: read |
-| Promotions, campaigns | Refused | Read, in Medusa's own pages, called "Kortingscodes", which P21 fills with widgets. Its plan shows per screen why Medusa's form cannot be used. `POST /admin/promotions` and `POST` and `DELETE /admin/promotions/:id` are P21's routes: they run `save-coupon`, so Medusa's own limits stay empty (M15). Rules and campaigns: refused |
+| Promotions, campaigns | Refused | Read, in Medusa's own pages, called "Kortingscodes", which P21 fills with widgets. Its plan shows per screen why Medusa's form cannot be used. Writing, also rules and campaigns: refused. Only `save-coupon` writes, at `/admin/shop/coupons`, so Medusa's own limits stay empty (M15) |
 | Customers, addresses, customer groups | Read | Read. Create, change and delete are replaced by `correct-customer` and `erase-person`, or refused |
-| Users, invites | Refused, except the own profile | Read. Inviting, changing and removing are replaced, together with our role |
+| Users, invites | Refused, except the own profile | Users: read. Inviting, changing and removing are refused, also reading an invitation, which holds its token: the page "Medewerkers" does all of it |
 | Regions, tax regions and rates, sales channels, locations, shipping options and profiles, price preferences, API keys, currencies | Refused | Read. Percentages change through our tax page |
 | Uploads | Refused | Refused: photos are in Payload |
 | Notifications, workflow runs, search indexes | Refused | Read |
@@ -55,8 +55,8 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Refresh the Telegram command list | `telegram.commands` | Owner | No | `POST /telegram/commands` | `telegram-setup` | Yes | P17 |
 | Refresh the Telegram connection | `telegram.connect` | Owner | No | `POST /telegram/connect` | `telegram-setup` | Yes | P17 |
 | Make a coupon, change it, switch it on again | `coupon.make` | Owner | Yes | `POST /coupons`, `/coupons/:id` | `save-coupon` | Yes, making | P21 |
-| Switch off a coupon | `coupon.stop` | Owner | Yes | `POST /coupons/:id/stop` | `save-coupon` | Yes | P21 |
-| Delete a coupon that was never used | `coupon.remove` | Owner | Yes | `DELETE /coupons/:id` | `save-coupon` | No | P21 |
+| Switch off a coupon | `coupon.stop` | Owner | Yes | `POST /coupons/:id` with `work` `stop` | `save-coupon` | Yes | P21 |
+| Delete a coupon that was never used | `coupon.remove` | Owner | Yes | `POST /coupons/:id` with `work` `delete` | `save-coupon` | No | P21 |
 | Change a form request | `request.handle` | Owner | Yes | `POST /requests/:id`, `/requests/many` | `handle-request` | Yes | P22 |
 | Correct points | `points.correct` | Owner | Yes | `POST /customers/:id/points` | `correct-points` | Yes | P21 |
 | Cancel an order, with refund | `order.cancel` | Staff | Yes | `POST /orders/:id/cancel` | `cancel-order` | Yes | P16 |
@@ -88,21 +88,21 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Send an order mail again, or a note to the customer | `order.mail` | Staff | No | `POST /orders/:id/messages` | `send-order-message` | No | P20 |
 | Try a message again that keeps failing | `message.retry` | Owner | No | `POST /messages/:id/retry` | `retry-message` | No | P28 |
 | Approve or answer a review | `review.handle` | Owner | No | `POST /reviews/:id` | `approve-review`, `answer-review` | No | P21 |
-| Correct an account and its addresses, send a password link, sign out everywhere, release a blocked email address | `customer.correct` | Owner | Yes | `POST /customers/:id`, `/customers/:id/password-link`, `/customers/:id/sign-out`, `/customers/:id/address-block`, `/customers/:id/addresses`; `POST` and `DELETE /customers/:id/addresses/:address` | `correct-customer`, `send-password-link`, `sign-out-everywhere`, `release-address` | No | P21 |
+| Correct an account and its addresses, send a password link, sign out everywhere, release a blocked email address | `customer.correct` | Owner | Yes | `POST /customers/:id`: `work` in `correction-input.ts` names what | `correct-customer`, `send-password-link`, `sign-out-everywhere`, `release-address` | No | P21 |
 | Put a guest's order on an account | `customer.claim` | Owner | Yes, with the points that come along | `POST /customers/:id/orders` | `claim-orders` | No | P21 |
 | Set stock numbers | `dish.stock` | Owner | No | `POST /dishes/:id/stock` | `set-dish-stock` | No | P10 |
 | Change a choice for one dish | `dish.choice` | Owner | No | `POST /dishes/:id/choices` | `save-dish-choices` | No | P10 |
 | Change anything else in the catalogue | `catalogue.edit` | Owner | When a dish is published whose allergens were not checked, and when a new price ends an offer | "Catalogue" below | "Dishes" in workflows.md | No | P10 |
 | Pair or withdraw a printer station | `print.station` | Owner | Yes | `POST /printing/stations`, `/printing/stations/:id/revoke` | `save-station` | No | P18 |
 | Release, retry or cancel a print job | `print.job` | Staff | Only when uncertain | `POST /printing/jobs/:id/release`, `/printing/jobs/:id/retry`, `/printing/jobs/:id/cancel` | `handle-print-job` | No | P18 |
-| Add, change or remove staff; new link, password link, reset of the second step | `staff.change` | Owner | Yes | `POST /staff`, `POST` and `DELETE /staff/:id`, `POST /staff/:id/invite`, `/staff/:id/password-link`, `/staff/:id/second-step` | `invite-staff`, `save-staff`, `remove-staff`, `reset-second-step` | No | P28 |
+| Add, change or remove staff; new link, password link, reset of the second step | `staff.change` | Owner | Yes | `POST /staff`, `/staff/:id`: `work` in `staff-input.ts` names what | `invite-staff`, `save-staff`, `remove-staff`, `reset-second-step` | No | P28 |
 | Change a setting | `settings.change` | Owner | Only where the page warns | `POST /settings/:group` | `save-settings` | No | P03 |
 | Connect Google | `google.connect` | Owner | No | `POST /google/connect` | `start-google-connection`, `finish-google-connection` | No | P27 |
 | See or download the action log | `log.view` | Owner | No | `GET /log`, `/log/file` | None | Yes, seeing | P28 |
 
 The points report, visitors, search words, Google, standard reports and every period other than today are for the owner. Staff may read the points of one customer. Staff see today, deposits, preorders and reviews. `periodAllowed(role, period)` of P19 decides, also in Telegram.
 
-**What the person saw goes along.** An address that replaces what is stored takes `seen` and refuses with `changed_meanwhile` when someone else changed it meanwhile, at the question and again before writing. For a coupon, an address of a customer, an offer, the chats and a staff member it is the `savedState` of the read answer; for name and phone, the hours of a day and the answer to a review it is the value itself. Medusa's own addresses for coupons and offers do not know it: the first changes nothing by itself, the second is Medusa's page of price lists.
+**What the person saw goes along.** An address that replaces what is stored takes `seen` and refuses with `changed_meanwhile` when someone else changed it meanwhile, at the question and again before writing. For a coupon, an address of a customer, an offer, the chats and a staff member it is the `savedState` of the read answer; for name and phone, the hours of a day and the answer to a review it is the value itself. Medusa's own address for offers does not know it: that is Medusa's page of price lists.
 
 **Several orders at once.** One confirmation names the action and the orders. At most 50 orders in one go. After that each order goes through its own workflow, with its own lock, key and log row. An order that no longer qualifies is skipped and named; the others go on. When a refund is refused, that order stays "cancel requested" with its own alert, as with one order.
 
@@ -141,7 +141,6 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /staff`, `/staff/:id` | Staff with accounts, second step, last sign-in and open invitation | Owner | P28 |
 | `POST /staff/email/confirm` | A new address of oneself counts, with the code of the mail; for the page `/app/verify` | Staff | P28 |
 | `GET /telegram/chats`, `POST /telegram/chats` | The chats of the bots; saving them is `settings.change` | Owner | P28 |
-| `GET`, `POST` and `DELETE` of Medusa's own `/admin/invites`, `POST` and `DELETE /admin/users/:id` | Run the workflows of staff. An invitation is given without its token; an invitation from Medusa's own screen makes a staff member with the role `staff` | Owner | P28 |
 | `GET /status` | Jobs, Telegram, printer, connections, messages. Staff get only the messages that keep failing | Staff | P28 |
 
 ### Catalogue

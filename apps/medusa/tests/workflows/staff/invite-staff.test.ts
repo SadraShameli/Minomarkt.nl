@@ -140,7 +140,7 @@ describe('an accepted invitation', () => {
         expect(shop.members.at(-1)?.user_id).toBe('user_new');
     });
 
-    it('is found by the job when its event was lost', async () => {
+    it('is found by the job when the shop stopped halfway', async () => {
         expect(await linkLostInvitations(shop.scope)).toEqual({ linked: 1 });
         expect(shop.members.at(-1)?.user_id).toBe('user_new');
     });

@@ -10,7 +10,9 @@ import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
 import { confirmSignup } from '@minomarkt/medusa/src/workflows/newsletter/confirm-signup';
-import { forgetContact } from '@minomarkt/medusa/src/workflows/newsletter/forget-contact';
+import {
+    forgetContact,
+} from '@minomarkt/medusa/src/workflows/newsletter/end-signups';
 import { startSignup } from '@minomarkt/medusa/src/workflows/newsletter/signup';
 import {
     eraseRequestsOfPerson,

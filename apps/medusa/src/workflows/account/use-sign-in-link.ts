@@ -18,9 +18,8 @@ import { LinkKind, SignInWay } from '@minomarkt/shared/values/people';
 import { captureException } from '@sentry/bun';
 
 import { throwProblem } from '~/lib/problem';
-import { PEOPLE_MODULE } from '~/modules/people/index';
-import type { OpenLink, PeopleService } from '~/modules/people/service';
-import { SIGN_IN_LINK_PROVIDER } from '~/modules/sign-in-link/service';
+import { peopleOf } from '~/modules/people/people-of';
+import type { OpenLink } from '~/modules/people/service';
 
 import { readTarget } from './ask-sign-in-link.ts';
 import { claimOrders } from './claim-orders.ts';
@@ -29,6 +28,7 @@ import { readContactOfLink } from './contact.ts';
 import { startSession } from './customer-token.ts';
 import { cleanAddress, underAddressLocks } from './email-address.ts';
 import { findCustomerId, finishSignIn } from './finish-sign-in.ts';
+import { SIGN_IN_LINK_PROVIDER } from './move-identities.ts';
 import { useOneTimeLink } from './one-time-links.ts';
 
 interface LinkToUse {
@@ -44,10 +44,6 @@ interface ProvenAddress {
     readonly code: string;
     readonly customerId: string;
     readonly email: string;
-}
-
-function peopleOf(scope: MedusaContainer): PeopleService {
-    return scope.resolve<PeopleService>(PEOPLE_MODULE);
 }
 
 async function readPrivacyKind(
@@ -108,13 +104,26 @@ export async function lookAtAccountLink(
 export const findLinkIdentity = createStep(
     'find-identity-of-link',
     async (email: string, { container }) => {
-        const { authIdentity } = await container
-            .resolve(Modules.AUTH)
-            .register(SIGN_IN_LINK_PROVIDER, { body: { email } });
-        if (!authIdentity) {
-            throw new Error('An address got no identity for its link.');
+        const auth = container.resolve(Modules.AUTH);
+        const way = {
+            entity_id: cleanAddress(email),
+            provider: SIGN_IN_LINK_PROVIDER,
+        };
+        const [known] = await auth.listAuthIdentities(
+            { provider_identities: way },
+            { take: 1 },
+        );
+        const { id } =
+            known ??
+            (await auth.createAuthIdentities({ provider_identities: [way] }));
+        return new StepResponse(id, known ? null : id);
+    },
+    async (madeId, { container }) => {
+        if (madeId) {
+            await container
+                .resolve(Modules.AUTH)
+                .deleteAuthIdentities([madeId]);
         }
-        return new StepResponse(authIdentity.id);
     },
 );
 

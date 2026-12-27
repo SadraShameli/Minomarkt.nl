@@ -222,7 +222,9 @@ test.describe('staff', () => {
                 String(STRANGER),
             );
         } finally {
-            await doConfirmed(page, `${STAFF}/${cook.id}`, {}, 'delete');
+            await doConfirmed(page, `${STAFF}/${cook.id}`, {
+                work: 'remove',
+            });
             const removed = await askBot(page, '/hulp');
             await sendConfirmed(page, CHATS, {
                 chats,
@@ -270,14 +272,17 @@ test.describe('staff', () => {
         ).toHaveCount(0);
         await page.keyboard.press('Escape');
         const own = `${STAFF}/${me.id}`;
-        const { code } = await askQuestion(page, own, {}, 'delete');
-        const refused = await page.request.delete(dashboard(own), {
+        const { code } = await askQuestion(page, own, {
+            work: 'remove',
+        });
+        const refused = await page.request.post(dashboard(own), {
             data: { confirmation: code },
         });
         expect(await refused.json()).toMatchObject({ code: 'not_allowed' });
         const lower = await askQuestion(page, own, {
             role: Role.Staff,
             seen: await savedStateAt(page, own),
+            work: 'save',
         });
         const kept = await page.request.post(dashboard(own), {
             data: { confirmation: lower.code },

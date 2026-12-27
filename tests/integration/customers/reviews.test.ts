@@ -7,8 +7,6 @@ import { REVIEWS_MODULE } from '@minomarkt/medusa/src/modules/reviews/index';
 import type { ReviewsService } from '@minomarkt/medusa/src/modules/reviews/service';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
-import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
-import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import {
     handleReview,
     HandleReviewInput,
@@ -17,14 +15,9 @@ import {
     readReviews,
     ReviewQuestion,
 } from '@minomarkt/medusa/src/workflows/customers/read/reviews';
-import {
-    tellForgottenReviews,
-    tellNewReview,
-} from '@minomarkt/medusa/src/workflows/customers/tell-new-review';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { AmountPart } from '@minomarkt/shared/values/order';
 import { Channel, ReviewState } from '@minomarkt/shared/values/people';
 import {
@@ -240,19 +233,5 @@ describe('reading reviews', () => {
         expect(dishes.filter(({ id }) => id === dishId)).toEqual([
             { id: dishId, name: 'Verzonnen gerecht' },
         ]);
-    });
-});
-
-describe('the alert about a new review', () => {
-    it('goes out once, also when the event was lost', async () => {
-        await tellForgottenReviews(shop.scope);
-        await tellNewReview(shop.scope, reviewId);
-        await tellNewReview(shop.scope, reviewId);
-        const alerts = await shop.scope
-            .resolve<SystemService>(SYSTEM_MODULE)
-            .listMessages({
-                key: `alert:${AlertKind.ReviewNew}:${reviewId}:dashboard`,
-            });
-        expect(alerts).toHaveLength(1);
     });
 });

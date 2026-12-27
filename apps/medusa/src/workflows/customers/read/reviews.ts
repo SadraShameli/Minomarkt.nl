@@ -1,16 +1,17 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { Modules } from '@medusajs/framework/utils';
 import { Id, type Moment } from '@minomarkt/shared/shapes/basics';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { ReviewState } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
+import { readOrderNumbers } from '~/modules/orders/order-numbers';
 import type { OrdersService } from '~/modules/orders/service';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
 
-import type { ReviewRow } from '../approve-review.ts';
+import type { ReviewRow } from '../handle-review.ts';
+import { readDishNames } from './dish-names.ts';
 import { readStaffNames } from './staff-names.ts';
 
 const REVIEWS_PER_PAGE = 20;
@@ -70,20 +71,6 @@ function reviewsOf(scope: MedusaContainer): ReviewsService {
     return scope.resolve<ReviewsService>(REVIEWS_MODULE);
 }
 
-async function readDishNames(
-    scope: MedusaContainer,
-    dishIds: readonly string[],
-): Promise<ReadonlyMap<string, string>> {
-    const ids = [...new Set(dishIds)];
-    const products = await scope
-        .resolve(Modules.PRODUCT)
-        .listProducts(
-            { id: ids },
-            { select: ['id', 'title'], take: ids.length, withDeleted: true },
-        );
-    return new Map(products.map(({ id, title }) => [id, title]));
-}
-
 async function readOrdersOfLines(
     scope: MedusaContainer,
     rows: readonly ReviewRow[],
@@ -92,31 +79,22 @@ async function readOrdersOfLines(
     if (lineIds.length === 0) {
         return new Map();
     }
-    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
-    const lines = await orders.listOrderLineAmounts(
-        { line_item_id: lineIds },
-        { select: ['id', 'line_item_id', 'order_id'] },
-    );
-    const records = await orders.listOrderRecords(
-        { order_id: [...new Set(lines.map((line) => line.order_id))] },
-        { select: ['id', 'order_id', 'visible_number'] },
+    const lines = await scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .listOrderLineAmounts(
+            { line_item_id: lineIds },
+            { select: ['id', 'line_item_id', 'order_id'] },
+        );
+    const numbers = await readOrderNumbers(
+        scope,
+        lines.map((line) => line.order_id),
     );
     return new Map(
-        lines.flatMap((line) => {
-            const record = records.find(
-                (candidate) => candidate.order_id === line.order_id,
-            );
-            return record
-                ? [
-                      [
-                          line.line_item_id,
-                          {
-                              id: record.order_id,
-                              number: String(record.visible_number),
-                          },
-                      ] as const,
-                  ]
-                : [];
+        lines.flatMap(({ line_item_id: lineId, order_id: id }) => {
+            const number = numbers.get(id);
+            return number === undefined
+                ? []
+                : [[lineId, { id, number }] as const];
         }),
     );
 }
@@ -132,6 +110,7 @@ export async function showReviews(
         readDishNames(
             scope,
             rows.map((row) => row.dish_id),
+            true,
         ),
         readOrdersOfLines(scope, rows),
         readStaffNames(

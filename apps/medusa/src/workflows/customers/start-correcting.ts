@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
@@ -13,10 +11,10 @@ import {
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
-import {
-    askConfirmation,
-    useConfirmation,
-} from '~/modules/staff/access/confirm';
+import type { ReleaseResult } from '~/modules/lettermint/service';
+import { askOrRun, type Confirmed } from '~/modules/staff/access/ask-or-run';
+import type { StaffAct } from '~/modules/staff/access/log-fault';
+import { actorOf } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
 import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
 
@@ -29,6 +27,7 @@ import {
     isOfProvider,
     readIdentitiesOf,
 } from '../account/password-identity.ts';
+import { releaseAddress } from '../messages/release-address.ts';
 import { sendMovedNewsletter } from '../newsletter/move-newsletter.ts';
 import {
     correctAddress,
@@ -41,6 +40,8 @@ import {
     correctEmail,
     disconnectGoogleByStaff,
     makeGuestAccount,
+    sendPasswordLink,
+    signOutEverywhere,
 } from './correct-customer.ts';
 import {
     Correction,
@@ -48,14 +49,7 @@ import {
     type CustomerAddressInput,
 } from './correction-input.ts';
 import { type OpenedPerson, readPerson } from './read/person.ts';
-import { requirePasswordMail, sendPasswordLink } from './send-password-link.ts';
-import { signOutEverywhere } from './sign-out-everywhere.ts';
-import {
-    type Confirmed,
-    isConfirmed,
-    logFault,
-    type StaffAct,
-} from './staff-act.ts';
+import { requirePasswordMail } from './send-password-link.ts';
 
 const NOTHING = 'leeg';
 
@@ -76,8 +70,14 @@ type AddressLine = Partial<
 
 type Work<Kind extends CorrectionWork> = Extract<Correction, { work: Kind }>;
 
+type WorkOfStaff = StaffAct & {
+    readonly customerId: string;
+    readonly key: string;
+};
+
 export interface CorrectedCustomer {
     readonly customerId: string;
+    readonly released?: ReleaseResult;
 }
 
 function refuseField(field: string): never {
@@ -257,6 +257,15 @@ async function describeAddress(
     ];
 }
 
+function requireBlockedEmail({
+    blockedAddress,
+    contact,
+}: OpenedPerson): string {
+    return blockedAddress !== null && contact.email !== null
+        ? contact.email
+        : refuseDone();
+}
+
 async function describe(
     scope: MedusaContainer,
     customerId: string,
@@ -265,6 +274,12 @@ async function describe(
 ): Promise<string[]> {
     if (correction.work === CorrectionWork.Account) {
         return describeNewAccount(scope, person);
+    }
+    if (correction.work === CorrectionWork.ReleaseAddress) {
+        return [
+            `We mogen weer mailen naar ${requireBlockedEmail(person)}.`,
+            'Doe dit alleen als de klant zegt dat het adres weer werkt.',
+        ];
     }
     requireAccount(person);
     switch (correction.work) {
@@ -317,7 +332,7 @@ async function readGuest(
 
 async function runGuestAccount(
     scope: MedusaContainer,
-    base: StaffAct & { readonly customerId: string; readonly key: string },
+    base: WorkOfStaff,
 ): Promise<string> {
     const { contact, email } = await readGuest(scope, base.customerId);
     return underAddressLocks(scope, [email], async () => {
@@ -337,7 +352,7 @@ async function runGuestAccount(
 
 async function runGoogle(
     scope: MedusaContainer,
-    base: StaffAct & { readonly customerId: string; readonly key: string },
+    base: WorkOfStaff,
     account: AccountContact,
     { withPasswordLink }: Work<typeof CorrectionWork.Google>,
 ): Promise<string> {
@@ -373,14 +388,43 @@ async function readNames(
     };
 }
 
+function requireSeenEmail(email: string | null, seen: string | null): void {
+    if (cleanAddress(email) !== cleanAddress(seen)) {
+        throwProblem(ProblemCode.ChangedMeanwhile, {
+            at: null,
+            person: null,
+            start: null,
+            state: null,
+        });
+    }
+}
+
+async function runRelease(
+    scope: MedusaContainer,
+    { channel, customerId, key, person }: WorkOfStaff,
+    seenEmail: string | null,
+): Promise<ReleaseResult> {
+    const email = requireBlockedEmail(await readPerson(scope, customerId));
+    requireSeenEmail(email, seenEmail);
+    const { result } = await releaseAddress(scope).run({
+        input: { actor: actorOf(person), channel, customerId, email, key },
+    });
+    return result;
+}
+
 async function carryOut(
     scope: MedusaContainer,
     act: StaffAct,
     { correction, customerId, seenEmail }: z.infer<typeof Prepared>,
-): Promise<string> {
-    const base = { ...act, customerId, key: `correct:${randomUUID()}` };
+    key: string,
+): Promise<CorrectedCustomer> {
+    const base = { ...act, customerId, key: `correct:${key}` };
     if (correction.work === CorrectionWork.Account) {
-        return runGuestAccount(scope, base);
+        return { customerId: await runGuestAccount(scope, base) };
+    }
+    if (correction.work === CorrectionWork.ReleaseAddress) {
+        const released = await runRelease(scope, base, seenEmail);
+        return { customerId, released };
     }
     const { email } = await readContact(scope, customerId);
     const emails =
@@ -389,14 +433,7 @@ async function carryOut(
             : [email];
     const result = await underAddressLocks(scope, emails, async () => {
         const account = await readContact(scope, customerId);
-        if (account.email !== cleanAddress(seenEmail)) {
-            throwProblem(ProblemCode.ChangedMeanwhile, {
-                at: null,
-                person: null,
-                start: null,
-                state: null,
-            });
-        }
+        requireSeenEmail(account.email, seenEmail);
         switch (correction.work) {
             case CorrectionWork.Details: {
                 requireSeenDetails(
@@ -472,90 +509,40 @@ async function carryOut(
             oldEmail: email,
         });
     }
-    return result;
+    return { customerId: result };
 }
 
-export function askCorrection(
+async function planWork(
     scope: MedusaContainer,
-    act: StaffAct,
     customerId: string,
     correction: Correction,
-): Promise<never> {
-    const action = StaffAction.CustomerCorrect;
-    return logFault(scope, act, { action, subject: customerId }, async () => {
-        const person = await readPerson(scope, customerId);
-        if (person.customerId !== customerId) {
-            return throwProblem(ProblemCode.NotFound, {});
-        }
-        const lines = await describe(scope, customerId, person, correction);
-        const content: z.infer<typeof Prepared> = {
-            correction,
-            customerId,
-            seenEmail: person.contact.email,
-        };
-        return askConfirmation(
-            scope,
-            act.person,
-            action,
-            { ...content },
-            lines,
-            {
-                subject: customerId,
-            },
-        );
-    });
+) {
+    const person = await readPerson(scope, customerId);
+    if (person.customerId !== customerId) {
+        return throwProblem(ProblemCode.NotFound, {});
+    }
+    const content: z.infer<typeof Prepared> = {
+        correction,
+        customerId,
+        seenEmail: person.contact.email,
+    };
+    return {
+        content,
+        lines: await describe(scope, customerId, person, correction),
+    };
 }
 
-export interface AskedCorrection {
-    readonly addressId?: string;
-    readonly works: readonly CorrectionWork[];
-}
-
-function isAsked(
-    { correction, customerId }: z.infer<typeof Prepared>,
-    askedId: string,
-    { addressId, works }: AskedCorrection,
-): boolean {
-    const ofAddress =
-        'addressId' in correction
-            ? (correction.addressId ?? undefined)
-            : undefined;
-    return (
-        customerId === askedId &&
-        works.includes(correction.work) &&
-        ofAddress === addressId
-    );
-}
-
-export async function confirmCorrection(
+export function startCorrecting(
     scope: MedusaContainer,
     act: StaffAct,
     customerId: string,
-    asked: AskedCorrection,
-    { confirmation }: Confirmed,
+    body: Confirmed | Correction,
 ): Promise<CorrectedCustomer> {
-    const action = StaffAction.CustomerCorrect;
-    const content = await useConfirmation(scope, act.person, confirmation, {
-        action,
-        channel: act.channel,
+    return askOrRun(scope, act, body, {
+        action: StaffAction.CustomerCorrect,
+        ask: (correction) => planWork(scope, customerId, correction),
+        content: Prepared.extend({ customerId: z.literal(customerId) }),
+        run: (prepared, key) => carryOut(scope, act, prepared, key),
+        subject: customerId,
     });
-    return logFault(scope, act, { action, subject: customerId }, async () => {
-        const prepared = Prepared.safeParse(content);
-        return prepared.success && isAsked(prepared.data, customerId, asked)
-            ? { customerId: await carryOut(scope, act, prepared.data) }
-            : throwProblem(ProblemCode.NotFound, {});
-    });
-}
-
-export function startCorrecting<Body extends object>(
-    scope: MedusaContainer,
-    act: StaffAct,
-    customerId: string,
-    asked: AskedCorrection,
-    body: Body | Confirmed,
-    toCorrection: (body: Body) => Correction,
-): Promise<CorrectedCustomer> {
-    return isConfirmed(body)
-        ? confirmCorrection(scope, act, customerId, asked, body)
-        : askCorrection(scope, act, customerId, toCorrection(body));
 }

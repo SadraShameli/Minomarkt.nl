@@ -104,7 +104,9 @@ test('somebody who is removed is out at the next click', async ({
     await signInByCall(staff, person);
     await staff.goto(dashboard('/app/orders'));
     await expect(staff.locator(MENU).first()).toBeVisible();
-    await doConfirmed(owner, `/admin/shop/staff/${person.id}`, {}, 'delete');
+    await doConfirmed(owner, `/admin/shop/staff/${person.id}`, {
+        work: 'remove',
+    });
     await staff.getByRole('link', { name: 'Voorraad' }).click();
     await expect(staff).toHaveURL(/\/app\/login/);
 });
@@ -123,6 +125,7 @@ test('another role counts at the next click', async ({
     await doConfirmed(owner, address, {
         role: Role.Staff,
         seen: await savedStateAt(owner, address),
+        work: 'save',
     });
     expect((await other.request.get(keys)).status()).toBe(401);
 });

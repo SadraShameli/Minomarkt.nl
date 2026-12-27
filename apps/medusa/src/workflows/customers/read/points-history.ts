@@ -4,8 +4,7 @@ import type { Day, Moment } from '@minomarkt/shared/shapes/basics';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { type PointsKind, PointsState } from '@minomarkt/shared/values/order';
 
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
+import { readOrderNumbers } from '~/modules/orders/order-numbers';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsEntry } from '~/modules/points/models/points-entry';
 import type { PointsService } from '~/modules/points/service';
@@ -32,28 +31,6 @@ export interface PointsHistory {
     readonly entries: readonly PointsLine[];
     readonly total: number;
     readonly waiting: readonly PointsLine[];
-}
-
-export async function readNumbers(
-    scope: MedusaContainer,
-    entries: readonly Pick<Entry, 'order_id'>[],
-): Promise<ReadonlyMap<string, string>> {
-    const ids = [...new Set(entries.flatMap((entry) => entry.order_id ?? []))];
-    if (ids.length === 0) {
-        return new Map();
-    }
-    const records = await scope
-        .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderRecords(
-            { order_id: ids },
-            { select: ['id', 'order_id', 'visible_number'] },
-        );
-    return new Map(
-        records.map((record) => [
-            record.order_id,
-            String(record.visible_number),
-        ]),
-    );
 }
 
 export async function readPointsHistory(
@@ -84,7 +61,10 @@ export async function readPointsHistory(
     ]);
     const all = [...entries, ...waiting];
     const [numbers, names] = await Promise.all([
-        readNumbers(scope, all),
+        readOrderNumbers(
+            scope,
+            all.map((entry) => entry.order_id),
+        ),
         readStaffNames(
             scope,
             all.map(({ person }) => person),

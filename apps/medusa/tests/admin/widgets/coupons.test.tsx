@@ -74,14 +74,14 @@ describe('one coupon', () => {
         ).toBe('/settings/winkel/welcome');
     });
 
-    it('is switched off at its own address', async () => {
+    it('is switched off by its work', async () => {
         const asked = showDetails();
         await screen.findByText('details.title');
         fireEvent.click(buttonNamed('actions.stop'));
         await waitFor(() =>
             expect(asked).toContainEqual({
-                address: '/admin/shop/coupons/promo_1/stop',
-                body: {},
+                address: '/admin/shop/coupons/promo_1',
+                body: { work: 'stop' },
                 method: 'POST',
             }),
         );
@@ -98,6 +98,7 @@ describe('one coupon', () => {
                     coupon: inventCoupon().coupon,
                     seen: 'seen_1',
                     switchOn: true,
+                    work: 'change',
                 },
                 method: 'POST',
             }),

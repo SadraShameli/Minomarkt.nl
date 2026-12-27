@@ -204,7 +204,14 @@ describe('asking', () => {
 });
 
 describe('waiting for open orders', () => {
-    const order = (state: string) => [{ order_id: 'order_1', state }];
+    function orderIs(state: string): void {
+        calls.listOrderRecords.mockImplementation(
+            async ({ state: wanted }: { state?: readonly string[] }) =>
+                wanted === undefined || wanted.includes(state)
+                    ? [{ order_id: 'order_1' }]
+                    : [],
+        );
+    }
 
     it.each([
         ['received', true],
@@ -214,7 +221,7 @@ describe('waiting for open orders', () => {
         ['not_picked_up', false],
         ['cancelled', false],
     ])('an order that is %s: %s', async (state, waitsForOrders) => {
-        calls.listOrderRecords.mockResolvedValue(order(state));
+        orderIs(state);
         expect(await ask(PrivacyKind.Erase)).toMatchObject({
             waitsForOrders,
         });
@@ -224,8 +231,10 @@ describe('waiting for open orders', () => {
     });
 
     it('also counts a refund that is on its way', async () => {
-        calls.listOrderRecords.mockResolvedValue(order('cancelled'));
-        calls.listRefundRecords.mockResolvedValue([{ id: 'refrec_1' }]);
+        orderIs('cancelled');
+        calls.listRefundRecords.mockResolvedValue([
+            { id: 'refrec_1', order_id: 'order_1' },
+        ]);
         expect(await ask(PrivacyKind.Erase)).toMatchObject({
             waitsForOrders: true,
         });

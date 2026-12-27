@@ -19,8 +19,7 @@ import {
     readPaymentsSince,
     readRefundsSince,
 } from '~/modules/mollie/client';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
+import { readOrderNumbers } from '~/modules/orders/order-numbers';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { endOfRefund } from '~/workflows/payments/sync-refunds';
@@ -468,15 +467,7 @@ async function readNumbers(
     scope: MedusaContainer,
     orderIds: readonly string[],
 ): Promise<(orderId: string) => string> {
-    const records = await scope
-        .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderRecords(
-            { order_id: [...new Set(orderIds)] },
-            { select: ['id', 'order_id', 'visible_number'] },
-        );
-    const numbers = new Map(
-        records.map((record) => [record.order_id, record.visible_number]),
-    );
+    const numbers = await readOrderNumbers(scope, orderIds);
     return (orderId) => `#${numbers.get(orderId) ?? orderId}`;
 }
 

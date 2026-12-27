@@ -9,8 +9,7 @@ import brevo, { optOutSubject } from '~/integrations/brevo';
 import { describeError } from '~/lib/describe-error';
 import { sendOutsideCopy } from '~/lib/outside-copy';
 import { personKeys } from '~/lib/person-key';
-import { PEOPLE_MODULE } from '~/modules/people/index';
-import type { PeopleService } from '~/modules/people/service';
+import { peopleOf } from '~/modules/people/people-of';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 
@@ -36,10 +35,6 @@ interface MoveUndo {
         readonly newsletter_consent_text: string | null;
     };
     signupId: string | null;
-}
-
-function peopleOf(scope: MedusaContainer): PeopleService {
-    return scope.resolve<PeopleService>(PEOPLE_MODULE);
 }
 
 function addressOf(email: string) {

@@ -47,6 +47,7 @@ import {
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type { CouponRule } from '~/modules/coupons/models/coupon-rule';
 import type { CouponsService } from '~/modules/coupons/service';
+import type { StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf } from '~/modules/staff/access/log';
 import { encryptText } from '~/modules/system/settings/cipher';
 
@@ -55,12 +56,14 @@ import { SHOP_COUPONS } from '../cart/check-coupon.ts';
 import {
     changedCouponFields,
     type CouponChange,
-    CouponWork,
     requirePossible,
 } from './check-coupon-change.ts';
-import type { CouponDiscount, CouponInput } from './coupon-input.ts';
+import {
+    type CouponDiscount,
+    type CouponInput,
+    CouponWork,
+} from './coupon-input.ts';
 import type { CouponRow } from './read/coupon-rows.ts';
-import type { StaffAct } from './staff-act.ts';
 
 const CURRENCY = 'eur';
 const EVERY_PIECE = 1_000_000;
@@ -132,25 +135,6 @@ function toCampaign({ endsAt, startsAt }: CampaignDates) {
     return {
         ends_at: endsAt === null ? null : new Date(endsAt),
         starts_at: startsAt === null ? null : new Date(startsAt),
-    };
-}
-
-function columnsOf(rule: RuleColumns): RuleColumns {
-    return {
-        allowed_emails: rule.allowed_emails,
-        max_items: rule.max_items,
-        maximum_cents: rule.maximum_cents,
-        minimum_cents: rule.minimum_cents,
-        not_categories: rule.not_categories,
-        not_dishes: rule.not_dishes,
-        not_with_offers: rule.not_with_offers,
-        note: rule.note,
-        only_categories: rule.only_categories,
-        only_dishes: rule.only_dishes,
-        stands_alone: rule.stands_alone,
-        times_in_total: rule.times_in_total,
-        times_per_person: rule.times_per_person,
-        welcome_offer: rule.welcome_offer,
     };
 }
 
@@ -387,10 +371,18 @@ const saveRuleStep = createStep(
             { take: 1 },
         );
         if (before) {
-            await coupons.updateCouponRules({ id: before.id, ...rule });
-            return new StepResponse<string, SavedRule>(before.id, {
-                before: columnsOf(before),
-                id: before.id,
+            const {
+                created_at: _made,
+                deleted_at: _deleted,
+                id,
+                promotion_id: _promotion,
+                updated_at: _updated,
+                ...columns
+            } = before;
+            await coupons.updateCouponRules({ id, ...rule });
+            return new StepResponse<string, SavedRule>(id, {
+                before: columns,
+                id,
             });
         }
         const { id } = await coupons.createCouponRules({
