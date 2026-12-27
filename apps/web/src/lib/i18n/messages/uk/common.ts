@@ -103,6 +103,10 @@ export const common: Translated<typeof source> = {
     },
     loading: 'Завантаження…',
     messages: 'Сповіщення',
+    map: {
+        cookies: 'Прийміть cookie, щоб побачити карту.',
+        show: 'Показати карту',
+    },
     name: 'Ім’я',
     notice: {
         shop: 'Наш магазин',

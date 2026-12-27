@@ -1,4 +1,5 @@
 import { model } from '@medusajs/framework/utils';
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 
 import { FormRequestEvent } from './form-request-event';
@@ -19,6 +20,7 @@ export const FormRequest = model
         page: model.text().nullable(),
         repeat_key: model.text().nullable(),
         last_touched_at: model.dateTime(),
+        language: model.text().default(DEFAULT_LOCALE),
         events: model.hasMany(() => FormRequestEvent, {
             mappedBy: 'request',
         }),

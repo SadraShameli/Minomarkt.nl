@@ -35,9 +35,13 @@ function contact(changes: Partial<RequestInput> = {}): RequestInput {
     } as RequestInput;
 }
 
-async function take(input: RequestInput, visitor = REAL_VISITOR) {
+async function take(
+    input: RequestInput,
+    visitor = REAL_VISITOR,
+    language: Locale = Locale.Dutch,
+) {
     const { result } = await takeRequest(shop.scope).run({
-        input: { input, language: Locale.Dutch, visitor },
+        input: { input, language, visitor },
     });
     return result;
 }
@@ -92,6 +96,14 @@ describe('taking a request', () => {
             `request:${requestId}:form_receipt`,
             `request:${requestId}:shop_form_new`,
         ]);
+    });
+
+    it('takes the language of the page it was sent from last', async () => {
+        const input = contact();
+        await take(input);
+        expect(await rowsOf(input)).toMatchObject([{ language: 'nl' }]);
+        await take(input, REAL_VISITOR, Locale.Turkish);
+        expect(await rowsOf(input)).toMatchObject([{ language: 'tr' }]);
     });
 
     it('keeps spam and tells nobody', async () => {

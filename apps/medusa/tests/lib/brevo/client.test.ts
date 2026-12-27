@@ -1,4 +1,5 @@
 import { sentAddress, sentBody } from '@minomarkt/medusa/tests/sent-request';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BrevoResult, ContactStanding } from '~/lib/brevo/answers';
@@ -61,7 +62,7 @@ describe('opening Brevo', () => {
         place.BREVO_API_ROOT = 'http://localhost:5002/brevo';
         answerWith(201, { id: 1 });
         const brevo = await openBrevo();
-        expect(await brevo?.invite({ email: EMAIL }, '')).toMatchObject({
+        expect(await brevo?.invite({ email: EMAIL }, '', Locale.Dutch)).toMatchObject({
             result: BrevoResult.Invited,
         });
         expect(sentAddress(send)).toMatch(
@@ -133,6 +134,7 @@ describe('a call to Brevo', () => {
         const answer = await brevo.invite(
             { email: EMAIL },
             'https://example.test/nieuwsbrief/bevestigd/?code=invented',
+            Locale.German,
         );
         expect(answer.result).toBe(BrevoResult.Invited);
         expect(sentBody(send)).toEqual({
@@ -144,9 +146,18 @@ describe('a call to Brevo', () => {
         });
     });
 
+    it('invites with the template of the language when there is one', async () => {
+        answerWith(201, {});
+        await connectBrevo({
+            ...SETUP,
+            templateIds: { [Locale.Turkish]: '9' },
+        }).invite({ email: EMAIL }, '', Locale.Turkish);
+        expect(sentBody(send)).toMatchObject({ templateId: 9 });
+    });
+
     it('asks once when Brevo is full, busy or silent', async () => {
         answerWith(500);
-        expect((await brevo.invite({ email: EMAIL }, '')).result).toBe(
+        expect((await brevo.invite({ email: EMAIL }, '', Locale.Dutch)).result).toBe(
             BrevoResult.TryAgain,
         );
         send.mockRejectedValueOnce(new Error('Connection closed'));

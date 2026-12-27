@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { LimitName, LIMITS } from '@minomarkt/shared/limits';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { SignupState } from '@minomarkt/shared/values/requests';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -63,6 +64,7 @@ type Row = ReturnType<typeof started> & {
 
 let rows: Row[];
 let isInInbox: boolean;
+let language: Locale;
 let confirmed: string[];
 
 const people = {
@@ -78,7 +80,8 @@ const people = {
     },
 };
 const requests = {
-    listFormRequests: async () => (isInInbox ? [{ id: 'formreq_1' }] : []),
+    listFormRequests: async () =>
+        isInInbox ? [{ id: 'formreq_1', language }] : [],
 };
 const scope = {
     resolve: (name: string) => {
@@ -110,6 +113,7 @@ beforeEach(() => {
     vi.useFakeTimers({ now: NOW });
     rows = [];
     isInInbox = true;
+    language = Locale.Dutch;
     confirmed = [];
     state.isOpen = true;
     brevo.canInvite = true;
@@ -136,6 +140,17 @@ describe('sending a signup', () => {
         expect(brevo.invite).toHaveBeenCalledWith(
             { email: 'gast-1@example.test' },
             'https://shop.example.test/nieuwsbrief/bevestigd/?code=invented',
+            Locale.Dutch,
+        );
+    });
+
+    it('asks and leads back in the language of the form', async () => {
+        language = Locale.Turkish;
+        await attemptSignup(scope, add(1));
+        expect(brevo.invite).toHaveBeenCalledWith(
+            { email: 'gast-1@example.test' },
+            'https://shop.example.test/tr/nieuwsbrief/bevestigd/?code=invented',
+            Locale.Turkish,
         );
     });
 

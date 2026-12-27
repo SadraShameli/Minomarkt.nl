@@ -4,6 +4,7 @@ import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
+import { getTranslations } from 'next-intl/server';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -45,7 +46,10 @@ export async function ShopMap({
     waitsForScroll = false,
     zoom = USUAL_ZOOM,
 }: Props) {
-    const settings = await readSettings();
+    const [settings, t] = await Promise.all([
+        readSettings(),
+        getTranslations('frame.footer'),
+    ]);
     if (isProblem(settings)) {
         return null;
     }
@@ -79,7 +83,7 @@ export async function ShopMap({
                 data-map-route=""
                 link={{
                     opensNewTab: true,
-                    title: 'Routebeschrijving',
+                    title: t('route'),
                     url: routeAddress(keys),
                 }}
             />

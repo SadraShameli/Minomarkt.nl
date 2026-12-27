@@ -14,6 +14,7 @@ import { ShopEvent } from '@minomarkt/shared/events';
 import { LimitName } from '@minomarkt/shared/limits';
 import { cleanPhone } from '@minomarkt/shared/phone';
 import type { RequestInput } from '@minomarkt/shared/shapes/requests';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 
@@ -59,6 +60,7 @@ type Taken =
 
 interface SaveRequestInput {
     readonly input: RequestInput;
+    readonly language: Locale;
     readonly verdict: Verdict;
 }
 
@@ -180,6 +182,7 @@ async function isDropped({ box, input }: SentRequest): Promise<boolean> {
 async function writeRequest(
     scope: MedusaContainer,
     { box, input, sentAt }: SentRequest,
+    language: Locale,
     context: Context,
 ): Promise<MailRequest> {
     const requests = requestsOf(scope);
@@ -189,6 +192,7 @@ async function writeRequest(
             answers: { ...input.answers },
             box,
             form: input.form,
+            language,
             last_touched_at: sentAt,
             page: pageOf(input),
             repeat_key: senderKeyOf(input),
@@ -208,20 +212,24 @@ async function writeRequest(
 
 async function saveRequest(
     scope: MedusaContainer,
-    { input, verdict: { box } }: SaveRequestInput,
+    { input, language, verdict: { box } }: SaveRequestInput,
 ): Promise<Taken> {
     const lock = SmallLock.requestSender(input.form, senderKeyOf(input));
     const saved = await requestsOf(scope).underLock(lock, async (context) => {
         const sent: SentRequest = { box, input, sentAt: new Date() };
         const repeat = await findRepeat(scope, sent, context);
         if (repeat !== null) {
+            await requestsOf(scope).updateFormRequests(
+                { id: repeat.earlier.id, language },
+                context,
+            );
             return { as: TakenAs.Repeat, ...repeat } as const;
         }
         return (await isDropped(sent))
             ? ({ as: TakenAs.Dropped } as const)
             : ({
                   as: TakenAs.New,
-                  request: await writeRequest(scope, sent, context),
+                  request: await writeRequest(scope, sent, language, context),
               } as const);
     });
     if (saved.as !== TakenAs.Repeat) {
@@ -318,7 +326,11 @@ export const takeRequest = createWorkflow(
     'take-request',
     (judged: WorkflowData<JudgedRequest>) => {
         const verdict = judgeRequestStep(judged);
-        const taken = saveRequestStep({ input: judged.input, verdict });
+        const taken = saveRequestStep({
+            input: judged.input,
+            language: judged.language,
+            verdict,
+        });
         const plan = planMailsStep(taken);
         when(
             'queue-shop-mail',

@@ -9,6 +9,8 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { captureError } from '@minomarkt/observability/logger';
 import { LimitName } from '@minomarkt/shared/limits';
+import { localizedPath } from '@minomarkt/shared/locale-path';
+import { type Locale, StoredLocale } from '@minomarkt/shared/values/locale';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { RequestBox, SignupState } from '@minomarkt/shared/values/requests';
 
@@ -89,20 +91,26 @@ async function save(
     return state;
 }
 
-async function isStillAsked(
+async function readAskedLanguage(
     scope: MedusaContainer,
-    { request_id: requestId }: Signup,
-): Promise<boolean> {
+    { contact: email, request_id: requestId }: Signup,
+): Promise<Locale | null> {
     if (requestId === null) {
-        return true;
+        const [profile] = email
+            ? await peopleOf(scope).listCustomerProfiles(
+                  { confirmed_email: email },
+                  { select: ['id', 'language'], take: 1 },
+              )
+            : [];
+        return StoredLocale.parse(profile?.language);
     }
     const [request] = await scope
         .resolve<RequestsService>(REQUESTS_MODULE)
         .listFormRequests(
             { box: RequestBox.Active, id: requestId },
-            { select: ['id'], take: 1 },
+            { select: ['id', 'language'], take: 1 },
         );
-    return request !== undefined;
+    return request === undefined ? null : StoredLocale.parse(request.language);
 }
 
 interface OwnAccount {
@@ -141,15 +149,19 @@ async function sendInvitation(
     brevo: Brevo,
     id: string,
     contact: BrevoContact,
+    locale: Locale,
 ): Promise<BrevoAnswer> {
     const { code } = await peopleOf(scope).makeLink({
         kind: LinkKind.Newsletter,
         subject: id,
         target: null,
     });
-    const address = new URL(CONFIRMED_PAGE, readEnvironment().SITE_ADDRESS);
+    const address = new URL(
+        localizedPath(CONFIRMED_PAGE, locale),
+        readEnvironment().SITE_ADDRESS,
+    );
     address.searchParams.set('code', code);
-    return brevo.invite(contact, address.href);
+    return brevo.invite(contact, address.href, locale);
 }
 
 async function invite(
@@ -157,6 +169,7 @@ async function invite(
     brevo: Brevo,
     id: string,
     contact: BrevoContact,
+    locale: Locale,
 ): Promise<BrevoAnswer | null> {
     const { email } = contact;
     const own = await countAttempt(LimitName.NewsletterInvite, email);
@@ -171,7 +184,13 @@ async function invite(
         await giveBackAttempt(LimitName.NewsletterInvite, email);
         return null;
     }
-    const answer = await sendInvitation(scope, brevo, id, contact);
+    const answer = await sendInvitation(
+        scope,
+        brevo,
+        id,
+        contact,
+        locale,
+    );
     if (answer.result !== BrevoResult.Invited && answer.status !== null) {
         await giveBackAttempt(LimitName.NewsletterInvite, email);
         await giveBackAttempt(LimitName.NewsletterInviteTotal, EVERYBODY);
@@ -184,6 +203,7 @@ async function askBrevo(
     brevo: Brevo,
     signup: Signup,
     email: string,
+    locale: Locale,
 ): Promise<BrevoAnswer | null> {
     const standing = await brevo.readStanding(email);
     if (!standing.ok) {
@@ -199,7 +219,7 @@ async function askBrevo(
     };
     return standing.value === ContactStanding.Unknown && account?.isConfirmed
         ? brevo.addToList(contact)
-        : invite(scope, brevo, signup.id, contact);
+        : invite(scope, brevo, signup.id, contact, locale);
 }
 
 function reportFailure(id: string, progress: SignupProgress): void {
@@ -219,7 +239,8 @@ async function carryOn(
     if (!isDue(signup, new Date())) {
         return signup.state;
     }
-    if (email === null || !(await isStillAsked(scope, signup))) {
+    const locale = await readAskedLanguage(scope, signup);
+    if (email === null || locale === null) {
         return save(scope, id, cancelled(signup));
     }
     const brevo = await openBrevo();
@@ -235,7 +256,7 @@ async function carryOn(
     }
     const claim = claimed(signup, brevo.list, new Date());
     await save(scope, id, claim);
-    const answer = await askBrevo(scope, brevo, signup, email);
+    const answer = await askBrevo(scope, brevo, signup, email, locale);
     const progress =
         answer === null
             ? unclaimed(claim, new Date())

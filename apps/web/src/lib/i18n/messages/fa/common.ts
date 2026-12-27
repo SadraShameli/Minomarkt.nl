@@ -103,6 +103,10 @@ export const common: Translated<typeof source> = {
     },
     loading: 'در حال بارگذاری…',
     messages: 'پیام‌ها',
+    map: {
+        cookies: 'برای دیدن نقشه کوکی‌ها را قبول کنید.',
+        show: 'نمایش نقشه',
+    },
     name: 'نام',
     notice: {
         shop: 'فروشگاه ما',

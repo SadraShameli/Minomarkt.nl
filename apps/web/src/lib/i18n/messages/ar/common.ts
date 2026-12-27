@@ -103,6 +103,10 @@ export const common: Translated<typeof source> = {
     },
     loading: 'جارٍ التحميل…',
     messages: 'الإشعارات',
+    map: {
+        cookies: 'اقبل ملفات الارتباط لترى الخريطة.',
+        show: 'عرض الخريطة',
+    },
     name: 'الاسم',
     notice: {
         shop: 'متجرنا',
