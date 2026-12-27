@@ -7,7 +7,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { askShop } from '~/admin/components/access/ask-shop';
 import SessionWatch from '~/admin/widgets/session-watch';
 
-const ask = vi.fn();
+const ask =
+    vi.fn<(address: string, request?: RequestInit) => Promise<Response>>();
 const reload = vi.fn();
 
 function person(id: string): Response {
@@ -123,6 +124,10 @@ async function askBoard(): Promise<void> {
     });
 }
 
+function lastName(): string | null {
+    return new Headers(ask.mock.lastCall?.[1]?.headers).get('x-page-person');
+}
+
 function boardQuestions(): number {
     return ask.mock.calls.filter(([address]) => address === BOARD).length;
 }
@@ -131,10 +136,79 @@ it('says with every question whose page it is', async () => {
     await open();
     answerBoardWith(200, () => person('staff_1'));
     await askBoard();
-    expect(ask).toHaveBeenLastCalledWith(
-        BOARD,
-        expect.objectContaining({ headers: { 'x-page-person': 'staff_1' } }),
-    );
+    expect(lastName()).toBe('staff_1');
+});
+
+it.each([
+    ['an address', () => new URL('/admin/uploads', window.location.href)],
+    [
+        'a request',
+        () => new Request(new URL('/admin/uploads', window.location.href)),
+    ],
+])('names the person in a question of Medusa with %s', async (_name, input) => {
+    await open();
+    ask.mockImplementation(async () => new Response('{}'));
+    const body = new FormData();
+    await window.fetch(input(), {
+        body,
+        headers: new Headers({ accept: 'application/json' }),
+        method: 'POST',
+    });
+    const [, request] = ask.mock.lastCall ?? [];
+    expect(request).toMatchObject({ body, method: 'POST' });
+    expect([...new Headers(request?.headers).keys()]).toEqual([
+        'accept',
+        'x-page-person',
+    ]);
+});
+
+it.each([
+    'https://photos.example.test/admin/one.jpg',
+    '/auth/user/emailpass',
+    '/administration',
+])('names nobody to %s', async (address) => {
+    await open();
+    ask.mockImplementation(async () => new Response('{}'));
+    await window.fetch(address);
+    expect(lastName()).toBeNull();
+});
+
+it('asks who is signed in without a name', async () => {
+    await open();
+    await comeBack();
+    expect(lastName()).toBeNull();
+});
+
+it('lets somebody else sign in after signing out in the page', async () => {
+    await open();
+    ask.mockImplementation(async () => new Response('{}'));
+    await window.fetch('/auth/session', { method: 'DELETE' });
+    cleanup();
+    await window.fetch('/auth/session', { method: 'POST' });
+    await window.fetch('/admin/users/me');
+    expect(lastName()).toBeNull();
+    ask.mockImplementation(async () => person('staff_2'));
+    await open();
+    expect(reload).toHaveBeenCalledOnce();
+});
+
+it('lets the same person sign in again after the session ended', async () => {
+    await open();
+    ask.mockImplementation(async () => new Response(null, { status: 401 }));
+    await comeBack();
+    cleanup();
+    ask.mockImplementation(async () => new Response('{}'));
+    await window.fetch('/auth/session', { method: 'POST' });
+    expect((await window.fetch('/admin/users/me')).ok).toBe(true);
+});
+
+it('names the person again after a new session in an open page', async () => {
+    await open();
+    await act(async () => {
+        await window.fetch('/auth/session', { method: 'POST' });
+    });
+    await window.fetch('/admin/users/me');
+    expect(lastName()).toBe('staff_1');
 });
 
 it.each([
