@@ -1,4 +1,5 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -40,18 +41,24 @@ describe('a review', () => {
     it('is of the customer who is signed in', async () => {
         await post(REVIEW, 'cus_1');
         expect(run).toHaveBeenCalledWith({
-            input: expect.objectContaining({
-                actor: { customerId: 'cus_1', kind: ActorKind.Customer },
-            }),
+            input: matching(
+                expect.objectContaining({
+                    actor: { customerId: 'cus_1', kind: ActorKind.Customer },
+                }),
+            ),
         });
     });
 
     it('is of a guest without a customer', async () => {
         await post(GUEST);
         expect(run).toHaveBeenCalledWith({
-            input: expect.objectContaining({
-                actor: expect.objectContaining({ kind: ActorKind.Guest }),
-            }),
+            input: matching(
+                expect.objectContaining({
+                    actor: matching(
+                        expect.objectContaining({ kind: ActorKind.Guest }),
+                    ),
+                }),
+            ),
         });
     });
 

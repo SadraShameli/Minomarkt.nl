@@ -1,3 +1,4 @@
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import reminders from '~/scripts/shop/reminders';
@@ -17,7 +18,7 @@ vi.mock('~/jobs/order-alerts', () => ({
     findOrderAlerts: calls.findOrderAlerts,
 }));
 vi.mock('~/modules/staff/access/log', async (load) => ({
-    ...(await load<typeof import('~/modules/staff/access/log')>()),
+    ...(await load<object>()),
     writeLog: calls.writeLog,
 }));
 vi.mock('~/scripts/shop-runner/start-job', () => ({
@@ -59,9 +60,11 @@ describe('reminders customers', () => {
         calls.sendReminders.mockResolvedValue(1);
         await customers?.run(context, {});
         await customers?.run(context, { order: '1042' });
-        expect(calls.sendReminders.mock.calls.map(([, only]) => only)).toEqual([
+        expect(
+            calls.sendReminders.mock.calls.map(([, only]): unknown => only),
+        ).toEqual([
             null,
-            { again: expect.any(String), orderId: 'order_1' },
+            { again: matching(expect.any(String)), orderId: 'order_1' },
         ]);
     });
 

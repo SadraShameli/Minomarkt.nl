@@ -1,5 +1,6 @@
 import type { ResolvedSearchIndexDefinition } from '@medusajs/framework/types';
 import { MedusaError } from '@medusajs/framework/utils';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import type {
     BatchDictionaryEntriesProps,
     DictionaryEntry,
@@ -82,7 +83,9 @@ function makeDefinition(name = LIST): ResolvedSearchIndexDefinition {
         physical_name: name,
         fields: { id: { type: 'keyword' }, title: { type: 'text' } },
         settings: { provider_options: { algolia: ALGOLIA_OPTIONS } },
-        seed: async function* () {},
+        seed: async function* () {
+            yield* [];
+        },
     };
 }
 
@@ -362,13 +365,15 @@ describe('reading', () => {
         });
         expect(client.searchSingleIndex).toHaveBeenCalledWith({
             indexName: LIST,
-            searchParams: expect.objectContaining({
-                query: 'kip',
-                offset: 10,
-                length: 5,
-                analytics: false,
-                clickAnalytics: false,
-            }),
+            searchParams: matching(
+                expect.objectContaining({
+                    query: 'kip',
+                    offset: 10,
+                    length: 5,
+                    analytics: false,
+                    clickAnalytics: false,
+                }),
+            ),
         });
     });
 

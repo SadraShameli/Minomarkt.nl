@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Notice } from '@minomarkt/emails/chat/texts';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { Api, Context } from 'grammy';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -103,11 +104,13 @@ describe('a new screen', () => {
         expect(calls).toEqual([
             {
                 method: 'sendMessage',
-                payload: expect.objectContaining({
-                    chat_id: -100,
-                    ephemeral_message_parameters: { receiver_user_id: 1001 },
-                    protect_content: true,
-                }),
+                payload: matching(
+                    expect.objectContaining({
+                        chat_id: -100,
+                        ephemeral_message_parameters: { receiver_user_id: 1001 },
+                        protect_content: true,
+                    }),
+                ),
             },
         ]);
         expect(rememberShown).not.toHaveBeenCalled();
@@ -226,13 +229,15 @@ describe('a file', () => {
         expect(calls).toEqual([
             {
                 method: 'sendDocument',
-                payload: expect.objectContaining({ chat_id: 1001 }),
+                payload: matching(expect.objectContaining({ chat_id: 1001 })),
             },
             {
                 method: 'answerCallbackQuery',
-                payload: expect.objectContaining({
-                    text: Notice.FileInOwnChat,
-                }),
+                payload: matching(
+                    expect.objectContaining({
+                        text: Notice.FileInOwnChat,
+                    }),
+                ),
             },
         ]);
         expect(rememberShown).toHaveBeenCalledWith(

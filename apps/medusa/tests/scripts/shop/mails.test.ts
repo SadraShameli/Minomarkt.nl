@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { MESSAGES } from '@minomarkt/emails';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import {
     MessageChannel,
     MessageKind,
@@ -50,7 +51,7 @@ vi.mock('~/modules/bird/service', () => ({
     },
 }));
 vi.mock('~/modules/staff/access/log', async (load) => ({
-    ...(await load<typeof import('~/modules/staff/access/log')>()),
+    ...(await load<object>()),
     writeLog: calls.writeLog,
 }));
 vi.mock('~/modules/system/settings/read', () => ({
@@ -217,7 +218,7 @@ describe('mails sms', () => {
         await sms?.run(owner, { only: MessageKind.OrderNoteSms, to: TYPED });
         expect(calls.sms).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
-                content: { text: expect.stringMatching(/^\[Test\] /) },
+                content: { text: matching(expect.stringMatching(/^\[Test\] /)) },
                 template: MessageKind.OrderNoteSms,
                 to: '+31612345678',
             }),

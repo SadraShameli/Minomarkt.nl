@@ -1,6 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 import { keepMessage } from '~/lib/kept-message';
 
@@ -33,8 +35,8 @@ it('writes one file per message in the folder of this computer', async () => {
     const [first, second] = vi.mocked(writeFile).mock.calls;
     expect(first?.[0]).toMatch(/\/shop\/\.local\/messages\/msg_1\.json$/);
     expect(second?.[0]).toBe(first?.[0]);
-    expect(JSON.parse(String(first?.[1]))).toEqual({
+    expect(JSON.parse(z.string().parse(first?.[1]))).toEqual({
         ...MESSAGE,
-        keptAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/),
+        keptAt: matching(expect.stringMatching(/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/)),
     });
 });

@@ -56,7 +56,7 @@ const [ONE, TWO] = ['one', 'two'].map((name) => ({
 }));
 
 function logged(): unknown[] {
-    return calls.writeLog.mock.calls.map(([, { details }]) => details);
+    return calls.writeLog.mock.calls.map(([, { details }]): unknown => details);
 }
 
 beforeEach(() => {
@@ -108,10 +108,9 @@ describe('starting and stopping', () => {
 describe('removing', () => {
     it('asks first and says that measuring stops', async () => {
         await removeSpeed(SCOPE, OWNER, 'two', {});
-        const [, , , content, lines] =
-            calls.askConfirmation.mock.calls[0] ?? [];
-        expect(content).toEqual({ names: ['two'] });
-        expect(lines).toContain('Het meten stopt dan ook.');
+        const asked: unknown[] = calls.askConfirmation.mock.calls[0] ?? [];
+        expect(asked[3]).toEqual({ names: ['two'] });
+        expect(asked[4]).toContain('Het meten stopt dan ook.');
         expect(calls.removeMeasurement).not.toHaveBeenCalled();
     });
 

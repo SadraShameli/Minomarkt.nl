@@ -5,9 +5,9 @@ import { cleanUp } from '~/workflows/running/clean-up/index';
 
 const { mocks, named } = vi.hoisted(() => {
     const held = {
-        kind: vi.fn(),
+        kind: vi.fn<(name: string) => Promise<number>>(),
         order: [] as string[],
-        raise: vi.fn(),
+        raise: vi.fn<(options: { input: unknown }) => unknown>(),
     };
     return {
         mocks: held,

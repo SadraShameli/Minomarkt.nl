@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -15,7 +16,7 @@ import { statusScreen } from '~/telegram/screens/status';
 import { refreshSite } from '~/workflows/system/refresh-site';
 
 vi.mock('~/modules/staff/log-overview', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('~/modules/staff/log-overview')>()),
+    ...(await importOriginal<object>()),
     noteLogRead: vi.fn(),
     readLog: vi.fn(),
 }));
@@ -209,7 +210,9 @@ describe('/cache', () => {
                 : null;
         expect(screen ? toText(screen) : '').toContain(words);
         expect(run).toHaveBeenCalledWith({
-            input: expect.objectContaining({ key: 'telegram:kitchen:7' }),
+            input: matching(
+                expect.objectContaining({ key: 'telegram:kitchen:7' }),
+            ),
         });
     });
 });

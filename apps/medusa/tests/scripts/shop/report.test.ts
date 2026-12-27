@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
 import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
@@ -29,7 +30,7 @@ vi.mock('~/lib/jobs/run-job', () => ({
     runJobOnce: calls.runJobOnce,
 }));
 vi.mock('~/modules/staff/access/log', async (load) => ({
-    ...(await load<typeof import('~/modules/staff/access/log')>()),
+    ...(await load<object>()),
     writeLog: calls.writeLog,
 }));
 vi.mock('~/workflows/google/sync-google-menu', () => ({
@@ -196,7 +197,9 @@ describe('the command google-menu', () => {
         expect(calls.writeLog).toHaveBeenCalledWith(
             context.scope,
             expect.objectContaining({
-                person: expect.objectContaining({ staffId: 'staff_owner' }),
+                person: matching(
+                    expect.objectContaining({ staffId: 'staff_owner' }),
+                ),
                 result: 'done',
                 subject: 'google-menu',
             }),

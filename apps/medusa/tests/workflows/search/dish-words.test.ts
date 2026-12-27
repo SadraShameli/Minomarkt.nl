@@ -89,7 +89,7 @@ const TEXTS = [
 ] as const;
 
 function sorted(words: readonly string[]): string[] {
-    return [...words].sort();
+    return words.toSorted();
 }
 
 function allOf({ parts, others }: ExtraWords): string[] {

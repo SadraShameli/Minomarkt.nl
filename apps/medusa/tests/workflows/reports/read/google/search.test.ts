@@ -1,5 +1,7 @@
+import { readBody } from '@minomarkt/medusa/tests/sent-request';
 import { OAuth2Client } from 'google-auth-library';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 import { searchSource } from '~/workflows/reports/read/google/search';
 
@@ -16,7 +18,7 @@ vi.mock('~/modules/system/settings/read', () => ({
 const send = vi.fn<typeof fetch>();
 
 function sentBodies(): unknown[] {
-    return send.mock.calls.map(([, init]) => JSON.parse(String(init?.body)));
+    return send.mock.calls.map(([, init]) => readBody(init));
 }
 
 function row(key: string, clicks: number, impressions = 100) {
@@ -67,7 +69,9 @@ describe('the figures of Google search', () => {
 
     it('are clicks, views and the three words with most clicks', async () => {
         send.mockImplementation(async (_address, init) => {
-            const { dimensions } = JSON.parse(String(init?.body));
+            const { dimensions } = z
+                .object({ dimensions: z.array(z.string()) })
+                .parse(readBody(init));
             return Response.json({
                 rows:
                     dimensions.length === 0

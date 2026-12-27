@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActorKind, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,11 +21,11 @@ import { readPerson } from '~/workflows/customers/read/person';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 vi.mock('~/telegram/access', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('~/telegram/access')>()),
+    ...(await importOriginal<object>()),
     openPersonal: vi.fn(),
 }));
 vi.mock('~/telegram/forms/base', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('~/telegram/forms/base')>()),
+    ...(await importOriginal<object>()),
     openForm: vi.fn(async () => null),
 }));
 vi.mock('~/telegram/session-store', () => ({
@@ -34,9 +35,7 @@ vi.mock('~/telegram/session-store', () => ({
     saveArgument: async () => '~abcdefghijkl',
 }));
 vi.mock('~/workflows/customers/correct-points', async (importOriginal) => ({
-    ...(await importOriginal<
-        typeof import('~/workflows/customers/correct-points')
-    >()),
+    ...(await importOriginal<object>()),
     startCorrectingPoints: vi.fn(),
 }));
 vi.mock('~/workflows/customers/read/find-people', () => ({
@@ -181,7 +180,7 @@ describe('/punten', () => {
             expect.objectContaining({ channel: 'telegram' }),
             'cus_1',
             expect.objectContaining({
-                key: expect.any(String),
+                key: matching(expect.any(String)),
                 points: -20,
                 reason: 'te laat klaar',
             }),

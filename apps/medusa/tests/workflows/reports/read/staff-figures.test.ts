@@ -125,9 +125,11 @@ const EVERY_STATE: readonly PretendOrder[] = [
     },
 ];
 
+const TODAY: PeriodQuestion = { choice: PeriodChoice.Today };
+
 function report(
     orders: readonly PretendOrder[],
-    question: PeriodQuestion = { choice: PeriodChoice.Today },
+    question: PeriodQuestion = TODAY,
 ) {
     return readStaffFigures(pretendShop(tablesOf(orders)), question, {
         now: NOW,

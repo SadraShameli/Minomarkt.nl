@@ -7,7 +7,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '~/api/admin/shop/system/restart/route';
 
 const calls = vi.hoisted(() => ({
-    askConfirmation: vi.fn(),
+    askConfirmation: vi.fn<
+        (
+            scope: unknown,
+            person: unknown,
+            action: unknown,
+            content: unknown,
+            lines: readonly string[],
+        ) => unknown
+    >(),
     requireStaff: vi.fn(),
     restart: vi.fn(),
     useConfirmation: vi.fn(),
@@ -47,7 +55,7 @@ function send(body: object): Promise<void> {
     );
 }
 
-function linesAsked(): string {
+function linesAsked(): string | undefined {
     return calls.askConfirmation.mock.calls[0]?.[4].join(' ');
 }
 

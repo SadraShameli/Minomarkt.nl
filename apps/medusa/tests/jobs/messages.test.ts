@@ -9,7 +9,7 @@ const { followSms, run } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/lib/jobs/run-job', () => ({
-    defineJob: (job: object) => Object.assign(async () => {}, { config: job }),
+    defineJob: (job: object) => Object.assign(vi.fn(), { config: job }),
 }));
 vi.mock('~/workflows/messages/follow-sms', () => ({ followSms }));
 vi.mock('~/workflows/messages/send-message', () => ({

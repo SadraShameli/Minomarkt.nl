@@ -1,4 +1,5 @@
 import type { Logger } from '@medusajs/framework/types';
+import { sentAddress, sentBody } from '@minomarkt/medusa/tests/sent-request';
 import { PaymentType } from '@minomarkt/shared/shapes/measuring';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -83,9 +84,10 @@ describe('an event for Google Analytics', () => {
     it('is sent whole', async () => {
         await provider.track(EVENT);
         expect(send).toHaveBeenCalledOnce();
-        const address = send.mock.calls[0]?.[0];
         const request = send.mock.calls[0]?.[1];
-        const { origin, pathname, searchParams } = new URL(String(address));
+        const { origin, pathname, searchParams } = new URL(
+            sentAddress(send),
+        );
         expect(origin + pathname).toBe(
             'https://www.google-analytics.com/mp/collect',
         );
@@ -94,7 +96,7 @@ describe('an event for Google Analytics', () => {
             api_secret: SECRET,
         });
         expect(request?.method).toBe('POST');
-        expect(JSON.parse(String(request?.body))).toEqual({
+        expect(sentBody(send)).toEqual({
             client_id: EVENT.actor_id,
             timestamp_micros: EVENT.properties.timestamp_micros,
             consent: EVENT.properties.consent,

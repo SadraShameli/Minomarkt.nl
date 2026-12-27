@@ -24,7 +24,7 @@ vi.mock('~/telegram/access', () => ({
     openPersonal: vi.fn(),
 }));
 vi.mock('~/workflows/reports/read/points', async (load) => ({
-    ...(await load<typeof import('~/workflows/reports/read/points')>()),
+    ...(await load<object>()),
     readPointsFacts: vi.fn(),
 }));
 

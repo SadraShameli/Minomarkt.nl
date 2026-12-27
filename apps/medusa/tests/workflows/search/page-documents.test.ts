@@ -1,3 +1,4 @@
+import { sentAddress } from '@minomarkt/medusa/tests/sent-request';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readPageDocuments } from '~/workflows/search/page-documents';
@@ -9,7 +10,7 @@ vi.mock('~/environment', () => ({
     }),
 }));
 
-const ask = vi.fn();
+const ask = vi.fn<typeof fetch>();
 
 const article = {
     id: '7',
@@ -53,11 +54,11 @@ describe('the documents of pages and articles', () => {
                 salesRank: null,
             },
         ]);
-        const [address, request] = ask.mock.calls[0] ?? [];
-        expect(String(address)).toBe(
+        const request = ask.mock.calls[0]?.[1];
+        expect(sentAddress(ask)).toBe(
             'http://site.example.test/internal/search-pages',
         );
-        expect(request.headers).toEqual({ 'x-site-key': 'invented-site-key' });
+        expect(request?.headers).toEqual({ 'x-site-key': 'invented-site-key' });
     });
 
     it.each([

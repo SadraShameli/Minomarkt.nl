@@ -5,6 +5,7 @@ import {
     StepResponse,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -112,7 +113,7 @@ describe('prepare-template', () => {
         expect(brevo.saveTemplate).toHaveBeenCalledWith(
             null,
             expect.objectContaining({
-                html: expect.stringContaining('{{ params.DOIurl }}'),
+                html: matching(expect.stringContaining('{{ params.DOIurl }}')),
                 name: NAME,
                 tag: 'optin',
             }),

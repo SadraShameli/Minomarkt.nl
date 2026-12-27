@@ -79,7 +79,7 @@ beforeEach(() => {
     scope = createMedusaContainer();
     scope.register({
         [Modules.LOCKING]: asValue({
-            acquire: async () => {},
+            acquire: vi.fn(),
             release: async () => true,
         }),
         [ORDERS_MODULE]: asValue({

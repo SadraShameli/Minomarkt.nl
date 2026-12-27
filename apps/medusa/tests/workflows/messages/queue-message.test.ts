@@ -5,6 +5,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { samples } from '@minomarkt/emails/samples/index';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -122,7 +123,7 @@ describe('queueMessage', () => {
         expect(openContent(stored)).toMatchObject({
             shop: { dashboardUrl: 'https://dashboard.example.test/app' },
             sms: { phone: '+31612345678' },
-            values: { order: expect.any(Object) },
+            values: { order: matching(expect.any(Object)) },
         });
     });
 

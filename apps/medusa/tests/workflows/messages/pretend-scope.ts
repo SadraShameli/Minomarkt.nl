@@ -5,6 +5,7 @@ import {
     createMedusaContainer,
     Modules,
 } from '@medusajs/framework/utils';
+import { pretendEventBus } from '@minomarkt/medusa/tests/workflows/pretend-event-bus';
 import { vi } from 'vitest';
 
 import { PEOPLE_MODULE } from '~/modules/people/index';
@@ -70,7 +71,7 @@ export function makePretend(): Pretend {
         email: 'anna@example.test',
         shipping_address: { phone: '0612345678' },
     };
-    const emit = vi.fn(async () => {});
+    const emit = vi.fn();
     const logger = { error: vi.fn() };
     const scope = createMedusaContainer();
     scope.register(
@@ -128,11 +129,7 @@ export function makePretend(): Pretend {
     scope.register(ContainerRegistrationKeys.LOGGER, asValue(logger));
     scope.register(
         Modules.EVENT_BUS,
-        asValue({
-            clearGroupedEvents: async () => {},
-            emit,
-            releaseGroupedEvents: async () => {},
-        }),
+        asValue(pretendEventBus(emit)),
     );
     return { blocked, chats, contact, emit, logger, rows, scope };
 }

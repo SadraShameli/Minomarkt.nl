@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
@@ -15,7 +16,7 @@ const { noteLogRead, readLog } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/modules/staff/log-overview', async (load) => ({
-    ...(await load<typeof import('~/modules/staff/log-overview')>()),
+    ...(await load<object>()),
     noteLogRead,
     readLog,
 }));
@@ -102,7 +103,9 @@ describe('the command log', () => {
             context.scope,
             {
                 channel: Channel.System,
-                person: expect.objectContaining({ staffId: 'staff_owner' }),
+                person: matching(
+                    expect.objectContaining({ staffId: 'staff_owner' }),
+                ),
             },
             filters,
         );

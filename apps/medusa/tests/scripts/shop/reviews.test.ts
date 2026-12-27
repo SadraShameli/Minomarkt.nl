@@ -14,7 +14,7 @@ const calls = vi.hoisted(() => ({
 }));
 
 vi.mock('~/modules/staff/access/log', async (load) => ({
-    ...(await load<typeof import('~/modules/staff/access/log')>()),
+    ...(await load<object>()),
     writeLog: calls.writeLog,
 }));
 vi.mock('~/modules/system/settings/read', () => ({
@@ -24,9 +24,7 @@ vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord: async () => ({ order_id: 'order_1', visible_number: 1042 }),
 }));
 vi.mock('~/workflows/review-requests/send-review-requests', async (load) => ({
-    ...(await load<
-        typeof import('~/workflows/review-requests/send-review-requests')
-    >()),
+    ...(await load<object>()),
     judgeReviewRequest: calls.judgeReviewRequest,
     judgeReviewRequests: calls.judgeReviewRequests,
     sendReviewRequest: calls.sendReviewRequest,

@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { ChatEvent } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
@@ -46,9 +47,7 @@ vi.mock('~/workflows/messages/report-blocked-chat', () => ({
     reportBlockedChat: () => ({ run: report }),
 }));
 vi.mock('~/workflows/staff-orders/read/read-order', async (importOriginal) => ({
-    ...(await importOriginal<
-        typeof import('~/workflows/staff-orders/read/read-order')
-    >()),
+    ...(await importOriginal<object>()),
     readOrder: vi.fn(),
 }));
 
@@ -169,12 +168,14 @@ describe('one card per order and chat', () => {
         expect(calls).toEqual([
             {
                 method: 'sendMessage',
-                payload: expect.objectContaining({
-                    chat_id: '-100',
-                    disable_notification: false,
-                    message_thread_id: 7,
-                    protect_content: true,
-                }),
+                payload: matching(
+                    expect.objectContaining({
+                        chat_id: '-100',
+                        disable_notification: false,
+                        message_thread_id: 7,
+                        protect_content: true,
+                    }),
+                ),
             },
         ]);
         expect(cards).toHaveLength(1);

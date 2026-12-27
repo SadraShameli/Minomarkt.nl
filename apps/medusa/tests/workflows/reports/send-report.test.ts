@@ -10,7 +10,9 @@ const known = vi.hoisted(() => ({
     audience: 'everyone',
     fails: new Set<string>(),
     keys: new Set<string>(),
-    run: vi.fn(),
+    run: vi.fn<
+        (options: { input: { key: string; place: string } }) => unknown
+    >(),
 }));
 
 vi.mock('@minomarkt/emails', () => ({
@@ -18,7 +20,7 @@ vi.mock('@minomarkt/emails', () => ({
 }));
 vi.mock('@medusajs/framework/workflows-sdk', () => ({
     createWorkflow: () => () => ({ run: known.run }),
-    WorkflowResponse: class {},
+    WorkflowResponse: vi.fn(),
 }));
 vi.mock('~/workflows/messages/queue-message', () => ({
     queueMessage: vi.fn(),

@@ -14,9 +14,7 @@ import { reportScreen } from '~/telegram/screens/report';
 import { readAskedReport } from '~/workflows/reports/asked-report';
 
 vi.mock('~/workflows/reports/asked-report', async (importOriginal) => ({
-    ...(await importOriginal<
-        typeof import('~/workflows/reports/asked-report')
-    >()),
+    ...(await importOriginal<object>()),
     readAskedReport: vi.fn(),
 }));
 vi.mock('~/workflows/messages/shop-details', () => ({

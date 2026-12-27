@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import path from 'node:path';
 
 import { LimitName } from '@minomarkt/shared/limits';
 import { describe, expect, it } from 'vitest';
@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { findRule } from '~/api/rules/index';
 import { Access } from '~/api/rules/types';
 
-const SHOP = join(__dirname, '../../../src/api/store/shop');
+const SHOP = path.join(__dirname, '../../../src/api/store/shop');
 const HANDLER = /export async function (GET|POST|DELETE)\(/g;
 
 const EXPECTED: Readonly<
@@ -59,19 +59,23 @@ const FOLDERS = [
 ];
 
 const files = FOLDERS.flatMap((folder) =>
-    readdirSync(join(SHOP, folder), { recursive: true, withFileTypes: true }),
+    readdirSync(path.join(SHOP, folder), {
+        recursive: true,
+        withFileTypes: true,
+    }),
 ).filter((entry) => entry.isFile() && entry.name === 'route.ts');
 
 const routes = files.flatMap((file) => {
-    const path = relative(SHOP, file.parentPath)
-        .split(sep)
+    const address = path
+        .relative(SHOP, file.parentPath)
+        .split(path.sep)
         .map((part) => part.replace(/^\[(\w+)\]$/, ':$1'))
         .join('/');
-    const code = readFileSync(join(file.parentPath, file.name), 'utf8');
-    return OF_OTHER_PARTS.has(`/${path}`)
+    const code = readFileSync(path.join(file.parentPath, file.name), 'utf8');
+    return OF_OTHER_PARTS.has(`/${address}`)
         ? []
         : [...code.matchAll(HANDLER)].map(
-              ([, method]) => `${method} /store/shop/${path}`,
+              ([, method]) => `${method} /store/shop/${address}`,
           );
 });
 

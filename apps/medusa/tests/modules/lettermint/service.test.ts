@@ -7,8 +7,10 @@ import {
     releaseAtLettermint,
 } from '~/modules/lettermint/service';
 
+type SentInit = Pick<RequestInit, 'headers' | 'method'> & { body: string };
+
 const { answer, keys } = vi.hoisted(() => ({
-    answer: vi.fn<(url: URL, init: RequestInit) => Promise<Response>>(),
+    answer: vi.fn<(url: URL, init: SentInit) => Promise<Response>>(),
     keys: new Map<string, string>(),
 }));
 
@@ -91,7 +93,7 @@ beforeEach(() => {
     vi.resetAllMocks();
     vi.stubEnv('SHOP_MODE', 'live');
     vi.stubEnv('TEST_RECEIVERS', '');
-    vi.stubGlobal('fetch', async (url: string, init: RequestInit) =>
+    vi.stubGlobal('fetch', async (url: string, init: SentInit) =>
         answer(new URL(url), init),
     );
     keys.clear();

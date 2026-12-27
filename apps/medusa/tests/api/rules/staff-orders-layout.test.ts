@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import path from 'node:path';
 
 import { Role } from '@minomarkt/shared/values/people';
 import { describe, expect, it } from 'vitest';
@@ -8,8 +8,8 @@ import { describe, expect, it } from 'vitest';
 import { LAYOUTS } from '~/api/rules/index';
 import { layoutFor } from '~/modules/staff/access/layouts';
 
-const dashboard = join(
-    dirname(
+const dashboard = path.join(
+    path.dirname(
         createRequire(__filename).resolve('@medusajs/dashboard/package.json'),
     ),
     'src',
@@ -29,7 +29,7 @@ const OWN_WIDGETS = [
 function sectionsIn(...files: readonly string[]): string[] {
     return files.flatMap((file) =>
         [
-            ...readFileSync(join(dashboard, file), 'utf8').matchAll(
+            ...readFileSync(path.join(dashboard, file), 'utf8').matchAll(
                 /LayoutComposer\.Entry id="(\w+)"/g,
             ),
         ].map(([, id]) => `core:${id}`),
