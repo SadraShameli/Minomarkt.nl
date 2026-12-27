@@ -112,7 +112,7 @@ export function MapCanvas({
                     }}
                 />
             )}
-            {isStarted && coordinates !== null && (
+            {isStarted && (
                 <StartedMap
                     apiKey={apiKey}
                     center={coordinates}

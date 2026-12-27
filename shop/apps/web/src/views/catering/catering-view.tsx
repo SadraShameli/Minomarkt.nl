@@ -96,7 +96,7 @@ export async function CateringView({ page, searchParams }: ViewProps) {
         request?.form === FormKind.Catering && anchor
             ? {
                   anchor,
-                  title: toForm?.title || request.title || UNNAMED,
+                  title: (toForm?.title ?? '') || request.title || UNNAMED,
               }
             : null;
     const actions = start

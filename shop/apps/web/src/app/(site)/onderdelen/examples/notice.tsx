@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { type SubmitEvent, useState } from 'react';
 
 import { Envelope } from '~/components/drawings/envelope';
 import { Lock } from '~/components/drawings/lock';
@@ -33,7 +33,7 @@ function PasswordNotice() {
     const [refusals, setRefusals] = useState(0);
     const isRefused = refusals > 0;
 
-    function refuse(event: FormEvent): void {
+    function refuse(event: SubmitEvent<HTMLFormElement>): void {
         event.preventDefault();
         setRefusals((current) => current + 1);
     }

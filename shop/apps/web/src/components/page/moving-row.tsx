@@ -91,6 +91,8 @@ function RowButtons({
     );
 }
 
+const PLAIN_CARD = { 'aria-roledescription': undefined, role: undefined };
+
 export interface MovingRowProps {
     readonly buttonsClassName?: string;
     readonly card?: ReactElement;
@@ -154,10 +156,9 @@ export function MovingRow({
             >
                 {Children.map(children, (content) => (
                     <CarouselItem
-                        aria-roledescription={undefined}
+                        {...PLAIN_CARD}
                         className={cardClassName}
                         render={card}
-                        role={undefined}
                     >
                         {content}
                     </CarouselItem>

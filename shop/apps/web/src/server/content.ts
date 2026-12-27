@@ -107,7 +107,7 @@ const Key = z.number().transform(String);
 const Password = z
     .string()
     .nullish()
-    .transform((password) => password || null);
+    .transform((password) => (password ?? '') || null);
 
 const SearchTexts = z
     .object({ description: Words, outOfGoogle: Tick, title: Words })

@@ -51,7 +51,7 @@ function byPosition(
 }
 
 function lastPartOf(address: string): string {
-    return pathOf(address).split('/').filter(Boolean).at(-1) ?? '';
+    return pathOf(address).split('/').findLast(Boolean) ?? '';
 }
 
 function linkFrom(

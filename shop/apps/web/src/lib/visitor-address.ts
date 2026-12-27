@@ -1,3 +1,4 @@
 export function visitorAddress(headers: Headers): string | null {
-    return headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || null;
+    const address = headers.get('x-forwarded-for')?.split(',').at(-1)?.trim();
+    return (address ?? '') || null;
 }

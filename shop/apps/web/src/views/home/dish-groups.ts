@@ -16,7 +16,7 @@ const MOST_DISHES = 6;
 const FAVOURITES = { address: null, key: 'favourites', name: 'Favorieten' };
 const PIZZAS = 'Pizza’s';
 
-const NOT_ON_SALE: readonly DishAvailability[] = new Set([
+const NOT_ON_SALE: ReadonlySet<DishAvailability> = new Set([
     DishAvailability.NoPrice,
     DishAvailability.SoldOut,
 ]);
@@ -82,7 +82,7 @@ function categoryGroups(categories: readonly Category[]): CategoryGroup[] {
             name: isPizza ? PIZZAS : category.shortName,
             place: Math.min(
                 known?.place ?? Infinity,
-                category.homePosition || Infinity,
+                (category.homePosition ?? 0) || Infinity,
             ),
         });
     }

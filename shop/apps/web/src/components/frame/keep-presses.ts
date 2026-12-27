@@ -28,7 +28,7 @@ export function keepPresses({
     let isMissing = false;
 
     const missingPart = (): HTMLElement | null =>
-        document.getElementById(missingPartId);
+        document.querySelector<HTMLElement>(`#${missingPartId}`);
 
     const explain = (): void => {
         const message = missingPart();

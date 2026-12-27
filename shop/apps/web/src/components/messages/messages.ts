@@ -98,7 +98,7 @@ export function surplusOf(
     if (newestFirst.length <= MOST_MESSAGES) {
         return undefined;
     }
-    const oldestFirst = newestFirst.slice(1).reverse();
+    const oldestFirst = newestFirst.slice(1).toReversed();
     return (
         oldestFirst.find((message) => message.mayLeave) ??
         oldestFirst.find(({ kind }) => kind !== MessageType.Error)

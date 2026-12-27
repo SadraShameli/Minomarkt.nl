@@ -4,6 +4,7 @@ import './missing.css';
 
 import {
     type ComponentType,
+    type CSSProperties,
     type MouseEvent,
     type PointerEvent,
     useEffect,
@@ -136,9 +137,12 @@ function LooseSlice({
 
     return (
         <span
-            className={cn(FILLS, 'pointer-events-none')}
+            className={cn(
+                FILLS,
+                'pointer-events-none [mask-image:var(--slice)]',
+            )}
             ref={element}
-            style={{ maskImage: sliceMask([slice]) }}
+            style={{ '--slice': sliceMask([slice]) } as CSSProperties}
         >
             <Picture className="size-full" />
         </span>

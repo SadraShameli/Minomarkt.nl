@@ -23,7 +23,7 @@ export async function GET(): Promise<Response> {
     });
     return Response.json(
         {
-            commit: process.env.SHOP_COMMIT || null,
+            commit: environment.SHOP_COMMIT ?? null,
             mode: readMode(),
             ...stores,
         },

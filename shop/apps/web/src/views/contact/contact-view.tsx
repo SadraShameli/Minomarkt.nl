@@ -264,7 +264,7 @@ export async function ContactView({ page, searchParams }: ViewProps) {
                 optionsTitle={company ? CompanyValues.parse(company).title : ''}
                 trail={trail}
             />
-            {(visit || company) && (
+            {(visit ?? company) && (
                 <VisitPanel company={company} id={idOf(map)} visit={visit} />
             )}
             {form && <MessagePanel block={form} id={idOf(form)} />}

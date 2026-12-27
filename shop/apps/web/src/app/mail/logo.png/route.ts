@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import path from 'node:path';
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import sharp from 'sharp';
@@ -21,9 +21,9 @@ export async function GET(): Promise<Response> {
         return new Response(null, { status: NOT_FOUND });
     }
     const file = await readFile(
-        join(
+        path.join(
             environment.PHOTOS_FOLDER,
-            basename(decodeURIComponent(logo.address)),
+            path.basename(decodeURIComponent(logo.address)),
         ),
     );
     const png = await sharp(file).resize({ width: WIDTH }).png().toBuffer();

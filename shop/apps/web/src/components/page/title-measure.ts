@@ -19,7 +19,7 @@ export interface TitleMeasure {
 }
 
 function lettersIn(text: string): number {
-    return [...text].length;
+    return Array.from(text).length;
 }
 
 function widthOf(text: string): number {

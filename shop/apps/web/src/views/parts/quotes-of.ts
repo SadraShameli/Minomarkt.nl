@@ -10,7 +10,7 @@ import type { PhotoView } from '~/server/photo';
 import { RecordValue } from './block-values';
 
 const PICTOGRAMS =
-    /[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u200D\uFE0F]+/gu;
+    /(?:\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}]|\u200D|\uFE0F)+/gu;
 const SPACES = /\s+/g;
 
 const QuotesBlock = z.object({ quotes: z.array(RecordValue) });

@@ -2,6 +2,7 @@
 
 import {
     type ComponentProps,
+    type CSSProperties,
     type RefObject,
     useEffect,
     useRef,
@@ -114,8 +115,8 @@ export function KeyboardRoom() {
     return (
         <div
             aria-hidden
-            className="hidden in-[footer:has(input:focus)]:block"
-            style={{ height }}
+            className="hidden h-(--keyboard-room) in-[footer:has(input:focus)]:block"
+            style={{ '--keyboard-room': `${height}px` } as CSSProperties}
         />
     );
 }

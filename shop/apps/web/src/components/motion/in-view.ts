@@ -57,7 +57,7 @@ function inDocumentOrder(first: EnteringPart, second: EnteringPart): number {
 
 function enterTogether(): void {
     frame = 0;
-    const parts = [...entering].sort(inDocumentOrder);
+    const parts = [...entering].toSorted(inDocumentOrder);
     entering.clear();
     const waits = waitsOf(parts, openingEndsAt - performance.now());
     for (const [index, { enter }] of parts.entries()) {

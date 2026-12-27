@@ -82,6 +82,8 @@ export function Reveal({
     const isHalfInView = useInView(part, { amount: HALF });
     const hasReachedStart = isDeepEnough || isHalfInView;
 
+    const mustWait = isRevealed === false;
+
     const follow = (): void => {
         const element = part.current;
         if (!element || startsAtOnce || isMoving(element)) {
@@ -91,7 +93,7 @@ export function Reveal({
             if (element.dataset.reveal === Revealed.Waiting) {
                 element.dataset.reveal = Revealed.Shown;
             }
-        } else if (isRevealed === false || isBelowScreen(element)) {
+        } else if (mustWait || isBelowScreen(element)) {
             element.dataset.reveal = Revealed.Waiting;
         } else if (!isOnScreen) {
             delete element.dataset.reveal;

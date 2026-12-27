@@ -4,7 +4,7 @@ import { cache } from 'react';
 
 import { isOwner } from '~/content/sign-in/is-owner';
 
-const SHOWN_AS_DRAFT: readonly string[] = new Set([
+const SHOWN_AS_DRAFT: ReadonlySet<string> = new Set([
     'logos',
     'menus',
     'questions',

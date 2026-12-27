@@ -1,3 +1,5 @@
+import { pixelsOf } from '~/lib/pixels-of';
+
 import { Easing } from './timing';
 
 export const EntranceEffect = {
@@ -87,9 +89,9 @@ function comeFrom(transform: string): Keyframe[] {
 
 function drawLine(element: HTMLElement, delay: number): Animation[] {
     const style = getComputedStyle(element);
-    const isBottom = Number.parseFloat(style.borderBottomWidth) > 0;
+    const isBottom = pixelsOf(style.borderBottomWidth) > 0;
     const width = isBottom ? style.borderBottomWidth : style.borderTopWidth;
-    if (Number.parseFloat(width) === 0) {
+    if (pixelsOf(width) === 0) {
         return [];
     }
     const color = isBottom ? style.borderBottomColor : style.borderTopColor;

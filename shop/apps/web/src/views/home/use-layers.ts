@@ -8,6 +8,7 @@ import {
 } from 'react';
 
 import { useReducedMotion } from '~/components/motion/reduced';
+import { pixelsOf } from '~/lib/pixels-of';
 
 import type { WatchedPart, WatchPart } from './layer-reveal';
 import {
@@ -110,7 +111,7 @@ export function useLayers(
         if (element !== panel || !root.current) {
             return element.getBoundingClientRect().top;
         }
-        const margin = parseFloat(getComputedStyle(element).marginTop) || 0;
+        const margin = pixelsOf(getComputedStyle(element).marginTop) || 0;
 
         return root.current.getBoundingClientRect().bottom + margin;
     };
@@ -299,7 +300,7 @@ export function useLayers(
 
     const footerTop = useCallback((): number => {
         const above = layers.current.at(-2)?.panel;
-        const cut = parseFloat(
+        const cut = pixelsOf(
             above?.style.getPropertyValue('--layer-cut') ?? '',
         );
         const edge = above

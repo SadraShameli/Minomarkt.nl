@@ -23,7 +23,9 @@ import { addressOf } from '~/server/content-address';
 import { readPreviewCode } from '~/server/preview';
 import { readMenu, readPackage } from '~/server/shop';
 
-type PackageAddress = PageProps<'/pakketten/[package]'>;
+interface PackageAddress {
+    readonly params: Promise<{ readonly package: string }>;
+}
 
 const PACKAGES_PAGE = { address: '/pakketten/', name: 'Pakketten' } as const;
 

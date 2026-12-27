@@ -29,7 +29,7 @@ export async function MissingCategories() {
     return (
         <Panel>
             <Reveal className={HEADING} id={TITLE_ID} render={<h2 />}>
-                <Words>{item?.link.text || order.name}</Words>
+                <Words>{(item?.link.text ?? '') || order.name}</Words>
             </Reveal>
             <div className="mt-5 mb-3.5 desktop:mt-10 desktop:mb-7">
                 <CategoryCards
@@ -75,7 +75,8 @@ export async function MissingCategories() {
             >
                 <ArrowLink
                     link={{
-                        title: item?.overviewText.trim() || USUAL_OVERVIEW,
+                        title:
+                            (item?.overviewText.trim() ?? '') || USUAL_OVERVIEW,
                         url: order.address,
                     }}
                 />

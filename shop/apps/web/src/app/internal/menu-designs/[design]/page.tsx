@@ -4,13 +4,17 @@ import { connection } from 'next/server';
 
 import { PageQuestion } from '~/features/menu-designs/files/design-page';
 import { loadDesigns } from '~/features/menu-designs/menu/load-designs';
+import type { SearchParams } from '~/views/types';
 
 import { PrintSheets } from './print-sheets';
 
 export default async function DesignPage({
     params,
     searchParams,
-}: PageProps<'/internal/menu-designs/[design]'>) {
+}: {
+    readonly params: Promise<{ readonly design: string }>;
+    readonly searchParams: SearchParams;
+}) {
     await connection();
     const [{ design: address }, asked] = await Promise.all([
         params,
