@@ -93,7 +93,7 @@
   - **Files**: `shop/apps/web/src/features/cart/cart-provider.tsx`, `shop/apps/web/src/features/cart/index.ts`
   - **Lines**: FR-010, SC-004
   - **Waits for**: P12-T009, P12-T010, P12-T011, P11-T001
-  - **Does**: Holds the cart for all pages, shows changes at once with `useOptimistic`, gives the working `OrderActions` to P11, follows other tabs through the mark in the cookie, and keeps older answers from replacing newer ones. Exports what other parts use. The lead puts it in the place `providers` of `slots.tsx`, which stands around all pages.
+  - **Does**: Holds the cart for all pages, shows changes at once with its own store, gives the working `OrderActions` to P11, follows other tabs through the mark in the cookie, and keeps older answers from replacing newer ones. Exports what other parts use. The lead puts it in the place `providers` of `slots.tsx`, which stands around all pages.
   - **Done when**: A dish ordered on any page changes the header, the cards and the cart page without a new page.
 
 - [x] **P12-T013** [P] Number in the header

@@ -15,7 +15,7 @@ Nothing here was run. Facts about today's shop come from its code, facts about M
 | Cart, lines, equal lines as one | Medusa's cart. It joins a line with the same variant, the same `metadata` and no own price (read in `find-matching-line-item.js`), so `metadata.choices` must always be written in the same order | Nothing: P02's workflows do this |
 | Amounts | `packages/money` through P02's hooks | Showing them |
 | Coupons | Medusa's promotions with P02's `coupon_rule` and `coupon_use` | Dutch reasons, the field |
-| Showing a change at once | React's `useOptimistic` with Server Actions | One queue, because actions of one cart must keep their order |
+| Showing a change at once | Server Actions, with a store of our own that React reads (`cart-store.ts`) | React's `useOptimistic` is not enough, see "Queue of changes" |
 | Messages with undo | `showMessage` of the design base, on shadcn Toast | Texts |
 | Folding | Motion from the design base | None |
 
@@ -144,7 +144,7 @@ A code is shown as the customer typed it, otherwise in capitals. A person is onl
 
 | Own code | Reason |
 | --- | --- |
-| Queue of changes | `useOptimistic` shows a change but does not join quick presses or keep a link waiting. No library is needed for one small file |
+| Queue of changes | `cart-store.ts` and `change-queue.ts`. `useOptimistic` shows a change, but it forgets it as soon as its own action ends. It does not join quick presses, keep the actions of one cart in order, follow another tab, keep an older answer from replacing a newer one, or let a link wait until all is saved. The cart needs all five |
 | Extras | Medusa has no linked dishes with a fallback on drinks and desserts |
 | Refusal texts | Medusa's messages are English and not made for customers |
 
