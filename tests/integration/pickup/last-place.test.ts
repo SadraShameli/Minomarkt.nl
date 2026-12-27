@@ -80,7 +80,6 @@ function noteOf(orderId: string): MoveNote {
         id: `move_${orderId}`,
         kind: MoveKind.Move,
         person: null,
-        taxDayBefore: day,
     };
 }
 

@@ -8,6 +8,7 @@ import {
 
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import { StockBack } from '~/modules/payments/stock-back';
 
 export const ORDER = 'order_invented';
 export const LINE = 'ordli_invented';
@@ -32,7 +33,8 @@ type NewReservation = Omit<Reservation, 'id'>;
 
 interface PretendRefund {
     readonly id: string;
-    readonly stock_back: object[] | null;
+    readonly stock_back: StockBack;
+    readonly stock_back_at: Date | null;
 }
 
 interface Adjustment {
@@ -61,10 +63,8 @@ export class PretendStock {
     fulfilled = 0;
     lowAt: number | null = null;
     pieces = 2;
-    refunds: PretendRefund[] = ['refund_1', 'refund_2'].map((id) => ({
-        id,
-        stock_back: null,
-    }));
+    isDishCounted = true;
+    refunds: PretendRefund[] = [];
     reservations: Reservation[] = [];
     private readonly removed = new Map<string, Reservation>();
     private made = 0;
@@ -80,11 +80,12 @@ export class PretendStock {
         transaction: async <Result>(
             work: (transactionManager: object) => Promise<Result>,
         ): Promise<Result> => {
-            const { reservations } = this;
+            const { refunds, reservations } = this;
             const stocked = [...this.stocked];
             try {
-                return await work({});
+                return await work({ execute: this.markRefund });
             } catch (error) {
+                this.refunds = refunds;
                 this.reservations = reservations;
                 this.stocked.clear();
                 for (const [itemId, pieces] of stocked) {
@@ -117,14 +118,9 @@ export class PretendStock {
                 listRefundRecords: async ({ id }: { id?: string }) =>
                     this.refunds.filter((one) =>
                         id === undefined
-                            ? one.stock_back !== null
-                            : one.id === id,
+                            ? one.stock_back_at !== null
+                            : one.id === id && one.stock_back_at === null,
                     ),
-                updateRefundRecords: async (changed: PretendRefund) => {
-                    this.refunds = this.refunds.map((one) =>
-                        one.id === changed.id ? changed : one,
-                    );
-                },
             }),
             [Modules.LOCKING]: asValue({
                 execute: async (
@@ -150,6 +146,35 @@ export class PretendStock {
     pieceCount(variantId: string): number | undefined {
         return this.stocked.get(itemOf(variantId));
     }
+
+    refund(id: string, pieces: number): void {
+        this.refunds = [
+            ...this.refunds,
+            {
+                id,
+                stock_back: {
+                    choices: [],
+                    dishes: [{ lineId: LINE, pieces }],
+                },
+                stock_back_at: null,
+            },
+        ];
+    }
+
+    private readonly markRefund = async (
+        _statement: string,
+        [stock, isDone, id]: [string, boolean, string],
+    ): Promise<void> => {
+        this.refunds = this.refunds.map((one) =>
+            one.id === id
+                ? {
+                      id,
+                      stock_back: StockBack.parse(JSON.parse(stock)),
+                      stock_back_at: isDone ? new Date() : null,
+                  }
+                : one,
+        );
+    };
 
     reserveDish(): void {
         this.add({
@@ -335,7 +360,8 @@ export class PretendStock {
     }
 
     private variant(id: string) {
-        return this.stocked.has(itemOf(id))
+        const isCounted = id !== DISH_VARIANT || this.isDishCounted;
+        return isCounted && this.stocked.has(itemOf(id))
             ? [
                   {
                       allow_backorder: this.allowsBackorder,

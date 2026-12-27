@@ -1,3 +1,4 @@
+import type { SqlEntityManager } from '@medusajs/framework/mikro-orm/knex';
 import type {
     Context,
     DAL,
@@ -13,6 +14,7 @@ import {
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { z } from 'zod';
 
+import { inTransaction } from '~/lib/in-transaction';
 import { throwProblem } from '~/lib/problem';
 
 const Pieces = z.coerce.number();
@@ -103,13 +105,17 @@ function hasRepository(
 export function withAdjustedStock<Result>(
     scope: MedusaContainer,
     adjustments: readonly StockAdjustment[],
-    work: (inventory: IInventoryService, context: Context) => Promise<Result>,
+    work: (
+        inventory: IInventoryService,
+        context: Context,
+        manager: SqlEntityManager,
+    ) => Promise<Result>,
 ): Promise<Result> {
     const inventory = scope.resolve(Modules.INVENTORY);
     if (!hasRepository(inventory)) {
         throw new Error('The stock of Medusa has no database of its own.');
     }
-    return inventory.baseRepository_.transaction(async (transactionManager) => {
+    return inTransaction(inventory.baseRepository_, async (transactionManager) => {
         const context: Context = {
             __type: MedusaContextType,
             transactionManager,
@@ -124,7 +130,7 @@ export function withAdjustedStock<Result>(
                 );
             }
         }
-        return work(inventory, context);
+        return work(inventory, context, transactionManager);
     });
 }
 

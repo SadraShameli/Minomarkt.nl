@@ -150,6 +150,7 @@ export function inventRefund(values: Partial<RefundRow> = {}): RefundRow {
         source: RefundSource.Staff,
         lines: null,
         stock_back: null,
+        stock_back_at: null,
         reason: 'Soep was op',
         person: SAM.id,
         requested_at: at('12:00'),

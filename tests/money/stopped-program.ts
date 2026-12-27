@@ -7,6 +7,7 @@ import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step
 import { delayOrder } from '@minomarkt/medusa/src/workflows/orders/delay-order';
 import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
+import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
 import { openScope } from '@minomarkt/medusa/tests/open-scope';
 
 import { MEDUSA_FOLDER } from '../integration/places.ts';
@@ -83,6 +84,10 @@ async function carryOut(
         }
         case StoppedAction.MoveOrder: {
             await moveOrder(scope).run({ input: asked.input });
+            break;
+        }
+        case StoppedAction.RefundOrder: {
+            await refundOrder(scope, asked.input);
             break;
         }
     }

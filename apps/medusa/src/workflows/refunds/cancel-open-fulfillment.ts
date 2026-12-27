@@ -1,4 +1,3 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import {
     createStep,
@@ -7,31 +6,16 @@ import {
     when,
 } from '@medusajs/framework/workflows-sdk';
 import {
-    adjustInventoryLevelsStep,
     cancelFulfillmentWorkflow,
     cancelOrderFulfillmentStep,
-    createReservationsStep,
 } from '@medusajs/medusa/core-flows';
 import { z } from 'zod';
 
+import { returnDishStock } from '../stock/dish-stock.ts';
+
 const OrderToUndo = z.object({
     fulfillments: z
-        .array(
-            z
-                .object({
-                    canceled_at: z.unknown(),
-                    id: z.string(),
-                    items: z.array(
-                        z.object({
-                            inventory_item_id: z.string().nullable(),
-                            line_item_id: z.string().nullable(),
-                            quantity: z.coerce.number(),
-                        }),
-                    ),
-                    location_id: z.string(),
-                })
-                .nullish(),
-        )
+        .array(z.object({ canceled_at: z.unknown(), id: z.string() }).nullish())
         .nullish(),
     items: z
         .array(
@@ -43,43 +27,9 @@ const OrderToUndo = z.object({
         .nullish(),
 });
 
-interface UsedPieces {
-    readonly itemId: string;
-    readonly lineId: string;
-    readonly locationId: string;
-    readonly pieces: number;
-}
-
 interface FulfillmentToUndo {
     readonly fulfillmentId: string | null;
     readonly lines: { id: string; quantity: number }[];
-    readonly pieces: readonly UsedPieces[];
-}
-
-async function notReturnedYet(
-    scope: MedusaContainer,
-    used: readonly UsedPieces[],
-): Promise<UsedPieces[]> {
-    if (used.length === 0) {
-        return [];
-    }
-    const inventory = scope.resolve(Modules.INVENTORY);
-    const [held, levels] = await Promise.all([
-        inventory.listReservationItems({
-            line_item_id: used.map(({ lineId }) => lineId),
-        }),
-        inventory.listInventoryLevels({
-            inventory_item_id: used.map(({ itemId }) => itemId),
-        }),
-    ]);
-    return used.filter(
-        ({ itemId, lineId, locationId }) =>
-            levels.some(
-                (level) =>
-                    level.inventory_item_id === itemId &&
-                    level.location_id === locationId,
-            ) && !held.some((row) => row.line_item_id === lineId),
-    );
 }
 
 const planUndo = createStep(
@@ -93,10 +43,6 @@ const planUndo = createStep(
                     fields: [
                         'fulfillments.canceled_at',
                         'fulfillments.id',
-                        'fulfillments.items.inventory_item_id',
-                        'fulfillments.items.line_item_id',
-                        'fulfillments.items.quantity',
-                        'fulfillments.location_id',
                         'items.detail.fulfilled_quantity',
                         'items.id',
                     ],
@@ -106,64 +52,23 @@ const planUndo = createStep(
             );
         const { fulfillments, items } = OrderToUndo.parse(data[0]);
         const open = fulfillments?.find((one) => one && !one.canceled_at);
-        if (!open) {
-            return new StepResponse<FulfillmentToUndo>({
-                fulfillmentId: null,
-                lines: [],
-                pieces: [],
-            });
-        }
-        const lines = (items ?? [])
-            .map(({ detail, id }) => ({
-                id,
-                quantity: detail.fulfilled_quantity,
-            }))
-            .filter(({ quantity }) => quantity > 0);
-        const used = open.items.flatMap(
-            ({ inventory_item_id: itemId, line_item_id: lineId, quantity }) =>
-                itemId !== null &&
-                lineId !== null &&
-                lines.some(({ id }) => id === lineId)
-                    ? [
-                          {
-                              itemId,
-                              lineId,
-                              locationId: open.location_id,
-                              pieces: quantity,
-                          },
-                      ]
-                    : [],
-        );
         return new StepResponse<FulfillmentToUndo>({
-            fulfillmentId: open.id,
-            lines,
-            pieces: await notReturnedYet(container, used),
+            fulfillmentId: open?.id ?? null,
+            lines: open
+                ? (items ?? [])
+                      .map(({ detail, id }) => ({
+                          id,
+                          quantity: detail.fulfilled_quantity,
+                      }))
+                      .filter(({ quantity }) => quantity > 0)
+                : [],
         });
     },
 );
 
 export function cancelOpenFulfillment(orderId: string): void {
     const plan = planUndo({ orderId });
-    createReservationsStep(
-        transform({ plan }, (given) =>
-            given.plan.pieces.map((one) => ({
-                allow_backorder: true,
-                inventory_item_id: one.itemId,
-                line_item_id: one.lineId,
-                location_id: one.locationId,
-                quantity: one.pieces,
-            })),
-        ),
-    );
-    adjustInventoryLevelsStep(
-        transform({ plan }, (given) =>
-            given.plan.pieces.map((one) => ({
-                adjustment: one.pieces,
-                inventory_item_id: one.itemId,
-                location_id: one.locationId,
-            })),
-        ),
-    );
+    returnDishStock({ orderId });
     when(
         'order-is-fulfilled',
         { plan },

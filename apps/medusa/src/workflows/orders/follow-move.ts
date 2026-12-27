@@ -163,17 +163,7 @@ export const followMove = createWorkflow(
                 })),
             );
         });
-        followTaxDay(
-            transform(
-                { found, input },
-                ({ found: { move }, input: given }) => ({
-                    moveId: move.id,
-                    orderId: given.orderId,
-                    taxDayBefore:
-                        move.kind === MoveKind.Move ? move.taxDayBefore : null,
-                }),
-            ),
-        );
+        followTaxDay(orderId);
         emitEventStep({
             eventName: ShopEvent.OrderChanged,
             data: { orderId },
@@ -186,6 +176,16 @@ export const followMove = createWorkflow(
         );
     },
 );
+
+export async function finishLastMove(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<void> {
+    const moves = await readLastMoves(scope, { order_id: orderId });
+    if ((await findUnlogged(scope, moves.map(lineOfMove))).length > 0) {
+        await followMove(scope).run({ input: { orderId } });
+    }
+}
 
 const followMoveAgain = createWorkflow(
     'follow-move-again',

@@ -13,13 +13,15 @@ import { readProblem } from '~/lib/problem';
 import {
     type DishStockOfOrder,
     freeDishStock,
-    type GiveBackDishStock,
-    giveBackDishStock,
+    giveBackStock,
     type HoldDishStock,
     holdDishStock,
     type MoveDishStock,
     moveDishStock,
+    type RefundedStock,
     reportDishStock,
+    returnDishStock,
+    useDishStock,
 } from '~/workflows/stock/dish-stock';
 
 import {
@@ -84,8 +86,10 @@ const free = createWorkflow(
 );
 const giveBack = createWorkflow(
     'dish-stock-test-give-back',
-    (input: WorkflowData<GiveBackDishStock>) =>
-        new WorkflowResponse(giveBackDishStock(input)),
+    (input: WorkflowData<RefundedStock>) => {
+        giveBackStock(input);
+        return new WorkflowResponse(input.refundId);
+    },
 );
 const report = createWorkflow(
     'dish-stock-test-report',
@@ -93,6 +97,16 @@ const report = createWorkflow(
         reportDishStock(input);
         return new WorkflowResponse(input.orderId);
     },
+);
+const use = createWorkflow(
+    'dish-stock-test-use',
+    (input: WorkflowData<DishStockOfOrder>) =>
+        new WorkflowResponse(useDishStock(input)),
+);
+const putBack = createWorkflow(
+    'dish-stock-test-return',
+    (input: WorkflowData<DishStockOfOrder>) =>
+        new WorkflowResponse(returnDishStock(input)),
 );
 const move = createWorkflow(
     'dish-stock-test-move',
@@ -127,8 +141,8 @@ const freeAndFail = createWorkflow(
 );
 const giveBackAndFail = createWorkflow(
     'dish-stock-test-give-back-and-fail',
-    (input: WorkflowData<GiveBackDishStock>) => {
-        giveBackDishStock(input);
+    (input: WorkflowData<RefundedStock>) => {
+        giveBackStock(input);
         fail();
         return new WorkflowResponse(input.orderId);
     },
@@ -141,11 +155,7 @@ const MOVE: MoveDishStock = {
     before: [{ lineId: LINE, pieces: 2, variantId: DISH_VARIANT }],
     orderId: ORDER,
 };
-const REFUND: GiveBackDishStock = {
-    lines: [{ lineId: LINE, pieces: 1 }],
-    orderId: ORDER,
-    refundId: 'refund_1',
-};
+const REFUND: RefundedStock = { orderId: ORDER, refundId: 'refund_1' };
 
 let shop: PretendStock;
 
@@ -168,6 +178,7 @@ beforeEach(() => {
     alerts.raised = [];
     shop = new PretendStock();
     shop.stock(DISH_VARIANT, 10);
+    shop.refund('refund_1', 1);
 });
 
 describe('stock of dishes', () => {
@@ -219,20 +230,46 @@ describe('stock of dishes', () => {
 
     it('is given back once per refund, at most what was used', async () => {
         shop.reserveDish();
-        await giveBack(shop.scope).run({ input: REFUND });
-        expect(numbers()).toEqual({ free: 8, stocked: 10 });
         shop.fulfilDish();
         await giveBack(shop.scope).run({ input: REFUND });
         await giveBack(shop.scope).run({ input: REFUND });
         expect(numbers()).toEqual({ free: 9, stocked: 9 });
+        shop.refund('refund_2', 5);
         await giveBack(shop.scope).run({
-            input: {
-                ...REFUND,
-                lines: [{ lineId: LINE, pieces: 5 }],
-                refundId: 'refund_2',
-            },
+            input: { ...REFUND, refundId: 'refund_2' },
         });
         expect(numbers()).toEqual({ free: 10, stocked: 10 });
+    });
+
+    it('is given back after a stop only when it was not yet', async () => {
+        shop.reserveDish();
+        shop.fulfilDish();
+        vi.spyOn(shop, 'adjustInventory').mockRejectedValueOnce(
+            new Error('stopped'),
+        );
+        await expect(
+            giveBack(shop.scope).run({ input: REFUND }),
+        ).rejects.toThrow('stopped');
+        expect(numbers()).toEqual({ free: 8, stocked: 8 });
+        await giveBack(shop.scope).run({ input: REFUND });
+        await giveBack(shop.scope).run({ input: REFUND });
+        expect(numbers()).toEqual({ free: 9, stocked: 9 });
+    });
+
+    it('is taken and returned once, however often it runs', async () => {
+        shop.reserveDish();
+        shop.fulfilled = 2;
+        for (let turn = 0; turn < 2; turn += 1) {
+            await use(shop.scope).run({ input: ORDER_INPUT });
+            expect(numbers()).toEqual({ free: 8, stocked: 8 });
+        }
+        for (let turn = 0; turn < 2; turn += 1) {
+            await putBack(shop.scope).run({ input: ORDER_INPUT });
+            expect(numbers()).toEqual({ free: 8, stocked: 10 });
+        }
+        expect(shop.reservations).toMatchObject([
+            { line_item_id: LINE, quantity: 2 },
+        ]);
     });
 
     it('is whole again when a refunded order is cancelled', async () => {
@@ -290,6 +327,19 @@ describe('stock of a changed order', () => {
         expect(await codeAfter(3)).toBeUndefined();
         expect(numbers()).toEqual({ free: 0, stocked: 3 });
         expect(shop.reservations).toHaveLength(1);
+    });
+
+    it('moves its reservation also when the dish lost its number', async () => {
+        shop.stock(DISH_VARIANT, 2);
+        shop.reserveDish();
+        shop.isDishCounted = false;
+        expect(await codeAfter(3)).toBeUndefined();
+        expect(shop.reservations).toMatchObject([
+            { line_item_id: LINE, quantity: 3 },
+        ]);
+        expect(await codeAfter(0)).toBeUndefined();
+        expect(shop.reservations).toEqual([]);
+        expect(alerts.raised).toEqual([]);
     });
 
     it('becomes smaller, also far below zero', async () => {

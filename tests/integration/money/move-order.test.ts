@@ -1,13 +1,19 @@
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { repairOrders } from '@minomarkt/medusa/src/jobs/repair-orders';
 import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
 import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
+import { MoveKind } from '@minomarkt/medusa/src/modules/pickup/stored-move';
+import { TimeRule } from '@minomarkt/medusa/src/modules/pickup/times';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { encryptKeys } from '@minomarkt/medusa/src/modules/system/settings/change';
@@ -37,8 +43,12 @@ import {
     VatClass,
     VatDay,
 } from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { Channel, Role } from '@minomarkt/shared/values/people';
+import {
+    SettingGroup,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
+import { subMinutes } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -285,6 +295,115 @@ describe('a move', () => {
                     kind === AmountRowKind.Sale && tax_day === dayOfNewRate,
             ).length,
         ).toBeGreaterThan(0);
+    });
+});
+
+describe('a move that stopped before its VAT was booked', () => {
+    const newRateDay = { day: dayOfNewRate, start: '14:00', end: '14:15' };
+
+    async function stoppedMove(orderId: string, chosen: ChosenTime) {
+        await pickup.move(shop.scope, {
+            hours: await readSettings(SettingGroup.Hours),
+            mayGoOver: { person: null },
+            note: {
+                channel: Channel.Dashboard,
+                id: `move_${orderId}`,
+                kind: MoveKind.Move,
+                person: noor.staffId,
+            },
+            orderId,
+            pickup: await readSettings(SettingGroup.Pickup),
+            wanted: {
+                chosen,
+                onlyDay: chosen.day,
+                rule: TimeRule.Offered,
+            },
+        });
+    }
+
+    async function repair(orderId: string): Promise<void> {
+        await shop.scope
+            .resolve(ContainerRegistrationKeys.PG_CONNECTION)('pickup_booking')
+            .where({ order_id: orderId })
+            .update({ updated_at: subMinutes(new Date(), 5) });
+        await repairOrders(shop.scope);
+    }
+
+    async function centsPerRate(orderId: string) {
+        const sums = sumPerRate(await readLedger(shop.scope, orderId));
+        return Object.fromEntries(
+            sums.map(({ netCents, vatRate }) => [vatRate, netCents]),
+        );
+    }
+
+    async function countRows(orderId: string): Promise<number> {
+        return (await readLedger(shop.scope, orderId)).length;
+    }
+
+    beforeAll(() =>
+        changeSettings(SettingGroup.Ordering, { vatDay: VatDay.PickupDay }),
+    );
+
+    it('is booked once by the job, also when it runs again', async () => {
+        const orderId = await inventOrder(shop.scope, dish, {
+            day,
+            end: '14:15',
+            start: '14:00',
+        });
+        await stoppedMove(orderId, newRateDay);
+        await repair(orderId);
+        expect(await centsPerRate(orderId)).toEqual({
+            900: 0,
+            1000: SOUP_CENTS,
+        });
+        const rows = await countRows(orderId);
+        await repair(orderId);
+        expect(await countRows(orderId)).toBe(rows);
+    });
+
+    it('is right after a second move within the new day', async () => {
+        const orderId = await inventOrder(shop.scope, dish, {
+            day,
+            end: '14:45',
+            start: '14:30',
+        });
+        await stoppedMove(orderId, newRateDay);
+        await move(orderId, { ...newRateDay, start: '15:00', end: '15:15' });
+        expect(await centsPerRate(orderId)).toEqual({
+            900: 0,
+            1000: SOUP_CENTS,
+        });
+        expect(await readLines(shop.scope, orderId)).toMatchObject([
+            { vatCents: 50, vatRate: 1000 },
+        ]);
+        const rows = await countRows(orderId);
+        await repair(orderId);
+        expect(await countRows(orderId)).toBe(rows);
+    });
+
+    it('is right when the second move brings the day back', async () => {
+        const orderId = await inventOrder(shop.scope, dish, {
+            day,
+            end: '15:45',
+            start: '15:30',
+        });
+        await stoppedMove(orderId, newRateDay);
+        await move(orderId, { day, start: '15:30', end: '15:45' });
+        expect(await centsPerRate(orderId)).toEqual({
+            900: SOUP_CENTS,
+            1000: 0,
+        });
+        expect(
+            await shop.scope
+                .resolve<StaffService>(STAFF_MODULE)
+                .listActionLogs({
+                    action: StaffAction.OrderMove,
+                    subject: orderId,
+                }),
+        ).toHaveLength(2);
+        expect(await readLines(shop.scope, orderId)).toMatchObject([
+            { vatCents: 45, vatRate: 900 },
+        ]);
     });
 });
 

@@ -7,6 +7,8 @@ import {
     RefundWay,
 } from '@minomarkt/shared/values/order';
 
+import type { StockBack } from '../stock-back.ts';
+
 export const RefundRecord = model
     .define('refund_record', {
         id: model.id({ prefix: 'refrec' }).primaryKey(),
@@ -24,9 +26,8 @@ export const RefundRecord = model
         state: model.enum(RefundState).default(RefundState.Requested),
         source: model.enum(RefundSource),
         lines: model.json<readonly LineAmounts[]>().nullable(),
-        stock_back: model
-            .json<readonly { lineId: string; pieces: number }[]>()
-            .nullable(),
+        stock_back: model.json<StockBack>().nullable(),
+        stock_back_at: model.dateTime().nullable(),
         reason: model.text().nullable(),
         person: model.text().nullable(),
         requested_at: model.dateTime(),

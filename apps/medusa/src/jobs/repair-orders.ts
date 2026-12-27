@@ -9,6 +9,7 @@ import { repairMoves } from '../workflows/orders/follow-move.ts';
 import { repairSteps } from '../workflows/orders/repair-steps.ts';
 import { repairOrder } from '../workflows/place/finish-order.ts';
 import { readUnfinishedOrders } from '../workflows/place/unfinished-orders.ts';
+import { repairRefundedStock } from '../workflows/refunds/repair-refunded-stock.ts';
 
 const MINUTES_TO_FINISH = 3;
 
@@ -41,10 +42,13 @@ async function repairPlaced(
 export async function repairOrders(scope: MedusaContainer): Promise<JobResult> {
     const settled = subMinutes(new Date(), MINUTES_TO_FINISH);
     let repaired = 0;
-    await doEach([repairPlaced, repairSteps, repairMoves], async (repair) => {
-        const done = await repair(scope, settled);
-        repaired += done;
-    });
+    await doEach(
+        [repairPlaced, repairSteps, repairMoves, repairRefundedStock],
+        async (repair) => {
+            const done = await repair(scope, settled);
+            repaired += done;
+        },
+    );
     return { repaired };
 }
 

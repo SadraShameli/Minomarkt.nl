@@ -14,6 +14,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import { readProblem } from '~/lib/problem';
+import { StockBack } from '~/modules/payments/stock-back';
 import { StoredMove } from '~/modules/pickup/stored-move';
 import { LOG_DETAILS } from '~/modules/staff/access/log-details';
 import { topicsOf } from '~/modules/telegram/topics';
@@ -29,7 +30,6 @@ import {
     showRequest,
 } from '~/workflows/requests/show-request';
 import { readConfirmed } from '~/workflows/staff-orders/confirmation';
-import { StockBack } from '~/workflows/stock/dish-stock';
 
 const { useConfirmation } = vi.hoisted(() => ({ useConfirmation: vi.fn() }));
 
@@ -264,7 +264,12 @@ const FIRST_STORED: readonly (readonly [string, z.ZodType, object])[] = [
     [
         'pieces that went back into the stock with a refund',
         StockBack,
-        [{ lineId: 'line_soup', pieces: 1 }],
+        {
+            choices: [
+                { choiceId: 'choice_large', lineId: 'line_soup', pieces: 1 },
+            ],
+            dishes: [{ lineId: 'line_soup', pieces: 1 }],
+        },
     ],
     ['measuring of an order', OrderMeasuring, measuring],
     [

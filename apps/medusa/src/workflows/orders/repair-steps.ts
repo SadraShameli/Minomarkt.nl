@@ -22,10 +22,13 @@ import { findUnlogged, writeLog } from '~/modules/staff/access/log';
 
 import { isFromThisShop } from '../messages/mail-start.ts';
 import { readReservations } from '../stock/dish-stock.ts';
-import { linesToFulfil, OrderedPieces } from './complete-ready.ts';
+import {
+    completeReady,
+    linesToFulfil,
+    OrderedPieces,
+} from './complete-ready.ts';
 import { DAYS_TO_LOOK_BACK } from './follow-move.ts';
 import { entryOfStep, lineOfStep } from './log-step.ts';
-import { repairReady } from './repair-ready.ts';
 import { takePickupBack } from './take-pickup-back.ts';
 import { undoReady } from './undo-ready.ts';
 import { withWholeOrder } from './whole-order.ts';
@@ -150,46 +153,63 @@ function readChanges(
         );
 }
 
-const readHalfStep = createStep(
-    'read-half-step',
-    async ({ orderId }: { orderId: string }, { container }) => {
-        const changes = await readChanges(container, [orderId]);
-        const half = await findHalfSteps(container, lastOf(changes));
-        return new StepResponse({ step: half.get(orderId) ?? null });
+const completeHalfStep = createWorkflow(
+    'complete-half-step',
+    (input: WorkflowData<{ orderId: string; step: HalfStep }>) => {
+        const order = { orderId: input.orderId };
+        when(
+            'stopped-at-ready',
+            { input },
+            (given) => given.input.step === HalfStep.Ready,
+        ).then(() => {
+            completeReady.runAsStep({ input: order });
+        });
+        when(
+            'stopped-at-ready-back',
+            { input },
+            (given) => given.input.step === HalfStep.ReadyBack,
+        ).then(() => {
+            undoReady.runAsStep({ input: order });
+        });
+        when(
+            'stopped-at-pickup-back',
+            { input },
+            (given) => given.input.step === HalfStep.PickupBack,
+        ).then(() => {
+            takePickupBack.runAsStep({ input: order });
+        });
+        emitEventStep({ eventName: ShopEvent.OrderChanged, data: order });
+        return new WorkflowResponse(input.orderId);
     },
 );
 
+const finishHalfStep = createStep(
+    { name: 'finish-half-step', maxRetries: 0 },
+    async ({ orderId }: { orderId: string }, { container }) => {
+        const changes = await readChanges(container, [orderId]);
+        const half = await findHalfSteps(container, lastOf(changes));
+        const step = half.get(orderId);
+        if (step !== undefined) {
+            await completeHalfStep(container).run({ input: { orderId, step } });
+        }
+        return new StepResponse(step ?? null);
+    },
+);
+
+export function withWholeStep<Result>(
+    orderId: string,
+    steps: () => Result,
+): Result {
+    return withWholeOrder(orderId, () => {
+        finishHalfStep({ orderId });
+        return steps();
+    });
+}
+
 const repairStep = createWorkflow(
     'repair-step',
-    (input: WorkflowData<{ orderId: string }>) => {
-        const order = { orderId: input.orderId };
-        withWholeOrder(input.orderId, () => {
-            const half = readHalfStep(order);
-            when(
-                'stopped-at-ready',
-                { half },
-                (given) => given.half.step === HalfStep.Ready,
-            ).then(() => {
-                repairReady.runAsStep({ input: order });
-            });
-            when(
-                'stopped-at-ready-back',
-                { half },
-                (given) => given.half.step === HalfStep.ReadyBack,
-            ).then(() => {
-                undoReady.runAsStep({ input: order });
-            });
-            when(
-                'stopped-at-pickup-back',
-                { half },
-                (given) => given.half.step === HalfStep.PickupBack,
-            ).then(() => {
-                takePickupBack.runAsStep({ input: order });
-            });
-            emitEventStep({ eventName: ShopEvent.OrderChanged, data: order });
-        });
-        return new WorkflowResponse(input.orderId);
-    },
+    (input: WorkflowData<{ orderId: string }>) =>
+        new WorkflowResponse(withWholeStep(input.orderId, () => input.orderId)),
 );
 
 async function writeMissingLines(

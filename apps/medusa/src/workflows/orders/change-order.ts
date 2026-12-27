@@ -49,12 +49,12 @@ import type { LineOnOrder, OrderToChange } from './order-to-change.ts';
 import type { OrderPlan, PlannedLine } from './plan-change.ts';
 import { readChange } from './preview-change.ts';
 import { refuseAsChanged } from './refuse-as-changed.ts';
+import { withWholeStep } from './repair-steps.ts';
 import {
     type SettledDifference,
     settleDifference,
 } from './settle-difference.ts';
 import { orRefuse } from './staff-step.ts';
-import { withWholeOrder } from './whole-order.ts';
 
 export interface ItemToAdd {
     readonly allow_backorder: true;
@@ -498,7 +498,7 @@ function adjustmentActions(
 const changeOrderOnce = createWorkflow(
     'change-order',
     (input: WorkflowData<ChangeOrderInput>) => {
-        const changed = withWholeOrder(input.orderId, () => {
+        const changed = withWholeStep(input.orderId, () => {
             const order = { orderId: input.orderId };
             const { before, piecesBefore, planned } = planEdit(input);
             const attempts = closeAttempt(order);

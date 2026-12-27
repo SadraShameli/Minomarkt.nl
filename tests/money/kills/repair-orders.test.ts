@@ -14,10 +14,13 @@ import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
 import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
 import { readLines } from '@minomarkt/medusa/src/workflows/place/save-line-amounts';
+import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
+import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
 import { setVatRate } from '@minomarkt/medusa/src/workflows/vat/set-vat-rate';
 import { sumPerRate } from '@minomarkt/money';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import type { Day } from '@minomarkt/shared/shapes/basics';
+import { RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     BookingState,
@@ -38,15 +41,15 @@ import type { PretendMollie } from '../mollie.ts';
 import { startPretendMoneyShop } from '../setup.ts';
 import type { MoneyShop, TestDish } from '../shop.ts';
 import { StoppedAction } from '../stop-at.ts';
-import { readMessages } from '../watch.ts';
+import { readMessages, readRefunds } from '../watch.ts';
 import { LONG_TEST, stopBeforeEveryWrite } from './every-write.ts';
 import {
     HELD_ONCE,
+    NEVER_ORDERED,
     newStockedCart,
     orderUpTo,
     readOpenFulfillments,
     readPlaces,
-    type StockSeen,
     TOTAL_CENTS,
     USED_ONCE,
 } from './stocked-order.ts';
@@ -102,15 +105,6 @@ async function peopleOf(
         .resolve<StaffService>(STAFF_MODULE)
         .listActionLogs({ action, subject: orderId });
     return lines.map(({ person }) => person);
-}
-
-function expectAtMostOneLess(
-    [dishes, choices]: readonly StockSeen[],
-    { held, stocked }: StockSeen,
-): void {
-    expect(choices).toEqual({ held, stocked });
-    expect(dishes?.held).toBe(held);
-    expect([stocked, stocked - 1]).toContain(dishes?.stocked);
 }
 
 function correction(orderId: string, seenState: StateToCorrect) {
@@ -202,7 +196,7 @@ describe('the job repair-orders, after a stop before any write', () => {
                     expect(await shop.readState(orderId)).toBe(
                         OrderState.Ready,
                     );
-                    expectAtMostOneLess(await readStock(), USED_ONCE);
+                    expect(await readStock()).toEqual([USED_ONCE, USED_ONCE]);
                     expect(
                         await readOpenFulfillments(shop, orderId),
                     ).toHaveLength(1);
@@ -255,14 +249,14 @@ describe('the job repair-orders, after a stop before any write', () => {
                     expect(await shop.readState(orderId)).toBe(
                         OrderState.Preparing,
                     );
-                    expectAtMostOneLess(await readStock(), HELD_ONCE);
+                    expect(await readStock()).toEqual([HELD_ONCE, HELD_ONCE]);
                     expect(await readOpenFulfillments(shop, orderId)).toEqual(
                         [],
                     );
                     await makeReady(shop.scope).run({
                         input: { ...askedBy(owner), orderId },
                     });
-                    expectAtMostOneLess(await readStock(), USED_ONCE);
+                    expect(await readStock()).toEqual([USED_ONCE, USED_ONCE]);
                     await shop.checkMoney(orderId);
                 },
                 make: () => orderToCorrect(OrderState.Ready),
@@ -417,6 +411,70 @@ describe('the job repair-orders, after a stop before any write', () => {
                             },
                         },
                         orderId,
+                    };
+                },
+            });
+            expect(faults).toEqual([]);
+        },
+        LONG_TEST,
+    );
+
+    it(
+        'puts refunded pieces back into the stock once',
+        async () => {
+            const refundOf = async (orderId: string) => {
+                const [line] = await readLines(shop.scope, orderId);
+                const target = {
+                    lines: [{ lineId: line?.lineId ?? '', pieces: 1 }],
+                    what: RefundWhat.Lines,
+                } as const;
+                const { key, stockQuestions } = await previewRefund(
+                    shop.scope,
+                    { orderId, target },
+                );
+                return {
+                    ...askedBy(owner),
+                    orderId,
+                    previewKey: key,
+                    reason: REASON,
+                    stock: stockQuestions.map(({ choiceId, lineId }) => ({
+                        backInStock: true,
+                        choiceId,
+                        lineId,
+                    })),
+                    target,
+                };
+            };
+            const faults = await stopBeforeEveryWrite(shop, {
+                check: async ({ orderId, readStock }, runJob) => {
+                    const refunds = await readRefunds(shop, orderId);
+                    await runJob();
+                    if (refunds.length === 0) {
+                        await refundOrder(shop.scope, await refundOf(orderId));
+                    }
+                    await runJob();
+                    expect(await readRefunds(shop, orderId)).toHaveLength(1);
+                    expect(await readStock()).toEqual([
+                        NEVER_ORDERED,
+                        NEVER_ORDERED,
+                    ]);
+                },
+                make: async () => {
+                    const { cart, readStock } = await newStockedCart(shop);
+                    const orderId = await orderUpTo(
+                        shop,
+                        owner,
+                        cart,
+                        WayToPay.Online,
+                        OrderState.PickedUp,
+                    );
+                    return {
+                        asked: {
+                            action: StoppedAction.RefundOrder,
+                            input: await refundOf(orderId),
+                        },
+                        orderId,
+                        readStock,
                     };
                 },
             });

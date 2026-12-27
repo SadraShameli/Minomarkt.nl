@@ -25,6 +25,7 @@ const CHOICE_CENTS = 100;
 export const TOTAL_CENTS = DISH_CENTS + CHOICE_CENTS;
 const STOCK = 10;
 
+export const NEVER_ORDERED = { held: 0, stocked: STOCK } as const;
 export const HELD_ONCE = { held: 1, stocked: STOCK } as const;
 export const USED_ONCE = { held: 0, stocked: STOCK - 1 } as const;
 
@@ -35,7 +36,7 @@ const STEPS: readonly OrderState[] = [
     OrderState.PickedUp,
 ];
 
-export interface StockSeen {
+interface StockSeen {
     readonly held: number;
     readonly stocked: number;
 }

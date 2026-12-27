@@ -1,4 +1,4 @@
-import { Day, Moment } from '@minomarkt/shared/shapes/basics';
+import { Moment } from '@minomarkt/shared/shapes/basics';
 import { Channel } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
@@ -17,11 +17,7 @@ export const StoredMove = z.object({
     newStart: Moment,
     oldStart: Moment,
     person: z.string().nullable(),
-    taxDayBefore: Day,
 });
 export type StoredMove = z.infer<typeof StoredMove>;
 
-export type MoveNote = Pick<
-    StoredMove,
-    'channel' | 'id' | 'kind' | 'person' | 'taxDayBefore'
->;
+export type MoveNote = Pick<StoredMove, 'channel' | 'id' | 'kind' | 'person'>;

@@ -19,6 +19,7 @@ import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/ser
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import {
+    readVariantStock,
     type StockWish,
     writeVariantStock,
 } from '@minomarkt/medusa/src/workflows/catalogue/variant-stock';
@@ -30,12 +31,14 @@ import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-pre
 import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
 import { changeState } from '@minomarkt/medusa/src/workflows/place/change-state';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
+import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import { freeChoiceStock } from '@minomarkt/medusa/src/workflows/stock/choice-stock';
 import {
     readFreePieces,
     readStockItems,
     withAdjustedStock,
 } from '@minomarkt/medusa/src/workflows/stock/stock-levels';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
@@ -48,7 +51,7 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { askedBy } from '../integration/money/invented-order.ts';
+import { askedBy, problemOf } from '../integration/money/invented-order.ts';
 import { changeDishes } from './change.ts';
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
@@ -162,11 +165,12 @@ async function readFulfilled(orderId: string): Promise<FulfilledOrder> {
     return FulfilledOrder.parse(data[0]);
 }
 
-async function reserveAgain(orderId: string): Promise<void> {
+async function holdAgain(orderId: string): Promise<void> {
     const {
         fulfillments: [{ items, location_id }],
     } = await readFulfilled(orderId);
-    await shop.scope.resolve(Modules.INVENTORY).createReservationItems(
+    const inventory = shop.scope.resolve(Modules.INVENTORY);
+    await inventory.createReservationItems(
         items.map((item) => ({
             allow_backorder: true,
             inventory_item_id: item.inventory_item_id,
@@ -175,14 +179,7 @@ async function reserveAgain(orderId: string): Promise<void> {
             quantity: item.quantity,
         })),
     );
-}
-
-async function holdAgain(orderId: string): Promise<void> {
-    await reserveAgain(orderId);
-    const {
-        fulfillments: [{ items, location_id }],
-    } = await readFulfilled(orderId);
-    await shop.scope.resolve(Modules.INVENTORY).adjustInventory(
+    await inventory.adjustInventory(
         items.map((item) => ({
             adjustment: item.quantity,
             inventoryItemId: item.inventory_item_id,
@@ -304,12 +301,11 @@ const HALF_READY = [
     [
         'before the order knows the fulfilment',
         async (orderId: string) => {
-            await reserveAgain(orderId);
+            await holdAgain(orderId);
             await forgetOnOrder(orderId);
         },
     ],
-    ['before the link of the fulfilment', unlink],
-    ['before the reservation is gone', reserveAgain],
+    ['before the stock is taken', holdAgain],
 ] as const;
 
 beforeAll(async () => {
@@ -422,6 +418,67 @@ describe('a ready order whose stock changed meanwhile', () => {
         await expectCancelled(orderId);
     });
 
+    async function count(
+        variantId: string,
+        seen: number | null,
+        stock: number | null,
+    ): Promise<void> {
+        await writeStock(shop.scope).run({
+            input: {
+                wishes: [{ name: 'Verzonnen gerecht', seen, stock, variantId }],
+            },
+        });
+    }
+
+    async function raisedAndReady(orderId: string): Promise<void> {
+        const { lines } = await readOrder(shop.scope, orderId);
+        await changeDishes(shop, owner, orderId, {
+            lines: lines.map(({ id }) => ({ lineId: id, pieces: 2 })),
+        });
+        for (const step of [startPreparing, makeReady]) {
+            await step(shop.scope).run({
+                input: { ...askedBy(owner), orderId },
+            });
+        }
+        expect(await shop.readState(orderId)).toBe(OrderState.Ready);
+    }
+
+    async function levelOf(variantId: string) {
+        const [item] = (
+            await readVariantStock(shop.scope, [variantId])
+        ).values();
+        return { held: item?.held, stock: item?.stock };
+    }
+
+    it('is ready when a dish lost its number and got a piece more', async () => {
+        const { id, variantId } = await shop.newDish({
+            priceCents: 1950,
+            stock: 5,
+        });
+        const { orderId } = await shop.order(
+            { dishes: [{ dishId: id }] },
+            WayToPay.Cash,
+        );
+        await count(variantId, 5, null);
+        await raisedAndReady(orderId);
+        expect(await levelOf(variantId)).toEqual({ held: 0, stock: 3 });
+        await expectCancelled(orderId);
+        expect(await levelOf(variantId)).toEqual({ held: 0, stock: 5 });
+    });
+
+    it('is ready when a dish got a number and then a piece more', async () => {
+        const { id, variantId } = await shop.newDish({ priceCents: 1950 });
+        const { orderId } = await shop.order(
+            { dishes: [{ dishId: id }] },
+            WayToPay.Cash,
+        );
+        await count(variantId, null, 5);
+        await raisedAndReady(orderId);
+        expect(await levelOf(variantId)).toEqual({ held: 0, stock: 3 });
+        await expectCancelled(orderId);
+        expect(await levelOf(variantId)).toEqual({ held: 0, stock: 5 });
+    });
+
     it('is cancelled when the number was set below zero', async () => {
         const { changed, orderId } = await readyOf(1);
         const [item] = (
@@ -435,18 +492,7 @@ describe('a ready order whose stock changed meanwhile', () => {
 
     it('is cancelled when its dish is counted since then', async () => {
         const { changed, orderId } = await readyOf(undefined);
-        await writeStock(shop.scope).run({
-            input: {
-                wishes: [
-                    {
-                        name: 'Verzonnen gerecht',
-                        seen: null,
-                        stock: 5,
-                        variantId: changed.variantId,
-                    },
-                ],
-            },
-        });
+        await count(changed.variantId, null, 5);
         await expectCancelled(orderId);
         const items = await readStockItems(shop.scope, [changed.variantId]);
         const free = await readFreePieces(shop.scope, [...items.values()]);
@@ -588,6 +634,31 @@ describe('a ready that stops halfway', () => {
         await repairTwice(orderId);
         await expectWhole(orderId, used);
         await expectCancelledTo(orderId, before);
+    });
+
+    it.each(HALF_READY)('is handed over at once, %s', async (_name, stop) => {
+        const orderId = await readyOrder(WayToPay.Cash);
+        const used = await readStock(shop.scope);
+        await stop(orderId);
+        await handOver(shop.scope, { ...askedBy(owner), orderId });
+        expect(await shop.readState(orderId)).toBe(OrderState.PickedUp);
+        expect(await readStock(shop.scope)).toEqual(used);
+        expect(await readFulfillments(orderId)).toHaveLength(1);
+        expect(await shop.checkMoney(orderId)).toMatchObject({ openCents: 0 });
+    });
+
+    it('is finished by the same button, that then says it is done', async () => {
+        const orderId = await readyOrder(WayToPay.Cash);
+        const used = await readStock(shop.scope);
+        await holdAgain(orderId);
+        expect(
+            await problemOf(
+                makeReady(shop.scope).run({
+                    input: { ...askedBy(owner), orderId },
+                }),
+            ),
+        ).toMatchObject({ code: ProblemCode.AlreadyDone });
+        await expectWhole(orderId, used);
     });
 });
 
