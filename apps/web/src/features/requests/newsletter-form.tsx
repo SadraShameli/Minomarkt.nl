@@ -13,7 +13,7 @@ import {
 
 import { showMissingPart } from '~/components/messages';
 
-import { NEWSLETTER_ANCHOR, NOTHING_SENT } from './form-names';
+import { NEWSLETTER_ANCHOR, NOTHING_SENT, TRAP_FIELD } from './form-names';
 import { StartWithoutScripts } from './hidden-parts';
 import { NewsletterLine } from './newsletter-line';
 import type { NewsletterStart } from './newsletter-sending';
@@ -41,8 +41,8 @@ export function NewsletterForm() {
     const [isWaiting, setIsWaiting] = useState(false);
     const [loaded, setLoaded] = useState<Loaded | null>(null);
 
-    function readField(): HTMLInputElement | null {
-        const field = line.current?.elements.namedItem(NEWSLETTER_FIELD.name);
+    function readField(name: string): HTMLInputElement | null {
+        const field = line.current?.elements.namedItem(name);
         return field instanceof HTMLInputElement ? field : null;
     }
 
@@ -53,7 +53,7 @@ export function NewsletterForm() {
         isLoading.current = true;
         try {
             const { NewsletterSending } = await import('./newsletter-sending');
-            const field = readField();
+            const field = readField(NEWSLETTER_FIELD.name);
             setLoaded({
                 Sending: NewsletterSending,
                 start: {
@@ -61,6 +61,7 @@ export function NewsletterForm() {
                     hasFocus:
                         field !== null && document.activeElement === field,
                     isSent: isSent.current,
+                    trap: readField(TRAP_FIELD)?.value ?? '',
                 },
             });
         } catch {
@@ -72,7 +73,7 @@ export function NewsletterForm() {
     }
 
     const followFocus = useEffectEvent(() => {
-        const field = readField();
+        const field = readField(NEWSLETTER_FIELD.name);
         if (field !== null && document.activeElement === field) {
             void load();
         }

@@ -23,6 +23,7 @@ export interface NewsletterStart {
     readonly email: string;
     readonly hasFocus: boolean;
     readonly isSent: boolean;
+    readonly trap: string;
 }
 
 export function NewsletterSending({
@@ -53,6 +54,9 @@ export function NewsletterSending({
     const goOn = useEffectEvent(() => {
         if (start?.hasFocus || start?.isSent) {
             startCheck();
+        }
+        if (start && trap.current) {
+            trap.current.value = start.trap;
         }
         if (start?.isSent) {
             line.current?.requestSubmit();
