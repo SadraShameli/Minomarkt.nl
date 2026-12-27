@@ -1,7 +1,5 @@
 import type { BunOptions } from '@sentry/bun';
 
-import { ADDRESS_WORDS } from './address-words.ts';
-
 export type ErrorReport = Parameters<NonNullable<BunOptions['beforeSend']>>[0];
 
 export type SpeedReport = Parameters<
@@ -16,7 +14,9 @@ type Span = NonNullable<Report['spans']>[number];
 const LONGEST_TEXT = 1000;
 const HIDDEN = '*';
 
-const ROUTE_PARAMETER = /^(?::\w+|\[{1,2}(?:\.{3})?\w+\]{1,2}|\(\w+\)|\*)$/;
+const LONGEST_PART = 30;
+const VERSION = /^v\d$/;
+const PRIVATE_PART = /[\d@%]/;
 
 const KEPT_SPAN_DATA = [
     'db.operation.name',
@@ -71,17 +71,20 @@ const LINK = /\b[a-z][a-z\d+.-]*:\/\/[^\s"'<>]+/gi;
 const PATH_WITH_KEY = /(?<![\w/])\/[^\s"'<>?#]*[?#][^\s"'<>]*/g;
 const PATH_IN_PLACE = /(?<!\S)\/\S*/g;
 
+function isPrivatePart(part: string): boolean {
+    return (
+        part.length > LONGEST_PART ||
+        (PRIVATE_PART.test(part) && !VERSION.test(part))
+    );
+}
+
 export function cleanAddress(address: string): string {
     const path = address
         .replace(/^[a-z][a-z\d+.-]*:\/\/[^/?#]*/i, '')
         .replace(/[?#].*$/s, '');
     const clean = path
         .split('/')
-        .map((part) =>
-            part === '' || ADDRESS_WORDS.has(part) || ROUTE_PARAMETER.test(part)
-                ? part
-                : HIDDEN,
-        )
+        .map((part) => (isPrivatePart(part) ? HIDDEN : part))
         .join('/');
     return clean === '' ? '/' : clean;
 }
