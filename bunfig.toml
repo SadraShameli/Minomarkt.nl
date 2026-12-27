@@ -1,5 +1,9 @@
 [install]
+exact = true
 publicHoistPattern = ["*"]
+
+[run]
+bun = true
 
 [fmt]
 ignorePatterns = [

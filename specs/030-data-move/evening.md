@@ -40,7 +40,7 @@ inside() { local program=$1; shift; ssh "$NEW" "docker exec -i \$(docker ps --qu
 cli() { inside medusa "bash -c 'cd /app/apps/medusa/.medusa/server && bun run cli $*'"; }
 unseen() { curl --silent --show-error --max-time 30 --resolve "$SITE:443:$NEW_IP" "$@"; }
 ask() { inside database "psql --username=minomarkt --set=ON_ERROR_STOP=1 --tuples-only --no-align --dbname=$1"; }
-photos() { ssh "$NEW" "docker run --rm --interactive --volume ${APP}_media:/media --workdir /media --entrypoint bash oven/bun:1.5.0-slim -c '$*'"; }
+photos() { ssh "$NEW" "docker run --rm --interactive --volume ${APP}_media:/media --workdir /media --entrypoint bash oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d -c '$*'"; }
 move_settings() {
     export MOVE_SIDE=evening MOVE_SHOP_FOLDER="$SHOP" MOVE_ASK_MOLLIE=1 MOVE_PREPARED="${1:-yes}" MOVE_REOPENS_AT="$OPENS_UTC"
     unset MOVE_NOW

@@ -4,12 +4,12 @@
     "private": true,
     "description": "The shop system: Medusa, its worker and the staff dashboard.",
     "scripts": {
-        "build": "bun --bun medusa build && cp tsconfig.server.json .medusa/server/tsconfig.json",
-        "cli": "bun --bun medusa exec ./src/cli/index.[jt]s --",
-        "dev": "bun --bun medusa develop",
-        "dev:worker": "WORKER_MODE=worker bun --bun medusa develop --port 9001 --no-types",
-        "migrate": "bun --bun medusa db:migrate --execute-safe-links --execute-safe-search",
-        "start": "bun --bun medusa start",
+        "build": "medusa build && cp tsconfig.server.json .medusa/server/tsconfig.json",
+        "cli": "medusa exec ./src/cli/index.[jt]s --",
+        "dev": "medusa develop",
+        "dev:worker": "WORKER_MODE=worker medusa develop --port 9001 --no-types",
+        "migrate": "medusa db:migrate --execute-safe-links --execute-safe-search",
+        "start": "medusa start",
         "typecheck": "bun check --no-script --no-pretty && bun check --no-script --no-pretty --project tests"
     },
     "dependencies": {
