@@ -6,7 +6,6 @@ import * as React from 'react';
 
 import { Icon, IconName } from '~/components/icons';
 import { Label } from '~/components/ui/label';
-import { Separator } from '~/components/ui/separator';
 import { cn } from '~/lib/utils';
 
 function FieldSet({ className, ...props }: React.ComponentProps<'fieldset'>) {
@@ -178,27 +177,6 @@ function FieldDescription({ className, ...props }: React.ComponentProps<'p'>) {
     );
 }
 
-function FieldSeparator({
-    children,
-    className,
-    ...props
-}: React.ComponentProps<'div'>) {
-    return (
-        <div
-            data-slot="field-separator"
-            className={cn(
-                'col-span-full flex items-center gap-space-12-14 text-15-16 font-bold',
-                className,
-            )}
-            {...props}
-        >
-            <Separator className="flex-1" />
-            {children}
-            <Separator className="flex-1" />
-        </div>
-    );
-}
-
 function FieldError({
     className,
     children,
@@ -254,7 +232,6 @@ export {
     FieldGroup,
     FieldLabel,
     FieldLegend,
-    FieldSeparator,
     FieldSet,
     FieldTitle,
 };
