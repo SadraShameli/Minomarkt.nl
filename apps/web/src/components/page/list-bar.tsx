@@ -41,7 +41,6 @@ export interface ListChoice {
 }
 
 export interface ListChoices {
-    readonly isSeveral?: boolean;
     readonly items: readonly ListChoice[];
     readonly label: string;
     readonly look?: { readonly choice: string; readonly row: string };
@@ -79,15 +78,6 @@ function activeValue({ items }: ListChoices): string {
 
 function valuesOf(active: string): string[] {
     return active.split(SEPARATOR).filter(Boolean);
-}
-
-function valueAfter(active: string, chosen: string): string {
-    const values = valuesOf(active);
-    return (
-        values.includes(chosen)
-            ? values.filter((value) => value !== chosen)
-            : [...values, chosen]
-    ).join(SEPARATOR);
 }
 
 function withValue(address: string, parameter: string, value: string): string {
@@ -168,25 +158,19 @@ function Choices({
 }) {
     const { asked, move, openResults } = useList();
     const row = useRef<HTMLDivElement>(null);
-    const { isSeveral = false, items, label, look, parameter } = choices;
+    const { items, label, look, parameter } = choices;
     const active = askedValue(asked, parameter) ?? activeValue(choices);
     const activeOnes = valuesOf(active);
-    const isGliding = !isSeveral && activeOnes.length < 2;
+    const isGliding = activeOnes.length < 2;
     useChosenInView(row, active);
 
-    const choose = ({ url, value }: ListChoice) => {
+    const choose = ({ url }: ListChoice) => {
         if (choices.opensResults) {
             openResults(url);
             return;
         }
-        const address =
-            isSeveral && value !== ''
-                ? withValue(url, parameter, valueAfter(active, value))
-                : url;
         move(
-            search
-                ? withValue(address, search.parameter, word.trim())
-                : address,
+            search ? withValue(url, search.parameter, word.trim()) : url,
             ListStep.New,
         );
     };

@@ -317,7 +317,7 @@ export function PackagesScreen({
                                     url={routes.packages}
                                 />
                             ) : (
-                                <MovingTiles tiles={tiles} />
+                                <MovingTiles key={view.page} tiles={tiles} />
                             )}
                             <Pager
                                 addresses={view.addresses}

@@ -86,7 +86,7 @@ const SHAPES: Readonly<Record<TileShape, ShapeLook>> = {
         title: '[--fit-size:31px] desktop:[--fit-size:60px]',
     },
     [TileShape.Slim]: {
-        buy: SMALL_BUY,
+        buy: cn(SMALL_BUY, 'desktop:[&>button]:px-3.5'),
         drawing: 'size-[38px] desktop:size-[46px]',
         photo: SMALL_PHOTO,
         photoPlace: 'packageTileSlim',
@@ -181,7 +181,7 @@ export function PackageTile({
                     data-saving=""
                 >
                     <PackageSaving
-                        className="h-auto gap-1.5 bg-primary-950 py-[5px] pr-[9px] pl-2 text-[14px] leading-[1.2] font-semibold text-white max-[380px]:px-[7px] desktop:py-[7px] desktop:pr-3.5 desktop:pl-[11px] desktop:text-[15px] max-[380px]:[&>svg]:hidden"
+                        className="h-auto gap-1.5 bg-primary-950 py-[5px] text-[14px] leading-[1.2] font-semibold text-white has-[>svg]:pr-[9px] has-[>svg]:pl-2 max-[380px]:has-[>svg]:px-[7px] desktop:py-[7px] desktop:text-[15px] desktop:has-[>svg]:pr-3.5 desktop:has-[>svg]:pl-[11px] max-[380px]:[&>svg]:hidden"
                         icon={<Tag />}
                         offered={offered}
                     />
