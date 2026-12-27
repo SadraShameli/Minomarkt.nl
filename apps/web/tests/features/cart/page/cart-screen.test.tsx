@@ -29,7 +29,9 @@ vi.mock('~/features/cart/cart-provider', () => ({
     useCart: () => ({ ...state, store }),
 }));
 vi.mock('~/features/cart/measure-cart', () => ({ measureCartPage }));
-vi.mock('~/features/order-again', () => ({ OrderAgainMessages: () => null }));
+vi.mock('~/components/messages/arrived-messages', () => ({
+    ArrivedMessages: () => null,
+}));
 vi.mock('~/features/cart/page/cart-bar', () => ({
     CartBar: () => <p>De balk</p>,
 }));

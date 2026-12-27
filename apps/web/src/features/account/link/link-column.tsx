@@ -10,6 +10,7 @@ import {
     useTransition,
 } from 'react';
 
+import { ArrivedMessages } from '~/components/messages/arrived-messages';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import { accountProblemText } from '~/components/problem-text/account';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
@@ -25,7 +26,6 @@ import {
     AUTH_LINK,
 } from '~/features/account/sign-in/auth-look';
 import { AuthTitle } from '~/features/account/sign-in/auth-title';
-import { OrderAgainMessages } from '~/features/order-again/order-again-messages';
 import { answerInTime } from '~/lib/answer-in-time';
 import { unbroken } from '~/lib/unbroken';
 
@@ -63,7 +63,7 @@ function LinkDone({ text }: { readonly text: string }) {
             >
                 <span className="link-line-always">Naar je account</span>
             </a>
-            <OrderAgainMessages />
+            <ArrivedMessages />
         </>
     );
 }

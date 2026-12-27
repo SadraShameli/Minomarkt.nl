@@ -43,7 +43,7 @@ Compared with every place that writes a cookie or browser storage, and with the 
 | `_ALGOLIA`, `mino_algolia_attribution` | `apps/web/src/features/measuring/algolia-insights.ts` | 180 days, 14 days | Same |
 | `AlgoliaObjectQueryCache` | the library `search-insights` 2.17.3 | Until removed | Added |
 | `_ga`, `_ga_*`, `_clck`, `_clsk` | Google and Microsoft | Not readable here | 2 years; 1 year and 1 day, as today |
-| `mino-checkout-draft`, `mino-order-again`, `mino-form-draft` | `draft.ts`, `kept-messages.ts`, `form-draft.ts` | The tab; the last one 1 hour | Same |
+| `mino-checkout-draft`, `mino-form-draft` | `draft.ts`, `form-draft.ts` | The tab; the last one 1 hour | Same |
 | `mino-tv-*` | `apps/web/src/features/menu-designs/board/board-state.ts` | Until cleared | Same |
 | `__Host-staff`, `__Host-staff_state`, `__Host-medusa`, `__Host-mino_preview` | `apps/web/src/content/sign-in/cookies.ts` | 10 hours, 10 minutes, 10 hours, 1 hour | Same |
 | `lng`, `medusa_admin_theme`, `notificationsLastReadAt`, `medusa_preload_error_reloaded_at` | Medusa's dashboard 2.25.5 | Until cleared; the last one the tab | Added |

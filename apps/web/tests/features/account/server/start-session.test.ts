@@ -71,9 +71,11 @@ it('keeps what the customer must read for the next page', async () => {
     joinCart.mockResolvedValue([text]);
     await enterSession({ keepUntil: null, token: 'invented' });
     expect(store.set).toHaveBeenCalledExactlyOnceWith(
-        'mino_messages',
-        JSON.stringify([text]),
-        expect.objectContaining({ maxAge: 600, path: '/', secure: true }),
+        expect.objectContaining({
+            maxAge: 600,
+            name: 'mino_messages',
+            value: JSON.stringify([{ kind: 'info', text }]),
+        }),
     );
 });
 

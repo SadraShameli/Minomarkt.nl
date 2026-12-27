@@ -6,7 +6,6 @@ import { answerInTime, LONGEST_WAIT_FOR_ORDER_MS } from '~/lib/answer-in-time';
 import type { OrderAccess } from '~/server/shop';
 
 import { submitOrderAgain } from './actions';
-import { keepMessages } from './kept-messages';
 import { forgetKeyOfLink, keyOfLink } from './link-key';
 
 const CART = '/cart/';
@@ -28,16 +27,15 @@ export function useOrderAgain({ fromLink, order }: OrderedOrder) {
         const attempt = (key.current ??= fromLink
             ? keyOfLink(order.number)
             : crypto.randomUUID());
-        const messages = await answerInTime(
+        const answer = await answerInTime(
             () => submitOrderAgain({ fromLink, key: attempt, order }),
             LONGEST_WAIT_FOR_ORDER_MS,
         );
-        if (messages === null || typeof messages === 'string') {
+        if (answer !== true) {
             setIsBusy(false);
-            showMessage({ kind: 'error', text: messages ?? GENERAL_FAULT });
+            showMessage({ kind: 'error', text: answer || GENERAL_FAULT });
             return;
         }
-        keepMessages(messages);
         if (fromLink) {
             forgetKeyOfLink(order.number);
             window.location.replace(CART);

@@ -2,11 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { GENERAL_FAULT } from '~/components/problem-text/general';
-import {
-    OrderAgainButton,
-    OrderAgainFromLink,
-    OrderAgainMessages,
-} from '~/features/order-again';
+import { OrderAgainButton, OrderAgainFromLink } from '~/features/order-again';
 
 const { showMessage, submitOrderAgain } = vi.hoisted(() => ({
     showMessage: vi.fn(),
@@ -19,7 +15,6 @@ vi.mock('~/features/order-again/actions', () => ({ submitOrderAgain }));
 const assign = vi.fn();
 const replace = vi.fn();
 const ORDER = { key: null, number: '1042' };
-const ADDED = { kind: 'success', text: '2 producten opnieuw toegevoegd.' };
 
 beforeEach(() => {
     vi.stubGlobal('location', { ...window.location, assign, replace });
@@ -31,27 +26,19 @@ afterEach(() => {
     window.sessionStorage.clear();
 });
 
-it('goes to the cart, where the messages stay', async () => {
-    submitOrderAgain.mockResolvedValue([ADDED]);
+it('goes to the cart, also after two presses', async () => {
+    submitOrderAgain.mockResolvedValue(true);
     render(<OrderAgainButton order={ORDER}>Opnieuw</OrderAgainButton>);
     const button = screen.getByRole('button', { name: 'Opnieuw' });
     fireEvent.click(button);
     fireEvent.click(button);
     await waitFor(() => expect(assign).toHaveBeenCalledWith('/cart/'));
     expect(submitOrderAgain).toHaveBeenCalledOnce();
-
-    render(<OrderAgainMessages />);
-    expect(showMessage).toHaveBeenCalledExactlyOnceWith({
-        ...ADDED,
-        source: 'page',
-        stays: true,
-    });
-    expect(window.sessionStorage.length).toBe(0);
 });
 
 it('uses the same key again when no answer came', async () => {
     submitOrderAgain.mockRejectedValueOnce(new Error('No answer'));
-    submitOrderAgain.mockResolvedValueOnce([]);
+    submitOrderAgain.mockResolvedValueOnce(true);
     render(<OrderAgainButton order={ORDER}>Opnieuw</OrderAgainButton>);
     fireEvent.click(screen.getByRole('button'));
     await waitFor(() => expect(showMessage).toHaveBeenCalledOnce());
@@ -62,7 +49,7 @@ it('uses the same key again when no answer came', async () => {
 });
 
 it('stays on the page while it is unknown what happened', async () => {
-    submitOrderAgain.mockResolvedValue(null);
+    submitOrderAgain.mockResolvedValue(false);
     render(<OrderAgainButton order={ORDER}>Opnieuw</OrderAgainButton>);
     fireEvent.click(screen.getByRole('button'));
     await waitFor(() =>
@@ -72,11 +59,10 @@ it('stays on the page while it is unknown what happened', async () => {
         }),
     );
     expect(assign).not.toHaveBeenCalled();
-    expect(window.sessionStorage.length).toBe(0);
 });
 
 it('takes the place of the link, so Back does not order again', async () => {
-    submitOrderAgain.mockResolvedValue([ADDED]);
+    submitOrderAgain.mockResolvedValue(true);
     render(<OrderAgainFromLink order={ORDER} />);
     await waitFor(() =>
         expect(replace).toHaveBeenCalledExactlyOnceWith('/cart/'),
@@ -91,7 +77,7 @@ it('knows a link that is loaded again before the answer', async () => {
     await waitFor(() => expect(submitOrderAgain).toHaveBeenCalledOnce());
     unmount();
 
-    submitOrderAgain.mockResolvedValue([ADDED]);
+    submitOrderAgain.mockResolvedValue(true);
     render(<OrderAgainFromLink order={ORDER} />).unmount();
     await waitFor(() => expect(replace).toHaveBeenCalledOnce());
     render(<OrderAgainFromLink order={ORDER} />);

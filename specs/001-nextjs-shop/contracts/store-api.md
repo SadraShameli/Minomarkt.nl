@@ -255,7 +255,7 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | `mino_signed_in` | Tells the page that somebody is signed in, so a guest causes no request. Holds only `1` | Same as `__Host-mino_customer` | Yes | Functional | P14, written with it through `server/session.ts` |
 | `__Host-mino_account_link` | Holds the code of a link from a mail, so it leaves the address bar | Until the link is used, at most 1 hour | No | Functional | P14 |
 | `__Host-mino_google_state` | Ties a sign-in with Google to this browser | 20 minutes | No | Functional | P14 |
-| `mino_messages` | What changed in the cart at signing in (a coupon that fell away), and the answer to a form that was sent without scripts, so the next page can say it. Never in an address | Until shown, at most 10 minutes; without scripts 5 seconds | Yes | Functional | P14 |
+| `mino_messages` | What changed in the cart at signing in (a coupon that fell away) or by ordering again, and the answer to a dish that was ordered without scripts, so the next page can say it. Never in an address | Until shown, at most 10 minutes; without scripts 5 seconds | Yes | Functional | P14 |
 | `mino_page_<page id>` | Opens a page behind a password | 10 days | No | Functional | P06 |
 | `mino_cookies` | The cookie choice | 1 year | Yes | Functional | P26 |
 | `mino_consent` | The same choice in the old form, while the way back is open. Goes on day 8 | 1 year | Yes | Functional | P26 |
@@ -285,7 +285,6 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | Name | Where | Purpose | Period | Part |
 | --- | --- | --- | --- | --- |
 | `mino-checkout-draft` | Tab | What was typed in the checkout, until the server has it | Until the order, or the tab closes | P13 |
-| `mino-order-again` | Tab | What came of ordering again, until the cart shows it | Until the cart shows it, or the tab closes | P14 |
 | `mino-order-again-<number>` | Tab | The key of a link to order again, so that Back or a reload orders once | Until the dishes are in the cart, or the tab closes | P14 |
 | `mino-form-draft` | Tab | What was typed in an account form when the session ended | 1 hour, or the tab closes | P14 |
 | `mino-tv-theme-choice`, `mino-tv-print`, `mino-tv-last-download` | Browser | Choices on the page Menu TV | Until cleared | P24 |

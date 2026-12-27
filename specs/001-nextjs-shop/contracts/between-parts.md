@@ -213,7 +213,6 @@ A feature uses another feature through its `index.ts`. Only these files are also
 | `measuring/private-address` | `proxy.ts` and small files load nothing else of measuring |
 | `menu-designs/menu/load-designs` | Runs on the server |
 | `menu/{direct-order-field,order-actions}` | Only names and shapes, without the cards of the menu |
-| `order-again/{message-cookie,order-again-messages}` | The sign-in pages show only the messages, without the button and its actions |
 | `order/order-buttons`, `order/pay/{card-settings,pay-address}` | Run on the server; the index is for the browser |
 | `pickup-status/{order-hint,pass-cookie}` | A text without the screen part, and a cookie that only the server reads |
 | `search/server` | Runs on the server |

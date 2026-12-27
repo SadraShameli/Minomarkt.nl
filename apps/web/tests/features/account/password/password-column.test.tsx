@@ -12,7 +12,10 @@ const { showMessage, submitNewPassword, submitPasswordLink } = vi.hoisted(
     }),
 );
 
-vi.mock('~/components/messages', () => ({ showMessage }));
+vi.mock('~/components/messages', () => ({
+    MessageSource: { Page: 'page' },
+    showMessage,
+}));
 vi.mock('~/features/account/password/actions', () => ({
     submitNewPassword,
     submitPasswordLink,
@@ -107,7 +110,7 @@ describe('choosing a new password', () => {
     it('says at once what changed in the cart', async () => {
         const text = 'De korting is vervallen.';
         submitNewPassword.mockImplementation(async () => {
-            document.cookie = `mino_messages=${encodeURIComponent(JSON.stringify([text]))}; Path=/`;
+            document.cookie = `mino_messages=${encodeURIComponent(JSON.stringify([{ kind: 'info', text }]))}; Path=/`;
             return { received: true };
         });
         render(<PasswordColumn email={EMAIL} reason={null} undone={null} />);

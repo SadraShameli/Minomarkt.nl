@@ -27,12 +27,6 @@ it('fits in a cookie and always keeps the conclusion', () => {
     expect(readPassed(written)[0]).toEqual(long[0]);
 });
 
-it('reads a bare sentence as information', () => {
-    expect(readPassed('["Verzonnen zin."]')).toEqual([
-        { kind: 'info', text: 'Verzonnen zin.' },
-    ]);
-});
-
 it.each([undefined, '', 'geen lijst', '{"text":"x"}'])(
     'reads nothing from %s',
     (value) => {

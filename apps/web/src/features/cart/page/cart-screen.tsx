@@ -13,6 +13,7 @@ import {
 } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
+import { ArrivedMessages } from '~/components/messages/arrived-messages';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { ArrowLink, type PageLink } from '~/components/page/arrow-link';
@@ -34,7 +35,6 @@ import { type Cart, useCart } from '~/features/cart/cart-provider';
 import type { CartEvent } from '~/features/cart/cart-wishes';
 import { measureCartPage } from '~/features/cart/measure-cart';
 import { closedText } from '~/features/cart/refusal-text';
-import { OrderAgainMessages } from '~/features/order-again';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -359,7 +359,7 @@ export function CartScreen({
                     />
                 )}
                 <ChangeStatus />
-                <OrderAgainMessages />
+                <ArrivedMessages />
             </Panel>
             {isEmpty && (
                 <CartFavourites

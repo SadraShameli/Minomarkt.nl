@@ -1,36 +1,30 @@
 import 'server-only';
 
 import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
 
 import {
     MESSAGES_COOKIE,
     type PassedMessage,
-    readSentences,
     writePassed,
 } from './passed-message';
 
-const SECONDS_KEPT = 5;
+export const PassedFor = { NextPage: 5, NextVisit: 10 * 60 } as const;
 
-export async function goWithMessages(
-    address: string,
+export type PassedFor = (typeof PassedFor)[keyof typeof PassedFor];
+
+export async function passMessages(
     messages: readonly PassedMessage[],
-): Promise<never> {
-    const store = await cookies();
-    const passed = [
-        ...readSentences(store.get(MESSAGES_COOKIE)?.value),
-        ...messages,
-    ];
-    if (passed.length > 0) {
-        store.set({
+    maxAge: PassedFor,
+): Promise<void> {
+    if (messages.length > 0) {
+        (await cookies()).set({
             httpOnly: false,
-            maxAge: SECONDS_KEPT,
+            maxAge,
             name: MESSAGES_COOKIE,
             path: '/',
             sameSite: 'lax',
             secure: true,
-            value: writePassed(passed),
+            value: writePassed(messages),
         });
     }
-    return redirect(address);
 }

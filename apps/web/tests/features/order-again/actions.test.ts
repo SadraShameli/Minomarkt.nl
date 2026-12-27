@@ -6,6 +6,7 @@ import { submitOrderAgain } from '~/features/order-again/actions';
 const mocks = vi.hoisted(() => ({
     changeCart: vi.fn(),
     keepCart: vi.fn(),
+    passMessages: vi.fn(),
     orderAgain: vi.fn(),
     readCartOfVisitor: vi.fn(),
     set: vi.fn(),
@@ -14,6 +15,10 @@ const mocks = vi.hoisted(() => ({
 vi.mock('next/headers', () => ({
     cookies: () => Promise.resolve({ set: mocks.set }),
     headers: () => Promise.resolve(new Headers()),
+}));
+vi.mock('~/components/messages/pass-messages', () => ({
+    PassedFor: { NextVisit: 600 },
+    passMessages: mocks.passMessages,
 }));
 vi.mock('~/features/cart/server/cart-calls', () => mocks);
 vi.mock('~/features/cart/server/cart-cookie', () => mocks);
@@ -50,9 +55,11 @@ beforeEach(() => {
 it('keeps the cart that the shop made', async () => {
     mocks.readCartOfVisitor.mockResolvedValue(null);
     mocks.orderAgain.mockResolvedValue(DONE);
-    expect(await submitOrderAgain(ASKED)).toEqual([
-        { kind: 'success', text: '2 producten opnieuw toegevoegd.' },
-    ]);
+    expect(await submitOrderAgain(ASKED)).toBe(true);
+    expect(mocks.passMessages).toHaveBeenCalledExactlyOnceWith(
+        [{ kind: 'success', text: '2 producten opnieuw toegevoegd.' }],
+        600,
+    );
     expect(mocks.orderAgain).toHaveBeenCalledExactlyOnceWith(ASKED.order, {
         cartId: null,
         fromLink: true,
@@ -82,7 +89,8 @@ it('leaves the cart alone after a wrong link', async () => {
         code: ProblemCode.NotFound,
         values: {},
     });
-    expect(await submitOrderAgain(ASKED)).toEqual(REFUSED);
+    expect(await submitOrderAgain(ASKED)).toBe(true);
+    expect(mocks.passMessages).toHaveBeenCalledExactlyOnceWith(REFUSED, 600);
     expect(mocks.keepCart).not.toHaveBeenCalled();
 });
 
@@ -111,7 +119,7 @@ it.each([null, { id: 'cart_old' }])(
             code: ProblemCode.Busy,
             values: {},
         });
-        expect(await submitOrderAgain(ASKED)).toBeNull();
-        expect(mocks.set).not.toHaveBeenCalled();
+        expect(await submitOrderAgain(ASKED)).toBe(false);
+        expect(mocks.passMessages).not.toHaveBeenCalled();
     },
 );

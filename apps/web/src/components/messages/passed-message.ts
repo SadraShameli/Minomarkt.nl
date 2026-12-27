@@ -9,19 +9,11 @@ export const PassedMessage = z.object({
 });
 export type PassedMessage = z.infer<typeof PassedMessage>;
 
-const Sentence = z
-    .string()
-    .min(1)
-    .max(1000)
-    .transform((text): PassedMessage => ({ kind: 'info', text }));
-
-const PassedMessages = z.array(z.union([PassedMessage, Sentence])).max(50);
+const PassedMessages = z.array(PassedMessage).max(50);
 
 const MOST_LETTERS = 3000;
 
-export function isTooLong(
-    messages: readonly (PassedMessage | string)[],
-): boolean {
+function isTooLong(messages: readonly PassedMessage[]): boolean {
     return encodeURIComponent(JSON.stringify(messages)).length > MOST_LETTERS;
 }
 
@@ -36,18 +28,10 @@ export function writePassed(messages: readonly PassedMessage[]): string {
     return JSON.stringify([...kept, ...conclusion]);
 }
 
-function readList(value: string | null | undefined): unknown {
+export function readPassed(value: string | null | undefined): PassedMessage[] {
     try {
-        return JSON.parse(value ?? '[]');
+        return PassedMessages.parse(JSON.parse(value ?? '[]'));
     } catch {
         return [];
     }
-}
-
-export function readPassed(value: string | null | undefined): PassedMessage[] {
-    return PassedMessages.safeParse(readList(value)).data ?? [];
-}
-
-export function readSentences(value: string | undefined): PassedMessage[] {
-    return z.array(Sentence).safeParse(readList(value)).data ?? [];
 }

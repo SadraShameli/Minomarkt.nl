@@ -11,7 +11,10 @@ const { showMessage, submitLink } = vi.hoisted(() => ({
     submitLink: vi.fn(),
 }));
 
-vi.mock('~/components/messages', () => ({ showMessage }));
+vi.mock('~/components/messages', () => ({
+    MessageSource: { Page: 'page' },
+    showMessage,
+}));
 vi.mock('~/features/account/link/actions', () => ({ submitLink }));
 
 const EMAIL = 'gast@example.test';
@@ -58,7 +61,7 @@ it('says that the address changed', async () => {
 it('says at once what changed in the cart', async () => {
     const text = 'De korting is vervallen.';
     submitLink.mockImplementation(async () => {
-        document.cookie = `mino_messages=${encodeURIComponent(JSON.stringify([text]))}; Path=/`;
+        document.cookie = `mino_messages=${encodeURIComponent(JSON.stringify([{ kind: 'info', text }]))}; Path=/`;
         return { done: '1 eerdere bestelling is aan je account toegevoegd.' };
     });
     show(LinkKind.ClaimOrders);

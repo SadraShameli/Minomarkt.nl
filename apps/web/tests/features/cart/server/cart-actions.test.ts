@@ -17,7 +17,7 @@ import { DirectOrderField } from '~/features/menu/direct-order-field';
 
 import { sampleLine, samplePackage } from '../sample-cart';
 
-const { cookie, goWithMessages, shop } = vi.hoisted(() => ({
+const { cookie, passMessages, redirect, shop } = vi.hoisted(() => ({
     cookie: {
         endOf: vi.fn(),
         endsSoon: vi.fn(),
@@ -27,7 +27,8 @@ const { cookie, goWithMessages, shop } = vi.hoisted(() => ({
         readCartOfVisitor: vi.fn(),
         readVisit: vi.fn(),
     },
-    goWithMessages: vi.fn(),
+    passMessages: vi.fn(),
+    redirect: vi.fn(),
     shop: {
         addDish: vi.fn(),
         changeLine: vi.fn(),
@@ -40,7 +41,11 @@ const { cookie, goWithMessages, shop } = vi.hoisted(() => ({
     },
 }));
 
-vi.mock('~/components/messages/pass-messages', () => ({ goWithMessages }));
+vi.mock('next/navigation', () => ({ redirect }));
+vi.mock('~/components/messages/pass-messages', () => ({
+    PassedFor: { NextPage: 5 },
+    passMessages,
+}));
 vi.mock('~/features/cart/server/cart-cookie', () => cookie);
 vi.mock('~/server/shop', () => shop);
 
@@ -181,12 +186,16 @@ describe('a dish that is ordered without scripts', () => {
             cartWith({ lines: [sampleLine('line_1')] }),
         );
         await submitDishForm(form('2'));
-        expect(goWithMessages).toHaveBeenCalledExactlyOnceWith('/cart/', [
-            {
-                kind: 'success',
-                text: '2× Kapsalon toegevoegd aan winkelmandje',
-            },
-        ]);
+        expect(passMessages).toHaveBeenCalledExactlyOnceWith(
+            [
+                {
+                    kind: 'success',
+                    text: '2× Kapsalon toegevoegd aan winkelmandje',
+                },
+            ],
+            5,
+        );
+        expect(redirect).toHaveBeenCalledExactlyOnceWith('/cart/');
     });
 
     it.each([
@@ -203,17 +212,19 @@ describe('a dish that is ordered without scripts', () => {
     ] as const)('says why nothing was added: %o', async (problem) => {
         shop.addDish.mockResolvedValue(problem);
         await submitDishForm(form('1'));
-        expect(goWithMessages).toHaveBeenCalledExactlyOnceWith('/cart/', [
-            { kind: 'error', text: refusalText(problem) },
-        ]);
+        expect(passMessages).toHaveBeenCalledExactlyOnceWith(
+            [{ kind: 'error', text: refusalText(problem) }],
+            5,
+        );
     });
 
     it('says that a wrong amount is refused', async () => {
         await submitDishForm(form('veel'));
         expect(shop.addDish).not.toHaveBeenCalled();
-        expect(goWithMessages).toHaveBeenCalledExactlyOnceWith('/cart/', [
-            expect.objectContaining({ kind: 'error' }),
-        ]);
+        expect(passMessages).toHaveBeenCalledExactlyOnceWith(
+            [expect.objectContaining({ kind: 'error' })],
+            5,
+        );
     });
 });
 
