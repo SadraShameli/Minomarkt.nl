@@ -3,30 +3,35 @@ import { Role } from '@minomarkt/shared/values/people';
 
 import { AccountPage } from '../account/account-page.ts';
 import { CheckoutPage } from '../checkout/checkout-page.ts';
-import { expect, test } from '../fixtures/shop.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
-import { dishOf, dishPage, shopIdOf } from '../menu/shop-data.ts';
+import { dishPage } from '../menu/shop-data.ts';
+import { expect, test } from '../pages/catalogue.ts';
 import { signInAs } from '../settings/settings-page.ts';
-import { DiscountSteps, makeCoupon, TWO_EUROS } from './discount-steps.ts';
+import {
+    DiscountSteps,
+    makeCoupon,
+    makeExpiredCoupon,
+    TWO_EUROS,
+} from './discount-steps.ts';
 
-const PLAIN = dishOf('bak-driehoog');
-const OFFER = dishOf('burger-moestuin');
-const SALAD = dishOf('salade-boomgaard');
-const WITH_WINDOW = 'pizza-kompas';
+const PLAIN = { from: 800, to: 1499 };
+const NORMAL_CENTS = 1000;
+const OFFER_CENTS = 800;
 const FAR_AWAY = '2099-01-01';
-const EXPIRED = 'PROEFOUD';
 const WITH_OWNER = 180_000;
 
 test.setTimeout(WITH_OWNER);
 
 test(
     '4.1 a code in small letters counts the same in cart and checkout',
-    async ({ newVisitor, page, request }) => {
+    async ({ menu, newVisitor, page, request }) => {
         const owner = await signInAs(Role.Owner, { newVisitor, request });
         const code = await makeCoupon(owner.page);
         const order = new OrderSteps(page);
         const steps = new DiscountSteps(page);
-        await order.open(dishPage(WITH_WINDOW));
+        const { dish, group, labels } = await menu.dishWithChoice();
+        await order.open(dishPage(dish));
+        await order.choice(group, labels[0]).check();
         const inWindow = await order.submit.innerText();
         await order.submit.click();
         await order.cartHolds(1);
@@ -50,17 +55,19 @@ test(
 
 test(
     '4.2 each refused code stays in the field with its reason',
-    async ({ newVisitor, page, request }) => {
+    async ({ make, menu, newVisitor, page, request }) => {
         const { page: owner } = await signInAs(Role.Owner, {
             newVisitor,
             request,
         });
-        const [saladId, offerId] = await Promise.all(
-            [SALAD, OFFER].map((dish) => shopIdOf(owner, dish)),
-        );
+        const { id: otherId } = await menu.dish({ ...PLAIN, place: 1 });
+        const own = await make.dish({ priceCents: NORMAL_CENTS });
+        await make.offer(own, OFFER_CENTS);
+        const offered = await menu.shown(own);
+        const expired = await makeExpiredCoupon(owner);
         const steps = new DiscountSteps(page);
-        await steps.order('bak-driehoog');
-        await steps.order('burger-moestuin');
+        await steps.order(await menu.dish(PLAIN));
+        await steps.order(offered);
         await steps.openCart();
         const total = await steps.cents('Totaal');
 
@@ -72,7 +79,7 @@ test(
             'BESTAATNIET',
             'Kortingscode "BESTAATNIET" bestaat niet.',
         );
-        await steps.refused(EXPIRED, `Kortingscode "${EXPIRED}" is verlopen.`);
+        await steps.refused(expired, `Kortingscode "${expired}" is verlopen.`);
 
         const refusals = [
             [{ startsOn: FAR_AWAY }, 'is niet geldig.'],
@@ -82,12 +89,12 @@ test(
                 'geldt tot en met €10,00.',
             ],
             [
-                { conditions: { onlyDishIds: [saladId] } },
+                { conditions: { onlyDishIds: [otherId] } },
                 'geldt niet voor de producten in je winkelmandje.',
             ],
             [
                 {
-                    conditions: { notDishIds: [offerId] },
+                    conditions: { notDishIds: [offered.id] },
                     discount: TWO_EUROS,
                 },
                 'geldt niet voor alle producten in je winkelmandje.',
@@ -109,6 +116,7 @@ test(
 );
 
 test('4.2 a code that is used up is refused', async ({
+    menu,
     newVisitor,
     page,
     request,
@@ -118,7 +126,7 @@ test('4.2 a code that is used up is refused', async ({
         conditions: { timesInTotal: 1 },
     });
     const first = new DiscountSteps(await newVisitor());
-    await first.order('bak-driehoog');
+    await first.order(await menu.dish(PLAIN));
     await first.openCart();
     await first.applied(code);
     const checkout = new CheckoutPage(first.page);
@@ -127,7 +135,7 @@ test('4.2 a code that is used up is refused', async ({
     await checkout.place();
 
     const second = new DiscountSteps(page);
-    await second.order('bak-driehoog');
+    await second.order(await menu.dish(PLAIN));
     await second.openCart();
     await second.refused(
         code,
@@ -136,6 +144,7 @@ test('4.2 a code that is used up is refused', async ({
 });
 
 test('4.2 a code for other email addresses is refused', async ({
+    menu,
     messages,
     newVisitor,
     page,
@@ -149,7 +158,7 @@ test('4.2 a code for other email addresses is refused', async ({
         MessageKind.SignInLinkNew,
     );
     const steps = new DiscountSteps(page);
-    await steps.order('bak-driehoog');
+    await steps.order(await menu.dish(PLAIN));
     await steps.openCart();
     await steps.refused(
         code,
@@ -159,27 +168,28 @@ test('4.2 a code for other email addresses is refused', async ({
 
 test(
     '4.3 a code goes away below its minimum and says why',
-    async ({ newVisitor, page, request }) => {
+    async ({ menu, newVisitor, page, request }) => {
         const owner = await signInAs(Role.Owner, { newVisitor, request });
         const code = await makeCoupon(owner.page, {
             conditions: { minimumCents: 1500 },
         });
         const steps = new DiscountSteps(page);
-        await steps.order('bak-driehoog', 2);
+        const dish = await menu.dish(PLAIN);
+        await steps.order(dish, 2);
         await steps.openCart();
         await steps.applied(code);
-        await steps.lessOf(PLAIN.name);
+        await steps.lessOf(dish.name);
         await steps.says(
             `Kortingscode "${code}" geldt vanaf €15,00 en is uit je bestelling gehaald.`,
         );
         await expect(steps.takeOffButton(code)).toHaveCount(0);
-        await steps.costs(PLAIN.priceCents);
+        await steps.costs(dish.priceCents ?? 0);
     },
 );
 
 test(
     '4.4 a code that stands alone keeps out the next one, or replaces it',
-    async ({ newVisitor, page, request }) => {
+    async ({ menu, newVisitor, page, request }) => {
         const owner = await signInAs(Role.Owner, { newVisitor, request });
         const alone = await makeCoupon(owner.page, {
             conditions: { standsAlone: true },
@@ -187,7 +197,7 @@ test(
         const other = await makeCoupon(owner.page);
         const reason = `Kortingscode "${alone}" is al toegepast en werkt niet samen met een andere kortingscode.`;
         const steps = new DiscountSteps(page);
-        await steps.order('bak-driehoog');
+        await steps.order(await menu.dish(PLAIN));
         await steps.openCart();
         await steps.applied(alone);
         await steps.refused(alone, `Kortingscode "${alone}" is al toegepast.`);
@@ -205,6 +215,7 @@ test(
 );
 
 test('a code for two items says for how many it counts', async ({
+    menu,
     newVisitor,
     page,
     request,
@@ -214,18 +225,20 @@ test('a code for two items says for how many it counts', async ({
         conditions: { maximumPieces: 2 },
     });
     const steps = new DiscountSteps(page);
-    await steps.order('bak-driehoog', 3);
+    const dish = await menu.dish(PLAIN);
+    await steps.order(dish, 3);
     await steps.openCart();
     await steps.applied(code);
     await expect(
         steps.row(`Kortingscode ${code} voor 2 producten`),
     ).toBeVisible();
     expect(await steps.cents(`Kortingscode ${code}`)).toBe(
-        Math.floor((2 * PLAIN.priceCents) / 10),
+        Math.floor((2 * (dish.priceCents ?? 0)) / 10),
     );
 });
 
 test('a code is used and taken off with the keys only', async ({
+    menu,
     newVisitor,
     page,
     request,
@@ -233,7 +246,7 @@ test('a code is used and taken off with the keys only', async ({
     const owner = await signInAs(Role.Owner, { newVisitor, request });
     const code = await makeCoupon(owner.page);
     const steps = new DiscountSteps(page);
-    await steps.order('bak-driehoog');
+    await steps.order(await menu.dish(PLAIN));
     await steps.openCart();
     await steps.field.focus();
     await page.keyboard.type(code);

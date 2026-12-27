@@ -1,67 +1,73 @@
-import { expect, test } from '../fixtures/shop.ts';
-import { dishOf } from '../menu/shop-data.ts';
-import { CartPage, type DishKey } from './cart-page.ts';
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 
-const MOST_OF_DISH = 20;
-const MOST_ITEMS = 100;
-const ITEMS_TEXT = `Maximaal ${MOST_ITEMS} producten per bestelling. Elk gerecht in een pakket telt mee.`;
-const WEIGHT_TEXT = 'Maximaal 50 kg per bestelling.';
+import type { FoundMenu } from '../fixtures/found-menu.ts';
+import { dishPage } from '../menu/shop-data.ts';
+import { expect, test } from '../pages/catalogue.ts';
+import { CartPage } from './cart-page.ts';
 
-const LIGHT_DISHES = [
-    'calzone-vuurtoren',
-    'plaatbrood-molenwiek',
-    'bak-driehoog',
-    'salade-boomgaard',
-    'thee-ochtendmist',
-] as const satisfies readonly DishKey[];
+const GRAMS_PER_KG = 1000;
+const MORE_THAN_HALF = 0.6;
 
-function dishText(key: DishKey): string {
-    return `Maximaal ${MOST_OF_DISH}× ${dishOf(key).name} per bestelling.`;
+function dishText({ name }: Dish, maxPerDish: number): string {
+    return `Maximaal ${maxPerDish}× ${name} per bestelling.`;
 }
 
 async function fillWith(
     cart: CartPage,
-    amounts: Partial<Record<DishKey, number>>,
+    amounts: readonly (readonly [dish: Dish, pieces: number])[],
 ): Promise<void> {
-    const keys = Object.keys(amounts) as DishKey[];
-    for (const key of keys) {
-        await cart.addDish(key);
+    for (const [dish] of amounts) {
+        await cart.addDish(dish);
     }
     await cart.open();
-    let held = keys.length;
-    for (const key of keys) {
-        const pieces = amounts[key] ?? 1;
-        await cart.setAmount(cart.dish(key), pieces);
+    let held = amounts.length;
+    for (const [{ name }, pieces] of amounts) {
+        await cart.setAmount(cart.line(name), pieces);
         held += pieces - 1;
         await cart.holds(held);
     }
 }
 
-test('3.1 and 1.4 at most 20 of one dish, and the amount goes back', async ({
+async function fullCart(
+    menu: FoundMenu,
+    { maxItems, maxPerDish }: { maxItems: number; maxPerDish: number },
+): Promise<readonly (readonly [Dish, number])[]> {
+    const amounts: (readonly [Dish, number])[] = [];
+    for (let left = maxItems; left > 0; left -= maxPerDish) {
+        const dish = await menu.dish({ place: amounts.length });
+        amounts.push([dish, Math.min(left, maxPerDish)]);
+    }
+    return amounts;
+}
+
+test('3.1 and 1.4 no more of one dish than allowed, and the amount goes back', async ({
+    menu,
     page,
+    settings,
 }) => {
+    const { maxPerDish } = settings.ordering;
     const cart = new CartPage(page);
-    await fillWith(cart, { 'calzone-vuurtoren': MOST_OF_DISH });
-    const line = cart.dish('calzone-vuurtoren');
-    const refused = cart.message(dishText('calzone-vuurtoren'));
+    const dish = await menu.dish();
+    await fillWith(cart, [[dish, maxPerDish]]);
+    const line = cart.line(dish.name);
+    const refused = cart.message(dishText(dish, maxPerDish));
     await cart.more(line).click();
     await expect(refused).toBeVisible();
-    await expect(cart.amount(line)).toHaveValue(String(MOST_OF_DISH));
+    await expect(cart.amount(line)).toHaveValue(String(maxPerDish));
 
     await line.getByRole('button', { name: 'Verlagen' }).click();
-    await cart.holds(MOST_OF_DISH - 1);
+    await cart.holds(maxPerDish - 1);
     await expect(refused).toHaveCount(0);
 });
 
-test('3.1 at most 100 dishes', async ({ page }) => {
+test('3.1 no more dishes than allowed', async ({ menu, page, settings }) => {
     test.slow();
+    const { maxItems } = settings.ordering;
     const cart = new CartPage(page);
-    await fillWith(
-        cart,
-        Object.fromEntries(LIGHT_DISHES.map((key) => [key, MOST_OF_DISH])),
-    );
-    await cart.holds(MOST_ITEMS);
-    await page.goto(`/product/${dishOf('taart-honingraat').address}/`);
+    const amounts = await fullCart(menu, settings.ordering);
+    await fillWith(cart, amounts);
+    await cart.holds(maxItems);
+    await page.goto(dishPage(await menu.dish({ place: amounts.length })));
     await page
         .locator('[data-slot=panels] > section')
         .first()
@@ -69,54 +75,74 @@ test('3.1 at most 100 dishes', async ({ page }) => {
         .filter({ visible: true })
         .first()
         .click();
-    await expect(cart.message(ITEMS_TEXT)).toBeVisible();
-    await cart.holds(MOST_ITEMS);
+    await expect(
+        cart.message(
+            `Maximaal ${maxItems} producten per bestelling. Elk gerecht in een pakket telt mee.`,
+        ),
+    ).toBeVisible();
+    await cart.holds(maxItems);
 });
 
-test('3.1 at most 50 kg', async ({ page }) => {
+test('3.1 no more weight than allowed', async ({
+    make,
+    menu,
+    page,
+    settings,
+}) => {
     test.slow();
+    const { maxWeightKg } = settings.ordering;
+    const weight = Math.ceil(maxWeightKg * GRAMS_PER_KG * MORE_THAN_HALF);
     const cart = new CartPage(page);
-    await fillWith(cart, {
-        'gehakt-per-kilo': MOST_OF_DISH,
-        'schaal-kampvuur': MOST_OF_DISH,
-        'feestschaal-lantaarn': 1,
-    });
-    const heavy = cart.dish('feestschaal-lantaarn');
-    await cart.more(heavy).click();
-    await expect(cart.message(WEIGHT_TEXT)).toBeVisible();
-    await expect(cart.amount(heavy)).toHaveValue('1');
+    const heavy = await menu.shown(await make.dish({ change: { weight } }));
+    await cart.addDish(heavy);
+    await cart.open();
+    const line = cart.line(heavy.name);
+    await cart.more(line).click();
+    await expect(
+        cart.message(`Maximaal ${maxWeightKg} kg per bestelling.`),
+    ).toBeVisible();
+    await expect(cart.amount(line)).toHaveValue('1');
 });
 
-test('3.2 dishes in a package count too', async ({ page }) => {
+test('3.2 dishes in a package count too', async ({ menu, page, settings }) => {
+    const { maxPerDish } = settings.ordering;
     const cart = new CartPage(page);
-    await cart.addPackage('duo');
-    await cart.addDish('limonade-vlierwolk');
+    const found = await menu.package();
+    const [item = { dishId: '', pieces: 0 }] = found.items;
+    const dish = await menu.dishOf(item);
+    const left = maxPerDish - item.pieces;
+    await cart.addPackage(found);
+    await cart.addDish(dish);
     await cart.open();
-    const line = cart.dish('limonade-vlierwolk');
-    await cart.setAmount(line, MOST_OF_DISH - 1);
-    await expect(cart.message(dishText('limonade-vlierwolk'))).toBeVisible();
+    const line = cart.line(dish.name);
+    await cart.setAmount(line, left + 1);
+    await expect(cart.message(dishText(dish, maxPerDish))).toBeVisible();
     await expect(cart.amount(line)).toHaveValue('1');
-    await cart.setAmount(line, MOST_OF_DISH - 2);
-    await cart.holds(MOST_OF_DISH - 1);
+    await cart.setAmount(line, left);
+    await cart.holds(left + 1);
 });
 
 test('3.1 an undo over the limit is refused and changes nothing', async ({
+    menu,
     page,
+    settings,
 }) => {
+    const { maxPerDish } = settings.ordering;
     const cart = new CartPage(page);
-    const { name } = dishOf('limonade-vlierwolk');
-    await fillWith(cart, {
-        'limonade-vlierwolk': MOST_OF_DISH,
-        'taart-honingraat': 1,
-    });
+    const dish = await menu.dish();
+    const { name } = dish;
+    await fillWith(cart, [
+        [dish, maxPerDish],
+        [await menu.dish({ place: 1 }), 1],
+    ]);
     await cart.bin(cart.line(name)).click();
     await expect(cart.lines).toHaveCount(1);
     const undo = cart.undo(name);
     await undo.hover();
     const other = new CartPage(await page.context().newPage());
-    await other.addDish('limonade-vlierwolk');
+    await other.addDish(dish);
     await page.bringToFront();
     await undo.click();
-    await expect(cart.message(dishText('limonade-vlierwolk'))).toBeVisible();
+    await expect(cart.message(dishText(dish, maxPerDish))).toBeVisible();
     await cart.holds(2);
 });
