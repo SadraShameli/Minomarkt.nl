@@ -158,7 +158,7 @@ beforeAll(async () => {
     );
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 describe.each(KINDS)('a coupon with %s', (_name, discount) => {
     it('applies in any mix of capitals', async () => {
