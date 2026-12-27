@@ -29,8 +29,8 @@ vi.mock('~/environment', () => ({
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: calls.readSettings,
 }));
-vi.mock('~/workflows/menu/read-menu', () => ({
-    readMenu: async () => ({ dishes: [makeDish('dish')] }),
+vi.mock('~/workflows/menu/read-catalogue', () => ({
+    readCatalogue: async () => ({ dishes: [makeDish('dish')] }),
 }));
 vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');

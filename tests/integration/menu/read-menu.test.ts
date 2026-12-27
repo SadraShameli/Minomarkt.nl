@@ -13,8 +13,8 @@ import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
 import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
 import { REVIEWS_MODULE } from '@minomarkt/medusa/src/modules/reviews/index';
 import type { ReviewsService } from '@minomarkt/medusa/src/modules/reviews/service';
+import { readCatalogue } from '@minomarkt/medusa/src/workflows/menu/read-catalogue';
 import { readDish } from '@minomarkt/medusa/src/workflows/menu/read-dish';
-import { readMenu } from '@minomarkt/medusa/src/workflows/menu/read-menu';
 import { readPackage } from '@minomarkt/medusa/src/workflows/menu/read-package';
 import {
     DishPage,
@@ -166,7 +166,7 @@ afterAll(async () => {
 });
 
 it('gives the menu in the shared shape, without drafts', async () => {
-    const menu = Menu.parse(await readMenu(shop.scope));
+    const menu = Menu.parse(await readCatalogue(shop.scope));
     const pizza = menu.dishes.find(({ id }) => id === pizzaId);
     expect(menu.dishes.map(({ address }) => address)).not.toContain(
         'proef-concept',
@@ -190,7 +190,7 @@ it('says when a dish last changed, and nothing of the future', async () => {
     const day = (days: number) =>
         new Date(Date.now() + days * 24 * 60 * 60 * 1000);
     const changedAt = async () => {
-        const { dishes: found } = await readMenu(shop.scope);
+        const { dishes: found } = await readCatalogue(shop.scope);
         return found.find(({ id }) => id === pizzaId)?.updatedAt;
     };
     const before = await changedAt();

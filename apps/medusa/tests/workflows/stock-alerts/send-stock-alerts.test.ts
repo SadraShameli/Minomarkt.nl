@@ -9,7 +9,7 @@ import { alertRow, InventedPeople, scopeWith } from './people.ts';
 
 const calls = vi.hoisted(() => ({
     queue: vi.fn(),
-    readMenu: vi.fn(),
+    readCatalogue: vi.fn(),
     readSettings: vi.fn(),
 }));
 
@@ -19,8 +19,8 @@ vi.mock('~/lib/person-key', () => ({
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: calls.readSettings,
 }));
-vi.mock('~/workflows/menu/read-menu', () => ({
-    readMenu: calls.readMenu,
+vi.mock('~/workflows/menu/read-catalogue', () => ({
+    readCatalogue: calls.readCatalogue,
 }));
 vi.mock('~/workflows/stock-alerts/stop-code', () => ({
     stopAddressOf: (id: string) => `/voorraadmelding/?stop=${id}`,
@@ -41,7 +41,7 @@ let people: InventedPeople;
 let scope: MedusaContainer;
 
 function dishIs(availability: DishAvailability): void {
-    calls.readMenu.mockResolvedValue({
+    calls.readCatalogue.mockResolvedValue({
         dishes: [makeDish('dish', { availability })],
     });
 }
@@ -131,6 +131,6 @@ describe('a stock alert that cannot go out', () => {
             kinds: { stock_alert_confirm: false },
         });
         expect(await sendStockAlerts(scope)).toBe(0);
-        expect(calls.readMenu).not.toHaveBeenCalled();
+        expect(calls.readCatalogue).not.toHaveBeenCalled();
     });
 });

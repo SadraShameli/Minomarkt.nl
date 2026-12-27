@@ -15,7 +15,7 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 
 import { isOrderable } from '../menu/dish-state.ts';
-import { readMenu } from '../menu/read-menu.ts';
+import { readCatalogue } from '../menu/read-catalogue.ts';
 import {
     MESSAGE_OFF,
     type QueueAnswer,
@@ -147,7 +147,7 @@ export async function sendStockAlerts(
     if (open.length === 0) {
         return 0;
     }
-    const { dishes } = await readMenu(scope);
+    const { dishes } = await readCatalogue(scope);
     const orderable = new Map(
         dishes.filter(isOrderable).map((dish) => [dish.id, dish] as const),
     );

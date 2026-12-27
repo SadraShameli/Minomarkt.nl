@@ -5,7 +5,7 @@ import {
     saveOrder,
     type SaveOrderBody,
 } from '@minomarkt/medusa/src/workflows/catalogue/save-order';
-import { readMenu } from '@minomarkt/medusa/src/workflows/menu/read-menu';
+import { readCatalogue } from '@minomarkt/medusa/src/workflows/menu/read-catalogue';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { TermKind, VersionSubject } from '@minomarkt/shared/values/catalogue';
@@ -69,7 +69,7 @@ it('keeps the order, also of a dish without details', async () => {
 it('is the order that customers see', async () => {
     const wanted = (await listedIds()).toReversed();
     await save(wanted);
-    const { dishes } = await readMenu(shop.scope);
+    const { dishes } = await readCatalogue(shop.scope);
     expect(dishes.map(({ id }) => id)).toEqual(wanted);
 });
 

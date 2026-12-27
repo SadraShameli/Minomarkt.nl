@@ -26,7 +26,7 @@ import { readSettings } from '~/modules/system/settings/read';
 
 import { queueMessage } from '../messages/queue-message.ts';
 import { mailDishOf } from '../stock-alerts/alert-dish.ts';
-import { readMenu } from './read-menu.ts';
+import { readCatalogue } from './read-catalogue.ts';
 
 const CONFIRM_PAGE = '/voorraadmelding/';
 const COUNTED_APART = 'stock_alert|';
@@ -61,7 +61,7 @@ const checkDishStep = createStep(
                 kind: MessageKind.StockAlertConfirm,
             });
         }
-        const { dishes } = await readMenu(container);
+        const { dishes } = await readCatalogue(container);
         const dish = dishes.find(({ id }) => id === dishId);
         if (dish?.availability !== DishAvailability.SoldOut) {
             return throwProblem(ProblemCode.NotFound, {});
