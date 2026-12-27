@@ -48,7 +48,7 @@ const AT_MOLLIE: readonly PaymentState[] = [
     PaymentState.Pending,
 ];
 
-const STAYS_REPLACED: readonly PaymentState[] = new Set([
+const STAYS_REPLACED: ReadonlySet<PaymentState> = new Set([
     ...AT_MOLLIE,
     PaymentState.Paid,
 ]);
