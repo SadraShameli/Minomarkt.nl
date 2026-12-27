@@ -1,7 +1,8 @@
 import type { DownloadRequest } from '../board/board-state';
 import { type BoardScreen, isForTv } from '../board/screens';
 import { FileType } from '../format/file-type';
-import { ScreenTheme } from '../format/screen-format';
+import type { ScreenTheme } from '../format/screen-format';
+import { menuFileName } from './file-names';
 
 export interface FileToMake {
     readonly address: string;
@@ -10,17 +11,6 @@ export interface FileToMake {
 }
 
 const FILES_PLACE = '/menu-bestanden/';
-const DARK_ENDING = '-donker';
-
-function nameOf(
-    parts: readonly string[],
-    kind: FileType,
-    theme: ScreenTheme,
-): string {
-    const ending = theme === ScreenTheme.Dark ? DARK_ENDING : '';
-
-    return `${['menu', ...parts].join('-')}${ending}.${kind}`;
-}
 
 function addressOf(
     name: string,
@@ -36,11 +26,12 @@ function addressOf(
 }
 
 function pictureOf(screen: BoardScreen, theme: ScreenTheme): FileToMake {
-    const name = nameOf(
-        [screen.design.address, screen.key],
-        FileType.Png,
+    const name = menuFileName({
+        address: screen.design.address,
+        screen: screen.key,
         theme,
-    );
+        type: FileType.Png,
+    });
 
     return {
         address: addressOf(name, [screen], theme),
@@ -54,12 +45,13 @@ function documentOf(
     screens: readonly BoardScreen[],
     { isOneScreen, theme }: Pick<DownloadRequest, 'isOneScreen' | 'theme'>,
 ): FileToMake {
-    const name = nameOf([address], FileType.Pdf, theme);
-    const ownKeys = isOneScreen ? screens.map(({ key }) => key) : [];
+    const nameWith = (screen: string | null): string =>
+        menuFileName({ address, screen, theme, type: FileType.Pdf });
+    const [first] = isOneScreen ? screens : [];
 
     return {
-        address: addressOf(name, screens, theme),
-        name: nameOf([address, ...ownKeys], FileType.Pdf, theme),
+        address: addressOf(nameWith(null), screens, theme),
+        name: nameWith(first?.key ?? null),
         screens,
     };
 }

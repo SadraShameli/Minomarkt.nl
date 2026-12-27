@@ -13,7 +13,7 @@ const ON_MENU = {
     id: 'pack_1',
     items: ITEMS.toReversed(),
     name: 'Voorbeeld',
-    rule: PriceRule.FixedDiscount,
+    price: { discountCents: 200, rule: PriceRule.FixedDiscount },
 };
 
 function orderedFor(price: PackagePrice) {
@@ -32,7 +32,12 @@ describe('a package in the cart', () => {
 
     it('keeps its place when another rule gives the saving', () => {
         expect(
-            problemOfCopy(ORDERED, [{ ...ON_MENU, rule: PriceRule.Percent }]),
+            problemOfCopy(ORDERED, [
+                {
+                    ...ON_MENU,
+                    price: { percentHundredths: 1000, rule: PriceRule.Percent },
+                },
+            ]),
         ).toBeNull();
     });
 
@@ -54,14 +59,16 @@ describe('a package in the cart', () => {
             ]),
         ).toEqual(problem);
         expect(
-            problemOfCopy(ORDERED, [{ ...ON_MENU, rule: PriceRule.Sum }]),
+            problemOfCopy(ORDERED, [
+                { ...ON_MENU, price: { rule: PriceRule.Sum } },
+            ]),
         ).toEqual(problem);
     });
 
     it('never had a saving to lose without a price rule', () => {
         expect(
             problemOfCopy(orderedFor({ rule: PriceRule.Sum }), [
-                { ...ON_MENU, rule: PriceRule.Sum },
+                { ...ON_MENU, price: { rule: PriceRule.Sum } },
             ]),
         ).toBeNull();
     });

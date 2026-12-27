@@ -15,6 +15,7 @@ type DishKey = (typeof dishes)[number]['key'];
 const CART = '/cart/';
 const CHECKOUT = '/afrekenen/';
 const EUROS = /(\d+),(\d{2})/;
+const REST_AFTER_PRESS_MS = 600;
 
 const NO_CONDITIONS = {
     allowedEmails: [],
@@ -133,6 +134,7 @@ export class DiscountSteps {
 
     public async use(code: string): Promise<void> {
         await this.field.fill(code);
+        await this.page.waitForTimeout(REST_AFTER_PRESS_MS);
         await this.apply.click();
     }
 
