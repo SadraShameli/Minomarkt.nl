@@ -24,7 +24,7 @@ import {
     addPackage,
     changeLine,
     changePackage,
-    rememberWelcome,
+    readCart,
     removeCoupon,
     removeLine,
     removePackage,
@@ -194,8 +194,7 @@ export async function submitWelcome(
         changeCart({
             keepsOrder: true,
             key: input.key,
-            makesCart: true,
-            send: (cartId) => rememberWelcome(cartId, input),
+            send: readCart,
         }),
     );
 }

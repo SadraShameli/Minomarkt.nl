@@ -37,14 +37,14 @@ describe('mails with a receipt', () => {
 
     it('shows the VAT of every rate', async () => {
         const text = await textOf(MessageKind.Receipt, 'Twee btw-tarieven');
-        expect(text).toMatch(/Btw 9%:\s+€ 0,87/);
-        expect(text).toMatch(/Btw 21%:\s+€ 3,47/);
-        expect(text).toMatch(/Totaal inclusief btw:\s+€ 30,50/);
+        expect(text).toMatch(/Btw 9%:\s+€0,87/);
+        expect(text).toMatch(/Btw 21%:\s+€3,47/);
+        expect(text).toMatch(/Totaal inclusief btw:\s+€30,50/);
     });
 
     it('shows only what goes back on a receipt of a part', async () => {
         const text = await textOf(MessageKind.ReceiptPartRefunded);
-        expect(text).toMatch(/Terugbetaald inclusief btw:\s+€ 11,50/);
+        expect(text).toMatch(/Terugbetaald inclusief btw:\s+€11,50/);
         expect(text).not.toContain('Totaal inclusief btw');
     });
 

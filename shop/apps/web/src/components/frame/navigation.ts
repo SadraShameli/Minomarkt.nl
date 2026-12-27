@@ -143,8 +143,10 @@ function linksOf(
             .map((child) => linkFrom(child, menu.packages));
     const above = linksAt(false);
     const atBottom = linksAt(true);
+    const linked = new Set([...above, ...atBottom].map(({ url }) => pathOf(url)));
     const packages = item.showPackages
         ? menu.packages
+              .filter(({ address }) => !linked.has(pathOf(address)))
               .toSorted(byPosition)
               .map(({ address, name, squarePhoto }) => ({
                   photo: squarePhoto,

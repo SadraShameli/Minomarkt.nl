@@ -1,6 +1,5 @@
-import { toEuros } from '@minomarkt/money';
 import { momentOf, SHOP_TIME_ZONE } from '@minomarkt/shared/dates';
-import type { Moment, SignedCents } from '@minomarkt/shared/shapes/basics';
+import type { Moment } from '@minomarkt/shared/shapes/basics';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import {
     DocumentKind,
@@ -11,6 +10,7 @@ import {
 
 export const RECEIPT_TEXTS = {
     address: 'Adres',
+    alreadyPaid: 'Al betaald',
     amountHeading: 'Bedrag',
     belongsTo: 'Hoort bij',
     buyer: 'Bedrijf',
@@ -38,11 +38,13 @@ export const RECEIPT_TEXTS = {
     points: 'Mino Punten',
     quantityHeading: '#',
     reference: 'Kenmerk',
+    refundOnItsWay: 'Terugbetaling onderweg',
     refundBody: 'Dit bedrag hebben we terugbetaald.',
     refundTotal: 'Totaal terugbetaald',
     replaces: 'Vervangt',
     test: 'TEST',
     testBody: 'Bonprinter werkt.',
+    toPay: 'Nog te betalen',
     total: 'Totaal',
     vat: 'Btw-nummer',
     vatAmount: 'Btw',
@@ -72,6 +74,7 @@ const METHOD_NAMES = {
     [PayMethod.PayPal]: 'PayPal',
 } as const satisfies Readonly<Record<PayMethod, string>>;
 
+const PARTLY_PAID = 'Gedeeltelijk betaald';
 const PAID_ONLINE = 'Online';
 const PAID_IN_SHOP = 'Contant bij afhalen';
 const PAID_BACK_IN_SHOP = 'Teruggegeven in de winkel';
@@ -80,10 +83,6 @@ const FIXED_SPACE = '\u00A0';
 
 const inShop = { timeZone: SHOP_TIME_ZONE } as const;
 
-const euros = new Intl.NumberFormat('nl-NL', {
-    currency: 'EUR',
-    style: 'currency',
-});
 const percentages = new Intl.NumberFormat('nl-NL');
 const dates = new Intl.DateTimeFormat('nl-NL', {
     ...inShop,
@@ -103,10 +102,6 @@ const times = new Intl.DateTimeFormat('nl-NL', {
     minute: '2-digit',
 });
 
-export function amountText(cents: SignedCents): string {
-    return euros.format(Number(toEuros(cents)));
-}
-
 export function rateText(vatRate: number): string {
     return `${percentages.format(vatRate / HUNDREDTHS)}%`;
 }
@@ -124,8 +119,10 @@ export function pickupText({ day, end, start }: ChosenTime): string {
     return `${date} · ${start}${FIXED_SPACE}-${FIXED_SPACE}${end}`;
 }
 
-export function payStateText(state: PayState): string {
-    return PAY_STATE_NAMES[state];
+export function payStateText(state: PayState, openCents: number): string {
+    return state === PayState.Paid && openCents > 0
+        ? PARTLY_PAID
+        : PAY_STATE_NAMES[state];
 }
 
 export function wayText(way: WayToPay, method: PayMethod | null): string {

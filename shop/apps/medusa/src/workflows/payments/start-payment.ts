@@ -18,7 +18,6 @@ import {
     type PayMethod,
 } from '@minomarkt/shared/values/order';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { throwProblem } from '../../lib/problem.ts';
 import {
     type OrderRow,
@@ -27,6 +26,7 @@ import {
 } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { readStateOfNow } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import {
@@ -175,7 +175,7 @@ const requireStarted = createStep(
 export const startPayment = createWorkflow(
     'start-payment',
     (input: WorkflowData<StartPaymentInput>) => {
-        const attempt = withOrderLock(input.orderId, () => {
+        const attempt = withWholeOrder(input.orderId, () => {
             const opened = openAttemptStep(input);
             requireStarted(opened);
             when(

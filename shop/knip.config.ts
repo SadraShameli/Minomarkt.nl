@@ -52,6 +52,7 @@ const config: KnipConfig = {
                 'src/blocks/*/config.ts',
                 'src/content/lists/make-lists.ts',
                 'src/content/{designs,globals,plugins,start-data}/*.ts',
+                'src/migrations/*.ts',
             ],
             project: [`{src,tests}/${CODE}`, '*.ts'],
         },

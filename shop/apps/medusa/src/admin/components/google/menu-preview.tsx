@@ -1,4 +1,5 @@
 import { Badge, Button, Container, Heading, Text } from '@medusajs/ui';
+import { amountText } from '@minomarkt/shared/amounts';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +7,6 @@ import { z } from 'zod';
 
 import { GoogleDiet, SPICY } from '../../../workflows/google/menu-labels.ts';
 import { askShop } from '../access/ask-shop.ts';
-import { euroText } from '../customers/texts.ts';
 
 const MENU = '/admin/shop/google/menu';
 const MENU_KEY = ['shop', 'google', 'menu'] as const;
@@ -49,7 +49,7 @@ async function readPreview(): Promise<Preview> {
 }
 
 function priceText({ attributes: { price } }: Option): string {
-    return euroText(
+    return amountText(
         Number(price.units) * CENTS_IN_EURO + price.nanos / NANOS_PER_CENT,
     );
 }

@@ -3,6 +3,7 @@ import {
     ChangeActionType,
     ContainerRegistrationKeys,
     Modules,
+    OrderChangeStatus,
 } from '@medusajs/framework/utils';
 import {
     createStep,
@@ -15,35 +16,21 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import {
     beginOrderEditOrderWorkflow,
-    cancelBeginOrderEditWorkflow,
-    confirmOrderEditRequestWorkflow,
     createOrderChangeActionsWorkflow,
-    emitEventStep,
     orderEditAddNewItemWorkflow,
     orderEditUpdateItemQuantityWorkflow,
-    updateOrderChangeActionsStep,
 } from '@medusajs/medusa/core-flows';
 import { priceOfPiece, toEuros } from '@minomarkt/money';
-import { ShopEvent } from '@minomarkt/shared/events';
+import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { ChangeOrderInput } from '@minomarkt/shared/shapes/order';
-import {
-    AmountPart,
-    AmountRowKind,
-    OrderState,
-} from '@minomarkt/shared/values/order';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
+import { AmountPart, OrderState } from '@minomarkt/shared/values/order';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { HiddenProduct } from '../../lib/hidden-products.ts';
-import { withOrderLock } from '../../lib/locks.ts';
 import { readProblem } from '../../lib/problem.ts';
-import { PointsCause } from '../../modules/points/service.ts';
-import { logAction } from '../access/log-action.ts';
 import { adjustmentsOf } from '../cart/apply-amounts.ts';
 import { newCopyKey } from '../cart/package-lines.ts';
 import { LineKind } from '../cart/read-cart.ts';
@@ -52,27 +39,21 @@ import { closeAttempt } from '../payments/close-attempt.ts';
 import { cancelWaitingSessions } from '../payments/medusa-payments.ts';
 import { askMollie } from '../payments/settle-payment.ts';
 import { idOfActor } from '../place/change-state.ts';
-import {
-    type NewAmountRows,
-    writeAmountRows,
-} from '../place/write-amount-rows.ts';
-import { holdChoiceStock, type StockLine } from '../stock/choice-stock.ts';
-import { reportDishStock } from '../stock/dish-stock.ts';
-import { nameShortStock } from '../stock/name-short-stock.ts';
-import { settleOrderPoints } from './order-points.ts';
+import type { StockLine } from '../stock/choice-stock.ts';
+import type { DishPieces } from '../stock/dish-stock.ts';
+import { rememberCollections } from './book-difference.ts';
+import { completeChange } from './complete-change.ts';
+import { closeChange, OpenChange, saveChange } from './open-change.ts';
 import type { LineOnOrder, OrderToChange } from './order-to-change.ts';
 import type { OrderPlan, PlannedLine } from './plan-change.ts';
 import { readChange } from './preview-change.ts';
-import { readOrderPoints } from './read-order-points.ts';
 import { refuseAsChanged } from './refuse-as-changed.ts';
-import { saveChangedLines } from './save-changed-lines.ts';
 import {
-    bookDifference,
-    rememberCollections,
     settleDifference,
     type SettledDifference,
 } from './settle-difference.ts';
 import { orRefuse } from './staff-step.ts';
+import { withWholeOrder } from './whole-order.ts';
 
 export interface ItemToAdd {
     readonly allow_backorder: true;
@@ -94,14 +75,13 @@ export interface EditOfOrder {
     readonly updated: readonly ItemToUpdate[];
 }
 
-interface PlannedOrder extends Pick<OrderPlan, 'preorderDay' | 'rows'> {
+export interface PlannedOrder extends Pick<OrderPlan, 'preorderDay' | 'rows'> {
     readonly amounts: OrderPlan['amounts'];
     readonly coupons: readonly {
         readonly code: string;
         readonly promotionId: string;
     }[];
     readonly edit: EditOfOrder;
-    readonly hasOpenEdit: boolean;
     readonly lines: readonly PlannedLine[];
     readonly keptCents: number;
     readonly newCents: number;
@@ -316,7 +296,6 @@ const planEdit = createStep(
                 added: [...ofLines.added, ...ofDeposit.added],
                 updated: [...ofLines.updated, ...ofDeposit.updated],
             },
-            hasOpenEdit: order.hasOpenEdit,
             lines: plan.lines,
             keptCents:
                 leftOnRemovedLines(plan.amounts.lines, plan.lines) -
@@ -333,6 +312,13 @@ const planEdit = createStep(
                 ...order.lines.map(({ id }) => id),
                 ...(order.deposit === null ? [] : [order.deposit.id]),
             ],
+            piecesBefore: order.lines.map(
+                ({ id, pieces, variantId }): DishPieces => ({
+                    lineId: id,
+                    pieces,
+                    variantId,
+                }),
+            ),
             planned,
         });
     },
@@ -353,15 +339,31 @@ const requireNotPaid = createStep(
               ),
 );
 
-const readNewLineActions = createStep(
-    'read-new-line-actions',
-    async ({ changeId }: { changeId: string }, { container }) => {
-        const actions = await container
-            .resolve(Modules.ORDER)
-            .listOrderChangeActions({ order_change_id: changeId });
-        return new StepResponse(
-            actions.filter(({ action }) => action === ChangeActionType.ITEM_ADD),
-        );
+const confirmEdit = createStep(
+    'confirm-order-edit',
+    async (
+        {
+            changeId,
+            orderId,
+            person,
+        }: { changeId: string; orderId: string; person: string | null },
+        { container },
+    ) => {
+        await container.resolve(Modules.ORDER).confirmOrderChange({
+            confirmed_by: person ?? undefined,
+            id: changeId,
+        });
+        return new StepResponse(changeId, { changeId, orderId });
+    },
+    async (confirmed, { container }) => {
+        if (confirmed) {
+            const { changeId, orderId } = confirmed;
+            await container.resolve(Modules.ORDER).undoLastChange(orderId, {
+                id: changeId,
+                order_id: orderId,
+                status: OrderChangeStatus.PENDING,
+            });
+        }
     },
 );
 
@@ -373,25 +375,77 @@ const closeCash = createWorkflow(
     },
 );
 
-const readChangedPoints = createStep(
-    'read-points-of-changed-order',
-    async ({ orderId }: { orderId: string }, { container }) =>
-        new StepResponse(
-            await readOrderPoints(container, orderId, PointsCause.OrderChanged),
-        ),
-);
-
-function stockLines(
-    lines: readonly PlannedLine[],
+function choicesToHold(
+    { lines }: Pick<PlannedOrder, 'lines'>,
     ids: Readonly<Record<string, string>>,
+    before: readonly DishPieces[],
 ): StockLine[] {
-    return lines.map((line) => ({
-        choiceIds: line.choices.map(({ choiceId }) => choiceId),
-        dishId: line.dishId,
-        lineId: ids[line.id] ?? line.id,
-        pieces: line.pieces,
-    }));
+    const removed = before.filter(
+        ({ lineId }) => !lines.some(({ id }) => id === lineId),
+    );
+    return [
+        ...lines.map((line) => ({
+            choiceIds: line.choices.map(({ choiceId }) => choiceId),
+            dishId: line.dishId,
+            lineId: ids[line.id] ?? line.id,
+            pieces: line.pieces,
+        })),
+        ...removed.map(({ lineId }) => ({
+            choiceIds: [],
+            dishId: '',
+            lineId,
+            pieces: 0,
+        })),
+    ];
 }
+
+export function openChangeOf(
+    { actor, channel, key, orderId, tellCustomer }: ChangeOrderInput,
+    changeId: string,
+    planned: PlannedOrder,
+    ids: Readonly<Record<string, string>>,
+    before: readonly DishPieces[],
+): OpenChange {
+    const isSold = planned.state !== OrderState.WaitingForPayment;
+    return OpenChange.parse({
+        asked: { actor, channel, key, tellCustomer },
+        changeId,
+        choices: choicesToHold(planned, ids, before),
+        dishesBefore: before,
+        isBooked: false,
+        lines: {
+            amounts: withRealIds(planned.amounts.lines, ids),
+            lines: planned.lines.map(
+                ({ choices, depositInPriceCents, id, name }) => ({
+                    choices,
+                    depositInPriceCents,
+                    id: ids[id] ?? id,
+                    name,
+                }),
+            ),
+            preorderDay: planned.preorderDay,
+        },
+        newCents: planned.newCents,
+        oldCents: planned.oldCents,
+        orderId,
+        rows: isSold ? planned.rows : [],
+        rowsOn: dayOf(new Date()),
+        way: planned.way,
+    });
+}
+
+const saveOpenChange = createStep(
+    'save-open-change',
+    async (change: OpenChange, { container }) => {
+        await saveChange(container, change);
+        return new StepResponse(change.changeId, change.changeId);
+    },
+    async (changeId, { container }) => {
+        if (changeId) {
+            await closeChange(container, changeId);
+        }
+    },
+);
 
 function creditActions(
     { keptCents }: Pick<PlannedOrder, 'keptCents'>,
@@ -444,12 +498,12 @@ function adjustmentActions(
     });
 }
 
-const saveChange = createWorkflow(
+const changeOrderOnce = createWorkflow(
     'change-order',
     (input: WorkflowData<ChangeOrderInput>) => {
-        const changed = withOrderLock(input.orderId, () => {
+        const changed = withWholeOrder(input.orderId, () => {
             const order = { orderId: input.orderId };
-            const { before, planned } = planEdit(input);
+            const { before, piecesBefore, planned } = planEdit(input);
             const attempts = closeAttempt(order);
             requireNotPaid({
                 orderId: input.orderId,
@@ -458,16 +512,6 @@ const saveChange = createWorkflow(
             cancelWaitingSessions(order);
             closeCash.runAsStep({ input: order });
             rememberCollections(order);
-            when(
-                'order-has-open-edit',
-                { planned },
-                (given) => given.planned.hasOpenEdit,
-            ).then(() => {
-                cancelBeginOrderEditWorkflow.runAsStep({
-                    input: { order_id: input.orderId },
-                });
-            });
-
             const change = beginOrderEditOrderWorkflow.runAsStep({
                 input: transform({ input }, ({ input: given }) => ({
                     created_by: idOfActor(given.actor) ?? undefined,
@@ -509,13 +553,6 @@ const saveChange = createWorkflow(
                     })),
                 ),
             );
-            holdChoiceStock(
-                transform({ ids, input, planned }, (given) => ({
-                    allowBackorder: false,
-                    lines: stockLines(given.planned.lines, given.ids),
-                    orderId: given.input.orderId,
-                })),
-            );
             createOrderChangeActionsWorkflow.runAsStep({
                 input: transform(
                     { change, ids, input, planned },
@@ -534,85 +571,33 @@ const saveChange = createWorkflow(
                     ],
                 ),
             });
-            const newLines = readNewLineActions({ changeId: change.id });
-            updateOrderChangeActionsStep(
-                transform({ newLines }, (given) =>
-                    given.newLines.map(({ details, id }) => ({
-                        details: { ...details, allow_backorder: false },
-                        id,
-                    })),
-                ),
-            );
-            confirmOrderEditRequestWorkflow.runAsStep({
-                input: transform({ input }, ({ input: given }) => ({
-                    confirmed_by: idOfActor(given.actor) ?? undefined,
-                    order_id: given.orderId,
-                })),
-            });
-            reportDishStock(order);
-
-            saveChangedLines(
-                transform({ ids, input, planned }, (given) => ({
-                    amounts: withRealIds(
-                        given.planned.amounts.lines,
-                        given.ids,
-                    ),
-                    lines: given.planned.lines.map(({ choices, id, name }) => ({
-                        choices,
-                        id: given.ids[id] ?? id,
-                        name,
-                    })),
-                    orderId: given.input.orderId,
-                    preorderDay: given.planned.preorderDay,
-                })),
-            );
-            writeAmountRows(
+            saveOpenChange(
                 transform(
-                    { change, input, planned },
-                    (given): NewAmountRows[] =>
-                        given.planned.state === OrderState.WaitingForPayment
-                            ? []
-                            : [
-                                  {
-                                      bookedOn: null,
-                                      kind: AmountRowKind.Change,
-                                      orderId: given.input.orderId,
-                                      paidAfterHold: false,
-                                      rows: given.planned.rows,
-                                      sourceId: given.change.id,
-                                  },
-                              ],
+                    { change, ids, input, piecesBefore, planned },
+                    (given) =>
+                        openChangeOf(
+                            given.input,
+                            given.change.id,
+                            given.planned,
+                            given.ids,
+                            given.piecesBefore,
+                        ),
                 ),
             );
-            settleOrderPoints(readChangedPoints(order));
-            const difference = bookDifference.runAsStep({
-                input: transform({ change, input, planned }, (given) => ({
+            confirmEdit(
+                transform({ change, input }, (given) => ({
                     changeId: given.change.id,
-                    input: given.input,
-                    way: given.planned.way,
-                })),
-            });
-
-            emitEventStep({
-                eventName: ShopEvent.OrderChanged,
-                data: order,
-            });
-            logAction(
-                transform({ change, input, planned }, (given) => ({
-                    action: StaffAction.OrderChange,
-                    channel: given.input.channel,
-                    details: {
-                        changeId: given.change.id,
-                        newCents: given.planned.newCents,
-                        oldCents: given.planned.oldCents,
-                    },
-                    key: given.input.key,
-                    person: given.input.actor,
-                    result: ActionResult.Done,
-                    subject: given.input.orderId,
+                    orderId: given.input.orderId,
+                    person: idOfActor(given.input.actor),
                 })),
             );
-            return difference;
+            return completeChange.runAsStep({
+                input: transform({ change, input }, (given) => ({
+                    changeId: given.change.id,
+                    mayGoBelowStock: false,
+                    orderId: given.input.orderId,
+                })),
+            });
         });
         return new WorkflowResponse(changed);
     },
@@ -623,15 +608,13 @@ export async function changeOrder(
     input: ChangeOrderInput,
 ): Promise<ChangedOrder> {
     const { actor, channel, orderId } = input;
-    const difference = await orRefuse(
+    const changeId = await orRefuse(
         scope,
         { action: StaffAction.OrderChange, actor, channel, subject: orderId },
         async () => {
             await askMollie(scope, orderId);
             try {
-                const { result } = await nameShortStock(scope, () =>
-                    saveChange(scope).run({ input }),
-                );
+                const { result } = await changeOrderOnce(scope).run({ input });
                 return result;
             } catch (error) {
                 if (
@@ -643,6 +626,8 @@ export async function changeOrder(
             }
         },
     );
-    const settled = await settleDifference(scope, input, difference);
-    return { changeId: difference.changeId, ...settled };
+    return {
+        changeId,
+        ...(await settleDifference(scope, orderId, changeId)),
+    };
 }

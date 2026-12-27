@@ -4,10 +4,17 @@ import { useTranslation } from 'react-i18next';
 
 import { useStaff } from '../components/access/use-staff.ts';
 
+const NO_SWITCHING_OFF = 'button.bg-ui-button-danger{display:none}';
+
 export default function SecondStepReason() {
     const { person } = useStaff();
     const { t } = useTranslation('access');
-    return person === null || person.secondStepDone ? null : (
+    if (person === null) {
+        return null;
+    }
+    return person.secondStepDone ? (
+        <style>{NO_SWITCHING_OFF}</style>
+    ) : (
         <Alert variant="info">{t('secondStep.reason')}</Alert>
     );
 }

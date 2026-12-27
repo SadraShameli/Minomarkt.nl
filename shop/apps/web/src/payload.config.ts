@@ -21,7 +21,7 @@ import { quotes } from '~/content/collections/quotes';
 import { topics } from '~/content/collections/topics';
 import { unknownAddresses } from '~/content/collections/unknown-addresses';
 import { users } from '~/content/collections/users';
-import { FOLDER_SETTINGS } from '~/content/folders/settings';
+import { FOLDER_SETTINGS, nameFoldersInDutch } from '~/content/folders/settings';
 import { unknownErrorInDutch } from '~/content/hooks/unknown-error';
 import { globals, plugins } from '~/content/lists/made';
 import { environment } from '~/environment';
@@ -33,7 +33,7 @@ const TO_STAFF_ADDRESS = '/content/admin/to-staff-address#ToStaffAddress';
 
 const source = path.dirname(fileURLToPath(import.meta.url));
 
-export default buildConfig({
+const built = buildConfig({
     admin: {
         avatar: 'default',
         components: {
@@ -78,6 +78,12 @@ export default buildConfig({
                     : null,
         },
         meta: { defaultOGImageType: 'off', titleSuffix: ' - Minomarkt' },
+        timezones: {
+            defaultTimezone: 'Europe/Amsterdam',
+            supportedTimezones: [
+                { label: 'Nederland', value: 'Europe/Amsterdam' },
+            ],
+        },
         user: users.slug,
     },
     collections: [
@@ -126,3 +132,5 @@ export default buildConfig({
         responseOnLimit: `Dit bestand is te groot. Een bestand mag hoogstens ${LARGEST_FILE_MEGABYTES} MB zijn.`,
     },
 });
+
+export default built.then(nameFoldersInDutch);

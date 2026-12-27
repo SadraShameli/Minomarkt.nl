@@ -1,8 +1,9 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import { AmountPart, DocumentKind } from '@minomarkt/shared/values/order';
 
 import type { ShopDetails } from '../define.ts';
 import { onSite } from '../lib/addresses.ts';
-import { amountText, dateText } from '../lib/dutch.ts';
+import { dateText } from '../lib/dutch.ts';
 import type { ReceiptValues } from '../lib/receipt-values.ts';
 import {
     Action,

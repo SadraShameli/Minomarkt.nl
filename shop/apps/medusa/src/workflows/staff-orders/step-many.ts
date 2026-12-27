@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { amountText } from '@minomarkt/emails/lib/dutch';
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
+import { amountText } from '@minomarkt/shared/amounts';
 import type { ShopProblem } from '@minomarkt/shared/problems';
 import { ActionKey } from '@minomarkt/shared/shapes/basics';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
@@ -136,7 +136,7 @@ async function eachOrder(
 
 function lineOf(order: OrderInShort): string {
     return order.toCollectCents > 0
-        ? `${orderLine(order)} · nog te ontvangen ${amountText(order.toCollectCents)}`
+        ? `${orderLine(order)} · nog te ontvangen ${amountText(order.toCollectCents)}, contant`
         : orderLine(order);
 }
 

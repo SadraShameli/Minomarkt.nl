@@ -49,6 +49,11 @@ const OUTCOMES = [
         'Betaal dit bedrag niet ook nog terug.',
     ],
     [
+        AlertKind.Chargeback,
+        'Terug van de bank na een annulering',
+        'terugbetalen aan de klant',
+    ],
+    [
         AlertKind.OutsideRefund,
         'Terugbetaald bij Mollie',
         'Betaal dit bedrag niet nog een keer terug.',
@@ -89,7 +94,7 @@ describe('alerts about money', () => {
 
     it('says that a refused refund holds up the cancel', () => {
         const { text } = writtenAlert(AlertKind.RefundFailed);
-        expect(text).toContain('€ 28,30 is niet terugbetaald.');
+        expect(text).toContain('€28,30 is niet terugbetaald.');
         expect(text).toContain('‘Annulering aangevraagd’');
     });
 });
@@ -97,7 +102,7 @@ describe('alerts about money', () => {
 describe('a payment that failed', () => {
     it('names the amount and until when the customer can pay', () => {
         const { text } = writtenAlert(AlertKind.OrderFailed);
-        expect(text).toContain('De betaling van € 28,30 is mislukt.');
+        expect(text).toContain('De betaling van €28,30 is mislukt.');
         expect(text).toContain('nog betalen tot 9 januari 2027 · 12:20');
         expect(text).toContain('Je hoeft nog niets te maken.');
     });

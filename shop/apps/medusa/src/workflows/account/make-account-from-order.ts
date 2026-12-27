@@ -19,7 +19,6 @@ import { ActorKind, LinkKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { readProblem } from '../../lib/problem.ts';
 import { readRecord } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
@@ -27,6 +26,7 @@ import type { OrdersService } from '../../modules/orders/service.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { settleOrderPoints } from '../orders/order-points.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { allowAccountMail } from './allow-mail.ts';
 import { writeTarget } from './ask-sign-in-link.ts';
 import { readPointsStep } from './claim-orders.ts';
@@ -65,6 +65,7 @@ interface AskedAccount {
 }
 
 interface Judged extends AskedAccount {
+    readonly getsLink: boolean;
     readonly isAsked: boolean;
     readonly isNew: boolean;
 }
@@ -126,7 +127,13 @@ const judgeAskedAccount = createStep(
             isUsable(asked.email) &&
             z.email().safeParse(asked.email).success &&
             (await findCustomerId(container, asked.email)) === null;
-        const judged: Judged = { ...asked, isAsked, isNew };
+        const { kinds } = await readSettings(SettingGroup.Messages);
+        const judged: Judged = {
+            ...asked,
+            getsLink: isNew && kinds[MessageKind.SignInLinkCheckout],
+            isAsked,
+            isNew,
+        };
         return new StepResponse(judged);
     },
 );
@@ -154,7 +161,7 @@ const dropMark = createStep(
 export const makeAccountFromOrder = createWorkflow(
     'make-account-from-order',
     ({ orderId }: WorkflowData<{ readonly orderId: Id }>) => {
-        const judged = withOrderLock(orderId, () => {
+        const judged = withWholeOrder(orderId, () => {
             const found = judgeAskedAccount(orderId);
             when(
                 'the-order-asks-for-an-account',
@@ -164,11 +171,17 @@ export const makeAccountFromOrder = createWorkflow(
                 dropMark(orderId);
             });
             when(
+                'the-new-account-gets-a-mail',
+                { found },
+                (given) => given.found.getsLink,
+            ).then(() => {
+                allowAccountMail(MessageKind.SignInLinkCheckout);
+            });
+            const newId = when(
                 'the-asked-account-is-new',
                 { found },
                 (given) => given.found.isNew,
             ).then(() => {
-                allowAccountMail(MessageKind.SignInLinkCheckout);
                 const authIdentityId = findLinkIdentity(found.email);
                 const customerId = makeAccount(
                     transform({ authIdentityId, found }, (given) => ({
@@ -191,6 +204,17 @@ export const makeAccountFromOrder = createWorkflow(
                     })),
                 );
                 settleOrderPoints(readPointsStep(orderId));
+                return customerId;
+            });
+            when(
+                'the-new-account-gets-a-link',
+                { found },
+                (given) => given.found.getsLink,
+            ).then(() => {
+                const customerId = transform(
+                    { newId },
+                    (given): string => given.newId ?? '',
+                );
                 const link = makeOneTimeLink(
                     transform({ customerId, found }, (given) => ({
                         kind: LinkKind.SignIn,
@@ -230,10 +254,6 @@ export async function giveAskedAccount(
     orderId: Id,
 ): Promise<boolean> {
     if (!(await isStillAsked(scope, orderId))) {
-        return false;
-    }
-    const { kinds } = await readSettings(SettingGroup.Messages);
-    if (!kinds[MessageKind.SignInLinkCheckout]) {
         return false;
     }
     const { email } = await readAskedAccount(scope, orderId);

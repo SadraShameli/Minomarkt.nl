@@ -11,7 +11,7 @@ import { type MovementName, MOVEMENTS } from './motions';
 const AREA = '[data-drawing-area]';
 const HOLD = 'enter-hold';
 const HELD_ON_OPENING =
-    'motion-safe:in-data-[entered=opening]:not-data-played:[&>svg]:animate-enter-hold';
+    '[@media(scripting:enabled)]:motion-safe:in-data-[entered=opening]:not-data-played:[&>svg]:animate-enter-hold';
 
 function isHeld(drawing: SVGSVGElement): boolean {
     return drawing

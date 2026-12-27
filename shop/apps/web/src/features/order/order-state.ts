@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import { timeOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Cents, Moment } from '@minomarkt/shared/shapes/basics';
@@ -12,7 +13,6 @@ import {
 } from '@minomarkt/shared/values/order';
 
 import { DrawingName } from '~/components/drawings';
-import { amountText } from '~/lib/dutch';
 
 export const OrderRow = {
     PaymentBeingMade: 1,
@@ -558,17 +558,24 @@ function attemptLines(view: OrderView): OrderExtraLine[] {
           );
 }
 
+export function differenceText(view: OrderView): string | null {
+    const { openCents, payState, state } = view;
+    return openCents > 0 &&
+        STATES_IN_HAND.includes(state) &&
+        payState !== PayState.ChargedBack &&
+        !isToPayInShop(view)
+        ? `Nog te betalen: ${amountText(openCents)}`
+        : null;
+}
+
 function moneyLines(view: OrderView, phone: string): OrderExtraLine[] {
-    const { chargeback, openCents, payState, possible, returnedCents, state } =
-        view;
+    const { chargeback, possible, returnedCents } = view;
+    const difference = differenceText(view);
     return [
         ...lineIf(
-            openCents > 0 &&
-                STATES_IN_HAND.includes(state) &&
-                payState !== PayState.ChargedBack &&
-                !isToPayInShop(view),
+            difference !== null,
             OrderExtra.Difference,
-            `Nog te betalen: ${amountText(openCents)}. Je kunt dit ook betalen bij het afhalen.`,
+            `${difference}. Je kunt dit ook betalen bij het afhalen.`,
             buttonIf(possible.pay.possible, OrderAction.Pay, 'Nu betalen'),
         ),
         ...lineIf(

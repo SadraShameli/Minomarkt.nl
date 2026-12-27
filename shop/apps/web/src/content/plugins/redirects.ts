@@ -8,10 +8,9 @@ import {
     cleanOldAddress,
     MadeBy,
     REDIRECT_SHOP_ITEMS,
+    RedirectPeriod,
     RedirectTarget,
 } from '~/content/redirect-values';
-
-const PERMANENT = '308';
 
 const NO_OLD_ADDRESS =
     'Vul het oude adres in, bijvoorbeeld /oude-pagina/. De homepage kan geen doorverwijzing zijn.';
@@ -34,6 +33,10 @@ const target: Field[] = [
             },
             { label: 'Iets uit de webshop', value: RedirectTarget.Shop },
             { label: 'Eigen adres', value: RedirectTarget.OwnAddress },
+            {
+                label: 'Nergens, dit is voorgoed weg',
+                value: RedirectTarget.Gone,
+            },
         ],
         required: true,
         type: 'radio',
@@ -94,7 +97,7 @@ export const redirects = redirectsPlugin({
         admin: {
             defaultColumns: ['from', 'to.type', 'madeBy', 'on', 'updatedAt'],
             description:
-                'Wie een oud adres opent, gaat vanzelf naar het nieuwe. Google onthoudt dat.',
+                'Wie een oud adres opent, gaat vanzelf naar het nieuwe. Is iets voorgoed weg, dan haalt Google het adres sneller uit de resultaten.',
             listSearchableFields: ['from'],
             useAsTitle: 'from',
         },
@@ -157,9 +160,18 @@ export const redirects = redirectsPlugin({
         labels: { plural: 'Doorverwijzingen', singular: 'Doorverwijzing' },
     },
     redirectTypeFieldOverride: {
-        admin: { hidden: true },
-        defaultValue: PERMANENT,
-        label: 'Soort',
+        admin: {
+            condition: ({ to }) => to?.type !== RedirectTarget.Gone,
+            description:
+                'Tijdelijk: Google houdt het oude adres in de resultaten, omdat het terugkomt.',
+            isClearable: false,
+        },
+        defaultValue: RedirectPeriod.Lasting,
+        label: 'Hoelang',
+        options: [
+            { label: 'Blijvend', value: RedirectPeriod.Lasting },
+            { label: 'Tijdelijk', value: RedirectPeriod.Temporary },
+        ],
     },
-    redirectTypes: [PERMANENT],
+    redirectTypes: Object.values(RedirectPeriod),
 });

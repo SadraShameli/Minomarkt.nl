@@ -1,16 +1,15 @@
 import 'server-only';
 
-import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
-import { isProblem } from '@minomarkt/shared/shapes/answers';
-import type { Id } from '@minomarkt/shared/shapes/basics';
+import { ActionKey, type Id } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { cookies } from 'next/headers';
 import * as z from 'zod';
 
+import { readCartDays } from '~/server/cart-days';
 import { readSession } from '~/server/session';
-import { readSettings } from '~/server/shop';
 
 import { COUNT_COOKIE, countMark } from '../count-cookie';
+import { VISIT_COOKIE } from '../welcome/visit-cookie';
 
 export interface CartOfVisitor {
     readonly id: Id;
@@ -33,6 +32,8 @@ const SECONDS_OF_VISIT = 1800;
 
 const Codes = z.array(z.string());
 
+const VISIT = { ...CART, httpOnly: false, name: VISIT_COOKIE } as const;
+
 const COUNT = { ...CART, httpOnly: false, name: COUNT_COOKIE } as const;
 
 function secondsNow(): number {
@@ -40,13 +41,10 @@ function secondsNow(): number {
 }
 
 async function readDaysKept(): Promise<number> {
-    const [session, settings] = await Promise.all([
+    const [session, { cartDays, cartDaysAccount }] = await Promise.all([
         readSession(),
-        readSettings(),
+        readCartDays(),
     ]);
-    const { cartDays, cartDaysAccount } = isProblem(settings)
-        ? OrderingSettings.parse({})
-        : settings.ordering;
     return session === null ? cartDays : cartDaysAccount;
 }
 
@@ -78,6 +76,16 @@ export async function forgetCart(): Promise<void> {
     const store = await cookies();
     store.set({ ...CART, maxAge: 0, value: '' });
     store.set({ ...COUNT, maxAge: 0, value: '' });
+}
+
+export async function readVisit(): Promise<ActionKey | null> {
+    const store = await cookies();
+    return ActionKey.safeParse(store.get(VISIT.name)?.value).data ?? null;
+}
+
+export async function forgetVisit(): Promise<void> {
+    const store = await cookies();
+    store.set({ ...VISIT, maxAge: 0, value: '' });
 }
 
 export async function keepToldCoupons(

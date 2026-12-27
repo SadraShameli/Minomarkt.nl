@@ -117,7 +117,9 @@ export function SearchOpening({
                         render={<h1 />}
                         style={letters}
                     >
-                        <span role="status">{status}</span>
+                        <span aria-atomic aria-live="polite">
+                            {status}
+                        </span>
                     </Enter>
                     {word === '' && (
                         <ul

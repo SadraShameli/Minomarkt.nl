@@ -40,7 +40,7 @@ export class PretendDokploy {
     readonly running = new Map<string, string>();
     readonly schedules: PretendSchedule[] = [];
     environment = '';
-    log = '';
+    log = 'Publishable key: pk_invented\n';
     runsCommand: (program: string, command: string) => boolean = () => true;
     startsImage: (program: string, image: string) => boolean = () => true;
     stops: (program: string) => boolean = () => true;
@@ -100,6 +100,9 @@ export class PretendDokploy {
                     applications: this.applications,
                     env: this.environment,
                 };
+            case 'environment.update':
+                this.environment = String(fields.env);
+                return true;
             case 'application.one':
                 return this.#byId(fields.applicationId);
             case 'application.create':

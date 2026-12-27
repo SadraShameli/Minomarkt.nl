@@ -21,6 +21,10 @@ function act(
     return { action, address, method: Method.Post, role };
 }
 
+function preview(address: Address, action: StaffAction): StaffRule {
+    return { ...act(address, action, Access.Owner), limit: [] };
+}
+
 const ORDERS = '/admin/shop/orders';
 const DAYS = '/admin/shop/pickup/days';
 const { Owner, Staff } = Access;
@@ -84,11 +88,12 @@ export const staffOrders: PartRules = {
         act(`${ORDERS}/hand-over`, StaffAction.OrderHandOverMany, Staff),
         act(`${ORDERS}/:id/correct-step`, StaffAction.OrderCorrectStep, Owner),
         act(`${ORDERS}/:id/move`, StaffAction.OrderMove, Owner),
-        act(`${ORDERS}/:id/refund/preview`, StaffAction.OrderRefund, Owner),
+        preview(`${ORDERS}/:id/refund/preview`, StaffAction.OrderRefund),
         act(`${ORDERS}/:id/refund`, StaffAction.OrderRefund, Owner),
         act('/admin/payments/:id/refund', StaffAction.OrderRefund, Owner),
+        preview(`${ORDERS}/preview`, StaffAction.OrderEnter),
         act(ORDERS, StaffAction.OrderEnter, Owner),
-        act(`${ORDERS}/:id/change/preview`, StaffAction.OrderChange, Owner),
+        preview(`${ORDERS}/:id/change/preview`, StaffAction.OrderChange),
         act(`${ORDERS}/:id/change`, StaffAction.OrderChange, Owner),
         act(`${DAYS}/:day/close`, StaffAction.PickupClose, Owner),
         act(`${DAYS}/:day/reopen`, StaffAction.PickupReopen, Owner),

@@ -5,6 +5,7 @@ export function openPage(changes: Partial<OpenPage> = {}): OpenPage {
         address: '/voorbeeld/',
         blocks: [],
         id: '1',
+        isOutOfGoogle: false,
         needsPassword: false,
         photo: null,
         searchDescription: '',

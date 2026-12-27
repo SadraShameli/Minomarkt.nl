@@ -1,5 +1,6 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import Link from 'next/link';
 import { useId, useState } from 'react';
 
@@ -9,7 +10,6 @@ import type { MotionStyle } from '~/components/motion/timing';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { amountText } from '../dish-price';
 import {
     type CardCategory,
     type CardFact,

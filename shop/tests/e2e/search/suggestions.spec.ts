@@ -26,7 +26,7 @@ test('a typed word shows groups with marked letters and a price', async ({
     const dish = field.result('Pizza Kompas');
     await expect(dish).toHaveAttribute('href', '/product/pizza-kompas/');
     await expect(dish.locator('mark')).toHaveText('Kompas');
-    await expect(dish).toContainText('€ 12,83');
+    await expect(dish).toContainText('€12,83');
     await expect(dish).toContainText('Champignons en ui');
     await expect(field.groups.first()).toHaveText('Gerechten');
     await expectAccessible(page);

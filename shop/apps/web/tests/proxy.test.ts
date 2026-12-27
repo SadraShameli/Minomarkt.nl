@@ -10,7 +10,8 @@ import { config, proxy } from '~/proxy';
 
 const SITE = 'https://shop.example.test';
 
-const { answerFor, MEDUSA_URL, SITE_KEY } = vi.hoisted(() => ({
+const { answerFor, MEDUSA_URL, readWelcomePage, SITE_KEY } = vi.hoisted(() => ({
+    readWelcomePage: vi.fn(),
     answerFor:
         vi.fn<
             (request: Request, headers: Headers) => Promise<Response | null>
@@ -20,7 +21,7 @@ const { answerFor, MEDUSA_URL, SITE_KEY } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/environment', () => ({ environment: { MEDUSA_URL, SITE_KEY } }));
-vi.mock('~/features/addresses', () => ({ answerFor }));
+vi.mock('~/features/addresses', () => ({ answerFor, readWelcomePage }));
 
 interface Question {
     readonly headers?: Readonly<Record<string, string>>;
@@ -52,6 +53,9 @@ function namesPassedOn(response: Response): readonly string[] {
 
 beforeEach(() => {
     answerFor.mockReset().mockResolvedValue(null);
+    readWelcomePage
+        .mockReset()
+        .mockReturnValue({ address: '/welkom/', daysKept: 2 });
     vi.stubEnv('SHOP_MODE', ShopMode.Test);
 });
 
@@ -406,6 +410,59 @@ describe('an old or unknown address', () => {
     ])('is never asked for at %s %s', async (method, path) => {
         await ask(path, { method });
         expect(answerFor).not.toHaveBeenCalled();
+    });
+});
+
+describe('a visit to the welcome page', () => {
+    const PAGE = { accept: 'text/html,*/*;q=0.8' };
+
+    it('is remembered with the answer itself, each time anew', async () => {
+        const [first, second] = await Promise.all([
+            ask('/welkom/?utm_source=qr', { headers: PAGE }),
+            ask('/welkom/', { headers: PAGE }),
+        ]);
+        const visit = first.cookies.get('__Host-mino_welcome');
+        expect(visit).toMatchObject({
+            maxAge: 172_800,
+            path: '/',
+            sameSite: 'lax',
+            secure: true,
+        });
+        expect(visit?.value).not.toBe(
+            second.cookies.get('__Host-mino_welcome')?.value,
+        );
+        expect(first.headers.has('cache-control')).toBe(false);
+    });
+
+    it.each([
+        ['another page', '/menu/', PAGE],
+        ['a part that Next.js loads', '/welkom/', { accept: '*/*' }],
+        [
+            'a page loaded ahead',
+            '/welkom/',
+            { ...PAGE, 'sec-purpose': 'prefetch;prerender' },
+        ],
+        ['an older prefetch', '/welkom/', { ...PAGE, purpose: 'prefetch' }],
+        [
+            'a robot',
+            '/welkom/',
+            { ...PAGE, 'user-agent': 'Googlebot/2.1 (example)' },
+        ],
+    ])('is not %s', async (_, path, headers) => {
+        const response = await ask(path, { headers });
+        expect(response.cookies.has('__Host-mino_welcome')).toBe(false);
+    });
+
+    it('is not remembered when the page moved or the offer is off', async () => {
+        answerFor.mockResolvedValueOnce(
+            NextResponse.redirect(`${SITE}/actie/`, 308),
+        );
+        const moved = await ask('/welkom/', { headers: PAGE });
+        readWelcomePage.mockReturnValue(null);
+        const off = await ask('/welkom/', { headers: PAGE });
+        for (const { cookies } of [moved, off]) {
+            expect(cookies.has('__Host-mino_welcome')).toBe(false);
+        }
     });
 });
 

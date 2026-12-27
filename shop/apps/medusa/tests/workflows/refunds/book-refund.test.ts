@@ -20,7 +20,10 @@ import type {
     NewAmountRows,
     StoredRow,
 } from '../../../src/workflows/place/write-amount-rows.ts';
-import { rowsOfChargeback } from '../../../src/workflows/refunds/book-chargeback.ts';
+import {
+    leftAfterReversal,
+    rowsOfChargeback,
+} from '../../../src/workflows/refunds/book-chargeback.ts';
 import { rowsOfRefund } from '../../../src/workflows/refunds/book-refund.ts';
 import {
     refundedColumns,
@@ -233,5 +236,43 @@ describe('rowsOfChargeback', () => {
         expect(
             book({ ...chargeback, reversed_on: '2027-02-10' }, SALE).rows,
         ).toEqual([]);
+    });
+});
+
+describe('what is left after a bank gives money back', () => {
+    const payment = {
+        chargedBackCents: 2500,
+        isOnline: true,
+        leftCents: 0,
+        onTheWayCents: 0,
+        paidAt: DAY,
+        paidCents: 2500,
+        paymentId: 'molpay_1',
+        refundedCents: 0,
+    };
+    const chargeback = {
+        amount_cents: 2500,
+        mollie_payment_id: 'molpay_1',
+        reversed_on: null,
+    };
+
+    it.each([
+        ['nothing refunded', {}, chargeback, 2500],
+        ['a part refunded before', { refundedCents: 700 }, chargeback, 1800],
+        ['everything refunded before', { refundedCents: 2500 }, chargeback, 0],
+        ['a refund on its way', { onTheWayCents: 2500 }, chargeback, 0],
+        [
+            'counted as given back already',
+            { chargedBackCents: 0 },
+            { ...chargeback, reversed_on: '2027-01-16' },
+            2500,
+        ],
+    ])('%s', (_name, money, row, leftCents) => {
+        expect(
+            leftAfterReversal(
+                { paymentsNewestFirst: [{ ...payment, ...money }] },
+                row,
+            ),
+        ).toBe(leftCents);
     });
 });

@@ -55,7 +55,7 @@ function choiceRows(lines: readonly SoldLine[]): Cell[][] {
                 one.name.localeCompare(other.name, 'nl'),
         )
         .map(({ name, orders, pieces, valueCents }) => [
-            text(`– ${name}`),
+            text(`–\u00A0${name}`),
             null,
             count(pieces),
             null,

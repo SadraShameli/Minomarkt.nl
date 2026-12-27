@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
+import { momentOf } from '@minomarkt/shared/dates';
+import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import {
     JobState,
     OrderState,
@@ -116,10 +118,17 @@ test('an order that changed is not printed (scenario 4)', async ({
     station,
 }) => {
     const order = await findOrder(staffPage, isPrintable);
+    const { day, start } = ChosenTime.parse(order.pickup);
     await printOrder(staffPage, order);
     const delayed = await staffPage.request.post(
         `/admin/shop/orders/${order.id}/delay`,
-        { data: { key: randomUUID() } },
+        {
+            data: {
+                key: randomUUID(),
+                seenStart: momentOf(day, start).toISOString(),
+                seenState: order.state,
+            },
+        },
     );
     expect(delayed.ok()).toBe(true);
     await printer.connect(station);

@@ -71,6 +71,18 @@ const UNAVAILABLE_TEXT =
 
 const REFUSED = 400;
 
+const DUTCH_OF_MEDUSA: Readonly<Record<string, string>> = {
+    'Invalid MFA challenge code': 'Deze code klopt niet.',
+    'Invalid MFA verification code': 'Deze code klopt niet.',
+    'Invalid email or password': 'E-mailadres of wachtwoord klopt niet.',
+    'MFA challenge has expired':
+        'Dit duurde te lang. Ga terug en log opnieuw in.',
+    'MFA challenge has too many failed attempts':
+        'Te vaak een verkeerde code. Ga terug en log opnieuw in.',
+    'Too many failed MFA attempts. Try again later.':
+        'Te vaak een verkeerde code. Probeer het later opnieuw.',
+};
+
 const STATUS_OF: Readonly<Partial<Record<ProblemCode, number>>> = {
     [ProblemCode.AlreadyDone]: 409,
     [ProblemCode.Busy]: 409,
@@ -421,6 +433,15 @@ export function bodyRoutes(rules: readonly Rule[]): MiddlewareRoute[] {
     );
 }
 
+function inDutch(error: unknown): unknown {
+    const text = MedusaError.isMedusaError(error)
+        ? DUTCH_OF_MEDUSA[error.message]
+        : undefined;
+    return MedusaError.isMedusaError(error) && text !== undefined
+        ? new MedusaError(error.type, text)
+        : error;
+}
+
 const answerOtherErrors = errorHandler();
 
 export function answerError(
@@ -435,7 +456,7 @@ export function answerError(
     }
     const problem = readProblem(error);
     if (problem === null) {
-        return answerOtherErrors(error, request, response, next);
+        return answerOtherErrors(inDutch(error), request, response, next);
     }
     response.status(STATUS_OF[problem.code] ?? REFUSED).json(problem);
 }

@@ -198,6 +198,7 @@ export function FilterSheet({ count, filters }: FilterSheetProps) {
                     <Button
                         className="flex-1 max-[380px]:min-w-0 max-[380px]:px-[9px] max-[380px]:text-[15px] large-text:flex-none"
                         onClick={() => setFilterOpen(false)}
+                        variant="dark"
                     >
                         <span aria-busy={isWaiting} className={WAITING_FADE}>
                             <GlidingNumber>{count}</GlidingNumber>

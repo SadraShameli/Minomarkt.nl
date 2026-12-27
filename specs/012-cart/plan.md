@@ -73,11 +73,11 @@ The whole cart in one answer means one round trip per change. That is how SC-004
 | Undo | The answer of a removal holds the key of the line. The server keeps the removed lines on the cart, with their place and their coupons, until the order is placed |
 | Extras | First the linked dishes of what is in the cart, then drinks and desserts in turn per kind; not what is already in it; only visible dishes that can be ordered and have a photo; at most 6 |
 | Coupon order | In the order of adding; the welcome offer comes only when no other coupon and no points are there; points next to every coupon that does not stand alone |
-| Points in the overview | "Nog 12 punten tot € 2,50 korting" with a progress bar, "Je hebt 80 Mino Punten. Wissel ze in voor € 4,00 korting.", "Met deze bestelling spaar je 18 Mino Punten (€ 0,90)." |
+| Points in the overview | "Nog 12 punten tot €2,50 korting" with a progress bar, "Je hebt 80 Mino Punten. Wissel ze in voor €4,00 korting.", "Met deze bestelling spaar je 18 Mino Punten (€0,90)." |
 | Cooling-off period | `CartView` holds the answer of `coolingOff` in `packages/shared`: `none`, `part` with the names of the dishes, or `all`. The cart shows no text about it; the checkout does (P13) |
 | An ordered cart | The order is received or later: `GET /cart/:id` gives `cart_already_ordered` with the private address, and the site empties both cookies. Not paid yet: a normal `CartView` with `openOrder`. The first change goes to `POST /orders/:id/change` (P13), which gives a new cart and the new line per old line, and then to its own address |
-| Conditions on the welcome ticket | "Geldt voor je eerste online bestelling bij Mino.", "Vanaf € 15,00 aan producten.", "Geldig tot en met ...", "Alleen bij online bestellen en afhalen, niet in combinatie met andere kortingscodes." The second and third only when the coupon has a minimum or an end |
-| Choices on a line | An answer stands alone, such as "Knoflooksaus". Only "Geen", "Ja" and "Nee" get the name of their group in front, because alone they say nothing. An extra price stands behind it as "+€ 0,50". One rule in `features/menu` (P11), also for orders, receipts and mails |
+| Conditions on the welcome ticket | "Geldt voor je eerste online bestelling bij Mino.", "Vanaf €15,00 aan producten.", "Geldig tot en met ...", "Alleen bij online bestellen en afhalen, niet in combinatie met andere kortingscodes." The second and third only when the coupon has a minimum or an end |
+| Choices on a line | An answer stands alone, such as "Knoflooksaus". Only "Geen", "Ja" and "Nee" get the name of their group in front, because alone they say nothing. An extra price stands behind it as "+€0,50". One rule in `features/menu` (P11), also for orders, receipts and mails |
 | Loading ahead | Cart, checkout and the welcome page are never loaded ahead by a link and never kept by the browser, so an old cart is never shown and a preloaded page remembers no offer |
 | Closed checkout | While the cart has a problem that ordering would refuse. The reason is shown as text next to the button, not only by a grey button |
 | Focus | After removing: the bin of the next line, or the title. After undo: the bin of the line that is back. When a button goes off at 1 or 99: the other button. After a refused amount it stays where it was. After a coupon is applied it goes to the button that takes it off, after a refused one it stays in the field |
@@ -89,8 +89,8 @@ The whole cart in one answer means one round trip per change. That is how SC-004
 | --- | --- | --- |
 | Does not exist or is off | `coupon_unknown` | Kortingscode "X" bestaat niet. |
 | Before its start, after its end | `coupon_expired` | Kortingscode "X" is verlopen. Before the start: Kortingscode "X" is niet geldig. |
-| Minimum | `coupon_minimum` | Kortingscode "X" geldt vanaf € 15,00. |
-| Maximum | `coupon_maximum` | Kortingscode "X" geldt tot en met € 50,00. |
+| Minimum | `coupon_minimum` | Kortingscode "X" geldt vanaf €15,00. |
+| Maximum | `coupon_maximum` | Kortingscode "X" geldt tot en met €50,00. |
 | Used by this person, over account, email and phone; used up in total | `coupon_used` | Kortingscode "X" is al zo vaak gebruikt als mag. |
 | Stands alone | `coupon_stands_alone` | Kortingscode "X" is al toegepast en werkt niet samen met een andere kortingscode. X is the coupon that stands alone and was there first. |
 | Only for certain dishes or categories, and none of them is in the cart | `coupon_not_for_these` | Kortingscode "X" geldt niet voor de producten in je winkelmandje. |

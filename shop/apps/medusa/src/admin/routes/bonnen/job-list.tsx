@@ -5,12 +5,15 @@ import {
     Text,
     useDataTable,
 } from '@medusajs/ui';
+import { amountText } from '@minomarkt/shared/amounts';
 import type { PrintingSettings } from '@minomarkt/shared/settings/printing';
+import { PayState } from '@minomarkt/shared/values/order';
 import { createContext, useContext, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { isActive } from '../../../modules/printing/job-machine.ts';
 import type {
+    PrintedOrder,
     PrintJobView,
     PrintStationView,
 } from '../../../workflows/printing/read/board-shape.ts';
@@ -21,12 +24,6 @@ import { momentText } from '../../lib/moment-text.ts';
 import { ageText } from '../../lib/printing/show-jobs.ts';
 
 const column = createDataTableColumnHelper<PrintJobView>();
-
-const euros = new Intl.NumberFormat('nl-NL', {
-    currency: 'EUR',
-    style: 'currency',
-});
-const CENTS_IN_EURO = 100;
 
 interface Queue {
     readonly now: Date;
@@ -56,6 +53,36 @@ function useQueue(): Queue {
     return queue;
 }
 
+function Payment({ order }: { readonly order: PrintedOrder }) {
+    const { method, openCents, payState, toCollectCents, totalCents, way } =
+        order;
+    const { t } = useTranslation(['printing', 'orders']);
+    const isPartPaid = payState === PayState.Paid && toCollectCents > 0;
+    return (
+        <>
+            <Text size="xsmall">
+                {t('board.payment')}:{' '}
+                {isPartPaid
+                    ? t('board.partPaid', {
+                          amount: amountText(totalCents - toCollectCents),
+                      })
+                    : t(`orders:payStates.${payState}`)}{' '}
+                · {t(`ways.${method ?? way}`)}
+            </Text>
+            {toCollectCents > 0 && payState !== PayState.ToPay && (
+                <Text size="small" weight="plus">
+                    {t('board.toPay', { amount: amountText(toCollectCents) })}
+                </Text>
+            )}
+            {openCents < 0 && (
+                <Text size="xsmall">
+                    {t('board.toReturn', { amount: amountText(0 - openCents) })}
+                </Text>
+            )}
+        </>
+    );
+}
+
 function OrderCell({ job: { id, order, orderId } }: CellProps) {
     const { now, onSelect, selectedId } = useQueue();
     const { t } = useTranslation(['printing', 'orders']);
@@ -77,7 +104,7 @@ function OrderCell({ job: { id, order, orderId } }: CellProps) {
             {order && (
                 <>
                     <Text size="small" weight="plus">
-                        {euros.format(order.totalCents / CENTS_IN_EURO)}
+                        {amountText(order.totalCents)}
                     </Text>
                     <a
                         className="txt-small underline"
@@ -89,11 +116,7 @@ function OrderCell({ job: { id, order, orderId } }: CellProps) {
                     <Text size="xsmall">
                         {t('board.ago', { time: ageText(order.placedAt, now) })}
                     </Text>
-                    <Text size="xsmall">
-                        {t('board.payment')}:{' '}
-                        {t(`orders:payStates.${order.payState}`)} ·{' '}
-                        {t(`ways.${order.method ?? order.way}`)}
-                    </Text>
+                    <Payment order={order} />
                     <StateBadge state={order.state} />
                 </>
             )}

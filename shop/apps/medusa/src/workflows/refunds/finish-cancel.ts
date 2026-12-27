@@ -25,7 +25,6 @@ import {
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { throwProblem } from '../../lib/problem.ts';
 import {
     type OrderRow,
@@ -47,6 +46,7 @@ import {
     queueUnpaid,
     readMessageOrderStep,
 } from '../orders/order-messages.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { changeState } from '../place/change-state.ts';
 import {
     type OrderMoney,
@@ -231,7 +231,7 @@ const tellCancel = createWorkflow(
 export const finishCancel = createWorkflow(
     'finish-cancel',
     (input: WorkflowData<FinishCancelInput>) => {
-        withOrderLock(input.orderId, () => {
+        withWholeOrder(input.orderId, () => {
             const order = { orderId: input.orderId };
             const plan = planFinish(input);
             cancelOpenFulfillment(input.orderId, plan.fulfillmentId);

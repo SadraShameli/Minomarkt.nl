@@ -1,7 +1,7 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { LatePayment } from '@minomarkt/shared/values/order';
 
-import { amountText } from '../lib/dutch.ts';
 import { defineAlert, toOrder, toOtherTimes } from './alert.ts';
 
 const WHAT_TO_DO = {

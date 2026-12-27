@@ -23,13 +23,11 @@ import { roundToCents, toEuros } from '@minomarkt/money';
 import { addMinutes } from '@minomarkt/shared/dates';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { SendRefundInput } from '@minomarkt/shared/shapes/refund';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, RefundState } from '@minomarkt/shared/values/order';
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { readProblem, throwProblem } from '../../lib/problem.ts';
 import { MollieResult, refundPayment } from '../../modules/mollie/client.ts';
 import { SessionData } from '../../modules/mollie/schemas.ts';
@@ -40,17 +38,20 @@ import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
 import type { PaymentsService } from '../../modules/payments/service.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { bookRefund } from './book-refund.ts';
 import type { RefundRow } from './refund-shares.ts';
 import {
     type PaymentToReturn,
+    type RefundToSave,
     saveRefundRecords,
     saveReturnRecord,
 } from './save-refund-records.ts';
 
 const EQUAL_REFUND_WAITS_MINUTES = 60;
 const REFUSED = 'Mollie heeft de terugbetaling geweigerd.';
+const FAILED_LATER = 'Mollie heeft de terugbetaling later afgekeurd.';
 
 export const RefundAnswer = {
     Accepted: 'accepted',
@@ -295,7 +296,7 @@ const refundStraight = createStep(
 const sendOne = createWorkflow(
     'send-one-refund',
     (input: WorkflowData<RefundToSend>) => {
-        const mollieRefundId = withOrderLock(input.orderId, () => {
+        const mollieRefundId = withWholeOrder(input.orderId, () => {
             const refund = prepareRefund(input);
             when(
                 'refund-through-medusa',
@@ -353,6 +354,32 @@ export function refundFailedAlert(
     };
 }
 
+export function reasonOfFailure({
+    accepted_at: acceptedAt,
+}: Pick<RefundRow, 'accepted_at'>): string {
+    return acceptedAt === null ? REFUSED : FAILED_LATER;
+}
+
+const planRefusalAlert = createStep(
+    'plan-refusal-alert',
+    async ({ answer, orderId, refundId }: AnswerToSave, { container }) => {
+        const refund = await readRefund(container, refundId);
+        if (
+            answer !== RefundAnswer.Refused ||
+            !OPEN_STATES.includes(refund.state)
+        ) {
+            return new StepResponse<OrderAlert[]>([]);
+        }
+        const record = await readRecord(
+            container.resolve<OrdersService>(ORDERS_MODULE),
+            orderId,
+        );
+        return new StepResponse<OrderAlert[]>([
+            refundFailedAlert(record, refund, reasonOfFailure(refund)),
+        ]);
+    },
+);
+
 const saveAnswer = createStep(
     'save-refund-answer',
     async (
@@ -367,7 +394,7 @@ const saveAnswer = createStep(
         const payments = container.resolve<PaymentsService>(PAYMENTS_MODULE);
         const refund = await readRefund(container, refundId);
         if (!OPEN_STATES.includes(refund.state)) {
-            return new StepResponse<OrderAlert[], RefundRow | null>([], null);
+            return new StepResponse<null, RefundRow | null>(null, null);
         }
         const now = new Date();
         const save = (changes: Partial<RefundRow>) =>
@@ -398,35 +425,19 @@ const saveAnswer = createStep(
                             ? (sent.data.refunds[refund.key] ?? null)
                             : null),
                 });
-                return new StepResponse<OrderAlert[], RefundRow | null>(
-                    [],
-                    refund,
-                );
+                break;
             }
             case RefundAnswer.Waiting:
                 await save({ state: RefundState.Waiting });
-                return new StepResponse<OrderAlert[], RefundRow | null>(
-                    [],
-                    refund,
-                );
+                break;
             case RefundAnswer.NoAnswer:
                 await save({});
-                return new StepResponse<OrderAlert[], RefundRow | null>(
-                    [],
-                    refund,
-                );
-            case RefundAnswer.Refused: {
-                const record = await readRecord(
-                    container.resolve<OrdersService>(ORDERS_MODULE),
-                    refund.order_id,
-                );
+                break;
+            case RefundAnswer.Refused:
                 await save({ state: RefundState.Failed, failed_at: now });
-                return new StepResponse<OrderAlert[], RefundRow | null>(
-                    [refundFailedAlert(record, refund, REFUSED)],
-                    refund,
-                );
-            }
+                break;
         }
+        return new StepResponse<null, RefundRow | null>(null, refund);
     },
     async (before, { container }) => {
         if (before) {
@@ -452,18 +463,18 @@ const saveAnswer = createStep(
 const keepAnswer = createWorkflow(
     'keep-refund-answer',
     (input: WorkflowData<AnswerToSave & { mollieRefundId: string | null }>) => {
-        withOrderLock(input.orderId, () => {
-            const alerts = saveAnswer(input);
+        withWholeOrder(input.orderId, () => {
+            raiseOrderAlerts(planRefusalAlert(input));
+            saveAnswer(input);
             when(
                 'refund-is-refused',
-                { alerts, input },
+                { input },
                 (given) => given.input.answer === RefundAnswer.Refused,
             ).then(() => {
                 bookRefund.runAsStep({
                     input: { refundId: input.refundId },
                 });
             });
-            raiseOrderAlerts(alerts);
             emitEventStep({
                 eventName: ShopEvent.RefundChanged,
                 data: { orderId: input.orderId, refundId: input.refundId },
@@ -475,9 +486,9 @@ const keepAnswer = createWorkflow(
 
 const saveRefunds = createWorkflow(
     'save-refunds',
-    (input: WorkflowData<SendRefundInput>) =>
+    (input: WorkflowData<RefundToSave>) =>
         new WorkflowResponse(
-            withOrderLock(input.orderId, () => saveRefundRecords(input)),
+            withWholeOrder(input.orderId, () => saveRefundRecords(input)),
         ),
 );
 
@@ -485,7 +496,7 @@ const saveReturn = createWorkflow(
     'save-return',
     (input: WorkflowData<PaymentToReturn>) =>
         new WorkflowResponse(
-            withOrderLock(input.orderId, () => saveReturnRecord(input)),
+            withWholeOrder(input.orderId, () => saveReturnRecord(input)),
         ),
 );
 
@@ -591,7 +602,7 @@ export async function sendSavedRefunds(
 
 export async function sendRefund(
     scope: MedusaContainer,
-    input: SendRefundInput,
+    input: RefundToSave,
 ): Promise<SentRefund[]> {
     const { result } = await saveRefunds(scope).run({ input });
     return sendSavedRefunds(scope, result);

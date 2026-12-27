@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
+import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import {
     JobState,
     OrderState,
@@ -31,6 +32,7 @@ const Orders = z.object({ orders: z.array(z.object({ id: z.string() })) });
 const ShownOrder = z.object({
     id: z.string(),
     number: z.string(),
+    pickup: ChosenTime.nullable(),
     receipts: z.array(z.object({ id: z.string(), number: z.string() })),
     receivedAt: z.string().nullable(),
     state: z.enum(OrderState),

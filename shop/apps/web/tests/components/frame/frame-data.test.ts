@@ -238,6 +238,17 @@ describe('readFrame', () => {
         });
     });
 
+    it('shows its own large logo, or else the one of the header', async () => {
+        const own = { address: '/rand.webp', alternativeText: '', id: '7' };
+        content.readGlobal.mockResolvedValue(
+            choicesWith({ largeLogo: own }),
+        );
+        expect((await readFrame()).footer.largeLogo).toEqual(own);
+        vi.resetModules();
+        content.readGlobal.mockResolvedValue(choicesWith());
+        expect((await readFrame()).footer.largeLogo).toEqual(COMPANY.logo);
+    });
+
     it('follows the switches of the footer', async () => {
         content.readGlobal.mockResolvedValue(
             choicesWith({
@@ -252,7 +263,7 @@ describe('readFrame', () => {
         const { footer } = await readFrame();
         expect(footer.newsletter).toBeNull();
         expect(footer.partners).toEqual([]);
-        expect(footer.showsLogo).toBe(false);
+        expect(footer.largeLogo).toBeNull();
         expect(footer.showsSocials).toBe(false);
     });
 });
