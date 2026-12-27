@@ -112,7 +112,7 @@ async function keepPublishableKey(): Promise<string> {
         keySettingsSchema.parse(process.env);
     await using medusa = new Bun.SQL(MEDUSA_DATABASE_URL, { max: 1 });
     const [found] = z
-        .array(z.object({ id: z.string(), token: z.string() }))
+        .array(z.object({ token: z.string() }))
         .parse(await medusa.unsafe(PUBLISHABLE_KEY_QUESTION));
     if (found === undefined) {
         throw new StepProblem('Medusa made no publishable key');
@@ -125,7 +125,7 @@ async function keepPublishableKey(): Promise<string> {
         SET token = ${wanted},
             redacted = ${`${wanted.slice(0, 6)}***${wanted.slice(-3)}`},
             updated_at = now()
-        WHERE id = ${found.id}
+        WHERE token = ${found.token}
     `;
     return wanted;
 }
