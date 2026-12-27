@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { SettingKeys, Settings } from '@minomarkt/shared/settings/groups';
+import { Locale } from '@minomarkt/shared/values/locale';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -159,7 +160,7 @@ describe('what leaves through the address of the site', () => {
                 'merchantAccountId',
                 'tagManagerId',
             ],
-            search: ['appId', 'enabled', 'listNames', 'searchKey'],
+            search: ['appId', 'enabled', 'listName', 'searchKey'],
             keys: [
                 'googleMapsKey',
                 'googleMapsPlaceId',
@@ -287,22 +288,30 @@ describe('the welcome offer', () => {
 });
 
 describe('the search list', () => {
-    it('gives the names of the lists in use', async () => {
-        const { search } = await readSiteSettings(makeScope());
-        expect(search.listNames).toEqual({ nl: 'test_site_v3' });
+    it.each([
+        [Locale.Dutch, 'test_site_v3'],
+        [Locale.Turkish, 'test_site_tr_v1'],
+        [Locale.Polish, 'test_site_v3'],
+    ])('gives the list for %s, or the Dutch one', async (language, list) => {
+        readSearchLists.mockResolvedValue({
+            nl: 'test_site_v3',
+            tr: 'test_site_tr_v1',
+        });
+        const { search } = await readSiteSettings(makeScope(), language);
+        expect(search.listName).toBe(list);
     });
 
     it('asks for no name when search is off', async () => {
         saved.search = { enabled: false };
         const { search } = await readSiteSettings(makeScope());
-        expect(search.listNames).toEqual({});
+        expect(search.listName).toBeNull();
         expect(readSearchLists).not.toHaveBeenCalled();
     });
 
     it('keeps the other settings when search does not answer', async () => {
         readSearchLists.mockRejectedValue(new Error('invented fault'));
         const { pickup, search } = await readSiteSettings(makeScope());
-        expect(search.listNames).toEqual({});
+        expect(search.listName).toBeNull();
         expect(pickup.slotMinutes).toBe(15);
         expect(logger.error).toHaveBeenCalledOnce();
     });
