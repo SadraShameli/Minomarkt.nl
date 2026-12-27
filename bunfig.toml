@@ -7,8 +7,6 @@ ignorePatterns = [
     "next-env.d.ts",
     "**/payload-types.ts",
     "**/migrations/",
-    "apps/print-connector/src/",
-    "packages/print/src/printing/",
     "packages/theme/src/colors.css",
 ]
 printWidth = 80
@@ -24,8 +22,6 @@ ignorePatterns = [
     "next-env.d.ts",
     "**/payload-types.ts",
     "apps/web/src/app/(payload)/",
-    "apps/print-connector/src/",
-    "packages/print/src/printing/",
 ]
 inlineConfig = false
 maxWarnings = 0

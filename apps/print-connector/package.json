@@ -8,7 +8,7 @@
         "typecheck": "bun check --no-script --no-pretty"
     },
     "dependencies": {
-        "@minomarkt/print": "workspace:*",
+        "@minomarkt/shared": "workspace:*",
         "@napi-rs/keyring": "2.1.3",
         "iconv-lite": "catalog:",
         "puppeteer-core": "catalog:",

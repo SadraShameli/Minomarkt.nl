@@ -1,9 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
 import { connectorData } from '@minomarkt/print/receipt/connector-data';
+import { ClaimAnswer } from '@minomarkt/shared/shapes/print-connector';
 import { describe, expect, it } from 'vitest';
-
-import { claimSchema } from '~/printing/contracts.ts';
 
 import { inventOrder, inventReceipt, PAPER, SOUP } from '../samples.ts';
 
@@ -43,7 +42,7 @@ describe('the data for the connector', () => {
                 data,
             },
         };
-        expect(claimSchema.parse(answer)).toEqual(answer);
+        expect(ClaimAnswer.parse(answer)).toEqual(answer);
     });
 
     it('cuts a line of 49 characters at a space', () => {

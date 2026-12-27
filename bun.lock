@@ -95,7 +95,7 @@
       "name": "@minomarkt/print-connector",
       "version": "0.1.0",
       "dependencies": {
-        "@minomarkt/print": "workspace:*",
+        "@minomarkt/shared": "workspace:*",
         "@napi-rs/keyring": "2.1.3",
         "iconv-lite": "catalog:",
         "puppeteer-core": "catalog:",

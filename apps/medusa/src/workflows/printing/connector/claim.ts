@@ -2,8 +2,11 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { receiptPage } from '@minomarkt/print/layout/render';
 import { connectorData } from '@minomarkt/print/receipt/connector-data';
 import { STYLESHEETS } from '@minomarkt/print/styles/stylesheets';
-import type { ReceiptData } from '@minomarkt/shared/shapes/receipt';
-import { JobState, type PaperLayout } from '@minomarkt/shared/values/order';
+import type {
+    ClaimAnswer,
+    ClaimedJob,
+} from '@minomarkt/shared/shapes/print-connector';
+import { JobState } from '@minomarkt/shared/values/order';
 import { captureException } from '@sentry/bun';
 import { subMinutes } from 'date-fns';
 
@@ -26,18 +29,6 @@ import { printingOf } from '../print-settings.ts';
 const LOOKS_AT_MOST = 5;
 const MINUTES_TO_KEEP_TRYING = 10;
 const MILLISECONDS = 1000;
-
-export interface ClaimedJob {
-    readonly attempt: number;
-    readonly cssUrl: string;
-    readonly data: ReceiptData;
-    readonly html: string;
-    readonly id: string;
-    readonly layout: PaperLayout;
-    readonly leaseToken: string;
-    readonly leaseUntil: number;
-    readonly receiptHash: string;
-}
 
 async function claimOne(
     scope: MedusaContainer,
@@ -100,7 +91,7 @@ async function noteUnreadable(
 export async function claimNextJob(
     scope: MedusaContainer,
     station: KnownStation,
-): Promise<{ readonly job: ClaimedJob | null }> {
+): Promise<ClaimAnswer> {
     const printing = printingOf(scope);
     await printing.noteStationSeen(station.id, new Date(), '');
     await catchUpPrinting(scope);

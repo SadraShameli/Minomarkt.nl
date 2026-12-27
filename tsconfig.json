@@ -30,7 +30,6 @@
             "@minomarkt/shop/package.json": ["./package.json"],
             "@minomarkt/tests/*": ["./tests/*"],
             "@minomarkt/web/*": ["./apps/web/*"],
-            "~/printing/*": ["./packages/print/src/printing/*"],
             "~/*": ["./apps/medusa/src/*", "./apps/web/src/*"]
         },
         "resolveJsonModule": true,
