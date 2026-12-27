@@ -18,8 +18,9 @@ export function NotRead({
     const { t } = useTranslation('access');
     return (
         <div
+            aria-busy={!isError}
             className={clx('flex flex-col items-start gap-y-4', className)}
-            role={isError ? 'alert' : 'status'}
+            role={isError ? 'alert' : undefined}
         >
             <Text size="small">
                 {isError ? (failed ?? t('reading.failed')) : t('reading.wait')}

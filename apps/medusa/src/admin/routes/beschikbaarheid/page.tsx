@@ -46,7 +46,7 @@ function AvailabilitySearch({
                     value={words}
                 />
                 {isAsked && found.length === 0 && (
-                    <Text role="status" size="small">
+                    <Text aria-busy={isReading} role="status" size="small">
                         {t(isReading ? 'form.wait' : 'availability.notFound')}
                     </Text>
                 )}

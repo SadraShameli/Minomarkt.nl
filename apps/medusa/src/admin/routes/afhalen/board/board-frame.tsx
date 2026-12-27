@@ -29,11 +29,7 @@ export function BoardFrame({
     const { t } = useTranslation('orders');
     if (data === undefined && !isError) {
         return (
-            <div
-                aria-label={t('board.wait')}
-                className="flex flex-col gap-y-3"
-                role="status"
-            >
+            <div aria-busy className="flex flex-col gap-y-3">
                 {Array.from({ length: WAITING_CARDS }, (_, place) => (
                     <Skeleton className="h-40 w-full" key={place} />
                 ))}
