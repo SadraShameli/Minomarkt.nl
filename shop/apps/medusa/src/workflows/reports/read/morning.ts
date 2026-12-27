@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { addMinutes, dayOf, timeOf } from '@minomarkt/shared/dates';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { PICKUP_MODULE } from '../../../modules/pickup/index.ts';
@@ -17,7 +18,6 @@ import {
     addUpFigures,
     hoursBlock,
     notesFigure,
-    OPEN_STATES,
     readComparison,
     readOrdersWithMoney,
 } from './staff-figures.ts';
@@ -99,7 +99,7 @@ function comingBlock(
     const coming = orders
         .flatMap(({ pickup, record }) =>
             pickup !== null &&
-            OPEN_STATES.includes(record.state) &&
+            TO_BE_PICKED_UP.includes(record.state) &&
             pickup.startsAt >= now &&
             pickup.startsAt < until
                 ? [{ number: record.visible_number, pickup }]

@@ -11,6 +11,7 @@ import {
     PickupTimeState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem } from '../../lib/problem.ts';
@@ -82,12 +83,6 @@ const UNPAID: readonly OrderState[] = [
     OrderState.PaymentExpired,
 ];
 
-const IN_HAND: readonly OrderState[] = [
-    OrderState.Received,
-    OrderState.Preparing,
-    OrderState.Ready,
-];
-
 const CANCELLED: readonly OrderState[] = [
     OrderState.CancelRequested,
     OrderState.Cancelled,
@@ -116,7 +111,7 @@ function payOnline({
     refusal,
     state,
 }: PossibilityFacts): Possibility {
-    const isOpen = UNPAID.includes(state) || IN_HAND.includes(state);
+    const isOpen = UNPAID.includes(state) || TO_BE_PICKED_UP.includes(state);
     if (!isOpen || openCents <= 0) {
         return no(notNow(state));
     }

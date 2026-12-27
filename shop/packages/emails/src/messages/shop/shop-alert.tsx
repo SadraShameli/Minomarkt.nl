@@ -6,6 +6,7 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import { LatePayment, OrderState } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import type { PresentState, ShopDetails } from '../../define.ts';
@@ -27,7 +28,7 @@ import {
     POINTS_BOOKING_NAMES,
     SMS_FAULT_TEXTS,
 } from '../../lib/names.ts';
-import { always, IN_THE_KITCHEN, whileOrderIs } from '../../lib/useful.ts';
+import { always, whileOrderIs } from '../../lib/useful.ts';
 
 function isStillDue(values: DueValues, present: PresentState): boolean {
     return values.alert === AlertKind.OrderDue
@@ -35,7 +36,7 @@ function isStillDue(values: DueValues, present: PresentState): boolean {
               values,
               present,
           )
-        : whileOrderIs(...IN_THE_KITCHEN)(values, present);
+        : whileOrderIs(...TO_BE_PICKED_UP)(values, present);
 }
 
 export const shopOrderDue = defineAlertMail({

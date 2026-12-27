@@ -2,7 +2,8 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { addMinutes } from '@minomarkt/shared/dates';
 import type { Account } from '@minomarkt/shared/shapes/account';
-import { BookingState, OrderState } from '@minomarkt/shared/values/order';
+import { BookingState } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { OLD_PASSWORD_PROVIDER } from '../../modules/old-password/service.ts';
@@ -23,12 +24,6 @@ import { keepOffered, readOfferedTimes } from './save-pickup-time.ts';
 
 const LAST_ORDERS = 3;
 const MINUTES_OF_PATIENCE = 4 * 60;
-
-const IN_THE_KITCHEN: readonly OrderState[] = [
-    OrderState.Received,
-    OrderState.Preparing,
-    OrderState.Ready,
-];
 
 function nameToShow(
     displayName: string | null | undefined,
@@ -56,7 +51,7 @@ async function findNextOrder(
     orders: readonly OwnOrder[],
 ): Promise<OwnOrder | undefined> {
     const coming = orders.filter(({ state }) =>
-        IN_THE_KITCHEN.includes(state),
+        TO_BE_PICKED_UP.includes(state),
     );
     if (coming.length === 0) {
         return undefined;

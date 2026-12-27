@@ -5,12 +5,13 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 
 import { defineMessage, MessageGroup } from '../../define.ts';
 import { Action, OrderHelp } from '../../layout/blocks.tsx';
 import { CustomerOrderMail } from '../../layout/order-mail.tsx';
 import { onSite, LinkAddress } from '../../lib/addresses.ts';
-import { IN_THE_KITCHEN, whileOrderIs } from '../../lib/useful.ts';
+import { whileOrderIs } from '../../lib/useful.ts';
 import { OrderValues } from '../../lib/values.ts';
 
 export const paymentLink = defineMessage({
@@ -44,6 +45,6 @@ export const paymentLink = defineMessage({
     ),
     isStillUseful: whileOrderIs(
         OrderState.WaitingForPayment,
-        ...IN_THE_KITCHEN,
+        ...TO_BE_PICKED_UP,
     ),
 });

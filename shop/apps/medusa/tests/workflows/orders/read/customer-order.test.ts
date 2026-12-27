@@ -152,6 +152,7 @@ const PRODUCT = {
 interface Shop {
     readonly attempts?: readonly object[];
     readonly booking?: object;
+    readonly cash?: readonly object[];
     readonly chargebacks?: readonly object[];
     readonly collector?: object | null;
     readonly customer?: object | null;
@@ -166,6 +167,7 @@ interface Shop {
 function makeScope({
     attempts = [ATTEMPT],
     booking = {},
+    cash = [],
     chargebacks = [],
     collector = null,
     customer = null,
@@ -234,6 +236,7 @@ function makeScope({
             listOrderRecords: async () => [{ ...RECORD, ...record }],
         },
         [PAYMENTS_MODULE]: {
+            listCashPayments: async () => cash,
             listChargebacks: async () => chargebacks,
             listMolliePayments: async () => attempts,
             listRefundRecords: async () => refunds,
@@ -398,11 +401,72 @@ describe('payments', () => {
             attempts: [ATTEMPT, second],
             refunds: [
                 refund,
-                { ...refund, id: 'refrec_2', mollie_payment_id: 'molpay_2' },
+                {
+                    ...refund,
+                    amount_cents: 1030,
+                    id: 'refrec_2',
+                    mollie_payment_id: 'molpay_2',
+                },
             ],
         });
         expect(order.refunds.map(({ id }) => id)).toEqual(['refrec_1']);
-        expect(order.returnedCents).toBe(1030);
+        expect(order).toMatchObject({
+            returnedCents: 1030,
+            returningCents: 0,
+        });
+    });
+
+    it.each([
+        ['at_mollie', 1030, 0],
+        ['done', 1030, 0],
+        ['requested', 0, 1030],
+        ['waiting', 0, 1030],
+        ['failed', 0, 1030],
+        [null, 0, 1030],
+    ])(
+        'says a double payment is back only once Mollie took it, %s (N2)',
+        async (state, returnedCents, returningCents) => {
+            const second = {
+                ...ATTEMPT,
+                id: 'molpay_2',
+                outcome: 'paid_back',
+            };
+            const refund = {
+                amount_cents: 1030,
+                cash_payment_id: null,
+                done_at: null,
+                failed_at: null,
+                id: 'refrec_2',
+                mollie_payment_id: 'molpay_2',
+                purpose: 'order',
+                requested_at: PLACED,
+                state,
+                way: 'online',
+            };
+            const order = await read({
+                attempts: [ATTEMPT, second],
+                refunds: state === null ? [] : [refund],
+            });
+            expect(order).toMatchObject({
+                refunds: [],
+                returnedCents,
+                returningCents,
+            });
+        },
+    );
+
+    it('names the way an order to pay in the shop was paid (N1)', async () => {
+        const record = { way_to_pay: WayToPay.Cash };
+        const cash = [{ received_at: STARTS, taken_back_at: null }];
+        const inShop = { method: null, way: WayToPay.Cash };
+        expect(await read({ record })).toMatchObject({
+            method: 'ideal',
+            way: WayToPay.Online,
+        });
+        expect(await read({ attempts: [], cash, record })).toMatchObject(
+            inShop,
+        );
+        expect(await read({ attempts: [], record })).toMatchObject(inShop);
     });
 
     it('shows a chargeback until it is reversed', async () => {

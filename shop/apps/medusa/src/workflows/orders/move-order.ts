@@ -12,7 +12,7 @@ import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { MoveOrderInput } from '@minomarkt/shared/shapes/order';
-import { OrderState } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import {
     ActionResult,
     StaffAction,
@@ -34,12 +34,6 @@ import {
 import { followTaxDay, readTaxDay } from './move-tax-day.ts';
 import { checkedOrderId, orRefuse } from './staff-step.ts';
 import { withWholeOrder } from './whole-order.ts';
-
-export const NOT_PICKED_UP_YET: readonly OrderState[] = [
-    OrderState.Received,
-    OrderState.Preparing,
-    OrderState.Ready,
-];
 
 const OrderedDishes = z
     .array(
@@ -138,7 +132,7 @@ const moveToChosenTime = createStep(
                 const order = await readMovableOrder(
                     container,
                     input,
-                    NOT_PICKED_UP_YET,
+                    TO_BE_PICKED_UP,
                 );
                 await checkNewTime(container, order, input);
                 return moveBooking(container, order, {

@@ -2,11 +2,12 @@ import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 
 import { defineMessage, MessageGroup } from '../../define.ts';
 import { OrderHelp } from '../../layout/blocks.tsx';
 import { CustomerOrderMail } from '../../layout/order-mail.tsx';
-import { IN_THE_KITCHEN, whileOrderIs } from '../../lib/useful.ts';
+import { whileOrderIs } from '../../lib/useful.ts';
 import { OrderValues } from '../../lib/values.ts';
 
 export const orderReceivedShort = defineMessage({
@@ -26,5 +27,5 @@ export const orderReceivedShort = defineMessage({
             title="Bedankt voor je bestelling"
         />
     ),
-    isStillUseful: whileOrderIs(...IN_THE_KITCHEN),
+    isStillUseful: whileOrderIs(...TO_BE_PICKED_UP),
 });

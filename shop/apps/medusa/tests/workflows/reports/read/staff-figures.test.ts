@@ -131,8 +131,8 @@ function report(
 describe('the figures of a day with every state', () => {
     it('add up the sales', async () => {
         expect(figuresOf(await report(EVERY_STATE), 'Verkoop')).toEqual({
-            Bestelwaarde: 8000,
-            Bestellingen: 8,
+            Bestelwaarde: 7000,
+            Bestellingen: 7,
             'Totaal, ook geannuleerd': 10,
             'Gemiddeld per bestelling': 1000,
             Betaald: 7000,
@@ -173,7 +173,7 @@ describe('the figures of a day with every state', () => {
 
     it('put the busiest hour first', async () => {
         expect(barsOf(await report(EVERY_STATE), 'Drukste uren')).toEqual([
-            ['17:00 tot 18:00', 6],
+            ['17:00 tot 18:00', 5],
             ['18:00 tot 19:00', 1],
             ['19:00 tot 20:00', 1],
         ]);
@@ -197,13 +197,12 @@ describe('the figures of a day with every state', () => {
         ).toEqual([
             ['Betalen bij afhalen', 4, 4000],
             ['iDEAL', 3, 3000],
-            ['Creditcard', 1, 1000],
         ]);
     });
 
     it('divide the orders over their origin', async () => {
         expect(rowsOf(await report(EVERY_STATE), 'Herkomst')).toEqual([
-            ['Direct', 5],
+            ['Direct', 4],
             ['Google Bedrijfsprofiel', 2],
             ['Onbekend', 1],
         ]);
@@ -217,6 +216,35 @@ describe('the figures of a day with every state', () => {
 });
 
 describe('the figures', () => {
+    it('leave out an order that waits for its cancellation (N8)', async () => {
+        const day = await report([
+            { number: 1, rows: [saleOf(1000)] },
+            {
+                number: 2,
+                rows: [saleOf(1234)],
+                state: OrderState.CancelRequested,
+            },
+        ]);
+        expect(figuresOf(day, 'Verkoop')).toMatchObject({
+            Bestelwaarde: 1000,
+            Bestellingen: 1,
+        });
+    });
+
+    it('name the way an order to pay in the shop was paid (N1)', async () => {
+        const day = await report([
+            {
+                number: 1,
+                online: ONLINE,
+                rows: [saleOf(1000)],
+                way: WayToPay.Cash,
+            },
+        ]);
+        expect(rowsOf(day, 'Bestelwaarde per betaalmethode')).toEqual([
+            ['iDEAL', 1, 1000],
+        ]);
+    });
+
     it('put equal dishes and hours in a fixed order', async () => {
         const day = await report([
             {

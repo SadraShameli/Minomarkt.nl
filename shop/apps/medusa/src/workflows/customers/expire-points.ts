@@ -19,7 +19,6 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 import { subDays } from 'date-fns';
 
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
 import { readProblem } from '../../lib/problem.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
@@ -31,6 +30,7 @@ import { readSettings } from '../../modules/system/settings/read.ts';
 import { raiseAlertAlone } from '../messages/raise-alert.ts';
 import { checkOrderPoints } from './check-order-points.ts';
 import { readCustomersWithPoints } from './read/points-balances.ts';
+import { takePointsBack } from './take-points-back.ts';
 
 const DAYS_TO_CHECK = 7;
 
@@ -69,20 +69,9 @@ const expireStep = createStep(
         return new StepResponse({ customerId }, { customerId, key });
     },
     async (booked, { container }) => {
-        if (!booked) {
-            return;
+        if (booked) {
+            await takePointsBack(container, booked);
         }
-        const points = container.resolve<PointsService>(POINTS_MODULE);
-        await underSmallLock(
-            container,
-            SmallLock.points(booked.customerId),
-            async () => {
-                const entries = await points.listPointsEntries({
-                    key: booked.key,
-                });
-                await points.deletePointsEntries(entries.map(({ id }) => id));
-            },
-        );
     },
 );
 
