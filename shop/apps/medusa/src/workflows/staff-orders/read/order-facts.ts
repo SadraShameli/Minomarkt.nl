@@ -278,6 +278,7 @@ async function readAlerts(
             $or: [
                 { subject },
                 {
+                    kind: AlertKind.StockBelow,
                     key: {
                         $like: `alert:${AlertKind.StockBelow}:%:${orderId}:${AlertPlace.Dashboard}`,
                     },

@@ -629,6 +629,15 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_message_service_number\" ON \"message\" (\"service_number\") WHERE deleted_at IS NULL"
         },
         {
+          "keyName": "IDX_message_stock_below",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_message_stock_below\" ON \"message\" (\"key\") WHERE kind = 'stock_below' AND deleted_at IS NULL"
+        },
+        {
           "keyName": "message_pkey",
           "columnNames": [
             "id"
