@@ -50,7 +50,7 @@ describe('the links to a receipt', () => {
             ],
             null,
         );
-        expect(links.map((link) => link?.split('document=')[1])).toEqual([
+        expect(links.map((link) => link?.split('document=', 2)[1])).toEqual([
             undefined,
             'two',
             'three',

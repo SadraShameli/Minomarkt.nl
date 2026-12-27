@@ -92,13 +92,13 @@ describe('the news feed', () => {
     it('stays readable with signs that XML does not allow', async () => {
         readArticles.mockResolvedValue([
             article({
-                summary: 'Een ]]> en ]]> en een \u0000 en \uD800 en 😀',
-                title: 'Kaas & <vlees>\u000B',
+                summary: 'Een ]]> en ]]> en een \0 en \uD800 en 😀',
+                title: 'Kaas & <vlees>\v',
             }),
         ]);
         const text = await (await GET()).text();
-        expect(text).not.toContain('\u0000');
-        expect(text).not.toContain('\u000B');
+        expect(text).not.toContain('\0');
+        expect(text).not.toContain('\v');
         expect(text).not.toMatch(/\uD800(?![\uDC00-\uDFFF])/);
         const feed = await readFeed();
         expect(feed.querySelector('parsererror')).toBeNull();

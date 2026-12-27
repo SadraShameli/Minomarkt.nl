@@ -47,7 +47,7 @@ const PATHS_WITHOUT_SLASH = SHOP_ADDRESSES.filter(
     ({ isWithoutSlash }) => isWithoutSlash,
 ).map(({ path }) => path);
 const FIRST_PARTS = new Set(
-    SHOP_ADDRESSES.map(({ path }) => path.split('/')[1]),
+    SHOP_ADDRESSES.map(({ path }) => path.split('/', 2)[1]),
 );
 
 function isBelow(path: string, parents: readonly string[]): boolean {

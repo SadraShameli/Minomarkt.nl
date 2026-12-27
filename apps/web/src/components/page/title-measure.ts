@@ -42,7 +42,10 @@ function longestOfTwoLines(title: string): number {
 }
 
 export function wholeEmailWord(text: string): string {
-    return text.replace(EMAIL_HYPHEN, `$1${FIXED_HYPHEN}`);
+    return text.replace(
+        EMAIL_HYPHEN,
+        (_, letter: string) => `${letter}${FIXED_HYPHEN}`,
+    );
 }
 
 export function hasSoftHyphen(title: string): boolean {
@@ -52,7 +55,8 @@ export function hasSoftHyphen(title: string): boolean {
 export function keepAmountTogether(title: string): string {
     return title.replace(
         AMOUNT_OF_PEOPLE,
-        (amount) => ` ${amount.trimStart().replaceAll(' ', FIXED_SPACE)}`,
+        (amount) =>
+            ` ${amount.trimStart().replaceAll(' ', () => FIXED_SPACE)}`,
     );
 }
 

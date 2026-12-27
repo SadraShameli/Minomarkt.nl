@@ -39,7 +39,7 @@ function readNames(dishes: readonly NamedDish[]): DishNames | null {
     return {
         addresses,
         pattern: new RegExp(
-            `(?<![\\p{L}\\d])(${names.join('|')})(?![\\p{L}\\d])`,
+            String.raw`(?<![\p{L}\d])(${names.join('|')})(?![\p{L}\d])`,
             'giu',
         ),
     };

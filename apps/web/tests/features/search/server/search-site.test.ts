@@ -54,7 +54,7 @@ const THEIRS = {
 function pageOf(id: string, title: string, values: object = {}): object {
     return {
         address: '/invented/',
-        group: id.split('-')[0],
+        group: id.split('-', 1)[0],
         id,
         image: null,
         summary: '',

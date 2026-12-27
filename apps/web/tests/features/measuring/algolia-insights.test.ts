@@ -30,7 +30,7 @@ const browser = {
         return [...jar].map(([name, value]) => `${name}=${value}`).join('; ');
     },
     set cookie(written: string) {
-        const [entry = ''] = written.split(';');
+        const [entry = ''] = written.split(';', 1);
         const place = entry.indexOf('=');
         jar.set(entry.slice(0, place), entry.slice(place + 1));
     },

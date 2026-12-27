@@ -23,11 +23,14 @@ const SPACES_THAT_HOLD: readonly RegExp[] = [
     /(?<=\b0\d{2}\u00A0\d{3}) (?=\d{4}\b)/gu,
     /(?<=\b06) (?=\d{4} \d{4}\b)/gu,
     /(?<=\b06\u00A0\d{4}) (?=\d{4}\b)/gu,
-    new RegExp(`(?<=${WORD_START}De) (?=Mare(?![\\p{L}\\p{N}_]))`, 'gu'),
+    new RegExp(
+        String.raw`(?<=${WORD_START}De) (?=Mare(?![\p{L}\p{N}_]))`,
+        'gu',
+    ),
 ];
 
 const COLA_HYPHEN = new RegExp(
-    `(?<=${WORD_START}Coca-)(?=Cola(?![\\p{L}\\p{N}_]))`,
+    String.raw`(?<=${WORD_START}Coca-)(?=Cola(?![\p{L}\p{N}_]))`,
     'gu',
 );
 const NEEDS_JOINING = /\d|De Mare|Coca-Cola/;
@@ -37,7 +40,7 @@ export function unbroken(text: string): string {
         return text;
     }
     return SPACES_THAT_HOLD.reduce(
-        (joined, space) => joined.replace(space, FIXED_SPACE),
+        (joined, space) => joined.replace(space, () => FIXED_SPACE),
         text,
-    ).replace(COLA_HYPHEN, WORD_JOINER);
+    ).replace(COLA_HYPHEN, () => WORD_JOINER);
 }
