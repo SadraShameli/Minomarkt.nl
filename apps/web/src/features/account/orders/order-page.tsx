@@ -2,6 +2,7 @@ import { dayOf, timeOf } from '@minomarkt/shared/dates';
 import { dateText } from '@minomarkt/shared/format';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import {
@@ -23,7 +24,7 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
-import { SignOutOnPhone } from '~/features/account/frame/sign-out';
+import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
 import {
     OrderAmounts,
     type OrderAround,
@@ -61,18 +62,17 @@ const POINTS_LINES: ReadonlySet<OrderExtra> = new Set([
     OrderExtra.PointsTakenOff,
 ]);
 
-const BACK = {
-    title: 'Mijn bestellingen',
-    url: accountAddress(AccountSection.Orders),
-};
+const ORDERS = accountAddress(AccountSection.Orders);
 
 export function BackLink() {
+    const t = useTranslations('account.frame.titles');
+
     return (
         <Enter
             className="mt-[calc(-4px-var(--account-room)*0.032)] mb-0.5 w-fit desktop:mt-[calc(var(--account-room)*-0.067)] desktop:mb-[calc(4px+var(--account-room)*0.027)]"
             effect={EntranceEffect.Rise}
         >
-            <ArrowLink isBack link={BACK} />
+            <ArrowLink isBack link={{ title: t('orders'), url: ORDERS }} />
         </Enter>
     );
 }
@@ -98,6 +98,8 @@ interface OrderPartProps {
 }
 
 function OrderOpening({ order, state }: OrderPartProps) {
+    const locale = useLocale();
+    const t = useTranslations('account');
     const { number, pickup, placedAt } = order;
     const { momentLabel, steps, text, title } = state;
 
@@ -115,8 +117,8 @@ function OrderOpening({ order, state }: OrderPartProps) {
                     >
                         <Parts
                             parts={[
-                                `Bestelling #${number}`,
-                                dateText(placedAt),
+                                t('orders.number', { number }),
+                                dateText(placedAt, locale),
                                 timeOf(new Date(placedAt)),
                             ]}
                         />
@@ -140,11 +142,18 @@ function OrderOpening({ order, state }: OrderPartProps) {
                         <h2 className="self-end text-[15px] leading-[1.3] desktop:text-[18px]">
                             {momentLabel}
                         </h2>
-                        <p className="col-start-2 row-span-2 row-start-1 text-[clamp(24px,6.7vw,37px)] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap tabular-nums desktop:text-[44px]">
+                        <p
+                            className="col-start-2 row-span-2 row-start-1 text-[clamp(24px,6.7vw,37px)] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap tabular-nums desktop:text-[44px]"
+                            dir="ltr"
+                        >
                             <Digits>{pickupClockText(pickup)}</Digits>
                         </p>
                         <p className="self-start text-[16px] leading-[1.3] font-bold desktop:text-[20px]">
-                            {pickupDayText(pickup.day, dayOf(new Date()))}
+                            {pickupDayText(t, {
+                                day: pickup.day,
+                                locale,
+                                today: dayOf(new Date()),
+                            })}
                         </p>
                     </Enter>
                 )}
@@ -187,18 +196,19 @@ function ExtraLines({
 function PickupDetails({
     order: { contact, note },
 }: Pick<OrderPartProps, 'order'>) {
+    const t = useTranslations('account.orders.details');
     const rows = [
         {
-            label: 'Afhaler',
+            label: t('collector'),
             value: `${contact.firstName} ${contact.lastName}`.trim(),
         },
-        { label: 'Telefoon', value: contact.phone },
-        { label: 'Opmerkingen', value: note },
+        { label: t('phone'), value: contact.phone },
+        { label: t('note'), value: note },
     ].filter(({ value }) => value);
 
     return (
         rows.length > 0 && (
-            <OrderCard title="Afhaalgegevens">
+            <OrderCard title={t('pickup')}>
                 <dl>
                     {rows.map(({ label, value }) => (
                         <div
@@ -207,7 +217,7 @@ function PickupDetails({
                         >
                             <dt>{label}</dt>
                             <dd className="min-w-0 text-end font-bold wrap-anywhere">
-                                {value}
+                                <bdi>{value}</bdi>
                             </dd>
                         </div>
                     ))}
@@ -220,6 +230,7 @@ function PickupDetails({
 function ReviewLinks({
     order: { lines, state },
 }: Pick<OrderPartProps, 'order'>) {
+    const t = useTranslations('account.orders.review');
     const dishes = new Map(
         lines.flatMap(({ address, name }) =>
             address === null ? [] : [[address, name] as const],
@@ -229,9 +240,9 @@ function ReviewLinks({
     return (
         state === OrderState.PickedUp &&
         dishes.size > 0 && (
-            <OrderCard title="Hoe was het?">
+            <OrderCard title={t('title')}>
                 <p className="mb-space-9-10">
-                    Schrijf een beoordeling bij je gerecht.
+                    {t('text')}
                 </p>
                 <ul>
                     {[...dishes].map(([address, name]) => (
@@ -276,6 +287,7 @@ interface OrderPageProps {
 }
 
 export function OrderPage({ around, order, showsPoints }: OrderPageProps) {
+    const t = useTranslations('account.orders.details');
     const state = orderState(order, around);
     const access = { key: null, number: order.number };
     const isPoints = ({ kind }: OrderExtraLine) => POINTS_LINES.has(kind);
@@ -299,7 +311,7 @@ export function OrderPage({ around, order, showsPoints }: OrderPageProps) {
                             )}
                             order={order}
                         />
-                        <OrderCard title="Bestelling">
+                        <OrderCard title={t('lines')}>
                             <OrderLines view={order} />
                         </OrderCard>
                     </div>
@@ -318,7 +330,7 @@ export function OrderPage({ around, order, showsPoints }: OrderPageProps) {
                         </OrderCard>
                         <PickupDetails order={order} />
                         {order.receivedAt !== null && (
-                            <OrderCard title="Bonnen">
+                            <OrderCard title={t('receipts')}>
                                 <ReceiptLinks order={order} />
                             </OrderCard>
                         )}
@@ -334,16 +346,15 @@ export function OrderPage({ around, order, showsPoints }: OrderPageProps) {
 export function OrderNotFound({
     showsPoints,
 }: Pick<OrderPageProps, 'showsPoints'>) {
+    const t = useTranslations('account.orders');
+
     return (
         <AccountFrame
             drawing={DrawingName.Bag}
             opening={
                 <>
                     <BackLink />
-                    <PageTitle
-                        beat={TITLE_BEAT}
-                        title="Bestelling niet gevonden"
-                    />
+                    <PageTitle beat={TITLE_BEAT} title={t('notFound')} />
                 </>
             }
             section={AccountSection.Order}
@@ -351,14 +362,14 @@ export function OrderNotFound({
         >
             <Panel tone={PanelTone.Light}>
                 <p className="text-pretty desktop:text-[20px]">
-                    Bekijk en volg de status van je bestellingen.
+                    {t('text')}
                 </p>
                 <ButtonLink
                     className="mt-space-20-24"
-                    href={BACK.url}
+                    href={ORDERS}
                     variant="dark"
                 >
-                    Bekijk alle bestellingen
+                    {t('all')}
                 </ButtonLink>
                 <SignOutOnPhone />
             </Panel>

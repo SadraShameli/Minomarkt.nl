@@ -3,6 +3,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Term } from '@minomarkt/shared/shapes/choices';
 import type { SaveAllergensInput } from '@minomarkt/shared/shapes/own-dishes';
+import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition } from 'react';
 
 import { MessageType, showMessage } from '~/components/messages';
@@ -13,16 +14,7 @@ import { useVisitor } from '~/features/menu';
 import { answerInTime } from '~/lib/answer-in-time';
 import { useRouter } from '~/lib/i18n/navigation';
 
-import { refusalText } from './allergen-texts';
-
-const TITLE = 'Mogen we je allergenen bewaren?';
-const KEPT = 'Je allergenen blijven bewaard.';
-const REMOVED = 'Je allergenen zijn verwijderd. We waarschuwen je niet meer.';
-
-function questionText(allergens: readonly Term[]): string {
-    const names = allergens.map(({ name }) => name).join(', ');
-    return `Je hebt eerder opgeslagen dat je dit wilt vermijden: ${names}. We waarschuwen je bij gerechten waar dit in zit. Dit zijn gezondheidsgegevens, daarom vragen we je toestemming. Je kunt die altijd intrekken bij je voorkeuren.`;
-}
+import { useAllergenFault } from './use-allergen-fault';
 
 function focusPageTitle(): void {
     const title = document.querySelector<HTMLElement>('main h1');
@@ -38,15 +30,20 @@ interface AllergenConsentProps {
 
 export function AllergenConsentCard({ allergens }: AllergenConsentProps) {
     const id = useId();
+    const t = useTranslations('account');
+    const refusalText = useAllergenFault();
     const router = useRouter();
     const { keepAllergens } = useVisitor();
     const [isAnswered, setIsAnswered] = useState(false);
     const [isSending, startSending] = useTransition();
-    const text = questionText(allergens);
+    const title = t('allergens.questionTitle');
+    const text = t('allergens.question', {
+        names: allergens.map(({ name }) => name).join(t('separator')),
+    });
     const yes: SaveAllergensInput = {
         allergenIds: allergens.map((allergen) => allergen.id),
         consent: true,
-        consentText: `${TITLE} ${text}`,
+        consentText: `${title} ${text}`,
     };
 
     function answer(wish: SaveAllergensInput): void {
@@ -66,7 +63,9 @@ export function AllergenConsentCard({ allergens }: AllergenConsentProps) {
             keepAllergens(saved.allergens);
             showMessage({
                 kind: MessageType.Success,
-                text: wish.consent ? KEPT : REMOVED,
+                text: wish.consent
+                    ? t('allergens.kept')
+                    : t('allergens.removed'),
             });
             focusPageTitle();
             setIsAnswered(true);
@@ -87,7 +86,7 @@ export function AllergenConsentCard({ allergens }: AllergenConsentProps) {
             size="sm"
         >
             <CardTitle>
-                <h2 id={id}>{TITLE}</h2>
+                <h2 id={id}>{title}</h2>
             </CardTitle>
             <CardContent className="max-w-[46em] text-pretty">
                 {text}
@@ -98,14 +97,14 @@ export function AllergenConsentCard({ allergens }: AllergenConsentProps) {
                     onClick={() => answer(yes)}
                     variant="dark"
                 >
-                    Ja, bewaar ze
+                    {t('allergens.yes')}
                 </Button>
                 <Button
                     aria-disabled={isSending}
                     onClick={() => answer({ consent: false })}
                     variant="dark"
                 >
-                    Nee, verwijder ze
+                    {t('allergens.no')}
                 </Button>
             </CardFooter>
         </Card>

@@ -14,6 +14,7 @@ import {
     type Refusal,
 } from '@minomarkt/shared/shapes/answers';
 import { Id } from '@minomarkt/shared/shapes/basics';
+import { getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
 import { OTHER_OWNER } from '~/features/account/server/own';
@@ -25,7 +26,7 @@ import {
     removeAddress,
 } from '~/server/shop';
 
-import { ADDRESS_TEXTS, AddressEntry, CheckedAddress } from './schema';
+import { ADDRESS_TEXTS, AddressEntry, checkedAddress } from './schema';
 
 const ChosenAddress = z.object({ id: Id, owner: Id });
 export type ChosenAddress = z.infer<typeof ChosenAddress>;
@@ -71,7 +72,11 @@ export async function submitAddress(
         return REFUSED;
     }
     const { entry, id, owner } = parsed.data;
-    const checked = CheckedAddress.safeParse(entry);
+    const [account, signIn] = await Promise.all([
+        getTranslations('account'),
+        getTranslations('signIn'),
+    ]);
+    const checked = checkedAddress({ account, signIn }).safeParse(entry);
     if (!checked.success) {
         return REFUSED;
     }

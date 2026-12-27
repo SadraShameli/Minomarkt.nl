@@ -9,6 +9,7 @@ import type { SearchParams } from 'nuqs/server';
 import * as z from 'zod';
 
 import type { ListChoice } from '~/components/page/list-bar';
+import type { AccountTexts } from '~/features/account/account-texts';
 import {
     accountAddress,
     AccountSection,
@@ -76,6 +77,7 @@ function kindsOf(
 }
 
 function choicesOf(
+    t: AccountTexts,
     kinds: readonly NamedCategory[],
     available: ReadonlySet<Id>,
     { kind: chosen, word }: SavedQuestion,
@@ -84,7 +86,7 @@ function choicesOf(
         {
             isActive: chosen === '',
             isAvailable: true,
-            label: 'Alles',
+            label: t('frame.everything'),
             url: savedListAddress({ word }),
             value: '',
         },
@@ -99,6 +101,7 @@ function choicesOf(
 }
 
 export function savedListOf(
+    t: AccountTexts,
     { categories, dishes }: Pick<Menu, 'categories' | 'dishes'>,
     dishIds: readonly Id[],
     asked: SavedQuestion,
@@ -129,6 +132,7 @@ export function savedListOf(
 
     return {
         choices: choicesOf(
+            t,
             kinds,
             new Set(found.flatMap(({ categoryIds }) => categoryIds)),
             question,
@@ -143,15 +147,23 @@ export function savedListOf(
     };
 }
 
-export function emptyAdvice({ kind, word }: SavedQuestion): string {
+export function emptyAdvice(
+    t: AccountTexts,
+    { kind, word }: SavedQuestion,
+): string {
     if (word === '') {
-        return 'Kies een ander filter.';
+        return t('frame.otherFilter');
     }
     return kind === ''
-        ? 'Probeer een ander woord.'
-        : 'Probeer een ander woord of wis de filters.';
+        ? t('frame.otherWord')
+        : t('frame.otherWordOrFilter');
 }
 
-export function clearLabel({ kind, word }: SavedQuestion): string {
-    return word !== '' && kind === '' ? 'Wis zoekwoord' : 'Wis filters';
+export function clearLabel(
+    t: AccountTexts,
+    { kind, word }: SavedQuestion,
+): string {
+    return word !== '' && kind === ''
+        ? t('frame.clearWord')
+        : t('frame.clearFilters');
 }

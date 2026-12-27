@@ -5,19 +5,21 @@ import * as z from 'zod';
 
 import type { PassedMessage } from '~/components/messages/passed-message';
 import { wholeEmailWord } from '~/components/page/title-measure';
+import type { AccountTexts } from '~/features/account/account-texts';
 import {
     AddressEntry,
     type AddressText,
+    type AddressTexts,
     entryOf,
     optional,
-    PhoneOrNothing,
-    PostcodeOrNothing,
+    phoneOrNothing,
+    postcodeOrNothing,
 } from '~/features/account/addresses/schema';
-import { NewPasswordEntry } from '~/features/account/password/schema';
-import { EmailField } from '~/features/account/sign-in/schema';
-
-export const PASSWORD_FOR_EMAIL =
-    'Vul je huidige wachtwoord in om je e-mailadres te wijzigen.';
+import { newPasswordEntry } from '~/features/account/password/schema';
+import {
+    emailField,
+    type SignInTexts,
+} from '~/features/account/sign-in/schema';
 
 export const ADDRESS_NAMES = [
     'phone',
@@ -28,18 +30,20 @@ export const ADDRESS_NAMES = [
     'city',
 ] as const satisfies readonly AddressText[];
 
-export const NAME_LABELS = {
-    displayName: 'Weergavenaam',
-    firstName: 'Voornaam',
-    lastName: 'Achternaam',
-} as const;
-
-function requiredName(name: keyof typeof NAME_LABELS) {
+function requiredName(
+    { account, signIn }: AddressTexts,
+    name: 'displayName' | 'firstName' | 'lastName',
+) {
     return z
         .string()
         .trim()
-        .min(1, `${NAME_LABELS[name]} is een verplicht veld.`)
-        .max(LONGEST_NAME, `Gebruik maximaal ${LONGEST_NAME} tekens.`);
+        .min(
+            1,
+            signIn('errors.required', {
+                field: account(`details.names.${name}`),
+            }),
+        )
+        .max(LONGEST_NAME, signIn('errors.tooLong', { maximum: LONGEST_NAME }));
 }
 
 export const DetailsEntry = AddressEntry.extend({
@@ -57,28 +61,28 @@ export function isSameEmail(one: string, other: string): boolean {
     return one.trim().toLowerCase() === other.trim().toLowerCase();
 }
 
-export function checkedDetails({
-    email: stored,
-    hasPassword,
-}: Pick<Account, 'email' | 'hasPassword'>) {
+export function checkedDetails(
+    texts: AddressTexts,
+    { email: stored, hasPassword }: Pick<Account, 'email' | 'hasPassword'>,
+) {
     return DetailsEntry.extend({
-        address_1: optional(),
-        address_2: optional(),
-        city: optional(),
-        company: optional(),
-        displayName: requiredName('displayName'),
-        email: EmailField,
-        firstName: requiredName('firstName'),
-        lastName: requiredName('lastName'),
-        phone: PhoneOrNothing,
-        postal_code: PostcodeOrNothing,
+        address_1: optional(texts),
+        address_2: optional(texts),
+        city: optional(texts),
+        company: optional(texts),
+        displayName: requiredName(texts, 'displayName'),
+        email: emailField(texts.signIn),
+        firstName: requiredName(texts, 'firstName'),
+        lastName: requiredName(texts, 'lastName'),
+        phone: phoneOrNothing(texts),
+        postal_code: postcodeOrNothing(texts),
     }).refine(
         ({ currentPassword, email }) =>
             !hasPassword ||
             currentPassword !== '' ||
             isSameEmail(email, stored),
         {
-            error: PASSWORD_FOR_EMAIL,
+            error: texts.account('details.passwordForEmail'),
             path: ['currentPassword'],
             when: ({ value }) => DetailsEntry.safeParse(value).success,
         },
@@ -99,21 +103,26 @@ export function detailsOf(
     };
 }
 
-export const PasswordChange = z.intersection(
-    NewPasswordEntry,
-    z.object({
-        currentPassword: z.string().min(1, 'Vul je huidige wachtwoord in.'),
-    }),
-);
-export type PasswordChange = z.infer<typeof PasswordChange>;
+export function passwordChange(t: SignInTexts) {
+    return z.intersection(
+        newPasswordEntry(t),
+        z.object({
+            currentPassword: z.string().min(1, t('errors.currentPassword')),
+        }),
+    );
+}
+export type PasswordChange = z.infer<ReturnType<typeof passwordChange>>;
 
-export function savedMessage(newEmail: string | null): PassedMessage {
+export function savedMessage(
+    t: AccountTexts,
+    newEmail: string | null,
+): PassedMessage {
     return newEmail === null
-        ? { kind: 'success', text: 'Je gegevens zijn opgeslagen.' }
+        ? { kind: 'success', text: t('details.saved') }
         : {
               kind: 'info',
-              text: `Je gegevens zijn opgeslagen. Klik op de link in de ${wholeEmailWord('e-mail')} aan ${newEmail} om je nieuwe ${wholeEmailWord('e-mailadres')} te bevestigen. Tot die tijd blijft je oude adres gelden.`,
+              text: wholeEmailWord(
+                  t('details.savedConfirmEmail', { email: newEmail }),
+              ),
           };
 }
-
-export const GOOGLE_DISCONNECTED = 'Google-account ontkoppeld.';

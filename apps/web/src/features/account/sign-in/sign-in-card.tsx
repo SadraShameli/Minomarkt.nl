@@ -4,10 +4,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import type { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
+import { useTranslations } from 'next-intl';
 import {
     type ComponentProps,
     type ReactNode,
     useEffect,
+    useMemo,
     useState,
 } from 'react';
 import { flushSync } from 'react-dom';
@@ -20,7 +22,6 @@ import {
     AccountMoment,
     accountProblemText,
 } from '~/components/problem-text/account';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Alert } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { Checkbox } from '~/components/ui/checkbox';
@@ -35,7 +36,7 @@ import { cn } from '~/lib/utils';
 import { submitPassword, submitSignInLink } from './actions';
 import { CardPart } from './auth-card';
 import { AUTH_FORM, AUTH_LINK } from './auth-look';
-import { LinkEntry, PasswordEntry, type SignInEntry } from './schema';
+import { linkEntry, passwordEntry, type SignInEntry } from './schema';
 
 interface PasswordPartProps {
     readonly field: Omit<
@@ -53,6 +54,8 @@ function PasswordPart({
     isShown,
     staySignedIn,
 }: PasswordPartProps) {
+    const t = useTranslations('signIn.card');
+
     return (
         <div
             className="grid gap-[inherit]"
@@ -63,14 +66,12 @@ function PasswordPart({
                 {...field}
                 autoComplete="current-password"
                 isRequired
-                label="Wachtwoord"
+                label={t('password')}
             />
             <div className="flex flex-wrap items-center justify-between gap-x-space-16-20">
                 {staySignedIn}
                 <Link className={AUTH_LINK} href={routes.account.password}>
-                    <span className="link-line-always">
-                        Wachtwoord vergeten?
-                    </span>
+                    <span className="link-line-always">{t('forgotten')}</span>
                 </Link>
             </div>
             <Button
@@ -79,7 +80,7 @@ function PasswordPart({
                 type={isShown ? 'submit' : 'button'}
                 variant="dark"
             >
-                Inloggen
+                {t('signIn')}
             </Button>
         </div>
     );
@@ -95,15 +96,19 @@ interface SignInFault {
     readonly text: string;
 }
 
-function signInFault(problem: Refusal): SignInFault {
-    return {
+function useSignInFault(): (problem: Refusal) => SignInFault {
+    const errors = useTranslations('signIn.errors');
+    const faults = useTranslations('faults');
+    const problems = useTranslations('problems.account');
+
+    return (problem) => ({
         field: problem.code === ProblemCode.SignInFailed ? 'password' : 'email',
         text:
-            accountProblemText(problem, AccountMoment.SignIn) ??
+            accountProblemText(problems, problem, AccountMoment.SignIn) ??
             (problem.code === ProblemCode.InvalidEmail
-                ? 'Vul een geldig e-mailadres in.'
-                : GENERAL_FAULT),
-    };
+                ? errors('invalidEmail')
+                : faults('general')),
+    });
 }
 
 function needsPassword({ code }: Refusal): boolean {
@@ -125,10 +130,14 @@ export function SignInCard({
     onLinkSent,
     returnTo,
 }: SignInCardProps) {
+    const t = useTranslations('signIn');
+    const signInFault = useSignInFault();
     const [isPasswordShown, setIsPasswordShown] = useState(false);
-    const schema: z.ZodType<SignInEntry, SignInEntry> = isPasswordShown
-        ? PasswordEntry
-        : LinkEntry;
+    const schema = useMemo(
+        (): z.ZodType<SignInEntry, SignInEntry> =>
+            isPasswordShown ? passwordEntry(t) : linkEntry(t),
+        [isPasswordShown, t],
+    );
     const {
         clearErrors,
         control,
@@ -195,7 +204,7 @@ export function SignInCard({
                 <CardPart>
                     {googleButton}
                     <p className="mt-[calc(8px+var(--account-room)*0.03)] mb-[calc(4px+var(--account-room)*0.03)] text-center text-15-16 leading-[1.3] smallest:mt-[5px] smallest:mb-0 smallest:text-[14px] lowest:mt-[5px] lowest:mb-0">
-                        {wholeEmailWord('of met je e-mailadres')}
+                        {wholeEmailWord(t('card.orByEmail'))}
                     </p>
                 </CardPart>
             )}
@@ -218,6 +227,7 @@ export function SignInCard({
                         {...register('email')}
                         autoComplete="username"
                         error={errors.email?.message}
+                        label={wholeEmailWord(t('card.email'))}
                     />
                 </CardPart>
                 {!isPasswordShown && (
@@ -228,11 +238,10 @@ export function SignInCard({
                             type="submit"
                             variant="dark"
                         >
-                            Ga verder
+                            {t('card.next')}
                         </Button>
                         <p className="text-15-16 leading-[1.35] text-pretty">
-                            We mailen je een link om in te loggen of een account
-                            te maken.
+                            {t('card.nextText')}
                         </p>
                     </CardPart>
                 )}
@@ -263,7 +272,7 @@ export function SignInCard({
                                             onCheckedChange={onChange}
                                         />
                                         <FieldLabel>
-                                            Ingelogd blijven
+                                            {t('card.stay')}
                                         </FieldLabel>
                                     </Field>
                                 )}
@@ -279,8 +288,8 @@ export function SignInCard({
                         <span className="link-line-always text-start">
                             {wholeEmailWord(
                                 isPasswordShown
-                                    ? 'Liever een link per e-mail?'
-                                    : 'Liever inloggen met een wachtwoord?',
+                                    ? t('card.withLink')
+                                    : t('card.withPassword'),
                             )}
                         </span>
                     </Button>

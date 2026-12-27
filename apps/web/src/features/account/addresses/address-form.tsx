@@ -3,7 +3,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import { useEffect, useEffectEvent } from 'react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useEffectEvent, useMemo } from 'react';
 import { Controller, FormProvider, useForm } from 'react-hook-form';
 
 import { MessageType, showMessage } from '~/components/messages';
@@ -29,10 +30,9 @@ import { submitAddress } from './actions';
 import { AddressFields } from './address-fields';
 import { expectFocus, FocusOpenedTitle } from './opened-title';
 import {
-    ADDRESS_SAVED,
     AddressEntry,
     type AddressText,
-    CheckedAddress,
+    checkedAddress,
     entryOf,
 } from './schema';
 import { useAddressChange } from './use-address-change';
@@ -66,11 +66,17 @@ interface AddressFormProps {
 }
 
 export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
+    const signIn = useTranslations('signIn');
+    const t = useTranslations('account');
+    const schema = useMemo(
+        () => checkedAddress({ account: t, signIn }),
+        [signIn, t],
+    );
     const router = useRouter();
     const { change, isBusy } = useAddressChange();
     const form = useForm<AddressEntry>({
         defaultValues: entryOf(address),
-        resolver: zodResolver(CheckedAddress),
+        resolver: zodResolver(schema),
     });
     const id = address?.id ?? null;
     const draftOwner = {
@@ -95,7 +101,7 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
             onDone: () => {
                 showMessage({
                     kind: MessageType.Success,
-                    text: ADDRESS_SAVED,
+                    text: t('addresses.saved'),
                 });
                 expectFocus();
                 router.push(ADDRESSES, { scroll: false });
@@ -113,7 +119,7 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
                 <ArrowLink
                     className="mb-1 desktop:mb-2"
                     isBack
-                    link={{ title: 'Terug naar adressen', url: ADDRESSES }}
+                    link={{ title: t('addresses.back'), url: ADDRESSES }}
                     onNavigate={expectFocus}
                     scroll={false}
                 />
@@ -122,7 +128,9 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
                     id={TITLE_ID}
                     tabIndex={-1}
                 >
-                    {address === null ? 'Nieuw adres' : 'Adres bewerken'}
+                    {address === null
+                        ? t('addresses.add')
+                        : t('addresses.editTitle')}
                 </PartTitle>
                 <FocusOpenedTitle titleId={TITLE_ID} />
             </div>
@@ -153,7 +161,7 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
                                         onCheckedChange={onChange}
                                     />
                                     <FieldLabel>
-                                        Gebruik als standaardadres
+                                        {t('addresses.useAsDefault')}
                                     </FieldLabel>
                                 </Field>
                             )}
@@ -166,7 +174,9 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
                                 size="link"
                                 variant="link"
                             >
-                                <span className="link-line">Annuleren</span>
+                                <span className="link-line">
+                                    {t('addresses.cancel')}
+                                </span>
                             </ButtonLink>
                             <Button
                                 aria-disabled={isBusy}
@@ -174,8 +184,8 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
                                 variant="dark"
                             >
                                 {address === null
-                                    ? 'Adres opslaan'
-                                    : 'Wijzigingen opslaan'}
+                                    ? t('addresses.save')
+                                    : t('addresses.saveChanges')}
                             </Button>
                         </FieldActions>
                     </FieldGroup>

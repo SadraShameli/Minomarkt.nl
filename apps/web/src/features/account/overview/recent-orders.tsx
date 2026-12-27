@@ -2,6 +2,8 @@ import { amountText } from '@minomarkt/shared/amounts';
 import { shortDayText } from '@minomarkt/shared/format';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 
+import { useLocale, useTranslations } from 'next-intl';
+
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { PhotoOpens } from '~/components/motion/photo-opens';
@@ -46,6 +48,8 @@ function RecentOrder({
     readonly around: OrderAround;
     readonly order: OrderView;
 }) {
+    const locale = useLocale();
+    const t = useTranslations('account');
     const difference = differenceText(order);
     const photos = photosOf(order).slice(0, MOST_PHOTOS);
 
@@ -70,13 +74,13 @@ function RecentOrder({
             )}
             <h3 className="col-start-2 text-[20px] leading-[1.05] font-extrabold tracking-[-0.02em] max-[350px]:text-[17px] desktop:text-[28px]">
                 <Link className={LINK} href={orderAddress(order.number)}>
-                    <OrderTitle title={titleOfOrder(order)} />
+                    <OrderTitle title={titleOfOrder(t, order, locale)} />
                 </Link>
             </h3>
             <p className="col-start-2 mt-1 mb-space-9-10 text-[15px] desktop:mb-3 desktop:text-[18px] min-[1181px]:mt-2 min-[1181px]:mb-6">
                 <Parts
                     parts={[
-                        shortDayText(order.placedAt),
+                        shortDayText(order.placedAt, locale),
                         stateLabel(order, around),
                     ]}
                 />
@@ -86,7 +90,7 @@ function RecentOrder({
             </p>
             <div className="col-start-2 flex items-center justify-between self-end min-[1181px]:mt-auto min-[1181px]:self-auto">
                 <strong className="text-[20px] font-extrabold tracking-[-0.02em] max-[350px]:text-[17px] desktop:text-[28px]">
-                    {amountText(order.amounts.total.netCents)}
+                    {amountText(order.amounts.total.netCents, { locale })}
                 </strong>
                 <OrderAction
                     className="relative max-[350px]:px-3"
@@ -99,6 +103,8 @@ function RecentOrder({
 }
 
 export function RecentOrders({ around, orders }: RecentOrdersProps) {
+    const t = useTranslations('account');
+
     return (
         <>
             <SplitTitle
@@ -107,7 +113,7 @@ export function RecentOrders({ around, orders }: RecentOrdersProps) {
                     'mb-4 desktop:mb-11 narrow:mb-8',
                 )}
             >
-                Recente bestellingen
+                {t('overview.recent')}
             </SplitTitle>
             <ul className="grid gap-[11px] desktop:gap-5 min-[1181px]:grid-cols-3">
                 {orders.map((order) => (
@@ -121,7 +127,7 @@ export function RecentOrders({ around, orders }: RecentOrdersProps) {
             <Enter className="mt-4 desktop:mt-7" effect={EntranceEffect.Rise}>
                 <ArrowLink
                     link={{
-                        title: 'Bekijk alle bestellingen',
+                        title: t('orders.all'),
                         url: accountAddress(AccountSection.Orders),
                     }}
                 />

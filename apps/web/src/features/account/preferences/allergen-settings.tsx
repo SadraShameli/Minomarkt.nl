@@ -9,6 +9,7 @@ import {
     type SaveAllergensInput,
 } from '@minomarkt/shared/shapes/own-dishes';
 import { Check } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import {
     type SubmitEvent,
     useId,
@@ -38,13 +39,7 @@ import { useVisitor } from '~/features/menu';
 import { answerInTime } from '~/lib/answer-in-time';
 import { cn } from '~/lib/utils';
 
-import {
-    CONSENT_MISSING,
-    CONSENT_QUESTION,
-    refusalText,
-    SAVED,
-    WITHDRAWN,
-} from './allergen-texts';
+import { useAllergenFault } from './use-allergen-fault';
 
 const ALLERGEN = cn(
     toggleVariants(),
@@ -57,6 +52,8 @@ interface AllergenSettingsProps {
 }
 
 export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
+    const t = useTranslations('account.allergens');
+    const refusalText = useAllergenFault();
     const id = useId();
     const { keepAllergens } = useVisitor();
     const consentBox = useRef<HTMLButtonElement>(null);
@@ -91,7 +88,7 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
             keepAllergens(answer.allergens);
             showMessage({
                 kind: MessageType.Success,
-                text: wish.consent ? SAVED : WITHDRAWN,
+                text: wish.consent ? t('saved') : t('removed'),
             });
             if (!wish.consent) {
                 title.current?.focus({ preventScroll: true });
@@ -112,7 +109,7 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
         send({
             allergenIds: [...chosenIds],
             consent: true,
-            consentText: CONSENT_QUESTION,
+            consentText: t('consent'),
         });
     }
 
@@ -133,11 +130,10 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
                     ref={title}
                     tabIndex={-1}
                 >
-                    Allergieën
+                    {t('title')}
                 </PartTitle>
                 <p className={PART_TEXT} id={`${id}-text`}>
-                    Selecteer welke allergenen we voor jou moeten vermijden bij
-                    aanbevelingen en bestellingen.
+                    {t('text')}
                 </p>
             </div>
             <form
@@ -158,9 +154,9 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
                             ref={consentBox}
                         />
                         <FieldContent>
-                            <FieldLabel>{CONSENT_QUESTION}</FieldLabel>
+                            <FieldLabel>{t('consent')}</FieldLabel>
                             {isConsentMissing && (
-                                <FieldError>{CONSENT_MISSING}</FieldError>
+                                <FieldError>{t('consentMissing')}</FieldError>
                             )}
                         </FieldContent>
                     </Field>
@@ -191,7 +187,7 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
                         type="submit"
                         variant="dark"
                     >
-                        Allergenen opslaan
+                        {t('save')}
                     </Button>
                     {mayWithdraw && (
                         <Button
@@ -203,7 +199,7 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
                             }}
                             variant="secondary"
                         >
-                            Toestemming intrekken
+                            {t('withdraw')}
                         </Button>
                     )}
                 </div>

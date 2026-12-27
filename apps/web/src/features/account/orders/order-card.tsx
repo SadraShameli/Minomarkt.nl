@@ -3,6 +3,7 @@ import { dayOf, timeOf } from '@minomarkt/shared/dates';
 import { dateText } from '@minomarkt/shared/format';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { Clock } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { Bars } from '~/components/motion/bars';
 import { EntranceEffect } from '~/components/motion/effects';
@@ -12,9 +13,9 @@ import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
 import { pickupDayText } from '~/features/account/dates';
 import { OrderTitle, titleOfOrder } from '~/features/account/frame/order-title';
+import { PickupClock } from '~/features/account/frame/pickup-clock';
 import { orderAddress } from '~/features/account/frame/sections';
 import { differenceText, type OrderAround, orderState } from '~/features/order';
-import { pickupClockText } from '~/lib/dutch';
 import { Link } from '~/lib/i18n/navigation';
 import { cn } from '~/lib/utils';
 
@@ -114,6 +115,8 @@ function CardPhotos({
 }
 
 function StateLine({ around, order }: OrderCardProps) {
+    const locale = useLocale();
+    const t = useTranslations('account');
     const { pickup } = order;
     const today = dayOf(new Date());
 
@@ -126,8 +129,12 @@ function StateLine({ around, order }: OrderCardProps) {
                         ...(pickup === null
                             ? []
                             : [
-                                  pickupDayText(pickup.day, today),
-                                  pickupClockText(pickup),
+                                  pickupDayText(t, {
+                                      day: pickup.day,
+                                      locale,
+                                      today,
+                                  }),
+                                  <PickupClock key="clock" pickup={pickup} />,
                               ]),
                     ]}
                 />
@@ -138,11 +145,11 @@ function StateLine({ around, order }: OrderCardProps) {
         pickup && (
             <p className={cn(DETAILS, 'flex items-baseline gap-[7px]')}>
                 <Clock className="relative top-[0.2em] size-size-18-19 flex-none" />
-                <span className="sr-only">Afhaalmoment: </span>
+                <span className="sr-only">{t('orders.pickupMoment')} </span>
                 <Parts
                     parts={[
-                        pickupDayText(pickup.day, today),
-                        pickupClockText(pickup),
+                        pickupDayText(t, { day: pickup.day, locale, today }),
+                        <PickupClock key="clock" pickup={pickup} />,
                     ]}
                 />
             </p>
@@ -182,6 +189,8 @@ function Progress({ around, order }: OrderCardProps) {
 }
 
 export function OrderCard({ around, order }: OrderCardProps) {
+    const locale = useLocale();
+    const t = useTranslations('account');
     const { amounts, number, placedAt } = order;
     const difference = differenceText(order);
     const isOpen = isInHand(order);
@@ -211,14 +220,14 @@ export function OrderCard({ around, order }: OrderCardProps) {
                     )}
                 >
                     <Link className={LINK} href={orderAddress(number)}>
-                        <OrderTitle title={titleOfOrder(order)} />
+                        <OrderTitle title={titleOfOrder(t, order, locale)} />
                     </Link>
                 </h2>
                 <p className={DETAILS}>
                     <Parts
                         parts={[
                             `#${number}`,
-                            dateText(placedAt),
+                            dateText(placedAt, locale),
                             timeOf(new Date(placedAt)),
                         ]}
                     />
@@ -244,10 +253,10 @@ export function OrderCard({ around, order }: OrderCardProps) {
                             : 'desktop:text-[28px]',
                     )}
                 >
-                    {amountText(amounts.total.netCents)}
+                    {amountText(amounts.total.netCents, { locale })}
                 </strong>
                 <span className={isOpen ? 'desktop:mt-2 desktop:block' : ''}>
-                    {piecesText(order)}
+                    {piecesText(t, order)}
                 </span>
             </p>
             {isOpen && <Progress around={around} order={order} />}

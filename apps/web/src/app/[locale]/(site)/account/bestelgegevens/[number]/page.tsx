@@ -1,6 +1,7 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { AccountOutOfReach } from '~/features/account/frame/faults';
 import { orderAddress } from '~/features/account/frame/sections';
@@ -13,7 +14,10 @@ import { aroundCustomer } from '~/features/account/orders/order-summary';
 import { whenSignedIn } from '~/features/account/server/own';
 import { readOrder } from '~/server/shop';
 
-export const metadata: Metadata = { title: 'Bestelgegevens' };
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations('account.frame');
+    return { title: t('titles.order') };
+}
 
 const NOT_YOURS: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.NotAllowed,

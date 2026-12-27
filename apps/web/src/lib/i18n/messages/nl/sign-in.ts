@@ -14,6 +14,67 @@ export const signIn = {
         },
         title: 'Met een account',
     },
+    card: {
+        email: 'E-mailadres',
+        forgotten: 'Wachtwoord vergeten?',
+        google: 'Doorgaan met Google',
+        next: 'Ga verder',
+        nextText:
+            'We mailen je een link om in te loggen of een account te maken.',
+        orByEmail: 'of met je e-mailadres',
+        password: 'Wachtwoord',
+        signIn: 'Inloggen',
+        stay: 'Ingelogd blijven',
+        title: 'Inloggen of account aanmaken',
+        withLink: 'Liever een link per e-mail?',
+        withPassword: 'Liever inloggen met een wachtwoord?',
+    },
+    errors: {
+        currentPassword: 'Vul je huidige wachtwoord in.',
+        emailTooLong:
+            'Dit e-mailadres is te lang. Gebruik een adres van maximaal {maximum} tekens.',
+        invalidEmail: 'Vul een geldig e-mailadres in.',
+        passwordsDiffer: 'Wachtwoorden komen niet overeen.',
+        required: '{field} is een verplicht veld.',
+        tooLong: 'Gebruik maximaal {maximum} tekens.',
+        tooShort: 'Gebruik minimaal {minimum} tekens.',
+    },
     needsScripts:
         'Voor je account heeft deze pagina JavaScript nodig. Zet het aan en probeer het opnieuw.',
+    newPassword: {
+        ask: {
+            button: 'Stuur de link',
+            text: 'Vul je e-mailadres in. We sturen je een link om een nieuw wachtwoord aan te maken.',
+            title: 'Wachtwoord vergeten',
+        },
+        changed: 'Je wachtwoord is gewijzigd.',
+        choose: {
+            button: 'Wachtwoord opslaan',
+            password: 'Nieuw wachtwoord',
+            repeated: 'Bevestig nieuw wachtwoord',
+            text: 'Kies een nieuw wachtwoord voor je account.',
+            title: 'Nieuw wachtwoord instellen',
+        },
+        saved: {
+            title: 'Wachtwoord opgeslagen',
+            toAccount: 'Naar je account',
+        },
+        sent: 'Als er een account bestaat voor dit e-mailadres, ontvang je een e-mail met een link om je wachtwoord opnieuw in te stellen.',
+        undone: {
+            cancelled:
+                'De wijziging is geannuleerd en alle apparaten zijn uitgelogd. Kies nu een nieuw wachtwoord.',
+            confirmed:
+                'Je e-mailadres is bevestigd. Je oude wachtwoord werkt niet meer. Kies een nieuw wachtwoord.',
+            putBack:
+                'Je oude e-mailadres staat weer op je account en alle apparaten zijn uitgelogd. Kies nu een nieuw wachtwoord.',
+        },
+    },
+    sent: {
+        back: 'Terug naar inloggen',
+        text: 'Je ontvangt binnen een minuut een e-mail met een link. Klik daarop om verder te gaan.',
+        title: 'E-mail verzonden',
+    },
+    sessionEnded:
+        'Je was intussen uitgelogd. Log in, dan ga je verder waar je was.',
+    title: 'Mijn account',
 };

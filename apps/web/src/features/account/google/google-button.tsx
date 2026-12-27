@@ -1,14 +1,17 @@
 'use client';
 
 import type { GoogleStartInput } from '@minomarkt/shared/shapes/sign-in';
+import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 
 import { GoogleColors } from '~/components/icons';
 import { Button } from '~/components/ui/button';
 
-import { goToGoogle } from './go-to-google';
+import { useGoogle } from './use-google';
 
 export function GoogleButton(start: GoogleStartInput) {
+    const t = useTranslations('signIn.card');
+    const goToGoogle = useGoogle();
     const [isBusy, startGoing] = useTransition();
 
     return (
@@ -23,7 +26,7 @@ export function GoogleButton(start: GoogleStartInput) {
             variant="secondary"
         >
             <GoogleColors className="size-size-22-24" />
-            Doorgaan met Google
+            {t('google')}
         </Button>
     );
 }

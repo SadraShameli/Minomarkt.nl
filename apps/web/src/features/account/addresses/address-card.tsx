@@ -3,6 +3,7 @@
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { Trash2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
@@ -19,7 +20,7 @@ import { useRouter } from '~/lib/i18n/navigation';
 
 import { submitDefault, submitRemoval } from './actions';
 import { expectFocus, OpeningLink } from './opened-title';
-import { ADDRESS_REMOVED, DEFAULT_CHANGED, shownPostcode } from './schema';
+import { shownPostcode } from './schema';
 import { useAddressChange } from './use-address-change';
 
 const ADDRESSES = accountAddress(AccountSection.Addresses);
@@ -57,6 +58,7 @@ export function AddressCard({
     titleId,
 }: AddressCardProps) {
     const { id, is_default_shipping: isDefault } = address;
+    const t = useTranslations('account.addresses');
     const router = useRouter();
     const questionId = useId();
     const [isAsking, setIsAsking] = useState(false);
@@ -79,7 +81,7 @@ export function AddressCard({
             onDone: () => {
                 showMessage({
                     kind: MessageType.Info,
-                    text: ADDRESS_REMOVED,
+                    text: t('removed'),
                 });
                 document.getElementById(titleId)?.focus();
                 if (isOnly) {
@@ -97,7 +99,7 @@ export function AddressCard({
             onDone: () => {
                 showMessage({
                     kind: MessageType.Success,
-                    text: DEFAULT_CHANGED,
+                    text: t('defaultChanged'),
                 });
                 ask.current?.focus({ preventScroll: true });
                 router.refresh();
@@ -117,11 +119,11 @@ export function AddressCard({
                 </h3>
                 {isDefault && (
                     <span className="text-15-16 font-bold text-primary-700">
-                        Standaard
+                        {t('default')}
                     </span>
                 )}
                 <Button
-                    aria-label={`Verwijder adres: ${name}`}
+                    aria-label={t('removeNamed', { name })}
                     className="ms-auto -me-space-11-12 size-size-44-48 large-text:min-h-size-44-48"
                     onClick={() => toggle(true)}
                     ref={ask}
@@ -133,7 +135,9 @@ export function AddressCard({
             </div>
             <address className="mt-1 mb-4 grid text-[16px] wrap-anywhere desktop:mt-2 desktop:mb-6 desktop:text-[19px]">
                 {lines.map((line, index) => (
-                    <span key={index}>{line}</span>
+                    <span key={index}>
+                        <bdi>{line}</bdi>
+                    </span>
                 ))}
             </address>
             {isAsking ? (
@@ -146,7 +150,7 @@ export function AddressCard({
                         className="me-auto text-18-20 font-bold max-desktop:w-full"
                         id={questionId}
                     >
-                        Adres verwijderen?
+                        {t('removeQuestion')}
                     </strong>
                     <Button
                         className={SMALL}
@@ -155,7 +159,7 @@ export function AddressCard({
                         size="sm"
                         variant="secondary"
                     >
-                        Annuleren
+                        {t('cancel')}
                     </Button>
                     <Button
                         aria-disabled={isBusy}
@@ -164,31 +168,31 @@ export function AddressCard({
                         size="sm"
                         variant="dark"
                     >
-                        Verwijderen
+                        {t('remove')}
                     </Button>
                 </div>
             ) : (
                 <div className={ACTIONS}>
                     <ButtonLink
-                        aria-label={`Bewerk adres: ${name}`}
+                        aria-label={t('editNamed', { name })}
                         as={OpeningLink}
                         className={SMALL}
                         href={`${ADDRESSES}?edit=${encodeURIComponent(id)}`}
                         size="sm"
                         variant="dark"
                     >
-                        Bewerken
+                        {t('edit')}
                     </ButtonLink>
                     {!isDefault && (
                         <Button
                             aria-disabled={isBusy}
-                            aria-label={`Maak ${name} het standaardadres`}
+                            aria-label={t('makeDefaultNamed', { name })}
                             className={SMALL}
                             onClick={makeDefault}
                             size="sm"
                             variant="secondary"
                         >
-                            Maak standaard
+                            {t('makeDefault')}
                         </Button>
                     )}
                 </div>

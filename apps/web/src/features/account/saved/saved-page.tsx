@@ -1,6 +1,8 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 
+import { useTranslations } from 'next-intl';
+
 import { DrawingName } from '~/components/drawings/names';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -14,7 +16,7 @@ import { AccountEmpty } from '~/features/account/frame/account-empty';
 import { AccountFrame } from '~/features/account/frame/account-frame';
 import { AccountListFault } from '~/features/account/frame/faults';
 import { AccountSection } from '~/features/account/frame/sections';
-import { SignOutOnPhone } from '~/features/account/frame/sign-out';
+import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
 
 import {
     clearLabel,
@@ -43,6 +45,7 @@ function SavedResults({
     readonly depositMode: DepositMode;
     readonly list: SavedList;
 }) {
+    const t = useTranslations('account');
     const { choices, dishes, pages, question, total } = list;
 
     return (
@@ -51,12 +54,12 @@ function SavedResults({
                 <ListBar
                     choices={{
                         items: choices,
-                        label: 'Soort',
+                        label: t('frame.kind'),
                         parameter: SavedParameter.Kind,
                     }}
                     search={{
                         parameter: SavedParameter.Search,
-                        placeholder: 'Zoek in je verlanglijst',
+                        placeholder: t('saved.search'),
                         value: question.word,
                     }}
                     url={EVERYTHING}
@@ -64,8 +67,8 @@ function SavedResults({
             </Enter>
             <Enter effect={EntranceEffect.Rise}>
                 <ListStatus
-                    clearLabel={clearLabel(question)}
-                    count={total === 1 ? '1 gerecht' : `${total} gerechten`}
+                    clearLabel={clearLabel(t, question)}
+                    count={t('saved.count', { count: total })}
                     isClearShown={question.kind !== '' || question.word !== ''}
                     url={EVERYTHING}
                 />
@@ -75,10 +78,10 @@ function SavedResults({
                     <SavedTiles depositMode={depositMode} dishes={dishes} />
                 ) : (
                     <ListEmpty
-                        clearLabel={clearLabel(question)}
+                        clearLabel={clearLabel(t, question)}
                         heading={<h2 />}
-                        text={emptyAdvice(question)}
-                        title="Geen gerechten gevonden"
+                        text={emptyAdvice(t, question)}
+                        title={t('saved.noneFound')}
                         url={EVERYTHING}
                     />
                 )}
@@ -87,7 +90,7 @@ function SavedResults({
                         savedListAddress({ ...question, page: place + 1 }),
                     )}
                     current={question.page}
-                    label="Paginering van je verlanglijst"
+                    label={t('saved.pages')}
                 />
             </ListResults>
         </>
@@ -101,10 +104,11 @@ export function SavedPage({
     question,
     showsPoints,
 }: SavedPageProps) {
+    const t = useTranslations('account.saved');
     const empty = (
         <AccountEmpty
             drawing={DrawingName.AccountPizza}
-            title="Je verlanglijst is nog leeg."
+            title={t('empty')}
         />
     );
 

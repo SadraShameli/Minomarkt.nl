@@ -6,6 +6,7 @@ import {
     GooglePurpose,
 } from '@minomarkt/shared/shapes/sign-in';
 
+import { PartMessages } from '~/components/part-messages';
 import { GoogleButton } from '~/features/account/google/google-button';
 import { readSettings } from '~/server/shop';
 
@@ -29,17 +30,19 @@ export async function SignInPage(props: SignInPageProps) {
         <AuthFrame
             showsPoints={!isProblem(settings) && settings.points.enabled}
         >
-            <SignInColumn
-                {...props}
-                googleButton={
-                    hasGoogle && (
-                        <GoogleButton
-                            purpose={GooglePurpose.SignIn}
-                            returnTo={props.returnTo}
-                        />
-                    )
-                }
-            />
+            <PartMessages parts={['signIn']}>
+                <SignInColumn
+                    {...props}
+                    googleButton={
+                        hasGoogle && (
+                            <GoogleButton
+                                purpose={GooglePurpose.SignIn}
+                                returnTo={props.returnTo}
+                            />
+                        )
+                    }
+                />
+            </PartMessages>
         </AuthFrame>
     );
 }

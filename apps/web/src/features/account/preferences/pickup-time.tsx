@@ -1,4 +1,10 @@
 import type { ClockTime } from '@minomarkt/shared/shapes/basics';
+import {
+    Direction,
+    directionOf,
+    type Locale,
+} from '@minomarkt/shared/values/locale';
+import { useLocale, useTranslations } from 'next-intl';
 import { useId } from 'react';
 
 import {
@@ -12,11 +18,20 @@ import {
 } from '~/features/account/account-part';
 
 const NO_PREFERENCE = '';
+const KEPT_TOGETHER_START = '\u2066';
+const KEPT_TOGETHER_END = '\u2069';
 
-function rangeFrom(start: ClockTime, slotMinutes: number): string {
+function rangeFrom(
+    start: ClockTime,
+    slotMinutes: number,
+    locale: Locale,
+): string {
     const [hours = 0, minutes = 0] = start.split(':').map(Number);
     const end = new Date(Date.UTC(2000, 0, 1, hours, minutes + slotMinutes));
-    return `${start}–${end.toISOString().slice(11, 16)}`;
+    const range = `${start}–${end.toISOString().slice(11, 16)}`;
+    return directionOf(locale) === Direction.RightToLeft
+        ? `${KEPT_TOGETHER_START}${range}${KEPT_TOGETHER_END}`
+        : range;
 }
 
 interface PickupTimeProps {
@@ -32,17 +47,18 @@ export function PickupTime({
     slotMinutes,
     times,
 }: PickupTimeProps) {
+    const locale = useLocale();
+    const t = useTranslations('account.preferences.pickupTime');
     const id = useId();
 
     return (
         <AccountPart>
             <div>
                 <PartTitle>
-                    <label htmlFor={id}>Voorkeur afhaaltijd</label>
+                    <label htmlFor={id}>{t('title')}</label>
                 </PartTitle>
                 <p className={PART_TEXT} id={`${id}-text`}>
-                    Bij het afrekenen selecteren we deze afhaaltijd als die
-                    beschikbaar is.
+                    {t('text')}
                 </p>
             </div>
             <div className="desktop:max-w-[360px]">
@@ -56,11 +72,11 @@ export function PickupTime({
                     value={chosen ?? NO_PREFERENCE}
                 >
                     <NativeSelectOption value={NO_PREFERENCE}>
-                        Geen voorkeur
+                        {t('none')}
                     </NativeSelectOption>
                     {times.map((time) => (
                         <NativeSelectOption key={time} value={time}>
-                            {rangeFrom(time, slotMinutes)}
+                            {rangeFrom(time, slotMinutes, locale)}
                         </NativeSelectOption>
                     ))}
                 </NativeSelect>

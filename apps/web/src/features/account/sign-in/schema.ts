@@ -1,27 +1,37 @@
 import { LONGEST_EMAIL } from '@minomarkt/shared/shapes/basics';
 import * as z from 'zod';
 
-const NO_EMAIL = 'E-mailadres is een verplicht veld.';
-const NO_PASSWORD = 'Wachtwoord is een verplicht veld.';
+import type { Translator } from '~/lib/i18n/translator';
 
-export const EmailField = z
-    .string({ error: NO_EMAIL })
-    .trim()
-    .min(1, { abort: true, error: NO_EMAIL })
-    .max(LONGEST_EMAIL, {
-        abort: true,
-        error: `Dit e-mailadres is te lang. Gebruik een adres van maximaal ${LONGEST_EMAIL} tekens.`,
-    })
-    .pipe(z.email({ error: 'Vul een geldig e-mailadres in.' }));
+export type SignInTexts = Translator<'signIn'>;
 
-export const LinkEntry = z.object({
-    email: EmailField,
-    password: z.string(),
-    staySignedIn: z.boolean(),
-});
+export function emailField(t: SignInTexts) {
+    const missing = t('errors.required', { field: t('card.email') });
+    return z
+        .string({ error: missing })
+        .trim()
+        .min(1, { abort: true, error: missing })
+        .max(LONGEST_EMAIL, {
+            abort: true,
+            error: t('errors.emailTooLong', { maximum: LONGEST_EMAIL }),
+        })
+        .pipe(z.email({ error: t('errors.invalidEmail') }));
+}
 
-export const PasswordEntry = LinkEntry.extend({
-    password: z.string().min(1, { error: NO_PASSWORD }),
-});
+export function linkEntry(t: SignInTexts) {
+    return z.object({
+        email: emailField(t),
+        password: z.string(),
+        staySignedIn: z.boolean(),
+    });
+}
 
-export type SignInEntry = z.infer<typeof LinkEntry>;
+export function passwordEntry(t: SignInTexts) {
+    return linkEntry(t).extend({
+        password: z.string().min(1, {
+            error: t('errors.required', { field: t('card.password') }),
+        }),
+    });
+}
+
+export type SignInEntry = z.infer<ReturnType<typeof linkEntry>>;

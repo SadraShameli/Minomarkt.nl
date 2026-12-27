@@ -1,15 +1,19 @@
+import { useTranslations } from 'next-intl';
+
 import { ButtonLink } from '~/components/page/button-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 
 import { ACCOUNT_TEXT } from './account-frame';
 
 export function AccountListFault({ address }: { readonly address: string }) {
+    const faults = useTranslations('faults');
+    const t = useTranslations('account.frame');
+
     return (
         <>
             <p className={ACCOUNT_TEXT} role="alert">
-                {GENERAL_FAULT}
+                {faults('general')}
             </p>
             <ButtonLink
                 as="a"
@@ -17,19 +21,22 @@ export function AccountListFault({ address }: { readonly address: string }) {
                 href={address}
                 variant="dark"
             >
-                Probeer opnieuw
+                {t('retry')}
             </ButtonLink>
         </>
     );
 }
 
 export function AccountOutOfReach({ address }: { readonly address: string }) {
+    const faults = useTranslations('faults');
+    const t = useTranslations('account.frame');
+
     return (
         <Panels>
             <Panel isTall tone={PanelTone.Sand}>
-                <PageTitle title="Mijn account" />
+                <PageTitle title={t('titles.account')} />
                 <p className={ACCOUNT_TEXT} role="alert">
-                    {GENERAL_FAULT}
+                    {faults('general')}
                 </p>
                 <ButtonLink
                     as="a"
@@ -37,7 +44,7 @@ export function AccountOutOfReach({ address }: { readonly address: string }) {
                     href={address}
                     variant="dark"
                 >
-                    Probeer opnieuw
+                    {t('retry')}
                 </ButtonLink>
             </Panel>
         </Panels>

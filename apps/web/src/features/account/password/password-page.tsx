@@ -2,13 +2,14 @@ import 'server-only';
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { LinkKind } from '@minomarkt/shared/values/people';
+import { getTranslations } from 'next-intl/server';
 import type { ComponentProps } from 'react';
 
+import { PartMessages } from '~/components/part-messages';
 import {
     AccountMoment,
     accountProblemText,
 } from '~/components/problem-text/account';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { readLinkCode } from '~/features/account/link/link-cookie';
 import { AuthFrame } from '~/features/account/sign-in/auth-frame';
 import { lookAtLink, readSettings } from '~/server/shop';
@@ -26,11 +27,15 @@ async function readStart(): Promise<PasswordStart> {
     }
     const link = await lookAtLink({ code });
     if (isProblem(link)) {
+        const [faults, problems] = await Promise.all([
+            getTranslations('faults'),
+            getTranslations('problems.account'),
+        ]);
         return {
             email: null,
             reason:
-                accountProblemText(link, AccountMoment.SetPassword) ??
-                GENERAL_FAULT,
+                accountProblemText(problems, link, AccountMoment.SetPassword) ??
+                faults('general'),
         };
     }
     return link.kind === LinkKind.SetPassword
@@ -49,7 +54,9 @@ export async function PasswordPage({ undone }: PasswordPageProps) {
         <AuthFrame
             showsPoints={!isProblem(settings) && settings.points.enabled}
         >
-            <PasswordColumn {...start} undone={undone} />
+            <PartMessages parts={['signIn']}>
+                <PasswordColumn {...start} undone={undone} />
+            </PartMessages>
         </AuthFrame>
     );
 }

@@ -1,33 +1,39 @@
+'use client';
+
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
+import { useTranslations } from 'next-intl';
 
 import { MessageType, showMessage } from '~/components/messages';
 import {
     type AccountMoment,
     accountProblemText,
 } from '~/components/problem-text/account';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
-
-const OTHER_CUSTOMER =
-    'Je bent intussen met een ander account ingelogd. Er is niets opgeslagen.';
 
 export function showFault(text: string): void {
     showMessage({ kind: MessageType.Error, text });
 }
 
-export function followRefusal(problem: Refusal, moment?: AccountMoment): void {
-    switch (problem.code) {
-        case ProblemCode.NotAllowed: {
-            window.location.reload();
-            break;
+export type FollowRefusal = (problem: Refusal, moment?: AccountMoment) => void;
+
+export function useRefusal(): FollowRefusal {
+    const faults = useTranslations('faults');
+    const t = useTranslations('problems.account');
+
+    return (problem, moment) => {
+        switch (problem.code) {
+            case ProblemCode.NotAllowed: {
+                window.location.reload();
+                break;
+            }
+            case ProblemCode.ChangedMeanwhile: {
+                showFault(t('otherCustomer'));
+                break;
+            }
+            default: {
+                const text = moment && accountProblemText(t, problem, moment);
+                showFault(text ?? faults('general'));
+            }
         }
-        case ProblemCode.ChangedMeanwhile: {
-            showFault(OTHER_CUSTOMER);
-            break;
-        }
-        default: {
-            const text = moment && accountProblemText(problem, moment);
-            showFault(text ?? GENERAL_FAULT);
-        }
-    }
+    };
 }

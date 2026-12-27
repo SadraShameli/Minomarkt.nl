@@ -2,6 +2,8 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { useTranslations } from 'next-intl';
+import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { FormEmailField } from '~/components/form-fields';
@@ -22,18 +24,21 @@ import { answerInTime } from '~/lib/answer-in-time';
 import { Link } from '~/lib/i18n/navigation';
 
 import { submitPasswordLink } from './actions';
-import { askFault, AskPasswordEntry } from './schema';
-
-const INTRODUCTION =
-    'Vul je e-mailadres in. We sturen je een link om een nieuw wachtwoord aan te maken.';
+import {
+    askFault,
+    askPasswordEntry,
+    type AskPasswordEntry,
+} from './schema';
 
 export function BackToSignIn() {
+    const t = useTranslations('signIn.sent');
+
     return (
         <Link
             className={AUTH_LINK}
             href={accountAddress(AccountSection.Overview)}
         >
-            <span className="link-line-always">Terug naar inloggen</span>
+            <span className="link-line-always">{t('back')}</span>
         </Link>
     );
 }
@@ -44,10 +49,14 @@ interface AskPasswordProps {
 }
 
 export function AskPassword({ onSent, reason }: AskPasswordProps) {
+    const faults = useTranslations('faults');
+    const problems = useTranslations('problems.account');
+    const t = useTranslations('signIn');
+    const schema = useMemo(() => askPasswordEntry(t), [t]);
     const { formState, handleSubmit, register, setError } =
         useForm<AskPasswordEntry>({
             defaultValues: { email: '' },
-            resolver: zodResolver(AskPasswordEntry),
+            resolver: zodResolver(schema),
         });
     const { errors, isSubmitting } = formState;
 
@@ -58,7 +67,10 @@ export function AskPassword({ onSent, reason }: AskPasswordProps) {
         } else if (isProblem(answer)) {
             setError(
                 'email',
-                { message: askFault(answer) },
+                {
+                    message:
+                        askFault(t, problems, answer) ?? faults('general'),
+                },
                 { shouldFocus: true },
             );
         } else {
@@ -73,7 +85,9 @@ export function AskPassword({ onSent, reason }: AskPasswordProps) {
                     {reason}
                 </Alert>
             )}
-            <p className={AUTH_INTRODUCTION}>{wholeEmailWord(INTRODUCTION)}</p>
+            <p className={AUTH_INTRODUCTION}>
+                {wholeEmailWord(t('newPassword.ask.text'))}
+            </p>
             <form
                 aria-busy={isSubmitting}
                 className={AUTH_FORM}
@@ -91,6 +105,7 @@ export function AskPassword({ onSent, reason }: AskPasswordProps) {
                     {...register('email')}
                     autoComplete="username"
                     error={errors.email?.message}
+                    label={wholeEmailWord(t('card.email'))}
                 />
                 <Button
                     aria-disabled={isSubmitting}
@@ -98,7 +113,7 @@ export function AskPassword({ onSent, reason }: AskPasswordProps) {
                     type="submit"
                     variant="dark"
                 >
-                    Stuur de link
+                    {t('newPassword.ask.button')}
                 </Button>
             </form>
             <div className="mt-space-11-12">

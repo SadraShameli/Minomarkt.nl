@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import {
     DrawingShadow,
     NamedDrawing,
@@ -17,6 +19,8 @@ interface AccountEmptyProps {
 }
 
 export function AccountEmpty({ drawing, text, title }: AccountEmptyProps) {
+    const t = useTranslations('account.frame');
+
     return (
         <div className="grid items-center gap-5 desktop:grid-cols-2 desktop:gap-10">
             <div>
@@ -36,7 +40,7 @@ export function AccountEmpty({ drawing, text, title }: AccountEmptyProps) {
                         <OrderPageLink className="mt-5 w-full desktop:mt-8 desktop:w-auto" />
                     }
                 >
-                    Eten bestellen
+                    {t('order')}
                 </Enter>
             </div>
             <Enter

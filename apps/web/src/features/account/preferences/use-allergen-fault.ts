@@ -1,20 +1,13 @@
+'use client';
+
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
+import { useTranslations } from 'next-intl';
 
-import { GENERAL_FAULT } from '~/components/problem-text/general';
+export function useAllergenFault(): (problem: Refusal) => string {
+    const faults = useTranslations('faults');
+    const t = useTranslations('account.allergens');
 
-export const CONSENT_QUESTION =
-    'Ja, bewaar mijn allergenen. Dit zijn gezondheidsgegevens. We gebruiken ze alleen om je te waarschuwen bij gerechten en bestellingen.';
-
-export const CONSENT_MISSING =
-    'Geef eerst toestemming, anders mogen we je allergenen niet bewaren.';
-export const SAVED = 'Je allergenen zijn opgeslagen.';
-export const WITHDRAWN =
-    'Je allergenen zijn verwijderd. We waarschuwen je niet meer.';
-
-const SIGNED_OUT =
-    'Je bent niet meer ingelogd. Log opnieuw in en probeer het nog een keer.';
-
-export function refusalText({ code }: Refusal): string {
-    return code === ProblemCode.NotAllowed ? SIGNED_OUT : GENERAL_FAULT;
+    return ({ code }) =>
+        code === ProblemCode.NotAllowed ? t('signedOut') : faults('general');
 }
