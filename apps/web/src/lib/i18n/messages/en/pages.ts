@@ -4,7 +4,7 @@ import type { pages as source } from '~/lib/i18n/messages/nl/pages';
 
 export const pages: Translated<typeof source> = {
     alert: {
-        confirm: {
+        code: {
             asking: {
                 title: 'Confirm your stock alert',
             },
@@ -69,6 +69,150 @@ export const pages: Translated<typeof source> = {
     contact: {
         message: 'Send us a message',
         route: 'Directions',
+    },
+    cookies: {
+        head: {
+            name: 'Name',
+            period: 'Kept for',
+            purpose: 'Purpose',
+            sharing: 'Sharing data',
+            title: 'Cookies',
+            use: 'What it’s for',
+        },
+        nothingStored: 'This service doesn’t place cookies on our site.',
+        notShared: 'This data isn’t shared with anyone else.',
+        periods: {
+            browser: 'Until you close the browser',
+            cartOrTab:
+                'Until the dishes are in your basket, or until you close the tab',
+            cleared: 'Until you clear them',
+            customer:
+                '14 days with “Stay signed in”, otherwise until you close the browser, 2 days at most',
+            day: '1 day',
+            days10: '10 days',
+            days14: '14 days',
+            hour: '1 hour',
+            hourOrTab: '1 hour, or until you close the tab',
+            hours10: '10 hours',
+            link: 'Until you use the link, 1 hour at most',
+            minutes10: '10 minutes',
+            minutes2: '2 minutes',
+            minutes20: '20 minutes',
+            minutes30: '30 minutes',
+            months6: '6 months',
+            orderOrTab: 'Until you order or close the tab',
+            refusal: 'Until you refuse statistics or clear it yourself',
+            seen: 'Until you’ve seen it, 10 minutes at most',
+            signedIn: 'As long as you stay signed in',
+            tab: 'Until you close the tab',
+            testOrder: '60 minutes, or until the order is in',
+            year: '1 year',
+            years2: '2 years',
+        },
+        purposes: {
+            accountLink:
+                'Keeps the link from your email until you click the button',
+            analyticsFlash:
+                'Counts a sign-in, a new account, a review or a repeat order after a new page',
+            cart: 'Keeps your basket',
+            cartCount: 'Shows how much is in your basket',
+            checkoutDraft: 'Keeps what you fill in at the checkout',
+            choice: 'Remembers your cookie choice',
+            customer: 'Keeps you signed in',
+            dishPreview: 'Shows a dish before it goes online',
+            formDraft: 'Keeps what you fill in on a form in your account',
+            googleState: 'Makes sure only you finish signing in with Google',
+            joinPages: 'Joins the pages of one visit',
+            language: 'Remembers the language you chose',
+            map: 'Remembers that you want to see the map',
+            menuBoard: 'Remembers your choices on the Menu TV page',
+            messages:
+                'Takes a message to the next page, such as what changed in your basket after signing in or ordering again',
+            orderAgain: 'Makes sure an order-again link only orders once',
+            orderPass:
+                'Lets the owner place one test order while ordering is off. Visitors don’t get this cookie',
+            origin: 'Remembers which site you came from',
+            pagePassword:
+                'Remembers that you entered the password of a protected page',
+            pagePreview: 'Shows a page before it goes online',
+            recording: 'Keeps the recording of a visit together',
+            returning: 'Recognises a returning visitor',
+            searchChoice: 'Remembers which search result you chose',
+            searcher: 'Recognises a visitor who searches',
+            searchWord: 'Remembers for which search word you chose a result',
+            signedIn:
+                'Remembers that you’re signed in, without any details about you',
+            staff: 'Keeps a staff member signed in',
+            staffLanguage: 'Remembers the language of the admin',
+            staffLook: 'Remembers the language and colours of the admin',
+            staffNotices: 'Remembers which notices in the admin have been read',
+            staffReload: 'Stops the admin from loading over and over',
+            staffState: 'Links the sign-in to this browser',
+            staffTheme: 'Remembers light or dark in the admin',
+            toldCoupons:
+                'Remembers which expired discount code you’ve already been told about after signing in',
+            welcome:
+                'Remembers you were on the welcome page, so you get the welcome discount',
+        },
+        services: {
+            ads: {
+                name: 'Google Ads',
+                use: 'Google may use data about your visit and your order to build a profile, tailor ads on other sites to you and measure whether they work. There are no ads on our site. Only starts after your consent.',
+            },
+            algolia: {
+                name: 'Search by Algolia',
+                use: 'Finds dishes and pages when you type a search word. Algolia then gets your search words and your IP address.',
+            },
+            algoliaMeasuring: {
+                name: 'Algolia statistics',
+                use: 'Measures which search results are chosen and which dishes are then ordered. Only starts after your consent.',
+            },
+            analytics: {
+                name: 'Google Analytics',
+                use: 'Counts visitors and orders. Runs until you refuse.',
+            },
+            clarity: {
+                name: 'Clarity',
+                use: 'Shows how visitors use a page. Only starts after your consent.',
+            },
+            googleSignIn: {
+                name: 'Sign in with Google',
+                use: 'A button to sign in with your Google account, on the Account and Checkout pages.',
+            },
+            maps: {
+                name: 'Google Maps',
+                use: 'Shows the map with our shop. Only loads after your consent, or when you click Show map. Google then gets your IP address.',
+            },
+            mollie: {
+                name: 'Mollie',
+                use: 'Paying with iDEAL or card. The card fields come from Mollie and only load when you choose card. Mollie then gets your IP address.',
+            },
+            origin: {
+                name: 'Where orders come from',
+                use: 'Keeps with an order which site you came from. Runs until you refuse.',
+            },
+            reviews: {
+                name: 'Google customer reviews',
+                use: 'Asks after an order whether Google may email you for a review. Only starts after your consent.',
+            },
+            sentry: {
+                name: 'Sentry recordings',
+                use: 'Sometimes records how a page works, so we can find faults. All text and everything you fill in is hidden. Only starts after your consent. Fault reports and speed measurements can also go to Sentry without consent. Our privacy policy tells you what they contain.',
+            },
+            shop: {
+                name: 'Mino Grill & Toast',
+                use: 'Your basket, ordering, signing in to your account and your cookie choice.',
+            },
+            staff: {
+                name: 'Staff only',
+                use: 'Signing in and working behind the scenes. Visitors don’t get these cookies.',
+            },
+            tagManager: {
+                name: 'Google Tag Manager',
+                use: 'Starts Google Analytics and Clarity and passes your cookie choice on to Google. Loads from your first visit until you refuse statistics and marketing. Google then gets your IP address and details of your browser.',
+            },
+        },
+        sharedWith: 'This data goes to {company}.',
     },
     facts: {
         daily: 'Daily from {opens} to {closes}',
@@ -160,6 +304,10 @@ export const pages: Translated<typeof source> = {
         wait: 'You’ve tried this too many times.\nTry again in {count, plural, one {{count} minute} other {{count} minutes}}.',
         wrong: 'That password isn’t right.\nTry again.',
     },
+    receipt: {
+        notFound: 'We can’t find this receipt.',
+        notMade: 'We can’t make the receipt right now. Try again in a moment.',
+    },
     shop: 'Shop',
     stop: {
         button: 'Unsubscribe',
@@ -188,6 +336,10 @@ export const pages: Translated<typeof source> = {
                 title: 'You’re unsubscribed',
             },
         },
+    },
+    titles: {
+        order: 'Your order',
+        payment: 'Finish paying',
     },
     usual: {
         allArticles: 'All articles',

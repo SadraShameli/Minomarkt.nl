@@ -11,9 +11,9 @@ import { LinkState } from '~/features/link-notice/link-answer';
 import {
     LinkNotice,
     type LinkTexts,
-    type LinkWords,
     WrongLink,
 } from '~/features/link-notice/link-notice';
+import { linkWords } from '~/features/link-notice/link-words';
 import type { Translator } from '~/lib/i18n/translator';
 
 import { stopMessages } from './actions';
@@ -38,10 +38,6 @@ function textsOf(kind: StopLink['kind'], t: PageTranslator): LinkTexts {
     };
 }
 
-function wordsOf(t: PageTranslator): LinkWords {
-    return { contact: t('link.contact'), tooMany: t('link.tooMany') };
-}
-
 function moving(picture: ReactNode) {
     return (
         <MovingDrawing movement={MovementName.Review}>{picture}</MovingDrawing>
@@ -62,7 +58,7 @@ export function WrongStopLink() {
             drawings={DRAWINGS}
             texts={textsOf(RefusalKind.Review, t)}
             trail={t('stop.page')}
-            words={wordsOf(t)}
+            words={linkWords(t)}
         />
     );
 }
@@ -82,7 +78,7 @@ export function StopNotice({
             fields={{ key, kind }}
             texts={textsOf(kind, t)}
             trail={t('stop.page')}
-            words={wordsOf(t)}
+            words={linkWords(t)}
         />
     );
 }

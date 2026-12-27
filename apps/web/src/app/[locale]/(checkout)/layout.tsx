@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 
@@ -10,10 +11,13 @@ import { CheckoutHeader } from '~/features/checkout/checkout-header';
 import { CheckoutPartsProvider } from '~/features/checkout/checkout-parts';
 import { NONCE_HEADER } from '~/lib/checkout-policy';
 
-export const metadata: Metadata = {
-    robots: { follow: false, index: false },
-    title: 'Afrekenen',
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations('pages');
+    return {
+        robots: { follow: false, index: false },
+        title: t('usual.checkout'),
+    };
+}
 
 export default async function CheckoutLayout({
     children,

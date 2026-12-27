@@ -34,7 +34,7 @@ export default async function TestOrderPage({
     const fault = await readFault(link);
 
     return (
-        <main>
+        <main dir="ltr" lang="nl">
             <Panels>
                 <Panel tone={PanelTone.Light}>
                     <PageTitle

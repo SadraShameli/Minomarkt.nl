@@ -18,11 +18,7 @@ import { Button } from '~/components/ui/button';
 import { routes } from '~/lib/routes';
 
 import { type LinkAnswer, LinkState, NOTHING_ASKED } from './link-answer';
-
-export interface LinkWords {
-    readonly contact: string;
-    readonly tooMany: string;
-}
+import type { LinkWords } from './link-words';
 
 export interface LinkText {
     readonly text: string;

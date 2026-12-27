@@ -2,7 +2,6 @@ import { LOCALES } from '@minomarkt/shared/values/locale';
 import { ConsentKind } from '@minomarkt/shared/values/people';
 import { describe, expect, it } from 'vitest';
 
-import { COOKIE_LIST_TEXTS } from '~/features/consent/notice/texts';
 import {
     browserValuesToClear,
     cookiesToClear,
@@ -12,6 +11,7 @@ import {
 } from '~/features/consent/services';
 import { messagesIn } from '~/lib/i18n/messages';
 import { consent } from '~/lib/i18n/messages/nl/consent';
+import { pages } from '~/lib/i18n/messages/nl/pages';
 
 const IN_CONTRACT = [
     '__Host-mino_cart',
@@ -57,14 +57,13 @@ const IN_CONTRACT = [
 ];
 
 const names = SERVICES.flatMap(({ stored }) => stored.map(({ name }) => name));
-const allTexts = JSON.stringify([SERVICES, consent, COOKIE_LIST_TEXTS]);
+const { services } = pages.cookies;
+const allTexts = JSON.stringify([consent, pages.cookies]);
 
 describe('the list of services', () => {
-    it.each(SERVICES)('gives $name a kind, a start and a use', (service) => {
+    it.each(SERVICES)('gives $id a kind and a start', (service) => {
         expect(Object.values(ConsentKind)).toContain(service.kind);
         expect(Object.values(ServiceStart)).toContain(service.start);
-        expect(service.use).not.toBe('');
-        expect(service.sharing).not.toBe('');
     });
 
     it('runs what is functional always, and marketing only after a yes', () => {
@@ -87,8 +86,8 @@ describe('the list of services', () => {
     });
 
     it('tells searching and measuring at Algolia apart', () => {
-        const algolia = SERVICES.filter(({ sharing }) =>
-            sharing.includes('Algolia'),
+        const algolia = SERVICES.filter(
+            ({ sharedWith }) => sharedWith === 'Algolia',
         );
         expect(algolia.map(({ kind, start }) => [kind, start])).toEqual([
             [ConsentKind.Functional, ServiceStart.Always],
@@ -145,15 +144,13 @@ describe('what a refusal clears', () => {
 
 describe('what goes to Google', () => {
     it('names Tag Manager, which runs until a refusal', () => {
-        const manager = SERVICES.find(
-            ({ name }) => name === 'Google Tag Manager',
-        );
+        const manager = SERVICES.find(({ id }) => id === 'tagManager');
         expect(manager?.start).toBe(ServiceStart.UntilRefused);
-        expect(manager?.use).toContain('IP-adres');
+        expect(services.tagManager.use).toContain('IP-adres');
     });
 
     it('says that a yes to marketing allows advertising', () => {
-        const ads = SERVICES.find(({ name }) => name === 'Google-advertenties');
+        const ads = SERVICES.find(({ id }) => id === 'ads');
         expect([ads?.kind, ads?.start]).toEqual([
             ConsentKind.Marketing,
             ServiceStart.AfterYes,
@@ -171,13 +168,13 @@ describe('the sentence on statistics', () => {
                 kind === ConsentKind.Statistics &&
                 start === ServiceStart.AfterYes,
         );
-        expect(waiting.map(({ name }) => name)).toEqual([
-            'Clarity',
-            'Algolia-metingen',
-            'Sentry-opnamen',
+        expect(waiting.map(({ id }) => id)).toEqual([
+            'clarity',
+            'algoliaMeasuring',
+            'sentry',
         ]);
-        for (const { name } of waiting) {
-            expect(consent.kinds.statistics.text).toContain(name);
+        for (const { id } of waiting) {
+            expect(consent.kinds.statistics.text).toContain(services[id].name);
         }
     });
 

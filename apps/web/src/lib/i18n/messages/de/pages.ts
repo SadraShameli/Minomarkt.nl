@@ -4,7 +4,7 @@ import type { pages as source } from '~/lib/i18n/messages/nl/pages';
 
 export const pages: Translated<typeof source> = {
     alert: {
-        confirm: {
+        code: {
             asking: {
                 title: 'Bestätige deine Verfügbarkeits\u00ADmeldung',
             },
@@ -69,6 +69,156 @@ export const pages: Translated<typeof source> = {
     contact: {
         message: 'Schreib uns',
         route: 'Route',
+    },
+    cookies: {
+        head: {
+            name: 'Name',
+            period: 'Dauer',
+            purpose: 'Zweck',
+            sharing: 'Weitergabe von Daten',
+            title: 'Cookies',
+            use: 'Wofür',
+        },
+        nothingStored: 'Dieser Dienst setzt keine Cookies auf unserer Seite.',
+        notShared: 'Diese Daten werden nicht weitergegeben.',
+        periods: {
+            browser: 'Bis du den Browser schließt',
+            cartOrTab:
+                'Bis die Gerichte in deinem Warenkorb liegen oder du den Tab schließt',
+            cleared: 'Bis du sie löschst',
+            customer:
+                '14 Tage mit „Angemeldet bleiben“, sonst bis du den Browser schließt, höchstens 2 Tage',
+            day: '1 Tag',
+            days10: '10 Tage',
+            days14: '14 Tage',
+            hour: '1 Stunde',
+            hourOrTab: '1 Stunde oder bis du den Tab schließt',
+            hours10: '10 Stunden',
+            link: 'Bis du den Link benutzt, höchstens 1 Stunde',
+            minutes10: '10 Minuten',
+            minutes2: '2 Minuten',
+            minutes20: '20 Minuten',
+            minutes30: '30 Minuten',
+            months6: '6 Monate',
+            orderOrTab: 'Bis du bestellst oder den Tab schließt',
+            refusal: 'Bis du Statistik ablehnst oder es selbst löschst',
+            seen: 'Bis du sie gesehen hast, höchstens 10 Minuten',
+            signedIn: 'So lange, wie du angemeldet bleibst',
+            tab: 'Bis du den Tab schließt',
+            testOrder: '60 Minuten oder bis die Bestellung da ist',
+            year: '1 Jahr',
+            years2: '2 Jahre',
+        },
+        purposes: {
+            accountLink:
+                'Speichert den Link aus deiner E-Mail, bis du auf den Knopf klickst',
+            analyticsFlash:
+                'Zählt Anmeldung, neues Konto, Bewertung oder erneute Bestellung nach einer neuen Seite',
+            cart: 'Speichert deinen Warenkorb',
+            cartCount: 'Zeigt, wie viel in deinem Warenkorb liegt',
+            checkoutDraft: 'Speichert, was du an der Kasse eingibst',
+            choice: 'Merkt sich deine Cookie-Auswahl',
+            customer: 'Hält dich angemeldet',
+            dishPreview: 'Zeigt ein Gericht, bevor es online ist',
+            formDraft:
+                'Speichert, was du in einem Formular deines Kontos eingibst',
+            googleState:
+                'Sorgt dafür, dass nur du die Anmeldung bei Google abschließt',
+            joinPages: 'Fügt die Seiten eines Besuchs zusammen',
+            language: 'Merkt sich die Sprache, die du gewählt hast',
+            map: 'Merkt sich, dass du die Karte sehen willst',
+            menuBoard: 'Merkt sich deine Auswahl auf der Seite Menu TV',
+            messages:
+                'Bringt eine Nachricht auf die nächste Seite, zum Beispiel was sich nach dem Anmelden oder erneuten Bestellen in deinem Warenkorb geändert hat',
+            orderAgain:
+                'Sorgt dafür, dass ein Link zum erneuten Bestellen nur einmal bestellt',
+            orderPass:
+                'Lässt den Inhaber eine Testbestellung aufgeben, während Bestellen aus ist. Besucher bekommen dieses Cookie nicht',
+            origin: 'Merkt sich, über welche Seite du kamst',
+            pagePassword:
+                'Merkt sich, dass du das Passwort einer geschützten Seite eingegeben hast',
+            pagePreview: 'Zeigt eine Seite, bevor sie online ist',
+            recording: 'Hält die Aufzeichnung eines Besuchs zusammen',
+            returning: 'Erkennt einen wiederkehrenden Besucher',
+            searchChoice: 'Merkt sich, welches Suchergebnis du gewählt hast',
+            searcher: 'Erkennt einen Besucher, der sucht',
+            searchWord:
+                'Merkt sich, bei welchem Suchwort du ein Ergebnis gewählt hast',
+            signedIn:
+                'Merkt sich, dass du angemeldet bist, ohne Daten über dich',
+            staff: 'Hält einen Mitarbeiter angemeldet',
+            staffLanguage: 'Merkt sich die Sprache der Verwaltung',
+            staffLook: 'Merkt sich Sprache und Farben der Verwaltung',
+            staffNotices:
+                'Merkt sich, welche Meldungen in der Verwaltung gelesen sind',
+            staffReload:
+                'Verhindert, dass die Verwaltung immer wieder neu lädt',
+            staffState: 'Verbindet die Anmeldung mit diesem Browser',
+            staffTheme: 'Merkt sich hell oder dunkel in der Verwaltung',
+            toldCoupons:
+                'Merkt sich, über welchen verfallenen Rabattcode du nach dem Anmelden schon Bescheid weißt',
+            welcome:
+                'Merkt sich, dass du auf der Willkommensseite warst, damit du den Willkommensrabatt bekommst',
+        },
+        services: {
+            ads: {
+                name: 'Google-Werbung',
+                use: 'Google darf Daten zu deinem Besuch und deiner Bestellung nutzen, um ein Profil zu erstellen, Werbung auf anderen Seiten auf dich abzustimmen und zu messen, ob sie wirkt. Auf unserer Seite gibt es keine Werbung. Startet erst nach deiner Einwilligung.',
+            },
+            algolia: {
+                name: 'Suche mit Algolia',
+                use: 'Sucht Gerichte und Seiten, wenn du ein Suchwort eintippst. Algolia bekommt dann deine Suchwörter und deine IP-Adresse.',
+            },
+            algoliaMeasuring: {
+                name: 'Algolia-Messungen',
+                use: 'Misst, welche Suchergebnisse gewählt und welche Gerichte danach bestellt werden. Startet erst nach deiner Einwilligung.',
+            },
+            analytics: {
+                name: 'Google Analytics',
+                use: 'Zählt Besucher und Bestellungen. Läuft, bis du ablehnst.',
+            },
+            clarity: {
+                name: 'Clarity',
+                use: 'Zeigt, wie Besucher eine Seite nutzen. Startet erst nach deiner Einwilligung.',
+            },
+            googleSignIn: {
+                name: 'Anmelden mit Google',
+                use: 'Knopf zum Anmelden mit deinem Google-Konto, auf den Seiten Konto und Kasse.',
+            },
+            maps: {
+                name: 'Google Maps',
+                use: 'Zeigt die Karte mit unserem Laden. Lädt erst nach deiner Einwilligung oder wenn du auf Karte zeigen klickst. Google bekommt dann deine IP-Adresse.',
+            },
+            mollie: {
+                name: 'Mollie',
+                use: 'Bezahlen mit iDEAL oder Karte. Die Kartenfelder kommen von Mollie und laden erst, wenn du Karte wählst. Mollie bekommt dann deine IP-Adresse.',
+            },
+            origin: {
+                name: 'Herkunft der Bestellungen',
+                use: 'Speichert bei einer Bestellung, über welche Seite du kamst. Läuft, bis du ablehnst.',
+            },
+            reviews: {
+                name: 'Google-Kundenrezensionen',
+                use: 'Fragt nach einer Bestellung, ob Google dich per E-Mail um eine Bewertung bitten darf. Startet erst nach deiner Einwilligung.',
+            },
+            sentry: {
+                name: 'Sentry-Aufzeichnungen',
+                use: 'Zeichnet manchmal auf, wie eine Seite funktioniert, damit wir Fehler finden. Aller Text und alles, was du eingibst, ist verborgen. Startet erst nach deiner Einwilligung. Fehlermeldungen und Messungen der Geschwindigkeit können auch ohne Einwilligung an Sentry gehen. Was darin steht, liest du in unserer Datenschutzerklärung.',
+            },
+            shop: {
+                name: 'Mino Grill & Toast',
+                use: 'Warenkorb, Bestellung, Anmeldung in deinem Konto und deine Cookie-Auswahl.',
+            },
+            staff: {
+                name: 'Nur für Mitarbeiter',
+                use: 'Anmelden und Arbeiten in der Verwaltung. Besucher bekommen diese Cookies nicht.',
+            },
+            tagManager: {
+                name: 'Google Tag Manager',
+                use: 'Startet Google Analytics und Clarity und gibt deine Cookie-Auswahl an Google weiter. Lädt ab deinem ersten Besuch, bis du Statistik und Marketing ablehnst. Google bekommt dann deine IP-Adresse und Angaben zu deinem Browser.',
+            },
+        },
+        sharedWith: 'Diese Daten gehen an {company}.',
     },
     facts: {
         daily: 'Täglich von {opens} bis {closes} Uhr',
@@ -160,6 +310,11 @@ export const pages: Translated<typeof source> = {
         wait: 'Das waren zu viele Versuche.\nVersuch es in {count, plural, one {{count} Minute} other {{count} Minuten}} noch einmal.',
         wrong: 'Dieses Passwort stimmt nicht.\nVersuch es noch einmal.',
     },
+    receipt: {
+        notFound: 'Wir können diesen Beleg nicht finden.',
+        notMade:
+            'Der Beleg kann gerade nicht erstellt werden. Versuch es gleich noch einmal.',
+    },
     shop: 'Laden',
     stop: {
         button: 'Abmelden',
@@ -188,6 +343,10 @@ export const pages: Translated<typeof source> = {
                 title: 'Du bist abgemeldet',
             },
         },
+    },
+    titles: {
+        order: 'Deine Bestellung',
+        payment: 'Zahlung abschließen',
     },
     usual: {
         allArticles: 'Alle Artikel',

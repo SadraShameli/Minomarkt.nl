@@ -2,53 +2,57 @@
 
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
 import { answerInTime } from '~/lib/answer-in-time';
+import type { Translator } from '~/lib/i18n/translator';
 import { OwnDataKind } from '~/lib/own-data-kind';
 
 import { downloadOwnData } from './actions';
 
-const FILES = {
-    [OwnDataKind.ForMachines]: {
-        ending: 'json',
-        label: 'Als gegevensbestand (JSON)',
-    },
-    [OwnDataKind.Readable]: {
-        ending: 'html',
-        label: 'Gegevens downloaden',
-    },
-} as const satisfies Readonly<
-    Record<OwnDataKind, { readonly ending: string; readonly label: string }>
->;
-const ASK_AGAIN = 'Vraag je gegevens opnieuw aan in je account.';
-
-const PROBLEM_TEXTS: Readonly<Partial<Record<ProblemCode, string>>> = {
-    [ProblemCode.LinkExpired]: `Deze link werkt niet meer. ${ASK_AGAIN}`,
-    [ProblemCode.LinkUnknown]: `Deze link klopt niet. ${ASK_AGAIN}`,
-    [ProblemCode.LinkUsed]: `Deze link werkt niet meer. ${ASK_AGAIN}`,
-    [ProblemCode.TooManyAttempts]:
-        'Je hebt dit te vaak geprobeerd. Wacht even en probeer het dan opnieuw.',
+const ENDINGS: Readonly<Record<OwnDataKind, string>> = {
+    [OwnDataKind.ForMachines]: 'json',
+    [OwnDataKind.Readable]: 'html',
 };
 
-function textOf({ code }: Refusal): string {
-    return PROBLEM_TEXTS[code] ?? GENERAL_FAULT;
+function problemText(
+    { code }: Refusal,
+    t: Translator<'pages'>,
+): string | null {
+    switch (code) {
+        case ProblemCode.LinkExpired:
+        case ProblemCode.LinkUsed: {
+            return t('ownData.deadLink');
+        }
+        case ProblemCode.LinkUnknown: {
+            return t('ownData.wrongLink');
+        }
+        case ProblemCode.TooManyAttempts: {
+            return t('link.tooMany');
+        }
+        default: {
+            return null;
+        }
+    }
 }
 
-function saveFile(content: string, kind: OwnDataKind): void {
+function saveFile(content: string, kind: OwnDataKind, name: string): void {
     const address = URL.createObjectURL(
         new Blob([content], { type: `${kind};charset=utf-8` }),
     );
     const link = document.createElement('a');
     link.href = address;
-    link.download = `mijn-gegevens.${FILES[kind].ending}`;
+    link.download = `${name}.${ENDINGS[kind]}`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(address), 60_000);
 }
 
 export function DownloadButton({ code }: { readonly code: string }) {
+    const common = useTranslations('common');
+    const faults = useTranslations('faults');
+    const t = useTranslations('pages');
     const [text, setText] = useState<string | null>(null);
     const [isWrong, setIsWrong] = useState(false);
     const [asked, setAsked] = useState<OwnDataKind>(OwnDataKind.Readable);
@@ -65,10 +69,10 @@ export function DownloadButton({ code }: { readonly code: string }) {
             if (typeof answer === 'string') {
                 setText(answer);
             } else if (isProblem(answer)) {
-                setText(textOf(answer));
+                setText(problemText(answer, t) ?? faults('general'));
             } else {
-                saveFile(answer.content, kind);
-                setText('Gelukt. Het bestand staat bij je downloads.');
+                saveFile(answer.content, kind, t('ownData.fileName'));
+                setText(t('ownData.saved'));
             }
         });
     }
@@ -87,8 +91,12 @@ export function DownloadButton({ code }: { readonly code: string }) {
                         }
                     >
                         {isBusy && asked === kind
-                            ? 'Even geduld'
-                            : FILES[kind].label}
+                            ? common('wait')
+                            : t(
+                                  kind === OwnDataKind.Readable
+                                      ? 'ownData.readable'
+                                      : 'ownData.machine',
+                              )}
                     </Button>
                 ))}
             </div>

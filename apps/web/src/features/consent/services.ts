@@ -1,9 +1,7 @@
-import type { CartDays } from '@minomarkt/shared/cart-days';
-import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { ConsentKind } from '@minomarkt/shared/values/people';
 
-import { cartPeriod } from '~/lib/cart-period';
 import { LOCALE_COOKIE } from '~/lib/i18n/locale-cookie';
+import type { Messages } from '~/lib/i18n/messages';
 
 import type { AskedKind } from './choice';
 import { CHOICE_COOKIE, MAP_COOKIE } from './choice';
@@ -22,313 +20,191 @@ const StorePlace = {
 } as const;
 type StorePlace = (typeof StorePlace)[keyof typeof StorePlace];
 
-type Period = ((days: CartDays) => string) | string;
+type CookieWords = Messages['pages']['cookies'];
+type Purpose = keyof CookieWords['purposes'];
+
+export const AS_LONG_AS_THE_CART = 'cart';
+type Period = keyof CookieWords['periods'] | typeof AS_LONG_AS_THE_CART;
 
 export type StoredValue = {
     readonly name: string;
     readonly place: StorePlace;
-    readonly purpose: string;
+    readonly purpose: Purpose;
     readonly period: Period;
 };
 
 export type ConsentService = {
-    readonly name: string;
+    readonly id: keyof CookieWords['services'];
     readonly kind: ConsentKind;
     readonly start: ServiceStart;
-    readonly use: string;
-    readonly sharing: string;
+    readonly sharedWith: string | null;
     readonly stored: readonly StoredValue[];
 };
 
-const NOT_SHARED = 'Deze gegevens worden niet gedeeld met derden.';
-const UNTIL_BROWSER_CLOSES = 'Tot je de browser sluit';
-const UNTIL_CLEARED = 'Tot je ze wist';
 const ANY_ENDING = '*';
 
-function sharedWith(company: string): string {
-    return `Deze gegevens gaan naar ${company}.`;
-}
-
-function cookie(name: string, purpose: string, period: Period): StoredValue {
+function cookie(name: string, purpose: Purpose, period: Period): StoredValue {
     return { name, place: StorePlace.Cookie, purpose, period };
 }
 
-function inTab(name: string, purpose: string, period: string): StoredValue {
+function inTab(name: string, purpose: Purpose, period: Period): StoredValue {
     return { name, place: StorePlace.Tab, purpose, period };
 }
 
-function inBrowser(name: string, purpose: string, period: string): StoredValue {
+function inBrowser(
+    name: string,
+    purpose: Purpose,
+    period: Period,
+): StoredValue {
     return { name, place: StorePlace.Browser, purpose, period };
-}
-
-function ofMenuBoard(name: string): StoredValue {
-    return inBrowser(
-        name,
-        'Onthoudt je keuzes op de pagina Menu TV',
-        UNTIL_CLEARED,
-    );
 }
 
 export const SERVICES: readonly ConsentService[] = [
     {
-        name: SHOP_NAME,
+        id: 'shop',
         kind: ConsentKind.Functional,
         start: ServiceStart.Always,
-        use: 'Winkelmandje, bestellen, inloggen in je account en je keuze voor cookies.',
-        sharing: NOT_SHARED,
+        sharedWith: null,
         stored: [
-            cookie('__Host-mino_cart', 'Bewaart je winkelmandje', cartPeriod),
-            cookie(
-                'mino_cart_count',
-                'Toont hoeveel er in je winkelmandje ligt',
-                cartPeriod,
-            ),
-            cookie(
-                '__Host-mino_welcome',
-                'Onthoudt dat je op de welkomstpagina was, zodat je de welkomstkorting krijgt',
-                cartPeriod,
-            ),
-            cookie(
-                '__Host-mino_told_coupons',
-                'Onthoudt welke vervallen kortingscode je na het inloggen al hebt gelezen',
-                '30 minuten',
-            ),
-            cookie(
-                '__Host-mino_customer',
-                'Houdt je ingelogd',
-                '14 dagen met "Ingelogd blijven", anders tot je de browser sluit, hooguit 2 dagen',
-            ),
-            cookie(
-                'mino_signed_in',
-                'Onthoudt dat je bent ingelogd, zonder gegevens over jou',
-                'Even lang als je ingelogd blijft',
-            ),
-            cookie(
-                '__Host-mino_account_link',
-                'Bewaart de link uit je e-mail tot je op de knop klikt',
-                'Tot je de link gebruikt, hooguit 1 uur',
-            ),
-            cookie(
-                'mino_messages',
-                'Brengt een bericht naar de volgende pagina, zoals wat er na het inloggen of opnieuw bestellen in je winkelmandje veranderde',
-                'Tot je het hebt gezien, hooguit 10 minuten',
-            ),
-            cookie(
-                'mino_page_*',
-                'Onthoudt dat je het wachtwoord van een beveiligde pagina hebt ingevuld',
-                '10 dagen',
-            ),
-            cookie(CHOICE_COOKIE, 'Onthoudt je keuze voor cookies', '1 jaar'),
-            cookie(LOCALE_COOKIE, 'Onthoudt welke taal je koos', '1 jaar'),
-            cookie(
-                '__Host-mino_order_pass',
-                'Laat de eigenaar één testbestelling plaatsen terwijl bestellen uit staat. Bezoekers krijgen deze cookie niet',
-                '60 minuten, of tot de bestelling er is',
-            ),
-            inTab(
-                'mino-checkout-draft',
-                'Bewaart wat je bij het afrekenen invult',
-                'Tot je bestelt of het tabblad sluit',
-            ),
-            inTab(
-                'mino-order-again-*',
-                'Zorgt dat een link om opnieuw te bestellen maar één keer bestelt',
-                'Tot de gerechten in je winkelmandje liggen, of tot je het tabblad sluit',
-            ),
-            inTab(
-                'mino-form-draft',
-                'Bewaart wat je in een formulier van je account invult',
-                '1 uur, of tot je het tabblad sluit',
-            ),
-            ofMenuBoard('mino-tv-theme-choice'),
-            ofMenuBoard('mino-tv-print'),
-            ofMenuBoard('mino-tv-last-download'),
+            cookie('__Host-mino_cart', 'cart', AS_LONG_AS_THE_CART),
+            cookie('mino_cart_count', 'cartCount', AS_LONG_AS_THE_CART),
+            cookie('__Host-mino_welcome', 'welcome', AS_LONG_AS_THE_CART),
+            cookie('__Host-mino_told_coupons', 'toldCoupons', 'minutes30'),
+            cookie('__Host-mino_customer', 'customer', 'customer'),
+            cookie('mino_signed_in', 'signedIn', 'signedIn'),
+            cookie('__Host-mino_account_link', 'accountLink', 'link'),
+            cookie('mino_messages', 'messages', 'seen'),
+            cookie('mino_page_*', 'pagePassword', 'days10'),
+            cookie(CHOICE_COOKIE, 'choice', 'year'),
+            cookie(LOCALE_COOKIE, 'language', 'year'),
+            cookie('__Host-mino_order_pass', 'orderPass', 'testOrder'),
+            inTab('mino-checkout-draft', 'checkoutDraft', 'orderOrTab'),
+            inTab('mino-order-again-*', 'orderAgain', 'cartOrTab'),
+            inTab('mino-form-draft', 'formDraft', 'hourOrTab'),
+            inBrowser('mino-tv-theme-choice', 'menuBoard', 'cleared'),
+            inBrowser('mino-tv-print', 'menuBoard', 'cleared'),
+            inBrowser('mino-tv-last-download', 'menuBoard', 'cleared'),
         ],
     },
     {
-        name: 'Inloggen met Google',
+        id: 'googleSignIn',
         kind: ConsentKind.Functional,
         start: ServiceStart.Always,
-        use: "Knop om met je Google-account in te loggen, op de pagina's Account en Afrekenen.",
-        sharing: sharedWith('Google'),
+        sharedWith: 'Google',
         stored: [
-            cookie(
-                '__Host-mino_google_state',
-                'Zorgt dat alleen jij de aanmelding bij Google afmaakt',
-                '20 minuten',
-            ),
+            cookie('__Host-mino_google_state', 'googleState', 'minutes20'),
         ],
     },
     {
-        name: 'Mollie',
+        id: 'mollie',
         kind: ConsentKind.Functional,
         start: ServiceStart.Always,
-        use: 'Betalen met iDEAL of kaart. De velden voor je kaart komen van Mollie en laden pas als je kaart kiest. Mollie krijgt dan je IP-adres.',
-        sharing: sharedWith('Mollie'),
+        sharedWith: 'Mollie',
         stored: [],
     },
     {
-        name: 'Zoeken met Algolia',
+        id: 'algolia',
         kind: ConsentKind.Functional,
         start: ServiceStart.Always,
-        use: 'Zoekt gerechten en pagina’s als jij een zoekwoord typt. Algolia krijgt dan je zoekwoorden en je IP-adres.',
-        sharing: sharedWith('Algolia'),
+        sharedWith: 'Algolia',
         stored: [],
     },
     {
-        name: 'Google Tag Manager',
+        id: 'tagManager',
         kind: ConsentKind.Statistics,
         start: ServiceStart.UntilRefused,
-        use: 'Start Google Analytics en Clarity en geeft je keuze voor cookies door aan Google. Laadt vanaf je eerste bezoek, tot je statistieken en marketing weigert. Google krijgt dan je IP-adres en gegevens van je browser.',
-        sharing: sharedWith('Google'),
+        sharedWith: 'Google',
         stored: [],
     },
     {
-        name: 'Google Analytics',
+        id: 'analytics',
         kind: ConsentKind.Statistics,
         start: ServiceStart.UntilRefused,
-        use: 'Telt bezoekers en bestellingen. Loopt tot je weigert.',
-        sharing: sharedWith('Google'),
+        sharedWith: 'Google',
         stored: [
-            cookie('_ga', 'Herkent een terugkerende bezoeker', '2 jaar'),
-            cookie('_ga_*', 'Herkent een terugkerende bezoeker', '2 jaar'),
-            cookie(
-                'mino_analytics_flash',
-                'Telt inloggen, een nieuw account, een beoordeling of opnieuw bestellen na een nieuwe pagina',
-                '2 minuten',
-            ),
+            cookie('_ga', 'returning', 'years2'),
+            cookie('_ga_*', 'returning', 'years2'),
+            cookie('mino_analytics_flash', 'analyticsFlash', 'minutes2'),
         ],
     },
     {
-        name: 'Herkomst van bestellingen',
+        id: 'origin',
         kind: ConsentKind.Statistics,
         start: ServiceStart.UntilRefused,
-        use: 'Bewaart bij een bestelling via welke site je kwam. Loopt tot je weigert.',
-        sharing: NOT_SHARED,
+        sharedWith: null,
         stored: [
-            cookie(
-                'mino_origin',
-                'Onthoudt via welke site je kwam',
-                UNTIL_BROWSER_CLOSES,
-            ),
+            cookie('mino_origin', 'origin', 'browser'),
         ],
     },
     {
-        name: 'Clarity',
+        id: 'clarity',
         kind: ConsentKind.Statistics,
         start: ServiceStart.AfterYes,
-        use: 'Laat zien hoe bezoekers een pagina gebruiken. Start pas na je toestemming.',
-        sharing: sharedWith('Microsoft'),
+        sharedWith: 'Microsoft',
         stored: [
-            cookie('_clck', 'Herkent een terugkerende bezoeker', '1 jaar'),
-            cookie('_clsk', 'Voegt pagina’s van een bezoek samen', '1 dag'),
+            cookie('_clck', 'returning', 'year'),
+            cookie('_clsk', 'joinPages', 'day'),
         ],
     },
     {
-        name: 'Algolia-metingen',
+        id: 'algoliaMeasuring',
         kind: ConsentKind.Statistics,
         start: ServiceStart.AfterYes,
-        use: 'Meet welke zoekresultaten worden gekozen en welke gerechten daarna worden besteld. Start pas na je toestemming.',
-        sharing: sharedWith('Algolia'),
+        sharedWith: 'Algolia',
         stored: [
-            cookie('_ALGOLIA', 'Herkent een bezoeker die zoekt', '6 maanden'),
-            cookie(
-                'mino_algolia_attribution',
-                'Onthoudt welk zoekresultaat je koos',
-                '14 dagen',
-            ),
-            inBrowser(
-                'AlgoliaObjectQueryCache',
-                'Onthoudt bij welk zoekwoord je een zoekresultaat koos',
-                'Tot je statistieken weigert of het zelf wist',
-            ),
+            cookie('_ALGOLIA', 'searcher', 'months6'),
+            cookie('mino_algolia_attribution', 'searchChoice', 'days14'),
+            inBrowser('AlgoliaObjectQueryCache', 'searchWord', 'refusal'),
         ],
     },
     {
-        name: 'Sentry-opnamen',
+        id: 'sentry',
         kind: ConsentKind.Statistics,
         start: ServiceStart.AfterYes,
-        use: 'Neemt soms op hoe een pagina werkt, zodat we fouten vinden. Alle tekst en alles wat je invult, is verborgen. Start pas na je toestemming. Foutmeldingen en metingen van de snelheid kunnen ook zonder toestemming naar Sentry gaan. Wat daarin staat, lees je in ons privacybeleid.',
-        sharing: sharedWith('Sentry'),
+        sharedWith: 'Sentry',
         stored: [
-            inTab(
-                'sentryReplaySession',
-                'Houdt de opname van een bezoek bij elkaar',
-                'Tot je het tabblad sluit',
-            ),
+            inTab('sentryReplaySession', 'recording', 'tab'),
         ],
     },
     {
-        name: 'Google-advertenties',
+        id: 'ads',
         kind: ConsentKind.Marketing,
         start: ServiceStart.AfterYes,
-        use: 'Google mag gegevens over je bezoek en je bestelling gebruiken om een profiel te maken, advertenties op andere sites op jou af te stemmen en te meten of ze werken. Op onze site staan geen advertenties. Start pas na je toestemming.',
-        sharing: sharedWith('Google'),
+        sharedWith: 'Google',
         stored: [],
     },
     {
-        name: 'Google Maps',
+        id: 'maps',
         kind: ConsentKind.Marketing,
         start: ServiceStart.AfterYes,
-        use: 'Toont de kaart met onze winkel. Laadt pas na je toestemming, of als je op Kaart tonen klikt. Google krijgt dan je IP-adres.',
-        sharing: sharedWith('Google'),
+        sharedWith: 'Google',
         stored: [
-            cookie(MAP_COOKIE, 'Onthoudt dat je de kaart wilt zien', '1 jaar'),
+            cookie(MAP_COOKIE, 'map', 'year'),
         ],
     },
     {
-        name: 'Google klantbeoordelingen',
+        id: 'reviews',
         kind: ConsentKind.Marketing,
         start: ServiceStart.AfterYes,
-        use: 'Vraagt na een bestelling of Google je om een beoordeling mag mailen. Start pas na je toestemming.',
-        sharing: sharedWith('Google'),
+        sharedWith: 'Google',
         stored: [],
     },
     {
-        name: 'Alleen voor medewerkers',
+        id: 'staff',
         kind: ConsentKind.Functional,
         start: ServiceStart.Always,
-        use: 'Inloggen en werken in het beheer. Bezoekers krijgen deze cookies niet.',
-        sharing: NOT_SHARED,
+        sharedWith: null,
         stored: [
-            cookie('__Host-staff', 'Houdt een medewerker ingelogd', '10 uur'),
-            cookie('__Host-medusa', 'Houdt een medewerker ingelogd', '10 uur'),
-            cookie(
-                '__Host-staff_state',
-                'Verbindt het inloggen met deze browser',
-                '10 minuten',
-            ),
-            cookie(
-                '__Host-mino_preview',
-                'Toont een gerecht voordat het online staat',
-                '1 uur',
-            ),
-            cookie(
-                '__prerender_bypass',
-                'Toont een pagina voordat die online staat',
-                UNTIL_BROWSER_CLOSES,
-            ),
-            cookie(
-                'payload-*',
-                'Onthoudt taal en kleuren van het beheer',
-                '1 jaar',
-            ),
-            inBrowser('lng', 'Onthoudt de taal van het beheer', UNTIL_CLEARED),
-            inBrowser(
-                'medusa_admin_theme',
-                'Onthoudt licht of donker in het beheer',
-                UNTIL_CLEARED,
-            ),
-            inBrowser(
-                'notificationsLastReadAt',
-                'Onthoudt welke meldingen in het beheer gelezen zijn',
-                UNTIL_CLEARED,
-            ),
-            inTab(
-                'medusa_preload_error_reloaded_at',
-                'Voorkomt dat het beheer steeds opnieuw laadt',
-                'Tot je het tabblad sluit',
-            ),
+            cookie('__Host-staff', 'staff', 'hours10'),
+            cookie('__Host-medusa', 'staff', 'hours10'),
+            cookie('__Host-staff_state', 'staffState', 'minutes10'),
+            cookie('__Host-mino_preview', 'dishPreview', 'hour'),
+            cookie('__prerender_bypass', 'pagePreview', 'browser'),
+            cookie('payload-*', 'staffLook', 'year'),
+            inBrowser('lng', 'staffLanguage', 'cleared'),
+            inBrowser('medusa_admin_theme', 'staffTheme', 'cleared'),
+            inBrowser('notificationsLastReadAt', 'staffNotices', 'cleared'),
+            inTab('medusa_preload_error_reloaded_at', 'staffReload', 'tab'),
         ],
     },
 ];

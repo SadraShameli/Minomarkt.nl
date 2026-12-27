@@ -2,7 +2,12 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { CookieTable } from '~/features/consent/cookie-table';
-import { SERVICES } from '~/features/consent/services';
+import {
+    AS_LONG_AS_THE_CART,
+    SERVICES,
+} from '~/features/consent/services';
+import { cartPeriod } from '~/lib/cart-period';
+import { pages } from '~/lib/i18n/messages/nl/pages';
 
 const { enterFoldContent } = vi.hoisted(() => ({
     enterFoldContent: vi.fn(),
@@ -27,17 +32,19 @@ function foldOf(name: string): HTMLElement {
 describe('the cookie list', () => {
     it('has a fold per service with its use, sharing and values', () => {
         render(<CookieTable cartDays={CART_DAYS} />);
-        for (const { name, sharing, stored, use } of SERVICES) {
-            const text = foldOf(name).textContent;
-            expect(text).toContain(use);
-            expect(text).toContain(sharing);
-            for (const value of stored) {
-                expect(text).toContain(value.name);
-                expect(text).toContain(value.purpose);
+        const { periods, purposes, services } = pages.cookies;
+        for (const { id, sharedWith, stored } of SERVICES) {
+            const text = foldOf(id).textContent;
+            expect(text).toContain(services[id].name);
+            expect(text).toContain(services[id].use);
+            expect(text).toContain(sharedWith ?? pages.cookies.notShared);
+            for (const { name, period, purpose } of stored) {
+                expect(text).toContain(name);
+                expect(text).toContain(purposes[purpose]);
                 expect(text).toContain(
-                    typeof value.period === 'string'
-                        ? value.period
-                        : value.period(CART_DAYS),
+                    period === AS_LONG_AS_THE_CART
+                        ? cartPeriod(CART_DAYS)
+                        : periods[period],
                 );
             }
         }
@@ -45,9 +52,9 @@ describe('the cookie list', () => {
 
     it('says so when a service stores nothing', () => {
         render(<CookieTable cartDays={CART_DAYS} />);
-        const text = foldOf('Mollie').textContent;
+        const text = foldOf('mollie').textContent;
         expect(text).toContain('plaatst geen cookies');
-        expect(foldOf('Mollie').querySelector('table')).toBeNull();
+        expect(foldOf('mollie').querySelector('table')).toBeNull();
     });
 
     it('lets the content of an opened fold come in, once', () => {
@@ -55,8 +62,8 @@ describe('the cookie list', () => {
         fireEvent.click(screen.getByRole('button', { name: /^Clarity/ }));
         fireEvent.click(screen.getByRole('button', { name: /^Mollie/ }));
         expect(enterFoldContent.mock.calls).toEqual([
-            [foldOf('Clarity')],
-            [foldOf('Mollie')],
+            [foldOf('clarity')],
+            [foldOf('mollie')],
         ]);
     });
 });

@@ -7,9 +7,9 @@ import { LinkState } from '~/features/link-notice/link-answer';
 import {
     LinkNotice,
     type LinkTexts,
-    type LinkWords,
     WrongLink,
 } from '~/features/link-notice/link-notice';
+import { linkWords } from '~/features/link-notice/link-words';
 import type { Translator } from '~/lib/i18n/translator';
 
 import { answerStockAlert } from './actions';
@@ -53,10 +53,6 @@ function textsOf(
     };
 }
 
-function wordsOf(t: PageTranslator): LinkWords {
-    return { contact: t('link.contact'), tooMany: t('link.tooMany') };
-}
-
 export function WrongAlertLink() {
     const common = useTranslations('common');
     const t = useTranslations('pages');
@@ -66,7 +62,7 @@ export function WrongAlertLink() {
             drawings={DRAWINGS}
             texts={textsOf(AlertAct.Confirm, common, t)}
             trail={t('alert.page')}
-            words={wordsOf(t)}
+            words={linkWords(t)}
         />
     );
 }
@@ -87,7 +83,7 @@ export function AlertNotice({
             fields={{ [act]: code }}
             texts={textsOf(act, common, t)}
             trail={t('alert.page')}
-            words={wordsOf(t)}
+            words={linkWords(t)}
         />
     );
 }
