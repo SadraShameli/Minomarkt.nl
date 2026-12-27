@@ -1,4 +1,5 @@
-import type { Moment } from '@minomarkt/shared/shapes/basics';
+import { timeOf } from '@minomarkt/shared/dates';
+import type { ClockTime, Moment } from '@minomarkt/shared/shapes/basics';
 import { OrderState } from '@minomarkt/shared/values/order';
 
 import type { PresentState } from '../define.ts';
@@ -25,6 +26,18 @@ export function beforePickup(values: unknown, present: PresentState): boolean {
         whileOrderIs(...IN_THE_KITCHEN)(values, present) &&
         startsAt !== null &&
         present.now < startsAt
+    );
+}
+
+export function whilePickupStarts(
+    { start }: { start: ClockTime },
+    present: PresentState,
+): boolean {
+    const startsAt = present.order?.pickupStartsAt ?? null;
+    return (
+        whileOrderIs(...IN_THE_KITCHEN)(null, present) &&
+        startsAt !== null &&
+        timeOf(startsAt) === start
     );
 }
 

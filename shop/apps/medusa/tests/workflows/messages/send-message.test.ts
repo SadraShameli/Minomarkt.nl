@@ -241,6 +241,71 @@ describe('sending', () => {
     });
 });
 
+describe('a message that waited while the pickup time changed', () => {
+    const EARLIER_TIME = /18:00/;
+    const PRESENT_TIME = /18:30/;
+
+    beforeEach(() => {
+        road.bookings.push({
+            ends_at: new Date('2027-01-09T17:45:00.000Z'),
+            starts_at: new Date('2027-01-09T17:30:00.000Z'),
+        });
+    });
+
+    it.each(['order_confirmed', 'order_details', 'order_reminder'] as const)(
+        'the mail %s goes with the present time',
+        async (kind) => {
+            road.order.state = 'received';
+            addMail({
+                kind,
+                values: sealContent({ shop, sms: null, values: valuesOf(kind) }),
+            });
+            expect(await send()).toBe('sent');
+            const { html, text } = road.provider.mock.calls[0]?.[0]
+                .content as { html: string; text: string };
+            expect(html).toMatch(PRESENT_TIME);
+            expect(text).toMatch(PRESENT_TIME);
+            expect(text).not.toMatch(EARLIER_TIME);
+        },
+    );
+
+    it('the confirmation by SMS goes with the present time', async () => {
+        road.order.state = 'received';
+        addMail({
+            channel: 'sms',
+            kind: 'order_confirmed_sms',
+            receiver: PHONE,
+            values: sealContent({
+                shop,
+                sms: null,
+                values: valuesOf('order_confirmed_sms'),
+            }),
+        });
+        expect(await send()).toBe('sent');
+        expect(road.provider.mock.calls[0]?.[0]).toMatchObject({
+            content: { text: expect.stringMatching(PRESENT_TIME) },
+        });
+    });
+
+    it.each([
+        ['18:15', 'not_needed'],
+        ['18:30', 'sent'],
+    ])('the delay to %s is %s', async (start, end) => {
+        road.order.state = 'preparing';
+        addMail({
+            channel: 'sms',
+            kind: 'order_delayed_sms',
+            receiver: PHONE,
+            values: sealContent({
+                shop,
+                sms: null,
+                values: { name: 'Noor', number: '1042', start },
+            }),
+        });
+        expect(await send()).toBe(end);
+    });
+});
+
 describe('a worker that stopped', () => {
     it('before sending: the next one sends', async () => {
         addMail({

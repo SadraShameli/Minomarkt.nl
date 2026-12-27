@@ -54,7 +54,7 @@ import {
     sealContent,
 } from './saved-content.ts';
 import { switchToSms } from './switch-to-sms.ts';
-import { readPresent } from './useful.ts';
+import { readPresent, withPresentPickup } from './useful.ts';
 
 const UNKNOWN_FAULT = 'unknown';
 const NO_SENDER = 'no_sender';
@@ -331,7 +331,13 @@ async function trySending(
         }
         const sending = await (row.channel === MessageChannel.Telegram
             ? makeForPlace(scope, attempt)
-            : makeForPerson(scope, attempt));
+            : makeForPerson(scope, {
+                  ...attempt,
+                  content: {
+                      ...content,
+                      values: withPresentPickup(content.values, present),
+                  },
+              }));
         if (sending !== null) {
             await closeSent(scope, attempt, await sendNow(scope, sending));
         }
