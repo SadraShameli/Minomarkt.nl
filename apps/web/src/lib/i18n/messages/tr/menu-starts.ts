@@ -3,7 +3,7 @@ import type { Translated } from '@minomarkt/shared/translated';
 import type { menuStarts as source } from '~/lib/i18n/messages/nl/menu-starts';
 
 export const menuStarts: Translated<typeof source> = {
-    addressNote: 'bol ücretsiz otopark',
+    addressNote: 'ücretsiz otoparkta bol yer',
     burgerIntro: 'Mino burger: 120 gram ev yapımı dana burger',
     catering: 'Catering',
     cateringText:
@@ -12,7 +12,7 @@ export const menuStarts: Translated<typeof source> = {
         'Pizza, döner, kapsalon ve tabaklar. %100 helal et ve tavukla her gün taze hazırlanır.',
     coverTitle: 'Izgaradan taze taze.',
     deliveryNote: 'Mino Grill & Toast diye ara',
-    donerBox: 'Döner kutusu',
+    donerBox: 'Döner box',
     everyDay: 'Her gün',
     everyDayAccent: 'taze.',
     foldedPizza:
@@ -34,7 +34,7 @@ export const menuStarts: Translated<typeof source> = {
         grillmenu: 'Izgara menüsü A4',
         menucard: 'Menü A4',
         table: 'Masa menüsü A5',
-        trifold: 'Katlanır menü A4',
+        trifold: 'Üç panelli A4 menü',
     },
     onlineMenu: 'Menünün tamamı minomarkt.nl adresinde',
     oven: 'Fırından',
@@ -52,7 +52,7 @@ export const menuStarts: Translated<typeof source> = {
     servicesInTown: 'Alkmaar’da gel al, teslimat ve catering.',
     slogan: 'Pizza · Döner · Kapsalon · Tabaklar · %100 helal',
     smallOrLarge: 'Küçük ya da büyük',
-    spareribs: 'Spareribs',
+    spareribs: 'Dana kaburga',
     tableTitle: 'Izgara',
     tableTitleAccent: 'lezzeti.',
     turkishPizza: 'İnce Türk pizzası (lahmacun)',

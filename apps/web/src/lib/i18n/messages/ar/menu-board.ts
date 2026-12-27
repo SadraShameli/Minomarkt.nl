@@ -23,12 +23,12 @@ export const menuBoard: Translated<typeof source> = {
     download: {
         all: 'تنزيل الكل ({count})',
         allShort: 'الكل ({count})',
-        busy: 'لحظة من فضلك، {done} من {count} جاهز',
+        busy: 'لحظة من فضلك، اكتمل تجهيز {done} من {count}',
         close: 'إغلاق',
         done: 'تم تنزيل {name}.',
         doneMany:
-            'تم تنزيل {count, plural, zero {{count} ملف} one {ملف واحد} two {ملفين} few {{count} ملفات} many {{count} ملفًا} other {{count} ملف}}، معًا في {name}.',
-        failed: 'لم ينجح كل شيء',
+            'تم تنزيل {count, plural, zero {{count} ملف} one {ملف واحد} two {ملفين} few {{count} ملفات} many {{count} ملفًا} other {{count} ملف}} ضمن {name}.',
+        failed: 'تعذر تنزيل بعض الملفات',
         notMade: 'تعذر تحويل الشاشة إلى ملف.',
         pages:
             'تنزيل {count, plural, zero {{count} صفحة} one {صفحة واحدة} two {صفحتين} few {{count} صفحات} many {{count} صفحة} other {{count} صفحة}}',
@@ -103,8 +103,8 @@ export const menuBoard: Translated<typeof source> = {
         tv: '⁦1920 × 1080⁩',
     },
     theme: {
-        dark: 'داكن',
-        light: 'فاتح',
+        dark: 'داكنة',
+        light: 'فاتحة',
         title: 'الخلفية',
     },
     title: 'قائمة التلفاز والطباعة',

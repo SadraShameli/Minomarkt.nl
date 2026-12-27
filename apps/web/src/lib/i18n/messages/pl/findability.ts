@@ -4,7 +4,7 @@ import type { findability as source } from '~/lib/i18n/messages/nl/findability';
 
 export const findability: Translated<typeof source> = {
     descriptions: {
-        category: '{name}: zamów online w {shop} {town} i odbierz na miejscu.',
+        category: '{name}: sprawdź naszą ofertę. Zamów online i odbierz zamówienie w {shop} {town}.',
         dish: 'Zamów online w {shop} {town} i odbierz swoje jedzenie.',
         tag: 'To nasze dania z oznaczeniem „{name}”.',
         term: {
@@ -19,7 +19,7 @@ export const findability: Translated<typeof source> = {
         menu: 'Menu {shop}',
         parking: 'Bezpłatny parking',
         summary:
-            '{shop} {town}: pizze, burgery i kapsalony halal na wynos oraz turecki i perski supermarket z rzeźnikiem halal.',
+            '{shop} {town}: pizze, burgery i kapsalony halal na wynos oraz turecki i perski supermarket ze stoiskiem mięsnym halal.',
     },
     titles: {
         missing: 'Nie znaleziono strony',

@@ -29,7 +29,7 @@ export const menuBoard: Translated<typeof source> = {
         doneMany:
             'Завантажено {count, plural, one {{count} файл} few {{count} файли} many {{count} файлів} other {{count} файла}}, разом у {name}.',
         failed: 'Не все вдалося',
-        notMade: 'Не вдалося зробити файл з екрана.',
+        notMade: 'Не вдалося зберегти екран як файл.',
         pages:
             'Завантажити {count, plural, one {{count} сторінку} few {{count} сторінки} many {{count} сторінок} other {{count} сторінки}}',
         retry: 'Спробувати ще раз',
@@ -49,7 +49,7 @@ export const menuBoard: Translated<typeof source> = {
         other: 'не вдалося зробити файл.',
         photo: 'одне з фото не завантажується.',
         photoOf: 'не завантажується фото: {photo}.',
-        signedOut: 'ви вже не в обліковому записі. Оновіть сторінку.',
+        signedOut: 'ви вийшли з кабінету. Оновіть сторінку.',
     },
     files: {
         both: '{first} і {last}',
@@ -103,12 +103,12 @@ export const menuBoard: Translated<typeof source> = {
         tv: '1920 × 1080',
     },
     theme: {
-        dark: 'Темний',
-        light: 'Світлий',
+        dark: 'Темне',
+        light: 'Світле',
         title: 'Тло',
     },
     title: 'Меню для ТВ і друку',
     view: 'Переглянути: {screen}',
     withoutScripts:
-        'Для меню цій сторінці потрібен JavaScript. Увімкніть його й спробуйте ще раз.',
+        'Щоб переглянути меню на цій сторінці, увімкніть JavaScript і спробуйте ще раз.',
 };

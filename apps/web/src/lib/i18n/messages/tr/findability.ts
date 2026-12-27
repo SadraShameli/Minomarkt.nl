@@ -5,7 +5,7 @@ import type { findability as source } from '~/lib/i18n/messages/nl/findability';
 export const findability: Translated<typeof source> = {
     descriptions: {
         category:
-            '{name}: {town} {shop}’tan online sipariş ver, gelip kendin al.',
+            '{name} çeşitlerimize göz at. Online sipariş ver, yemeğini {town} {shop}’tan teslim al.',
         dish: '{town} {shop}’tan online sipariş ver, yemeğini gelip al.',
         tag: 'Bunlar “{name}” olarak işaretli yemeklerimiz.',
         term: {
@@ -20,7 +20,7 @@ export const findability: Translated<typeof source> = {
         menu: '{shop} menüsü',
         parking: 'Ücretsiz otopark',
         summary:
-            '{town} {shop}: gel al helal pizza, burger ve kapsalon, ayrıca helal kasabı olan bir Türk ve İran marketi.',
+            '{town} {shop}: gel al için helal pizza, burger ve kapsalon; ayrıca helal kasabı olan bir Türk ve İran süpermarketi.',
     },
     titles: {
         missing: 'Sayfa bulunamadı',

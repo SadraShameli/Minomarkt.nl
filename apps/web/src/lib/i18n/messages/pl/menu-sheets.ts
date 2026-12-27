@@ -24,7 +24,7 @@ export const menuSheets: Translated<typeof source> = {
     orOrderVia: 'Albo zamów przez {service}',
     pickup: 'Odbiór',
     pickupOrVisit: 'Odbierz albo wpadnij',
-    pickupVia: 'Odbiór przez {site}',
+    pickupVia: 'Zamów na {site} z odbiorem na miejscu',
     price: {
         extra: '{choice} + {amount}',
         from: 'Od',
@@ -35,11 +35,11 @@ export const menuSheets: Translated<typeof source> = {
         back: 'Tył',
         front: 'Przód',
         inside: 'Środek',
-        outside: 'Zewnątrz',
+        outside: 'Strona zewnętrzna',
     },
     tableCards: {
-        grill: 'Karta grill',
-        kapsalon: 'Karta kapsalon',
+        grill: 'Karta dań z grilla',
+        kapsalon: 'Karta kapsalonów',
     },
     titles: {
         more: 'więcej',
