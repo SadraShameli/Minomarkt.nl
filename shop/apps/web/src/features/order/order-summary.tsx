@@ -9,31 +9,41 @@ import {
 import { OrderAmounts } from './order-amounts';
 import {
     isPackage,
+    type OrderedCopies,
     type OrderedDish,
     orderEntries,
 } from './order-contents';
 
 const TITLE_ID = 'jouw-bestelling';
 
-function dishOf({ line, pieces, totalCents }: OrderedDish): SummaryDish {
-    return { ...line, pieces, totalCents };
+function dishOf(
+    { line, pieces, totalCents }: OrderedDish,
+    position: number,
+): SummaryDish {
+    return { ...line, pieces, position, totalCents };
+}
+
+function packageOf(
+    { copies, dishes, ...ordered }: OrderedCopies,
+    position: number,
+): SummaryPackage {
+    return {
+        ...ordered,
+        lines: dishes.map(dishOf),
+        pieces: copies,
+        position,
+    };
 }
 
 function contentsOf(view: OrderView) {
     const entries = orderEntries(view);
     return {
-        lines: entries.flatMap((entry) =>
-            isPackage(entry) ? [] : [dishOf(entry)],
+        lines: entries.flatMap((entry, position) =>
+            isPackage(entry) ? [] : [dishOf(entry, position)],
         ),
-        packages: entries
-            .filter(isPackage)
-            .map(
-                ({ copies, dishes, ...ordered }): SummaryPackage => ({
-                    ...ordered,
-                    lines: dishes.map(dishOf),
-                    pieces: copies,
-                }),
-            ),
+        packages: entries.flatMap((entry, position) =>
+            isPackage(entry) ? [packageOf(entry, position)] : [],
+        ),
     };
 }
 

@@ -8,7 +8,6 @@ import {
     toast,
 } from '@medusajs/ui';
 import { dayText } from '@minomarkt/emails/lib/dutch';
-import { timeOf } from '@minomarkt/shared/dates';
 import type { PickupDay, PickupTime } from '@minomarkt/shared/shapes/pickup';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
 import { useQuery, useQueryClient } from '@tanstack/react-query';

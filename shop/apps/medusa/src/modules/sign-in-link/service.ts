@@ -47,14 +47,14 @@ async function findOrMake(
 }
 
 export class SignInLinkService extends AbstractAuthModuleProvider {
-    static identifier = SIGN_IN_LINK_PROVIDER;
-    static DISPLAY_NAME = 'Link per e-mail';
+    static override identifier = SIGN_IN_LINK_PROVIDER;
+    static override DISPLAY_NAME = 'Link per e-mail';
 
     async authenticate(): Promise<AuthenticationResponse> {
         return REFUSED;
     }
 
-    async register(
+    override async register(
         data: AuthenticationInput,
         identities: AuthIdentityProviderService,
     ): Promise<AuthenticationResponse> {

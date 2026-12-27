@@ -59,6 +59,7 @@
             "@minomarkt/web/*": [
                 "./apps/web/*"
             ],
+            "~/printing/*": ["./packages/print/src/printing/*"],
             "~/*": [
                 "./apps/medusa/src/*",
                 "./apps/web/src/*"

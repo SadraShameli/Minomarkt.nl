@@ -16,12 +16,16 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import { SYSTEM_MODULE } from '~/modules/system/index';
+import { isSmsOn } from '~/modules/system/settings/services-on';
 import { readOpenChats } from '~/workflows/messages/open-chats';
 import {
     nameOfChat,
     readCardsToRepair,
 } from '~/workflows/telegram/read/cards-to-repair';
 
+vi.mock('~/modules/system/settings/services-on', () => ({
+    isSmsOn: vi.fn(),
+}));
 vi.mock('~/workflows/messages/open-chats', () => ({
     readOpenChats: vi.fn(),
 }));
@@ -30,6 +34,7 @@ type Row = Readonly<Record<string, unknown>>;
 
 const Tables = {
     Actions: 'actions',
+    Blocks: 'blocks',
     Bookings: 'bookings',
     Changes: 'changes',
     Chargebacks: 'chargebacks',
@@ -98,7 +103,10 @@ const PARTS: Readonly<Record<string, unknown>> = {
         listMolliePayments: list(Tables.Payments),
         listRefundRecords: list(Tables.Refunds),
     },
-    [PEOPLE_MODULE]: { listCustomerProfiles: list(Tables.Profiles) },
+    [PEOPLE_MODULE]: {
+        listBlockedAddresses: list(Tables.Blocks),
+        listCustomerProfiles: list(Tables.Profiles),
+    },
     [PICKUP_MODULE]: { listPickupBookings: list(Tables.Bookings) },
     [STAFF_MODULE]: { listActionLogs: list(Tables.Actions) },
     [SYSTEM_MODULE]: {
@@ -131,7 +139,12 @@ function lastTurn(values: object = {}): void {
             complete: true,
             job: 'order-alerts',
             result: {
-                cards: { chats: [nameOfChat(chat())], left: {}, ...values },
+                cards: {
+                    chats: [nameOfChat(chat())],
+                    left: {},
+                    sms: true,
+                    ...values,
+                },
             },
             started_at: LAST_TURN,
         },
@@ -144,6 +157,7 @@ const wanted = async (now = NOW) =>
 beforeEach(() => {
     tables = {
         actions: [],
+        blocks: [],
         bookings: [],
         changes: [],
         chargebacks: [],
@@ -159,6 +173,7 @@ beforeEach(() => {
         refunds: [],
         runs: [],
     };
+    vi.mocked(isSmsOn).mockResolvedValue(true);
     show(chat());
     lastTurn();
 });
@@ -249,6 +264,69 @@ describe('what can change a card since the last turn', () => {
         }));
         expect(await wanted(addMinutes(NOW, 4))).toEqual([]);
     });
+});
+
+describe('whether the customer gets messages', () => {
+    const person = (email_key: string | null, phone_key: string | null) => ({
+        email_key,
+        phone_key,
+        state: OrderState.Received,
+    });
+
+    beforeEach(() => {
+        tables.records = [
+            { order_id: 'order_mail', ...person('key_good', 'phone_1') },
+            { order_id: 'order_blocked', ...person('key_blocked', 'phone_2') },
+            { order_id: 'order_phone', ...person(null, 'phone_3') },
+            { order_id: 'order_nothing', ...person(null, null) },
+            {
+                order_id: 'order_past',
+                ...person('key_blocked', 'phone_2'),
+                state: OrderState.PickedUp,
+            },
+        ];
+        tables.blocks = [
+            {
+                email_key: 'key_blocked',
+                released_by: null,
+                updated_at: BEFORE_LAST_TURN,
+            },
+        ];
+    });
+
+    it('is not looked at when nothing changed', async () => {
+        expect(await wanted()).toEqual([]);
+    });
+
+    it.each([
+        ['blocked', null],
+        ['free again', 'lettermint'],
+    ])(
+        'changes for the open orders of an address that is %s',
+        async (_, released_by) => {
+            tables.blocks = [
+                {
+                    email_key: 'key_blocked',
+                    released_by,
+                    updated_at: JUST_NOW,
+                },
+            ];
+            expect(await wanted()).toEqual(['order_blocked']);
+        },
+    );
+
+    it.each([true, false])(
+        'changes once when SMS goes to %s, only without a good address',
+        async (sms) => {
+            vi.mocked(isSmsOn).mockResolvedValue(sms);
+            lastTurn({ sms: !sms });
+            const found = await readCardsToRepair(scope, NOW);
+            expect(found.orderIds).toEqual(['order_blocked', 'order_phone']);
+            expect(found.sms).toBe(sms);
+            lastTurn({ sms: found.sms });
+            expect(await wanted()).toEqual([]);
+        },
+    );
 });
 
 describe('a card that stayed behind', () => {
