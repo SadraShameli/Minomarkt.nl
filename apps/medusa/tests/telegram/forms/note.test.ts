@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import {
     at,
     inventChange,
@@ -60,7 +59,7 @@ describe('/notitie', () => {
     it('saves the text with person, channel and a key', async () => {
         const screen = await send('#1042 Komt later');
         expect(writeNote).toHaveBeenCalledExactlyOnceWith(scope, '1042', {
-            actor: matching(expect.objectContaining({ staffId: SAM.id })),
+            actor: expect.objectContaining({ staffId: SAM.id }) as unknown,
             channel: Channel.Telegram,
             key: 'telegram:kitchen:7',
             text: 'Komt later',

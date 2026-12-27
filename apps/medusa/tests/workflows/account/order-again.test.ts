@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Package } from '@minomarkt/shared/shapes/catalogue';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
@@ -203,9 +202,9 @@ describe('ordering again', () => {
         expect(again.skipped).toEqual([
             expect.objectContaining({
                 address: null,
-                problem: matching(
-                    expect.objectContaining({ code: 'dish_gone' }),
-                ),
+                problem: expect.objectContaining({
+                    code: 'dish_gone',
+                }) as unknown,
             }),
         ]);
     });
@@ -286,9 +285,9 @@ describe('ordering a package again', () => {
             {
                 address: wanted.address,
                 name: MENU.name,
-                problem: matching(
-                    expect.objectContaining({ code: wanted.code }),
-                ),
+                problem: expect.objectContaining({
+                    code: wanted.code,
+                }) as unknown,
             },
         ]);
         expect(change.added).toHaveLength(wanted.dishes);

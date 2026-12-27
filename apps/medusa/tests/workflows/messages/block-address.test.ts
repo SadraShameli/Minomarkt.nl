@@ -1,7 +1,6 @@
 import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { createMedusaContainer } from '@medusajs/framework/utils';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { personKeys } from '~/lib/person-key';
@@ -263,12 +262,10 @@ describe('an address', () => {
     ])('of the shop, %s, is told to staff', async (recipient, id) => {
         await handle(report('message.hard_bounced', { recipient }));
         expect(raise).toHaveBeenCalledExactlyOnceWith({
-            input: matching(
-                expect.objectContaining({
-                    kind: 'message_failed',
-                    subject: { event: '2027-01-09', id, type: 'shop_receiver' },
-                }),
-            ),
+            input: expect.objectContaining({
+                kind: 'message_failed',
+                subject: { event: '2027-01-09', id, type: 'shop_receiver' },
+            }) as unknown,
         });
     });
 });

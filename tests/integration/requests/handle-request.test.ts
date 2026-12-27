@@ -21,7 +21,6 @@ import {
     SignupState,
 } from '@minomarkt/shared/values/requests';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
-import { like } from '@minomarkt/tests/like';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -166,7 +165,10 @@ describe('handling a request', () => {
         expect(refused).toHaveLength(1);
         expect(refused[0]).toMatchObject({
             code: ProblemCode.ChangedMeanwhile,
-            values: { at: like.any(String), person: like.any(String) },
+            values: {
+                at: expect.any(String) as unknown,
+                person: expect.any(String) as unknown,
+            },
         });
         expect((await read(id))?.revision).toBe(2);
     });

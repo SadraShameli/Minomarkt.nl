@@ -1,4 +1,3 @@
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -185,16 +184,14 @@ describe('the choices of a dish', () => {
             expect(
                 asked.find(({ address }) => address === SAVE)?.body,
             ).toMatchObject({
-                choices: matching(
-                    expect.arrayContaining([
-                        {
-                            available: null,
-                            choice_id: 'cheese',
-                            label: null,
-                            price_cents: 200,
-                        },
-                    ]),
-                ),
+                choices: expect.arrayContaining([
+                    {
+                        available: null,
+                        choice_id: 'cheese',
+                        label: null,
+                        price_cents: 200,
+                    },
+                ]) as unknown,
                 group_ids: ['sauce', 'size', 'extra'],
             }),
         );

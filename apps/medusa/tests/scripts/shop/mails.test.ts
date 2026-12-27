@@ -1,6 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { MESSAGES } from '@minomarkt/emails';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import {
     MessageChannel,
     MessageKind,
@@ -129,23 +128,29 @@ describe('mails list', () => {
 });
 
 describe('mails send', () => {
-    it('sends each mail to one address, one per second', async () => {
-        await send?.run(context, { to: TO.toUpperCase() });
-        const wanted = (await listed()).filter(
-            ({ kanaal }) => kanaal === MessageChannel.Email,
-        );
-        const sent = sentMails();
-        expect(sent.map(({ template }) => template)).toEqual(
-            wanted.map(({ soort }) => soort),
-        );
-        for (const [index, { content, to }] of sent.entries()) {
-            expect(to).toBe(TO);
-            expect(content.subject.startsWith('[Test ')).toBe(true);
-            expect(content.subject).toContain(String(wanted[index]?.nummer));
-        }
-        expect(calls.wait).toHaveBeenCalledTimes(sent.length - 1);
-        expect(resolve).toHaveBeenCalledExactlyOnceWith(STAFF_MODULE);
-    }, TIME_FOR_EVERY_MAIL);
+    it(
+        'sends each mail to one address, one per second',
+        async () => {
+            await send?.run(context, { to: TO.toUpperCase() });
+            const wanted = (await listed()).filter(
+                ({ kanaal }) => kanaal === MessageChannel.Email,
+            );
+            const sent = sentMails();
+            expect(sent.map(({ template }) => template)).toEqual(
+                wanted.map(({ soort }) => soort),
+            );
+            for (const [index, { content, to }] of sent.entries()) {
+                expect(to).toBe(TO);
+                expect(content.subject.startsWith('[Test ')).toBe(true);
+                expect(content.subject).toContain(
+                    String(wanted[index]?.nummer),
+                );
+            }
+            expect(calls.wait).toHaveBeenCalledTimes(sent.length - 1);
+            expect(resolve).toHaveBeenCalledExactlyOnceWith(STAFF_MODULE);
+        },
+        TIME_FOR_EVERY_MAIL,
+    );
 
     it('sends only the asked kinds', async () => {
         await send?.run(context, {
@@ -218,7 +223,9 @@ describe('mails sms', () => {
         await sms?.run(owner, { only: MessageKind.OrderNoteSms, to: TYPED });
         expect(calls.sms).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
-                content: { text: matching(expect.stringMatching(/^\[Test\] /)) },
+                content: {
+                    text: expect.stringMatching(/^\[Test\] /) as unknown,
+                },
                 template: MessageKind.OrderNoteSms,
                 to: '+31612345678',
             }),
@@ -264,17 +271,23 @@ describe('mails sms', () => {
 });
 
 describe('mails export', () => {
-    it('writes each mail light, dark and as text', async () => {
-        await exportWork?.run(context, {});
-        const files = calls.writeFile.mock.calls.map(([file]) => String(file));
-        const rows = await listed();
-        const isMail = ({ kanaal }: (typeof rows)[number]) =>
-            kanaal === MessageChannel.Email;
-        expect(files).toHaveLength(
-            rows.reduce((sum, row) => sum + (isMail(row) ? 3 : 1), 0),
-        );
-        expect(
-            files.filter((file) => file.endsWith('.donker.html')),
-        ).toHaveLength(rows.filter(isMail).length);
-    }, TIME_FOR_EVERY_MAIL);
+    it(
+        'writes each mail light, dark and as text',
+        async () => {
+            await exportWork?.run(context, {});
+            const files = calls.writeFile.mock.calls.map(([file]) =>
+                String(file),
+            );
+            const rows = await listed();
+            const isMail = ({ kanaal }: (typeof rows)[number]) =>
+                kanaal === MessageChannel.Email;
+            expect(files).toHaveLength(
+                rows.reduce((sum, row) => sum + (isMail(row) ? 3 : 1), 0),
+            );
+            expect(
+                files.filter((file) => file.endsWith('.donker.html')),
+            ).toHaveLength(rows.filter(isMail).length);
+        },
+        TIME_FOR_EVERY_MAIL,
+    );
 });

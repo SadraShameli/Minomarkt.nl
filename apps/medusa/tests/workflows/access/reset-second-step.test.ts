@@ -1,6 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActorKind, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -56,7 +55,7 @@ describe('a reset of the second step', () => {
         await resetFor(scope, { person: OWNER, staffId: 'staff_one' });
         expect(staff.updateStaffMembers).toHaveBeenCalledExactlyOnceWith({
             id: 'staff_one',
-            sessions_valid_after: matching(expect.any(Date)),
+            sessions_valid_after: expect.any(Date) as unknown,
         });
         expect(auth.listAuthIdentities).toHaveBeenCalledWith(
             { app_metadata: { user_id: 'user_one' } },

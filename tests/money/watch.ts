@@ -20,8 +20,8 @@ import type {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import type { OrderState } from '@minomarkt/shared/values/order';
+import { expect } from 'vitest';
 
-import { like } from '../like.ts';
 import type { MoneyShop } from './shop.ts';
 import { waitFor } from './together.ts';
 
@@ -160,7 +160,7 @@ export function changedMeanwhile(state: OrderState) {
     return {
         code: ProblemCode.ChangedMeanwhile,
         values: {
-            at: like.any(String),
+            at: expect.any(String) as unknown,
             person: null,
             start: null,
             state,

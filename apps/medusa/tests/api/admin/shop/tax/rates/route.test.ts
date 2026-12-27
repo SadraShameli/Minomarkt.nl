@@ -2,7 +2,6 @@ import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
 } from '@medusajs/framework/http';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
@@ -13,15 +12,16 @@ import { findRule } from '~/api/rules/index';
 import { readProblem } from '~/lib/problem';
 
 const calls = vi.hoisted(() => ({
-    askConfirmation: vi.fn<
-        (
-            scope: unknown,
-            person: unknown,
-            action: unknown,
-            content: unknown,
-            lines: readonly string[],
-        ) => unknown
-    >(),
+    askConfirmation:
+        vi.fn<
+            (
+                scope: unknown,
+                person: unknown,
+                action: unknown,
+                content: unknown,
+                lines: readonly string[],
+            ) => unknown
+        >(),
     requireStaff: vi.fn(),
     run: vi.fn(),
     useConfirmation: vi.fn(),
@@ -109,9 +109,10 @@ describe('the VAT percentages', () => {
         calls.run.mockResolvedValue({ result: NEW_RATE });
         await ask(POST, { confirmation: CODE });
         expect(calls.run).toHaveBeenCalledWith({
-            input: matching(
-                expect.objectContaining({ ...NEW_RATE, key: CODE }),
-            ),
+            input: expect.objectContaining({
+                ...NEW_RATE,
+                key: CODE,
+            }) as unknown,
         });
         expect(response.json).toHaveBeenCalledWith(NEW_RATE);
     });

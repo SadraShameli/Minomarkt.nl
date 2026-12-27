@@ -1,6 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActorKind, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -180,7 +179,7 @@ describe('/punten', () => {
             expect.objectContaining({ channel: 'telegram' }),
             'cus_1',
             expect.objectContaining({
-                key: matching(expect.any(String)),
+                key: expect.any(String) as unknown,
                 points: -20,
                 reason: 'te laat klaar',
             }),

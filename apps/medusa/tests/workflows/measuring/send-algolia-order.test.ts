@@ -1,4 +1,3 @@
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { MeasuringChoice } from '@minomarkt/shared/values/people';
 import { captureException } from '@sentry/bun';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -117,11 +116,9 @@ describe('an order for Algolia', () => {
         expect(pushEvents.mock.calls[0]?.[0]).toMatchObject({
             events: [
                 {
-                    userToken: matching(
-                        expect.stringMatching(
-                            /^anonymous-[\da-f-]{36}$/,
-                        ),
-                    ),
+                    userToken: expect.stringMatching(
+                        /^anonymous-[\da-f-]{36}$/,
+                    ) as unknown,
                 },
             ],
         });

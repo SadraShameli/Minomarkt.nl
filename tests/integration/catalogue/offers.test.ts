@@ -18,7 +18,6 @@ import { readDishContent } from '@minomarkt/medusa/src/workflows/catalogue/write
 import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
-import { like } from '@minomarkt/tests/like';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
@@ -304,7 +303,9 @@ describe("Medusa's own form for a price list", () => {
             create: [priceFor(two)],
         });
         expect(added).toMatchObject({
-            answer: { created: [like.objectContaining({ amount: 8 })] },
+            answer: {
+                created: [expect.objectContaining({ amount: 8 }) as unknown],
+            },
             status: 200,
         });
         const { id: priceId = '' } = (await offerOf(one)) ?? {};
@@ -516,7 +517,7 @@ describe('an offer that starts and ends', () => {
             shop.scope,
             new Date(start.getTime() + 1000),
         );
-        expect(told).toMatchObject({ dishes: like.any(Number) });
+        expect(told).toMatchObject({ dishes: expect.any(Number) as unknown });
         expect(Number(told.dishes)).toBeGreaterThanOrEqual(1);
     });
 });

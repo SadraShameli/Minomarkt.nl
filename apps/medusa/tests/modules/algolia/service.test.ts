@@ -1,6 +1,5 @@
 import type { ResolvedSearchIndexDefinition } from '@medusajs/framework/types';
 import { MedusaError } from '@medusajs/framework/utils';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import type {
     BatchDictionaryEntriesProps,
     DictionaryEntry,
@@ -365,15 +364,13 @@ describe('reading', () => {
         });
         expect(client.searchSingleIndex).toHaveBeenCalledWith({
             indexName: LIST,
-            searchParams: matching(
-                expect.objectContaining({
-                    query: 'kip',
-                    offset: 10,
-                    length: 5,
-                    analytics: false,
-                    clickAnalytics: false,
-                }),
-            ),
+            searchParams: expect.objectContaining({
+                query: 'kip',
+                offset: 10,
+                length: 5,
+                analytics: false,
+                clickAnalytics: false,
+            }) as unknown,
         });
     });
 

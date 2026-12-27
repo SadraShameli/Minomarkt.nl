@@ -4,7 +4,6 @@ import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { EmailChanged, EmailUndone } from '@minomarkt/shared/shapes/sign-in';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { SignupState } from '@minomarkt/shared/values/requests';
-import { like } from '@minomarkt/tests/like';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -192,17 +191,17 @@ describe('the newsletter of an account that changes its address', () => {
         await switchNewsletterOn();
         await confirm(await makeCode(LinkKind.EmailChange, newEmail));
         expect(await signupsOf(oldEmail)).toEqual([
-            like.objectContaining({
+            expect.objectContaining({
                 contact: null,
                 state: SignupState.Cancelled,
             }),
         ]);
         expect(await signupsOf(newEmail)).toEqual([
-            like.objectContaining({ state: SignupState.Accepted }),
+            expect.objectContaining({ state: SignupState.Accepted }),
         ]);
         expect(await accounts.profileOf(customerId)).toMatchObject({
             newsletter_consent: true,
-            newsletter_consent_at: like.any(Date),
+            newsletter_consent_at: expect.any(Date) as unknown,
         });
     });
 
@@ -211,7 +210,7 @@ describe('the newsletter of an account that changes its address', () => {
         await switchNewsletterOn();
         await confirm(await makeCode(LinkKind.EmailChange, newEmail));
         expect(await signupsOf(newEmail)).toEqual([
-            like.objectContaining({ state: SignupState.Confirming }),
+            expect.objectContaining({ state: SignupState.Confirming }),
         ]);
         expect((await accounts.profileOf(customerId))?.newsletter_consent).toBe(
             false,
@@ -224,8 +223,8 @@ describe('the newsletter of an account that changes its address', () => {
         const code = await makeCode(LinkKind.EmailChange, newEmail);
         expect((await confirm(code)).status).toBe(200);
         expect(await signupsOf(newEmail)).toEqual([
-            like.objectContaining({
-                next_attempt_at: like.any(Date),
+            expect.objectContaining({
+                next_attempt_at: expect.any(Date) as unknown,
                 state: SignupState.Pending,
             }),
         ]);
@@ -243,13 +242,13 @@ describe('the newsletter of an account that changes its address', () => {
         await confirm(await makeCode(LinkKind.EmailChange, newEmail));
         await undo(undoCode);
         expect(await signupsOf(newEmail)).toEqual([
-            like.objectContaining({
+            expect.objectContaining({
                 contact: null,
                 state: SignupState.Cancelled,
             }),
         ]);
         expect(await signupsOf(oldEmail)).toEqual([
-            like.objectContaining({ state: SignupState.Accepted }),
+            expect.objectContaining({ state: SignupState.Accepted }),
         ]);
     });
 });

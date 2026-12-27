@@ -1,4 +1,3 @@
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -111,9 +110,9 @@ describe('the form of a coupon', () => {
         expect(bodies).toEqual([
             expect.objectContaining({
                 code: 'PROEF10',
-                conditions: matching(
-                    expect.objectContaining({ minimumCents: 1500 }),
-                ),
+                conditions: expect.objectContaining({
+                    minimumCents: 1500,
+                }) as unknown,
                 discount: { kind: 'percent', percentHundredths: 1250 },
             }),
             { confirmation: 'invented-code' },
@@ -192,7 +191,7 @@ describe('the form of a coupon', () => {
         await waitFor(() => expect(onSaved).toHaveBeenCalled());
         expect(asked).toContainEqual(
             expect.objectContaining({
-                body: matching(expect.objectContaining({ seen: 'seen_1' })),
+                body: expect.objectContaining({ seen: 'seen_1' }) as unknown,
                 method: 'POST',
             }),
         );

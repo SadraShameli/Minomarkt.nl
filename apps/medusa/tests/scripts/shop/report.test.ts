@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
 import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
@@ -197,9 +196,9 @@ describe('the command google-menu', () => {
         expect(calls.writeLog).toHaveBeenCalledWith(
             context.scope,
             expect.objectContaining({
-                person: matching(
-                    expect.objectContaining({ staffId: 'staff_owner' }),
-                ),
+                person: expect.objectContaining({
+                    staffId: 'staff_owner',
+                }) as unknown,
                 result: 'done',
                 subject: 'google-menu',
             }),

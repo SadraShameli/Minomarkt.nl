@@ -2,7 +2,6 @@ import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
 } from '@medusajs/framework/http';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST } from '~/api/admin/shop/ordering/route';
@@ -62,13 +61,11 @@ describe('stopping and starting', () => {
         calls.useConfirmation.mockResolvedValue(STOP);
         await send({ confirmation: 'code' });
         expect(calls.stopOrdering).toHaveBeenCalledExactlyOnceWith({
-            input: matching(
-                expect.objectContaining({
-                    actor: { staffId: 'staff_1' },
-                    reason: STOP.reason,
-                    reopensAt: STOP.reopensAt,
-                }),
-            ),
+            input: expect.objectContaining({
+                actor: { staffId: 'staff_1' },
+                reason: STOP.reason,
+                reopensAt: STOP.reopensAt,
+            }) as unknown,
         });
         expect(json).toHaveBeenCalledExactlyOnceWith({ version: 'v2' });
     });

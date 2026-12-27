@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -45,12 +44,10 @@ describe('coupons make', () => {
         [{ amount: '7,50', kind: 'fixed' }, 'op de hele bestelling.'],
     ])('reads %j', async (words, text) => {
         expect(await look(words)).toEqual({
-            lines: matching(
-                expect.arrayContaining([
-                    'Code: ZOMER10.',
-                    expect.stringContaining(text),
-                ]),
-            ),
+            lines: expect.arrayContaining([
+                'Code: ZOMER10.',
+                expect.stringContaining(text),
+            ]) as unknown,
         });
         expect(carryOut).not.toHaveBeenCalled();
     });

@@ -1,7 +1,6 @@
 import { createHmac } from 'node:crypto';
 
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST } from '~/api/mail-events/route';
@@ -83,12 +82,10 @@ describe('the address for reports about mail', () => {
     it('hands over a genuine report and answers 200', async () => {
         expect(await post(headersFor(body, NOW))).toBe(200);
         expect(run).toHaveBeenCalledExactlyOnceWith({
-            input: matching(
-                expect.objectContaining({
-                    event: 'message.hard_bounced',
-                    id: 'report_1',
-                }),
-            ),
+            input: expect.objectContaining({
+                event: 'message.hard_bounced',
+                id: 'report_1',
+            }) as unknown,
         });
     });
 

@@ -4,7 +4,6 @@ import {
     ShopProgram,
     startedKey,
 } from '@minomarkt/infra/docker/restart-turn';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
@@ -70,9 +69,7 @@ function press() {
 }
 
 function wantedId(): string {
-    const wanted: unknown = JSON.parse(
-        redis.marks.get(RESTART_WANTED) ?? '{}',
-    );
+    const wanted: unknown = JSON.parse(redis.marks.get(RESTART_WANTED) ?? '{}');
     return z.object({ id: z.string() }).parse(wanted).id;
 }
 
@@ -97,7 +94,7 @@ describe('a restart', () => {
         await press();
         expect(RESTART_WANTED).toBe(WATCHED_MARK);
         expect(JSON.parse(redis.marks.get(RESTART_WANTED) ?? '{}')).toEqual({
-            id: matching(expect.any(String)),
+            id: expect.any(String) as unknown,
             order: [ShopProgram.Worker, ShopProgram.Web, ShopProgram.Medusa],
         });
         expect(redis.secondsLeft).toBe(600);

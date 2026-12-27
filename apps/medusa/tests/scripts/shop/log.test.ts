@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
@@ -103,9 +102,9 @@ describe('the command log', () => {
             context.scope,
             {
                 channel: Channel.System,
-                person: matching(
-                    expect.objectContaining({ staffId: 'staff_owner' }),
-                ),
+                person: expect.objectContaining({
+                    staffId: 'staff_owner',
+                }) as unknown,
             },
             filters,
         );

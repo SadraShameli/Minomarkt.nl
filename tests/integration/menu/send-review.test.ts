@@ -25,7 +25,6 @@ import {
     Channel,
     ReviewState,
 } from '@minomarkt/shared/values/people';
-import { like } from '@minomarkt/tests/like';
 import {
     afterAll,
     beforeAll,
@@ -165,7 +164,7 @@ describe('send-review', () => {
     it('saves a review of anyone, unmarked and waiting', async () => {
         await send();
         expect(await reviewsOf(dishId)).toEqual([
-            like.objectContaining({
+            expect.objectContaining({
                 customer_id: null,
                 email_key: 'invented-email-key',
                 name: 'Verzonnen Gast',
@@ -181,7 +180,7 @@ describe('send-review', () => {
         const { key, lineIds } = await makeOrder();
         await send(key);
         expect(await reviewsOf(dishId)).toEqual([
-            like.objectContaining({
+            expect.objectContaining({
                 order_line_id: lineIds[0],
                 state: ReviewState.Waiting,
             }),
@@ -193,7 +192,7 @@ describe('send-review', () => {
         const { lineIds } = await makeOrder({ customerId });
         await send(undefined, { customerId, kind: ActorKind.Customer });
         expect(await reviewsOf(dishId)).toEqual([
-            like.objectContaining({
+            expect.objectContaining({
                 customer_id: customerId,
                 email_key: null,
                 name: 'Noor',
@@ -259,7 +258,7 @@ describe('send-review', () => {
         const messages = emit.mock.calls.flatMap(([message]) => message);
         emit.mockRestore();
         expect(messages).toContainEqual(
-            like.objectContaining({
+            expect.objectContaining({
                 data: { reviewId },
                 name: ShopEvent.ReviewReceived,
             }),
@@ -340,12 +339,12 @@ describe('POST /store/shop/reviews', () => {
         expect(readProblem(answer)).toEqual({
             code: ProblemCode.DetailsMissing,
             values: {
-                fields: like.arrayContaining([
+                fields: expect.arrayContaining([
                     { fault: 'required', field: 'stars' },
                     { fault: 'too_long', field: 'text', maximum: 2000 },
                     { fault: 'required', field: 'name' },
                     { fault: 'invalid', field: 'email' },
-                ]),
+                ]) as unknown,
             },
         });
         expect(await reviewsOf(dishId)).toEqual([]);
@@ -374,7 +373,7 @@ describe('POST /store/shop/reviews', () => {
         );
         expect(status).toBe(201);
         expect(await reviewsOf(dishId)).toEqual([
-            like.objectContaining({
+            expect.objectContaining({
                 customer_id: customerId,
                 name: 'Verzonnen Naam',
             }),

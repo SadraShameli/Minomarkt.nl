@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { BotKey, botKeyName } from '@minomarkt/shared/settings/telegram';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
@@ -78,7 +77,7 @@ describe('writeLog', () => {
                 action: 'order.step',
                 channel: 'dashboard',
                 details: { from: 'preparing', to: 'ready' },
-                key: matching(expect.stringMatching(/^[0-9a-f]{64}$/)),
+                key: expect.stringMatching(/^[0-9a-f]{64}$/) as unknown,
                 person: 'staff_invented',
                 result: 'done',
                 role: 'staff',

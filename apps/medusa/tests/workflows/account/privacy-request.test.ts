@@ -5,7 +5,6 @@ import {
     createMedusaContainer,
     Modules,
 } from '@medusajs/framework/utils';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { PrivacyKind, PrivacyState } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -249,7 +248,7 @@ describe('confirming', () => {
             kind: 'privacy_request',
             subject: { id: 'privreq_1', type: 'privacy_request' },
             values: {
-                confirmedAt: matching(expect.any(String)),
+                confirmedAt: expect.any(String) as unknown,
                 request: PrivacyKind.Erase,
                 requestId: 'privreq_1',
             },

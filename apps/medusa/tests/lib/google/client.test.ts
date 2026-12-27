@@ -1,4 +1,3 @@
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as z from 'zod';
 
@@ -105,12 +104,10 @@ describe('the way to Google', () => {
         expect(fault?.fault).toBe('client_changed');
         expect(send).not.toHaveBeenCalled();
         expect(calls.raiseAlert).toHaveBeenCalledExactlyOnceWith({
-            input: matching(
-                expect.objectContaining({
-                    kind: 'keys_unreadable',
-                    values: { fault: 'permission_gone', service: 'google' },
-                }),
-            ),
+            input: expect.objectContaining({
+                kind: 'keys_unreadable',
+                values: { fault: 'permission_gone', service: 'google' },
+            }) as unknown,
         });
     });
 

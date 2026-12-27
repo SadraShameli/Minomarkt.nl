@@ -41,7 +41,6 @@ import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { askedBy } from '../integration/money/invented-order.ts';
-import { like } from '../like.ts';
 import { mollieClient, type PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, NewCart, TestDish } from './shop.ts';
@@ -211,7 +210,7 @@ describe('money check 8: paying in the shop', () => {
             {
                 code: ProblemCode.AlreadyDone,
                 values: {
-                    at: like.any(String),
+                    at: expect.any(String) as unknown,
                     person: sam.name,
                     state: OrderState.Preparing,
                 },
@@ -284,9 +283,9 @@ describe('money check 8: paying in the shop', () => {
             state: OrderState.Ready,
         });
         expect(order.notes).toContainEqual(
-            like.objectContaining({
+            expect.objectContaining({
                 person: { id: owner.staffId, name: owner.name },
-                text: like.stringContaining('Verkeerde knop'),
+                text: expect.stringContaining('Verkeerde knop') as unknown,
             }),
         );
         expect(order.cash).toHaveLength(1);

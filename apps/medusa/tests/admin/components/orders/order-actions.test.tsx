@@ -4,7 +4,6 @@ import {
     type PretendFetch,
     readBody,
 } from '@minomarkt/medusa/tests/admin/pretend-shop';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderState } from '@minomarkt/shared/values/order';
@@ -200,7 +199,7 @@ describe('the buttons of an order', () => {
         );
         expect(prompt.mock.calls[0]?.[0]).toMatchObject({
             cancelText: 'cancel.back',
-            confirmText: matching(expect.stringMatching(/confirmPaid €25,00/)),
+            confirmText: expect.stringMatching(/confirmPaid €25,00/) as unknown,
             lines: ['Bestelling #1042'],
         });
         expect(success).not.toHaveBeenCalled();

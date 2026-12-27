@@ -16,7 +16,6 @@ import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import { Role } from '@minomarkt/shared/values/people';
-import { like } from '@minomarkt/tests/like';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -289,9 +288,9 @@ describe('the addresses of packages', () => {
             }),
         ).toMatchObject({ answer: { priceCents: 1165 } });
         expect((await asOwner('GET', path)).answer).toMatchObject({
-            packages: like.arrayContaining([
-                like.objectContaining({ id: productId }),
-            ]),
+            packages: expect.arrayContaining([
+                expect.objectContaining({ id: productId }),
+            ]) as unknown,
         });
     });
 

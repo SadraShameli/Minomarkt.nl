@@ -1,6 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -210,9 +209,9 @@ describe('/cache', () => {
                 : null;
         expect(screen ? toText(screen) : '').toContain(words);
         expect(run).toHaveBeenCalledWith({
-            input: matching(
-                expect.objectContaining({ key: 'telegram:kitchen:7' }),
-            ),
+            input: expect.objectContaining({
+                key: 'telegram:kitchen:7',
+            }) as unknown,
         });
     });
 });

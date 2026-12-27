@@ -13,7 +13,6 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { ChoiceKind, TermKind } from '@minomarkt/shared/values/catalogue';
 import { Role } from '@minomarkt/shared/values/people';
-import { like } from '@minomarkt/tests/like';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -286,7 +285,7 @@ describe('the addresses', () => {
         expect((await asStaff('POST', path, group())).status).toBe(403);
         const made = await asOwner('POST', path, group());
         expect(made).toMatchObject({
-            answer: { groupId: like.any(String) },
+            answer: { groupId: expect.any(String) as unknown },
             status: 200,
         });
         const empty = await asOwner('POST', path, group({ choices: [] }));

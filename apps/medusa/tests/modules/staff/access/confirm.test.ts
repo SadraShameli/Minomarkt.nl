@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
@@ -161,7 +160,7 @@ describe('askConfirmation', () => {
         expect(problem).toEqual({
             code: ProblemCode.NeedsConfirmation,
             values: {
-                code: matching(expect.stringMatching(/^[\w-]{22}$/)),
+                code: expect.stringMatching(/^[\w-]{22}$/) as unknown,
                 expiresAt: '2027-01-09T12:05:00.000Z',
                 lines: ['2 bestellingen'],
                 orders: { count: 2, refundCents: 4150 },

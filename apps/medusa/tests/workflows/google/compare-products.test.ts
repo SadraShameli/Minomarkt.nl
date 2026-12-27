@@ -1,4 +1,3 @@
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { addDays, subDays } from 'date-fns';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -15,11 +14,12 @@ const calls = vi.hoisted(() => ({
     deleteProduct: vi.fn(),
     insertProduct: vi.fn<typeof insertProduct>(),
     openMerchant: vi.fn(),
-    raiseAlert: vi.fn<
-        (options: {
-            input: { subject: unknown; values: unknown };
-        }) => unknown
-    >(),
+    raiseAlert:
+        vi.fn<
+            (options: {
+                input: { subject: unknown; values: unknown };
+            }) => unknown
+        >(),
     readDishes: vi.fn(),
     readJudged: vi.fn(),
 }));
@@ -171,12 +171,10 @@ describe('a dish that Google does not take', () => {
         await compare();
         expect(sentOffers()).toEqual(['gla_1']);
         expect(calls.raiseAlert).toHaveBeenCalledExactlyOnceWith({
-            input: matching(
-                expect.objectContaining({
-                    subject: matching(expect.objectContaining({ id: 'new' })),
-                    values: { dish: 'new' },
-                }),
-            ),
+            input: expect.objectContaining({
+                subject: expect.objectContaining({ id: 'new' }) as unknown,
+                values: { dish: 'new' },
+            }) as unknown,
         });
     });
 

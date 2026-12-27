@@ -50,7 +50,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 import { askedBy } from '../integration/money/invented-order.ts';
-import { like } from '../like.ts';
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, NewCart, TestDish } from './shop.ts';
@@ -554,7 +553,7 @@ describe('a step back from picked up that stops halfway', () => {
             .listCashPayments({ order_id: orderId });
         expect(cash).toHaveLength(1);
         expect(cash[0]).toMatchObject({
-            taken_back_at: like.any(Date),
+            taken_back_at: expect.any(Date) as unknown,
             taken_back_by: owner.staffId,
             taken_back_reason: NOTE,
         });

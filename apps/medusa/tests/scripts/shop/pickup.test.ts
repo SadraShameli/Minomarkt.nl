@@ -1,4 +1,3 @@
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -117,15 +116,13 @@ describe('pickup move', () => {
     it('moves to a free time with what was seen', async () => {
         await move?.run(context, { order: '#1042', to: 'morgen 17:30' });
         expect(calls.move).toHaveBeenCalledExactlyOnceWith({
-            input: matching(
-                expect.objectContaining({
-                    orderId: 'order_1042',
-                    overTheLimit: false,
-                    pickup: { day: TOMORROW, end: '17:45', start: '17:30' },
-                    seenStart: '2027-01-09T17:00:00.000Z',
-                    seenState: 'received',
-                }),
-            ),
+            input: expect.objectContaining({
+                orderId: 'order_1042',
+                overTheLimit: false,
+                pickup: { day: TOMORROW, end: '17:45', start: '17:30' },
+                seenStart: '2027-01-09T17:00:00.000Z',
+                seenState: 'received',
+            }) as unknown,
         });
     });
 
@@ -134,7 +131,7 @@ describe('pickup move', () => {
         await expect(move?.run(context, asked)).rejects.toThrow('"full"');
         await move?.run(context, { ...asked, words: ['full'] });
         expect(calls.move).toHaveBeenCalledExactlyOnceWith({
-            input: matching(expect.objectContaining({ overTheLimit: true })),
+            input: expect.objectContaining({ overTheLimit: true }) as unknown,
         });
     });
 

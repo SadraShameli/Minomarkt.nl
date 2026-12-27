@@ -1,6 +1,5 @@
 import type * as Emails from '@minomarkt/emails';
 import { alertSamples } from '@minomarkt/emails/samples/shop';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -126,7 +125,7 @@ describe('raiseAlert', () => {
         await raise(inputOf(AlertKind.RefundFailed));
         expect(shop.rows[0]).toMatchObject({
             channel: 'dashboard',
-            sentAt: matching(expect.any(Date)),
+            sentAt: expect.any(Date) as unknown,
             state: 'sent',
             values: null,
         });

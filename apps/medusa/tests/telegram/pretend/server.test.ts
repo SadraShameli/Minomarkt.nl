@@ -1,4 +1,3 @@
-import { matching } from '@minomarkt/medusa/tests/matching';
 import {
     checkText,
     FORUM_CHAT,
@@ -63,7 +62,7 @@ describe('the pretend Telegram', () => {
         expect(received[0]).toMatchObject({
             body: {
                 callback_query: { data: '2:d:::', from: { id: 1001 } },
-                update_id: matching(expect.any(Number)),
+                update_id: expect.any(Number) as unknown,
             },
             secret: 'secret',
         });

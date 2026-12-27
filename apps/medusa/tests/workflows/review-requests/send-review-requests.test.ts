@@ -1,7 +1,6 @@
 import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import {
@@ -202,21 +201,19 @@ describe('asking for a review', () => {
             key: `order:${ORDER_ID}:review_request`,
             kind: MessageKind.ReviewRequest,
             subject: { id: ORDER_ID, type: 'order' },
-            values: matching(
-                expect.objectContaining({
-                    dishes: [
-                        {
-                            address:
-                                '/product/pizza-voorbeeld/?utm_source=review_request&utm_medium=email&key=a%2Fb%2Bc#reviews',
-                            name: 'Pizza Voorbeeld',
-                            photo: null,
-                        },
-                    ],
-                    googleUrl: null,
-                    stopAddress: '/afmelden/?key=a%2Fb%2Bc',
-                    stopAtOnceAddress: '/api/afmelden?key=a%2Fb%2Bc',
-                }),
-            ),
+            values: expect.objectContaining({
+                dishes: [
+                    {
+                        address:
+                            '/product/pizza-voorbeeld/?utm_source=review_request&utm_medium=email&key=a%2Fb%2Bc#reviews',
+                        name: 'Pizza Voorbeeld',
+                        photo: null,
+                    },
+                ],
+                googleUrl: null,
+                stopAddress: '/afmelden/?key=a%2Fb%2Bc',
+                stopAtOnceAddress: '/api/afmelden?key=a%2Fb%2Bc',
+            }) as unknown,
         });
         expect(requests[0]).toMatchObject({
             sent_at: NOW,

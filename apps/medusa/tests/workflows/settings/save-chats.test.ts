@@ -1,7 +1,6 @@
 import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -136,7 +135,7 @@ describe('the chats of Telegram', () => {
     it('refuses a number twice at one bot', async () => {
         await expect(save(CHAT, { ...CHAT, id: null })).rejects.toMatchObject({
             code: 'shop:details_missing',
-            message: matching(expect.stringContaining('1.chatId')),
+            message: expect.stringContaining('1.chatId') as unknown,
         });
         expect(calls.createTelegramChats).not.toHaveBeenCalled();
     });

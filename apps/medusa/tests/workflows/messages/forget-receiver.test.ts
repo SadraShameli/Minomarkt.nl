@@ -1,7 +1,6 @@
 import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { personKeys } from '~/lib/person-key';
@@ -174,7 +173,7 @@ describe('forgetting a person', () => {
     it('leaves no address, number or value, and keeps key and time', () => {
         for (const row of rows.slice(0, 3)) {
             expect(row).toMatchObject({
-                key: matching(expect.any(String)),
+                key: expect.any(String) as unknown,
                 person: null,
                 receiver: null,
                 sent_at: null,

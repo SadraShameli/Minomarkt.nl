@@ -15,7 +15,6 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { FlowTag } from '../flows.ts';
-import { like } from '../like.ts';
 import { mollieClient, PretendMollie } from '../money/mollie.ts';
 import { saveMollieKey } from '../money/setup.ts';
 import { MoneyShop, type TestDish } from '../money/shop.ts';
@@ -131,7 +130,7 @@ describe(`cancelling a paid order in Telegram ${FlowTag.OrderSteps}`, () => {
         );
         await soon(() =>
             expect(telegram.notices).toContainEqual({
-                text: like.stringContaining('al gebruikt'),
+                text: expect.stringContaining('al gebruikt') as unknown,
                 userId: STAFF.id,
             }),
         );
@@ -168,7 +167,7 @@ describe(`cancelling a paid order in Telegram ${FlowTag.OrderSteps}`, () => {
         });
         await soon(() =>
             expect(telegram.notices.slice(before)).toContainEqual({
-                text: like.stringContaining('Dit was al gedaan.'),
+                text: expect.stringContaining('Dit was al gedaan.') as unknown,
                 userId: STAFF.id,
             }),
         );

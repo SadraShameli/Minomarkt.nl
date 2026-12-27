@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -133,9 +132,9 @@ describe('jobs run', () => {
             context.scope,
             expect.objectContaining({
                 action: 'job.run',
-                person: matching(
-                    expect.objectContaining({ staffId: 'staff_owner' }),
-                ),
+                person: expect.objectContaining({
+                    staffId: 'staff_owner',
+                }) as unknown,
                 result: 'done',
                 subject: 'sync-payments',
             }),

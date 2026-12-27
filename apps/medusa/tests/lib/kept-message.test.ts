@@ -1,6 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
@@ -37,6 +36,8 @@ it('writes one file per message in the folder of this computer', async () => {
     expect(second?.[0]).toBe(first?.[0]);
     expect(JSON.parse(z.string().parse(first?.[1]))).toEqual({
         ...MESSAGE,
-        keptAt: matching(expect.stringMatching(/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/)),
+        keptAt: expect.stringMatching(
+            /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/,
+        ) as unknown,
     });
 });

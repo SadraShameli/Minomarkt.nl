@@ -1,4 +1,3 @@
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import reminders from '~/scripts/shop/reminders';
@@ -64,7 +63,7 @@ describe('reminders customers', () => {
             calls.sendReminders.mock.calls.map(([, only]): unknown => only),
         ).toEqual([
             null,
-            { again: matching(expect.any(String)), orderId: 'order_1' },
+            { again: expect.any(String) as unknown, orderId: 'order_1' },
         ]);
     });
 

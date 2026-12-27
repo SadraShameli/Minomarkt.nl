@@ -1,7 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { Notice, StrangerText } from '@minomarkt/emails/chat/texts';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { Role } from '@minomarkt/shared/values/people';
 import { captureException } from '@sentry/bun';
 import { Api, Composer } from 'grammy';
@@ -201,7 +200,7 @@ describe('who gets no screen', () => {
             expect.objectContaining({
                 action: 'chat.message',
                 details: {
-                    isPrivate: matching(expect.any(Boolean)),
+                    isPrivate: expect.any(Boolean) as unknown,
                     reason: TelegramRefusal.NotLinked,
                 },
                 key: 'chat-message:kitchen:7',

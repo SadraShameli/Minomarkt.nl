@@ -42,7 +42,6 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { like } from '@minomarkt/tests/like';
 import { differenceInHours } from 'date-fns';
 import {
     afterAll,
@@ -328,7 +327,11 @@ describe('opening the cart of an unpaid order again', () => {
         const asked = { cancelsOrder: false, press: randomUUID() };
         expect(ShopProblem.parse(await press(order, asked))).toMatchObject({
             code: ProblemCode.CartAlreadyOrdered,
-            values: { address: like.stringContaining(`/${order.number}/`) },
+            values: {
+                address: expect.stringContaining(
+                    `/${order.number}/`,
+                ) as unknown,
+            },
         });
         expect((await recordOf(order)).state).toBe(
             OrderState.WaitingForPayment,

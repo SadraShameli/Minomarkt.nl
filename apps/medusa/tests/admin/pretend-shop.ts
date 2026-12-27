@@ -1,4 +1,7 @@
+import { readBody } from '@minomarkt/medusa/tests/sent-request';
 import type { Mock } from 'vitest';
+
+export { readBody } from '@minomarkt/medusa/tests/sent-request';
 
 export interface SentRequest extends RequestInit {
     body?: string;
@@ -9,13 +12,6 @@ export type PretendFetch = (
     address: string,
     request: SentRequest,
 ) => Promise<Response>;
-
-export function readBody({ body }: SentRequest): unknown {
-    if (body === undefined) {
-        throw new Error('The request has no body.');
-    }
-    return JSON.parse(body);
-}
 
 export function callOf(
     ask: Mock<PretendFetch>,

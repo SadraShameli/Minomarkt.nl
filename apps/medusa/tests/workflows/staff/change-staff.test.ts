@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -158,7 +157,9 @@ describe("Medusa's own buttons", () => {
     it('remove a user through our workflow', async () => {
         await removeUser(scope, OWNER, 'user_staff_cook');
         expect(calls.removeStaff).toHaveBeenCalledExactlyOnceWith({
-            input: matching(expect.objectContaining({ staffId: 'staff_cook' })),
+            input: expect.objectContaining({
+                staffId: 'staff_cook',
+            }) as unknown,
         });
         expect(flows.removeUser).not.toHaveBeenCalled();
     });
@@ -178,7 +179,7 @@ describe("Medusa's own buttons", () => {
         shop.invites.push({ email: 'staff_new@example.test', id: 'invite_1' });
         await removeInvitation(scope, OWNER, 'invite_1');
         expect(calls.removeStaff).toHaveBeenCalledExactlyOnceWith({
-            input: matching(expect.objectContaining({ staffId: 'staff_new' })),
+            input: expect.objectContaining({ staffId: 'staff_new' }) as unknown,
         });
     });
 });

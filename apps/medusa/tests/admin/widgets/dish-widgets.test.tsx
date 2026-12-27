@@ -1,5 +1,4 @@
 import type { AdminProduct } from '@medusajs/framework/types';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -334,12 +333,10 @@ describe('the offer of a dish', () => {
             expect(asked).toContainEqual(
                 expect.objectContaining({
                     address: `${OFFERS}/price_1`,
-                    body: matching(
-                        expect.objectContaining({
-                            price_cents: 700,
-                            seen: 'seen_1',
-                        }),
-                    ),
+                    body: expect.objectContaining({
+                        price_cents: 700,
+                        seen: 'seen_1',
+                    }) as unknown,
                     method: 'POST',
                 }),
             ),

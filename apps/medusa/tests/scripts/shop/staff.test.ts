@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -70,9 +69,9 @@ describe('staff list', () => {
         });
         expect(readStaff).toHaveBeenCalledWith(scope, {
             channel: Channel.System,
-            person: matching(
-                expect.objectContaining({ staffId: 'staff_owner' }),
-            ),
+            person: expect.objectContaining({
+                staffId: 'staff_owner',
+            }) as unknown,
         });
     });
 

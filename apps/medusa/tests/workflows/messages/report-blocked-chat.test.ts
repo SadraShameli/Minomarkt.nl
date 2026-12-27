@@ -1,6 +1,5 @@
 import { asValue } from '@medusajs/framework/awilix';
 import { createMedusaContainer } from '@medusajs/framework/utils';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
@@ -86,9 +85,9 @@ it.each([null, 'another fault'])(
         expect(raise).toHaveBeenCalledExactlyOnceWith({
             kind: 'bot_blocked',
             subject: {
-                id: matching(
-                    expect.stringMatching(/^tgchat_1:\d{4}-\d{2}-\d{2}$/),
-                ),
+                id: expect.stringMatching(
+                    /^tgchat_1:\d{4}-\d{2}-\d{2}$/,
+                ) as unknown,
                 type: 'telegram_chat',
             },
             values: { chat: 'Invented group' },

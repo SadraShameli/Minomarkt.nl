@@ -4,7 +4,6 @@ import {
     bodiesTo,
     type PretendFetch,
 } from '@minomarkt/medusa/tests/admin/pretend-shop';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
@@ -171,7 +170,7 @@ describe('the days', () => {
         }
         expect(await screen.findAllByText('days.isTold')).toHaveLength(2);
         expect(bodiesTo(ask, '/orders/order_1042/notes')).toEqual([
-            { key: matching(expect.any(String)), text: 'days.toldNote' },
+            { key: expect.any(String) as unknown, text: 'days.toldNote' },
         ]);
     });
 

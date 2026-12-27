@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -67,12 +66,10 @@ describe('a dish that is back', () => {
             expect.objectContaining({
                 kind: 'stock_alert_back',
                 receiver: 'gast@example.test',
-                values: matching(
-                    expect.objectContaining({
-                        dishAddress: '/product/dish/',
-                        stopAddress: '/voorraadmelding/?stop=stockal_1',
-                    }),
-                ),
+                values: expect.objectContaining({
+                    dishAddress: '/product/dish/',
+                    stopAddress: '/voorraadmelding/?stop=stockal_1',
+                }) as unknown,
             }),
         );
         expect(people.rows[0]?.sent_at).toBeInstanceOf(Date);

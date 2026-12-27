@@ -1,6 +1,5 @@
 import { MESSAGES } from '@minomarkt/emails';
 import { samples } from '@minomarkt/emails/samples/index';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import {
     MessageChannel,
     MessageKind,
@@ -92,11 +91,9 @@ it('links to the pictures of a live shop', async () => {
     expect(fetchPicture).not.toHaveBeenCalled();
     expect(send).toHaveBeenCalledWith(
         expect.objectContaining({
-            content: matching(
-                expect.not.objectContaining({
-                    attachments: matching(expect.anything()),
-                }),
-            ),
+            content: expect.not.objectContaining({
+                attachments: expect.anything() as unknown,
+            }) as unknown,
         }),
     );
 });

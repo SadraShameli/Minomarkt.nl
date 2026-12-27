@@ -1,7 +1,6 @@
 import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -129,13 +128,11 @@ describe('asking to withdraw', () => {
         expect(calls.raiseAlert).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
                 kind: 'withdrawal',
-                values: matching(
-                    expect.objectContaining({
-                        email: 'sam@example.test',
-                        name: 'Sam Voorbeeld',
-                        orderId: 'order_1',
-                    }),
-                ),
+                values: expect.objectContaining({
+                    email: 'sam@example.test',
+                    name: 'Sam Voorbeeld',
+                    orderId: 'order_1',
+                }) as unknown,
             }),
         );
     });
@@ -152,7 +149,7 @@ describe('asking to withdraw', () => {
         expect(calls.updateOrderRecords).toHaveBeenCalledOnce();
         expect(calls.raiseAlert).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
-                values: matching(expect.objectContaining({ periodOver })),
+                values: expect.objectContaining({ periodOver }) as unknown,
             }),
         );
     });

@@ -1,4 +1,3 @@
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { throwGoogleFault } from '~/lib/google/errors';
@@ -14,9 +13,14 @@ const calls = vi.hoisted(() => ({
     raiseAlert: vi.fn(),
     readCatalogue: vi.fn(),
     readSettings: vi.fn(),
-    request: vi.fn<
-        (options: { data?: unknown; method?: string; url: string }) => unknown
-    >(),
+    request:
+        vi.fn<
+            (options: {
+                data?: unknown;
+                method?: string;
+                url: string;
+            }) => unknown
+        >(),
 }));
 
 vi.mock('~/environment', () => ({
@@ -117,7 +121,7 @@ describe('sending the menu', () => {
         expect(rows).toMatchObject([
             {
                 error: null,
-                fingerprint: matching(expect.any(String)),
+                fingerprint: expect.any(String) as unknown,
                 service: 'business_profile',
             },
         ]);

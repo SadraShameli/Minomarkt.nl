@@ -3,7 +3,6 @@ import {
     type PretendFetch,
     readBody,
 } from '@minomarkt/medusa/tests/admin/pretend-shop';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import {
     MessageChannel,
     MessageKind,
@@ -92,7 +91,7 @@ describe('the messages of an order', () => {
         const [address, request] = callOf(ask, 1);
         expect(address).toBe('/admin/shop/orders/order_1/messages');
         expect(readBody(request)).toEqual({
-            key: matching(expect.stringMatching(/^[\w-]{36}$/)),
+            key: expect.stringMatching(/^[\w-]{36}$/) as unknown,
             note: 'Tot straks!',
         });
         expect(await screen.findByText('none')).toBeTruthy();

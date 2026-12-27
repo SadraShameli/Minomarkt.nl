@@ -1,6 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { ChatEvent } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
@@ -168,14 +167,12 @@ describe('one card per order and chat', () => {
         expect(calls).toEqual([
             {
                 method: 'sendMessage',
-                payload: matching(
-                    expect.objectContaining({
-                        chat_id: '-100',
-                        disable_notification: false,
-                        message_thread_id: 7,
-                        protect_content: true,
-                    }),
-                ),
+                payload: expect.objectContaining({
+                    chat_id: '-100',
+                    disable_notification: false,
+                    message_thread_id: 7,
+                    protect_content: true,
+                }) as unknown,
             },
         ]);
         expect(cards).toHaveLength(1);

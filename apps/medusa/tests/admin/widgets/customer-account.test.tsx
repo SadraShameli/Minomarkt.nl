@@ -1,5 +1,4 @@
 import type { AdminCustomer } from '@medusajs/framework/types';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -157,13 +156,11 @@ describe('the block Account', () => {
             expect(run).toHaveBeenCalledWith(
                 expect.objectContaining({
                     address: '/admin/shop/customers/cus_1/addresses/cuaddr_1',
-                    body: matching(
-                        expect.objectContaining({
-                            city: 'Andere stad',
-                            is_default_shipping: true,
-                            seen: 'seen_1',
-                        }),
-                    ),
+                    body: expect.objectContaining({
+                        city: 'Andere stad',
+                        is_default_shipping: true,
+                        seen: 'seen_1',
+                    }) as unknown,
                 }),
             );
         });

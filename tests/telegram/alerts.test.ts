@@ -17,7 +17,6 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { like } from '../like.ts';
 import { FORUM_CHAT } from './pretend/server.ts';
 import {
     READY_CHAT,
@@ -153,7 +152,7 @@ describe('alerts and cards', () => {
         const order = await telegramShop.order();
         await soon(() =>
             expect(cardsIn(FORUM_CHAT, order.number)).toMatchObject([
-                { topic: like.stringContaining('Bestellingen') },
+                { topic: expect.stringContaining('Bestellingen') as unknown },
             ]),
         );
     });

@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { matching } from '@minomarkt/medusa/tests/matching';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import {
@@ -109,9 +108,9 @@ describe('making a file', () => {
         expect(known.askRender).toHaveBeenCalledWith(
             path,
             expect.objectContaining({
-                html: matching(
-                    expect.stringContaining('<style>body{margin:0}'),
-                ),
+                html: expect.stringContaining(
+                    '<style>body{margin:0}',
+                ) as unknown,
             }),
         );
         expect(answer).toMatchObject({

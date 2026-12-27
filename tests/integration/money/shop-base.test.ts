@@ -4,7 +4,6 @@ import { HiddenProduct } from '@minomarkt/medusa/src/lib/hidden-products';
 import makeShopBase from '@minomarkt/medusa/src/migration-scripts/shop-base';
 import { MOLLIE_PROVIDER_ID } from '@minomarkt/medusa/src/modules/mollie/index';
 import { VatClass } from '@minomarkt/shared/values/order';
-import { like } from '@minomarkt/tests/like';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -97,9 +96,11 @@ describe('the first set-up of a shop', () => {
                 [MOLLIE_PROVIDER_ID, 'pp_system_default'].join(','),
         );
         expect(await read(shop.scope, 'region')).toEqual([
-            like.objectContaining({
+            expect.objectContaining({
                 automatic_taxes: true,
-                countries: [like.objectContaining({ iso_2: 'nl' })],
+                countries: [
+                    expect.objectContaining({ iso_2: 'nl' }) as unknown,
+                ],
                 currency_code: 'eur',
                 payment_providers: bothProviders,
             }),
@@ -113,7 +114,7 @@ describe('the first set-up of a shop', () => {
 
     it('has a low and a high VAT rate without a default', async () => {
         expect(await read(shop.scope, 'tax_region')).toEqual([
-            like.objectContaining({
+            expect.objectContaining({
                 country_code: 'nl',
                 provider_id: 'tp_vat_vat',
             }),
@@ -121,9 +122,9 @@ describe('the first set-up of a shop', () => {
         const rates = await read(shop.scope, 'tax_rate');
         expect(rates).toHaveLength(2);
         expect(rates).toEqual(
-            like.arrayContaining(
+            expect.arrayContaining(
                 Object.values(VatClass).map((code) =>
-                    like.objectContaining({
+                    expect.objectContaining({
                         code,
                         is_default: false,
                         rate: null,
@@ -143,22 +144,22 @@ describe('the first set-up of a shop', () => {
         expect(await read(shop.scope, 'stock_location')).toHaveLength(1);
         expect(await read(shop.scope, 'shipping_profile')).toHaveLength(1);
         expect(await read(shop.scope, 'shipping_option')).toEqual([
-            like.objectContaining({
+            expect.objectContaining({
                 prices: [
-                    like.objectContaining({
+                    expect.objectContaining({
                         amount: 0,
                         currency_code: 'eur',
-                    }),
+                    }) as unknown,
                 ],
                 provider_id: 'manual_manual',
-                service_zone: like.objectContaining({
-                    fulfillment_set: like.objectContaining({
-                        location: like.objectContaining({
+                service_zone: expect.objectContaining({
+                    fulfillment_set: expect.objectContaining({
+                        location: expect.objectContaining({
                             id: location?.id,
-                        }),
+                        }) as unknown,
                         type: 'pickup',
-                    }),
-                }),
+                    }) as unknown,
+                }) as unknown,
                 shipping_profile_id: profile?.id,
             }),
         ]);
@@ -174,28 +175,30 @@ describe('the first set-up of a shop', () => {
         const [region] = await shop.scope.resolve(Modules.REGION).listRegions();
         expect(otherChannels).toEqual([]);
         expect(await read(shop.scope, 'sales_channel')).toEqual([
-            like.objectContaining({
+            expect.objectContaining({
                 stock_locations: [
-                    like.objectContaining({ id: location?.id }),
+                    expect.objectContaining({ id: location?.id }) as unknown,
                 ],
             }),
         ]);
         expect(await read(shop.scope, 'api_key')).toEqual([
-            like.objectContaining({
-                sales_channels: [like.objectContaining({ id: channel?.id })],
+            expect.objectContaining({
+                sales_channels: [
+                    expect.objectContaining({ id: channel?.id }) as unknown,
+                ],
                 type: 'publishable',
             }),
         ]);
         expect(await read(shop.scope, 'store')).toEqual([
-            like.objectContaining({
+            expect.objectContaining({
                 default_location_id: location?.id,
                 default_region_id: region?.id,
                 default_sales_channel_id: channel?.id,
                 supported_currencies: [
-                    like.objectContaining({
+                    expect.objectContaining({
                         currency_code: 'eur',
                         is_default: true,
-                    }),
+                    }) as unknown,
                 ],
             }),
         ]);
@@ -205,15 +208,17 @@ describe('the first set-up of a shop', () => {
         const products = await read(shop.scope, 'product');
         expect(products).toHaveLength(2);
         expect(products).toEqual(
-            like.arrayContaining([
-                like.objectContaining({
+            expect.arrayContaining([
+                expect.objectContaining({
                     handle: HiddenProduct.Choices,
                     variants: [],
                 }),
-                like.objectContaining({
+                expect.objectContaining({
                     handle: HiddenProduct.Deposit,
                     variants: [
-                        like.objectContaining({ manage_inventory: false }),
+                        expect.objectContaining({
+                            manage_inventory: false,
+                        }) as unknown,
                     ],
                 }),
             ]),
