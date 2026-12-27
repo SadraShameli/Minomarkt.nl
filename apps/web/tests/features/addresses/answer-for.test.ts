@@ -1,10 +1,13 @@
-import { logger } from '@minomarkt/observability/logger';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const SITE = 'https://shop.example.test';
 
+vi.mock('@minomarkt/observability/logger', async (load) => ({
+    ...(await load<object>()),
+    captureRepeated: vi.fn(),
+}));
 vi.mock('~/environment', () => ({
     environment: {
         SITE_KEY: 'example-key',
@@ -53,7 +56,6 @@ async function start(isFilled = true) {
 beforeEach(() => {
     vi.useFakeTimers();
     vi.stubGlobal('fetch', ask);
-    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
     ask.mockReset();
     ask.mockImplementation(() => Promise.resolve(Response.json(BOOK)));
 });

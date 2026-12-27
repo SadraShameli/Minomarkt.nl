@@ -1,8 +1,11 @@
+import { KeyFault } from '@minomarkt/emails/lib/alerts';
+import { captureError } from '@minomarkt/observability/logger';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
     connectionState,
     fingerprintOfClient,
+    reportConnection,
     saveConnection,
 } from '~/lib/google/connection';
 import { permissionsIn } from '~/lib/google/permissions';
@@ -16,10 +19,13 @@ import {
 } from './pretend-connection';
 
 const calls = vi.hoisted(() => ({
+    raiseAlert: vi.fn(),
     readKey: vi.fn(),
     readSettings: vi.fn(),
 }));
 
+vi.mock('@medusajs/framework', () => ({ container: {} }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/environment', () => ({
     readEnvironment: () => pretendEnvironment,
 }));
@@ -27,6 +33,9 @@ vi.mock('~/modules/system/settings/read', () => ({
     forgetSettings: vi.fn(),
     readKey: calls.readKey,
     readSettings: calls.readSettings,
+}));
+vi.mock('~/workflows/messages/raise-alert', () => ({
+    raiseAlertAlone: () => ({ run: calls.raiseAlert }),
 }));
 vi.mock('~/modules/system/settings/change', () => ({
     encryptKeys: (keys: Record<string, string>) =>
@@ -120,4 +129,14 @@ describe('the stored connection', () => {
             ),
         ).toEqual(['business_profile', 'merchant_center']);
     });
+});
+
+it('reports an alert about Google that was not queued', async () => {
+    const fault = new Error('no table');
+    calls.raiseAlert.mockRejectedValue(fault);
+    await reportConnection(KeyFault.Refused);
+    expect(captureError).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ cause: fault }),
+        { tag: 'google' },
+    );
 });

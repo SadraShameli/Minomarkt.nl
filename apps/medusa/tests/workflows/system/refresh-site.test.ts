@@ -1,5 +1,6 @@
 import { createMedusaContainer } from '@medusajs/framework/utils';
 import { sentAddress, sentBody } from '@minomarkt/medusa/tests/sent-request';
+import { captureError } from '@minomarkt/observability/logger';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,6 +12,7 @@ const { ask, logged } = vi.hoisted(() => ({
     logged: vi.fn(),
 }));
 
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         SITE_KEY: 'invented',
@@ -28,11 +30,7 @@ vi.mock('~/workflows/access/log-action', async () => {
 });
 
 async function refresh() {
-    const container = createMedusaContainer();
-    container.register({
-        logger: { resolve: () => ({ error: vi.fn() }) } as never,
-    });
-    const { result } = await refreshSite(container).run({
+    const { result } = await refreshSite(createMedusaContainer()).run({
         input: {
             actor: {
                 kind: ActorKind.Staff,
@@ -87,5 +85,6 @@ describe('emptying the caches', () => {
         expect(logged).toHaveBeenCalledWith(
             expect.objectContaining({ result: ActionResult.Failed }),
         );
+        expect(captureError).toHaveBeenCalledOnce();
     });
 });

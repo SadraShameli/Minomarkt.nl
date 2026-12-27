@@ -1,8 +1,8 @@
 import {
     authenticate,
     defineMiddlewares,
-    errorHandler,
     getAuthContextFromJwtToken,
+    getHttpResponseFromError,
 } from '@medusajs/framework/http';
 import type {
     AuthContext,
@@ -70,6 +70,7 @@ const UNAVAILABLE_TEXT =
     'De winkel is even niet bereikbaar. Probeer het zo nog eens.';
 
 const REFUSED = 400;
+const BROKEN = 500;
 
 const DUTCH_OF_MEDUSA: Readonly<Record<string, string>> = {
     'Invalid MFA challenge code': 'Deze code klopt niet.',
@@ -497,13 +498,11 @@ async function answerInLanguage(
     response.status(status).json(shown);
 }
 
-const answerOtherErrors = errorHandler();
-
 export function answerError(
     error: unknown,
     request: MedusaRequest,
     response: MedusaResponse,
-    next: MedusaNextFunction,
+    _next: MedusaNextFunction,
 ): void {
     if (error instanceof URIError) {
         response.sendStatus(REFUSED);
@@ -511,7 +510,11 @@ export function answerError(
     }
     const problem = readProblem(error);
     if (problem === null) {
-        answerOtherErrors(inDutch(error), request, response, next);
+        const { body, statusCode } = getHttpResponseFromError(inDutch(error));
+        if (statusCode >= BROKEN) {
+            captureError(error, { tag: 'api' });
+        }
+        response.status(statusCode).json(body);
         return;
     }
     const status = STATUS_OF[problem.code] ?? REFUSED;

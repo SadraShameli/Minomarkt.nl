@@ -1,4 +1,4 @@
-import { logger } from '@minomarkt/observability/logger';
+import { captureRepeated, logger } from '@minomarkt/observability/logger';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { keep } from '~/server/keep';
@@ -8,6 +8,10 @@ const { stored, wait } = vi.hoisted(() => ({
     wait: vi.fn(),
 }));
 
+vi.mock('@minomarkt/observability/logger', async (load) => ({
+    ...(await load<object>()),
+    captureRepeated: vi.fn(),
+}));
 vi.mock('node:timers/promises', () => ({ setTimeout: wait }));
 vi.mock('next/cache', () => ({
     unstable_cache:
@@ -39,9 +43,20 @@ function letTimePass(seconds: number): void {
     }
 }
 
+function expectReport(): void {
+    expect(captureRepeated).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+            cause: expect.any(TypeError) as unknown,
+            message: 'What is kept of shop was not renewed',
+        }),
+        { tag: 'kept' },
+    );
+}
+
 beforeEach(async () => {
     vi.useFakeTimers({ now: Date.parse('2027-01-09T21:00:00Z') });
     vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    vi.mocked(captureRepeated).mockClear();
     stored.clear();
     wait.mockReset().mockReturnValue(new Promise(() => undefined));
     read.mockReset().mockResolvedValueOnce('evening');
@@ -79,9 +94,7 @@ describe('what the site keeps', () => {
         read.mockRejectedValue(new TypeError('fetch failed'));
         await expect(keep(MENU, read)).resolves.toBe('evening');
         await vi.advanceTimersByTimeAsync(0);
-        expect(logger.error).toHaveBeenCalledExactlyOnceWith(
-            'What is kept of shop was not renewed: TypeError',
-        );
+        expectReport();
     });
 
     it('stays after its time when its source gives no answer', async () => {
@@ -89,9 +102,7 @@ describe('what the site keeps', () => {
         read.mockRejectedValue(new TypeError('fetch failed'));
         await expect(keep(MENU, read)).resolves.toBe('evening');
         await vi.advanceTimersByTimeAsync(0);
-        expect(logger.error).toHaveBeenCalledExactlyOnceWith(
-            'What is kept of shop was not renewed: TypeError',
-        );
+        expectReport();
     });
 
     it('is never older than an hour, also after a quiet night', async () => {
@@ -114,9 +125,15 @@ describe('what the site keeps', () => {
         letTimePass(3600);
         read.mockRejectedValue(new TypeError('fetch failed'));
         await expect(keep(MENU, read)).resolves.toBe('evening');
-        expect(logger.error).toHaveBeenCalledExactlyOnceWith(
-            'What is kept of shop was not renewed: TypeError',
-        );
+        expectReport();
+    });
+
+    it('is only a line in the log when its source reports itself', async () => {
+        letTimePass(3600);
+        read.mockRejectedValue(new TypeError('fetch failed'));
+        await keep({ ...MENU, isReported: true }, read);
+        expect(captureRepeated).not.toHaveBeenCalled();
+        expect(logger.error).toHaveBeenCalledOnce();
     });
 
     it('stays when its source is too slow, and is new the next time', async () => {

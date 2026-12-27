@@ -1,3 +1,4 @@
+import { captureError } from '@minomarkt/observability/logger';
 import type {
     CollectionAfterChangeHook,
     CollectionBeforeChangeHook,
@@ -79,9 +80,9 @@ export async function passOnPhoto(
         }
         await sendNewPhoto(photo, changedBy);
     } catch (error) {
-        payload.logger.error(
-            { err: error },
-            `Photo ${id} still has to be passed on.`,
+        captureError(
+            new Error('A photo still has to be passed on', { cause: error }),
+            { fields: { photo: id }, tag: 'photos' },
         );
         return false;
     }

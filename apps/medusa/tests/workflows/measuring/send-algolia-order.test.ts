@@ -25,7 +25,10 @@ const { insightsClient, pushEvents, readSearchLists, readSettings } =
         readSettings: vi.fn(),
     }));
 
-vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({
+    captureError: vi.fn(),
+    captureRepeated: vi.fn(),
+}));
 vi.mock('algoliasearch', () => ({ insightsClient }));
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings,

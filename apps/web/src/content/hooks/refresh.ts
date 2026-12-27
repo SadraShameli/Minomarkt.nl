@@ -1,5 +1,6 @@
 import { setTimeout as wait } from 'node:timers/promises';
 
+import { captureError } from '@minomarkt/observability/logger';
 import type {
     CollectionAfterChangeHook,
     CollectionAfterDeleteHook,
@@ -77,10 +78,10 @@ async function refresh(req: PayloadRequest, change: Change): Promise<void> {
         await waitForStorage(req);
         await refreshSite(change);
     } catch (error) {
-        req.payload.logger.error({
-            err: error,
-            msg: 'The site was not told of a change; a visit after 60 seconds starts the renewal',
-        });
+        captureError(
+            new Error('The site was not told of a change', { cause: error }),
+            { tag: 'content' },
+        );
     }
 }
 

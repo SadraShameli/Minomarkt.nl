@@ -1,3 +1,4 @@
+import { captureError } from '@minomarkt/observability/logger';
 import type { PhotoUse } from '@minomarkt/shared/shapes/photos';
 import type { PhotoPlace } from '@minomarkt/shared/values/photos';
 import {
@@ -91,13 +92,15 @@ function refuse(message: string): never {
     throw new APIError(message, 400, undefined, true);
 }
 
-async function askShop(id: PhotoId, payload: Payload): Promise<PhotoUse[]> {
+async function askShop(id: PhotoId): Promise<PhotoUse[]> {
     try {
         return await readPhotoUses(String(id));
     } catch (error) {
-        payload.logger.error(
-            { err: error },
-            `Nobody knows whether photo ${id} is in use.`,
+        captureError(
+            new Error('Nobody knows whether a photo is in use', {
+                cause: error,
+            }),
+            { fields: { photo: id }, tag: 'photos' },
         );
         return refuse(NO_ANSWER);
     }
@@ -108,7 +111,7 @@ export const refuseUsedPhoto: CollectionBeforeDeleteHook = async ({
     req,
 }) => {
     const { payload } = req;
-    const inShop = await askShop(id, payload);
+    const inShop = await askShop(id);
     const places = [
         ...inShop.map(({ name, place }) => PLACE_NAMES[place](name)),
         ...(await findPages(payload, id, req)),

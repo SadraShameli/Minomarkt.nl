@@ -154,8 +154,11 @@ export function createDownloadJob(words: BoardWords): DownloadJob {
             return { file: made, name: file.name };
         } catch (error) {
             if (!signal.aborted) {
-                console.error('A file of the menu was not made', error);
-                fail(file, faultFrom(error));
+                const fault = faultFrom(error);
+                if (fault.reason === FaultReason.Other) {
+                    reportError(error);
+                }
+                fail(file, fault);
             }
 
             return null;
@@ -169,7 +172,7 @@ export function createDownloadJob(words: BoardWords): DownloadJob {
         try {
             return await deliver(ready, words);
         } catch (error) {
-            console.error('The files of the menu were not saved', error);
+            reportError(error);
             const names = new Set(ready.map(({ name }) => name));
             const lost = files.filter(({ name }) => names.has(name));
             failed = [...failed, ...lost];

@@ -1,4 +1,4 @@
-import { logger } from '@minomarkt/observability/logger';
+import { captureRepeated } from '@minomarkt/observability/logger';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,6 +9,10 @@ const { SITE, SITE_KEY } = vi.hoisted(() => ({
     SITE_KEY: 'invented-key-of-this-test-only-1',
 }));
 
+vi.mock('@minomarkt/observability/logger', async (load) => ({
+    ...(await load<object>()),
+    captureRepeated: vi.fn(),
+}));
 vi.mock('~/environment', () => ({
     environment: {
         MEDUSA_PUBLISHABLE_KEY: 'pk_invented',
@@ -42,8 +46,8 @@ function headersWithoutPlace(extra: Record<string, string> = {}): Headers {
 }
 
 beforeEach(() => {
+    vi.mocked(captureRepeated).mockClear();
     vi.stubGlobal('fetch', ask);
-    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
     ask.mockResolvedValue(Response.json(PERSON));
 });
 
@@ -81,7 +85,7 @@ describe('readStaff', () => {
         async (status) => {
             ask.mockResolvedValue(new Response(null, { status }));
             await expect(readStaff(headersOf())).resolves.toBeNull();
-            expect(logger.error).not.toHaveBeenCalled();
+            expect(captureRepeated).not.toHaveBeenCalled();
         },
     );
 
@@ -107,10 +111,10 @@ describe('readStaff', () => {
             () => Promise.resolve(Response.json({})),
         ],
         ['no JSON', () => Promise.resolve(new Response('<html>'))],
-    ])('takes %s as not signed in, and logs it', async (_, answer) => {
+    ])('takes %s as not signed in, and reports it', async (_, answer) => {
         ask.mockImplementation(answer);
         await expect(readStaff(headersOf())).resolves.toBeNull();
-        expect(logger.error).toHaveBeenCalledOnce();
+        expect(captureRepeated).toHaveBeenCalledOnce();
     });
 
     it('gives up after three seconds', async () => {

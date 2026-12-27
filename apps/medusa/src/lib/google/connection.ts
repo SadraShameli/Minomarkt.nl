@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 
-import { logger } from '@medusajs/framework/logger';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { KeyedService, type KeyFault } from '@minomarkt/emails/lib/alerts';
+import { captureError } from '@minomarkt/observability/logger';
 import {
     GooglePermission,
     GoogleSettings,
@@ -11,7 +11,6 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { readEnvironment } from '~/environment';
-import { describeError } from '~/lib/describe-error';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SettingResult, SystemService } from '~/modules/system/service';
 import { encryptKeys } from '~/modules/system/settings/change';
@@ -218,8 +217,11 @@ export async function reportConnection(fault: KeyFault): Promise<void> {
             },
         });
     } catch (error) {
-        logger.error(
-            `The alert about Google was not queued: ${describeError(error)}`,
+        captureError(
+            new Error('The alert about Google was not queued', {
+                cause: error,
+            }),
+            { tag: 'google' },
         );
     }
 }

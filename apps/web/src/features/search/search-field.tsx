@@ -60,7 +60,8 @@ export function SearchField({
                 Suggestions: SearchSuggestions,
                 word: input.current?.value ?? '',
             });
-        } catch {
+        } catch (error) {
+            reportError(error);
             isLoading.current = false;
             showMissingPart();
         }

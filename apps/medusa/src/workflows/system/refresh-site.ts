@@ -1,5 +1,3 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -8,6 +6,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
 import type { Channel } from '@minomarkt/shared/values/people';
 import {
@@ -16,7 +15,6 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 
 import { tellSite } from '~/lib/ask-site';
-import { describeError } from '~/lib/describe-error';
 import { logAction } from '~/workflows/access/log-action';
 
 const SITE = ['site'] as const;
@@ -32,22 +30,23 @@ export interface SystemActInput {
     readonly key: string;
 }
 
-async function emptySite(scope: MedusaContainer): Promise<boolean> {
+async function emptySite(): Promise<boolean> {
     try {
         await tellSite('/internal/refresh', { all: true });
         return true;
     } catch (error) {
-        scope
-            .resolve(ContainerRegistrationKeys.LOGGER)
-            .error(`The site was not refreshed: ${describeError(error)}`);
+        captureError(
+            new Error('The site was not refreshed', { cause: error }),
+            { tag: 'site' },
+        );
         return false;
     }
 }
 
 const emptyCachesStep = createStep(
     'empty-caches',
-    async (_: SystemActInput, { container }) => {
-        const isEmptied = await emptySite(container);
+    async (_: SystemActInput) => {
+        const isEmptied = await emptySite();
         return new StepResponse<Refreshed>({
             emptied: isEmptied ? SITE : [],
             unanswered: isEmptied ? [] : SITE,

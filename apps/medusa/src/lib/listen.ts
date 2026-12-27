@@ -1,10 +1,13 @@
 import type { SubscriberArgs, SubscriberConfig } from '@medusajs/framework';
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { captureError } from '@minomarkt/observability/logger';
 import {
     SHOP_EVENT_CONTENT,
     type ShopEvent,
     type ShopEventContent,
 } from '@minomarkt/shared/events';
+
+import { readProblem } from './problem';
 
 type HeardEvent<Event extends string> = Event extends ShopEvent
     ? { event: Event; content: ShopEventContent<Event> }
@@ -47,7 +50,7 @@ export function listen<const Event extends string>(
 ): Listener {
     const events: string[] = typeof event === 'string' ? [event] : [...event];
 
-    async function listener(args: SubscriberArgs): Promise<void> {
+    async function hear(args: SubscriberArgs): Promise<void> {
         const { data, name: happened } = args.event;
         const heard: AnyHeard = {
             content: readContent(happened, data),
@@ -58,6 +61,20 @@ export function listen<const Event extends string>(
             throw new Error(`${name} does not listen to ${happened}`);
         }
         await handler(heard);
+    }
+
+    async function listener(args: SubscriberArgs): Promise<void> {
+        try {
+            await hear(args);
+        } catch (error) {
+            if (readProblem(error) === null) {
+                captureError(error, {
+                    fields: { listener: name },
+                    tag: 'listeners',
+                });
+            }
+            throw error;
+        }
     }
 
     Object.defineProperty(listener, 'name', { value: name });

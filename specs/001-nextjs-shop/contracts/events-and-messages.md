@@ -38,6 +38,8 @@ Medusa's bus on Redis tries an event **once** when nothing else is set: one faul
 1. `jobOptions` on the bus: 5 attempts, with a wait that doubles from 5 seconds. Medusa then starts only the listeners that failed, and passes over the ones that were ready (read in the same file).
 2. For every event below a job finds what is still missing afterwards, also when Redis was emptied. It looks back at least 3 days unless another time stands there, leaves everything from before the switch alone, and uses the same unique key, so nothing goes out twice.
 
+`listen(...)` sends every fault of a listener to Sentry before the bus sees it, once per attempt, so at most 5 reports for one event. A refusal of our own, such as a busy order, is no fault and is only tried again.
+
 | Event and work                                                                                             | Found by                                                                                                                                                                                                                                                                                                                                  | Part               |
 | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
 | `shop.mollie.message`: booking                                                                             | `sync-payments`                                                                                                                                                                                                                                                                                                                           | P02                |
@@ -220,7 +222,7 @@ Medusa's scheduled jobs, in the worker only, made with `defineJob` of P04. Each 
 
 "Smaller copies of new photos" needs no job any more: `next/image` makes them when asked.
 
-**`outside-copies`** is one job of P04 with one file per service in `apps/medusa/src/integrations/<service>.ts`. A file gives the sender, the waiting times, the greatest age and, where the table "When a listener fails" says so, `findMissing`.
+**`outside-copies`** is one job of P04 with one file per service in `apps/medusa/src/integrations/<service>.ts`. A file gives the sender, the waiting times, the greatest age and, where the table "When a listener fails" says so, `findMissing`. Sentry hears of the first failure of a copy and of the last one, at most once in 10 minutes for each service.
 
 | Service in `outside_copy` | File by | Again after                                                          | At most                                                                                         |
 | ------------------------- | ------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |

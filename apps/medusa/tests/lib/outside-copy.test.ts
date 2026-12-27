@@ -1,4 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { captureRepeated } from '@minomarkt/observability/logger';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,9 +14,14 @@ import {
     sendOutsideCopy,
     SendResult,
 } from '~/lib/outside-copy';
+import { throwProblem } from '~/lib/problem';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 
 import { pretendClaims } from './pretend-claims';
+
+vi.mock('@minomarkt/observability/logger', () => ({
+    captureRepeated: vi.fn(),
+}));
 
 type Row = Record<string, unknown>;
 
@@ -74,6 +81,7 @@ function makeSender(
 }
 
 beforeEach(() => {
+    vi.mocked(captureRepeated).mockClear();
     vi.useFakeTimers({ now: NOW });
 });
 
@@ -231,6 +239,34 @@ describe('sending', () => {
         expect(updateOutsideCopies).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ fingerprint: 'new', error: null }),
         );
+    });
+});
+
+describe('a report', () => {
+    it('goes out at the first failure and at the last', async () => {
+        const scope = makeScope();
+        const sender = makeSender({ maximumAge: { minutes: 15 } });
+        const fail = () => noteFailed(scope, sender, copy.subject, FAULT);
+        await fail();
+        await fail();
+        expect(captureRepeated).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ cause: FAULT }),
+            { fields: { subject: copy.subject }, tag: 'outside-copies' },
+        );
+        vi.setSystemTime(minutesLater(60));
+        expect(await fail()).toBe(SendResult.Closed);
+        expect(captureRepeated).toHaveBeenCalledTimes(2);
+    });
+
+    it('is not made of a refusal of our own', async () => {
+        const scope = makeScope();
+        const sender = makeSender({
+            send: async () => throwProblem(ProblemCode.Busy, {}),
+        });
+        expect(await sendOutsideCopy(scope, sender, copy.subject)).toBe(
+            SendResult.Waiting,
+        );
+        expect(captureRepeated).not.toHaveBeenCalled();
     });
 });
 

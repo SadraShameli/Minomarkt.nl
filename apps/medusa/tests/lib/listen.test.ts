@@ -1,8 +1,13 @@
 import type { SubscriberArgs } from '@medusajs/framework';
+import { captureError } from '@minomarkt/observability/logger';
 import { ShopEvent } from '@minomarkt/shared/events';
-import { describe, expect, expectTypeOf, it, vi } from 'vitest';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import { listen } from '~/lib/listen';
+import { throwProblem } from '~/lib/problem';
+
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 
 function start(name: string, data: unknown): SubscriberArgs {
     return {
@@ -13,6 +18,10 @@ function start(name: string, data: unknown): SubscriberArgs {
 }
 
 const orderReceived = start(ShopEvent.OrderReceived, { orderId: 'order_1' });
+
+beforeEach(() => {
+    vi.mocked(captureError).mockClear();
+});
 
 describe('listen', () => {
     it('gives the event, its checked content and the scope', async () => {
@@ -121,7 +130,7 @@ describe('listen', () => {
         expect(handler).not.toHaveBeenCalled();
     });
 
-    it('lets a fault reach the bus, which tries again', async () => {
+    it('reports a fault and lets it reach the bus, which tries again', async () => {
         const fault = new Error('invented fault');
         const listener = listen(
             ShopEvent.MollieMessage,
@@ -132,5 +141,19 @@ describe('listen', () => {
         );
         const message = start(ShopEvent.MollieMessage, { messageId: 'msg_1' });
         await expect(listener(message)).rejects.toBe(fault);
+        expect(captureError).toHaveBeenCalledExactlyOnceWith(fault, {
+            fields: { listener: 'payments/mollie-message' },
+            tag: 'listeners',
+        });
+    });
+
+    it('reports no refusal of our own, such as a busy order', async () => {
+        const listener = listen(
+            ShopEvent.OrderReceived,
+            'printing/order-received',
+            async () => throwProblem(ProblemCode.Busy, {}),
+        );
+        await expect(listener(orderReceived)).rejects.toBeDefined();
+        expect(captureError).not.toHaveBeenCalled();
     });
 });
