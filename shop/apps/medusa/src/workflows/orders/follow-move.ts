@@ -161,19 +161,14 @@ export const followMove = createWorkflow(
                 })),
             );
         });
-        when(
-            'order-is-moved',
-            { found },
-            (given) => given.found.move.kind === MoveKind.Move,
-        ).then(() => {
-            followTaxDay(
-                transform({ found, input }, (given) => ({
-                    moveId: given.found.move.id,
-                    orderId: given.input.orderId,
-                    taxDayBefore: given.found.move.taxDayBefore,
-                })),
-            );
-        });
+        followTaxDay(
+            transform({ found, input }, ({ found: { move }, input: given }) => ({
+                moveId: move.id,
+                orderId: given.orderId,
+                taxDayBefore:
+                    move.kind === MoveKind.Move ? move.taxDayBefore : null,
+            })),
+        );
         emitEventStep({
             eventName: ShopEvent.OrderChanged,
             data: { orderId },
