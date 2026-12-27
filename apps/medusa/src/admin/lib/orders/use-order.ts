@@ -1,24 +1,23 @@
 import { OrderForStaff } from '@minomarkt/shared/shapes/order';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+
+import { readFromShop, repeatOf } from '~/admin/components/access/read-shop';
 
 import { type ASKS_AGAIN, LIVE_QUERY } from '../fresh.ts';
 import { ORDER_ADDRESSES } from './api.ts';
 import { ORDER_KEYS } from './query-keys.ts';
-import { readOrders } from './read.ts';
 
 const FRESH_FOR_MS = 5000;
 
 export function useOrder(orderId: string, asking?: typeof ASKS_AGAIN) {
-    const client = useQueryClient();
-    const queryKey = ORDER_KEYS.order(orderId);
     return useQuery({
-        queryFn: () =>
-            readOrders(
+        queryFn: (context) =>
+            readFromShop(
                 ORDER_ADDRESSES.order(orderId),
                 OrderForStaff,
-                client.getQueryData(queryKey) !== undefined,
+                repeatOf(context),
             ),
-        queryKey,
+        queryKey: ORDER_KEYS.order(orderId),
         refetchOnWindowFocus: false,
         ...asking,
         ...LIVE_QUERY,

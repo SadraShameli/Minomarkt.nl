@@ -11,11 +11,8 @@ import {
     OfferForOwner,
 } from '~/workflows/catalogue/offer-shapes';
 
-import {
-    CATALOGUE_KEY,
-    readFromShop,
-    type WrongField,
-} from './catalogue-client.ts';
+import { readFromShop } from '../access/read-shop.ts';
+import { CATALOGUE_KEY, type WrongField } from './catalogue-client.ts';
 
 const NAME_BORDER = ':';
 

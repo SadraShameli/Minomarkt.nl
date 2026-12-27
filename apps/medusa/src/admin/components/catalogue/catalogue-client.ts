@@ -21,7 +21,7 @@ import type { ListedTerm } from '~/workflows/catalogue/read/read-terms';
 import type { RestoredVersion } from '~/workflows/catalogue/restore-version';
 import { DishVersion } from '~/workflows/catalogue/version-shapes';
 
-import { askShop } from '../access/ask-shop.ts';
+import { readFromShop } from '../access/read-shop.ts';
 import {
     type ConfirmedAction,
     type Refuse,
@@ -151,17 +151,6 @@ export const Restored: z.ZodType<
     ),
     productId: z.string(),
 });
-
-export async function readFromShop<Answer>(
-    address: `/admin/shop/${string}`,
-    schema: z.ZodType<Answer>,
-): Promise<Answer> {
-    const asked = await askShop(address);
-    if (!asked.isDone) {
-        throw new Error('The catalogue could not be read');
-    }
-    return schema.parse(asked.answer);
-}
 
 export function dishAddress(id: string) {
     return `/admin/shop/dishes/${id}` as const;

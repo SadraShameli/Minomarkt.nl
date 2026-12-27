@@ -7,13 +7,14 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { askShop } from '~/admin/components/access/ask-shop';
+import { findInShop, repeatOf } from '~/admin/components/access/read-shop';
 import { OldContent } from '~/admin/components/old-content';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 import { momentText } from '~/admin/lib/moment-text';
 
 import { RequestActions } from '../parts/actions.tsx';
 import {
-    readRequest,
+    OpenedRequest,
     REQUESTS,
     REQUESTS_KEY,
     senderOf,
@@ -122,8 +123,12 @@ export default function RequestPage() {
     const navigate = useNavigate();
     const client = useQueryClient();
     const query = useQuery({
-        queryFn: ({ client: cache, queryKey }) =>
-            readRequest(id, cache.getQueryData(queryKey) !== undefined),
+        queryFn: (context) =>
+            findInShop(
+                `${REQUESTS}/${encodeURIComponent(id)}`,
+                OpenedRequest,
+                repeatOf(context),
+            ),
         queryKey: [...REQUESTS_KEY, 'one', id],
         ...ASKS_AGAIN,
         ...LIVE_QUERY,

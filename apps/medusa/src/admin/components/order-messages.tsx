@@ -22,7 +22,7 @@ import { OrderMessagesView } from '~/workflows/order-messages/shapes';
 
 import { ASKS_AGAIN, LIVE_QUERY } from '../lib/fresh.ts';
 import { momentText } from '../lib/moment-text.ts';
-import { askShop } from './access/ask-shop.ts';
+import { readFromShop } from './access/read-shop.ts';
 import { useConfirmedAction } from './access/use-confirmed-action.tsx';
 import { OldContent } from './old-content.tsx';
 
@@ -38,14 +38,6 @@ interface PanelProps {
 
 interface FormProps extends PanelProps {
     readonly actionKey: string;
-}
-
-async function readView(address: Address): Promise<OrderMessagesView> {
-    const asked = await askShop(address);
-    if (!asked.isDone) {
-        throw new Error('The messages of the order were not given');
-    }
-    return OrderMessagesView.parse(asked.answer);
 }
 
 function useSend({ actionKey, address, onSent }: FormProps) {
@@ -265,7 +257,7 @@ export function OrderMessages({ orderId }: { readonly orderId: string }) {
     const client = useQueryClient();
     const { t } = useTranslation('messages');
     const query = useQuery({
-        queryFn: () => readView(address),
+        queryFn: () => readFromShop(address, OrderMessagesView),
         queryKey,
         ...ASKS_AGAIN,
         ...LIVE_QUERY,

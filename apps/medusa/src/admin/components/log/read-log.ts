@@ -2,7 +2,7 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { askShop } from '../access/ask-shop.ts';
+import { readFromShop } from '../access/read-shop.ts';
 
 export const LOG = '/admin/shop/log';
 
@@ -50,10 +50,6 @@ export function questionOf(parameters: URLSearchParams): URLSearchParams {
     );
 }
 
-export async function readLog(question: string): Promise<LogPage> {
-    const asked = await askShop(`${LOG}?${question}`);
-    if (!asked.isDone) {
-        throw new Error('The log could not be read');
-    }
-    return LogPage.parse(asked.answer);
+export function readLog(question: string): Promise<LogPage> {
+    return readFromShop(`${LOG}?${question}`, LogPage);
 }

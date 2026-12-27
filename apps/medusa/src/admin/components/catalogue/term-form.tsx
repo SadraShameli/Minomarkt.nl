@@ -19,9 +19,9 @@ import { z } from 'zod';
 
 import type { TermForOwner } from '~/workflows/catalogue/read/read-terms';
 
+import { readFromShop } from '../access/read-shop.ts';
 import {
     CATALOGUE_KEY,
-    readFromShop,
     useCatalogueSave,
     useTerms,
 } from './catalogue-client.ts';

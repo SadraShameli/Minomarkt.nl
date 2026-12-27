@@ -6,7 +6,7 @@ import type {
 } from '@medusajs/framework/types';
 import { Button, Container, Heading, Text, toast } from '@medusajs/ui';
 import { dateText, dayText } from '@minomarkt/emails/lib/dutch';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
@@ -23,7 +23,7 @@ import {
     addressOf,
     COUPONS_KEY,
     type OpenedCoupon,
-    readCoupon,
+    useCoupon,
 } from '../components/coupons/read-coupons.ts';
 import { CouponStateBadge } from '../components/coupons/state-badge.tsx';
 
@@ -141,14 +141,7 @@ function Actions({
 function Details({ id }: { readonly id: string }) {
     const { t } = useTranslation('coupons');
     const [isChanging, setIsChanging] = useState(false);
-    const {
-        data: coupon,
-        isError,
-        refetch,
-    } = useQuery({
-        queryFn: () => readCoupon(id, 1),
-        queryKey: [...COUPONS_KEY, id, 1],
-    });
+    const { data: coupon, isError, refetch } = useCoupon(id);
 
     if (isError) {
         return (

@@ -14,13 +14,14 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
+import { readFromShop, repeatOf } from '~/admin/components/access/read-shop';
 import { useStaff } from '~/admin/components/access/use-staff';
 import { OldContent } from '~/admin/components/old-content';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 import { RequestView } from '~/workflows/requests/request-views';
 
 import { useHandleMany } from './parts/actions.tsx';
-import { readRequests, REQUESTS_KEY } from './parts/read.ts';
+import { FoundRequests, REQUESTS, REQUESTS_KEY } from './parts/read.ts';
 import { RequestsTable } from './parts/table.tsx';
 
 const ALL = 'all';
@@ -67,8 +68,12 @@ export default function RequestsPage() {
     const page = Math.max(1, Math.trunc(Number(question.get('page')) || 1));
     const query = useQuery({
         placeholderData: keepPreviousData,
-        queryFn: ({ client, queryKey }) =>
-            readRequests(question, client.getQueryData(queryKey) !== undefined),
+        queryFn: (context) =>
+            readFromShop(
+                `${REQUESTS}?${question}`,
+                FoundRequests,
+                repeatOf(context),
+            ),
         queryKey: [...REQUESTS_KEY, 'list', question.toString()],
         ...ASKS_AGAIN,
         ...LIVE_QUERY,

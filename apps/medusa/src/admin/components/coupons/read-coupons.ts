@@ -1,12 +1,13 @@
 import { Cents, Day, Id, Moment } from '@minomarkt/shared/shapes/basics';
 import { CouponConditions } from '@minomarkt/shared/shapes/coupon';
 import { CouponUseState } from '@minomarkt/shared/values/order';
+import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
 import { CouponDiscount } from '~/workflows/customers/coupon-input';
 import { CouponState } from '~/workflows/customers/coupon-state';
 
-import { askShop } from '../access/ask-shop.ts';
+import { readFromShop } from '../access/read-shop.ts';
 
 export const COUPONS = '/admin/shop/coupons';
 export const COUPONS_KEY = ['shop', 'coupons'] as const;
@@ -74,23 +75,18 @@ export function addressOf(id: string) {
     return `${COUPONS}/${encodeURIComponent(id)}` as const;
 }
 
-export async function readCoupons(question: URLSearchParams) {
-    const asked = await askShop(`${COUPONS}?${question}`);
-    if (!asked.isDone) {
-        throw new Error('The coupons could not be read');
-    }
-    return FoundCoupons.parse(asked.answer);
+export function readCoupons(question: URLSearchParams) {
+    return readFromShop(`${COUPONS}?${question}`, FoundCoupons);
 }
 
-export async function readCoupon(
-    id: string,
-    page: number,
-): Promise<OpenedCoupon> {
-    const asked = await askShop(`${addressOf(id)}?page=${page}`);
-    if (!asked.isDone) {
-        throw new Error('The coupon could not be read');
-    }
-    return OpenedCoupon.parse(asked.answer);
+export function useCoupon(id: string, page = 1) {
+    return useQuery({
+        placeholderData: (last, query) =>
+            query?.queryKey[2] === id ? last : undefined,
+        queryFn: () =>
+            readFromShop(`${addressOf(id)}?page=${page}`, OpenedCoupon),
+        queryKey: [...COUPONS_KEY, id, page],
+    });
 }
 
 export async function readCategories(): Promise<CouponChoice[]> {

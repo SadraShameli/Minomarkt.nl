@@ -16,16 +16,13 @@ import { shortPickupText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { OrderState, PayState } from '@minomarkt/shared/values/order';
-import {
-    keepPreviousData,
-    useQuery,
-    useQueryClient,
-} from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { type ReactNode, type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 
 import { OwnerOnly } from '../components/access/owner-only.tsx';
+import { readFromShop, repeatOf } from '../components/access/read-shop.ts';
 import { OldContent } from '../components/old-content.tsx';
 import { SeveralOrders } from '../components/orders/several-orders.tsx';
 import { StateBadge } from '../components/orders/state-badge.tsx';
@@ -34,7 +31,6 @@ import { momentText } from '../lib/moment-text.ts';
 import { FoundAnswer } from '../lib/orders/answers.ts';
 import { ORDER_ADDRESSES } from '../lib/orders/api.ts';
 import { ORDER_KEYS } from '../lib/orders/query-keys.ts';
-import { readOrders } from '../lib/orders/read.ts';
 import {
     type Selection,
     Tick,
@@ -258,21 +254,19 @@ function askedOf(search: URLSearchParams): URLSearchParams {
 }
 
 export default function OrderSearch() {
-    const client = useQueryClient();
     const [search, setSearch] = useSearchParams();
     const { t } = useTranslation('orders');
     const question = askedOf(search);
-    const queryKey = ORDER_KEYS.search(question.toString());
     const page = Math.max(1, Math.trunc(Number(question.get('page')) || 1));
     const query = useQuery({
         placeholderData: keepPreviousData,
-        queryFn: () =>
-            readOrders(
+        queryFn: (context) =>
+            readFromShop(
                 ORDER_ADDRESSES.search(question),
                 FoundAnswer,
-                client.getQueryData(queryKey) !== undefined,
+                repeatOf(context),
             ),
-        queryKey,
+        queryKey: ORDER_KEYS.search(question.toString()),
         refetchOnWindowFocus: false,
         ...ASKS_AGAIN,
         refetchInterval: ({ state }) => askEveryMs(state.data),

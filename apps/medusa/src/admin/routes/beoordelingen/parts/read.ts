@@ -3,8 +3,6 @@ import { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { ReviewState } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { askShop } from '~/admin/components/access/ask-shop';
-
 export const REVIEWS = '/admin/shop/reviews';
 export const REVIEWS_KEY = ['shop', 'reviews'] as const;
 
@@ -30,22 +28,9 @@ export const ReviewForStaff = z.object({
 
 export type ReviewForStaff = z.infer<typeof ReviewForStaff>;
 
-const FoundReviews = z.object({
+export const FoundReviews = z.object({
     dishes: z.array(Dish),
     numbers: z.record(z.enum(ReviewState), count),
     reviews: z.array(ReviewForStaff),
     total: count,
 });
-
-export type FoundReviews = z.infer<typeof FoundReviews>;
-
-export async function readReviews(
-    question: URLSearchParams,
-    isOwnRefresh: boolean,
-): Promise<FoundReviews> {
-    const asked = await askShop(`${REVIEWS}?${question}`, { isOwnRefresh });
-    if (!asked.isDone) {
-        throw new Error('The reviews could not be read');
-    }
-    return FoundReviews.parse(asked.answer);
-}

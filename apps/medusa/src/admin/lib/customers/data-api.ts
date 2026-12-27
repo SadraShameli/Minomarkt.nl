@@ -5,6 +5,7 @@ import { PrivacyKind, PrivacyState } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
 import { askShop } from '~/admin/components/access/ask-shop';
+import { readFromShop } from '~/admin/components/access/read-shop';
 
 const PEOPLE = '/admin/shop/people';
 
@@ -76,12 +77,11 @@ export async function readPreview(
     throw new Error('The data could not be read');
 }
 
-export async function readPrivacyRequests(page: number) {
-    const asked = await askShop(`${PEOPLE}/requests?page=${page}`);
-    if (!asked.isDone) {
-        throw new Error('The requests could not be read');
-    }
-    return FoundPrivacyRequests.parse(asked.answer);
+export function readPrivacyRequests(page: number) {
+    return readFromShop(
+        `${PEOPLE}/requests?page=${page}`,
+        FoundPrivacyRequests,
+    );
 }
 
 export async function downloadData(

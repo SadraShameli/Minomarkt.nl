@@ -34,6 +34,7 @@ export const ORDER_ADDRESSES = {
     cancelMany: `${ORDERS}/cancel`,
     days: DAYS,
     day: (day: string) => `${DAYS}/${day}` as const,
+    dayHours: (day: string) => `${DAYS}/${day}/hours` as const,
     closeDay: (day: string) => `${DAYS}/${day}/close` as const,
     reopenDay: (day: string) => `${DAYS}/${day}/reopen` as const,
     enter: ORDERS,

@@ -6,10 +6,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { readFromShop } from '~/admin/components/access/read-shop';
 import { DayAnswer } from '~/admin/lib/orders/answers';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
-import { readOrders } from '~/admin/lib/orders/read';
 
 interface PickupProps {
     readonly chosen: ChosenTime | null;
@@ -68,7 +68,7 @@ export function Pickup({ chosen, day, onChoose, onDay, orderId }: PickupProps) {
     const { data, isError, isPending } = useQuery({
         enabled: day >= today,
         queryFn: () =>
-            readOrders(
+            readFromShop(
                 orderId === undefined
                     ? ORDER_ADDRESSES.day(day)
                     : `${ORDER_ADDRESSES.day(day)}?${new URLSearchParams({ order: orderId })}`,

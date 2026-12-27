@@ -17,7 +17,7 @@ import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { askShop } from '~/admin/components/access/ask-shop';
+import { readFromShop } from '~/admin/components/access/read-shop';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { Choice } from '~/admin/components/reports/fields';
 import { REPORTS_KEY } from '~/admin/components/reports/read-report';
@@ -38,14 +38,6 @@ const StoredRates = z.object({
     ),
 });
 type StoredRates = z.infer<typeof StoredRates>['rates'];
-
-async function readRates(): Promise<StoredRates> {
-    const asked = await askShop(ADDRESS);
-    if (!asked.isDone) {
-        throw new Error('The VAT rates could not be read');
-    }
-    return StoredRates.parse(asked.answer).rates;
-}
 
 function rateOf(percent: string): number | null {
     const words = percent.trim().replace(',', '.');
@@ -180,7 +172,7 @@ export function Rates() {
     const { t } = useTranslation('reports');
     const client = useQueryClient();
     const { data, isError, isPending, refetch } = useQuery({
-        queryFn: readRates,
+        queryFn: async () => (await readFromShop(ADDRESS, StoredRates)).rates,
         queryKey: RATES_KEY,
     });
     return (

@@ -22,7 +22,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { askShop } from '../access/ask-shop.ts';
+import { readFromShop } from '../access/read-shop.ts';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import { BOTS_KEY } from './bot-connection.tsx';
 import { FieldFrame } from './field-frame.tsx';
@@ -49,14 +49,6 @@ const Chats = z.object({ chats: z.array(Chat), savedState: z.string() });
 
 type Chats = z.infer<typeof Chats>;
 const Saved = z.object({ isFollowedUp: z.boolean() });
-
-async function readChats(): Promise<Chats> {
-    const asked = await askShop(CHATS);
-    if (!asked.isDone) {
-        throw new Error('The chats could not be read');
-    }
-    return Chats.parse(asked.answer);
-}
 
 async function readBotIds(): Promise<readonly string[]> {
     const { content } = await readSettings(SettingGroup.Telegram);
@@ -333,7 +325,7 @@ function LoadedChats({ bots, onSaved, stored }: LoadedChatsProps) {
 export function ChatsForm() {
     const { data, dataUpdatedAt, refetch } = useQuery({
         gcTime: 0,
-        queryFn: readChats,
+        queryFn: () => readFromShop(CHATS, Chats),
         queryKey: ['shop', 'chats'],
         staleTime: Number.POSITIVE_INFINITY,
     });

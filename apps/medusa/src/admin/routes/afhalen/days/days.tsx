@@ -10,18 +10,18 @@ import {
 import { dayText } from '@minomarkt/emails/lib/dutch';
 import type { PickupDay, PickupTime } from '@minomarkt/shared/shapes/pickup';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { readFromShop, repeatOf } from '~/admin/components/access/read-shop';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { OldContent } from '~/admin/components/old-content';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 import { DayAnswer, DaysAnswer } from '~/admin/lib/orders/answers';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
-import { readOrders } from '~/admin/lib/orders/read';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 
 import type { BoardTabProps } from '../board/board-frame.tsx';
@@ -196,15 +196,10 @@ function Rules({ settings }: Pick<DaysAnswer, 'settings'>) {
 
 export function Days({ onOpen }: BoardTabProps) {
     const [closingDay, setClosingDay] = useState<string | null>(null);
-    const client = useQueryClient();
     const { t } = useTranslation('orders');
     const query = useQuery({
-        queryFn: () =>
-            readOrders(
-                ORDER_ADDRESSES.days,
-                DaysAnswer,
-                client.getQueryData(ORDER_KEYS.days) !== undefined,
-            ),
+        queryFn: (context) =>
+            readFromShop(ORDER_ADDRESSES.days, DaysAnswer, repeatOf(context)),
         queryKey: ORDER_KEYS.days,
         refetchOnWindowFocus: false,
         ...ASKS_AGAIN,

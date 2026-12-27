@@ -2,34 +2,24 @@ import { Button, Container, Heading, Input, Switch, Text } from '@medusajs/ui';
 import { dayText } from '@minomarkt/emails/lib/dutch';
 import { dayOf } from '@minomarkt/shared/dates';
 import { LONGEST_SHORT_REASON } from '@minomarkt/shared/shapes/basics';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
 
-import { askShop } from '~/admin/components/access/ask-shop';
+import { readFromShop } from '~/admin/components/access/read-shop';
 import {
     type ConfirmedAction,
     useConfirmedAction,
 } from '~/admin/components/access/use-confirmed-action';
+import { DaysAnswer } from '~/admin/lib/orders/answers';
+import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
+import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
 
 import { FieldFrame } from '../field-frame.tsx';
 
-const DAYS = '/admin/shop/pickup/days';
 const TEXTS = 'fields.pickup.days';
 
-const PlannedDay = z.object({
-    closed: z.boolean(),
-    closes: z.string().nullable(),
-    day: z.string(),
-    opens: z.string().nullable(),
-    person: z.object({ name: z.string() }).nullable(),
-    reason: z.string(),
-});
-
-type PlannedDay = z.infer<typeof PlannedDay>;
-
-const PlannedDays = z.object({ planned: z.array(PlannedDay) });
+type PlannedDay = DaysAnswer['planned'][number];
 
 interface NewDay {
     readonly closed: boolean;
@@ -46,14 +36,6 @@ const EMPTY: NewDay = {
     opens: '',
     reason: '',
 };
-
-async function readPlanned(): Promise<readonly PlannedDay[]> {
-    const asked = await askShop(DAYS);
-    if (!asked.isDone) {
-        throw new Error('The days could not be read');
-    }
-    return PlannedDays.parse(asked.answer).planned;
-}
 
 export function hoursOf(
     day: Pick<PlannedDay, 'closes' | 'opens'> | undefined,
@@ -111,7 +93,7 @@ function DayRow({
                     <Button
                         onClick={() =>
                             onAct({
-                                address: `${DAYS}/${day}/reopen`,
+                                address: ORDER_ADDRESSES.reopenDay(day),
                                 title: t('notices.pickup.reopen'),
                             })
                         }
@@ -126,7 +108,7 @@ function DayRow({
                     <Button
                         onClick={() =>
                             onAct({
-                                address: `${DAYS}/${day}/hours`,
+                                address: ORDER_ADDRESSES.dayHours(day),
                                 body: {
                                     hours: null,
                                     seen: hoursOf({ closes, opens }),
@@ -151,14 +133,15 @@ export function PickupDays() {
     const [faults, setFaults] = useState<readonly string[]>([]);
     const { isRunning, run } = useConfirmedAction();
     const { t } = useTranslation('settings');
-    const { data, isError, refetch } = useQuery({
-        queryFn: readPlanned,
-        queryKey: ['shop', 'planned-days'],
+    const client = useQueryClient();
+    const { data, isError } = useQuery({
+        queryFn: () => readFromShop(ORDER_ADDRESSES.days, DaysAnswer),
+        queryKey: ORDER_KEYS.days,
     });
 
     async function act(action: ConfirmedAction): Promise<boolean> {
         const { isDone } = await run(action);
-        await refetch();
+        await client.invalidateQueries({ queryKey: ORDER_KEYS.all });
         return isDone;
     }
 
@@ -171,12 +154,14 @@ export function PickupDays() {
         }
         const { closed, closes, day, opens, reason } = entry;
         const isSaved = await act({
-            address: `${DAYS}/${day}/${closed ? 'close' : 'hours'}`,
+            address: closed
+                ? ORDER_ADDRESSES.closeDay(day)
+                : ORDER_ADDRESSES.dayHours(day),
             body: closed
                 ? { reason }
                 : {
                       hours: { closes, opens },
-                      seen: hoursOf(data?.find((one) => one.day === day)),
+                      seen: hoursOf(data?.planned.find((one) => one.day === day)),
                   },
             title: t('notices.pickup.save'),
         });
@@ -215,9 +200,9 @@ export function PickupDays() {
                 {t('notices.pickup.days')}
             </Text>
             {isError && <Text>{t('notices.pickup.failed')}</Text>}
-            {data?.length === 0 && <Text>{t('notices.pickup.noDays')}</Text>}
+            {data?.planned.length === 0 && <Text>{t('notices.pickup.noDays')}</Text>}
             <ul className="flex flex-col gap-y-3">
-                {data?.map((planned) => (
+                {data?.planned.map((planned) => (
                     <DayRow
                         key={planned.day}
                         onAct={(action) => void act(action)}

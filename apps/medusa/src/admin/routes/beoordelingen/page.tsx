@@ -6,12 +6,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
+import { readFromShop, repeatOf } from '~/admin/components/access/read-shop';
 import { Fault, Line } from '~/admin/components/customers/block';
 import { Pages } from '~/admin/components/customers/pages';
 import { OldContent } from '~/admin/components/old-content';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 
-import { readReviews, REVIEWS_KEY } from './parts/read.ts';
+import { FoundReviews, REVIEWS, REVIEWS_KEY } from './parts/read.ts';
 import { Review } from './parts/review.tsx';
 
 const ALL = 'all';
@@ -66,8 +67,12 @@ export default function ReviewsPage() {
         ReviewState.Waiting;
     const page = Math.max(1, Math.trunc(Number(question.get('page')) || 1));
     const query = useQuery({
-        queryFn: ({ client: known, queryKey }) =>
-            readReviews(question, known.getQueryData(queryKey) !== undefined),
+        queryFn: (context) =>
+            readFromShop(
+                `${REVIEWS}?${question}`,
+                FoundReviews,
+                repeatOf(context),
+            ),
         queryKey: [...REVIEWS_KEY, question.toString()],
         ...ASKS_AGAIN,
         ...LIVE_QUERY,

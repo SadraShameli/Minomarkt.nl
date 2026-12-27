@@ -15,9 +15,9 @@ import { z } from 'zod';
 import type { CategoryForOwner } from '~/workflows/catalogue/read/read-category';
 
 import { OwnerOnly } from '../components/access/owner-only.tsx';
+import { readFromShop } from '../components/access/read-shop.ts';
 import {
     CATALOGUE_KEY,
-    readFromShop,
     useCatalogueSave,
     useSiteAddress,
 } from '../components/catalogue/catalogue-client.ts';
