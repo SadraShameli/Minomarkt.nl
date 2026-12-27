@@ -115,6 +115,9 @@ function faultText(error: unknown): string {
         case SendFaultName.KeyRefused: {
             return 'de sleutel van Lettermint ontbreekt of werkt niet';
         }
+        case SendFaultName.MailsRefused: {
+            return 'Lettermint neemt nu geen e-mails aan. Misschien zijn de e-mails van deze maand op';
+        }
         case SendFaultName.ReceiverBlocked:
         case SendFaultName.ReceiverWrong: {
             return 'Lettermint weigert dit adres';

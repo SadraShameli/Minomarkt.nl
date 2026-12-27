@@ -73,8 +73,13 @@ export function mailFault(error: unknown): WrittenFault {
             waitSeconds: error.retryAfter ?? null,
         });
     }
-    if (error instanceof ValidationError && isReceiverWrong(error)) {
-        return faultNamed(SendFaultName.ReceiverWrong, { status });
+    if (error instanceof ValidationError) {
+        if (error.errors === undefined) {
+            return faultNamed(SendFaultName.MailsRefused, { status });
+        }
+        if (isReceiverWrong(error)) {
+            return faultNamed(SendFaultName.ReceiverWrong, { status });
+        }
     }
     return faultNamed(SendFaultName.Rejected, { status });
 }
