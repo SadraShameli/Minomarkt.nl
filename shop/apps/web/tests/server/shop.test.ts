@@ -22,6 +22,7 @@ import {
     readDish,
     readMenu,
     readOrder,
+    OwnDataKind,
     readPrivacyFile,
     readReceipt,
     readStatus,
@@ -469,13 +470,16 @@ describe('a file', () => {
         ).resolves.toEqual({ code: ProblemCode.Busy, values: {} });
     });
 
-    it('with own data is asked with the code in the body', async () => {
+    it.each(Object.values(OwnDataKind))('with own data as %s', async (kind) => {
         ask.mockResolvedValue(
-            new Response('<html>', {
-                headers: { 'content-type': 'text/html; charset=utf-8' },
+            new Response('{}', {
+                headers: { 'content-type': `${kind}; charset=utf-8` },
             }),
         );
-        const file = await readPrivacyFile({ code: SECRET });
+        const file = await readPrivacyFile({ code: SECRET }, kind);
+        expect(new Headers(ask.mock.lastCall?.[1]?.headers).get('accept')).toBe(
+            kind,
+        );
         expect(isProblem(file)).toBe(false);
         expect(lastAddress()).toBe(`${PLACE}/privacy/file`);
         expect(lastBody()).toEqual({ code: SECRET });

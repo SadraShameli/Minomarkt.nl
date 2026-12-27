@@ -136,7 +136,11 @@ const NO_ADDRESS_PART = /^\.{0,2}$/;
 const NOT_ALLOWED_STATUS: readonly number[] = [401, 403];
 
 const PDF = ['application/pdf'] as const;
-const OWN_DATA = ['text/html', 'application/json'] as const;
+export const OwnDataKind = {
+    ForMachines: 'application/json',
+    Readable: 'text/html',
+} as const;
+export type OwnDataKind = (typeof OwnDataKind)[keyof typeof OwnDataKind];
 
 const Method = { Delete: 'DELETE', Get: 'GET', Post: 'POST' } as const;
 type Method = (typeof Method)[keyof typeof Method];
@@ -806,14 +810,15 @@ export function confirmPrivacy(input: CodeInput) {
     return tell(`${OWN}/privacy/confirm`, input, PrivacyAsked);
 }
 
-export function readPrivacyFile(input: CodeInput) {
+export function readPrivacyFile(input: CodeInput, kind: OwnDataKind) {
     return fileForVisitor(
         {
             address: `${OWN}/privacy/file`,
             body: input,
+            headers: { accept: kind },
             method: Method.Post,
         },
-        OWN_DATA,
+        [kind],
     );
 }
 

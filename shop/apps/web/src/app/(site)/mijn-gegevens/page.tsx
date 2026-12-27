@@ -28,7 +28,8 @@ export default async function OwnDataPage({ searchParams }: OwnDataPageProps) {
             </h1>
             <p>
                 Hier download je de kopie van je gegevens. Dat kan 7 dagen lang,
-                zo vaak als je wilt. Bewaar het bestand op een veilige plek.
+                zo vaak als je wilt. Bewaar het bestand op een veilige plek. Met
+                het gegevensbestand kan een ander programma je gegevens inlezen.
             </p>
             <DownloadButton code={link.data.code} />
         </main>

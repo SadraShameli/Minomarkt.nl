@@ -98,6 +98,15 @@ test('8.1 a copy comes by mail after a confirmation', async ({
         page.getByRole('button', { name: 'Gegevens downloaden' }).click(),
     ]);
     expect(await readFile(await file.path(), 'utf8')).toContain(email);
+    const [forMachines] = await Promise.all([
+        page.waitForEvent('download'),
+        page
+            .getByRole('button', { name: 'Als gegevensbestand (JSON)' })
+            .click(),
+    ]);
+    expect(forMachines.suggestedFilename()).toBe('mijn-gegevens.json');
+    const written = await readFile(await forMachines.path(), 'utf8');
+    expect(JSON.stringify(JSON.parse(written))).toContain(email);
     await expect(
         page.getByText('Gelukt. Het bestand staat bij je downloads.'),
     ).toBeVisible();
