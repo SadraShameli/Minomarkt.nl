@@ -8,7 +8,6 @@ import {
     Heading,
     Input,
     Label,
-    Select,
     useDataTable,
 } from '@medusajs/ui';
 import { shortPickupText } from '@minomarkt/emails/lib/dutch';
@@ -18,14 +17,17 @@ import { OrderState, PayState } from '@minomarkt/shared/values/order';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { type ReactNode, type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import { readFromShop, repeatOf } from '../components/access/read-shop.ts';
+import { Choice, FilterField } from '../components/filters.tsx';
 import { NotRead } from '../components/not-read.tsx';
 import { OldContent } from '../components/old-content.tsx';
 import { SeveralOrders } from '../components/orders/several-orders.tsx';
 import { StateBadge } from '../components/orders/state-badge.tsx';
+import { usePageWords } from '../components/pages.tsx';
+import { useQuestion } from '../components/reports/use-question.ts';
 import { ASKS_AGAIN, LIVE_MS, LIVE_QUERY } from '../lib/fresh.ts';
 import { momentText } from '../lib/moment-text.ts';
 import { FoundAnswer } from '../lib/orders/answers.ts';
@@ -37,7 +39,7 @@ import {
     useSelection,
 } from '../routes/afhalen/hand-over/selection.tsx';
 
-const ALL = 'all';
+const PAGE = 'page';
 const PER_PAGE = 20;
 const CALM_MS = 60_000;
 
@@ -87,7 +89,7 @@ function TypedField({ name, onChange, value }: FieldProps) {
 
     return (
         <form className="flex flex-col gap-y-1" onSubmit={search} role="search">
-            <Label htmlFor={id} size="xsmall">
+            <Label htmlFor={id} size="small">
                 {t(`search.${name}`)}
             </Label>
             <Input
@@ -102,96 +104,45 @@ function TypedField({ name, onChange, value }: FieldProps) {
     );
 }
 
-function PickedField({
-    name,
-    onChange,
-    type,
-    value,
-}: FieldProps & { readonly type: 'date' | 'time' }) {
-    const id = useId();
-    const { t } = useTranslation('orders');
-    return (
-        <div className="flex flex-col gap-y-1">
-            <Label htmlFor={id} size="xsmall">
-                {t(`search.${name}`)}
-            </Label>
-            <Input
-                id={id}
-                onChange={({ target }) => onChange(name, target.value)}
-                size="small"
-                type={type}
-                value={value}
-            />
-        </div>
-    );
-}
-
-function StateField({
-    name,
-    onChange,
-    options,
-    texts,
-    value,
-}: FieldProps & {
-    readonly options: readonly string[];
-    readonly texts: 'payStates' | 'states';
-}) {
-    const id = useId();
-    const { t } = useTranslation('orders');
-    return (
-        <div className="flex flex-col gap-y-1">
-            <Label htmlFor={id} size="xsmall">
-                {t(`search.${name}`)}
-            </Label>
-            <Select
-                onValueChange={(wanted) =>
-                    onChange(name, wanted === ALL ? '' : wanted)
-                }
-                size="small"
-                value={value || ALL}
-            >
-                <Select.Trigger id={id}>
-                    <Select.Value />
-                </Select.Trigger>
-                <Select.Content>
-                    <Select.Item value={ALL}>{t('search.all')}</Select.Item>
-                    {options.map((option) => (
-                        <Select.Item key={option} value={option}>
-                            {t(`${texts}.${option}`)}
-                        </Select.Item>
-                    ))}
-                </Select.Content>
-            </Select>
-        </div>
-    );
-}
-
 function Filters({
     onChange,
-    question,
-}: Pick<FieldProps, 'onChange'> & { readonly question: URLSearchParams }) {
-    const of = (name: Filter) => ({
-        name,
-        onChange,
-        value: question.get(name) ?? '',
+    valueOf,
+}: Pick<FieldProps, 'onChange'> & {
+    readonly valueOf: (name: Filter) => string;
+}) {
+    const { t } = useTranslation('orders');
+    const of = (name: Filter) => ({ name, onChange, value: valueOf(name) });
+    const pickedOf = (name: Filter) => ({
+        label: t(`search.${name}`),
+        onChange: (value: string) => onChange(name, value),
+        value: valueOf(name),
+    });
+    const listOf = (name: Filter) => ({
+        ...pickedOf(name),
+        all: t('search.all'),
+        isWide: true,
     });
     return (
         <div className="grid grid-cols-1 gap-3 px-6 py-4 sm:grid-cols-2 lg:grid-cols-4">
             <TypedField {...of('words')} />
             <TypedField {...of('dish')} />
-            <StateField
-                {...of('state')}
-                options={Object.values(OrderState)}
-                texts="states"
+            <Choice
+                {...listOf('state')}
+                choices={Object.values(OrderState).map((state) => [
+                    state,
+                    t(`states.${state}`),
+                ])}
             />
-            <StateField
-                {...of('payState')}
-                options={Object.values(PayState)}
-                texts="payStates"
+            <Choice
+                {...listOf('payState')}
+                choices={Object.values(PayState).map((state) => [
+                    state,
+                    t(`payStates.${state}`),
+                ])}
             />
-            <PickedField {...of('orderedOn')} type="date" />
-            <PickedField {...of('pickupDay')} type="date" />
-            <PickedField {...of('pickupTime')} type="time" />
+            <FilterField {...pickedOf('orderedOn')} />
+            <FilterField {...pickedOf('pickupDay')} />
+            <FilterField {...pickedOf('pickupTime')} type="time" />
         </div>
     );
 }
@@ -244,20 +195,16 @@ function askEveryMs(found: FoundAnswer | undefined): number {
         : CALM_MS;
 }
 
-function askedOf(search: URLSearchParams): URLSearchParams {
-    return new URLSearchParams(
-        [...FILTERS, 'page'].flatMap((name) => {
-            const value = search.get(name);
-            return value ? [[name, value]] : [];
+export default function OrderSearch() {
+    const { change, valueOf } = useQuestion();
+    const { t } = useTranslation('orders');
+    const question = new URLSearchParams(
+        [...FILTERS, PAGE].flatMap((name) => {
+            const value = valueOf(name);
+            return value === '' ? [] : [[name, value]];
         }),
     );
-}
-
-export default function OrderSearch() {
-    const [search, setSearch] = useSearchParams();
-    const { t } = useTranslation('orders');
-    const question = askedOf(search);
-    const page = Math.max(1, Math.trunc(Number(question.get('page')) || 1));
+    const page = Math.max(1, Math.trunc(Number(valueOf(PAGE)) || 1));
     const query = useQuery({
         placeholderData: keepPreviousData,
         queryFn: (context) =>
@@ -276,26 +223,12 @@ export default function OrderSearch() {
     const orders = data?.orders ?? [];
     const everyMs = askEveryMs(data);
     const selection = useSelection(orders);
-
-    function change(name: Filter | 'page', value: string): void {
-        const next = new URLSearchParams(search);
-        if (value === '') {
-            next.delete(name);
-        } else {
-            next.set(name, value);
-        }
-        if (name !== 'page') {
-            next.delete('page');
-        }
-        setSearch(next, { replace: true });
-    }
+    const pageWords = usePageWords();
 
     function clear(): void {
-        const next = new URLSearchParams(search);
-        for (const name of [...FILTERS, 'page']) {
-            next.delete(name);
-        }
-        setSearch(next, { replace: true });
+        change(
+            Object.fromEntries([...FILTERS, PAGE].map((name) => [name, null])),
+        );
     }
 
     const instance = useDataTable({
@@ -306,7 +239,7 @@ export default function OrderSearch() {
         isLoading: isPending,
         pagination: {
             onPaginationChange: ({ pageIndex }) =>
-                change('page', String(pageIndex + 1)),
+                change({ [PAGE]: String(pageIndex + 1) }),
             state: {
                 pageIndex: page - 1,
                 pageSize: data?.perPage ?? PER_PAGE,
@@ -320,7 +253,7 @@ export default function OrderSearch() {
             <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
                 <Heading>{t('search.title')}</Heading>
                 <div className="flex flex-wrap gap-2">
-                    {FILTERS.some((name) => question.has(name)) && (
+                    {FILTERS.some((name) => valueOf(name) !== '') && (
                         <Button
                             onClick={clear}
                             size="small"
@@ -338,7 +271,12 @@ export default function OrderSearch() {
                     </OwnerOnly>
                 </div>
             </div>
-            <Filters onChange={change} question={question} />
+            <Filters
+                onChange={(name, value) =>
+                    change({ [name]: value, [PAGE]: null })
+                }
+                valueOf={valueOf}
+            />
             <OldContent className="mx-6 mb-4" everyMs={everyMs} query={query} />
             {isError && data === undefined ? (
                 <NotRead className="px-6 py-4" query={query} />
@@ -350,15 +288,7 @@ export default function OrderSearch() {
                             filtered: { heading: t('empty.search') },
                         }}
                     />
-                    <DataTable.Pagination
-                        translations={{
-                            next: t('search.pages.next'),
-                            of: t('search.pages.of'),
-                            pages: t('search.pages.pages'),
-                            prev: t('search.pages.prev'),
-                            results: t('search.pages.results'),
-                        }}
-                    />
+                    <DataTable.Pagination translations={pageWords} />
                 </DataTable>
             )}
             <SeveralOrders chosen={selection.chosen} onDone={selection.clear} />

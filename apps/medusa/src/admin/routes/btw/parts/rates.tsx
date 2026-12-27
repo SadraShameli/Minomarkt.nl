@@ -19,8 +19,8 @@ import { z } from 'zod';
 
 import { readFromShop } from '~/admin/components/access/read-shop';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { Choice } from '~/admin/components/filters';
 import { NotRead } from '~/admin/components/not-read';
-import { Choice } from '~/admin/components/reports/fields';
 import { REPORTS_KEY } from '~/admin/components/reports/read-report';
 import { shortDayText } from '~/workflows/reports/read/view';
 
@@ -121,12 +121,10 @@ function ChangeRate({ onDone }: { readonly onDone: () => Promise<unknown> }) {
             onSubmit={(event) => void change(event)}
         >
             <Choice
-                choices={Object.fromEntries(
-                    Object.values(VatClass).map((one) => [
-                        one,
-                        t(`rates.classes.${one}`),
-                    ]),
-                )}
+                choices={Object.values(VatClass).map((one) => [
+                    one,
+                    t(`rates.classes.${one}`),
+                ])}
                 label={t('rates.class')}
                 onChange={setVatClass}
                 value={vatClass}

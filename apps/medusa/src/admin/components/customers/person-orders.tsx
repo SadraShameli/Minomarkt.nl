@@ -8,8 +8,8 @@ import type { PersonOrder } from '~/admin/lib/customers/api';
 import { momentText } from '~/admin/lib/moment-text';
 
 import { StateBadge } from '../orders/state-badge.tsx';
+import { Pages } from '../pages.tsx';
 import { Line, PersonBlock } from './block.tsx';
-import { Pages } from './pages.tsx';
 
 const PER_PAGE = 20;
 

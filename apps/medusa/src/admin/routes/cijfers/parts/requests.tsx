@@ -2,8 +2,8 @@ import { ReportBlockKind } from '@minomarkt/shared/shapes/report';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Choice } from '~/admin/components/filters';
 import { Downloads } from '~/admin/components/reports/downloads';
-import { Choice } from '~/admin/components/reports/fields';
 import {
     OwnPeriodFields,
     ownPeriodOf,
@@ -15,7 +15,6 @@ import {
 import { Report } from '~/admin/components/reports/report';
 import { useQuestion } from '~/admin/components/reports/use-question';
 
-const ALL = 'all';
 const CATEGORY_COLUMN = 'Categorie';
 const DEPOSITS = '/admin/shop/figures/requests/deposits';
 
@@ -54,12 +53,10 @@ export function RequestedDays({ choices, name, start }: RequestedDaysProps) {
     return (
         <Requested name={name} query={{ days }}>
             <Choice
-                choices={Object.fromEntries(
-                    choices.map((one) => [
-                        String(one),
-                        t('lastDays', { days: one }),
-                    ]),
-                )}
+                choices={choices.map((one) => [
+                    String(one),
+                    t('lastDays', { days: one }),
+                ])}
                 label={t('fields.days')}
                 onChange={(next) => change({ days: next })}
                 value={days}
@@ -93,15 +90,11 @@ export function Deposits() {
             query={{ category, ...ownPeriodOf(question) }}
         >
             <Choice
-                choices={{
-                    [ALL]: t('fields.allCategories'),
-                    ...Object.fromEntries(names.map((name) => [name, name])),
-                }}
+                all={t('fields.allCategories')}
+                choices={names.map((name) => [name, name])}
                 label={t('fields.category')}
-                onChange={(next) =>
-                    question.change({ category: next === ALL ? null : next })
-                }
-                value={category || ALL}
+                onChange={(next) => question.change({ category: next })}
+                value={category}
             />
             <OwnPeriodFields question={question} />
         </Requested>

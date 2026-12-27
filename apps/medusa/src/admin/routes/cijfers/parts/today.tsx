@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
+import { Choice } from '~/admin/components/filters';
 import { Downloads } from '~/admin/components/reports/downloads';
-import { Choice } from '~/admin/components/reports/fields';
 import { Report } from '~/admin/components/reports/report';
 import { useQuestion } from '~/admin/components/reports/use-question';
 import { LIVE_MS } from '~/admin/lib/fresh';
@@ -17,9 +17,7 @@ export function Today() {
         <>
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <Choice
-                    choices={Object.fromEntries(
-                        REPORTS.map((one) => [one, t(`today.${one}`)]),
-                    )}
+                    choices={REPORTS.map((one) => [one, t(`today.${one}`)])}
                     label={t('fields.report')}
                     onChange={(next) => change({ report: next })}
                     value={report}

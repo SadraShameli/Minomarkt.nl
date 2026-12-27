@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
+import { Choice } from '~/admin/components/filters';
 import { Downloads } from '~/admin/components/reports/downloads';
-import { Choice } from '~/admin/components/reports/fields';
 import { Report } from '~/admin/components/reports/report';
 import { useQuestion } from '~/admin/components/reports/use-question';
 import { ClosedKind } from '~/workflows/reports/read/period';
@@ -15,9 +15,7 @@ export function OwnerFigures() {
         <>
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <Choice
-                    choices={Object.fromEntries(
-                        kinds.map((one) => [one, t(`closed.${one}`)]),
-                    )}
+                    choices={kinds.map((one) => [one, t(`closed.${one}`)])}
                     label={t('fields.period')}
                     onChange={(next) => change({ kind: next })}
                     value={kind}

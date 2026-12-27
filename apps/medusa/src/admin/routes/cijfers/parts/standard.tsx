@@ -6,8 +6,8 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { Choice } from '~/admin/components/filters';
 import { Downloads } from '~/admin/components/reports/downloads';
-import { Choice } from '~/admin/components/reports/fields';
 import {
     OwnPeriodFields,
     ownPeriodOf,
@@ -23,7 +23,6 @@ import {
     StockFilter,
 } from '~/workflows/reports/read/standard/choices';
 
-const NONE = 'none';
 const OWN = 'own';
 
 function firstColumns(blocks: readonly ReportBlock[]): readonly string[] {
@@ -101,8 +100,8 @@ export function StandardReports() {
     } as const;
     const { data } = useReport(asked);
     const namesOf = (group: string, values: readonly string[]) =>
-        Object.fromEntries(
-            values.map((value) => [value, t(`standard.${group}.${value}`)]),
+        values.map(
+            (value) => [value, t(`standard.${group}.${value}`)] as const,
         );
 
     function sortBy(chosen: number): void {
@@ -158,17 +157,14 @@ export function StandardReports() {
                             />
                         )}
                         <Choice
-                            choices={namesOf('compare', [
-                                NONE,
-                                ...Object.values(Comparison),
-                            ])}
+                            all={t('standard.compare.none')}
+                            choices={namesOf(
+                                'compare',
+                                Object.values(Comparison),
+                            )}
                             label={t('fields.compare')}
-                            onChange={(next) =>
-                                change({
-                                    compare: next === NONE ? null : next,
-                                })
-                            }
-                            value={query.compare || NONE}
+                            onChange={(compare) => change({ compare })}
+                            value={query.compare}
                         />
                     </>
                 )}

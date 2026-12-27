@@ -39,8 +39,6 @@ const LogPage = z.object({
     total: z.number(),
 });
 
-export type LogPage = z.infer<typeof LogPage>;
-
 export function questionOf(parameters: URLSearchParams): URLSearchParams {
     return new URLSearchParams(
         [...FILTERS, 'page'].flatMap((name) => {
@@ -50,6 +48,6 @@ export function questionOf(parameters: URLSearchParams): URLSearchParams {
     );
 }
 
-export function readLog(question: string): Promise<LogPage> {
+export function readLog(question: string) {
     return readFromShop(`${LOG}?${question}`, LogPage);
 }

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
+import { Choice } from '~/admin/components/filters';
 import { Downloads } from '~/admin/components/reports/downloads';
-import { Choice } from '~/admin/components/reports/fields';
 import {
     OwnPeriodFields,
     ownPeriodOf,
@@ -31,9 +31,10 @@ export function ChosenPeriod() {
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div className="flex flex-wrap items-end gap-3">
                     <Choice
-                        choices={Object.fromEntries(
-                            CHOICES.map((one) => [one, t(`periods.${one}`)]),
-                        )}
+                        choices={CHOICES.map((one) => [
+                            one,
+                            t(`periods.${one}`),
+                        ])}
                         label={t('fields.period')}
                         onChange={(next) => question.change({ choice: next })}
                         value={choice}

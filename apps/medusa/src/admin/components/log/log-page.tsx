@@ -1,49 +1,14 @@
-import { Button, Container, Heading, Table, Text } from '@medusajs/ui';
+import { Button, Container, Heading, Text } from '@medusajs/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
+import { Pages } from '../pages.tsx';
 import { LogFilters } from './log-filters.tsx';
 import { LogTable } from './log-table.tsx';
-import {
-    LOG,
-    type LogFilter,
-    type LogPage as Page,
-    questionOf,
-    readLog,
-} from './read-log.ts';
+import { LOG, type LogFilter, questionOf, readLog } from './read-log.ts';
 
 const PAGE = 'page';
-
-interface PagesProps {
-    readonly onPage: (page: number) => void;
-    readonly page: number;
-    readonly shown: Page;
-}
-
-function Pages({ onPage, page, shown: { perPage, total } }: PagesProps) {
-    const { t } = useTranslation('settings');
-    const pages = Math.max(1, Math.ceil(total / perPage));
-    return (
-        <Table.Pagination
-            canNextPage={page < pages}
-            canPreviousPage={page > 1}
-            count={total}
-            nextPage={() => onPage(page + 1)}
-            pageCount={pages}
-            pageIndex={page - 1}
-            pageSize={perPage}
-            previousPage={() => onPage(page - 1)}
-            translations={{
-                next: t('photos.next'),
-                of: t('log.of'),
-                pages: t('log.pages'),
-                prev: t('photos.previous'),
-                results: t('log.results'),
-            }}
-        />
-    );
-}
 
 export function LogPage() {
     const [parameters, setParameters] = useSearchParams();
@@ -89,9 +54,11 @@ export function LogPage() {
                 <>
                     <LogTable lines={data.lines} />
                     <Pages
+                        isAlwaysShown
                         onPage={(page) => change(PAGE, String(page))}
                         page={Number(question.get(PAGE) ?? 1)}
-                        shown={data}
+                        perPage={data.perPage}
+                        total={data.total}
                     />
                 </>
             )}

@@ -111,7 +111,7 @@ function PhotoPicker({ onChoose, onSite }: PhotoPickerProps) {
                         type="button"
                         variant="secondary"
                     >
-                        {t('photos.previous')}
+                        {t('translation:general.prev')}
                     </Button>
                     <Button
                         disabled={page >= data.pages}
@@ -120,7 +120,7 @@ function PhotoPicker({ onChoose, onSite }: PhotoPickerProps) {
                         type="button"
                         variant="secondary"
                     >
-                        {t('photos.next')}
+                        {t('translation:general.next')}
                     </Button>
                 </div>
             )}

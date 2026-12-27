@@ -17,10 +17,10 @@ import { z } from 'zod';
 
 import { readFromShop } from '~/admin/components/access/read-shop';
 import { Line, PersonBlock } from '~/admin/components/customers/block';
-import { Pages } from '~/admin/components/customers/pages';
 import { PointsTable } from '~/admin/components/customers/points-table';
 import { dayText } from '~/admin/components/customers/texts';
 import { NotRead } from '~/admin/components/not-read';
+import { Pages } from '~/admin/components/pages';
 import { CUSTOMERS_KEY } from '~/admin/lib/customers/api';
 import { PointsFilter } from '~/workflows/customers/points-filter';
 

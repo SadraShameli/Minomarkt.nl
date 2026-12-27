@@ -6,8 +6,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Ticks } from '~/admin/components/fields';
+import { Choice, FilterField } from '~/admin/components/filters';
 import { useFile } from '~/admin/components/reports/downloads';
-import { Choice, DayField } from '~/admin/components/reports/fields';
 import { OwnPeriod } from '~/workflows/reports/read/period';
 import { ReportDate } from '~/workflows/reports/read/report-date';
 
@@ -36,19 +36,21 @@ export function OrderExport() {
                 {t('files.ordersHint')}
             </Text>
             <div className="flex flex-wrap items-end gap-3">
-                <DayField
+                <FilterField
                     label={t('fields.from')}
                     onChange={setFrom}
                     value={from}
                 />
-                <DayField label={t('fields.to')} onChange={setTo} value={to} />
+                <FilterField
+                    label={t('fields.to')}
+                    onChange={setTo}
+                    value={to}
+                />
                 <Choice
-                    choices={Object.fromEntries(
-                        Object.values(ReportDate).map((one) => [
-                            one,
-                            t(`standard.dates.${one}`),
-                        ]),
-                    )}
+                    choices={Object.values(ReportDate).map((one) => [
+                        one,
+                        t(`standard.dates.${one}`),
+                    ])}
                     label={t('fields.date')}
                     onChange={setDate}
                     value={date}

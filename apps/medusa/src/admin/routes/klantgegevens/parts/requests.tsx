@@ -5,9 +5,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Block, Line } from '~/admin/components/customers/block';
-import { Pages } from '~/admin/components/customers/pages';
 import { NotRead } from '~/admin/components/not-read';
 import { OldContent } from '~/admin/components/old-content';
+import { Pages } from '~/admin/components/pages';
 import {
     PRIVACY_KEY,
     type PrivacyRequestForStaff,
