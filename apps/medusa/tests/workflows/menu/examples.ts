@@ -30,6 +30,8 @@ export function makeDish(id: string, values: Partial<Dish> = {}): Dish {
         rating: null,
         position: 0,
         description: '',
+        textIsIngredients: false,
+        descriptionIsIngredients: false,
         usage: '',
         photos: [],
         tags: [],

@@ -68,6 +68,8 @@ const dish: Dish = {
     terms: [],
     text: 'Met kaas',
     unit: DishUnit.Piece,
+    textIsIngredients: false,
+    descriptionIsIngredients: false,
     usage: '',
     vatClass: null,
     weightGrams: 450,

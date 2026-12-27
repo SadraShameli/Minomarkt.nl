@@ -85,6 +85,8 @@ export function sampleDish(id: string, changes: Partial<Dish> = {}): Dish {
         terms: [],
         text: '',
         unit: DishUnit.Piece,
+        textIsIngredients: false,
+        descriptionIsIngredients: false,
         usage: '',
         vatClass: null,
         weightGrams: null,

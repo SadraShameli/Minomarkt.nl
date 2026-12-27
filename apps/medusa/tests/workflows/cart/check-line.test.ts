@@ -101,6 +101,8 @@ function dish(id: string, changes: Partial<Dish> = {}): Dish {
         rating: null,
         position: 0,
         description: '',
+        textIsIngredients: false,
+        descriptionIsIngredients: false,
         usage: '',
         photos: [],
         tags: [],

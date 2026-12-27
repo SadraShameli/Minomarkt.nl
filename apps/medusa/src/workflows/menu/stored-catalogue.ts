@@ -7,6 +7,7 @@ import { Photo, type Rating } from '@minomarkt/shared/shapes/catalogue';
 import {
     CategoryKind,
     CategoryPlace,
+    TermKind,
 } from '@minomarkt/shared/values/catalogue';
 import type { VatClass } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
@@ -36,6 +37,7 @@ import {
 import { freePiecesAt, readFreePieces } from '~/workflows/stock/stock-levels';
 
 import { isRunning } from './dish-price';
+import { type TextFacts, textFactsOf } from './dish-text';
 import { readLastVersions, readRatings } from './menu-history';
 
 const HIDDEN: readonly string[] = Object.values(HiddenProduct);
@@ -139,13 +141,15 @@ export type StoredGroup = InferTypeOf<typeof ChoiceGroup> & {
     readonly is_size: boolean;
 };
 
+export type StoredDish = StoredProduct & TextFacts;
+
 export interface StoredCatalogue {
     readonly categories: readonly StoredCategory[];
     readonly choices: readonly InferTypeOf<typeof Choice>[];
     readonly choiceTermIds: ReadonlyMap<string, readonly string[]>;
     readonly details: readonly InferTypeOf<typeof DishDetails>[];
     readonly dishChoices: readonly InferTypeOf<typeof DishChoice>[];
-    readonly dishes: readonly StoredProduct[];
+    readonly dishes: readonly StoredDish[];
     readonly dishGroups: readonly InferTypeOf<typeof DishChoiceGroup>[];
     readonly groups: readonly StoredGroup[];
     readonly packageDetails: readonly InferTypeOf<typeof PackageDetails>[];
@@ -335,6 +339,16 @@ export function variantOf(
     return product.variants.find(({ id }) => !ofChoices.has(id));
 }
 
+function ingredientNames(
+    { dish_terms }: StoredProduct,
+    terms: StoredCatalogue['terms'],
+): string[] {
+    const own = new Set(dish_terms.map(({ id }) => id));
+    return terms
+        .filter(({ id, kind }) => kind === TermKind.Ingredient && own.has(id))
+        .map(({ name }) => name);
+}
+
 async function readSaleRows(
     scope: MedusaContainer,
     draftId: string | null,
@@ -372,7 +386,17 @@ async function readSaleRows(
     ]);
     const isPackage = ({ type }: StoredProduct): boolean =>
         type?.value === PACKAGE_TYPE;
-    const dishes = products.filter((product) => !isPackage(product));
+    const dishes = products
+        .filter((product) => !isPackage(product))
+        .map((product): StoredDish => ({
+            ...product,
+            ...textFactsOf({
+                description: product.description ?? '',
+                ingredients: ingredientNames(product, terms),
+                name: product.title,
+                shortText: product.subtitle ?? '',
+            }),
+        }));
     const dishIds = new Set(dishes.map(({ id }) => id));
     const ofDish = ({ product_id }: { readonly product_id: string }) =>
         dishIds.has(product_id);

@@ -14,11 +14,10 @@ import {
     assembleCatalogue,
     assemblePackages,
     assembleSale,
-    dishText,
 } from '~/workflows/menu/read-catalogue';
 import type {
     StoredCatalogue,
-    StoredProduct,
+    StoredDish,
 } from '~/workflows/menu/stored-catalogue';
 
 const NOW = new Date('2027-03-01T12:00:00.000Z');
@@ -29,8 +28,8 @@ const ROW = { created_at: LONG_AGO, deleted_at: null, updated_at: LONG_AGO };
 
 function makeProduct(
     id: string,
-    values: Partial<StoredProduct> = {},
-): StoredProduct {
+    values: Partial<StoredDish> = {},
+): StoredDish {
     return {
         id,
         title: id,
@@ -44,7 +43,9 @@ function makeProduct(
         images: [],
         categories: [],
         tags: [],
+        description_is_ingredients: false,
         dish_terms: [],
+        text_is_ingredients: false,
         variants: [{ id: `${id}-variant`, sku: null }],
         ...values,
     };
@@ -587,14 +588,52 @@ describe('the menu of a cart', () => {
 });
 
 describe('the text of a dish', () => {
-    it.each([
-        ['the short text', ' Met saus. ', ['kaas'], 'Met saus.'],
-        ['the ingredients', '', ['Kaas', 'ui'], 'Kaas, ui'],
-        ['nothing when the name has them all', '', ['kaas'], ''],
-        ['nothing without ingredients', '', [], ''],
-    ])('gives %s', (_, shortText, ingredients, expected) => {
-        expect(dishText({ ingredients, name: 'Pizza Kaas', shortText })).toBe(
-            expected,
+    const terms: StoredCatalogue['terms'] = [
+        {
+            ...ROW,
+            id: 'onion',
+            kind: TermKind.Ingredient,
+            name: 'Zwiebel',
+            address: 'ui',
+            description: null,
+            position: 0,
+            reported_address: null,
+        },
+    ];
+
+    function readText(values: Partial<StoredDish>) {
+        const { dishes } = assembleCatalogue(
+            {
+                ...ONE_DISH,
+                dishes: [
+                    makeProduct('pizza', {
+                        dish_terms: [{ id: 'onion' }],
+                        ...values,
+                    }),
+                ],
+                terms,
+            },
+            NOW,
         );
+        return dishes[0];
+    }
+
+    it('names the ingredients only when the Dutch text does', () => {
+        expect(readText({ text_is_ingredients: true })).toMatchObject({
+            text: 'Zwiebel',
+            textIsIngredients: true,
+        });
+        expect(readText({})?.text).toBe('');
+    });
+
+    it('is the short text without spaces around it', () => {
+        expect(readText({ subtitle: ' Mit Soße. ' })?.text).toBe('Mit Soße.');
+    });
+
+    it('says that the description is the list of ingredients', () => {
+        expect(
+            readText({ description_is_ingredients: true })
+                ?.descriptionIsIngredients,
+        ).toBe(true);
     });
 });
