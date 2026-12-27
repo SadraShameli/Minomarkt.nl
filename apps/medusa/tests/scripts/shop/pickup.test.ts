@@ -1,3 +1,4 @@
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,7 +21,7 @@ vi.mock('~/workflows/orders/move-order', () => ({
     moveOrder: () => ({ run: calls.move }),
 }));
 vi.mock('~/workflows/staff-orders/confirm-day', async (load) => ({
-    ...(await load<typeof import('~/workflows/staff-orders/confirm-day')>()),
+    ...(await load<object>()),
     carryOutClosing: calls.carryOutClosing,
     carryOutReopening: calls.carryOutReopening,
     closingLines: calls.closingLines,
@@ -116,13 +117,15 @@ describe('pickup move', () => {
     it('moves to a free time with what was seen', async () => {
         await move?.run(context, { order: '#1042', to: 'morgen 17:30' });
         expect(calls.move).toHaveBeenCalledExactlyOnceWith({
-            input: expect.objectContaining({
-                orderId: 'order_1042',
-                overTheLimit: false,
-                pickup: { day: TOMORROW, end: '17:45', start: '17:30' },
-                seenStart: '2027-01-09T17:00:00.000Z',
-                seenState: 'received',
-            }),
+            input: matching(
+                expect.objectContaining({
+                    orderId: 'order_1042',
+                    overTheLimit: false,
+                    pickup: { day: TOMORROW, end: '17:45', start: '17:30' },
+                    seenStart: '2027-01-09T17:00:00.000Z',
+                    seenState: 'received',
+                }),
+            ),
         });
     });
 
@@ -131,7 +134,7 @@ describe('pickup move', () => {
         await expect(move?.run(context, asked)).rejects.toThrow('"full"');
         await move?.run(context, { ...asked, words: ['full'] });
         expect(calls.move).toHaveBeenCalledExactlyOnceWith({
-            input: expect.objectContaining({ overTheLimit: true }),
+            input: matching(expect.objectContaining({ overTheLimit: true })),
         });
     });
 
