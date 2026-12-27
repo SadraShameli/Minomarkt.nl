@@ -50,6 +50,7 @@ describe('taking over the choice of the old shop', () => {
         expect(currentConsent()).toEqual({ statistics, marketing, map: true });
         const isTaken = document.cookie.includes('mino_cookies=');
         expect(isTaken).toBe(statistics !== NotChosen);
+        expect(document.cookie).not.toContain('mino_consent');
     });
 
     it('does not send a refusal again', async () => {
@@ -74,14 +75,15 @@ describe('saving a choice', () => {
         expect(consent.isAllowed(Marketing)).toBe(false);
     });
 
-    it('writes the old form along', async () => {
-        const { saveChoice } = await loadConsent();
-        saveChoice({ statistics: true, marketing: true });
-        expect(document.cookie).toContain(
-            'mino_consent=1.statistics.marketing',
-        );
-        saveChoice({ statistics: false, marketing: false });
-        expect(document.cookie).toMatch(/mino_consent=1(?:;|$)/);
+    it.each([
+        ['1', { statistics: true, marketing: true }],
+        ['1.statistics.marketing', { statistics: false, marketing: false }],
+    ])('wins from %s of the old shop', async (old, choice) => {
+        setCookies(`mino_consent=${old}`);
+        const { readChoice, saveChoice } = await loadConsent();
+        saveChoice(choice);
+        expect(document.cookie).not.toContain('mino_consent');
+        expect(readChoice(document.cookie)).toEqual(choice);
     });
 
     it('clears statistics and leaves the rest alone', async () => {

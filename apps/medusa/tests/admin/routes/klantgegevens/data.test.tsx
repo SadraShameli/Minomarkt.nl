@@ -36,7 +36,6 @@ const REQUEST = {
     doneAt: '2027-01-09T12:05:00.000Z',
     id: 'privreq_1',
     kind: 'erase',
-    oldOrders: ['1001'],
     person: null,
     sources: [
         { erased: 2, isDone: true, name: 'orders' },
@@ -133,12 +132,11 @@ describe('the tab Gegevens', () => {
         });
     });
 
-    it('shows per source what is erased, and the old copy', async () => {
+    it('shows per source what is erased', async () => {
         await find();
         expect(
             await screen.findByText(/data\.sources\.orders.*erased/),
         ).toBeTruthy();
         expect(screen.getByText(/data\.sources\.brevo.*notYet/)).toBeTruthy();
-        expect(screen.getByText('data.requests.oldCopy')).toBeTruthy();
     });
 });

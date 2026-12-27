@@ -16,7 +16,6 @@ export const PrivacyRequest = model
         file: model.text().nullable(),
         file_ends_at: model.dateTime().nullable(),
         result: model.json().nullable(),
-        old_customer_number: model.text().nullable(),
         email_key: model.text().nullable(),
         phone_key: model.text().nullable(),
     })

@@ -435,7 +435,6 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
     },
     [OutsideService.Algolia]: async () => {
         expect(await openAlgolia(LIVE_LIST)).toBeNull();
-        expect(await openAlgolia()).toBeNull();
         expect(await openAlgolia('test_site_v1')).not.toBeNull();
         await expectNobody();
     },

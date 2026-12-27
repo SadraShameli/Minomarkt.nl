@@ -94,8 +94,6 @@ export const customers = {
             noContact: 'Gewiste persoon',
             none: 'Er zijn geen aanvragen.',
             notYet: 'nog niet gelukt',
-            oldCopy:
-                'Wis deze naam ook in de bewaarde kopie van de oude winkel, bij bestelling {{orders}}.',
             states: {
                 [PrivacyState.Asked]: 'Wacht op bevestiging',
                 [PrivacyState.Confirmed]: 'Begint zo',

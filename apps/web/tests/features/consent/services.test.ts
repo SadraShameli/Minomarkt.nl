@@ -36,7 +36,6 @@ const IN_CONTRACT = [
     'mino_messages',
     'mino_page_*',
     'mino_cookies',
-    'mino_consent',
     'mino_map',
     'mino_analytics_flash',
     'mino_origin',

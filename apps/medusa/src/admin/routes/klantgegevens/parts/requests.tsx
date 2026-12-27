@@ -59,16 +59,7 @@ function Sources({
 
 function Request({ request }: { readonly request: PrivacyRequestForStaff }) {
     const { t } = useTranslation('customers');
-    const {
-        contact,
-        doneAt,
-        kind,
-        oldOrders,
-        person,
-        sources,
-        state,
-        waitsFor,
-    } = request;
+    const { contact, doneAt, kind, person, sources, state, waitsFor } = request;
     const hasFault = sources.some(({ isDone }) => !isDone);
     return (
         <li className="flex flex-col gap-y-1 px-6 py-4">
@@ -100,13 +91,6 @@ function Request({ request }: { readonly request: PrivacyRequestForStaff }) {
                     {state === PrivacyState.Failed
                         ? t('data.requests.byHand')
                         : t('data.requests.triesAgain')}
-                </Text>
-            )}
-            {oldOrders.length > 0 && (
-                <Text size="small">
-                    {t('data.requests.oldCopy', {
-                        orders: numbersText(oldOrders),
-                    })}
                 </Text>
             )}
         </li>
