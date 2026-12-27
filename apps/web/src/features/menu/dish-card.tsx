@@ -3,10 +3,10 @@
 import type { DishCard as DishCardShape } from '@minomarkt/shared/shapes/catalogue';
 import type { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
+import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { MotionStyle } from '~/components/motion/timing';
@@ -240,10 +240,7 @@ export function DishCard({
                     >
                         {isOnOrderPage ? (
                             <>
-                                <Icon
-                                    className="size-size-20-22"
-                                    name={IconName.Plus}
-                                />
+                                <Plus className="size-size-20-22" />
                                 <span className="max-[1001px]:sr-only">
                                     <OrderWords name={dish.name} />
                                 </span>

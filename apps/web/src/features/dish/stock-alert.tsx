@@ -11,10 +11,9 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type * as z from 'zod';
 
+import { FormTextField } from '~/components/form-fields';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
-import { Field, FieldError, FieldLabel } from '~/components/ui/field';
-import { Input } from '~/components/ui/input';
 import { answerInTime } from '~/lib/answer-in-time';
 
 import { submitStockAlert } from './stock-alert-action';
@@ -100,22 +99,17 @@ function StockAlertForm({ dishId }: { readonly dishId: string }) {
                 void handleSubmit(ask)(event);
             }}
         >
-            <Field invalid={errors.email !== undefined}>
-                <FieldLabel>
-                    Wil je een e-mail als dit gerecht er weer is?
-                </FieldLabel>
-                <Input
-                    {...register('email')}
-                    aria-required
-                    autoComplete="email"
-                    maxLength={LONGEST_EMAIL}
-                    placeholder="Je e-mailadres"
-                    type="email"
-                />
-                <FieldError className="text-primary-800">
-                    {errors.email?.message}
-                </FieldError>
-            </Field>
+            <FormTextField
+                {...register('email')}
+                aria-required
+                autoComplete="email"
+                error={errors.email?.message}
+                errorProps={{ className: 'text-primary-800' }}
+                label="Wil je een e-mail als dit gerecht er weer is?"
+                maxLength={LONGEST_EMAIL}
+                placeholder="Je e-mailadres"
+                type="email"
+            />
             <Button
                 aria-disabled={isSubmitting}
                 className="desktop:justify-self-start"

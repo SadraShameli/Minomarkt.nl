@@ -7,6 +7,7 @@ import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 
+import { FormPasswordField } from '~/components/form-fields';
 import { MessageType, showMessage } from '~/components/messages';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import {
@@ -29,7 +30,6 @@ import {
     PASSWORD_CHANGED,
 } from '~/features/account/password/schema';
 import { submitPasswordChange } from '~/features/account/server/actions';
-import { PasswordField } from '~/features/account/sign-in/password-field';
 import { answerInTime } from '~/lib/answer-in-time';
 
 import { followRefusal, showFault } from './follow-refusal';
@@ -173,38 +173,42 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
                         value={email}
                     />
                     <FieldGroup>
-                        <PasswordField
+                        <FormPasswordField
                             {...register('currentPassword')}
                             autoComplete="current-password"
                             error={errors.currentPassword?.message}
+                            isRequired
                             label="Huidig wachtwoord"
                         />
-                        <PasswordField
+                        <FormPasswordField
                             {...register('password')}
                             autoComplete="new-password"
                             error={errors.password?.message}
+                            isRequired
                             label="Nieuw wachtwoord"
                             minLength={LEAST_LETTERS}
                         />
-                        <PasswordField
+                        <FormPasswordField
                             {...register('repeated')}
                             autoComplete="new-password"
                             error={errors.repeated?.message}
+                            isRequired
                             label="Bevestig nieuw wachtwoord"
                             minLength={LEAST_LETTERS}
                         />
-                        <button
+                        <Button
                             aria-disabled={link.isAsking}
-                            className="tap-target col-span-full justify-self-start py-space-9-10 text-left font-bold"
+                            className="tap-target col-span-full inline-block justify-self-start py-space-9-10 text-left large-text:py-space-9-10 large-text:text-left"
                             onClick={link.ask}
-                            type="button"
+                            size="none"
+                            variant="plain"
                         >
                             <span className="link-line">
                                 {wholeEmailWord(
                                     'Wachtwoord vergeten? Stuur een link per e-mail',
                                 )}
                             </span>
-                        </button>
+                        </Button>
                     </FieldGroup>
                 </div>
             </AccountPart>

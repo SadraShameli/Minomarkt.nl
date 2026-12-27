@@ -1,7 +1,7 @@
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import type { ComponentProps } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { buttonVariants } from '~/components/ui/button';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
@@ -42,9 +42,9 @@ export function ArrowLink({
             {...linkTarget(link)}
             {...props}
         >
-            {isBack && <Icon name={IconName.Back} />}
+            {isBack && <ArrowLeft />}
             <span className="link-line">{unbroken(link.title)}</span>
-            {!isBack && <Icon name={IconName.Arrow} />}
+            {!isBack && <ArrowRight />}
         </Link>
     );
 }

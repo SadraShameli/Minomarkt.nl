@@ -3,6 +3,7 @@ import { type MouseEvent, useRef } from 'react';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
 import type { MotionStyle } from '~/components/motion/timing';
+import { Toggle } from '~/components/ui/toggle';
 import { cn } from '~/lib/utils';
 import type { DishGroup } from '~/views/home/dish-groups';
 
@@ -72,19 +73,20 @@ export function DishCategories({
                 style={count}
             >
                 {groups.map(({ key, name }) => (
-                    <button
-                        aria-pressed={key === chosen}
+                    <Toggle
                         className={cn(
                             PILL,
-                            'aria-pressed:bg-primary-950 aria-pressed:text-white',
+                            'large-text:h-(--category-height)',
                         )}
                         key={key}
                         onClick={(event) => press(event, key)}
                         onPointerEnter={() => onPrepare(key)}
-                        type="button"
+                        pressed={key === chosen}
+                        size="none"
+                        variant="ghost"
                     >
                         {name}
-                    </button>
+                    </Toggle>
                 ))}
             </div>
             <nav aria-label="Categorieën" className="hidden noscript:contents">

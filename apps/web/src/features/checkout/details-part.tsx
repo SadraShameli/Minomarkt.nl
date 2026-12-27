@@ -4,15 +4,9 @@ import type { ConfirmationWays } from '@minomarkt/shared/shapes/site-settings';
 import { type ComponentProps, useEffect, useEffectEvent } from 'react';
 import { useFormContext, useFormState, useWatch } from 'react-hook-form';
 
+import { FormTextField } from '~/components/form-fields';
 import { CheckoutField } from '~/components/problem-text/checkout';
-import {
-    Field,
-    FieldDescription,
-    FieldError,
-    FieldGroup,
-    FieldLabel,
-} from '~/components/ui/field';
-import { Input } from '~/components/ui/input';
+import { FieldGroup } from '~/components/ui/field';
 
 import { CheckoutSection } from './checkout-parts';
 import type { DetailsSaver } from './draft';
@@ -47,46 +41,35 @@ function emailHint({
     return `${purpose} ${confirmsBySms ? SMS_INSTEAD : NO_MESSAGES}`;
 }
 
-interface DetailFieldProps extends ComponentProps<typeof Input> {
+interface DetailFieldProps extends Omit<
+    ComponentProps<typeof FormTextField>,
+    'error'
+> {
     readonly field: TypedField;
-    readonly hint?: string;
-    readonly label: string;
     readonly onLeave: () => void;
     readonly onType: (value: string) => void;
 }
 
 function DetailField({
     field,
-    hint,
-    label,
     onLeave,
     onType,
-    required = false,
     ...input
 }: DetailFieldProps) {
     const { control, register } = useFormContext<CheckoutEntry>();
     const { errors } = useFormState({ control, name: field });
-    const fault = errors[field]?.message;
 
     return (
-        <Field invalid={fault !== undefined}>
-            <FieldLabel>
-                {label}
-                {required && <span aria-hidden> *</span>}
-            </FieldLabel>
-            <Input
-                {...register(field, {
-                    onBlur: onLeave,
-                    onChange: ({ target }: { target: HTMLInputElement }) =>
-                        onType(target.value),
-                })}
-                {...input}
-                aria-required={required}
-                id={fieldId(field)}
-            />
-            {hint && <FieldDescription>{hint}</FieldDescription>}
-            <FieldError>{fault}</FieldError>
-        </Field>
+        <FormTextField
+            {...register(field, {
+                onBlur: onLeave,
+                onChange: ({ target }: { target: HTMLInputElement }) =>
+                    onType(target.value),
+            })}
+            {...input}
+            error={errors[field]?.message}
+            id={fieldId(field)}
+        />
     );
 }
 
@@ -148,10 +131,10 @@ export function DetailsPart({
                 <DetailField
                     autoComplete="given-name"
                     field={CheckoutField.FirstName}
+                    isRequired
                     label="Voornaam"
                     onLeave={save}
                     onType={(value) => saver.type({ firstName: value })}
-                    required
                 />
                 <DetailField
                     autoComplete="family-name"
@@ -163,10 +146,10 @@ export function DetailsPart({
                 <DetailField
                     autoComplete="tel"
                     field={CheckoutField.Phone}
+                    isRequired
                     label="Telefoon"
                     onLeave={save}
                     onType={(value) => saver.type({ phone: value })}
-                    required
                     type="tel"
                 />
                 {accountEmail === null ? (

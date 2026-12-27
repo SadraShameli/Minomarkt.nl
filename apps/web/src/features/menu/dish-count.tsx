@@ -2,10 +2,10 @@
 
 import { amountText } from '@minomarkt/shared/amounts';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
+import { Minus, Plus, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
-import { Icon, IconName } from '~/components/icons';
 import { Button } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
@@ -38,6 +38,7 @@ export function DishCount({
     const amount = wanted ?? amountOf(dish.id);
     const isLast = amount === 1;
     const priceCents = priceNow(dish);
+    const LessIcon = isLast ? Trash2 : Minus;
 
     async function change(by: number): Promise<void> {
         const next = Math.max(0, amount + by);
@@ -70,7 +71,7 @@ export function DishCount({
                 ref={add}
                 size="icon-xs"
             >
-                <Icon name={IconName.Plus} />
+                <Plus />
             </Button>
         );
     }
@@ -97,10 +98,7 @@ export function DishCount({
                 size="icon-xs"
                 variant="ghost"
             >
-                <Icon
-                    className="size-size-18-20"
-                    name={isLast ? IconName.Trash : IconName.Minus}
-                />
+                <LessIcon className="size-size-18-20" />
             </Button>
             <span className="grid justify-items-center leading-none font-bold tabular-nums">
                 <span aria-live="polite" className="text-16-18">
@@ -120,7 +118,7 @@ export function DishCount({
                 size="icon-xs"
                 variant="ghost"
             >
-                <Icon className="size-size-18-20" name={IconName.Plus} />
+                <Plus className="size-size-18-20" />
             </Button>
         </div>
     );

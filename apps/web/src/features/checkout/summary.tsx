@@ -1,10 +1,10 @@
 'use client';
 
 import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { ChevronDown, ExclamationMark } from 'lucide-react';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { Alert, AlertContent } from '~/components/ui/alert';
 import {
     Collapsible,
@@ -54,7 +54,7 @@ export function Summary({
             </div>
             {faults.length > 0 && (
                 <Alert className="mb-space-12-14 w-full" variant="destructive">
-                    <Icon name={IconName.Alert} />
+                    <ExclamationMark />
                     <AlertContent>
                         {faults.map((fault) => (
                             <p key={fault}>{fault}</p>
@@ -81,10 +81,7 @@ export function Summary({
                         }
                     }}
                 >
-                    <Icon
-                        className="size-size-18-20 transition-[rotate] duration-300 ease-soft group-aria-expanded/contents:rotate-180"
-                        name={IconName.Chevron}
-                    />
+                    <ChevronDown className="size-size-18-20 transition-[rotate] duration-300 ease-soft group-aria-expanded/contents:rotate-180" />
                     {isOpen ? 'Producten verbergen' : 'Producten bekijken'}
                 </CollapsibleTrigger>
                 <CollapsibleContent>

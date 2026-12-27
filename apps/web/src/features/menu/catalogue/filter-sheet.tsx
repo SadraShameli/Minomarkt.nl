@@ -1,8 +1,8 @@
 'use client';
 
+import { Check, ChevronDown, Plus } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { ListStep, useList, WAITING_FADE } from '~/components/page/list';
 import { GlidingNumber } from '~/components/page/waiting';
 import { Button } from '~/components/ui/button';
@@ -52,19 +52,17 @@ function OptionTile({
     return (
         <Label className={TILE}>
             <span aria-hidden className="grid flex-none">
-                <Icon
+                <Plus
                     className={cn(
                         SIGN,
                         'group-has-data-checked/option:scale-40 group-has-data-checked/option:opacity-0',
                     )}
-                    name={IconName.Plus}
                 />
-                <Icon
+                <Check
                     className={cn(
                         SIGN,
                         'scale-40 opacity-0 group-has-data-checked/option:scale-100 group-has-data-checked/option:opacity-100',
                     )}
-                    name={IconName.Check}
                 />
             </span>
             <span className="min-w-0 wrap-break-word">{option.name}</span>
@@ -104,23 +102,21 @@ function FilterGroup({ filter, onPress, wished }: FilterGroupProps) {
                 ))}
             </div>
             {isFolding && (
-                <button
+                <Button
                     aria-controls={id}
                     aria-expanded={isOpen}
-                    className="group/more mt-2 inline-flex min-h-size-44-48 w-fit items-center gap-2 font-bold"
+                    className="group/more mt-2 min-h-size-44-48 w-fit gap-2"
                     onClick={() => setIsOpen(!isOpen)}
-                    type="button"
+                    size="none"
+                    variant="plain"
                 >
                     <span className="link-line">
                         {isOpen
                             ? 'Toon minder ingrediënten'
                             : `Toon alle ${options.length} ingrediënten`}
                     </span>
-                    <Icon
-                        className="size-size-16-18 [stroke-width:2.8] transition-[rotate] duration-300 ease-soft group-aria-expanded/more:rotate-180 motion-reduce:transition-none"
-                        name={IconName.Chevron}
-                    />
-                </button>
+                    <ChevronDown className="size-size-16-18 [stroke-width:2.8] transition-[rotate] duration-300 ease-soft group-aria-expanded/more:rotate-180 motion-reduce:transition-none" />
+                </Button>
             )}
         </FieldSet>
     );
@@ -179,13 +175,14 @@ export function FilterSheet({ count, filters }: FilterSheetProps) {
                     </div>
                 </SheetBody>
                 <SheetFooter>
-                    <button
-                        className="flex min-h-size-44-48 flex-none items-center px-space-11-12 font-bold max-[380px]:px-1 large-text:justify-center"
+                    <Button
+                        className="min-h-size-44-48 px-space-11-12 max-[380px]:px-1"
                         onClick={() => change(EVERYTHING)}
-                        type="button"
+                        size="none"
+                        variant="plain"
                     >
                         <span className="link-line">Wis filters</span>
-                    </button>
+                    </Button>
                     <Button
                         className="flex-1 max-[380px]:min-w-0 max-[380px]:px-[9px] max-[380px]:text-[15px] large-text:flex-none"
                         onClick={() => setFilterOpen(false)}

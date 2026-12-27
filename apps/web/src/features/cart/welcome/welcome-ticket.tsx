@@ -1,8 +1,8 @@
 'use client';
 
+import { Check } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { Digits } from '~/components/motion/digits';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -106,10 +106,7 @@ function Condition({ children }: { readonly children: string }) {
             render={<li />}
         >
             <span className="h-size-20-22 text-primary-600 in-entering:animate-enter-mark">
-                <Icon
-                    className="size-size-20-22 [stroke-width:2.8]"
-                    name={IconName.Check}
-                />
+                <Check className="size-size-20-22 [stroke-width:2.8]" />
             </span>
             {unbroken(children)}
         </Enter>

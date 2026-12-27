@@ -1,8 +1,8 @@
 'use client';
 
+import { Clock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { cn } from '~/lib/utils';
 
 import {
@@ -66,10 +66,7 @@ export function OpeningStatus({
                 className,
             )}
         >
-            <Icon
-                className="mt-px size-4.5 flex-none desktop:mt-0 desktop:size-size-22-24"
-                name={IconName.Clock}
-            />
+            <Clock className="mt-px size-4.5 flex-none desktop:mt-0 desktop:size-size-22-24" />
             <span>{text}</span>
         </p>
     ) : (

@@ -4,8 +4,8 @@ import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { format, parseISO } from 'date-fns';
 import { nl } from 'date-fns/locale/nl';
+import { Calendar } from 'lucide-react';
 
-import { Icon, IconName } from '~/components/icons';
 import { Badge } from '~/components/ui/badge';
 import { cn } from '~/lib/utils';
 
@@ -78,7 +78,7 @@ export function PreorderBadge({ className, dish }: BadgeProps) {
             )}
             render={<p />}
         >
-            <Icon name={IconName.Calendar} />
+            <Calendar />
             <span className="min-w-0 wrap-anywhere">{title}</span>
         </Badge>
     );

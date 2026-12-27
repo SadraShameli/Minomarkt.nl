@@ -1,8 +1,8 @@
 'use client';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import { Trash2 } from 'lucide-react';
 
-import { Icon, IconName } from '~/components/icons';
 import { Button } from '~/components/ui/button';
 import { AmountField } from '~/features/menu';
 import { cn } from '~/lib/utils';
@@ -49,7 +49,7 @@ export function LineControls({
                 variant="destructive"
                 {...{ [BIN_MARK]: id }}
             >
-                <Icon name={IconName.Trash} />
+                <Trash2 />
             </Button>
             <p className="hidden font-bold noscript:block">Aantal: {pieces}</p>
         </div>

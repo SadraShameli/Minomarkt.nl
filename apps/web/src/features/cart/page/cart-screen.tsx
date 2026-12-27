@@ -4,6 +4,7 @@ import { amountText } from '@minomarkt/shared/amounts';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import type { DepositMode } from '@minomarkt/shared/values/order';
+import { Check, ExclamationMark } from 'lucide-react';
 import {
     useEffect,
     useEffectEvent,
@@ -12,7 +13,6 @@ import {
     useState,
 } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { ArrivedMessages } from '~/components/messages/arrived-messages';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -218,7 +218,7 @@ function WaitingCart() {
 function UnreadCart() {
     return (
         <Alert className="hidden noscript:flex" variant="destructive">
-            <Icon name={IconName.Alert} />
+            <ExclamationMark />
             <AlertContent>
                 <p>{GENERAL_FAULT}</p>
                 <a className="self-start" href={CART}>
@@ -234,7 +234,7 @@ function FailedCart() {
 
     return (
         <Alert variant="destructive">
-            <Icon name={IconName.Alert} />
+            <ExclamationMark />
             <AlertContent>
                 <p>{GENERAL_FAULT}</p>
                 <Button
@@ -257,7 +257,7 @@ function OrderedElsewhere() {
     return (
         orderAddress !== null && (
             <Alert className="mb-space-20-24" variant="info">
-                <Icon name={IconName.Check} />
+                <Check />
                 <AlertContent>
                     <AlertTitle>
                         Je hebt deze bestelling al geplaatst.

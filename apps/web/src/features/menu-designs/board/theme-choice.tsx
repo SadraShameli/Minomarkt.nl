@@ -1,6 +1,7 @@
 'use client';
 
-import { Icon, IconName } from '~/components/icons';
+import { Moon, Sun } from 'lucide-react';
+
 import { ToggleGroup, ToggleGroupItem } from '~/components/ui/toggle-group';
 import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
 import { word } from '~/features/menu-designs/words';
@@ -11,12 +12,12 @@ import { DownloadPhase } from './board-state';
 
 const THEMES = [
     {
-        icon: IconName.Sun,
+        icon: Sun,
         text: word('board_theme_light'),
         theme: ScreenTheme.Light,
     },
     {
-        icon: IconName.Moon,
+        icon: Moon,
         text: word('board_theme_dark'),
         theme: ScreenTheme.Dark,
     },
@@ -46,13 +47,13 @@ export function ThemeChoice({ className }: { readonly className?: string }) {
             value={[theme]}
             variant="ghost"
         >
-            {THEMES.map(({ icon, text, theme: one }) => (
+            {THEMES.map(({ icon: Icon, text, theme: one }) => (
                 <ToggleGroupItem
                     className="pr-space-16-18 pl-space-12-14 transition-[background-color,color] duration-200 hover:bg-primary-100 disabled:opacity-100 aria-pressed:bg-transparent aria-pressed:text-white [&>svg]:size-size-18-20"
                     key={one}
                     value={one}
                 >
-                    <Icon name={icon} />
+                    <Icon />
                     {text}
                 </ToggleGroupItem>
             ))}

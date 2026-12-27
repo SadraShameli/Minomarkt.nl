@@ -18,6 +18,7 @@ import type { DrawingProps } from '~/components/drawings/drawing';
 import { MissingPizza } from '~/components/drawings/missing-pizza';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import type { MotionStyle } from '~/components/motion/timing';
+import { Button } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
 import { Crumbs } from './crumbs';
@@ -343,14 +344,15 @@ export function SlicedDish() {
     return (
         <div className="flex h-(--missing-dish) items-center justify-center gap-0.5 self-center text-[length:var(--missing-digit)] leading-none font-extrabold select-none max-desktop:-mx-4 desktop:-translate-x-[0.006em] desktop:gap-[calc(var(--missing-digit)*0.035)]">
             <Digit servings={servings} />
-            <button
+            <Button
                 aria-label={`Neem een punt ${name}`}
-                className="missing-dish relative z-2 size-(--missing-dish) flex-none touch-manipulation rounded-full focus-visible:rounded-full focus-visible:outline-4 focus-visible:outline-offset-6 focus-visible:outline-primary-700"
+                className="missing-dish relative z-2 size-(--missing-dish) touch-manipulation rounded-full focus-visible:outline-4 focus-visible:outline-offset-6 focus-visible:outline-primary-700 large-text:h-(--missing-dish)"
                 onClick={take}
                 onPointerLeave={putAllBack}
                 onPointerMove={hover}
                 ref={button}
-                type="button"
+                size="none"
+                variant="plain"
             >
                 <span
                     className={cn(
@@ -391,7 +393,7 @@ export function SlicedDish() {
                         }
                     />
                 ))}
-            </button>
+            </Button>
             <Digit isLast servings={servings} />
             <span className="sr-only" role="status">
                 {status}

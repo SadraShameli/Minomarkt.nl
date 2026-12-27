@@ -1,8 +1,8 @@
 'use client';
 
+import { X } from 'lucide-react';
 import Link from 'next/link';
 
-import { Icon, IconName } from '~/components/icons';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -47,7 +47,7 @@ export function ListStatus({
                     scroll={false}
                 >
                     <span className="link-line">{clearLabel}</span>
-                    <Icon name={IconName.Close} />
+                    <X />
                 </Link>
             )}
         </div>

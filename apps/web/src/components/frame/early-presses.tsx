@@ -1,4 +1,5 @@
-import { Icon, IconName } from '~/components/icons';
+import { ExclamationMark, X } from 'lucide-react';
+
 import { Button } from '~/components/ui/button';
 
 import {
@@ -35,7 +36,7 @@ export function EarlyPressesAnswer() {
                 role="alert"
             >
                 <span className="grid size-10 shrink-0 place-items-center rounded-pill bg-primary-700 text-white [&>svg]:size-size-20-22 [&>svg]:[stroke-width:2.8]">
-                    <Icon name={IconName.Alert} />
+                    <ExclamationMark />
                 </span>
                 <div className="min-w-0 flex-1">
                     <p>Dit onderdeel kon niet worden geladen.</p>
@@ -54,7 +55,7 @@ export function EarlyPressesAnswer() {
                     size="icon-xs"
                     variant="ghost"
                 >
-                    <Icon name={IconName.Close} />
+                    <X />
                 </Button>
             </div>
             <PressesReady />

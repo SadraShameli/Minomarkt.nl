@@ -1,6 +1,6 @@
+import { Search, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { InputGroupAddon, InputGroupButton } from '~/components/ui/input-group';
 import { cn } from '~/lib/utils';
 
@@ -45,7 +45,7 @@ export function inputLook(look: FieldLook): string {
 export function SearchSign({ look }: { readonly look: FieldLook }): ReactNode {
     return (
         <InputGroupAddon className="p-0">
-            <Icon className={LOOKS[look].icon} name={IconName.Search} />
+            <Search className={LOOKS[look].icon} />
         </InputGroupAddon>
     );
 }
@@ -71,7 +71,7 @@ export function ClearButton({
                 {look === FieldLook.Panel ? (
                     <span className="link-line">Wissen</span>
                 ) : (
-                    <Icon name={IconName.Close} />
+                    <X />
                 )}
             </InputGroupButton>
         </InputGroupAddon>

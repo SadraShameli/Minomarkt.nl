@@ -1,8 +1,8 @@
 'use client';
 
+import { Check } from 'lucide-react';
 import { useId } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { ToggleGroup, ToggleGroupItem } from '~/components/ui/toggle-group';
 
 import type { AskedKind } from './choice';
@@ -44,14 +44,14 @@ export function KindChoice({ answer, isMissing, labelledBy, onAnswer }: Props) {
                     className="h-touch desktop:h-13.5"
                     value={Answer.On}
                 >
-                    <Icon name={IconName.Check} />
+                    <Check />
                     {NOTICE_TEXTS.on}
                 </ToggleGroupItem>
                 <ToggleGroupItem
                     className="h-touch desktop:h-13.5"
                     value={Answer.Off}
                 >
-                    <Icon name={IconName.Check} />
+                    <Check />
                     {NOTICE_TEXTS.off}
                 </ToggleGroupItem>
             </ToggleGroup>

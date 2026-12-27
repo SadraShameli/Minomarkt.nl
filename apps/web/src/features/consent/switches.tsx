@@ -1,10 +1,10 @@
 'use client';
 
 import { ConsentKind, MeasuringChoice } from '@minomarkt/shared/values/people';
+import { ChevronDown } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useId, useRef, useState } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { showMessage } from '~/components/messages/messages';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -169,7 +169,7 @@ function KindRow({
                         aria-labelledby={titleId}
                         className="grid size-touch flex-none place-items-center rounded-full after:absolute after:inset-0 after:rounded-[21px] desktop:after:rounded-[28px] [&>svg]:size-size-20-22 [&>svg]:transition-[rotate] [&>svg]:duration-250 aria-expanded:[&>svg]:rotate-180 motion-reduce:[&>svg]:transition-none"
                     >
-                        <Icon name={IconName.Chevron} />
+                        <ChevronDown />
                     </CollapsibleTrigger>
                 </div>
                 <CollapsibleContent>

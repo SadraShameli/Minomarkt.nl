@@ -1,6 +1,7 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -10,7 +11,6 @@ import {
 } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { PointsPizza } from '~/components/drawings/points-pizza';
-import { Icon, IconName } from '~/components/icons';
 import { CountUp } from '~/components/motion/count-up';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -82,10 +82,7 @@ function TileTitle({
             )}
             <span className="whitespace-nowrap">
                 {words.at(-1)}
-                <Icon
-                    className="ml-[0.3em] inline size-[0.95em] align-[-0.08em] transition-[translate] duration-450 ease-soft motion-safe:group-hover/tile:translate-x-[0.25em]"
-                    name={IconName.Arrow}
-                />
+                <ArrowRight className="ml-[0.3em] inline size-[0.95em] align-[-0.08em] transition-[translate] duration-450 ease-soft motion-safe:group-hover/tile:translate-x-[0.25em]" />
             </span>
         </strong>
     );

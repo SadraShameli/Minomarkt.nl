@@ -7,13 +7,14 @@ import {
     LONGEST_REVIEW,
     LONGEST_REVIEWER_NAME,
 } from '@minomarkt/shared/shapes/people';
+import { Star } from 'lucide-react';
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Controller, useForm } from 'react-hook-form';
 import type * as z from 'zod';
 
 import { ReviewDone } from '~/components/drawings/review-done';
-import { Icon, IconName } from '~/components/icons';
+import { FormField, FormTextField } from '~/components/form-fields';
 import { showMessage } from '~/components/messages/messages';
 import { Enter } from '~/components/motion/enter';
 import { TrapField } from '~/components/page/trap-field';
@@ -22,11 +23,9 @@ import { Card } from '~/components/ui/card';
 import {
     Field,
     FieldError,
-    FieldLabel,
     FieldLegend,
     FieldSet,
 } from '~/components/ui/field';
-import { Input } from '~/components/ui/input';
 import { Label } from '~/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group';
 import { Textarea } from '~/components/ui/textarea';
@@ -61,11 +60,6 @@ interface StarChoiceProps {
     readonly inputRef: ComponentProps<typeof RadioGroup>['inputRef'];
     readonly onBlur: () => void;
     readonly onChoose: (stars: number) => void;
-}
-
-interface TextFieldProps extends ComponentProps<typeof Input> {
-    readonly error: string | undefined;
-    readonly label: string;
 }
 
 function StarChoice({
@@ -105,10 +99,7 @@ function StarChoice({
                             className="absolute inset-0 aspect-auto size-full cursor-pointer opacity-0 after:hidden"
                             value={star}
                         />
-                        <Icon
-                            className="size-[38px] fill-current stroke-primary-700"
-                            name={IconName.Star}
-                        />
+                        <Star className="size-[38px] fill-current stroke-primary-700" />
                         <span className="sr-only">
                             {star} {star === 1 ? 'ster' : 'sterren'}
                         </span>
@@ -119,18 +110,6 @@ function StarChoice({
                 <FieldError id="review-stars-error">{error}</FieldError>
             </Field>
         </FieldSet>
-    );
-}
-
-function TextField({ error, label, ...input }: TextFieldProps) {
-    return (
-        <Field invalid={error !== undefined}>
-            <FieldLabel>
-                {label} <span aria-hidden>*</span>
-            </FieldLabel>
-            <Input {...input} aria-required />
-            <FieldError>{error}</FieldError>
-        </Field>
     );
 }
 
@@ -273,31 +252,33 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                         />
                     )}
                 />
-                <Field invalid={errors.text !== undefined}>
-                    <FieldLabel>
-                        Wat vond je ervan? <span aria-hidden>*</span>
-                    </FieldLabel>
+                <FormField
+                    error={errors.text?.message}
+                    isRequired
+                    label="Wat vond je ervan?"
+                >
                     <Textarea
                         {...register(ReviewField.Text)}
                         aria-required
                         className="min-h-size-146-170 resize-none"
                         maxLength={LONGEST_REVIEW}
                     />
-                    <FieldError>{errors.text?.message}</FieldError>
-                </Field>
+                </FormField>
                 {!isSignedIn && (
                     <div className="grid grid-cols-1 gap-space-16-20 desktop:grid-cols-2">
-                        <TextField
+                        <FormTextField
                             {...register(ReviewField.Name)}
                             autoComplete="name"
                             error={errors.name?.message}
+                            isRequired
                             label="Naam"
                             maxLength={LONGEST_REVIEWER_NAME}
                         />
-                        <TextField
+                        <FormTextField
                             {...register(ReviewField.Email)}
                             autoComplete="email"
                             error={errors.email?.message}
+                            isRequired
                             label="E-mailadres"
                             maxLength={LONGEST_EMAIL}
                             type="email"

@@ -1,6 +1,6 @@
+import type { LucideIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
-import { Icon, type IconName } from '~/components/icons';
 import { Button } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
@@ -9,13 +9,13 @@ interface RoundButtonProps extends Omit<
     'children' | 'className'
 > {
     readonly className?: string;
-    readonly icon: IconName;
+    readonly icon: LucideIcon;
     readonly label: string;
 }
 
 export function RoundButton({
     className,
-    icon,
+    icon: Icon,
     label,
     ...props
 }: RoundButtonProps) {
@@ -30,7 +30,7 @@ export function RoundButton({
             variant="outline"
             {...props}
         >
-            <Icon name={icon} />
+            <Icon className="[stroke-width:2.2]" />
         </Button>
     );
 }

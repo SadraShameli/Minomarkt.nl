@@ -1,6 +1,7 @@
 'use client';
 
-import { IconName } from '~/components/icons';
+import { X } from 'lucide-react';
+
 import { designPagePath } from '~/features/menu-designs/files/design-page';
 import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
@@ -53,7 +54,7 @@ export function ReceiptLine({ line }: { readonly line: ChosenDesign }) {
             {progress === null ? (
                 <RoundButton
                     className="bg-transparent hover:bg-primary-300"
-                    icon={IconName.Close}
+                    icon={X}
                     label={word('receipt_remove', design.name)}
                     onClick={() => actions.remove(screens, design.name)}
                 />

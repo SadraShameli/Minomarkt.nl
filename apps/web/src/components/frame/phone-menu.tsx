@@ -1,11 +1,11 @@
 'use client';
 
 import type { Photo as PhotoView } from '@minomarkt/shared/shapes/catalogue';
+import { MapPin, User } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { ArrowLink, linkTarget } from '~/components/page/arrow-link';
 import { ButtonLink } from '~/components/page/button-link';
 import { Photo } from '~/components/photo/photo';
@@ -207,7 +207,7 @@ export function PhoneMenu({
                             onClick={close}
                             variant="dark"
                         >
-                            <Icon name={IconName.User} />
+                            <User />
                             {account}
                         </ButtonLink>
                         <ButtonLink
@@ -216,7 +216,7 @@ export function PhoneMenu({
                             onClick={close}
                             variant="dark"
                         >
-                            <Icon name={IconName.Pin} />
+                            <MapPin />
                             Contact
                         </ButtonLink>
                     </div>

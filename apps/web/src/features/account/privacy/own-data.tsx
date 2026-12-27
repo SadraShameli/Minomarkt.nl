@@ -5,18 +5,9 @@ import type { PrivacyAsked } from '@minomarkt/shared/shapes/privacy';
 import { PrivacyKind } from '@minomarkt/shared/values/people';
 import { useEffect, useRef, useState, useTransition } from 'react';
 
+import { ConfirmDialog } from '~/components/confirm-dialog';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import { AccountMoment } from '~/components/problem-text/account';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '~/components/ui/alert-dialog';
 import { Button } from '~/components/ui/button';
 import { AccountPart, PartTitle } from '~/features/account/account-part';
 import {
@@ -112,42 +103,26 @@ export function OwnData() {
                     {asked && wholeEmailWord(askedText(asked))}
                 </p>
             </div>
-            <AlertDialog
-                onOpenChange={(isOpen) => {
-                    if (!isBusy) {
-                        setIsQuestionOpen(isOpen);
-                    }
-                }}
+            <ConfirmDialog
+                cancelLabel="Annuleren"
+                confirmLabel="Account verwijderen"
+                confirmVariant="dark"
+                description={ERASED}
+                finalFocus={() =>
+                    asked?.kind === PrivacyKind.Erase
+                        ? answerPlace.current
+                        : true
+                }
+                isBusy={isBusy}
+                onClose={() => setIsQuestionOpen(false)}
+                onConfirm={() => ask(PrivacyKind.Erase)}
                 open={isQuestionOpen}
+                title="Account verwijderen?"
             >
-                <AlertDialogContent
-                    finalFocus={() =>
-                        asked?.kind === PrivacyKind.Erase
-                            ? answerPlace.current
-                            : true
-                    }
-                >
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>
-                            Account verwijderen?
-                        </AlertDialogTitle>
-                        <AlertDialogDescription>
-                            {ERASED}
-                        </AlertDialogDescription>
-                        <p>{KEPT}</p>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogAction
-                            aria-disabled={isBusy}
-                            onClick={() => ask(PrivacyKind.Erase)}
-                            variant="dark"
-                        >
-                            {isBusy ? 'Even geduld' : 'Account verwijderen'}
-                        </AlertDialogAction>
-                        <AlertDialogCancel>Annuleren</AlertDialogCancel>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                <p className="mt-[calc(var(--spacing-space-12-14)-var(--spacing-space-20-24))]">
+                    {KEPT}
+                </p>
+            </ConfirmDialog>
         </AccountPart>
     );
 }

@@ -1,9 +1,15 @@
 'use client';
 
+import {
+    CheckIcon,
+    ExclamationMarkIcon,
+    type LucideIcon,
+    XIcon,
+} from 'lucide-react';
 import type * as React from 'react';
 import { Toaster as Sonner } from 'sonner';
 
-import { Icon, IconName } from '~/components/icons';
+import { BareInfo } from '~/components/icons';
 import { buttonVariants } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
@@ -18,10 +24,10 @@ const toastStyle = { '--width': '25rem' } satisfies Record<string, string>;
 const toastActionStyle =
     'col-start-2 row-start-2 -mt-1 -mb-space-9-10 gap-space-8-9 justify-self-start text-[15px] whitespace-nowrap text-primary-200 group-data-[type=error]/toast:text-primary-950 desktop:text-[17px] large-text:mb-0 large-text:whitespace-normal';
 
-function ToastMark({ name }: { readonly name: IconName }) {
+function ToastMark({ icon: Icon }: { readonly icon: LucideIcon }) {
     return (
         <span className="grid size-10 place-items-center rounded-pill bg-primary-700 text-white [&>svg]:size-size-20-22 [&>svg]:[stroke-width:2.8]">
-            <Icon name={name} />
+            <Icon />
         </span>
     );
 }
@@ -33,10 +39,10 @@ function Toaster({ style, ...props }: React.ComponentProps<typeof Sonner>) {
             closeButton
             customAriaLabel="Meldingen"
             icons={{
-                close: <Icon name={IconName.Close} />,
-                error: <ToastMark name={IconName.Alert} />,
-                info: <ToastMark name={IconName.Info} />,
-                success: <ToastMark name={IconName.Check} />,
+                close: <XIcon />,
+                error: <ToastMark icon={ExclamationMarkIcon} />,
+                info: <ToastMark icon={BareInfo} />,
+                success: <ToastMark icon={CheckIcon} />,
             }}
             mobileOffset={PLACE}
             offset={PLACE}

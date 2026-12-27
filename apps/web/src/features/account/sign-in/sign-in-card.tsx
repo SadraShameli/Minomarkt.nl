@@ -15,6 +15,7 @@ import { flushSync } from 'react-dom';
 import { Controller, useForm } from 'react-hook-form';
 import type * as z from 'zod';
 
+import { FormEmailField, FormPasswordField } from '~/components/form-fields';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import {
     AccountMoment,
@@ -35,13 +36,11 @@ import { cn } from '~/lib/utils';
 import { submitPassword, submitSignInLink } from './actions';
 import { CardPart } from './auth-card';
 import { AUTH_FORM, AUTH_LINK } from './auth-look';
-import { EmailInput } from './email-field';
-import { PasswordField } from './password-field';
 import { LinkEntry, PasswordEntry, type SignInEntry } from './schema';
 
 interface PasswordPartProps {
     readonly field: Omit<
-        ComponentProps<typeof PasswordField>,
+        ComponentProps<typeof FormPasswordField>,
         'autoComplete' | 'label'
     >;
     readonly isBusy: boolean;
@@ -61,9 +60,10 @@ function PasswordPart({
             data-password-shown={isShown ? '' : undefined}
             hidden={!isShown}
         >
-            <PasswordField
+            <FormPasswordField
                 {...field}
                 autoComplete="current-password"
+                isRequired
                 label="Wachtwoord"
             />
             <div className="flex flex-wrap items-center justify-between gap-x-space-16-20">
@@ -215,8 +215,9 @@ export function SignInCard({
                 }}
             >
                 <CardPart>
-                    <EmailInput
+                    <FormEmailField
                         {...register('email')}
+                        autoComplete="username"
                         error={errors.email?.message}
                     />
                 </CardPart>
@@ -270,10 +271,11 @@ export function SignInCard({
                             />
                         }
                     />
-                    <button
+                    <Button
                         className={cn(AUTH_LINK, 'justify-self-start')}
                         onClick={() => change(!isPasswordShown)}
-                        type="button"
+                        size="none"
+                        variant="plain"
                     >
                         <span className="link-line-always text-left">
                             {wholeEmailWord(
@@ -282,7 +284,7 @@ export function SignInCard({
                                     : 'Liever inloggen met een wachtwoord?',
                             )}
                         </span>
-                    </button>
+                    </Button>
                 </CardPart>
             </form>
         </>

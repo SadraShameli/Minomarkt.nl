@@ -2,10 +2,10 @@
 
 import { RequestForms } from '@minomarkt/shared/shapes/requests';
 import type { FormKind } from '@minomarkt/shared/values/requests';
+import { ExclamationMark } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { Controller } from 'react-hook-form';
 
-import { Icon, IconName } from '~/components/icons';
 import { Alert, AlertContent } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { Card } from '~/components/ui/card';
@@ -74,7 +74,7 @@ export function RequestForm({
                 <FieldGroup>
                     {outcome?.kind === Outcome.Refused && (
                         <Alert className="col-span-full" variant="destructive">
-                            <Icon name={IconName.Alert} />
+                            <ExclamationMark />
                             <AlertContent>{outcome.text}</AlertContent>
                         </Alert>
                     )}

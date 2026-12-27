@@ -5,7 +5,7 @@ import { RequestFieldKind } from '@minomarkt/shared/values/requests';
 import dynamic from 'next/dynamic';
 import { type RefCallback, Suspense } from 'react';
 
-import { Field, FieldError, FieldLabel } from '~/components/ui/field';
+import { FormField } from '~/components/form-fields';
 import { Input } from '~/components/ui/input';
 import { Textarea } from '~/components/ui/textarea';
 import { cn } from '~/lib/utils';
@@ -76,11 +76,14 @@ export function RequestField({
     };
 
     return (
-        <Field data-invalid={error !== undefined} width={WIDTHS[kind]}>
-            <FieldLabel className={cn(labelHidden && 'sr-only')}>
-                {label}
-                {required && <span aria-hidden> *</span>}
-            </FieldLabel>
+        <FormField
+            error={error}
+            errorProps={{ id: `${id}-error` }}
+            isLabelHidden={labelHidden}
+            isRequired={required}
+            label={label}
+            width={WIDTHS[kind]}
+        >
             {kind === RequestFieldKind.Textarea && (
                 <Textarea
                     {...shared}
@@ -114,7 +117,6 @@ export function RequestField({
                         }}
                     />
                 )}
-            <FieldError id={`${id}-error`}>{error}</FieldError>
-        </Field>
+        </FormField>
     );
 }

@@ -7,6 +7,7 @@ import { useId, useState } from 'react';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { MotionStyle } from '~/components/motion/timing';
+import { Button } from '~/components/ui/button';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -114,12 +115,13 @@ export function MenuCategory({
                                 >
                                     {unbroken(details)}{' '}
                                 </span>
-                                <button
+                                <Button
                                     aria-controls={detailsId}
                                     aria-expanded={isOpen}
-                                    className="relative font-bold text-(--menu-ink) after:absolute after:inset-x-[-8px] after:inset-y-[-12px] after:content-[''] [@media(scripting:none)]:hidden"
+                                    className="relative inline-block text-(--menu-ink) after:absolute after:inset-x-[-8px] after:inset-y-[-12px] after:content-[''] [@media(scripting:none)]:hidden"
                                     onClick={() => setIsOpen(!isOpen)}
-                                    type="button"
+                                    size="none"
+                                    variant="plain"
                                 >
                                     <span className="link-line-always">
                                         {isOpen ? 'Lees minder' : 'Lees meer'}
@@ -128,7 +130,7 @@ export function MenuCategory({
                                         {' '}
                                         over {name}
                                     </span>
-                                </button>
+                                </Button>
                             </>
                         )}
                     </Enter>

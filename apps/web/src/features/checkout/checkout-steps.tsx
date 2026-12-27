@@ -1,10 +1,10 @@
 'use client';
 
+import { Check } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useSelectedLayoutSegments } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { useReducedMotion } from '~/components/motion/reduced';
 import { cn } from '~/lib/utils';
 
@@ -155,7 +155,7 @@ export function CheckoutSteps() {
                                 !isDone && 'scale-40 opacity-0',
                             )}
                         >
-                            <Icon name={IconName.Check} />
+                            <Check />
                         </span>
                         {label}
                         {isDone && <span className="sr-only">ingevuld</span>}

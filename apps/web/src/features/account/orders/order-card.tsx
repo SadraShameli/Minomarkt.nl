@@ -1,9 +1,9 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { dayOf, timeOf } from '@minomarkt/shared/dates';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
+import { Clock } from 'lucide-react';
 import Link from 'next/link';
 
-import { Icon, IconName } from '~/components/icons';
 import { Bars } from '~/components/motion/bars';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -136,10 +136,7 @@ function StateLine({ around, order }: OrderCardProps) {
     return (
         pickup && (
             <p className={cn(DETAILS, 'flex items-baseline gap-[7px]')}>
-                <Icon
-                    className="relative top-[0.2em] size-size-18-19 flex-none"
-                    name={IconName.Clock}
-                />
+                <Clock className="relative top-[0.2em] size-size-18-19 flex-none" />
                 <span className="sr-only">Afhaalmoment: </span>
                 <Parts
                     parts={[

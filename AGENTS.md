@@ -69,10 +69,10 @@ Read [the rules for every workflow](specs/001-nextjs-shop/contracts/workflows.md
 ## 5. Site: `apps/web/src/`
 
 - **Page** `app/(site)/<dutch-address>/page.tsx`: thin, a Server Component unless it needs the browser. **Feature** `features/<name>/`: components, `server/` with its Server Actions, `index.ts` with only what others may use. **Block** `blocks/<name>/`: `config.ts` with Payload's fields and `<name>.tsx`. **View** `views/<name>/`: the own design of a known page. **Content** `content/`: Payload, one file per collection, global or design. After every change of a field: `payload migrate:create <name>` in `apps/web`, and commit its files; nothing makes those tables by itself.
-- `components/ui/` holds only shadcn parts, `components/<name>/` what more than one feature uses.
+- `components/ui/` holds only shadcn parts, `components/<name>/` what more than one feature uses. No plain `<button>` outside `components/ui`: `Button`, `Toggle` or `ToggleGroup`, with the variant `plain` and the size `none` for an own look.
 - A Server Action checks its input with the shared schema, calls one address, and returns the view or a `ShopProblem`.
 - A cached part never holds anything of one visitor. Cache names: [content.md](specs/001-nextjs-shop/contracts/content.md#reading). How long: [store-api.md](specs/001-nextjs-shop/contracts/store-api.md#fresh-data). A new cookie or browser storage goes in [its table](specs/001-nextjs-shop/contracts/store-api.md#cookies-and-storage) first.
-- Forms: react-hook-form with zod and shadcn's `field`. Filters in the address: nuqs. No state library. Visitor events only through `features/measuring/index.ts`.
+- Forms: react-hook-form with zod, the fields of `components/form-fields.tsx`. A question before an action: `components/confirm-dialog.tsx`. Filters in the address: nuqs. No state library. Visitor events only through `features/measuring/index.ts`.
 
 ## 6. Look
 
@@ -80,7 +80,7 @@ Read [the rules for every workflow](specs/001-nextjs-shop/contracts/workflows.md
 - Tailwind with the names of `packages/theme` only. A size carries its pixels on a phone and on a computer, `p-space-20-24`; one number when they are equal. No SCSS, CSS modules, `style` for looks, hex, `rgb()`, named colours or colour values in brackets. See-through with the slash form, `bg-primary-950/40`.
 - **Never red**, also not for errors, warnings or removing. Error and warning text is `primary-700`. A bin button stays `primary-950`, without another colour on hover or focus.
 - Phone first, WCAG 2.2 AA, calm with reduced motion. [Which colours may stand on each other](specs/006-design-base/spec.md#colours-together).
-- Icons from `components/icons`, photos through `components/photo/photo.tsx`, drawings from `components/drawings`. A dish photo is never called a photo from the kitchen.
+- Icons from `lucide-react`; brands and the two drawings lucide does not have from `components/icons`. The line thickness stands in `packages/theme/src/base.css`. Photos through `components/photo/photo.tsx`, drawings from `components/drawings`. A dish photo is never called a photo from the kitchen.
 
 ## 7. Money, time, people and texts
 

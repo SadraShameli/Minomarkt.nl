@@ -2,9 +2,17 @@ import { amountText } from '@minomarkt/shared/amounts';
 import type { OwnPoints } from '@minomarkt/shared/shapes/account';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import { PointsKind } from '@minomarkt/shared/values/order';
+import {
+    ArrowLeft,
+    Calendar,
+    CircleStar,
+    Clock,
+    type LucideIcon,
+    ShoppingCart,
+} from 'lucide-react';
 import Link from 'next/link';
 
-import { Icon, IconName } from '~/components/icons';
+import { BareInfo } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import {
@@ -25,17 +33,17 @@ type Entry = OwnPoints['entries'][number];
 const MINUS = '–';
 
 const KINDS: Readonly<
-    Record<PointsKind, { readonly icon: IconName; readonly label: string }>
+    Record<PointsKind, { readonly icon: LucideIcon; readonly label: string }>
 > = {
-    [PointsKind.Earned]: { icon: IconName.Coin, label: 'Gespaard' },
-    [PointsKind.Expired]: { icon: IconName.Calendar, label: 'Vervallen' },
-    [PointsKind.Manual]: { icon: IconName.Info, label: 'Correctie' },
-    [PointsKind.Redeemed]: { icon: IconName.Cart, label: 'Ingewisseld' },
-    [PointsKind.Restored]: { icon: IconName.Back, label: 'Teruggeboekt' },
-    [PointsKind.Reversed]: { icon: IconName.Back, label: 'Teruggedraaid' },
+    [PointsKind.Earned]: { icon: CircleStar, label: 'Gespaard' },
+    [PointsKind.Expired]: { icon: Calendar, label: 'Vervallen' },
+    [PointsKind.Manual]: { icon: BareInfo, label: 'Correctie' },
+    [PointsKind.Redeemed]: { icon: ShoppingCart, label: 'Ingewisseld' },
+    [PointsKind.Restored]: { icon: ArrowLeft, label: 'Teruggeboekt' },
+    [PointsKind.Reversed]: { icon: ArrowLeft, label: 'Teruggedraaid' },
 };
 
-const PENDING = { icon: IconName.Clock, label: 'Onderweg' };
+const PENDING = { icon: Clock, label: 'Onderweg' };
 
 const CELL =
     'h-auto! w-auto! p-0! leading-[1.4] whitespace-normal desktop:border-b-2 desktop:border-primary-200 desktop:py-[18px]! desktop:leading-[1.45]';
@@ -80,7 +88,7 @@ function PointsRow({
     readonly hasValue: boolean;
 }) {
     const { at, kind, orderNumber, pending, points, valueCents } = entry;
-    const { icon, label } = pending ? PENDING : KINDS[kind];
+    const { icon: Icon, label } = pending ? PENDING : KINDS[kind];
 
     return (
         <TableRow className={ROW} role="row">
@@ -100,7 +108,7 @@ function PointsRow({
                             pending ? 'bg-primary-950 text-white' : 'bg-white',
                         )}
                     >
-                        <Icon name={icon} />
+                        <Icon />
                     </span>
                     {label}
                 </span>

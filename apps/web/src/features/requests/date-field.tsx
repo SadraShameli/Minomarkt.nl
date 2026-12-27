@@ -4,9 +4,9 @@ import { Popover } from '@base-ui/react/popover';
 import { dayOfTyped, firstRequestDay } from '@minomarkt/shared/request-days';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import { format, parseISO } from 'date-fns';
+import { CalendarIcon } from 'lucide-react';
 import { type ComponentProps, useRef, useState } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { Calendar } from '~/components/ui/calendar';
 import { Input } from '~/components/ui/input';
 import { cn } from '~/lib/utils';
@@ -157,10 +157,7 @@ export function DateField({
                     type="text"
                     value={value}
                 />
-                <Icon
-                    className="pointer-events-none absolute top-[calc((var(--field-height,var(--spacing-size-52-60))-var(--spacing-size-20-22))/2)] right-3 size-size-20-22 desktop:right-space-16-18"
-                    name={IconName.Calendar}
-                />
+                <CalendarIcon className="pointer-events-none absolute top-[calc((var(--field-height,var(--spacing-size-52-60))-var(--spacing-size-20-22))/2)] right-3 size-size-20-22 desktop:right-space-16-18" />
             </div>
             <Popover.Portal>
                 <Popover.Positioner

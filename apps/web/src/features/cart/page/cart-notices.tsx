@@ -3,9 +3,10 @@
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { CartSubject } from '@minomarkt/shared/values/order';
+import { Calendar, ExclamationMark } from 'lucide-react';
 import { useState } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
+import { BareInfo } from '~/components/icons';
 import { ButtonLink } from '~/components/page/button-link';
 import { removedCouponText, shownCode } from '~/components/problem-text/cart';
 import {
@@ -74,7 +75,7 @@ export function CartNotices({
         <div className="mb-space-16-20 grid gap-space-11-12">
             {openOrder && (
                 <Alert className={WIDE} variant="info">
-                    <Icon name={IconName.Info} />
+                    <BareInfo />
                     <AlertContent>
                         <AlertTitle>
                             Je hebt deze bestelling nog niet betaald.
@@ -94,7 +95,7 @@ export function CartNotices({
             )}
             {preorder && (
                 <Alert className={WIDE} variant="info">
-                    <Icon name={IconName.Calendar} />
+                    <Calendar />
                     <AlertContent className="gap-0">
                         <strong className="text-18-20 leading-[1.25] font-extrabold">
                             {unbroken(preorderTitle(ordered) ?? '')}
@@ -105,7 +106,7 @@ export function CartNotices({
             )}
             {changes.length > 0 && (
                 <Alert className={WIDE} variant="info">
-                    <Icon name={IconName.Alert} />
+                    <ExclamationMark />
                     <AlertContent>
                         {changes.map((text) => (
                             <p key={text}>{unbroken(text)}</p>

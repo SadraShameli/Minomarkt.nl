@@ -3,10 +3,11 @@
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
+import { Check } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { hasReducedMotion } from '~/components/motion/reduced';
+import { Button } from '~/components/ui/button';
 import { Item } from '~/components/ui/item';
 import { DishPhoto, PHOTO_SIZES } from '~/features/menu';
 import { cn } from '~/lib/utils';
@@ -22,7 +23,7 @@ import {
 const STEP =
     'grid h-full min-h-14 grid-cols-[var(--step-photo)_minmax(0,1fr)] gap-2 rounded-[17px] bg-primary-100 p-1.5 text-left leading-[1.2] transition-colors desktop:h-auto desktop:min-h-size-72-84 desktop:grid-cols-[var(--spacing-size-56-64)_minmax(0,1fr)] desktop:gap-space-12-14 desktop:rounded-corner-23-26 desktop:py-2 desktop:pr-space-16-18 desktop:pl-space-9-10';
 const STEP_BUTTON =
-    'hover:bg-primary-300 aria-[current]:bg-primary-950 aria-[current]:text-white aria-[current]:hover:bg-primary-950';
+    "w-full font-normal text-primary-950 hover:bg-primary-300 large-text:py-1.5 large-text:text-left [&_svg:not([class*='size-'])]:size-3/5 aria-[current]:bg-primary-950 aria-[current]:text-white aria-[current]:hover:bg-primary-950";
 const ONLY_STEP =
     'bg-transparent desktop:min-h-size-56-64 desktop:bg-transparent desktop:py-0';
 const NAME =
@@ -81,11 +82,11 @@ function StepWords({
                 <span
                     aria-hidden
                     className={cn(
-                        'absolute -top-1 -right-1 grid size-size-24-26 place-items-center rounded-full bg-primary-700 text-white transition-[scale] duration-350 ease-soft motion-reduce:transition-none desktop:-right-2.5 [&>svg]:size-size-16-18 [&>svg]:[stroke-width:3]',
+                        'absolute -top-1 -right-1 grid size-size-24-26 place-items-center rounded-full bg-primary-700 text-white transition-[scale] duration-350 ease-soft motion-reduce:transition-none desktop:-right-2.5',
                         !isDone && 'scale-0',
                     )}
                 >
-                    <Icon name={IconName.Check} />
+                    <Check className="size-size-16-18 [stroke-width:3]" />
                 </span>
             </span>
             <span className="min-w-0">
@@ -138,24 +139,19 @@ export function PackageSteps({ onStep, state }: PackageStepsProps) {
                         {isOnly ? (
                             <Item className={cn(STEP, ONLY_STEP)}>{words}</Item>
                         ) : (
-                            <Item
-                                className={cn(STEP, STEP_BUTTON)}
-                                render={
-                                    <button
-                                        aria-current={
-                                            index === current
-                                                ? 'step'
-                                                : undefined
-                                        }
-                                        onClick={() => {
-                                            onStep(index);
-                                        }}
-                                        type="button"
-                                    />
+                            <Button
+                                aria-current={
+                                    index === current ? 'step' : undefined
                                 }
+                                className={cn(STEP, STEP_BUTTON)}
+                                onClick={() => {
+                                    onStep(index);
+                                }}
+                                size="none"
+                                variant="plain"
                             >
                                 {words}
-                            </Item>
+                            </Button>
                         )}
                     </li>
                 );

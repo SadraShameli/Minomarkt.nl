@@ -1,8 +1,8 @@
 'use client';
 
+import { Check, ChevronDown } from 'lucide-react';
 import { useEffect, useId, useState, useSyncExternalStore } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import {
     Collapsible,
     CollapsibleContent,
@@ -126,7 +126,7 @@ function PrintKinds() {
                         key={kind}
                         value={kind}
                     >
-                        <Icon name={IconName.Check} />
+                        <Check />
                         {fileKindName(kind)}
                     </ToggleGroupItem>
                 ))}
@@ -174,12 +174,11 @@ export function MenuReceipt() {
                         {...TARGET}
                     >
                         {title}
-                        <Icon
+                        <ChevronDown
                             className={cn(
                                 'mr-space-9-10 size-size-20-22 flex-none rotate-180 motion-safe:transition-[rotate] motion-safe:duration-350',
                                 isOpen && 'rotate-0',
                             )}
-                            name={IconName.Chevron}
                         />
                     </CollapsibleTrigger>
                 )}

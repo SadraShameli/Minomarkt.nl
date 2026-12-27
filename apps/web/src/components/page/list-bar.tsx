@@ -1,5 +1,6 @@
 'use client';
 
+import { Search, X } from 'lucide-react';
 import Link from 'next/link';
 import {
     type ComponentProps,
@@ -9,7 +10,6 @@ import {
     useState,
 } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import {
     InputGroup,
@@ -337,7 +337,7 @@ export function ListBar({
                             size="icon-xs"
                             type="submit"
                         >
-                            <Icon name={IconName.Search} />
+                            <Search />
                         </InputGroupButton>
                     </InputGroupAddon>
                     <InputGroupInput
@@ -372,7 +372,7 @@ export function ListBar({
                                 }}
                                 size="icon-xs"
                             >
-                                <Icon name={IconName.Close} />
+                                <X />
                             </InputGroupButton>
                         </InputGroupAddon>
                     )}

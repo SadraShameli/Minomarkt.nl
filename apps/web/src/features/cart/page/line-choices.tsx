@@ -2,8 +2,8 @@
 
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { CartLine } from '@minomarkt/shared/shapes/cart';
+import { ExclamationMark } from 'lucide-react';
 
-import { Icon, IconName } from '~/components/icons';
 import { Button } from '~/components/ui/button';
 import { refusalText } from '~/features/cart/cart-texts';
 import { DishChoices } from '~/features/order';
@@ -70,7 +70,7 @@ export function Warnings({
             key={warningKey(problem)}
         >
             <span className="mt-px grid size-size-18-20 flex-none place-items-center rounded-full border-2 border-current [&>svg]:size-3/4">
-                <Icon name={IconName.Alert} />
+                <ExclamationMark />
             </span>
             {unbroken(warningText(problem))}
         </p>

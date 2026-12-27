@@ -1,7 +1,8 @@
 import { DishLabel } from '@minomarkt/shared/values/catalogue';
+import { ExclamationMark } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { Icon, IconName, LeafIcon } from '~/components/icons';
+import { LeafIcon } from '~/components/icons';
 import { Badge } from '~/components/ui/badge';
 import { cn } from '~/lib/utils';
 
@@ -162,7 +163,7 @@ function classesOf(place: LabelPlace, position: LabelPosition): LabelClasses {
 
 export function PhotoLabels({ hasConflict, labels, place }: PhotoLabelsProps) {
     const allergy: ShownLabel = {
-        icon: <Icon name={IconName.Alert} />,
+        icon: <ExclamationMark />,
         isAllergy: true,
         key: 'allergy',
         spoken: 'Bevat je allergenen',

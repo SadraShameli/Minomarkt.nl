@@ -1,9 +1,9 @@
 'use client';
 
+import { X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { Badge } from '~/components/ui/badge';
 
 import { showListStart, useCatalogueWish } from './catalogue-wish';
@@ -71,7 +71,7 @@ export function ChosenFilters({ hasDishes }: { readonly hasDishes: boolean }) {
                         }
                     >
                         {name}
-                        <Icon name={IconName.Close} />
+                        <X />
                     </Badge>
                 </li>
             ))}

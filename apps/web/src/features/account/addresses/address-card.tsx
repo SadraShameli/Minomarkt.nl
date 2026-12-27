@@ -2,11 +2,11 @@
 
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import { Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
-import { Icon, IconName } from '~/components/icons';
 import { MessageType, showMessage } from '~/components/messages';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -120,15 +120,16 @@ export function AddressCard({
                         Standaard
                     </span>
                 )}
-                <button
+                <Button
                     aria-label={`Verwijder adres: ${name}`}
-                    className="-mr-space-11-12 ml-auto grid size-size-44-48 flex-none place-items-center rounded-full transition-colors hover:bg-primary-100 focus-visible:rounded-full [&>svg]:size-size-22-24"
+                    className="-mr-space-11-12 ml-auto size-size-44-48 large-text:min-h-size-44-48"
                     onClick={() => toggle(true)}
                     ref={ask}
-                    type="button"
+                    size="icon"
+                    variant="ghost"
                 >
-                    <Icon name={IconName.Trash} />
-                </button>
+                    <Trash2 className="size-size-22-24" />
+                </Button>
             </div>
             <address className="mt-1 mb-4 grid text-[16px] wrap-anywhere desktop:mt-2 desktop:mb-6 desktop:text-[19px]">
                 {lines.map((line, index) => (

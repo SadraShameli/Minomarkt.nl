@@ -12,9 +12,9 @@ import type {
     ChoiceGroup as Group,
 } from '@minomarkt/shared/shapes/choices';
 import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
+import { Check, ChevronDown, Plus } from 'lucide-react';
 import { type ComponentProps, type ReactNode, useId, useState } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { cartProblemText } from '~/components/problem-text/cart';
 import { Checkbox } from '~/components/ui/checkbox';
@@ -171,19 +171,17 @@ function ChoiceTile({
         >
             {isPill && (
                 <span aria-hidden className="grid flex-none">
-                    <Icon
+                    <Plus
                         className={cn(
                             SIGN,
                             'group-has-data-checked/choice:scale-40 group-has-data-checked/choice:opacity-0',
                         )}
-                        name={IconName.Plus}
                     />
-                    <Icon
+                    <Check
                         className={cn(
                             SIGN,
                             'scale-40 opacity-0 group-has-data-checked/choice:scale-100 group-has-data-checked/choice:opacity-100',
                         )}
-                        name={IconName.Check}
                     />
                 </span>
             )}
@@ -252,10 +250,7 @@ function Choices({
                         ? 'Toon minder opties'
                         : `Toon alle ${choices.length} opties`}
                 </span>
-                <Icon
-                    className="size-size-16-18 [stroke-width:2.8] transition-[rotate] duration-300 ease-soft group-aria-expanded/more:rotate-180 motion-reduce:transition-none"
-                    name={IconName.Chevron}
-                />
+                <ChevronDown className="size-size-16-18 [stroke-width:2.8] transition-[rotate] duration-300 ease-soft group-aria-expanded/more:rotate-180 motion-reduce:transition-none" />
             </CollapsibleTrigger>
         </Collapsible>
     );

@@ -6,13 +6,8 @@ import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 
-import {
-    Field,
-    FieldDescription,
-    FieldError,
-    FieldLabel,
-} from '~/components/ui/field';
-import { Input } from '~/components/ui/input';
+import { FormTextField } from '~/components/form-fields';
+import { FieldDescription } from '~/components/ui/field';
 
 import { searchAddress } from './actions';
 import {
@@ -161,45 +156,38 @@ export function AddressFields({
     }
 
     return names.map((name) => {
-        const error = formState.errors[name]?.message;
-        const isRequired = requiredNames.includes(name);
         const note = name === 'postal_code' ? searchText : null;
         const field = register(name);
         return (
-            <Field
-                invalid={error !== undefined}
+            <FormTextField
+                {...field}
+                {...INPUTS[name]}
+                defaultValue={formState.defaultValues?.[name]}
+                error={formState.errors[name]?.message}
+                isRequired={requiredNames.includes(name)}
                 key={name}
+                label={ADDRESS_LABELS[name]}
+                note={
+                    hasSearch &&
+                    name === 'postal_code' && (
+                        <div role="status">
+                            {note && (
+                                <FieldDescription>{note}</FieldDescription>
+                            )}
+                        </div>
+                    )
+                }
+                onChange={(event) => {
+                    void field.onChange(event);
+                    if (SEARCHED_BY.has(name)) {
+                        searchSoon();
+                    }
+                    if (name === 'address_1' && !isTyped(event.nativeEvent)) {
+                        window.setTimeout(moveNumber, 0);
+                    }
+                }}
                 width={name === 'address_name' ? 'wide' : 'half'}
-            >
-                <FieldLabel>
-                    {ADDRESS_LABELS[name]}
-                    {isRequired && <span aria-hidden> *</span>}
-                </FieldLabel>
-                <Input
-                    {...field}
-                    {...INPUTS[name]}
-                    aria-required={isRequired}
-                    defaultValue={formState.defaultValues?.[name]}
-                    onChange={(event) => {
-                        void field.onChange(event);
-                        if (SEARCHED_BY.has(name)) {
-                            searchSoon();
-                        }
-                        if (
-                            name === 'address_1' &&
-                            !isTyped(event.nativeEvent)
-                        ) {
-                            window.setTimeout(moveNumber, 0);
-                        }
-                    }}
-                />
-                <FieldError>{error}</FieldError>
-                {hasSearch && name === 'postal_code' && (
-                    <div role="status">
-                        {note && <FieldDescription>{note}</FieldDescription>}
-                    </div>
-                )}
-            </Field>
+            />
         );
     });
 }

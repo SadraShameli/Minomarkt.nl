@@ -1,7 +1,7 @@
 import { SHOP_TIME_ZONE } from '@minomarkt/shared/dates';
 import type { Dish, DishReview } from '@minomarkt/shared/shapes/catalogue';
+import { Check, Star } from 'lucide-react';
 
-import { Icon, IconName } from '~/components/icons';
 import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { Card } from '~/components/ui/card';
@@ -41,7 +41,7 @@ export function RatingStars({ label, stars }: RatingStarsProps) {
             role="img"
         >
             {STARS.map((star) => (
-                <Icon
+                <Star
                     className={cn(
                         'size-size-20-22',
                         star <= Math.round(stars)
@@ -49,7 +49,6 @@ export function RatingStars({ label, stars }: RatingStarsProps) {
                             : 'text-primary-300',
                     )}
                     key={star}
-                    name={IconName.Star}
                 />
             ))}
         </span>
@@ -102,10 +101,7 @@ function Review({ review }: { readonly review: DishReview }) {
                 </strong>
                 {review.realBuyer && (
                     <span className="inline-flex items-center gap-1.5">
-                        <Icon
-                            className="size-size-16-18"
-                            name={IconName.Check}
-                        />
+                        <Check className="size-size-16-18" />
                         Geverifieerde koper
                     </span>
                 )}

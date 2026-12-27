@@ -1,9 +1,9 @@
 'use client';
 
 import { Dialog as SheetPrimitive } from '@base-ui/react/dialog';
+import { XIcon } from 'lucide-react';
 import * as React from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import {
     windowBodyStyle,
     windowCloseVariants,
@@ -80,7 +80,7 @@ function SheetContent({
                             'top-3.5 right-3 desktop:top-[26px] desktop:right-7',
                         )}
                     >
-                        <Icon name={IconName.Close} />
+                        <XIcon />
                     </SheetPrimitive.Close>
                 )}
             </SheetPrimitive.Popup>

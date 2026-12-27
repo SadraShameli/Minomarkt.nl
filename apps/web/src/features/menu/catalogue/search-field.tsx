@@ -1,10 +1,11 @@
 'use client';
 
+import { X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { useList } from '~/components/page/list';
 import { ListBar } from '~/components/page/list-bar';
+import { Button } from '~/components/ui/button';
 import { followKeyboard, keyboardHeight } from '~/lib/follow-page';
 import { cn } from '~/lib/utils';
 
@@ -125,14 +126,15 @@ export function BarSearch({
             ref={place}
         >
             <CatalogueSearch className="block flex-auto [&_[data-align=inline-end]]:hidden [&_[data-slot=input-group]]:h-(--bar-button) [&_[data-slot=input-group]]:pr-12" />
-            <button
+            <Button
                 aria-label="Zoeken sluiten"
-                className="absolute right-2 grid size-touch flex-none place-items-center rounded-full transition-colors hover:bg-primary-200 focus-visible:rounded-full [&_svg]:size-size-20-22"
+                className="absolute right-2 hover:bg-primary-200 large-text:min-h-touch"
                 onClick={({ detail }) => close(detail === 0)}
-                type="button"
+                size="icon-xs"
+                variant="ghost"
             >
-                <Icon name={IconName.Close} />
-            </button>
+                <X />
+            </Button>
         </div>
     );
 }

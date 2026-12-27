@@ -6,9 +6,9 @@ import type {
     SiteSettings,
 } from '@minomarkt/shared/shapes/site-settings';
 import { WayToPay } from '@minomarkt/shared/values/order';
+import { Clock } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { phoneInGroups } from '~/components/page/contact-details';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
@@ -74,7 +74,7 @@ function Closed({
     return (
         <Card className="justify-center">
             <Alert>
-                <Icon name={IconName.Clock} />
+                <Clock />
                 <AlertContent>
                     <p>{unbroken(text)}</p>
                 </AlertContent>

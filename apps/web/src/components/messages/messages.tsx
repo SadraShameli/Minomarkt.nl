@@ -1,9 +1,9 @@
 'use client';
 
+import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
 
-import { Icon, IconName } from '~/components/icons';
 import { ButtonLink } from '~/components/page/button-link';
 import { toastActionStyle } from '~/components/ui/sonner';
 import { holdPress } from '~/lib/press-guard';
@@ -104,7 +104,7 @@ function actionOf(link: ScreenMessage['link'], button?: MessageButton) {
                 variant="link"
             >
                 <span className="link-line">{link.text}</span>
-                <Icon name={IconName.Arrow} />
+                <ArrowRight />
             </ButtonLink>
         )
     );

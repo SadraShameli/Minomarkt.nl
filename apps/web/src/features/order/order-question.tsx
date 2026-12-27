@@ -2,16 +2,7 @@
 
 import { type ComponentProps, useState } from 'react';
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '~/components/ui/alert-dialog';
+import { ConfirmDialog } from '~/components/confirm-dialog';
 import { Button, buttonVariants } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
@@ -87,35 +78,19 @@ function OrderQuestion({
             >
                 {children}
             </Button>
-            <AlertDialog
-                onOpenChange={(opens) => {
-                    if (!isBusy) {
-                        setIsOpen(opens);
-                    }
+            <ConfirmDialog
+                cancelLabel="Terug"
+                confirmLabel={yes}
+                confirmVariant="dark"
+                description={description}
+                isBusy={isBusy}
+                onClose={() => setIsOpen(false)}
+                onConfirm={() => {
+                    void press();
                 }}
                 open={isOpen}
-            >
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>{title}</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            {description}
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogAction
-                            aria-disabled={isBusy}
-                            onClick={() => {
-                                void press();
-                            }}
-                            variant="dark"
-                        >
-                            {isBusy ? 'Even geduld' : yes}
-                        </AlertDialogAction>
-                        <AlertDialogCancel>Terug</AlertDialogCancel>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                title={title}
+            />
         </>
     );
 }

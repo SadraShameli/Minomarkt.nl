@@ -4,10 +4,10 @@ import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { MedusaCustomer } from '@minomarkt/shared/shapes/addresses';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { ExclamationMark } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
@@ -126,7 +126,7 @@ function Closed({ problem }: { readonly problem: ShopProblem }) {
     return (
         <>
             <Alert variant="destructive">
-                <Icon name={IconName.Alert} />
+                <ExclamationMark />
                 <AlertContent>
                     {[...faults.map(({ text }) => text), ...messages].map(
                         (text) => (

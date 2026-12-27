@@ -9,6 +9,11 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useEffectEvent } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
+import {
+    FormEmailField,
+    FormPasswordField,
+    FormTextField,
+} from '~/components/form-fields';
 import { showMessage } from '~/components/messages';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import {
@@ -16,13 +21,7 @@ import {
     accountProblemText,
 } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
-import {
-    Field,
-    FieldError,
-    FieldGroup,
-    FieldLabel,
-} from '~/components/ui/field';
-import { Input } from '~/components/ui/input';
+import { FieldGroup } from '~/components/ui/field';
 import {
     AccountPart,
     PART_TEXT,
@@ -37,7 +36,6 @@ import {
     AccountSection,
 } from '~/features/account/frame/sections';
 import { submitDetails } from '~/features/account/server/actions';
-import { PasswordField } from '~/features/account/sign-in/password-field';
 import { answerInTime } from '~/lib/answer-in-time';
 
 import { followRefusal, showFault } from './follow-refusal';
@@ -75,7 +73,6 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
         resolver: zodResolver(checkedDetails(account)),
     });
     const { defaultValues, errors, isSubmitting } = form.formState;
-    const emailError = errors.email?.message;
     const draftOwner = {
         address: accountAddress(AccountSection.Details),
         customerId: account.customerId,
@@ -184,54 +181,33 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                         </p>
                     </div>
                     <FieldGroup>
-                        {NAMES.map(({ autoComplete, name, width }) => {
-                            const error = errors[name]?.message;
-                            return (
-                                <Field
-                                    invalid={error !== undefined}
-                                    key={name}
-                                    width={width}
-                                >
-                                    <FieldLabel>
-                                        {NAME_LABELS[name]}
-                                        <span aria-hidden> *</span>
-                                    </FieldLabel>
-                                    <Input
-                                        {...form.register(name)}
-                                        aria-required
-                                        autoComplete={autoComplete}
-                                        defaultValue={defaultValues?.[name]}
-                                    />
-                                    <FieldError>{error}</FieldError>
-                                </Field>
-                            );
-                        })}
-                        <Field invalid={emailError !== undefined} width="wide">
-                            <FieldLabel>
-                                {wholeEmailWord('E-mailadres')}
-                                <span aria-hidden> *</span>
-                            </FieldLabel>
-                            <Input
-                                {...form.register('email')}
-                                aria-required
-                                autoCapitalize="none"
-                                autoComplete="email"
-                                defaultValue={defaultValues?.email}
-                                inputMode="email"
-                                spellCheck={false}
-                                type="text"
+                        {NAMES.map(({ autoComplete, name, width }) => (
+                            <FormTextField
+                                {...form.register(name)}
+                                autoComplete={autoComplete}
+                                defaultValue={defaultValues?.[name]}
+                                error={errors[name]?.message}
+                                isRequired
+                                key={name}
+                                label={NAME_LABELS[name]}
+                                width={width}
                             />
-                            <FieldError>{emailError}</FieldError>
-                        </Field>
+                        ))}
+                        <FormEmailField
+                            {...form.register('email')}
+                            autoComplete="email"
+                            defaultValue={defaultValues?.email}
+                            error={errors.email?.message}
+                            label={wholeEmailWord('E-mailadres')}
+                        />
                         {account.hasPassword && (
-                            <PasswordField
+                            <FormPasswordField
                                 {...form.register('currentPassword')}
                                 autoComplete="current-password"
                                 error={errors.currentPassword?.message}
                                 hint={wholeEmailWord(
                                     'Alleen nodig als je je e-mailadres wijzigt.',
                                 )}
-                                isOptional
                                 label="Huidig wachtwoord"
                             />
                         )}

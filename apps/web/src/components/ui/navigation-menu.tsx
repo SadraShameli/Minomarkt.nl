@@ -2,9 +2,9 @@
 
 import { NavigationMenu as NavigationMenuPrimitive } from '@base-ui/react/navigation-menu';
 import { cva } from 'class-variance-authority';
+import { ChevronDownIcon } from 'lucide-react';
 import * as React from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { cn } from '~/lib/utils';
 
 function NavigationMenu({
@@ -95,7 +95,7 @@ function NavigationMenuTrigger({
             {...props}
         >
             {children}
-            {hasArrow && <Icon name={IconName.Chevron} />}
+            {hasArrow && <ChevronDownIcon />}
         </NavigationMenuPrimitive.Trigger>
     );
 }

@@ -2,8 +2,9 @@
 
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability, TermKind } from '@minomarkt/shared/values/catalogue';
+import { Calendar, ExclamationMark, type LucideIcon } from 'lucide-react';
 
-import { Icon, IconName } from '~/components/icons';
+import { BareInfo } from '~/components/icons';
 import {
     Alert,
     AlertContent,
@@ -21,7 +22,7 @@ import { useVisitor } from './visitor';
 type DishWithAllergens = Pick<DishCard, 'allergensChecked' | 'terms'>;
 
 interface NoticeProps {
-    readonly icon: IconName;
+    readonly icon: LucideIcon;
     readonly text?: string | null;
     readonly title: string;
 }
@@ -32,10 +33,10 @@ export function conflictTitle(names: readonly string[]): string {
     return `Bevat ${inWords.format(names).toLocaleLowerCase('nl-NL')}`;
 }
 
-function Notice({ icon, text, title }: NoticeProps) {
+function Notice({ icon: Icon, text, title }: NoticeProps) {
     return (
         <Alert className="w-full items-center gap-space-11-12 rounded-none bg-transparent p-0 text-16-17 leading-[1.25] desktop:gap-space-11-12 desktop:rounded-none desktop:p-0 desktop:text-16-17 [&>svg]:size-9 [&>svg]:bg-primary-700 [&>svg]:stroke-[2.6] [&>svg]:p-2">
-            <Icon name={icon} />
+            <Icon />
             <AlertContent className="gap-0">
                 <AlertTitle>{title}</AlertTitle>
                 {text && (
@@ -61,24 +62,24 @@ export function DishNotices({ dish, saysSoldOut = true }: DishNoticesProps) {
         <>
             {conflicts.length > 0 && (
                 <Notice
-                    icon={IconName.Alert}
+                    icon={ExclamationMark}
                     text="Je wilt dit vermijden"
                     title={conflictTitle(conflicts)}
                 />
             )}
             {preorder !== null && (
                 <Notice
-                    icon={IconName.Calendar}
+                    icon={Calendar}
                     text={orderUntilText(dish)}
                     title={preorder}
                 />
             )}
             {saysSoldOut && dish.availability === DishAvailability.SoldOut && (
-                <Notice icon={IconName.Alert} title="Niet op voorraad" />
+                <Notice icon={ExclamationMark} title="Niet op voorraad" />
             )}
             {!dish.allergensChecked && (
                 <Notice
-                    icon={IconName.Info}
+                    icon={BareInfo}
                     text="Vraag het ons voor je bestelt."
                     title="De allergenen van dit gerecht zijn nog niet gecontroleerd."
                 />

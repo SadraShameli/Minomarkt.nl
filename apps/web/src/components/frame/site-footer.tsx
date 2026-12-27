@@ -3,9 +3,10 @@ import {
     type CompanyForSite,
     SocialIcon,
 } from '@minomarkt/shared/shapes/site-settings';
+import { ArrowUpRight, MapPin } from 'lucide-react';
 import type { ComponentProps, CSSProperties, ReactNode } from 'react';
 
-import { BrandIcon, Icon, IconName } from '~/components/icons';
+import { BrandIcon } from '~/components/icons';
 import { ArrowLink, linkTarget } from '~/components/page/arrow-link';
 import { phoneInGroups } from '~/components/page/contact-details';
 import { OpeningStatus } from '~/components/page/opening-status';
@@ -184,10 +185,10 @@ function Contact({ company }: { readonly company: CompanyForSite }) {
 
 function SocialSign({ icon }: { readonly icon: null | SocialIcon }) {
     if (icon === null) {
-        return <Icon name={IconName.Outward} />;
+        return <ArrowUpRight />;
     }
     return icon === SocialIcon.Map ? (
-        <Icon name={IconName.Pin} />
+        <MapPin />
     ) : (
         <BrandIcon name={icon} />
     );

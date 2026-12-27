@@ -1,5 +1,6 @@
 'use client';
 
+import { Search, ShoppingCart, User, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -11,7 +12,6 @@ import {
     useState,
 } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { linkTarget } from '~/components/page/arrow-link';
 import {
     NavigationMenu,
@@ -162,10 +162,10 @@ function SearchButton({ search }: { readonly search: ReactNode }) {
                     render={<OpeningLink href={SEARCH_PAGE} />}
                 >
                     <span className="group-aria-expanded/search:hidden">
-                        <Icon name={IconName.Search} />
+                        <Search />
                     </span>
                     <span className="hidden group-aria-expanded/search:block">
-                        <Icon name={IconName.Close} />
+                        <X />
                     </span>
                 </NavigationMenuTrigger>
                 <NavigationMenuContent
@@ -292,7 +292,7 @@ export function HeaderBar({
                                 )}
                                 href="/account/"
                             >
-                                <Icon name={IconName.User} />
+                                <User />
                                 <span className="sr-only">{account}</span>
                             </Link>
                             <Link
@@ -300,7 +300,7 @@ export function HeaderBar({
                                 href="/cart/"
                                 prefetch={false}
                             >
-                                <Icon name={IconName.Cart} />
+                                <ShoppingCart />
                                 <span className="sr-only">Winkelmandje</span>
                                 {cartCount}
                             </Link>

@@ -1,6 +1,6 @@
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { Button } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
@@ -50,7 +50,7 @@ export function StepButtons({
                 size="icon"
                 variant="step"
             >
-                <Icon name={IconName.Previous} />
+                <ArrowLeft />
             </Button>
             {children}
             <Button
@@ -61,7 +61,7 @@ export function StepButtons({
                 size="icon"
                 variant="step"
             >
-                <Icon name={IconName.Next} />
+                <ArrowRight className="[stroke-width:2.2]" />
             </Button>
         </div>
     );
