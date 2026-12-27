@@ -216,7 +216,6 @@ export class AlgoliaService extends AbstractSearchProviderService {
             return {
                 hits: [],
                 metadata: { skip, take, count: 0 },
-                provider_metadata: { index: list },
             };
         }
         const answer = await ask(list, () =>
@@ -246,7 +245,6 @@ export class AlgoliaService extends AbstractSearchProviderService {
                 },
             })),
             metadata: { skip, take, count: answer.nbHits ?? null },
-            provider_metadata: { index: list },
         };
     }
 
