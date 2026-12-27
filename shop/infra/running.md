@@ -63,7 +63,7 @@ The whole shop is **one Compose service in Dokploy**, as at the owner's other pr
 | `redis` | Sessions, limits, locks and the schedule of the jobs. Not copied | Yes |
 | `save` | Writes both databases to the disk `saved` before the tables change | Runs once per release |
 | `migrate` | Changes the tables, makes the database `payload` when it is not there, and gives Medusa the key of `MEDUSA_PUBLISHABLE_KEY` | Runs once per release |
-| `look`, `open-pages` | Ask each program for its mode, database and Redis, open home page, menu, cart and checkout, and then every category, dish and package once | Run once per release |
+| `look`, `open-pages` | Ask each program for its mode, database and Redis, and open every category, dish and package once | Run once per release |
 
 "Deploy", "Containers", "Backups", "Volume Backups", "Schedules" and "Environment" in this guide are the button and the tabs of this Compose service. "The terminal of `medusa`" is the tab "Containers", the menu behind that container, "Terminal", with `bash`. `<app>` is the name that Dokploy gave the service; it stands on top of its page. All containers, networks and disks begin with it.
 
@@ -86,7 +86,8 @@ No program of another project and not the other place stands in one of these. Ne
 | `redis` | 0.75 GB, of which 0.5 GB for data |
 | `migrate`, during a release | 1 GB |
 | `save`, `look`, `open-pages`, during a release | 0.25 GB each, one after the other |
-| **Together** | **8.25 GB, and 9.5 GB during a release** |
+| A second `web`, `medusa` or `render`, one at a time, during a release | 1.5 GB |
+| **Together** | **8.25 GB, and 9.75 GB during a release** |
 
 So one place needs 10 GB that is free, besides the other projects, Dokploy, its proxy and Linux, **and room for building beside it**. **Never run `live` and `test` side by side** without looking first (`free -g`). The disk needs 20 GB that stays free: images, databases, photos, and the file that Dokploy makes of the photos before it sends it. The logs of a program take 30 MB at most.
 
@@ -109,7 +110,7 @@ bun --bun /shop/apps/medusa/node_modules/.bin/medusa exec ./src/scripts/<name>.j
 | `after-restore` | The steps after a restore, below | `restored=2027-01-09T21:30:00+01:00 confirm` |
 | `measure` | Measuring slow pages. Without words it lists its commands | `start minutes=15` |
 
-**Data that did not come through the programs.** The site keeps pages, menus and dishes in its own container. A stopped and started container still has them; a new one starts with nothing kept. That is why each restore, and the evening of the switch, **removes** the container `web` before the data changes. Were databases filled or changed directly while `web` ran, then run `shop` with `refresh person=<email address of the owner> confirm`. Otherwise a page can still be missing at the first visit, however long ago the change was.
+**Data that did not come through the programs.** The site keeps pages, menus and dishes in its own container. A stopped and started container still has them; a new one starts with nothing kept. That is why each restore, and the evening of the switch, stops `web` before the data changes and presses "Deploy" afterwards: that removes stopped containers and makes new ones. Do not press "Start" at `web` there. Were databases filled or changed directly while `web` ran, then run `shop` with `refresh person=<email address of the owner> confirm`. Otherwise a page can still be missing at the first visit, however long ago the change was.
 
 Every deploy, restore and change of a key on the live shop needs the owner's word.
 
@@ -119,13 +120,12 @@ Once for `live` and once for `test`, each a Compose service of its own.
 
 1. Four host names lead to the server: the shop's address, `www.` in front of it, the second domain and the staff address. All four need a certificate, also at the place `test`; give it names of its own. Before the switch the names still lead to the old server: then the certificates come by the DNS check, from a resolver in Dokploy's proxy whose name goes in `CERTIFICATE_RESOLVER`.
 2. In Dokploy, "Create Service", "Compose", type "Docker Compose". Connect this repository and choose the branch. "Compose Path" is `./shop/docker-compose.dokploy.yml`, "Watch Paths" is `shop/**`. Under "Advanced" switch "Isolated Deployments" on. Leave "Domains" empty, because the compose file holds the addresses, and add no mounts.
-3. Under "Advanced", "Command", so that a build or a change of the tables that fails leaves the old version running:
+3. Under "Advanced", "Command", this one line, with the name of the service at each `<app>`. **Without it every release closes the shop for minutes**, because Dokploy's own command stops all programs first. The plan of P29 explains each part, and a test compares the line with the compose file.
 
    ```text
-   compose -p <app> -f ./shop/docker-compose.dokploy.yml build && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml run --rm -T migrate && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --remove-orphans
+   compose -p <app> -f ./shop/docker-compose.dokploy.yml build && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait database redis && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml run --rm -T --no-deps save && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml run --rm -T --no-deps migrate && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml rm --force render medusa worker web && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --no-recreate render medusa web && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait --no-recreate --scale render=2 render && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait render && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait --no-recreate --scale medusa=2 medusa && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait worker && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait medusa && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait --no-recreate --scale web=2 web && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml up -d --no-deps --wait --remove-orphans web && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml run --rm -T --no-deps look && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml run --rm -T --no-deps open-pages
    ```
 
-   Without it a release works too, but the old programs stop first: when the tables then do not change, the shop stays closed until the next good release.
 4. Fill in "Environment". A name that is missing stops the deploy and is named in its log.
 
    | Setting | Holds |
@@ -137,7 +137,7 @@ Once for `live` and once for `test`, each a Compose service of its own.
    | `SITE_KEY`, `SETTINGS_KEY`, `JWT_SECRET`, `COOKIE_SECRET`, `MFA_ENCRYPTION_KEY`, `PAYLOAD_SECRET`, `ALTCHA_SECRET` | `openssl rand -hex 32`, each its own |
    | `MEDUSA_PUBLISHABLE_KEY` | `pk_` and then `openssl rand -hex 32`. Every release gives this key to Medusa, also in a new or restored database |
    | `PERSON_KEY` | The key of the old shop |
-   | `TEST_RECEIVERS`, `SENTRY_ORGANIZATION`, `SENTRY_READ_KEY` | May stay empty |
+   | `TEST_RECEIVERS`, `SENTRY_ORGANIZATION`, `SENTRY_READ_KEY`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | May stay empty. The last two are only for the build, see "Error reports at Sentry" |
 
 5. "Deploy". Building needs no database and no secret. An empty server gets its databases and tables by itself.
 6. Make the copies of the next chapter, and in "Schedules" one entry: service `database`, shell `bash`, every day (`0 3 * * *`), command `find /saved -mindepth 1 -mtime +13 -delete`. Without it old customer data stays on the disk `saved`.
@@ -147,29 +147,32 @@ Once for `live` and once for `test`, each a Compose service of its own.
 
 1. The pull request is good and the owner says yes to the merge. A merge to `release` that touches `shop/` starts Dokploy by itself while "Auto Deploy" is on; otherwise press "Deploy".
 2. Look at the disk first: `df -h /` and `free -g` on the server.
-3. Follow the log in "Deployments":
+3. Follow the log in "Deployments". **The old programs serve visitors during all of this.** A new copy starts beside the old one, gets visitors only when it is healthy, and only then the old one stops. A new `web` is healthy when home page, menu, cart and checkout open.
 
 | Step | When it fails |
 | --- | --- |
-| Build | Nothing changed. The old version runs on |
-| `save`, `migrate`, the first time | The old version runs on. Tables only get something new, so it keeps working. Read the log of that container |
-| The new programs start | **The shop is closed from here until they are healthy**, because Compose stops the old ones first, and then does `save` and `migrate` once more before it starts the new ones. A few minutes is an estimate until part 13 measured it. A fault in that second turn, such as a full disk, leaves the shop closed too. When one does not become healthy the deploy is red and the shop stays closed: the way back |
-| `look` | The deploy is red, and the new version runs. Its log names the program or page and the fault. The way back, or a repair |
-| `open-pages` | Stops nothing, and the deploy does not wait for it. Its log names each page that failed. Repair it in the next release |
+| Build, `save`, `migrate` | Nothing changed for visitors. Tables only get something new, so the old version keeps working |
+| `render`, `medusa` or `web` beside the old one | The old copy stays and keeps the visitors. The programs before it in the line run the new version already; the next "Deploy" takes the bad copy away |
+| `worker`, which stops first and then starts | The shop is open, but messages and jobs wait until a good version runs: go the way back at once |
+| `look` | The deploy is red and the new version runs. The log names the program and the fault |
+| `open-pages` | Stops nothing. The log names each page that failed. Repair it in the next release |
 
-4. A deploy that was cut off: press "Deploy" again. Each step can be done twice.
+4. A deploy that was cut off, or red: "Deploy" again is allowed. Each step can be done twice.
+5. "Is unhealthy" about an **old** container: "Stop" it under "Containers" and press "Deploy" again. It is then replaced instead of waited for.
 
-Release at a quiet hour, never at lunch or dinner time. A page that somebody has open loads itself again at the next step, and what is typed in the checkout stays.
+What people notice: nothing at `web`, `medusa` and `render`. `worker` is away from its stop until its start, so a message can come some tens of seconds later; that number is an estimate until part 13 measured it. **A change of `database` or `redis` itself** (their version, limits or settings) stops them for some seconds: then kept pages stay, ordering shows our own page with a fault, and such a release belongs to the night. The same counts for a change of the addresses in the compose file: while two copies with other addresses run, the proxy uses neither.
 
-A change that takes a table or field away is only allowed in a release after the one that stopped using it.
+A page that somebody has open loads itself again at the next step, and what is typed in the checkout stays.
+
+A change that takes a table, a field or an address between our programs away is only allowed in a release after the one that stopped using it.
 
 ### The way back
 
-GitHub, the merged pull request, "Revert", and merge that new pull request. Dokploy builds and starts the version before. Orders and tables stay. It takes as long as one build and one start.
-
-Faster to decide, equally long to build, and without a merge: in Dokploy choose a branch that stands on the older commit, and press "Deploy". Put `release` back afterwards.
-
-**The table change itself was wrong**: that is a restore, below. The files of just before it stand on the disk `saved` already, but **not as the newest ones**: `save` runs twice per release, the second time after the tables changed, and the way back adds two more pairs. Good is only the **first** pair of the bad release: the oldest one whose moment, in UTC, is after the start of that deploy in "Deployments". Write its moment down before you do anything else.
+1. A version that does not start changes nothing for visitors. Go this way when it runs but does something wrong, or when `worker` did not start.
+2. GitHub, the merged pull request, "Revert", and merge that one. Dokploy builds the version before and puts it beside the bad one, as in every release. Orders and tables stay.
+3. Without a merge: choose a branch in Dokploy that stands on the older commit, "Deploy", and put `release` back afterwards.
+4. **The change of the tables itself was wrong**: that is a restore, below. `save` wrote the files just before it, on the disk `saved`.
+5. Good are the files whose moment, in UTC, is just after the start of the **bad** deploy in "Deployments". The way back writes newer ones: never take the newest.
 
 ## Copies
 
@@ -190,7 +193,7 @@ Give each entry a prefix of its own, such as `live-medusa-hourly`, so nobody mix
 
 ## Restore
 
-First ask: is a restore needed? A wrong price, a deleted dish or a bad release is not a reason. A restore loses what came after the copy. **After a wrong change of the tables** it is: take the first pair of files of that release, see "The way back".
+First ask: is a restore needed? A wrong price, a deleted dish or a bad release is not a reason. A restore loses what came after the copy. **After a wrong change of the tables** it is: take the files of that release, see "The way back".
 
 **The times are estimates until part 13 of the final round measured them.**
 
@@ -198,17 +201,23 @@ First ask: is a restore needed? A wrong price, a deleted dish or a bad release i
 
 | # | Do | Minutes |
 | --- | --- | --- |
-| 1 | "Auto Deploy" off. Only after a wrong change of the tables: first do "The way back", so that the good version stands there, whether it starts or not. Then, in "Containers", "Stop" at `worker`, `medusa` and `render`, in that order. `web` is **removed**: Dokploy's page "Docker", the menu behind the container, "Remove Container". Leave `database` and `redis` on | 5 |
+| 1 | "Auto Deploy" off. Only after a wrong change of the tables: first do "The way back", so that the good version is built, whether it starts or not. Then, in "Containers", "Stop" at every `worker`, `web`, `medusa` and `render`, in that order. Leave `database` and `redis` on | 5 |
 | 2 | In the terminal of `database` empty both databases, because Dokploy's restore leaves tables that the copy does not know: `for name in medusa payload; do dropdb --username=shop --force $name; createdb --username=shop $name; done`. **Only when the copy of step 3 is there**: look at the list first | 5 |
-| 3 | "Backups", "Restore Backup": service `database`, user `shop`, the place, the file and the name of the database. First the copy of `medusa` in `medusa`, then the one of `payload` of the same hour in `payload`. It ends with "Restore completed successfully". After a wrong change of the tables instead: the **first** pair of the bad release, see "The way back", never the newest. In the terminal of `database`: `ls /saved`, and for both names `pg_restore --username=shop --dbname=medusa --no-owner --no-acl --exit-on-error /saved/<moment>-medusa.dump` | 10 |
-| 4 | Only when photos are gone too: "Volume Backups", "Restore", disk `<app>_photos`. It works only while no container has that disk, also not a stopped one, so `web` must be removed | 10 |
-| 5 | Only when the programs are newer than the copy, and those programs were good: "Start" at `migrate`, and wait until its log is done | 5 |
-| 6 | "Start" at `medusa` and wait until it is healthy. In its terminal the command `after-restore`, with the moment of the copy, such as `2027-01-09T21:10:00+01:00`; `+02:00` in summer time. **Copy what it prints**: the payments without an order stand nowhere else | 10 |
-| 7 | At once after it: "Deploy". It makes `web` again, starts `worker` and `render`, and looks at the shop | 10 |
+| 3 | "Backups", "Restore Backup": service `database`, user `shop`, the place, the file and the name of the database. First the copy of `medusa` in `medusa`, then the one of `payload` of the same hour in `payload`. It ends with "Restore completed successfully". After a wrong change of the tables instead: the pair of the bad release, see "The way back", never the newest. In the terminal of `database`: `ls /saved`, and for both names `pg_restore --username=shop --dbname=medusa --no-owner --no-acl --exit-on-error /saved/<moment>-medusa.dump` | 10 |
+| 4 | Only when photos are gone too: "Volume Backups", "Restore", disk `<app>_photos`. It works only while no container has that disk, also not a stopped one, so first remove `web`: Dokploy's page "Docker", the menu behind the container, "Remove Container" | 10 |
+| 5 | Only when the programs are newer than the copy, and those programs were good: on the server `of_shop run --rm --no-deps migrate`, see below | 5 |
+| 6 | On the server `of_shop rm --force medusa worker web render`, and then `of_shop up -d --no-deps --wait medusa`. In the terminal of `medusa` the command `after-restore`, with the moment of the copy, such as `2027-01-09T21:10:00+01:00`; `+02:00` in summer time. **Copy what it prints**: the payments without an order stand nowhere else | 10 |
+| 7 | At once after it: "Deploy". It makes `web`, `worker` and `render` again, and looks at the shop | 10 |
 | 8 | Look at home page, menu, cart, checkout and the board "Afhalen". Read the page "Status" | 10 |
 | 9 | Go through the payments that step 6 named, see below. Run the jobs `refresh-search` and `google-menu` once, because the search list and Google still hold what came after the copy. "Auto Deploy" on again | 10 |
 
 Together 75 minutes at most, and the time of a build when the layers of the last one are gone.
+
+`of_shop` is this line, once per window on the server:
+
+```bash
+of_shop() { (cd /etc/dokploy/compose/<app>/code && docker compose -p <app> -f ./shop/docker-compose.dokploy.yml "$@"); }
+```
 
 What `after-restore` does: Redis is emptied, so staff sign in again; the jobs stop; 100 numbers of orders, receipts, refund receipts and invoices are skipped, so a lost number is never given twice; payments that have an order are booked, payments without one are listed, the jobs go on and the programs restart. When it stops halfway the jobs stay off: repair the cause and start it again. That skips another 100 numbers, which does no harm. It never makes an order or a refund.
 
@@ -226,7 +235,7 @@ Have ready: the owner's store with all settings and the key of the place for cop
 | --- | --- | --- |
 | 1 | Install Dokploy, give its proxy the certificates by DNS under the name in `CERTIFICATE_RESOLVER`, and add the place for copies under "S3 Destinations" | 25 |
 | 2 | "Setting up a place", steps 2 to 4, with the settings of the owner's store and the branch `release`. "Auto Deploy" stays off | 5 |
-| 3 | "Deploy". It builds the shop and starts it empty. That `look` finds a fault in an empty shop is no problem | 20 |
+| 3 | "Deploy". It builds the shop and starts it empty. When it stops at `web` or `look`, because an empty shop has no pages yet, that is no problem | 20 |
 | 4 | Steps 1 to 7 of the table above, with the photos. The programs are as new as the copy or newer, so step 5 always | 45 |
 | 5 | Look at the shop at the new server, with the shop's host name pointed there on your own computer only (its hosts file). Take that line out again | 5 |
 | 6 | On the owner's word: the address records point to the new server | 10 |
@@ -261,7 +270,7 @@ Together 120 minutes; the shop is open after 110.
 
 **Dokploy has no message for a full disk.** Look at it before each release and once a month: `df -h /` on the server. A disk that is full stops the databases.
 
-What the shop itself notices goes to staff by Telegram and mail as in the table above, and Docker starts every program again that stops. A program that hangs without stopping is **not** started again by itself: "Containers" shows it as unhealthy, and "Restart" in its menu helps.
+What the shop itself notices goes to staff by Telegram and mail as in the table above, and Docker starts every program again that stops. A program that hangs is ended by its own health check after three questions without an answer, in about two minutes, and then starts again too. PostgreSQL and Redis have no such end: "Containers" shows them as unhealthy, and "Restart" in the menu helps.
 
 ## Error reports at Sentry
 
@@ -275,13 +284,13 @@ The addresses and the shares stand in the dashboard, under "Foutmeldingen". With
 | `SENTRY_ORGANIZATION` | The short name of the organization. Medusa uses it too, with `SENTRY_READ_KEY`, for the figures about speed |
 | `SENTRY_PROJECT` | The short name of the project |
 
-The maps are deleted before the image is made, and a build that leaves one behind fails. The release at Sentry has the name of the version (`SHOP_COMMIT`), as in every report. Medusa, its worker and `render` need no maps: their code is not squeezed.
+The maps are deleted before the image is made, and a build that leaves one behind fails. The release at Sentry has the name of the version, the moment of the build in UTC, as in every report. Medusa, its worker and `render` need no maps: their code is not squeezed.
 
 **Reports of visitors** go to `/monitoring` on the site, which passes them on, so an ad blocker does not hide a fault. It takes only reports for the address in the settings, at most 1 MB each and 200 in 10 minutes for one visitor, and leaves out the visitor's internet address and the page they came from.
 
 ## Changing a key
 
-Always: make a copy first ("Backups", the button that runs it now), change the value in "Environment" **and** in the owner's store, press "Deploy", and look at "Status". "Deploy" starts again exactly the programs that use the value, and the shop is closed for that minute, so do it at night.
+Always: make a copy first ("Backups", the button that runs it now), change the value in "Environment" **and** in the owner's store, press "Deploy", and look at "Status". For some minutes old and new programs run side by side with another key and can refuse each other, so do it at night.
 
 Keys of outside services, such as Mollie and Lettermint, are changed in the dashboard and count at once. The keys of Bird (SMS) and Postcode.eu (address search) may stay empty (C45): then both parts are off, "Status" says "uit", nothing warns, and no text on the site names them. With a key the part works at once (SMS also has its own switch, which starts off), and the site and the privacy text follow within a minute. Only a new address of Sentry and the customers' sign-in with Google need the restart button.
 
@@ -346,12 +355,12 @@ On the server, in the place `test`, with **invented data and the keys of test ac
 | 2 | Fill in keys of test accounts: Mollie's key that starts with `test_`, and `TEST_RECEIVERS` with addresses of the lead only | "Status" shows each as filled in |
 | 3 | Read the log of that first deploy | `look` says of each program that it is good, and pages say `noindex` |
 | 4 | **From `test` to `live`.** Read once more that no key and no receiver is real. Set `SHOP_MODE` to `live`, and "Deploy" | Every program says `live`, also the worker. Pages lose `noindex`. A new job runs at its first turn |
-| 5 | "Deploy" once more without a change | Green, and `web`, `medusa`, `worker` and `render` did not start again |
-| 6 | A release with a small change. Measure with a clock how long the shop does not answer | The old `worker` stopped before the new one started. A filled-in checkout stays, and an open page goes on after it. The measured minutes go in "Release" |
-| 7 | One after the other: a commit that does not build, one whose table change fails, and one that fails the look | The first two leave the old version running, with the field "Command" of "Setting up a place". The third makes the deploy red. Each gives a message in Telegram |
+| 5 | "Deploy" once more without a change | Green, and the first `web`, `medusa`, `worker` and `render` still run |
+| 6 | A release with a small change. During it ask for the menu and put a dish in the cart every second, from outside, and measure how long `worker` is away | No answer fails. The old `worker` stopped before the new one started. A filled-in checkout stays, and an open page goes on after it. The measured time goes in "Release" |
+| 7 | One after the other: a commit that does not build, one whose table change fails, one whose `web` does not start, and one whose checkout gives a fault | Each time the old version keeps the visitors, the deploy is red, and Telegram gives a message. The next good release takes the bad copy away |
 | 8 | The way back: the branch on the commit before, and "Deploy" | The version before runs, and orders made meanwhile are still there |
-| 9 | The restart button in the settings | `worker`, `web` and `medusa` come back one after the other, never two at once |
-| 10 | Look at the copies that Dokploy made: both databases and the photos. Look in `/saved` in the terminal of `database` | A file of this hour, and one of tonight. In `/saved` two pairs of files per release, the first from before the change of the tables, and none older than 14 days |
+| 9 | The restart button in the settings. Then let a program hang: in the terminal of the server `docker exec <container of web> bash -c 'source /tmp/shop/program; kill -STOP $PROGRAM_ID'` | `worker`, `web` and `medusa` come back one after the other, never two at once. The one that hangs is started again by itself within three minutes |
+| 10 | Look at the copies that Dokploy made: both databases and the photos. Look in `/saved` in the terminal of `database` | A file of this hour, and one of tonight. In `/saved` one pair of files per release, and none older than 14 days |
 | 11 | Make three orders and pay two. Restore the copy from between them, with the tables above and a clock | Open within 2 hours; the lost payment is named once, and the next order number skips 100. The measured minutes go in the tables above |
 | 12 | The photos: remove `web`, restore the disk, and "Deploy" | Every photo is there |
 | 13 | At the staff address ask for `/static/x`, `/store/products`, `/internal/state`, `/hooks/x` and `/health` | 404 each, from the server in front. `/app` opens |
