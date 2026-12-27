@@ -354,7 +354,7 @@ export function describeApplications(place: Place): readonly Application[] {
         },
         {
             ...usual,
-            memoryBytes: GIBIBYTE,
+            memoryBytes: 1.5 * GIBIBYTE,
             program: Program.Render,
             settings: {
                 ...sharedSettings(place),
