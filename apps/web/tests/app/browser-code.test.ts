@@ -6,6 +6,7 @@ import {
     browserStarts,
     shortName,
     sitePages,
+    sourceFile,
 } from '@minomarkt/web/tests/followed-imports';
 import { describe, expect, it } from 'vitest';
 
@@ -29,6 +30,15 @@ const SHOWN_AT_ONCE = [
     'views/home/dishes/dish-show.tsx',
     'views/home/layer-stack.tsx',
 ];
+
+const MOVES_BY_ITSELF = [
+    'features/cart/page/cart-screen.tsx',
+    'features/checkout/checkout-form.tsx',
+    'features/checkout/checkout-steps.tsx',
+    'views/home/dishes/dish-show.tsx',
+];
+
+const LARGE_MOTION = new Set(['animate', 'motion', 'useSpring']);
 
 const PAGE_OF_PAYLOAD = '[locale]/(site)/[...path]';
 
@@ -92,6 +102,22 @@ describe('the code that a page loads at once', () => {
             { withLate: false },
         );
         expect(packages.get('zod')).toBeUndefined();
+    });
+
+    it.each(MOVES_BY_ITSELF)('has no large part of Motion in %s', (file) => {
+        const { files } = browserCode([path.join(SOURCE_FOLDER, file)], {
+            withLate: false,
+        });
+        const large = [...files].filter((one) =>
+            sourceFile(one).loads.some(
+                ({ address, names }) =>
+                    address === 'motion/react' &&
+                    (names ?? ['motion']).some((name) =>
+                        LARGE_MOTION.has(name),
+                    ),
+            ),
+        );
+        expect(large.map(shortName)).toEqual([]);
     });
 
     it.each(PAGES_WITHOUT_A_FORM)('waits with the forms on %s', (name) => {
