@@ -34,8 +34,8 @@ function PhotoPicker({ onChoose, onSite }: PhotoPickerProps) {
     const { t } = useTranslation('settings');
     const question = new URLSearchParams({
         page: String(page),
-        ...(folder === ALL_FOLDERS ? {} : { folder }),
-        ...(wanted === '' ? {} : { word: wanted }),
+        ...(folder !== ALL_FOLDERS && { folder }),
+        ...(wanted !== '' && { word: wanted }),
     }).toString();
     const found = useQuery({
         placeholderData: keepPreviousData,
@@ -189,7 +189,7 @@ export function PhotoChoice({ id, onChange, photos }: PhotoChoiceProps) {
         alternativeText || t('photos.noText');
 
     function add(photo: Photo): void {
-        if (!photos.some(({ photo_id }) => photo_id === photo.id)) {
+        if (photos.every(({ photo_id }) => photo_id !== photo.id)) {
             onChange([...photos, toChosenPhoto(photo)]);
         }
     }

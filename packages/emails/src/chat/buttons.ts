@@ -77,9 +77,9 @@ export function readButton(data: string): ButtonContent | null {
     }
     const button = ButtonContent.safeParse({
         kind,
-        ...(code === '' ? {} : { code }),
-        ...(subject === '' ? {} : { subject }),
-        ...(page === '' ? {} : { page: Number(page) }),
+        ...(code !== '' && { code }),
+        ...(subject !== '' && { subject }),
+        ...(page !== '' && { page: Number(page) }),
     });
     return button.success ? button.data : null;
 }

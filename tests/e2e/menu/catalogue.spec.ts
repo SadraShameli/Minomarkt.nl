@@ -165,10 +165,10 @@ test('filters without a result can be cleared', async ({ menu, page }) => {
     const missing = terms.find(
         (term) =>
             term.kind === TermKind.Ingredient &&
-            !listed.some(
+            listed.every(
                 (dish) =>
-                    dish.categoryIds.includes(category.id) &&
-                    dish.terms.some(({ id }) => id === term.id),
+                    !dish.categoryIds.includes(category.id) ||
+                    dish.terms.every(({ id }) => id !== term.id),
             ),
     );
     await page.goto(

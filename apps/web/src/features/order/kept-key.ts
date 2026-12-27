@@ -37,7 +37,7 @@ export function keepKey(key: string | null): void {
     }
     const entry = AnyEntry.safeParse(window.history.state);
     window.history.replaceState(
-        { ...(entry.success ? entry.data : {}), [KEPT_KEY]: key },
+        { ...(entry.success && entry.data), [KEPT_KEY]: key },
         '',
     );
 }

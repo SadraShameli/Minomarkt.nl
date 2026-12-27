@@ -72,6 +72,7 @@ ENV HOSTNAME=0.0.0.0 \
     PORT=3000
 COPY --link --from=build /app/apps/web/.env ./.env
 COPY --link --from=build /app/apps/web/.next/site ./site
+COPY --link --from=build --parents /app/node_modules/.bun/@img+sharp-* /
 RUN install --directory --owner=bun --group=bun /app/cache /media
 USER bun
 EXPOSE 3000

@@ -12,7 +12,7 @@
     },
     "scripts": {
         "preview": "bun --bun email dev --dir previews --port 3001",
-        "typecheck": "bun check --no-script --no-pretty"
+        "typecheck": "bun check --no-script --no-pretty --threads 2"
     },
     "dependencies": {
         "@minomarkt/shared": "workspace:*",

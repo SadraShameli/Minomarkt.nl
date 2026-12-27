@@ -66,7 +66,7 @@ function withoutLine(
     list: readonly RegExp[],
 ): string[] {
     return [...stored].filter(
-        (name) => !list.some((known) => known.test(name)),
+        (name) => list.every((known) => !known.test(name)),
     );
 }
 

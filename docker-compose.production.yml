@@ -98,15 +98,19 @@ services:
             <<: *build
             target: web
         image: localhost/minomarkt/web:current
+        read_only: true
         environment:
             <<: [*app-environment, *web-environment]
         volumes:
             - media:/media
+            - photo_cache:/app/cache
         expose:
             - '3000'
         depends_on:
             migrate:
                 condition: service_completed_successfully
+            medusa:
+                condition: service_healthy
         networks:
             - backend
             - edge
@@ -325,5 +329,6 @@ networks:
 
 volumes:
     media:
+    photo_cache:
     postgres_data:
     redis_data:

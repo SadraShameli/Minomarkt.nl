@@ -135,7 +135,7 @@ async function ratesOf(orderId: string): Promise<number[]> {
 async function expiredOrder(chosen?: ChosenTime) {
     const { orderId } = await shop.order({
         dishes: dishes(),
-        ...(chosen ? { pickup: chosen } : {}),
+        ...(chosen && { pickup: chosen }),
     });
     checked.push(orderId);
     const { pay_address: payAddress } = await shop.newestPayment(orderId);

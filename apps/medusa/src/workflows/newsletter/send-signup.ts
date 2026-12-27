@@ -216,7 +216,7 @@ async function askBrevo(
     const account = await readAccount(scope, signup, email);
     const contact: BrevoContact = {
         email,
-        ...(account?.firstName ? { firstName: account.firstName } : {}),
+        ...(account?.firstName && { firstName: account.firstName }),
     };
     return standing.value === ContactStanding.Unknown && account?.isConfirmed
         ? brevo.addToList(contact)

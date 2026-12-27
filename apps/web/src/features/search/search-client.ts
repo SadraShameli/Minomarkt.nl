@@ -99,7 +99,7 @@ async function askAlgolia(
                 hitsPerPage,
                 indexName: listName,
                 query,
-                ...(isCounted ? { userToken: visitorToken } : {}),
+                ...(isCounted && { userToken: visitorToken }),
             },
         ],
     });

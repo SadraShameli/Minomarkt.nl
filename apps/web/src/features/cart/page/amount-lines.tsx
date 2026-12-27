@@ -53,8 +53,8 @@ export function AmountLines({
     const cartWords = useTranslations('cart');
     const { waitsForTotal } = useCart();
     const { depositCents, goodsCents, lines, total } = amounts;
-    const isDepositInside = !lines.some(
-        ({ part }) => part === AmountPart.Deposit,
+    const isDepositInside = lines.every(
+        ({ part }) => part !== AmountPart.Deposit,
     );
 
     return (

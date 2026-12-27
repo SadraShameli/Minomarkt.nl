@@ -438,9 +438,9 @@ export function wasRefused(
             state === RefundState.Failed &&
             (since === null ||
                 (failedAt !== null && new Date(failedAt) >= since)) &&
-            !refunds.some(
+            refunds.every(
                 (other) =>
-                    other.retry_of === id && other.state !== RefundState.Failed,
+                    other.retry_of !== id || other.state === RefundState.Failed,
             ),
     );
 }

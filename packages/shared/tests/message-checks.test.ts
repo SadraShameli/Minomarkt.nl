@@ -9,7 +9,7 @@ const PIECES_POLISH =
 function faultsInPolish(dutch: string, polish?: string): string[] {
     return messageFaults({ text: dutch }, (locale) =>
         locale === 'pl'
-            ? { ...(polish === undefined ? {} : { text: polish }) }
+            ? { ...(polish !== undefined && { text: polish }) }
             : { text: dutch },
     )
         .filter(({ locale }) => locale === 'pl')

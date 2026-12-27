@@ -171,7 +171,7 @@ async function updateAfterPickup(
             return null;
         }
         const orders = await readPickedUp(scope, customerId);
-        if (!orders.some((order) => order.order_id === orderId)) {
+        if (orders.every((order) => order.order_id !== orderId)) {
             return null;
         }
         return orders[0]?.order_id === orderId

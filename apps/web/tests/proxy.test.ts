@@ -7,6 +7,7 @@ import {
 import { NextRequest, NextResponse } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { SITE_POLICY } from '~/lib/site-policy';
 import { config, proxy } from '~/proxy';
 
 const SITE = 'https://shop.example.test';
@@ -303,11 +304,33 @@ describe('which scripts may run', () => {
         '/gerecht/pizza/',
         '/account/',
         '/afrekenen/bestelling-ontvangen/1042/',
-        '/admin',
-    ])('stays free of a nonce at %s, so caching goes on', async (path) => {
-        const { policy, response } = await askPolicy(path);
-        expect(policy).toBeNull();
+        '/en/menu/',
+        '/unknown.php',
+    ])('is the same for everybody at %s, so caching goes on', async (path) => {
+        const { policy, response } = await askPolicy(
+            path,
+            choiceCookie(['statistics', 'marketing']),
+        );
+        expect(policy).toBe(SITE_POLICY);
+        expect(policy).not.toContain('nonce');
         expect(namesPassedOn(response)).not.toContain('x-nonce');
+        expect(namesPassedOn(response)).not.toContain(
+            'content-security-policy',
+        );
+    });
+
+    it.each(['/admin', '/voorbeeld/nl/pages/1/', '/api/menu/dishes/pizza'])(
+        'leaves %s to Payload and the shop',
+        async (path) => {
+            expect((await askPolicy(path)).policy).toBeNull();
+        },
+    );
+
+    it('blocks code in an attribute and code of an unknown host', () => {
+        expect(SITE_POLICY).toContain("script-src-attr 'none'");
+        expect(SITE_POLICY).toContain("object-src 'none'");
+        expect(SITE_POLICY).not.toMatch(/ https:(?: |;|$)/);
+        expect(SITE_POLICY).not.toContain('mollie');
     });
 
     it('stands next to asking for https', async () => {
@@ -375,7 +398,7 @@ describe('the headers', () => {
                 'max-age=15811200',
             );
             expect(headers.get('content-security-policy')).toBe(
-                'upgrade-insecure-requests',
+                `${SITE_POLICY}; upgrade-insecure-requests`,
             );
         },
     );
@@ -386,7 +409,7 @@ describe('the headers', () => {
             vi.stubEnv('SHOP_MODE', mode);
             const { headers } = await ask('/', { protocol: 'http' });
             expect(headers.has('strict-transport-security')).toBe(false);
-            expect(headers.has('content-security-policy')).toBe(false);
+            expect(headers.get('content-security-policy')).toBe(SITE_POLICY);
         },
     );
 
@@ -394,7 +417,7 @@ describe('the headers', () => {
         vi.stubEnv('SHOP_MODE', ShopMode.Local);
         const { headers } = await ask('/');
         expect(headers.has('strict-transport-security')).toBe(false);
-        expect(headers.has('content-security-policy')).toBe(false);
+        expect(headers.get('content-security-policy')).toBe(SITE_POLICY);
     });
 });
 
@@ -507,8 +530,8 @@ function askPage(
     return ask(path, {
         headers: {
             ...PAGE,
-            ...(accepted === undefined ? {} : { 'accept-language': accepted }),
-            ...(cookie === undefined ? {} : { cookie }),
+            ...(accepted !== undefined && { 'accept-language': accepted }),
+            ...(cookie !== undefined && { cookie }),
         },
     });
 }

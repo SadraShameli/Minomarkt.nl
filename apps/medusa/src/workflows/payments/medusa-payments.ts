@@ -123,7 +123,7 @@ export function findOpenCollection(
         collections.find(
             ({ payments, status }) =>
                 !ENDED.has(status) &&
-                !payments.some((payment) => !payment.canceled_at),
+                payments.every((payment) => payment.canceled_at),
         ) ?? null
     );
 }

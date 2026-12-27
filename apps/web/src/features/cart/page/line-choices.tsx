@@ -50,7 +50,7 @@ function warningText(problem: ShopProblem, words: ShopWords): string {
 }
 
 export function isOffered({ problems }: Pick<CartLine, 'problems'>): boolean {
-    return !problems.some(({ code }) => NOT_OFFERED.has(code));
+    return problems.every(({ code }) => !NOT_OFFERED.has(code));
 }
 
 function mayChange(line: Pick<CartLine, 'hasChoices' | 'problems'>): boolean {

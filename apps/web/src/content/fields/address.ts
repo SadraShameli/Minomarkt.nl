@@ -163,7 +163,7 @@ async function findOwner(
         req: requestIn(req, 'all'),
         where: {
             address: { equals: address },
-            ...(ownId === undefined ? {} : { id: { not_equals: ownId } }),
+            ...(ownId !== undefined && { id: { not_equals: ownId } }),
         },
     });
     return docs[0];

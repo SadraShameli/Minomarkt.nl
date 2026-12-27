@@ -205,11 +205,11 @@ const planSettle = createStep(
             tellsCustomer:
                 record.state === OrderState.WaitingForPayment &&
                 !holdEnded &&
-                !attempts.some(
+                attempts.every(
                     (other) =>
-                        other.id !== attempt.id &&
-                        (isOpenAttempt(other) ||
-                            other.state === PaymentState.Paid),
+                        other.id === attempt.id ||
+                        (!isOpenAttempt(other) &&
+                            other.state !== PaymentState.Paid),
                 ),
         };
         return new StepResponse(plan);

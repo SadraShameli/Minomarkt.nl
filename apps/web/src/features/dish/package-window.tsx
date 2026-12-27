@@ -309,7 +309,7 @@ export function PackageWindow({
     }
 
     const isDishWithoutStep = ({ item }: PackagePart): boolean =>
-        !steps.some((other) => other.item.id === item.id);
+        steps.every((other) => other.item.id !== item.id);
     const reason = reasonAgainst();
     const packageCents =
         offered.priceCents === null

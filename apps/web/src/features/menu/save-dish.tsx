@@ -98,16 +98,14 @@ function confirm(
             />
         ),
         text: keeper.t(saved ? 'added' : 'removed'),
-        ...(saved
-            ? {}
-            : {
-                  undo: {
-                      key: dish.id,
-                      run: () => {
-                          wish(dish, true, formerPlace, keeper);
-                      },
-                  },
-              }),
+        ...(!saved && {
+            undo: {
+                key: dish.id,
+                run: () => {
+                    wish(dish, true, formerPlace, keeper);
+                },
+            },
+        }),
     });
 }
 

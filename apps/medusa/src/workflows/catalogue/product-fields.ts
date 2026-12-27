@@ -100,18 +100,17 @@ export async function planProduct(
     );
     const update = {
         ...Object.fromEntries(changed),
-        ...(categoryIds && !isDeepStrictEqual(categoryIds, before.category_ids)
-            ? { categories: idsOf(categoryIds) }
-            : {}),
-        ...(tagIds && !isDeepStrictEqual(tagIds, before.tag_ids)
-            ? { tags: idsOf(tagIds) }
-            : {}),
-        ...(isDeepStrictEqual(photos, before.photos)
-            ? {}
-            : {
-                  images: toImages(photos),
-                  thumbnail: photos[0]?.address ?? null,
-              }),
+        ...(categoryIds &&
+            !isDeepStrictEqual(categoryIds, before.category_ids) && {
+                categories: idsOf(categoryIds),
+            }),
+        ...(tagIds && !isDeepStrictEqual(tagIds, before.tag_ids) && {
+            tags: idsOf(tagIds),
+        }),
+        ...(!isDeepStrictEqual(photos, before.photos) && {
+            images: toImages(photos),
+            thumbnail: photos[0]?.address ?? null,
+        }),
     };
     return {
         productId,

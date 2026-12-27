@@ -51,7 +51,7 @@ function Sheets({ asked, designKey, menu, theme, values }: PrintSheetsProps) {
     const missing =
         all === null
             ? undefined
-            : asked.find((key) => !all.some((screen) => screen.key === key));
+            : asked.find((key) => all.every((screen) => screen.key !== key));
 
     return (
         <>

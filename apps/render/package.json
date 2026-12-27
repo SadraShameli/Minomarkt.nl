@@ -7,7 +7,7 @@
     "scripts": {
         "dev": "bun --watch src/server.ts",
         "start": "bun src/server.ts",
-        "typecheck": "bun check --no-script --no-pretty"
+        "typecheck": "bun check --no-script --no-pretty --threads 2"
     },
     "dependencies": {
         "@minomarkt/observability": "workspace:*",

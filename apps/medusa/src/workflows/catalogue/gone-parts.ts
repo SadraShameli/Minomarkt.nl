@@ -113,7 +113,7 @@ export function withoutGone(
     gone: readonly GonePart[],
 ): DishVersion {
     const isLeft = (kind: GoneKind) => (id: string) =>
-        !gone.some((part) => part.kind === kind && part.id === id);
+        gone.every((part) => part.kind !== kind || part.id !== id);
     return {
         ...dish,
         category_ids: dish.category_ids.filter(isLeft(GoneKind.Category)),

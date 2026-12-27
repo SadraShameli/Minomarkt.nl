@@ -31,6 +31,7 @@ plugins = [
     { name = "jsx-a11y-js", specifier = "eslint-plugin-jsx-a11y" },
     { name = "unicorn-js", specifier = "eslint-plugin-unicorn" },
 ]
+threads = 2
 typeAware = true
 
 [lint.rules]
@@ -459,6 +460,7 @@ typeAware = true
 "unicorn-js/better-dom-traversing" = "error"
 "unicorn-js/class-reference-in-static-methods" = "error"
 "unicorn-js/consistent-compound-words" = "error"
+"unicorn-js/consistent-conditional-object-spread" = "error"
 "unicorn-js/consistent-export-decorator-position" = "error"
 "unicorn-js/consistent-json-file-read" = "error"
 "unicorn-js/consistent-optional-chaining" = "error"
@@ -523,6 +525,7 @@ typeAware = true
 "unicorn-js/no-misrefactored-assignment" = "error"
 "unicorn-js/no-multiple-promise-resolver-calls" = "error"
 "unicorn-js/no-named-default" = "error"
+"unicorn-js/no-negated-array-predicate" = "error"
 "unicorn-js/no-negated-comparison" = "error"
 "unicorn-js/no-non-function-verb-prefix" = "error"
 "unicorn-js/no-nonstandard-builtin-properties" = "error"

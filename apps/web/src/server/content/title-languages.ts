@@ -80,7 +80,7 @@ export async function readNameFacts(
                 locale: 'all',
                 pagination: false,
                 select: { address: true, [field]: true },
-                ...(collection === 'topics' ? {} : { where: PUBLISHED }),
+                ...(collection !== 'topics' && { where: PUBLISHED }),
             });
             return z
                 .array(WithId)

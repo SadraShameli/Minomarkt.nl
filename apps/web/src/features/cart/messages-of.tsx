@@ -65,14 +65,12 @@ function added(
         {
             ...confirm(addedText(ordered.name, pieces, common)),
             photo: photoOf(ordered),
-            ...(isCartPage
-                ? {}
-                : {
-                      link: {
-                          address: routes.cart,
-                          text: common('cart.view'),
-                      },
-                  }),
+            ...(!isCartPage && {
+                link: {
+                    address: routes.cart,
+                    text: common('cart.view'),
+                },
+            }),
         },
     ];
 }

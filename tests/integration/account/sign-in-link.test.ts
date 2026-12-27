@@ -131,7 +131,7 @@ describe('asking a sign-in link', () => {
             headers: {
                 'content-type': 'application/json',
                 'x-visitor-ip': visitor,
-                ...(asked === undefined ? {} : { 'x-medusa-locale': asked }),
+                ...(asked !== undefined && { 'x-medusa-locale': asked }),
             },
             method: 'POST',
         });

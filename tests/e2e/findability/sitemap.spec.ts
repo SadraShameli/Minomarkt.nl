@@ -45,7 +45,7 @@ async function readLists(menu: FoundMenu, pages: FoundPages): Promise<Lists> {
             address,
             isListed: isPublished,
         })),
-    ].filter(({ address }) => !SCREENS.some((screen) => screen === address));
+    ].filter(({ address }) => SCREENS.every((screen) => screen !== address));
     const isBoard = new Set(
         (await pages.open())
             .filter(({ blocks }) =>

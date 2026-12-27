@@ -78,7 +78,7 @@ function OwnerActions({ assignees, onDone, request }: RequestActionsProps) {
             body: {
                 action,
                 revision,
-                ...(assignTo === undefined ? {} : { assignTo }),
+                ...(assignTo !== undefined && { assignTo }),
             },
             confirmText: t(`actions.${action}`),
             title: t('sure'),

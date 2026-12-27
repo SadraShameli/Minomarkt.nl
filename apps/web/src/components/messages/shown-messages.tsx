@@ -134,7 +134,7 @@ export function replaceMessages(
         ),
     );
     for (const message of messages) {
-        if (!standing.some(({ key }) => key === keyOf(message))) {
+        if (standing.every(({ key }) => key !== keyOf(message))) {
             showMessage({ ...message, source });
         }
     }

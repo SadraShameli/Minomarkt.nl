@@ -76,17 +76,15 @@ export function againMessages(
             .filter((dish) => !isUnavailable(dish))
             .map(({ address, name, problem }): PassedMessage => ({
                 kind,
-                ...(address === null
-                    ? {}
-                    : {
-                          link: {
-                              address: typedAddressIn(
-                                  routes.dish({ address }),
-                                  localPaths,
-                              ),
-                              text: t('seeDish', { name }),
-                          },
-                      }),
+                ...(address !== null && {
+                    link: {
+                        address: typedAddressIn(
+                            routes.dish({ address }),
+                            localPaths,
+                        ),
+                        text: t('seeDish', { name }),
+                    },
+                }),
                 text: sentences(
                     t('notAdded', { name }),
                     reasonOf(problem, words),

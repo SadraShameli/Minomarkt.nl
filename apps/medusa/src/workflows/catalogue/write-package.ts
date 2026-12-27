@@ -91,7 +91,7 @@ async function putItems(
     );
     await packages.createPackageItems(
         items
-            .filter((item) => !kept.some((one) => one.item === item))
+            .filter((item) => kept.every((one) => one.item !== item))
             .map((item) => ({ ...item, package_id: packageId })),
     );
 }

@@ -71,9 +71,9 @@ export function endsInAnOrder({
     return (
         refused === null &&
         items.every(isWhole) &&
-        !discounts.some(
+        discounts.every(
             (discount) =>
-                discount.kind !== DiscountKind.Points && discount.welcome,
+                discount.kind === DiscountKind.Points || !discount.welcome,
         )
     );
 }

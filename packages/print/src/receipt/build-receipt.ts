@@ -266,7 +266,7 @@ export function withPresent(receipt: Receipt, order: ReceiptOrder): Receipt {
     return {
         ...receipt,
         ...presentOf(order),
-        ...(isErased ? { customer: receipt.customer, note: receipt.note } : {}),
+        ...(isErased && { customer: receipt.customer, note: receipt.note }),
     };
 }
 
