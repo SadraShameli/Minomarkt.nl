@@ -15,9 +15,9 @@ const BoardParameter = {
 } as const;
 
 export const MemoryName = {
-    LastDownload: 'mino-tv-last-download',
-    Print: 'mino-tv-print',
-    Theme: 'mino-tv-theme-choice',
+    LastDownload: 'mino-board-last-download',
+    Print: 'mino-board-print',
+    Theme: 'mino-board-theme',
 } as const;
 
 export type MemoryName = (typeof MemoryName)[keyof typeof MemoryName];

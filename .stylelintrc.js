@@ -39,7 +39,6 @@ const config = {
             },
         },
     ],
-    plugins: ['stylelint-order'],
     rules: {
         'at-rule-no-unknown': [true, { ignoreAtRules: TAILWIND_AT_RULES }],
         'at-rule-prelude-no-invalid': [
@@ -60,8 +59,6 @@ const config = {
             true,
             { ignoreAtRules: ['utility'] },
         ],
-        'order/order': [['custom-properties', 'declarations', 'rules']],
-        'order/properties-alphabetical-order': true,
         'selector-class-pattern':
             '^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*|nestedListItem)$',
     },

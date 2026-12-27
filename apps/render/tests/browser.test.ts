@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PageBrowser } from '../src/browser.ts';
-import type { PdfRequest } from '../src/schemas.ts';
+import { PageBrowser } from '~/browser';
+import type { PdfRequest } from '~/schemas';
 
 const { launch } = vi.hoisted(() => ({ launch: vi.fn() }));
 

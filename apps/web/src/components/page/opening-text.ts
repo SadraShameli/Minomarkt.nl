@@ -11,7 +11,7 @@ import { unbroken } from '~/lib/unbroken';
 
 export interface OpeningDays {
     readonly days: readonly DayHours[];
-    readonly otherDays?: readonly OtherDay[];
+    readonly otherDays?: readonly OtherDay[] | undefined;
 }
 
 export interface OpenTimes {

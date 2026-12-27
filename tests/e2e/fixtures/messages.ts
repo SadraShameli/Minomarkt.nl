@@ -5,7 +5,7 @@ import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import { expect } from '@playwright/test';
 import { z } from 'zod';
 
-import { MEDUSA_BUILD } from './settings.ts';
+import { readSetting } from './settings.ts';
 
 const keptMessageSchema = z.object({
     buttons: z
@@ -28,7 +28,7 @@ export interface WantedMessage {
     readonly receiver: string;
 }
 
-const KEPT_FOLDER = path.resolve(MEDUSA_BUILD, '../../.local/messages');
+const KEPT_FOLDER = readSetting('MESSAGES_FOLDER');
 
 const MESSAGE_TIME = 90_000;
 

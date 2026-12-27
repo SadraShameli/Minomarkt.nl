@@ -12,13 +12,10 @@ import {
     changeWithoutScripts,
     submitCancel,
     submitChange,
-    submitWithdrawal,
-    withdrawWithoutScripts,
 } from './actions';
 import type { AskedOrder } from './order-address';
-import type { PressAnswer } from './press-answer';
-import { PressForm, type PressWithoutScripts } from './press-form';
-import { type OrderPress, useOrderPress } from './use-order-press';
+import { PressForm } from './press-form';
+import { useOrderPress } from './use-order-press';
 
 interface OrderButtonProps extends Pick<
     ComponentProps<typeof Button>,
@@ -27,28 +24,19 @@ interface OrderButtonProps extends Pick<
     readonly order: AskedOrder;
 }
 
-interface OrderQuestionProps extends OrderButtonProps {
-    readonly about: 'cancel' | 'withdraw';
-    readonly submit: (press: OrderPress) => Promise<PressAnswer>;
-    readonly submitWithoutScripts: PressWithoutScripts;
-}
-
-function OrderQuestion({
-    about,
+export function CancelOrder({
     children,
     className,
     order,
     size,
-    submit,
-    submitWithoutScripts,
     variant,
-}: OrderQuestionProps) {
+}: OrderButtonProps) {
     const common = useTranslations('common');
-    const t = useTranslations('order.questions');
+    const t = useTranslations('order.questions.cancel');
     const [isOpen, setIsOpen] = useState(false);
-    const { isBusy, press } = useOrderPress(order, submit);
-    const description = t(`${about}.text`);
-    const yes = t(`${about}.yes`);
+    const { isBusy, press } = useOrderPress(order, submitCancel);
+    const description = t('text');
+    const yes = t('yes');
 
     return (
         <>
@@ -65,7 +53,7 @@ function OrderQuestion({
                 <PressForm
                     className="mt-space-11-12 grid max-w-[34em] justify-items-start gap-space-11-12"
                     order={order}
-                    submit={submitWithoutScripts}
+                    submit={cancelWithoutScripts}
                 >
                     <p>{description}</p>
                     <Button size="sm" type="submit" variant="dark">
@@ -92,31 +80,9 @@ function OrderQuestion({
                     void press();
                 }}
                 open={isOpen}
-                title={t(`${about}.title`)}
+                title={t('title')}
             />
         </>
-    );
-}
-
-export function CancelOrder(props: OrderButtonProps) {
-    return (
-        <OrderQuestion
-            about="cancel"
-            submit={submitCancel}
-            submitWithoutScripts={cancelWithoutScripts}
-            {...props}
-        />
-    );
-}
-
-export function WithdrawOrder(props: OrderButtonProps) {
-    return (
-        <OrderQuestion
-            about="withdraw"
-            submit={submitWithdrawal}
-            submitWithoutScripts={withdrawWithoutScripts}
-            {...props}
-        />
     );
 }
 

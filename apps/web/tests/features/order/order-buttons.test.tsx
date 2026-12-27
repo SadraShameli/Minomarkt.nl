@@ -28,10 +28,8 @@ const { messages, submits } = vi.hoisted(() => ({
     submits: {
         cancelWithoutScripts: vi.fn(),
         changeWithoutScripts: vi.fn(),
-        withdrawWithoutScripts: vi.fn(),
         submitCancel: vi.fn<Submit>(),
         submitChange: vi.fn<Submit>(),
-        submitWithdrawal: vi.fn<Submit>(),
     },
 }));
 

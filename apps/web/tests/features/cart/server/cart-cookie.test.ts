@@ -23,7 +23,7 @@ const NOW = Date.UTC(2027, 0, 9) / 1000;
 const DAY = 86_400;
 const GUARDS = { path: '/', sameSite: 'lax', secure: true };
 const CART = { ...GUARDS, httpOnly: true, name: '__Host-mino_cart' };
-const COUNT = { ...GUARDS, httpOnly: false, name: 'mino_cart_count' };
+const COUNT = { ...GUARDS, httpOnly: false, name: 'mino_cart_size' };
 
 beforeEach(() => {
     vi.useFakeTimers({ now: NOW * 1000 });

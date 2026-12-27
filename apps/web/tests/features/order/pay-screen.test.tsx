@@ -29,11 +29,9 @@ const { submitPayment } = vi.hoisted(() => ({
 vi.mock('~/features/order/actions', () => ({
     cancelWithoutScripts: vi.fn(),
     changeWithoutScripts: vi.fn(),
-    withdrawWithoutScripts: vi.fn(),
     submitCancel: vi.fn(),
     submitChange: vi.fn(),
     submitPayment,
-    submitWithdrawal: vi.fn(),
 }));
 vi.mock('~/features/order-again', () => ({ OrderAgainButton: () => null }));
 vi.mock('~/server/shop', () => ({ readSettings: vi.fn() }));
@@ -106,6 +104,22 @@ describe('the pay page', () => {
         expect(
             screen.getByRole('button', { name: 'Bestelling bevestigen' }),
         ).toBeDefined();
+    });
+
+    it('puts the order before the ways to pay, and nothing after the button', () => {
+        const { container } = render(screenOf(OrderRow.PaymentFailed));
+        const summary = screen.getByRole('complementary', {
+            name: 'Jouw bestelling',
+        });
+        const form = screen.getByRole('form', { name: 'Betaling afronden' });
+        expect(
+            summary.compareDocumentPosition(form) &
+                Node.DOCUMENT_POSITION_FOLLOWING,
+        ).not.toBe(0);
+        expect([...container.querySelectorAll('button')].at(-1)).toBe(
+            screen.getByRole('button', { name: 'Nu betalen' }),
+        );
+        expect(form.textContent).toMatch(/Nu betalen$/);
     });
 
     it.each([

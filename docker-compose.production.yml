@@ -49,6 +49,9 @@ x-app-environment: &app-environment
 x-report-environment: &report-environment
     SENTRY_DSN: ${SENTRY_DSN:-}
 
+x-answer-environment: &answer-environment
+    KEEP_ALIVE_TIMEOUT: '95000'
+
 x-web-environment: &web-environment
     MEDUSA_PUBLISHABLE_KEY: ${MEDUSA_PUBLISHABLE_KEY:?set pk_ and 64 random letters and digits}
     MEDUSA_URL: http://medusa:9000
@@ -71,6 +74,7 @@ services:
             - bash
             - -ec
             - |
+                [[ $$SHOP_MODE =~ ^(live|test)$$ ]] || { echo 'SHOP_MODE is not test or live'; exit 1; }
                 bun --bun /app/apps/medusa/node_modules/.bin/medusa db:migrate --execute-safe-links --execute-safe-search
                 cd /app/apps/web
                 bun run content:upgrade
@@ -94,7 +98,7 @@ services:
                 condition: service_healthy
         networks:
             - backend
-            - edge
+            - outside
         healthcheck:
             disable: true
         deploy:
@@ -111,8 +115,7 @@ services:
             target: web
         image: localhost/${APP_NAME}/web:current
         environment:
-            <<: [*app-environment, *report-environment, *web-environment]
-            KEEP_ALIVE_TIMEOUT: '95000'
+            <<: [*app-environment, *report-environment, *answer-environment, *web-environment]
         tmpfs:
             - /tmp:size=64m
         volumes:
@@ -177,7 +180,7 @@ services:
     medusa:
         <<: *medusa
         environment:
-            <<: [*app-environment, *report-environment, *medusa-environment]
+            <<: [*app-environment, *report-environment, *answer-environment, *medusa-environment]
             WORKER_MODE: server
         tmpfs:
             - /tmp:size=64m
@@ -194,7 +197,7 @@ services:
             - traefik.enable=${TRAEFIK_ENABLE:-true}
             - traefik.docker.network=${APP_NAME}
             - traefik.http.services.${APP_NAME}-staff.loadbalancer.server.port=9000
-            - traefik.http.routers.${APP_NAME}-staff.rule=Host(`${DASHBOARD_HOST}`) && (PathPrefix(`/app`) || PathPrefix(`/admin`) || PathPrefix(`/api/media/file/`) || PathPrefix(`/auth/user`) || PathPrefix(`/auth/session`) || PathPrefix(`/auth/token/refresh`) || PathPrefix(`/auth/mfa`) || PathPrefix(`/auth/verification`))
+            - traefik.http.routers.${APP_NAME}-staff.rule=Host(`${DASHBOARD_HOST}`) && (PathPrefix(`/app`) || PathPrefix(`/admin`) || PathPrefix(`/api/media/file/`) || PathPrefix(`/auth/user`) || PathPrefix(`/auth/session`) || PathPrefix(`/auth/token/refresh`) || PathPrefix(`/auth/mfa`))
             - traefik.http.routers.${APP_NAME}-staff.entrypoints=websecure
             - traefik.http.routers.${APP_NAME}-staff.tls.certresolver=letsencrypt
             - traefik.http.routers.${APP_NAME}-staff.middlewares=${APP_NAME}-staff
@@ -221,7 +224,7 @@ services:
                 condition: service_completed_successfully
         networks:
             - backend
-            - edge
+            - outside
         stop_grace_period: 120s
         deploy:
             resources:
@@ -368,6 +371,7 @@ networks:
     edge:
         external: true
         name: ${APP_NAME}
+    outside:
 
 volumes:
     database:

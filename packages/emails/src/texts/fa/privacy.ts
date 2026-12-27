@@ -142,7 +142,6 @@ export const privacy: Translated<typeof source> = {
             stock_alert_back: 'دوباره موجود شد',
             stock_alert_confirm: 'تأیید اعلان موجود شدن غذا',
             stock_alert_confirmed: 'اعلان موجود شدن غذا تأیید شد',
-            withdrawal_received: 'درخواست لغو',
         },
         no: 'خیر',
         nothing: 'اطلاعاتی از شما پیدا نکردیم.',

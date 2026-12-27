@@ -309,7 +309,7 @@ test.describe('what is loaded', () => {
         await addDish(page, await menu.dish());
         expect(services.hits).toEqual([]);
         expect(services.asked).toEqual([]);
-        expect(await cookieNames(context)).toContain('mino_cart_count');
+        expect(await cookieNames(context)).toContain('mino_cart_size');
     });
 
     test('2.3 a yes after a refusal starts with one page view', async ({
@@ -377,7 +377,7 @@ test.describe('what is loaded', () => {
         await result.click();
         await expect(page).toHaveURL(new RegExp(`${services.found.url}$`));
         const clicks = (await context.cookies()).find(
-            ({ name }) => name === 'mino_algolia_attribution',
+            ({ name }) => name === 'mino_search_clicks',
         );
         expect(JSON.parse(decodeURIComponent(clicks?.value ?? 'null'))).toEqual(
             [[services.found.id, 'a'.repeat(32), SEARCH_LIST]],

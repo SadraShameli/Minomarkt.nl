@@ -47,7 +47,7 @@ describe('the name of a menu file', () => {
             },
         ],
         [
-            'menu-creme-speciale-pizzas-fa.png',
+            'menu-creme-special-pizzas-fa.png',
             {
                 address: 'creme',
                 locale: Locale.Persian,
@@ -56,8 +56,49 @@ describe('the name of a menu file', () => {
                 type: FileType.Png,
             },
         ],
+        [
+            'menu-tri-fold-a4-aussenseite-dunkel-de.png',
+            {
+                address: 'tri-fold-a4',
+                locale: Locale.German,
+                screens: ['buitenkant'],
+                theme: ScreenTheme.Dark,
+                type: FileType.Png,
+            },
+        ],
+        [
+            'menu-tv-creme-ekran-3-tr.png',
+            {
+                address: 'tv-creme',
+                locale: Locale.Turkish,
+                screens: ['scherm-3'],
+                theme: ScreenTheme.Light,
+                type: FileType.Png,
+            },
+        ],
     ])('is %s', (name, file) => {
         expect(menuFileName(file)).toBe(name);
+    });
+
+    it.each([
+        [Locale.Dutch, 'menu-kaart-donker.pdf'],
+        [Locale.English, 'menu-kaart-dark-en.pdf'],
+        [Locale.German, 'menu-kaart-dunkel-de.pdf'],
+        [Locale.Turkish, 'menu-kaart-koyu-tr.pdf'],
+        [Locale.Arabic, 'menu-kaart-dark-ar.pdf'],
+        [Locale.Persian, 'menu-kaart-dark-fa.pdf'],
+        [Locale.Polish, 'menu-kaart-ciemne-pl.pdf'],
+        [Locale.Ukrainian, 'menu-kaart-dark-uk.pdf'],
+    ])('says in %s that it is dark, in plain letters', (locale, name) => {
+        expect(
+            menuFileName({
+                address: 'kaart',
+                locale,
+                screens: ['1'],
+                theme: ScreenTheme.Dark,
+                type: FileType.Pdf,
+            }),
+        ).toBe(name);
     });
 });
 

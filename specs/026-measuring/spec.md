@@ -23,7 +23,7 @@ For the owner: Google Analytics keeps getting the same events as now, with the s
 
 1. **Given** a visitor without a choice, **When** a page is ready, **Then** the first card says "Wij gebruiken cookies" and has "Weiger" and "Accepteren" next to each other, equal in size, colour and number of clicks, with "Kies per soort" and a link to the cookie page below.
 2. **Given** "Kies per soort", **When** the visitor goes on, **Then** the cards Functioneel, Statistieken and Marketing follow, "1 van 3" to "3 van 3". "Aan" is chosen beforehand, and nothing is kept or started before the last card is saved ([C78](../001-nextjs-shop/owner-constraints.md)).
-3. **Given** a card without a choice, **When** the visitor presses "Verder" or "Keuze bewaren", **Then** it asks to choose "Aan" or "Uit" first, and nothing is saved.
+3. **Given** a card that the visitor does not touch, **When** they press "Verder" or "Keuze bewaren", **Then** its "Aan" counts.
 4. **Given** a choice, **When** it is saved, **Then** the notice goes away, a screen reader hears what was saved, and it does not come back for a year.
 5. **Given** the notice would cover a main button or a field of the checkout, **When** a page opens, **Then** it waits or steps aside until that place is free.
 6. **Given** the cookie button or a link to the choice, **When** it is pressed, **Then** the notice opens with the present choice, can be closed without a change, and the focus returns to the button.
@@ -39,7 +39,7 @@ For the owner: Google Analytics keeps getting the same events as now, with the s
 
 ### 3. The cookie page
 
-1. **Given** no choice yet, **When** the block with switches is shown, **Then** it asks for both kinds with "Aan" and "Uit", nothing chosen, and saves both together.
+1. **Given** no choice yet, **When** the block with switches is shown, **Then** it asks for both kinds with "Aan" and "Uit", "Aan" is chosen beforehand ([C78](../001-nextjs-shop/owner-constraints.md)), and it saves both together. Nothing extra starts before that.
 2. **Given** a saved choice, **When** a switch is changed, **Then** it counts at once and a message says "Opgeslagen".
 3. **Given** the cookie list, **When** a service is opened, **Then** it shows what it is used for, with whom data is shared, and each cookie or stored value with purpose and period, in texts that say "je". Only services and cookies that exist in the new shop are there.
 

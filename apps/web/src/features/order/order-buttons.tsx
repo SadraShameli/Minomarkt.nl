@@ -16,7 +16,7 @@ import {
     type OrderPlaces,
     placeOf,
 } from './order-links';
-import { CancelOrder, ChangeOrder, WithdrawOrder } from './order-question';
+import { CancelOrder, ChangeOrder } from './order-question';
 import { OrderAction, type OrderButton } from './order-state';
 import { readShopPages } from './shop-pages';
 
@@ -53,7 +53,6 @@ const DONE_HERE: Readonly<
     [OrderAction.Again]: OrderAgainButton,
     [OrderAction.Cancel]: CancelOrder,
     [OrderAction.Change]: ChangeOrder,
-    [OrderAction.Withdraw]: WithdrawOrder,
 };
 
 export function usableButtons(

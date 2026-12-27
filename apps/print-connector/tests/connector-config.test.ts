@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { readConfig } from '../src/connector-config.ts';
+import { readConfig } from '~/connector-config';
 
 const STATION = '6f0f7c52-6b2e-4c39-9d0a-5a1f0c0de002';
 const SITE = 'https://winkel.example.test';

@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import { expect } from '../fixtures/shop.ts';
 
-const COUNT_COOKIE = 'mino_cart_count';
+const COUNT_COOKIE = 'mino_cart_size';
 const WINDOWS = '[role=dialog]:not([data-consent-notice])';
 const FORM_OR_WAITING = 'form, [aria-busy]';
 const PRESS_RESTS_MS = 600;

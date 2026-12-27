@@ -302,7 +302,7 @@ export const catalogue = {
                 label: 'Bestellen kan tot',
             },
             packaged: {
-                hint: 'Voor verzegelde of verpakte gerechten geldt de bedenktijd.',
+                hint: 'Google leest dan dat terugbrengen binnen 14 dagen kan.',
                 label: 'Verzegeld of verpakt',
             },
             position: { label: 'Plek in de lijst' },

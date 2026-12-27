@@ -75,6 +75,7 @@ export async function GET(): Promise<Response> {
     const articles = all
         .filter(({ address }) => !isPrivateAddress(address))
         .slice(0, MOST_ARTICLES);
+    const updated = lastChange(articles);
     const feed = new Feed({
         description: `Artikelen van ${SHOP_NAME}`,
         feed: fullAddress(routes.feed),
@@ -83,7 +84,7 @@ export async function GET(): Promise<Response> {
         language: 'nl-NL',
         link: fullAddress(routes.home),
         title: SHOP_NAME,
-        updated: lastChange(articles),
+        ...(updated && { updated }),
     });
     for (const article of articles) {
         feed.addItem(itemOf(article));

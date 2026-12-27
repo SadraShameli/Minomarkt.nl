@@ -15,7 +15,7 @@
                             "id": "pizza",
                             "dishId": "prod_pizza",
                             "googleId": null,
-                            "address": "/product/pizza/",
+                            "address": "/gerecht/pizza/",
                             "productNumber": "V-pizza",
                             "name": "Pizza Voorbeeld",
                             "photo": {
@@ -42,9 +42,9 @@
                             ],
                             "package": null,
                             "allergens": [],
-                            "allergensChecked": true,
                             "mailNote": "",
                             "pieceCents": 1150,
+                            "unit": "piece",
                             "amounts": [
                                 {
                                     "lineId": "pizza",
@@ -76,7 +76,7 @@
                             "id": "cola",
                             "dishId": "prod_cola",
                             "googleId": null,
-                            "address": "/product/cola/",
+                            "address": "/gerecht/cola/",
                             "productNumber": "V-cola",
                             "name": "Cola Voorbeeld",
                             "photo": null,
@@ -84,9 +84,9 @@
                             "choices": [],
                             "package": null,
                             "allergens": [],
-                            "allergensChecked": true,
                             "mailNote": "",
                             "pieceCents": 250,
+                            "unit": "piece",
                             "amounts": [
                                 {
                                     "lineId": "cola",
@@ -274,7 +274,8 @@
                     "start": "18:00",
                     "end": "18:15"
                 },
-                "state": "preparing"
+                "state": "preparing",
+                "toCollectCents": 0
             }
         },
         {
@@ -363,7 +364,7 @@
                             "id": "pizza",
                             "dishId": "prod_pizza",
                             "googleId": null,
-                            "address": "/product/pizza/",
+                            "address": "/gerecht/pizza/",
                             "productNumber": "V-pizza",
                             "name": "Pizza Voorbeeld",
                             "photo": {
@@ -390,9 +391,9 @@
                             ],
                             "package": null,
                             "allergens": [],
-                            "allergensChecked": true,
                             "mailNote": "",
                             "pieceCents": 1150,
+                            "unit": "piece",
                             "amounts": [
                                 {
                                     "lineId": "pizza",
@@ -424,7 +425,7 @@
                             "id": "cola",
                             "dishId": "prod_cola",
                             "googleId": null,
-                            "address": "/product/cola/",
+                            "address": "/gerecht/cola/",
                             "productNumber": "V-cola",
                             "name": "Cola Voorbeeld",
                             "photo": null,
@@ -432,9 +433,9 @@
                             "choices": [],
                             "package": null,
                             "allergens": [],
-                            "allergensChecked": true,
                             "mailNote": "",
                             "pieceCents": 250,
+                            "unit": "piece",
                             "amounts": [
                                 {
                                     "lineId": "cola",
@@ -581,7 +582,7 @@
                     "note": "",
                     "collector": null,
                     "paidAt": "2027-01-09T11:06:00.000Z",
-                    "address": "/afrekenen/order-received/1042/?key=voorbeeld",
+                    "address": "/afrekenen/bestelling-ontvangen/1042/?key=voorbeeld",
                     "againAddress": "/account/opnieuw/?order=1042&key=voorbeeld"
                 }
             }
@@ -601,7 +602,7 @@
                             "id": "pizza",
                             "dishId": "prod_pizza",
                             "googleId": null,
-                            "address": "/product/pizza/",
+                            "address": "/gerecht/pizza/",
                             "productNumber": "V-pizza",
                             "name": "Pizza Voorbeeld",
                             "photo": {
@@ -628,9 +629,9 @@
                             ],
                             "package": null,
                             "allergens": [],
-                            "allergensChecked": true,
                             "mailNote": "",
                             "pieceCents": 1150,
+                            "unit": "piece",
                             "amounts": [
                                 {
                                     "lineId": "pizza",
@@ -662,7 +663,7 @@
                             "id": "cola",
                             "dishId": "prod_cola",
                             "googleId": null,
-                            "address": "/product/cola/",
+                            "address": "/gerecht/cola/",
                             "productNumber": "V-cola",
                             "name": "Cola Voorbeeld",
                             "photo": null,
@@ -670,9 +671,9 @@
                             "choices": [],
                             "package": null,
                             "allergens": [],
-                            "allergensChecked": true,
                             "mailNote": "",
                             "pieceCents": 250,
+                            "unit": "piece",
                             "amounts": [
                                 {
                                     "lineId": "cola",
@@ -819,10 +820,10 @@
                     "note": "",
                     "collector": null,
                     "paidAt": null,
-                    "address": "/afrekenen/order-received/1042/?key=voorbeeld",
+                    "address": "/afrekenen/bestelling-ontvangen/1042/?key=voorbeeld",
                     "againAddress": "/account/opnieuw/?order=1042&key=voorbeeld"
                 },
-                "payAddress": "/afrekenen/order-pay/1042/?key=voorbeeld"
+                "payAddress": "/afrekenen/betalen/1042/?key=voorbeeld"
             }
         },
         {
@@ -839,7 +840,7 @@
                             "id": "pizza",
                             "dishId": "prod_pizza",
                             "googleId": null,
-                            "address": "/product/pizza/",
+                            "address": "/gerecht/pizza/",
                             "productNumber": "V-pizza",
                             "name": "Pizza Voorbeeld",
                             "photo": {
@@ -866,9 +867,9 @@
                             ],
                             "package": null,
                             "allergens": [],
-                            "allergensChecked": true,
                             "mailNote": "",
                             "pieceCents": 1150,
+                            "unit": "piece",
                             "amounts": [
                                 {
                                     "lineId": "pizza",
@@ -900,7 +901,7 @@
                             "id": "cola",
                             "dishId": "prod_cola",
                             "googleId": null,
-                            "address": "/product/cola/",
+                            "address": "/gerecht/cola/",
                             "productNumber": "V-cola",
                             "name": "Cola Voorbeeld",
                             "photo": null,
@@ -908,9 +909,9 @@
                             "choices": [],
                             "package": null,
                             "allergens": [],
-                            "allergensChecked": true,
                             "mailNote": "",
                             "pieceCents": 250,
+                            "unit": "piece",
                             "amounts": [
                                 {
                                     "lineId": "cola",
@@ -1063,7 +1064,7 @@
                     "note": "",
                     "collector": null,
                     "paidAt": "2027-01-09T11:06:00.000Z",
-                    "address": "/afrekenen/order-received/1042/?key=voorbeeld",
+                    "address": "/afrekenen/bestelling-ontvangen/1042/?key=voorbeeld",
                     "againAddress": "/account/opnieuw/?order=1042&key=voorbeeld"
                 },
                 "receipt": {
@@ -1115,7 +1116,7 @@
                         "vat": null
                     }
                 },
-                "receiptAddress": "/afrekenen/order-received/1042/bon/?key=voorbeeld"
+                "receiptAddress": "/afrekenen/bestelling-ontvangen/1042/bon/?key=voorbeeld"
             }
         },
         {

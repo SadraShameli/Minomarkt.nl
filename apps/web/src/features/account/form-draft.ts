@@ -1,7 +1,7 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import * as z from 'zod/mini';
 
-const STORAGE_NAME = 'mino-form-draft';
+const STORAGE_NAME = 'mino-account-draft';
 const LONGEST_KEPT_MS = 60 * 60 * 1000;
 const SECRET = /password/i;
 

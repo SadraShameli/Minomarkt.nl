@@ -36,7 +36,7 @@ const ANYWHERE: CaptureContext = { tag: 'app' };
 
 interface DescribedError {
     readonly cause?: DescribedError | undefined;
-    readonly code?: string;
+    readonly code?: string | undefined;
     readonly message: string;
     readonly stack?: string;
     readonly type: string;

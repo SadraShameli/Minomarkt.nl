@@ -50,7 +50,7 @@ What becomes what stands in [data-move.md](../001-nextjs-shop/contracts/data-mov
 2. The old shop starts from the copy with everything outside closed: no mail, no internet, no jobs.
 3. The export writes one file per row of the table below. It checks itself first: each order must add up on its own.
 4. New databases from the template. Mode `test` (P01), so nothing leaves. The bus for events is replaced during the script, and jobs are off with `running.jobsStopped`. Ordering is off, with `ordering.reopensAt`. Then what was prepared is taken over, see "The prepared shop".
-5. The writers run in the order of the table. Each reports read, written, skipped with the reason. Then the seven other languages go in from the lists, found by their Dutch text, and the search lists are filled again: [evening.md](evening.md#the-languages-are-a-part-of-the-run).
+5. The writers run in the order of the table. Each reports read, written, skipped with the reason. Then the seven other languages go in from the lists, found by their Dutch text, and the search lists are filled again, both before the comparison: [evening.md](evening.md#the-languages-are-a-part-of-the-run).
 6. The comparison reads both shops apart from the scripts that wrote, with own queries.
 7. A mistake: fix the script, start again at 4. Nobody repairs the new database by hand.
 
@@ -138,6 +138,7 @@ Medusa's own states follow the table in money-rules.md, also for old orders. So 
 | All together                                                                                                                                                                 | Order value, refunds, VAT per rate per quarter (for SC-012), points                                             |
 | Refusals                                                                                                                                                                     | Hash of every customer in both shops                                                                            |
 | Pages                                                                                                                                                                        | Every text and link of a block found back in the new page                                                       |
+| Every word and address of the lists, in the seven other languages; and everything Dutch before and after them                                                                | Each one is there; one checksum per table for the Dutch ones                                                    |
 | Quiet                                                                                                                                                                        | No mail, SMS, Telegram message, print, call to Mollie or statistic during the run                               |
 
 The result names records by their old number only. It stays in the private folder; this repository learns "green" or "red".

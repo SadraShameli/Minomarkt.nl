@@ -19,7 +19,6 @@ export const order: Translated<typeof source> = {
         review: 'Оцініть нас у Google',
         signIn: 'Увійти або створити кабінет',
         tryAgain: 'Спробувати ще раз',
-        withdraw: 'Відмовитися від замовлення',
     },
     cards: {
         collector: 'Хто забирає',
@@ -51,8 +50,6 @@ export const order: Translated<typeof source> = {
         pointsTakenOff:
             '{count, plural, one {Ми анулювали {count} бал Mino, нарахований за це замовлення.} few {Ми анулювали {count} бали Mino, нараховані за це замовлення.} many {Ми анулювали {count} балів Mino, нарахованих за це замовлення.} other {Ми анулювали {count} бала Mino з нарахувань за це замовлення.}}',
         timeChanged: 'Час отримання змінено.',
-        withdrawalAsked:
-            'Ми отримали ваш запит про відмову від цього замовлення.',
     },
     facts: {
         chosenMoment: 'Обраний час отримання',
@@ -123,11 +120,6 @@ export const order: Translated<typeof source> = {
             text: 'Ми не готуватимемо замовлення, а ваш час отримання звільниться.',
             title: 'Скасувати замовлення?',
             yes: 'Скасувати замовлення',
-        },
-        withdraw: {
-            text: 'Ми отримаємо ваш запит про відмову від замовлення й зв’яжемося з вами.',
-            title: 'Відмовитися від замовлення?',
-            yes: 'Надіслати запит',
         },
     },
     receipts: {

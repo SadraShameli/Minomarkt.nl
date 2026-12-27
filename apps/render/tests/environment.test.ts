@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { readEnvironment } from '../src/environment.ts';
+import { readEnvironment } from '~/environment';
 
 const siteKey = 'invented-key-of-32-letters-or-more';
 

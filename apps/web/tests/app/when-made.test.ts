@@ -1,9 +1,10 @@
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { SOURCE_FOLDER } from '@minomarkt/web/tests/folders';
 import { describe, expect, it } from 'vitest';
 
-const APP = path.join(import.meta.dirname, '../../src/app');
+const APP = path.join(SOURCE_FOLDER, 'app');
 
 const SETTING =
     /^export (?:async )?(?:const|function) (dynamic|dynamicParams|fetchCache|generateStaticParams|revalidate)\b/gm;
@@ -71,7 +72,7 @@ describe('when a page is made', () => {
     it('is never set by a page itself, because its layout decides', () => {
         const pages = globSync('**/{layout,page}.tsx', { cwd: APP });
         expect(pages).toContain(
-            path.join('[locale]', '(site)', 'product', '[dish]', 'page.tsx'),
+            path.join('[locale]', '(site)', 'gerecht', '[dish]', 'page.tsx'),
         );
         expect(settingsOf(pages)).toEqual([]);
     });

@@ -63,10 +63,10 @@ describe('the four questions', () => {
 
     it.each([
         ['', false],
-        ['mino_map=1', true],
-        ['mino_map=0', false],
+        ['mino_show_map=1', true],
+        ['mino_show_map=0', false],
         [choiceCookie([Marketing]), true],
-        [`${choiceCookie([])}; mino_map=1`, true],
+        [`${choiceCookie([])}; mino_show_map=1`, true],
     ])('allows the map with %s: %s', (cookies, isOpen) => {
         expect(isMapAllowed(readConsent(cookies))).toBe(isOpen);
     });

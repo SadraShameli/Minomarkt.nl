@@ -17,7 +17,6 @@ import { redirect } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import {
     askReviewQuestion,
-    askWithdrawal,
     cancelOrder,
     changeWayOfPaying,
     reopenCart,
@@ -115,16 +114,6 @@ export async function submitCancel(sent: OrderPress): Promise<PressAnswer> {
     return isProblem(answer) ? refused(answer) : LOOK_AGAIN;
 }
 
-export async function submitWithdrawal(sent: OrderPress): Promise<PressAnswer> {
-    const press = SentPress.safeParse(sent);
-    if (!press.success) {
-        return LOOK_AGAIN;
-    }
-    const { key, order } = press.data;
-    const answer = await askWithdrawal(order, { key });
-    return isProblem(answer) ? refused(answer) : LOOK_AGAIN;
-}
-
 function readText(sent: FormData, name: string): string {
     const value = sent.get(name);
     return typeof value === 'string' ? value : '';
@@ -155,11 +144,4 @@ export async function cancelWithoutScripts(
     sent: FormData,
 ): Promise<PressAnswer> {
     return submitCancel(newPress(sent));
-}
-
-export async function withdrawWithoutScripts(
-    _before: PressAnswer | null,
-    sent: FormData,
-): Promise<PressAnswer> {
-    return submitWithdrawal(newPress(sent));
 }

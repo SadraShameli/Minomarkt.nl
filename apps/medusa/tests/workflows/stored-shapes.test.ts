@@ -241,7 +241,12 @@ const FIRST_STORED: readonly (readonly [string, z.ZodType, object])[] = [
     [
         'line in a cart',
         LineNotes,
-        { choices: [choice], package: packageLine, position: 0 },
+        {
+            choices: [choice],
+            package: packageLine,
+            position: 0,
+            words: null,
+        },
     ],
     [
         'line in a cart with the words the customer read',
@@ -321,6 +326,7 @@ const FIRST_STORED: readonly (readonly [string, z.ZodType, object])[] = [
         "copy of a person's data",
         DataFile,
         {
+            language: 'nl',
             madeAt: MOMENT,
             parts: [
                 {
@@ -435,6 +441,7 @@ describe('a request from before a change of its form', () => {
             email: 'sam@example.test',
             form: FormKind.Catering,
             id: 'formreq_1',
+            language: 'nl',
             last_touched_at: new Date(MOMENT),
             name: 'Sam Voorbeeld',
             page: null,

@@ -40,6 +40,7 @@ const SETTINGS = {
         .string()
         .regex(/^pk_\w{32,}$/)
         .optional(),
+    MESSAGES_FOLDER: z.string().startsWith('/').optional(),
     MFA_ENCRYPTION_KEY: key,
     MOLLIE_API_ENDPOINT: pretend('Mollie'),
     PERSON_KEY: key,

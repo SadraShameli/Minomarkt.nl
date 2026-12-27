@@ -281,7 +281,7 @@ export const PART_REFUNDED_LINES = [
 export const REFUNDED_LINES = [inventLine({ ...PIZZA, refundedPieces: 2 })];
 
 export const PICKUP = { day: '2027-01-09', start: '18:00', end: '18:15' };
-export const PLACED_AT = '2027-01-09T11:05:00.000Z';
+const PLACED_AT = '2027-01-09T11:05:00.000Z';
 const PAID_AT = '2027-01-09T11:06:00.000Z';
 
 function paidOrder({

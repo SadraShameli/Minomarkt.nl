@@ -64,10 +64,7 @@ const BELOW_THE_STEPS: ReadonlySet<OrderAction> = new Set([
     OrderAction.Contact,
 ]);
 
-const ALWAYS_BELOW: ReadonlySet<OrderAction> = new Set([
-    OrderAction.Review,
-    OrderAction.Withdraw,
-]);
+const ALWAYS_BELOW: ReadonlySet<OrderAction> = new Set([OrderAction.Review]);
 
 export async function readReturned(order: AskedOrder) {
     const view = await readOrder(order);

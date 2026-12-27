@@ -42,7 +42,7 @@ export function rowsOf(report: Blocks, title: string): Plain[][] {
     return block.rows.map((row) => row.map((cell) => cell?.value ?? null));
 }
 
-export function barsOf(report: ReportView, title: string): [string, Plain][] {
+export function barsOf(report: Blocks, title: string): [string, Plain][] {
     const block = blockOf(report, title);
     if (block.kind !== ReportBlockKind.Bars) {
         throw new Error(`"${title}" holds no bars.`);

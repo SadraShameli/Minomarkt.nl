@@ -114,9 +114,7 @@ function question(values: object = {}): StandardQuestion {
 
 async function sales(values: object = {}, orders = ORDERS) {
     const asked = question(values);
-    return {
-        blocks: await salesReport(shop(orders), asked, TWO_DAYS),
-    } as Parameters<typeof rowsOf>[0];
+    return { blocks: await salesReport(shop(orders), asked, TWO_DAYS) };
 }
 
 async function list(values: object = {}, more: Tables = {}) {
@@ -126,7 +124,7 @@ async function list(values: object = {}, more: Tables = {}) {
             question(values),
             TWO_DAYS,
         ),
-    } as Parameters<typeof rowsOf>[0];
+    };
 }
 
 describe('the sales report', () => {

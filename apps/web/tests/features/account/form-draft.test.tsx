@@ -24,7 +24,7 @@ it('gives back what was typed, once', () => {
 
 it('never keeps a password', () => {
     keepDraft(OWNER, { currentPassword: 'geheim', firstName: 'Sam' });
-    expect(window.sessionStorage.getItem('mino-form-draft')).not.toContain(
+    expect(window.sessionStorage.getItem('mino-account-draft')).not.toContain(
         'geheim',
     );
     expect(takeDraft(OWNER)).toEqual({ firstName: 'Sam' });

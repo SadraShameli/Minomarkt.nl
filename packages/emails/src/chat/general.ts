@@ -159,18 +159,6 @@ export const generalAlerts: readonly ChatMessage[] = [
             title: 'Gegevensverzoek bevestigd',
         }),
     }),
-    defineAlert(AlertKind.Withdrawal, {
-        label: 'Herroeping aangevraagd',
-        tell: ({ askedAt, number, periodOver }) => ({
-            links: [toOrder(number)],
-            paragraphs: [
-                `Op ${momentText(askedAt)} vroeg de klant om deze bestelling te herroepen.`,
-                ...(periodOver ? ['Let op: de bedenktijd is voorbij.'] : []),
-                'Bekijk het verzoek en antwoord de klant.',
-            ],
-            title: `Herroeping van bestelling #${number} aangevraagd`,
-        }),
-    }),
     defineAlert(AlertKind.MailboxConfirm, {
         isStillUseful: untilExpired,
         label: 'Nieuw adres voor meldingen bevestigen',

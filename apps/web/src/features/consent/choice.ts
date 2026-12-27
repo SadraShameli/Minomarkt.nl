@@ -3,7 +3,7 @@ import * as z from 'zod/mini';
 
 export const CHOICE_COOKIE = 'mino_cookies';
 export const CHOICE_REVISION = 1;
-export const MAP_COOKIE = 'mino_map';
+export const MAP_COOKIE = 'mino_show_map';
 export const MAP_ALLOWED = '1';
 
 export type AskedKind =

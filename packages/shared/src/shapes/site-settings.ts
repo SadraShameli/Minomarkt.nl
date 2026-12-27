@@ -137,7 +137,6 @@ export const OrderingForSite = z.object({
     depositMode: z.enum(DepositMode),
     showPickupNote: z.boolean(),
     showSavedAddresses: z.boolean(),
-    withdrawalEnabled: z.boolean(),
     cartDays: z.int().positive(),
     cartDaysAccount: z.int().positive(),
 });

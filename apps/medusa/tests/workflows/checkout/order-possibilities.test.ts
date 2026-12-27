@@ -5,7 +5,6 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { Settings } from '@minomarkt/shared/settings/groups';
 import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
 import {
-    CoolingOff,
     OrderState,
     PointsKind,
     PointsState,
@@ -47,12 +46,10 @@ const TIME = {
 };
 
 const FACTS: PossibilityFacts = {
-    coolingOff: CoolingOff.None,
     openCents: 2500,
     ordering: OrderingSettings.parse({}),
     refusal: null,
     state: OrderState.WaitingForPayment,
-    withdrawalAskedAt: null,
 };
 
 function possibleNow(changes: Partial<PossibilityFacts> = {}): string[] {
@@ -103,31 +100,6 @@ describe('what is possible now', () => {
     ])('offers only the ways that are on: %j', (waysToPay, possible) => {
         const ordering = OrderingSettings.parse({ waysToPay });
         expect(possibleNow({ ordering })).toEqual(possible);
-    });
-});
-
-describe('withdrawing', () => {
-    const on = {
-        coolingOff: CoolingOff.Part,
-        openCents: 0,
-        ordering: OrderingSettings.parse({ withdrawalEnabled: true }),
-        state: OrderState.PickedUp,
-    };
-
-    it.each([CoolingOff.Part, CoolingOff.All])(
-        'is possible for sealed goods: %s',
-        (coolingOff) => {
-            expect(possibleNow({ ...on, coolingOff })).toContain('withdraw');
-        },
-    );
-
-    it.each([
-        ['off', { ordering: OrderingSettings.parse({}) }],
-        ['only fresh food', { coolingOff: CoolingOff.None }],
-        ['cancelled', { state: OrderState.Cancelled }],
-        ['asked before', { withdrawalAskedAt: NOW }],
-    ])('is not possible when it is %s', (_name, changes) => {
-        expect(possibleNow({ ...on, ...changes })).not.toContain('withdraw');
     });
 });
 

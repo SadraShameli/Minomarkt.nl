@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { IppClient } from '../src/ipp-client.ts';
+import { IppClient } from '~/ipp-client';
 
 const Tag = { End: 0x03, Enum: 0x23, Integer: 0x21, Mime: 0x49, Printer: 0x04 };
 const CHARSET = new TextDecoder().encoding;

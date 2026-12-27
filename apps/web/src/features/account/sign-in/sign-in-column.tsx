@@ -12,8 +12,8 @@ import { MailSent } from './mail-sent';
 import { SignInCard, type SignInCardProps } from './sign-in-card';
 
 interface SignInColumnProps extends Omit<SignInCardProps, 'onLinkSent'> {
-    readonly heading?: string;
-    readonly intro?: string;
+    readonly heading?: string | undefined;
+    readonly intro?: string | undefined;
 }
 
 export function SignInColumn({ heading, intro, ...card }: SignInColumnProps) {

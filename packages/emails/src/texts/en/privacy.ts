@@ -143,7 +143,6 @@ export const privacy: Translated<typeof source> = {
             stock_alert_back: 'Back on the menu',
             stock_alert_confirm: 'Confirm stock alert',
             stock_alert_confirmed: 'Stock alert confirmed',
-            withdrawal_received: 'Cancellation requested',
         },
         no: 'No',
         nothing: 'We found no data about you.',

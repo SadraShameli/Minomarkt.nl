@@ -31,12 +31,16 @@ const DISH: StoredProduct = {
 
 const STORED = {
     choices: [],
+    choiceTermIds: new Map(),
     details: [],
     dishChoices: [],
     dishes: [],
+    dishGroups: [],
     groups: [],
-    packageItems: [],
     packages: [DISH],
+    priceRows: new Map(),
+    prices: new Map(),
+    stock: new Map(),
     terms: [],
 };
 

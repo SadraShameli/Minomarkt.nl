@@ -13,7 +13,7 @@ import { onConsentChange } from '~/features/consent/consent';
 import { isPrivateAddress } from './private-address';
 
 const TOKEN_COOKIE = '_ALGOLIA';
-const CLICKS_COOKIE = 'mino_algolia_attribution';
+const CLICKS_COOKIE = 'mino_search_clicks';
 const DAY_SECONDS = 24 * 60 * 60;
 const TOKEN_SECONDS = 180 * DAY_SECONDS;
 const CLICKS_SECONDS = 14 * DAY_SECONDS;

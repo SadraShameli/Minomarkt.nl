@@ -1,10 +1,10 @@
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-const APP = path.join(import.meta.dirname, '..');
-const PACKAGES = path.join(APP, '../../packages');
-const SOURCE = path.join(APP, 'src');
-const PAGES = path.join(SOURCE, 'app');
+import { SOURCE_FOLDER, WEB_FOLDER } from '@minomarkt/web/tests/folders';
+
+const PACKAGES = path.join(WEB_FOLDER, '../../packages');
+const PAGES = path.join(SOURCE_FOLDER, 'app');
 
 const STATEMENT =
     /^(import|export) (?!type\b)(?:([^;']*?) from )?'([^']+)';$/gm;
@@ -96,7 +96,7 @@ function fileAt(from: string, address: string): string | null {
     const place = isOwnPackage
         ? path.join(PACKAGES, name, 'src', ...rest)
         : address.startsWith('~/')
-          ? path.join(SOURCE, address.slice(2))
+          ? path.join(SOURCE_FOLDER, address.slice(2))
           : path.join(path.dirname(from), address);
     const file = ENDINGS.map((ending) => `${place}${ending}`).find(
         (one) => existsSync(one) && statSync(one).isFile(),
@@ -147,7 +147,7 @@ export function lateOf(file: string): readonly AskedFile[] {
 }
 
 export function shortName(file: string): string {
-    return path.relative(APP, file);
+    return path.relative(WEB_FOLDER, file);
 }
 
 export function browserCode(

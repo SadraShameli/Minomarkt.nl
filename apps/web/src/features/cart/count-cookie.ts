@@ -1,6 +1,6 @@
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 
-export const COUNT_COOKIE = 'mino_cart_count';
+export const COUNT_COOKIE = 'mino_cart_size';
 
 const SEPARATOR = '.';
 
