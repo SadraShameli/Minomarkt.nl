@@ -1,3 +1,5 @@
+import 'server-only';
+
 import compile from '@eloqnt/icu-minify/compile';
 import type { Locale } from '@minomarkt/shared/values/locale';
 
