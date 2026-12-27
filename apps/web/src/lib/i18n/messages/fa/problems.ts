@@ -47,14 +47,14 @@ export const problems: Translated<typeof source> = {
         dishMaximum: 'حداکثر {maximum}× {name} در هر سفارش.',
         gone: '{name} دیگر موجود نیست.',
         itemsMaximum:
-            'حداکثر {maximum, plural, one {{maximum} محصول} other {{maximum} محصول}} در هر سفارش. هر غذای داخل پکیج هم حساب می‌شود.',
+            'حداکثر {maximum, plural, one {{maximum} محصول} other {{maximum} محصول}} در هر سفارش. هر غذای داخل پک هم حساب می‌شود.',
         lineGone: 'این غذا دیگر در سبد خریدتان نیست.',
         noTimes: 'الان زمانی برای تحویل نیست. با ما تماس بگیرید.',
         off: '{name} الان موجود نیست.',
         orderingOff: 'سفارش آنلاین در حال حاضر بسته است.',
         orderingOffUntil:
             'سفارش آنلاین در حال حاضر بسته است. از {day} ساعت {time} دوباره می‌توانید سفارش دهید.',
-        packageGone: 'این پکیج دیگر موجود نیست.',
+        packageGone: 'این پک دیگر موجود نیست.',
         paymentFailed:
             'پرداخت شروع نشد. دوباره امتحان کنید یا روش دیگری برای پرداخت انتخاب کنید. اگر باز هم نشد، با ما تماس بگیرید.',
         paymentWaits: 'پرداخت شما را آماده می‌کنیم. چند ثانیه طول می‌کشد.',

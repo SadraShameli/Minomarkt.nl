@@ -19,6 +19,25 @@ export const common: Translated<typeof source> = {
         label: 'نمایش اسلایدی',
         slide: 'اسلاید',
     },
+    cart: {
+        added: '{name} به سبد خرید اضافه شد',
+        addedPieces: '{pieces}× {name} به سبد خرید اضافه شد',
+        couponAdded: 'کد تخفیف «{code}» اعمال شد.',
+        couponRemoved: 'کد تخفیف «{code}» برداشته شد.',
+        pointsAdded: 'تخفیف امتیاز Mino اعمال شد.',
+        pointsRemoved: 'تخفیف امتیاز Mino برداشته شد.',
+        removed: '{name} از سبد خرید حذف شد',
+        unpaid: {
+            cancel: 'لغو و تغییر',
+            description:
+                'می‌خواهید آن را لغو کنید و سبد خریدتان را تغییر دهید؟',
+            pay: 'ادامه پرداخت',
+            title: 'سفارشی دارید که هنوز پرداخت نکرده‌اید.',
+        },
+        view: 'مشاهده سبد خرید',
+        welcomeAdded: 'تخفیف خوش‌آمد اعمال شد.',
+        welcomeAddedAmount: '{amount} تخفیف خوش‌آمد اعمال شد.',
+    },
     clearFilters: 'پاک کردن فیلترها',
     clearSearch: 'پاک کردن جستجو',
     clearWord: 'پاک کردن جستجو',
@@ -79,6 +98,7 @@ export const common: Translated<typeof source> = {
         inCart:
             '{count, plural, one {{count} عدد در سبد خرید شما} other {{count} عدد در سبد خرید شما}}',
     },
+    orderAgain: 'سفارش دوباره',
     package: {
         add: 'افزودن به سبد',
         addWhole: 'افزودن کل پک به سبد خرید',

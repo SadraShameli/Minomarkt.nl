@@ -5,13 +5,13 @@ import type { cart as source } from '~/lib/i18n/messages/nl/cart';
 export const cart: Translated<typeof source> = {
     again: {
         added: '{count, plural, one {{count} محصول} other {{count} محصول}} دوباره اضافه شد.',
-        apart: 'محصولات {name} جداگانه و بدون تخفیف پکیج در سبد خریدتان است.',
+        apart: 'محصولات {name} جداگانه و بدون تخفیف پک در سبد خریدتان است.',
         notAdded: '{name} اضافه نشد.',
-        notAsPackage: '{name} را نمی‌شود به‌صورت پکیج اضافه کرد.',
+        notAsPackage: '{name} را نمی‌شود به‌صورت پک اضافه کرد.',
         nothing: 'هیچ محصولی از این سفارش دوباره اضافه نشد.',
         notPossible: 'این سفارش را نمی‌شود دوباره ثبت کرد.',
         seeDish: 'مشاهده {name}',
-        seePackage: 'مشاهده پکیج',
+        seePackage: 'مشاهده پک',
         skipped: 'بعضی محصولات موجود نبود و اضافه نشد: {names}',
     },
     amounts: {
@@ -45,7 +45,7 @@ export const cart: Translated<typeof source> = {
         pickupOn: 'تحویل: {day}',
         pieces: 'تعداد: {pieces}',
         remove: 'حذف {name}',
-        removePackage: 'حذف پکیج {name}',
+        removePackage: 'حذف پک {name}',
         saving: '<amount>{amount}</amount> صرفه‌جویی',
     },
     notices: {
@@ -59,7 +59,7 @@ export const cart: Translated<typeof source> = {
         noTimes: 'زمانی در دسترس نیست. <link>با ما تماس بگیرید.</link>',
         title: 'خلاصه سفارش',
     },
-    packages: 'پکیج‌های ما را ببینید',
+    packages: 'پک‌های ما را ببینید',
     period: {
         both: '{days, plural, one {{days} روز} other {{days} روز}}، با حساب کاربری {accountDays, plural, one {{accountDays} روز} other {{accountDays} روز}}',
         same: '{days, plural, one {{days} روز} other {{days} روز}}',
