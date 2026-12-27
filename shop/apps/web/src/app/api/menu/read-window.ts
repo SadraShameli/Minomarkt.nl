@@ -8,7 +8,10 @@ import type {
     PackagePage,
 } from '@minomarkt/shared/shapes/catalogue';
 
-import type { DishForWindow, PackageForWindow } from '~/features/dish';
+import {
+    DishForWindow,
+    PackageForWindow,
+} from '~/features/dish/window-shapes';
 import {
     readDish,
     readMenu,
@@ -74,11 +77,11 @@ export async function readDishWindow(
     }
     return isProblem(settings)
         ? settings
-        : {
+        : DishForWindow.parse({
               depositMode: settings.ordering.depositMode,
               dish,
               hasStockAlert: settings.messages.stockAlertConfirm,
-          };
+          });
 }
 
 export async function readPackageWindow(
@@ -93,10 +96,10 @@ export async function readPackageWindow(
     }
     return isProblem(settings)
         ? settings
-        : {
+        : PackageForWindow.parse({
               dishes: found.dishes,
               maxItems: settings.ordering.maxItems,
               maxPerDish: settings.ordering.maxPerDish,
               offered: found.package,
-          };
+          });
 }

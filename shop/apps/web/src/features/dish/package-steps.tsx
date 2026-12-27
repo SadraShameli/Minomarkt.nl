@@ -1,7 +1,7 @@
 'use client';
 
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
-import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { useEffect, useRef } from 'react';
 
@@ -40,7 +40,10 @@ export function nameWithPieces({ dish, item }: PackagePart): string {
     return `${item.pieces}×\u00a0${dish.name}`;
 }
 
-function allergensOf({ allergensChecked, terms }: Dish): string {
+function allergensOf({
+    allergensChecked,
+    terms,
+}: Pick<DishCard, 'allergensChecked' | 'terms'>): string {
     const names = terms
         .filter(({ kind }) => kind === TermKind.Allergen)
         .map(({ name }) => name);

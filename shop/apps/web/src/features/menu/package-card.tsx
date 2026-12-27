@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { PhotoMark } from '~/components/motion/photo-opens';
 import { measureTitle } from '~/components/page/title-measure';
 import { Card } from '~/components/ui/card';
-import { packageNeedsChoices } from '~/features/dish';
+import { packageToOrder } from '~/features/dish';
 import { cn } from '~/lib/utils';
 
 import { DishPhoto } from './dish-photo';
@@ -205,10 +205,7 @@ export function PackageCard({
             const dish = dishes.find((known) => known.id === dishId);
             return dish ? [{ dish, id, pieces }] : [];
         });
-    const choices = packed.map(({ dish: { choiceGroups, id } }) => ({
-        choiceGroups,
-        id,
-    }));
+    const toOrder = packageToOrder(offered, dishes);
 
     return (
         <Card
@@ -308,14 +305,13 @@ export function PackageCard({
                     />
                     <OrderButton
                         className="px-space-20"
-                        dishes={choices}
-                        offered={offered}
+                        offered={toOrder}
                         size="sm"
                         variant={
                             tone === PackageTone.Terra ? 'dark' : 'default'
                         }
                     >
-                        {packageNeedsChoices(offered, choices)
+                        {toOrder.needsChoices
                             ? 'Stel samen'
                             : 'In winkelmandje'}
                         <span className="sr-only"> {offered.name}</span>

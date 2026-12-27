@@ -2,7 +2,11 @@ import 'server-only';
 
 import { amountText } from '@minomarkt/shared/amounts';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import type { Dish, Menu, Photo } from '@minomarkt/shared/shapes/catalogue';
+import {
+    DishCard,
+    type Menu,
+    type Photo,
+} from '@minomarkt/shared/shapes/catalogue';
 import { ListGroup } from '@minomarkt/shared/shapes/search';
 import { cache } from 'react';
 import * as z from 'zod';
@@ -66,7 +70,7 @@ async function readMenuOrNothing(): Promise<Menu> {
     return isProblem(menu) ? NO_MENU : menu;
 }
 
-export const readFavourites = cache(async (): Promise<Dish[]> => {
+export const readFavourites = cache(async (): Promise<DishCard[]> => {
     const [menu, home] = await Promise.all([
         readMenuOrNothing(),
         readPage(HOME_ADDRESS),
@@ -83,7 +87,9 @@ export const readFavourites = cache(async (): Promise<Dish[]> => {
             (dish) => dish.photo !== null && canBeOrdered(dish),
         ),
         chosen.success ? chosen.data.dishes : [],
-    ).slice(0, MOST_FAVOURITES);
+    )
+        .slice(0, MOST_FAVOURITES)
+        .map((dish) => DishCard.parse(dish));
 });
 
 function priceText(dish: PricedDish): string | null {
@@ -106,7 +112,7 @@ function pricesOf({ dishes, packages }: Menu): SuggestionPrices {
     ]);
 }
 
-function suggestionOf(dish: Dish, index: number): Suggestion {
+function suggestionOf(dish: DishCard, index: number): Suggestion {
     return {
         address: addressOf('dish', dish.address),
         excerpt: dish.text,
