@@ -60,7 +60,7 @@ here() { docker exec -i "$(docker ps --quiet --filter name=minomarkt-data-move-e
 4. The times "at most" and "ready by" stop the evening, not the wish to finish.
 5. Write down of every step when it started, when it ended and what was seen, in `reports/evening.md` inside the encrypted place.
 6. A script is repaired in `PRIVATE`, never in `MOVE`. Then `bash "$PRIVATE/real.sh" open` brings it into the open place; it leaves data, decisions and results there alone.
-7. **After step 10 is green, never start `write/run.ts` or `rehearse.ts` again in `MOVE`.** Both begin by deleting `write/out/numbers.json`, which says which old record became which new one. The way back needs it until day 8. Step 13 keeps it apart with `bun back/run.ts keep`, and from then on both refuse by themselves.
+7. **After step 10 is green, never start `write/run.ts` or `rehearse.ts` again in `MOVE`.** Both begin by deleting `write/out/numbers.json`, which says which old record became which new one. The way back needs it until day 8. Step 13 keeps it apart with `bun back/run.ts keep`. From then on `write/run.ts` refuses by itself, but **`rehearse.ts` and `export/run.ts` do not**: they first replace the exports of the evening, from which the kept copy of day 8 is made.
 8. On a real copy a script prints only counts, steps and its own sentences. Everything else stands in `reports/logs/`, inside the encrypted place. Read it there, and never put a line of it in a message or a chat.
 9. **From step 8 until step 10 has loaded the new server: never stop Docker, never restart this computer.** The databases of the copy stand in its memory. `bun write/databases.ts save` keeps them in between, inside the place.
 
