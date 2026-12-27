@@ -39,7 +39,7 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import { discountOf } from '../cart/check-coupon.ts';
 import {
     type AcceptedLine,

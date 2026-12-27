@@ -11,11 +11,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     refreshSearch,
     statusOf,
-} from '../../../src/workflows/search/refresh-search.ts';
+} from '~/workflows/search/refresh-search';
 
 const { raised } = vi.hoisted(() => ({ raised: vi.fn() }));
 
-vi.mock('../../../src/workflows/messages/raise-alert.ts', async () => {
+vi.mock('~/workflows/messages/raise-alert', async () => {
     const { createStep, StepResponse } = await import(
         '@medusajs/framework/workflows-sdk'
     );

@@ -13,22 +13,22 @@ import {
     vi,
 } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
-import { PICKUP_MODULE } from '../../../src/modules/pickup/index.ts';
-import { STAFF_MODULE } from '../../../src/modules/staff/index.ts';
-import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import { SYSTEM_MODULE } from '~/modules/system/index';
 import {
     findReminders,
     sendReminders,
-} from '../../../src/workflows/order-messages/send-reminders.ts';
+} from '~/workflows/order-messages/send-reminders';
 
 const calls = vi.hoisted(() => ({ order: vi.fn(), queue: vi.fn() }));
 
-vi.mock('../../../src/workflows/orders/read/customer-order.ts', () => ({
+vi.mock('~/workflows/orders/read/customer-order', () => ({
     readCustomerOrder: calls.order,
 }));
-vi.mock('../../../src/workflows/messages/queue-message.ts', async () => {
+vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         queueMessage: sdk.createStep(

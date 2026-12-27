@@ -9,7 +9,7 @@ import {
     offerDays,
     type Situation,
     TimeRule,
-} from '../../../src/modules/pickup/times.ts';
+} from '~/modules/pickup/times';
 
 const SATURDAY = '2027-01-09';
 const SUNDAY = '2027-01-10';

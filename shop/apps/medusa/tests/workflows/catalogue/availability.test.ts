@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
     readPairId,
     stateOfSwitch,
-} from '../../../src/workflows/catalogue/availability.ts';
-import { nextMidnight } from '../../../src/workflows/catalogue/set-availability.ts';
+} from '~/workflows/catalogue/availability';
+import { nextMidnight } from '~/workflows/catalogue/set-availability';
 
 describe('the next Dutch midnight', () => {
     it.each([

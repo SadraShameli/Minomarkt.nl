@@ -25,15 +25,15 @@ import {
 import { addDays, addMinutes } from 'date-fns';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PrivacyRequest } from '../../modules/people/models/privacy-request.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
-import { actorOf, writeLog } from '../../modules/staff/access/log.ts';
+import { throwProblem } from '~/lib/problem';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PrivacyRequest } from '~/modules/people/models/privacy-request';
+import type { PeopleService } from '~/modules/people/service';
+import { actorOf, writeLog } from '~/modules/staff/access/log';
 import {
     decryptText,
     encryptText,
-} from '../../modules/system/settings/cipher.ts';
+} from '~/modules/system/settings/cipher';
 import { queueMessage } from '../messages/queue-message.ts';
 import {
     DataFile,

@@ -5,8 +5,8 @@ import {
 } from '@minomarkt/shared/shapes/report';
 import { describe, expect, it } from 'vitest';
 
-import { writePlain } from '../../src/chat/markup.ts';
-import { reportSections } from '../../src/chat/report.ts';
+import { writePlain } from '@minomarkt/emails/chat/markup';
+import { reportSections } from '@minomarkt/emails/chat/report';
 
 const count = (value: number) => ({ kind: ReportValueKind.Count, value });
 const words = (value: string) => ({ kind: ReportValueKind.Text, value });

@@ -10,17 +10,17 @@ import {
     CancelManyBody,
     messageText,
     paidText,
-} from '../../../src/workflows/staff-orders/confirm-cancel.ts';
-import { moneyBackText } from '../../../src/workflows/staff-orders/refund-text.ts';
+} from '~/workflows/staff-orders/confirm-cancel';
+import { moneyBackText } from '~/workflows/staff-orders/refund-text';
 
-vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+vi.mock('~/workflows/orders/whole-order', () => ({
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlert: vi.fn(),
     raiseAlertAlone: vi.fn(),
 }));
-vi.mock('../../../src/workflows/messages/queue-message.ts', () => ({
+vi.mock('~/workflows/messages/queue-message', () => ({
     MESSAGE_OFF: 'off',
     queueMessage: vi.fn(() => ({ config: vi.fn() })),
 }));

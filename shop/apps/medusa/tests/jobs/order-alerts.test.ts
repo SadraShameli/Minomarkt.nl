@@ -12,12 +12,12 @@ import {
     vi,
 } from 'vitest';
 
-import { watchOrders } from '../../src/jobs/order-alerts.ts';
-import { ORDERS_MODULE } from '../../src/modules/orders/index.ts';
-import { PICKUP_MODULE } from '../../src/modules/pickup/index.ts';
-import { STAFF_MODULE } from '../../src/modules/staff/index.ts';
-import { SYSTEM_MODULE } from '../../src/modules/system/index.ts';
-import type { AlertInput } from '../../src/workflows/messages/raise-alert.ts';
+import { watchOrders } from '~/jobs/order-alerts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { AlertInput } from '~/workflows/messages/raise-alert';
 
 const calls = vi.hoisted(() => ({
     collect: vi.fn<() => number>(),
@@ -27,22 +27,22 @@ const calls = vi.hoisted(() => ({
     repair: vi.fn(),
 }));
 
-vi.mock('../../src/lib/jobs/run-job.ts', () => ({
+vi.mock('~/lib/jobs/run-job', () => ({
     defineJob: (job: object) => Object.assign(async () => {}, { config: job }),
 }));
-vi.mock('../../src/telegram/updates.ts', () => ({
+vi.mock('~/telegram/updates', () => ({
     handleSaved: calls.handleSaved,
     readLeftOpen: calls.readLeftOpen,
 }));
-vi.mock('../../src/workflows/staff-orders/read/order-money.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/order-money', () => ({
     moneyForStaff: () => ({ toCollectCents: calls.collect() }),
     readMoneyRows: async () => () => ({}),
 }));
-vi.mock('../../src/workflows/telegram/repair-cards.ts', () => ({
+vi.mock('~/workflows/telegram/repair-cards', () => ({
     repairCards: () => ({ run: calls.repair }),
 }));
 vi.mock(
-    '../../src/workflows/messages/raise-alert.ts',
+    '~/workflows/messages/raise-alert',
     async (original) => ({
         ...(await original<object>()),
         raiseAlertAlone: () => ({ run: calls.raise }),

@@ -4,11 +4,11 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
-import { isSameSecret } from '../../../../../../lib/same-secret.ts';
-import { throwUnauthorized } from '../../../../../../lib/session.ts';
-import { readKey } from '../../../../../../modules/system/settings/read.ts';
-import { KeyFault } from '../../../../../../modules/system/settings/row.ts';
-import { optOut } from '../../../../../../workflows/newsletter/opt-out.ts';
+import { isSameSecret } from '~/lib/same-secret';
+import { throwUnauthorized } from '~/lib/session';
+import { readKey } from '~/modules/system/settings/read';
+import { KeyFault } from '~/modules/system/settings/row';
+import { optOut } from '~/workflows/newsletter/opt-out';
 
 const MOST_EVENTS = 500;
 const TRY_AGAIN_LATER = 503;

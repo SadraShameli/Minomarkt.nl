@@ -12,15 +12,15 @@ import { useQuery } from '@tanstack/react-query';
 import { type FormEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Fault, Line } from '../../../components/customers/block.tsx';
-import { CALM_WHEN_WRONG } from '../../../components/settings/field-frame.tsx';
-import { CUSTOMERS_KEY } from '../../../lib/customers/api.ts';
+import { Fault, Line } from '~/admin/components/customers/block';
+import { CALM_WHEN_WRONG } from '~/admin/components/settings/field-frame';
+import { CUSTOMERS_KEY } from '~/admin/lib/customers/api';
 import {
     type DataPreview,
     downloadData,
     type PersonToHandle,
     readPreview,
-} from '../../../lib/customers/data-api.ts';
+} from '~/admin/lib/customers/data-api';
 import { ErasePerson } from './erase.tsx';
 import { PrivacyRequests } from './requests.tsx';
 

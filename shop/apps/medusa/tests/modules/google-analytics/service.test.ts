@@ -8,15 +8,15 @@ import {
     type OrderEvent,
     OrderEventName,
     readFault,
-} from '../../../src/modules/google-analytics/schemas.ts';
-import { GoogleAnalyticsProvider } from '../../../src/modules/google-analytics/service.ts';
+} from '~/modules/google-analytics/schemas';
+import { GoogleAnalyticsProvider } from '~/modules/google-analytics/service';
 
 const { readKey, readSettings } = vi.hoisted(() => ({
     readKey: vi.fn(),
     readSettings: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readKey,
     readSettings,
 }));

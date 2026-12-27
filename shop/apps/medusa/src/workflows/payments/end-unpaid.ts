@@ -4,10 +4,10 @@ import type { EndUnpaidInput } from '@minomarkt/shared/shapes/order';
 import { CancelCause } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
-import { readProblem } from '../../lib/problem.ts';
-import { readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+import { readProblem } from '~/lib/problem';
+import { readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 import { startCancel } from '../refunds/cancel-order.ts';
 import { askMollie } from './settle-payment.ts';
 import { isUnpaid } from './unpaid-order.ts';

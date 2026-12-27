@@ -5,9 +5,9 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { PackageOrder } from '@minomarkt/shared/shapes/cart';
 import type { Package } from '@minomarkt/shared/shapes/catalogue';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { PACKAGES_MODULE } from '../../modules/packages/index.ts';
-import type { PackagesService } from '../../modules/packages/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { PACKAGES_MODULE } from '~/modules/packages/index';
+import type { PackagesService } from '~/modules/packages/service';
 import { assembleCatalogue } from '../menu/read-catalogue.ts';
 import { readStoredCatalogue } from '../menu/stored-catalogue.ts';
 import { answersFrom, type WantedLine } from './check-line.ts';

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { changedFields } from '../../../src/workflows/catalogue/read-version.ts';
+import { changedFields } from '~/workflows/catalogue/read-version';
 import {
     type DishChoiceRow,
     putChoicesBack,
-} from '../../../src/workflows/catalogue/write-dish-choices.ts';
+} from '~/workflows/catalogue/write-dish-choices';
 import { dish } from './examples.ts';
 
 const row: DishChoiceRow = {

@@ -3,8 +3,8 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { CouponUseState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { COUPONS_MODULE } from '../../../../modules/coupons/index.ts';
-import type { CouponsService } from '../../../../modules/coupons/service.ts';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponsService } from '~/modules/coupons/service';
 
 const Promotion = z.object({
     id: z.string(),

@@ -17,8 +17,8 @@ import {
 import { toEuros } from '@minomarkt/money';
 import type { VatClass } from '@minomarkt/shared/values/order';
 
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { DishService } from '../../modules/dish/service.ts';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
 import { readDishVariantId } from './dish-variant.ts';
 import { requireDetails, requirePublishableDish } from './may-publish.ts';
 import {

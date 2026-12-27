@@ -4,18 +4,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import outsideCopies, {
     sendOutsideCopies,
-} from '../../src/jobs/outside-copies.ts';
+} from '~/jobs/outside-copies';
 import {
     defineOutsideCopy,
     noteFailed,
     type OutsideSender,
-} from '../../src/lib/outside-copy.ts';
-import { SYSTEM_MODULE } from '../../src/modules/system/index.ts';
+} from '~/lib/outside-copy';
+import { SYSTEM_MODULE } from '~/modules/system/index';
 import { pretendClaims } from '../lib/pretend-claims.ts';
 import type {
     JobTurn,
     WaitingCopies,
-} from '../../src/modules/system/service.ts';
+} from '~/modules/system/service';
 
 interface Row {
     attempts: number;
@@ -34,12 +34,12 @@ const { loadFolder } = vi.hoisted(() => ({
 }));
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../src/lib/jobs/heartbeat.ts', () => ({ reportGoodTurn: vi.fn() }));
-vi.mock('../../src/lib/load-folder.ts', () => ({ loadFolder }));
-vi.mock('../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/lib/jobs/heartbeat', () => ({ reportGoodTurn: vi.fn() }));
+vi.mock('~/lib/load-folder', () => ({ loadFolder }));
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => ({ jobsStopped: false }),
 }));
-vi.mock('../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: vi.fn(),
 }));
 

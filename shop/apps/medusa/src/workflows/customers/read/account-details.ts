@@ -6,12 +6,12 @@ import type { Contact } from '@minomarkt/shared/shapes/people';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { RefusalKind } from '@minomarkt/shared/values/people';
 
-import { personKeys } from '../../../lib/person-key.ts';
-import { DISH_MODULE } from '../../../modules/dish/index.ts';
-import type { DishService } from '../../../modules/dish/service.ts';
-import { PEOPLE_MODULE } from '../../../modules/people/index.ts';
-import type { PeopleService } from '../../../modules/people/service.ts';
-import { readMessages } from '../../account/save-messages.ts';
+import { personKeys } from '~/lib/person-key';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { readMessages } from '~/workflows/account/save-messages';
 import { readAddresses } from '../correct-address.ts';
 import type { CustomerAddressInput } from '../correction-input.ts';
 

@@ -11,12 +11,12 @@ import {
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { PACKAGES_MODULE } from '../../apps/medusa/src/modules/packages/index.ts';
-import type { PackagesService } from '../../apps/medusa/src/modules/packages/service.ts';
-import { addCoupon } from '../../apps/medusa/src/workflows/cart/add-coupon.ts';
-import { addDish } from '../../apps/medusa/src/workflows/cart/add-dish.ts';
-import { addPackage } from '../../apps/medusa/src/workflows/cart/add-package.ts';
-import { setPoints } from '../../apps/medusa/src/workflows/cart/set-points.ts';
+import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
+import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
+import { addCoupon } from '@minomarkt/medusa/src/workflows/cart/add-coupon';
+import { addDish } from '@minomarkt/medusa/src/workflows/cart/add-dish';
+import { addPackage } from '@minomarkt/medusa/src/workflows/cart/add-package';
+import { setPoints } from '@minomarkt/medusa/src/workflows/cart/set-points';
 import {
     CHOICE_GROUPS,
     CHOICES,

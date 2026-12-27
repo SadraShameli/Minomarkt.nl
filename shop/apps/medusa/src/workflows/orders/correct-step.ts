@@ -20,15 +20,15 @@ import { OrderState, RefundState } from '@minomarkt/shared/values/order';
 import { CORRECT_STEPS } from '@minomarkt/shared/values/order-steps';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { readLastChange, StepKind } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
-import type { PickupService } from '../../modules/pickup/service.ts';
-import { PointsCause } from '../../modules/points/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { readLastChange, StepKind } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { PointsCause } from '~/modules/points/service';
 import { logAction } from '../access/log-action.ts';
 import {
     changeState,

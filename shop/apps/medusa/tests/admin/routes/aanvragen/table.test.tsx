@@ -6,12 +6,12 @@ import {
     previewOf,
     senderOf,
     statusOf,
-} from '../../../../src/admin/routes/aanvragen/parts/read.ts';
-import { RequestsTable } from '../../../../src/admin/routes/aanvragen/parts/table.tsx';
+} from '~/admin/routes/aanvragen/parts/read';
+import { RequestsTable } from '~/admin/routes/aanvragen/parts/table';
 import {
     MANY_ACTIONS,
     RequestView,
-} from '../../../../src/workflows/requests/request-views.ts';
+} from '~/workflows/requests/request-views';
 import { inventRequest } from './invent-request.ts';
 
 const onOpen = vi.fn();

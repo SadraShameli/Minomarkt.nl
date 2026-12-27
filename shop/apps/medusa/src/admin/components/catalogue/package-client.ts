@@ -3,13 +3,13 @@ import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
-import { PRODUCT_STATUS } from '../../../workflows/catalogue/product-status.ts';
+import { PRODUCT_STATUS } from '~/workflows/catalogue/product-status';
 import type {
     CalculatedPackage,
     ListedPackage,
     PackageForStaff,
-} from '../../../workflows/catalogue/read/read-packages.ts';
-import { PackageVersion } from '../../../workflows/catalogue/version-shapes.ts';
+} from '~/workflows/catalogue/read/read-packages';
+import { PackageVersion } from '~/workflows/catalogue/version-shapes';
 import { askShop } from '../access/ask-shop.ts';
 import { CATALOGUE_KEY, readFromShop } from './catalogue-client.ts';
 

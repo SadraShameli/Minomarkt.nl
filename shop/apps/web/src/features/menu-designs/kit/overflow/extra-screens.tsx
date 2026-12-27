@@ -1,9 +1,9 @@
 import { cn } from '~/lib/utils';
 
-import type { DesignScreen } from '../../designs/design';
-import { SCREEN_FORMATS, type ScreenFormat } from '../../format/screen-format';
-import type { MenuIndex } from '../../menu/menu-index';
-import { word } from '../../words';
+import type { DesignScreen } from '~/features/menu-designs/designs/design';
+import { SCREEN_FORMATS, type ScreenFormat } from '~/features/menu-designs/format/screen-format';
+import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
+import { word } from '~/features/menu-designs/words';
 import { HalalSeal } from '../halal-seal';
 import { Legend, Subtitle } from '../items';
 import { ShopLogo } from '../photos';

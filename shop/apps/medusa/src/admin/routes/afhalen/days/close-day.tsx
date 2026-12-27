@@ -5,14 +5,14 @@ import { LONGEST_SHORT_REASON } from '@minomarkt/shared/shapes/basics';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useConfirmedAction } from '../../../components/access/use-confirmed-action.tsx';
-import { Refusal } from '../../../components/orders/refund-modal/refusal.tsx';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { Refusal } from '~/admin/components/orders/refund-modal/refusal';
 import {
     ORDER_ADDRESSES,
     type OrderRefusal,
     refusalOf,
-} from '../../../lib/orders/api.ts';
-import { useOrderAnswer } from '../../../lib/orders/use-order-answer.ts';
+} from '~/admin/lib/orders/api';
+import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 import type { BoardTabProps } from '../board/board-frame.tsx';
 import { AffectedOrders } from './affected-orders.tsx';
 

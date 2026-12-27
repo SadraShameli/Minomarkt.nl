@@ -10,12 +10,12 @@ import {
     type OutsideSubject,
     readOutsideCopy,
     type SentCopy,
-} from '../../lib/outside-copy.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrderRecord } from '../../modules/orders/models/order-record.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
+} from '~/lib/outside-copy';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrderRecord } from '~/modules/orders/models/order-record';
+import type { OrdersService } from '~/modules/orders/service';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 
 export type OrderRecordRow = InferTypeOf<typeof OrderRecord>;
 

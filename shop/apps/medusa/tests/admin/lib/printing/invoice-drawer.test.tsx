@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { InvoiceDrawer } from '../../../../src/admin/lib/printing/invoice-drawer.tsx';
+import { InvoiceDrawer } from '~/admin/lib/printing/invoice-drawer';
 
 const { makeInvoice, toast } = vi.hoisted(() => ({
     makeInvoice: vi.fn(),
@@ -13,7 +13,7 @@ vi.mock('@medusajs/ui', async (load) => ({
     ...(await load<object>()),
     toast,
 }));
-vi.mock('../../../../src/admin/lib/printing/api.ts', () => ({ makeInvoice }));
+vi.mock('~/admin/lib/printing/api', () => ({ makeInvoice }));
 
 const TYPED = {
     'invoice.city': 'Voorbeeldstad',

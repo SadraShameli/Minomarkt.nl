@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { PaymentChoice } from '../../../infra/local/mollie/store.ts';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { expect, test } from '../fixtures/shop.ts';
 import { CheckoutPage, Way } from './checkout-page.ts';
 

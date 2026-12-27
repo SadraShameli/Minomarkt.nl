@@ -1,7 +1,7 @@
 import type { HttpTypes } from '@medusajs/framework/types';
 import type { Role } from '@minomarkt/shared/values/people';
 
-import type { PartLayout } from '../../../api/rules/types.ts';
+import type { PartLayout } from '~/api/rules/types';
 
 const ALWAYS = new Date(0);
 

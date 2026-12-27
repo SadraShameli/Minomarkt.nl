@@ -7,7 +7,7 @@ import {
     readAddressFigures,
     summariseAddresses,
     valueAt,
-} from '../../../src/workflows/running/read-speed.ts';
+} from '~/workflows/running/read-speed';
 
 const { environment, settings } = vi.hoisted(() => ({
     environment: {
@@ -17,16 +17,16 @@ const { environment, settings } = vi.hoisted(() => ({
     settings: { serverDsn: 'https://a@o1.ingest.de.sentry.io/2' },
 }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => environment,
 }));
-vi.mock('../../../src/modules/printing/index.ts', () => ({
+vi.mock('~/modules/printing/index', () => ({
     PRINTING_MODULE: 'printing',
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => settings,
 }));
-vi.mock('../../../src/workflows/messages/message-overview.ts', () => ({
+vi.mock('~/workflows/messages/message-overview', () => ({
     readJobs: vi.fn(),
 }));
 

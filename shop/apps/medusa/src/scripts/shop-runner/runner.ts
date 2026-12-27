@@ -6,19 +6,19 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { loadNamedFiles } from '../../lib/load-folder.ts';
-import { readProblem } from '../../lib/problem.ts';
+import { loadNamedFiles } from '~/lib/load-folder';
+import { readProblem } from '~/lib/problem';
 import {
     Confirm,
     STAFF_ACTIONS,
-} from '../../modules/staff/access/actions.ts';
-import { requireRole } from '../../modules/staff/access/require-staff.ts';
+} from '~/modules/staff/access/actions';
+import { requireRole } from '~/modules/staff/access/require-staff';
 import {
     findMember,
     toStaffPerson,
-} from '../../modules/staff/access/staff-person.ts';
-import { STAFF_MODULE } from '../../modules/staff/index.ts';
-import type { StaffService } from '../../modules/staff/service.ts';
+} from '~/modules/staff/access/staff-person';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
 import {
     type Command,
     type CommandAnswer,

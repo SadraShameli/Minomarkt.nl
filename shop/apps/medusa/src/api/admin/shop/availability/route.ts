@@ -4,16 +4,16 @@ import type {
 } from '@medusajs/framework/http';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     type Availability,
     type AvailabilityItem,
     AvailabilityQuestion,
     SetAvailabilityBody,
-} from '../../../../workflows/catalogue/availability.ts';
-import { readAvailability } from '../../../../workflows/catalogue/read/read-availability.ts';
-import { startSettingAvailability } from '../../../../workflows/catalogue/set-availability.ts';
-import { readInput } from '../../../read-input.ts';
+} from '~/workflows/catalogue/availability';
+import { readAvailability } from '~/workflows/catalogue/read/read-availability';
+import { startSettingAvailability } from '~/workflows/catalogue/set-availability';
+import { readInput } from '~/api/read-input';
 
 export async function GET(
     { auth_context: auth, query, scope }: AuthenticatedMedusaRequest,

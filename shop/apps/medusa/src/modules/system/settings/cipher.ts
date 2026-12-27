@@ -5,7 +5,7 @@ import {
     randomBytes,
 } from 'node:crypto';
 
-import { readEnvironment } from '../../../environment.ts';
+import { readEnvironment } from '~/environment';
 
 const ALGORITHM = 'aes-256-gcm';
 const VERSION = 'v1';

@@ -8,12 +8,12 @@ import {
 } from '@minomarkt/shared/shapes/account';
 import { ActorKind } from '@minomarkt/shared/values/people';
 
-import { requireCustomer } from '../../../../../modules/people/access/require-customer.ts';
+import { requireCustomer } from '~/modules/people/access/require-customer';
 import {
     readMessages,
     saveMessages,
-} from '../../../../../workflows/account/save-messages.ts';
-import { readInput } from '../../../../read-input.ts';
+} from '~/workflows/account/save-messages';
+import { readInput } from '~/api/read-input';
 
 export async function POST(
     { auth_context, body, scope }: AuthenticatedMedusaRequest<unknown>,

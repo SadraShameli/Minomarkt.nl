@@ -8,7 +8,7 @@ import {
     readAnswer,
     readDay,
     readTime,
-} from '../../../src/telegram/forms/values.ts';
+} from '~/telegram/forms/values';
 
 const NOW = new Date('2027-01-09T23:30:00.000Z');
 

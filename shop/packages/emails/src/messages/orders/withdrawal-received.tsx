@@ -6,13 +6,13 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
-import { Facts, Greeting, Paragraph } from '../../layout/blocks.tsx';
-import { Mail } from '../../layout/layout.tsx';
-import { momentText } from '../../lib/dutch.ts';
-import { withShopName } from '../../lib/subject.ts';
-import { always } from '../../lib/useful.ts';
-import { PersonValues } from '../../lib/values.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { Facts, Greeting, Paragraph } from '@minomarkt/emails/layout/blocks';
+import { Mail } from '@minomarkt/emails/layout/layout';
+import { momentText } from '@minomarkt/emails/lib/dutch';
+import { withShopName } from '@minomarkt/emails/lib/subject';
+import { always } from '@minomarkt/emails/lib/useful';
+import { PersonValues } from '@minomarkt/emails/lib/values';
 
 const TEXT = 'We hebben je verzoek om deze bestelling te herroepen ontvangen.';
 

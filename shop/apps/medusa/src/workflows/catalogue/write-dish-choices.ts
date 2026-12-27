@@ -1,9 +1,9 @@
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 
-import { CHOICES_MODULE } from '../../modules/choices/index.ts';
-import type { DishChoice } from '../../modules/choices/models/dish-choice.ts';
-import type { ChoicesService } from '../../modules/choices/service.ts';
+import { CHOICES_MODULE } from '~/modules/choices/index';
+import type { DishChoice } from '~/modules/choices/models/dish-choice';
+import type { ChoicesService } from '~/modules/choices/service';
 import type { DishVersion } from './write-version.ts';
 
 export type DishChoiceRow = Pick<

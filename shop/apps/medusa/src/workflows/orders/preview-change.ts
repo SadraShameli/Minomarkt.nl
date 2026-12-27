@@ -9,10 +9,10 @@ import { ActorKind, Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readProblem, throwProblem } from '../../lib/problem.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { readSettings } from '~/modules/system/settings/read';
 import {
     nameMissingDish,
     saleOf,

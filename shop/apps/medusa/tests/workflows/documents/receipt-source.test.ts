@@ -6,7 +6,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { ratesOfDifference } from '../../../src/workflows/documents/receipt-source.ts';
+import { ratesOfDifference } from '~/workflows/documents/receipt-source';
 
 type Refund = Parameters<typeof ratesOfDifference>[0];
 type Row = Parameters<typeof ratesOfDifference>[2][number];

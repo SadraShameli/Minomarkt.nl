@@ -5,7 +5,7 @@ import type { Day } from '@minomarkt/shared/shapes/basics';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readKey, readSettings } from '../../modules/system/settings/read.ts';
+import { readKey, readSettings } from '~/modules/system/settings/read';
 import {
     answerOf,
     type BrevoAnswer,

@@ -2,8 +2,8 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { AmountPart, OrderState } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
-import { readSalesRanks } from '../../../src/workflows/search/sales-rank.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { readSalesRanks } from '~/workflows/search/sales-rank';
 
 const NOW = new Date('2027-04-10T10:30:00.000Z');
 const RECENTLY = new Date('2027-04-01T16:00:00.000Z');

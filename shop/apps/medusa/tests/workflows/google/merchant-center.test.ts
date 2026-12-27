@@ -3,12 +3,12 @@ import { createMedusaContainer } from '@medusajs/framework/utils';
 import { OAuth2Client } from 'google-auth-library';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
+import { SYSTEM_MODULE } from '~/modules/system/index';
 import {
     deleteProduct,
     insertProduct,
     openMerchant,
-} from '../../../src/workflows/google/merchant-center.ts';
+} from '~/workflows/google/merchant-center';
 import { dishesFor, MERCHANT_SETTINGS } from './pretend-merchant.ts';
 
 const calls = vi.hoisted(() => ({
@@ -17,11 +17,11 @@ const calls = vi.hoisted(() => ({
     readSettings: vi.fn(),
 }));
 
-vi.mock('../../../src/lib/google/client.ts', async (original) => ({
+vi.mock('~/lib/google/client', async (original) => ({
     ...(await original<object>()),
     googleClient: calls.googleClient,
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     forgetSettings: vi.fn(),
     readSettings: calls.readSettings,
 }));

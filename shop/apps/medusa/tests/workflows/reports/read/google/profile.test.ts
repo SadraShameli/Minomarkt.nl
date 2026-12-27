@@ -1,8 +1,8 @@
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { profileSource } from '../../../../../src/workflows/reports/read/google/profile.ts';
-import { unavailableBlock } from '../../../../../src/workflows/reports/read/google/source.ts';
+import { profileSource } from '~/workflows/reports/read/google/profile';
+import { unavailableBlock } from '~/workflows/reports/read/google/source';
 
 const { googleClient, readSettings, request } = vi.hoisted(() => ({
     googleClient: vi.fn(),
@@ -10,11 +10,11 @@ const { googleClient, readSettings, request } = vi.hoisted(() => ({
     request: vi.fn(),
 }));
 
-vi.mock('../../../../../src/lib/google/client.ts', async (original) => ({
+vi.mock('~/lib/google/client', async (original) => ({
     ...(await original<object>()),
     googleClient,
 }));
-vi.mock('../../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings,
 }));
 

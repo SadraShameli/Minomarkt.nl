@@ -19,7 +19,7 @@ export async function reportUnreadable(service: OutsideService): Promise<void> {
             return;
         }
         const { reportUnreadableKey } = await import(
-            '../../../workflows/settings/report-unreadable-key.ts'
+            '~/workflows/settings/report-unreadable-key'
         );
         await reportUnreadableKey(container).run({ input: { service, day } });
     } catch (error) {

@@ -3,7 +3,7 @@ import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { SQL } from 'bun';
 import { z } from 'zod';
 
-import { countBusiest } from '../../apps/medusa/src/modules/pickup/count.ts';
+import { countBusiest } from '@minomarkt/medusa/src/modules/pickup/count';
 
 const LastRun = z.array(z.object({ run: z.string() }));
 

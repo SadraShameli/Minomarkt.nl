@@ -1,24 +1,24 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ShopContext } from '../../../src/telegram/context.ts';
-import { couponForm, couponOf } from '../../../src/telegram/forms/coupon.ts';
-import { toText } from '../../../src/telegram/screen-text.ts';
+import type { ShopContext } from '~/telegram/context';
+import { couponForm, couponOf } from '~/telegram/forms/coupon';
+import { toText } from '~/telegram/screen-text';
 import {
     couponScreen,
     couponsScreen,
-} from '../../../src/telegram/screens/coupon.ts';
+} from '~/telegram/screens/coupon';
 import {
     type CouponForStaff,
     readCoupons,
-} from '../../../src/workflows/customers/read/coupons.ts';
+} from '~/workflows/customers/read/coupons';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 vi.mock(
-    '../../../src/workflows/customers/read/coupons.ts',
+    '~/workflows/customers/read/coupons',
     async (importOriginal) => ({
         ...(await importOriginal<
-            typeof import('../../../src/workflows/customers/read/coupons.ts')
+            typeof import('~/workflows/customers/read/coupons')
         >()),
         readCoupons: vi.fn(),
     }),

@@ -12,9 +12,9 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';

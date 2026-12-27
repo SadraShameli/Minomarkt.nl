@@ -4,7 +4,7 @@ import type {
 } from '@medusajs/framework/http';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { POST } from '../../../../../src/api/admin/shop/ordering/route.ts';
+import { POST } from '~/api/admin/shop/ordering/route';
 
 const calls = vi.hoisted(() => ({
     askConfirmation: vi.fn(),
@@ -14,17 +14,17 @@ const calls = vi.hoisted(() => ({
     useConfirmation: vi.fn(),
 }));
 
-vi.mock('../../../../../src/modules/staff/access/confirm.ts', () => ({
+vi.mock('~/modules/staff/access/confirm', () => ({
     askConfirmation: calls.askConfirmation,
     useConfirmation: calls.useConfirmation,
 }));
-vi.mock('../../../../../src/modules/staff/access/log.ts', () => ({
+vi.mock('~/modules/staff/access/log', () => ({
     actorOf: ({ id }: { id: string }) => ({ staffId: id }),
 }));
-vi.mock('../../../../../src/modules/staff/access/require-staff.ts', () => ({
+vi.mock('~/modules/staff/access/require-staff', () => ({
     requireStaff: calls.requireStaff,
 }));
-vi.mock('../../../../../src/workflows/orders/switch-ordering.ts', () => ({
+vi.mock('~/workflows/orders/switch-ordering', () => ({
     startOrdering: () => ({ run: calls.startOrdering }),
     stopOrdering: () => ({ run: calls.stopOrdering }),
 }));

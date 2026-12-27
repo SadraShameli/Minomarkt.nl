@@ -5,9 +5,9 @@ import type {
 import { CodeInput, type Received } from '@minomarkt/shared/shapes/answers';
 import { Channel } from '@minomarkt/shared/values/people';
 
-import { requireStaff } from '../../../../../../modules/staff/access/require-staff.ts';
-import { readBody } from '../../../../../../workflows/settings/input.ts';
-import { confirmStaffEmail } from '../../../../../../workflows/staff/confirm-staff-email.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { readBody } from '~/workflows/settings/input';
+import { confirmStaffEmail } from '~/workflows/staff/confirm-staff-email';
 
 export async function POST(
     { auth_context: auth, body, scope }: AuthenticatedMedusaRequest,

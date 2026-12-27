@@ -4,8 +4,8 @@ import type {
 } from '@medusajs/framework/http';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
-import { stopSpeed } from '../../../../../workflows/running/measure-speed.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { stopSpeed } from '~/workflows/running/measure-speed';
 
 export async function POST(
     { auth_context: auth, scope }: AuthenticatedMedusaRequest,

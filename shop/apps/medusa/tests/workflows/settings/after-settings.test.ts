@@ -9,8 +9,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     decryptText,
     encryptText,
-} from '../../../src/modules/system/settings/cipher.ts';
-import { afterSettings } from '../../../src/workflows/settings/after-settings.ts';
+} from '~/modules/system/settings/cipher';
+import { afterSettings } from '~/workflows/settings/after-settings';
 
 const calls = vi.hoisted(() => ({
     listStores: vi.fn(),
@@ -25,12 +25,12 @@ vi.mock('@medusajs/medusa/core-flows', () => ({
     updateStockLocationsWorkflow: () => ({ run: calls.updateStockLocations }),
 }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         SETTINGS_KEY: 'invented-settings-key-for-the-tests-only',
     }),
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', async () => {
+vi.mock('~/workflows/messages/raise-alert', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     const raise = sdk.createStep('raise-alert', async (alert: unknown) => {
         calls.raiseAlert(alert);
@@ -41,16 +41,16 @@ vi.mock('../../../src/workflows/messages/raise-alert.ts', async () => {
             raise({ kind, subject, values }),
     };
 });
-vi.mock('../../../src/workflows/settings/read/owner-settings.ts', () => ({
+vi.mock('~/workflows/settings/read/owner-settings', () => ({
     readSettingRow: calls.readSettingRow,
 }));
-vi.mock('../../../src/workflows/settings/save-settings.ts', () => ({
+vi.mock('~/workflows/settings/save-settings', () => ({
     saveSettings: () => ({ run: calls.saveSettings }),
 }));
-vi.mock('../../../src/telegram/setup.ts', () => ({
+vi.mock('~/telegram/setup', () => ({
     SetupFault: { HeldBack: 'held_back', KeyRefused: 'key_refused' },
 }));
-vi.mock('../../../src/workflows/telegram/telegram-setup.ts', () => ({
+vi.mock('~/workflows/telegram/telegram-setup', () => ({
     telegramSetup: () => ({ run: calls.telegramSetup }),
 }));
 

@@ -7,8 +7,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import LayoutFirst, {
     PAGE_OF_ZONE,
-} from '../../../src/admin/widgets/layout-first.tsx';
-import { LAYOUTS } from '../../../src/api/rules/index.ts';
+} from '~/admin/widgets/layout-first';
+import { LAYOUTS } from '~/api/rules/index';
 import { showInDashboard } from '../components/orders/pretend-dashboard.tsx';
 
 const hooks = join(

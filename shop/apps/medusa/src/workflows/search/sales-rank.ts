@@ -10,8 +10,8 @@ import { OrderedPackage } from '@minomarkt/shared/shapes/catalogue';
 import { AmountPart, OrderState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 
 const COUNTED_DAYS = 90;
 const ORDERS_AT_ONCE = 200;

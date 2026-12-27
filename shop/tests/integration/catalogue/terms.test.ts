@@ -12,18 +12,18 @@ import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { CHOICES_MODULE } from '../../../apps/medusa/src/modules/choices/index.ts';
-import { DISH_MODULE } from '../../../apps/medusa/src/modules/dish/index.ts';
-import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
-import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
-import { joinTerms } from '../../../apps/medusa/src/workflows/catalogue/join-terms.ts';
+import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
+import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
+import { joinTerms } from '@minomarkt/medusa/src/workflows/catalogue/join-terms';
 import {
     readTerm,
     readTermList,
-} from '../../../apps/medusa/src/workflows/catalogue/read/read-terms.ts';
-import { removeTerm } from '../../../apps/medusa/src/workflows/catalogue/remove-term.ts';
-import { saveTerm } from '../../../apps/medusa/src/workflows/catalogue/save-term.ts';
-import type { TermInput } from '../../../apps/medusa/src/workflows/catalogue/schemas.ts';
+} from '@minomarkt/medusa/src/workflows/catalogue/read/read-terms';
+import { removeTerm } from '@minomarkt/medusa/src/workflows/catalogue/remove-term';
+import { saveTerm } from '@minomarkt/medusa/src/workflows/catalogue/save-term';
+import type { TermInput } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
 import { type StartedShop, startShop } from '../start.ts';
 import {
     actOf,

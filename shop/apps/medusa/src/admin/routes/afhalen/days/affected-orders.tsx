@@ -8,17 +8,17 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import { OwnerOnly } from '../../../components/access/owner-only.tsx';
-import { StateBadge } from '../../../components/orders/state-badge.tsx';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { StateBadge } from '~/admin/components/orders/state-badge';
 import {
     actionsFor,
     OrderAction,
-} from '../../../lib/orders/actions-per-state.ts';
-import { DayAnswer } from '../../../lib/orders/answers.ts';
-import { askOrders, ORDER_ADDRESSES } from '../../../lib/orders/api.ts';
-import { ORDER_KEYS } from '../../../lib/orders/query-keys.ts';
-import { readOrders } from '../../../lib/orders/read.ts';
-import { useOrderAnswer } from '../../../lib/orders/use-order-answer.ts';
+} from '~/admin/lib/orders/actions-per-state';
+import { DayAnswer } from '~/admin/lib/orders/answers';
+import { askOrders, ORDER_ADDRESSES } from '~/admin/lib/orders/api';
+import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
+import { readOrders } from '~/admin/lib/orders/read';
+import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 import type { BoardTabProps } from '../board/board-frame.tsx';
 
 type OrderToTell = DayAnswer['toTell'][number];

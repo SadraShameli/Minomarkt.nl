@@ -1,7 +1,7 @@
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     changedFields,
     checkContent,
@@ -10,10 +10,10 @@ import {
     filledContent,
     ownFields,
     putBack,
-} from '../../../../src/modules/system/settings/change.ts';
-import { decryptText } from '../../../../src/modules/system/settings/cipher.ts';
+} from '~/modules/system/settings/change';
+import { decryptText } from '~/modules/system/settings/cipher';
 
-vi.mock('../../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         SETTINGS_KEY: 'invented-settings-key-for-the-tests-only',
     }),

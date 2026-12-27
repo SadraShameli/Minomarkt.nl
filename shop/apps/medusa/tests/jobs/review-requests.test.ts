@@ -2,9 +2,9 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { askForReviews } from '../../src/jobs/review-requests.ts';
-import { ORDERS_MODULE } from '../../src/modules/orders/index.ts';
-import { REVIEWS_MODULE } from '../../src/modules/reviews/index.ts';
+import { askForReviews } from '~/jobs/review-requests';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { REVIEWS_MODULE } from '~/modules/reviews/index';
 
 const { plan, send } = vi.hoisted(() => ({
     plan: vi.fn<
@@ -13,15 +13,15 @@ const { plan, send } = vi.hoisted(() => ({
     send: vi.fn(),
 }));
 
-vi.mock('../../src/lib/jobs/run-job.ts', () => ({
+vi.mock('~/lib/jobs/run-job', () => ({
     defineJob: (job: object) => Object.assign(async () => {}, { config: job }),
 }));
 vi.mock(
-    '../../src/workflows/review-requests/plan-review-request.ts',
+    '~/workflows/review-requests/plan-review-request',
     () => ({ planReviewRequest: () => ({ run: plan }) }),
 );
 vi.mock(
-    '../../src/workflows/review-requests/send-review-requests.ts',
+    '~/workflows/review-requests/send-review-requests',
     () => ({ sendReviewRequests: send }),
 );
 

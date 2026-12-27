@@ -5,7 +5,7 @@ import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { csv2json } from 'json-2-csv';
 import { z } from 'zod';
 
-import { readProblem, throwProblem } from '../../lib/problem.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
 import { readPhotoOfNow } from '../content/ask-photos.ts';
 import {
     cleanCell,

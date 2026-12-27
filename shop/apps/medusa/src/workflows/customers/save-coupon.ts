@@ -44,11 +44,11 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { COUPONS_MODULE } from '../../modules/coupons/index.ts';
-import type { CouponRule } from '../../modules/coupons/models/coupon-rule.ts';
-import type { CouponsService } from '../../modules/coupons/service.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
-import { encryptText } from '../../modules/system/settings/cipher.ts';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponRule } from '~/modules/coupons/models/coupon-rule';
+import type { CouponsService } from '~/modules/coupons/service';
+import { actorOf } from '~/modules/staff/access/log';
+import { encryptText } from '~/modules/system/settings/cipher';
 import { logAction, type LogActionInput } from '../access/log-action.ts';
 import { SHOP_COUPONS } from '../cart/check-coupon.ts';
 import {

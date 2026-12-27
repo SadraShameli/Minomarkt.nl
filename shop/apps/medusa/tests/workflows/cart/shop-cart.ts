@@ -1,8 +1,8 @@
 import type {
     CartRow,
     ShopCart,
-} from '../../../src/workflows/cart/read-cart.ts';
-import { NEW_NOTES } from '../../../src/workflows/cart/read-cart.ts';
+} from '~/workflows/cart/read-cart';
+import { NEW_NOTES } from '~/workflows/cart/read-cart';
 
 const DISHES = {
     grill: { dishCents: 1245, vatRate: 900 },

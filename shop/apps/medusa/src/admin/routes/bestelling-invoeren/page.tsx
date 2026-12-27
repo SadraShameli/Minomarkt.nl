@@ -13,35 +13,35 @@ import { useNavigate } from 'react-router-dom';
 import {
     EnteredPreview,
     type OrderMenu,
-} from '../../../workflows/staff-orders/shapes.ts';
-import { OwnerOnly } from '../../components/access/owner-only.tsx';
-import { useConfirmedAction } from '../../components/access/use-confirmed-action.tsx';
-import { readContact } from '../../components/orders/contact-fields.tsx';
-import { AmountFacts } from '../../components/orders/order-form/amounts.tsx';
+} from '~/workflows/staff-orders/shapes';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { readContact } from '~/admin/components/orders/contact-fields';
+import { AmountFacts } from '~/admin/components/orders/order-form/amounts';
 import {
     Customer,
     type CustomerDraft,
-} from '../../components/orders/order-form/customer.tsx';
-import { Dishes } from '../../components/orders/order-form/dishes.tsx';
+} from '~/admin/components/orders/order-form/customer';
+import { Dishes } from '~/admin/components/orders/order-form/dishes';
 import {
     allergenIdsOf,
     type DraftLine,
     toOrder,
-} from '../../components/orders/order-form/draft.ts';
+} from '~/admin/components/orders/order-form/draft';
 import {
     Payment,
     type PaymentDraft,
-} from '../../components/orders/order-form/payment.tsx';
-import { Pickup } from '../../components/orders/order-form/pickup.tsx';
+} from '~/admin/components/orders/order-form/payment';
+import { Pickup } from '~/admin/components/orders/order-form/pickup';
 import {
     Problem,
     type Refused,
-} from '../../components/orders/order-form/problem.tsx';
-import { useMenu } from '../../components/orders/order-form/use-menu.ts';
-import { type PersonPage, usePerson } from '../../lib/customers/api.ts';
-import { askOrders, ORDER_ADDRESSES } from '../../lib/orders/api.ts';
-import { useLatest } from '../../lib/orders/use-latest.ts';
-import { useOrderAnswer } from '../../lib/orders/use-order-answer.ts';
+} from '~/admin/components/orders/order-form/problem';
+import { useMenu } from '~/admin/components/orders/order-form/use-menu';
+import { type PersonPage, usePerson } from '~/admin/lib/customers/api';
+import { askOrders, ORDER_ADDRESSES } from '~/admin/lib/orders/api';
+import { useLatest } from '~/admin/lib/orders/use-latest';
+import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 
 interface Draft {
     readonly customer: CustomerDraft;

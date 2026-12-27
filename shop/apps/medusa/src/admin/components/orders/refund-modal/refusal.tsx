@@ -1,7 +1,7 @@
 import { InlineTip } from '@medusajs/ui';
 import { useTranslation } from 'react-i18next';
 
-import type { OrderRefusal } from '../../../lib/orders/api.ts';
+import type { OrderRefusal } from '~/admin/lib/orders/api';
 
 export function Refusal({
     refusal,

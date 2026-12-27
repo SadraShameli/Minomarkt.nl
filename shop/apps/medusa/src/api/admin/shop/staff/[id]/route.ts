@@ -6,18 +6,18 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../../../../lib/problem.ts';
-import { actorOf } from '../../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
+import { throwProblem } from '~/lib/problem';
+import { actorOf } from '~/modules/staff/access/log';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     readStaff,
     type StaffOverview,
-} from '../../../../../modules/staff/overview.ts';
+} from '~/modules/staff/overview';
 import {
     type StaffAnswer,
     StaffWork,
-} from '../../../../../workflows/staff/change-staff.ts';
-import { StaffChanges } from '../../../../../workflows/staff/staff-input.ts';
+} from '~/workflows/staff/change-staff';
+import { StaffChanges } from '~/workflows/staff/staff-input';
 import { NoDetails, startStaffChange } from '../start-change.ts';
 
 export async function GET(

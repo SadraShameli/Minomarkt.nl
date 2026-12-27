@@ -8,7 +8,7 @@ import {
     LONGEST_TEXT,
     writeHtml,
     writePlain,
-} from '../../src/chat/markup.ts';
+} from '@minomarkt/emails/chat/markup';
 
 const END = '\n<i>…ingekort</i>';
 

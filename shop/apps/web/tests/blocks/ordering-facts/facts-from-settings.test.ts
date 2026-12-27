@@ -6,7 +6,7 @@ import {
     orderingFacts,
 } from '~/blocks/ordering-facts/facts-from-settings';
 
-import { facts } from '../../features/findability/structured-data/facts';
+import { facts } from '@minomarkt/web/tests/features/findability/structured-data/facts';
 
 type Days = FactSettings['hours']['groups'][number]['days'];
 

@@ -5,11 +5,11 @@ import {
     hasSiteKey,
     readVisitor,
     visitorOf,
-} from '../../../src/api/limits/visitor.ts';
+} from '~/api/limits/visitor';
 
 const SITE_KEY = 'invented-site-key-with-enough-characters';
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SITE_KEY }),
 }));
 

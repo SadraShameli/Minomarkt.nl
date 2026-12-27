@@ -4,57 +4,57 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActorKind, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { throwProblem } from '../../../src/lib/problem.ts';
-import klant from '../../../src/telegram/commands/klant.ts';
-import punten from '../../../src/telegram/commands/punten.ts';
-import type { ShopContext } from '../../../src/telegram/context.ts';
-import { openForm } from '../../../src/telegram/forms/base.ts';
-import { pointsForm } from '../../../src/telegram/forms/points.ts';
-import { readPage } from '../../../src/telegram/pages.ts';
-import type { Screen } from '../../../src/telegram/screen.ts';
-import { toText } from '../../../src/telegram/screen-text.ts';
+import { throwProblem } from '~/lib/problem';
+import klant from '~/telegram/commands/klant';
+import punten from '~/telegram/commands/punten';
+import type { ShopContext } from '~/telegram/context';
+import { openForm } from '~/telegram/forms/base';
+import { pointsForm } from '~/telegram/forms/points';
+import { readPage } from '~/telegram/pages';
+import type { Screen } from '~/telegram/screen';
+import { toText } from '~/telegram/screen-text';
 import part, {
     personScreen,
-} from '../../../src/telegram/screens/customer.ts';
-import { startCorrectingPoints } from '../../../src/workflows/customers/correct-points.ts';
-import { findPeople } from '../../../src/workflows/customers/read/find-people.ts';
-import { readPerson } from '../../../src/workflows/customers/read/person.ts';
+} from '~/telegram/screens/customer';
+import { startCorrectingPoints } from '~/workflows/customers/correct-points';
+import { findPeople } from '~/workflows/customers/read/find-people';
+import { readPerson } from '~/workflows/customers/read/person';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../../src/telegram/access.ts', async (importOriginal) => ({
+vi.mock('~/telegram/access', async (importOriginal) => ({
     ...(await importOriginal<
-        typeof import('../../../src/telegram/access.ts')
+        typeof import('~/telegram/access')
     >()),
     openPersonal: vi.fn(),
 }));
-vi.mock('../../../src/telegram/forms/base.ts', async (importOriginal) => ({
+vi.mock('~/telegram/forms/base', async (importOriginal) => ({
     ...(await importOriginal<
-        typeof import('../../../src/telegram/forms/base.ts')
+        typeof import('~/telegram/forms/base')
     >()),
     openForm: vi.fn(async () => null),
 }));
-vi.mock('../../../src/telegram/session-store.ts', () => ({
+vi.mock('~/telegram/session-store', () => ({
     FORM_WORKS_FOR_IN_MS: 1,
     readArgument: vi.fn(),
     removeOldForm: vi.fn(),
     saveArgument: async () => '~abcdefghijkl',
 }));
 vi.mock(
-    '../../../src/workflows/customers/correct-points.ts',
+    '~/workflows/customers/correct-points',
     async (importOriginal) => ({
         ...(await importOriginal<
-            typeof import('../../../src/workflows/customers/correct-points.ts')
+            typeof import('~/workflows/customers/correct-points')
         >()),
         startCorrectingPoints: vi.fn(),
     }),
 );
-vi.mock('../../../src/workflows/customers/read/find-people.ts', () => ({
+vi.mock('~/workflows/customers/read/find-people', () => ({
     findPeople: vi.fn(),
 }));
-vi.mock('../../../src/workflows/customers/read/person.ts', () => ({
+vi.mock('~/workflows/customers/read/person', () => ({
     readPerson: vi.fn(),
 }));
-vi.mock('../../../src/workflows/customers/read/points-history.ts', () => ({
+vi.mock('~/workflows/customers/read/points-history', () => ({
     POINTS_PER_PAGE: 20,
     readPointsHistory: async () => ({ entries: [], total: 0, waiting: [] }),
 }));

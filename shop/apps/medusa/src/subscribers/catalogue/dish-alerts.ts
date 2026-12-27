@@ -1,7 +1,7 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '../../lib/listen.ts';
-import { checkDishes } from '../../workflows/catalogue/check-dish.ts';
+import { FinderJob, listen } from '~/lib/listen';
+import { checkDishes } from '~/workflows/catalogue/check-dish';
 
 const listener = listen(
     ShopEvent.DishChanged,

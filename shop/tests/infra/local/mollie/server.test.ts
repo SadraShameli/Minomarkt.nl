@@ -4,12 +4,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { PageAction } from '../../../../infra/local/mollie/page.ts';
-import { startMollie } from '../../../../infra/local/mollie/server.ts';
+import { PageAction } from '@minomarkt/infra/local/mollie/page';
+import { startMollie } from '@minomarkt/infra/local/mollie/server';
 import {
     PaymentChoice,
     RefundAnswer,
-} from '../../../../infra/local/mollie/store.ts';
+} from '@minomarkt/infra/local/mollie/store';
 
 const MINUTE = 60_000;
 const SHOP = 'https://localhost:1/afrekenen/';

@@ -2,10 +2,10 @@ import type { AdminPromotion } from '@medusajs/framework/types';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { OpenedCoupon } from '../../../src/admin/components/coupons/read-coupons.ts';
-import CouponDetails from '../../../src/admin/widgets/coupon-details.tsx';
-import CouponList from '../../../src/admin/widgets/coupon-list.tsx';
-import CouponUse from '../../../src/admin/widgets/coupon-use.tsx';
+import type { OpenedCoupon } from '~/admin/components/coupons/read-coupons';
+import CouponDetails from '~/admin/widgets/coupon-details';
+import CouponList from '~/admin/widgets/coupon-list';
+import CouponUse from '~/admin/widgets/coupon-use';
 import { inventCoupon } from '../components/coupons/invent-coupon.ts';
 import { showWithShop } from '../components/coupons/show.tsx';
 

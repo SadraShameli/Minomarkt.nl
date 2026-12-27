@@ -9,19 +9,19 @@ import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
-import { STAFF_MODULE } from '../../../src/modules/staff/index.ts';
+import { readProblem } from '~/lib/problem';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { STAFF_MODULE } from '~/modules/staff/index';
 import {
     addNote,
     AddNoteBody,
     type AddNoteInput,
     writeNote,
-} from '../../../src/workflows/staff-orders/add-note.ts';
+} from '~/workflows/staff-orders/add-note';
 
 const { log } = vi.hoisted(() => ({ log: vi.fn() }));
 
-vi.mock('../../../src/workflows/access/log-action.ts', async () => {
+vi.mock('~/workflows/access/log-action', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         logAction: sdk.createStep('log-action', async (entry: unknown) => {

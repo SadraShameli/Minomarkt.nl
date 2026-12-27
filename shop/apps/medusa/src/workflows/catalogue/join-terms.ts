@@ -21,12 +21,12 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { withCatalogueLock } from '../../lib/locks.ts';
-import { CHOICES_MODULE } from '../../modules/choices/index.ts';
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { DishService } from '../../modules/dish/service.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
+import { withCatalogueLock } from '~/lib/locks';
+import { CHOICES_MODULE } from '~/modules/choices/index';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
 import { logAction } from '../access/log-action.ts';
 import { refuseField } from './product-fields.ts';
 import { readStoredTerm, readTermUse } from './read/read-terms.ts';

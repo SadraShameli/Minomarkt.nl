@@ -1,8 +1,8 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
-import { followSms } from '../../../src/workflows/messages/follow-sms.ts';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import { followSms } from '~/workflows/messages/follow-sms';
 import { makeRow } from './pretend-road.ts';
 
 const { raiseSmsFailed, readSmsState } = vi.hoisted(() => ({
@@ -10,7 +10,7 @@ const { raiseSmsFailed, readSmsState } = vi.hoisted(() => ({
     readSmsState: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/bird/service.ts', () => ({
+vi.mock('~/modules/bird/service', () => ({
     readSmsState,
     SmsState: {
         Delivered: 'delivered',
@@ -18,7 +18,7 @@ vi.mock('../../../src/modules/bird/service.ts', () => ({
         Underway: 'underway',
     },
 }));
-vi.mock('../../../src/workflows/messages/message-alerts.ts', () => ({
+vi.mock('~/workflows/messages/message-alerts', () => ({
     raiseSmsFailed,
 }));
 

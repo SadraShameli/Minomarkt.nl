@@ -1,18 +1,18 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { comparePrices } from '../../src/jobs/check-prices.ts';
+import { comparePrices } from '~/jobs/check-prices';
 
 const { keepPrices } = vi.hoisted(() => ({
     keepPrices:
         vi.fn<(scope: unknown, ids: readonly string[]) => Promise<void>>(),
 }));
 
-vi.mock('../../src/lib/jobs/run-job.ts', () => ({
+vi.mock('~/lib/jobs/run-job', () => ({
     defineJob: (job: object) => Object.assign(async () => {}, { config: job }),
 }));
 
-vi.mock('../../src/workflows/catalogue/write-price-change.ts', () => ({
+vi.mock('~/workflows/catalogue/write-price-change', () => ({
     keepPrices,
 }));
 

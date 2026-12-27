@@ -8,10 +8,10 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { RefusalKind } from '@minomarkt/shared/values/people';
 
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import { personKeys } from '../../lib/person-key.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { personKeys } from '~/lib/person-key';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
 import { findCustomers, saveConsent } from './account-consent.ts';
 import { cancelSignups } from './end-signups.ts';
 

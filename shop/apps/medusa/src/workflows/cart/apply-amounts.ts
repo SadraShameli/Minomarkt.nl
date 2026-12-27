@@ -20,8 +20,8 @@ import { AmountPart, DepositMode } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { HiddenProduct } from '../../lib/hidden-products.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { HiddenProduct } from '~/lib/hidden-products';
+import { readSettings } from '~/modules/system/settings/read';
 import { checkWithRemembered, wantsPoints } from './apply-remembered.ts';
 import { type CheckedCoupon, staysOnCart } from './check-coupon.ts';
 import {

@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanUp } from '../../../../src/workflows/running/clean-up/index.ts';
+import { cleanUp } from '~/workflows/running/clean-up/index';
 
 const { mocks, named } = vi.hoisted(() => {
     const held = {
@@ -18,43 +18,43 @@ const { mocks, named } = vi.hoisted(() => {
     };
 });
 
-vi.mock('../../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: () => ({ run: mocks.raise }),
 }));
-vi.mock('../../../../src/workflows/running/clean-up/addresses.ts', () => ({
+vi.mock('~/workflows/running/clean-up/addresses', () => ({
     removeLooseAddresses: named('addresses'),
 }));
-vi.mock('../../../../src/workflows/running/clean-up/carts.ts', () => ({
+vi.mock('~/workflows/running/clean-up/carts', () => ({
     removeOldCarts: named('carts'),
 }));
-vi.mock('../../../../src/workflows/running/clean-up/elsewhere.ts', () => ({
+vi.mock('~/workflows/running/clean-up/elsewhere', () => ({
     cleanUpSite: named('site'),
     clearPrintContent: named('prints'),
     forgetCards: named('telegram-cards'),
     forgetReceivers: named('receivers'),
     forgetTelegramMessages: named('telegram-messages'),
 }));
-vi.mock('../../../../src/workflows/running/clean-up/links.ts', () => ({
+vi.mock('~/workflows/running/clean-up/links', () => ({
     removeConfirmations: named('confirmations'),
     removeOneTimeLinks: named('links'),
     removeTelegramSessions: named('telegram-sessions'),
     removeTelegramUpdates: named('telegram-updates'),
 }));
-vi.mock('../../../../src/workflows/running/clean-up/orders.ts', () => ({
+vi.mock('~/workflows/running/clean-up/orders', () => ({
     removeOldOrders: named('orders'),
 }));
-vi.mock('../../../../src/workflows/running/clean-up/people.ts', () => ({
+vi.mock('~/workflows/running/clean-up/people', () => ({
     forgetPrivacyContacts: named('privacy-contacts'),
     forgetPrivacyFiles: named('privacy-files'),
     removeGuestsWithoutOrder: named('guests'),
     removeStockAlerts: named('stock-alerts'),
     removeUnconfirmedSignups: named('signups'),
 }));
-vi.mock('../../../../src/workflows/running/clean-up/requests.ts', () => ({
+vi.mock('~/workflows/running/clean-up/requests', () => ({
     closeUntouchedRequests: named('requests-closed'),
     removeClosedRequests: named('requests'),
 }));
-vi.mock('../../../../src/workflows/running/clean-up/technical.ts', () => ({
+vi.mock('~/workflows/running/clean-up/technical', () => ({
     forgetCopyErrors: named('copy-errors'),
     forgetMeasuring: named('measuring'),
     removeActionLog: named('action-log'),

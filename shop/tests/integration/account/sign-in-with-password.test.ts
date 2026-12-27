@@ -18,7 +18,7 @@ import {
     findPassword,
     moveOldPassword,
     type RightPassword,
-} from '../../../apps/medusa/src/workflows/account/password-identity.ts';
+} from '@minomarkt/medusa/src/workflows/account/password-identity';
 import { type StartedShop, startShop } from '../start.ts';
 import { accountsOf, newAddress, OLD_PASSWORD } from './accounts.ts';
 

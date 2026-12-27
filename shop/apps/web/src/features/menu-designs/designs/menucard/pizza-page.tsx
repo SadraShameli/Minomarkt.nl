@@ -1,5 +1,5 @@
-import { Facts } from '../../kit/items';
-import { PIZZA_FACT_GROUPS } from '../../menu/fact';
+import { Facts } from '~/features/menu-designs/kit/items/index';
+import { PIZZA_FACT_GROUPS } from '~/features/menu-designs/menu/fact';
 import { CardColumn, CardDivider, CardPage } from './card-page';
 import { CardSections } from './card-section';
 import { flowColumns } from './flow-columns';

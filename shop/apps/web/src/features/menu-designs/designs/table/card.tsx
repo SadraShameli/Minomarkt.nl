@@ -3,11 +3,11 @@ import type { ReactNode } from 'react';
 
 import type { tableSettings } from '~/content/designs/table';
 
-import { Legend } from '../../kit/items';
-import { ShopLogo } from '../../kit/photos';
-import { Sheet } from '../../kit/sheet';
-import type { Business } from '../../menu/business';
-import { word } from '../../words';
+import { Legend } from '~/features/menu-designs/kit/items/index';
+import { ShopLogo } from '~/features/menu-designs/kit/photos';
+import { Sheet } from '~/features/menu-designs/kit/sheet';
+import type { Business } from '~/features/menu-designs/menu/business';
+import { word } from '~/features/menu-designs/words';
 import type { DesignSource } from '../design';
 
 export interface CardProps {

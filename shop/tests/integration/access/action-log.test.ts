@@ -7,10 +7,10 @@ import {
     actorOf,
     type LogEntry,
     writeLog,
-} from '../../../apps/medusa/src/modules/staff/access/log.ts';
-import { LoggedAction } from '../../../apps/medusa/src/modules/staff/access/log-details.ts';
-import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
+} from '@minomarkt/medusa/src/modules/staff/access/log';
+import { LoggedAction } from '@minomarkt/medusa/src/modules/staff/access/log-details';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { type StartedShop, startShop } from '../start.ts';
 
 const ENTRY: LogEntry = {

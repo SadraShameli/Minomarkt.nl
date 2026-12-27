@@ -1,8 +1,8 @@
 import { defineRouteConfig } from '@medusajs/admin-sdk';
 
-import { LogPage } from '../../../components/log/log-page.tsx';
-import { LOG } from '../../../components/log/read-log.ts';
-import { OwnerPage } from '../../../components/settings/owner-page.tsx';
+import { LogPage } from '~/admin/components/log/log-page';
+import { LOG } from '~/admin/components/log/read-log';
+import { OwnerPage } from '~/admin/components/settings/owner-page';
 
 export default function LogSettingsPage() {
     return (

@@ -11,12 +11,12 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { subDays } from 'date-fns';
 import { z } from 'zod';
 
-import { withCartLock } from '../../../lib/locks.ts';
-import { COUPONS_MODULE } from '../../../modules/coupons/index.ts';
-import type { CouponsService } from '../../../modules/coupons/service.ts';
-import { PICKUP_MODULE } from '../../../modules/pickup/index.ts';
-import type { PickupService } from '../../../modules/pickup/service.ts';
-import { readSettings } from '../../../modules/system/settings/read.ts';
+import { withCartLock } from '~/lib/locks';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponsService } from '~/modules/coupons/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { forEachRow, ROWS_AT_ONCE } from './batches.ts';
 import { linksOf, SideOf } from './module-links.ts';
 

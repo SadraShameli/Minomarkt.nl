@@ -16,7 +16,7 @@ import { z } from 'zod';
 import {
     PaymentChoice,
     type RefundAnswer,
-} from '../../../infra/local/mollie/store.ts';
+} from '@minomarkt/infra/local/mollie/store';
 import { dashboard, inDatabase } from '../access/own-staff.ts';
 import type { MolliePage } from '../fixtures/mollie.ts';
 import { expect, test as base } from '../fixtures/shop.ts';

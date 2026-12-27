@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { Page } from '@playwright/test';
 
-import { categories } from '../../../infra/start-data/data/dishes.ts';
+import { categories } from '@minomarkt/infra/start-data/data/dishes';
 import { expect, test } from '../content/content-test.ts';
 import { dishOf, ONE_PROJECT } from '../menu/shop-data.ts';
 

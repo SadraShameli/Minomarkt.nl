@@ -5,25 +5,25 @@ import { ReportFileState } from '@minomarkt/shared/values/staff-actions';
 import { addHours, subDays, subHours, subYears } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { removeLooseAddresses } from '../../../apps/medusa/src/workflows/running/clean-up/addresses.ts';
-import { removeOldCarts } from '../../../apps/medusa/src/workflows/running/clean-up/carts.ts';
+import { removeLooseAddresses } from '@minomarkt/medusa/src/workflows/running/clean-up/addresses';
+import { removeOldCarts } from '@minomarkt/medusa/src/workflows/running/clean-up/carts';
 import {
     removeConfirmations,
     removeOneTimeLinks,
     removeTelegramSessions,
     removeTelegramUpdates,
-} from '../../../apps/medusa/src/workflows/running/clean-up/links.ts';
+} from '@minomarkt/medusa/src/workflows/running/clean-up/links';
 import {
     forgetPrivacyContacts,
     forgetPrivacyFiles,
     removeGuestsWithoutOrder,
     removeStockAlerts,
     removeUnconfirmedSignups,
-} from '../../../apps/medusa/src/workflows/running/clean-up/people.ts';
+} from '@minomarkt/medusa/src/workflows/running/clean-up/people';
 import {
     closeUntouchedRequests,
     removeClosedRequests,
-} from '../../../apps/medusa/src/workflows/running/clean-up/requests.ts';
+} from '@minomarkt/medusa/src/workflows/running/clean-up/requests';
 import {
     forgetCopyErrors,
     forgetMeasuring,
@@ -32,8 +32,8 @@ import {
     removeMollieMessages,
     removeReportFiles,
     removeSearchWords,
-} from '../../../apps/medusa/src/workflows/running/clean-up/technical.ts';
-import { forgetVisitorNumber } from '../../../apps/medusa/src/workflows/measuring/refuse-measuring.ts';
+} from '@minomarkt/medusa/src/workflows/running/clean-up/technical';
+import { forgetVisitorNumber } from '@minomarkt/medusa/src/workflows/measuring/refuse-measuring';
 import { type StartedShop, startShop } from '../start.ts';
 
 type Values = Readonly<Record<string, unknown>>;

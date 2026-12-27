@@ -8,10 +8,10 @@ import type { MessageState } from '@minomarkt/shared/values/message-kinds';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { actorOf } from '../../../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../../../modules/staff/access/require-staff.ts';
-import { retryMessage } from '../../../../../../workflows/messages/retry-message.ts';
-import { readInput } from '../../../../../read-input.ts';
+import { actorOf } from '~/modules/staff/access/log';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { retryMessage } from '~/workflows/messages/retry-message';
+import { readInput } from '~/api/read-input';
 
 export async function POST(
     { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,

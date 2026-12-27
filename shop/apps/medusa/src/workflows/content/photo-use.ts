@@ -6,8 +6,8 @@ import { PhotoPlace } from '@minomarkt/shared/values/photos';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { PACKAGES_MODULE } from '../../modules/packages/index.ts';
-import type { PackagesService } from '../../modules/packages/service.ts';
+import { PACKAGES_MODULE } from '~/modules/packages/index';
+import type { PackagesService } from '~/modules/packages/service';
 import { readOwnerSettings } from '../settings/read/owner-settings.ts';
 
 const Metadata = z

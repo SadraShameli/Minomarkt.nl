@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { questionsOf } from '~/blocks/accordion/questions-of';
 
-import { blockOf, textOf } from '../../views/page';
+import { blockOf, textOf } from '@minomarkt/web/tests/views/page';
 
 const { readQuestions } = vi.hoisted(() => ({ readQuestions: vi.fn() }));
 

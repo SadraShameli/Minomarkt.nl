@@ -10,24 +10,24 @@ import { Role } from '@minomarkt/shared/values/people';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { throwProblem } from '../../../src/lib/problem.ts';
-import type { ShopContext } from '../../../src/telegram/context.ts';
-import type { Screen } from '../../../src/telegram/screen.ts';
-import { toText } from '../../../src/telegram/screen-text.ts';
+import { throwProblem } from '~/lib/problem';
+import type { ShopContext } from '~/telegram/context';
+import type { Screen } from '~/telegram/screen';
+import { toText } from '~/telegram/screen-text';
 import part, {
     listOfDays,
-} from '../../../src/telegram/screens/request.ts';
-import { askToHandle } from '../../../src/workflows/requests/handle-request.ts';
+} from '~/telegram/screens/request';
+import { askToHandle } from '~/workflows/requests/handle-request';
 import {
     readRequest,
     readRequests,
-} from '../../../src/workflows/requests/read-requests.ts';
+} from '~/workflows/requests/read-requests';
 
 const saved = vi.hoisted(() => new Map<string, string>());
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../../src/telegram/access.ts', () => ({ openPersonal: vi.fn() }));
-vi.mock('../../../src/telegram/session-store.ts', () => ({
+vi.mock('~/telegram/access', () => ({ openPersonal: vi.fn() }));
+vi.mock('~/telegram/session-store', () => ({
     readArgument: async (_: unknown, subject: string) =>
         subject.startsWith('~') ? (saved.get(subject) ?? null) : subject,
     saveArgument: async (_: unknown, value: string) => {
@@ -36,20 +36,20 @@ vi.mock('../../../src/telegram/session-store.ts', () => ({
         return code;
     },
 }));
-vi.mock('../../../src/workflows/messages/shop-details.ts', () => ({
+vi.mock('~/workflows/messages/shop-details', () => ({
     readShopDetails: async () => ({
         dashboardUrl: 'https://dashboard.example.test/app',
     }),
 }));
-vi.mock('../../../src/workflows/requests/handle-request.ts', () => ({
+vi.mock('~/workflows/requests/handle-request', () => ({
     askToHandle: vi.fn(),
     handleConfirmed: vi.fn(),
 }));
 vi.mock(
-    '../../../src/workflows/requests/read-requests.ts',
+    '~/workflows/requests/read-requests',
     async (importOriginal) => ({
         ...(await importOriginal<
-            typeof import('../../../src/workflows/requests/read-requests.ts')
+            typeof import('~/workflows/requests/read-requests')
         >()),
         readAssignees: async () => [
             { id: 'staff_1', name: 'Eva' },

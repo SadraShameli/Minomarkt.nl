@@ -19,18 +19,18 @@ import {
     findDueSignups,
     findRequestsWithoutSignup,
     sendWaitingSignups,
-} from '../../jobs/newsletter-signups.ts';
-import { openBrevo } from '../../lib/brevo/client.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
-import { REQUESTS_MODULE } from '../../modules/requests/index.ts';
-import type { RequestsService } from '../../modules/requests/service.ts';
-import { logFault } from '../../workflows/customers/staff-act.ts';
-import { readShopDetails } from '../../workflows/messages/shop-details.ts';
-import { prepareTemplate } from '../../workflows/newsletter/prepare-template.ts';
-import { sendSignup } from '../../workflows/newsletter/send-signup.ts';
-import { signup } from '../../workflows/newsletter/signup.ts';
-import { SIGNUP_LABELS } from '../../workflows/requests/request-views.ts';
+} from '~/jobs/newsletter-signups';
+import { openBrevo } from '~/lib/brevo/client';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { REQUESTS_MODULE } from '~/modules/requests/index';
+import type { RequestsService } from '~/modules/requests/service';
+import { logFault } from '~/workflows/customers/staff-act';
+import { readShopDetails } from '~/workflows/messages/shop-details';
+import { prepareTemplate } from '~/workflows/newsletter/prepare-template';
+import { sendSignup } from '~/workflows/newsletter/send-signup';
+import { signup } from '~/workflows/newsletter/signup';
+import { SIGNUP_LABELS } from '~/workflows/requests/request-views';
 import {
     type CommandContext,
     defineCommand,

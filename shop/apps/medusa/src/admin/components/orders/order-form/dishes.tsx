@@ -5,7 +5,7 @@ import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { OrderMenu } from '../../../../workflows/staff-orders/shapes.ts';
+import type { OrderMenu } from '~/workflows/staff-orders/shapes';
 import { Choices } from './choices.tsx';
 import {
     canBeOrdered,

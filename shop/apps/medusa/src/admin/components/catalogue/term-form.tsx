@@ -17,7 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { z } from 'zod';
 
-import type { TermForOwner } from '../../../workflows/catalogue/read/read-terms.ts';
+import type { TermForOwner } from '~/workflows/catalogue/read/read-terms';
 import {
     CATALOGUE_KEY,
     readFromShop,
