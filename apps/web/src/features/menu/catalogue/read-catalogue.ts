@@ -11,12 +11,9 @@ import { cache } from 'react';
 import { ShopItemKind } from '~/content/fields/shop-items';
 import { PAGE_LINKS, PageLink } from '~/content/utilities/page-link-list';
 import { searchSite } from '~/features/search/server';
-import {
-    type MenuItemView,
-    readMenus,
-    readPageLinks,
-    readRedirects,
-} from '~/server/content';
+import { type MenuItemView, readMenus } from '~/server/content/menus';
+import { readPageLinks } from '~/server/content/page-links';
+import { readRedirects } from '~/server/content/redirects';
 import { readMenu } from '~/server/shop';
 
 import {

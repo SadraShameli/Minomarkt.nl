@@ -5,7 +5,7 @@ import manifest from '~/app/manifest';
 const { readSite } = vi.hoisted(() => ({ readSite: vi.fn() }));
 
 vi.mock('next/server', () => ({ connection: () => Promise.resolve() }));
-vi.mock('~/server/content', () => ({ readSite }));
+vi.mock('~/server/content/site', () => ({ readSite }));
 
 it('names the shop, with the icon of the content', async () => {
     readSite.mockResolvedValue({

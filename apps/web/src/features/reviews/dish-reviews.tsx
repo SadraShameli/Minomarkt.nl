@@ -1,4 +1,4 @@
-import { SHOP_TIME_ZONE } from '@minomarkt/shared/dates';
+import { dateText, numberText } from '@minomarkt/shared/format';
 import type { Dish, DishReview } from '@minomarkt/shared/shapes/catalogue';
 import { Check, Star } from 'lucide-react';
 
@@ -11,15 +11,6 @@ import { ReviewPlace } from './review-place';
 import { STARS } from './review-schema';
 
 const UNKNOWN_NAME = 'Klant';
-
-const averageFormat = new Intl.NumberFormat('nl-NL', {
-    maximumFractionDigits: 1,
-    minimumFractionDigits: 1,
-});
-const dayFormat = new Intl.DateTimeFormat('nl-NL', {
-    dateStyle: 'long',
-    timeZone: SHOP_TIME_ZONE,
-});
 
 interface RatingStarsProps {
     readonly label: string;
@@ -56,7 +47,10 @@ export function RatingStars({ label, stars }: RatingStarsProps) {
 }
 
 export function scoreText(average: number): string {
-    return averageFormat.format(average);
+    return numberText(average, {
+        maximumFractionDigits: 1,
+        minimumFractionDigits: 1,
+    });
 }
 
 export function countText(count: number): string {
@@ -106,7 +100,7 @@ function Review({ review }: { readonly review: DishReview }) {
                     </span>
                 )}
                 <time className="ml-auto" dateTime={review.at}>
-                    {dayFormat.format(new Date(review.at))}
+                    {dateText(review.at)}
                 </time>
             </p>
             {review.answer && (

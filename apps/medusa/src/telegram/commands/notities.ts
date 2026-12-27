@@ -6,12 +6,8 @@ import {
     type Line,
     type Section,
 } from '@minomarkt/emails/chat/markup';
-import {
-    ButtonText,
-    shortMomentText,
-    Sign,
-    STATE_SIGNS,
-} from '@minomarkt/emails/chat/texts';
+import { ButtonText, Sign, STATE_SIGNS } from '@minomarkt/emails/chat/texts';
+import { shortMomentText } from '@minomarkt/shared/format';
 import type {
     HistoryEntry,
     OrderForStaff,

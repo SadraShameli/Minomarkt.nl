@@ -1,6 +1,7 @@
 import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
-import { ButtonText, shortDayText, Sign } from '@minomarkt/emails/chat/texts';
+import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { dayOf } from '@minomarkt/shared/dates';
+import { shortDayText } from '@minomarkt/shared/format';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Day } from '@minomarkt/shared/shapes/basics';
 import type { PickupDay } from '@minomarkt/shared/shapes/pickup';

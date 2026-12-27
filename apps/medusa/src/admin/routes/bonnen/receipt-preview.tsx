@@ -7,7 +7,7 @@ import {
     Select,
     Text,
 } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
+import { momentText } from '@minomarkt/shared/format';
 import { PaperLayout } from '@minomarkt/shared/values/order';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';

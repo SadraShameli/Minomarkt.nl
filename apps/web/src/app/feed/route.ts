@@ -4,7 +4,8 @@ import { Feed, type Item } from 'feed';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { environment } from '~/environment';
 import { isPrivateAddress } from '~/features/measuring';
-import { type ArticleSummary, readArticles, readSite } from '~/server/content';
+import { type ArticleSummary, readArticles } from '~/server/content/articles';
+import { readSite } from '~/server/content/site';
 
 const FEED_ADDRESS = '/feed/';
 const MOST_ARTICLES = 50;

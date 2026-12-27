@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 
-import { readPage } from '~/server/content';
+import { readPage } from '~/server/content/pages';
 import { describeContentPage, OpenPageView } from '~/views/content-page';
 
 const ADDRESS = '/afrekenen/';

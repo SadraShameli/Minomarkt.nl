@@ -1,5 +1,5 @@
 import { Badge, Button, Container, Heading, Text } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
+import { momentText } from '@minomarkt/shared/format';
 import type { RequestForStaff } from '@minomarkt/shared/shapes/requests';
 import { RequestAction } from '@minomarkt/shared/values/requests';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';

@@ -1,4 +1,5 @@
-import type { ContentBlock, OpenPage } from '~/server/content';
+import type { ContentBlock } from '~/server/content-view';
+import type { OpenPage } from '~/server/content/pages';
 
 export function openPage(changes: Partial<OpenPage> = {}): OpenPage {
     return {

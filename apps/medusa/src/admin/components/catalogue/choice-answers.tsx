@@ -1,6 +1,6 @@
 import { Badge, Heading, Text } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
+import { momentText } from '@minomarkt/shared/format';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 

@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import type { ContentBlock } from '~/server/content';
+import type { ContentBlock } from '~/server/content-view';
 import { Words } from '~/views/parts/block-values';
 
 const CounterBlock = z.object({

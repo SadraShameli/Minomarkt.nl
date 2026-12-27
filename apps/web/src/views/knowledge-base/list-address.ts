@@ -3,7 +3,7 @@ import type { SearchParams } from 'nuqs/server';
 import * as z from 'zod';
 
 import type { ListChoice } from '~/components/page/list-bar';
-import type { ArticleSummary } from '~/server/content';
+import type { ArticleSummary } from '~/server/content/articles';
 
 export const ArticlesParameter = {
     Page: '_paged',

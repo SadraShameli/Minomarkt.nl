@@ -1,3 +1,4 @@
+import { dayOf } from '@minomarkt/shared/dates';
 import { zipSync } from 'fflate';
 
 export interface ReadyFile {
@@ -6,10 +7,9 @@ export interface ReadyFile {
 }
 
 const BUNDLE_KIND = 'application/zip';
-const DAY_LANGUAGE = 'sv-SE';
 
 export function bundleName(moment: Date): string {
-    return `menu-mino-${moment.toLocaleDateString(DAY_LANGUAGE)}.zip`;
+    return `menu-mino-${dayOf(moment)}.zip`;
 }
 
 export async function bundleOf(files: readonly ReadyFile[]): Promise<Blob> {

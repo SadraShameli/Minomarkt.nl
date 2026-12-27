@@ -1,5 +1,5 @@
 import { StatusBadge, Text } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
+import { momentText } from '@minomarkt/shared/format';
 import { PrivacyState } from '@minomarkt/shared/values/people';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';

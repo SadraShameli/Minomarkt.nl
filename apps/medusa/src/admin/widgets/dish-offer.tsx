@@ -12,8 +12,8 @@ import {
     toast,
     usePrompt,
 } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
+import { momentText } from '@minomarkt/shared/format';
 import { type ComponentProps, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';

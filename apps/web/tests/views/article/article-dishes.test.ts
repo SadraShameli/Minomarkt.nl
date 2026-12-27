@@ -3,7 +3,7 @@ import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 import { describe, expect, it } from 'vitest';
 
-import type { RedirectView } from '~/server/content';
+import type { RedirectView } from '~/server/content/redirects';
 import { articleDishes } from '~/views/article/article-dishes';
 
 function category(id: string, ...bestSoldDishIds: string[]): Category {

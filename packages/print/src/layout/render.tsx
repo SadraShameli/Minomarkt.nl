@@ -1,10 +1,10 @@
 import { dayOf } from '@minomarkt/shared/dates';
+import { momentText } from '@minomarkt/shared/format';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
 import { DocumentKind, PaperLayout } from '@minomarkt/shared/values/order';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import { momentText } from '../receipt/texts.ts';
 import { A4_BODY, A4Receipt, A4Test } from './a4.tsx';
 import { THERMAL_BODY, ThermalReceipt, ThermalTest } from './thermal.tsx';
 

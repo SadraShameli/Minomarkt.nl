@@ -3,7 +3,7 @@
 import { CodeInput, isProblem } from '@minomarkt/shared/shapes/answers';
 
 import { PAGE_LINKS, PageLink } from '~/content/utilities/page-link-list';
-import { readPageLinks } from '~/server/content';
+import { readPageLinks } from '~/server/content/page-links';
 import { checkOrderPass, readStatus } from '~/server/shop';
 
 import { keepPassCode, readPassCode } from './pass-cookie';

@@ -1,14 +1,16 @@
 import type { ReportCell } from '@minomarkt/emails/lib/report-value';
 import { toEuros } from '@minomarkt/money';
-import { momentText } from '@minomarkt/print/receipt/texts';
 import type { FileFrame } from '@minomarkt/print/report/page';
+import { momentText } from '@minomarkt/shared/format';
 import {
     type ReportBlock,
     ReportBlockKind,
     ReportValueKind,
     type ReportView,
 } from '@minomarkt/shared/shapes/report';
-import { json2csv } from 'json-2-csv';
+import Papa from 'papaparse';
+
+import { BYTE_ORDER_MARK, LINE_END } from '~/lib/csv';
 
 const STARTS_A_FORMULA = /^\s*[=+\-@]/;
 const TITLE_ROW = 1;
@@ -44,20 +46,13 @@ export function cellText(cell: ReportCell): string {
 
 export function toTable(rows: readonly (readonly string[])[]): string {
     const width = rows.reduce((most, { length }) => Math.max(most, length), 0);
-    const keys = Array.from({ length: width }, (_, place) => `c${place}`);
-    return json2csv(
+    const table = Papa.unparse(
         rows.map((row) =>
-            Object.fromEntries(
-                keys.map((key, place) => [key, row[place] ?? '']),
-            ),
+            Array.from({ length: width }, (_, place) => row[place] ?? ''),
         ),
-        {
-            delimiter: { field: ';' },
-            excelBOM: true,
-            keys,
-            prependHeader: false,
-        },
+        { delimiter: ';', newline: LINE_END },
     );
+    return `${BYTE_ORDER_MARK}${table}`;
 }
 
 function blockRows(block: ReportBlock): string[][] {

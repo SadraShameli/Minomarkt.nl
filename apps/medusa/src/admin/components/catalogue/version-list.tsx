@@ -1,5 +1,5 @@
 import { Button, Container, Heading, Text, toast } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
+import { momentText } from '@minomarkt/shared/format';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

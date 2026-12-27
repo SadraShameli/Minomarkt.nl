@@ -17,7 +17,7 @@ import {
     readClosedPage,
     readPage,
     readPagePassword,
-} from './content';
+} from './content/pages';
 import { readVisitorAddress } from './visitor-address';
 import { startTry } from './wrong-tries';
 

@@ -1,4 +1,5 @@
 import { amountText } from '@minomarkt/shared/amounts';
+import { dateText } from '@minomarkt/shared/format';
 import type { OwnPoints } from '@minomarkt/shared/shapes/account';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import { PointsKind } from '@minomarkt/shared/values/order';
@@ -25,7 +26,6 @@ import {
     TableRow,
 } from '~/components/ui/table';
 import { orderAddress } from '~/features/account/frame/sections';
-import { dateText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
 type Entry = OwnPoints['entries'][number];

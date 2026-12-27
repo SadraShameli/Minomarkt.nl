@@ -1,4 +1,5 @@
 import { timeOf } from '@minomarkt/shared/dates';
+import { dateText, dayWithoutYearText } from '@minomarkt/shared/format';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import type { ReactNode } from 'react';
 
@@ -7,7 +8,7 @@ import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel } from '~/components/page/panels';
-import { dateText, pickupClockText, pickupDateText } from '~/lib/dutch';
+import { pickupClockText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -94,7 +95,7 @@ function Facts({ state, view }: Pick<OrderOpeningProps, 'state' | 'view'>) {
             {pickup !== null && (
                 <Fact isMoment label={state.momentLabel}>
                     <span className="inline-block first-letter:uppercase">
-                        {unbroken(pickupDateText(pickup))}
+                        {unbroken(dayWithoutYearText(pickup.day))}
                     </span>{' '}
                     <span className="inline-block whitespace-nowrap tabular-nums">
                         {pickupClockText(pickup)}

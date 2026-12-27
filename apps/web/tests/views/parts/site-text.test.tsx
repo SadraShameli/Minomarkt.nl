@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import type { TextView } from '~/server/content';
+import type { TextView } from '~/server/content-view';
 import { SiteText } from '~/views/parts/site-text';
 
 const HeaderState = { Both: 3, Column: 1, None: 0, Row: 2 } as const;

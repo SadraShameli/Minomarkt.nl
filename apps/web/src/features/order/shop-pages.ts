@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { PAGE_LINKS, PageLink } from '~/content/utilities/page-link-list';
-import { readPageLinks } from '~/server/content';
+import { readPageLinks } from '~/server/content/page-links';
 
 export interface ShopPages {
     readonly contactUrl: string;

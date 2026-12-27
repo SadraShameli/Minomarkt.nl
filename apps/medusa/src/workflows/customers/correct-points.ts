@@ -1,3 +1,4 @@
+import { dayText } from '@minomarkt/shared/format';
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
@@ -9,7 +10,6 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { dayText } from '@minomarkt/emails/lib/dutch';
 import { dayOf, momentOf } from '@minomarkt/shared/dates';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import {

@@ -6,10 +6,11 @@ import {
     paymentCheckText,
 } from '@minomarkt/emails/lib/alert-texts';
 import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
-import { dayText, momentText, pickupText } from '@minomarkt/emails/lib/dutch';
+import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { SMS_FAULT_TEXTS } from '@minomarkt/emails/lib/names';
 import { always, whileOrderIs } from '@minomarkt/emails/lib/useful';
 import { amountText } from '@minomarkt/shared/amounts';
+import { dayText, momentText } from '@minomarkt/shared/format';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { LatePayment, OrderState } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';

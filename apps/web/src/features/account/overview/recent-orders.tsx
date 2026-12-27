@@ -1,4 +1,5 @@
 import { amountText } from '@minomarkt/shared/amounts';
+import { shortDayText } from '@minomarkt/shared/format';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import Link from 'next/link';
 
@@ -9,7 +10,6 @@ import { SplitTitle } from '~/components/motion/split-title';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
-import { shortDateText } from '~/features/account/dates';
 import { ACCOUNT_HEADING } from '~/features/account/frame/account-frame';
 import { OrderTitle, titleOfOrder } from '~/features/account/frame/order-title';
 import {
@@ -76,7 +76,7 @@ function RecentOrder({
             <p className="col-start-2 mt-1 mb-space-9-10 text-[15px] desktop:mb-3 desktop:text-[18px] min-[1181px]:mt-2 min-[1181px]:mb-6">
                 <Parts
                     parts={[
-                        shortDateText(order.placedAt),
+                        shortDayText(order.placedAt),
                         stateLabel(order, around),
                     ]}
                 />

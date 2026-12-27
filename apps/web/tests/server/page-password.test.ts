@@ -24,7 +24,7 @@ vi.mock('next/headers', () => ({
                 jar.set(cookie.name, cookie),
         }),
 }));
-vi.mock('~/server/content', () => content);
+vi.mock('~/server/content/pages', () => content);
 vi.mock('~/server/visitor-address', () => ({
     readVisitorAddress: () => Promise.resolve('192.0.2.1'),
 }));

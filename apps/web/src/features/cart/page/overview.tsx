@@ -1,5 +1,6 @@
 'use client';
 
+import { dayWithoutYearText } from '@minomarkt/shared/format';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { Check, Clock, type LucideIcon } from 'lucide-react';
@@ -14,7 +15,7 @@ import { Button } from '~/components/ui/button';
 import { closedText } from '~/features/cart/cart-texts';
 import { CHECKOUT_ADDRESS, WaitingLink } from '~/features/cart/waiting-link';
 import { useVisitor } from '~/features/menu';
-import { preorderDayText, startText } from '~/lib/dutch';
+import { startText } from '~/lib/dutch';
 
 import { AmountLines } from './amount-lines';
 import { CouponForm } from './coupon-form';
@@ -51,7 +52,9 @@ function PickupFact({
 }: Pick<OverviewProps, 'cart' | 'contactAddress'>) {
     if (preorder) {
         return (
-            <Fact icon={Clock}>Afhalen op {preorderDayText(preorder.day)}</Fact>
+            <Fact icon={Clock}>
+                Afhalen op {dayWithoutYearText(preorder.day)}
+            </Fact>
         );
     }
     return (

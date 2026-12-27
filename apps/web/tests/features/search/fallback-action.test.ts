@@ -12,7 +12,7 @@ const { readListAtAlgolia, readMenu, readSearchPages, searchOurselves } =
         searchOurselves: vi.fn(),
     }));
 
-vi.mock('~/server/content', () => ({ readSearchPages }));
+vi.mock('~/server/content/search-pages', () => ({ readSearchPages }));
 vi.mock('~/server/shop', () => ({ readMenu }));
 vi.mock('~/features/search/server/search-algolia', () => ({
     readListAtAlgolia,

@@ -4,15 +4,10 @@ import {
     ScreenCode,
     writeButton,
 } from '@minomarkt/emails/chat/buttons';
-import {
-    ButtonText,
-    shortDayText,
-    shortMomentText,
-    Sign,
-    STATE_SIGNS,
-} from '@minomarkt/emails/chat/texts';
+import { ButtonText, Sign, STATE_SIGNS } from '@minomarkt/emails/chat/texts';
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
 import { amountText } from '@minomarkt/shared/amounts';
+import { shortDayText, shortMomentText } from '@minomarkt/shared/format';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 

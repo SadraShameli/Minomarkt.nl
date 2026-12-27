@@ -1,6 +1,7 @@
 import chalk from 'chalk';
 import type { ArgsDef } from 'citty';
-import { json2csv } from 'json-2-csv';
+
+import { csvOf } from '~/lib/csv';
 
 export type Row = Readonly<Record<string, boolean | number | string | null>>;
 
@@ -48,12 +49,7 @@ export const ui = {
         if (format === Format.Json) {
             ui.lines([JSON.stringify(rows, null, 4)]);
         } else if (format === Format.Csv) {
-            ui.lines([
-                json2csv(
-                    rows.map((row) => ({ ...row })),
-                    { emptyFieldValue: '', preventCsvInjection: true },
-                ),
-            ]);
+            ui.lines([csvOf(rows, ',')]);
         } else if (rows.length === 0) {
             ui.lines([NOTHING]);
         } else {

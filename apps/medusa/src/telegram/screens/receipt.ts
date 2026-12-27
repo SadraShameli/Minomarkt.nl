@@ -1,13 +1,10 @@
+import { shortMomentText } from '@minomarkt/shared/format';
 import { createHash } from 'node:crypto';
 
 import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import type { Line } from '@minomarkt/emails/chat/markup';
 import { problemText } from '@minomarkt/emails/chat/problems';
-import {
-    ButtonText,
-    shortMomentText,
-    Sign,
-} from '@minomarkt/emails/chat/texts';
+import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
 import { PRINT_TEXTS } from '@minomarkt/emails/lib/order-texts';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';

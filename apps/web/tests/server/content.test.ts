@@ -4,24 +4,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as z from 'zod';
 
 import {
-    noteUnknownAddress,
     readArticle,
     readArticles,
-    readDraft,
-    readGlobal,
-    readMenuDesigns,
-    readMenus,
-    readPage,
-    readPageById,
-    readPageLinks,
-    readPages,
-    readQuestions,
-    readRedirects,
-    readSearchPages,
-    readSite,
     readTopics,
-    redirectToShopItem,
-} from '~/server/content';
+} from '~/server/content/articles';
+import { readDraft } from '~/server/content/draft';
+import { readMenuDesigns } from '~/server/content/menu-designs';
+import { readMenus } from '~/server/content/menus';
+import { readPageLinks } from '~/server/content/page-links';
+import { readPage, readPageById, readPages } from '~/server/content/pages';
+import { readQuestions } from '~/server/content/questions';
+import { readRedirects, redirectToShopItem } from '~/server/content/redirects';
+import { readSearchPages } from '~/server/content/search-pages';
+import { readGlobal, readSite } from '~/server/content/site';
+import { noteUnknownAddress } from '~/server/content/unknown-addresses';
 
 type Row = Readonly<Record<string, unknown>>;
 

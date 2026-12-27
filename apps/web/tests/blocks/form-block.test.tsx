@@ -17,7 +17,7 @@ vi.mock('~/features/requests', () => ({
         <p>{`${props.form} ${props.title} ${props.privacyUrl}`}</p>
     ),
 }));
-vi.mock('~/server/content', () => ({ readPageLinks }));
+vi.mock('~/server/content/page-links', () => ({ readPageLinks }));
 
 const VALUES = {
     form: FormKind.Catering,

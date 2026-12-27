@@ -2,7 +2,7 @@ import { connection } from 'next/server';
 import * as z from 'zod';
 
 import { makeAddressBook } from '~/features/addresses/make-address-book';
-import { noteUnknownAddress } from '~/server/content';
+import { noteUnknownAddress } from '~/server/content/unknown-addresses';
 
 const UnknownAddress = z.object({
     address: z.string().startsWith('/').max(300),

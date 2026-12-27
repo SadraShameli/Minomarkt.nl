@@ -4,12 +4,9 @@ import {
     writeButton,
 } from '@minomarkt/emails/chat/buttons';
 import { bold, type Line } from '@minomarkt/emails/chat/markup';
-import {
-    ButtonText,
-    shortMomentText,
-    Sign,
-} from '@minomarkt/emails/chat/texts';
+import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { dayOf } from '@minomarkt/shared/dates';
+import { shortMomentText } from '@minomarkt/shared/format';
 import type { PickupDay } from '@minomarkt/shared/shapes/pickup';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';

@@ -11,10 +11,8 @@ const { countSearchWord, readMenu, searchSite } = vi.hoisted(() => ({
 }));
 
 vi.mock('next/server', () => ({ after: vi.fn() }));
-vi.mock('~/server/content', () => ({
-    readArticles: vi.fn(),
-    readSearchPages: vi.fn(),
-}));
+vi.mock('~/server/content/articles', () => ({ readArticles: vi.fn() }));
+vi.mock('~/server/content/search-pages', () => ({ readSearchPages: vi.fn() }));
 vi.mock('~/server/shop', () => ({
     readMenu,
     readSettings: async () => ({ ordering: { depositMode: 'off' } }),

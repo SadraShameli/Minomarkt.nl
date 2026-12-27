@@ -7,7 +7,7 @@ import { Panel, PanelTone } from '~/components/page/panels';
 import { Photo } from '~/components/photo/photo';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { cn } from '~/lib/utils';
-import type { ContentBlock } from '~/server/content';
+import type { ContentBlock } from '~/server/content-view';
 import { actionOf } from '~/views/parts/actions';
 import { LinkValue, TextValue, Words } from '~/views/parts/block-values';
 import { PanelText } from '~/views/parts/panel-text';

@@ -4,7 +4,7 @@ import type {
     DetailWidgetProps,
 } from '@medusajs/framework/types';
 import { Button } from '@medusajs/ui';
-import { dateText, momentText } from '@minomarkt/emails/lib/dutch';
+import { dateText, momentText } from '@minomarkt/shared/format';
 import { ActorKind, SignInWay } from '@minomarkt/shared/values/people';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';

@@ -1,4 +1,5 @@
 import { timeOf } from '@minomarkt/shared/dates';
+import { dayMonthText } from '@minomarkt/shared/format';
 import { Check } from 'lucide-react';
 
 import { AccountPhone } from '~/components/drawings/account-phone';
@@ -8,7 +9,6 @@ import { MovementName } from '~/components/drawings/motions';
 import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { Wrap } from '~/components/drawings/wrap';
-import { dayText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
 import type { OrderStep } from './order-state';
@@ -92,7 +92,7 @@ export function OrderSteps({
                                     className="block text-[14px] leading-[1.3] desktop:mt-1.5 desktop:text-[17px]"
                                     dateTime={step.moment}
                                 >
-                                    {dayText(step.moment)} ·{' '}
+                                    {dayMonthText(step.moment)} ·{' '}
                                     {timeOf(new Date(step.moment))}
                                 </time>
                             )}

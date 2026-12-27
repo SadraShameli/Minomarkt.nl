@@ -6,7 +6,7 @@ import { blockOf } from '../page';
 
 const { readQuotes } = vi.hoisted(() => ({ readQuotes: vi.fn() }));
 
-vi.mock('~/server/content', () => ({ readQuotes }));
+vi.mock('~/server/content/quotes-and-logos', () => ({ readQuotes }));
 
 function quote(id: string, changes: object = {}) {
     return {

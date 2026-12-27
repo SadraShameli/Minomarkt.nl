@@ -1,6 +1,6 @@
 import { MovedAddress } from '@minomarkt/shared/shapes/moved-address';
 
-import { redirectToShopItem } from '~/server/content';
+import { redirectToShopItem } from '~/server/content/redirects';
 
 const HEADERS = { 'cache-control': 'no-store' } as const;
 

@@ -3,7 +3,7 @@ import 'server-only';
 import { ListGroup } from '@minomarkt/shared/shapes/search';
 
 import { searchSite } from '~/features/search/server';
-import type { ArticleSummary } from '~/server/content';
+import type { ArticleSummary } from '~/server/content/articles';
 
 export interface FoundArticles<Article> {
     readonly articles: readonly Article[];

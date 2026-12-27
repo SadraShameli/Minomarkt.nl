@@ -1,5 +1,6 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { dayOf } from '@minomarkt/shared/dates';
+import { dateText } from '@minomarkt/shared/format';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { Photo as DishPhoto } from '@minomarkt/shared/shapes/catalogue';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
@@ -29,7 +30,7 @@ import {
     stepToTake,
 } from '~/features/account/orders/order-summary';
 import { differenceText, type OrderAround, orderState } from '~/features/order';
-import { dateText, pickupClockText } from '~/lib/dutch';
+import { pickupClockText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
 const ROW =

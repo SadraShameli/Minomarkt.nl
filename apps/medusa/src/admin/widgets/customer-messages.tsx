@@ -4,7 +4,7 @@ import type {
     DetailWidgetProps,
 } from '@medusajs/framework/types';
 import { Button, Text, toast } from '@medusajs/ui';
-import { dateText } from '@minomarkt/emails/lib/dutch';
+import { dateText } from '@minomarkt/shared/format';
 import type { PersonForStaff } from '@minomarkt/shared/shapes/people';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';

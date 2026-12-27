@@ -1,0 +1,233 @@
+import 'server-only';
+
+import type { Id } from '@minomarkt/shared/shapes/basics';
+import type { SelectType } from 'payload';
+import { cache } from 'react';
+import * as z from 'zod';
+
+import { LinkKind } from '~/content/fields/link';
+import type { PhotoView } from '~/content/utilities/photo-from-media';
+import { pageCacheName } from '~/server/cache-names';
+import { addressOf } from '~/server/content-address';
+import {
+    type ContentBlock,
+    photoOf,
+    textFrom,
+    type TextView,
+    viewOfBlocks,
+} from '~/server/content-view';
+
+import {
+    BY_HAND,
+    fieldsOfBlock,
+    findAll,
+    Key,
+    liveRecord,
+    openPayload,
+    PUBLISHED,
+    readKept,
+    Rows,
+    SearchTexts,
+    Words,
+} from './read';
+
+const PAGE_PARTS = {
+    blocks: true,
+    createdAt: true,
+    meta: true,
+    photo: true,
+    text: true,
+} as const;
+
+const PageWithPassword = z.looseObject({
+    password: z
+        .string()
+        .nullish()
+        .transform((password) => (password ?? '') || null),
+});
+
+const PageRow = z.object({
+    address: z.string(),
+    id: Key,
+    meta: SearchTexts,
+    needsPassword: z.boolean(),
+    title: z.string(),
+    updatedAt: z.string(),
+});
+
+const PageDocument = z.object({
+    blocks: Rows,
+    createdAt: z.string().optional(),
+    meta: SearchTexts,
+    photo: z.unknown().optional(),
+    text: z.unknown().optional(),
+});
+
+const DraftRow = z.object({
+    address: Words,
+    id: Key,
+    meta: SearchTexts,
+    title: Words,
+    updatedAt: z.string(),
+});
+
+export interface PageSummary {
+    readonly address: string;
+    readonly id: Id;
+    readonly isOutOfGoogle: boolean;
+    readonly needsPassword: boolean;
+    readonly title: string;
+    readonly updatedAt: string;
+}
+
+export interface ClosedPage extends PageSummary {
+    readonly needsPassword: true;
+}
+
+export interface OpenPage extends PageSummary {
+    readonly blocks: readonly ContentBlock[];
+    readonly madeAt?: string;
+    readonly needsPassword: false;
+    readonly photo: PhotoView | null;
+    readonly searchDescription: string;
+    readonly searchTitle: string;
+    readonly text: TextView | null;
+}
+
+export type PageView = ClosedPage | OpenPage;
+
+export const readPages = cache(async (): Promise<PageSummary[]> => {
+    const rows = await readKept('pages', [], async (payload) => {
+        const pages = await findAll(payload, {
+            collection: 'pages',
+            select: {
+                address: true,
+                meta: { outOfGoogle: true },
+                password: true,
+                title: true,
+                updatedAt: true,
+            },
+            sort: BY_HAND,
+            where: PUBLISHED,
+        });
+        return z
+            .array(PageWithPassword)
+            .parse(pages)
+            .map(({ password, ...page }) => ({
+                ...page,
+                needsPassword: password !== null,
+            }));
+    });
+    return z
+        .array(PageRow)
+        .parse(rows)
+        .map(({ meta, ...row }) => ({
+            ...row,
+            address: addressOf(LinkKind.Page, row.address),
+            isOutOfGoogle: meta.isOutOfGoogle,
+        }));
+});
+
+async function openPageOf(
+    summary: PageSummary,
+    page: unknown,
+): Promise<OpenPage> {
+    const {
+        blocks,
+        createdAt: madeAt,
+        meta: { searchDescription, searchTitle },
+        photo,
+        text,
+    } = PageDocument.parse(page);
+    return {
+        ...summary,
+        blocks: await viewOfBlocks(blocks, fieldsOfBlock),
+        madeAt,
+        needsPassword: false,
+        photo: photoOf(photo),
+        searchDescription,
+        searchTitle,
+        text: await textFrom(text, fieldsOfBlock),
+    };
+}
+
+export function pageOfDraft(found: unknown): Promise<OpenPage> {
+    const { address, id, meta, title, updatedAt } = DraftRow.parse(found);
+    return openPageOf(
+        {
+            address: address && addressOf(LinkKind.Page, address),
+            id,
+            isOutOfGoogle: meta.isOutOfGoogle,
+            needsPassword: false,
+            title,
+            updatedAt,
+        },
+        found,
+    );
+}
+
+const readPublicPage = cache(
+    async (summary: PageSummary): Promise<OpenPage | null> => {
+        const { id } = summary;
+        const tags = [pageCacheName(id)];
+        const [page] = await readKept(`page ${id}`, tags, (payload) =>
+            findAll(payload, {
+                collection: 'pages',
+                select: PAGE_PARTS,
+                where: {
+                    and: [
+                        liveRecord(id),
+                        {
+                            or: [
+                                { password: { exists: false } },
+                                { password: { equals: '' } },
+                            ],
+                        },
+                    ],
+                },
+            }),
+        );
+        return page === undefined ? null : openPageOf(summary, page);
+    },
+);
+
+async function findLivePage(id: Id, select: SelectType) {
+    const [page] = await findAll(await openPayload(), {
+        collection: 'pages',
+        select,
+        where: liveRecord(id),
+    });
+    return page;
+}
+
+export async function readPagePassword(id: Id): Promise<string | null> {
+    const page = await findLivePage(id, { password: true });
+    return page === undefined ? null : PageWithPassword.parse(page).password;
+}
+
+export async function readClosedPage(
+    summary: ClosedPage,
+): Promise<OpenPage | null> {
+    const page = await findLivePage(summary.id, PAGE_PARTS);
+    return page === undefined ? null : openPageOf(summary, page);
+}
+
+async function readOnePage(
+    isWanted: (page: PageSummary) => boolean,
+): Promise<PageView | null> {
+    const page = (await readPages()).find(isWanted);
+    if (page === undefined) {
+        return null;
+    }
+    return page.needsPassword
+        ? { ...page, needsPassword: true }
+        : readPublicPage(page);
+}
+
+export const readPage = cache((address: string) =>
+    readOnePage((page) => page.address === address),
+);
+
+export const readPageById = cache((id: Id) =>
+    readOnePage((page) => page.id === id),
+);

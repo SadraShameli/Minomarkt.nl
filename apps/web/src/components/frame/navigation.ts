@@ -3,7 +3,7 @@ import { CategoryPlace } from '@minomarkt/shared/values/catalogue';
 
 import type { PageLink } from '~/components/page/arrow-link';
 import type { MenuSectionPlace } from '~/features/menu/card';
-import type { MenuItemView, MenuLinkView } from '~/server/content';
+import type { MenuItemView, MenuLinkView } from '~/server/content/menus';
 
 export const PanelLayout = {
     Bundles: 'bundles',

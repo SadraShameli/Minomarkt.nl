@@ -6,7 +6,7 @@ import {
 } from '@minomarkt/shared/problems';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 
-import { momentText } from '~/lib/dutch';
+import { dayAndTimeText } from '~/lib/dutch';
 
 export const ProblemPlace = {
     Field: 'field',
@@ -76,7 +76,7 @@ export function orderingOffText(reopensAt: Moment | null): string {
     const off = 'Online bestellen staat op dit moment uit.';
     return reopensAt === null
         ? off
-        : `${off} Je kunt weer bestellen vanaf ${momentText(reopensAt)}.`;
+        : `${off} Je kunt weer bestellen vanaf ${dayAndTimeText(reopensAt)}.`;
 }
 
 function invalidText(field: CheckoutField): string {

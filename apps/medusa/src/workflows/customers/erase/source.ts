@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { momentText as dutchMoment } from '@minomarkt/emails/lib/dutch';
+import { momentText as dutchMoment } from '@minomarkt/shared/format';
 
 export const ERASED_FIRST_NAME = 'Verwijderde';
 export const ERASED_LAST_NAME = 'klant';
@@ -79,7 +79,7 @@ export function nothingToExport(): Promise<readonly ExportedPart[]> {
 }
 
 export function momentText(moment: Date | string | null): string | null {
-    return moment === null ? null : dutchMoment(new Date(moment).toISOString());
+    return moment === null ? null : dutchMoment(moment);
 }
 
 export function lines(

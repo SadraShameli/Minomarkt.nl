@@ -1,6 +1,6 @@
 import { connection } from 'next/server';
 
-import { readSearchPages } from '~/server/content';
+import { readSearchPages } from '~/server/content/search-pages';
 
 export async function GET(): Promise<Response> {
     await connection();

@@ -27,7 +27,7 @@ import {
 } from '~/features/account/sign-in/auth-look';
 import { AuthTitle } from '~/features/account/sign-in/auth-title';
 import { SignInPage } from '~/features/account/sign-in/sign-in-page';
-import { readPageLinks } from '~/server/content';
+import { readPageLinks } from '~/server/content/page-links';
 import { lookAtLink, readSettings } from '~/server/shop';
 
 import type { LinkMoment } from './link-address';

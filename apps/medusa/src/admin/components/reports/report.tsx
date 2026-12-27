@@ -1,6 +1,6 @@
 import { Alert, Container, Heading, Text } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
 import { valueText } from '@minomarkt/emails/lib/report-value';
+import { momentText } from '@minomarkt/shared/format';
 import {
     type ReportBlock,
     ReportBlockKind,

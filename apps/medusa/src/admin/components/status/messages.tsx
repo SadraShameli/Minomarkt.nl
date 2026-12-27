@@ -1,5 +1,5 @@
 import { Button, Text } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
+import { momentText } from '@minomarkt/shared/format';
 import { MessageState } from '@minomarkt/shared/values/message-kinds';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';

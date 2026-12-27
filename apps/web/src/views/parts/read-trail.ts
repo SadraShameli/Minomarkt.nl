@@ -1,5 +1,8 @@
 import { USUAL_ADDRESSES } from '~/components/frame/page-addresses';
 import 'server-only';
+import type { RecordView } from '~/server/content-view';
+import type { ArticleSummary } from '~/server/content/articles';
+import { readPageLinks } from '~/server/content/page-links';
 
 import type { TrailLink } from '~/components/page/trail';
 import { HOME_ADDRESS } from '~/content/fields/address';
@@ -9,11 +12,6 @@ import {
     type BreadcrumbPage,
     type Crumb,
 } from '~/features/findability';
-import {
-    type ArticleSummary,
-    readPageLinks,
-    type RecordView,
-} from '~/server/content';
 import type { PageContent } from '~/views/types';
 
 import { openingOf } from './opening-of';

@@ -6,7 +6,7 @@ const { redirectToShopItem } = vi.hoisted(() => ({
     redirectToShopItem: vi.fn(),
 }));
 
-vi.mock('~/server/content', () => ({ redirectToShopItem }));
+vi.mock('~/server/content/redirects', () => ({ redirectToShopItem }));
 
 const MOVED = {
     id: 'pcat_1',

@@ -1,5 +1,6 @@
 'use client';
 
+import { numberText } from '@minomarkt/shared/format';
 import { animate } from 'motion/react';
 import { useState } from 'react';
 
@@ -41,7 +42,7 @@ export function formatCount(
 ): string {
     const value = Math.round(end * progress);
 
-    return number.includes('.') ? value.toLocaleString('nl-NL') : String(value);
+    return number.includes('.') ? numberText(value) : String(value);
 }
 
 function slowDown(progress: number): number {

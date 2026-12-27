@@ -1,9 +1,5 @@
 import { problemText } from '@minomarkt/emails/chat/problems';
-import {
-    shortDayText,
-    shortMomentText,
-    STATE_SIGNS,
-} from '@minomarkt/emails/chat/texts';
+import { STATE_SIGNS } from '@minomarkt/emails/chat/texts';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
@@ -159,13 +155,6 @@ describe('the other texts', () => {
     it('has a sign for every state', () => {
         expect(Object.keys(STATE_SIGNS).toSorted()).toEqual(
             Object.values(OrderState).toSorted(),
-        );
-    });
-
-    it('writes days and moments short, in Dutch time', () => {
-        expect(shortDayText('2027-01-09')).toBe('9 jan 2027');
-        expect(shortMomentText('2027-07-09T22:30:00.000Z')).toBe(
-            '10 jul 2027 00:30',
         );
     });
 });

@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import { readArticles } from '~/server/content';
+import { readArticles } from '~/server/content/articles';
 import { ArticleCards } from '~/views/parts/article-card';
 import { cardsOf } from '~/views/parts/article-facts';
 import { Words } from '~/views/parts/block-values';

@@ -13,7 +13,7 @@ import { Panel, type PanelTone } from '~/components/page/panels';
 import { Photo } from '~/components/photo/photo';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { cn } from '~/lib/utils';
-import type { ContentValues } from '~/server/content';
+import type { ContentValues } from '~/server/content-view';
 
 import { actionOf } from './actions';
 import { LinkValue, PhotoValue, Words } from './block-values';

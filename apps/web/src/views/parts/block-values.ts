@@ -3,7 +3,7 @@ import * as z from 'zod';
 
 import { ButtonLook } from '~/content/fields/button';
 import { LinkKind } from '~/content/fields/link';
-import type { TextNode } from '~/server/content';
+import type { TextNode } from '~/server/content-view';
 
 export const Words = z
     .string()

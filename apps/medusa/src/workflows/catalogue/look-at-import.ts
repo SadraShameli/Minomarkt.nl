@@ -2,7 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProductStatus } from '@medusajs/framework/utils';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
-import { csv2json } from 'json-2-csv';
+import Papa from 'papaparse';
 import { z } from 'zod';
 
 import { mapInGroups } from '~/lib/do-each';
@@ -125,8 +125,6 @@ interface PlannedRow {
     readonly row: ImportRow | null;
 }
 
-const FileRows = z.array(z.record(z.string(), z.string().optional()));
-
 const OWN_PARTS = {
     choice_groups: DishChoicesInput.shape.group_ids.optional(),
     stock: DishStockBody.shape.number,
@@ -151,15 +149,22 @@ export function readRows(file: string): FileRow[] {
         refuseFile('file', DetailFault.TooLong, LARGEST_FILE);
     }
     const text = file.replaceAll(/\r\n?/g, '\n');
-    const [header = ''] = text.split('\n', 1);
-    const rows = FileRows.parse(
-        csv2json(text, {
-            delimiter: { field: header.includes(';') ? ';' : ',' },
-            excelBOM: true,
-            expandNestedPaths: false,
-            parseValue: (value: string) => value,
-            trimHeaderFields: true,
-        }),
+    const [firstLine = ''] = text.split('\n', 1);
+    const { data, errors } = Papa.parse<string[]>(text, {
+        delimiter: firstLine.includes(';') ? ';' : ',',
+        newline: '\n',
+    });
+    if (errors.length > 0) {
+        refuseFile('file', DetailFault.Invalid);
+    }
+    const [header = [], ...lines] = data;
+    const titles = header.map((title) => title.trim());
+    const rows = lines.map((line): FileRow['cells'] =>
+        Object.fromEntries(
+            titles
+                .map((title, place) => [title, line[place]] as const)
+                .filter(([title]) => title !== ''),
+        ),
     );
     const known = new Set([
         ID_TITLE,

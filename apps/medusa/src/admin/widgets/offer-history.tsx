@@ -4,8 +4,8 @@ import type {
     DetailWidgetProps,
 } from '@medusajs/framework/types';
 import { Button, Container, Heading, Text } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
+import { momentText } from '@minomarkt/shared/format';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

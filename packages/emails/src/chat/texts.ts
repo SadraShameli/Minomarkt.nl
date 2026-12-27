@@ -1,17 +1,4 @@
-import { tz } from '@date-fns/tz';
-import {
-    dayOf,
-    momentOf,
-    SHOP_TIME_ZONE,
-    timeOf,
-} from '@minomarkt/shared/dates';
-import type { Day, Moment } from '@minomarkt/shared/shapes/basics';
 import { OrderState } from '@minomarkt/shared/values/order';
-import { format, parseISO } from 'date-fns';
-import { nl } from 'date-fns/locale';
-
-const SHORT_DAY = 'd MMM yyyy';
-const inDutch = { in: tz(SHOP_TIME_ZONE), locale: nl };
 
 export const Sign = {
     Add: '➕',
@@ -119,12 +106,3 @@ export const StrangerText = {
     WhatToDo:
         'Werk je bij Mino? Kopieer je ID en stuur het naar de eigenaar. Die kan je toegang geven tot het teammenu.',
 } as const;
-
-export function shortDayText(day: Day): string {
-    return format(momentOf(day, '12:00'), SHORT_DAY, inDutch).replace('.', '');
-}
-
-export function shortMomentText(moment: Moment): string {
-    const date = parseISO(moment);
-    return `${shortDayText(dayOf(date))} ${timeOf(date)}`;
-}

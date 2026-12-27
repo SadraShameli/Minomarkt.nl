@@ -1,5 +1,5 @@
 import { Panel, type PanelTone } from '~/components/page/panels';
-import type { ContentBlock } from '~/server/content';
+import type { ContentBlock } from '~/server/content-view';
 import type { OuterBlockProps } from '~/views/types';
 
 export function RestPanel({

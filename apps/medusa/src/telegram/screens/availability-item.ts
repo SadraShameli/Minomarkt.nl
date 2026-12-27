@@ -6,7 +6,8 @@ import {
 } from '@minomarkt/emails/chat/buttons';
 import { type Line, link } from '@minomarkt/emails/chat/markup';
 import { problemText } from '@minomarkt/emails/chat/problems';
-import { shortMomentText, Sign } from '@minomarkt/emails/chat/texts';
+import { Sign } from '@minomarkt/emails/chat/texts';
+import { shortMomentText } from '@minomarkt/shared/format';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { Channel, Role } from '@minomarkt/shared/values/people';

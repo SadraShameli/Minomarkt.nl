@@ -10,7 +10,7 @@ import { PageLink } from '~/content/utilities/page-link-list';
 import { ConsentOpener } from '~/features/consent';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
-import { readPageLinks } from '~/server/content';
+import { readPageLinks } from '~/server/content/page-links';
 import { Contents } from '~/views/parts/contents';
 import { markSections } from '~/views/parts/headings';
 import { ReadingLine } from '~/views/parts/reading-line';

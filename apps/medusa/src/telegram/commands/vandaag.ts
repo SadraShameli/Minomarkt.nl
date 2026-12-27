@@ -1,7 +1,8 @@
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { bold, type Line } from '@minomarkt/emails/chat/markup';
-import { ButtonText, shortDayText, Sign } from '@minomarkt/emails/chat/texts';
+import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { amountText } from '@minomarkt/shared/amounts';
+import { shortDayText } from '@minomarkt/shared/format';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { Role } from '@minomarkt/shared/values/people';

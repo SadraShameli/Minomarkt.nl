@@ -7,7 +7,7 @@ import {
     Label,
     Text,
 } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
+import { momentText } from '@minomarkt/shared/format';
 import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
 import { LONGEST_SHORT_REASON } from '@minomarkt/shared/shapes/basics';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';

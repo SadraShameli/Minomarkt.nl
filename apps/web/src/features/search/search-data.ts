@@ -30,8 +30,9 @@ import {
     type PricedDish,
     priceNow,
 } from '~/features/menu';
-import { readPage, readPageLinks } from '~/server/content';
 import { addressOf } from '~/server/content-address';
+import { readPageLinks } from '~/server/content/page-links';
+import { readPage } from '~/server/content/pages';
 import { readMenu } from '~/server/shop';
 
 import { drawingOfDish } from './page/dish-drawing';

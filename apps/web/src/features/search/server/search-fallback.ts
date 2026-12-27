@@ -7,7 +7,7 @@ import {
     type SearchPage,
 } from '@minomarkt/shared/shapes/search';
 
-import { readSearchPages } from '~/server/content';
+import { readSearchPages } from '~/server/content/search-pages';
 import { searchShop } from '~/server/shop';
 
 import type { FoundDocument } from './search-algolia';

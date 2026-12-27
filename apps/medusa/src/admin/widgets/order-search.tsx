@@ -10,8 +10,9 @@ import {
     Label,
     useDataTable,
 } from '@medusajs/ui';
-import { momentText, shortPickupText } from '@minomarkt/emails/lib/dutch';
+import { shortPickupText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
+import { momentText } from '@minomarkt/shared/format';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { OrderState, PayState } from '@minomarkt/shared/values/order';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';

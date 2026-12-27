@@ -12,11 +12,10 @@ const { content, shop } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/environment', () => ({ environment: {} }));
-vi.mock('~/server/content', () => ({
-    ...content,
-    readArticles: vi.fn(),
-    readQuotes: vi.fn(),
-}));
+vi.mock('~/server/content/articles', () => ({ readArticles: vi.fn() }));
+vi.mock('~/server/content/page-links', () => content);
+vi.mock('~/server/content/pages', () => content);
+vi.mock('~/server/content/quotes-and-logos', () => ({ readQuotes: vi.fn() }));
 vi.mock('~/server/shop', () => shop);
 vi.mock('~/views/parts/read-trail', () => ({
     readPageBreadcrumb: async () => ({ links: [] }),

@@ -7,7 +7,7 @@ import { HOME_ADDRESS } from '~/content/fields/address';
 import { SiteSearchField } from '~/features/search';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
-import { readGlobal } from '~/server/content';
+import { readGlobal } from '~/server/content/site';
 import { Words } from '~/views/parts/block-values';
 
 import { MissingCategories } from './missing-categories';

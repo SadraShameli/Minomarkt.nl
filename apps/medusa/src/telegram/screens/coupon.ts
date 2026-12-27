@@ -1,8 +1,9 @@
 import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { code, type Line } from '@minomarkt/emails/chat/markup';
-import { ButtonText, shortDayText, Sign } from '@minomarkt/emails/chat/texts';
+import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { amountText } from '@minomarkt/shared/amounts';
 import { dayOf } from '@minomarkt/shared/dates';
+import { shortDayText } from '@minomarkt/shared/format';
 import { CouponState } from '@minomarkt/shared/values/order';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';

@@ -42,7 +42,7 @@ Every decision of the owner stands in [owner-constraints.md](specs/001-nextjs-sh
 
 - `packages/*` use no app. Nothing secret is in `packages/shared`, because the browser loads it.
 - The site never reads Medusa's database, Medusa never Payload's. The browser talks only to the site.
-- `apps/web/src/server/shop.ts` (Medusa) and `content.ts` (Payload) are the only doors to data. Only `session.ts` touches the cookie of a signed-in customer.
+- `apps/web/src/server/shop.ts` (Medusa) and `apps/web/src/server/content/` (Payload, one file per subject) are the only doors to data. Only `session.ts` touches the cookie of a signed-in customer.
 - A feature uses another feature through its `index.ts`. By its own path only when the index would load server code in the browser, or a whole screen on every page. A Medusa module knows no other module: workflows and `links/` join them.
 - Every call to an outside service first asks `mayLeave(service, receiver?)` of `packages/shared/src/mode.ts`. Without `SHOP_MODE` the shop is `test`: [what may leave the shop](specs/002-base/spec.md#what-may-leave-the-shop).
 - Settings of a place (keys, addresses, mode) are read when a program starts, in `src/environment.ts`. Only `NEXT_PUBLIC_SENTRY_DSN` depends on a place, as in sadra.nl: the build gets it. Keys the owner can change are read with `readKey` at each use, and never logged.
@@ -85,7 +85,7 @@ Read [the rules for every workflow](specs/001-nextjs-shop/contracts/workflows.md
 ## 7. Money, time, people and texts
 
 - Amounts are whole cents: fields end in `Cents`, columns in `_cents`. Medusa keeps euros; only `packages/money` converts, divides and rounds. The server calculates every amount; one from the browser is only compared. A price is shown only through `amountText` of `@minomarkt/shared/amounts`: "€16,00". The rules M1 to M19: [money-rules.md](specs/001-nextjs-shop/money-rules.md).
-- Moments are UTC. A day is text, `2027-01-09`, in Europe/Amsterdam, through `packages/shared/src/dates.ts`.
+- Moments are UTC. A day is text, `2027-01-09`, in Europe/Amsterdam, through `packages/shared/src/dates.ts`. A date, number or percentage is shown only through `packages/shared/src/format.ts`.
 - Log and send to Sentry no name, address, phone number, key or token, and never the message of a problem: it holds its values. A caught error goes to `captureError`, a line without a report to `logger.error`, both of `@minomarkt/observability/logger`. Inside Medusa its own logger writes the other lines; in the browser and in commands it is `console`.
 - All visible text is Dutch with "je", short and plain. Food first. Code, names and tests are English. Mail, SMS and Telegram texts live in `packages/emails`.
 - A refusal is a `ShopProblem` with a code of [shared-types.md](specs/001-nextjs-shop/contracts/shared-types.md#shopproblem): `throwProblem(code, values)`, read with `readProblem(error)`, never `instanceof`, never a free text from Medusa. It becomes Dutch at the edge. An unknown error gives the customer one general sentence, and Sentry the error.

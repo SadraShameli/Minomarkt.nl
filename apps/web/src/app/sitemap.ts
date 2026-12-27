@@ -11,17 +11,15 @@ import { environment } from '~/environment';
 import { hasOwnHead } from '~/features/findability/own-head';
 import { isPrivateAddress } from '~/features/measuring/private-address';
 import { mayBeFound } from '~/features/search/content/page-records';
+import { addressOf } from '~/server/content-address';
 import {
     type ArticleSummary,
-    type OpenPage,
     readArticles,
-    readGlobal,
-    readPage,
-    readPages,
     readTopics,
     type TopicView,
-} from '~/server/content';
-import { addressOf } from '~/server/content-address';
+} from '~/server/content/articles';
+import { type OpenPage, readPage, readPages } from '~/server/content/pages';
+import { readGlobal } from '~/server/content/site';
 import { readMenu } from '~/server/shop';
 import { articlesAddress } from '~/views/knowledge-base/list-address';
 

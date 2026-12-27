@@ -6,12 +6,7 @@ import {
     type Line,
     type Section,
 } from '@minomarkt/emails/chat/markup';
-import {
-    shortDayText,
-    shortMomentText,
-    Sign,
-    STATE_SIGNS,
-} from '@minomarkt/emails/chat/texts';
+import { Sign, STATE_SIGNS } from '@minomarkt/emails/chat/texts';
 import {
     ORDER_STATE_NAMES,
     POINTS_BOOKING_NAMES,
@@ -19,6 +14,7 @@ import {
 import { fullName } from '@minomarkt/emails/lib/values';
 import { amountText } from '@minomarkt/shared/amounts';
 import { dayOf } from '@minomarkt/shared/dates';
+import { shortDayText, shortMomentText } from '@minomarkt/shared/format';
 import { ActorKind, Role } from '@minomarkt/shared/values/people';
 
 import {

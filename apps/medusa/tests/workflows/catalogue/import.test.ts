@@ -179,6 +179,35 @@ describe('a changed file', () => {
     });
 });
 
+describe('the cells of a file', () => {
+    it.each([
+        ['with a sign at the start', '\uFEFFId;Naam\n1;Soep\n'],
+        ['with commas', 'Id,Naam\n1,Soep\n'],
+        ['of a spreadsheet', 'Id;Naam\r\n1;Soep\r\n'],
+        ['with spaces around a title', ' Id ; Naam \n1;Soep'],
+        ['with quotes everywhere', '"Id";"Naam"\n"1";"Soep"'],
+        ['with an empty column at the end', 'Id;Naam;\n1;Soep;\n'],
+    ])('are the same %s', (_, file) => {
+        expect(readRows(file)).toEqual([
+            { cells: { Id: '1', Naam: 'Soep' }, number: 2 },
+        ]);
+    });
+
+    it('keep their separators, quotes and lines', () => {
+        const [row] = readRows('Id;Naam\n1;"Soep; ""vers""\nvan de dag"\n');
+        expect(row?.cells.Naam).toBe('Soep; "vers"\nvan de dag');
+    });
+
+    it('that are missing are told apart from empty ones', () => {
+        const [row] = readRows('Id;Naam;Prijs\n1;\n');
+        expect(row?.cells).toStrictEqual({
+            Id: '1',
+            Naam: '',
+            Prijs: undefined,
+        });
+    });
+});
+
 describe('a row without its last empty cells', () => {
     it.each([
         ['a known dish', "prod_invented;'=Soep", []],
@@ -226,6 +255,7 @@ describe('a file that is refused', () => {
         ['above 2 MB', `Naam\n${'a'.repeat(2 * 1024 * 1024)}`, 'file'],
         ['above 1,000 rows', `Naam\n${'Soep\n'.repeat(1001)}`, 'rows'],
         ['without rows', 'Naam\n', 'file'],
+        ['with a quote that never ends', 'Naam\n"Soep\nSalade\n', 'file'],
         ['with an unknown column', 'Naam;Kleur\nSoep;Groen\n', 'Kleur'],
     ])('%s', (_, file, field) => {
         expect(problemOf(() => readRows(file))).toMatchObject({

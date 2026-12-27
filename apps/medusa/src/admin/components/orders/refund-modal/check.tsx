@@ -1,6 +1,6 @@
 import { InlineTip, Text } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
+import { momentText } from '@minomarkt/shared/format';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
 import type {
     RefundPreview,

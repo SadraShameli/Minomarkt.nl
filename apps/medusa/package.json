@@ -44,9 +44,9 @@
         "date-fns": "catalog:",
         "google-auth-library": "11.4.1",
         "grammy": "1.48.1",
-        "json-2-csv": "5.7.4",
         "lettermint": "3.4.0",
         "mollie-api-typescript": "catalog:",
+        "papaparse": "5.7.2",
         "react": "catalog:",
         "react-dom": "catalog:",
         "react-hook-form": "7.92.0",
@@ -58,6 +58,7 @@
     },
     "devDependencies": {
         "@types/bun": "catalog:",
+        "@types/papaparse": "5.5.3",
         "@types/react": "catalog:",
         "@types/react-dom": "catalog:",
         "typescript": "catalog:"

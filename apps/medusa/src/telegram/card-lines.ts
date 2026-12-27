@@ -1,6 +1,6 @@
 import { CHAT_MESSAGES, MESSAGES } from '@minomarkt/emails';
 import { bold, italic, type Line } from '@minomarkt/emails/chat/markup';
-import { shortMomentText, Sign } from '@minomarkt/emails/chat/texts';
+import { Sign } from '@minomarkt/emails/chat/texts';
 import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { PAY_METHOD_NAMES, SOURCE_NAMES } from '@minomarkt/emails/lib/names';
 import {
@@ -9,6 +9,7 @@ import {
 } from '@minomarkt/emails/lib/order-texts';
 import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
+import { shortMomentText } from '@minomarkt/shared/format';
 import type {
     HistoryEntry,
     OrderForStaff,

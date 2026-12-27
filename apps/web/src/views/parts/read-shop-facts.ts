@@ -3,7 +3,8 @@ import 'server-only';
 import { PAGE_LINKS, PageLink } from '~/content/utilities/page-link-list';
 import { environment } from '~/environment';
 import type { ShopFacts } from '~/features/findability';
-import { type PageLinksView, readPageLinks, readSite } from '~/server/content';
+import { type PageLinksView, readPageLinks } from '~/server/content/page-links';
+import { readSite } from '~/server/content/site';
 import { readSettings, readStatus } from '~/server/shop';
 
 import { answerOrNull } from './shop-answer';

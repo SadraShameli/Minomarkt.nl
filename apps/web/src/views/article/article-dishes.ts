@@ -2,7 +2,8 @@ import { DishCard, type Menu } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 
 import { ShopItemKind } from '~/content/fields/shop-items';
-import type { RedirectView, TextView } from '~/server/content';
+import type { TextView } from '~/server/content-view';
+import type { RedirectView } from '~/server/content/redirects';
 
 const MOST_DISHES = 4;
 const ANY_SITE = 'https://shop.example.test';

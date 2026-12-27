@@ -8,8 +8,8 @@ import {
     ReportFileType,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
-import { json2csv } from 'json-2-csv';
 
+import { BYTE_ORDER_MARK, csvOf } from '~/lib/csv';
 import { actorOf } from '~/modules/staff/access/log';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import { noteLogRead, readLog } from '~/modules/staff/log-overview';
@@ -37,11 +37,5 @@ export async function GET(
             'content-disposition': `attachment; filename="logboek-${dayOf(new Date())}.csv"`,
             'content-type': 'text/csv; charset=utf-8',
         })
-        .send(
-            json2csv(lines.map(logRow), {
-                delimiter: { field: ';' },
-                excelBOM: true,
-                preventCsvInjection: true,
-            }),
-        );
+        .send(`${BYTE_ORDER_MARK}${csvOf(lines.map(logRow), ';')}`);
 }

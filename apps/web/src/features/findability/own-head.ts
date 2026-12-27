@@ -1,4 +1,4 @@
-import type { TopicView } from '~/server/content';
+import type { TopicView } from '~/server/content/articles';
 
 export function hasOwnHead({
     isOutOfGoogle,

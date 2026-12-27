@@ -1,5 +1,6 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { timeOf } from '@minomarkt/shared/dates';
+import { shortMomentText } from '@minomarkt/shared/format';
 import {
     MailLimitPeriod,
     ProblemCode,
@@ -8,7 +9,6 @@ import {
 } from '@minomarkt/shared/problems';
 import { parseISO } from 'date-fns';
 
-import { shortMomentText } from '../chat/texts.ts';
 import { ORDER_STATE_NAMES } from './names.ts';
 import { SALE_PROBLEM_TEXTS } from './sale-problems.ts';
 

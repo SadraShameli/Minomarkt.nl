@@ -8,7 +8,7 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 
 **For customers:** pages that come from the cache and are at most one minute behind, with photos in the right size and without hidden location data.
 
-**For other parts:** the only two doors to data for the site, `server/shop.ts` and `server/content.ts`, the one file for a customer's session, `server/session.ts`, the cache names, and folders in which each part adds its own block, global or design without changing a shared file.
+**For other parts:** the only two doors to data for the site, `server/shop.ts` and `server/content/`, the one file for a customer's session, `server/session.ts`, the cache names, and folders in which each part adds its own block, global or design without changing a shared file.
 
 ## Scenarios
 

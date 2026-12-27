@@ -1,7 +1,6 @@
 import { amountText } from '@minomarkt/shared/amounts';
+import { dateText, percentText } from '@minomarkt/shared/format';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
-
-import { dayInYearText } from '~/lib/dutch';
 
 export const WelcomeState = {
     Applied: 'applied',
@@ -13,17 +12,13 @@ export type WelcomeState = (typeof WelcomeState)[keyof typeof WelcomeState];
 
 export type Offer = Extract<SiteSettings['welcome'], { enabled: true }>;
 
-const HUNDREDTHS = 100;
-
-const percentages = new Intl.NumberFormat('nl-NL');
-
 export function offerAmount({
     amountCents,
     percentHundredths,
 }: Pick<Offer, 'amountCents' | 'percentHundredths'>): string {
     return percentHundredths === null
         ? amountText(amountCents ?? 0)
-        : `${percentages.format(percentHundredths / HUNDREDTHS)}%`;
+        : percentText(percentHundredths);
 }
 
 export function conditionsOf({
@@ -37,7 +32,7 @@ export function conditionsOf({
             : []),
         ...(endsOn === null
             ? []
-            : [`Geldig tot en met ${dayInYearText(endsOn)}.`]),
+            : [`Geldig tot en met ${dateText(endsOn)}.`]),
         'Alleen bij online bestellen en afhalen, niet in combinatie met andere kortingscodes.',
     ];
 }

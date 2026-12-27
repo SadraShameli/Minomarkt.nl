@@ -7,7 +7,7 @@ import { MovingRow } from '~/components/page/moving-row';
 import { Photo } from '~/components/photo/photo';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { cn } from '~/lib/utils';
-import type { ContentBlock } from '~/server/content';
+import type { ContentBlock } from '~/server/content-view';
 
 import { Words } from './block-values';
 import { PanelTitle } from './panel-title';

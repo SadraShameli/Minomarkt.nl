@@ -19,13 +19,15 @@ const { readers, SITE } = vi.hoisted(() => ({
 
 vi.mock('next/server', () => ({ connection: () => Promise.resolve() }));
 vi.mock('~/environment', () => ({ environment: { SITE_ADDRESS: SITE } }));
-vi.mock('~/server/content', () => ({
+vi.mock('~/server/content/articles', () => ({
     readArticles: readers.readArticles,
-    readGlobal: readers.readGlobal,
-    readPage: readers.readPage,
-    readPages: readers.readPages,
     readTopics: readers.readTopics,
 }));
+vi.mock('~/server/content/pages', () => ({
+    readPage: readers.readPage,
+    readPages: readers.readPages,
+}));
+vi.mock('~/server/content/site', () => ({ readGlobal: readers.readGlobal }));
 vi.mock('~/server/shop', () => ({ readMenu: readers.readMenu }));
 
 const CHANGED = '2027-01-04T09:00:00.000Z';

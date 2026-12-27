@@ -83,6 +83,18 @@ describe('the table file', () => {
         );
     });
 
+    it.each([
+        [[['a', 'b'], [], ['c']], 'a;b\n;\nc;'],
+        [
+            [['een "goede" dag', 'twee\nregels']],
+            '"een ""goede"" dag";"twee\nregels"',
+        ],
+        [[["'=1+1", 'a,b']], "'=1+1;a,b"],
+        [[], ''],
+    ])('writes %j as it always was', (rows, written) => {
+        expect(toTable(rows)).toBe(`${BYTE_ORDER_MARK}${written}`);
+    });
+
     it('holds every block of the report', () => {
         const lines = reportTable(VIEW, FRAME)
             .replace(BYTE_ORDER_MARK, '')

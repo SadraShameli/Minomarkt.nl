@@ -5,7 +5,7 @@ import { questionsOf } from '~/blocks/accordion/questions-of';
 
 const { readQuestions } = vi.hoisted(() => ({ readQuestions: vi.fn() }));
 
-vi.mock('~/server/content', () => ({ readQuestions }));
+vi.mock('~/server/content/questions', () => ({ readQuestions }));
 
 const ORDERING = { address: null, id: '10', name: 'Bestellen' };
 const PAYING = { address: null, id: '20', name: 'Betalen' };

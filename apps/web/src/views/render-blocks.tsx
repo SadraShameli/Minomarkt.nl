@@ -2,7 +2,7 @@ import type { ComponentType } from 'react';
 
 import { SCREEN_BLOCKS } from '~/content/utilities/screen-blocks';
 import { cn } from '~/lib/utils';
-import type { ContentBlock } from '~/server/content';
+import type { ContentBlock } from '~/server/content-view';
 
 import { anchorsOf } from './anchors';
 import { BlockBoundary } from './block-boundary';

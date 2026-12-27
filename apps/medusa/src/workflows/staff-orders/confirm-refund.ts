@@ -1,7 +1,7 @@
+import { dayText } from '@minomarkt/shared/format';
 import { randomUUID } from 'node:crypto';
 
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
-import { dayText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { ActionKey, Id } from '@minomarkt/shared/shapes/basics';

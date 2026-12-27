@@ -9,8 +9,8 @@ import {
 } from '@minomarkt/shared/shapes/search';
 import * as z from 'zod';
 
-import { readSearchPages } from '~/server/content';
 import { addressOf } from '~/server/content-address';
+import { readSearchPages } from '~/server/content/search-pages';
 import { readMenu } from '~/server/shop';
 
 import {

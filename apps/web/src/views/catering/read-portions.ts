@@ -3,7 +3,7 @@ import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import * as z from 'zod';
 
 import type { PageLink } from '~/components/page/arrow-link';
-import type { ContentValues } from '~/server/content';
+import type { ContentValues } from '~/server/content-view';
 import { readMenu } from '~/server/shop';
 import { Words } from '~/views/parts/block-values';
 

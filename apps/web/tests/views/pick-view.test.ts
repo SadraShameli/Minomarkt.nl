@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { PageLink } from '~/content/utilities/page-link-list';
-import type { PageLinksView } from '~/server/content';
+import type { PageLinksView } from '~/server/content/page-links';
 import { pickView, ViewName } from '~/views/pick-view';
 
 import { blockOf, openPage } from './page';

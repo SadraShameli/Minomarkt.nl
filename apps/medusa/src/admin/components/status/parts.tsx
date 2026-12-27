@@ -1,6 +1,6 @@
 import { Container, Heading, StatusBadge, Text } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
 import { SERVICE_NAMES } from '@minomarkt/emails/lib/names';
+import { momentText } from '@minomarkt/shared/format';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 

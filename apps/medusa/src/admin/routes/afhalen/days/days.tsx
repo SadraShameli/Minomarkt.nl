@@ -6,7 +6,7 @@ import {
     Text,
     toast,
 } from '@medusajs/ui';
-import { dayText } from '@minomarkt/emails/lib/dutch';
+import { dayText } from '@minomarkt/shared/format';
 import type { PickupDay, PickupTime } from '@minomarkt/shared/shapes/pickup';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
 import { useQuery } from '@tanstack/react-query';

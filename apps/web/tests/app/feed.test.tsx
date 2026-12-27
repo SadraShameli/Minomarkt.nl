@@ -9,7 +9,8 @@ const { readArticles, readSite, SITE } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/environment', () => ({ environment: { SITE_ADDRESS: SITE } }));
-vi.mock('~/server/content', () => ({ readArticles, readSite }));
+vi.mock('~/server/content/articles', () => ({ readArticles }));
+vi.mock('~/server/content/site', () => ({ readSite }));
 
 function article(changes: object = {}) {
     return {

@@ -1,7 +1,7 @@
+import { momentText } from '@minomarkt/shared/format';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 
 import type { ChatMessage } from '../define.ts';
-import { momentText } from '../lib/dutch.ts';
 import { POINTS_BOOKING_NAMES, SMS_FAULT_TEXTS } from '../lib/names.ts';
 import { defineAlert, toCustomer, toOrder } from './alert.ts';
 import { bold } from './markup.ts';

@@ -2,12 +2,9 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { bold } from '@minomarkt/emails/chat/markup';
 import { answerLines } from '@minomarkt/emails/chat/request';
-import {
-    ButtonText,
-    shortMomentText,
-    Sign,
-} from '@minomarkt/emails/chat/texts';
+import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
+import { shortMomentText } from '@minomarkt/shared/format';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     RequestForms,

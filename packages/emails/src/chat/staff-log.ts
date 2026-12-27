@@ -1,13 +1,13 @@
+import { dayText, shortMomentText } from '@minomarkt/shared/format';
 import { Day, Moment } from '@minomarkt/shared/shapes/basics';
 import { ChatTopic, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';
 
 import { ChatAudience, defineChatMessage } from '../define.ts';
-import { dayText } from '../lib/dutch.ts';
 import { always } from '../lib/useful.ts';
 import { italic, writeHtml } from './markup.ts';
-import { shortMomentText, Sign } from './texts.ts';
+import { Sign } from './texts.ts';
 
 const shared = {
     at: Moment,

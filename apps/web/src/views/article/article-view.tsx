@@ -1,3 +1,4 @@
+import { dateText } from '@minomarkt/shared/format';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { SearchParams } from 'nuqs/server';
 
@@ -6,16 +7,14 @@ import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
-import { dateText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import {
     type ArticleView as Article,
-    type OpenPage,
     readArticles,
-    readPageById,
-    readPageLinks,
-    readRedirects,
-} from '~/server/content';
+} from '~/server/content/articles';
+import { readPageLinks } from '~/server/content/page-links';
+import { type OpenPage, readPageById } from '~/server/content/pages';
+import { readRedirects } from '~/server/content/redirects';
 import { readMenu, readSettings } from '~/server/shop';
 import { ArticleCards } from '~/views/parts/article-card';
 import { cardsOf, changedOn, readingTime } from '~/views/parts/article-facts';

@@ -20,11 +20,8 @@ import {
     readSearchData,
 } from '~/features/search/search-data';
 import { countSearchWord, searchSite } from '~/features/search/server';
-import {
-    type ArticleSummary,
-    readArticles,
-    readSearchPages,
-} from '~/server/content';
+import { type ArticleSummary, readArticles } from '~/server/content/articles';
+import { readSearchPages } from '~/server/content/search-pages';
 import { readMenu, readSettings } from '~/server/shop';
 import { cardsOf } from '~/views/parts/article-facts';
 

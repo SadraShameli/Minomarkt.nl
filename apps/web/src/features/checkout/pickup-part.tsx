@@ -1,5 +1,6 @@
 'use client';
 
+import { dayWithoutYearText } from '@minomarkt/shared/format';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
@@ -14,7 +15,7 @@ import {
     checkoutProblemTexts,
 } from '~/components/problem-text/checkout';
 import { Textarea } from '~/components/ui/textarea';
-import { pickupClockText, preorderDayText } from '~/lib/dutch';
+import { pickupClockText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 
 import { CheckoutSection } from './checkout-parts';
@@ -80,7 +81,7 @@ function ReasonOfNoTimes({
 
 function preorderText({ day }: NonNullable<CartView['preorder']>): string {
     return unbroken(
-        `Je bestelling bevat een voorbestelling. Afhalen kan alleen op ${preorderDayText(day)}.`,
+        `Je bestelling bevat een voorbestelling. Afhalen kan alleen op ${dayWithoutYearText(day)}.`,
     );
 }
 

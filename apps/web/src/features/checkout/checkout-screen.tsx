@@ -23,7 +23,7 @@ import { sellerOf } from '~/features/order';
 import { cardSettingsOf } from '~/features/order/pay/card-settings';
 import { readPassCode } from '~/features/pickup-status/pass-cookie';
 import { unbroken } from '~/lib/unbroken';
-import { readPageLinks } from '~/server/content';
+import { readPageLinks } from '~/server/content/page-links';
 import { readSession } from '~/server/session';
 import {
     readCustomer,

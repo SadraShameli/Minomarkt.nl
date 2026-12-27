@@ -1,4 +1,5 @@
-import { dayOf, momentOf, SHOP_TIME_ZONE } from '@minomarkt/shared/dates';
+import { dayOf } from '@minomarkt/shared/dates';
+import { shortDayText } from '@minomarkt/shared/format';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import {
     type ReportBlock,
@@ -10,7 +11,6 @@ import {
 
 import type { Period } from './period.ts';
 
-const NOON = '12:00';
 const WHOLE = 100;
 
 export const DateName = {
@@ -45,30 +45,6 @@ export interface ReportParts {
     readonly madeAt: Date;
     readonly period: Period | null;
     readonly title: string;
-}
-
-const shortDay = new Intl.DateTimeFormat('nl-NL', {
-    day: 'numeric',
-    month: 'short',
-    timeZone: SHOP_TIME_ZONE,
-    year: 'numeric',
-});
-
-const weekday = new Intl.DateTimeFormat('nl-NL', {
-    timeZone: SHOP_TIME_ZONE,
-    weekday: 'long',
-});
-
-export function shortDayText(day: Day): string {
-    return shortDay.format(momentOf(day, NOON));
-}
-
-export function monthText(day: Day): string {
-    return shortDayText(day).replace(/^\d+ /, '');
-}
-
-export function weekdayText(day: Day): string {
-    return weekday.format(momentOf(day, NOON));
 }
 
 export function periodText({ from, to }: Period): string {

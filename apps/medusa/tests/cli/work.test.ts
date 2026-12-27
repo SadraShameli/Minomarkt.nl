@@ -187,7 +187,7 @@ describe('a list', () => {
         calls.readJobs.mockResolvedValue([JOB]);
         const { output } = await runCli('jobs', 'list', '--format', 'csv');
         expect(output).toContain('taak,tijden');
-        expect(output).not.toContain('=som');
+        expect(output).toContain(',"\'=som",');
     });
 
     it('says that there is nothing', async () => {

@@ -1,5 +1,4 @@
-import { momentOf, SHOP_TIME_ZONE } from '@minomarkt/shared/dates';
-import type { Moment } from '@minomarkt/shared/shapes/basics';
+import { dayWithoutYearText } from '@minomarkt/shared/format';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import {
     DocumentKind,
@@ -78,45 +77,10 @@ const PARTLY_PAID = 'Gedeeltelijk betaald';
 const PAID_ONLINE = 'Online';
 const PAID_IN_SHOP = 'Contant bij afhalen';
 const PAID_BACK_IN_SHOP = 'Teruggegeven in de winkel';
-const HUNDREDTHS = 100;
 const FIXED_SPACE = '\u00A0';
 
-const inShop = { timeZone: SHOP_TIME_ZONE } as const;
-
-const percentages = new Intl.NumberFormat('nl-NL');
-const dates = new Intl.DateTimeFormat('nl-NL', {
-    ...inShop,
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-});
-const pickupDays = new Intl.DateTimeFormat('nl-NL', {
-    ...inShop,
-    day: 'numeric',
-    month: 'long',
-    weekday: 'long',
-});
-const times = new Intl.DateTimeFormat('nl-NL', {
-    ...inShop,
-    hour: '2-digit',
-    minute: '2-digit',
-});
-
-export function rateText(vatRate: number): string {
-    return `${percentages.format(vatRate / HUNDREDTHS)}%`;
-}
-
-export function dateText(moment: Moment): string {
-    return dates.format(new Date(moment));
-}
-
-export function momentText(moment: Moment): string {
-    return `${dateText(moment)} · ${times.format(new Date(moment))}`;
-}
-
 export function pickupText({ day, end, start }: ChosenTime): string {
-    const date = pickupDays.format(momentOf(day, '12:00'));
-    return `${date} · ${start}${FIXED_SPACE}-${FIXED_SPACE}${end}`;
+    return `${dayWithoutYearText(day)} · ${start}${FIXED_SPACE}-${FIXED_SPACE}${end}`;
 }
 
 export function payStateText(state: PayState, openCents: number): string {

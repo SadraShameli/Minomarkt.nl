@@ -1,8 +1,9 @@
 import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import type { Section } from '@minomarkt/emails/chat/markup';
-import { ButtonText, shortDayText, Sign } from '@minomarkt/emails/chat/texts';
+import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { addDays, dayOf, timeOf } from '@minomarkt/shared/dates';
+import { shortDayText } from '@minomarkt/shared/format';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Day } from '@minomarkt/shared/shapes/basics';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';

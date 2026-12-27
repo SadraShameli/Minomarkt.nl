@@ -1,7 +1,7 @@
 import * as z from 'zod';
 
 import { ANCHOR } from '~/content/fields/anchor';
-import type { ContentBlock, TextNode } from '~/server/content';
+import type { ContentBlock, TextNode } from '~/server/content-view';
 
 import { BlockNode } from './parts/block-values';
 import type { PageContent } from './types';

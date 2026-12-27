@@ -1,3 +1,4 @@
+import { momentText } from '@minomarkt/shared/format';
 import { AlertKind, ChatTopic } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind, PrivacyKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -12,7 +13,6 @@ import {
     telegramText,
     type TelegramValues,
 } from '../lib/alert-texts.ts';
-import { momentText } from '../lib/dutch.ts';
 import { PAY_METHOD_NAMES } from '../lib/names.ts';
 import { untilExpired } from '../lib/useful.ts';
 import {

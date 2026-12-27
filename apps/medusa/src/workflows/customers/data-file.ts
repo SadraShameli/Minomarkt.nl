@@ -1,4 +1,4 @@
-import { dateText } from '@minomarkt/emails/lib/dutch';
+import { dateText } from '@minomarkt/shared/format';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import { z } from 'zod';
 

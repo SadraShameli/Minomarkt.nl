@@ -13,7 +13,7 @@ const { checkOrderPass, kept, readStatus } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/server/shop', () => ({ checkOrderPass, readStatus }));
-vi.mock('~/server/content', () => ({
+vi.mock('~/server/content/page-links', () => ({
     readPageLinks: () => Promise.resolve({ order: null }),
 }));
 vi.mock('next/headers', () => ({

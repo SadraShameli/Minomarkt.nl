@@ -15,17 +15,12 @@ import { routeAddress } from '~/components/map/shop-map';
 import { pickupSummary } from '~/components/page/opening-text';
 import { MenuPlace } from '~/content/collections/menus';
 import { LinkKind } from '~/content/fields/link';
-import {
-    type LinkView,
-    type LogoView,
-    type MenuItemView,
-    type PageLinksView,
-    readGlobal,
-    readLogos,
-    readMenus,
-    readPageLinks,
-} from '~/server/content';
 import { addressOf } from '~/server/content-address';
+import type { LinkView } from '~/server/content-view';
+import { type MenuItemView, readMenus } from '~/server/content/menus';
+import { type PageLinksView, readPageLinks } from '~/server/content/page-links';
+import { type LogoView, readLogos } from '~/server/content/quotes-and-logos';
+import { readGlobal } from '~/server/content/site';
 import { readMenu, readSettings, readStatus } from '~/server/shop';
 
 import { type HeaderMenu, navigationOf } from './navigation';

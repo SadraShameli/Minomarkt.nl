@@ -1,4 +1,5 @@
 import { amountText } from '@minomarkt/shared/amounts';
+import { dateText, dayText, momentText } from '@minomarkt/shared/format';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -9,7 +10,6 @@ import {
     KeyFault,
     SentBackCause,
 } from './alerts.ts';
-import { dateText, dayText, momentText } from './dutch.ts';
 import { KEY_FAULT_TEXTS, SERVICE_NAMES } from './names.ts';
 
 export interface AlertText {
