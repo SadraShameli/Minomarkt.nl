@@ -79,14 +79,16 @@ function toPrintedOrder(
     const booking =
         own.find(({ state }) => state === BookingState.Active) ?? own.at(-1);
     const total = sumColumns(rows.lines.map(orderedLineOf));
-    const { openCents, owedDifferenceCents, payState, toCollectCents } =
-        moneyForStaff(record.state, rows);
+    const { openCents, owedCents, payState, toCollectCents } = moneyForStaff(
+        record.state,
+        rows,
+    );
     return {
         number: String(record.visible_number),
         customerName: names.get(orderId) ?? '',
         totalCents: total.netCents,
         openCents,
-        owedCents: owedDifferenceCents,
+        owedCents,
         toCollectCents,
         state: record.state,
         payState,

@@ -469,6 +469,19 @@ describe('ledger = paid - back + open', () => {
         check(path, [2500, 2500, 0, 0]);
     });
 
+    it('owes a cancelled order what the bank gave back, until it is sent', () => {
+        const path = paidOnline();
+        path.chargeBack('online_0', 2500);
+        path.state = OrderState.Cancelled;
+        expect(path.sums.owedCents).toBe(0);
+        path.reverseChargeback();
+        expect(path.sums).toMatchObject({ openCents: 0, owedCents: 2500 });
+        const refunds = path.request(amountOf(2500));
+        expect(path.sums.owedCents).toBe(0);
+        path.accept(refunds);
+        expect(path.sums.owedCents).toBe(0);
+    });
+
     it('holds for a cancel, also after a payment meanwhile (28, 30, 32)', () => {
         const path = paidOnline();
         path.state = OrderState.CancelRequested;

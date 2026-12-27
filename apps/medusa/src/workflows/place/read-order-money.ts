@@ -78,6 +78,7 @@ export interface OrderMoney {
     readonly onTheWayCents: number;
     readonly leftToRefundCents: number;
     readonly openCents: number;
+    readonly owedCents: number;
     readonly owedDifferenceCents: number;
     readonly payState: PayState;
     readonly paymentsNewestFirst: readonly PaymentMoney[];
@@ -226,6 +227,14 @@ export function addUpMoney(facts: MoneyFacts): OrderMoney {
         ),
         (row) => row.amount_cents,
     );
+    const leftToRefundCents = sumOf(payments, (payment) => payment.leftCents);
+    const owedDifferenceCents = owedDifference({
+        differenceOnTheWayCents,
+        openCents,
+    });
+    const isCancelledAndGivenBack =
+        facts.state === OrderState.Cancelled &&
+        facts.chargebacks.some((row) => row.reversed_on !== null);
     return {
         paidCents,
         refundedCents,
@@ -234,12 +243,12 @@ export function addUpMoney(facts: MoneyFacts): OrderMoney {
         differenceBackCents,
         differenceOnTheWayCents,
         onTheWayCents: sumOf(payments, (payment) => payment.onTheWayCents),
-        leftToRefundCents: sumOf(payments, (payment) => payment.leftCents),
+        leftToRefundCents,
         openCents,
-        owedDifferenceCents: owedDifference({
-            differenceOnTheWayCents,
-            openCents,
-        }),
+        owedCents: isCancelledAndGivenBack
+            ? leftToRefundCents
+            : owedDifferenceCents,
+        owedDifferenceCents,
         payState: payState(
             paidCents - differenceBackCents,
             refundedCents - differenceBackCents,

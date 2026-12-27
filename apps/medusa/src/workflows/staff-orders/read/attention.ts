@@ -66,12 +66,9 @@ function moneyBackCents({
     if (money.chargebacks.every(({ reversed_on }) => reversed_on === null)) {
         return 0;
     }
-    const { leftToRefundCents, owedDifferenceCents } = moneyForStaff(
-        state,
-        money,
-    );
+    const { owedCents, owedDifferenceCents } = moneyForStaff(state, money);
     return state === OrderState.Cancelled
-        ? leftToRefundCents
+        ? owedCents
         : Math.min(owedDifferenceCents, returnedCentsOwed(money));
 }
 
