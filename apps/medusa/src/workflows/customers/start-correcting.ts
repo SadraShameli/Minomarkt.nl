@@ -436,7 +436,14 @@ async function runRelease(
     const email = requireBlockedEmail(await readPerson(scope, customerId));
     requireSeenEmail(email, seenEmail);
     const { result } = await releaseAddress(scope).run({
-        input: { actor: actorOf(person), channel, customerId, email, key },
+        input: {
+            action: StaffAction.CustomerCorrect,
+            actor: actorOf(person),
+            channel,
+            email,
+            key,
+            subject: customerId,
+        },
     });
     return result;
 }

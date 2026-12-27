@@ -15,7 +15,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { moneyBackText } from '~/workflows/staff-orders/change-text';
 import {
+    callLines,
     CancelManyBody,
+    customerToCall,
     messageText,
     paidText,
 } from '~/workflows/staff-orders/confirm-cancel';
@@ -133,6 +135,39 @@ describe('messageText', () => {
             messagesBy: null,
         };
         expect(messageText(order, ALL_ON)).toBe(NOTHING);
+    });
+});
+
+describe('who must be called', () => {
+    const contact = {
+        email: 'noor@example.test',
+        firstName: 'Noor',
+        lastName: 'Voorbeeld',
+        phone: '0612345678',
+    };
+    const NOOR = { name: 'Noor Voorbeeld', phone: '0612345678' };
+
+    it('is the customer who gets no message, and no other', () => {
+        expect(customerToCall({ ...nobody, contact }, ALL_ON)).toEqual(NOOR);
+        expect(customerToCall({ ...received, contact }, {})).toEqual(NOOR);
+        expect(customerToCall({ ...received, contact }, ALL_ON)).toBeNull();
+        expect(customerToCall({ ...bySms, contact }, ALL_ON)).toBeNull();
+    });
+
+    it('stands in the question with number, name and phone', () => {
+        const noor = { ...NOOR, number: '1042' };
+        expect(callLines([])).toEqual([]);
+        expect(callLines([noor])).toEqual([
+            'Deze klant krijgt geen bericht. Bel de klant zelf:',
+            expect.stringMatching(/^#1042 · .*Noor Voorbeeld.* · 0612345678$/),
+        ]);
+        expect(
+            callLines([noor, { name: '', number: '1043', phone: '' }]),
+        ).toEqual([
+            'Deze klanten krijgen geen bericht. Bel ze zelf:',
+            expect.stringContaining('#1042'),
+            '#1043 · zonder naam · geen telefoonnummer',
+        ]);
     });
 });
 

@@ -15,6 +15,7 @@ import { worksOf } from '~/admin/components/staff/staff-table';
 const ask = vi.fn<PretendFetch>();
 const COOK: StaffMember = {
     askedEmail: null,
+    blockedEmails: [],
     email: 'cook@example.test',
     id: 'staff_cook',
     invitation: null,
@@ -45,6 +46,24 @@ const INVITED: StaffMember = {
 
 let answers: Response[];
 let staff: StaffMember[];
+
+function answerOf(changes: object = {}) {
+    return {
+        link: null,
+        noMail: null,
+        released: null,
+        waitsForEmail: false,
+        ...changes,
+    };
+}
+
+async function choose(work: string): Promise<void> {
+    fireEvent.pointerDown(
+        screen.getByRole('button', { name: 'staff.change: Invented Cook' }),
+        { button: 0, ctrlKey: false },
+    );
+    fireEvent.click(await screen.findByRole('menuitem', { name: work }));
+}
 
 function sent(): unknown[] {
     return ask.mock.calls.flatMap(([address, request]) =>
@@ -123,7 +142,7 @@ describe('the page of staff', () => {
             { target: { value: '1002, 1003' } },
         );
         const link = 'https://dashboard.example.test/app/invite?token=x';
-        answers = [Response.json({ link, waitsForEmail: false })];
+        answers = [Response.json(answerOf({ link }))];
         const [, submit] = screen.getAllByText('staff.add', {
             selector: 'button',
         });
@@ -168,21 +187,13 @@ describe('the page of staff', () => {
             staff = [{ ...COOK, askedEmail: 'asked@example.test' }];
             await show();
             expect(screen.getByText('staff.askedEmail')).toBeTruthy();
-            fireEvent.pointerDown(
-                screen.getByRole('button', {
-                    name: 'staff.change: Invented Cook',
-                }),
-                { button: 0, ctrlKey: false },
-            );
-            fireEvent.click(
-                await screen.findByRole('menuitem', { name: 'staff.change' }),
-            );
+            await choose('staff.change');
             const email = await screen.findByLabelText<HTMLInputElement>(
                 'staff.fields.email.label',
             );
             expect(email.value).toBe('asked@example.test');
             fireEvent.change(email, { target: { value: typed } });
-            answers = [Response.json({ link: null, waitsForEmail: false })];
+            answers = [Response.json(answerOf())];
             fireEvent.submit(email);
             await waitFor(() =>
                 expect(sent()).toEqual([
@@ -194,6 +205,40 @@ describe('the page of staff', () => {
             );
         },
     );
+
+    it('names a blocked address, and lets the owner free it', async () => {
+        staff = [{ ...COOK, blockedEmails: [COOK.email] }];
+        await show();
+        expect(screen.getByText('staff.blocked')).toBeTruthy();
+        answers = [Response.json(answerOf({ released: 'released' }))];
+        await choose('staff.work.release_address');
+        await waitFor(() =>
+            expect(sent()).toEqual([
+                [`/admin/shop/staff/${COOK.id}`, { work: 'release_address' }],
+            ]),
+        );
+    });
+
+    it('asks to hand over the link when no mail went out', async () => {
+        staff = [COOK, { ...INVITED, blockedEmails: [INVITED.email] }];
+        await show();
+        expect(screen.getByText('staff.invitation.blocked')).toBeTruthy();
+        const link = 'https://dashboard.example.test/app/invite?token=x';
+        answers = [Response.json(answerOf({ link, noMail: 'blocked' }))];
+        fireEvent.pointerDown(
+            screen.getByRole('button', { name: 'staff.change: Invented New' }),
+            { button: 0, ctrlKey: false },
+        );
+        fireEvent.click(
+            await screen.findByRole('menuitem', {
+                name: 'staff.work.invite_again',
+            }),
+        );
+        expect(
+            await screen.findByText('staff.invitation.linkOnly'),
+        ).toBeTruthy();
+        expect(screen.queryByText('staff.invitation.link')).toBeNull();
+    });
 
     it('marks a Telegram number of somebody else', async () => {
         await show();
@@ -233,6 +278,11 @@ describe('what an owner can do with a person', () => {
         ],
         [COOK, COOK.id, ['save', 'password_link']],
         [INVITED, 'staff_owner', ['save', 'invite_again', 'remove']],
+        [
+            { ...INVITED, blockedEmails: [INVITED.email] },
+            'staff_owner',
+            ['save', 'invite_again', 'release_address', 'remove'],
+        ],
         [
             { ...COOK, on: false },
             'staff_owner',

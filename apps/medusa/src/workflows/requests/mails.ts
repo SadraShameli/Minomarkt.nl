@@ -25,6 +25,7 @@ interface WantedMail {
 
 export interface MailPlan {
     readonly counted: readonly CountedLimit[];
+    readonly isReceiptLeftOut: boolean;
     readonly queued: readonly RequestMailKind[];
     readonly skipped: readonly RequestMailKind[];
 }
@@ -70,6 +71,14 @@ function wantedMails({ box, email, form }: MailedRequest): WantedMail[] {
     ];
 }
 
+function awaitsReceipt({ box, email, form }: MailedRequest): boolean {
+    return (
+        email !== null &&
+        form !== FormKind.Newsletter &&
+        (box === RequestBox.Active || box === RequestBox.Doubtful)
+    );
+}
+
 export async function planMails(
     scope: MedusaContainer,
     request: MailedRequest,
@@ -98,7 +107,15 @@ export async function planMails(
             (mayGo ? queued : skipped).push(kind);
         }
     }
-    return { counted, queued, skipped };
+    const hasReceipt = [...queued, ...skipped].includes(
+        MessageKind.FormReceipt,
+    );
+    return {
+        counted,
+        isReceiptLeftOut: awaitsReceipt(request) && !hasReceipt,
+        queued,
+        skipped,
+    };
 }
 
 export async function giveBackMails(

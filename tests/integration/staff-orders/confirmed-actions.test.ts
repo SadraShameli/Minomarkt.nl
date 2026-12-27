@@ -1,3 +1,4 @@
+import { Modules } from '@medusajs/framework/utils';
 import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
 import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
@@ -35,7 +36,7 @@ import {
     SOUP_CENTS,
 } from '../money/invented-order.ts';
 import { type StartedShop, startShop } from '../start.ts';
-import { askerOf, codeOf, type InventedPerson } from './asker.ts';
+import { askerOf, codeOf, type InventedPerson, questionOf } from './asker.ts';
 
 const day = addDays(dayOf(new Date()), 2);
 
@@ -165,8 +166,37 @@ describe('cancelling', () => {
             values: { orders: { count: 2, refundCents: SOUP_CENTS } },
         });
         expect(await many(codeOf(problem))).toMatchObject([
-            { orderId: paid, outcome: CancelOutcome.Cancelled },
-            { orderId: unpaid, outcome: CancelOutcome.Cancelled },
+            {
+                orderId: paid,
+                outcome: CancelOutcome.Cancelled,
+                toCall: null,
+            },
+            {
+                orderId: unpaid,
+                outcome: CancelOutcome.Cancelled,
+                toCall: null,
+            },
+        ]);
+    });
+
+    it('names who gets no message, before and after', async () => {
+        const silent = await order('19:00', '19:15');
+        await shop.scope
+            .resolve(Modules.ORDER)
+            .updateOrders(silent, { email: '' });
+        const many = (body: Parameters<typeof startCancellingMany>[2]) =>
+            startCancellingMany(shop.scope, askerOf(sam), body);
+        const problem = await problemOf(
+            many({ orders: [{ orderId: silent }], reason: '' }),
+        );
+        expect(questionOf(problem).lines.join(' ')).toMatch(
+            /Bel de klant zelf: #\d+ · .* · 0612345678/,
+        );
+        expect(await many(codeOf(problem))).toMatchObject([
+            {
+                outcome: CancelOutcome.Cancelled,
+                toCall: { phone: '0612345678' },
+            },
         ]);
     });
 });

@@ -198,6 +198,7 @@ const OF_OTHER_PARTS: readonly ProblemCode[] = [
     'wrong_password',
     'password_too_short',
     'address_in_use',
+    'address_blocked',
     'google_in_use',
     'google_unconfirmed',
     'second_step_needed',

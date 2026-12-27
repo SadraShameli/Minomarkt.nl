@@ -24,13 +24,14 @@ const COLUMNS = [
 ] as const;
 
 export function worksOf(
-    { id, invitation, on, secondStepDone }: StaffMember,
+    { blockedEmails, id, invitation, on, secondStepDone }: StaffMember,
     ownId: string | null,
 ): StaffWork[] {
     return [
         StaffWork.Save,
         ...(invitation !== null && on ? [StaffWork.InviteAgain] : []),
         ...(invitation === null && on ? [StaffWork.PasswordLink] : []),
+        ...(blockedEmails.length > 0 ? [StaffWork.ReleaseAddress] : []),
         ...(secondStepDone && id !== ownId ? [StaffWork.SecondStep] : []),
         ...(id === ownId ? [] : [StaffWork.Remove]),
     ];
@@ -55,7 +56,7 @@ function StaffState({ member }: { readonly member: StaffMember }) {
                           time: momentText(expiresAt),
                       })}
             </StatusBadge>
-            {mail === null && (
+            {(mail === null || mail === MessageState.NotNeeded) && (
                 <Text size="small">{t('staff.invitation.mailNotSent')}</Text>
             )}
             {mail === MessageState.Failed && (
@@ -112,6 +113,16 @@ export function StaffTable({ onWork, ownId, staff }: StaffTableProps) {
                                         })}
                                     </Text>
                                 )}
+                                {member.blockedEmails.map((email) => (
+                                    <Text key={email} size="small">
+                                        {t(
+                                            member.invitation === null
+                                                ? 'staff.blocked'
+                                                : 'staff.invitation.blocked',
+                                            { email },
+                                        )}
+                                    </Text>
+                                ))}
                             </Table.Cell>
                             <Table.Cell>
                                 {t(`staff.roles.${member.role}`)}

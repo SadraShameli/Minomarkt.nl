@@ -7,21 +7,24 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { actorOf } from '~/modules/staff/access/log';
 import { requireStaff } from '~/modules/staff/access/require-staff';
-import { readStaff, type StaffOverview } from '~/modules/staff/overview';
 import { readAct } from '~/workflows/customers/staff-act';
 import {
     type StaffAnswer,
     startInviting,
 } from '~/workflows/staff/change-staff';
 import { NewStaff } from '~/workflows/staff/staff-input';
+import {
+    readStaffWithBlocks,
+    type StaffWithBlocks,
+} from '~/workflows/staff/staff-mail';
 
 export async function GET(
     { auth_context: auth, scope }: AuthenticatedMedusaRequest,
-    response: MedusaResponse<{ staff: StaffOverview[] }>,
+    response: MedusaResponse<{ staff: StaffWithBlocks[] }>,
 ): Promise<void> {
     const person = await requireStaff(scope, auth, StaffAction.StaffChange);
     response.json({
-        staff: await readStaff(scope, {
+        staff: await readStaffWithBlocks(scope, {
             channel: Channel.Dashboard,
             person: actorOf(person),
         }),

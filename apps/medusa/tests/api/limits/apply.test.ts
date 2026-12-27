@@ -58,6 +58,10 @@ vi.mock('~/api/limits/count', () => {
     };
 });
 
+const { requireMonthRoom } = vi.hoisted(() => ({ requireMonthRoom: vi.fn() }));
+
+vi.mock('~/workflows/messages/tell-mail-limit', () => ({ requireMonthRoom }));
+
 interface Asked {
     readonly address?: string;
     readonly body?: Readonly<Record<string, unknown>>;
@@ -145,6 +149,7 @@ function countOf(name: LimitName, subject: string): number {
 beforeEach(() => {
     counts.clear();
     ways.hasCounter = true;
+    requireMonthRoom.mockReset().mockResolvedValue(undefined);
 });
 
 const CART = '/store/shop/cart/cart_1';
@@ -339,6 +344,40 @@ describe('the limits of every address', () => {
         expect(RULES.filter((rule) => rule.limit && !known.has(rule))).toEqual(
             [],
         );
+    });
+});
+
+describe('a visitor who asked all links of a day', () => {
+    const link = findRule('POST', `${ACCOUNT}/link`);
+    const { number } = LIMITS[LimitName.MagicLinkIpDay];
+
+    async function askLink(email: string) {
+        if (link === null) {
+            throw new Error('Nobody can ask a link');
+        }
+        return ask(link, { body: { email } });
+    }
+
+    beforeEach(() => {
+        counts.set(`${LimitName.MagicLinkIpDay}|${VISITOR}`, number);
+    });
+
+    it('uses up nothing of the next address', async () => {
+        const { goesOn, response } = await askLink('noor@example.test');
+        expect(goesOn).toBe(false);
+        expect(response.body).toMatchObject({
+            code: 'too_many_attempts',
+            values: { limit: LimitName.MagicLinkIpDay },
+        });
+        expect(
+            countOf(LimitName.MagicLinkEmailTotal, 'noor@example.test'),
+        ).toBe(0);
+    });
+
+    it('hears of the month when that is used up too', async () => {
+        const month = new Error('The month has no room');
+        requireMonthRoom.mockRejectedValue(month);
+        await expect(askLink('noor@example.test')).rejects.toBe(month);
     });
 });
 

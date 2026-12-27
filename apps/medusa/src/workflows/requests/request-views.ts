@@ -163,6 +163,8 @@ export type RequestMailKind =
 export const RequestNote = {
     Received: 'received',
     FoundReal: 'found_real',
+    ReceiptFailed: 'receipt_failed',
+    ReceiptLeftOut: 'receipt_left_out',
     ReceiptSkipped: 'receipt_skipped',
     ShopMailSkipped: 'shop_mail_skipped',
 } as const;
@@ -173,4 +175,11 @@ export function skippedNote(kind: RequestMailKind): RequestNote {
     return kind === MessageKind.FormReceipt
         ? RequestNote.ReceiptSkipped
         : RequestNote.ShopMailSkipped;
+}
+
+export function requestMailKey(
+    requestId: string,
+    kind: RequestMailKind,
+): string {
+    return `request:${requestId}:${kind}`;
 }

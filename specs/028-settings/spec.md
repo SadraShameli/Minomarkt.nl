@@ -39,7 +39,8 @@ The store behind the settings, the check of a person and the log table are P03. 
 4. **Given** a lost phone, **When** the owner resets the second step, **Then** that person sets up a new one at the next sign-in.
 5. **Given** one owner is left, **When** they try to remove themselves or become staff, **Then** it is refused.
 6. **Given** a new sign-in address that the owner filled in, **When** that person confirms it with the mail, **Then** it counts and the shop gets the alert that a sign-in address changed. Only the owner can start this, and only the address they filled in last counts. While it waits, the page and the form show it; saving it again sends a new mail, and saving the old address stops it.
-7. **Given** a Telegram number that is already linked, **When** it is given to someone else, **Then** it is refused with the name of who has it.
+7. **Given** a mail to a staff member that cannot go out, because the address is blocked or the mail is switched off, **When** the owner invites, sends a new link or fills in another address, **Then** the question and the answer say so and what to do: hand over the link that is shown, free the address, or fill in another one. A link for a new password is refused with the same words. The list names every blocked address, and "E-mailadres vrijgeven" frees it after a question, here and at Lettermint.
+8. **Given** a Telegram number that is already linked, **When** it is given to someone else, **Then** it is refused with the name of who has it.
 
 ### Story 4: The log (P2)
 

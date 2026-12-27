@@ -103,6 +103,28 @@ describe('the mails about a request', () => {
         });
     });
 
+    it.each([
+        ['is doubtful', { ...contact, box: RequestBox.Doubtful }, true, true],
+        ['comes while the receipt is off', contact, false, true],
+        ['gets one', contact, true, false],
+        ['has no address', catering, true, false],
+        ['is a signup', newsletter, true, false],
+        ['is spam', { ...contact, box: RequestBox.Spam }, true, false],
+    ])(
+        'knows of a request that %s whether its receipt is left out',
+        async (_name, request, isOn, isLeftOut) => {
+            state.kinds.form_receipt = isOn;
+            const { isReceiptLeftOut } = await planMails(scope, request);
+            expect(isReceiptLeftOut).toBe(isLeftOut);
+        },
+    );
+
+    it('tells a limit as a limit, not as left out', async () => {
+        state.hasMonthRoom = false;
+        const { isReceiptLeftOut } = await planMails(scope, contact);
+        expect(isReceiptLeftOut).toBe(false);
+    });
+
     it('gives an address one receipt a day', async () => {
         await plan(contact);
         expect(await plan(contact)).toEqual({
