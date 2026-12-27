@@ -3,7 +3,7 @@ import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Open } from '~/admin/routes/afhalen/board/open';
 
@@ -91,6 +91,10 @@ beforeEach(() => {
     });
 });
 
+afterEach(() => {
+    vi.useRealTimers();
+});
+
 describe('choosing orders', () => {
     it('keeps the choice and tells new orders when the list refreshes', async () => {
         showInDashboard(<Open onOpen={vi.fn()} />);
@@ -173,11 +177,15 @@ describe('choosing orders', () => {
     });
 
     it('keeps the list and says how old it is without a connection', async () => {
+        vi.useFakeTimers({
+            now: new Date('2027-01-09T16:42:00.000Z'),
+            toFake: ['Date'],
+        });
         showInDashboard(<Open onOpen={vi.fn()} />);
         await tick(1);
         isOffline = true;
         live.refresh();
-        expect(await screen.findByText(/faults\.offline 17:42/)).toBeTruthy();
+        expect(await screen.findByText(/old\.text 17:42/)).toBeTruthy();
         expect(await tick(1)).toBeTruthy();
     });
 });

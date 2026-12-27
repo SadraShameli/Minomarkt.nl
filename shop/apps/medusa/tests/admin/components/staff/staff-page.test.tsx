@@ -1,18 +1,13 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import {
-    cleanup,
-    fireEvent,
-    render,
-    screen,
-    waitFor,
-} from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { StaffMember } from '~/admin/components/staff/read-staff';
 import { StaffPage } from '~/admin/components/staff/staff-page';
 import { worksOf } from '~/admin/components/staff/staff-table';
+
+import { showInDashboard } from '../orders/pretend-dashboard.tsx';
 
 const ask = vi.fn();
 const COOK: StaffMember = {
@@ -53,11 +48,7 @@ function sent(): unknown[] {
 }
 
 async function show() {
-    render(
-        <QueryClientProvider client={new QueryClient()}>
-            <StaffPage />
-        </QueryClientProvider>,
-    );
+    showInDashboard(<StaffPage />);
     await screen.findByText('Invented Cook');
 }
 

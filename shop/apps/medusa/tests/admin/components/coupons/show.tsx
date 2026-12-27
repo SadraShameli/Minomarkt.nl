@@ -1,8 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { vi } from 'vitest';
+
+import { showInDashboard } from '../orders/pretend-dashboard.tsx';
 
 type Answer = (address: string, request: RequestInit) => unknown;
 
@@ -50,19 +50,12 @@ export function showWithShop(
         const given = answer(address, request);
         return given instanceof Response ? given : Response.json(given);
     });
-    render(
-        <QueryClientProvider
-            client={
-                new QueryClient({
-                    defaultOptions: { queries: { retry: false } },
-                })
-            }
-        >
-            <MemoryRouter initialEntries={['/promotions']}>
-                {content}
-                <Place />
-            </MemoryRouter>
-        </QueryClientProvider>,
+    showInDashboard(
+        <>
+            {content}
+            <Place />
+        </>,
+        '/promotions',
     );
     return asked;
 }

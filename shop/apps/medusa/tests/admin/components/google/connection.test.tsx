@@ -1,11 +1,11 @@
 import { GooglePermission } from '@minomarkt/shared/settings/google';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GoogleConnection } from '~/admin/components/google/connection';
 import { PermissionState } from '~/lib/google/permissions';
+
+import { showInDashboard } from '../orders/pretend-dashboard.tsx';
 
 const RETURN_ADDRESS =
     'https://dashboard.example.test/admin/shop/google/callback';
@@ -33,19 +33,7 @@ function answerWith(
 }
 
 function show(address = '/settings/winkel/google') {
-    render(
-        <MemoryRouter initialEntries={[address]}>
-            <QueryClientProvider
-                client={
-                    new QueryClient({
-                        defaultOptions: { queries: { retry: false } },
-                    })
-                }
-            >
-                <GoogleConnection />
-            </QueryClientProvider>
-        </MemoryRouter>,
-    );
+    showInDashboard(<GoogleConnection />, address);
 }
 
 beforeEach(() => {
