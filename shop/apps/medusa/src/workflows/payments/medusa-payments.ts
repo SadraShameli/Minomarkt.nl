@@ -53,6 +53,10 @@ const Collections = z.array(
     }),
 );
 
+const OrdersWithCollections = z.array(
+    z.object({ payment_collections: Collections.nullish() }),
+);
+
 export type PaymentCollection = z.infer<typeof Collections>[number];
 export type PaymentAtMedusa = PaymentCollection['payments'][number];
 export type SessionAtMedusa = PaymentCollection['payment_sessions'][number];
@@ -69,7 +73,7 @@ interface SessionBefore {
     readonly session: SessionAtMedusa;
 }
 
-const ENDED: readonly PaymentCollectionStatus[] = new Set([
+const ENDED: ReadonlySet<PaymentCollectionStatus> = new Set([
     PaymentCollectionStatus.CANCELED,
     PaymentCollectionStatus.COMPLETED,
 ]);
@@ -103,7 +107,8 @@ export async function readCollections(
         },
         { throwIfKeyNotFound: true },
     );
-    return Collections.parse(data[0]?.payment_collections ?? []).toSorted(
+    const [order] = OrdersWithCollections.parse(data);
+    return (order?.payment_collections ?? []).toSorted(
         (first, second) =>
             second.created_at.getTime() - first.created_at.getTime(),
     );
