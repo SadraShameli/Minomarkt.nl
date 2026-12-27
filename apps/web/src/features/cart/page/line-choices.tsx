@@ -1,5 +1,6 @@
 'use client';
 
+import { dayWithoutYearText } from '@minomarkt/shared/format';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { CartLine } from '@minomarkt/shared/shapes/cart';
 
@@ -7,7 +8,6 @@ import { Icon, IconName } from '~/components/icons';
 import { Button } from '~/components/ui/button';
 import { refusalText } from '~/features/cart/cart-texts';
 import { DishChoices } from '~/features/order';
-import { preorderDayText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -115,7 +115,7 @@ export function LineChoices({
         <>
             {line.preorder && (
                 <p className="mt-2 text-[15px] leading-[1.3] font-bold desktop:text-[17px]">
-                    Afhalen op {preorderDayText(line.preorder.day)}
+                    Afhalen op {dayWithoutYearText(line.preorder.day)}
                 </p>
             )}
             <DishChoices choices={line.choices} />

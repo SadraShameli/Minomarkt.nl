@@ -1,7 +1,7 @@
 import type { ReportCell } from '@minomarkt/emails/lib/report-value';
 import { toEuros } from '@minomarkt/money';
-import { momentText } from '@minomarkt/print/receipt/texts';
 import type { FileFrame } from '@minomarkt/print/report/page';
+import { momentText } from '@minomarkt/shared/format';
 import {
     type ReportBlock,
     ReportBlockKind,

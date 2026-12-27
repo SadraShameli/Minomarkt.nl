@@ -1,11 +1,8 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import type { Line } from '@minomarkt/emails/chat/markup';
-import {
-    ButtonText,
-    shortMomentText,
-    Sign,
-} from '@minomarkt/emails/chat/texts';
+import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
+import { shortMomentText } from '@minomarkt/shared/format';
 import {
     AlertKind,
     MessageChannel,

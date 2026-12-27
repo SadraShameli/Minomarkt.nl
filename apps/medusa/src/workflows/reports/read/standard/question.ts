@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { sumOf } from '@minomarkt/money';
 import { dayOf, timeOf } from '@minomarkt/shared/dates';
+import { monthText, shortDayText } from '@minomarkt/shared/format';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { ReportBlock, ReportValue } from '@minomarkt/shared/shapes/report';
 import { OrderState } from '@minomarkt/shared/values/order';
@@ -27,14 +28,7 @@ import {
     periodBefore,
     yearBefore,
 } from '../period.ts';
-import {
-    barsBlock,
-    DateName,
-    monthText,
-    shortDayText,
-    tableBlock,
-    text,
-} from '../view.ts';
+import { barsBlock, DateName, tableBlock, text } from '../view.ts';
 import { Comparison, StandardPeriod, StockFilter } from './choices.ts';
 
 const HOURS_IN_DAY = 24;

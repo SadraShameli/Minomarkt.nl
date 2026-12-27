@@ -17,7 +17,6 @@
     },
     "dependencies": {
         "@base-ui/react": "1.10.0",
-        "@date-fns/tz": "catalog:",
         "@hookform/resolvers": "7.0.24",
         "@minomarkt/money": "workspace:*",
         "@minomarkt/observability": "workspace:*",

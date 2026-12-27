@@ -1,5 +1,5 @@
 import { Badge, Button, Input, Label, Text } from '@medusajs/ui';
-import { dateText } from '@minomarkt/emails/lib/dutch';
+import { dateText } from '@minomarkt/shared/format';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { useQuery } from '@tanstack/react-query';
 import { type SubmitEvent, useId, useState } from 'react';

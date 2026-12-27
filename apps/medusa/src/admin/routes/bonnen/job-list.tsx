@@ -5,8 +5,8 @@ import {
     Text,
     useDataTable,
 } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
+import { momentText } from '@minomarkt/shared/format';
 import type { PrintingSettings } from '@minomarkt/shared/settings/printing';
 import { PayState } from '@minomarkt/shared/values/order';
 import { createContext, useContext, useMemo } from 'react';

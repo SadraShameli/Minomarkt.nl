@@ -1,4 +1,5 @@
 import { amountText } from '@minomarkt/shared/amounts';
+import { dayText, momentText, shortDayText } from '@minomarkt/shared/format';
 import { AlertKind, ChatTopic } from '@minomarkt/shared/values/message-kinds';
 import { LatePayment, OrderState } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
@@ -11,11 +12,10 @@ import {
     paymentCheckText,
     type PaymentCheckValues,
 } from '../lib/alert-texts.ts';
-import { dayText, momentText } from '../lib/dutch.ts';
 import { whileOrderIs } from '../lib/useful.ts';
 import { asLinks, defineAlert, toOrder, toOtherTimes } from './alert.ts';
 import { delayButtons, nextStepButtons } from './order-buttons.ts';
-import { shortDayText, Sign } from './texts.ts';
+import { Sign } from './texts.ts';
 
 const WHAT_TO_DO = {
     [LatePayment.Full]:

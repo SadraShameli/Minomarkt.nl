@@ -1,5 +1,5 @@
 import { Table } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
+import { momentText } from '@minomarkt/shared/format';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 

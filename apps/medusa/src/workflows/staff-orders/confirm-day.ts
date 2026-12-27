@@ -1,7 +1,7 @@
+import { dayText } from '@minomarkt/shared/format';
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { dayText } from '@minomarkt/emails/lib/dutch';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActionKey, Day } from '@minomarkt/shared/shapes/basics';
 import { CloseDayInput, type PickupDay } from '@minomarkt/shared/shapes/pickup';

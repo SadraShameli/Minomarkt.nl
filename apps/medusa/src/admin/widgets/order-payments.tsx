@@ -1,10 +1,10 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import type { AdminOrder, DetailWidgetProps } from '@medusajs/framework/types';
 import { Button, Text } from '@medusajs/ui';
-import { dayText, momentText } from '@minomarkt/emails/lib/dutch';
 import { PAY_METHOD_NAMES } from '@minomarkt/emails/lib/names';
 import { PAYMENT_TEXTS } from '@minomarkt/emails/lib/order-texts';
 import { amountText } from '@minomarkt/shared/amounts';
+import { dayText, momentText } from '@minomarkt/shared/format';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import {
     PaymentPurpose,

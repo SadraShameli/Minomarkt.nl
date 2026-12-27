@@ -1,3 +1,4 @@
+import { dateText } from '@minomarkt/shared/format';
 import Link from 'next/link';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -6,7 +7,6 @@ import type { MotionStyle } from '~/components/motion/timing';
 import { Parts } from '~/components/page/parts';
 import { measureTitle } from '~/components/page/title-measure';
 import { Photo } from '~/components/photo/photo';
-import { dateText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import type { ArticleSummary } from '~/server/content/articles';

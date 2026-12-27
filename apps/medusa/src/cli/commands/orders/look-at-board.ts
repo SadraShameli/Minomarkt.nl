@@ -1,6 +1,6 @@
-import { shortDayText } from '@minomarkt/emails/chat/texts';
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
 import { amountText } from '@minomarkt/shared/amounts';
+import { shortDayText } from '@minomarkt/shared/format';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { Channel } from '@minomarkt/shared/values/people';
 

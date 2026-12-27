@@ -1,5 +1,6 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { dayOf, timeOf } from '@minomarkt/shared/dates';
+import { dateText } from '@minomarkt/shared/format';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import Link from 'next/link';
 
@@ -14,7 +15,7 @@ import { pickupDayText } from '~/features/account/dates';
 import { OrderTitle, titleOfOrder } from '~/features/account/frame/order-title';
 import { orderAddress } from '~/features/account/frame/sections';
 import { differenceText, type OrderAround, orderState } from '~/features/order';
-import { dateText, pickupClockText } from '~/lib/dutch';
+import { pickupClockText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
 import { OrderAction } from './order-action';

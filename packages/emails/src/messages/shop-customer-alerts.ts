@@ -5,9 +5,9 @@ import {
 } from '@minomarkt/emails/layout/alert-mail';
 import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
 import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
-import { momentText } from '@minomarkt/emails/lib/dutch';
 import { POINTS_BOOKING_NAMES } from '@minomarkt/emails/lib/names';
 import { always } from '@minomarkt/emails/lib/useful';
+import { momentText } from '@minomarkt/shared/format';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind, PrivacyKind } from '@minomarkt/shared/values/people';
 

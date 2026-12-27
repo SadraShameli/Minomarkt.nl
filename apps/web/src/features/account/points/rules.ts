@@ -1,17 +1,14 @@
 import { AmountLook, amountText } from '@minomarkt/shared/amounts';
-import { momentOf } from '@minomarkt/shared/dates';
+import { dateText, numberText } from '@minomarkt/shared/format';
 import type { OwnPoints } from '@minomarkt/shared/shapes/account';
 import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
 import { PointsExpiry } from '@minomarkt/shared/values/order';
 
 import { DrawingName } from '~/components/drawings/names';
-import { dateText } from '~/lib/dutch';
 
 import { discountCents, isRedeemable, pointsGoal } from './goal';
 
 const HUNDREDTHS_IN_CENT = 100;
-
-const rate = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 2 });
 
 export interface PointsStep {
     readonly drawing: DrawingName;
@@ -28,7 +25,7 @@ function sentences(...parts: readonly (string | null)[]): string {
 }
 
 export function earningText({ earnRate }: PointsForSite): string {
-    return `Je spaart ${rate.format(earnRate)} ${pointsWord(earnRate)} per €1.`;
+    return `Je spaart ${numberText(earnRate)} ${pointsWord(earnRate)} per €1.`;
 }
 
 export function goalText(
@@ -117,8 +114,7 @@ function nextExpiryText(next: OwnPoints['nextExpiry']): string | null {
         return null;
     }
     const { day, points } = next;
-    const date = dateText(momentOf(day, '12:00').toISOString());
-    return `${points} ${pointsWord(points)} ${points === 1 ? 'vervalt' : 'vervallen'} op ${date}.`;
+    return `${points} ${pointsWord(points)} ${points === 1 ? 'vervalt' : 'vervallen'} op ${dateText(day)}.`;
 }
 
 export function conditionsText(

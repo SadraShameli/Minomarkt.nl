@@ -6,10 +6,11 @@ import {
     type Line,
     type Section,
 } from '@minomarkt/emails/chat/markup';
-import { shortDayText, Sign } from '@minomarkt/emails/chat/texts';
+import { Sign } from '@minomarkt/emails/chat/texts';
 import { worthOfPoints } from '@minomarkt/money';
 import { amountText } from '@minomarkt/shared/amounts';
 import { addDays } from '@minomarkt/shared/dates';
+import { numberText, shortDayText } from '@minomarkt/shared/format';
 import type { PickupSettings } from '@minomarkt/shared/settings/pickup';
 import type { PointsSettings } from '@minomarkt/shared/settings/points';
 import { Day } from '@minomarkt/shared/shapes/basics';
@@ -38,8 +39,6 @@ import {
 import { shortenName } from '../screens/availability-item.ts';
 import { closingText, type Viewer, viewerOf } from '../screens/closed-day.ts';
 import { CLOSE_EXAMPLE } from './sluiten.ts';
-
-const RATE = new Intl.NumberFormat('nl-NL');
 
 export interface PickupFacts {
     readonly day: PickupDay;
@@ -130,7 +129,7 @@ function howItWorks({ pickup, points }: PickupFacts): Section {
             `De website toont afhaalmomenten tot ${daysAhead} dagen vooruit.`,
             ...(enabled
                 ? [
-                      `Spaarregels: ${RATE.format(earnRate)} punt per €1 · 1 punt = ${amountText(worthOfPoints(1, pointValueHundredths))} · inwisselen vanaf ${minimumPoints} punten`,
+                      `Spaarregels: ${numberText(earnRate)} punt per €1 · 1 punt = ${amountText(worthOfPoints(1, pointValueHundredths))} · inwisselen vanaf ${minimumPoints} punten`,
                   ]
                 : []),
             [

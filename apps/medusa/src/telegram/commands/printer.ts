@@ -1,7 +1,8 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import type { Line } from '@minomarkt/emails/chat/markup';
-import { shortMomentText, Sign } from '@minomarkt/emails/chat/texts';
+import { Sign } from '@minomarkt/emails/chat/texts';
+import { shortMomentText } from '@minomarkt/shared/format';
 import { Role } from '@minomarkt/shared/values/people';
 
 import { isActive } from '~/modules/printing/job-machine';

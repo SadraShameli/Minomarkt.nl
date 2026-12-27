@@ -15,10 +15,10 @@ import {
     telegramText,
 } from '@minomarkt/emails/lib/alert-texts';
 import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
-import { momentText } from '@minomarkt/emails/lib/dutch';
 import { CHANNEL_NAMES, PAY_METHOD_NAMES } from '@minomarkt/emails/lib/names';
 import { always, untilExpired } from '@minomarkt/emails/lib/useful';
 import type { MailDish } from '@minomarkt/emails/lib/values';
+import { momentText } from '@minomarkt/shared/format';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';

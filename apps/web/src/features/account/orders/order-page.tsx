@@ -1,4 +1,5 @@
 import { dayOf, timeOf } from '@minomarkt/shared/dates';
+import { dateText } from '@minomarkt/shared/format';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 import type { ReactNode } from 'react';
@@ -36,7 +37,7 @@ import {
 } from '~/features/order';
 import { OrderButtons } from '~/features/order/order-buttons';
 import { ReceiptLinks } from '~/features/receipt';
-import { dateText, pickupClockText } from '~/lib/dutch';
+import { pickupClockText } from '~/lib/dutch';
 
 const [BACK_BEAT, TITLE_BEAT, DATE_BEAT, TEXT_BEAT, MOMENT_BEAT, STEPS_BEAT] =
     beatsOf([

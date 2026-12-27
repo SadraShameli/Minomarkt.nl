@@ -7,7 +7,7 @@ import {
     StatusBadge,
     Text,
 } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
+import { momentText } from '@minomarkt/shared/format';
 import type { RequestForStaff } from '@minomarkt/shared/shapes/requests';
 import {
     type RequestAction,

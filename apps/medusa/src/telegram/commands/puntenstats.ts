@@ -1,9 +1,10 @@
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { bold, type Line } from '@minomarkt/emails/chat/markup';
-import { ButtonText, shortDayText, Sign } from '@minomarkt/emails/chat/texts';
+import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { valueText } from '@minomarkt/emails/lib/report-value';
 import { amountText } from '@minomarkt/shared/amounts';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
+import { shortDayText } from '@minomarkt/shared/format';
 import { Role } from '@minomarkt/shared/values/people';
 
 import {

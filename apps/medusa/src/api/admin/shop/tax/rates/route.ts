@@ -3,6 +3,7 @@ import type {
     MedusaResponse,
 } from '@medusajs/framework/http';
 import { dayOf } from '@minomarkt/shared/dates';
+import { percentText, shortDayText } from '@minomarkt/shared/format';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { SetVatRateInput } from '@minomarkt/shared/shapes/catalogue';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
@@ -21,11 +22,8 @@ import {
 import { actorOf } from '~/modules/staff/access/log';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
-import { shortDayText } from '~/workflows/reports/read/view';
 import { readBody } from '~/workflows/settings/input';
 import { setVatRate } from '~/workflows/vat/set-vat-rate';
-
-const RATE_PARTS = 100;
 
 const CLASS_NAMES = {
     [VatClass.Low]: 'lage tarief',
@@ -48,10 +46,6 @@ const RateBody = z.union([
 
 export interface StoredRate extends NewRate {
     readonly canChange: boolean;
-}
-
-function percentText(rate: number): string {
-    return `${String(rate / RATE_PARTS).replace('.', ',')}%`;
 }
 
 export async function GET(

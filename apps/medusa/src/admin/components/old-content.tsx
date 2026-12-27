@@ -1,6 +1,6 @@
 import { Button, clx, InlineTip } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
 import { dayOf, timeOf } from '@minomarkt/shared/dates';
+import { momentText } from '@minomarkt/shared/format';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 

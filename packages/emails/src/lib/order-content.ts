@@ -1,4 +1,5 @@
 import { amountText } from '@minomarkt/shared/amounts';
+import { dateText, momentText } from '@minomarkt/shared/format';
 import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
@@ -11,7 +12,7 @@ import {
 
 import type { ShopDetails } from '../define.ts';
 import { DashboardPage, inDashboard, onSite } from './addresses.ts';
-import { dateText, momentText, pickupText } from './dutch.ts';
+import { pickupText } from './dutch.ts';
 import {
     CUSTOMER_STATE_NAMES,
     ORDER_STATE_NAMES,

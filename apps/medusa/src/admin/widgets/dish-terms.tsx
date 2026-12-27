@@ -4,7 +4,7 @@ import type {
     DetailWidgetProps,
 } from '@medusajs/framework/types';
 import { Text } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
+import { momentText } from '@minomarkt/shared/format';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { useTranslation } from 'react-i18next';

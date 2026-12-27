@@ -1,3 +1,5 @@
+import { conjunctionText } from '@minomarkt/shared/format';
+
 import { DesignPurpose } from '~/features/menu-designs/designs/design';
 import { FileType } from '~/features/menu-designs/format/screen-format';
 import { countWord, type Word, word } from '~/features/menu-designs/words';
@@ -56,7 +58,7 @@ export function kindsText({
         name.toLocaleLowerCase('nl').split(` ${word('day_and')} `),
     );
 
-    return word('card_only', new Intl.ListFormat('nl').format(names));
+    return word('card_only', conjunctionText(names));
 }
 
 export function addAllText({

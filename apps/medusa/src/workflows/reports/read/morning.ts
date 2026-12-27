@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { addMinutes, dayOf, timeOf } from '@minomarkt/shared/dates';
+import { shortDayText } from '@minomarkt/shared/format';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
@@ -30,7 +31,6 @@ import {
     figure,
     figuresBlock,
     ORDER_CONTENTS,
-    shortDayText,
     text,
     textBlock,
 } from './view.ts';

@@ -3,7 +3,7 @@ import type {
     AdminCustomer,
     DetailWidgetProps,
 } from '@medusajs/framework/types';
-import { dateText } from '@minomarkt/emails/lib/dutch';
+import { dateText } from '@minomarkt/shared/format';
 import { useTranslation } from 'react-i18next';
 
 import { Line, PersonBlock, Row } from '../components/customers/block.tsx';

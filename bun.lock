@@ -126,7 +126,6 @@
       "version": "0.1.0",
       "dependencies": {
         "@base-ui/react": "1.10.0",
-        "@date-fns/tz": "catalog:",
         "@hookform/resolvers": "7.0.24",
         "@minomarkt/money": "workspace:*",
         "@minomarkt/observability": "workspace:*",
@@ -193,7 +192,6 @@
       "name": "@minomarkt/emails",
       "version": "0.1.0",
       "dependencies": {
-        "@date-fns/tz": "catalog:",
         "@minomarkt/shared": "workspace:*",
         "@minomarkt/theme": "workspace:*",
         "date-fns": "catalog:",

@@ -1,3 +1,4 @@
+import { conjunctionText } from '@minomarkt/shared/format';
 import type { CoolingOffAnswer } from '@minomarkt/shared/shapes/cart';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { CoolingOff } from '@minomarkt/shared/values/order';
@@ -14,8 +15,6 @@ interface CoolingOffText {
 
 const FRESH = 'Voor vers eten geldt geen wettelijke bedenktijd.';
 
-const names = new Intl.ListFormat('nl', { type: 'conjunction' });
-
 export function coolingOffText({
     answer,
     dishes,
@@ -27,7 +26,7 @@ export function coolingOffText({
         case CoolingOff.Part: {
             return {
                 hasPeriod: true,
-                text: `${FRESH} Voor ${names.format(new Set(dishes))} heb je na het afhalen 14 dagen bedenktijd.`,
+                text: `${FRESH} Voor ${conjunctionText(new Set(dishes))} heb je na het afhalen 14 dagen bedenktijd.`,
             };
         }
         case CoolingOff.All: {

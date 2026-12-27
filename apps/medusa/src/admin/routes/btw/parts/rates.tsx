@@ -10,6 +10,7 @@ import {
     toast,
 } from '@medusajs/ui';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
+import { percentText, shortDayText } from '@minomarkt/shared/format';
 import { Day, VatRate } from '@minomarkt/shared/shapes/basics';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -22,7 +23,6 @@ import { useConfirmedAction } from '~/admin/components/access/use-confirmed-acti
 import { Choice } from '~/admin/components/filters';
 import { NotRead } from '~/admin/components/not-read';
 import { REPORTS_KEY } from '~/admin/components/reports/read-report';
-import { shortDayText } from '~/workflows/reports/read/view';
 
 const ADDRESS = '/admin/shop/tax/rates';
 const RATES_KEY = [...REPORTS_KEY, 'rates'];
@@ -67,9 +67,7 @@ function RatesTable({ rates }: { readonly rates: StoredRates }) {
                             <Table.Cell>
                                 {t(`rates.classes.${vatClass}`)}
                             </Table.Cell>
-                            <Table.Cell>
-                                {`${String(rate / RATE_PARTS).replace('.', ',')}%`}
-                            </Table.Cell>
+                            <Table.Cell>{percentText(rate)}</Table.Cell>
                             <Table.Cell>{shortDayText(validFrom)}</Table.Cell>
                             <Table.Cell>
                                 {canChange && (

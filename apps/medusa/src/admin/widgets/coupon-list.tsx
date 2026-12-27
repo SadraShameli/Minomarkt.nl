@@ -1,8 +1,8 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import { DataTable } from '@medusajs/dashboard/components';
 import { Container, createDataTableColumnHelper, Text } from '@medusajs/ui';
-import { dateText, dayText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
+import { dateText, dayText } from '@minomarkt/shared/format';
 import { CouponState } from '@minomarkt/shared/values/order';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';

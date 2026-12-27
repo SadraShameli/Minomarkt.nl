@@ -1,6 +1,6 @@
 import { defineRouteConfig } from '@medusajs/admin-sdk';
 import { Container, Heading, Text } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
+import { momentText } from '@minomarkt/shared/format';
 import { useTranslation } from 'react-i18next';
 
 import { NotRead } from '~/admin/components/not-read';

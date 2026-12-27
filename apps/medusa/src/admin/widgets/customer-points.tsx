@@ -3,12 +3,13 @@ import type {
     AdminCustomer,
     DetailWidgetProps,
 } from '@medusajs/framework/types';
+import { dateText } from '@minomarkt/shared/format';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Line, PersonBlock, Row } from '../components/customers/block.tsx';
 import { PointsTable } from '../components/customers/points-table.tsx';
-import { dayText, signedPoints } from '../components/customers/texts.ts';
+import { signedPoints } from '../components/customers/texts.ts';
 import { Pages } from '../components/pages.tsx';
 import type { PersonPage } from '../lib/customers/api.ts';
 import { CorrectPoints } from '../routes/punten/parts/correct.tsx';
@@ -44,7 +45,7 @@ function Balance({ person, points }: PersonPage) {
                       ? t('points.noExpiry')
                       : t('points.expiry', {
                             count: nextExpiry.points,
-                            day: dayText(nextExpiry.day),
+                            day: dateText(nextExpiry.day),
                         })}
             </Row>
         </dl>

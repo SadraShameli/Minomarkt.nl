@@ -1,9 +1,9 @@
 import { amountText } from '@minomarkt/shared/amounts';
+import { dateText } from '@minomarkt/shared/format';
 import { AmountPart, DocumentKind } from '@minomarkt/shared/values/order';
 
 import type { ShopDetails } from '../define.ts';
 import { onSite } from '../lib/addresses.ts';
-import { dateText } from '../lib/dutch.ts';
 import type { ReceiptValues } from '../lib/receipt-values.ts';
 import { Action, Facts, Paragraph, ReplyHelp, Subheading } from './blocks.tsx';
 import { CustomerOrderMail } from './order-mail.tsx';

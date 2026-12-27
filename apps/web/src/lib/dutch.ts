@@ -1,24 +1,10 @@
-import { tz } from '@date-fns/tz';
-import { momentOf, SHOP_TIME_ZONE } from '@minomarkt/shared/dates';
-import type { Day, Moment } from '@minomarkt/shared/shapes/basics';
+import { timeOf } from '@minomarkt/shared/dates';
+import { dayWithoutYearText } from '@minomarkt/shared/format';
+import type { Moment } from '@minomarkt/shared/shapes/basics';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
-import { format } from 'date-fns';
-import { nl } from 'date-fns/locale';
 
-const NOON = '12:00';
-
-const inShop = { in: tz(SHOP_TIME_ZONE), locale: nl };
-
-export function momentText(moment: Moment): string {
-    return format(moment, "EEEE d MMMM 'om' HH:mm", inShop);
-}
-
-export function dayText(moment: Moment): string {
-    return format(moment, 'd MMMM', inShop);
-}
-
-export function pickupDateText({ day, start }: ChosenTime): string {
-    return format(momentOf(day, start), 'EEEE d MMMM', inShop);
+export function dayAndTimeText(moment: Moment): string {
+    return `${dayWithoutYearText(moment)} om ${timeOf(new Date(moment))}`;
 }
 
 export function pickupClockText({ end, start }: ChosenTime): string {
@@ -26,21 +12,9 @@ export function pickupClockText({ end, start }: ChosenTime): string {
 }
 
 export function pickupText(time: ChosenTime): string {
-    return `${pickupDateText(time)}, ${pickupClockText(time)}`;
-}
-
-export function dateText(moment: Moment): string {
-    return format(moment, 'd MMMM yyyy', inShop);
-}
-
-export function preorderDayText(day: Day): string {
-    return format(momentOf(day, NOON), 'EEEE d MMMM', inShop);
+    return `${dayWithoutYearText(time.day)}, ${pickupClockText(time)}`;
 }
 
 export function startText({ day, start }: ChosenTime): string {
-    return format(momentOf(day, start), "EEEE d MMMM '·' HH:mm", inShop);
-}
-
-export function dayInYearText(day: Day): string {
-    return format(momentOf(day, NOON), 'd MMMM yyyy', inShop);
+    return `${dayWithoutYearText(day)} · ${start}`;
 }

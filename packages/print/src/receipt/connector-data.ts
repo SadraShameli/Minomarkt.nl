@@ -1,4 +1,5 @@
 import { amountText } from '@minomarkt/shared/amounts';
+import { dateText, momentText, percentText } from '@minomarkt/shared/format';
 import type {
     DocumentReference,
     Receipt,
@@ -11,13 +12,10 @@ import {
 } from '@minomarkt/shared/values/order';
 
 import {
-    dateText,
     DOCUMENT_NAMES,
-    momentText,
     paidBackText,
     payStateText,
     pickupText,
-    rateText,
     RECEIPT_TEXTS,
     wayText,
 } from './texts.ts';
@@ -160,8 +158,8 @@ export function discountRows(content: Receipt): ReceiptRow[] {
 
 export function rateLabel({ part, vatRate }: Receipt['rates'][number]): string {
     return part === AmountPart.Deposit
-        ? `${rateText(vatRate)} (statiegeld)`
-        : rateText(vatRate);
+        ? `${percentText(vatRate)} (statiegeld)`
+        : percentText(vatRate);
 }
 
 function vatRows({ rates }: Receipt): ReceiptRow[] {

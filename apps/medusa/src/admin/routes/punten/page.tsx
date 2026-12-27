@@ -9,6 +9,7 @@ import {
     Tabs,
     Text,
 } from '@medusajs/ui';
+import { dateText } from '@minomarkt/shared/format';
 import { PointsFilter } from '@minomarkt/shared/values/order';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -19,7 +20,6 @@ import { z } from 'zod';
 import { readFromShop } from '~/admin/components/access/read-shop';
 import { Line, PersonBlock } from '~/admin/components/customers/block';
 import { PointsTable } from '~/admin/components/customers/points-table';
-import { dayText } from '~/admin/components/customers/texts';
 import { NotRead } from '~/admin/components/not-read';
 import { Pages } from '~/admin/components/pages';
 import { CUSTOMERS_KEY } from '~/admin/lib/customers/api';
@@ -108,7 +108,7 @@ function BalanceRow({ customer }: { readonly customer: Balance }) {
                     : nextExpiry &&
                       t('points.expiry', {
                           count: nextExpiry.points,
-                          day: dayText(nextExpiry.day),
+                          day: dateText(nextExpiry.day),
                       })}
             </Table.Cell>
             <Table.Cell>

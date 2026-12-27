@@ -1,5 +1,6 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
+import { momentText } from '@minomarkt/shared/format';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
 import { DocumentKind } from '@minomarkt/shared/values/order';
 import type { ReactNode } from 'react';
@@ -12,7 +13,7 @@ import {
     settledRows,
     totalLabel,
 } from '../receipt/connector-data.ts';
-import { momentText, RECEIPT_TEXTS } from '../receipt/texts.ts';
+import { RECEIPT_TEXTS } from '../receipt/texts.ts';
 import { InvoiceHeading, RefundHeading, VatTable } from './parts.tsx';
 
 export const THERMAL_BODY =

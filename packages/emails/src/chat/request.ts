@@ -1,9 +1,9 @@
+import { momentText } from '@minomarkt/shared/format';
 import { RequestForms } from '@minomarkt/shared/shapes/requests';
 import { AlertKind, ChatTopic } from '@minomarkt/shared/values/message-kinds';
 import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 
 import { DashboardPage } from '../lib/addresses.ts';
-import { momentText } from '../lib/dutch.ts';
 import type { MailRequest } from '../lib/values.ts';
 import { defineAlert, toPage, toRequest } from './alert.ts';
 import { bold, italic, type Line } from './markup.ts';

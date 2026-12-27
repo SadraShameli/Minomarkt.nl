@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { dayOf } from '@minomarkt/shared/dates';
+import { shortDayText } from '@minomarkt/shared/format';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 
 import { wholeDaysBefore } from './compare.ts';
@@ -24,7 +25,6 @@ import {
     figure,
     figuresBlock,
     ORDER_CONTENTS,
-    shortDayText,
     textBlock,
 } from './view.ts';
 

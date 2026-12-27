@@ -1,5 +1,5 @@
 import { Button, StatusBadge, Table, Text } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
+import { momentText } from '@minomarkt/shared/format';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';

@@ -1,14 +1,11 @@
 import { amountText } from '@minomarkt/shared/amounts';
+import { percentText } from '@minomarkt/shared/format';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import type { ReactNode } from 'react';
 
 import { cn } from '~/lib/utils';
 
 import { orderSums } from './order-contents';
-
-const HUNDREDTHS = 100;
-
-const percentages = new Intl.NumberFormat('nl-NL');
 
 interface AmountRowProps {
     readonly children: ReactNode;
@@ -17,7 +14,7 @@ interface AmountRowProps {
 }
 
 export function vatLabel(rate: number): string {
-    return `waarvan ${percentages.format(rate / HUNDREDTHS)}% btw`;
+    return `waarvan ${percentText(rate)} btw`;
 }
 
 export function AmountRow({

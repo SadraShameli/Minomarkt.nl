@@ -1,9 +1,7 @@
-import { tz } from '@date-fns/tz';
-import { momentOf, SHOP_TIME_ZONE } from '@minomarkt/shared/dates';
+import { timeOf } from '@minomarkt/shared/dates';
+import { dayWithoutYearText } from '@minomarkt/shared/format';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
-import { format, parseISO } from 'date-fns';
-import { nl } from 'date-fns/locale/nl';
 
 import { Icon, IconName } from '~/components/icons';
 import { Badge } from '~/components/ui/badge';
@@ -15,9 +13,6 @@ interface BadgeProps {
     readonly className?: string;
     readonly dish: DishState;
 }
-
-const NOON = '12:00';
-const inDutch = { in: tz(SHOP_TIME_ZONE), locale: nl };
 
 const ORDERABLE: ReadonlySet<DishAvailability> = new Set([
     DishAvailability.Available,
@@ -37,7 +32,7 @@ export function preorderTitle({
     if (preorder === null) {
         return null;
     }
-    const day = format(momentOf(preorder.day, NOON), 'EEEE d MMMM', inDutch);
+    const day = dayWithoutYearText(preorder.day);
     switch (availability) {
         case DishAvailability.PreorderOpen: {
             return `Voorbestelling voor ${day}`;
@@ -59,7 +54,7 @@ export function orderUntilText({
     preorder,
 }: DishState): string | null {
     return preorder !== null && availability === DishAvailability.PreorderOpen
-        ? `Bestel tot ${format(parseISO(preorder.orderUntil), 'EEEE d MMMM HH:mm', inDutch)}`
+        ? `Bestel tot ${dayWithoutYearText(preorder.orderUntil)} ${timeOf(new Date(preorder.orderUntil))}`
         : null;
 }
 

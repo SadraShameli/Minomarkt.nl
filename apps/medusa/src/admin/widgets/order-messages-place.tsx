@@ -12,8 +12,8 @@ import {
     Textarea,
     toast,
 } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
 import { noteFits } from '@minomarkt/emails/lib/sms-text';
+import { momentText } from '@minomarkt/shared/format';
 import { LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';

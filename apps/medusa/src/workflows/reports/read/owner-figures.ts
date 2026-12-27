@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { captureError } from '@minomarkt/observability/logger';
 import { dayOf } from '@minomarkt/shared/dates';
+import { shortDayText, weekdayText } from '@minomarkt/shared/format';
 import { Day } from '@minomarkt/shared/shapes/basics';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 import * as z from 'zod';
@@ -34,10 +35,8 @@ import {
     figure,
     figuresBlock,
     ORDER_CONTENTS,
-    shortDayText,
     tableBlock,
     text,
-    weekdayText,
 } from './view.ts';
 
 const PLACE = 'owner-figures';

@@ -1,4 +1,5 @@
 import { addMinutes, timeOf } from '@minomarkt/shared/dates';
+import { shortDayText, weekdayText } from '@minomarkt/shared/format';
 import type { ReportBlock } from '@minomarkt/shared/shapes/report';
 
 import {
@@ -11,15 +12,7 @@ import {
     yearBefore,
 } from './period.ts';
 import type { Sold } from './staff-figures.ts';
-import {
-    cents,
-    changeInPercent,
-    count,
-    shortDayText,
-    tableBlock,
-    text,
-    weekdayText,
-} from './view.ts';
+import { cents, changeInPercent, count, tableBlock, text } from './view.ts';
 
 const DAYS_IN_WEEK = 7;
 const COLUMNS = [

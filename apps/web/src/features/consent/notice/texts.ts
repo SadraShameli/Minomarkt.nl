@@ -1,3 +1,4 @@
+import { conjunctionText } from '@minomarkt/shared/format';
 import { ConsentKind } from '@minomarkt/shared/values/people';
 
 import type { Choice } from '~/features/consent/choice';
@@ -5,15 +6,13 @@ import { startedAfterYes } from '~/features/consent/services';
 
 export const CONSENT_OPENER_MARK = 'data-consent-open';
 
-const inOneSentence = new Intl.ListFormat('nl');
-
 export const KIND_TITLES: Readonly<Record<ConsentKind, string>> = {
     [ConsentKind.Functional]: 'Functioneel',
     [ConsentKind.Statistics]: 'Statistieken',
     [ConsentKind.Marketing]: 'Marketing',
 };
 
-const STATISTICS_AFTER_YES = inOneSentence.format(
+const STATISTICS_AFTER_YES = conjunctionText(
     startedAfterYes(ConsentKind.Statistics),
 );
 

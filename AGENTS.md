@@ -85,7 +85,7 @@ Read [the rules for every workflow](specs/001-nextjs-shop/contracts/workflows.md
 ## 7. Money, time, people and texts
 
 - Amounts are whole cents: fields end in `Cents`, columns in `_cents`. Medusa keeps euros; only `packages/money` converts, divides and rounds. The server calculates every amount; one from the browser is only compared. A price is shown only through `amountText` of `@minomarkt/shared/amounts`: "€16,00". The rules M1 to M19: [money-rules.md](specs/001-nextjs-shop/money-rules.md).
-- Moments are UTC. A day is text, `2027-01-09`, in Europe/Amsterdam, through `packages/shared/src/dates.ts`.
+- Moments are UTC. A day is text, `2027-01-09`, in Europe/Amsterdam, through `packages/shared/src/dates.ts`. A date, number or percentage is shown only through `packages/shared/src/format.ts`.
 - Log and send to Sentry no name, address, phone number, key or token, and never the message of a problem: it holds its values. A caught error goes to `captureError`, a line without a report to `logger.error`, both of `@minomarkt/observability/logger`. Inside Medusa its own logger writes the other lines; in the browser and in commands it is `console`.
 - All visible text is Dutch with "je", short and plain. Food first. Code, names and tests are English. Mail, SMS and Telegram texts live in `packages/emails`.
 - A refusal is a `ShopProblem` with a code of [shared-types.md](specs/001-nextjs-shop/contracts/shared-types.md#shopproblem): `throwProblem(code, values)`, read with `readProblem(error)`, never `instanceof`, never a free text from Medusa. It becomes Dutch at the edge. An unknown error gives the customer one general sentence, and Sentry the error.

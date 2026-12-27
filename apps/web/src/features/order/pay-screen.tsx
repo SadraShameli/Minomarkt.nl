@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { dayWithoutYearText } from '@minomarkt/shared/format';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import type {
     OrderingForSite,
@@ -16,7 +17,7 @@ import { Alert, AlertContent } from '~/components/ui/alert';
 import { Card } from '~/components/ui/card';
 import { CheckoutSection } from '~/features/checkout/checkout-parts';
 import { CheckoutPart } from '~/features/checkout/steps-done';
-import { pickupClockText, pickupDateText } from '~/lib/dutch';
+import { pickupClockText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -96,7 +97,7 @@ function Moment({
             <h2 className="text-16-17">Afhaalmoment</h2>
             <p className="text-[clamp(26px,3vw,34px)] leading-[1.1] font-extrabold tracking-[-0.02em]">
                 <span className="inline-block first-letter:uppercase">
-                    {unbroken(pickupDateText(pickup))}
+                    {unbroken(dayWithoutYearText(pickup.day))}
                 </span>{' '}
                 <span className="inline-block whitespace-nowrap tabular-nums">
                     {pickupClockText(pickup)}

@@ -1,5 +1,6 @@
 import { priceOfPiece } from '@minomarkt/money';
 import { AmountLook, amountText } from '@minomarkt/shared/amounts';
+import { disjunctionText } from '@minomarkt/shared/format';
 import type { Cents, Id } from '@minomarkt/shared/shapes/basics';
 import type { Dish, Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { ChoiceGroup } from '@minomarkt/shared/shapes/choices';
@@ -11,8 +12,6 @@ import { type FactValue, KnownGroup } from './fact';
 const LIST_SEPARATOR = ', ';
 const NUMBER_BEFORE_WORD = /(\d)\s+/g;
 const FIXED_SPACE = '\u00A0';
-
-const eitherOf = new Intl.ListFormat('nl', { type: 'disjunction' });
 
 export interface MenuPrice {
     readonly deposit: string;
@@ -165,7 +164,7 @@ export function optionValues(
     const shown = lists.find((options) => options.length > 0) ?? [];
     return shown.map(({ label }) => ({
         label,
-        surcharge: eitherOf.format(
+        surcharge: disjunctionText(
             new Set(
                 lists
                     .flat()

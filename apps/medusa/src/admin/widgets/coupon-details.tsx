@@ -5,7 +5,7 @@ import type {
     DetailWidgetProps,
 } from '@medusajs/framework/types';
 import { Button, Container, Heading, Text, toast } from '@medusajs/ui';
-import { dateText, dayText } from '@minomarkt/emails/lib/dutch';
+import { dateText, dayText } from '@minomarkt/shared/format';
 import { CouponState } from '@minomarkt/shared/values/order';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';

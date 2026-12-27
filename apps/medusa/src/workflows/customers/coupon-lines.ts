@@ -1,6 +1,6 @@
-import { dayText } from '@minomarkt/emails/lib/dutch';
 import { DiscountKind } from '@minomarkt/money';
 import { amountText } from '@minomarkt/shared/amounts';
+import { dayText, percentText } from '@minomarkt/shared/format';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 
 import {
@@ -9,13 +9,7 @@ import {
     isErasedAddress,
 } from './coupon-input.ts';
 
-const PERCENT_IN_HUNDREDTHS = 100;
-
 export type NamesById = ReadonlyMap<string, string>;
-
-function percentText(hundredths: number): string {
-    return `${(hundredths / PERCENT_IN_HUNDREDTHS).toLocaleString('nl-NL')}%`;
-}
 
 export function discountText(discount: CouponDiscount): string {
     switch (discount.kind) {

@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { PAY_METHOD_NAMES, SOURCE_NAMES } from '@minomarkt/emails/lib/names';
 import { sumOf } from '@minomarkt/money';
 import { timeOf } from '@minomarkt/shared/dates';
+import { monthText } from '@minomarkt/shared/format';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 import {
@@ -44,10 +45,9 @@ import {
     count,
     DateName,
     day,
-    type Figure,
     figure,
+    type Figure,
     figuresBlock,
-    monthText,
     ORDER_CONTENTS,
     tableBlock,
     text,

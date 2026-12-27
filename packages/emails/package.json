@@ -15,7 +15,6 @@
         "typecheck": "bun check --no-script --no-pretty"
     },
     "dependencies": {
-        "@date-fns/tz": "catalog:",
         "@minomarkt/shared": "workspace:*",
         "@minomarkt/theme": "workspace:*",
         "date-fns": "catalog:",

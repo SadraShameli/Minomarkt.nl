@@ -1,6 +1,6 @@
 import { Button, Container, Heading, Input, Switch, Text } from '@medusajs/ui';
-import { dayText } from '@minomarkt/emails/lib/dutch';
 import { dayOf } from '@minomarkt/shared/dates';
+import { dayText } from '@minomarkt/shared/format';
 import { LONGEST_SHORT_REASON } from '@minomarkt/shared/shapes/basics';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';

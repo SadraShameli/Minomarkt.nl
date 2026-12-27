@@ -1,3 +1,4 @@
+import { disjunctionText } from '@minomarkt/shared/format';
 import { Fragment } from 'react';
 
 import type { Fact, FactValue } from '~/features/menu-designs/menu/fact';
@@ -5,8 +6,6 @@ import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
 const SEPARATOR = ' · ';
-
-const eitherOf = new Intl.ListFormat('nl', { type: 'disjunction' });
 
 function sharedEnd(names: readonly string[]): string {
     const words = names.map((name) => name.split(' '));
@@ -20,7 +19,7 @@ function sharedEnd(names: readonly string[]): string {
 
 function joinNames(names: readonly string[]): string {
     const end = sharedEnd(names);
-    return `${eitherOf.format(names.map((name) => name.slice(0, name.length - end.length)))}${end}`;
+    return `${disjunctionText(names.map((name) => name.slice(0, name.length - end.length)))}${end}`;
 }
 
 function inOneLine(values: readonly FactValue[]): FactValue[] {

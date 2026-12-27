@@ -1,7 +1,7 @@
 import { defineRouteConfig } from '@medusajs/admin-sdk';
 import { DocumentText } from '@medusajs/icons';
 import { Alert, Button, Container, Heading, Tabs, Text } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
+import { momentText } from '@minomarkt/shared/format';
 import { PrintingSettings } from '@minomarkt/shared/settings/printing';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';

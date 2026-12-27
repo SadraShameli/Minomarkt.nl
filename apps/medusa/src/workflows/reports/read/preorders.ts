@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { dayOf, timeOf } from '@minomarkt/shared/dates';
+import { shortDayText } from '@minomarkt/shared/format';
 import type { Dish, Preorder } from '@minomarkt/shared/shapes/catalogue';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
@@ -17,7 +18,6 @@ import {
     buildReport,
     count,
     DateName,
-    shortDayText,
     tableBlock,
     text,
     textBlock,

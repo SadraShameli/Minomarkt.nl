@@ -1,3 +1,5 @@
+import { numberText } from '@minomarkt/shared/format';
+
 import {
     DONE_STATES,
     isActive,
@@ -77,9 +79,5 @@ export function ageText(moment: string, now: Date): string {
             : hours > 0
               ? (['hour', hours] as const)
               : (['minute', minutes] as const);
-    return new Intl.NumberFormat('nl-NL', {
-        style: 'unit',
-        unit,
-        unitDisplay: 'long',
-    }).format(value);
+    return numberText(value, { style: 'unit', unit, unitDisplay: 'long' });
 }

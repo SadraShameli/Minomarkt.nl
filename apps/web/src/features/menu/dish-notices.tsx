@@ -1,5 +1,6 @@
 'use client';
 
+import { conjunctionText } from '@minomarkt/shared/format';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability, TermKind } from '@minomarkt/shared/values/catalogue';
 
@@ -26,10 +27,8 @@ interface NoticeProps {
     readonly title: string;
 }
 
-const inWords = new Intl.ListFormat('nl-NL', { type: 'conjunction' });
-
 export function conflictTitle(names: readonly string[]): string {
-    return `Bevat ${inWords.format(names).toLocaleLowerCase('nl-NL')}`;
+    return `Bevat ${conjunctionText(names).toLocaleLowerCase('nl-NL')}`;
 }
 
 function Notice({ icon, text, title }: NoticeProps) {

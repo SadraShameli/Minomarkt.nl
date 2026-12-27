@@ -13,11 +13,7 @@ import {
 } from '@minomarkt/emails/layout/blocks';
 import { Mail } from '@minomarkt/emails/layout/layout';
 import { defineOrderMail } from '@minomarkt/emails/layout/order-mail';
-import {
-    dateText,
-    momentText,
-    pickupTextWithoutYear,
-} from '@minomarkt/emails/lib/dutch';
+import { pickupTextWithoutYear } from '@minomarkt/emails/lib/dutch';
 import { withShopName } from '@minomarkt/emails/lib/subject';
 import {
     always,
@@ -29,6 +25,7 @@ import {
     OrderValues,
     PersonValues,
 } from '@minomarkt/emails/lib/values';
+import { dateText, momentText } from '@minomarkt/shared/format';
 import { LONGEST_NOTE, Moment } from '@minomarkt/shared/shapes/basics';
 import {
     MessageChannel,

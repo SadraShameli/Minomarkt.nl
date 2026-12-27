@@ -1,4 +1,4 @@
-import { shortMomentText } from '@minomarkt/emails/chat/texts';
+import { shortMomentText } from '@minomarkt/shared/format';
 import {
     RequestForms,
     type RequestForStaff,

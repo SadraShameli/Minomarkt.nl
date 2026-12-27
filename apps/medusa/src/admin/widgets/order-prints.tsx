@@ -9,7 +9,7 @@ import {
     Text,
     toast,
 } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
+import { momentText } from '@minomarkt/shared/format';
 import type {
     OrderForStaff,
     OrderReceipt,

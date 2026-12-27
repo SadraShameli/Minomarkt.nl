@@ -1,5 +1,5 @@
 import { Badge, Button, Text } from '@medusajs/ui';
-import { momentText } from '@minomarkt/emails/lib/dutch';
+import { momentText } from '@minomarkt/shared/format';
 import { ReviewState } from '@minomarkt/shared/values/people';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';

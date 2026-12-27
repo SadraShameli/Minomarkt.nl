@@ -3,6 +3,7 @@ import {
     type ReportCell,
     valueText,
 } from '@minomarkt/emails/lib/report-value';
+import { momentText } from '@minomarkt/shared/format';
 import {
     type ReportBlock,
     ReportBlockKind,
@@ -11,7 +12,6 @@ import {
 import type { ReactNode } from 'react';
 
 import { toPage } from '../layout/render.tsx';
-import { momentText } from '../receipt/texts.ts';
 
 const BAR_WIDTH = 100;
 const BODY =

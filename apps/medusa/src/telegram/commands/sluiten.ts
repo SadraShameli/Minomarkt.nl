@@ -1,5 +1,6 @@
 import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
-import { shortDayText, Sign } from '@minomarkt/emails/chat/texts';
+import { Sign } from '@minomarkt/emails/chat/texts';
+import { shortDayText } from '@minomarkt/shared/format';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     type Day,
