@@ -27,6 +27,7 @@ import {
 } from '@sentry/bun';
 import { z } from 'zod';
 
+import { asError } from '../lib/as-error.ts';
 import { readProblem, throwProblem } from '../lib/problem.ts';
 import { throwUnauthorized } from '../lib/session.ts';
 import {
@@ -61,7 +62,7 @@ const SIGN_IN_BY_NAME = '/auth/user';
 const STAFF_ACTOR = 'user';
 const CUSTOMER_ACTOR = 'customer';
 
-const READING: readonly string[] = new Set([Method.Get, 'HEAD']);
+const READING: ReadonlySet<string> = new Set([Method.Get, 'HEAD']);
 
 const UNAVAILABLE = 503;
 const UNAVAILABLE_TEXT =
@@ -98,6 +99,10 @@ const STATUS_OF: Readonly<Partial<Record<ProblemCode, number>>> = {
 const SHARED_SCOPE = getIsolationScope();
 
 type Call = MedusaRequest & { auth_context?: AuthContext };
+
+interface KeptSession {
+    auth_context?: AuthContext;
+}
 
 interface Visit {
     readonly address: string;
@@ -157,7 +162,7 @@ function readWho(
     return new Promise((resolve, reject) => {
         Promise.resolve(
             read(request, response, (fault?: unknown) =>
-                fault === undefined ? resolve() : reject(fault),
+                fault === undefined ? resolve() : reject(asError(fault)),
             ),
         ).catch(reject);
     });
@@ -198,10 +203,19 @@ async function stillCounts(
     }
 }
 
+function sessionOf({
+    session,
+}: {
+    readonly session?: KeptSession;
+}): KeptSession | undefined {
+    return session;
+}
+
 async function refuseOldSignIn(request: Call): Promise<void> {
-    const kept: AuthContext | undefined = request.session?.auth_context;
-    if (kept && !(await stillCounts(request, kept))) {
-        delete request.session.auth_context;
+    const session = sessionOf(request);
+    const kept = session?.auth_context;
+    if (session && kept && !(await stillCounts(request, kept))) {
+        delete session.auth_context;
     }
     const token = readToken(request);
     if (token && !(await stillCounts(request, token))) {
