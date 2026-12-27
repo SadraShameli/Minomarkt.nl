@@ -1,5 +1,6 @@
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
+import { useLocale, useTranslations } from 'next-intl';
 import { Fragment, useEffect, useRef } from 'react';
 
 import type { MotionStyle } from '~/components/motion/timing';
@@ -69,6 +70,8 @@ export function DishSlide({
     slideId,
     state,
 }: DishSlideProps) {
+    const t = useTranslations('common');
+    const locale = useLocale();
     const slide = useRef<HTMLElement>(null);
     const photo = useRef<HTMLDivElement>(null);
     const { mayOrder } = useVisitor();
@@ -99,7 +102,9 @@ export function DishSlide({
     return (
         <article
             className={SLIDE}
-            data-dish-notice={preorderTitle(dish) === null ? undefined : ''}
+            data-dish-notice={
+                preorderTitle(dish, t, locale) === null ? undefined : ''
+            }
             data-slide={slideId}
             data-state={state}
             inert={isInert}
