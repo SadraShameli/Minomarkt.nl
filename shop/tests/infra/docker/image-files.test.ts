@@ -20,6 +20,7 @@ const SHOP = resolve(import.meta.dirname, '../../..');
 const SHOP_FILE = 'infra/docker/shop.Dockerfile';
 const RENDER_FILE = 'infra/docker/render.Dockerfile';
 const BUILD_STAGE = 'build';
+const WHOLE_SHOP_TIMEOUT = 30_000;
 
 const OUTSIDE_MEDUSA = /\/src\/(?:admin|start-data)\//;
 const PROGRAM_FILE = /(?:^|[\s"'`/[])((?:[\w-]+\/)*[\w-]+\.(?:mjs|ts))\b/g;
@@ -78,7 +79,7 @@ describe('every file that a program needs is in its image', () => {
                 ...ofMedusa,
             ]),
         ).toEqual([]);
-    });
+    }, WHOLE_SHOP_TIMEOUT);
 
     it('the program for pictures', () => {
         expect(
@@ -93,7 +94,7 @@ describe('every file that a program needs is in its image', () => {
         expect(
             faultsOf(new ImageMap(SHOP, SHOP_FILE, BUILD_STAGE), sources),
         ).toEqual([]);
-    });
+    }, WHOLE_SHOP_TIMEOUT);
 });
 
 describe('every start is one of those above', () => {

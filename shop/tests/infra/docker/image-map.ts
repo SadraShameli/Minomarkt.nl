@@ -24,6 +24,7 @@ interface Stage {
     readonly copies: Copy[];
     readonly lines: string[];
     readonly name: string;
+    readonly places: Map<string, readonly string[]>;
 }
 
 function linesOf(text: string): readonly string[] {
@@ -68,7 +69,13 @@ function stagesOf(text: string): readonly Stage[] {
                 stages.find((stage) => stage.name === base) === undefined
                     ? '/'
                     : SHOP;
-            stages.push({ base, copies: [], lines: [], name });
+            stages.push({
+                base,
+                copies: [],
+                lines: [],
+                name,
+                places: new Map(),
+            });
         }
         if (word === Word.Folder) {
             folder = posix.resolve(folder, words[0] ?? '');
@@ -166,6 +173,16 @@ export class ImageMap {
     }
 
     #placesAt(stage: Stage, path: string): readonly string[] {
+        const known = stage.places.get(path);
+        if (known !== undefined) {
+            return known;
+        }
+        const places = this.#findPlaces(stage, path);
+        stage.places.set(path, places);
+        return places;
+    }
+
+    #findPlaces(stage: Stage, path: string): readonly string[] {
         const base = this.#find(stage.base);
         const places =
             base === undefined ? [] : [...this.#placesAt(base, path)];
