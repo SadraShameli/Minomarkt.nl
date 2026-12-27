@@ -3,7 +3,7 @@ import { captureException } from '@sentry/bun';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { sendOutsideCopy, SendResult } from '~/lib/outside-copy';
-import algoliaOrders from '~/outside-copies/algolia_orders';
+import algoliaOrders from '~/outside-copies/algolia-orders';
 import { algoliaEvents } from '~/workflows/measuring/send-algolia-order';
 
 import {

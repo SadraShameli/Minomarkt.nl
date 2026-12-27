@@ -1,6 +1,6 @@
 # Senders of outside services
 
-One file per outside service, `<service>.ts`, with the name of the service in `OutsideCopyService`. The job `outside-copies` reads this folder every 5 minutes, so a new service needs one file and no change in the job.
+One file per outside service, `<service>.ts`, with the name of the service in `OutsideCopyService` and a dash for an underscore. The job `outside-copies` reads this folder every 5 minutes, so a new service needs one file and no change in the job.
 
 The file has one default export, made with `defineOutsideCopy` of `lib/outside-copy.ts`:
 

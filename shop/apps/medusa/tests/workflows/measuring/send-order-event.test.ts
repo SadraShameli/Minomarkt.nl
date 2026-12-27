@@ -19,7 +19,7 @@ import {
     OrderEventName,
     throwFault,
 } from '~/modules/google-analytics/schemas';
-import googleAnalytics from '~/outside-copies/google_analytics';
+import googleAnalytics from '~/outside-copies/google-analytics';
 
 import {
     amountRow,
