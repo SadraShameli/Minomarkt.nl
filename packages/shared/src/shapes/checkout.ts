@@ -3,7 +3,7 @@ import * as z from 'zod';
 import { ShopProblem } from '../problems.ts';
 import { ActionInput } from './answers.ts';
 import { Id, Moment } from './basics.ts';
-import { CartAnswer, ReopenedCart } from './cart.ts';
+import { CartAnswer, CartView, ReopenedCart } from './cart.ts';
 import { OrderAgain, OrderView } from './order.ts';
 import { ChosenTime, PickupDay } from './pickup.ts';
 
@@ -20,6 +20,12 @@ export const PickupForCart = z.object({
     problem: ShopProblem.nullable(),
 });
 export type PickupForCart = z.infer<typeof PickupForCart>;
+
+export const CheckoutCart = z.object({
+    cart: CartView,
+    pickup: PickupForCart.nullable(),
+});
+export type CheckoutCart = z.infer<typeof CheckoutCart>;
 
 export const ReopenCartInput = ActionInput.extend({
     cancelsOrder: z.boolean(),

@@ -2,6 +2,7 @@ import 'server-only';
 
 import { isPlacedAt, shownAddress } from '@minomarkt/shared/placed';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
+import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
@@ -18,14 +19,22 @@ import { readInLanguage } from '~/features/findability/read-in-language';
 import type { RecordView } from '~/server/content-view';
 import { readPageLinks } from '~/server/content/page-links';
 import { readSite } from '~/server/content/site';
-import { readMenu, readSettings } from '~/server/shop';
+import { readMenu, readMenuWithDraft, readSettings } from '~/server/shop';
 import { readShopFacts } from '~/views/parts/read-shop-facts';
 import { answerOrNull } from '~/views/parts/shop-answer';
 
-export function answered<Result extends object>(
+function answered<Result extends object>(
     answer: Refusal | Result,
 ): Result {
     return answerOrNull(answer) ?? notFound();
+}
+
+export async function readShownMenu(previewCode: string | null): Promise<Menu> {
+    return answered(
+        await (previewCode === null
+            ? readMenu()
+            : readMenuWithDraft(previewCode)),
+    );
 }
 
 export async function readDutchAddress(

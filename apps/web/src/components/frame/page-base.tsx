@@ -19,6 +19,7 @@ import { MovingProvider } from '~/lib/moving';
 import { cn } from '~/lib/utils';
 
 import { EarlyPresses, EarlyPressesAnswer } from './early-presses';
+import { HoldFaults } from './hold-faults';
 import { PlaceBoundary } from './place-boundary';
 
 export async function PageBase({
@@ -48,6 +49,7 @@ export async function PageBase({
             </head>
             <body className="overflow-x-visible">
                 <NextIntlClientProvider messages={messages}>
+                    <HoldFaults />
                     <DirectionProvider direction={direction}>
                         <NuqsAdapter>
                             <MovingProvider>

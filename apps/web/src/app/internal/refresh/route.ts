@@ -1,16 +1,15 @@
 import { SHOP_EVENT_CONTENT, ShopEvent } from '@minomarkt/shared/events';
 import { revalidateTag } from 'next/cache';
+import { after } from 'next/server';
 import * as z from 'zod';
 
-import {
-    CacheName,
-    categoryCacheName,
-    dishCacheName,
-    isCacheName,
-    packageCacheName,
-} from '~/server/cache-names';
+import { renewAddressBook } from '~/features/addresses/renew-address-book';
+import { CacheName, isCacheName } from '~/server/cache-names';
 
 const MOST_NAMES = 5000;
+
+const EMPTIED = { expire: 0 } as const;
+const MADE_OLD = 'max';
 
 const Question = z.union([
     z.object({ all: z.literal(true) }),
@@ -34,16 +33,9 @@ function namesOf(question: z.infer<typeof Question>): readonly string[] {
     if ('names' in question) {
         return question.names;
     }
-    if (question.event === ShopEvent.SettingsChanged) {
-        return [CacheName.Settings, CacheName.Hours];
-    }
-    const { categoryIds, dishIds, packageIds } = question.content;
-    return [
-        CacheName.Menu,
-        ...dishIds.map(dishCacheName),
-        ...packageIds.map(packageCacheName),
-        ...categoryIds.map(categoryCacheName),
-    ];
+    return question.event === ShopEvent.SettingsChanged
+        ? [CacheName.Settings, CacheName.Hours]
+        : [CacheName.Menu];
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -52,8 +44,10 @@ export async function POST(request: Request): Promise<Response> {
     if (!question.success) {
         return new Response(null, { status: 400 });
     }
+    const change = 'all' in question.data ? EMPTIED : MADE_OLD;
     for (const name of namesOf(question.data)) {
-        revalidateTag(name, { expire: 0 });
+        revalidateTag(name, change);
     }
+    after(renewAddressBook);
     return new Response(null, { status: 204 });
 }

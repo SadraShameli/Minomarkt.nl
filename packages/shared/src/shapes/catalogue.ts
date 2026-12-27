@@ -235,19 +235,8 @@ export const DishReview = z.object({
 });
 export type DishReview = z.infer<typeof DishReview>;
 
-export const DishPage = z.object({
-    dish: Dish,
-    related: z.array(DishCard),
-    reviews: z.array(DishReview),
-});
-export type DishPage = z.infer<typeof DishPage>;
-
-export const PackagePage = z.object({
-    package: Package,
-    dishes: z.array(Dish),
-    related: z.array(Package),
-});
-export type PackagePage = z.infer<typeof PackagePage>;
+export const DishReviews = z.object({ reviews: z.array(DishReview) });
+export type DishReviews = z.infer<typeof DishReviews>;
 
 export const SetVatRateInput = ActorInput.extend({
     vatClass: z.enum(VatClass),

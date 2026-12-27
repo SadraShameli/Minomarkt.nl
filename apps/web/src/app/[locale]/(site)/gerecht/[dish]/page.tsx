@@ -1,13 +1,15 @@
+import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 
 import { PartMessages } from '~/components/part-messages';
 import { LinkKind } from '~/content/fields/link';
 import { DishPage } from '~/features/dish/page/dish-page';
 import {
-    answered,
     readDutchAddress,
     readMetadataFacts,
     readPageFacts,
+    readShownMenu,
     trailOf,
 } from '~/features/dish/page/page-facts';
 import {
@@ -25,31 +27,28 @@ import {
 import { pathsOfItem } from '~/lib/page-paths';
 import { routes } from '~/lib/routes';
 import { readPreviewCode } from '~/server/preview';
-import { readDish, readMenu } from '~/server/shop';
+import { readDishReviews } from '~/server/shop';
 
 async function readShownDish(
     params: PageProps<'/[locale]/gerecht/[dish]'>['params'],
 ) {
     const address = await readDutchAddress('dishes', (await params).dish);
     const code = await readPreviewCode(LinkKind.Dish, address);
-    const page = answered(await readDish(address, code));
-    return { address: routes.dish(page.dish), page };
+    const menu = await readShownMenu(code);
+    const dish =
+        menu.dishes.find((placed) => placed.address === address) ?? notFound();
+    return { dish, menu };
 }
 
 export async function generateMetadata({
     params,
 }: PageProps<'/[locale]/gerecht/[dish]'>): Promise<Metadata> {
-    const [{ page }, menu, facts] = await Promise.all([
+    const [{ dish, menu }, facts] = await Promise.all([
         readShownDish(params),
-        readMenu(),
         readMetadataFacts(),
     ]);
-    const { addresses } = answered(menu);
     return dishMetadata(
-        {
-            ...page.dish,
-            paths: pathsOfItem(page.dish, routes.dish, addresses),
-        },
+        { ...dish, paths: pathsOfItem(dish, routes.dish, menu.addresses) },
         facts,
     );
 }
@@ -57,13 +56,11 @@ export async function generateMetadata({
 export default async function ShownDishPage({
     params,
 }: PageProps<'/[locale]/gerecht/[dish]'>) {
-    const [
-        { address, page },
-        menuAnswer,
-        { homeName, orderPage, privacyUrl, shop },
-    ] = await Promise.all([readShownDish(params), readMenu(), readPageFacts()]);
-    const menu = answered(menuAnswer);
-    const { dish, reviews } = page;
+    const [{ dish, menu }, { homeName, orderPage, privacyUrl, shop }] =
+        await Promise.all([readShownDish(params), readPageFacts()]);
+    const address = routes.dish(dish);
+    const answer = await readDishReviews(dish.id);
+    const reviews = isProblem(answer) ? [] : answer.reviews;
     const firstCategory = menu.categories.find(
         ({ id }) => id === dish.categoryIds[0],
     );
@@ -86,10 +83,11 @@ export default async function ShownDishPage({
             <DishTags dish={dish} />
             <PartMessages parts={['dish']}>
                 <DishPage
+                    dish={dish}
                     menu={menu}
                     orderUrl={orderPage.address}
-                    page={page}
                     privacyUrl={privacyUrl}
+                    reviews={reviews}
                     settings={shop.settings}
                     trail={trailOf(breadcrumb)}
                 />

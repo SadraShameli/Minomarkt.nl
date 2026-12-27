@@ -2,29 +2,19 @@
 
 import './globals.css';
 
-import { DEFAULT_LOCALE, directionOf } from '@minomarkt/shared/values/locale';
-import { useEffect, useSyncExternalStore } from 'react';
+import { directionOf } from '@minomarkt/shared/values/locale';
+import { useEffect } from 'react';
 
 import { Button } from '~/components/ui/button';
 import { LETTERS } from '~/fonts/fonts';
-import { documentLocale } from '~/lib/i18n/document-locale';
-import { faultsIn } from '~/lib/i18n/faults-in';
+import { pageFaults } from '~/lib/i18n/page-faults';
 
 interface Fault {
     readonly error: Error & { digest?: string };
 }
 
-function neverChanges(): () => void {
-    return () => undefined;
-}
-
 export default function GlobalError({ error }: Fault) {
-    const locale = useSyncExternalStore(
-        neverChanges,
-        documentLocale,
-        () => DEFAULT_LOCALE,
-    );
-    const { general, retry, title } = faultsIn(locale);
+    const { general, locale, retry, title } = pageFaults();
 
     useEffect(() => {
         if (error.digest === undefined) {

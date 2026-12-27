@@ -1,5 +1,6 @@
-import { type Dish, DishCard } from '@minomarkt/shared/shapes/catalogue';
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
+import { CategoryKind } from '@minomarkt/shared/values/catalogue';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import { sampleDish, samplePackage } from '@minomarkt/web/tests/sample-dish';
 import { cleanup, render, screen } from '@testing-library/react';
@@ -16,6 +17,9 @@ interface RowProps {
 
 vi.mock('~/features/dish/page/dish-opening', () => ({
     DishOpening: () => null,
+}));
+vi.mock('~/features/menu/availability-badge', () => ({
+    canBeOrdered: () => true,
 }));
 vi.mock('~/features/reviews', () => ({ DishReviews: () => <p>Reviews</p> }));
 vi.mock('~/features/menu', () => {
@@ -50,22 +54,41 @@ function packageWith(id: string) {
     });
 }
 
+const PIZZAS = {
+    address: 'pizza',
+    bestSoldDishIds: [],
+    hiddenPlaces: [],
+    homePosition: null,
+    id: 'pizzas',
+    kind: CategoryKind.Pizza,
+    name: 'Pizza',
+    parentId: null,
+    photo: null,
+    position: 0,
+    searchDescription: '',
+    searchTitle: '',
+    shortName: 'Pizza',
+    text: '',
+    titleLanguages: [],
+    updatedAt: '2027-01-04T09:00:00.000Z',
+};
+
+const inPizzas = { categoryIds: [PIZZAS.id] };
+
 function show(changes: Partial<Dish>, packageIds: string[] = []): string[] {
+    const dish = sampleDish('pizza', { ...inPizzas, ...changes });
     render(
         <DishPage
+            dish={dish}
             menu={{
-                categories: [],
-                dishes: [],
+                categories: [PIZZAS],
+                dishes: [dish, sampleDish('calzone', inPizzas)],
                 packages: packageIds.map(packageWith),
                 terms: [],
             }}
             orderUrl="/eten/"
-            page={{
-                dish: sampleDish('pizza', changes),
-                related: [DishCard.parse(sampleDish('cola'))],
-                reviews: [],
-            }}
             privacyUrl="/privacybeleid/"
+            reviews={[]}
             settings={settings}
             trail={[]}
         />,

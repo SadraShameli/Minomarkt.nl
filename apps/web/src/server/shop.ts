@@ -42,13 +42,10 @@ import {
     type SetDetailsInput,
     type SetPointsInput,
 } from '@minomarkt/shared/shapes/cart';
-import {
-    DishPage,
-    Menu,
-    PackagePage,
-} from '@minomarkt/shared/shapes/catalogue';
+import { DishReviews, Menu } from '@minomarkt/shared/shapes/catalogue';
 import {
     ChangedOrder,
+    CheckoutCart,
     type OrderAgainInput,
     OrderedAgain,
     OrderPassState,
@@ -426,6 +423,20 @@ export const readMenu = cache(async (): ShopAnswer<Menu> => {
     return isProblem(menu) ? menu : withLocalLinks(menu, locale);
 });
 
+export const readMenuWithDraft = cache(
+    async (previewCode: string): ShopAnswer<Menu> => {
+        const locale = await getLocale();
+        const menu = await askForVisitor(
+            {
+                address: `${OWN}/menu`,
+                query: { code: previewCode, locale },
+            },
+            Menu,
+        );
+        return isProblem(menu) ? menu : withLocalLinks(menu, locale);
+    },
+);
+
 async function withCentreInWords(
     settings: SiteSettings,
 ): Promise<SiteSettings> {
@@ -454,31 +465,13 @@ export const readSettings = cache(async (): ShopAnswer<SiteSettings> => {
     return isProblem(settings) ? settings : withCentreInWords(settings);
 });
 
-export const readDish = cache(
-    async (address: string, previewCode: string | null = null) => {
-        const question = {
-            address: `${OWN}/dishes/:address`,
-            parts: { address },
-            query: { code: previewCode, locale: await getLocale() },
-        };
-        return previewCode === null
-            ? askForEverybody(question, DishPage, [CacheName.Menu])
-            : askForVisitor(question, DishPage);
-    },
-);
-
-export const readPackage = cache(
-    async (address: string, previewCode: string | null = null) => {
-        const question = {
-            address: `${OWN}/packages/:address`,
-            parts: { address },
-            query: { code: previewCode, locale: await getLocale() },
-        };
-        return previewCode === null
-            ? askForEverybody(question, PackagePage, [CacheName.Menu])
-            : askForVisitor(question, PackagePage);
-    },
-);
+export function readDishReviews(dishId: Id): ShopAnswer<DishReviews> {
+    return askForEverybody(
+        { address: `${OWN}/reviews`, query: { dish: dishId } },
+        DishReviews,
+        [CacheName.Menu],
+    );
+}
 
 export const readStatus = cache(async (): ShopAnswer<ShopStatus> => {
     const status = await askForEverybody({ address: STATUS }, ShopStatus, [
@@ -537,6 +530,13 @@ export function readCart(id: Id) {
     return askForVisitor(
         { address: `${OWN}/cart/:id`, parts: { id } },
         CartView,
+    );
+}
+
+export function readCheckoutCart(id: Id) {
+    return askForVisitor(
+        { address: `${OWN}/cart/:id/checkout`, parts: { id } },
+        CheckoutCart,
     );
 }
 

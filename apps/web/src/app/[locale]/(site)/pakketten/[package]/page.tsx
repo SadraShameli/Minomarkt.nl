@@ -1,15 +1,17 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 
 import { LinkKind } from '~/content/fields/link';
 import { PackagePage } from '~/features/dish/page/package-page';
 import {
-    answered,
     readDutchAddress,
     readMetadataFacts,
     readPageFacts,
+    readShownMenu,
     trailOf,
 } from '~/features/dish/page/page-facts';
+import { LONGEST_ROW } from '~/features/dish/page/related';
 import {
     BreadcrumbKind,
     breadcrumbNode,
@@ -24,34 +26,32 @@ import {
 import { pathsOfItem } from '~/lib/page-paths';
 import { routes } from '~/lib/routes';
 import { readPreviewCode } from '~/server/preview';
-import { readMenu, readPackage } from '~/server/shop';
 
 async function readShownPackage(
     params: PageProps<'/[locale]/pakketten/[package]'>['params'],
 ) {
     const address = await readDutchAddress('packages', (await params).package);
     const code = await readPreviewCode(LinkKind.Package, address);
-    const page = answered(await readPackage(address, code));
-    return {
-        address: routes.package(page.package),
-        dishes: page.dishes,
-        offered: page.package,
-        related: page.related,
-    };
+    const menu = await readShownMenu(code);
+    const offered =
+        menu.packages.find((placed) => placed.address === address) ??
+        notFound();
+    return { menu, offered };
 }
 
 export async function generateMetadata({
     params,
 }: PageProps<'/[locale]/pakketten/[package]'>): Promise<Metadata> {
-    const [{ dishes, offered }, menu, facts] = await Promise.all([
+    const [{ menu, offered }, facts] = await Promise.all([
         readShownPackage(params),
-        readMenu(),
         readMetadataFacts(),
     ]);
-    const { addresses } = answered(menu);
     return packageMetadata(
-        { ...offered, paths: pathsOfItem(offered, routes.package, addresses) },
-        dishes,
+        {
+            ...offered,
+            paths: pathsOfItem(offered, routes.package, menu.addresses),
+        },
+        menu.dishes,
         facts,
     );
 }
@@ -59,18 +59,14 @@ export async function generateMetadata({
 export default async function ShownPackagePage({
     params,
 }: PageProps<'/[locale]/pakketten/[package]'>) {
-    const [
-        { address, dishes, offered, related },
-        menuAnswer,
-        { homeName, orderPage, shop },
-        t,
-    ] = await Promise.all([
-        readShownPackage(params),
-        readMenu(),
-        readPageFacts(),
-        getTranslations('common.package'),
-    ]);
-    const menu = answered(menuAnswer);
+    const [{ menu, offered }, { homeName, orderPage, shop }, t] =
+        await Promise.all([
+            readShownPackage(params),
+            readPageFacts(),
+            getTranslations('common.package'),
+        ]);
+    const address = routes.package(offered);
+    const { categories, dishes, packages } = menu;
     const breadcrumb = breadcrumbOf(
         {
             current: { address, name: offered.name },
@@ -83,10 +79,11 @@ export default async function ShownPackagePage({
     return (
         <main>
             <PackagePage
-                categories={menu.categories}
+                categories={categories}
                 dishes={dishes}
-                more={related}
-                moreDishes={menu.dishes}
+                more={packages
+                    .filter(({ id }) => id !== offered.id)
+                    .slice(0, LONGEST_ROW)}
                 offered={offered}
                 settings={shop.settings}
                 trail={trailOf(breadcrumb)}
@@ -99,7 +96,7 @@ export default async function ShownPackagePage({
                     packageNode(
                         {
                             address,
-                            categories: menu.categories,
+                            categories,
                             dishes,
                             shownPackage: offered,
                         },

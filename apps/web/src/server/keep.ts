@@ -47,10 +47,7 @@ export async function keep<Value>(
         { revalidate: seconds, tags: [...tags] },
     )();
     const age = Date.now() - kept.readAt;
-    if (age < seconds * 1000) {
-        return kept.value;
-    }
-    if (age < LONGEST_KEPT_MS) {
+    if (age < Math.max(seconds * 1000, LONGEST_KEPT_MS)) {
         started.reading?.catch((error: unknown) => {
             report(name[0], error);
         });

@@ -18,9 +18,9 @@
 
 Medusa reads from the site only through the internal addresses in [machine-addresses.md](machine-addresses.md#internal-addresses): photos, page records for the search, and the categories of the menu page (`GET /internal/menu-book`, P27).
 
-| Cache name                                                                                             | Cleared by                |
+| Cache name                                                                                             | Made old by               |
 | ------------------------------------------------------------------------------------------------------ | ------------------------- |
-| `menu`, `dish:<id>`, `package:<id>`, `category:<id>`                                                   | `shop.dish.changed`       |
+| `menu`                                                                                                 | `shop.dish.changed`       |
 | `settings`, `hours`                                                                                    | `shop.settings.changed`   |
 | `page:<id>`, `menus`, `site`                                                              | Payload, after saving     |
 | `content`, on everything read from Payload, because a page shows addresses and photos of other records | Payload, after every save |
@@ -29,7 +29,7 @@ Medusa reads from the site only through the internal addresses in [machine-addre
 
 A cached part never holds anything of one visitor. Cart, account and order parts are loaded apart, so a page can come from the cache and still show the visitor's cart.
 
-Both doors remember through `keep.ts`, on `unstable_cache`, and not with `use cache` and `cacheTag` as sadra.nl: in production the memory that Next.js 16.5 has for `use cache` gives nothing back once `revalidate` has passed, so a read that fails has no old answer left, and the shop promises that the last answer stays ([store-api.md](store-api.md#fresh-data)). `keep.ts` gives an answer older than 60 seconds at once, while `unstable_cache` renews it behind the page, and waits only for one older than 1 hour. Only a cache handler of our own could keep it, and that is more code than `keep.ts`.
+Both doors remember through `keep.ts`, on `unstable_cache`, and not with `use cache` and `cacheTag` as sadra.nl: in production the memory that Next.js 16.5 has for `use cache` gives nothing back once `revalidate` has passed, so a read that fails has no old answer left, and the shop promises that the last answer stays ([store-api.md](store-api.md#fresh-data)). `keep.ts` gives an answer that is older than 60 seconds, or whose name was made old by a change, at once, while `unstable_cache` renews it behind the page, and waits only for one older than 1 hour. Only a cache handler of our own could keep it, and that is more code than `keep.ts`.
 
 ## Staff sign-in for Payload
 
@@ -48,7 +48,7 @@ Owners edit everything. Staff have no rights in Payload, because the inventory g
 | Draft and publish | Medusa's product status                                                                                                                          | Payload                                                                                           |
 | Planned           | `publish_at` with the job `publish-planned`                                                                                                      | Payload's planned publishing. Its clock starts with the first question to Payload after a restart |
 | Earlier versions  | `catalogue_version`                                                                                                                              | Payload's versions. A replaced photo is not kept (C63)                                            |
-| Preview           | The site's preview mode, with a signed code for one dish that works for one hour. `GET /dishes/:address` and `/packages/:address` take that code | Payload's live preview, for pages, articles, questions and menus                                  |
+| Preview           | The site's preview mode, with a signed code for one dish that works for one hour. `GET /menu` takes that code                                  | Payload's live preview, for pages, articles, questions and menus                                  |
 
 ## Page blocks
 

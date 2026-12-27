@@ -1,41 +1,19 @@
-import type { Category, Dish } from '@minomarkt/shared/shapes/catalogue';
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import {
     CategoryKind,
     DishAvailability,
 } from '@minomarkt/shared/values/catalogue';
+import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 import { expect, it } from 'vitest';
 
-import { relatedDishes } from '~/workflows/menu/read-dish';
-
-import { makeDish } from './examples';
-
-function makeCategory(kind: CategoryKind | null, id: string): Category {
-    return {
-        id,
-        parentId: null,
-        address: id,
-        name: id,
-        shortName: id,
-        kind,
-        text: '',
-        photo: null,
-        position: 0,
-        homePosition: null,
-        hiddenPlaces: [],
-        bestSoldDishIds: [],
-        searchTitle: '',
-        searchDescription: '',
-        titleLanguages: [],
-        updatedAt: '2027-01-04T09:00:00.000Z',
-    };
-}
+import { relatedDishes } from '~/features/dish/page/related';
 
 const CATEGORIES = [
-    makeCategory(CategoryKind.Pizza, 'pizza'),
-    makeCategory(CategoryKind.Drinks, 'drinks'),
-    makeCategory(CategoryKind.Salads, 'salads'),
-    makeCategory(CategoryKind.Desserts, 'desserts'),
-    makeCategory(null, 'shop'),
+    { id: 'pizza', kind: CategoryKind.Pizza },
+    { id: 'drinks', kind: CategoryKind.Drinks },
+    { id: 'salads', kind: CategoryKind.Salads },
+    { id: 'desserts', kind: CategoryKind.Desserts },
+    { id: 'shop', kind: null },
 ];
 
 function inCategory(
@@ -43,7 +21,7 @@ function inCategory(
     id: string,
     values: Partial<Dish> = {},
 ): Dish {
-    return makeDish(id, { categoryIds: [category], ...values });
+    return sampleDish(id, { categoryIds: [category], ...values });
 }
 
 const COMPANIONS = [
@@ -54,7 +32,9 @@ const COMPANIONS = [
 ];
 
 function namesFor(dish: Dish, dishes: readonly Dish[]): string[] {
-    return relatedDishes(dish, dishes, CATEGORIES).map(({ id }) => id);
+    return relatedDishes(dish, { categories: CATEGORIES, dishes }).map(
+        ({ id }) => id,
+    );
 }
 
 it('goes round the same kind and then takes the others in turn', () => {
@@ -107,6 +87,6 @@ it('offers only drinks with a dessert and nothing with a drink', () => {
 it('gives nothing for a dish without a kind', () => {
     const soap = inCategory('shop', 'soap');
     expect(namesFor(soap, [soap, ...COMPANIONS])).toEqual([]);
-    const loose = makeDish('loose');
+    const loose = sampleDish('loose');
     expect(namesFor(loose, [loose, ...COMPANIONS])).toEqual([]);
 });
