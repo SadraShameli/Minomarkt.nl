@@ -40,6 +40,7 @@ import { freePiecesAt, readFreePieces } from '~/workflows/stock/stock-levels';
 import { isRunning } from './dish-price';
 import { type TextFacts, textFactsOf } from './dish-text';
 import { readLastVersions, readRatings } from './menu-history';
+import { readTitleLanguages, type TitleLanguages } from './title-languages';
 
 const HIDDEN: readonly string[] = Object.values(HiddenProduct);
 const SIZES = 'formaat';
@@ -165,6 +166,7 @@ export interface StoredCatalogue {
     readonly ratings: ReadonlyMap<string, Rating>;
     readonly stock: ReadonlyMap<string, number>;
     readonly terms: readonly InferTypeOf<typeof DishTerm>[];
+    readonly titleLanguages: TitleLanguages;
     readonly vatClasses: ReadonlyMap<string, VatClass>;
     readonly versionMoments: ReadonlyMap<string, Date>;
 }
@@ -179,6 +181,7 @@ export type StoredSale = Omit<
     | keyof StoredPackages
     | 'categories'
     | 'ratings'
+    | 'titleLanguages'
     | 'vatClasses'
     | 'versionMoments'
 >;
@@ -508,15 +511,23 @@ export async function readStoredCatalogue(
     onlyIds: readonly string[] | null = null,
     turn: Turn = takeTurns(),
 ): Promise<StoredCatalogue> {
-    const [rows, stored, categories, ratings, vatClasses, versionMoments] =
-        await Promise.all([
-            readSaleRows(scope, draftId, onlyIds, turn),
-            readStoredPackages(scope, onlyIds, turn),
-            turn(() => readCategories(scope)),
-            turn(() => readRatings(scope, onlyIds)),
-            turn(() => readVatClasses(scope, onlyIds)),
-            turn(() => readLastVersions(scope, onlyIds)),
-        ]);
+    const [
+        rows,
+        stored,
+        categories,
+        ratings,
+        titleLanguages,
+        vatClasses,
+        versionMoments,
+    ] = await Promise.all([
+        readSaleRows(scope, draftId, onlyIds, turn),
+        readStoredPackages(scope, onlyIds, turn),
+        turn(() => readCategories(scope)),
+        turn(() => readRatings(scope, onlyIds)),
+        turn(() => readTitleLanguages(scope)),
+        turn(() => readVatClasses(scope, onlyIds)),
+        turn(() => readLastVersions(scope, onlyIds)),
+    ]);
     const sale = await withPricesAndStock(scope, rows, now, turn);
     const packageIds = new Set(rows.packages.map(({ id }) => id));
     return {
@@ -529,6 +540,7 @@ export async function readStoredCatalogue(
             packageIds.has(package_id),
         ),
         ratings,
+        titleLanguages,
         vatClasses,
         versionMoments,
     };

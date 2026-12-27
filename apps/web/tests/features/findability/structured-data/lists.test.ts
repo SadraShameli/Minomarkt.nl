@@ -1,5 +1,6 @@
 import type { Category, Dish } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { describe, expect, it } from 'vitest';
 
 import { listNode } from '~/features/findability/structured-data/list';
@@ -9,9 +10,7 @@ import {
     questionsNode,
 } from '~/features/findability/structured-data/pages';
 
-import { SITE } from './facts';
-
-const site = { siteAddress: SITE };
+import { facts as site, factsIn, SITE } from './facts';
 
 function photo(name: string) {
     return {
@@ -115,6 +114,20 @@ describe('the menu for search engines', () => {
             ],
             inLanguage: 'nl-NL',
             name: 'Menu van Mino Grill & Toast',
+        });
+    });
+
+    it('says its language and name, also in Persian', () => {
+        const menu = { categories: [category('a')], dishes: [dish('one')] };
+        const node = menuNode(
+            [shown('a', 'one')],
+            menu,
+            factsIn(Locale.Persian),
+        );
+        expect(node).toMatchObject({
+            '@id': `${SITE}/#menu`,
+            inLanguage: 'fa-IR',
+            name: 'منوی Mino Grill & Toast',
         });
     });
 

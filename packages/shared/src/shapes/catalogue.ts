@@ -8,10 +8,13 @@ import {
     DishUnit,
     PriceRule,
 } from '../values/catalogue.ts';
+import { Locale } from '../values/locale.ts';
 import { VatClass } from '../values/order.ts';
 import { Cents, Day, Id, Moment, Pieces, VatRate } from './basics.ts';
 import { ChoiceGroup, Term } from './choices.ts';
 import { ActorInput } from './staff.ts';
+
+const TitleLanguages = z.array(z.enum(Locale)).default([]);
 
 export const Photo = z.object({
     id: Id,
@@ -81,7 +84,14 @@ export const Dish = DishCard.extend({
     descriptionIsIngredients: z.boolean().default(false),
     usage: z.string(),
     photos: z.array(Photo),
-    tags: z.array(z.object({ id: Id, name: z.string(), address: z.string() })),
+    tags: z.array(
+        z.object({
+            id: Id,
+            name: z.string(),
+            address: z.string(),
+            titleLanguages: TitleLanguages,
+        }),
+    ),
     choiceGroups: z.array(ChoiceGroup),
     productNumber: z.string().nullable(),
     weightGrams: z.int().nonnegative().nullable(),
@@ -95,6 +105,7 @@ export const Dish = DishCard.extend({
     salesRank: z.int().nullable(),
     searchTitle: z.string(),
     searchDescription: z.string(),
+    titleLanguages: TitleLanguages,
     updatedAt: Moment,
 });
 export type Dish = z.infer<typeof Dish>;
@@ -141,6 +152,7 @@ export const Package = z.object({
     salesRank: z.int().nullable(),
     searchTitle: z.string(),
     searchDescription: z.string(),
+    titleLanguages: TitleLanguages,
     updatedAt: Moment,
 });
 export type Package = z.infer<typeof Package>;
@@ -183,6 +195,7 @@ export const Category = z.object({
     bestSoldDishIds: z.array(Id).max(4),
     searchTitle: z.string(),
     searchDescription: z.string(),
+    titleLanguages: TitleLanguages,
     updatedAt: Moment,
 });
 export type Category = z.infer<typeof Category>;

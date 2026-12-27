@@ -169,6 +169,7 @@ describe('the records of an article', () => {
                     summary: 'Over halal.',
                     text: textOf('Een tekst'),
                     title: 'Wat is halal?',
+                    titleLanguages: [],
                     topic: null,
                     updatedAt: '2027-01-03T09:00:00.000Z',
                     wordCount: 2,

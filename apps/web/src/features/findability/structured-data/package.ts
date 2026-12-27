@@ -11,7 +11,7 @@ import { offerNode, OfferState, requiredChoicesCents } from './offer';
 import {
     fullAddress,
     photoAddress,
-    type ShopFacts,
+    type Site,
     withoutEmpty,
 } from './shop-facts';
 
@@ -35,7 +35,7 @@ function stateOf({ available }: Package, dishes: readonly Dish[]): OfferState {
 
 export function packageNode(
     { address, categories, dishes, shownPackage }: ShownPackage,
-    { siteAddress }: Pick<ShopFacts, 'siteAddress'>,
+    site: Site,
 ): ProductLeaf | null {
     const { description, dishesCents, items, name, priceCents, subtitle } =
         shownPackage;
@@ -51,7 +51,7 @@ export function packageNode(
     ) {
         return null;
     }
-    const url = fullAddress(address, { siteAddress });
+    const url = fullAddress(address, site);
     const choicesCents = contents
         .flatMap(({ dish, pieces }) =>
             requiredChoicesCents(dish.choiceGroups).map(
@@ -64,7 +64,7 @@ export function packageNode(
         '@type': 'Product',
         brand: SHOP_BRAND,
         description: description.trim() || subtitle.trim(),
-        image: photoAddress(shownPackage.photo, { siteAddress }),
+        image: photoAddress(shownPackage.photo, site),
         name,
         offers: offerNode({
             address: url,
@@ -76,7 +76,7 @@ export function packageNode(
                 packaged: dish.packaged,
             })),
             priceCents: priceCents + choicesCents,
-            siteAddress,
+            siteAddress: site.siteAddress,
             state: stateOf(
                 shownPackage,
                 contents.map(({ dish }) => dish),

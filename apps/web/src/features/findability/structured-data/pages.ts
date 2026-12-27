@@ -6,12 +6,12 @@ import type {
     WebSiteLeaf,
 } from 'schema-dts';
 
-import { routes } from '~/lib/routes';
+import { languageTag } from '~/features/findability/in-language';
 import type { ArticleSummary } from '~/server/content/articles';
 
 import {
     fullAddress,
-    LANGUAGE,
+    homeAddress,
     nodeId,
     NodeName,
     otherNames,
@@ -19,6 +19,7 @@ import {
     pictureNode,
     referTo,
     type ShopFacts,
+    type Site,
     withoutEmpty,
 } from './shop-facts';
 import type { DescribedPage } from './store';
@@ -38,13 +39,13 @@ export function websiteNode(facts: ShopFacts): WebSiteLeaf {
                       facts,
                   ),
         name: SHOP_NAME,
-        url: fullAddress(routes.home, facts),
+        url: homeAddress(facts),
     });
 }
 
 export function articleNode(
-    article: Omit<ArticleSummary, 'id' | 'topic'>,
-    site: Pick<ShopFacts, 'siteAddress'>,
+    article: Omit<ArticleSummary, 'id' | 'titleLanguages' | 'topic'>,
+    site: Site,
 ): ArticleLeaf {
     const { address, date, photo, summary, title, updatedAt } = article;
     const url = fullAddress(address, site);
@@ -58,7 +59,7 @@ export function articleNode(
         description: summary,
         headline: title,
         image: photoAddress(photo, site),
-        inLanguage: LANGUAGE,
+        inLanguage: languageTag(site.locale),
         mainEntityOfPage: url,
         publisher: organization,
     });

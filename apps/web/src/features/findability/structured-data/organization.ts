@@ -1,10 +1,9 @@
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { OrganizationLeaf } from 'schema-dts';
 
-import { routes } from '~/lib/routes';
-
 import {
     fullAddress,
+    homeAddress,
     nodeId,
     NodeName,
     otherNames,
@@ -61,7 +60,7 @@ export function organizationNode(facts: ShopFacts): OrganizationLeaf {
                 '@id': nodeId(NodeName.Restaurant, siteAddress),
                 '@type': 'Restaurant',
                 name: SHOP_NAME,
-                url: fullAddress(routes.home, facts),
+                url: homeAddress(facts),
             },
             ...(storeAddress === null
                 ? []
@@ -74,6 +73,6 @@ export function organizationNode(facts: ShopFacts): OrganizationLeaf {
                       } as const,
                   ]),
         ],
-        url: fullAddress(routes.home, facts),
+        url: homeAddress(facts),
     });
 }

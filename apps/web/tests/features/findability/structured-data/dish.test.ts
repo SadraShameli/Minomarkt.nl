@@ -11,15 +11,15 @@ import {
     DishUnit,
     PriceRule,
 } from '@minomarkt/shared/values/catalogue';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { describe, expect, it } from 'vitest';
 
 import { dishNode } from '~/features/findability/structured-data/dish';
 import { lowestPrice } from '~/features/findability/structured-data/offer';
 import { packageNode } from '~/features/findability/structured-data/package';
 
-import { SITE } from './facts';
+import { facts as place, factsIn, SITE } from './facts';
 
-const place = { siteAddress: SITE };
 const ADDRESS = '/product/pizza-test/';
 
 const categories = [
@@ -62,6 +62,7 @@ const dish: Dish = {
     salesRank: null,
     searchDescription: '',
     searchTitle: '',
+    titleLanguages: [],
     updatedAt: '2027-01-04T09:00:00.000Z',
     stock: null,
     tags: [],
@@ -242,6 +243,22 @@ describe('a dish for search engines', () => {
     });
 });
 
+describe('a dish in another language', () => {
+    it('has its own address, and its photos at the only one', () => {
+        const shown = { address: ADDRESS, categories, dish, reviews: [] };
+        const url = `${SITE}/ar${ADDRESS}`;
+        expect(dishNode(shown, factsIn(Locale.Arabic))).toMatchObject({
+            '@id': `${url}#product`,
+            image: [
+                `${SITE}/api/media/file/a.webp`,
+                `${SITE}/api/media/file/b.webp`,
+            ],
+            offers: { seller: { '@id': `${SITE}/#restaurant` }, url },
+            url,
+        });
+    });
+});
+
 describe('the lowest price of a dish', () => {
     it.each<readonly [string, Partial<Dish>, number | null]>([
         ['without choices', {}, 950],
@@ -328,6 +345,7 @@ describe('a package for search engines', () => {
         savingCents: 300,
         searchDescription: '',
         searchTitle: '',
+        titleLanguages: [],
         updatedAt: '2027-01-04T09:00:00.000Z',
         squarePhoto: null,
         subtitle: 'Voor vier',

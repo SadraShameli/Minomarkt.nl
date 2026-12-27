@@ -1,12 +1,11 @@
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { RestaurantLeaf } from 'schema-dts';
 
-import { routes } from '~/lib/routes';
-
 import { otherHours, weekHours } from './opening-hours';
 import {
     CURRENCY,
     fullAddress,
+    homeAddress,
     localBusiness,
     mapsAddress,
     nodeId,
@@ -67,6 +66,6 @@ export function restaurantNode(
         priceRange: restaurant.priceRange,
         sameAs: profiles(facts),
         servesCuisine: restaurant.cuisines,
-        url: fullAddress(routes.home, facts),
+        url: homeAddress(facts),
     });
 }

@@ -1,3 +1,4 @@
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import { cleanPhone } from '@minomarkt/shared/phone';
 import type { ShopStatus } from '@minomarkt/shared/shapes/pickup';
 import {
@@ -13,12 +14,12 @@ import type {
 } from 'schema-dts';
 
 import type { PhotoView } from '~/content/utilities/photo-from-media';
+import { atPlace, type InLanguage } from '~/features/findability/in-language';
 import { routes } from '~/lib/routes';
 
 export const STORE_NAME = 'Mino Markt';
 export const CURRENCY = 'EUR';
 export const COUNTRY = 'NL';
-export const LANGUAGE = 'nl-NL';
 
 const REGION = 'Noord-Holland';
 
@@ -39,7 +40,7 @@ const MESSAGING_HOSTS: ReadonlySet<string> = new Set([
     'www.whatsapp.com',
 ]);
 
-export interface ShopFacts {
+export interface ShopFacts extends InLanguage {
     readonly icon: PhotoView | null;
     readonly menuAddress: string;
     readonly orderAddress: string;
@@ -49,11 +50,19 @@ export interface ShopFacts {
     readonly storeAddress: string | null;
 }
 
+export type Site = Pick<ShopFacts, 'locale' | 'siteAddress'>;
+
 export function fullAddress(
     address: string,
-    { siteAddress }: Pick<ShopFacts, 'siteAddress'>,
+    { locale, siteAddress }: Site,
 ): string {
-    return new URL(address, siteAddress).href;
+    return new URL(localizedPath(address, locale), siteAddress).href;
+}
+
+export function homeAddress({
+    siteAddress,
+}: Pick<ShopFacts, 'siteAddress'>): string {
+    return new URL(routes.home, siteAddress).href;
 }
 
 export function otherNames({ settings }: ShopFacts): readonly string[] {
@@ -62,9 +71,11 @@ export function otherNames({ settings }: ShopFacts): readonly string[] {
     ].filter((name) => name !== '' && name !== SHOP_NAME);
 }
 
-export function summary({ settings }: ShopFacts): string {
-    const { city, locality } = settings.company.address;
-    return `${SHOP_NAME} in ${locality === '' ? city : locality}, ${city}: halal pizza’s, burgers en kapsalons om af te halen, en een Turkse en Perzische supermarkt en toko met een halal slager.`;
+export function summary(facts: ShopFacts): string {
+    return facts.t('structured.summary', {
+        shop: SHOP_NAME,
+        town: atPlace(facts.settings.company.address, facts),
+    });
 }
 
 export function mapsAddress({ settings }: ShopFacts): string | null {
@@ -122,7 +133,7 @@ function placeOnMap({ settings }: ShopFacts): GeoCoordinates | null {
 
 export function photoAddress(
     photo: PhotoView | null,
-    facts: Pick<ShopFacts, 'siteAddress'>,
+    facts: Site,
 ): string | null {
     return photo === null ? null : fullAddress(photo.address, facts);
 }
@@ -188,16 +199,16 @@ export function withoutEmpty<const Node extends { readonly '@type': string }>(
     ) as WithoutEmpty<Node>;
 }
 
-const FREE_PARKING = {
-    '@type': 'LocationFeatureSpecification',
-    name: 'Gratis parkeren',
-    value: true,
-} as const;
-
 export function localBusiness(facts: ShopFacts) {
     return {
         address: postalAddress(facts),
-        amenityFeature: [FREE_PARKING],
+        amenityFeature: [
+            {
+                '@type': 'LocationFeatureSpecification',
+                name: facts.t('structured.parking'),
+                value: true,
+            },
+        ],
         email: facts.settings.company.email,
         geo: placeOnMap(facts),
         parentOrganization: referTo(NodeName.Organization, facts.siteAddress),

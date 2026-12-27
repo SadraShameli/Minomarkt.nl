@@ -1,5 +1,7 @@
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { type Menu, Photo } from '@minomarkt/shared/shapes/catalogue';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import type { MetadataRoute } from 'next';
 import { connection } from 'next/server';
 import * as z from 'zod';
@@ -7,6 +9,7 @@ import * as z from 'zod';
 import { LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
 import { environment } from '~/environment';
+import { offeredIn } from '~/features/findability/in-language';
 import { hasOwnHead } from '~/features/findability/own-head';
 import { isPrivateAddress } from '~/features/measuring/private-address';
 import { mayBeFound } from '~/features/search/content/page-records';
@@ -20,6 +23,7 @@ import {
 } from '~/server/content/articles';
 import { type OpenPage, readPage, readPages } from '~/server/content/pages';
 import { readGlobal } from '~/server/content/site';
+import { readPackagesTitleLanguages } from '~/server/content/title-languages';
 import { readMenu } from '~/server/shop';
 import { articlesAddress } from '~/views/knowledge-base/list-address';
 
@@ -37,6 +41,7 @@ interface Listed {
     readonly address: string;
     readonly changed: string | undefined;
     readonly photos: readonly (Photo | null)[];
+    readonly titleLanguages: readonly Locale[];
 }
 
 function newestOf(moments: readonly (string | null)[]): string | undefined {
@@ -77,20 +82,24 @@ async function readOpenPages(): Promise<OpenPage[]> {
 function listedPages(pages: readonly OpenPage[]): Listed[] {
     return pages
         .filter(isForSearch)
-        .map(({ address, blocks, photo, text, updatedAt }) => ({
-            address,
-            changed: updatedAt,
-            photos: photosIn([photo, blocks, text]),
-        }));
+        .map(
+            ({ address, blocks, photo, text, titleLanguages, updatedAt }) => ({
+                address,
+                changed: updatedAt,
+                photos: photosIn([photo, blocks, text]),
+                titleLanguages,
+            }),
+        );
 }
 
 function listedArticles(articles: readonly ArticleSummary[]): Listed[] {
     return articles
         .filter(({ isOutOfGoogle }) => !isOutOfGoogle)
-        .map(({ address, photo, updatedAt }) => ({
+        .map(({ address, photo, titleLanguages, updatedAt }) => ({
             address,
             changed: updatedAt,
             photos: [photo],
+            titleLanguages,
         }));
 }
 
@@ -109,7 +118,7 @@ function listedTopics(
     }
     return topics
         .filter((topic) => hasOwnHead(topic) && !topic.isOutOfGoogle)
-        .flatMap(({ address, id }) => {
+        .flatMap(({ address, id, titleLanguages }) => {
             const within = articles.filter(({ topic }) => topic?.id === id);
             return within.length === 0
                 ? []
@@ -122,6 +131,9 @@ function listedTopics(
                               within.map(({ updatedAt }) => updatedAt),
                           ),
                           photos: [],
+                          titleLanguages: titleLanguages.filter((language) =>
+                              list.titleLanguages.includes(language),
+                          ),
                       },
                   ];
         });
@@ -130,6 +142,7 @@ function listedTopics(
 function listedPackagesPage(
     { photoOfPackage, updatedAt }: PackagesPageFacts,
     { packages }: Menu,
+    titleLanguages: readonly Locale[],
 ): Listed {
     const pictured = packages.find(({ id }) => id === photoOfPackage);
     return {
@@ -139,43 +152,50 @@ function listedPackagesPage(
             ...packages.map((onePackage) => onePackage.updatedAt),
         ]),
         photos: [pictured?.squarePhoto ?? pictured?.photo ?? null],
+        titleLanguages,
     };
 }
 
 function listedTags(dishes: Menu['dishes']): Listed[] {
-    const addresses = new Set(
-        dishes.flatMap(({ tags }) => tags.map(({ address }) => address)),
+    const tags = new Map(
+        dishes.flatMap(({ tags: own }) =>
+            own.map((tag) => [tag.address, tag] as const),
+        ),
     );
-    return [...addresses].map((tag) => ({
-        address: addressOf(ShopItemKind.Tag, tag),
+    return [...tags.values()].map((tag) => ({
+        address: addressOf(ShopItemKind.Tag, tag.address),
         changed: newestOf(
             dishes
-                .filter(({ tags }) =>
-                    tags.some(({ address }) => address === tag),
+                .filter((dish) =>
+                    dish.tags.some(({ address }) => address === tag.address),
                 )
                 .map(({ updatedAt }) => updatedAt),
         ),
         photos: [],
+        titleLanguages: tag.titleLanguages,
     }));
 }
 
 function listedMenu({ categories, dishes, packages }: Menu): Listed[] {
     return [
-        ...categories.map(({ address, photo, updatedAt }) => ({
+        ...categories.map(({ address, photo, titleLanguages, updatedAt }) => ({
             address: addressOf(LinkKind.Category, address),
             changed: updatedAt,
             photos: [photo],
+            titleLanguages,
         })),
         ...listedTags(dishes),
-        ...packages.map(({ address, photo, squarePhoto, updatedAt }) => ({
-            address: addressOf(LinkKind.Package, address),
-            changed: updatedAt,
-            photos: [photo, squarePhoto],
+        ...packages.map((shownPackage) => ({
+            address: addressOf(LinkKind.Package, shownPackage.address),
+            changed: shownPackage.updatedAt,
+            photos: [shownPackage.photo, shownPackage.squarePhoto],
+            titleLanguages: shownPackage.titleLanguages,
         })),
-        ...dishes.map(({ address, photo, photos, updatedAt }) => ({
-            address: addressOf(LinkKind.Dish, address),
-            changed: updatedAt,
-            photos: [photo, ...photos],
+        ...dishes.map((dish) => ({
+            address: addressOf(LinkKind.Dish, dish.address),
+            changed: dish.updatedAt,
+            photos: [dish.photo, ...dish.photos],
+            titleLanguages: dish.titleLanguages,
         })),
     ];
 }
@@ -187,40 +207,49 @@ function forXml(address: string): string {
     );
 }
 
-function entryOf({
+function entriesOf({
     address,
     changed,
     photos,
-}: Listed): MetadataRoute.Sitemap[number] {
+    titleLanguages,
+}: Listed): MetadataRoute.Sitemap {
     const images = photos
         .filter((photo) => photo !== null)
         .map((photo) => forXml(photo.address));
-    return {
+    return offeredIn(titleLanguages).map((locale) => ({
         images: [...new Set(images)],
         lastModified: changed,
-        url: forXml(address),
-    };
+        url: forXml(localizedPath(address, locale)),
+    }));
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     await connection();
-    const [menu, pages, articles, topics, packagesPage] = await Promise.all([
+    const [
+        menu,
+        pages,
+        articles,
+        topics,
+        packagesPage,
+        packagesTitleLanguages,
+    ] = await Promise.all([
         readMenu(),
         readOpenPages(),
         readArticles(),
         readTopics(),
         readGlobal('packages-page', PackagesPageFacts),
+        readPackagesTitleLanguages(),
     ]);
     if (isProblem(menu)) {
         throw new Error(`The menu gave no answer: ${menu.code}`);
     }
     return [
         ...listedPages(pages),
-        listedPackagesPage(packagesPage, menu),
+        listedPackagesPage(packagesPage, menu, packagesTitleLanguages),
         ...listedArticles(articles),
         ...listedTopics(topics, articles, pages),
         ...listedMenu(menu),
     ]
         .filter(({ address }) => !isPrivateAddress(address))
-        .map(entryOf);
+        .flatMap(entriesOf);
 }

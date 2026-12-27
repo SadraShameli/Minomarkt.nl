@@ -1,0 +1,121 @@
+import { textsIn } from '@minomarkt/emails/texts/index';
+import { SHOP_NAME } from '@minomarkt/shared/shop-name';
+import { directionOf, Locale } from '@minomarkt/shared/values/locale';
+import {
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
+import { messagesIn } from '@minomarkt/web/src/lib/i18n/messages/index';
+
+import { inventEmail, said } from '../account/account-page.ts';
+import { expect, test } from '../fixtures/shop.ts';
+import { chooseBefore, NOTHING } from '../measuring/visit.ts';
+import { ONE_PROJECT } from '../menu/shop-data.ts';
+import {
+    fitsAcross,
+    isIn,
+    languageLink,
+    openIn,
+    putInCart,
+} from './in-language.ts';
+
+const LONGEST_MS = 240_000;
+const LONGEST_PLACING_MS = 60_000;
+const LINK = /<link>.*$/;
+
+test.beforeEach(async ({ context }, { project }) => {
+    test.skip(
+        project.name !== ONE_PROJECT,
+        'Orders fill the times, and their words are the same everywhere.',
+    );
+    test.setTimeout(LONGEST_MS);
+    await chooseBefore(context, NOTHING);
+});
+
+for (const locale of [Locale.Turkish, Locale.Arabic, Locale.Ukrainian]) {
+    test(`a cart in Dutch becomes an order in ${locale}`, async ({
+        menu,
+        messages,
+        page,
+        store,
+    }) => {
+        const { checkout, common, order } = messagesIn(locale);
+        const dish = await menu.dish();
+        const nameIn =
+            (await store.menu(locale)).dishes.find(({ id }) => id === dish.id)
+                ?.name ?? dish.name;
+        const email = inventEmail();
+
+        await putInCart(page, Locale.Dutch, dish);
+        await page.goto('/cart/');
+        await languageLink(page, Locale.Dutch, locale).click();
+        await isIn(page, locale);
+        await expect(
+            page.locator('#cart-lines').getByText(nameIn).first(),
+        ).toBeVisible();
+
+        await openIn(page, locale, '/afrekenen/');
+        const form = page.getByRole('form', { name: checkout.title });
+        await form
+            .getByRole('textbox', { name: checkout.details.firstName })
+            .fill('Noor');
+        await form
+            .getByRole('textbox', { name: common.contact.phone })
+            .fill('020 000 0042');
+        await form.getByLabel(said(common.email)).first().fill(email);
+        await form
+            .getByRole('radiogroup', { name: order.pay.choice })
+            .getByRole('radio', { name: order.pay.ways.cash })
+            .click();
+        await form
+            .getByRole('checkbox', {
+                name: said(checkout.collect.replace(LINK, '').trim()),
+            })
+            .click();
+        await form.locator('button[type=submit]').click();
+        await page.waitForURL(
+            new RegExp(`/${locale}/afrekenen/order-received/\\d+/`),
+            { timeout: LONGEST_PLACING_MS },
+        );
+
+        await isIn(page, locale);
+        const main = page.getByRole('main');
+        await expect(
+            main.getByRole('heading', { level: 1, name: order.titles.placed }),
+        ).toBeVisible();
+        await expect(main.getByText(nameIn).first()).toBeVisible();
+        await fitsAcross(page);
+        const receipt = main.getByRole('link', {
+            name: said(order.receipts.receipt),
+        });
+        await expect(receipt).toHaveAttribute(
+            'href',
+            new RegExp(`^/${locale}/afrekenen/order-received/\\d+/bon/$`),
+        );
+        const file = await page.request.get(
+            new URL((await receipt.getAttribute('href')) ?? '', page.url())
+                .href,
+        );
+        expect(file.headers()['content-type']).toContain('application/pdf');
+
+        const mail = await messages.waitFor({
+            channel: MessageChannel.Email,
+            kind: MessageKind.OrderConfirmed,
+            receiver: email,
+        });
+        const words = mail.text.replaceAll(/\s+/g, ' ');
+        expect(words).toMatch(
+            said(
+                textsIn(locale).orders.confirmed.text.replace(
+                    '{shop}',
+                    SHOP_NAME,
+                ),
+            ),
+        );
+        expect(words).toContain(nameIn);
+        expect(words).not.toContain('Bedankt voor je bestelling');
+        expect(mail.html).toContain(`lang="${locale}"`);
+        expect(mail.html).toContain(`dir="${directionOf(locale)}"`);
+        expect(mail.html).toContain(`/${locale}/afrekenen/order-received/`);
+    });
+}

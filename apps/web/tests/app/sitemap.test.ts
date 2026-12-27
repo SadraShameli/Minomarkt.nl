@@ -10,6 +10,7 @@ const { readers, SITE } = vi.hoisted(() => ({
         readArticles: vi.fn(),
         readGlobal: vi.fn(),
         readMenu: vi.fn(),
+        readPackagesTitleLanguages: vi.fn(),
         readPage: vi.fn(),
         readPages: vi.fn(),
         readTopics: vi.fn(),
@@ -28,6 +29,9 @@ vi.mock('~/server/content/pages', () => ({
     readPages: readers.readPages,
 }));
 vi.mock('~/server/content/site', () => ({ readGlobal: readers.readGlobal }));
+vi.mock('~/server/content/title-languages', () => ({
+    readPackagesTitleLanguages: readers.readPackagesTitleLanguages,
+}));
 vi.mock('~/server/shop', () => ({ readMenu: readers.readMenu }));
 
 const CHANGED = '2027-01-04T09:00:00.000Z';
@@ -57,6 +61,7 @@ function page(address: string, changes: object = {}) {
         searchTitle: '',
         text: null,
         title: address,
+        titleLanguages: [],
         updatedAt: CHANGED,
         ...changes,
     };
@@ -96,6 +101,7 @@ beforeEach(() => {
     showMenu();
     readers.readArticles.mockResolvedValue([]);
     readers.readTopics.mockResolvedValue([]);
+    readers.readPackagesTitleLanguages.mockResolvedValue([]);
     readers.readGlobal.mockResolvedValue({
         photoOfPackage: null,
         updatedAt: null,
@@ -134,6 +140,7 @@ describe('the sitemap', () => {
             {
                 address: '/kennisbank/deeg/',
                 photo: photo('deeg'),
+                titleLanguages: [],
                 updatedAt: LATER,
             },
         ]);
@@ -178,6 +185,7 @@ describe('the sitemap', () => {
         const category: Partial<Category> = {
             address: 'pizza',
             photo: photo('pizza'),
+            titleLanguages: [],
             updatedAt: LATER,
         };
         showMenu({ categories: [category] });
@@ -188,7 +196,14 @@ describe('the sitemap', () => {
     });
 
     it('has a tag once, with the newest date of its dishes', async () => {
-        const tags = [{ address: 'pittig', id: 'pittig', name: 'Pittig' }];
+        const tags = [
+            {
+                address: 'pittig',
+                id: 'pittig',
+                name: 'Pittig',
+                titleLanguages: [],
+            },
+        ];
         showMenu({
             dishes: [
                 sampleDish('een', { tags, updatedAt: CHANGED }),
@@ -247,8 +262,12 @@ describe('the sitemap', () => {
             name: 'Deeg',
             searchDescription: '',
             searchTitle: 'Alles over deeg',
+            titleLanguages: ['en', 'pl'],
         };
-        showPages(screen('/kennisbank/', 'knowledge-base'));
+        showPages({
+            ...screen('/kennisbank/', 'knowledge-base'),
+            titleLanguages: ['pl'],
+        });
         readers.readTopics.mockResolvedValue([
             topic,
             { ...topic, address: 'gewoon', searchTitle: '' },
@@ -260,6 +279,7 @@ describe('the sitemap', () => {
                 address: '/kennisbank/rijzen/',
                 isOutOfGoogle: false,
                 photo: null,
+                titleLanguages: [],
                 topic: { id: '1' },
                 updatedAt: LATER,
             },
@@ -267,10 +287,61 @@ describe('the sitemap', () => {
         const all = await addresses();
         expect(all.filter((address) => address.includes('?'))).toEqual([
             '/kennisbank/?_kb_category=deeg',
+            '/pl/kennisbank/?_kb_category=deeg',
         ]);
         expect(
             (await entry('/kennisbank/?_kb_category=deeg'))?.lastModified,
         ).toBe(LATER);
+    });
+
+    it('has a page in every language in which it has a name', async () => {
+        showPages(page('/', { titleLanguages: ['en', 'ar'] }));
+        readers.readArticles.mockResolvedValue([
+            {
+                address: '/kennisbank/deeg/',
+                isOutOfGoogle: false,
+                photo: null,
+                titleLanguages: ['uk'],
+                updatedAt: LATER,
+            },
+        ]);
+        showMenu({
+            categories: [
+                { address: 'pizza', photo: null, titleLanguages: ['de'] },
+            ],
+            dishes: [
+                sampleDish('kapsalon', {
+                    tags: [
+                        {
+                            address: 'pittig',
+                            id: 'pittig',
+                            name: 'Pittig',
+                            titleLanguages: ['tr'],
+                        },
+                    ],
+                    titleLanguages: ['fa'],
+                }),
+            ],
+            packages: [samplePackage({ titleLanguages: ['pl'] })],
+        });
+        readers.readPackagesTitleLanguages.mockResolvedValue(['en']);
+        expect(await addresses()).toEqual([
+            '/',
+            '/en',
+            '/ar',
+            '/pakketten/',
+            '/en/pakketten/',
+            '/kennisbank/deeg/',
+            '/uk/kennisbank/deeg/',
+            '/product-category/pizza/',
+            '/de/product-category/pizza/',
+            '/product-tag/pittig/',
+            '/tr/product-tag/pittig/',
+            '/pakketten/samen/',
+            '/pl/pakketten/samen/',
+            '/product/kapsalon/',
+            '/fa/product/kapsalon/',
+        ]);
     });
 
     it('leaves out a page behind a password', async () => {

@@ -1,3 +1,4 @@
+import { LOCALES } from '@minomarkt/shared/values/locale';
 import { Weekday } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
@@ -9,7 +10,7 @@ import {
 import { restaurantNode } from '~/features/findability/structured-data/restaurant';
 import { storeNode } from '~/features/findability/structured-data/store';
 
-import { facts, SITE, withSettings } from './facts';
+import { facts, factsIn, SITE, withSettings } from './facts';
 
 const NAMES = [
     'Mino Markt & Grill',
@@ -45,6 +46,32 @@ describe('the identity of each node', () => {
         [cateringNode(facts, page), 'catering'],
     ])('stays as it is today', (node, name) => {
         expect(node['@id']).toBe(`${SITE}/#${name}`);
+    });
+});
+
+describe('the shop in every language', () => {
+    it.each(LOCALES)('is the same one, at one address, in %s', (locale) => {
+        const shop = factsIn(locale);
+        for (const node of [
+            organizationNode(shop),
+            websiteNode(shop),
+            restaurantNode(shop),
+        ]) {
+            expect(node['@id']).toMatch(`${SITE}/#`);
+            expect(node.url).toBe(`${SITE}/`);
+        }
+    });
+
+    it('has its words and pages in the language', () => {
+        const node = restaurantNode(factsIn('de'));
+        expect(node).toMatchObject({
+            amenityFeature: [{ name: 'Kostenlos parken' }],
+            hasMenu: `${SITE}/de/menu/`,
+            logo: `${SITE}/api/media/file/logo.svg`,
+        });
+        expect(node.description).toMatch(
+            /^Mino Grill & Toast in Voorbeeldstad: halal Pizzen/,
+        );
     });
 });
 

@@ -25,6 +25,7 @@ function sizeOf({ height, width }: PhotoView) {
 export function socialPhoto(
     photos: readonly (PhotoView | null)[],
     siteAddress: string,
+    title: string,
 ): SocialPhoto | null {
     const photo = photos.find(
         (one) => one !== null && !DRAWING.test(one.address),
@@ -39,7 +40,7 @@ export function socialPhoto(
         q: String(QUALITY),
     }).toString();
     return {
-        alt: photo.alternativeText,
+        alt: photo.alternativeText || title,
         ...sizeOf(photo),
         url: place.href,
     };

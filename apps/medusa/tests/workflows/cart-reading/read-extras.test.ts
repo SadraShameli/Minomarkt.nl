@@ -24,6 +24,7 @@ function category(id: string, kind: CategoryKind): Category {
         bestSoldDishIds: [],
         searchTitle: '',
         searchDescription: '',
+        titleLanguages: [],
         updatedAt: '2027-01-02T09:00:00.000Z',
     };
 }

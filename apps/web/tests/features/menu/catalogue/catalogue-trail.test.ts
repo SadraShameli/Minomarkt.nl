@@ -31,6 +31,7 @@ function namesOf(
         {
             book: BOOK,
             groups: [],
+            homeName: 'Home',
             menu: NESTED,
             orderPageName: 'Eten bestellen',
             selection: selectionOf(asked, place, BOOK),

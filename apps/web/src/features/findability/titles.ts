@@ -1,4 +1,7 @@
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
+
+import { type InLanguage, inTown, type Place } from './in-language';
 
 export const LONGEST_TITLE = 60;
 
@@ -22,19 +25,40 @@ export function pageTitle({ name, searchTitle }: NamedPage): string {
 
 export function dishTitle(
     { name, searchTitle }: NamedPage,
-    city: string,
+    place: Pick<Place, 'city'>,
+    language: InLanguage,
 ): string {
-    return searchTitle.trim() || withShopName(`${name} bestellen in ${city}`);
+    const town = inTown(place, language);
+    return (
+        searchTitle.trim() ||
+        withShopName(language.t('titles.order', { name, town }))
+    );
 }
 
-export function searchPageTitle(words: string): string {
-    return withShopName(`Zoekresultaten voor “${words}”`);
+export function categoryTitle(
+    page: NamedPage,
+    place: Pick<Place, 'city'>,
+    language: InLanguage,
+): string {
+    return language.locale === DEFAULT_LOCALE
+        ? pageTitle(page)
+        : dishTitle(page, place, language);
 }
 
-export function missingPageTitle(): string {
-    return withShopName('Pagina niet gevonden');
+export function searchPageTitle(word: string, { t }: InLanguage): string {
+    return withShopName(t('titles.search', { word }));
 }
 
-export function titleOfListPage(title: string, pageNumber: number): string {
-    return pageNumber > 1 ? `${title} | Pagina ${pageNumber}` : title;
+export function missingPageTitle({ t }: InLanguage): string {
+    return withShopName(t('titles.missing'));
+}
+
+export function titleOfListPage(
+    title: string,
+    pageNumber: number,
+    { t }: InLanguage,
+): string {
+    return pageNumber > 1
+        ? `${title} | ${t('titles.page', { page: String(pageNumber) })}`
+        : title;
 }

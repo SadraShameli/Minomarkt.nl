@@ -1,7 +1,7 @@
 import 'server-only';
 
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
@@ -13,6 +13,7 @@ import {
     type Crumb,
     type MetadataFacts,
 } from '~/features/findability';
+import { readInLanguage } from '~/features/findability/read-in-language';
 import type { RecordView } from '~/server/content-view';
 import { readPageLinks } from '~/server/content/page-links';
 import { readSite } from '~/server/content/site';
@@ -36,7 +37,7 @@ function crumbOf(record: RecordView | null, usual: Crumb): Crumb {
 export const readMetadataFacts = cache(async (): Promise<MetadataFacts> => {
     const [settings, site] = await Promise.all([readSettings(), readSite()]);
     return {
-        locale: await getLocale(),
+        ...(await readInLanguage()),
         place: answered(settings).company.address,
         site,
         siteAddress: environment.SITE_ADDRESS,
@@ -44,12 +45,14 @@ export const readMetadataFacts = cache(async (): Promise<MetadataFacts> => {
 });
 
 export const readPageFacts = cache(async () => {
-    const [links, shop, t] = await Promise.all([
+    const [links, shop, common, t] = await Promise.all([
         readPageLinks(),
         readShopFacts(),
+        getTranslations('common'),
         getTranslations('menu'),
     ]);
     return {
+        homeName: common('home'),
         orderPage: crumbOf(links.order, {
             address: USUAL_ADDRESSES.order,
             name: t('orderPage'),

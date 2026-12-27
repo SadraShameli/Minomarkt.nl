@@ -16,7 +16,7 @@ import {
 
 type TrailFacts = Pick<
     CatalogueView,
-    'book' | 'groups' | 'menu' | 'orderPageName' | 'selection'
+    'book' | 'groups' | 'homeName' | 'menu' | 'orderPageName' | 'selection'
 >;
 
 const BREADCRUMB_KINDS = {
@@ -67,7 +67,10 @@ export function catalogueBreadcrumb(
     placeTitle: string | undefined,
 ): ReturnType<typeof breadcrumbOf> {
     return breadcrumbOf(breadcrumbPage(facts, placeTitle), {
-        address: facts.book.orderPage,
-        name: facts.orderPageName,
+        homeName: facts.homeName,
+        orderPage: {
+            address: facts.book.orderPage,
+            name: facts.orderPageName,
+        },
     });
 }

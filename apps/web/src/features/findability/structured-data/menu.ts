@@ -5,21 +5,20 @@ import { TermKind } from '@minomarkt/shared/values/catalogue';
 import type { MenuItem, MenuLeaf, MenuSection } from 'schema-dts';
 
 import { LinkKind } from '~/content/fields/link';
+import { languageTag } from '~/features/findability/in-language';
 import { addressOf } from '~/server/content-address';
 
 import { stateOfDish } from './offer';
 import {
     CURRENCY,
     fullAddress,
-    LANGUAGE,
     nodeId,
     NodeName,
     photoAddress,
     type ShopFacts,
+    type Site,
     withoutEmpty,
 } from './shop-facts';
-
-type Site = Pick<ShopFacts, 'siteAddress'>;
 
 interface ShownDish {
     readonly id: string;
@@ -83,7 +82,7 @@ function itemOf(
 export function menuNode(
     shown: readonly ShownCategory[],
     { categories, dishes }: Pick<Menu, 'categories' | 'dishes'>,
-    site: Site,
+    site: Pick<ShopFacts, 'locale' | 'siteAddress' | 't'>,
 ): MenuLeaf | null {
     const isShown = (id: string | null): boolean =>
         shown.some((category) => category.id === id);
@@ -120,7 +119,7 @@ export function menuNode(
               '@id': nodeId(NodeName.Menu, site.siteAddress),
               '@type': 'Menu',
               hasMenuSection: sections,
-              inLanguage: LANGUAGE,
-              name: `Menu van ${SHOP_NAME}`,
+              inLanguage: languageTag(site.locale),
+              name: site.t('structured.menu', { shop: SHOP_NAME }),
           };
 }

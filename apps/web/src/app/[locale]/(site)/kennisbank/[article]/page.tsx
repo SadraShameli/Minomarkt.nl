@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 
 import { LinkKind } from '~/content/fields/link';
 import { articleMetadata, missingMetadata } from '~/features/findability';
+import { readInLanguage } from '~/features/findability/read-in-language';
 import { addressOf } from '~/server/content-address';
 import { readArticle } from '~/server/content/articles';
 import { ArticleView } from '~/views/article/article-view';
@@ -22,7 +23,7 @@ export async function generateMetadata({
 }: PageProps<'/[locale]/kennisbank/[article]'>): Promise<Metadata> {
     const article = await readShownArticle(params);
     return article === null
-        ? missingMetadata()
+        ? missingMetadata(await readInLanguage())
         : articleMetadata(article, await readMetadataFacts());
 }
 

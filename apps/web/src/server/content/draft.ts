@@ -45,6 +45,7 @@ function pageAround(question: unknown): OpenPage {
         searchTitle: '',
         text: null,
         title: 'Vraag',
+        titleLanguages: [],
         updatedAt: '',
     };
 }

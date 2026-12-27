@@ -67,14 +67,25 @@ describe('the language of an address', () => {
     });
 
     it('gives Google every language, and Dutch for all others', () => {
-        expect(languageAlternates('/pakketten/')).toEqual({
+        expect(languageAlternates('/pakketten/', LOCALES)).toEqual({
             ar: '/ar/pakketten/',
             de: '/de/pakketten/',
             en: '/en/pakketten/',
+            fa: '/fa/pakketten/',
             nl: '/pakketten/',
             pl: '/pl/pakketten/',
             tr: '/tr/pakketten/',
             uk: '/uk/pakketten/',
+            'x-default': '/pakketten/',
+        });
+    });
+
+    it('leaves out a language that the page does not have', () => {
+        expect(
+            languageAlternates('/pakketten/', [Locale.Dutch, Locale.Polish]),
+        ).toEqual({
+            nl: '/pakketten/',
+            pl: '/pl/pakketten/',
             'x-default': '/pakketten/',
         });
     });

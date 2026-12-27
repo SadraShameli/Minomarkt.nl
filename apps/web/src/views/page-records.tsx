@@ -178,7 +178,7 @@ export async function PageRecords({ address }: { readonly address: string }) {
                 websiteNode(shop),
                 ...own,
                 questions,
-                breadcrumb && breadcrumbNode(breadcrumb, shop.siteAddress),
+                breadcrumb && breadcrumbNode(breadcrumb, shop),
             ]}
         />
     );
@@ -206,7 +206,7 @@ export async function ArticleRecords({
                 websiteNode(shop),
                 articleNode(article, shop),
                 questions,
-                breadcrumbNode(breadcrumb, shop.siteAddress),
+                breadcrumbNode(breadcrumb, shop),
             ]}
         />
     );

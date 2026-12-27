@@ -1,3 +1,4 @@
+import { Locale } from '@minomarkt/shared/values/locale';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -10,9 +11,11 @@ import {
 } from '~/features/findability/breadcrumb';
 
 const SITE = 'https://shop.example.test';
+const site = { locale: Locale.Dutch, siteAddress: SITE };
 
 const home: Crumb = { address: '/', name: 'Home' };
 const orderPage: Crumb = { address: '/producten/', name: 'Eten bestellen' };
+const start = { homeName: 'Home', orderPage };
 const pizzas: Crumb = { address: '/product-category/pizzas/', name: 'Pizza’s' };
 const dish: Crumb = { address: '/product/pizza-test/', name: 'Pizza Test' };
 const packages: Crumb = { address: '/pakketten/', name: 'Pakketten' };
@@ -101,7 +104,7 @@ describe('the breadcrumb', () => {
     it.each(PATHS)(
         'leaves %s itself out on the page only',
         (_name, page, path) => {
-            const { crumbs, links } = breadcrumbOf(page, orderPage);
+            const { crumbs, links } = breadcrumbOf(page, start);
             expect(crumbs).toEqual(path);
             expect(links).toEqual(path.slice(0, -1));
         },
@@ -128,7 +131,7 @@ describe('the breadcrumb', () => {
             article,
         ],
     ])('names %s itself behind one link', (_name, page, current) => {
-        const { crumbs, links } = breadcrumbOf(page, orderPage);
+        const { crumbs, links } = breadcrumbOf(page, start);
         expect(crumbs).toEqual([home, current]);
         expect(links).toEqual([home, { address: null, name: current.name }]);
     });
@@ -136,7 +139,7 @@ describe('the breadcrumb', () => {
     it('links to all dishes from a group of categories', () => {
         const { crumbs, links } = breadcrumbOf(
             { kind: BreadcrumbKind.CategoryGroup },
-            orderPage,
+            start,
         );
         expect(crumbs).toEqual([home, orderPage]);
         expect(links).toEqual([home, orderPage]);
@@ -145,10 +148,10 @@ describe('the breadcrumb', () => {
     it('is not there on the home page', () => {
         const breadcrumb = breadcrumbOf(
             { kind: BreadcrumbKind.Home },
-            orderPage,
+            start,
         );
         expect(breadcrumb).toEqual({ crumbs: [], links: [] });
-        expect(breadcrumbNode(breadcrumb, SITE)).toBeNull();
+        expect(breadcrumbNode(breadcrumb, site)).toBeNull();
     });
 });
 
@@ -184,9 +187,9 @@ describe('the breadcrumb for search engines', () => {
     it('has full addresses and the identity of today', () => {
         const breadcrumb = breadcrumbOf(
             { current: dish, firstCategory: null, kind: BreadcrumbKind.Dish },
-            orderPage,
+            start,
         );
-        expect(breadcrumbNode(breadcrumb, SITE)).toEqual({
+        expect(breadcrumbNode(breadcrumb, site)).toEqual({
             '@id': `${SITE}/product/pizza-test/#breadcrumb`,
             '@type': 'BreadcrumbList',
             itemListElement: [
@@ -212,6 +215,22 @@ describe('the breadcrumb for search engines', () => {
         });
     });
 
+    it('has the addresses and the first name of the language', () => {
+        const breadcrumb = breadcrumbOf(
+            { above: [], current: contact, kind: BreadcrumbKind.Page },
+            { homeName: 'Startseite', orderPage },
+        );
+        expect(
+            breadcrumbNode(breadcrumb, { ...site, locale: Locale.German }),
+        ).toMatchObject({
+            '@id': `${SITE}/de/contact/#breadcrumb`,
+            itemListElement: [
+                { item: `${SITE}/de`, name: 'Startseite' },
+                { item: `${SITE}/de/contact/` },
+            ],
+        });
+    });
+
     it('says nothing about a private page', () => {
         const breadcrumb = breadcrumbOf(
             {
@@ -219,8 +238,8 @@ describe('the breadcrumb for search engines', () => {
                 current: { address: '/winkelmail/', name: 'Winkelmail' },
                 kind: BreadcrumbKind.Page,
             },
-            orderPage,
+            start,
         );
-        expect(breadcrumbNode(breadcrumb, SITE)).toBeNull();
+        expect(breadcrumbNode(breadcrumb, site)).toBeNull();
     });
 });
