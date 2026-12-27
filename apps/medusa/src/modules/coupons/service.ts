@@ -78,8 +78,19 @@ interface CountedUses {
     readonly uses: number;
 }
 
-function isReached(limit: number | null, count: number): boolean {
-    return limit !== null && count >= limit;
+export function isUsedUp(
+    rule: Pick<
+        InferTypeOf<typeof CouponRule>,
+        'times_in_total' | 'times_per_person'
+    >,
+    { byPerson, inTotal }: CouponCounts,
+): boolean {
+    const isReached = (limit: number | null, count: number): boolean =>
+        limit !== null && count >= limit;
+    return (
+        isReached(rule.times_per_person, byPerson) ||
+        isReached(rule.times_in_total, inTotal)
+    );
 }
 
 export class CouponsService extends MedusaService({ CouponRule, CouponUse }) {
@@ -378,15 +389,9 @@ export class CouponsService extends MedusaService({ CouponRule, CouponUse }) {
         if (!rule) {
             throwProblem(ProblemCode.CouponUnknown, { code });
         }
-        const { byPerson, inTotal } = await this.countOthers(
-            promotionId,
-            person,
-            own,
-            context,
-        );
-        return (
-            isReached(rule.times_per_person, byPerson) ||
-            isReached(rule.times_in_total, inTotal)
+        return isUsedUp(
+            rule,
+            await this.countOthers(promotionId, person, own, context),
         );
     }
 }
