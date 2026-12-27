@@ -1,4 +1,4 @@
-import { isolated } from '@minomarkt/shared/isolated';
+import { directionOfText, isolated } from '@minomarkt/shared/isolated';
 import { useLocale, useTranslations } from 'next-intl';
 
 import {
@@ -37,12 +37,12 @@ const FIXED_SPACE = '\u00A0';
 export function ItemName({ item }: { readonly item: MenuItem }) {
     const t = useTranslations('common.dish.labels');
     if (item.labels.length === 0) {
-        return <bdi>{item.title}</bdi>;
+        return <bdi dir={directionOfText(item.title)}>{item.title}</bdi>;
     }
 
     return (
         <>
-            <bdi>{item.title}</bdi>
+            <bdi dir={directionOfText(item.title)}>{item.title}</bdi>
             <span className="whitespace-nowrap">
                 {FIXED_SPACE}
                 {item.labels.map((label) => (

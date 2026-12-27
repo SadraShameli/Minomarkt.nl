@@ -13,7 +13,6 @@
             ],
             "ignoreDependencies": [
                 "^@medusajs/.+",
-                "eslint-plugin-better-tailwindcss",
                 "tailwindcss"
             ],
             "project": ["*.ts", "tests/**/*.{js,ts,tsx}"]

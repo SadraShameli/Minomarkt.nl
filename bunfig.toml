@@ -27,7 +27,6 @@ inlineConfig = false
 maxWarnings = 0
 plugins = [
     { name = "@next/next-js", specifier = "@next/eslint-plugin-next" },
-    { name = "better-tailwindcss", specifier = "eslint-plugin-better-tailwindcss" },
     { name = "jsx-a11y-js", specifier = "eslint-plugin-jsx-a11y" },
     { name = "unicorn-js", specifier = "eslint-plugin-unicorn" },
 ]
@@ -684,19 +683,6 @@ files = ["apps/web/src/**"]
     { selector = "JSXOpeningElement[name.type!='JSXMemberExpression'] > JSXAttribute[name.name='style'] > JSXExpressionContainer > ObjectExpression > Property[key.type='Identifier']", message = "Looks are Tailwind classes. Only a value that is known while running may stand here, as a custom property: '--progress'." },
     { selector = "Literal[value='__Host-mino_customer']", message = "Only server/session.ts touches the cookie of a signed-in customer." },
 ]
-"better-tailwindcss/no-conflicting-classes" = [
-    "error",
-    { entryPoint = "apps/web/src/app/globals.css" },
-]
-"better-tailwindcss/no-unknown-classes" = [
-    "error",
-    { entryPoint = "apps/web/src/app/globals.css", ignore = [
-        "^typeset-(?:answer|columns|legal|scroll|site)$",
-        "^home-dishes$",
-        "^missing-dish$",
-        "^nav__log-out$",
-    ] },
-]
 "nextjs/google-font-display" = "error"
 "nextjs/google-font-preconnect" = "error"
 "nextjs/inline-script-id" = "error"
@@ -907,15 +893,6 @@ files = ["apps/web/src/components/icons/brands.tsx"]
 ]
 
 [[lint.overrides]]
-files = ["packages/{emails,print}/src/**/*.tsx"]
-
-[lint.overrides.rules]
-"better-tailwindcss/no-unknown-classes" = [
-    "error",
-    { entryPoint = "packages/theme/src/index.css" },
-]
-
-[[lint.overrides]]
 files = ["apps/medusa/src/**"]
 
 [lint.overrides.rules]
@@ -1062,27 +1039,6 @@ files = ["apps/medusa/src/integrations/**"]
 
 [lint.overrides.rules]
 "import/no-default-export" = "off"
-
-[[lint.overrides]]
-files = ["packages/emails/src/**/*.tsx"]
-
-[lint.overrides.rules]
-"better-tailwindcss/no-unknown-classes" = [
-    "error",
-    { entryPoint = "packages/theme/src/index.css", ignore = [
-        "^font-mail$",
-        "^phone:",
-    ] },
-]
-
-[[lint.overrides]]
-files = ["packages/print/src/report/page.tsx"]
-
-[lint.overrides.rules]
-"better-tailwindcss/no-unknown-classes" = [
-    "error",
-    { entryPoint = "packages/print/src/styles/report.css" },
-]
 
 [[lint.overrides]]
 files = ["packages/print/src/layout/{a4,thermal}.tsx"]

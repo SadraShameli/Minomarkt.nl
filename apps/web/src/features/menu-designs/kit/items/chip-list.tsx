@@ -1,3 +1,5 @@
+import { directionOfText } from '@minomarkt/shared/isolated';
+
 import { cn } from '~/lib/utils';
 
 const LETTERS =
@@ -33,7 +35,7 @@ export function ChipList({ isInline = false, names, title }: ChipListProps) {
                         )}
                         key={name}
                     >
-                        <bdi>{name}</bdi>
+                        <bdi dir={directionOfText(name)}>{name}</bdi>
                     </span>
                 ))}
             </span>
