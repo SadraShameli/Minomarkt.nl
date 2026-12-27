@@ -9,6 +9,7 @@ export const STAFF_LIST = '/admin/shop/staff';
 export const STAFF_LIST_KEY = ['shop', 'staff'] as const;
 
 const StaffMember = z.object({
+    askedEmail: z.string().nullable(),
     email: z.string(),
     id: z.string(),
     invitation: z

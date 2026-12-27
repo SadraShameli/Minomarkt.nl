@@ -29,6 +29,7 @@ export interface OpenInvitation {
 }
 
 export interface StaffOverview {
+    readonly askedEmail: string | null;
     readonly email: string;
     readonly id: string;
     readonly invitation: OpenInvitation | null;
@@ -118,6 +119,7 @@ export async function readStaff(
     );
     const overview = await Promise.all(
         inOrder.map(async (member): Promise<StaffOverview> => ({
+            askedEmail: member.asked_email,
             email: member.email,
             id: member.id,
             invitation:

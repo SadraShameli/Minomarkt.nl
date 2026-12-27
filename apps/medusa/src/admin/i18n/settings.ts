@@ -400,6 +400,7 @@ const photos = {
 
 const staff = {
     add: 'Medewerker uitnodigen',
+    askedEmail: 'Nieuw adres wacht op bevestiging: {{email}}',
     change: 'Aanpassen',
     columns: {
         lastSignIn: 'Laatst ingelogd',

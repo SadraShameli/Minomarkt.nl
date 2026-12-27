@@ -124,7 +124,7 @@ export async function askSignInLink(
             });
             return;
         }
-        if (visitor === null || !(await mayMailNewAddress(visitor))) {
+        if (visitor === null || !(await mayMailNewAddress(scope, visitor))) {
             return;
         }
     }

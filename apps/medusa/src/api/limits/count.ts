@@ -15,6 +15,7 @@ const WAIT_WITHOUT_COUNTER_IN_SECONDS = 60;
 
 export interface LimitAnswer {
     readonly allowed: boolean;
+    readonly isUncounted?: true;
     readonly waitSeconds: number;
 }
 
@@ -65,7 +66,11 @@ export function answerWithoutCounter(
     reportOncePerMinute(name, fault);
     return LIMITS[name].withoutCounter === WithoutCounter.LetThrough
         ? ALLOWED
-        : { allowed: false, waitSeconds: WAIT_WITHOUT_COUNTER_IN_SECONDS };
+        : {
+              allowed: false,
+              isUncounted: true,
+              waitSeconds: WAIT_WITHOUT_COUNTER_IN_SECONDS,
+          };
 }
 
 export async function countAttempt(

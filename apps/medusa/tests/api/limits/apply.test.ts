@@ -212,13 +212,18 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
         [
             LimitName.LostPasswordIp,
             LimitName.LostPasswordIdentifier,
+            LimitName.LostPasswordIdentifierTotal,
             LimitName.MagicLinkIpDay,
         ],
     ],
     [
         'POST',
         '/auth/user/emailpass/reset-password',
-        [LimitName.LostPasswordIp, LimitName.LostPasswordIdentifier],
+        [
+            LimitName.LostPasswordIp,
+            LimitName.LostPasswordIdentifier,
+            LimitName.LostPasswordIdentifierTotal,
+        ],
     ],
     ['POST', '/auth/user/emailpass/register', [LimitName.RegisterIp]],
     ['POST', `${ACCOUNT}/google/finish`, [LimitName.GoogleSignInIp]],
@@ -233,10 +238,15 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
         [
             LimitName.MagicLinkIp,
             LimitName.MagicLinkEmail,
+            LimitName.MagicLinkEmailTotal,
             LimitName.MagicLinkIpDay,
         ],
     ],
-    ['POST', '/store/shop/me/claim', [LimitName.MagicLinkEmail]],
+    [
+        'POST',
+        '/store/shop/me/claim',
+        [LimitName.MagicLinkEmail, LimitName.MagicLinkEmailTotal],
+    ],
     [
         'POST',
         `${ACCOUNT}/email`,
@@ -245,6 +255,7 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
             LimitName.LoginUser,
             LimitName.LoginUserTotal,
             LimitName.MagicLinkEmail,
+            LimitName.MagicLinkEmailTotal,
         ],
     ],
     [
@@ -389,7 +400,7 @@ describe('who is counted', () => {
     it('uses the own address of a customer, whatever the call says', async () => {
         const claim: Rule = {
             address: '/store/shop/me/claim',
-            limit: [LimitName.MagicLinkEmail],
+            limit: [LimitName.MagicLinkEmailTotal],
             method: Method.Post,
             role: Access.Customer,
         };
@@ -397,15 +408,19 @@ describe('who is counted', () => {
             body: { email: 'other@example.test' },
             customerId: 'cus_1',
         });
-        expect(countOf(LimitName.MagicLinkEmail, 'customer@example.test')).toBe(
-            1,
-        );
+        expect(
+            countOf(LimitName.MagicLinkEmailTotal, 'customer@example.test'),
+        ).toBe(1);
     });
 
     it('counts a change of address for the customer and the new address', async () => {
         const change: Rule = {
             address: '/store/shop/account/email',
-            limit: [LimitName.EmailChange, LimitName.MagicLinkEmail],
+            limit: [
+                LimitName.EmailChange,
+                LimitName.MagicLinkEmail,
+                LimitName.MagicLinkEmailTotal,
+            ],
             method: Method.Post,
             role: Access.Customer,
         };
@@ -414,13 +429,18 @@ describe('who is counted', () => {
             customerId: 'cus_1',
         });
         expect(countOf(LimitName.EmailChange, 'cus_1')).toBe(1);
-        expect(countOf(LimitName.MagicLinkEmail, 'new@example.test')).toBe(1);
+        expect(
+            countOf(LimitName.MagicLinkEmail, `${VISITOR}|new@example.test`),
+        ).toBe(1);
+        expect(countOf(LimitName.MagicLinkEmailTotal, 'new@example.test')).toBe(
+            1,
+        );
     });
 
     it('reads the identifier of a staff password link', async () => {
         const reset: Rule = {
             address: '/auth/user/emailpass/reset-password',
-            limit: [LimitName.LostPasswordIdentifier],
+            limit: [LimitName.LostPasswordIdentifierTotal],
             method: Method.Post,
             role: Access.StaffSignIn,
         };
@@ -432,7 +452,7 @@ describe('who is counted', () => {
         });
         expect(
             countOf(
-                LimitName.LostPasswordIdentifier,
+                LimitName.LostPasswordIdentifierTotal,
                 'staff|staff@example.test',
             ),
         ).toBe(1);
@@ -576,6 +596,39 @@ describe('signing in', () => {
         );
         expect(tries.filter(({ goesOn }) => goesOn)).toHaveLength(5);
     });
+});
+
+describe('asking a link by mail', () => {
+    it.each([
+        ['link', LimitName.MagicLinkEmail, LimitName.MagicLinkEmailTotal],
+        [
+            'password',
+            LimitName.LostPasswordIdentifier,
+            LimitName.LostPasswordIdentifierTotal,
+        ],
+    ] as const)(
+        'account/%s leaves room for the owner of the address',
+        async (path, own, total) => {
+            const rule = siteRule(`/store/shop/account/${path}`, [own, total]);
+            const askFrom = async (visitor: string, times: number) => {
+                const passed: boolean[] = [];
+                for (let turn = 0; turn < times; turn += 1) {
+                    passed.push(
+                        await askAndAnswer(rule, 200, {
+                            body: { email: 'customer@example.test' },
+                            headers: { ...fromSite, 'x-visitor-ip': visitor },
+                        }),
+                    );
+                }
+                return passed.filter(Boolean).length;
+            };
+            expect(await askFrom('203.0.113.1', 30)).toBe(5);
+            expect(await askFrom('203.0.113.2', 1)).toBe(1);
+            expect(await askFrom('203.0.113.3', 30)).toBe(5);
+            expect(await askFrom('203.0.113.4', 30)).toBe(4);
+            expect(await askFrom('203.0.113.5', 1)).toBe(0);
+        },
+    );
 });
 
 describe('placing an order', () => {

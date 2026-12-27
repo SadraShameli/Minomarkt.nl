@@ -4,6 +4,7 @@ import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { throwProblem } from '~/lib/problem';
+import { savedStateOfMember } from '~/modules/staff/overview';
 import {
     startChangingStaff,
     startInviting,
@@ -13,6 +14,7 @@ import {
     type StaffRequest,
     StaffWork,
 } from '~/workflows/staff/staff-input';
+import { requireMember } from '~/workflows/staff/staff-rules';
 
 import { memberRow, OWNER, pretendStaff } from './pretend-staff';
 
@@ -102,6 +104,23 @@ describe('a change of staff', () => {
             { subject: 'staff_cook' },
         );
         expect(calls.removeStaff).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['new@example.test', 'telt pas als Invented Person'],
+        ['staff_cook@example.test', 'blijft inloggen met staff_cook@'],
+    ])('says what happens with the address %s', async (email, words) => {
+        const seen = savedStateOfMember(
+            await requireMember(scope, 'staff_cook'),
+        );
+        await startChangingStaff(scope, OWNER, 'staff_cook', {
+            email,
+            seen,
+            work: StaffWork.Save,
+        });
+        expect(calls.askConfirmation.mock.calls[0]?.[4]).toEqual([
+            expect.stringContaining(words),
+        ]);
     });
 
     it('runs what was confirmed, at its own address only', async () => {

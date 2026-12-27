@@ -16,7 +16,7 @@ This file says what the part does, every state and every text. It points to the 
 
 1. **Given** an address with an account, **When** the customer asks for a link, and opens it within 15 minutes, **Then** they are signed in at once, without a press (C75), and the same link says it was used.
 2. **Given** an address without an account, **When** the same is done, **Then** the page says "Account aanmaken", and one press makes the account and signs in.
-3. **Given** any address, known or not, **When** a link or a new password is asked, **Then** page and answer are the same. Also when the day's mails to new addresses are used up: then an address without an account gets no mail, the page says the same as always, and customers still get theirs.
+3. **Given** any address, known or not, **When** a link or a new password is asked, **Then** page and answer are the same. Also when the day's mails to new addresses are used up: then an address without an account gets no mail, the page says the same as always, and customers still get theirs. The owner hears it.
 4. **Given** a customer whose account has no password, **When** they type one, **Then** they read "Dit e-mailadres of wachtwoord klopt niet. Je kunt ook inloggen met een link per e-mail of met Google." The answer is the same for a wrong password and for an address without an account.
 5. **Given** five wrong passwords of one visitor for one address in 15 minutes, **When** the right one follows from the same visitor, **Then** it is refused with the text about too many tries, and a link by mail still works. From another place the right one signs in, so nobody can keep a customer out.
 6. **Given** a Google account that is connected, **When** the customer chooses "Doorgaan met Google", **Then** they are signed in without a password.
@@ -28,6 +28,7 @@ This file says what the part does, every state and every text. It points to the 
 
 12. **Given** an account whose address was never confirmed and that has a password, **When** a link by mail or a sign-in with a connected Google account proves the address for the first time, **Then** the customer is signed in, that password is removed, the other sessions end, and the customer reads "Je e-mailadres is bevestigd. Je oude wachtwoord werkt niet meer. Kies een nieuw wachtwoord." and chooses one at once. An account without a password is asked nothing.
 13. **Given** the same account with a Google account, **When** the address is proven for the first time, **Then** that connection is removed and the other sessions end. It stays only when Google confirmed this same address at the connection. The Google account of the owner connects again by itself at the next sign-in with it (scenario 7).
+14. **Given** a stranger who asks five links or passwords for the address of a customer in an hour, **When** the customer asks one, **Then** it is sent. Only after 15 in an hour, from at least three visitors, that address has to wait; the links that were sent work.
 
 ### 2. Password (P1)
 

@@ -151,13 +151,19 @@ async function accountName(call: LimitedCall): Promise<string | null> {
     return join(kind, name);
 }
 
+async function addressOfMail(call: LimitedCall): Promise<string | null> {
+    const { limit, role } = call.rule;
+    return role === Access.Customer && !limit?.includes(LimitName.EmailChange)
+        ? ownAddress(call)
+        : typedAddress(call);
+}
+
 async function subjectOf(
     name: LimitName,
     call: LimitedCall,
 ): Promise<string | null> {
     const { customerId, rule, staffId } = call;
     const { subject } = LIMITS[name];
-    const isCustomer = rule.role === Access.Customer;
     switch (subject) {
         case LimitSubject.Visitor: {
             return visitorSubject(name, call);
@@ -172,9 +178,10 @@ async function subjectOf(
             return accountName(call);
         }
         case LimitSubject.Email: {
-            return isCustomer && !rule.limit?.includes(LimitName.EmailChange)
-                ? ownAddress(call)
-                : typedAddress(call);
+            return addressOfMail(call);
+        }
+        case LimitSubject.VisitorAndEmail: {
+            return join(visitorSubject(name, call), await addressOfMail(call));
         }
         case LimitSubject.Customer: {
             return customerId ?? null;
