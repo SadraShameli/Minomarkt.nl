@@ -26,15 +26,18 @@ const WaitingContext = createContext<Dispatch<SetStateAction<number>>>(
 
 export const useMove = (): Move => useContext(MoveContext);
 
-export function useSaidWaiting(): void {
+export function useSaidWaiting(isWaiting = true): void {
     const setWaiting = useContext(WaitingContext);
 
     useEffect(() => {
+        if (!isWaiting) {
+            return undefined;
+        }
         setWaiting((count) => count + 1);
         return () => {
             setWaiting((count) => count - 1);
         };
-    }, [setWaiting]);
+    }, [isWaiting, setWaiting]);
 }
 
 export function MovingProvider({ children }: { readonly children: ReactNode }) {
