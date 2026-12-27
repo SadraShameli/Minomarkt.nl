@@ -30,13 +30,13 @@ describe('who ordered before', () => {
     it('follows a guest along address and phone number', async () => {
         const first = await order({
             email: 'keten@example.test',
-            phone: '+31612345601',
+            phone: '+31600000001',
         });
         const second = await order({
             email: 'keten@example.test',
-            phone: '+31612345602',
+            phone: '+31600000002',
         });
-        const third = await order({ phone: '+31612345602' });
+        const third = await order({ phone: '+31600000002' });
         const other = await order({ email: 'ander@example.test' });
         const people = await readPeopleOfOrders(shop.scope, [third, other]);
         expect(people.get(third)).toEqual({

@@ -280,11 +280,11 @@ The addresses and the shares stand in the dashboard, under "Foutmeldingen". With
 
 | Setting | Holds |
 | --- | --- |
-| `SENTRY_AUTH_TOKEN` | A token of the organization, made at Sentry under "Settings", "Auth Tokens". Only the build gets it, as a build secret: it stands in no image, layer or log |
+| `SENTRY_AUTH_TOKEN` | A token of the organization, made at Sentry under "Settings", "Auth Tokens". Only the build gets it, as a build secret: it stands in no image, layer or log. Docker does not see a changed secret as a change: after a new token, build once without the cache or wait for the next change of the code |
 | `SENTRY_ORGANIZATION` | The short name of the organization. Medusa uses it too, with `SENTRY_READ_KEY`, for the figures about speed |
 | `SENTRY_PROJECT` | The short name of the project |
 
-The maps are deleted before the image is made, and a build that leaves one behind fails. The release at Sentry has the name of the version, the moment of the build in UTC, as in every report. Medusa, its worker and `render` need no maps: their code is not squeezed.
+The maps are deleted before the image is made, and a build that leaves one behind fails. The release at Sentry has the name of the version, the moment of the build in UTC, as in every report of the site, Medusa and the worker. Medusa, its worker and `render` need no maps: their code is not squeezed.
 
 **Reports of visitors** go to `/monitoring` on the site, which passes them on, so an ad blocker does not hide a fault. It takes only reports for the address in the settings, at most 1 MB each and 200 in 10 minutes for one visitor, and leaves out the visitor's internet address and the page they came from.
 
