@@ -43,7 +43,7 @@
     "scripts": {
         "build": "bun run make-files && bun run --env-file=.env --filter '*' build",
         "check": "bun run lint && bun run check:rest",
-        "check:rest": "bun run --parallel --no-exit-on-error typecheck stylelint format:check knip",
+        "check:rest": "bun run --env-file=.env --parallel --no-exit-on-error typecheck stylelint format:check knip",
         "cli": "bun run --env-file=../../.env --cwd=apps/medusa cli",
         "db:migrate": "bun run --env-file=../../.env --cwd=apps/medusa migrate && bun run --env-file=../../.env --cwd=apps/web content:upgrade",
         "dev": "bun run make-files && bun run --parallel dev:web dev:medusa dev:worker dev:render",
