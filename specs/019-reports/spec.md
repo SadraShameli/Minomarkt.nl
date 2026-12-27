@@ -131,7 +131,7 @@ A source that has no complete figures for the period, or does not answer, shows 
 
 **Zoekwoorden** has 30 days at the start, pages of 50, and a table file. The search log keeps 90 days, so an older period cannot be chosen. No word is searched yet: "Er is in deze periode nog niets gezocht."
 
-The reasons for skipping are those of today: not picked up, no usable address, closed together with others, no notice or objected, stopped, asked recently, nothing to ask.
+The reasons for skipping are those of today: not picked up, no usable address, closed together with others, objected (a stored state that nothing writes any more), stopped, asked recently, nothing to ask.
 
 ## Standard shop reports
 

@@ -29,6 +29,7 @@ import {
     readIdentitiesOf,
 } from '~/workflows/account/password-identity';
 import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
+import { languageOfPerson } from '~/workflows/messages/language-of';
 import { releaseAddress } from '~/workflows/messages/release-address';
 import { requireMailOn } from '~/workflows/messages/require-mail';
 import { sendMovedNewsletter } from '~/workflows/newsletter/move-newsletter';
@@ -365,6 +366,11 @@ async function runGuestAccount(
                 ...base,
                 email,
                 firstName: contact.firstName,
+                language: await languageOfPerson(scope, {
+                    customerId: null,
+                    email,
+                    phone: contact.phone,
+                }),
                 lastName: contact.lastName,
                 phone: contact.phone,
             },

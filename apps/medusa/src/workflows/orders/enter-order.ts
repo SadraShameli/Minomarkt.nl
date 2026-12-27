@@ -38,7 +38,7 @@ import { findOrderOfCart, readCart } from '~/workflows/cart/read-cart';
 import { setDetails } from '~/workflows/cart/set-details';
 import { setPoints } from '~/workflows/cart/set-points';
 import { readPreorderDay } from '~/workflows/hooks/complete-cart';
-import { languageOfCustomer } from '~/workflows/messages/language-of';
+import { languageOfPerson } from '~/workflows/messages/language-of';
 import { readAttempts } from '~/workflows/payments/attempts';
 import { placeOrder } from '~/workflows/place/place-order';
 import { removeCarts } from '~/workflows/running/clean-up/carts';
@@ -222,7 +222,10 @@ async function placeEnteredCart(
             channel: input.channel,
             expectedTotalCents: input.expectedTotalCents,
             key: input.key,
-            language: await languageOfCustomer(scope, input.customerId),
+            language: await languageOfPerson(scope, {
+                customerId: input.customerId,
+                ...input.contact,
+            }),
             measuring: null,
             method: input.method,
             orderPass: null,

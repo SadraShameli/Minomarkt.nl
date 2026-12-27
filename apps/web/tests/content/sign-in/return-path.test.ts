@@ -9,7 +9,7 @@ import {
 const STATE = 's'.repeat(43);
 
 it.each([
-    ['/menu-tv/?selection=creme:grill', '/menu-tv/?selection=creme:grill'],
+    ['/menu-tv/?keuze=creme:grill', '/menu-tv/?keuze=creme:grill'],
     [null, '/admin'],
     ['https://evil.example.test/', '/admin'],
     ['//evil.example.test/', '/admin'],

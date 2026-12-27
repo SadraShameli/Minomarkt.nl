@@ -126,7 +126,7 @@ test('1.10 who came from the checkout goes back to it', async ({
     await account.choosePassword(MessageKind.PasswordReset, email, password);
     await account.open();
     await account.signOut();
-    await account.open('/account/?mino_return=checkout');
+    await account.open('/account/?terug=afrekenen');
     await account.button('Liever inloggen met een wachtwoord?').click();
     await account.email.fill(email);
     await account.passwordField().fill(password);

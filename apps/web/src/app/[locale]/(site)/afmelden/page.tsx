@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { StopLink } from './stop-link';
+import { StopAddress } from './stop-link';
 import { StopNotice, WrongStopLink } from './stop-notice';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function StopPage({
     searchParams,
 }: PageProps<'/[locale]/afmelden'>) {
-    const link = StopLink.safeParse(await searchParams);
+    const link = StopAddress.safeParse(await searchParams);
     return (
         <main>
             {link.success ? <StopNotice link={link.data} /> : <WrongStopLink />}

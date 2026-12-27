@@ -11,11 +11,11 @@ afterEach(() => {
 
 describe('the key of an order', () => {
     it('goes along to another language', () => {
-        window.history.replaceState(null, '', `${ORDER}?key=invented`);
+        window.history.replaceState(null, '', `${ORDER}?code=invented`);
         takeKeyOutOfAddress('invented');
         expect(window.location.search).toBe('');
         expect(pageInLanguage(addressWithKey(), 'ar')).toBe(
-            '/ar/checkout/order-received/1042/?key=invented',
+            '/ar/checkout/order-received/1042/?code=invented',
         );
     });
 

@@ -21,8 +21,9 @@ let store: Store;
 
 function keyOf(address: string): string {
     return (
-        new URL(address, 'https://shop.example.test').searchParams.get('key') ??
-        ''
+        new URL(address, 'https://shop.example.test').searchParams.get(
+            'code',
+        ) ?? ''
     );
 }
 
@@ -64,7 +65,7 @@ test('a wrong key looks the same as an order that does not exist', async ({
     const { number } = await store.order(WayToPay.Cash);
     const order = new OrderPage(page);
     const seen: string[] = [];
-    for (const place of [`${number}/`, `${number}/?key=verkeerd`, '999999/']) {
+    for (const place of [`${number}/`, `${number}/?code=verkeerd`, '999999/']) {
         await order.open({
             address: `/afrekenen/bestelling-ontvangen/${place}`,
         });

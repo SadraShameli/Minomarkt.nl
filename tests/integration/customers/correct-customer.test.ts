@@ -1,5 +1,7 @@
 import { Modules } from '@medusajs/framework/utils';
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import {
@@ -15,6 +17,7 @@ import { startCorrecting } from '@minomarkt/medusa/src/workflows/customers/start
 import { addBlock } from '@minomarkt/medusa/src/workflows/messages/blocked-addresses';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { BlockReason, Channel } from '@minomarkt/shared/values/people';
 import {
@@ -248,7 +251,16 @@ describe('correcting an account', () => {
             email: address,
             has_account: false,
         });
-        await makeOrder(shop.scope, { email: address, firstName: 'Sem' });
+        await makeOrder(shop.scope, {
+            email: address,
+            placedAt: new Date('2027-01-08T12:00:00.000Z'),
+        });
+        await makeOrder(shop.scope, {
+            email: address,
+            firstName: 'Sem',
+            language: Locale.Polish,
+            placedAt: new Date('2027-01-09T12:00:00.000Z'),
+        });
         const correction = { work: CorrectionWork.Account } as const;
         const made = await correct(correction, guestId);
         const [account] = await accounts.accountsWith(address);
@@ -259,6 +271,10 @@ describe('correcting an account', () => {
         expect(await accounts.kindsAbout(made.customerId)).toContain(
             MessageKind.AccountCreatedSetPassword,
         );
+        const [profile] = await shop.scope
+            .resolve<PeopleService>(PEOPLE_MODULE)
+            .listCustomerProfiles({ customer_id: made.customerId });
+        expect(profile?.language).toBe(Locale.Polish);
         expect((await problemOf(ask(correction, guestId)))?.code).toBe(
             ProblemCode.AddressInUse,
         );

@@ -4,7 +4,7 @@ const QUESTION = /^Afmelden\svoor beoordelings/;
 const ANSWER = 'Afmelden niet gelukt';
 
 async function sendUnknownLink(page: Page): Promise<void> {
-    await page.goto('/afmelden/?key=verzonnen');
+    await page.goto('/afmelden/?code=verzonnen');
     await page
         .getByRole('main')
         .getByRole('button', { exact: true, name: 'Afmelden' })

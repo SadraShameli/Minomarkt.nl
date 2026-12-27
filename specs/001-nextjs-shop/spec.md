@@ -268,7 +268,7 @@ A visitor asks for catering, sends a question or signs up for the newsletter. St
 **Messages**
 
 - **FR-062**: Every message in the inventory that is switched on today MUST exist with the same moment, conditions, content and design, readable on a phone, in dark mode and as plain text. A guest without an email address gets the confirmation, ready, delay and cancelled messages by SMS while SMS is on. While it is off (C45), staff MUST read at the order that this customer gets no messages and must be called. The owner MUST be able to switch each message on or off, and staff MUST be able to send order mails again.
-- **FR-063**: A review request MUST go only to a customer who saw the notice and did not object, after the set delay and at most 7 days after pickup, not again within the set pause, with a one-click way to stop.
+- **FR-063**: A review request MUST go only to a customer who did not refuse it in the account or with the link in an earlier one (C77), after the set delay and at most 7 days after pickup, not again within the set pause, with a one-click way to stop.
 - **FR-064**: A message that fails MUST be tried again and MUST never be sent twice for the same event. Staff MUST see messages that keep failing.
 - **FR-065**: The daily number of order emails MUST NOT be limited by a mailbox. An address that does not exist or complains gets no more mail, and staff see it on the customer.
 - **FR-066**: Emails to the shop's current addresses MUST keep arriving in a normal mailbox before, during and after the switch, with the old mail kept. A customer's answer to a shop email MUST arrive there too.

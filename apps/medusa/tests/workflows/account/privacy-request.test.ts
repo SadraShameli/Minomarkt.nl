@@ -58,6 +58,7 @@ vi.mock('~/workflows/account/allow-mail', async () => {
 vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
+        NO_MAIL_ROOM: 'no_mail_room',
         queueMessage: sdk.createStep('queue-message', async (message) => {
             await calls.queueMessage(message);
             return new sdk.StepResponse(null);

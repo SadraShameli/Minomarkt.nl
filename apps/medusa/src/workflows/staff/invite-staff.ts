@@ -15,6 +15,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 
 import { actorOf } from '~/modules/staff/access/log';
+import { inviteMailKey } from '~/modules/staff/invite-key';
 import { logAction } from '~/workflows/access/log-action';
 import { queueMessage } from '~/workflows/messages/queue-message';
 
@@ -48,7 +49,7 @@ export function inviteMessage(
 ) {
     const expiresAt = new Date(invite.expires_at).toISOString();
     return {
-        key: `account:${MessageKind.StaffInvite}:${invite.id}:${expiresAt}`,
+        key: inviteMailKey(invite),
         kind: MessageKind.StaffInvite,
         receiver: email,
         subject: { id, type: 'staff_member' },

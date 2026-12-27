@@ -19,10 +19,11 @@ const { queue } = vi.hoisted(() => ({ queue: vi.fn() }));
 vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
-        queueMessage: sdk.createStep('queue-message', async (message) => {
-            await queue(message);
-            return new sdk.StepResponse(null);
-        }),
+        NO_MAIL_ROOM: 'no_mail_room',
+        queueMessage: sdk.createStep(
+            'queue-message',
+            async (message) => new sdk.StepResponse(await queue(message)),
+        ),
     };
 });
 
@@ -45,7 +46,11 @@ const mailTwice = createWorkflow(
         }));
         mailLink(mail);
         return new WorkflowResponse(
-            mailLink(mail, { link: 'second-link', mail: 'second-mail' }),
+            mailLink(mail, {
+                link: 'second-link',
+                mail: 'second-mail',
+                room: 'second-room',
+            }),
         );
     },
 );
@@ -68,6 +73,7 @@ const mailed = (id: string, subject: object) => ({
 
 beforeEach(() => {
     vi.resetAllMocks();
+    queue.mockResolvedValue({ id: 'msg_1' });
     for (const id of ['link_1', 'link_2']) {
         people.makeLink.mockResolvedValueOnce({
             code: `code of ${id}`,
@@ -97,8 +103,20 @@ describe('a mail with a link', () => {
         );
     });
 
+    it('is refused, without a link, when the month has no room', async () => {
+        queue.mockResolvedValueOnce({ id: 'msg_1' });
+        queue.mockResolvedValueOnce('no_mail_room');
+        await expect(
+            mailTwice(scope).run({ input: { customerId: 'cus_1' } }),
+        ).rejects.toMatchObject({
+            code: 'shop:mail_limit',
+            message: '{"period":"month"}',
+        });
+        expect(people.deleteOneTimeLinks).toHaveBeenCalledTimes(2);
+    });
+
     it('leaves no link behind when a mail fails', async () => {
-        queue.mockResolvedValueOnce(null);
+        queue.mockResolvedValueOnce({ id: 'msg_1' });
         queue.mockRejectedValueOnce(new Error('Invented fault'));
         await expect(
             mailTwice(scope).run({ input: { customerId: 'cus_1' } }),

@@ -5,8 +5,9 @@ import { getLocale } from 'next-intl/server';
 import type { SearchParams } from 'nuqs/server';
 
 import { redirect } from '~/lib/i18n/navigation';
+import { Parameter } from '~/lib/parameters';
 
-import { askedPlace, RETURN_PARAMETER, returnAddress } from './frame/sections';
+import { askedPlace, returnAddress } from './frame/sections';
 import { type KnownCustomer, SignedIn } from './frame/signed-in';
 import { Overview } from './overview/overview';
 import { startOwnLists } from './server/own';
@@ -22,7 +23,7 @@ export async function AccountDashboard({
     intro,
     searchParams,
 }: AccountDashboardProps) {
-    const returnTo = askedPlace((await searchParams)[RETURN_PARAMETER]);
+    const returnTo = askedPlace((await searchParams)[Parameter.Return]);
 
     const lists = startOwnLists();
 

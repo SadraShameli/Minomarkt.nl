@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import type { NextRequest } from 'next/server';
 import { z } from 'zod';
 
+import { Parameter } from '~/lib/parameters';
 import { readReceipt } from '~/server/shop';
 
 const HEADERS = {
@@ -43,7 +44,7 @@ export async function GET(
     const asked = request.nextUrl.searchParams;
     const { document, key } = Question.parse({
         document: asked.get('document'),
-        key: asked.get('key'),
+        key: asked.get(Parameter.Key),
     });
     const receipt = await readReceipt({ key, number }, document);
     if (isProblem(receipt)) {

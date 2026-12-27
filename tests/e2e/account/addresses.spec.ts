@@ -62,7 +62,7 @@ async function addAddress(
     isDefault: boolean,
 ): Promise<void> {
     const { page } = account;
-    await account.open(`${ADDRESSES}?add=1`);
+    await account.open(`${ADDRESSES}?nieuw=1`);
     await fillIn(page, address);
     if (isDefault) {
         await page
@@ -108,7 +108,7 @@ test('6.2 a street that the browser filled in gives its number away', async ({
     page,
 }) => {
     await account.makeAccount(MessageKind.SignInLinkNew);
-    await account.open(`${ADDRESSES}?add=1`);
+    await account.open(`${ADDRESSES}?nieuw=1`);
     await expect(async () => {
         await field(page, 'Straat').evaluate((input: HTMLInputElement) => {
             Object.getOwnPropertyDescriptor(

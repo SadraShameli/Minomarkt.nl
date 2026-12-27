@@ -87,7 +87,7 @@ describe('reading staff', () => {
     it('shows an open invitation that ended, with its mail', async () => {
         calls.listStaffMembers.mockResolvedValue([{ ...COOK, user_id: null }]);
         calls.listInvites.mockResolvedValue([
-            { expires_at: '2020-01-09T12:00:00.000Z' },
+            { expires_at: '2020-01-09T12:00:00.000Z', id: 'invite_1' },
         ]);
         calls.listMessages.mockResolvedValue([{ state: 'failed' }]);
         const [person] = await readStaff(scope, reader);
@@ -98,6 +98,24 @@ describe('reading staff', () => {
                 mail: 'failed',
             },
             secondStepDone: false,
+        });
+        expect(calls.listMessages).toHaveBeenCalledExactlyOnceWith(
+            {
+                key: 'account:staff_invite:invite_1:2020-01-09T12:00:00.000Z',
+            },
+            { select: ['state'], take: 1 },
+        );
+    });
+
+    it('says that the present invitation has no mail', async () => {
+        calls.listStaffMembers.mockResolvedValue([{ ...COOK, user_id: null }]);
+        calls.listInvites.mockResolvedValue([
+            { expires_at: '2099-01-09T12:00:00.000Z', id: 'invite_1' },
+        ]);
+        const [person] = await readStaff(scope, reader);
+        expect(person?.invitation).toMatchObject({
+            isExpired: false,
+            mail: null,
         });
     });
 });

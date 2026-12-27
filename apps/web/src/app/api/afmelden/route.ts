@@ -1,7 +1,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { NextRequest } from 'next/server';
 
-import { StopLink } from '~/app/[locale]/(site)/afmelden/stop-link';
+import { StopAddress } from '~/app/[locale]/(site)/afmelden/stop-link';
 import { NEVER_KEPT, refuse } from '~/app/api/requests/refuse';
 import { isWrongLink } from '~/features/link-notice/link-answer';
 import { routes } from '~/lib/routes';
@@ -11,7 +11,7 @@ const SEE_OTHER = 303;
 const NOT_FOUND = 404;
 
 function readLink({ nextUrl }: NextRequest) {
-    return StopLink.safeParse(Object.fromEntries(nextUrl.searchParams));
+    return StopAddress.safeParse(Object.fromEntries(nextUrl.searchParams));
 }
 
 function answerEmpty(status: number): Response {
@@ -19,8 +19,7 @@ function answerEmpty(status: number): Response {
 }
 
 export function GET(request: NextRequest): Response {
-    const link = readLink(request);
-    const query = link.success ? `?${new URLSearchParams(link.data)}` : '';
+    const query = readLink(request).success ? request.nextUrl.search : '';
     return new Response(null, {
         headers: { ...NEVER_KEPT, location: `${routes.stopMessages}${query}` },
         status: SEE_OTHER,

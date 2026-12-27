@@ -63,7 +63,6 @@ const placeInvented = createWorkflow(
                 holdUntil: HOLD_END,
                 placedAt: new Date(),
                 preorderDay: null,
-                wantsAccount: false,
                 note: 'Zonder ui',
                 language: Locale.Dutch,
             })),

@@ -77,7 +77,7 @@ beforeEach(() => {
     vi.resetAllMocks();
     vi.useFakeTimers();
     askCart.mockResolvedValue({ kept: null, problem: null });
-    window.history.replaceState(null, '', `${PAGE}?key=${KEY}`);
+    window.history.replaceState(null, '', `${PAGE}?code=${KEY}`);
 });
 
 afterEach(() => {
@@ -197,7 +197,7 @@ describe('the page without the key in the address', () => {
             </FollowOrder>,
         );
         expect(String(replace.mock.calls[0]?.[0])).toContain(
-            `${PAGE}?key=${KEY}`,
+            `${PAGE}?code=${KEY}`,
         );
     });
 

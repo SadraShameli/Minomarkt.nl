@@ -33,6 +33,13 @@ vi.mock('~/workflows/messages/raise-alert', async () => ({
     ).raiseAlert,
 }));
 
+const { requireMonthRoom } = vi.hoisted(() => ({ requireMonthRoom: vi.fn() }));
+
+vi.mock('~/workflows/messages/tell-mail-limit', () => ({
+    hasMonthRoom: vi.fn(),
+    requireMonthRoom,
+}));
+
 let shop: PretendStaff;
 
 function save(
@@ -202,6 +209,15 @@ describe('another email address', () => {
             }),
         );
         expect(flows.requestVerification).toHaveBeenCalledOnce();
+    });
+
+    it('is refused when no mail can go out to confirm it', async () => {
+        requireMonthRoom.mockRejectedValue(new Error('The month has no room'));
+        await expect(
+            save('staff_cook', { email: 'new@example.test' }),
+        ).rejects.toBeDefined();
+        expect(memberOf('staff_cook')?.asked_email).toBeNull();
+        expect(flows.requestVerification).not.toHaveBeenCalled();
     });
 
     it('is refused when somebody uses it', async () => {

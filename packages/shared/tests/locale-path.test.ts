@@ -25,14 +25,14 @@ describe('the language of an address', () => {
         ['/product/pizza/', null, '/product/pizza/'],
         ['/winkelmandje/?a=1', null, '/winkelmandje/?a=1'],
         [
-            '/afrekenen/bestelling-ontvangen/1042/?key=a',
+            '/afrekenen/bestelling-ontvangen/1042/?code=a',
             null,
-            '/afrekenen/bestelling-ontvangen/1042/?key=a',
+            '/afrekenen/bestelling-ontvangen/1042/?code=a',
         ],
         [
-            '/pl/kasa/zamowienie-przyjete/1042/paragon/?key=a',
+            '/pl/kasa/zamowienie-przyjete/1042/paragon/?code=a',
             'pl',
-            '/afrekenen/bestelling-ontvangen/1042/bon/?key=a',
+            '/afrekenen/bestelling-ontvangen/1042/bon/?code=a',
         ],
         ['/pl/danie/kasa/', 'pl', '/gerecht/kasa/'],
         ['/en/Dish/Pizza/', 'en', '/gerecht/Pizza/'],
@@ -113,7 +113,7 @@ describe('the language of an address', () => {
         ['/fa/producten/', false],
         ['/nl/koszyk/', false],
         ['/koszyk/', false],
-        ['/pl/kasa/pay/1042/?key=a', false],
+        ['/pl/kasa/pay/1042/?code=a', false],
     ])('is the only one in %s: %s', (address, wanted) => {
         expect(isInOneLanguage(address)).toBe(wanted);
     });

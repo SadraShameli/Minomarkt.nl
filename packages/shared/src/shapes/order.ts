@@ -261,7 +261,6 @@ export const OrderForStaff = z.object({
     enteredBy: NamedPerson.nullable(),
     origin: OrderOrigin,
     language: StoredLocale,
-    marketingRefused: z.boolean(),
     allergensToAvoid: z.array(Term),
     linesToAvoid: z.array(Id),
     toCollectCents: Cents,

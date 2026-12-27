@@ -10,6 +10,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { requestVerificationWorkflow } from '@medusajs/medusa/core-flows';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
@@ -20,6 +21,7 @@ import { filled } from '~/lib/filled';
 import { throwProblem } from '~/lib/problem';
 import { actorOf } from '~/modules/staff/access/log';
 import { logAction } from '~/workflows/access/log-action';
+import { requireMonthRoom } from '~/workflows/messages/tell-mail-limit';
 
 import {
     readIdentity,
@@ -193,6 +195,7 @@ const askEmailStep = createStep(
             });
         }
         await refuseUsedEmail(container, email);
+        await requireMonthRoom(container, MessageKind.StaffEmailConfirm);
         const { id: identityId } = await readIdentity(
             container,
             member.user_id,

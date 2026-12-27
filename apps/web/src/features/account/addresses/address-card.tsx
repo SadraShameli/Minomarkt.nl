@@ -17,6 +17,7 @@ import {
     AccountSection,
 } from '~/features/account/frame/sections';
 import { useRouter } from '~/lib/i18n/navigation';
+import { Parameter } from '~/lib/parameters';
 
 import { submitDefault, submitRemoval } from './actions';
 import { expectFocus } from './opened-title';
@@ -180,7 +181,7 @@ export function AddressCard({
                         aria-label={t('editNamed', { name })}
                         as={OpeningLink}
                         className={SMALL}
-                        href={`${ADDRESSES}?edit=${encodeURIComponent(id)}`}
+                        href={`${ADDRESSES}?${Parameter.Edit}=${encodeURIComponent(id)}`}
                         size="sm"
                         variant="dark"
                     >

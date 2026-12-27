@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
     accountAddress,
     AccountSection,
+    askedPlace,
     currentMark,
     orderAddress,
 } from '~/features/account/frame/sections';
@@ -33,8 +34,19 @@ describe('the links of the account', () => {
         expect(accountAddress(AccountSection.Overview)).toBe('/account/');
         expect(
             accountAddress(AccountSection.Overview, AccountPlace.Checkout),
-        ).toBe('/account/?mino_return=checkout');
+        ).toBe('/account/?terug=afrekenen');
     });
+
+    it.each(Object.values(AccountPlace))(
+        'reads the place %s back from the address',
+        (place) => {
+            const { searchParams } = new URL(
+                accountAddress(AccountSection.Overview, place),
+                'https://shop.example.test',
+            );
+            expect(askedPlace(searchParams.get('terug'))).toBe(place);
+        },
+    );
 
     it('gives the address of one order', () => {
         expect(orderAddress('1042')).toBe('/account/bestelgegevens/1042/');

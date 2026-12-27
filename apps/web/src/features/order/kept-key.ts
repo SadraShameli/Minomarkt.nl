@@ -1,8 +1,7 @@
 import * as z from 'zod/mini';
 
 import { hasPrivateParameter } from '~/features/measuring/private-address';
-
-import { KEY_IN_ADDRESS } from './order-address';
+import { Parameter } from '~/lib/parameters';
 
 const KEPT_KEY = 'minoOrderKey';
 
@@ -46,7 +45,7 @@ export function addressWithKey(): URL {
     const address = new URL(window.location.href);
     const key = readKeptKey();
     if (key !== null && hasCleanAddress()) {
-        address.searchParams.set(KEY_IN_ADDRESS, key);
+        address.searchParams.set(Parameter.Key, key);
     }
     return address;
 }

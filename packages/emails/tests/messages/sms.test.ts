@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest';
 const shop: ShopDetails = { ...example, name: 'Mino Grill & Toast' };
 
 const LONG_LINK =
-    '/afrekenen/bestelling-ontvangen/104200/?key=order_voorbeeldvoorbeeldvoorbeeld';
+    '/afrekenen/bestelling-ontvangen/104200/?code=order_voorbeeldvoorbeeldvoorbeeld';
 
 function write(kind: MailOrSmsKind, change: object = {}, index = 0): string {
     const message = MESSAGES.find(kind);
@@ -112,7 +112,7 @@ describe('the SMS texts', () => {
         const text = write(MessageKind.OrderConfirmedSms);
         expect(text).toContain('Afhalen: zaterdag 9 januari om 18:00.');
         expect(text).toContain(
-            'https://example.test/afrekenen/bestelling-ontvangen/1042/?key=voorbeeld',
+            'https://example.test/afrekenen/bestelling-ontvangen/1042/?code=voorbeeld',
         );
     });
 

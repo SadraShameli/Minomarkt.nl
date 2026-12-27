@@ -64,7 +64,7 @@ function cardOf(page: Page, { number }: OwnOrder): Locator {
 
 function againLink({ address }: OwnOrder): string {
     const { pathname, searchParams } = new URL(address, 'http://localhost');
-    const key = searchParams.get('key') ?? '';
+    const key = searchParams.get('code') ?? '';
     const number = pathname.split('/').findLast(Boolean) ?? '';
     return `/account/opnieuw/?${new URLSearchParams({ key, order: number })}`;
 }

@@ -389,7 +389,10 @@ test.describe('what is loaded', () => {
     }) => {
         await page.clock.install();
         await chooseBefore(context, EVERYTHING);
-        for (const address of ['/producten/?key=verzonnen', '/account/link/']) {
+        for (const address of [
+            '/producten/?code=verzonnen',
+            '/account/link/',
+        ]) {
             const answer = await page.goto(address);
             expect(answer?.headers()['referrer-policy'], address).toBe(
                 'strict-origin',

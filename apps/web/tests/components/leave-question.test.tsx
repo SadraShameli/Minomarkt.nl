@@ -161,7 +161,7 @@ describe('a form that has its own search in the address', () => {
         render(<LeaveQuestion hasOwnSearch isTyped />);
         await act(() => vi.dynamicImportSettled());
         expect(await ask(`${PAGE}#boven`)).toHaveBeenCalledOnce();
-        expect(await ask(`${PAGE}?add=1`)).not.toHaveBeenCalled();
+        expect(await ask(`${PAGE}?nieuw=1`)).not.toHaveBeenCalled();
         expect(screen.getByRole('alertdialog', { name: TITLE })).toBeDefined();
     });
 });

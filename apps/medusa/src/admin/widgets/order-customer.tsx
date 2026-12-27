@@ -1,6 +1,6 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import type { AdminOrder, DetailWidgetProps } from '@medusajs/framework/types';
-import { Badge, Copy, Text } from '@medusajs/ui';
+import { Copy, Text } from '@medusajs/ui';
 import { SOURCE_NAMES } from '@minomarkt/emails/lib/names';
 import { foreignLanguageName } from '@minomarkt/shared/format';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
@@ -52,23 +52,17 @@ function Customer({ order }: { readonly order: OrderForStaff }) {
         endedAt,
         enteredBy,
         language,
-        marketingRefused,
         messagesBy,
         origin,
     } = order;
     const languageName = foreignLanguageName(language);
     return (
         <>
-            <div className="flex flex-wrap items-center gap-2">
-                <Text size="small" weight="plus">
-                    <bdi>
-                        {`${firstName} ${lastName}`.trim() || t('order.erased')}
-                    </bdi>
-                </Text>
-                {marketingRefused && (
-                    <Badge size="2xsmall">{t('order.marketingRefused')}</Badge>
-                )}
-            </div>
+            <Text size="small" weight="plus">
+                <bdi>
+                    {`${firstName} ${lastName}`.trim() || t('order.erased')}
+                </bdi>
+            </Text>
             {allergensToAvoid.length > 0 && (
                 <Text size="small" weight="plus">
                     {t('order.avoids', {

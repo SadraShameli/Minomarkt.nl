@@ -223,7 +223,7 @@ describe('what the home address shows', () => {
 
 describe('a private address', () => {
     it.each([
-        '/afrekenen/bestelling-ontvangen/1042/?key=a',
+        '/afrekenen/bestelling-ontvangen/1042/?code=a',
         '/account/link/',
         '/account/link/open?inloggen=a',
     ])('tells the next page nothing: %s', async (path) => {
@@ -287,7 +287,7 @@ describe('which scripts may run', () => {
         expect(NO_COOKIES).not.toContain('doubleclick');
     });
 
-    it.each(['/afrekenen/betalen/1042/', '/afrekenen/betalen/1042/?key=a'])(
+    it.each(['/afrekenen/betalen/1042/', '/afrekenen/betalen/1042/?code=a'])(
         'measures nothing on the private pay page %s',
         async (path) => {
             const { policy } = await askPolicy(
@@ -592,7 +592,7 @@ describe('the language in an address', () => {
         ['/de/dish/kapsalon/', 'de'],
         ['/fa/producten/', 'fa'],
         ['/nl/koszyk/', 'nl'],
-        ['/pl/afrekenen/betalen/1042/?key=a', 'pl'],
+        ['/pl/afrekenen/betalen/1042/?code=a', 'pl'],
     ])('is the only one, so %s is not there', async (path, locale) => {
         for (const method of ['GET', 'POST']) {
             const response = await ask(path, { method });
@@ -627,13 +627,13 @@ describe('the language in an address', () => {
     });
 
     it.each([
-        ['/afrekenen/betalen/1042/?key=a', '/nl'],
-        ['/pl/kasa/zaplac/1042/?key=a', '/pl'],
+        ['/afrekenen/betalen/1042/?code=a', '/nl'],
+        ['/pl/kasa/zaplac/1042/?code=a', '/pl'],
     ])('loses no POST to %s', async (path, prefix) => {
         const response = await ask(path, { method: 'POST' });
         expect(response.headers.has('location')).toBe(false);
         expect(getRewrittenUrl(response)).toBe(
-            `${SITE}${prefix}/afrekenen/betalen/1042/?key=a`,
+            `${SITE}${prefix}/afrekenen/betalen/1042/?code=a`,
         );
     });
 
@@ -705,7 +705,7 @@ describe('the language in an address', () => {
         expect(checkout.policy).toBe(NO_COOKIES);
         const pay = await askPolicy('/ar/checkout/pay/1042/');
         expect(pay.policy).toBe(ONLY_MOLLIE);
-        const order = await ask('/uk/checkout/order-received/1042/?key=a');
+        const order = await ask('/uk/checkout/order-received/1042/?code=a');
         expect(order.headers.get('referrer-policy')).toBe('strict-origin');
     });
 });
@@ -745,7 +745,7 @@ describe('the language a visitor gets', () => {
 
     it.each([
         '/account/link/open?inloggen=a',
-        '/afrekenen/bestelling-ontvangen/1042/?key=a',
+        '/afrekenen/bestelling-ontvangen/1042/?code=a',
     ])('is that of the mail at %s', async (path) => {
         const response = await askPage(path, { accepted: 'en' });
         expect(response.headers.has('location')).toBe(false);

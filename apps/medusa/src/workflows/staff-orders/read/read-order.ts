@@ -150,7 +150,6 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
             detail: record.origin_detail ?? '',
         },
         language: StoredLocale.parse(record.language),
-        marketingRefused: record.review_objection,
         allergensToAvoid: [...facts.allergensToAvoid],
         linesToAvoid: lines
             .filter(({ allergens }) =>

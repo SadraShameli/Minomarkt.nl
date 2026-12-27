@@ -6,9 +6,8 @@ import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { NeedsScripts } from '~/features/account/frame/needs-scripts';
 import { OrderAgainFromLink } from '~/features/order-again';
 import { redirect } from '~/lib/i18n/navigation';
+import { Parameter } from '~/lib/parameters';
 import { routes } from '~/lib/routes';
-
-const Parameter = { Key: 'key', Order: 'order' } as const;
 
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getTranslations('account.orderAgain');

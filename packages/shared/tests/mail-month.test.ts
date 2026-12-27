@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    ALWAYS_MAILED,
     MAIL_MONTHS,
     MailMonth,
     MAILS_PER_MONTH,
@@ -8,13 +9,16 @@ import {
 } from '../src/mail-month.ts';
 import { MessageKind } from '../src/values/message-kinds.ts';
 
-const { Accounts, All, Shop, Strangers } = MailMonth;
+const { Accounts, All, Reviews, Shop, Strangers } = MailMonth;
 
 describe('the mails of a month', () => {
-    it('leave a third for orders when every other part is full', () => {
-        const others =
-            MAIL_MONTHS[Accounts] + MAIL_MONTHS[Strangers] + MAIL_MONTHS[Shop];
-        expect(MAILS_PER_MONTH - others).toBeGreaterThanOrEqual(100);
+    it('leave a fifth for orders when every other part is full', () => {
+        expect(
+            MAIL_MONTHS[Accounts] +
+                MAIL_MONTHS[Reviews] +
+                MAIL_MONTHS[Shop] +
+                MAIL_MONTHS[Strangers],
+        ).toBe(MAIL_MONTHS[All]);
     });
 
     it('give what visitors ask for at most half', () => {
@@ -39,6 +43,16 @@ describe('the mails of a month', () => {
             MessageKind.ShopRefundFailed,
         ]) {
             expect(PART_OF_MAIL[kind]).toBeNull();
+        }
+    });
+
+    it('count a request for a review apart from orders', () => {
+        expect(PART_OF_MAIL[MessageKind.ReviewRequest]).toBe(Reviews);
+    });
+
+    it('count what always goes', () => {
+        for (const kind of ALWAYS_MAILED) {
+            expect(PART_OF_MAIL[kind]).toBe(Accounts);
         }
     });
 });

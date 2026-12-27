@@ -264,8 +264,6 @@ const WHAT_STOPS: Readonly<Partial<Record<MessageKind, string>>> = {
     [MessageKind.SignInLink]: 'Inloggen met een link werkt dan niet.',
     [MessageKind.SignInLinkNew]:
         'Een account maken met een link werkt dan niet.',
-    [MessageKind.SignInLinkCheckout]:
-        'Inloggen met een link bij het afrekenen werkt dan niet.',
     [MessageKind.SignInLinkStaff]:
         'Medewerkers lezen dan niet waar ze moeten inloggen.',
     [MessageKind.PasswordReset]:

@@ -31,7 +31,7 @@ This part makes every mail and SMS of the shop: text, look, moment and condition
 
 ### 3. Review request (P2)
 
-1. **Given** a customer who saw the notice and did not object, **When** 12 hours have passed since the end of the pickup time, **Then** the next run at 11:00 sends one request.
+1. **Given** a customer who did not refuse review requests, **When** 12 hours have passed since the end of the pickup time, **Then** the next run at 11:00 sends one request.
 2. **Given** a customer who was asked 20 days ago, **When** a new order qualifies, **Then** nothing goes out; the pause is 30 days.
 3. **Given** the stop link, **When** the customer opens it, **Then** one button stops the requests and order mail goes on. The stop button of the mail program works without opening a page.
 4. **Given** an old stop link from before the switch, **When** it is opened, **Then** it still works.
@@ -59,16 +59,17 @@ This part makes every mail and SMS of the shop: text, look, moment and condition
 - A name with special letters makes an SMS longer. The text is written to fit one part with an ordinary name and may be two parts, never more than three.
 - A refund that is divided over two payments gives one mail.
 - A link in a mail works until it expires, and then says what to do.
-- A customer objects to review requests after the request was planned: nothing goes out.
+- A customer refuses review requests or reminders, or stops a stock alert, after the mail was planned or queued: nothing goes out. The refusal is read again just before sending, because a mail can wait for room in the month.
+- A review request that had to wait and finds 7 days over since the pickup is not sent any more.
 - The owner puts a wrong step back and staff do it again: "ready" is not sent a second time.
 - A mail about sign-in never says whether another address has an account: the page answers the same for every address, and only the owner of that address reads which mail came.
 - The closed-day reason, notes for staff and prices of other orders are never in a customer's mail.
 
 ## Own code, and why
 
-| Own code                                  | Reason                                                                                          |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Texts and layout                          | They are this shop's; react-email gives only the parts                                          |
-| Conditions of reminder and review request | Medusa's guide has a fixed time after a cart; ours depends on pickup, notice, refusal and pause |
-| Stop page and address                     | Lettermint's own page stops all mail of a route and does not know our refusals                  |
-| Section "Berichten" on the order          | Medusa shows a notification without a way to send it again for our kinds                        |
+| Own code                                  | Reason                                                                                  |
+| ----------------------------------------- | --------------------------------------------------------------------------------------- |
+| Texts and layout                          | They are this shop's; react-email gives only the parts                                  |
+| Conditions of reminder and review request | Medusa's guide has a fixed time after a cart; ours depends on pickup, refusal and pause |
+| Stop page and address                     | Lettermint's own page stops all mail of a route and does not know our refusals          |
+| Section "Berichten" on the order          | Medusa shows a notification without a way to send it again for our kinds                |

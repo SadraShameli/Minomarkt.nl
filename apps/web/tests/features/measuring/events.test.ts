@@ -320,7 +320,7 @@ describe('when nothing may be sent', () => {
     it.each([
         ['a refusal', '/menu/', choiceCookie(['marketing'])],
         ['a private page', '/afmelden/', ''],
-        ['a private part of the address', '/?key=invented', ''],
+        ['a private part of the address', '/?code=invented', ''],
     ])('stays silent with %s', (_, path, cookie) => {
         visit(path, cookie);
         events.measureLogin({ isStaff: false });

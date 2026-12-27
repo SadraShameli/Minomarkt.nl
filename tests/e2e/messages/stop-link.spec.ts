@@ -12,7 +12,7 @@ import type { KeptMessages } from '../fixtures/messages.ts';
 import { expect, test } from '../fixtures/shop.ts';
 
 const NOTE = 'Klant heeft zich afgemeld voor beoordelingsverzoeken.';
-const KEY_IN_LINK = /[?&]key=([^&\s)\]"]+)/;
+const KEY_IN_LINK = /[?&]code=([^&\s)\]"]+)/;
 
 const Order = z.object({
     id: z.string(),
@@ -65,9 +65,9 @@ test('one button stops the requests, opening the link does not', async ({
     await handOver(staffPage, orderId);
     const order = await readOrder(staffPage, orderId);
     const key = await readKey(staffPage, messages, order, receiver);
-    const atOnce = await page.request.get(`/api/afmelden?key=${key}`);
+    const atOnce = await page.request.get(`/api/afmelden?code=${key}`);
     expect(atOnce.url()).toContain('/afmelden/?');
-    await page.goto(`/afmelden/?key=${key}`);
+    await page.goto(`/afmelden/?code=${key}`);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
         'content',
         /noindex/,
@@ -92,6 +92,6 @@ test('a stop link on the home address opens the same page', async ({
 });
 
 test('a mail program is told that a link is unknown', async ({ request }) => {
-    const answer = await request.post('/api/afmelden?key=verzonnen');
+    const answer = await request.post('/api/afmelden?code=verzonnen');
     expect(answer.status()).toBe(404);
 });

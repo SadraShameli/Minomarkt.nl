@@ -302,6 +302,15 @@ function mailLimitText(limit: MailLimit): AlertText {
                 ],
             };
         }
+        case MailMonth.Reviews: {
+            return {
+                title: 'Voorlopig geen vraag om een beoordeling',
+                paragraphs: [
+                    `Er zijn ${numberText(MAIL_MONTHS[limit])} mails met de vraag om een beoordeling verstuurd in ${DAYS_OF_MAIL_MONTH} dagen. De volgende wachten tot er weer ruimte is, of gaan niet meer als dat langer dan een week duurt.`,
+                    'Alle andere mails gaan gewoon door.',
+                ],
+            };
+        }
         case MailMonth.All: {
             return {
                 title: 'De mails van deze maand zijn bijna op',

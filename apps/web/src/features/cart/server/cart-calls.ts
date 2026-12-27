@@ -8,6 +8,7 @@ import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 
 import { refusalForOther } from '~/features/account/server/own';
 import type { CartAnswer } from '~/features/cart/cart-answer';
+import { Parameter } from '~/lib/parameters';
 import {
     keepCartLonger,
     makeCart,
@@ -98,7 +99,7 @@ function orderAt(address: string): OrderAccess | null {
     const number = pathname.split('/').findLast(Boolean);
     return number === undefined
         ? null
-        : { key: searchParams.get('key'), number };
+        : { key: searchParams.get(Parameter.Key), number };
 }
 
 async function orderedAt(address: string): Promise<CartAnswer> {

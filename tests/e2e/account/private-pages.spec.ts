@@ -12,7 +12,7 @@ const LANGUAGES = [Locale.Dutch, Locale.Arabic, Locale.Persian] as const;
 const PAGES = [
     '/account/',
     '/account/adres/',
-    '/account/adres/?add=1',
+    '/account/adres/?nieuw=1',
     '/account/bestellingen/',
     '/account/bewerken/',
     '/account/loyaliteit/',

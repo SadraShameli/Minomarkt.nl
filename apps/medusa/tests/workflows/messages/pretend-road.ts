@@ -62,7 +62,13 @@ export function makeRoad() {
     const notifications: PretendNotification[] = [];
     const blocked = new Set<string>();
     const bookings: { ends_at: Date; starts_at: Date }[] = [];
-    const order = { state: 'ready', visible_number: 1042 };
+    const order: {
+        picked_up_at: Date | null;
+        state: string;
+        visible_number: number;
+    } = { picked_up_at: null, state: 'ready', visible_number: 1042 };
+    const refusals: { email_key: string; kind: string }[] = [];
+    const stockAlert: { stopped_at: Date | null } = { stopped_at: null };
     const provider = vi.fn<(sent: SentToProvider) => Promise<string | null>>(
         async () => 'service-1',
     );
@@ -165,6 +171,15 @@ export function makeRoad() {
         [PEOPLE_MODULE]: {
             listBlockedAddresses: async (wanted: { email_key: string }) =>
                 blocked.has(wanted.email_key) ? [{ id: 'blocked_1' }] : [],
+            listMessageRefusals: async (wanted: {
+                email_key: string;
+                kind: string;
+            }) =>
+                refusals.filter(
+                    ({ email_key, kind }) =>
+                        email_key === wanted.email_key && kind === wanted.kind,
+                ),
+            listStockAlerts: async () => [stockAlert],
         },
         [PICKUP_MODULE]: { listPickupBookings: async () => bookings },
         [SYSTEM_MODULE]: system,
@@ -190,8 +205,10 @@ export function makeRoad() {
         notifications,
         order,
         provider,
+        refusals,
         rows,
         scope,
+        stockAlert,
         system,
     };
 }
