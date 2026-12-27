@@ -29,7 +29,7 @@ function ToastMark({ name }: { readonly name: IconName }) {
 function Toaster({ style, ...props }: React.ComponentProps<typeof Sonner>) {
     return (
         <Sonner
-            className="[--messages-floor:var(--spacing-above-bar)] [--messages-side:16px] desktop:[--messages-side:24px] 2xl:[--messages-floor:24px] print:hidden"
+            className="[--messages-floor:var(--spacing-above-bar)] [--messages-side:16px] desktop:[--messages-side:24px] min-[1001px]:in-[body:has([data-no-order-bar])]:[--messages-floor:24px] min-[1001px]:in-[body:has([data-no-order-bar])]:[--messages-side:calc(100vw-25rem-24px)] 2xl:[--messages-floor:24px] print:hidden"
             closeButton
             customAriaLabel="Meldingen"
             icons={{
@@ -56,7 +56,7 @@ function Toaster({ style, ...props }: React.ComponentProps<typeof Sonner>) {
                     content: 'col-start-2 row-start-1',
                     icon: 'col-start-1 row-span-2 row-start-1',
                     title: 'grid gap-2',
-                    toast: 'group/toast grid min-h-size-66-76 w-(--width) grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[1fr_auto] items-center gap-x-[9px] rounded-corner-24-28 bg-primary-950 py-space-11-12 pr-2 pl-[11px] font-sans text-16-18 leading-[1.25] font-bold text-white shadow-card-pile inset-ring-2 inset-ring-primary-800 select-none focus-on-dark focus-visible:outline-3! focus-visible:outline-offset-3! focus-visible:outline-primary-700! data-[expanded=false]:data-[front=false]:*:opacity-0 data-[type=error]:bg-white data-[type=error]:text-primary-950 data-[type=error]:inset-ring-3 data-[type=error]:inset-ring-primary-700 data-[type=error]:[--focus-ring:var(--color-primary-700)] desktop:gap-x-space-12-14 desktop:pl-space-12-14',
+                    toast: 'group/toast grid min-h-size-66-76 w-(--width) grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[1fr_auto] items-center gap-x-[9px] rounded-corner-24-28 bg-primary-950 py-space-11-12 pr-2 pl-[11px] font-sans text-16-18 leading-[1.25] font-bold text-white shadow-card-pile inset-ring-2 inset-ring-primary-800 select-none focus-on-dark focus-visible:outline-3! focus-visible:outline-offset-3! focus-visible:outline-primary-700! data-[expanded=false]:data-[front=false]:*:invisible data-[expanded=false]:data-[front=false]:*:opacity-0 data-[type=error]:bg-white data-[type=error]:text-primary-950 data-[type=error]:inset-ring-3 data-[type=error]:inset-ring-primary-700 data-[type=error]:[--focus-ring:var(--color-primary-700)] desktop:gap-x-space-12-14 desktop:pl-space-12-14',
                 },
                 closeButtonAriaLabel: 'Sluiten',
                 unstyled: true,

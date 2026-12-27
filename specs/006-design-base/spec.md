@@ -115,7 +115,7 @@ Where the current site uses 700 on 200 for small text, the new one uses 800. Tha
 
 Messages are `sonner`, as in sadra.nl, in `components/ui/sonner.tsx`. The stack, the timers, the swipe and the reading out are sonner's; the look is ours. `components/messages` holds what the shop adds: the same message is never shown twice, and a part of the page replaces its own messages.
 
-A message has one fixed place: `above-bar` in `packages/theme`, just above the order bar, and from 1400 pixels wide, where the bar cannot reach it, 24 pixels from the lower right corner. The cookie notice uses the same `above-bar` while a page has a bar, and stays away while a message stands in its corner.
+A message has one fixed place: `above-bar` in `packages/theme`, just above the order bar, and from 1400 pixels wide, where the bar cannot reach it, 24 pixels from the lower right corner. Beside the receipt of the menu designs (P24), which stands on the right from 1001 pixels wide, it is the lower left corner. The cookie notice uses the same `above-bar` while a page has a bar, and stays away while a message stands in its corner.
 
 The tilted cards behind the cookie notice (P26) are at most 3, with their turns and their shift from `assets/scripts/card-pile/values.ts`.
 
