@@ -2,11 +2,12 @@ import { randomUUID } from 'node:crypto';
 
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
 import type { Page } from '@playwright/test';
 
 import { inDatabase } from '../access/own-staff.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
-import { dishOf, packageOf } from '../menu/shop-data.ts';
+import { STAFF_NAMES } from '../fixtures/staff.ts';
 import { Inbox, inventCustomer } from '../messages/ordering.ts';
 import {
     agree,
@@ -18,13 +19,10 @@ import {
     open,
     openOrder,
     question,
-    SALAD,
     section,
     test,
 } from './desk.ts';
 
-const TEA = dishOf('thee-ochtendmist');
-const SALAD_NAME = dishOf('salade-boomgaard').name;
 const HOLD_ENDS_WITHIN_MS = 150_000;
 const PLACED = /\/app\/orders\/(order_\w+)/;
 
@@ -61,7 +59,8 @@ async function saveChange(page: Page): Promise<void> {
 
 test(
     'scenario 21: an order by phone is received at once',
-    async ({ desk, ownerPage }) => {
+    async ({ desk, menu, ownerPage }) => {
+        const { name } = await menu.dish();
         const customer = inventCustomer(false);
         const { pickup } = await desk.store.fillCart();
         await open(ownerPage, '/afhalen');
@@ -76,8 +75,8 @@ test(
         await ownerPage
             .getByRole('textbox', { exact: true, name: 'Telefoonnummer' })
             .fill(customer.phone);
-        await addDish(ownerPage, SALAD_NAME);
-        await ownerPage.getByLabel(`Aantal ${SALAD_NAME}`).fill('2');
+        await addDish(ownerPage, name);
+        await ownerPage.getByLabel(`Aantal ${name}`).fill('2');
         await ownerPage.getByLabel('Dag', { exact: true }).fill(pickup.day);
         await ownerPage
             .getByRole('radio', { name: new RegExp(`^${pickup.start}–`) })
@@ -102,7 +101,7 @@ test(
         const order = await desk.read({ orderId });
         expect(order).toMatchObject({
             channel: 'dashboard',
-            enteredBy: { name: 'Eva Eigenaar' },
+            enteredBy: { name: STAFF_NAMES[Role.Owner] },
             pickup,
             state: OrderState.Received,
         });
@@ -120,8 +119,10 @@ test(
 
 test('scenario 21, a lost answer: placing again gives the same order', async ({
     desk,
+    menu,
     ownerPage,
 }) => {
+    const { name } = await menu.dish();
     const { firstName, phone } = inventCustomer(false);
     const { pickup } = await desk.store.fillCart();
     await open(ownerPage, '/bestelling-invoeren');
@@ -129,7 +130,7 @@ test('scenario 21, a lost answer: placing again gives the same order', async ({
     await ownerPage
         .getByRole('textbox', { exact: true, name: 'Telefoonnummer' })
         .fill(phone);
-    await addDish(ownerPage, SALAD_NAME);
+    await addDish(ownerPage, name);
     await ownerPage.getByLabel('Dag', { exact: true }).fill(pickup.day);
     await ownerPage
         .getByRole('radio', { name: new RegExp(`^${pickup.start}–`) })
@@ -167,15 +168,17 @@ test('scenario 21, a lost answer: placing again gives the same order', async ({
 
 test('scenario 21, a refusal: what was typed stays', async ({
     desk,
+    menu,
     ownerPage,
 }) => {
+    const { name } = await menu.dish();
     const { pickup } = await desk.store.fillCart();
     await open(ownerPage, '/bestelling-invoeren');
     await ownerPage.getByLabel('Voornaam').fill('Femke');
     await ownerPage
         .getByRole('textbox', { exact: true, name: 'Telefoonnummer' })
         .fill('0612345678');
-    await addDish(ownerPage, SALAD_NAME);
+    await addDish(ownerPage, name);
     await ownerPage.getByLabel('Dag', { exact: true }).fill(pickup.day);
     await ownerPage
         .getByRole('radio', { name: new RegExp(`^${pickup.start}–`) })
@@ -190,14 +193,16 @@ test('scenario 21, a refusal: what was typed stays', async ({
         'Vul bij de contactgegevens een e-mailadres in.',
     );
     await expect(ownerPage.getByLabel('Voornaam')).toHaveValue('Femke');
-    await expect(ownerPage.getByLabel(`Aantal ${SALAD_NAME}`)).toHaveValue('1');
+    await expect(ownerPage.getByLabel(`Aantal ${name}`)).toHaveValue('1');
 });
 
 test('scenario 22: an entered order that nobody pays expires like any other', async ({
     desk,
+    menu,
     messages,
     ownerPage,
 }) => {
+    const { id: dishId } = await menu.dish();
     const customer = inventCustomer(true);
     const { pickup } = await desk.store.fillCart();
     const orderId = await desk.enter({
@@ -207,7 +212,7 @@ test('scenario 22: an entered order that nobody pays expires like any other', as
             lastName: '',
             phone: customer.phone,
         },
-        dishes: [{ choices: [], dishId: await desk.dishId(SALAD), pieces: 1 }],
+        dishes: [{ choices: [], dishId, pieces: 1 }],
         pickup,
         way: 'online',
     });
@@ -234,17 +239,19 @@ test('scenario 22: an entered order that nobody pays expires like any other', as
 
 test(
     'scenario 23: a paid order that becomes dearer says what is left',
-    async ({ desk, mollie, ownerPage, page }) => {
+    async ({ desk, menu, mollie, ownerPage, page }) => {
+        const added = await menu.dish({ place: 1 });
+        const cents = added.priceCents ?? 0;
         const order = await desk.paid(page, mollie);
         await openChange(desk, ownerPage, order);
-        await addDish(ownerPage, TEA.name);
+        await addDish(ownerPage, added.name);
         await ownerPage
             .getByRole('button', { name: 'Controleer wijziging' })
             .click();
         await expect(ownerPage.getByText('toegevoegd')).toBeVisible();
         await expect(
             ownerPage.getByText(/^De klant betaalt .* bij\./),
-        ).toContainText(euros(TEA.priceCents));
+        ).toContainText(euros(cents));
         await saveChange(ownerPage);
         const status = await openOrder(ownerPage, order);
         await expect(status.getByText('Ontvangen')).toBeVisible();
@@ -252,23 +259,28 @@ test(
             section(ownerPage, 'Betaling en terugbetalingen').getByText(
                 /^Nog te ontvangen/,
             ),
-        ).toContainText(euros(TEA.priceCents));
+        ).toContainText(euros(cents));
         expect(await desk.read(order)).toMatchObject({
             state: OrderState.Received,
-            toCollectCents: TEA.priceCents,
+            toCollectCents: cents,
         });
     },
 );
 
 test('scenario 24: a cheaper cash order is collected at the new amount', async ({
     desk,
+    menu,
     ownerPage,
 }) => {
-    const order = await desk.order({ dishAddresses: [SALAD, TEA.address] });
+    const kept = await menu.dish();
+    const gone = await menu.dish({ place: 1 });
+    const order = await desk.order({
+        dishAddresses: [kept.address, gone.address],
+    });
     const before = await desk.read(order);
     await openChange(desk, ownerPage, order);
     await ownerPage
-        .getByRole('button', { name: `${TEA.name} verwijderen` })
+        .getByRole('button', { name: `${gone.name} verwijderen` })
         .click();
     await ownerPage
         .getByRole('button', { name: 'Controleer wijziging' })
@@ -285,10 +297,11 @@ test('scenario 24: a cheaper cash order is collected at the new amount', async (
 
 test('scenario 25: a package without one dish loses its discount', async ({
     desk,
+    menu,
     ownerPage,
 }) => {
-    const tandem = packageOf('duo');
-    const order = await desk.order({ packageAddress: tandem.address });
+    const pack = await menu.package();
+    const order = await desk.order({ packageAddress: pack.address });
     const { lines } = await desk.read(order);
     const name = await openChange(desk, ownerPage, order);
     await ownerPage
@@ -300,11 +313,9 @@ test('scenario 25: a package without one dish loses its discount', async ({
         .click();
     await expect(
         ownerPage.getByText(
-            new RegExp(
-                `^${tandem.name} is niet meer compleet\\. De pakketkorting van .* vervalt\\.$`,
-            ),
+            / is niet meer compleet\. De pakketkorting van .* vervalt\.$/,
         ),
-    ).toBeVisible();
+    ).toContainText(pack.name);
     await expect(
         ownerPage.getByRole('heading', { exact: true, name: 'Nieuw' }),
     ).toBeVisible();

@@ -1,11 +1,14 @@
 import { RefundAnswer } from '@minomarkt/tests/fakes/mollie/store';
+import { PriceRule, TermKind } from '@minomarkt/shared/values/catalogue';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
 
 import { inDatabase } from '../access/own-staff.ts';
+import { makeCoupon } from '../cart/discount-steps.ts';
 import { makeAccount } from '../customers/invented.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
-import { dishOf, packageOf } from '../menu/shop-data.ts';
+import { STAFF_NAMES } from '../fixtures/staff.ts';
 import { Inbox } from '../messages/ordering.ts';
 import {
     agree,
@@ -18,7 +21,6 @@ import {
     plain,
     quarterFromNow,
     question,
-    SALAD,
     section,
     skipAroundMidnight,
     test,
@@ -26,10 +28,11 @@ import {
     withTimeAfter,
 } from './desk.ts';
 
-const STAFF_NAME = 'Mees Medewerker';
-const OWNER_NAME = 'Eva Eigenaar';
+const STAFF_NAME = STAFF_NAMES[Role.Staff];
+const OWNER_NAME = STAFF_NAMES[Role.Owner];
 const FOLLOWS_WITHIN_MS = 12_000;
-const PLACES_PER_TIME = 5;
+const POINTS_ABOVE_MINIMUM = 10;
+const PORTIONS = 5;
 
 test(
     'scenarios 1 and 2: an order is prepared and made ready, and the customer hears it once',
@@ -185,7 +188,7 @@ test('scenario 7: a customer who comes after all still gets the order', async ({
 
 test(
     'scenario 8: a delay moves the order by 15 minutes, unless that time is full',
-    async ({ desk, staffPage }) => {
+    async ({ desk, settings, staffPage }) => {
         const order = await desk.order({ chooseTime: withTimeAfter });
         const later = order.pickup.end;
         const status = await openOrder(staffPage, order);
@@ -198,7 +201,11 @@ test(
 
         const { pickup } = await desk.read(order);
         const full = pickup?.end ?? '';
-        await desk.fillTime(order.pickup.day, full, PLACES_PER_TIME);
+        await desk.fillTime(
+            order.pickup.day,
+            full,
+            settings.pickup.ordersPerSlot,
+        );
         await status.getByRole('button', { name: '15 min later' }).click();
         await expect(
             staffPage.getByText(`Het moment om ${full} is vol.`),
@@ -238,9 +245,15 @@ test(
 
 test('scenario 12: points and the coupon come back', async ({
     desk,
+    menu,
+    ownerPage,
+    settings,
     staffPage,
 }) => {
-    const account = await makeAccount(100);
+    const { id: dishId } = await menu.dish({ from: 500 });
+    const points = settings.points.minimumPoints + POINTS_ABOVE_MINIMUM;
+    const couponCode = await makeCoupon(ownerPage);
+    const account = await makeAccount(2 * points);
     const { pickup } = await desk.store.fillCart();
     const orderId = await desk.enter({
         contact: {
@@ -249,18 +262,18 @@ test('scenario 12: points and the coupon come back', async ({
             lastName: '',
             phone: '0612345678',
         },
-        couponCode: 'PROEF5',
+        couponCode,
         customerId: account.id,
-        dishes: [{ choices: [], dishId: await desk.dishId(SALAD), pieces: 2 }],
+        dishes: [{ choices: [], dishId, pieces: 2 }],
         pickup,
-        points: 60,
+        points,
         way: 'cash',
     });
     const { number } = await desk.read({ orderId });
     await openOrder(staffPage, { orderId });
     await chooseInMenu(staffPage, { number }, 'Bestelling annuleren…');
     await expect(question(staffPage)).toContainText(
-        'De klant krijgt 60 punten terug.',
+        `De klant krijgt ${points} punten terug.`,
     );
     await expect(question(staffPage)).toContainText(
         'De kortingscode kan opnieuw worden gebruikt.',
@@ -269,21 +282,22 @@ test('scenario 12: points and the coupon come back', async ({
     await expect(
         staffPage.getByText('De bestelling is geannuleerd.'),
     ).toBeVisible();
-    const { history, points } = await desk.read({ orderId });
-    expect(points?.givenBack).toBe(60);
-    expect(history).toContainEqual(
+    const after = await desk.read({ orderId });
+    expect(after.points?.givenBack).toBe(points);
+    expect(after.history).toContainEqual(
         expect.objectContaining({ givenBack: true, kind: 'coupon' }),
     );
 });
 
-test('scenario 12: the stock is free again', async ({ desk }) => {
-    const { address } = dishOf('salade-vijver');
-    const before = await desk.stockOf(address);
-    expect(before).toBeGreaterThan(0);
+test('scenario 12: the stock is free again', async ({ desk, make, menu }) => {
+    const own = await make.dish();
+    await make.stock(own.id, { number: PORTIONS });
+    const { address } = await menu.shown(own);
+    await expect.poll(() => desk.stockOf(address)).toBe(PORTIONS);
     const order = await desk.order({ dishAddresses: [address] });
-    await expect.poll(() => desk.stockOf(address)).toBe((before ?? 0) - 1);
+    await expect.poll(() => desk.stockOf(address)).toBe(PORTIONS - 1);
     await desk.cancel(order);
-    await expect.poll(() => desk.stockOf(address)).toBe(before);
+    await expect.poll(() => desk.stockOf(address)).toBe(PORTIONS);
 });
 
 test('scenario 13: a refund that Mollie refuses leaves two ways on', async ({
@@ -312,11 +326,27 @@ test('scenario 13: a refund that Mollie refuses leaves two ways on', async ({
 
 test('scenario 27: every line names its allergens, also in a package', async ({
     desk,
+    make,
+    menu,
     staffPage,
 }) => {
+    const { id: termId } = await make.term(TermKind.Allergen);
+    const change = { term_ids: [termId] };
+    const [first, second] = [
+        await make.dish({ change }),
+        await make.dish({ change }),
+    ];
+    const pack = await make.package(
+        [
+            { amount: 1, dish: first },
+            { amount: 1, dish: second },
+        ],
+        { rule: PriceRule.Sum },
+    );
+    await menu.shown(second);
     const order = await desk.order({
-        dishAddresses: [SALAD],
-        packageAddress: packageOf('duo').address,
+        dishAddresses: [first.address],
+        packageAddress: pack.address,
     });
     await openOrder(staffPage, order);
     const amounts = section(staffPage, 'Gerechten en bedragen');
@@ -368,11 +398,14 @@ test(
 
 test('scenario 31: what the customer avoids stands above the dishes', async ({
     desk,
+    make,
+    menu,
     staffPage,
 }) => {
     const account = await makeAccount();
-    const { terms } = await desk.store.menu();
-    const nuts = terms.find(({ name }) => name === 'Noten')?.id ?? '';
+    const nuts = await make.term(TermKind.Allergen);
+    const own = await make.dish({ change: { term_ids: [nuts.id] } });
+    const { id: dishId } = await menu.shown(own);
     const { pickup } = await desk.store.fillCart();
     const orderId = await desk.enter({
         contact: {
@@ -382,7 +415,7 @@ test('scenario 31: what the customer avoids stands above the dishes', async ({
             phone: '0612345678',
         },
         customerId: account.id,
-        dishes: [{ choices: [], dishId: await desk.dishId(SALAD), pieces: 1 }],
+        dishes: [{ choices: [], dishId, pieces: 1 }],
         pickup,
         way: 'cash',
     });
@@ -390,20 +423,22 @@ test('scenario 31: what the customer avoids stands above the dishes', async ({
         (sql) => sql`
             insert into "customer_profile" ("id", "customer_id", "allergens")
             values (${`cusprof_${account.id}`}, ${account.id},
-                array[${nuts}]::text[])
+                array[${nuts.id}]::text[])
             on conflict ("customer_id") where "deleted_at" is null
             do update set "allergens" = excluded."allergens"
         `,
     );
     await openOrder(staffPage, { orderId });
     const amounts = section(staffPage, 'Gerechten en bedragen');
-    await expect(amounts.getByText('Deze klant vermijdt: Noten')).toBeVisible();
     await expect(
-        amounts.getByRole('row').filter({ hasText: 'Salade Boomgaard' }),
+        amounts.getByText(`Deze klant vermijdt: ${nuts.name}`),
+    ).toBeVisible();
+    await expect(
+        amounts.getByRole('row').filter({ hasText: own.name }),
     ).toContainText('Bevat wat de klant vermijdt');
     const text = plain(await amounts.innerText());
-    expect(text.indexOf('vermijdt: Noten')).toBeLessThan(
-        text.indexOf('Salade Boomgaard'),
+    expect(text.indexOf(`vermijdt: ${nuts.name}`)).toBeLessThan(
+        text.indexOf(own.name),
     );
 });
 

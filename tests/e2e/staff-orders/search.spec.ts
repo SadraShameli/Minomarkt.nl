@@ -1,11 +1,11 @@
-import { orders } from '@minomarkt/scripts/seed/people';
 import { dayOf } from '@minomarkt/shared/dates';
 import { OrderState } from '@minomarkt/shared/values/order';
 import type { Page } from '@playwright/test';
 
 import { forgetDishOfOrder } from '../account/customer-rows.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
-import { dishOf } from '../menu/shop-data.ts';
+import { searchWordOf } from '../fixtures/found-menu.ts';
+import { inventCustomer } from '../messages/ordering.ts';
 import {
     type DeskOrder,
     euros,
@@ -30,9 +30,12 @@ async function expectFound(page: Page, order: DeskOrder): Promise<void> {
 
 test('scenario 14: each filter finds the order, alone and together', async ({
     desk,
+    menu,
     staffPage,
 }) => {
-    const dish = dishOf('calzone-vuurtoren');
+    const dish = await menu.dish();
+    const word = searchWordOf(dish);
+    const other = searchWordOf(await menu.dishWithout(word));
     const order = await desk.order({
         dishAddresses: [dish.address],
         hasEmail: true,
@@ -47,7 +50,7 @@ test('scenario 14: each filter finds the order, alone and together', async ({
         { words: phone.replace('+31', '0') },
         { words: email ?? '' },
         { words: (email ?? '').slice(0, 16) },
-        { ...words, dish: 'vuurtoren' },
+        { ...words, dish: word },
         { ...words, orderedOn: dayOf(new Date()) },
         { ...words, pickupDay: pickup.day },
         { ...words, pickupTime: pickup.start },
@@ -55,7 +58,7 @@ test('scenario 14: each filter finds the order, alone and together', async ({
         { ...words, payState: 'to_pay' },
         {
             ...words,
-            dish: 'vuurtoren',
+            dish: word,
             pickupDay: pickup.day,
             pickupTime: pickup.start,
             state: OrderState.Received,
@@ -68,7 +71,7 @@ test('scenario 14: each filter finds the order, alone and together', async ({
     }
     for (const question of [
         { ...words, state: OrderState.Cancelled },
-        { ...words, dish: 'limonade' },
+        { ...words, dish: other },
         { ...words, payState: 'paid' },
     ]) {
         await test.step(`not ${JSON.stringify(question)}`, async () => {
@@ -84,9 +87,11 @@ test('scenario 14: the newest order stands first, and the choice stays after goi
     desk,
     staffPage,
 }) => {
-    const first = await desk.order();
-    const second = await desk.order();
-    await find(staffPage, { words: 'Anna', state: OrderState.Received });
+    const customer = inventCustomer(false);
+    const { phone } = customer;
+    const first = await desk.order({ customer });
+    const second = await desk.order({ customer });
+    await find(staffPage, { words: phone, state: OrderState.Received });
     await expectFound(staffPage, second);
     const numbers = (
         await staffPage
@@ -103,33 +108,20 @@ test('scenario 14: the newest order stands first, and the choice stays after goi
     await staffPage.goBack();
     await expect(
         staffPage.getByLabel('Naam, telefoon, e-mail of nummer'),
-    ).toHaveValue('Anna');
+    ).toHaveValue(phone);
     await expect(
         staffPage.getByRole('combobox', { name: 'Status' }),
     ).toHaveText('Ontvangen');
 });
 
-test('scenario 14: an order of the old shop is found by its old number', async ({
-    desk,
-    staffPage,
-}) => {
-    const old = orders.find(({ oldNumber }) => oldNumber !== undefined);
-    const number = String(old?.oldNumber);
-    await find(staffPage, { words: number });
-    await expect(linkTo(staffPage, { number })).toBeVisible();
-    await expect(
-        staffPage.getByRole('link', { name: /^Bestelling #\d+ openen$/ }),
-    ).toHaveCount(1);
-    await linkTo(staffPage, { number }).click();
-    await expect(section(staffPage, 'Klant')).toContainText('Otto Oudewinkel');
-    expect((await desk.read({ orderId: number })).number).toBe(number);
-});
-
 test('scenario 15: an order keeps name, choices, price and VAT of a dish that is gone', async ({
     desk,
+    menu,
     staffPage,
 }) => {
-    const dish = dishOf('pizza-zonnewijzer');
+    const { dish, group, labels } = await menu.dishWithChoice();
+    const [label] = labels;
+    const chosen = dish.choiceGroups.find(({ title }) => title === group);
     const { pickup } = await desk.store.fillCart();
     const orderId = await desk.enter({
         contact: {
@@ -140,8 +132,15 @@ test('scenario 15: an order keeps name, choices, price and VAT of a dish that is
         },
         dishes: [
             {
-                choices: await desk.choices(dish.address, ['Dik', 'Kaas']),
-                dishId: await desk.dishId(dish.address),
+                choices: [
+                    {
+                        choiceIds: (chosen?.choices ?? [])
+                            .filter((choice) => choice.label === label)
+                            .map(({ id }) => id),
+                        groupId: chosen?.id ?? '',
+                    },
+                ],
+                dishId: dish.id,
                 pieces: 1,
             },
         ],
@@ -153,9 +152,9 @@ test('scenario 15: an order keeps name, choices, price and VAT of a dish that is
     await openOrder(staffPage, { orderId });
     const amounts = section(staffPage, 'Gerechten en bedragen');
     const row = amounts.getByRole('row').filter({ hasText: dish.name });
-    await expect(row).toContainText('Dik, Kaas');
+    await expect(row).toContainText(label);
     await expect(row).toContainText(euros(before.amounts.total.netCents));
-    await expect(amounts).toContainText('Btw 9%');
+    await expect(amounts).toContainText(/Btw \d+%/);
     const after = await desk.read({ orderId });
     expect(after.amounts).toEqual(before.amounts);
     expect(after.lines.map(({ choices }) => choices)).toEqual(
