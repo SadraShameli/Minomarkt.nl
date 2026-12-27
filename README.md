@@ -4,20 +4,16 @@ The web shop of a restaurant in Alkmaar: the site for customers (Next.js, with P
 
 ## Start
 
-Needed: Bun 1.5.0 and Docker.
+Needed: Bun 1.5.0, Make and Docker.
 
 ```sh
-cp .env.example .env
-bun install
-docker compose up -d --wait
-bun run make-files
-bun run db:migrate
+make install
 bun run fakes
 bun run dev
 bun run seed
 ```
 
-`bun run fakes` (a pretend Mollie, Telegram, Google and Brevo) and `bun run dev` each keep a window of their own. `bun run seed` fills an empty shop once, while both run.
+`make install` makes `.env`, installs the packages, starts PostgreSQL and Redis and makes the tables. `bun run fakes` (a pretend Mollie, Telegram, Google and Brevo) and `bun run dev` each keep a window of their own. `bun run seed` fills an empty shop once, while both run. Use `make down` to stop the containers. The [Makefile](Makefile) has the other local targets.
 
 | Address | Is |
 | --- | --- |
@@ -26,7 +22,7 @@ bun run seed
 | http://localhost:4100 | The pretend Mollie |
 | http://localhost:4200 | The pretend Telegram |
 
-The passwords stand in `.env`. No message leaves the computer: each one is kept in `.local/messages`. `docker compose down --volumes` empties the shop, and `bun run db:migrate` and `bun run seed` fill it again.
+The passwords stand in `.env`. No message leaves the computer: each one is kept in `.local/messages`. `make reset` empties the shop, and `bun run seed` fills it again.
 
 ## Commands
 
