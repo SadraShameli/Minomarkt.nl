@@ -7,6 +7,7 @@ import { personKeys } from '~/lib/person-key';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import { forgetReceiver } from '~/workflows/messages/forget-receiver';
 import type { MessageRow } from '~/workflows/messages/message-row';
+import { peopleIn } from '~/workflows/messages/people-in-content';
 import { sealContent } from '~/workflows/messages/saved-content';
 import { makeRow } from './pretend-road.ts';
 import { KEY, pretendEnvironment } from './pretend-settings.ts';
@@ -42,7 +43,11 @@ let rows: MessageRow[];
 let scope: MedusaContainer;
 
 interface Wanted {
-    $or?: [{ person: string[] }, { receiver: string[] }];
+    $or: [
+        { person: string[] },
+        { receiver: string[] },
+        { about: { $overlap: string[] } },
+    ];
     subject?: string[];
 }
 
@@ -78,6 +83,7 @@ beforeEach(() => {
             values: sealed({ name: 'Anna' }),
         }),
         makeRow({
+            about: peopleIn({ email: EMAIL, name: 'Anna' }),
             id: 'msg_shop',
             key: 'alert:account_new:cus_1:mailbox',
             person: 'key-of-the-mailbox',
@@ -86,6 +92,7 @@ beforeEach(() => {
             values: sealed({ email: EMAIL, name: 'Anna' }),
         }),
         makeRow({
+            about: peopleIn({ email: 'bob@example.test', name: 'Bob' }),
             id: 'msg_other',
             key: 'order:order_2:order_ready',
             person: 'key-of-bob',
@@ -116,10 +123,11 @@ beforeEach(() => {
                 rows.filter(
                     (row) =>
                         (subject?.includes(row.subject) ?? true) &&
-                        ($or
-                            ? $or[0].person.includes(row.person ?? '') ||
-                              $or[1].receiver.includes(row.receiver ?? '')
-                            : row.values !== null),
+                        ($or[0].person.includes(row.person ?? '') ||
+                            $or[1].receiver.includes(row.receiver ?? '') ||
+                            $or[2].about.$overlap.some((key) =>
+                                row.about.includes(key),
+                            )),
                 ),
             updateMessages: async (changes: Partial<MessageRow>[]) => {
                 for (const { id, ...values } of changes) {
@@ -168,6 +176,7 @@ describe('forgetting a person', () => {
                 person: null,
                 receiver: null,
                 sent_at: null,
+                about: [],
                 values: null,
             });
             expect(row.due_at).toBeInstanceOf(Date);

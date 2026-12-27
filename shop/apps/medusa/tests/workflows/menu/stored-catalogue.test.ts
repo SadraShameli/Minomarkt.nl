@@ -1,24 +1,36 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    beforeEach,
+    describe,
+    expect,
+    expectTypeOf,
+    it,
+    vi,
+} from 'vitest';
 
 import { takeTurns, type Turn } from '~/lib/do-each';
 import { PACKAGE_TYPE } from '~/lib/hidden-products';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import { DISH_MODULE } from '~/modules/dish/index';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
-import { REVIEWS_MODULE } from '~/modules/reviews/index';
-import { readStoredCatalogue } from '~/workflows/menu/stored-catalogue';
+import {
+    readStoredCatalogue,
+    readStoredSale,
+} from '~/workflows/menu/stored-catalogue';
 
 vi.mock('~/workflows/catalogue/write-price-change', () => ({
     readMedusaPrices: async (_scope: unknown, ids: readonly string[]) => {
         priced.push(...ids);
-        return new Map();
+        return new Map(
+            ids.map((id) => [id, { offers, priceCents: 1000, productId: id }]),
+        );
     },
 }));
 
 const NOW = new Date('2027-01-09T12:00:00.000Z');
 const priced: string[] = [];
+const offers: { from: Date | null; offerCents: number; to: null }[] = [];
 
 const product = (id: string, type: string | null = null) => ({
     categories: [],
@@ -51,11 +63,16 @@ function shopWith(products: readonly object[]) {
         { product_id: 'soup' },
         { product_id: 'draft' },
     ]);
+    const listPriceChanges = vi.fn(async () => [
+        { variant_id: 'variant_soup' },
+    ]);
+    const asked: string[] = [];
     const parts: Record<string, unknown> = {
         [ContainerRegistrationKeys.QUERY]: {
-            graph: async ({ entity }: { entity: string }) => ({
-                data: entity === 'product' ? products : [],
-            }),
+            graph: async ({ entity }: { entity: string }) => {
+                asked.push(entity);
+                return { data: entity === 'product' ? products : [] };
+            },
         },
         [CHOICES_MODULE]: {
             listChoiceGroups: async () => [{ id: 'sauce' }, { id: 'secret' }],
@@ -67,26 +84,37 @@ function shopWith(products: readonly object[]) {
             listDishChoices: wanted([]),
         },
         [DISH_MODULE]: {
-            listCatalogueVersions: wanted([]),
             listDishDetails,
             listDishTerms: async () => [],
-            listPriceChanges: async () => [],
+            listPriceChanges,
         },
-        [Modules.TAX]: { listTaxRateRules: async () => [] },
+        [Modules.TAX]: {
+            listTaxRateRules: async () => {
+                asked.push('vat');
+                return [];
+            },
+        },
         [PACKAGES_MODULE]: {
             listPackageDetails: wanted([
                 { product_id: 'box' },
                 { product_id: 'draft' },
             ]),
-            listPackageItems: async () => [
-                { package_id: 'box' },
-                { package_id: 'draft' },
-            ],
+            listPackageItems: async () => {
+                asked.push('packages');
+                return [{ package_id: 'box' }, { package_id: 'draft' }];
+            },
         },
-        [REVIEWS_MODULE]: { listReviews: async () => [] },
+        [ContainerRegistrationKeys.PG_CONNECTION]: {
+            raw: async () => {
+                asked.push('history');
+                return { rows: [] };
+            },
+        },
     };
     return {
+        asked,
         listDishDetails,
+        listPriceChanges,
         scope: {
             resolve: (name: string) => parts[name],
         } as unknown as MedusaContainer,
@@ -94,6 +122,7 @@ function shopWith(products: readonly object[]) {
 }
 
 beforeEach(() => {
+    offers.length = 0;
     priced.length = 0;
 });
 
@@ -132,5 +161,33 @@ describe('what is stored of the menu', () => {
         await readStoredCatalogue(scope, null, NOW, null, turn);
         expect(busiest).toBe(3);
         expect(busy).toBe(0);
+    });
+
+    it('reads the price history only for a dish in an offer', async () => {
+        const later = new Date(NOW.getTime() + 1000);
+        offers.push({ from: later, offerCents: 800, to: null });
+        const { listPriceChanges, scope } = shopWith([product('soup')]);
+        const before = await readStoredCatalogue(scope, null, NOW);
+        expect(before.priceRows.size).toBe(0);
+        expect(listPriceChanges).not.toHaveBeenCalled();
+
+        const during = await readStoredCatalogue(scope, null, later);
+        expect(listPriceChanges).toHaveBeenCalledWith({
+            variant_id: ['variant_soup'],
+        });
+        expect(during.priceRows.get('variant_soup')).toHaveLength(1);
+    });
+
+    it('asks a sale nothing that only the menu shows', async () => {
+        const { asked, scope } = shopWith([product('soup')]);
+        const sale = await readStoredSale(scope, NOW, ['soup']);
+        expect(asked).not.toContain('product_category');
+        expect(asked).not.toContain('history');
+        expect(asked).not.toContain('vat');
+        expect(asked).not.toContain('packages');
+        expect(sale.details).toEqual([{ product_id: 'soup' }]);
+        expectTypeOf(sale).not.toHaveProperty('vatClasses');
+        expectTypeOf(sale).not.toHaveProperty('versionMoments');
+        expectTypeOf(sale).not.toHaveProperty('packageItems');
     });
 });

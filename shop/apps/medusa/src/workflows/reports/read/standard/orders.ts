@@ -75,15 +75,15 @@ export async function ordersReport(
     { compare, date, sort }: StandardQuestion,
     period: Period,
 ): Promise<ReportBlock[]> {
-    const [[orders, earlier], people] = await Promise.all([
-        readWithCompared(compare, period, (asked) =>
-            readDatedOrders(scope, date, asked),
-        ),
-        readPeopleOfOrders(scope),
-    ]);
+    const [orders, earlier] = await readWithCompared(
+        compare,
+        period,
+        (asked) => readDatedOrders(scope, date, asked),
+    );
     const orderIds = orders.map(({ record }) => record.order_id);
-    const [contacts, coupons] = await Promise.all([
+    const [contacts, people, coupons] = await Promise.all([
         readContacts(scope, orderIds),
+        readPeopleOfOrders(scope, orderIds),
         readCouponsOfOrders(scope, orderIds),
     ]);
     const codes = Map.groupBy(coupons, ({ orderId }) => orderId);

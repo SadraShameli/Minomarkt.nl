@@ -80,11 +80,54 @@ export type ChangedJob =
 export const ACTIVE_ON_BOARD = 100;
 const FINISHED_ON_BOARD = 100;
 
+export type BoardJob = Pick<
+    JobRow,
+    | 'attempt'
+    | 'created_at'
+    | 'id'
+    | 'message'
+    | 'order_id'
+    | 'printer_number'
+    | 'request_id'
+    | 'state'
+    | 'station_id'
+    | 'updated_at'
+> & {
+    readonly events: readonly Pick<
+        JobRow['events'][number],
+        'attempt' | 'message' | 'person' | 'state' | 'time'
+    >[];
+};
+
 export interface JobsForBoard {
     readonly attention: number;
-    readonly jobs: readonly JobRow[];
+    readonly jobs: readonly BoardJob[];
     readonly waiting: number;
 }
+
+const NEWEST_FIRST = { created_at: 'DESC', id: 'DESC' } as const;
+
+const SHOWN_ON_BOARD = {
+    relations: ['events'],
+    select: [
+        'attempt',
+        'created_at',
+        'events.attempt',
+        'events.id',
+        'events.message',
+        'events.person',
+        'events.state',
+        'events.time',
+        'id',
+        'message',
+        'order_id',
+        'printer_number',
+        'request_id',
+        'state',
+        'station_id',
+        'updated_at',
+    ],
+};
 
 const FOR_CHANGE = {
     options: { lockMode: LockMode.PESSIMISTIC_WRITE },
@@ -232,13 +275,12 @@ export class PrintingService extends MedusaService({
     }
 
     async listJobsForBoard(): Promise<JobsForBoard> {
-        const newestFirst = { created_at: 'DESC', id: 'DESC' } as const;
         const [[active, waiting], [, attention], finished] = await Promise.all([
             this.listAndCountPrintJobs(
                 { state: [...ACTIVE_STATES] },
                 {
-                    order: newestFirst,
-                    relations: ['events'],
+                    ...SHOWN_ON_BOARD,
+                    order: NEWEST_FIRST,
                     take: ACTIVE_ON_BOARD,
                 },
             ),
@@ -249,13 +291,27 @@ export class PrintingService extends MedusaService({
             this.listPrintJobs(
                 { state: [...DONE_STATES] },
                 {
+                    ...SHOWN_ON_BOARD,
                     order: { updated_at: 'DESC', id: 'DESC' },
-                    relations: ['events'],
                     take: FINISHED_ON_BOARD,
                 },
             ),
         ]);
         return { attention, jobs: [...active, ...finished], waiting };
+    }
+
+    async listJobsOfOrder(orderId: string): Promise<JobsForBoard> {
+        const jobs = await this.listPrintJobs(
+            { order_id: orderId },
+            { ...SHOWN_ON_BOARD, order: NEWEST_FIRST },
+        );
+        return {
+            attention: jobs.filter(({ state }) =>
+                NEEDS_ATTENTION.includes(state),
+            ).length,
+            jobs,
+            waiting: jobs.filter(isActive).length,
+        };
     }
 
     async addStation({

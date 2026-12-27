@@ -156,13 +156,13 @@ async function readCustomers(
     scope: MedusaContainer,
     { date }: StandardQuestion,
     period: Period,
-    people: ReadonlyMap<string, PersonOfOrder>,
 ): Promise<Customers> {
     const orders = soldIn(await readDatedOrders(scope, date, period), period);
-    const contacts = await readContacts(
-        scope,
-        orders.map(({ record }) => record.order_id),
-    );
+    const orderIds = orders.map(({ record }) => record.order_id);
+    const [people, contacts] = await Promise.all([
+        readPeopleOfOrders(scope, orderIds),
+        readContacts(scope, orderIds),
+    ]);
     const buyers = buyersOf(orders, people, contacts);
     const accounts = await readAccounts(
         scope,
@@ -234,11 +234,10 @@ export async function customersReport(
     question: StandardQuestion,
     period: Period,
 ): Promise<ReportBlock[]> {
-    const people = await readPeopleOfOrders(scope);
     const [customers, earlier] = await readWithCompared(
         question.compare,
         period,
-        (asked) => readCustomers(scope, question, asked, people),
+        (asked) => readCustomers(scope, question, asked),
     );
     const rows = rowsOf(customers);
     const totals = totalsOf(customers);

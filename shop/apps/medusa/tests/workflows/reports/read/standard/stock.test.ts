@@ -11,9 +11,9 @@ import { readStandardReport } from '~/workflows/reports/read/standard/read';
 import { rowsOf } from '../blocks.ts';
 import { DAY, pretendShop, tablesOf } from '../pretend-shop.ts';
 
-const { readSettings, readStoredCatalogue } = vi.hoisted(() => ({
+const { readSettings, readStoredSale } = vi.hoisted(() => ({
     readSettings: vi.fn(),
-    readStoredCatalogue: vi.fn(),
+    readStoredSale: vi.fn(),
 }));
 
 vi.mock('~/modules/system/settings/read', () => ({
@@ -23,7 +23,7 @@ vi.mock(
     '~/workflows/menu/stored-catalogue',
     async (original) => ({
         ...(await original<object>()),
-        readStoredCatalogue,
+        readStoredSale,
     }),
 );
 
@@ -56,7 +56,7 @@ beforeEach(() => {
     readSettings.mockReset().mockResolvedValue(
         OrderingSettings.parse({ lowStockAt: 2 }),
     );
-    readStoredCatalogue.mockReset().mockResolvedValue({
+    readStoredSale.mockReset().mockResolvedValue({
         choices: [choice('cheese', 'Kaas'), choice('ham', 'Ham', false)],
         details: [
             { product_id: 'cake', available: true, low_stock_at: 5 },

@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 import type { PersonData } from '../erase/source.ts';
 import { phoneDigitsOf } from './find-people.ts';
-import { DIGITS_OF_PHONE } from './person-rows.ts';
+import { DIGITS_OF_PHONE, EMAIL_OF_ORDER } from './person-rows.ts';
 
 export interface PersonQuestion {
     readonly customerId?: string | null;
@@ -49,11 +49,19 @@ const Orders = z.object({
 
 const CUSTOMERS = `
     select "id", "email", "phone" from "customer"
-    where "id" = ? or lower(trim("email")) = any(?)
+    where "id" = ? or ${EMAIL_OF_ORDER('"email"')} = any(?)
     order by "created_at", "id"`;
 
+const REMOVED = `select "id" from "order" where "deleted_at" is not null`;
+
+const ORDERS_WITH_PHONE = (wanted: string): string => `
+    select "order"."id" from "order_address" as "address"
+    join "order" on "order"."shipping_address_id" = "address"."id"
+        and "order"."deleted_at" is null
+    where ${DIGITS_OF_PHONE('"address"."phone"')} ${wanted}`;
+
 const ORDERS = `
-    with "contact" as (
+    with "contact" as not materialized (
         select "order"."id", lower(trim("order"."email")) as "email",
             "address"."first_name", "address"."last_name",
             "address"."phone", "record"."visible_number",
@@ -69,21 +77,36 @@ const ORDERS = `
         join "order" on "order"."id" = "record"."order_id"
         left join "order_address" as "address"
             on "address"."id" = "order"."shipping_address_id"
-    ), "found" as (
-        select "contact".*, coalesce(
+    ), "own" as materialized (
+        select * from "contact"
+        where "id" in (
+            select "id" from "order"
+            where "customer_id" = any(:customers) and "deleted_at" is null
+            union
+            select "id" from "order"
+            where ${EMAIL_OF_ORDER('"email"')} = any(:emails)
+            union ${ORDERS_WITH_PHONE('= any(:proven)')}
+            union ${REMOVED}
+        ) and (
             "customer_id" = any(:customers)
             or (not "has_account" and "email" = any(:emails))
             or (not "has_account" and coalesce("email", '') = ''
-                and "digits" = any(:proven)),
-            false
-        ) as "is_own"
-        from "contact"
+                and "digits" = any(:proven))
+        )
+    ), "phone" as (
+        select unnest(cast(:phones as text[])) as "digits"
+        union select "digits" from "own" where "digits" <> ''
     )
-    select * from "found"
-    where "is_own" or "digits" = any(:phones)
-        or "digits" in (
-            select "digits" from "found"
-            where "is_own" and "digits" <> ''
+    select "own".*, true as "is_own" from "own"
+    union all
+    select "contact".*, false as "is_own" from "contact"
+    where "digits" in (select "digits" from "phone")
+        and "id" in (
+            ${ORDERS_WITH_PHONE('in (select "digits" from "phone")')}
+            union ${REMOVED}
+        )
+        and not exists (
+            select 1 from "own" where "own"."id" = "contact"."id"
         )
     order by "visible_number"`;
 

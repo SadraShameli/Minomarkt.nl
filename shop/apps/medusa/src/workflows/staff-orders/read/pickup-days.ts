@@ -111,14 +111,11 @@ async function readDaysFor(
     orderId: Id | null,
 ): Promise<PickupDay[]> {
     const rules = await readRules();
-    const [offered, stored] = await Promise.all([
-        pickupOf(scope).readDays({
-            ...rules,
-            leaveOut: orderId === null ? null : { orderId },
-            onlyDay,
-        }),
-        pickupOf(scope).listPickupDays({ day: [...days] }),
-    ]);
+    const { offered, stored } = await pickupOf(scope).readDaysAsStored({
+        ...rules,
+        leaveOut: orderId === null ? null : { orderId },
+        onlyDay,
+    });
     const people = await readPeople(
         scope,
         stored.map(({ person }) => person),

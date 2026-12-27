@@ -104,7 +104,12 @@ export interface TimeQuestion extends PickupRules {
 
 interface BookedDays {
     readonly bookings: readonly Booking[];
-    readonly otherDays: Situation['otherDays'];
+    readonly otherDays: readonly DayRow[];
+}
+
+export interface DaysAsStored {
+    readonly offered: OfferedDay[];
+    readonly stored: readonly DayRow[];
 }
 
 function storedDayOf({
@@ -197,18 +202,28 @@ export class PickupService extends MedusaService({
         this.baseRepository_ = container.baseRepository;
     }
 
-    async readDays({
+    async readDays(request: DaysRequest): Promise<OfferedDay[]> {
+        return (await this.readDaysAsStored(request)).offered;
+    }
+
+    async readDaysAsStored({
         onlyDay,
         leaveOut,
         ...rules
-    }: DaysRequest): Promise<OfferedDay[]> {
+    }: DaysRequest): Promise<DaysAsStored> {
         const now = new Date();
-        const days = daysToOffer(now, rules.pickup.daysAhead, onlyDay);
+        const days =
+            onlyDay === null
+                ? daysToOffer(now, rules.pickup.daysAhead, null)
+                : [onlyDay];
         const [own, booked] = await Promise.all([
             leaveOut === null ? null : this.findActive(leaveOut, {}),
             this.readBooked(days),
         ]);
-        return offerDays(situationOf(now, rules, own, booked), onlyDay);
+        return {
+            offered: offerDays(situationOf(now, rules, own, booked), onlyDay),
+            stored: booked.otherDays,
+        };
     }
 
     async readState({

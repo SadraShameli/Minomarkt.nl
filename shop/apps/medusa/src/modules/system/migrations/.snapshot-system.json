@@ -379,6 +379,22 @@
           "enumItems": [],
           "mappedType": "text"
         },
+        "about": {
+          "name": "about",
+          "type": "text[]",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "'{}'",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "array"
+        },
         "state": {
           "name": "state",
           "type": "text",
@@ -636,6 +652,15 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_message_person\" ON \"message\" (\"person\") WHERE person IS NOT NULL AND deleted_at IS NULL"
+        },
+        {
+          "keyName": "IDX_message_about",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_message_about\" ON \"message\" USING GIN (\"about\") WHERE deleted_at IS NULL"
         },
         {
           "keyName": "IDX_message_receiver",

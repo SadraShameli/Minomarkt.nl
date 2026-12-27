@@ -35,6 +35,7 @@ export interface SentToProvider {
 export function makeRow(values: Partial<MessageRow>): MessageRow {
     const now = new Date();
     return {
+        about: [],
         attempts: 0,
         channel: 'email',
         created_at: now,

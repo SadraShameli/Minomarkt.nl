@@ -105,6 +105,10 @@ describe('the board', () => {
             ),
         );
         const board = await printing.listJobsForBoard();
+        expect(JSON.stringify(board.jobs[0])).not.toContain('"receipt"');
+        expect(board.jobs[0]?.events).toMatchObject([
+            { attempt: 0, state: 'queued' },
+        ]);
         expect(board.waiting).toBe(before.waiting + made);
         expect(board.jobs.filter(isActive)).toHaveLength(ACTIVE_ON_BOARD);
     });

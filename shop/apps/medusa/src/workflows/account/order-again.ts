@@ -10,7 +10,6 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { packageSaving } from '@minomarkt/money';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
-import type { Package } from '@minomarkt/shared/shapes/catalogue';
 import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
 import {
     type OrderAgainInput,
@@ -45,6 +44,7 @@ import {
     type AskedOrder,
     findAskedOrder,
 } from '../checkout/read-order-view.ts';
+import type { SalePackage } from '../menu/read-catalogue.ts';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
 import { AgainBasket } from './again-basket.ts';
 import { rememberLink } from './order-origin.ts';
@@ -70,7 +70,7 @@ export interface AgainTools {
         cart: ShopCart,
         wanted: readonly WantedLine[],
     ) => Promise<readonly AcceptedLine[]>;
-    readonly packageForSale: (packageId: string) => Promise<Package>;
+    readonly packageForSale: (packageId: string) => Promise<SalePackage>;
 }
 
 interface AskedAgain {
@@ -117,7 +117,7 @@ function isPackaged(line: OrderLine): line is PackagedLine {
 }
 
 function isStillThePackage(
-    { items }: Package,
+    { items }: SalePackage,
     lines: readonly PackagedLine[],
 ): boolean {
     return (
@@ -134,7 +134,7 @@ function isStillThePackage(
 }
 
 function measuredPackage(
-    { googleId, name, price }: Package,
+    { googleId, name, price }: SalePackage,
     lines: readonly AcceptedLine[],
 ): MeasuredItem {
     const dishesCents = lines.reduce(

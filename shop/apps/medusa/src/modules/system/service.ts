@@ -63,8 +63,10 @@ const CLAIM_JOB_RUN = `
 const ADD_MESSAGE = `
     insert into "message" (
         "id", "key", "kind", "channel", "place", "receiver", "subject",
-        "person", "values", "state", "result", "due_at", "sent_at"
-    ) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        "person", "values", "about", "state", "result", "due_at", "sent_at"
+    ) values (
+        ?, ?, ?, ?, ?, ?, ?, ?, ?, string_to_array(?, ','), ?, ?, ?, ?
+    )
     on conflict ("key") where "deleted_at" is null do nothing
     returning "id"
 `;
@@ -113,6 +115,7 @@ const FORGET_MESSAGES = `
         "receiver" = null,
         "person" = null,
         "values" = null,
+        "about" = '{}',
         "lease_until" = null,
         "state" = case when "state" in (?, ?) then ? else "state" end,
         "updated_at" = now()
@@ -122,6 +125,7 @@ const FORGET_MESSAGES = `
             "receiver" is not null
             or "person" is not null
             or "values" is not null
+            or "about" <> '{}'
         )
         limit ?
     )
@@ -129,7 +133,8 @@ const FORGET_MESSAGES = `
 `;
 
 const EMPTY_SENT_MESSAGES = `
-    update "message" set "values" = null, "updated_at" = now()
+    update "message"
+    set "values" = null, "about" = '{}', "updated_at" = now()
     where "state" = ? and "values" is not null and "sent_at" < ?
         and "deleted_at" is null
 `;
@@ -206,6 +211,7 @@ export interface WaitingCopies {
 }
 
 export interface NewMessage {
+    readonly about: readonly string[];
     readonly channel: MessageChannel;
     readonly dueAt: Date;
     readonly key: string;
@@ -368,6 +374,7 @@ export class SystemService extends MedusaService({
                             message.subject,
                             message.person,
                             message.values,
+                            message.about.join(','),
                             message.state,
                             message.result,
                             message.dueAt,
