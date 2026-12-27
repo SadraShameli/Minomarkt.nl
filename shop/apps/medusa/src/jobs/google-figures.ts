@@ -4,13 +4,15 @@ import type { Day } from '@minomarkt/shared/shapes/basics';
 import { ReportKind } from '@minomarkt/shared/values/message-kinds';
 import { addHours } from 'date-fns';
 
+import { doEach } from '../lib/do-each.ts';
+import { isTriedAgain } from '../lib/jobs/dutch-clock.ts';
 import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
 import { SYSTEM_MODULE } from '../modules/system/index.ts';
 import type { SystemService } from '../modules/system/service.ts';
 import { readOwnerFiguresWithFaults } from '../workflows/reports/read/owner-figures.ts';
 import { ClosedKind } from '../workflows/reports/read/period.ts';
 import { sendReport } from '../workflows/reports/send-report.ts';
-import { config as morningReport } from './morning-report.ts';
+import morningReport from './morning-report.ts';
 
 const THURSDAY = 4;
 const DAY_OF_MONTH = '04';
@@ -40,11 +42,20 @@ async function isMorningJustSent(
 ): Promise<boolean> {
     const [run] = await scope
         .resolve<SystemService>(SYSTEM_MODULE)
-        .listJobRuns({ job: morningReport.name, turn: today }, { take: 1 });
+        .listJobRuns(
+            { job: morningReport.config.name, turn: today },
+            { take: 1 },
+        );
     const finishedAt = run?.finished_at ?? null;
+    if (
+        run === undefined ||
+        finishedAt === null ||
+        now > addHours(finishedAt, HOURS_AFTER_MORNING)
+    ) {
+        return false;
+    }
     return (
-        finishedAt !== null &&
-        now <= addHours(finishedAt, HOURS_AFTER_MORNING)
+        run.complete || !isTriedAgain(morningReport.times, today, finishedAt)
     );
 }
 
@@ -58,7 +69,7 @@ export async function sendOwnerFigures(
     }
     const failed = new Set<string>();
     let chats = 0;
-    for (const { closed, kind } of reportsOf(today)) {
+    await doEach(reportsOf(today), async ({ closed, kind }) => {
         chats += await sendReport(scope, {
             day: today,
             kind,
@@ -72,7 +83,7 @@ export async function sendOwnerFigures(
                 return figures.view;
             },
         });
-    }
+    });
     return { chats, failed: [...failed] };
 }
 

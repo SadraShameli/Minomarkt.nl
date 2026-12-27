@@ -54,6 +54,7 @@ const CLAIM_JOB_RUN = `
         and not "job_run"."complete"
         and (
             "job_run"."finished_at" is not null
+            or ?::boolean
             or "job_run"."started_at" < now() - interval '1 hour'
         )
     returning "id"
@@ -269,6 +270,7 @@ export interface Period {
 }
 
 export interface JobTurn {
+    readonly isAlone?: boolean;
     readonly job: string;
     readonly repeatsFailed: boolean;
     readonly turn: string;
@@ -530,6 +532,7 @@ export class SystemService extends MedusaService({
     }
 
     async claimJobRun({
+        isAlone = false,
         job,
         repeatsFailed,
         turn,
@@ -542,6 +545,7 @@ export class SystemService extends MedusaService({
                 job,
                 turn,
                 repeatsFailed,
+                isAlone,
             ]),
         );
         return claimed[0]?.id ?? null;

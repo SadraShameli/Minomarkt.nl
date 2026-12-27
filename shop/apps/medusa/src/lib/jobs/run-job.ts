@@ -1,8 +1,9 @@
 import { join } from 'node:path';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { measureJob } from '@minomarkt/observing/measuring';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
@@ -13,11 +14,20 @@ import { readSettings } from '~/modules/system/settings/read';
 import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
 import { describeError } from '../describe-error.ts';
 import { loadFolder } from '../load-folder.ts';
-import { dueTurn, scheduleOf, turnByHand } from './dutch-clock.ts';
+import { readProblem } from '../problem.ts';
+import {
+    dueTurn,
+    isDaily,
+    isTriedAgain,
+    scheduleOf,
+    turnByHand,
+} from './dutch-clock.ts';
 import { reportGoodTurn } from './heartbeat.ts';
 
 const JOBS_FOLDER = join(__dirname, '../../jobs');
 const FAILURES_BEFORE_ALERT = 3;
+const LOCK_WAIT_SECONDS = 1;
+const LOCK_SECONDS = 60;
 
 export type JobResult = Readonly<Record<string, unknown>>;
 
@@ -59,11 +69,21 @@ function systemOf(scope: MedusaContainer): SystemService {
     return scope.resolve<SystemService>(SYSTEM_MODULE);
 }
 
-async function alertAfterFailures(
+interface StartedTurn {
+    readonly id: string;
+    readonly job: string;
+    readonly times: string;
+    readonly turn: string;
+}
+
+async function findBrokenSince(
     scope: MedusaContainer,
-    job: string,
+    { id, job, times, turn }: StartedTurn,
     failedAt: Date,
-): Promise<void> {
+): Promise<string | null> {
+    if (isDaily(times)) {
+        return isTriedAgain(times, turn, failedAt) ? null : id;
+    }
     const system = systemOf(scope);
     const [lastGood] = await system.listJobRuns(
         { job, complete: true },
@@ -78,14 +98,25 @@ async function alertAfterFailures(
         },
         { order: { started_at: 'ASC' }, take: FAILURES_BEFORE_ALERT },
     );
-    const [first] = failures;
-    if (!first || failures.length < FAILURES_BEFORE_ALERT) {
+    return failures.length < FAILURES_BEFORE_ALERT
+        ? null
+        : (failures[0]?.id ?? null);
+}
+
+async function alertWhenBroken(
+    scope: MedusaContainer,
+    started: StartedTurn,
+    failedAt: Date,
+): Promise<void> {
+    const event = await findBrokenSince(scope, started, failedAt);
+    if (event === null) {
         return;
     }
+    const { job } = started;
     await raiseAlertAlone(scope).run({
         input: {
             kind: AlertKind.JobFailed,
-            subject: { type: 'job', id: job, event: first.id },
+            subject: { type: 'job', id: job, event },
             values: { job, part: null, failedAt: failedAt.toISOString() },
         },
     });
@@ -93,9 +124,10 @@ async function alertAfterFailures(
 
 async function noteFailure(
     scope: MedusaContainer,
-    { id, job }: { id: string; job: string },
+    started: StartedTurn,
     fault: unknown,
 ): Promise<string> {
+    const { id, job } = started;
     const error = describeError(fault);
     const failedAt = new Date();
     captureException(fault, { tags: { job } });
@@ -104,7 +136,7 @@ async function noteFailure(
         .error(`The job ${job} failed: ${error}`);
     await systemOf(scope).updateJobRuns({ id, error, finished_at: failedAt });
     try {
-        await alertAfterFailures(scope, job, failedAt);
+        await alertWhenBroken(scope, started, failedAt);
     } catch (cause) {
         captureException(
             new Error('The alert about a failed job was not queued', {
@@ -116,13 +148,23 @@ async function noteFailure(
     return error;
 }
 
+interface WantedTurn {
+    readonly repeatsFailed: boolean;
+    readonly turn: string;
+}
+
 async function runTurn(
     scope: MedusaContainer,
-    { name: job, work }: JobInput,
-    turn: { turn: string; repeatsFailed: boolean },
+    { name: job, times, work }: JobInput,
+    { repeatsFailed, turn }: WantedTurn,
 ): Promise<JobAnswer> {
     const system = systemOf(scope);
-    const id = await system.claimJobRun({ job, ...turn });
+    const id = await system.claimJobRun({
+        isAlone: true,
+        job,
+        repeatsFailed,
+        turn,
+    });
     if (id === null) {
         return { outcome: JobOutcome.AlreadyRan };
     }
@@ -130,7 +172,11 @@ async function runTurn(
     try {
         result = (await measureJob(job, () => work(scope))) ?? null;
     } catch (fault) {
-        const error = await noteFailure(scope, { id, job }, fault);
+        const error = await noteFailure(
+            scope,
+            { id, job, times, turn },
+            fault,
+        );
         return { outcome: JobOutcome.Failed, error };
     }
     await system.updateJobRuns({
@@ -143,6 +189,29 @@ async function runTurn(
     return { outcome: JobOutcome.Done, result };
 }
 
+async function runAlone(
+    scope: MedusaContainer,
+    input: JobInput,
+    turn: WantedTurn,
+): Promise<JobAnswer> {
+    let hasStarted = false;
+    try {
+        return await scope.resolve(Modules.LOCKING).execute(
+            `job:${input.name}`,
+            () => {
+                hasStarted = true;
+                return runTurn(scope, input, turn);
+            },
+            { expire: LOCK_SECONDS, timeout: LOCK_WAIT_SECONDS },
+        );
+    } catch (fault) {
+        if (!hasStarted && readProblem(fault)?.code === ProblemCode.Busy) {
+            return { outcome: JobOutcome.AlreadyRan };
+        }
+        throw fault;
+    }
+}
+
 export function defineJob(input: JobInput): Job {
     const { name, times } = input;
 
@@ -152,14 +221,17 @@ export function defineJob(input: JobInput): Job {
         });
         const turn = jobsStopped ? null : dueTurn(times, new Date());
         if (turn !== null) {
-            await runTurn(scope, input, { turn, repeatsFailed: false });
+            await runAlone(scope, input, {
+                repeatsFailed: isDaily(times),
+                turn,
+            });
         }
     }
 
     return Object.assign(job, {
         config: { name, schedule: scheduleOf(times) },
         runByHand: (scope: MedusaContainer) =>
-            runTurn(scope, input, {
+            runAlone(scope, input, {
                 turn: turnByHand(times, new Date()),
                 repeatsFailed: true,
             }),

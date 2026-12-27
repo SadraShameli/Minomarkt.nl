@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     dueTurn,
+    isTriedAgain,
     nextTurn,
     scheduleOf,
     turnByHand,
@@ -56,6 +57,8 @@ describe('a daily job', () => {
     it.each([
         ['2027-01-09T08:40:00.000Z', '2027-01-09'],
         ['2027-01-09T09:00:00.000Z', '2027-01-09'],
+        ['2027-01-09T09:00:04.200Z', '2027-01-09'],
+        ['2027-01-09T09:01:00.000Z', null],
         ['2027-01-09T09:15:00.000Z', null],
     ])('that was missed answers at %s with %s', (moment, turn) => {
         expect(dueTurn('09:00', new Date(moment))).toBe(turn);
@@ -75,6 +78,24 @@ describe('a daily job', () => {
             expect([...turnsIn(time, autumn)]).toEqual(['2027-10-31']);
         },
     );
+});
+
+describe('a daily job that failed', () => {
+    it.each([
+        ['at once', '2027-01-09T08:00:02.000Z', true],
+        ['after minutes of work', '2027-01-09T08:51:00.000Z', true],
+        ['in its last quarter', '2027-01-09T09:00:02.000Z', false],
+        ['by hand, hours later', '2027-01-09T14:00:00.000Z', false],
+    ])('%s is tried again: %s %s', (_name, failedAt, isAgain) => {
+        expect(isTriedAgain('09:00', '2027-01-09', new Date(failedAt))).toBe(
+            isAgain,
+        );
+    });
+
+    it('is tried again after midnight', () => {
+        const failedAt = new Date('2027-01-09T22:50:00.000Z');
+        expect(isTriedAgain('23:30', '2027-01-09', failedAt)).toBe(true);
+    });
 });
 
 describe('a job that runs every few minutes', () => {
