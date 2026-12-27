@@ -27,6 +27,8 @@ const CodedItems = z.array(
     }),
 );
 
+const CodedOrders = z.array(z.object({ items: CodedItems.nullish() }));
+
 export function totalPerCode(coupons: LineCoupons): LineCoupons {
     const totals = new Map<string, number>();
     for (const { cents, code } of coupons) {
@@ -81,8 +83,9 @@ export async function readCodedLines(
             { throwIfKeyNotFound: true },
         ),
     ]);
+    const [order] = CodedOrders.parse(data);
     const couponsOnItems = new Map(
-        CodedItems.parse(data[0]?.items ?? []).map(({ adjustments, id }) => [
+        (order?.items ?? []).map(({ adjustments, id }) => [
             id,
             totalPerCode(
                 (adjustments ?? []).flatMap(({ amount, code }) =>
