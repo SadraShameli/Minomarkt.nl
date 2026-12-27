@@ -8,15 +8,11 @@ import { Role } from '@minomarkt/shared/values/people';
 import type { Page } from '@playwright/test';
 
 import { dashboard, inDatabase } from '../access/own-staff.ts';
+import { readOrder } from '../customers/invented.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { openStore } from '../fixtures/store.ts';
-import {
-    confirmIn,
-    sendConfirmed,
-    type SignedIn,
-    signInAs,
-} from './settings-page.ts';
+import { sendConfirmed, type SignedIn, signInAs } from './settings-page.ts';
 import { switchSmsOff, switchSmsOn } from './sms-switch.ts';
 
 const FRESH_WITHIN_MS = 60_000;
@@ -220,10 +216,7 @@ test.describe('the page Status', () => {
         await breakSms();
         try {
             const { orderId } = await store.order();
-            const order = await page.request.get(
-                dashboard(`/admin/shop/orders/${orderId}`),
-            );
-            const { contact } = await order.json();
+            const { contact } = await readOrder(page, orderId);
             const wanted = {
                 channel: MessageChannel.Sms,
                 kind: MessageKind.OrderConfirmedSms,
@@ -265,47 +258,5 @@ test.describe('the page Status', () => {
             await switchSmsOff();
             await store.close();
         }
-    });
-
-    test('measures slow pages and removes the measurement', async () => {
-        const { page } = owner;
-        await openStatus(page);
-        await expect(page.getByLabel('Hoe lang, in minuten')).toHaveValue('15');
-        await page
-            .getByLabel('Alleen langzamer dan, in milliseconden')
-            .fill('5');
-        await page.getByLabel('Deel van de aanvragen, in procent').fill('100');
-        await page
-            .getByRole('button', { exact: true, name: 'Starten' })
-            .click();
-        await expect(page.getByText(/^De meting loopt tot/)).toBeVisible();
-        await expect(
-            page.getByText('Alleen aanvragen langzamer dan 5 ms.'),
-        ).toBeVisible();
-        const shown = await page.request.get(dashboard('/admin/shop/speed'));
-        const { running } = await shown.json();
-        const line = page.getByRole('row').filter({
-            has: page.locator(`a[href$="/speed/${running.name}/file"]`),
-        });
-        await expect(async () => {
-            await openStatus(page);
-            await expect(line).toBeVisible({ timeout: 2000 });
-        }).toPass({ timeout: FRESH_WITHIN_MS });
-        await page
-            .getByRole('button', { exact: true, name: 'Stoppen' })
-            .click();
-        await expect(
-            page.getByRole('button', { exact: true, name: 'Starten' }),
-        ).toBeVisible();
-        const file = await page.request.get(
-            dashboard(`/admin/shop/speed/${running.name}/file`),
-        );
-        expect(await file.json()).toHaveProperty('nodes');
-        await line.getByRole('button', { name: 'Verwijderen' }).click();
-        await expect(page.getByRole('alertdialog')).toContainText(
-            'Je kunt dit niet terugdraaien.',
-        );
-        await confirmIn(page, 'Verwijderen');
-        await expect(line).toHaveCount(0);
     });
 });

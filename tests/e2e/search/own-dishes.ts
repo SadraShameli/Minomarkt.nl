@@ -69,7 +69,7 @@ class OwnDishes {
     }
 
     public async removeMade(): Promise<void> {
-        for (const id of [...this.made]) {
+        for (const id of this.made.slice()) {
             await this.remove(id);
         }
     }

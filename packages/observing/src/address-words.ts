@@ -23,7 +23,7 @@ export const ADDRESS_WORDS: ReadonlySet<string> = new Set(
         'regions release remove reopen requests restart restore result retry',
         'returned returns review-question reviews revoke robots.txt search',
         'search-pages second-step session settings shipping-options shop',
-        'sign-in sign-out sitemap.xml speed staff start state',
+        'sign-in sign-out sitemap.xml staff start state',
         'stations status step steps stock stock-alerts stop store tax telegram',
         'terms testbestelling token undo user v1 verification verlanglijst',
         'versions view-order voorbeeld voorkeuren voorraadmelding',

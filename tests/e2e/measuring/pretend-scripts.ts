@@ -101,9 +101,9 @@ function pretendTag(settings: TagSettings): void {
         return length;
     };
     for (const method of ['pushState', 'replaceState'] as const) {
-        const inner = history[method];
+        const inner = history[method].bind(history);
         history[method] = function changeAddress(...given) {
-            inner.apply(history, given);
+            inner(...given);
             viewPage();
         };
     }

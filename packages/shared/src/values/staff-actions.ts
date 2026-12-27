@@ -36,7 +36,6 @@ export const StaffAction = {
     PersonErase: 'person.erase',
     OrderingSwitch: 'ordering.switch',
     OrderingPass: 'ordering.pass',
-    SpeedMeasure: 'speed.measure',
     OrderMail: 'order.mail',
     MessageRetry: 'message.retry',
     ReviewHandle: 'review.handle',

@@ -112,7 +112,7 @@ test(
             .poll(async () => {
                 const jobs = await inDatabase(
                     (sql) =>
-                        sql`select 1 from "print_job" where "order_id" = ${orderId}`,
+                        sql<unknown[]>`select 1 from "print_job" where "order_id" = ${orderId}`,
                 );
                 return jobs.length;
             })
@@ -247,7 +247,7 @@ test(
         await expect(ownerPage.getByText('toegevoegd')).toBeVisible();
         await expect(
             ownerPage.getByText(/^De klant betaalt .* bij\./),
-        ).toContainText(euros(TEA.priceCents ?? 0));
+        ).toContainText(euros(TEA.priceCents));
         await saveChange(ownerPage);
         const status = await openOrder(ownerPage, order);
         await expect(status.getByText('Ontvangen')).toBeVisible();
@@ -255,7 +255,7 @@ test(
             section(ownerPage, 'Betaling en terugbetalingen').getByText(
                 /^Nog te ontvangen/,
             ),
-        ).toContainText(euros(TEA.priceCents ?? 0));
+        ).toContainText(euros(TEA.priceCents));
         expect(await desk.read(order)).toMatchObject({
             state: OrderState.Received,
             toCollectCents: TEA.priceCents,

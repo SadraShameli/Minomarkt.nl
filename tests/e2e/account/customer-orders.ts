@@ -167,7 +167,8 @@ export async function countOrders(page: Page): Promise<number> {
         .getByRole('main')
         .getByText(/^\d+\s+bestelling(?:en)?$/);
     await expect(status.first()).toBeVisible();
-    return Number.parseInt((await status.first().textContent()) ?? '', 10);
+    const text = (await status.first().textContent()) ?? '';
+    return Number(/\d+/.exec(text)?.[0]);
 }
 
 interface AccountFixtures {
@@ -187,4 +188,4 @@ export const test = base.extend<AccountFixtures>({
     },
 });
 
-export { expect };
+export { expect } from '../fixtures/shop.ts';

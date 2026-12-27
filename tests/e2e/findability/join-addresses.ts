@@ -35,12 +35,7 @@ export type KnownAddresses = Readonly<Record<Source, readonly string[]>>;
 const PLAN = fileURLToPath(
     new URL('../../../specs/025-findability/plan.md', import.meta.url),
 );
-const PRINTED_CODES = fileURLToPath(
-    new URL(
-        './qr-codes.csv',
-        import.meta.url,
-    ),
-);
+const PRINTED_CODES = fileURLToPath(new URL('qr-codes.csv', import.meta.url));
 const LIST = fileURLToPath(new URL('addresses.json', import.meta.url));
 
 const ANY_SITE = 'https://shop.example.test';

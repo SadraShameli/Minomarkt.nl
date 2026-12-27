@@ -46,7 +46,6 @@ import { encryptKeys } from '@minomarkt/medusa/src/modules/system/settings/chang
 import { TelegramChatService } from '@minomarkt/medusa/src/modules/telegram-chat/service';
 import { connectBot } from '@minomarkt/medusa/src/telegram/connection';
 import { pushAlgoliaOrder } from '@minomarkt/medusa/src/workflows/measuring/send-algolia-order';
-import { readAddressFigures } from '@minomarkt/medusa/src/workflows/running/read-speed';
 import {
     askAlgoliaSearchKey,
     askAlgoliaWriteKey,
@@ -230,8 +229,6 @@ beforeAll(async () => {
         settings: {
             ...outside.settings,
             MEDUSA_DISABLE_TELEMETRY: 'true',
-            SENTRY_ORGANIZATION: 'invented',
-            SENTRY_READ_KEY: 'invented-read-key',
             TEST_RECEIVERS: Object.values(TESTER).join(','),
         },
     });
@@ -523,13 +520,6 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
             start,
         });
         expect(start).not.toHaveBeenCalled();
-        const until = new Date();
-        expect(
-            await readAddressFigures({
-                from: new Date(until.getTime() - 60_000),
-                until,
-            }),
-        ).toBeNull();
         await expectNobody();
     },
 };

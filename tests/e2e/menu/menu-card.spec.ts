@@ -25,15 +25,15 @@ function dishNames(page: Page): Promise<string[]> {
         .locator('[data-menu-dish] h3 a')
         .evaluateAll((links) =>
             links.map((link) =>
-                (link.textContent ?? '').replaceAll(/\s+/g, ' ').trim(),
+                link.textContent.replaceAll(/\s+/g, ' ').trim(),
             ),
         );
 }
 
 function distanceToLanding(section: Locator): Promise<number> {
     return section.evaluate((category) => {
-        const landing = Number.parseFloat(
-            getComputedStyle(category).scrollMarginTop,
+        const landing = Number(
+            getComputedStyle(category).scrollMarginTop.replace('px', ''),
         );
         const { scrollHeight } = document.documentElement;
         const isAtEnd = scrollHeight - innerHeight - scrollY < 1;
@@ -146,11 +146,9 @@ test('a search without an answer leaves the whole card', async ({ page }) => {
     await page.goto(MENU);
     const all = await dishNames(page);
     await page.route('**/*', async (route) => {
-        if ('next-action' in route.request().headers()) {
-            await route.abort('failed');
-        } else {
-            await route.fallback();
-        }
+        await ('next-action' in route.request().headers()
+            ? route.abort('failed')
+            : route.fallback());
     });
     await page.getByRole('main').getByRole('searchbox').fill('kompas');
     await expect(

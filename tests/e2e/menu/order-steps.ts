@@ -73,10 +73,11 @@ export class OrderSteps {
             .context()
             .cookies()
             .then((cookies) =>
-                Number.parseInt(
-                    cookies.find(({ name }) => name === COUNT_COOKIE)?.value ??
-                        '0',
-                    10,
+                Number(
+                    (
+                        cookies.find(({ name }) => name === COUNT_COOKIE)
+                            ?.value ?? '0'
+                    ).split('.')[0],
                 ),
             );
     }
@@ -93,7 +94,7 @@ export class OrderSteps {
                         part.scrollWidth > part.clientWidth + 1 &&
                         getComputedStyle(part).overflowX === 'auto',
                 )
-                .map(({ className }) => className),
+                .map((part) => part.getAttribute('class')),
         );
         expect(wide).toEqual([]);
         expect(
