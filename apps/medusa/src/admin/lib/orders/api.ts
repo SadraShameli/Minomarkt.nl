@@ -11,23 +11,8 @@ import * as z from 'zod';
 import { askShop } from '~/admin/components/access/ask-shop';
 import { orders } from '~/admin/i18n/orders';
 
-export const RefusalKind = {
-    Done: 'done',
-    Refreshed: 'refreshed',
-    AtTime: 'at_time',
-    AtField: 'at_field',
-    Waiting: 'waiting',
-    TryAgain: 'try_again',
-    AskAgain: 'ask_again',
-    Shown: 'shown',
-    NoAnswer: 'no_answer',
-} as const;
-
-export type RefusalKind = (typeof RefusalKind)[keyof typeof RefusalKind];
-
 export interface OrderRefusal {
     readonly key: string;
-    readonly kind: RefusalKind;
     readonly problem: ShopProblem | null;
     readonly values: Readonly<Record<string, number | string>>;
 }
@@ -70,21 +55,6 @@ export const ORDER_ADDRESSES = {
     refundPreview: (id: string) => `${ORDERS}/${id}/refund/preview` as const,
     step: (id: string) => `${ORDERS}/${id}/step` as const,
 } as const;
-
-const KINDS: Readonly<Partial<Record<ProblemCode, RefusalKind>>> = {
-    [ProblemCode.AlreadyDone]: RefusalKind.Done,
-    [ProblemCode.NotPossibleNow]: RefusalKind.Refreshed,
-    [ProblemCode.ChangedMeanwhile]: RefusalKind.Refreshed,
-    [ProblemCode.TimeFull]: RefusalKind.AtTime,
-    [ProblemCode.TimeNotOffered]: RefusalKind.AtTime,
-    [ProblemCode.DayClosed]: RefusalKind.AtTime,
-    [ProblemCode.RefundTooMuch]: RefusalKind.AtField,
-    [ProblemCode.RefundWaiting]: RefusalKind.Waiting,
-    [ProblemCode.RefundRefused]: RefusalKind.TryAgain,
-    [ProblemCode.PaymentUnanswered]: RefusalKind.TryAgain,
-    [ProblemCode.ConfirmationUsed]: RefusalKind.AskAgain,
-    [ProblemCode.ConfirmationExpired]: RefusalKind.AskAgain,
-};
 
 const KnownState = z.enum(OrderState);
 
@@ -160,7 +130,6 @@ function explain(problem: ShopProblem): Pick<OrderRefusal, 'key' | 'values'> {
 
 const NO_ANSWER: OrderRefusal = {
     key: 'problems.no_answer',
-    kind: RefusalKind.NoAnswer,
     problem: null,
     values: {},
 };
@@ -173,17 +142,8 @@ export function refusalOf(
         return NO_ANSWER;
     }
     return problem === null
-        ? {
-              key: 'problems.general',
-              kind: RefusalKind.Shown,
-              problem,
-              values: {},
-          }
-        : {
-              ...explain(problem),
-              kind: KINDS[problem.code] ?? RefusalKind.Shown,
-              problem,
-          };
+        ? { key: 'problems.general', problem, values: {} }
+        : { ...explain(problem), problem };
 }
 
 export async function askOrders<Content>(

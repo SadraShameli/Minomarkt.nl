@@ -16,7 +16,6 @@ import {
     askOrders,
     ORDER_ADDRESSES,
     type OrderRefusal,
-    RefusalKind,
 } from '~/admin/lib/orders/api';
 
 import { type Choice, targetOf } from './target.ts';
@@ -29,6 +28,13 @@ export const RefundStep = {
 export type RefundStep = (typeof RefundStep)[keyof typeof RefundStep];
 
 type Question = ProblemValues<typeof ProblemCode.NeedsConfirmation>;
+
+const STALE: ReadonlySet<ProblemCode> = new Set([
+    ProblemCode.ChangedMeanwhile,
+    ProblemCode.ConfirmationExpired,
+    ProblemCode.ConfirmationUsed,
+    ProblemCode.RefundTooMuch,
+]);
 
 export interface Draft {
     readonly choice: Choice;
@@ -161,12 +167,8 @@ export function useRefund(
             setQuestion(null);
             onRefunded(asked.answer);
         } else if (asked.outcome === 'refused') {
-            const { kind, problem } = asked.refusal;
-            const isStale =
-                kind === RefusalKind.AskAgain ||
-                kind === RefusalKind.AtField ||
-                problem?.code === ProblemCode.ChangedMeanwhile;
-            if (isStale) {
+            const { problem } = asked.refusal;
+            if (problem !== null && STALE.has(problem.code)) {
                 await startAgain(asked.refusal);
             } else {
                 setRefusal(asked.refusal);
