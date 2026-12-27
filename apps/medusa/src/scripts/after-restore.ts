@@ -36,7 +36,7 @@ export default async function runAfterRestore({
         input: { restoredAt },
     });
     console.log(
-        `Redis is empty, ${NUMBERS_SKIPPED} numbers of orders, receipts and invoices are skipped, the known payments are booked and the jobs are on. Now restart the programs in Dokploy.`,
+        `Redis is empty, ${NUMBERS_SKIPPED} numbers of orders, receipts and invoices are skipped, the known payments are booked and the jobs are on. Now press Deploy in Dokploy.`,
     );
     if (missing.length === 0) {
         console.log('Every payment at Mollie has its order.');

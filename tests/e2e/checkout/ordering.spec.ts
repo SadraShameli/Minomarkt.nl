@@ -329,14 +329,7 @@ test('window, cart, checkout and order agree on one total', async ({
         .toContain(inWindow);
 });
 
-test('the whole checkout works with the keyboard', async ({
-    browserName,
-    page,
-}) => {
-    test.skip(
-        browserName === 'webkit',
-        'Safari skips links and boxes with Tab until its own setting is on.',
-    );
+test('the whole checkout works with the keyboard', async ({ page }) => {
     const checkout = new CheckoutPage(page);
     await checkout.start(DISH);
     await checkout.firstName.focus();

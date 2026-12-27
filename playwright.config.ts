@@ -1,6 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
-import { OUTPUT_FOLDER, readSetting } from './tests/e2e/fixtures/settings.ts';
+import { OUTPUT_FOLDER } from './tests/e2e/fixtures/settings.ts';
+
+const SITE = process.env.SITE_ADDRESS ?? 'http://localhost:3000';
+const TELEGRAM = process.env.TELEGRAM_API_ROOT ?? 'http://localhost:4200';
 
 const STAFF_PROJECT = 'staff sign-in';
 const WHOLE_SHOP_PROJECT = 'whole shop';
@@ -55,7 +58,7 @@ const config = defineConfig({
     timeout: 60_000,
     use: {
         actionTimeout: 10_000,
-        baseURL: readSetting('SITE_ADDRESS'),
+        baseURL: SITE,
         locale: 'nl-NL',
         screenshot: 'only-on-failure',
         serviceWorkers: 'block',
@@ -66,13 +69,13 @@ const config = defineConfig({
         {
             command: 'bun run fakes',
             reuseExistingServer: true,
-            url: readSetting('TELEGRAM_API_ROOT'),
+            url: TELEGRAM,
         },
         {
             command: 'bun run dev',
             reuseExistingServer: true,
             timeout: 300_000,
-            url: readSetting('SITE_ADDRESS'),
+            url: SITE,
         },
     ],
 });

@@ -20,6 +20,7 @@ if (totalDocs === 0) {
                 onlyDecoration: text === null,
             },
             filePath: path.join(import.meta.dirname, 'photos', file),
+            overwriteExistingFiles: true,
         });
     }
 }

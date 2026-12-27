@@ -44,11 +44,7 @@ test('a row that fits has no buttons', async ({ page }) => {
     await expect(row.getByRole('button')).toHaveCount(0);
 });
 
-test('a card out of view comes into view with the focus', async ({
-    browserName,
-    page,
-}) => {
-    test.skip(browserName === 'webkit', 'Safari skips links with Tab');
+test('a card out of view comes into view with the focus', async ({ page }) => {
     const row = rowOf(page, FULL_ROW);
     const last = row.getByRole('link', { name: 'Calzone' });
     await row.getByRole('link', { exact: true, name: 'Pizza' }).focus();

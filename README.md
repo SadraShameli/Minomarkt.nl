@@ -26,7 +26,7 @@ bun run seed
 | http://localhost:4100 | The pretend Mollie |
 | http://localhost:4200 | The pretend Telegram |
 
-The passwords stand in `.env`. No message leaves the computer: each one is kept in `.local/messages`. `docker compose down --volumes` empties the shop.
+The passwords stand in `.env`. No message leaves the computer: each one is kept in `.local/messages`. `docker compose down --volumes` empties the shop, and `bun run db:migrate` and `bun run seed` fill it again.
 
 ## Commands
 

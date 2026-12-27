@@ -17,7 +17,7 @@ This part keeps the shop running and its data safe: copies and putting back, err
 
 **Releasing**
 
-6. **Given** a new version that does not build, or whose tables do not change, **When** a release starts, **Then** it stops and the old version runs on.
+6. **Given** a new version that does not build, **When** a release starts, **Then** it stops and the old version runs on. When its tables do not change, the deploy is red and the lead goes back one version.
 7. **Given** a new version that does not start, **When** it is released, **Then** the deploy is red, Dokploy tells it, and the lead goes back one version. Orders stay.
 8. **Given** two merges shortly after each other, **When** the first release still runs, **Then** the second one waits for it and goes on after it.
 9. **Given** the first release on the new server, while the shop's address still points to the old one, **When** it looks at itself, **Then** it does so inside its own network, and a fault touches neither the old shop nor a visitor.

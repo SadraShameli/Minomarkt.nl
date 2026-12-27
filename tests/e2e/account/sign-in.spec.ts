@@ -176,12 +176,7 @@ for (const stays of [true, false]) {
     });
 }
 
-test('signing in works with the keyboard alone', async ({
-    browserName,
-    messages,
-    page,
-}) => {
-    test.skip(browserName === 'webkit', 'Safari skips links with Tab');
+test('signing in works with the keyboard alone', async ({ messages, page }) => {
     const account = new AccountPage(page, messages);
     const email = inventEmail();
     await account.open();

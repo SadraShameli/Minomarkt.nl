@@ -60,10 +60,8 @@ for (const way of ['Escape', 'beside'] as const) {
 }
 
 test('Tab goes through the panel and then to the next item', async ({
-    browserName,
     page,
 }) => {
-    test.skip(browserName === 'webkit', 'Safari skips links with Tab');
     const { item, panel } = partsOf(page);
     await item('Pakketten').focus();
     await page.keyboard.press('Enter');

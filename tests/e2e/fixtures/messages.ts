@@ -33,20 +33,23 @@ const KEPT_FOLDER = fileURLToPath(
 
 const MESSAGE_TIME = 90_000;
 
+async function readMessage(file: string): Promise<KeptMessage | null> {
+    const text = await readFile(path.join(KEPT_FOLDER, file), 'utf8');
+    try {
+        return keptMessageSchema.parse(JSON.parse(text));
+    } catch {
+        return null;
+    }
+}
+
 async function readKept(): Promise<readonly KeptMessage[]> {
     const files = await readdir(KEPT_FOLDER).catch(() => []);
     const kept = await Promise.all(
-        files
-            .filter((file) => file.endsWith('.json'))
-            .map(async (file) =>
-                keptMessageSchema.parse(
-                    JSON.parse(await readFile(path.join(KEPT_FOLDER, file), 'utf8')),
-                ),
-            ),
+        files.filter((file) => file.endsWith('.json')).map(readMessage),
     );
-    return kept.toSorted((one, other) =>
-        other.keptAt.localeCompare(one.keptAt),
-    );
+    return kept
+        .filter((message) => message !== null)
+        .toSorted((one, other) => other.keptAt.localeCompare(one.keptAt));
 }
 
 export class KeptMessages {

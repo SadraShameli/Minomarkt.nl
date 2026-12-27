@@ -94,10 +94,8 @@ test.describe('with reduced motion', () => {
         });
 
         test(`${address} can be walked with Tab`, async ({
-            browserName,
             page,
         }) => {
-            test.skip(browserName === 'webkit', 'Safari skips links with Tab');
             test.slow();
             await page.goto(address);
             await walkWithTab(page);
@@ -122,10 +120,8 @@ test.describe('with reduced motion', () => {
         });
 
         test(`${name} can be walked with Tab when it is open`, async ({
-            browserName,
             page,
         }) => {
-            test.skip(browserName === 'webkit', 'Safari skips links with Tab');
             test.slow();
             await open(page);
             await walkWithTab(page);
@@ -186,11 +182,7 @@ test('the page speaks Dutch', async ({ page }) => {
     }
 });
 
-test('the first Tab shows the way to the content', async ({
-    browserName,
-    page,
-}) => {
-    test.skip(browserName === 'webkit', 'Safari skips links with Tab');
+test('the first Tab shows the way to the content', async ({ page }) => {
     await page.goto(FRAME_PAGE);
     await page.keyboard.press('Tab');
     const link = page.getByRole('link', { name: 'Naar inhoud' });
@@ -201,10 +193,8 @@ test('the first Tab shows the way to the content', async ({
 });
 
 test('the ring is 3 pixels wide, and stands 3 pixels away', async ({
-    browserName,
     page,
 }) => {
-    test.skip(browserName === 'webkit', 'Safari skips links with Tab');
     await page.goto(PARTS_PAGE);
     const first = page
         .locator('section[aria-labelledby="buttons"]')

@@ -14,7 +14,7 @@
         "dev": "bun --bun next dev",
         "make-files": "bun src/content/lists/make-lists.ts",
         "start": "bun --bun next start",
-        "typecheck": "bun --bun next typegen && bun check --no-script --no-pretty"
+        "typecheck": "bun --bun payload generate:types --disable-transpile && bun --bun next typegen && bun check --no-script --no-pretty"
     },
     "dependencies": {
         "@base-ui/react": "1.10.0",
