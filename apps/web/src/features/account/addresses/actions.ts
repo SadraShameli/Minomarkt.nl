@@ -1,5 +1,6 @@
 'use server';
 
+import { isPhone } from '@minomarkt/shared/phone';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     type AddressInput,
@@ -68,7 +69,9 @@ export async function submitAddress(
         getTranslations('account'),
         getTranslations('signIn'),
     ]);
-    const checked = checkedAddress({ account, signIn }).safeParse(entry);
+    const checked = checkedAddress({ account, signIn }, isPhone).safeParse(
+        entry,
+    );
     if (!checked.success) {
         return REFUSED;
     }

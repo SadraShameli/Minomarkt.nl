@@ -1,5 +1,6 @@
 'use server';
 
+import { isPhone } from '@minomarkt/shared/phone';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type {
     ClaimedOrders,
@@ -119,6 +120,7 @@ export async function submitDetails(
     const checked = checkedDetails(
         { account: accountTexts, common, signIn },
         account,
+        isPhone,
     ).safeParse(parsed.data.entry);
     if (!checked.success) {
         return { emailProblem: WRONG_DETAILS, newEmail: null };

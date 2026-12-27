@@ -18,8 +18,6 @@ const EVERY_PAGE_STARTS = [
     'instrumentation-client.ts',
 ].map((file) => path.join(SOURCE_FOLDER, file));
 
-const PAGES_WITH_PHONE = new Set(['[locale]/(site)/account/bewerken']);
-
 const SHOWN_AT_ONCE = [
     'features/account/sign-in/sign-in-column.tsx',
     'features/cart/page/cart-screen.tsx',
@@ -78,30 +76,27 @@ describe('the code that a page loads at once', () => {
         ).toEqual([]);
     });
 
-    it.each(pages)('has no heavy package on $name', ({ name, starts }) => {
+    it.each(pages)('has no heavy package on $name', ({ starts }) => {
         const { files, packages } = browserCode(browserStarts(starts), {
             withLate: false,
         });
         const heavy = [...packages]
-            .filter(
-                ([address]) =>
-                    LATE_OR_ON_THE_SERVER.test(address) &&
-                    !(
-                        address.startsWith('libphonenumber-js') &&
-                        PAGES_WITH_PHONE.has(name)
-                    ),
-            )
+            .filter(([address]) => LATE_OR_ON_THE_SERVER.test(address))
             .map(([address, way]) => `${way} > ${address}`);
         expect(heavy).toEqual([]);
         expect(files.size).toBeGreaterThan(1);
     });
 
-    it.each(SHOWN_AT_ONCE)('has no zod in %s, which shows at once', (file) => {
+    it.each(SHOWN_AT_ONCE)('has no heavy package in %s', (file) => {
         const { packages } = browserCode(
             [path.join(SOURCE_FOLDER, file)],
             { withLate: false },
         );
-        expect(packages.get('zod')).toBeUndefined();
+        expect(
+            [...packages.keys()].filter((address) =>
+                LATE_OR_ON_THE_SERVER.test(address),
+            ),
+        ).toEqual([]);
     });
 
     it.each(MOVES_BY_ITSELF)('has no large part of Motion in %s', (file) => {
