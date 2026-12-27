@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef, useSyncExternalStore } from 'react';
 
 import { usePathname } from '~/lib/i18n/navigation';
+import { useMove } from '~/lib/moving';
 import { usePart } from '~/lib/on-demand';
 
 import {
@@ -19,6 +20,8 @@ export function OrderWindowPlace() {
     const opened = useSyncExternalStore(followWindow, readWindow, () => null);
     const loaded = usePart(orderWindow);
     const page = usePathname();
+    const move = useMove();
+    const isAwaited = opened?.isOpen === true && loaded === null;
 
     const lastPage = useRef(page);
 
@@ -34,6 +37,14 @@ export function OrderWindowPlace() {
             orderWindow.load().catch(() => undefined);
         }
     }, [page]);
+
+    useEffect(() => {
+        if (isAwaited) {
+            move(async () => {
+                await orderWindow.load().catch(() => undefined);
+            });
+        }
+    }, [isAwaited, move]);
 
     return (
         loaded && (

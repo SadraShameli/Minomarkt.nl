@@ -45,8 +45,8 @@ export function TestOrderForm({ code }: { readonly code: string }) {
                     {words.faults('general')}
                 </p>
             )}
-            <Button disabled={isPending} type="submit">
-                {isPending ? words.common('wait') : t('button')}
+            <Button aria-busy={isPending} disabled={isPending} type="submit">
+                {t('button')}
             </Button>
         </form>
     );

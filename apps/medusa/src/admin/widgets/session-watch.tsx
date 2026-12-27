@@ -29,6 +29,11 @@ async function readStaffId(): Promise<string | null | undefined> {
     }
 }
 
+function startAgain(): void {
+    document.documentElement.hidden = true;
+    window.location.reload();
+}
+
 export default function SessionWatch() {
     const { t } = useTranslation('access');
     const isLooking = useRef(false);
@@ -49,15 +54,14 @@ export default function SessionWatch() {
                 action: {
                     altText: t('session.signIn'),
                     label: t('session.signIn'),
-                    onClick: () => window.location.reload(),
+                    onClick: startAgain,
                 },
                 duration: Infinity,
                 id: 'session-ended',
             });
             return;
         }
-        document.documentElement.hidden = true;
-        window.location.reload();
+        startAgain();
     });
 
     useEffect(() => {

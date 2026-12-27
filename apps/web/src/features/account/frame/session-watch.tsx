@@ -11,6 +11,7 @@ import {
     replaceMessages,
     type ScreenMessage,
 } from '~/components/messages';
+import { keepTyped } from '~/features/account/form-draft';
 import { hasSessionEnded } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
 import { replaceAddress } from '~/lib/i18n/open-address';
@@ -28,7 +29,14 @@ interface SessionWatchProps {
 
 export function SessionWatch({ customerId, signIn, text }: SessionWatchProps) {
     const isLeft = useRef(false);
-    const changedField = useRef<Element | null>(null);
+    const changedFields = useRef(new Set<Element>());
+
+    function filledIn(): Element[] {
+        return [
+            ...changedFields.current,
+            ...document.querySelectorAll(KEPT_FIELD),
+        ].filter(({ isConnected }) => isConnected);
+    }
 
     async function look(): Promise<void> {
         const hasEnded = await answerInTime(
@@ -38,10 +46,7 @@ export function SessionWatch({ customerId, signIn, text }: SessionWatchProps) {
         if (hasEnded !== true || isLeft.current) {
             return;
         }
-        const isFilledIn =
-            changedField.current?.isConnected === true ||
-            document.querySelector(KEPT_FIELD) !== null;
-        if (!isFilledIn) {
+        if (filledIn().length === 0) {
             document.documentElement.hidden = true;
             if (signIn) {
                 replaceAddress(signIn.address);
@@ -53,7 +58,7 @@ export function SessionWatch({ customerId, signIn, text }: SessionWatchProps) {
                 { kind: MessageType.Error, link: signIn, text },
             ]);
         } else {
-            askToReload(text, true);
+            askToReload(text, () => keepTyped(filledIn()));
         }
     }
 
@@ -68,7 +73,7 @@ export function SessionWatch({ customerId, signIn, text }: SessionWatchProps) {
         };
         const noteChange = ({ target }: Event): void => {
             if (target instanceof Element && target.matches(FORM_FIELD)) {
-                changedField.current = target;
+                changedFields.current.add(target);
             }
         };
         isLeft.current = false;

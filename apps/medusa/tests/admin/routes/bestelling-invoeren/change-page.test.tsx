@@ -23,6 +23,10 @@ vi.mock('~/admin/components/access/ask-question', () => ({
     askQuestion: prompt,
 }));
 
+vi.mock('~/admin/components/access/use-leave-question', () => ({
+    useLeaveQuestion: () => vi.fn(),
+}));
+
 vi.mock('react-i18next', () => {
     const t = (key: string, values: Record<string, unknown> = {}) =>
         [key, ...Object.values(values)].join(' ');

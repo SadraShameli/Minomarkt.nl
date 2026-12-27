@@ -19,7 +19,11 @@ import {
     FieldLabel,
 } from '~/components/ui/field';
 import { AccountPart, PartTitle } from '~/features/account/account-part';
-import { keepDraft, takeDraft } from '~/features/account/form-draft';
+import {
+    keepDraft,
+    takeDraft,
+    useDraftKeeper,
+} from '~/features/account/form-draft';
 import {
     accountAddress,
     AccountSection,
@@ -84,6 +88,9 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
         customerId: owner,
     };
 
+    const keepEntry = (): void => keepDraft(draftOwner, form.getValues());
+    const place = useDraftKeeper(keepEntry);
+
     const takeEarlier = useEffectEvent(() => {
         const draft = AddressEntry.safeParse(takeDraft(draftOwner));
         if (draft.success) {
@@ -107,9 +114,7 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
                 router.push(ADDRESSES, { scroll: false });
                 router.refresh();
             },
-            onSignedOut: () => {
-                keepDraft(draftOwner, form.getValues());
-            },
+            onSignedOut: keepEntry,
         });
     }
 
@@ -144,6 +149,7 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
                         event.preventDefault();
                         void form.handleSubmit(save)(event);
                     }}
+                    ref={place}
                 >
                     <FieldGroup>
                         <AddressFields

@@ -179,7 +179,10 @@ export function DateField({
                 >
                     <Popover.Popup
                         aria-label={label}
-                        className={cn(popoverStyle, 'overflow-hidden')}
+                        className={cn(
+                            popoverStyle,
+                            'overflow-hidden overscroll-contain',
+                        )}
                         finalFocus={false}
                         initialFocus={false}
                         ref={popup}

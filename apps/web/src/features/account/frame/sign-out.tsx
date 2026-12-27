@@ -1,8 +1,7 @@
 'use client';
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import type { Id } from '@minomarkt/shared/shapes/basics';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { showMessage } from '~/components/messages';
 import { Button } from '~/components/ui/button';
@@ -22,20 +21,6 @@ function emptyTab(): void {
     }
 }
 
-async function leave(owner: Id | null): Promise<void> {
-    const answer = await answerInTime(() => endSession(owner));
-    if (typeof answer === 'string') {
-        showMessage({ kind: 'error', text: answer });
-        return;
-    }
-    emptyTab();
-    openAddress(
-        isProblem(answer)
-            ? routes.home
-            : accountAddress(AccountSection.Overview),
-    );
-}
-
 export function SignOut({
     children,
     className,
@@ -44,12 +29,33 @@ export function SignOut({
     readonly className?: string;
 }) {
     const owner = usePageOwner();
+    const [isBusy, setIsBusy] = useState(false);
+
+    async function leave(): Promise<void> {
+        if (isBusy) {
+            return;
+        }
+        setIsBusy(true);
+        const answer = await answerInTime(() => endSession(owner));
+        if (typeof answer === 'string') {
+            setIsBusy(false);
+            showMessage({ kind: 'error', text: answer });
+            return;
+        }
+        emptyTab();
+        openAddress(
+            isProblem(answer)
+                ? routes.home
+                : accountAddress(AccountSection.Overview),
+        );
+    }
 
     return (
         <div className={className}>
             <Button
+                aria-disabled={isBusy}
                 className="desktop:text-16-18"
-                onClick={() => void leave(owner)}
+                onClick={() => void leave()}
                 size="link"
                 variant="link"
             >

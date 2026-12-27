@@ -23,7 +23,7 @@ export function OrderAgainFromLink({ order }: { readonly order: OrderAccess }) {
 
     return (
         <Button aria-disabled={isBusy} onClick={() => void orderAgain()}>
-            {t(isBusy ? 'wait' : 'orderAgain')}
+            {t('orderAgain')}
         </Button>
     );
 }

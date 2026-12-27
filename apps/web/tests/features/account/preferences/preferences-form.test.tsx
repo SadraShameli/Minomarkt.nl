@@ -33,6 +33,7 @@ vi.mock('~/components/motion/enter', () => ({
 vi.mock('~/features/account/form-draft', () => ({
     keepDraft: mocks.keepDraft,
     takeDraft: mocks.takeDraft,
+    useDraftKeeper: () => ({ current: null }),
 }));
 vi.mock('~/features/account/preferences/actions', () => ({
     submitPreferences: mocks.submitPreferences,

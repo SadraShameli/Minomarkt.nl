@@ -21,7 +21,11 @@ import { Button } from '~/components/ui/button';
 import { PARTS, SaveRow } from '~/features/account/account-part';
 import type { AccountTexts } from '~/features/account/account-texts';
 import { showFault, useRefusal } from '~/features/account/details/use-refusal';
-import { keepDraft, takeDraft } from '~/features/account/form-draft';
+import {
+    keepDraft,
+    takeDraft,
+    useDraftKeeper,
+} from '~/features/account/form-draft';
 import {
     accountAddress,
     AccountSection,
@@ -109,6 +113,19 @@ export function PreferencesForm({
         customerId,
     };
 
+    function keepChanges(): void {
+        const { pickupTime: time, ...messages } = changesBetween(
+            stored,
+            getValues(),
+        );
+        keepDraft(draftOwner, {
+            ...messages,
+            ...(time !== undefined && { pickupTime: time ?? NO_TIME }),
+        });
+    }
+
+    const place = useDraftKeeper(keepChanges);
+
     const takeEarlier = useEffectEvent(() => {
         const kept = takeDraft(draftOwner);
         const draft = PreferencesDraft.safeParse(
@@ -143,13 +160,7 @@ export function PreferencesForm({
             return;
         }
         if (answer.code === ProblemCode.NotAllowed) {
-            const { pickupTime, ...messages } = changes;
-            keepDraft(draftOwner, {
-                ...messages,
-                ...(pickupTime !== undefined && {
-                    pickupTime: pickupTime ?? NO_TIME,
-                }),
-            });
+            keepChanges();
         }
         followRefusal(answer);
         if (answer.code === ProblemCode.ChangedMeanwhile) {
@@ -171,6 +182,7 @@ export function PreferencesForm({
             method="post"
             noValidate
             onSubmit={save}
+            ref={place}
         >
             <Messages
                 choices={{ newsletter, reminder, reviewRequest }}

@@ -10,6 +10,12 @@ export const access = {
         title: 'Inhoud',
         wait: 'We openen de inhoud van de site.',
     },
+    leave: {
+        leave: 'Sluiten',
+        stay: 'Verder invullen',
+        text: 'Wat je hebt ingevuld, wordt niet bewaard.',
+        title: 'Zonder opslaan sluiten?',
+    },
     old: {
         label: 'Let op',
         text: 'Geen verbinding. Dit is van {{time}}.',

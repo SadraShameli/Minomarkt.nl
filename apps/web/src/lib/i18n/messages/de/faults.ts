@@ -5,6 +5,8 @@ import type { faults as source } from '~/lib/i18n/messages/nl/faults';
 export const faults: Translated<typeof source> = {
     call: 'Anrufen: {phone}',
     general: 'Etwas ist schiefgelaufen. Versuch es noch einmal.',
+    leaveAnyway: 'Trotzdem verlassen',
+    leaveTitle: 'Diese Seite verlassen?',
     missingPart: 'Dieser Teil konnte nicht geladen werden.',
     outdated:
         'Der Shop wurde gerade aktualisiert. Lade die Seite neu und versuch es noch einmal.',
@@ -12,6 +14,7 @@ export const faults: Translated<typeof source> = {
     reload: 'Seite neu laden',
     reloadAnyway: 'Trotzdem neu laden',
     retry: 'Noch einmal versuchen',
+    stay: 'Bleiben',
     title: 'Etwas ist schiefgelaufen',
     tooSlow:
         'Das dauert zu lange. Prüf deine Internetverbindung und versuch es noch einmal.',

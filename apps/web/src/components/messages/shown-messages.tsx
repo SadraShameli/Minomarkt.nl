@@ -7,6 +7,7 @@ import { TYPED_FIELD } from '~/components/frame/keep-presses';
 import { ButtonLink } from '~/components/page/button-link';
 import { toastActionStyle } from '~/components/ui/sonner';
 import { pageFaults } from '~/lib/i18n/page-faults';
+import { letGo } from '~/lib/leaving';
 import { holdPress } from '~/lib/press-guard';
 import { unbroken } from '~/lib/unbroken';
 
@@ -148,22 +149,28 @@ function hasTyped(): boolean {
     return document.querySelector(TYPED_FIELD) !== null;
 }
 
-export function askToReload(text: string, isFilledIn = false): void {
+export function askToReload(
+    text: string,
+    keepTyped = (): boolean => !hasTyped(),
+): void {
     const { reload, reloadAnyway, typedIsLost } = pageFaults();
     const reason = { kind: MessageType.Error, text } as const;
-    const load = (): void => window.location.reload();
+    const load = (): void => {
+        letGo();
+        window.location.reload();
+    };
     if (standing.some(({ key }) => key === keyOf(reason))) {
         return;
     }
     put(reason, {
         run: () => {
-            if (isFilledIn || hasTyped()) {
+            if (keepTyped()) {
+                load();
+            } else {
                 put(
                     { kind: MessageType.Error, text: typedIsLost },
                     { run: load, text: reloadAnyway },
                 );
-            } else {
-                load();
             }
         },
         text: reload,

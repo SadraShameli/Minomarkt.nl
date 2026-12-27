@@ -135,3 +135,28 @@ describe('focus after closing', () => {
         expect(focusAfterClosing(null, { id: null, place: 0 })).toBe(main);
     });
 });
+
+it('leaves the focus where somebody already is after closing', async () => {
+    const opener = addOpener('two');
+    const search = document.createElement('input');
+    document.body.append(search);
+    const contents = <Contents name="Kapsalon" />;
+    const { rerender } = render(
+        <OrderWindow isOpen onClose={vi.fn()} opener={opener}>
+            {contents}
+        </OrderWindow>,
+    );
+    await waitFor(() =>
+        expect(document.activeElement).toBe(
+            screen.getByRole('heading', { name: 'Kapsalon' }),
+        ),
+    );
+    rerender(
+        <OrderWindow isOpen={false} onClose={vi.fn()} opener={opener}>
+            {contents}
+        </OrderWindow>,
+    );
+    act(() => search.focus());
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(document.activeElement).toBe(search);
+});

@@ -18,6 +18,7 @@ import type * as z from 'zod';
 
 import { ReviewDone } from '~/components/drawings/review-done';
 import { FormField, FormTextField } from '~/components/form-fields';
+import { LeaveQuestion } from '~/components/leave-question';
 import { showMessage } from '~/components/messages/messages';
 import { Enter } from '~/components/motion/enter';
 import { PlainLink } from '~/components/page/plain-link';
@@ -175,7 +176,7 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                 error: (issue) => textOfIssue(issue, texts),
             }),
         });
-    const { errors, isSubmitting } = formState;
+    const { dirtyFields, errors, isSubmitting } = formState;
 
     function askWho(): void {
         readReviewer().then(setReviewer, () => {
@@ -345,6 +346,7 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                     })}
                 </p>
             </form>
+            <LeaveQuestion isTyped={dirtyFields.text === true} />
         </Card>
     );
 }

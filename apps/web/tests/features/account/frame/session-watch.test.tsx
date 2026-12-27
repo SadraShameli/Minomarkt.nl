@@ -127,9 +127,21 @@ describe('a page with a changed form', () => {
         fireEvent.input(screen.getByRole('checkbox'));
         hasSessionEnded.mockResolvedValue(true);
         await happens('focus');
-        expect(askToReload).toHaveBeenCalledExactlyOnceWith(TEXT, true);
+        expect(askToReload).toHaveBeenCalledExactlyOnceWith(
+            TEXT,
+            expect.any(Function),
+        );
         expect(document.documentElement.hidden).toBe(false);
         expect(reload).not.toHaveBeenCalled();
+    });
+
+    it('knows that a form without a draft loses what was changed', async () => {
+        await show(form);
+        fireEvent.input(screen.getByRole('checkbox'));
+        hasSessionEnded.mockResolvedValue(true);
+        await happens('focus');
+        const [, keepTyped] = askToReload.mock.calls[0] ?? [];
+        expect(keepTyped()).toBe(false);
     });
 
     it('gives the checkout a link to sign in', async () => {

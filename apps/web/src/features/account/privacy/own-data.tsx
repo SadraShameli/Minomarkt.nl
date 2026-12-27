@@ -16,6 +16,7 @@ import type { AccountTexts } from '~/features/account/account-texts';
 import { showFault, useRefusal } from '~/features/account/details/use-refusal';
 import { submitPrivacy } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
+import { isFocusElsewhere } from '~/lib/focus-elsewhere';
 
 function askedText(
     t: AccountTexts,
@@ -34,6 +35,7 @@ export function OwnData({ customerId }: { readonly customerId: Id }) {
     const followRefusal = useRefusal();
     const answerPlace = useRef<HTMLParagraphElement>(null);
     const [asked, setAsked] = useState<PrivacyAsked | null>(null);
+    const [isCopying, setIsCopying] = useState(false);
     const [isQuestionOpen, setIsQuestionOpen] = useState(false);
     const [isBusy, startAsking] = useTransition();
 
@@ -47,6 +49,7 @@ export function OwnData({ customerId }: { readonly customerId: Id }) {
         if (isBusy) {
             return;
         }
+        setIsCopying(kind === PrivacyKind.Copy);
         startAsking(async () => {
             const answer = await answerInTime(() =>
                 submitPrivacy({ kind }, customerId),
@@ -69,6 +72,7 @@ export function OwnData({ customerId }: { readonly customerId: Id }) {
                 <p>{wholeEmailWord(t('ownData.text'))}</p>
                 <div className="flex flex-wrap gap-space-11-12">
                     <Button
+                        aria-busy={isBusy && isCopying}
                         aria-disabled={isBusy}
                         onClick={() => ask(PrivacyKind.Copy)}
                         variant="dark"
@@ -76,6 +80,7 @@ export function OwnData({ customerId }: { readonly customerId: Id }) {
                         {t('ownData.copy')}
                     </Button>
                     <Button
+                        aria-busy={false}
                         aria-disabled={isBusy}
                         onClick={() => {
                             if (!isBusy) {
@@ -102,9 +107,10 @@ export function OwnData({ customerId }: { readonly customerId: Id }) {
                 confirmVariant="dark"
                 description={t('ownData.erased')}
                 finalFocus={() =>
-                    asked?.kind === PrivacyKind.Erase
+                    !isFocusElsewhere() &&
+                    (asked?.kind === PrivacyKind.Erase
                         ? answerPlace.current
-                        : true
+                        : true)
                 }
                 isBusy={isBusy}
                 onClose={() => setIsQuestionOpen(false)}

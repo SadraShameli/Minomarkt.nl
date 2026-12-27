@@ -97,7 +97,7 @@ describe('what stands with the last button', () => {
 
     it('does not send twice', () => {
         show({ isSending: true });
-        const button = screen.getByRole('button', { name: /Even geduld/ });
+        const button = screen.getByRole('button', { name: /[Bb]etalen/ });
         expect(button.getAttribute('aria-disabled')).toBe('true');
         expect(fireEvent.click(button)).toBe(false);
     });
