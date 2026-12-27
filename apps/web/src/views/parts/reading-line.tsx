@@ -57,7 +57,7 @@ export function ReadingLine({
     return (
         <span
             aria-hidden
-            className="pointer-events-none fixed inset-x-0 top-0 z-120 h-1.25 origin-left scale-x-0 bg-primary-500 motion-reduce:hidden desktop:hidden print:hidden"
+            className="pointer-events-none fixed inset-x-0 top-0 z-120 h-1.25 origin-left scale-x-0 bg-primary-500 motion-reduce:hidden desktop:hidden rtl:origin-right print:hidden"
             ref={line}
         />
     );

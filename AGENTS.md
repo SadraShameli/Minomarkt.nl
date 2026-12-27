@@ -79,7 +79,7 @@ Read [the rules for every workflow](specs/001-nextjs-shop/contracts/workflows.md
 
 - Order for a part: shadcn block, shadcn component, components together, established library, own component with a written reason. Classes are joined with `cn`.
 - Tailwind with the names of `packages/theme` only. A size carries its pixels on a phone and on a computer, `p-space-20-24`; one number when they are equal. No SCSS, CSS modules, `style` for looks, hex, `rgb()`, named colours or colour values in brackets. See-through with the slash form, `bg-primary-950/40`.
-- Logical classes only, because Arabic and Persian go from right to left: `ms-`, `pe-`, `start-`, `text-end`, `rounded-s-`, never left or right. An arrow that means forward or back gets `rtl:-scale-x-100`.
+- Logical classes only, because Arabic and Persian go from right to left: `ms-`, `pe-`, `start-`, `text-end`, `rounded-s-`, never left or right. An arrow that means forward or back gets `rtl:-scale-x-100`. Everything that moves or grows sideways, also on hover, is multiplied by `var(--forward)`: 1, and -1 from right to left.
 - **Never red**, also not for errors, warnings or removing. Error and warning text is `primary-700`. A bin button stays `primary-950`, without another colour on hover or focus.
 - Phone first, WCAG 2.2 AA, calm with reduced motion. [Which colours may stand on each other](specs/006-design-base/spec.md#colours-together).
 - Icons from `lucide-react`; brands and the two drawings lucide does not have from `components/icons`. The line thickness stands in `packages/theme/src/base.css`. Photos through `components/photo/photo.tsx`, drawings from `components/drawings`. A dish photo is never called a photo from the kitchen.

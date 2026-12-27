@@ -7,7 +7,8 @@ They are not covered by the proprietary grant in LICENSE.
 - Payload: apps/web/src/app/(payload)
 - Spec Kit: .specify and the speckit-* folders in .agents/skills
 - Gabarito: apps/web/src/fonts/gabarito-latin.woff2 and gabarito-latin-ext.woff2
-- Baloo Bhaijaan 2: baloo-bhaijaan-arabic.woff2 in apps/web/src/fonts and packages/print/fonts
+- Baloo Bhaijaan 2: baloo-bhaijaan-arabic.woff2 in apps/web/src/fonts and packages/print/fonts, changed in
+  one place: the Persian yeh at the end of a word has no dots after another yeh
 - Vazirmatn: apps/web/src/fonts/vazirmatn-halal.woff2, cut down to the letters of one word
 - Rubik: apps/web/src/fonts/rubik-cyrillic.woff2
 

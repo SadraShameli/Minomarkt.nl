@@ -23,7 +23,7 @@ function Switch({
         >
             <SwitchPrimitive.Thumb
                 data-slot="switch-thumb"
-                className="pointer-events-none block rounded-pill bg-white ease-soft group-data-[variant=default]/switch:size-size-28-30 group-data-[variant=outline]/switch:size-[calc(var(--spacing-size-28-32)-8px)] motion-safe:transition-[translate,scale,background-color] motion-safe:duration-250 group-data-[variant=default]/switch:data-checked:translate-x-[calc(var(--spacing-size-56-64)-var(--spacing-size-28-30)-8px)] group-data-[variant=outline]/switch:data-checked:translate-x-[calc(var(--spacing-size-48-56)-var(--spacing-size-28-32))] group-data-[variant=outline]/switch:data-unchecked:scale-75 group-data-[variant=outline]/switch:data-unchecked:bg-primary-700"
+                className="pointer-events-none block rounded-pill bg-white ease-soft group-data-[variant=default]/switch:size-size-28-30 group-data-[variant=outline]/switch:size-[calc(var(--spacing-size-28-32)-8px)] motion-safe:transition-[translate,scale,background-color] motion-safe:duration-250 group-data-[variant=default]/switch:data-checked:translate-x-[calc((var(--spacing-size-56-64)-var(--spacing-size-28-30)-8px)*var(--forward))] group-data-[variant=outline]/switch:data-checked:translate-x-[calc((var(--spacing-size-48-56)-var(--spacing-size-28-32))*var(--forward))] group-data-[variant=outline]/switch:data-unchecked:scale-75 group-data-[variant=outline]/switch:data-unchecked:bg-primary-700"
             />
         </SwitchPrimitive.Root>
     );

@@ -16,7 +16,7 @@ import { ArticleList } from './article-list';
 import { MovingLoupe } from './loupe';
 
 const OPENING =
-    'min-h-0 desktop:min-h-[460px] desktop:[@media(min-height:1101px)]:min-h-[460px] xl:min-h-[540px] xl:[@media(min-height:801px)]:min-h-[min(100svh-365px,540px)] xl:[@media(min-height:1101px)]:min-h-[540px] max-desktop:[&>[data-slot=opening-content]]:pb-[30px] desktop:[&>[data-slot=opening-content]]:pe-[calc(41%+48px)] [&_[data-slot=opening-text]]:max-w-none desktop:[&_[data-slot=opening-text]]:max-w-[44ch]';
+    'min-h-0 desktop:min-h-[460px] desktop:[@media(min-height:1101px)]:min-h-[460px] xl:min-h-[540px] xl:[@media(min-height:801px)]:min-h-[min(100svh-365px,540px)] xl:[@media(min-height:1101px)]:min-h-[540px] max-desktop:[&>[data-slot=opening-content]]:pb-[30px] desktop:[&>[data-slot=opening-content]]:my-auto desktop:[&>[data-slot=opening-content]]:pe-[calc(41%+48px)] [&_[data-slot=opening-text]]:max-w-none desktop:[&_[data-slot=opening-text]]:max-w-[44ch]';
 
 const LOUPE =
     'absolute end-gutter bottom-[-42px] aspect-square w-[110px] max-desktop:pointer-events-none desktop:top-[182px] desktop:bottom-[-46px] desktop:max-h-[42vw] desktop:w-auto desktop:max-w-[42vw] [&_svg]:block [&_svg]:size-full [&_svg]:overflow-visible';

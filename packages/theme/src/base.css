@@ -8,11 +8,20 @@
     }
 
     :root {
+        --forward: 1;
         --focus-ring: var(--color-primary-700);
 
         @media (prefers-reduced-motion: no-preference) {
             scroll-behavior: smooth;
         }
+    }
+
+    [dir='rtl'] {
+        --forward: -1;
+    }
+
+    [dir='ltr'] {
+        --forward: 1;
     }
 
     body {
@@ -89,6 +98,10 @@
     .lucide-arrow-right,
     .lucide-arrow-up-right {
         stroke-width: 2.8;
+    }
+
+    [dir='rtl'] .lucide-arrow-up-right {
+        scale: -1 1;
     }
 
     :focus-visible {

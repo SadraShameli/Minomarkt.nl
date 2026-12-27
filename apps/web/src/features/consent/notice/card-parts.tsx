@@ -66,9 +66,9 @@ export function Sheet({ isShown, isSmallScreen, order, sheet }: SheetProps) {
         >
             <div
                 className={cn(
-                    'absolute inset-0 origin-bottom overflow-clip rounded-[28px] bg-primary-100 shadow-card-pile transition-[opacity,rotate,translate] motion-reduce:transition-[opacity] desktop:rounded-2xl starting:[rotate:none] starting:[translate:none] starting:opacity-0',
+                    'absolute inset-0 origin-bottom overflow-clip rounded-[28px] bg-primary-100 shadow-card-pile transition-[opacity,rotate,translate] motion-reduce:transition-[opacity] desktop:rounded-2xl starting:[translate:none] starting:[rotate:none] starting:opacity-0',
                     isShown
-                        ? '[rotate:var(--pose-rotate)] [translate:var(--pose-x)_var(--pose-y)]'
+                        ? '[translate:calc(var(--pose-x)*var(--forward))_var(--pose-y)] [rotate:calc(var(--pose-rotate)*var(--forward))]'
                         : 'opacity-0',
                 )}
                 style={pose}

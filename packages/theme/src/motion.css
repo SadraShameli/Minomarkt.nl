@@ -87,14 +87,20 @@
 @keyframes enter-move {
     from {
         opacity: 0;
-        transform: translate(var(--enter-x), var(--enter-y));
+        transform: translate(
+            calc(var(--enter-x) * var(--forward)),
+            var(--enter-y)
+        );
     }
 }
 
 @keyframes enter-card {
     from {
         opacity: 0;
-        transform: translate(var(--enter-x), var(--enter-y));
+        transform: translate(
+            calc(var(--enter-x) * var(--forward)),
+            var(--enter-y)
+        );
     }
 
     8% {
@@ -104,7 +110,11 @@
 
 @keyframes enter-unroll {
     from {
-        clip-path: inset(0 100% 0 0 round var(--radius-corner-24-28));
+        clip-path: inset(
+            0 calc(50% + 50% * var(--forward)) 0
+                calc(50% - 50% * var(--forward)) round
+                var(--radius-corner-24-28)
+        );
     }
 
     to {
@@ -132,11 +142,11 @@
 
 @keyframes enter-nudge {
     35% {
-        translate: 9px;
+        translate: calc(9px * var(--forward));
     }
 
     70% {
-        translate: -2px;
+        translate: calc(-2px * var(--forward));
     }
 }
 
@@ -145,20 +155,20 @@
         animation-timing-function: ease-out;
         opacity: 1;
         scale: 0.4;
-        translate: 12px 0;
+        translate: calc(12px * var(--forward)) 0;
     }
 
     50% {
         animation-timing-function: ease-in;
         opacity: 1;
         scale: 1;
-        translate: calc(12px + var(--crumb-x)) var(--crumb-y);
+        translate: calc((12px + var(--crumb-x)) * var(--forward)) var(--crumb-y);
     }
 
     to {
         opacity: 0;
         scale: 0.8;
-        translate: calc(12px + var(--crumb-x) * 1.25)
+        translate: calc((12px + var(--crumb-x) * 1.25) * var(--forward))
             calc(var(--crumb-y) + 34px);
     }
 }
@@ -209,7 +219,7 @@
 
 @keyframes enter-bar {
     from {
-        translate: -101% 0;
+        translate: calc(-101% * var(--forward)) 0;
     }
 }
 

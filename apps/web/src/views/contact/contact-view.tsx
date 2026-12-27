@@ -73,7 +73,7 @@ const STATUS =
 const FIRST_STATUS =
     '[[data-slot=opening-text]+div>&]:mt-3 smallest:[[data-slot=opening-text]+div>&]:mt-2 desktop:[[data-slot=opening-text]+div>&]:mt-5';
 const LINKS =
-    'mt-3.5 short:mt-[11px] desktop:col-span-full desktop:mt-5 lowest:mt-0.5 [&_a[href*="#"]>svg]:rotate-90';
+    'mt-3.5 short:mt-[11px] desktop:col-span-full desktop:mt-5 lowest:mt-0.5 [&_a[href*="#"]>svg]:rotate-90 rtl:[&_a[href*="#"]>svg]:-rotate-90';
 
 async function ContactOpening({
     opening: { button, optionsTitle, phoneText, text, title },

@@ -38,9 +38,7 @@ export function ArrowLink({
         <Link
             className={cn(
                 buttonVariants({ size: 'link', variant: 'link' }),
-                isBack
-                    ? '[--arrow-shift:-0.25em] rtl:[--arrow-shift:0.25em]'
-                    : 'rtl:[--arrow-shift:-0.25em]',
+                isBack && '[--arrow-shift:-0.25em]',
                 className,
             )}
             {...linkTarget(link)}

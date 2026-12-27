@@ -70,7 +70,7 @@ export function CatalogueOpening({
                             }}
                         >
                             <span className="link-line">Thuisbezorgd</span>
-                            <ArrowUpRight className="size-size-16-18 transition-[translate] duration-450 ease-soft motion-safe:group-hover:translate-x-[0.14em] motion-safe:group-hover:-translate-y-[0.14em]" />
+                            <ArrowUpRight className="size-size-16-18 transition-[translate] duration-450 ease-soft motion-safe:group-hover:translate-x-[calc(0.14em*var(--forward))] motion-safe:group-hover:-translate-y-[0.14em]" />
                         </a>
                     )}
                     <OpeningGlide title={title} />

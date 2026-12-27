@@ -17,8 +17,8 @@ const buttonVariants = cva(
                 destructive: 'text-primary-950',
                 soft: 'bg-primary-100 text-primary-950 hover:bg-primary-200',
                 plain: 'rounded-corner-10-12 whitespace-normal large-text:py-0',
-                step: 'bg-primary-950 text-white hover:bg-primary-700 disabled:bg-primary-100 disabled:text-primary-950 disabled:opacity-100 in-data-[tone=dark]:bg-white in-data-[tone=dark]:text-primary-950 in-data-[tone=dark]:hover:bg-primary-200 in-data-[tone=dark]:disabled:bg-primary-950 in-data-[tone=dark]:disabled:text-white [&_svg]:transition-[translate] [&_svg]:duration-350 [&_svg]:ease-soft motion-safe:hover:enabled:[&_svg]:translate-x-1 motion-safe:first:hover:enabled:[&_svg]:-translate-x-1',
-                link: 'justify-start rounded-sm whitespace-normal [&>svg]:transition-[translate] [&>svg]:duration-450 [&>svg]:ease-soft motion-safe:hover:[&>svg]:translate-x-[var(--arrow-shift,0.25em)]',
+                step: 'bg-primary-950 text-white hover:bg-primary-700 disabled:bg-primary-100 disabled:text-primary-950 disabled:opacity-100 in-data-[tone=dark]:bg-white in-data-[tone=dark]:text-primary-950 in-data-[tone=dark]:hover:bg-primary-200 in-data-[tone=dark]:disabled:bg-primary-950 in-data-[tone=dark]:disabled:text-white [&_svg]:transition-[translate] [&_svg]:duration-350 [&_svg]:ease-soft motion-safe:hover:enabled:[&_svg]:translate-x-[calc(4px*var(--forward))] motion-safe:first:hover:enabled:[&_svg]:translate-x-[calc(-4px*var(--forward))]',
+                link: 'justify-start rounded-sm whitespace-normal [&>svg]:transition-[translate] [&>svg]:duration-450 [&>svg]:ease-soft motion-safe:hover:[&>svg]:translate-x-[calc(var(--arrow-shift,0.25em)*var(--forward))]',
             },
             size: {
                 default:

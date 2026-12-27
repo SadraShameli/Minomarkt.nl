@@ -63,7 +63,7 @@ const FIELD =
 export const ENTRANCES: Readonly<Record<EntranceEffect, Entrance>> = {
     [EntranceEffect.Card]: {
         classes:
-            'entering:animate-enter-card [--enter-y:70px] in-data-[slot=carousel-content]:[--enter-x:90px] in-data-[slot=carousel-content]:[--enter-y:0px] rtl:in-data-[slot=carousel-content]:[--enter-x:-90px]',
+            'entering:animate-enter-card [--enter-y:70px] in-data-[slot=carousel-content]:[--enter-x:90px] in-data-[slot=carousel-content]:[--enter-y:0px]',
         drawingWait: 260,
         step: 110,
         time: 850,
@@ -72,7 +72,7 @@ export const ENTRANCES: Readonly<Record<EntranceEffect, Entrance>> = {
         classes: 'entering:animate-enter-move [--enter-x:20px] [--enter-y:0px]',
         moves: [
             {
-                from: 'translateX(20px)',
+                from: 'translateX(calc(20px * var(--forward)))',
                 parts: 'nav li',
                 step: 28,
                 time: 420,
@@ -86,7 +86,7 @@ export const ENTRANCES: Readonly<Record<EntranceEffect, Entrance>> = {
         hasLine: true,
         moves: [
             {
-                from: 'translateX(-24px)',
+                from: 'translateX(calc(-24px * var(--forward)))',
                 parts: ':scope > :first-child',
                 step: 0,
                 time: 420,
@@ -109,7 +109,7 @@ export const ENTRANCES: Readonly<Record<EntranceEffect, Entrance>> = {
         classes: 'entering:animate-enter-unroll',
         moves: [
             {
-                from: 'translateX(-20px)',
+                from: 'translateX(calc(-20px * var(--forward)))',
                 parts: '[data-fold-words] > *',
                 step: 40,
                 time: 420,
@@ -150,7 +150,7 @@ export const ENTRANCES: Readonly<Record<EntranceEffect, Entrance>> = {
         hasLine: true,
         moves: [
             {
-                from: 'translateX(-26px)',
+                from: 'translateX(calc(-26px * var(--forward)))',
                 parts: ':scope > :not([data-drawing], img, :has(img))',
                 step: 70,
                 time: 750,
@@ -170,7 +170,7 @@ export const ENTRANCES: Readonly<Record<EntranceEffect, Entrance>> = {
         drawingWait: 80,
         moves: [
             {
-                from: 'translateX(-22px)',
+                from: 'translateX(calc(-22px * var(--forward)))',
                 parts: 'tr',
                 step: 75,
                 time: 600,
@@ -191,7 +191,7 @@ export const ENTRANCES: Readonly<Record<EntranceEffect, Entrance>> = {
                 wait: 250,
             },
             {
-                from: 'translateX(-30px)',
+                from: 'translateX(calc(-30px * var(--forward)))',
                 parts: '[data-saving]',
                 step: 0,
                 time: 600,
