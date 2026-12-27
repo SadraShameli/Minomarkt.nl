@@ -20,7 +20,6 @@ import { calculateCart } from '@minomarkt/medusa/src/workflows/cart/apply-amount
 import { makeCart } from '@minomarkt/medusa/src/workflows/cart/make-cart';
 import { readCart } from '@minomarkt/medusa/src/workflows/cart/read-cart';
 import { setDetails } from '@minomarkt/medusa/src/workflows/cart/set-details';
-import { makeCatalogue } from '@minomarkt/scripts/seed/shop';
 import { addDays, addMinutes, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
 import type { CartDetails } from '@minomarkt/shared/shapes/cart';
@@ -31,7 +30,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { findStartDishes } from '../money/invented-order.ts';
+import { makeDish } from '../cart/cart-shop.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
 const TOKEN = 'tkn_InventedCardToken1042';
@@ -207,10 +206,10 @@ async function tablesWith(text: string): Promise<string[]> {
 
 beforeAll(async () => {
     shop = await startShop();
-    await makeCatalogue(shop.scope);
-    const products = shop.scope.resolve(Modules.PRODUCT);
-    [dishId = '', otherDishId = ''] = await findStartDishes(shop.scope, 2);
-    await products.updateProducts(dishId, { weight: 2000 });
+    const soup = await makeDish(shop.scope, 'Soep', 5.5, { weight: 2000 });
+    const salad = await makeDish(shop.scope, 'Salade', 8.5);
+    dishId = soup.productId;
+    otherDishId = salad.productId;
 });
 
 afterAll(() => shop.stop());

@@ -21,7 +21,6 @@ import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { orderReceived } from '@minomarkt/medusa/src/workflows/place/order-received';
 import { saveLineAmounts } from '@minomarkt/medusa/src/workflows/place/save-line-amounts';
 import { saveOrderRecord } from '@minomarkt/medusa/src/workflows/place/save-order-record';
-import { dishes } from '@minomarkt/scripts/seed/catalogue';
 import { momentOf } from '@minomarkt/shared/dates';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
@@ -171,29 +170,6 @@ export async function inventDish(
         },
     ]);
     return { productId, variantId: result[0]?.variants[0]?.id ?? '' };
-}
-
-export async function findStartDishes(
-    scope: MedusaContainer,
-    amount: number,
-): Promise<string[]> {
-    const wanted = dishes
-        .filter(
-            ({ availability, preorder, state, stock }) =>
-                availability === 'on' &&
-                preorder === null &&
-                state === 'published' &&
-                stock === null,
-        )
-        .slice(0, amount)
-        .map(({ address }) => address);
-    const products = await scope
-        .resolve(Modules.PRODUCT)
-        .listProducts({ handle: wanted }, { select: ['id'] });
-    if (products.length !== amount) {
-        throw new Error('The seed has too few dishes to order.');
-    }
-    return products.map(({ id }) => id);
 }
 
 export async function inventStaff(
