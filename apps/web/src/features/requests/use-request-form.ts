@@ -50,7 +50,8 @@ async function loadFaultCheck(form: FormKind) {
         ]);
         return (answers: RequestEntry) =>
             requestFaults(form, answers, phone?.cleanPhone ?? (() => null));
-    } catch {
+    } catch (error) {
+        reportError(error);
         return null;
     }
 }

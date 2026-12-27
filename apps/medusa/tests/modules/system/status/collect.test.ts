@@ -3,6 +3,7 @@ import type {
     MedusaResponse,
 } from '@medusajs/framework/http';
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { captureRepeated } from '@minomarkt/observability/logger';
 import { Settings } from '@minomarkt/shared/settings/groups';
 import { Role } from '@minomarkt/shared/values/people';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -23,6 +24,9 @@ const calls = vi.hoisted(() => ({
     requireStaff: vi.fn(),
 }));
 
+vi.mock('@minomarkt/observability/logger', () => ({
+    captureRepeated: vi.fn(),
+}));
 vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         SENTRY_DSN: 'https://invented@errors.example.test/1',
@@ -166,10 +170,14 @@ describe('the status of the shop', () => {
     });
 
     it('shows the other blocks when one cannot be read', async () => {
-        calls.readPrinterStatus.mockRejectedValue(new Error('no table'));
+        const fault = new Error('no table');
+        calls.readPrinterStatus.mockRejectedValue(fault);
         const status = await readStatus(scope);
         expect(status.printers).toEqual({ isRead: false });
         expect(status.messages.isRead).toBe(true);
+        expect(captureRepeated).toHaveBeenCalledExactlyOnceWith(fault, {
+            tag: 'status',
+        });
     });
 
     it('puts stopped jobs on top', async () => {

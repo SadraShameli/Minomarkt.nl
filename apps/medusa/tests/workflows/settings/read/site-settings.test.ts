@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
+import { captureRepeated } from '@minomarkt/observability/logger';
 import { SettingKeys, Settings } from '@minomarkt/shared/settings/groups';
 import { Locale } from '@minomarkt/shared/values/locale';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -17,6 +18,10 @@ const { readKey, readSearchLists, saved } = vi.hoisted(() => {
     };
 });
 
+vi.mock('@minomarkt/observability/logger', () => ({
+    captureRepeated: vi.fn(),
+}));
+
 vi.mock('~/modules/system/settings/read', () => ({
     readKey,
     readSettings: async (group: SettingGroup) =>
@@ -27,7 +32,6 @@ vi.mock('~/workflows/search/read-search-lists', () => ({
     readSearchLists,
 }));
 
-const logger = { error: vi.fn() };
 const promotion = {
     id: 'promo_1',
     code: 'WELKOM-TEST',
@@ -47,7 +51,6 @@ function makeScope({
     const services: Record<string, unknown> = {
         [Modules.PROMOTION]: { listPromotions: async () => promotions },
         [COUPONS_MODULE]: { listCouponRules: async () => rules },
-        logger,
     };
     return {
         resolve: (name: string) => services[name],
@@ -312,6 +315,6 @@ describe('the search list', () => {
         const { pickup, search } = await readSiteSettings(makeScope());
         expect(search.listName).toBeNull();
         expect(pickup.slotMinutes).toBe(15);
-        expect(logger.error).toHaveBeenCalledOnce();
+        expect(captureRepeated).toHaveBeenCalledOnce();
     });
 });

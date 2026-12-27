@@ -1,12 +1,11 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
 import { SignupState } from '@minomarkt/shared/values/requests';
 import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { addMinutes } from 'date-fns';
 
 import brevo, { optOutSubject } from '~/integrations/brevo';
-import { describeError } from '~/lib/describe-error';
 import { sendOutsideCopy } from '~/lib/outside-copy';
 import { personKeys } from '~/lib/person-key';
 import { peopleOf } from '~/modules/people/people-of';
@@ -168,12 +167,12 @@ export async function sendMovedNewsletter(
     ]);
     for (const result of results) {
         if (result.status === 'rejected') {
-            scope
-                .resolve(ContainerRegistrationKeys.LOGGER)
-                .error(
-                    `The newsletter of ${move.customerId} moves later: ` +
-                        describeError(result.reason),
-                );
+            captureError(
+                new Error('The newsletter of a customer moves later', {
+                    cause: result.reason,
+                }),
+                { fields: { customer: move.customerId }, tag: 'newsletter' },
+            );
         }
     }
 }

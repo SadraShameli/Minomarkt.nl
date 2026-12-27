@@ -1,4 +1,4 @@
-import { logger } from '@minomarkt/observability/logger';
+import { captureRepeated } from '@minomarkt/observability/logger';
 import { insideLocalePath, localizedPath } from '@minomarkt/shared/locale-path';
 import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
 import type { Locale } from '@minomarkt/shared/values/locale';
@@ -109,8 +109,9 @@ export async function answerFor(
     try {
         return await findAnswer(request, headers, locale);
     } catch (error) {
-        logger.error(
-            `An address was not looked up: ${error instanceof Error ? error.name : 'unknown'}`,
+        captureRepeated(
+            new Error('An address was not looked up', { cause: error }),
+            { tag: 'addresses' },
         );
         return null;
     }

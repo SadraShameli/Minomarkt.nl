@@ -1,4 +1,5 @@
 import { logger } from '@medusajs/framework/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import { dayOf } from '@minomarkt/shared/dates';
 import type { OutsideService } from '@minomarkt/shared/mode';
 
@@ -23,9 +24,11 @@ export async function reportUnreadable(service: OutsideService): Promise<void> {
         await reportUnreadableKey(container, { day, service });
     } catch (error) {
         reported.delete(service);
-        logger.error(
-            `The alert about the key of ${service} was not queued.`,
-            error instanceof Error ? error : undefined,
+        captureError(
+            new Error(`The alert about the key of ${service} was not queued`, {
+                cause: error,
+            }),
+            { tag: 'settings' },
         );
     }
 }

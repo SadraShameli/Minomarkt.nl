@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { captureRepeated } from '@minomarkt/observability/logger';
 import type { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { add, type Duration, sub } from 'date-fns';
 
@@ -10,6 +11,7 @@ import type { OutsideCopy } from '~/modules/system/models/outside-copy';
 import { CopyClaim, type SystemService } from '~/modules/system/service';
 
 import { describeError } from './describe-error';
+import { readProblem } from './problem';
 
 export type OutsideCopyRow = InferTypeOf<typeof OutsideCopy>;
 
@@ -182,6 +184,14 @@ export async function noteFailed(
     const isClosed =
         sender.maximumAge !== null &&
         nextAttempt > add(failingSince, sender.maximumAge);
+    if ((isFirst || isClosed) && readProblem(error) === null) {
+        captureRepeated(
+            new Error(`${sender.service} did not take a copy`, {
+                cause: error,
+            }),
+            { fields: { subject }, tag: 'outside-copies' },
+        );
+    }
     if (isClosed) {
         await sender.whenClosed?.(scope, subject);
     } else if (becomesLate(sender, row, failingSince, now)) {

@@ -4,11 +4,11 @@ import type {
 } from '@medusajs/framework/types';
 import {
     ApplicationMethodType,
-    ContainerRegistrationKeys,
     Modules,
     PromotionStatus,
 } from '@medusajs/framework/utils';
 import { toCents } from '@minomarkt/money';
+import { captureRepeated } from '@minomarkt/observability/logger';
 import { dayOf } from '@minomarkt/shared/dates';
 import { TEST_KEY_PREFIX } from '@minomarkt/shared/mode';
 import type { SearchSettings } from '@minomarkt/shared/settings/search';
@@ -101,12 +101,12 @@ async function readListName(
         const names = await readSearchLists(scope);
         return names[language] ?? names[DEFAULT_LOCALE] ?? null;
     } catch (error) {
-        scope
-            .resolve(ContainerRegistrationKeys.LOGGER)
-            .error(
-                'The names of the search lists cannot be read.',
-                error instanceof Error ? error : undefined,
-            );
+        captureRepeated(
+            new Error('The names of the search lists cannot be read', {
+                cause: error,
+            }),
+            { tag: 'search' },
+        );
         return null;
     }
 }

@@ -64,7 +64,8 @@ export function NewsletterForm() {
                     trap: readField(TRAP_FIELD)?.value ?? '',
                 },
             });
-        } catch {
+        } catch (error) {
+            reportError(error);
             isLoading.current = false;
             isSent.current = false;
             setIsWaiting(false);

@@ -2,9 +2,9 @@ import { Writable } from 'node:stream';
 
 import { captureException } from '@sentry/core';
 import type pino from 'pino';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { captureError, logger } from '../src/logger.ts';
+import { captureError, captureRepeated, logger } from '../src/logger.ts';
 
 const lines = vi.hoisted((): string[] => []);
 
@@ -43,6 +43,10 @@ function expectNothingPrivate(): void {
 beforeEach(() => {
     lines.length = 0;
     vi.mocked(captureException).mockClear();
+});
+
+afterEach(() => {
+    vi.useRealTimers();
 });
 
 it('writes one line with the place, the tag and the kind of error', () => {
@@ -92,4 +96,25 @@ it('leaves Sentry alone for a line without a report', () => {
     logger.error('Medusa gave no good answer to GET /store: phone: too_big');
     expect(lines.join('')).toContain('phone: too_big');
     expect(captureException).not.toHaveBeenCalled();
+});
+
+it('reports a fault that comes back once in ten minutes', () => {
+    vi.useFakeTimers({ now: new Date('2027-01-09T12:00:00Z') });
+    const fail = (text: string) =>
+        captureRepeated(new Error(text), { tag: 'shop' });
+    fail('Medusa is away');
+    fail('Medusa is away');
+    vi.advanceTimersByTime(599_999);
+    fail('Medusa is away');
+    expect(captureException).toHaveBeenCalledTimes(1);
+    expect(lines).toHaveLength(3);
+    fail('The list is gone');
+    expect(captureException).toHaveBeenCalledTimes(2);
+    vi.advanceTimersByTime(1);
+    fail('Medusa is away');
+    expect(captureException).toHaveBeenCalledTimes(3);
+    expect(captureException).toHaveBeenLastCalledWith(
+        expect.objectContaining({ message: 'Medusa is away' }),
+        { tags: { tag: 'shop' } },
+    );
 });

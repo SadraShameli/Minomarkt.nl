@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { logger } from '@minomarkt/observability/logger';
+import { captureRepeated } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     Account,
@@ -202,8 +202,11 @@ function reasonOf(error: unknown): string {
 }
 
 function report({ address, method }: Question, reason: string): void {
-    logger.error(
-        `Medusa gave no good answer to ${method ?? Method.Get} ${address}: ${reason}`,
+    captureRepeated(
+        new Error(
+            `Medusa gave no good answer to ${method ?? Method.Get} ${address}: ${reason}`,
+        ),
+        { tag: 'shop' },
     );
 }
 
@@ -313,6 +316,7 @@ async function askForEverybody<Shape extends z.ZodType<object>>(
         return await keep(
             {
                 endsKeeping: isGone,
+                isReported: true,
                 name: ['shop', JSON.stringify(question)],
                 seconds: RENEWED_AFTER_SECONDS,
                 tags,

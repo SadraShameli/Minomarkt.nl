@@ -1,3 +1,4 @@
+import { captureError } from '@minomarkt/observability/logger';
 import type { Config, PayloadRequest } from 'payload';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as z from 'zod';
@@ -10,6 +11,7 @@ import {
 } from '~/content/hooks/refresh';
 import { refresh } from '~/content/plugins/refresh';
 
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/environment', () => ({
     environment: {
         SITE_KEY: 'invented-key-of-this-test-only-1',
@@ -21,13 +23,12 @@ const Sent = z.object({ all: z.unknown(), names: z.unknown() });
 
 const ask =
     vi.fn<(address: string, options: { readonly body: string }) => unknown>();
-const report = vi.fn();
 let sessions: Record<string, object>;
 
 function requestOf(context: object = {}): PayloadRequest {
     return {
         context,
-        payload: { db: { sessions }, logger: { error: report } },
+        payload: { db: { sessions } },
         transactionID: 't',
     } as unknown as PayloadRequest;
 }
@@ -57,7 +58,7 @@ function names(): unknown {
 beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     sessions = {};
-    report.mockReset();
+    vi.mocked(captureError).mockClear();
     ask.mockReset().mockResolvedValue(new Response(null, { status: 204 }));
     vi.stubGlobal('fetch', ask);
 });
@@ -136,7 +137,7 @@ describe('the hook', () => {
     it('gives no error to the person who saves', async () => {
         ask.mockRejectedValue(new Error('Away'));
         expect(change('quotes', {})).toBeUndefined();
-        await vi.waitFor(() => expect(report).toHaveBeenCalledOnce());
+        await vi.waitFor(() => expect(captureError).toHaveBeenCalledOnce());
     });
 });
 

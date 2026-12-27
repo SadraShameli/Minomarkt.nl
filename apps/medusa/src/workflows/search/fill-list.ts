@@ -1,16 +1,11 @@
 import type {
     Event,
-    Logger,
     MedusaContainer,
     SearchDocument,
     SearchSeedContext,
 } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    MedusaError,
-    Modules,
-    search,
-} from '@medusajs/framework/utils';
+import { MedusaError, Modules, search } from '@medusajs/framework/utils';
+import { captureRepeated } from '@minomarkt/observability/logger';
 import { SHOP_EVENT_CONTENT, ShopEvent } from '@minomarkt/shared/events';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import {
@@ -150,18 +145,17 @@ async function readMenuDocuments(
 }
 
 async function readPagesOrNothing(
-    scope: MedusaContainer,
     language: Locale,
 ): Promise<ListDocument[] | null> {
     try {
         return await readPageDocuments(language);
     } catch (error) {
-        scope
-            .resolve<Logger>(ContainerRegistrationKeys.LOGGER)
-            .error(
-                'The pages for the search cannot be read.',
-                error instanceof Error ? error : undefined,
-            );
+        captureRepeated(
+            new Error('The pages for the search cannot be read', {
+                cause: error,
+            }),
+            { fields: { language }, tag: 'search' },
+        );
         return null;
     }
 }
@@ -173,7 +167,7 @@ async function readPagesToFill(
 ): Promise<ListDocument[]> {
     return held > 0
         ? readPageDocuments(language)
-        : ((await readPagesOrNothing(scope, language)) ?? []);
+        : ((await readPagesOrNothing(language)) ?? []);
 }
 
 async function readDifferences(

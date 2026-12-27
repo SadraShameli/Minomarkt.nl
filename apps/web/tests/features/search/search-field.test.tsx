@@ -33,12 +33,19 @@ const usual = {
     prices: {},
 } as const;
 
+const report = vi.fn();
+
 beforeEach(() => {
+    report.mockReset();
+    vi.stubGlobal('reportError', report);
     suggestions.fails = false;
     showMissingPart.mockReset();
 });
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+});
 
 it('is a plain field for the search page without scripts', () => {
     const page = renderToString(<SearchField {...usual} />);
@@ -75,5 +82,6 @@ it('says so when the suggestions cannot be loaded, and stays', async () => {
     render(<SearchField {...usual} />);
     fireEvent.focus(screen.getByLabelText('Zoek een gerecht'));
     await vi.waitFor(() => expect(showMissingPart).toHaveBeenCalledTimes(1));
+    expect(report).toHaveBeenCalledOnce();
     expect(screen.getByLabelText('Zoek een gerecht')).toBeDefined();
 });

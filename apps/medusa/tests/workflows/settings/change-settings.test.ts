@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Role } from '@minomarkt/shared/values/people';
@@ -23,6 +24,7 @@ const calls = vi.hoisted(() => ({
     writeRefused: vi.fn(),
 }));
 
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         SETTINGS_KEY: 'invented-settings-key-for-the-tests-only',
@@ -53,8 +55,7 @@ vi.mock('~/workflows/settings/save-settings', () => ({
     saveSettings: () => ({ run: calls.saveSettings }),
 }));
 
-const logger = { error: vi.fn() };
-const scope = { resolve: () => logger } as unknown as MedusaContainer;
+const scope = { resolve: vi.fn() } as unknown as MedusaContainer;
 const owner: StaffPerson = {
     id: 'staff_1',
     userId: 'user_1',
@@ -121,7 +122,7 @@ describe('saving', () => {
             isFollowedUp: false,
             version: 'setver_2',
         });
-        expect(logger.error).toHaveBeenCalledOnce();
+        expect(captureError).toHaveBeenCalledOnce();
     });
 
     it('gives the workflow no readable key', async () => {

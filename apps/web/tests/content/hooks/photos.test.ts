@@ -1,3 +1,4 @@
+import { captureError } from '@minomarkt/observability/logger';
 import type { Field, PayloadRequest, SanitizedConfig } from 'payload';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,6 +9,8 @@ const { readPhotoUses, sendNewPhoto } = vi.hoisted(() => ({
     readPhotoUses: vi.fn(),
     sendNewPhoto: vi.fn(),
 }));
+
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 
 vi.mock('~/content/utilities/ask-shop-about-photo', () => ({
     readPhotoUses,
@@ -43,7 +46,6 @@ const updateOne = vi.fn();
 const find = vi.fn();
 const findByID = vi.fn();
 const findGlobal = vi.fn();
-const logger = { error: vi.fn() };
 
 const PAGE_FIELDS: Field[] = [
     { name: 'title', type: 'text' },
@@ -65,7 +67,7 @@ const config = {
 } as unknown as SanitizedConfig;
 
 const req = {
-    payload: { config, db: { updateOne }, find, findByID, findGlobal, logger },
+    payload: { config, db: { updateOne }, find, findByID, findGlobal },
     user: { medusaId: 'user_invented' },
 } as unknown as PayloadRequest;
 
@@ -158,7 +160,7 @@ describe('a change of a photo', () => {
         sendNewPhoto.mockRejectedValue(new Error('no answer'));
         expect(await passOn(WAITING)).toMatchObject({ waitsForShop: true });
         expect(updateOne).not.toHaveBeenCalled();
-        expect(logger.error).toHaveBeenCalledOnce();
+        expect(captureError).toHaveBeenCalledOnce();
     });
 
     it('asks nothing of the shop without a mark', async () => {

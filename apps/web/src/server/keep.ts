@@ -2,7 +2,7 @@ import 'server-only';
 
 import { setTimeout as wait } from 'node:timers/promises';
 
-import { logger } from '@minomarkt/observability/logger';
+import { captureRepeated, logger } from '@minomarkt/observability/logger';
 import { unstable_cache } from 'next/cache';
 
 import { LONGEST_KEPT_MS } from '~/lib/longest-kept';
@@ -11,6 +11,7 @@ const LONGEST_WAIT_MS = 2000;
 
 interface Keeping {
     readonly endsKeeping?: (error: unknown) => boolean;
+    readonly isReported?: boolean;
     readonly name: readonly [string, ...string[]];
     readonly seconds: number;
     readonly tags?: readonly string[];
@@ -21,14 +22,23 @@ interface Kept<Value> {
     readonly value: Value;
 }
 
-function report(name: string, error: unknown): void {
-    logger.error(
-        `What is kept of ${name} was not renewed: ${error instanceof Error ? error.name : 'unknown'}`,
-    );
+function noteOld(name: string, error: unknown, isReported: boolean): void {
+    const text = `What is kept of ${name} was not renewed`;
+    if (isReported) {
+        logger.error(text);
+        return;
+    }
+    captureRepeated(new Error(text, { cause: error }), { tag: 'kept' });
 }
 
 export async function keep<Value>(
-    { endsKeeping = () => false, name, seconds, tags = [] }: Keeping,
+    {
+        endsKeeping = () => false,
+        isReported = false,
+        name,
+        seconds,
+        tags = [],
+    }: Keeping,
     read: () => Promise<Value>,
 ): Promise<Value> {
     const started: { reading?: Promise<Kept<Value>> } = {};
@@ -49,7 +59,7 @@ export async function keep<Value>(
     const age = Date.now() - kept.readAt;
     if (age < Math.max(seconds * 1000, LONGEST_KEPT_MS)) {
         started.reading?.catch((error: unknown) => {
-            report(name[0], error);
+            noteOld(name[0], error, isReported);
         });
         return kept.value;
     }
@@ -58,7 +68,7 @@ export async function keep<Value>(
         if (endsKeeping(error)) {
             throw error;
         }
-        report(name[0], error);
+        noteOld(name[0], error, isReported);
         return kept;
     });
     const newest = await Promise.race([renewed, wait(LONGEST_WAIT_MS, kept)]);

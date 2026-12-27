@@ -32,7 +32,10 @@ import {
     YES,
 } from './pretend-order';
 
-vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({
+    captureError: vi.fn(),
+    captureRepeated: vi.fn(),
+}));
 
 const PLACED = `${ORDER}:${OrderEventName.OrderPlaced}`;
 const PURCHASE = `${ORDER}:${OrderEventName.Purchase}`;

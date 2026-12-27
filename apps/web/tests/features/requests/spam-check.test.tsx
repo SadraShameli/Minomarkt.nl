@@ -81,4 +81,15 @@ describe('the spam check', () => {
         await vi.advanceTimersByTimeAsync(0);
         expect(ask).toHaveBeenCalledTimes(2);
     });
+
+    it('reports a challenge that never came, and goes on', async () => {
+        const report = vi.fn();
+        vi.stubGlobal('reportError', report);
+        const fault = new TypeError('Failed to fetch');
+        ask.mockRejectedValue(fault);
+        const taken = await follow(show().takeProof());
+        await vi.advanceTimersByTimeAsync(4000);
+        expect(taken.proof).toBeNull();
+        expect(report).toHaveBeenCalledExactlyOnceWith(fault);
+    });
 });

@@ -1,4 +1,3 @@
-import { logger } from '@minomarkt/observability/logger';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,6 +8,10 @@ const { SITE, SITE_KEY } = vi.hoisted(() => ({
     SITE_KEY: 'invented-key-of-this-test-only-1',
 }));
 
+vi.mock('@minomarkt/observability/logger', async (load) => ({
+    ...(await load<object>()),
+    captureRepeated: vi.fn(),
+}));
 vi.mock('~/environment', () => ({
     environment: {
         MEDUSA_PUBLISHABLE_KEY: 'pk_invented',
@@ -43,7 +46,6 @@ function headersWithoutPlace(extra: Record<string, string> = {}): Headers {
 
 beforeEach(() => {
     vi.stubGlobal('fetch', ask);
-    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
     ask.mockResolvedValue(Response.json(PERSON));
 });
 

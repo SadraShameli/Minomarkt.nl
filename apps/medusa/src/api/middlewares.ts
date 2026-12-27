@@ -3,6 +3,7 @@ import {
     defineMiddlewares,
     errorHandler,
     getAuthContextFromJwtToken,
+    getHttpResponseFromError,
 } from '@medusajs/framework/http';
 import type {
     AuthContext,
@@ -70,6 +71,7 @@ const UNAVAILABLE_TEXT =
     'De winkel is even niet bereikbaar. Probeer het zo nog eens.';
 
 const REFUSED = 400;
+const BROKEN = 500;
 
 const DUTCH_OF_MEDUSA: Readonly<Record<string, string>> = {
     'Invalid MFA challenge code': 'Deze code klopt niet.',
@@ -511,6 +513,12 @@ export function answerError(
     }
     const problem = readProblem(error);
     if (problem === null) {
+        const { body, statusCode } = getHttpResponseFromError(error);
+        if (statusCode >= BROKEN) {
+            captureError(error, { tag: 'api' });
+            response.status(statusCode).json(body);
+            return;
+        }
         answerOtherErrors(inDutch(error), request, response, next);
         return;
     }

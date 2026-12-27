@@ -466,6 +466,7 @@ describe('an error', () => {
             values: {},
         });
         expect(log.info).not.toHaveBeenCalled();
+        expect(doubles.captureError).not.toHaveBeenCalled();
     });
 
     it('calls a lock that was not free busy', () => {
@@ -487,6 +488,18 @@ describe('an error', () => {
             new MedusaError(MedusaError.Types.NOT_FOUND, 'Not there'),
         );
         expect(response.status).toHaveBeenCalledWith(404);
+        expect(doubles.captureError).not.toHaveBeenCalled();
+    });
+
+    it('is reported when nobody expected it, and stays out of the log', () => {
+        const fault = new Error('insert into customer: Noor');
+        const { log, response } = answerTo(fault);
+        expect(doubles.captureError).toHaveBeenCalledExactlyOnceWith(fault, {
+            tag: 'api',
+        });
+        expect(log.error).not.toHaveBeenCalled();
+        expect(response.status).toHaveBeenCalledWith(500);
+        expect(JSON.stringify(response.json.mock.calls)).not.toContain('Noor');
     });
 
     it('answers a wrong encoding with 400', () => {

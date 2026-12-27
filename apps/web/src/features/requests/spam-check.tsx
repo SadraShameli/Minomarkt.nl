@@ -85,7 +85,8 @@ async function findProof(place: HTMLElement): Promise<string | null> {
         const proof = await solve(place, challenge);
         await waitUntil(earliest);
         return proof;
-    } catch {
+    } catch (error) {
+        reportError(error);
         return null;
     }
 }

@@ -1,4 +1,4 @@
-import { logger } from '@minomarkt/observability/logger';
+import { captureRepeated } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,6 +12,10 @@ const { readListAtAlgolia, readMenu, readSearchPages, searchOurselves } =
         searchOurselves: vi.fn(),
     }));
 
+vi.mock('@minomarkt/observability/logger', async (load) => ({
+    ...(await load<object>()),
+    captureRepeated: vi.fn(),
+}));
 vi.mock('~/server/content/search-pages', () => ({ readSearchPages }));
 vi.mock('~/server/shop', () => ({ readMenu }));
 vi.mock('~/features/search/server/search-algolia', () => ({
@@ -24,7 +28,7 @@ vi.mock('~/features/search/server/search-fallback', () => ({
 const LIST = { appId: 'APP', listName: 'site_v4', searchKey: 'invented' };
 
 beforeEach(() => {
-    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    vi.mocked(captureRepeated).mockClear();
     readListAtAlgolia.mockReset().mockResolvedValue(LIST);
     readMenu.mockReset().mockResolvedValue({
         dishes: [
@@ -116,5 +120,6 @@ describe('the answer of our own search', () => {
         prepare();
         const { hits } = await askFallback({ most: 8, word: 'kip' });
         expect(hits).toBeNull();
+        expect(captureRepeated).toHaveBeenCalledOnce();
     });
 });

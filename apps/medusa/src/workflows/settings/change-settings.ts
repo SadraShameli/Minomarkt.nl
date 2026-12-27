@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
@@ -74,7 +74,6 @@ function wantedMailbox(
 }
 
 async function followUp(
-    scope: MedusaContainer,
     group: SettingGroup,
     works: readonly (() => Promise<unknown>)[],
 ): Promise<boolean> {
@@ -83,12 +82,12 @@ async function followUp(
         result.status === 'rejected' ? [result.reason] : [],
     );
     for (const fault of faults) {
-        scope
-            .resolve(ContainerRegistrationKeys.LOGGER)
-            .error(
-                `The work after saving the settings ${group} failed.`,
-                fault instanceof Error ? fault : undefined,
-            );
+        captureError(
+            new Error(`The work after saving the settings ${group} failed`, {
+                cause: fault,
+            }),
+            { tag: 'settings' },
+        );
     }
     return faults.length === 0;
 }
@@ -137,7 +136,7 @@ async function carryOut(
         );
     }
     return {
-        isFollowedUp: await followUp(scope, group, works),
+        isFollowedUp: await followUp(group, works),
         version: result.version,
     };
 }

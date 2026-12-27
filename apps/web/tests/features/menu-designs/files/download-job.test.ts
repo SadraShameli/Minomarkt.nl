@@ -36,6 +36,7 @@ const REQUEST: DownloadRequest = {
     screens: TV.screens,
     theme: ScreenTheme.Light,
 };
+const report = vi.fn();
 const ask = vi.fn<(address: string, asked: RequestInit) => Promise<Response>>();
 
 function untilStopped(
@@ -67,7 +68,7 @@ beforeEach(() => {
     vi.stubGlobal('window', globalThis);
     vi.stubGlobal('navigator', { onLine: true });
     vi.stubGlobal('fetch', ask);
-    vi.spyOn(console, 'error').mockReturnValue();
+    vi.stubGlobal('reportError', report);
     ask.mockImplementation((address) => Promise.resolve(new Response(address)));
 });
 
@@ -183,6 +184,7 @@ describe('the download of the menu designs', () => {
         job.start(REQUEST);
         await finished(job);
 
+        expect(report).not.toHaveBeenCalled();
         expect(job.read().phase).toBe(DownloadPhase.Failed);
         expect(job.read().faults).toMatchObject([
             { photo: 'Kapsalon', reason: FaultReason.Photo },
@@ -231,6 +233,9 @@ describe('the download of the menu designs', () => {
                 reason,
                 reason,
             ]);
+            expect(report).toHaveBeenCalledTimes(
+                reason === FaultReason.Other ? 3 : 0,
+            );
             expect(saveFile).not.toHaveBeenCalled();
         },
     );

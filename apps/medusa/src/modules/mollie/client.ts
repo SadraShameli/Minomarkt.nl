@@ -1,4 +1,5 @@
 import { toEuros } from '@minomarkt/money';
+import { captureRepeated } from '@minomarkt/observability/logger';
 import {
     mayLeave,
     OutsideService,
@@ -16,6 +17,7 @@ import {
 import type { z } from 'zod';
 
 import { readEnvironment } from '~/environment';
+import { describeError } from '~/lib/describe-error';
 import { readKey } from '~/modules/system/settings/read';
 import { KeyFault } from '~/modules/system/settings/row';
 
@@ -48,6 +50,15 @@ const HttpStatus = {
     TooManyRequests: 429,
     ServerError: 500,
 } as const;
+
+const NOT_ANSWERED: ReadonlySet<string> = new Set([
+    'AbortError',
+    'ConnectionError',
+    'RequestAbortedError',
+    'RequestTimeoutError',
+    'TimeoutError',
+    'UnexpectedClientError',
+]);
 
 const UNSURE_STATUSES: ReadonlySet<number> = new Set([
     HttpStatus.BadRequest,
@@ -143,7 +154,16 @@ function readFault(error: unknown): Fault {
         const { name, statusCode } = error;
         return fault(`${name}, status ${statusCode}`, true, statusCode);
     }
-    return fault(error instanceof Error ? error.message : String(error), true);
+    const kind = describeError(error);
+    if (!(error instanceof Error && NOT_ANSWERED.has(error.name))) {
+        captureRepeated(
+            new Error(`An answer of Mollie cannot be used: ${kind}`, {
+                cause: error instanceof SyntaxError ? undefined : error,
+            }),
+            { tag: 'mollie' },
+        );
+    }
+    return fault(kind, true);
 }
 
 function mayUse(key: string): boolean {

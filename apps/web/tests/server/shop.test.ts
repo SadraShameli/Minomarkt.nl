@@ -1,4 +1,4 @@
-import { logger } from '@minomarkt/observability/logger';
+import { captureRepeated } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import {
@@ -48,6 +48,10 @@ const { earlier, incoming, keepAs, KEY, readHeaders, readSession, SITE_KEY } =
         SITE_KEY: 'invented-key-of-this-test-only-1',
     }));
 
+vi.mock('@minomarkt/observability/logger', async (load) => ({
+    ...(await load<object>()),
+    captureRepeated: vi.fn(),
+}));
 vi.mock('~/environment', () => ({
     environment: {
         MEDUSA_PUBLISHABLE_KEY: KEY,
@@ -174,7 +178,7 @@ beforeEach(() => {
     readHeaders.mockResolvedValue(incoming);
     readSession.mockResolvedValue('token-of-customer');
     vi.stubGlobal('fetch', ask);
-    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    vi.mocked(captureRepeated).mockClear();
 });
 
 afterEach(() => {
@@ -416,7 +420,7 @@ describe('a refusal', () => {
         });
         expect(answer).toEqual(problem);
         expect(isProblem(answer)).toBe(true);
-        expect(logger.error).not.toHaveBeenCalled();
+        expect(captureRepeated).not.toHaveBeenCalled();
     });
 
     it('keeps the cart that came with it', async () => {
@@ -476,7 +480,7 @@ describe('no good answer', () => {
         ask.mockImplementation(answer);
         const result = await makeCart(ACTION);
         expect(result).toEqual({ code: ProblemCode.Busy, values: {} });
-        expect(logger.error).toHaveBeenCalledOnce();
+        expect(captureRepeated).toHaveBeenCalledOnce();
     });
 
     it('gives up after ten seconds', async () => {
@@ -533,7 +537,10 @@ describe('no good answer', () => {
             password: SECRET,
             staySignedIn: false,
         });
-        const lines = vi.mocked(logger.error).mock.calls.flat().join('\n');
+        const lines = vi
+            .mocked(captureRepeated)
+            .mock.calls.map(([error]) => String(error))
+            .join('\n');
         expect(lines).toContain('/store/shop/orders/:id');
         expect(lines).not.toContain(SECRET);
         expect(lines).not.toContain('1001');
