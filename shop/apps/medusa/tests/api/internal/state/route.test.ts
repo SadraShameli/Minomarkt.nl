@@ -5,7 +5,8 @@ import { GET } from '~/api/internal/state/route';
 
 const { askStores } = vi.hoisted(() => ({ askStores: vi.fn() }));
 
-vi.mock('~/environment', () => ({
+vi.mock('~/environment', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
     readEnvironment: () => ({
         MEDUSA_DATABASE_URL: 'postgres://medusa:invented@127.0.0.1:1/medusa',
         REDIS_URL: 'redis://127.0.0.1:1',

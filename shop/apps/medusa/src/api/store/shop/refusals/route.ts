@@ -14,12 +14,8 @@ export async function POST(
     response: MedusaResponse<Received>,
 ): Promise<void> {
     const input = readInput(RefusalInput, body);
-    if (input.kind === MEASURING_REFUSAL) {
-        await refuseMeasuring(scope).run({
-            input: { clientId: input.clientId },
-        });
-    } else {
-        await refuseMessages(scope).run({ input });
-    }
+    await (input.kind === MEASURING_REFUSAL
+        ? refuseMeasuring(scope).run({ input: { clientId: input.clientId } })
+        : refuseMessages(scope).run({ input }));
     response.json({ received: true });
 }

@@ -22,7 +22,7 @@ function groupsOf(address: string): readonly string[] {
         .split('::')
         .map((half) => half.split(':').filter((group) => group !== ''));
     const zeros = IPV6_GROUPS - start.length - end.length;
-    return [...start, ...Array<string>(zeros).fill('0'), ...end];
+    return [...start, ...Array.from({ length: zeros }, () => '0'), ...end];
 }
 
 function ipv4Of(groups: readonly string[]): string {

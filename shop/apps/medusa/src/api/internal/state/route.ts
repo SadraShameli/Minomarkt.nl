@@ -2,7 +2,7 @@ import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { askStores } from '@minomarkt/observing/stores';
 import { readMode } from '@minomarkt/shared/mode';
 
-import { readEnvironment } from '~/environment';
+import { readCommit, readEnvironment } from '~/environment';
 
 export async function GET(
     _request: MedusaRequest,
@@ -14,7 +14,7 @@ export async function GET(
         redis: environment.REDIS_URL,
     });
     response.set('cache-control', 'no-store').json({
-        commit: process.env.SHOP_COMMIT || null,
+        commit: readCommit(),
         mode: readMode(),
         ...stores,
     });

@@ -9,7 +9,8 @@ export async function GET(
     request: MedusaRequest,
     response: MedusaResponse<ShopStatus>,
 ): Promise<void> {
-    const orderPass = request.get(ORDER_PASS_HEADER) || null;
+    const given = request.get(ORDER_PASS_HEADER) ?? '';
+    const orderPass = given === '' ? null : given;
     if (orderPass !== null) {
         response.set('cache-control', 'no-store');
     }
