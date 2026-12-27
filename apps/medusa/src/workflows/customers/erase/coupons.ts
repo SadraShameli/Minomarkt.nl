@@ -105,7 +105,8 @@ export const coupons: PersonSource = {
         });
         return done(rules.length);
     },
-    export: async (scope, person) => {
+    export: async (scope, person, words) => {
+        const { t } = words;
         const { emailKeys, phoneKeys } = keysOf(person);
         const [rules, uses] = await Promise.all([
             findRules(scope, person),
@@ -130,17 +131,19 @@ export const coupons: PersonSource = {
             [...onlyForYou, ...uses].map((row) => row.promotion_id),
         );
         const nameOf = (promotionId: string) =>
-            textOrNull(codes.get(promotionId)) ?? 'Een kortingscode van eerder';
+            textOrNull(codes.get(promotionId)) ?? t('file.titles.oldCoupon');
         return [
             ...part(
-                'Gebruikte kortingscodes',
+                t('file.titles.usedCoupons'),
                 uses.map((use) => ({
-                    lines: lines({ Op: momentText(use.created_at) }),
+                    lines: lines(words, {
+                        usedOn: momentText(words, use.created_at),
+                    }),
                     title: nameOf(use.promotion_id),
                 })),
             ),
             ...part(
-                'Kortingscodes voor jouw e-mailadres',
+                t('file.titles.couponsForYou'),
                 onlyForYou.map((rule) => ({
                     lines: [],
                     title: nameOf(rule.promotion_id),

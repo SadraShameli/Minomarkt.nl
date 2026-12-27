@@ -315,6 +315,25 @@ const FIRST_STORED: readonly (readonly [string, z.ZodType, object])[] = [
             ],
         },
     ],
+    [
+        "copy of a person's data in another language",
+        DataFile,
+        {
+            language: 'ar',
+            madeAt: MOMENT,
+            parts: [
+                {
+                    records: [
+                        {
+                            lines: [{ label: 'الاسم', value: 'Sam' }],
+                            title: 'الحساب',
+                        },
+                    ],
+                    title: 'الحساب',
+                },
+            ],
+        },
+    ],
 ];
 
 const FIRST_EVENTS = {

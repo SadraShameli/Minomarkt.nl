@@ -1,5 +1,11 @@
+import { textIn } from '@minomarkt/emails/lib/text-in';
 import { dateText } from '@minomarkt/shared/format';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
+import {
+    directionOf,
+    type Locale,
+    StoredLocale,
+} from '@minomarkt/shared/values/locale';
 import { z } from 'zod';
 
 const ENTITIES: Readonly<Record<string, string>> = {
@@ -33,6 +39,7 @@ export const CONTENT_TYPES = {
 } as const satisfies Readonly<Record<DataFileType, string>>;
 
 export const DataFile = z.object({
+    language: StoredLocale,
     madeAt: z.iso.datetime(),
     parts: z.array(
         z.object({
@@ -66,20 +73,20 @@ function escape(text: string): string {
     return text.replaceAll(/["&'<>]/g, (sign) => ENTITIES[sign] ?? '');
 }
 
-function valueText({ value }: DataLine): string {
+function valueText({ value }: DataLine, locale: Locale): string {
     if (typeof value === 'boolean') {
-        return value ? 'Ja' : 'Nee';
+        return textIn(locale, 'privacy')(value ? 'file.yes' : 'file.no');
     }
     return String(value ?? '');
 }
 
-function writePart({ records, title }: DataPart): string {
+function writePart({ records, title }: DataPart, locale: Locale): string {
     const written = records.map(
         (record) =>
             `<h3>${escape(record.title)}</h3><dl>${record.lines
                 .map(
                     (line) =>
-                        `<dt>${escape(line.label)}</dt><dd>${escape(valueText(line))}</dd>`,
+                        `<dt>${escape(line.label)}</dt><dd dir="auto">${escape(valueText(line, locale))}</dd>`,
                 )
                 .join('')}</dl>`,
     );
@@ -91,24 +98,28 @@ export function fileName(madeAt: Moment, type: DataFileType): string {
 }
 
 export function writeDataFile(
-    { madeAt, parts }: DataFile,
+    { language, madeAt, parts }: DataFile,
     type: DataFileType,
 ): string {
     if (type === DataFileType.Json) {
-        return JSON.stringify({ madeAt, parts }, null, 2);
+        return JSON.stringify({ language, madeAt, parts }, null, 2);
     }
+    const t = textIn(language, 'privacy');
+    const title = escape(t('file.title'));
+    const made = t('file.made', { date: dateText(madeAt, language) });
     const content =
         parts.length === 0
-            ? '<p>We hebben geen gegevens van je gevonden.</p>'
-            : parts.map(writePart).join('');
+            ? `<p>${escape(t('file.nothing'))}</p>`
+            : parts.map((part) => writePart(part, language)).join('');
     return [
-        '<!doctype html><html lang="nl"><head><meta charset="utf-8">',
+        `<!doctype html><html dir="${directionOf(language)}" lang="${language}">`,
+        '<head><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
         '<meta name="robots" content="noindex">',
         '<meta http-equiv="Content-Security-Policy" ',
         "content=\"default-src 'none'; style-src 'unsafe-inline'\">",
-        `<title>Mijn gegevens</title><style>${STYLE}</style></head><body>`,
-        `<h1>Mijn gegevens</h1><p>Gemaakt op ${escape(dateText(madeAt))}.</p>`,
+        `<title>${title}</title><style>${STYLE}</style></head><body>`,
+        `<h1>${title}</h1><p>${escape(made)}</p>`,
         `${content}</body></html>`,
     ].join('');
 }

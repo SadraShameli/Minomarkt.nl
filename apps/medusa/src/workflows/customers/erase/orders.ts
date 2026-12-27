@@ -1,13 +1,12 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import { pickupText } from '@minomarkt/emails/lib/dutch';
-import {
-    ORDER_STATE_NAMES,
-    PAY_METHOD_NAMES,
-} from '@minomarkt/emails/lib/names';
-import { amountText } from '@minomarkt/shared/amounts';
+import { PAY_METHOD_NAMES } from '@minomarkt/emails/lib/names';
+import { amountText, keptTogether } from '@minomarkt/shared/amounts';
+import { dayText } from '@minomarkt/shared/format';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
-import { WayToPay } from '@minomarkt/shared/values/order';
+import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import type { Locale } from '@minomarkt/shared/values/locale';
+import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 
 import { mapInGroups } from '~/lib/do-each';
 import { readOrder } from '~/workflows/staff-orders/read/read-order';
@@ -17,6 +16,7 @@ import {
     ERASED_FIRST_NAME,
     ERASED_LAST_NAME,
     type ExportedRecord,
+    type ExportWords,
     lines,
     momentText,
     part,
@@ -123,49 +123,65 @@ async function eraseContacts(
         });
 }
 
-function exportOrder(order: OrderForStaff): ExportedRecord {
+function pickupIn({ day, end, start }: ChosenTime, locale: Locale): string {
+    return `${dayText(day, locale)} · ${keptTogether(`${start}–${end}`, locale)}`;
+}
+
+function wayText(
+    { method, way }: Pick<OrderForStaff, 'method' | 'way'>,
+    { t }: ExportWords,
+): string {
+    if (way === WayToPay.Cash || method === null) {
+        return t('file.ways.cash');
+    }
+    return method === PayMethod.CreditCard
+        ? t('file.ways.creditcard')
+        : PAY_METHOD_NAMES[method];
+}
+
+function exportOrder(order: OrderForStaff, words: ExportWords): ExportedRecord {
+    const { locale, t } = words;
     const { amounts, collector, contact, pickup } = order;
     return {
-        lines: lines({
-            Besteld: momentText(order.placedAt),
-            Stand: ORDER_STATE_NAMES[order.state],
-            Naam: `${contact.firstName} ${contact.lastName}`.trim(),
-            'E-mailadres': contact.email,
-            Telefoonnummer: contact.phone,
-            Afhalen: pickup && pickupText(pickup),
-            'Afgehaald op': momentText(order.pickedUpAt),
-            'Andere afhaler': collector?.name,
-            'Telefoonnummer van die afhaler': collector?.phone,
-            Betalen:
-                PAY_METHOD_NAMES[
-                    order.way === WayToPay.Cash
-                        ? WayToPay.Cash
-                        : (order.method ?? WayToPay.Cash)
-                ],
-            Totaal: amountText(amounts.total.netCents),
-            Betaald: amountText(order.paidCents),
-            Bestelling: order.lines
+        lines: lines(words, {
+            ordered: momentText(words, order.placedAt),
+            state: t(`file.states.${order.state}`),
+            name: `${contact.firstName} ${contact.lastName}`.trim(),
+            email: contact.email,
+            phone: contact.phone,
+            pickup: pickup && pickupIn(pickup, locale),
+            pickedUpOn: momentText(words, order.pickedUpAt),
+            collector: collector?.name,
+            collectorPhone: collector?.phone,
+            paying: wayText(order, words),
+            total: amountText(amounts.total.netCents, { locale }),
+            paid: amountText(order.paidCents, { locale }),
+            order: order.lines
                 .map(({ name, pieces }) => `${pieces} x ${name}`)
                 .join(', '),
-            Betalingen: order.payments
+            payments: order.payments
                 .map(({ amountCents, startedAt, state }) =>
                     [
-                        momentText(startedAt),
-                        amountText(amountCents),
+                        momentText(words, startedAt),
+                        amountText(amountCents, { locale }),
                         state,
                     ].join(' '),
                 )
                 .join('; '),
-            Terugbetalingen: order.refunds
+            refunds: order.refunds
                 .map(({ amountCents, at, reason }) =>
-                    [momentText(at), amountText(amountCents), reason]
+                    [
+                        momentText(words, at),
+                        amountText(amountCents, { locale }),
+                        reason,
+                    ]
                         .filter(Boolean)
                         .join(' '),
                 )
                 .join('; '),
-            Notities: order.notes.map(({ text }) => text).join('\n'),
+            notes: order.notes.map(({ text }) => text).join('\n'),
         }),
-        title: `Bestelling ${order.number}`,
+        title: t('file.titles.order', { number: order.number }),
     };
 }
 
@@ -179,13 +195,13 @@ export const orders: PersonSource = {
         }
         return done(orderIds.length);
     },
-    export: async (scope, { orderIds }) => {
+    export: async (scope, { orderIds }, words) => {
         const records = await mapInGroups(
             orderIds,
             EXPORTS_AT_ONCE,
-            async (id) => exportOrder(await readOrder(scope, id)),
+            async (id) => exportOrder(await readOrder(scope, id), words),
         );
-        return part('Bestellingen', records);
+        return part(words.t('file.titles.orders'), records);
     },
     name: PersonSourceName.Orders,
     tables: [

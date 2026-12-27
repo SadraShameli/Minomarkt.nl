@@ -14,11 +14,11 @@ import {
     PersonSourceName,
 } from './source';
 
-const DOCUMENT_NAMES: Readonly<Record<DocumentKind, string>> = {
-    [DocumentKind.Invoice]: 'Factuur',
-    [DocumentKind.Receipt]: 'Bon',
-    [DocumentKind.RefundReceipt]: 'Bon van een terugbetaling',
-};
+const DOCUMENT_NAMES = {
+    [DocumentKind.Invoice]: 'file.titles.invoice',
+    [DocumentKind.Receipt]: 'file.titles.receipt',
+    [DocumentKind.RefundReceipt]: 'file.titles.refundReceipt',
+} as const satisfies Readonly<Record<DocumentKind, string>>;
 
 export const documents: PersonSource = {
     erase: async (scope, { orderIds }) => {
@@ -30,7 +30,8 @@ export const documents: PersonSource = {
             .forgetPerson(orderIds);
         return done(orderIds.length);
     },
-    export: async (scope, { orderIds }) => {
+    export: async (scope, { orderIds }, words) => {
+        const { t } = words;
         const rows = await scope
             .resolve<DocumentsService>(DOCUMENTS_MODULE)
             .listDocuments(
@@ -38,13 +39,13 @@ export const documents: PersonSource = {
                 { order: { made_on: 'DESC' }, take: null },
             );
         return part(
-            'Bonnen en facturen',
+            t('file.titles.documents'),
             rows.map(({ buyer_company: buyer, kind, made_on, number }) => ({
-                lines: lines({
-                    'Gemaakt op': momentText(made_on),
-                    Bedrijfsgegevens: buyer ? JSON.stringify(buyer) : null,
+                lines: lines(words, {
+                    madeOn: momentText(words, made_on),
+                    companyDetails: buyer ? JSON.stringify(buyer) : null,
                 }),
-                title: `${DOCUMENT_NAMES[kind]} ${number}`,
+                title: `${t(DOCUMENT_NAMES[kind])} ${number}`,
             })),
         );
     },

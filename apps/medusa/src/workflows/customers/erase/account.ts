@@ -145,7 +145,8 @@ export const account: PersonSource = {
         await people.deleteCustomerProfiles({ customer_id: [...customerIds] });
         return done(removed + identities);
     },
-    export: async (scope, person) => {
+    export: async (scope, person, words) => {
+        const { t } = words;
         const [customers, identities] = await Promise.all([
             customersOf(scope, person, ['addresses']),
             findIdentities(scope, person),
@@ -156,39 +157,43 @@ export const account: PersonSource = {
         );
         return [
             ...part(
-                'Account en contact',
+                t('file.titles.accountAndContact'),
                 customers.map((customer) => ({
-                    lines: lines({
-                        Voornaam: customer.first_name,
-                        Achternaam: customer.last_name,
-                        Bedrijf: customer.company_name,
-                        'E-mailadres': customer.email,
-                        Telefoonnummer: customer.phone,
-                        'Klant sinds': momentText(customer.created_at),
-                        'Manieren van inloggen': customer.has_account
+                    lines: lines(words, {
+                        firstName: customer.first_name,
+                        lastName: customer.last_name,
+                        company: customer.company_name,
+                        email: customer.email,
+                        phone: customer.phone,
+                        customerSince: momentText(words, customer.created_at),
+                        waysToSignIn: customer.has_account
                             ? [...new Set(ways)].join(', ')
                             : null,
                     }),
-                    title: customer.has_account ? 'Account' : 'Zonder account',
+                    title: customer.has_account
+                        ? t('file.titles.account')
+                        : t('file.titles.noAccount'),
                 })),
             ),
             ...part(
-                'Adressen',
+                t('file.titles.addresses'),
                 customers.flatMap(({ addresses }) =>
                     addresses.map((address) => ({
-                        lines: lines({
-                            Naam: [address.first_name, address.last_name]
+                        lines: lines(words, {
+                            name: [address.first_name, address.last_name]
                                 .filter(Boolean)
                                 .join(' '),
-                            Bedrijf: address.company,
-                            Adres: [address.address_1, address.address_2]
+                            company: address.company,
+                            address: [address.address_1, address.address_2]
                                 .filter(Boolean)
                                 .join(' '),
-                            Postcode: address.postal_code,
-                            Plaats: address.city,
-                            Telefoonnummer: address.phone,
+                            postcode: address.postal_code,
+                            city: address.city,
+                            phone: address.phone,
                         }),
-                        title: textOrNull(address.address_name) ?? 'Adres',
+                        title:
+                            textOrNull(address.address_name) ??
+                            t('file.titles.address'),
                     })),
                 ),
             ),
