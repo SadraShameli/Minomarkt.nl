@@ -1,6 +1,11 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+
 import { ShopMode } from '@minomarkt/shared/mode';
+import { WEB_FOLDER } from '@minomarkt/web/tests/folders';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants.js';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 const SECRET = 'invented-secret-of-this-test-only';
 const ADDRESS = 'https://shop.example.test';
@@ -26,12 +31,31 @@ const { cleanLogs, reports } = vi.hoisted(() => ({
     reports: { reportRequestError: vi.fn(), startServerReports: vi.fn() },
 }));
 const photos = vi.hoisted(() => ({ checkPhotoLibrary: vi.fn() }));
-const stopping = vi.hoisted(() => ({ endWithoutWaiting: vi.fn() }));
+const stopping = vi.hoisted(() => ({
+    endWithoutWaiting: vi.fn<(endsWithinMs: number) => void>(),
+}));
 
 vi.mock('@minomarkt/observability/logs', () => ({ cleanLogs }));
 vi.mock('@minomarkt/observability/server-sentry', () => reports);
 vi.mock('~/features/error-reports/photo-library', () => photos);
 vi.mock('~/server/stopping', () => stopping);
+
+const COMPOSE_FILE = path.join(
+    WEB_FOLDER,
+    '../../docker-compose.production.yml',
+);
+const SECOND_MS = 1000;
+
+const Compose = z.object({
+    services: z.object({
+        web: z.object({
+            stop_grace_period: z
+                .string()
+                .regex(/^\d+s$/)
+                .transform((time) => Number(time.slice(0, -1)) * SECOND_MS),
+        }),
+    }),
+});
 
 async function start(): Promise<void> {
     const { register } = await import('~/instrumentation');
@@ -124,8 +148,15 @@ it('needs no settings while the site is built', async () => {
     await expect(start()).resolves.toBeUndefined();
 });
 
-it('leaves an order 50 seconds when the site has to stop', async () => {
+it('stops after the longest order and before Docker ends it by force', async () => {
     await start();
-    expect(stopping.endWithoutWaiting).toHaveBeenCalledExactlyOnceWith(50_000);
+    const { LONGEST_WAIT_FOR_ORDER_MS } = await import('~/server/shop');
+    const { services } = Compose.parse(
+        Bun.YAML.parse(await readFile(COMPOSE_FILE, 'utf8')),
+    );
+    const [endsWithinMs] = stopping.endWithoutWaiting.mock.calls[0] ?? [];
+    expect(endsWithinMs).toBeGreaterThan(LONGEST_WAIT_FOR_ORDER_MS);
+    expect(endsWithinMs).toBeLessThan(services.web.stop_grace_period);
+    expect(stopping.endWithoutWaiting).toHaveBeenCalledOnce();
     expect(stopping.endWithoutWaiting).toHaveBeenCalledBefore(cleanLogs);
 });
