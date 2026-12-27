@@ -122,7 +122,11 @@ describe('names of dishes in an article', () => {
         };
         expect(linkDishNames(text, [], Locale.Dutch)).toEqual(text);
         expect(
-            linkDishNames(text, [{ address: 'kapsalon', name: 'Kapsalon' }]),
+            linkDishNames(
+                text,
+                [{ address: 'kapsalon', name: 'Kapsalon' }],
+                Locale.Dutch,
+            ),
         ).toEqual(text);
     });
 });
