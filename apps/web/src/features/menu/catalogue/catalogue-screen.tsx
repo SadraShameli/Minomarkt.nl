@@ -1,6 +1,5 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { FilterName } from '@minomarkt/shared/shapes/measuring';
 import type { ReactNode } from 'react';
 
@@ -16,6 +15,7 @@ import { PackageTone } from '~/features/menu/package-card';
 import { PackageRow } from '~/features/menu/package-row';
 import { PHOTO_SIZES } from '~/features/menu/photo-sizes';
 import { RowTitle } from '~/features/menu/row-title';
+import { ShownDish } from '~/features/menu/shown-dish';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { readSettings, readStatus } from '~/server/shop';
@@ -211,7 +211,7 @@ export async function CatalogueScreen({
                                       ({ id }) => id === dish.categoryIds[0],
                                   )?.name
                                 : undefined,
-                            dish: DishCard.parse(dish),
+                            dish: ShownDish.parse(dish),
                         }))}
                         filters={catalogueFilters(searched, selection, menu)}
                         notice={emptyNotice(

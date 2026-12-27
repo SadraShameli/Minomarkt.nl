@@ -1,7 +1,8 @@
-import { DishCard, type Menu } from '@minomarkt/shared/shapes/catalogue';
+import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 
 import { ShopItemKind } from '~/content/fields/shop-items';
+import { ShownDish } from '~/features/menu';
 import { folders } from '~/lib/routes';
 import type { TextView } from '~/server/content-view';
 import type { RedirectView } from '~/server/content/redirects';
@@ -75,7 +76,7 @@ export function articleDishes(
     text: TextView | null,
     { categories, dishes }: LinkedMenu,
     redirects: readonly RedirectView[],
-): readonly DishCard[] {
+): readonly ShownDish[] {
     const paths = pathsIn(text);
     const linked = linkedIds(
         paths,
@@ -103,5 +104,5 @@ export function articleDishes(
                 !hiddenFromList && !NOT_THERE.has(availability),
         )
         .slice(0, MOST_DISHES)
-        .map((dish) => DishCard.parse(dish));
+        .map((dish) => ShownDish.parse(dish));
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import type { Term } from '@minomarkt/shared/shapes/choices';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import {
@@ -19,6 +18,7 @@ import { usePathname } from '~/lib/i18n/navigation';
 import { SIGNED_IN_MARKER } from '~/lib/signed-in-marker';
 
 import { readVisitorLists } from './actions';
+import type { ShownDish } from './shown-dish';
 
 interface KnownVisitor {
     readonly allergens: readonly Term[];
@@ -27,7 +27,7 @@ interface KnownVisitor {
 }
 
 export interface Visitor extends KnownVisitor {
-    readonly conflictsOf: (dish: Pick<DishCard, 'terms'>) => string[];
+    readonly conflictsOf: (dish: Pick<ShownDish, 'terms'>) => string[];
     readonly keepAllergens: (allergens: readonly Term[]) => void;
     readonly keepSavedDishes: (dishIds: readonly Id[]) => void;
     readonly mayOrder: boolean;
@@ -162,7 +162,7 @@ export function VisitorProvider({
         setKnown((before) => ({ ...before, savedDishIds }));
     }
 
-    function conflictsOf({ terms }: Pick<DishCard, 'terms'>): string[] {
+    function conflictsOf({ terms }: Pick<ShownDish, 'terms'>): string[] {
         const avoided = new Set(known.allergens.map(({ id }) => id));
         return terms
             .filter(

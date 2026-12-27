@@ -1,7 +1,6 @@
 'use client';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import type { DishCard as DishCardShape } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import {
@@ -14,7 +13,7 @@ import {
     useState,
 } from 'react';
 
-import { DishCard, useVisitor } from '~/features/menu';
+import { DishCard, type ShownDish, useVisitor } from '~/features/menu';
 import { useRouter } from '~/lib/i18n/navigation';
 
 const HEART = 'button[aria-pressed]';
@@ -112,7 +111,7 @@ export function SavedPlace({ children, dishIds, empty }: SavedPlaceProps) {
 
 interface SavedTilesProps {
     readonly depositMode: DepositMode;
-    readonly dishes: readonly DishCardShape[];
+    readonly dishes: readonly ShownDish[];
 }
 
 export function SavedTiles({ depositMode, dishes }: SavedTilesProps) {

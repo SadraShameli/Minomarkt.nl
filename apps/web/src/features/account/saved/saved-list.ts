@@ -1,10 +1,5 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import {
-    type Category,
-    type Dish,
-    DishCard,
-    type Menu,
-} from '@minomarkt/shared/shapes/catalogue';
+import type { Category, Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import type { SearchParams } from 'nuqs/server';
 import * as z from 'zod';
 
@@ -13,6 +8,7 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
+import { ShownDish } from '~/features/menu';
 import { plainText, plainWords } from '~/lib/plain-words';
 
 export const SavedParameter = {
@@ -29,7 +25,7 @@ export interface SavedQuestion {
 
 export interface SavedList {
     readonly choices: readonly ListChoice[];
-    readonly dishes: readonly DishCard[];
+    readonly dishes: readonly ShownDish[];
     readonly isEmpty: boolean;
     readonly pages: number;
     readonly question: SavedQuestion;
@@ -135,7 +131,7 @@ export function savedListOf(
         ),
         dishes: shown
             .slice(start, start + DISHES_PER_PAGE)
-            .map((dish) => DishCard.parse(dish)),
+            .map((dish) => ShownDish.parse(dish)),
         isEmpty: saved.length === 0,
         pages,
         question,

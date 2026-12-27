@@ -44,4 +44,5 @@ export { PackageRow } from './package-row';
 export { PHOTO_SIZES } from './photo-sizes';
 export { RowTitle } from './row-title';
 export { SaveDish } from './save-dish';
+export { ShownDish } from './shown-dish';
 export { useVisitor } from './visitor';

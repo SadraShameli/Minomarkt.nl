@@ -1,5 +1,4 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
 
@@ -13,7 +12,7 @@ import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { CartScreen } from '~/features/cart/page/on-demand';
 import { readToldCoupons } from '~/features/cart/server/cart-cookie';
 import { loadCart } from '~/features/cart/server/load-cart';
-import { PackageRow } from '~/features/menu';
+import { PackageRow, type ShownDish } from '~/features/menu';
 import { routes } from '~/lib/routes';
 import { readPageLinks } from '~/server/content/page-links';
 import { readPage } from '~/server/content/pages';
@@ -38,7 +37,7 @@ const Values = z.object({
 const PackageValues = z.object({ packages: ShopItemIds, title: Words });
 const HomeValues = z.object({ dishes: ShopItemIds });
 
-async function readFavourites(): Promise<DishCard[]> {
+async function readFavourites(): Promise<ShownDish[]> {
     const [home, menu] = await Promise.all([readPage(routes.home), readMenu()]);
     if (home === null || home.needsPassword || isProblem(menu)) {
         return [];

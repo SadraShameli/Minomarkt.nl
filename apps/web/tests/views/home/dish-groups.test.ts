@@ -71,6 +71,18 @@ describe('the groups of dishes on the home page', () => {
         ).toEqual([['Favorieten', ['c', 'a']]]);
     });
 
+    it('hold a dish once, also when two groups show it', () => {
+        const [favourites, burgers] = dishGroups(
+            {
+                categories: [category('burgers')],
+                dishes: [dish('a', { categoryIds: ['burgers'] })],
+            },
+            ['a'],
+        );
+        expect(burgers?.dishes[0]).toBe(favourites?.dishes[0]);
+        expect(burgers?.dishes[0]).not.toHaveProperty('categoryIds');
+    });
+
     it('leave out what is off, sold out, hidden or without photo', () => {
         const dishes = [
             dish('a', { availability: DishAvailability.SoldOut }),

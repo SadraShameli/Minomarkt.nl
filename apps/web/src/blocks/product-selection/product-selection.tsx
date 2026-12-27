@@ -1,11 +1,8 @@
-import {
-    type Dish,
-    DishCard as DishCardShape,
-} from '@minomarkt/shared/shapes/catalogue';
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import * as z from 'zod';
 
-import { canBeOrdered, DishCard } from '~/features/menu';
+import { canBeOrdered, DishCard, ShownDish } from '~/features/menu';
 import { readMenu, readSettings } from '~/server/shop';
 import { actionsOf } from '~/views/parts/actions';
 import { LinkValue, ShopItemIds, Words } from '~/views/parts/block-values';
@@ -23,7 +20,7 @@ const Values = z.object({
 export function shownDishes(
     ids: readonly string[],
     dishes: readonly Dish[],
-): DishCardShape[] {
+): ShownDish[] {
     return [...new Set(ids)].flatMap((wantedId) =>
         dishes
             .filter(
@@ -32,7 +29,7 @@ export function shownDishes(
                     !dish.hiddenFromList &&
                     canBeOrdered(dish),
             )
-            .map((dish) => DishCardShape.parse(dish)),
+            .map((dish) => ShownDish.parse(dish)),
     );
 }
 
