@@ -4,18 +4,10 @@ import { withPayload } from '@payloadcms/next/withPayload';
 import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
-import {
-    PHASE_DEVELOPMENT_SERVER,
-    PHASE_PRODUCTION_SERVER,
-} from 'next/constants.js';
 
 import { PHOTO_SETTINGS } from './src/content/utilities/photo-settings.ts';
 
-const STARTING_PHASES: ReadonlySet<string> = new Set([
-    PHASE_DEVELOPMENT_SERVER,
-    PHASE_PRODUCTION_SERVER,
-]);
-
+const isAotBuild = process.env.SITE_AOT === '1';
 const isProduction = process.env.NODE_ENV === 'production';
 
 const RELOADING_HEADER = 'Critical-CH';
@@ -24,10 +16,17 @@ const withNextIntl = createNextIntlPlugin('./src/lib/i18n/request.ts');
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
 
+const imageCache = fileURLToPath(
+    new URL('src/server/image-cache.ts', import.meta.url),
+);
+
 const config: NextConfig = {
+    cacheHandler: isAotBuild ? imageCache : undefined,
     devIndicators: false,
-    experimental: { devMemoryThresholdRestart: false },
-    images: PHOTO_SETTINGS,
+    experimental: isAotBuild
+        ? { isrFlushToDisk: false }
+        : { devMemoryThresholdRestart: false },
+    images: { ...PHOTO_SETTINGS, customCacheHandler: isAotBuild },
     logging: isProduction ? undefined : { browserToTerminal: true },
     headers: () =>
         Promise.resolve([
@@ -51,6 +50,7 @@ const config: NextConfig = {
                 source: '/staff/:rest*',
             },
         ]),
+    output: isAotBuild ? 'standalone' : undefined,
     outputFileTracingRoot: workspace,
     poweredByHeader: false,
     reactCompiler: isProduction,
@@ -70,14 +70,9 @@ function colourHintsForAdmin(whole: NextConfig): NextConfig {
     };
 }
 
-async function readConfig(phase: string): Promise<NextConfig> {
-    if (STARTING_PHASES.has(phase)) {
-        await import('./src/environment.ts');
-    }
-    return colourHintsForAdmin(withPayload(withNextIntl(config)));
-}
+const siteConfig = colourHintsForAdmin(withPayload(withNextIntl(config)));
 
-export default withSentryConfig(readConfig, {
+export default withSentryConfig(siteConfig, {
     authToken: process.env.SENTRY_AUTH_TOKEN,
     buildTimeInstrumentation: false,
     org: process.env.SENTRY_ORG,

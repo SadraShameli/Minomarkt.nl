@@ -52,6 +52,7 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 ## By hand
 
 - **Commands**: in the terminal of `medusa`, `bun run cli --help` lists them all. A command that changes something needs `--confirm`; `--dry-run` only shows what would happen.
+- **Photos**: `content:photos` runs from the image of Medusa, on the server in `/etc/dokploy/compose/<app>/code`: `docker compose -p <app> -f docker-compose.dokploy.yml run --rm --no-deps --workdir /app/apps/web migrate bun run content:photos count`. `content:photos make` makes all copies after a deploy, so no visitor waits; the site must run. `content:upgrade test` goes the same way and shows which changes of the tables are done.
 - **A new key**: change it in "Environment" and in the owner's store, and press "Deploy". Not `MEDUSA_PUBLISHABLE_KEY`: that one stands in the database too, and must be equal. `POSTGRES_PASSWORD` first in the database, with `\password`. A new `SETTINGS_KEY` makes every key in the dashboard unreadable. New keys for signing in with Google count after a restart of the programs.
 - **A new version of PostgreSQL** (19 to 20): a new, empty disk in the same change, and then "Restore".
 - **Dokploy tells it in Telegram** when a deploy or copy fails, once the owner switches that on under "Notifications". It says nothing about a full disk: look once a month.
@@ -59,20 +60,36 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 
 ## Different from sadra.nl, and why
 
-| Here                                                                                               | Why                                                                                              |
-| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| PostgreSQL logs with `log_error_verbosity=terse` and `log_min_error_statement=panic`               | Without them the log of a failed query holds its values: names, addresses and phone numbers      |
-| Two databases, `medusa` and `payload`                                                              | Medusa and Payload each make and change their own tables                                         |
-| Redis                                                                                              | Medusa keeps its events, locks and workflows in it                                               |
-| Four programs (`web`, `medusa`, `worker`, `render`) from three images instead of one               | Medusa runs apart from its worker, the site is Next.js with Payload, and `render` needs Chromium |
-| `migrate` runs Medusa's and Payload's own commands, with the packages in the image                 | Both make their own tables, there is no `migrate.js` of Drizzle                                  |
-| The site starts with `next start`, without `output: 'standalone'` and without one compiled program | Not proven with Payload, see below                                                               |
-| `medusa` and `worker` get 120 seconds to stop                                                      | A lock on an order or cart lasts 120 seconds, so work that has started can finish                |
-| A disk `media`                                                                                     | Payload keeps the photos and files of the owner there                                            |
-| Higher limits for memory                                                                           | Medusa, Payload and Chromium need more than one site                                             |
+| Here                                                                                 | Why                                                                                              |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| PostgreSQL logs with `log_error_verbosity=terse` and `log_min_error_statement=panic` | Without them the log of a failed query holds its values: names, addresses and phone numbers      |
+| Two databases, `medusa` and `payload`                                                | Medusa and Payload each make and change their own tables                                         |
+| Redis                                                                                | Medusa keeps its events, locks and workflows in it                                               |
+| Four programs (`web`, `medusa`, `worker`, `render`) from three images instead of one | Medusa runs apart from its worker, the site is Next.js with Payload, and `render` needs Chromium |
+| `migrate` runs Medusa's and Payload's own commands, with the packages in the image   | Both make their own tables, there is no `migrate.js` of Drizzle                                  |
+| The compiled site keeps copies of photos on disk, in `cache` beside the program      | A photo is made in 14 sizes and kinds. Without a disk every visitor waits for that again         |
+| `migrate`, `medusa` and `worker` are not compiled                                    | Medusa cannot be, see below, and Payload reads its migrations from a folder                      |
+| `medusa` and `worker` get 120 seconds to stop                                        | A lock on an order or cart lasts 120 seconds, so work that has started can finish                |
+| A disk `media`                                                                       | Payload keeps the photos and files of the owner there                                            |
+| Higher limits for memory                                                             | Medusa, Payload and Chromium need more than one site                                             |
 
-**To try before `standalone`.** Payload 3.97 allows it, and `outputFileTracingRoot` is already the whole repository. The image would hold `.next/standalone` with `apps/web/server.js`, and `.next/static` beside it. Three things need a real build:
+## The compiled site
 
-1. `server.js` holds the settings of Next.js as fixed text and never reads `next.config.ts`. The check of `src/environment.ts` at the start must move to `src/instrumentation.ts`, or a missing key is only seen at the first visitor.
-2. `sharp`, the drivers of PostgreSQL and the linked packages of Bun must all be in the traced files, and `server.js` must run on Bun.
-3. `migrate` needs the whole source and all packages for `content:upgrade`, so it needs an image of its own. The room is only won in the image of the site.
+As in sadra.nl, `bun run build` lets Next.js make its standalone server, and `apps/web/scripts/compile-site.ts` turns that into one program with Bun's experimental AOT compiler: `apps/web/.next/site`. It only runs on the system and processor it was built on. Its own files stand inside it and cannot change.
+
+| What                                     | Where it is now                                                                                                                                                                                                                   |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pages and data that are kept for a while | In memory, at most 50 MB, and empty after a restart                                                                                                                                                                               |
+| Copies of photos (`/_next/image`)        | `cache/photos` beside the program, through `src/server/image-cache.ts`: Next.js's own way to keep them elsewhere: its folder itself is fixed. They need no backup, stay after a restart and start empty after a deploy, as before |
+| The photos of the owner                  | The disk `media` , as before                                                                                                                                                                                                      |
+| The settings                             | Read when the site starts, in `src/instrumentation.ts`. A missing one stops the site. The version stands in `.env` beside the program                                                                                             |
+| `content:upgrade` and `content:photos`   | Not in the program. They run from the image of Medusa, which has the source and all packages: see "By hand"                                                                                                                       |
+| Fonts, texts, admin screens              | Inside the program                                                                                                                                                                                                                |
+
+The program has no `prepareRuntime.ts` of sadra.nl. That repairs the clock for `cacheComponents`, which this site does not use. Next.js therefore writes one harmless line at the start, "Failed to install `Date` class extension".
+
+`compile-site.ts` does not name `node_modules/@img` as sadra.nl does: here that folder holds only links, which the compiler skips. `sharp` names its own library, and the compiler takes it along.
+
+**Why Medusa is not compiled** (2.25.5). Medusa finds its routes, jobs, subscribers, links, modules and migrations by listing folders and loading each file by its path (`@medusajs/framework/dist/utils/resource-loader.js:59`, `@medusajs/utils/dist/common/dynamic-import.js:30`). A compiled program only has the files that were named to it, so all files of Medusa's own packages would have to be listed by hand and kept right at every update. Medusa's own `medusa build --bundle` makes one file, but replaces Node's loader while it runs (`@medusajs/bundler/dist/runtime/entry.js:73` and `:122`), and Bun's compiler does not support that. That file also has no `medusa exec`, which `bun run cli` needs.
+
+**Why `render` and the print connector are not compiled.** `render` is a few files around Chromium, which decides its size, memory and speed. The print connector runs on Windows and macOS, and the compiler only builds for the system it runs on: every update would need a build on both.

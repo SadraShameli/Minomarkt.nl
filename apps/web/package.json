@@ -8,12 +8,13 @@
     ],
     "description": "The site for customers, with Payload for its pages.",
     "scripts": {
-        "build": "bun run next build",
+        "build": "SITE_AOT=1 bun run build:next && bun --no-env-file scripts/compile-site.ts",
+        "build:next": "bun run next build",
         "content:photos": "bun --bun payload run --disable-transpile ./src/content/tools/command.ts photos",
         "content:upgrade": "bun --bun payload run --disable-transpile ./src/content/tools/command.ts upgrade",
         "dev": "bun run next dev",
         "next": "bunx --bun --no-install next",
-        "start": "bun run next start",
+        "start": "./.next/site",
         "typecheck": "bun --bun payload generate:types --disable-transpile && bun run next typegen && bun check --no-script --no-pretty"
     },
     "dependencies": {
@@ -69,6 +70,7 @@
         "zod": "catalog:"
     },
     "devDependencies": {
+        "@sentry/bun": "catalog:",
         "@tailwindcss/postcss": "catalog:",
         "@types/bun": "catalog:",
         "@types/google.maps": "3.67.1",

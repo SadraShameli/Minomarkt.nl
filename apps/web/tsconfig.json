@@ -18,6 +18,7 @@
     "include": [
         "next-env.d.ts",
         "next.config.ts",
+        "scripts",
         "src",
         "src/app/.well-known/**/*",
         "tests",
