@@ -12,15 +12,25 @@ export const NONCE_HEADER = 'x-nonce';
 export const POLICY_HEADER = 'Content-Security-Policy';
 
 const MOLLIE = 'https://js.mollie.com';
-const TAG_MANAGER = 'https://*.googletagmanager.com';
-const CLARITY = 'https://*.clarity.ms';
-const AD_SCRIPTS = [
+export const TAG_MANAGER = 'https://*.googletagmanager.com';
+export const CLARITY = 'https://*.clarity.ms';
+export const AD_SCRIPTS = [
     'https://www.googleadservices.com',
     'https://googleads.g.doubleclick.net',
     'https://www.google.com',
 ] as const;
-const AD_FRAME = 'https://td.doubleclick.net';
+export const AD_FRAME = 'https://td.doubleclick.net';
 const EVAL_OF_REACT = "'unsafe-eval'";
+
+export const ONLY_OWN_CODE = [
+    ['worker-src', "'self'", 'blob:'],
+    ['object-src', "'none'"],
+    ['base-uri', "'self'"],
+] as const;
+
+export function writePolicy(rules: readonly (readonly string[])[]): string {
+    return rules.map((rule) => rule.join(' ')).join('; ');
+}
 
 export function isCheckout(path: string): boolean {
     return (
@@ -59,7 +69,7 @@ export function checkoutPolicy({
 }): string {
     const { frames, scripts } = hostsOfChoice(address, cookies);
     const isDevelopment = process.env.NODE_ENV === 'development';
-    return [
+    return writePolicy([
         [
             'script-src',
             "'self'",
@@ -69,10 +79,6 @@ export function checkoutPolicy({
             ...(isDevelopment ? [EVAL_OF_REACT] : []),
         ],
         ['frame-src', "'self'", MOLLIE, ...frames],
-        ['worker-src', "'self'", 'blob:'],
-        ['object-src', "'none'"],
-        ['base-uri', "'self'"],
-    ]
-        .map((rule) => rule.join(' '))
-        .join('; ');
+        ...ONLY_OWN_CODE,
+    ]);
 }

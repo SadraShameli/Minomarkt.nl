@@ -300,7 +300,7 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 
 No other storage is used. A private page sets no cookie for measuring.
 
-**Scripts of others.** The checkout loads Mollie's own script `js.mollie.com/v1/mollie.js` for the card fields, only when the customer chooses the card. Its frames belong to Mollie. Nothing that stores a cookie or browser data was found in Mollie's own files on 26 December 2026. It is checked once more in Mollie's test mode before going live; what is found comes here and on the cookie page. The map, Tag Manager, Clarity, Algolia's clicks and Google customer reviews load only as the cookie choice allows.
+**Scripts of others.** The checkout loads Mollie's own script `js.mollie.com/v1/mollie.js` for the card fields, only when the customer chooses the card. Its frames belong to Mollie. Nothing that stores a cookie or browser data was found in Mollie's own files on 26 December 2026. It is checked once more in Mollie's test mode before going live; what is found comes here and on the cookie page. The map, Tag Manager, Clarity, Algolia's clicks and Google customer reviews load only as the cookie choice allows. Every other page of the shop has one fixed list of hosts that may run code, `lib/site-policy.ts`: the same for every visitor, so a page can be kept. Why it is not stricter: [deployment.md](../../../docs/deployment.md#the-compiled-site).
 
 ## Search
 
