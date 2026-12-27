@@ -67,6 +67,7 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 | Redis                                                                                | Medusa keeps its events, locks and workflows in it                                               |
 | Four programs (`web`, `medusa`, `worker`, `render`) from three images instead of one | Medusa runs apart from its worker, the site is Next.js with Payload, and `render` needs Chromium |
 | `migrate` runs Medusa's and Payload's own commands, with the packages in the image   | Both make their own tables, there is no `migrate.js` of Drizzle                                  |
+| `migrate` has internet, through `edge`                                               | Medusa makes a new or changed search list at Algolia while it migrates                           |
 | The compiled site keeps copies of photos on the disk `photo_cache`                   | A photo is made in 14 sizes and kinds. Without a disk every visitor waits for that again         |
 | `migrate`, `medusa` and `worker` are not compiled                                    | Medusa cannot be, see below, and Payload reads its migrations from a folder                      |
 | `medusa` and `worker` get 120 seconds to stop                                        | A lock on an order or cart lasts 120 seconds, so work that has started can finish                |

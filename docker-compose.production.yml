@@ -84,6 +84,7 @@ services:
                 condition: service_healthy
         networks:
             - backend
+            - edge
         healthcheck:
             disable: true
         deploy:
