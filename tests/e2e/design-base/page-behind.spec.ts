@@ -123,3 +123,19 @@ for (const [name, find] of Object.entries(WINDOWS)) {
         expect(await placesOf(page)).toEqual(before);
     });
 }
+
+test('the page behind the calendar of a form stands still', async ({
+    page,
+}) => {
+    const calendar = page.getByRole('dialog', { name: 'Datum' });
+    const before = await openAndCompare(page, {
+        address: '/catering/',
+        opener: page.getByRole('main').getByLabel('Datum').first(),
+        part: calendar,
+    });
+    await calendar.hover();
+    await page.mouse.wheel(0, TURN);
+    await isDrawn(page);
+    await hasMoved(page);
+    expect(await placesOf(page)).toEqual(before);
+});
