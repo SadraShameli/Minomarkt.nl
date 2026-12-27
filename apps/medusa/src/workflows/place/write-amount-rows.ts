@@ -264,10 +264,11 @@ export const writeAmountRows = createStep(
         try {
             for (const booking of bookings) {
                 const rows = await planRows(container, booking);
-                if (rows) {
-                    await insertRows(container, rows);
-                    written.push(rows);
+                if (!rows) {
+                    continue;
                 }
+                await insertRows(container, rows);
+                written.push(rows);
             }
         } catch (error) {
             await takeRowsBack(container, written);
