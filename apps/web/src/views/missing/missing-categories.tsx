@@ -1,9 +1,10 @@
-import { RevealMovement } from '~/components/motion/details';
-import { Reveal, RevealPart } from '~/components/motion/reveal';
+import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
+import { PhotoOpens } from '~/components/motion/photo-opens';
+import { SplitTitle } from '~/components/motion/split-title';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { CategoryCards } from '~/components/page/category-cards';
 import { Panel } from '~/components/page/panels';
-import { Words } from '~/components/page/words';
 import { Photo } from '~/components/photo/photo';
 import { readSearchCategories } from '~/features/search';
 import { readMenus, readPageLinks } from '~/server/content';
@@ -28,51 +29,36 @@ export async function MissingCategories() {
 
     return (
         <Panel>
-            <Reveal className={HEADING} id={TITLE_ID} render={<h2 />}>
-                <Words>{(item?.link.text ?? '') || order.name}</Words>
-            </Reveal>
+            <SplitTitle className={HEADING} id={TITLE_ID}>
+                {(item?.link.text ?? '') || order.name}
+            </SplitTitle>
             <div className="mt-5 mb-3.5 desktop:mt-10 desktop:mb-7">
                 <CategoryCards
                     cards={cards.map(({ count, name, photo, url }) => ({
                         count,
                         photo: photo && (
-                            <RevealPart
-                                className="absolute inset-0"
-                                movement={RevealMovement.Aperture}
-                                render={<span />}
-                                time={1000}
-                                wait={150}
-                            >
+                            <PhotoOpens className="absolute inset-0">
                                 <Photo
                                     boxShape={1}
                                     photo={{ ...photo, alternativeText: '' }}
                                     sizes={PHOTO_SIZES}
                                 />
-                            </RevealPart>
+                            </PhotoOpens>
                         ),
                         title: name,
                         url,
                     }))}
                     item={
-                        <Reveal
-                            className="[&:nth-child(3n)]:[--reveal-wait:200ms]! [&:nth-child(3n+2)]:[--reveal-wait:100ms]!"
-                            moving={{
-                                movement: RevealMovement.Climb,
-                                time: 900,
-                            }}
+                        <Enter
+                            className="[--enter-y:90px]"
+                            effect={EntranceEffect.Rise}
                             render={<li />}
                         />
                     }
                     labelledBy={TITLE_ID}
                 />
             </div>
-            <Reveal
-                moving={{
-                    movement: RevealMovement.Rise,
-                    time: 800,
-                    wait: 100,
-                }}
-            >
+            <Enter effect={EntranceEffect.Rise}>
                 <ArrowLink
                     link={{
                         title:
@@ -80,7 +66,7 @@ export async function MissingCategories() {
                         url: order.address,
                     }}
                 />
-            </Reveal>
+            </Enter>
         </Panel>
     );
 }

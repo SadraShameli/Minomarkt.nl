@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { Words } from '~/components/page/words';
+import { SplitWords } from '~/components/motion/split-title';
 import { Photo } from '~/components/photo/photo';
 import { unbroken } from '~/lib/unbroken';
 import type { ArticleSummary } from '~/server/content';
@@ -36,7 +36,7 @@ export function ArticleRow({
                 className={ROW}
                 heading={
                     <h2 className="text-[27px] leading-none font-extrabold tracking-[-0.02em] desktop:text-[40px] low:text-[32px]">
-                        <Words>{title}</Words>
+                        <SplitWords>{title}</SplitWords>
                     </h2>
                 }
                 label={title}

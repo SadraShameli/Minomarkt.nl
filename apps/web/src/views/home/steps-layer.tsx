@@ -1,5 +1,6 @@
+import { EntranceEffect } from '~/components/motion/effects';
+import { SplitWords } from '~/components/motion/split-title';
 import { StepList } from '~/components/page/step-list';
-import { Words } from '~/components/page/words';
 import type { ArticleSummary } from '~/server/content';
 import { ArticleRow } from '~/views/parts/article-row';
 
@@ -13,15 +14,12 @@ const PANEL =
 const TITLE =
     'text-[clamp(44px,7.7vw,116px)] leading-[0.88] font-extrabold tracking-[-0.03em] text-balance desktop:text-[clamp(48px,min(8vw,11.8svh),124px)] low:text-[min(8vw,11.6svh)] lowest:text-[min(8vw,9.2svh)]';
 
-const STEP =
-    'unrevealed:opacity-0 revealing:animate-reveal [--reveal-name:entrance-climb] [--reveal-time:900ms] [--reveal-wait:0ms] nth-2:[--reveal-wait:140ms] nth-3:[--reveal-wait:280ms]';
-
 const DRAWINGS = [
-    '[&_[data-movement]>svg]:in-revealing:animate-reveal-drawing',
+    '[&_[data-movement]>svg]:in-entering:animate-reveal-drawing',
     '[&_[data-movement=cut-pizza]>svg]:[--drawing-from:rotate(-70deg)_scale(0.8)] [&_[data-movement=cut-pizza]>svg]:[--drawing-time:900ms] [&_[data-movement=cut-pizza]>svg]:[--drawing-wait:0ms]',
     '[&_[data-movement=clock]>svg]:[--drawing-from:scale(0.7)] [&_[data-movement=clock]>svg]:[--drawing-time:600ms] [&_[data-movement=clock]>svg]:[--drawing-wait:400ms]',
     '[&_[data-movement=bag]>svg]:origin-bottom [&_[data-movement=bag]>svg]:[--drawing-from:translateY(24px)_scale(0.9,0.7)] [&_[data-movement=bag]>svg]:[--drawing-wait:700ms]',
-    '[&_:is([data-part=slice],[data-part=hour],[data-part=minute],[data-part=receipt])]:in-revealing:animate-reveal-drawing',
+    '[&_:is([data-part=slice],[data-part=hour],[data-part=minute],[data-part=receipt])]:in-entering:animate-reveal-drawing',
     '[&_[data-part=slice]]:[--drawing-from:translate(-9px,9px)] [&_[data-part=slice]]:[--drawing-seen:1] [&_[data-part=slice]]:[--drawing-time:600ms] [&_[data-part=slice]]:[--drawing-wait:600ms]',
     '[&_:is([data-part=hour],[data-part=minute])]:origin-[80px_80px] [&_:is([data-part=hour],[data-part=minute])]:[--drawing-ease:cubic-bezier(0.4,0,0.15,1)] [&_:is([data-part=hour],[data-part=minute])]:[--drawing-seen:1] [&_:is([data-part=hour],[data-part=minute])]:[--drawing-time:1500ms] [&_:is([data-part=hour],[data-part=minute])]:[--drawing-wait:550ms]',
     '[&_[data-part=hour]]:[--drawing-from:rotate(-180deg)] [&_[data-part=minute]]:[--drawing-from:rotate(-2160deg)]',
@@ -29,11 +27,10 @@ const DRAWINGS = [
 ].join(' ');
 
 const ARTICLES = [
-    'unrevealed:opacity-0',
     '[&_[data-slot=carousel-item]:nth-child(2)]:[--article-wait:120ms] [&_[data-slot=carousel-item]:nth-child(3)]:[--article-wait:240ms] [&_[data-slot=carousel-item]:nth-child(4)]:[--article-wait:360ms] [&_[data-slot=carousel-item]:nth-child(5)]:[--article-wait:480ms] [&_[data-slot=carousel-item]:nth-child(6)]:[--article-wait:600ms]',
-    '[&_[data-slot=carousel-item]>a>:first-child]:in-revealing:animate-[entrance-unroll_1s_var(--ease-soft)_var(--article-wait,0ms)_backwards]',
-    '[&_[data-slot=carousel-item]>a>:last-child]:in-revealing:animate-[entrance-rise_700ms_var(--ease-soft)_calc(var(--article-wait,0ms)+250ms)_backwards]',
-    '[&_[data-slot=button]]:in-revealing:animate-[entrance-pop_700ms_var(--ease-soft)_350ms_backwards] [&_[data-slot=button]+[data-slot=button]]:in-revealing:[animation-delay:450ms]',
+    '[&_[data-slot=carousel-item]>a>:first-child]:in-entering:animate-[enter-unroll_1s_var(--ease-soft)_var(--article-wait,0ms)_backwards]',
+    '[&_[data-slot=carousel-item]>a>:last-child]:in-entering:animate-[enter-move_700ms_var(--ease-soft)_calc(var(--article-wait,0ms)+250ms)_backwards]',
+    '[&_[data-slot=button]]:in-entering:animate-[enter-pop_700ms_var(--ease-soft)_350ms_backwards] [&_[data-slot=button]+[data-slot=button]]:in-entering:[animation-delay:450ms]',
 ].join(' ');
 
 export function StepsLayer({
@@ -54,16 +51,23 @@ export function StepsLayer({
         <Layer className={PANEL}>
             {title !== '' && (
                 <LayerReveal
-                    className={`${TITLE} unrevealed:opacity-0`}
+                    className={TITLE}
+                    effect={EntranceEffect.Title}
                     render={<h2 />}
                 >
-                    <Words>{title}</Words>
+                    <SplitWords>{title}</SplitWords>
                 </LayerReveal>
             )}
             {items.length > 0 && (
                 <StepList
                     className={DRAWINGS}
-                    item={<LayerReveal className={STEP} render={<li />} />}
+                    item={
+                        <LayerReveal
+                            className="[--enter-y:90px]"
+                            effect={EntranceEffect.Rise}
+                            render={<li />}
+                        />
+                    }
                     steps={items}
                 />
             )}

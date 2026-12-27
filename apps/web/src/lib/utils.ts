@@ -1,4 +1,5 @@
-import { createCn } from 'cn/config';
+import { type ClassValue, clsx } from 'clsx';
+import { extendTailwindMerge } from 'tailwind-merge';
 
 const isPixels = (value: string) => /^\d+(?:-\d+)?$/.test(value);
 
@@ -11,7 +12,7 @@ const ownStep =
                 isPixels(value.slice(kind.length + 1)),
         );
 
-export const cn = createCn({
+const twMerge = extendTailwindMerge({
     override: { conflictingClassGroups: { 'font-size': [] } },
     extend: {
         theme: {
@@ -34,3 +35,7 @@ export const cn = createCn({
         },
     },
 });
+
+export function cn(...inputs: ClassValue[]): string {
+    return twMerge(clsx(inputs));
+}

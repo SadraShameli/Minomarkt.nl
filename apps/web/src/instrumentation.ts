@@ -9,6 +9,7 @@ export async function register(): Promise<void> {
     ) {
         return;
     }
+    await import('zod/compile');
     const { startObserving } =
         await import('~/features/error-reports/start-server');
     startObserving();

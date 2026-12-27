@@ -16,6 +16,8 @@ const STARTING_PHASES: ReadonlySet<string> = new Set([
     PHASE_PRODUCTION_SERVER,
 ]);
 
+const isProduction = process.env.NODE_ENV === 'production';
+
 const RELOADING_HEADER = 'Critical-CH';
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
@@ -23,14 +25,27 @@ const workspace = fileURLToPath(new URL('../../', import.meta.url));
 const config: NextConfig = {
     devIndicators: false,
     images: PHOTO_SETTINGS,
+    logging: isProduction ? undefined : { browserToTerminal: true },
     headers: () =>
         Promise.resolve([
             {
                 headers: [
                     { key: 'X-Content-Type-Options', value: 'nosniff' },
                     { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+                    {
+                        key: 'Referrer-Policy',
+                        value: 'strict-origin-when-cross-origin',
+                    },
+                    {
+                        key: 'Permissions-Policy',
+                        value: 'camera=(), microphone=(), geolocation=()',
+                    },
                 ],
                 source: '/:path*',
+            },
+            {
+                headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
+                source: '/staff/:rest*',
             },
         ]),
     outputFileTracingRoot: workspace,

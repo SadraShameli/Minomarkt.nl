@@ -10,8 +10,11 @@ import {
     useState,
 } from 'react';
 
-import { EntranceGate } from '~/components/motion/enter';
-import { Reveal, type RevealProps } from '~/components/motion/reveal';
+import {
+    Enter,
+    EntranceGate,
+    type EnterProps,
+} from '~/components/motion/enter';
 
 export interface WatchedPart {
     readonly change: (isRevealed: boolean) => void;
@@ -41,11 +44,11 @@ function useRevealed(
 }
 
 export function LayerReveal(
-    props: Omit<RevealProps, 'isRevealed' | 'ref' | 'startsAtOnce'>,
+    props: Omit<EnterProps, 'beat' | 'isRevealed' | 'ref'>,
 ) {
     const part = useRef<HTMLDivElement>(null);
 
-    return <Reveal {...props} isRevealed={useRevealed(part)} ref={part} />;
+    return <Enter {...props} isRevealed={useRevealed(part)} ref={part} />;
 }
 
 export function LateEntrance(props: Omit<ComponentProps<'div'>, 'ref'>) {

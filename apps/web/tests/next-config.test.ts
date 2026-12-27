@@ -28,4 +28,32 @@ describe('the settings of Next.js', () => {
         ]);
         expect(rules.some(({ source }) => source === '/:path*')).toBe(true);
     });
+
+    it('ask for no camera, microphone or place, and never touch paying', async () => {
+        const { headers } = await readConfig('another-phase');
+        const everywhere = ((await headers?.()) ?? [])
+            .filter(({ source }) => source === '/:path*')
+            .flatMap((rule) => rule.headers);
+        expect(everywhere).toContainEqual({
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=()',
+        });
+        expect(everywhere).toContainEqual({
+            key: 'Referrer-Policy',
+            value: 'strict-origin-when-cross-origin',
+        });
+    });
+
+    it('keep the private answers silent, after the rule for all pages', async () => {
+        const { headers } = await readConfig('another-phase');
+        const policies = ((await headers?.()) ?? []).flatMap((rule) =>
+            rule.headers
+                .filter(({ key }) => key === 'Referrer-Policy')
+                .map(({ value }) => [rule.source, value]),
+        );
+        expect(policies).toEqual([
+            ['/:path*', 'strict-origin-when-cross-origin'],
+            ['/staff/:rest*', 'no-referrer'],
+        ]);
+    });
 });

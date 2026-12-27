@@ -84,7 +84,7 @@ export function MenuCategory({
                         'text-[length:min(39px,calc((84vw-34px)/7))] leading-[0.92] font-extrabold tracking-[-0.03em] text-balance outline-none desktop:text-[length:clamp(40px,4.3vw,62px)] min-[1361px]:text-[length:min(4.3vw,14.6cqi,62px)]',
                         isFiltered && 'max-desktop:text-[29px]',
                     )}
-                    effect={EntranceEffect.Heading}
+                    effect={EntranceEffect.Title}
                     id={titleId}
                     render={<h2 />}
                     tabIndex={-1}
@@ -102,7 +102,7 @@ export function MenuCategory({
                 {!isFiltered && summary !== '' && (
                     <Enter
                         className="mt-[9px] text-[16px] leading-[1.4] text-(--menu-quiet) desktop:mt-[18px] desktop:text-[18px] desktop:leading-[1.45]"
-                        effect={EntranceEffect.Text}
+                        effect={EntranceEffect.Rise}
                         render={<p />}
                     >
                         {unbroken(summary)}{' '}
@@ -142,7 +142,7 @@ export function MenuCategory({
                                 details !== '' &&
                                 FOLDED_ON_PHONE,
                         )}
-                        effect={EntranceEffect.Text}
+                        effect={EntranceEffect.Rise}
                         render={<dl />}
                     >
                         {facts.map((fact) => (

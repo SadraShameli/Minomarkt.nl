@@ -75,10 +75,10 @@ This part shows data and never fetches it. Its parts get typed values from the p
 | Tailwind's own colours, corners, shadows and text sizes | Switched off (`--color-*: initial` and so on), so a class outside our list gives nothing |
 | Sizes that differ on a phone | One name per size (`p-space-24`, `size-size-52`, `text-19`, `rounded-corner-28`). Below 801 pixels the theme gives the phone value, as `space()`, `size()`, `corner()`, `line()`, `text()` and `below()` do today. The list is the 208 rows of the private theme table |
 | Screens | `desktop` from 801, `navigation` from 1081, `sm` 576, `md` 768, `lg` 992, `xl` 1200, `2xl` 1400, and the named ones: `beside`, `short`, `smallest`, `low`, `lowest`, `narrow`, `tablet`, `upright`, `large-text` |
-| Letters | Gabarito 500 to 800 with the four measured stand-in faces, so nothing jumps when the font arrives. `@font-face` in `fonts.css` with `swap`, from our own address, so every layout can use it; the layout asks early for the Latin file |
+| Letters | Gabarito 500 to 800 through `next/font/local`, in `apps/web/src/fonts/fonts.ts`, with the stand-in letters that Next.js measures itself. Every layout with its own `<html>` puts `LETTERS` on it. The mails load the same file from `/mail/gabarito-latin.woff2` |
 | Vazirmatn | Only the letters of the halal mark, for the menu designs (P24) |
 | Rich text | shadcn Typeset with one preset `typeset-site`, for articles, legal texts and answers |
-| `cn` | Knows the own names of spacing, sizes, corners and text, so two classes of one kind never both stay |
+| `cn` | `clsx` with `tailwind-merge`. Knows the own names of spacing, sizes, corners and text, so two classes of one kind never both stay |
 
 ## Colours together
 
@@ -103,7 +103,7 @@ Where the current site uses 700 on 200 for small text, the new one uses 800. Tha
 | Panel | A plain `section` with a colour and round lower corners that lies over the next one. shadcn has no page section |
 | Page title that fits | The letters depend on the longest word. CSS has `text-fit` for this, but only Chrome from version 150 knows it; Safari and Firefox do not (MDN's browser data, 26 December 2026). `text-wrap` breaks lines, not letter size. "Fit text" packages measure in the browser and make the page jump. We count letters on the server and let CSS `min()` do the rest, as today |
 | Drawings and their movements | The shop's own pictures |
-| Entrance of parts | Motion's `useInView` sees the part and CSS moves it. Own is only the list of movements and the order in which parts of one view follow each other |
+| Entrance of parts | One component, `components/motion/enter.tsx`: Motion's `useInView` sees the part and CSS moves it. Own is only the list of twelve movements in `effects.ts` and the order in which parts of one view follow each other. Only a script hides a part, and only below the screen, so nothing is invisible without scripts |
 | When the order bar hides | Looks at forms, buttons and the footer in view; no library knows our page |
 | Picture that follows the menu link | Two pictures sliding past each other in the direction of the link; Carousel knows no direction from a pointer |
 | `use-back-closes.ts` | The back button closes the open window, panel or sheet and keeps the page and its place. Base UI knows Escape and a click beside it, not the history. The hook adds one step with `window.history.pushState`, which Next.js supports, and takes it away when the window closes in another way, so no empty step stays behind. An address that changes while the window is open is kept (`assets/scripts/utils/address.ts`) |

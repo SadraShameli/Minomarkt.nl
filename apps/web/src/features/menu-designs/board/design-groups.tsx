@@ -2,7 +2,6 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { SplitTitle } from '~/components/motion/split-title';
 import type { MotionStyle } from '~/components/motion/timing';
@@ -92,7 +91,6 @@ export function DesignGroups() {
                     >
                         <SplitTitle
                             className="mb-[11px] text-[24px] leading-none font-extrabold tracking-[-0.03em] desktop:mb-4 desktop:text-[30px]"
-                            effect={EntranceEffect.Heading}
                         >
                             {groupName(purpose)}
                         </SplitTitle>

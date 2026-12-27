@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 import { word } from '~/features/menu-designs/words';
+import { halalLetters } from '~/fonts/halal';
 import { cn } from '~/lib/utils';
 
 const MIDDLE = 100;
@@ -30,7 +31,7 @@ export function HalalSeal({ className }: { readonly className: string }) {
                     <mask id={maskId}>
                         <rect className="fill-white" height="200" width="200" />
                         <text
-                            className="font-halal"
+                            className={cn('font-halal', halalLetters.variable)}
                             fontSize="48"
                             fontWeight="700"
                             textAnchor="middle"

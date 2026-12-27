@@ -72,7 +72,7 @@ function DishUsage({
                     <RowTitle>Gebruiksaanwijzing</RowTitle>
                     <Enter
                         className="mt-space-16-20 max-w-[44em] text-pretty whitespace-pre-line desktop:text-[20px]"
-                        effect={EntranceEffect.Text}
+                        effect={EntranceEffect.Rise}
                         render={<p />}
                     >
                         {unbroken(text)}
@@ -82,7 +82,7 @@ function DishUsage({
             {productNumber && (
                 <Enter
                     className="text-15-16 not-first:mt-space-14-16"
-                    effect={EntranceEffect.Text}
+                    effect={EntranceEffect.Rise}
                     render={<p />}
                 >
                     Productnummer: {productNumber}
