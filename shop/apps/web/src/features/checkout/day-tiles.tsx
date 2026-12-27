@@ -52,7 +52,7 @@ export function DayTiles({
                     const { date, name, weekday } = dayWords(day);
                     return (
                         <label
-                            className="relative grid min-h-14 cursor-pointer content-center justify-items-center rounded-corner-20 bg-primary-100 py-1 leading-[1.2] transition-[background-color,color] hover:bg-primary-200 has-focus-visible:field-focus has-data-checked:bg-primary-950 has-data-checked:text-white desktop:min-h-19"
+                            className="relative grid min-h-14 cursor-pointer content-center justify-items-center rounded-corner-20 bg-primary-100 py-1 leading-[1.2] transition-[background-color,color] hover:bg-primary-200 has-focus-visible:field-focus has-data-checked:bg-primary-950 has-data-checked:text-white has-data-checked:hover:bg-primary-950 desktop:min-h-19"
                             key={day}
                         >
                             <RadioGroupItem
