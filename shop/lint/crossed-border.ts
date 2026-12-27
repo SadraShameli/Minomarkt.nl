@@ -14,8 +14,31 @@ const MODULE = /^apps\/medusa\/(?:src|tests)\/modules\/([^/]+)\//;
 const FILE_ENDING = /(?:\/index)?(?:\.[cm]?[jt]sx?)?$/;
 
 const OPEN_TO_FEATURES: ReadonlySet<string> = new Set([
+    'apps/web/src/features/account/frame/sections',
+    'apps/web/src/features/cart/cart-answer',
+    'apps/web/src/features/cart/server/cart-actions',
+    'apps/web/src/features/cart/server/cart-calls',
+    'apps/web/src/features/cart/server/cart-cookie',
+    'apps/web/src/features/cart/server/join-cart',
+    'apps/web/src/features/cart/server/load-cart',
+    'apps/web/src/features/checkout/checkout-parts',
+    'apps/web/src/features/checkout/place-order',
+    'apps/web/src/features/checkout/steps-done',
+    'apps/web/src/features/checkout/summary-dishes',
+    'apps/web/src/features/consent/choice',
+    'apps/web/src/features/consent/consent',
+    'apps/web/src/features/consent/write-cookie',
+    'apps/web/src/features/measuring/private-address',
     'apps/web/src/features/menu-designs/menu/load-designs',
+    'apps/web/src/features/menu/direct-order-field',
     'apps/web/src/features/menu/order-actions',
+    'apps/web/src/features/order-again/message-cookie',
+    'apps/web/src/features/order-again/order-again-messages',
+    'apps/web/src/features/order/order-buttons',
+    'apps/web/src/features/order/pay/card-settings',
+    'apps/web/src/features/order/pay/pay-address',
+    'apps/web/src/features/pickup-status/order-hint',
+    'apps/web/src/features/pickup-status/pass-cookie',
     'apps/web/src/features/search/server',
 ]);
 
