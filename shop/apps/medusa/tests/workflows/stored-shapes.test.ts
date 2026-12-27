@@ -14,6 +14,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import { readProblem } from '~/lib/problem';
+import { StoredMove } from '~/modules/pickup/stored-move';
 import { LOG_DETAILS } from '~/modules/staff/access/log-details';
 import { topicsOf } from '~/modules/telegram/topics';
 import {
@@ -27,6 +28,7 @@ import {
     EraseResult,
     SourceStates,
 } from '~/workflows/customers/erase-person';
+import { StoredContactChange } from '~/workflows/orders/follow-contact';
 import { OpenChange } from '~/workflows/orders/open-change';
 import { Placing } from '~/workflows/place/placing';
 import {
@@ -246,6 +248,33 @@ const FIRST_STORED: readonly (readonly [string, z.ZodType, object])[] = [
     ],
     ['order that is being placed', Placing, placing],
     ['stopped change of an order', OpenChange, openChange],
+    [
+        'last move of an order',
+        StoredMove,
+        {
+            at: MOMENT,
+            channel: Channel.Dashboard,
+            full: false,
+            id: 'move_1',
+            kind: 'delay',
+            newStart: MOMENT,
+            oldStart: MOMENT,
+            person: 'staff_sam',
+            taxDayBefore: '2027-01-09',
+        },
+    ],
+    [
+        'last change of the contact of an order',
+        StoredContactChange,
+        {
+            at: MOMENT,
+            channel: Channel.Dashboard,
+            fields: ['phone'],
+            id: 'contact_1',
+            person: 'staff_sam',
+            removesEmail: false,
+        },
+    ],
     ['measuring of an order', OrderMeasuring, measuring],
     [
         'log row of a changed order',
