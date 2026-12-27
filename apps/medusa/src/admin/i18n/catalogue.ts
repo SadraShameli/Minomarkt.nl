@@ -31,11 +31,6 @@ export const catalogue = {
             wraps: 'Wraps en broodjes',
         },
         noKind: 'Geen soort',
-        places: {
-            header: 'Menubalk, onder Eten bestellen (links die je zelf in het menu zette, blijven staan)',
-            home: 'Homepage, bij de gerechten',
-            menu: 'Menukaart',
-        },
         title: 'Categorie op de site',
     },
     dish: {
@@ -204,6 +199,11 @@ export const catalogue = {
         },
         category: {
             hidden_places: {
+                choices: {
+                    header: 'Menubalk, onder Eten bestellen (links die je zelf in het menu zette, blijven staan)',
+                    home: 'Homepage, bij de gerechten',
+                    menu: 'Menukaart',
+                },
                 hint: 'Een categorie met gerechten komt vanzelf overal te staan. Vink aan waar je deze categorie niet wilt zien.',
                 label: 'Hier niet tonen',
             },

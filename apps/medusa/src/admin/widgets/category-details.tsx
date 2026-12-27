@@ -3,7 +3,7 @@ import type {
     AdminProductCategory,
     DetailWidgetProps,
 } from '@medusajs/framework/types';
-import { Button, Checkbox, Container, Label } from '@medusajs/ui';
+import { Container } from '@medusajs/ui';
 import {
     CategoryKind,
     CategoryPlace,
@@ -23,8 +23,8 @@ import {
 import { FormSection } from '../components/catalogue/form-section.tsx';
 import {
     ChoiceField,
+    ChoicesField,
     CountedTextField,
-    CustomField,
     NumberField,
     TextField,
 } from '../components/fields.tsx';
@@ -41,11 +41,10 @@ const GoogleLength = {
 const text = z.string().nullable();
 
 const LinkedPhoto = z.object({ address: z.string(), photo_id: z.string() });
-const Places = z.array(z.enum(CategoryPlace));
 
 const Category: z.ZodType<CategoryForOwner> = z.object({
     category: z.object({
-        hidden_places: Places,
+        hidden_places: z.array(z.enum(CategoryPlace)),
         home_name: text,
         home_position: z.number().int().nullable(),
         kind: z.enum(CategoryKind).nullable(),
@@ -55,50 +54,6 @@ const Category: z.ZodType<CategoryForOwner> = z.object({
     }),
     state: z.string(),
 });
-
-function HiddenPlacesField() {
-    const { t } = useTranslation('catalogue');
-    return (
-        <CustomField name="category.hidden_places">
-            {({ id, ...control }, value, onChange) => {
-                const hidden = Places.safeParse(value).data ?? [];
-                return (
-                    <div
-                        {...control}
-                        aria-label={t('fields.category.hidden_places.label')}
-                        className="flex flex-col gap-y-2"
-                        role="group"
-                    >
-                        {Object.values(CategoryPlace).map((place) => (
-                            <div
-                                className="flex items-start gap-x-2"
-                                key={place}
-                            >
-                                <Checkbox
-                                    checked={hidden.includes(place)}
-                                    id={`${id}-${place}`}
-                                    onCheckedChange={(isOn) =>
-                                        onChange(
-                                            Object.values(CategoryPlace).filter(
-                                                (one) =>
-                                                    one === place
-                                                        ? isOn === true
-                                                        : hidden.includes(one),
-                                            ),
-                                        )
-                                    }
-                                />
-                                <Label htmlFor={`${id}-${place}`} size="small">
-                                    {t(`category.places.${place}`)}
-                                </Label>
-                            </div>
-                        ))}
-                    </div>
-                );
-            }}
-        </CustomField>
-    );
-}
 
 function CategoryForm({
     id,
@@ -151,7 +106,10 @@ function CategoryForm({
                 ]}
                 name="category.kind"
             />
-            <HiddenPlacesField />
+            <ChoicesField
+                choices={Object.values(CategoryPlace)}
+                name="category.hidden_places"
+            />
             <TextField longest={LONGEST_LINE} name="category.home_name" />
             <NumberField name="category.home_position" />
             <CountedTextField

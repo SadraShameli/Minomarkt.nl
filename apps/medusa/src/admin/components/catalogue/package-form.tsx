@@ -1,4 +1,4 @@
-import { Badge, Button, Input } from '@medusajs/ui';
+import { Badge, Input } from '@medusajs/ui';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import { useState } from 'react';
 import { useWatch } from 'react-hook-form';

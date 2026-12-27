@@ -1,12 +1,10 @@
 import { Trash } from '@medusajs/icons';
 import {
     Button,
-    Checkbox,
     Container,
     Heading,
     IconButton,
     Input,
-    Label,
     Select,
     Switch,
     Text,
@@ -18,12 +16,13 @@ import { ChatEvent } from '@minomarkt/shared/values/message-kinds';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useQuery } from '@tanstack/react-query';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { readFromShop } from '../access/read-shop.ts';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
+import { Ticks } from '../fields.tsx';
 import { BOTS_KEY } from './bot-connection.tsx';
 import { FieldFrame } from './field-frame.tsx';
 import { readSettings } from './read-settings.ts';
@@ -68,35 +67,18 @@ function Many<Choice extends string>({
     name,
     onChange,
 }: ManyProps<Choice>) {
-    const id = useId();
     const { t } = useTranslation('settings');
-    const labelOf = (choice: string): string =>
-        t(`${TEXTS}.${name}.choices.${choice}`);
     return (
         <fieldset className="flex flex-col gap-y-2">
             <Text asChild size="small" weight="plus">
                 <legend>{t(`${TEXTS}.${name}.label`)}</legend>
             </Text>
-            {choices.map((choice) => (
-                <div className="flex items-center gap-x-2" key={choice}>
-                    <Checkbox
-                        checked={chosen.includes(choice)}
-                        id={`${id}-${choice}`}
-                        onCheckedChange={(isOn) =>
-                            onChange(
-                                choices.filter((one) =>
-                                    one === choice
-                                        ? isOn === true
-                                        : chosen.includes(one),
-                                ),
-                            )
-                        }
-                    />
-                    <Label htmlFor={`${id}-${choice}`} size="small">
-                        {labelOf(choice)}
-                    </Label>
-                </div>
-            ))}
+            <Ticks
+                choices={choices}
+                chosen={chosen}
+                labelOf={(choice) => t(`${TEXTS}.${name}.choices.${choice}`)}
+                onChange={onChange}
+            />
             {name === 'forms' && (
                 <Text className="text-ui-fg-subtle" size="small">
                     {t(`${TEXTS}.forms.hint`)}
