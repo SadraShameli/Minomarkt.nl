@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 
 import { showMessage } from '~/components/messages';
+import { GENERAL_FAULT } from '~/components/problem-text/general';
 import {
     answerInTime,
     LONGEST_WAIT_FOR_ORDER_MS,
@@ -9,6 +10,7 @@ import type { OrderAccess } from '~/server/shop';
 
 import { submitOrderAgain } from './actions';
 import { keepMessages } from './kept-messages';
+import { forgetKeyOfLink, keyOfLink } from './link-key';
 
 const CART = '/cart/';
 
@@ -26,18 +28,25 @@ export function useOrderAgain({ fromLink, order }: OrderedOrder) {
             return;
         }
         setIsBusy(true);
-        const attempt = (key.current ??= crypto.randomUUID());
+        const attempt = (key.current ??= fromLink
+            ? keyOfLink(order.number)
+            : crypto.randomUUID());
         const messages = await answerInTime(
             () => submitOrderAgain({ fromLink, key: attempt, order }),
             LONGEST_WAIT_FOR_ORDER_MS,
         );
-        if (typeof messages === 'string') {
+        if (messages === null || typeof messages === 'string') {
             setIsBusy(false);
-            showMessage({ kind: 'error', text: messages });
+            showMessage({ kind: 'error', text: messages ?? GENERAL_FAULT });
             return;
         }
         keepMessages(messages);
-        window.location.assign(CART);
+        if (fromLink) {
+            forgetKeyOfLink(order.number);
+            window.location.replace(CART);
+        } else {
+            window.location.assign(CART);
+        }
     }
 
     return { isBusy, orderAgain };

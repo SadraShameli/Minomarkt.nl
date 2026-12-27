@@ -29,6 +29,7 @@ export const SmallLock = {
     request: (id: string) => `request:${id}` as const,
     requestSender: (form: FormKind, key: string) =>
         `request-sender:${form}:${key}` as const,
+    reviewer: (key: string) => `reviewer:${key}` as const,
     newsletter: (emailKey: string) => `newsletter:${emailKey}` as const,
     card: (orderId: string, chatId: string) =>
         `card:${orderId}:${chatId}` as const,

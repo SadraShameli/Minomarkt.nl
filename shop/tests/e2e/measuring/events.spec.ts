@@ -29,7 +29,7 @@ const GOOD_COUPON = 'PROEF5';
 const OLD_COUPON = 'PROEFOUD';
 const COUPON_OF_OTHERS = 'PROEFVRIEND';
 const CONTACT_FORM = { form_id: 2, form_name: 'Stuur een bericht' };
-const HEART = 'Bewaar in verlanglijst';
+const HEART = /^Bewaar .+ in verlanglijst$/;
 const WIDEST_MOBILE = 768;
 const DECIMALS = 4;
 

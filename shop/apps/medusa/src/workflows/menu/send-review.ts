@@ -18,8 +18,9 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CustomerReview } from '@minomarkt/shared/shapes/people';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { ActorKind, ReviewState } from '@minomarkt/shared/values/people';
+import { subHours } from 'date-fns';
 
-import { withOrderLock } from '~/lib/locks';
+import { SmallLock, underSmallLock, withOrderLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
@@ -29,6 +30,8 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
+
+const REPEAT_HOURS = 24;
 
 export type Reviewer =
     | { kind: typeof ActorKind.Customer; customerId: string }
@@ -46,6 +49,11 @@ export interface SendReviewInput {
 interface BoughtLine {
     readonly lineId: string;
     readonly orderId: string;
+}
+
+interface SavedReview {
+    readonly isNew: boolean;
+    readonly reviewId: string;
 }
 
 interface SaveReviewInput {
@@ -143,6 +151,21 @@ async function findLineInOrder(
     );
 }
 
+async function findRepeat(
+    reviews: ReviewsService,
+    { actor, review: { dishId, stars, text } }: SendReviewInput,
+): Promise<string | null> {
+    const [earlier] = await reviews.listReviews({
+        customer_id: customerOf(actor),
+        dish_id: dishId,
+        email_key: emailKeyOf(actor),
+        received_at: { $gte: subHours(new Date(), REPEAT_HOURS) },
+        stars,
+        text,
+    });
+    return earlier?.id ?? null;
+}
+
 const checkDishStep = createStep(
     'check-reviewed-dish',
     async (dishId: string, { container }) => {
@@ -202,30 +225,42 @@ const saveReviewStep = createStep(
     'save-review',
     async ({ name, orderId, sent }: SaveReviewInput, { container }) => {
         const { dishId, stars, text } = sent.review;
-        const line =
-            orderId === null
-                ? null
-                : await findLineInOrder(container, dishId, orderId);
-        const review = await container
-            .resolve<ReviewsService>(REVIEWS_MODULE)
-            .createReviews({
-                customer_id: customerOf(sent.actor),
-                dish_id: dishId,
-                email_key: emailKeyOf(sent.actor),
-                name,
-                order_line_id: line?.lineId ?? null,
-                received_at: new Date(),
-                stars,
-                state: ReviewState.Waiting,
-                text,
-            });
-        return new StepResponse(review.id, review.id);
+        const customerId = customerOf(sent.actor);
+        const emailKey = emailKeyOf(sent.actor);
+        const reviews = container.resolve<ReviewsService>(REVIEWS_MODULE);
+        const saved = await underSmallLock(
+            container,
+            SmallLock.reviewer(customerId ?? emailKey ?? ''),
+            async (): Promise<SavedReview> => {
+                const repeatedId = await findRepeat(reviews, sent);
+                if (repeatedId !== null) {
+                    return { isNew: false, reviewId: repeatedId };
+                }
+                const line =
+                    orderId === null
+                        ? null
+                        : await findLineInOrder(container, dishId, orderId);
+                const { id } = await reviews.createReviews({
+                    customer_id: customerId,
+                    dish_id: dishId,
+                    email_key: emailKey,
+                    name,
+                    order_line_id: line?.lineId ?? null,
+                    received_at: new Date(),
+                    stars,
+                    state: ReviewState.Waiting,
+                    text,
+                });
+                return { isNew: true, reviewId: id };
+            },
+        );
+        return new StepResponse(saved, saved);
     },
-    async (reviewId, { container }) => {
-        if (reviewId !== undefined) {
+    async (saved, { container }) => {
+        if (saved?.isNew) {
             await container
                 .resolve<ReviewsService>(REVIEWS_MODULE)
-                .deleteReviews(reviewId);
+                .deleteReviews(saved.reviewId);
         }
     },
 );
@@ -254,13 +289,22 @@ export const sendReview = createWorkflow(
             { orderId },
             (found) => found.orderId === null,
         ).then(() => saveReviewStep({ name, orderId, sent }));
-        const received = transform(
+        const saved = transform(
             { fromBuyer, fromOther },
-            (saved) => ({ reviewId: saved.fromBuyer ?? saved.fromOther }),
+            (both) => both.fromBuyer ?? both.fromOther,
         );
-        emitEventStep({
-            eventName: ShopEvent.ReviewReceived,
-            data: received,
+        const received = transform({ saved }, (work) => ({
+            reviewId: work.saved?.reviewId,
+        }));
+        when(
+            'the-review-is-new',
+            { saved },
+            (work) => work.saved?.isNew === true,
+        ).then(() => {
+            emitEventStep({
+                eventName: ShopEvent.ReviewReceived,
+                data: received,
+            });
         });
         return new WorkflowResponse(received);
     },

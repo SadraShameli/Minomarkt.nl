@@ -17,6 +17,8 @@ import {
 } from '@minomarkt/shared/shapes/cart';
 import * as z from 'zod';
 
+import { goWithMessages } from '~/components/messages/pass-messages';
+import type { PassedMessage } from '~/components/messages/passed-message';
 import { DirectOrderField } from '~/features/menu/direct-order-field';
 import {
     addCoupon,
@@ -32,7 +34,9 @@ import {
     setPoints,
 } from '~/server/shop';
 
+import { addedText } from '../added-text';
 import type { CartAnswer } from '../cart-answer';
+import { refusalText } from '../refusal-text';
 import {
     changeCart,
     NOTHING_CHANGED,
@@ -77,13 +81,31 @@ export async function submitDish(
     );
 }
 
+function messageAfter(
+    { kept, problem }: CartAnswer,
+    dishId: string,
+    pieces: number,
+): PassedMessage {
+    if (problem !== null) {
+        return { kind: 'error', text: refusalText(problem) };
+    }
+    const line = kept?.cart.lines.findLast((one) => one.dishId === dishId);
+    return {
+        kind: 'success',
+        text: addedText(line?.name ?? 'Gerecht', pieces),
+    };
+}
+
 export async function submitDishForm(form: FormData): Promise<void> {
-    await submitDish({
+    const dishId = String(form.get(DirectOrderField.DishId));
+    const pieces = Number(form.get(DirectOrderField.Pieces));
+    const answer = await submitDish({
         choices: [],
-        dishId: String(form.get(DirectOrderField.DishId)),
+        dishId,
         key: randomUUID(),
-        pieces: Number(form.get(DirectOrderField.Pieces)),
+        pieces,
     });
+    await goWithMessages('/cart/', [messageAfter(answer, dishId, pieces)]);
 }
 
 export async function submitPackage(

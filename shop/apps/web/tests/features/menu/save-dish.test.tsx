@@ -51,7 +51,7 @@ function Page({
 
 const pressed = () =>
     screen
-        .getAllByRole('button', { name: 'Bewaar in verlanglijst' })
+        .getAllByRole('button', { name: /^Bewaar .+ in verlanglijst$/ })
         .map((heart) => heart.getAttribute('aria-pressed') === 'true');
 
 function press(place: number): void {
@@ -75,6 +75,19 @@ describe('SaveDish', () => {
     it('shows a guest nothing', () => {
         render(<Page isSignedIn={false} />);
         expect(screen.queryAllByRole('button')).toEqual([]);
+    });
+
+    it('names the dish of every heart', () => {
+        render(<Page />);
+        expect(
+            screen
+                .getAllByRole('button')
+                .map((heart) => heart.getAttribute('aria-label')),
+        ).toEqual([
+            'Bewaar Gerecht one in verlanglijst',
+            'Bewaar Gerecht two in verlanglijst',
+            'Bewaar Gerecht one in verlanglijst',
+        ]);
     });
 
     it('changes every heart of the dish at once', async () => {

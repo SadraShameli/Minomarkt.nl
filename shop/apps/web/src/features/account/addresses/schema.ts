@@ -113,6 +113,9 @@ function isAddressText(name: unknown): name is AddressText {
     return typeof name === 'string' && name in ADDRESS_LABELS;
 }
 
+export const ADDRESS_TEXTS: readonly AddressText[] =
+    Object.keys(ADDRESS_LABELS).filter(isAddressText);
+
 export function faultTextsOf(error: z.ZodError): FaultTexts {
     const texts: Partial<Record<AddressText, string>> = {};
     for (const { message, path } of error.issues) {

@@ -12,6 +12,7 @@ import {
 } from '~/components/problem-text/cart';
 import { DishPhoto, PHOTO_SIZES } from '~/features/menu';
 
+import { addedText } from './added-text';
 import { type CartEvent, type CartWish, WishKind } from './cart-wishes';
 import { refusalText } from './refusal-text';
 import { CART_ADDRESS } from './waiting-link';
@@ -60,10 +61,9 @@ function added(
     if (ordered === undefined) {
         return [];
     }
-    const name = pieces > 1 ? `${pieces}× ${ordered.name}` : ordered.name;
     return [
         {
-            ...confirm(`${name} toegevoegd aan winkelmandje`),
+            ...confirm(addedText(ordered.name, pieces)),
             photo: photoOf(ordered),
             ...(isCartPage ? {} : { link: CART_LINK }),
         },

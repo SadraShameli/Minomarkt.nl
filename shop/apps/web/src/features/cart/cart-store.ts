@@ -1,5 +1,5 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { Id } from '@minomarkt/shared/shapes/basics';
+import type { ActionKey, Id } from '@minomarkt/shared/shapes/basics';
 import {
     type CartView,
     LONGEST_AMOUNT,
@@ -55,6 +55,12 @@ interface Outcome extends CartAnswer {
     readonly before: CartView | null;
     readonly isLeftAlone: boolean;
     readonly wish: CartWish | null;
+}
+
+interface Attempt {
+    readonly before: CartView | null;
+    readonly key: ActionKey;
+    readonly wish: CartWish;
 }
 
 interface WishedDish {
@@ -150,6 +156,10 @@ function nameOf(wish: CartWish): string {
     }
 }
 
+function isSameWish(one: CartWish, other: CartWish): boolean {
+    return JSON.stringify(one) === JSON.stringify(other);
+}
+
 function unpaidOrderIn({ kept, problem }: CartAnswer): string | null {
     return problem?.code === ProblemCode.CartAlreadyOrdered && kept
         ? problem.values.address
@@ -188,6 +198,8 @@ export class CartStore {
     private seenCookie: string | null = null;
 
     private snapshot = NOTHING_KNOWN;
+
+    private unanswered: Attempt | null = null;
 
     private readonly watchers = new Set<() => void>();
 
@@ -302,7 +314,9 @@ export class CartStore {
 
     public wantDish(dishId: Id, amount: number): Promise<OrderAnswer> {
         const earlier = this.wishedDishes.get(dishId);
-        const start = this.hasToRead && this.kept === null ? null : 0;
+        const isCartUnknown = this.hasToRead && this.kept === null;
+        const start =
+            isCartUnknown && !this.isAddingUnanswered(dishId) ? null : 0;
         const wished: WishedDish = {
             alreadyThere: earlier ? earlier.alreadyThere : start,
             amount,
@@ -371,6 +385,19 @@ export class CartStore {
     public settled(): Promise<boolean> {
         this.queue.hurry();
         return this.queue.settled();
+    }
+
+    private isAddingUnanswered(dishId: Id): boolean {
+        const wish = this.unanswered?.wish;
+        return (
+            wish?.kind === WishKind.AddDish && wish.order.dishId === dishId
+        );
+    }
+
+    private attemptFor(wish: CartWish, before: CartView | null): Attempt {
+        return this.unanswered && isSameWish(this.unanswered.wish, wish)
+            ? this.unanswered
+            : { before, key: crypto.randomUUID(), wish };
     }
 
     private settleStart(dishId: Id, alreadyThere: number): void {
@@ -443,16 +470,12 @@ export class CartStore {
                 wish,
             };
         }
-        const key = crypto.randomUUID();
-        const submit = (cancelsOrder: boolean): Promise<CartAnswer> =>
-            inTime(
-                () => submitWish(wish, { cancelsOrder, key }),
-                LONGEST_WAIT_FOR_ORDER_MS,
-            );
-        const answer = await submit(false);
+        const attempt = this.attemptFor(wish, before);
+        const known = { before: attempt.before, wish };
+        const answer = await this.submit(attempt, false);
         const address = unpaidOrderIn(answer);
         if (address === null) {
-            return { ...answer, before, isLeftAlone: false, wish };
+            return { ...answer, ...known, isLeftAlone: false };
         }
         const choice = await this.askAbout(address);
         if (choice === OrderChoice.Pay) {
@@ -460,12 +483,27 @@ export class CartStore {
         }
         return choice === OrderChoice.Cancel
             ? {
-                  ...(await submit(true)),
-                  before,
+                  ...(await this.submit(attempt, true)),
+                  ...known,
                   isLeftAlone: false,
-                  wish,
               }
-            : { ...answer, before, isLeftAlone: true, wish };
+            : { ...answer, ...known, isLeftAlone: true };
+    }
+
+    private async submit(
+        attempt: Attempt,
+        cancelsOrder: boolean,
+    ): Promise<CartAnswer> {
+        const { key, wish } = attempt;
+        this.unanswered = attempt;
+        const answer = await inTime(
+            () => submitWish(wish, { cancelsOrder, key }),
+            LONGEST_WAIT_FOR_ORDER_MS,
+        );
+        if (answer.problem?.code !== ProblemCode.Busy) {
+            this.unanswered = null;
+        }
+        return answer;
     }
 
     private askAbout(address: string): Promise<OrderChoice> {

@@ -137,6 +137,25 @@ describe('DishLine', () => {
         ).toBeDefined();
     });
 
+    it('keeps the warnings of two groups apart', () => {
+        const fault = vi
+            .spyOn(console, 'error')
+            .mockImplementation(() => undefined);
+        const { textContent } = show({
+            problems: [
+                { code: 'choice_required', values: { dish, group } },
+                {
+                    code: 'choice_required',
+                    values: { dish, group: { id: 'bread', name: 'Brood' } },
+                },
+            ],
+        });
+        expect(textContent).toContain('Saus');
+        expect(textContent).toContain('Brood');
+        expect(fault).not.toHaveBeenCalled();
+        fault.mockRestore();
+    });
+
     it.each<[CartLine['problems'][number], string]>([
         [{ code: 'dish_off', values: { dish } }, 'Niet op voorraad'],
         [

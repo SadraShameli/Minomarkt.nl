@@ -1,20 +1,23 @@
 import type { CartPackage, CartView } from '@minomarkt/shared/shapes/cart';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { refusalText } from '~/features/cart/refusal-text';
 import {
     askCart,
     submitChangedLine,
     submitDish,
+    submitDishForm,
     submitOpenedOrder,
     submitRemovedPackage,
     submitWelcome,
 } from '~/features/cart/server/cart-actions';
 import { loadCart } from '~/features/cart/server/load-cart';
+import { DirectOrderField } from '~/features/menu/direct-order-field';
 
 import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { sampleLine, samplePackage } from '../sample-cart';
 
-const { cookie, shop } = vi.hoisted(() => ({
+const { cookie, goWithMessages, shop } = vi.hoisted(() => ({
     cookie: {
         endOf: vi.fn(),
         endsSoon: vi.fn(),
@@ -24,6 +27,7 @@ const { cookie, shop } = vi.hoisted(() => ({
         readCartOfVisitor: vi.fn(),
         readVisit: vi.fn(),
     },
+    goWithMessages: vi.fn(),
     shop: {
         addDish: vi.fn(),
         changeLine: vi.fn(),
@@ -36,6 +40,7 @@ const { cookie, shop } = vi.hoisted(() => ({
     },
 }));
 
+vi.mock('~/components/messages/pass-messages', () => ({ goWithMessages }));
 vi.mock('~/features/cart/server/cart-cookie', () => cookie);
 vi.mock('~/server/shop', () => shop);
 
@@ -164,6 +169,55 @@ it('makes the cookie follow every change of the cart', async () => {
         'cart_1',
         CHANGED,
     );
+});
+
+describe('a dish that is ordered without scripts', () => {
+    function form(pieces: string): FormData {
+        const sent = new FormData();
+        sent.set(DirectOrderField.DishId, 'kapsalon');
+        sent.set(DirectOrderField.Pieces, pieces);
+        return sent;
+    }
+
+    it('goes to the cart and says what was added', async () => {
+        shop.addDish.mockResolvedValue(
+            cartWith({ lines: [sampleLine('line_1')] }),
+        );
+        await submitDishForm(form('2'));
+        expect(goWithMessages).toHaveBeenCalledExactlyOnceWith('/cart/', [
+            {
+                kind: 'success',
+                text: '2× Kapsalon toegevoegd aan winkelmandje',
+            },
+        ]);
+    });
+
+    it.each([
+        [
+            {
+                code: 'too_many_of_dish',
+                values: {
+                    dish: { id: 'kapsalon', name: 'Kapsalon' },
+                    maximum: 20,
+                },
+            },
+        ],
+        [BUSY],
+    ] as const)('says why nothing was added: %o', async (problem) => {
+        shop.addDish.mockResolvedValue(problem);
+        await submitDishForm(form('1'));
+        expect(goWithMessages).toHaveBeenCalledExactlyOnceWith('/cart/', [
+            { kind: 'error', text: refusalText(problem) },
+        ]);
+    });
+
+    it('says that a wrong amount is refused', async () => {
+        await submitDishForm(form('veel'));
+        expect(shop.addDish).not.toHaveBeenCalled();
+        expect(goWithMessages).toHaveBeenCalledExactlyOnceWith('/cart/', [
+            expect.objectContaining({ kind: 'error' }),
+        ]);
+    });
 });
 
 describe('a cart that was ordered', () => {

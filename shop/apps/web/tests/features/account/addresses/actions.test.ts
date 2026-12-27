@@ -56,6 +56,40 @@ describe('saving an address', () => {
         );
     });
 
+    it('adds an address once when it is sent again', async () => {
+        const saved = {
+            ...ENTRY,
+            country_code: 'nl',
+            first_name: 'Noor',
+            id: 'cuaddr_1',
+            last_name: 'Verzonnen',
+            phone: null,
+            postal_code: '1234AB',
+        };
+        shop.readCustomer.mockResolvedValue({
+            customer: { ...CUSTOMER, addresses: [saved] },
+        });
+        const send = (changes: Partial<typeof ENTRY>) =>
+            submitAddress({
+                entry: { ...ENTRY, ...changes },
+                id: null,
+                owner: 'cus_1',
+            });
+
+        expect(await send({})).toEqual({ result: 'done' });
+        expect(shop.addAddress).not.toHaveBeenCalled();
+        expect(shop.changeAddress).not.toHaveBeenCalled();
+
+        await send({ is_default_shipping: true });
+        expect(shop.changeAddress).toHaveBeenCalledExactlyOnceWith(
+            'cuaddr_1',
+            { is_default_shipping: true },
+        );
+
+        await send({ address_2: '2' });
+        expect(shop.addAddress).toHaveBeenCalledOnce();
+    });
+
     it('changes the address that was opened', async () => {
         await submitAddress({
             entry: { ...ENTRY, first_name: 'Sam' },

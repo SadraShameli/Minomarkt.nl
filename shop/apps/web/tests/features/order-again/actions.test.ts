@@ -104,3 +104,16 @@ it('starts a new cart when the old one became an order', async () => {
         DONE.cart,
     );
 });
+
+it.each([null, { id: 'cart_old' }])(
+    'does not call it refused when the shop is silent: %o',
+    async (visitor) => {
+        mocks.readCartOfVisitor.mockResolvedValue(visitor);
+        mocks.orderAgain.mockResolvedValue({
+            code: ProblemCode.Busy,
+            values: {},
+        });
+        expect(await submitOrderAgain(ASKED)).toBeNull();
+        expect(mocks.set).not.toHaveBeenCalled();
+    },
+);

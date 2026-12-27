@@ -2,7 +2,9 @@
 
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
+    type AddressInput,
     type FoundAddress,
+    type MedusaAddress,
     type MedusaCustomer,
     PostcodeQuestion,
 } from '@minomarkt/shared/shapes/addresses';
@@ -32,6 +34,7 @@ import {
     OTHER_CUSTOMER,
 } from './answers';
 import {
+    ADDRESS_TEXTS,
     AddressEntry,
     CheckedAddress,
     entryOf,
@@ -62,6 +65,12 @@ function answerOf(answer: object | Refusal): AddressAnswer {
     return answer.code === ProblemCode.NotAllowed
         ? { result: AddressResult.SignedOut }
         : REFUSED;
+}
+
+function hasSameTexts(saved: MedusaAddress, input: AddressInput): boolean {
+    return ADDRESS_TEXTS.every(
+        (name) => (saved[name] ?? '') === (input[name] ?? ''),
+    );
 }
 
 async function asOwner(
@@ -99,7 +108,18 @@ export async function submitAddress(
             first_name: checked.data.first_name || (customer.first_name ?? ''),
             last_name: checked.data.last_name || (customer.last_name ?? ''),
         };
-        return id === null ? addAddress(input) : changeAddress(id, input);
+        if (id !== null) {
+            return changeAddress(id, input);
+        }
+        const saved = customer.addresses.find((address) =>
+            hasSameTexts(address, input),
+        );
+        if (saved === undefined) {
+            return addAddress(input);
+        }
+        return input.is_default_shipping && !saved.is_default_shipping
+            ? changeAddress(saved.id, { is_default_shipping: true })
+            : Promise.resolve({ customer });
     });
 }
 

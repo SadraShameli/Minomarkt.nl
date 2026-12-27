@@ -319,6 +319,109 @@ describe('CartProvider', () => {
         expect(cart.count).toBe(2);
     });
 
+    it('asks again with the same key until the shop answers', async () => {
+        await open(1);
+        const wish = { choices: [], dishId: 'kapsalon', pieces: 1 };
+        const add = async (dish = wish): Promise<string> => {
+            act(() => {
+                void order.addDish(dish);
+            });
+            await pass(0);
+            await pass(0);
+            return actions.submitDish.mock.lastCall?.[0].key;
+        };
+        actions.askCart.mockResolvedValue(kept(1));
+        actions.submitDish.mockResolvedValueOnce({
+            kept: undefined,
+            problem: BUSY,
+        });
+        actions.submitDish.mockRejectedValueOnce(new Error('No answer'));
+        actions.submitDish.mockResolvedValueOnce(kept(2));
+        actions.submitDish.mockResolvedValueOnce(kept(3));
+
+        const first = await add();
+        expect(await add()).toBe(first);
+        expect(await add()).toBe(first);
+        expect(await add()).not.toBe(first);
+    });
+
+    it('makes a new key for a changed wish', async () => {
+        await open(1);
+        actions.askCart.mockResolvedValue(kept(1));
+        actions.submitDish.mockResolvedValue({
+            kept: undefined,
+            problem: BUSY,
+        });
+        for (const pieces of [1, 2, 1]) {
+            act(() => {
+                void order.addDish({
+                    choices: [],
+                    dishId: 'kapsalon',
+                    pieces,
+                });
+            });
+            await pass(0);
+            await pass(0);
+        }
+        const keys = actions.submitDish.mock.calls.map(([sent]) => sent.key);
+        expect(new Set(keys).size).toBe(3);
+    });
+
+    it('tells the cart from before the first try', async () => {
+        await open(1);
+        actions.askCart.mockResolvedValue(kept(2));
+        actions.submitDish.mockResolvedValueOnce({
+            kept: undefined,
+            problem: BUSY,
+        });
+        actions.submitDish.mockResolvedValueOnce(kept(2));
+        const listener = vi.fn();
+        cart.store.listen(listener);
+        for (let press = 1; press <= 2; press += 1) {
+            act(() => {
+                void order.addDish({
+                    choices: [],
+                    dishId: 'kapsalon',
+                    pieces: 1,
+                });
+            });
+            await pass(0);
+            await pass(0);
+        }
+        expect(listener.mock.lastCall?.[0]).toMatchObject({
+            after: { count: 2 },
+            before: { count: 1 },
+            problem: null,
+        });
+    });
+
+    it('does not double a first dish that arrived late', async () => {
+        await open(0);
+        actions.submitDish.mockResolvedValue({
+            kept: undefined,
+            problem: BUSY,
+        });
+        actions.askCart.mockImplementation(
+            () =>
+                new Promise((resolve) => {
+                    setTimeout(resolve, 500, kept(1));
+                }),
+        );
+        act(() => {
+            void order.setAmount('kapsalon', 1);
+        });
+        await pass(JOIN_MS);
+        act(() => {
+            void order.setAmount('kapsalon', 1);
+        });
+        await pass(500);
+        await pass(JOIN_MS);
+
+        expect(actions.submitDish).toHaveBeenCalledOnce();
+        expect(actions.submitChangedLine).not.toHaveBeenCalled();
+        expect(order.amountOf('kapsalon')).toBe(1);
+    });
+
     it('follows another tab as soon as it is looked at', async () => {
         await open(1);
         setCookie('5.5');
