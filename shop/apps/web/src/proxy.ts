@@ -84,7 +84,7 @@ const PATHS_WITHOUT_SLASH = [
     '/wp-json',
 ] as const;
 
-const READING_METHODS: readonly string[] = new Set(['GET', 'HEAD']);
+const READING_METHODS: ReadonlySet<string> = new Set(['GET', 'HEAD']);
 
 const FILE_NAME = /\.[^/]+$/;
 
