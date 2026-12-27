@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import {
     type ComponentProps,
     createContext,
@@ -30,10 +31,6 @@ export const ListStep = {
 export type ListStep = (typeof ListStep)[keyof typeof ListStep];
 
 const LONGEST_WAIT = 20_000;
-const NO_INTERNET = 'Er is geen internet. Probeer het zo nog eens.';
-const NOT_LOADED = 'De lijst kon niet worden geladen. Probeer het zo nog eens.';
-const TOO_LONG =
-    'Dit duurt te lang. Controleer je internet en probeer het opnieuw.';
 
 const START = '[data-slot=list-start]';
 const RESULTS = '[data-slot=list-results]';
@@ -84,6 +81,7 @@ export function List({
     hasFailed = false,
     ...props
 }: ListProps) {
+    const t = useTranslations('common.list');
     const router = useRouter();
     const root = useRef<HTMLDivElement>(null);
     const owesStep = useRef(false);
@@ -102,7 +100,7 @@ export function List({
 
     const move = (address: string, step: ListStep) => {
         if (!navigator.onLine) {
-            complain(NO_INTERNET);
+            complain(t('noInternet'));
             return;
         }
         setLate(false);
@@ -171,7 +169,7 @@ export function List({
         turnsPage.current = false;
         owesStep.current = false;
         if (hasFailed) {
-            complain(NOT_LOADED);
+            complain(t('notLoaded'));
             if (goodAddress.current !== null) {
                 window.history.replaceState(null, '', goodAddress.current);
             }
@@ -186,15 +184,17 @@ export function List({
         }
     });
 
+    const giveUp = useEffectEvent(() => {
+        setLate(true);
+        complain(t('tooLong'));
+    });
+
     useEffect(() => {
         if (!isMoving) {
             settle();
             return undefined;
         }
-        const timer = window.setTimeout(() => {
-            setLate(true);
-            complain(TOO_LONG);
-        }, LONGEST_WAIT);
+        const timer = window.setTimeout(() => giveUp(), LONGEST_WAIT);
         return () => window.clearTimeout(timer);
     }, [isMoving]);
 

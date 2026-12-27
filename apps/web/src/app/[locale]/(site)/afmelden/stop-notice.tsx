@@ -1,6 +1,5 @@
-'use client';
-
 import { RefusalKind } from '@minomarkt/shared/values/people';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { MovementName } from '~/components/drawings/motions';
@@ -11,47 +10,37 @@ import { ReviewFailed } from '~/components/drawings/review-failed';
 import { LinkState } from '~/features/link-notice/link-answer';
 import {
     LinkNotice,
-    type LinkText,
     type LinkTexts,
+    type LinkWords,
     WrongLink,
 } from '~/features/link-notice/link-notice';
+import type { Translator } from '~/lib/i18n/translator';
 
 import { stopMessages } from './actions';
 import type { StopLink } from './stop-link';
 
-const STILL_SENT = 'Berichten over je bestellingen blijf je gewoon ontvangen.';
+type PageTranslator = Translator<'pages'>;
 
-const FAILED: LinkText = {
-    text: 'Deze afmeldlink werkt niet. Neem contact met ons op, dan melden we je voor je af.',
-    title: 'Afmelden niet gelukt',
-};
-
-const STOP_TEXTS: Readonly<Record<StopLink['kind'], LinkTexts>> = {
-    [RefusalKind.Review]: {
+function textsOf(kind: StopLink['kind'], t: PageTranslator): LinkTexts {
+    return {
         [LinkState.Asking]: {
-            text: `Wil je geen beoordelingsverzoeken van ons ontvangen? ${STILL_SENT}`,
-            title: 'Afmelden\u00A0voor beoordelings\u00ADverzoeken',
+            text: t(`stop.${kind}.asking.text`),
+            title: t(`stop.${kind}.asking.title`),
         },
         [LinkState.Done]: {
-            text: `We sturen je geen beoordelingsverzoeken. ${STILL_SENT}`,
-            title: 'Je bent afgemeld',
+            text: t(`stop.${kind}.done.text`),
+            title: t(`stop.${kind}.done.title`),
         },
-        [LinkState.Failed]: FAILED,
-    },
-    [RefusalKind.Reminder]: {
-        [LinkState.Asking]: {
-            text: 'Wil je geen afhaalherinneringen van ons ontvangen? Andere berichten over je bestellingen blijf je gewoon ontvangen.',
-            title: 'Afmelden\u00A0voor afhaal\u00ADherinneringen',
+        [LinkState.Failed]: {
+            text: t('stop.failed.text'),
+            title: t('stop.failed.title'),
         },
-        [LinkState.Done]: {
-            text: 'We sturen je geen afhaalherinneringen. Andere berichten over je bestellingen blijf je gewoon ontvangen.',
-            title: 'Je bent afgemeld',
-        },
-        [LinkState.Failed]: FAILED,
-    },
-};
+    };
+}
 
-const PAGE = 'Afmelden';
+function wordsOf(t: PageTranslator): LinkWords {
+    return { contact: t('link.contact'), tooMany: t('link.tooMany') };
+}
 
 function moving(picture: ReactNode) {
     return (
@@ -66,11 +55,14 @@ const DRAWINGS = {
 } as const;
 
 export function WrongStopLink() {
+    const t = useTranslations('pages');
+
     return (
         <WrongLink
             drawings={DRAWINGS}
-            texts={STOP_TEXTS[RefusalKind.Review]}
-            trail={PAGE}
+            texts={textsOf(RefusalKind.Review, t)}
+            trail={t('stop.page')}
+            words={wordsOf(t)}
         />
     );
 }
@@ -80,14 +72,17 @@ export function StopNotice({
 }: {
     readonly link: StopLink;
 }) {
+    const t = useTranslations('pages');
+
     return (
         <LinkNotice
             act={stopMessages}
-            button="Afmelden"
+            button={t('stop.button')}
             drawings={DRAWINGS}
             fields={{ key, kind }}
-            texts={STOP_TEXTS[kind]}
-            trail={PAGE}
+            texts={textsOf(kind, t)}
+            trail={t('stop.page')}
+            words={wordsOf(t)}
         />
     );
 }

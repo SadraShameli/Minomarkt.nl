@@ -1,5 +1,6 @@
 import { DishLabel } from '@minomarkt/shared/values/catalogue';
 import { ExclamationMark } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { LeafIcon } from '~/components/icons';
@@ -50,11 +51,9 @@ function Flame() {
     );
 }
 
-export const LABELS: Readonly<
-    Record<DishLabel, { readonly icon: ReactNode; readonly text: string }>
-> = {
-    [DishLabel.Spicy]: { icon: <Flame />, text: 'Pittig' },
-    [DishLabel.Vegetarian]: { icon: <LeafIcon />, text: 'Vegetarisch' },
+export const LABEL_ICONS: Readonly<Record<DishLabel, ReactNode>> = {
+    [DishLabel.Spicy]: <Flame />,
+    [DishLabel.Vegetarian]: <LeafIcon />,
 };
 
 const ROW_WITHIN = {
@@ -162,19 +161,21 @@ function classesOf(place: LabelPlace, position: LabelPosition): LabelClasses {
 }
 
 export function PhotoLabels({ hasConflict, labels, place }: PhotoLabelsProps) {
+    const t = useTranslations('common.dish');
     const allergy: ShownLabel = {
         icon: <ExclamationMark />,
         isAllergy: true,
         key: 'allergy',
-        spoken: 'Bevat je allergenen',
-        text: 'Allergie',
+        spoken: t('containsYours'),
+        text: t('allergy'),
     };
     const shown: ShownLabel[] = [
         ...(hasConflict ? [allergy] : []),
         ...labels.map((label) => ({
-            ...LABELS[label],
+            icon: LABEL_ICONS[label],
             isAllergy: false,
             key: label,
+            text: t(`labels.${label}`),
         })),
     ];
     if (shown.length === 0) {
@@ -227,6 +228,7 @@ export function DishLabels({
     readonly className?: string;
     readonly labels: readonly DishLabel[];
 }) {
+    const t = useTranslations('common.dish.labels');
     if (labels.length === 0) {
         return null;
     }
@@ -235,8 +237,8 @@ export function DishLabels({
         <ul className={cn('flex flex-wrap gap-2', className)}>
             {labels.map((label) => (
                 <Badge key={label} render={<li />} size="lg" variant="strong">
-                    {LABELS[label].icon}
-                    {LABELS[label].text}
+                    {LABEL_ICONS[label]}
+                    {t(label)}
                 </Badge>
             ))}
         </ul>

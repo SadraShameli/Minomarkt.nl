@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 
 import { Button } from '~/components/ui/button';
@@ -32,11 +33,13 @@ function withinLimits(typed: string, most: number): number {
 export function AmountField({
     amount,
     className,
-    label = 'Aantal',
+    label,
     most = MOST_PIECES,
     name,
     onChange,
 }: AmountFieldProps) {
+    const t = useTranslations('common.amount');
+    const shownLabel = label ?? t('label');
     const [typed, setTyped] = useState<string | null>(null);
     const less = useRef<HTMLButtonElement>(null);
     const more = useRef<HTMLButtonElement>(null);
@@ -76,14 +79,14 @@ export function AmountField({
 
     return (
         <ButtonGroup
-            aria-label={label}
+            aria-label={shownLabel}
             className={cn(
                 'h-(--stepper-size,var(--spacing-size-52-60)) flex-none items-center rounded-pill bg-primary-100 px-1 has-[input:focus-visible]:field-focus has-[input:focus-visible]:inset-ring-2 has-[input:focus-visible]:inset-ring-primary-700',
                 className,
             )}
         >
             <Button
-                aria-label="Verlagen"
+                aria-label={t('less')}
                 className={STEP_BUTTON}
                 disabled={amount <= LEAST_PIECES}
                 onClick={() => {
@@ -95,7 +98,7 @@ export function AmountField({
                 −
             </Button>
             <Input
-                aria-label={label}
+                aria-label={shownLabel}
                 autoComplete="off"
                 className="h-full w-(--stepper-number,52px) flex-none! [appearance:textfield]! rounded-none border-0 bg-transparent p-0 text-center text-18-20 font-bold tabular-nums outline-none focus-visible:border-0 focus-visible:outline-none desktop:w-[calc(var(--stepper-size,var(--spacing-size-52-60))/2+8px)] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 inputMode="numeric"
@@ -111,7 +114,7 @@ export function AmountField({
                 value={typed ?? amount}
             />
             <Button
-                aria-label="Verhogen"
+                aria-label={t('more')}
                 className={STEP_BUTTON}
                 disabled={amount >= most}
                 onClick={() => {

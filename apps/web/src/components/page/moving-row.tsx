@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from 'next-intl';
 import {
     Children,
     type ReactElement,
@@ -18,6 +19,7 @@ import {
     CarouselItem,
     useCarousel,
 } from '~/components/ui/carousel';
+import { forwardOf } from '~/lib/i18n/forward';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -29,6 +31,8 @@ const NEXT_CARD_PUSH = 260;
 const QUIET = 160;
 
 function useTrackpad(api: CarouselApi): void {
+    const forward = forwardOf(useLocale());
+
     useEffect(() => {
         if (!api) {
             return undefined;
@@ -49,7 +53,7 @@ function useTrackpad(api: CarouselApi): void {
                 pushed = 0;
                 needed = CARD_PUSH;
             }, QUIET);
-            pushed += deltaX;
+            pushed += deltaX * forward;
             if (Math.abs(pushed) < needed) {
                 return;
             }
@@ -66,7 +70,7 @@ function useTrackpad(api: CarouselApi): void {
             window.clearTimeout(rest);
             row.removeEventListener('wheel', move);
         };
-    }, [api]);
+    }, [api, forward]);
 }
 
 function RowButtons({

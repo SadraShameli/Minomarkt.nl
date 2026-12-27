@@ -49,6 +49,7 @@ describe('measureTitle', () => {
         ['Kebab für 2', true],
         ['Kapsalon menüsü 2 kişilik', true],
         ['عرض كابسالون لـ 2', true],
+        ['پک برای 2 نفر', true],
         ['Zestaw dla 2 osób', true],
         ['Набір для 2 осіб', true],
     ])('sees whether "%s" ends with an amount: %s', (title, ends) => {

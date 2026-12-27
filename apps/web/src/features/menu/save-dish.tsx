@@ -6,6 +6,7 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import type { SaveDishInput } from '@minomarkt/shared/shapes/own-dishes';
 import { Heart } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 
 import {
@@ -14,7 +15,6 @@ import {
     replaceMessages,
     showMessage,
 } from '~/components/messages';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Toggle } from '~/components/ui/toggle';
 import {
     dishItem,
@@ -22,6 +22,7 @@ import {
     measureRemoveFromWishlist,
 } from '~/features/measuring';
 import { answerInTime } from '~/lib/answer-in-time';
+import type { Translator } from '~/lib/i18n/translator';
 import { cn } from '~/lib/utils';
 
 import { submitSavedDish } from './actions';
@@ -34,9 +35,10 @@ type SavableDish = Pick<
     'googleId' | 'id' | 'name' | 'offer' | 'photo' | 'priceCents'
 >;
 
-type Keeper = Pick<Visitor, 'keepSavedDishes' | 'reload'>;
-
-const LOG_IN = 'Log in om je verlanglijst te gebruiken.';
+interface Keeper extends Pick<Visitor, 'keepSavedDishes' | 'reload'> {
+    readonly fault: string;
+    readonly t: Translator<'common.wishlist'>;
+}
 
 const wishes = {
     latest: Promise.resolve(),
@@ -89,9 +91,7 @@ function confirm(
                 sizes={PHOTO_SIZES.packageWindowRest}
             />
         ),
-        text: saved
-            ? 'Toegevoegd aan verlanglijst'
-            : 'Verwijderd uit verlanglijst',
+        text: keeper.t(saved ? 'added' : 'removed'),
         ...(saved
             ? {}
             : {
@@ -128,10 +128,10 @@ async function send(
         source: MessageSource.SavedDishes,
         stays: hasEnded,
         text: hasEnded
-            ? LOG_IN
+            ? keeper.t('signIn')
             : typeof answer === 'string'
               ? answer
-              : GENERAL_FAULT,
+              : keeper.fault,
     });
     if (hasEnded) {
         await keeper.reload();
@@ -165,6 +165,8 @@ export function SaveDish({
     readonly className?: string;
     readonly dish: SavableDish;
 }) {
+    const t = useTranslations('common.wishlist');
+    const faults = useTranslations('faults');
     const visitor = useVisitor();
     const { savedDishIds } = visitor;
 
@@ -180,13 +182,17 @@ export function SaveDish({
 
     return (
         <Toggle
-            aria-label={`Bewaar ${dish.name} in verlanglijst`}
+            aria-label={t('save', { dish: dish.name })}
             className={cn(
                 'absolute end-(--wishlist-gap,10px) top-(--wishlist-gap,10px) z-4 size-(--wishlist-size,44px) bg-white text-primary-950 after:absolute after:inset-[calc(var(--wishlist-size,44px)/2-22px)] hover:bg-primary-300 focus-visible:bg-primary-300 aria-pressed:bg-white aria-pressed:text-primary-700 aria-pressed:hover:bg-primary-300 aria-pressed:focus-visible:bg-primary-300 motion-safe:animate-in motion-safe:fade-in large-text:h-(--wishlist-size,44px) large-text:min-h-0 [&>svg]:size-1/2 [&>svg]:[stroke-width:2.2] aria-pressed:[&>svg]:fill-current',
                 className,
             )}
             onPressedChange={(isPressed) => {
-                wish(dish, isPressed, null, visitor);
+                wish(dish, isPressed, null, {
+                    ...visitor,
+                    fault: faults('general'),
+                    t,
+                });
             }}
             pressed={savedDishIds.includes(dish.id)}
             size="none"

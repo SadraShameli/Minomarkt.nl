@@ -2,6 +2,7 @@
 
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
+import { useTranslations } from 'next-intl';
 import { type ReactNode, useActionState } from 'react';
 
 import { useChosenPages } from '~/components/frame/chosen-pages';
@@ -13,13 +14,15 @@ import {
     NoticeSign,
 } from '~/components/page/notice-sign';
 import { ActionButton } from '~/components/page/page-actions';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
 import { routes } from '~/lib/routes';
 
 import { type LinkAnswer, LinkState, NOTHING_ASKED } from './link-answer';
 
-const HOME = { title: 'Terug naar de homepagina', url: routes.home };
+export interface LinkWords {
+    readonly contact: string;
+    readonly tooMany: string;
+}
 
 export interface LinkText {
     readonly text: string;
@@ -32,6 +35,7 @@ interface LinkLook {
     readonly drawings: Readonly<Record<LinkState, ReactNode>>;
     readonly texts: LinkTexts;
     readonly trail: string;
+    readonly words: LinkWords;
 }
 
 interface LinkNoticeProps extends LinkLook {
@@ -40,34 +44,29 @@ interface LinkNoticeProps extends LinkLook {
     readonly fields: Readonly<Record<string, string>>;
 }
 
-function FailedActions() {
+function FailedActions({ title }: { readonly title: string }) {
+    const t = useTranslations('common');
     const { contact } = useChosenPages();
 
     return (
         <NoticeActions>
-            <ActionButton link={{ title: 'Contact opnemen', url: contact }} />
-            <ArrowLink link={HOME} />
+            <ActionButton link={{ title, url: contact }} />
+            <ArrowLink link={{ title: t('toHome'), url: routes.home }} />
         </NoticeActions>
     );
 }
 
-function trailTo(title: string) {
-    return [{ title: 'Home', url: routes.home }, { title }];
-}
+export function WrongLink({ drawings, texts, trail, words }: LinkLook) {
+    const t = useTranslations('common');
 
-function problemText({ code }: Refusal): string {
-    return code === ProblemCode.TooManyAttempts
-        ? 'Je hebt dit te vaak geprobeerd. Wacht even en probeer het dan opnieuw.'
-        : GENERAL_FAULT;
-}
-
-export function WrongLink({ drawings, texts, trail }: LinkLook) {
     return (
-        <NoticePage trail={trailTo(trail)}>
+        <NoticePage
+            trail={[{ title: t('home'), url: routes.home }, { title: trail }]}
+        >
             <NoticeSign
                 face={{
                     ...texts[LinkState.Failed],
-                    action: <FailedActions />,
+                    action: <FailedActions title={words.contact} />,
                     drawing: drawings[LinkState.Failed],
                 }}
             />
@@ -82,7 +81,10 @@ export function LinkNotice({
     fields,
     texts,
     trail,
+    words,
 }: LinkNoticeProps) {
+    const t = useTranslations('common');
+    const faults = useTranslations('faults');
     const [{ problem, refusals, state }, start, isBusy] = useActionState(
         act,
         NOTHING_ASKED,
@@ -100,7 +102,9 @@ export function LinkNotice({
             ))}
             {problem !== null && (
                 <p className="w-full text-primary-700" role="alert">
-                    {problemText(problem)}
+                    {problem.code === ProblemCode.TooManyAttempts
+                        ? words.tooMany
+                        : faults('general')}
                 </p>
             )}
             <Button
@@ -118,17 +122,22 @@ export function LinkNotice({
         [LinkState.Done]: faceOf(
             LinkState.Done,
             <NoticeActions>
-                <ActionButton link={HOME} />
+                <ActionButton
+                    link={{ title: t('toHome'), url: routes.home }}
+                />
             </NoticeActions>,
         ),
-        [LinkState.Failed]: faceOf(LinkState.Failed, <FailedActions />),
+        [LinkState.Failed]: faceOf(
+            LinkState.Failed,
+            <FailedActions title={words.contact} />,
+        ),
     };
     const isAnswered = state !== LinkState.Asking;
 
     return (
         <NoticePage
             isAnswer={isAnswered || refusals > 0}
-            trail={trailTo(trail)}
+            trail={[{ title: t('home'), url: routes.home }, { title: trail }]}
         >
             <NoticeSign
                 face={answers[state]}

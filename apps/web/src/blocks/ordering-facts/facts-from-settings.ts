@@ -1,4 +1,3 @@
-import { weekdayText } from '@minomarkt/shared/format';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { Locale } from '@minomarkt/shared/values/locale';
@@ -6,6 +5,7 @@ import { Weekday } from '@minomarkt/shared/values/order';
 
 import type { PageLink } from '~/components/page/arrow-link';
 import { phoneInGroups } from '~/components/page/contact-details';
+import { weekdayName } from '~/components/page/opening-text';
 import { payOptions } from '~/features/order/pay/ways-to-pay';
 import { pickupWindowText } from '~/features/pickup-status/order-hint';
 import type { Translator } from '~/lib/i18n/translator';
@@ -28,14 +28,6 @@ interface InLanguage {
     readonly common: Translator<'common'>;
     readonly locale: Locale;
     readonly t: Translator<'pages.facts'>;
-}
-
-const A_MONDAY = Date.UTC(2027, 0, 4, 12);
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-function dayName(weekday: Weekday, locale: Locale): string {
-    const place = Object.values(Weekday).indexOf(weekday);
-    return weekdayText(new Date(A_MONDAY + place * DAY_MS), locale);
 }
 
 function startWithCapital(text: string, locale: Locale): string {
@@ -82,7 +74,7 @@ function pickupHours(
     }
     return nameList(
         open.map(({ closes, opens, weekday }) =>
-            t('day', { closes, day: dayName(weekday, locale), opens }),
+            t('day', { closes, day: weekdayName(weekday, locale), opens }),
         ),
         locale,
     );

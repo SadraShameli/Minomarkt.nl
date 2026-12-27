@@ -3,6 +3,7 @@
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer';
 import { type VariantProps } from 'class-variance-authority';
 import { XIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import { windowBodyStyle, windowCloseVariants } from '~/components/ui/dialog';
@@ -88,6 +89,7 @@ function DrawerContent({
     VariantProps<typeof windowCloseVariants> & {
         showCloseButton?: boolean;
     }) {
+    const t = useTranslations('frame');
     const { hasSnapPoints, modal, swipeDirection } = useDrawer();
     const look = drawerTones[tone ?? 'light'];
     const swipeAxis =
@@ -138,7 +140,7 @@ function DrawerContent({
                         {showCloseButton && (
                             <DrawerPrimitive.Close
                                 data-slot="drawer-close"
-                                aria-label="Sluiten"
+                                aria-label={t('close')}
                                 className={cn(
                                     windowCloseVariants({ tone }),
                                     tone === 'dark'

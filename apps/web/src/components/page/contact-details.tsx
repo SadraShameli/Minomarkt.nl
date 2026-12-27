@@ -1,7 +1,9 @@
 import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
+import { useTranslations } from 'next-intl';
 
 import { PlainLink } from '~/components/page/plain-link';
 import { Item } from '~/components/ui/item';
+import type { Translator } from '~/lib/i18n/translator';
 import { phoneText } from '~/lib/phone-text';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
@@ -22,6 +24,7 @@ type Company = Pick<
 
 interface Detail {
     readonly address?: string;
+    readonly isLeftToRight?: boolean;
     readonly isWide?: boolean;
     readonly label: string;
     readonly lines: readonly string[];
@@ -40,33 +43,36 @@ export function phoneInGroups(phone: string): string {
 function detailsOf(
     { address, email, kvk, phone, vat }: Company,
     parts: readonly ContactPart[],
+    t: Translator<'common.contact'>,
 ): Detail[] {
     const { city, postcode, street } = address;
     const known: Readonly<Record<ContactPart, readonly Detail[]>> = {
         [ContactPart.Address]: [
             {
-                label: 'Adres',
+                label: t('address'),
                 lines: [unbroken(street), `${postcode} ${city}`],
             },
         ],
         [ContactPart.Email]: [
             {
                 address: email && `mailto:${email}`,
+                isLeftToRight: true,
                 isWide: true,
-                label: 'E-mail',
+                label: t('email'),
                 lines: [email],
             },
         ],
         [ContactPart.Phone]: [
             {
                 address: phone && `tel:${phone}`,
-                label: 'Telefoon',
+                isLeftToRight: true,
+                label: t('phone'),
                 lines: [phoneInGroups(phone)],
             },
         ],
         [ContactPart.Registration]: [
-            { label: 'KvK', lines: [kvk] },
-            { label: 'BTW', lines: [vat] },
+            { label: t('registration'), lines: [kvk] },
+            { label: t('vat'), lines: [vat] },
         ],
     };
 
@@ -88,7 +94,8 @@ export function ContactDetails({
     readonly company: Company;
     readonly parts?: readonly ContactPart[];
 }) {
-    const details = detailsOf(company, parts);
+    const t = useTranslations('common.contact');
+    const details = detailsOf(company, parts, t);
     if (details.length === 0) {
         return null;
     }
@@ -100,7 +107,7 @@ export function ContactDetails({
                 className,
             )}
         >
-            {details.map(({ address, isWide, label, lines }) => (
+            {details.map(({ address, isLeftToRight, isWide, label, lines }) => (
                 <Item
                     className={cn(
                         'block rounded-none p-0',
@@ -117,7 +124,12 @@ export function ContactDetails({
                                 className="my-[calc((1.45em-44px)/2)] flex min-h-touch w-fit items-center font-bold"
                                 href={address}
                             >
-                                <span className="link-line">{lines[0]}</span>
+                                <span
+                                    className="link-line"
+                                    dir={isLeftToRight ? 'ltr' : undefined}
+                                >
+                                    {lines[0]}
+                                </span>
                             </PlainLink>
                         ) : (
                             lines.map((line) => (
