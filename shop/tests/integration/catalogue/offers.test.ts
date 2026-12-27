@@ -141,6 +141,26 @@ afterAll(async () => {
     await shop?.stop();
 });
 
+describe('the form of an offer', () => {
+    it('refuses an offer that another owner changed meanwhile', async () => {
+        const dish = await makeDish('Samen');
+        await makeList([dish]);
+        const opened = await offerOf(dish);
+        const change = (price_cents: number) =>
+            asOwner('POST', `${OFFERS}/${opened?.id}`, {
+                ends_at: null,
+                price_cents,
+                seen: opened?.savedState,
+                starts_at: null,
+            });
+        expect((await change(700)).status).toBe(200);
+        expect(await change(600)).toMatchObject({
+            answer: { code: ProblemCode.ChangedMeanwhile },
+        });
+        expect((await offerOf(dish))?.offerCents).toBe(700);
+    });
+});
+
 describe("Medusa's own form for a price list", () => {
     it('makes an offer for every dish, with its price history', async () => {
         const dishes = [

@@ -18,6 +18,7 @@ const OFFER: OfferForOwner = {
     offerCents: 800,
     otherDishes: [],
     priceCents: 1000,
+    savedState: 'seen_1',
     startsAt: null,
     state: 'running',
     wasCents: 950,

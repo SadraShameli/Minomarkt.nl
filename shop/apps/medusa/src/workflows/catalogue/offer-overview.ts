@@ -19,6 +19,7 @@ import {
     readOfferLists,
     readOffersInLists,
     readOffersOfVariants,
+    savedStateOfOffer,
     type StoredOffer,
 } from './offer-rows.ts';
 import { readDishesOfVariants } from './offer-rules.ts';
@@ -42,14 +43,16 @@ const Days = {
     starts_at: Moment.nullable(),
 };
 
-export const OfferChangeBody = z.strictObject({
+const OfferBody = z.strictObject({
     ...Days,
     price_cents: z.int().positive(),
 });
 
+export const OfferChangeBody = OfferBody.extend({ seen: z.string().min(1) });
+
 export type OfferChangeBody = z.infer<typeof OfferChangeBody>;
 
-export const NewOfferBody = OfferChangeBody.extend({ dish_id: Id });
+export const NewOfferBody = OfferBody.extend({ dish_id: Id });
 
 export type NewOfferBody = z.infer<typeof NewOfferBody>;
 
@@ -163,6 +166,7 @@ async function describeOffers(
                               : [],
                       ),
                       priceCents,
+                      savedState: savedStateOfOffer(offer),
                       startsAt: list.startsAt?.toISOString() ?? null,
                       state: stateOfOffer(offer, now),
                   },
@@ -264,7 +268,7 @@ export function startChangingOffer(
     scope: MedusaContainer,
     person: StaffPerson,
     id: string,
-    { price_cents, ...days }: OfferChangeBody,
+    { price_cents, seen, ...days }: OfferChangeBody,
 ): Promise<OfferForOwner> {
     return asStaff(
         scope,
@@ -298,6 +302,7 @@ export function startChangingOffer(
                             },
                         ],
                     },
+                    seen: { priceId: id, state: seen },
                 },
             });
             return readOneOffer(scope, id);
