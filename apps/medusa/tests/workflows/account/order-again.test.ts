@@ -25,6 +25,7 @@ const MENU: Package = {
     ],
     name: 'Menu voor een',
     price: { discountCents: 200, rule: PriceRule.FixedDiscount },
+    savingCents: 200,
 };
 
 const CENTS: Readonly<Record<string, number>> = {
