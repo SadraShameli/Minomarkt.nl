@@ -535,7 +535,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
 
 ## Group 6: Second reading
 
-- [ ] **P02-T061** (R) Second reading of everything
+- [x] **P02-T061** (R) Second reading of everything
   - **Files**: none; findings go to A and B
   - **Lines**: FR-025, FR-026, FR-050
   - **Rules**: M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, M17, M18, M19
@@ -543,7 +543,7 @@ Longest chain, 16 tasks: T001, T002, T014, T015, T016, T017, T055, T038, T046, T
   - **Waits for**: T055, T058, T059, T060, T065
   - **Done when**: every rule has a verdict with file and line
 
-- [ ] **P02-T062** (A) Fixing the findings and handing over
+- [x] **P02-T062** (A) Fixing the findings and handing over
   - **Files**: the files named in the findings, each by its own builder
   - **Lines**: FR-050
   - **Rules**: M5

@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 
+import { mapInGroups } from '~/lib/do-each';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
 import { DISH_MODULE } from '~/modules/dish/index';
@@ -68,13 +69,9 @@ export async function readSheets(scope: MedusaContainer): Promise<Sheets> {
     ]);
     const termsOf = (kind: TermKind) =>
         makeNameBook(terms.filter((term) => term.kind === kind));
-    const sheets: DishSheet[] = [];
-    for (let start = 0; start < dishes.length; start += DISHES_AT_ONCE) {
-        const some = dishes.slice(start, start + DISHES_AT_ONCE);
-        sheets.push(
-            ...(await Promise.all(some.map(({ id }) => readSheet(scope, id)))),
-        );
-    }
+    const sheets = await mapInGroups(dishes, DISHES_AT_ONCE, ({ id }) =>
+        readSheet(scope, id),
+    );
     return {
         books: {
             [NameKind.Allergen]: termsOf(TermKind.Allergen),

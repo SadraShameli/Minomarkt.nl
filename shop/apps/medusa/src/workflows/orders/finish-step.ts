@@ -14,6 +14,7 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { subDays } from 'date-fns';
 import { z } from 'zod';
 
+import { mapInGroups } from '~/lib/do-each';
 import { type StateChangeRow, StateReason } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
@@ -39,6 +40,8 @@ export interface StoppedStep extends StepOfFulfillment {
 }
 
 export const DAYS_TO_LOOK_BACK = 3;
+
+const ORDERS_AT_ONCE = 10;
 
 const STATES_WITH_WORK: readonly OrderState[] = [
     OrderState.Preparing,
@@ -145,10 +148,10 @@ export async function findStoppedSteps(
             reason !== StateReason.Undone &&
             isFromThisShop(created_at, changed_at),
     );
-    const unfinished = await Promise.all(
-        last
-            .filter(({ to_state: to }) => STATES_WITH_WORK.includes(to))
-            .map((change) => readUnfinished(scope, change)),
+    const unfinished = await mapInGroups(
+        last.filter(({ to_state: to }) => STATES_WITH_WORK.includes(to)),
+        ORDERS_AT_ONCE,
+        (change) => readUnfinished(scope, change),
     );
     const found = unfinished.filter((step) => step !== null);
     const known = new Set(found.map(({ orderId }) => orderId));

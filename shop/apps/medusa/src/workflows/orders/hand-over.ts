@@ -132,8 +132,10 @@ export async function requireReadyForToday(
     orderId: string,
 ): Promise<void> {
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
-    const { state } = await readRecord(orders, orderId);
-    const booking = await readActiveBooking(scope, orderId);
+    const [{ state }, booking] = await Promise.all([
+        readRecord(orders, orderId),
+        readActiveBooking(scope, orderId),
+    ]);
     if (state !== OrderState.Ready || booking?.day !== dayOf(new Date())) {
         throwProblem(
             ProblemCode.NotPossibleNow,

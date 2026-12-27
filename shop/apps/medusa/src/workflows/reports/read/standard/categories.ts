@@ -6,6 +6,7 @@ import { cents, count, text } from '../view.ts';
 import {
     comparisonBlocks,
     courseBlock,
+    readWithCompared,
     sortedTable,
     type StandardQuestion,
 } from './question.ts';
@@ -48,7 +49,11 @@ export async function categoriesReport(
     question: StandardQuestion,
     period: Period,
 ): Promise<ReportBlock[]> {
-    const lines = await readSoldLines(scope, question, period);
+    const [lines, earlier] = await readWithCompared(
+        question.compare,
+        period,
+        (asked) => readSoldLines(scope, question, asked),
+    );
     const totals = amountsOf(lines);
     const byNetSales = { column: 2, descending: true };
     return [
@@ -59,14 +64,12 @@ export async function categoriesReport(
             question.sort ?? byNetSales,
             totals,
         ),
-        ...(await comparisonBlocks(
+        ...comparisonBlocks(
             question.compare,
-            period,
             AMOUNT_COLUMNS,
             totals,
-            async (earlier) =>
-                amountsOf(await readSoldLines(scope, question, earlier)),
-        )),
+            earlier && amountsOf(earlier),
+        ),
         courseBlock(
             period,
             lines.map(({ at, day, netSalesCents }) => ({

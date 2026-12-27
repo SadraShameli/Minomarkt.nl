@@ -11,10 +11,9 @@ import {
     ProblemCode,
     type ShopProblem,
 } from '@minomarkt/shared/problems';
-import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
 import { readProblem, throwProblem } from '~/lib/problem';
-import { readDishVariantId } from './dish-variant.ts';
+import { readDishVariantIds } from './dish-variant.ts';
 import {
     isOver,
     type OfferDays,
@@ -22,7 +21,6 @@ import {
     type OfferPrice,
     readOffersOfVariants,
 } from './offer-rows.ts';
-import { readSubjects } from './subjects.ts';
 import { readMedusaPrices } from './write-price-change.ts';
 
 const CURRENCY = 'eur';
@@ -166,27 +164,17 @@ export async function readDishesOfVariants(
             { id: [...new Set(variantIds)] },
             { relations: ['product'], take: null },
         );
-    const subjects = await readSubjects(
+    const ownVariantIds = await readDishVariantIds(
         scope,
         variants.flatMap(({ product_id }) => product_id ?? []),
     );
-    const dishIds = new Set(
-        subjects
-            .filter(({ subject }) => subject === VersionSubject.Dish)
-            .map(({ productId }) => productId),
-    );
-    const found = await Promise.all(
-        variants.map(
-            async ({ id, product, product_id }) =>
-                product &&
-                product_id &&
-                dishIds.has(product_id) &&
-                (await readDishVariantId(scope, product_id)) === id
-                    ? ([id, { id: product_id, name: product.title }] as const)
-                    : null,
+    return new Map(
+        variants.flatMap(({ id, product, product_id }) =>
+            product && product_id && ownVariantIds.get(product_id) === id
+                ? [[id, { id: product_id, name: product.title }] as const]
+                : [],
         ),
     );
-    return new Map(found.filter((one) => one !== null));
 }
 
 async function requireFreeDays(

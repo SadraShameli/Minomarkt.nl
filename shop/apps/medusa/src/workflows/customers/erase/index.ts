@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { captureException } from '@sentry/bun';
 
 import { describeError } from '~/lib/describe-error';
+import { mapInGroups } from '~/lib/do-each';
 import { account } from './account.ts';
 import { carts, looseAddresses } from './carts.ts';
 import { coupons } from './coupons.ts';
@@ -23,6 +24,8 @@ import type {
 } from './source.ts';
 import { telegram } from './telegram.ts';
 import { traces } from './traces.ts';
+
+const SOURCES_AT_ONCE = 3;
 
 export const PERSON_SOURCES: readonly PersonSource[] = [
     brevo,
@@ -73,9 +76,10 @@ export async function exportPersonData(
     scope: MedusaContainer,
     person: PersonData,
 ): Promise<ExportedPart[]> {
-    const parts: ExportedPart[] = [];
-    for (const source of PERSON_SOURCES) {
-        parts.push(...(await source.export(scope, person)));
-    }
-    return parts;
+    const parts = await mapInGroups(
+        PERSON_SOURCES,
+        SOURCES_AT_ONCE,
+        (source) => source.export(scope, person),
+    );
+    return parts.flat();
 }

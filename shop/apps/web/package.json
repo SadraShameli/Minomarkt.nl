@@ -3,6 +3,7 @@
     "version": "0.1.0",
     "private": true,
     "type": "module",
+    "sideEffects": ["**/*.css"],
     "description": "The site for customers, with Payload for its pages.",
     "scripts": {
         "build": "bun --bun next build",

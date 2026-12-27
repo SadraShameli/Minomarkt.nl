@@ -133,11 +133,12 @@ export async function readReviewFigures(
     period: Period,
     now: Date = new Date(),
 ): Promise<ReportView> {
+    const [requests, reviews] = await Promise.all([
+        requestBlocks(scope, now),
+        reviewsBlock(scope, period),
+    ]);
     return buildReport({
-        blocks: [
-            ...(await requestBlocks(scope, now)),
-            await reviewsBlock(scope, period),
-        ],
+        blocks: [...requests, reviews],
         contents:
             'Nieuwe beoordelingen zonder geweigerde. Een beoordeling zonder sterren telt niet mee in het gemiddelde.',
         date: DateName.ReviewDay,

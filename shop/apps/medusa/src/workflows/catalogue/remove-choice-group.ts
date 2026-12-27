@@ -39,17 +39,16 @@ export interface RemoveChoiceGroupInput extends CatalogueAct {
 const checkUnused = createStep(
     'check-group-unused',
     async ({ groupId }: { groupId: string }, { container }) => {
-        const { choices } = await readStoredGroup(container, groupId);
-        const dishes = await readDishesOfGroup(container, groupId);
+        const [{ choices }, dishes, known] = await Promise.all([
+            readStoredGroup(container, groupId),
+            readDishesOfGroup(container, groupId),
+            readKnownGroups(container),
+        ]);
         if (dishes.length > 0) {
             throwProblem(ProblemCode.StillUsed, { by: dishes });
         }
         const choiceIds = choices.map(({ id }) => id);
-        checkRemovedChoices(
-            groupId,
-            choiceIds,
-            await readKnownGroups(container),
-        );
+        checkRemovedChoices(groupId, choiceIds, known);
         return new StepResponse({
             variantIds: [
                 ...choices.map(({ variant_id }) => variant_id),

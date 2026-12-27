@@ -149,13 +149,13 @@ export async function readMorningReport(
         period,
         placedBefore: null,
     });
+    const [pickup, figures, off] = await Promise.all([
+        pickupBlock(scope, today),
+        ordersBlocks(scope, orders, period, now),
+        offBlock(scope),
+    ]);
     return buildReport({
-        blocks: [
-            await pickupBlock(scope, today),
-            ...(await ordersBlocks(scope, orders, period, now)),
-            comingBlock(orders, now),
-            await offBlock(scope),
-        ],
+        blocks: [pickup, ...figures, comingBlock(orders, now), off],
         contents: ORDER_CONTENTS,
         date: DateName.PickupDay,
         madeAt: now,

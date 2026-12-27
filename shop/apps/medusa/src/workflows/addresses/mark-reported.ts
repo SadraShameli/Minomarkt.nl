@@ -1,4 +1,7 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
+import type {
+    MedusaContainer,
+    ProductTypes,
+} from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import {
     createStep,
@@ -16,6 +19,10 @@ import type { Thing } from './read-things.ts';
 
 type Told = Pick<Thing, 'address' | 'id' | 'kind' | 'reported'>;
 
+interface MetadataChange extends ProductTypes.UpdateProductTagDTO {
+    readonly metadata: { readonly reported_address: string };
+}
+
 export interface MarkReportedInput {
     readonly told: readonly Told[];
 }
@@ -28,7 +35,7 @@ async function write(
     address: string | null,
 ): Promise<void> {
     const products = scope.resolve(Modules.PRODUCT);
-    const change = {
+    const change: MetadataChange = {
         metadata: { reported_address: address ?? NOT_REPORTED },
     };
     switch (kind) {

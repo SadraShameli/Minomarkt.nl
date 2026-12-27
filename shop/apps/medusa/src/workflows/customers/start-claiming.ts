@@ -54,8 +54,10 @@ async function ask(
     customerId: string,
     { order }: ClaimOrderInput,
 ): Promise<never> {
-    const account = await readContact(scope, customerId);
-    const record = await findKnown(scope, order.replace(/^#/, ''));
+    const [account, record] = await Promise.all([
+        readContact(scope, customerId),
+        findKnown(scope, order.replace(/^#/, '')),
+    ]);
     if (record === null) {
         return throwProblem(ProblemCode.DetailsMissing, {
             fields: [{ fault: DetailFault.Invalid, field: 'order' }],

@@ -162,8 +162,10 @@ async function ask(
     act: StaffAct,
     asked: AskedPerson,
 ): Promise<never> {
-    const { person } = await findCheckedPerson(scope, asked);
-    const { name, orders, parts } = await previewPersonData(scope, asked);
+    const [{ person }, { name, orders, parts }] = await Promise.all([
+        findCheckedPerson(scope, asked),
+        previewPersonData(scope, asked),
+    ]);
     const chosen = orders.filter(({ id }) => person.orderIds.includes(id));
     if (parts.length === 0 && person.customerIds.length === 0) {
         return throwProblem(ProblemCode.NotFound, {});

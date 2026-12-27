@@ -146,7 +146,7 @@ export const makeGuestAccount = createWorkflow(
                 phone: given.input.phone,
             })),
         );
-        keepProfile({ customerId, email: input.email, isProven: false });
+        keepProfile(customerId);
         mailPasswordLink(
             transform({ customerId, input }, (given) => ({
                 customerId: given.customerId,

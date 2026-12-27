@@ -30,10 +30,11 @@ import type { PeopleService } from '~/modules/people/service';
 import { findMember } from '~/modules/staff/access/staff-person';
 import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
+import { codeForNewPassword, confirmAddress } from './confirmed-address.ts';
+import { customerIdOf } from './customer-of-identity.ts';
 import { startSession } from './customer-token.ts';
 import { cleanAddress, isConfirmed, isUsable } from './email-address.ts';
 
-const OfCustomer = z.object({ customer_id: z.string().min(1) });
 const OfStaff = z.object({ user_id: z.string().min(1) });
 
 export interface NewAccount {
@@ -53,12 +54,6 @@ export interface FinishSignInInput extends Omit<NewAccount, 'phone'> {
 interface FoundAccount {
     readonly customerId: string | null;
     readonly isLinked: boolean;
-}
-
-export function customerIdOf(
-    metadata: Record<string, unknown> | null | undefined,
-): string | null {
-    return OfCustomer.safeParse(metadata).data?.customer_id ?? null;
 }
 
 export async function findCustomerId(
@@ -176,39 +171,12 @@ const countNewAccount = createStep(
 );
 
 export const keepProfile = createStep(
-    'keep-profile-of-sign-in',
-    async (
-        {
-            customerId,
-            email,
-            isProven,
-        }: {
-            readonly customerId: string;
-            readonly email: string;
-            readonly isProven: boolean;
-        },
-        { container },
-    ) => {
-        const customer = await container
-            .resolve(Modules.CUSTOMER)
-            .retrieveCustomer(customerId, { select: ['id', 'email'] });
-        const proves = isProven && cleanAddress(customer.email) === email;
-        const before = await container
+    'keep-profile-of-customer',
+    async (customerId: string, { container }) => {
+        await container
             .resolve<PeopleService>(PEOPLE_MODULE)
-            .changeProfile(customerId, proves ? { confirmed_email: email } : {});
-        return new StepResponse(undefined, {
-            confirmedEmail: before.confirmed_email,
-            customerId,
-        });
-    },
-    async (undo, { container }) => {
-        if (undo) {
-            await container
-                .resolve<PeopleService>(PEOPLE_MODULE)
-                .changeProfile(undo.customerId, {
-                    confirmed_email: undo.confirmedEmail,
-                });
-        }
+            .changeProfile(customerId, {});
+        return new StepResponse(undefined);
     },
 );
 
@@ -263,7 +231,7 @@ export function makeAccount(
         },
     }));
     raiseAlert(AlertKind.AccountNew, alert.subject, alert.values);
-    return customer.id;
+    return transform({ customer }, (given) => given.customer.id);
 }
 
 export const finishSignIn = createWorkflow(
@@ -300,12 +268,20 @@ export const finishSignIn = createWorkflow(
             { found, newId },
             (given) => given.found.customerId ?? given.newId ?? '',
         );
-        keepProfile(
-            transform({ customerId, input }, (given) => ({
-                customerId: given.customerId,
-                email: given.input.email,
-                isProven: given.input.way !== SignInWay.Password,
-            })),
+        const confirmed = when(
+            'the-address-is-proven',
+            { input },
+            (given) => given.input.way !== SignInWay.Password,
+        ).then(() =>
+            confirmAddress({
+                customerId,
+                email: input.email,
+                previousEmail: null,
+            }),
+        );
+        const passwordCode = codeForNewPassword(
+            { customerId, email: input.email },
+            confirmed,
         );
         when(
             'the-account-is-new',
@@ -330,9 +306,10 @@ export const finishSignIn = createWorkflow(
             staySignedIn: input.staySignedIn,
         });
         return new WorkflowResponse(
-            transform({ newId, session }, (given) => ({
+            transform({ newId, passwordCode, session }, (given) => ({
                 ...given.session,
                 newAccount: given.newId !== undefined,
+                passwordCode: given.passwordCode,
             })),
         );
     },

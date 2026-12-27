@@ -71,7 +71,7 @@ These sentences are not in the shop today.
 | What | Why |
 | --- | --- |
 | Everyone may have to sign in once more after the switch. Passwords stay the same | The new shop cannot take over open sessions |
-| A customer whose email address was never confirmed, and who signs in with a link from a mail for the first time, chooses a new password at once | The old password may have been made by somebody else with that address |
+| A customer with a password from the old shop who signs in with a link from a mail or with Google, or confirms another address, for the first time chooses a new password at once, and reads that the old one stopped working. A Google account from the old shop connects again by itself at the next sign-in with it | The old password or the Google connection may be of somebody else who once used that address |
 | A cart that is open on the evening of the switch may be lost | Accounts, orders and saved dishes do move; open carts cannot |
 | In a browser without scripts, buttons that need a script are left out, such as "Menu" on a phone and "Bestellen" on a card. The magnifier and the main menu lead to their page | Today those buttons stand there and do nothing. The page of a dish, the order bar and the links at the bottom still work |
 | Signing in and a new password go by email address only, no longer by user name | New accounts have no user name |

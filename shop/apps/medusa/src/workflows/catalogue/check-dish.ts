@@ -13,7 +13,7 @@ import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { subjectOf, subjectText } from '../messages/person-message.ts';
 import { AlertPlace, raiseAlertAlone } from '../messages/raise-alert.ts';
-import { readDishVariantId } from './dish-variant.ts';
+import { readDishVariantIds } from './dish-variant.ts';
 import { readVatClasses } from './read-vat-classes.ts';
 import { readSubjects } from './subjects.ts';
 import { countedStock, readVariantStock } from './variant-stock.ts';
@@ -45,22 +45,17 @@ const findWithoutLimit: FindFaulty = async (scope, dishIds) => {
             { preorder_day: { $ne: null }, product_id: [...dishIds] },
             { select: ['product_id'] },
         );
-    const variants = await Promise.all(
-        preorders.map(async ({ product_id: dishId }) => ({
-            dishId,
-            variantId: await readDishVariantId(scope, dishId),
-        })),
-    );
-    const stock = await readVariantStock(
+    const variantIds = await readDishVariantIds(
         scope,
-        variants.map(({ variantId }) => variantId),
+        preorders.map(({ product_id }) => product_id),
     );
+    const stock = await readVariantStock(scope, [...variantIds.values()]);
     return new Set(
-        variants
+        [...variantIds]
             .filter(
-                ({ variantId }) => countedStock(stock.get(variantId)) === null,
+                ([, variantId]) => countedStock(stock.get(variantId)) === null,
             )
-            .map(({ dishId }) => dishId),
+            .map(([dishId]) => dishId),
     );
 };
 

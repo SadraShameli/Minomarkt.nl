@@ -37,16 +37,18 @@ const planPackageRestore = createStep(
             throwProblem(ProblemCode.NotFound, {});
         }
         const before = await readPackageContent(container, productId);
-        const gone = await findGoneDishes(
-            container,
-            earlier.items.map(({ product_id }) => product_id),
-        );
-        const now = await photosOfNow(earlier.photos, before.photos);
         const details = earlier.details ?? before.details;
-        const square = await squarePhotoOfNow(
-            details?.square_photo ?? null,
-            before.details?.square_photo ?? null,
-        );
+        const [gone, now, square] = await Promise.all([
+            findGoneDishes(
+                container,
+                earlier.items.map(({ product_id }) => product_id),
+            ),
+            photosOfNow(earlier.photos, before.photos),
+            squarePhotoOfNow(
+                details?.square_photo ?? null,
+                before.details?.square_photo ?? null,
+            ),
+        ]);
         const goneIds = new Set(gone.map(({ id }) => id));
         const plan: PackagePlan = await planPackage(
             container,

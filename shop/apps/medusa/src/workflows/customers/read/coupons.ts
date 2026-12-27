@@ -146,25 +146,21 @@ async function showCoupons(
 ): Promise<CouponForStaff[]> {
     const { enabled, promotionId } = await readSettings(SettingGroup.Welcome);
     const now = new Date();
-    return Promise.all(
-        rows.map(async (row) => {
-            const used = counts.get(row.promotionId) ?? 0;
-            const coupon = inputOf(row);
-            return {
-                conditions: conditionLines(
-                    coupon,
-                    await readCouponNames(scope, coupon),
-                ),
-                coupon,
-                discount: discountText(row.discount),
-                id: row.promotionId,
-                isWelcomeNow: enabled && promotionId === row.promotionId,
-                madeAt: row.madeAt.toISOString(),
-                state: couponState(row, used, now),
-                used,
-            };
-        }),
-    );
+    const names = await readCouponNames(scope, ...rows);
+    return rows.map((row) => {
+        const used = counts.get(row.promotionId) ?? 0;
+        const coupon = inputOf(row);
+        return {
+            conditions: conditionLines(coupon, names),
+            coupon,
+            discount: discountText(row.discount),
+            id: row.promotionId,
+            isWelcomeNow: enabled && promotionId === row.promotionId,
+            madeAt: row.madeAt.toISOString(),
+            state: couponState(row, used, now),
+            used,
+        };
+    });
 }
 
 export async function readCoupons(

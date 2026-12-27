@@ -26,13 +26,12 @@ import type {
 import { SIGN_IN_LINK_PROVIDER } from '~/modules/sign-in-link/service';
 import { readTarget } from './ask-sign-in-link.ts';
 import { claimOrders } from './claim-orders.ts';
-import { noteConfirmedAddress } from './confirmed-address.ts';
+import { codeForNewPassword, confirmAddress } from './confirmed-address.ts';
 import { readContactOfLink } from './contact.ts';
 import { startSession } from './customer-token.ts';
 import { cleanAddress, underAddressLocks } from './email-address.ts';
 import { findCustomerId, finishSignIn } from './finish-sign-in.ts';
 import { useOneTimeLink } from './one-time-links.ts';
-import { dropUnprovenWays } from './unproven-ways.ts';
 
 interface LinkToUse {
     readonly code: string;
@@ -121,7 +120,6 @@ const signInByLink = createWorkflow(
     'use-sign-in-link',
     (input: WorkflowData<SignInByLink>) => {
         useOneTimeLink({ code: input.code, kind: LinkKind.SignIn });
-        const passwordCode = dropUnprovenWays(input.email);
         const authIdentityId = findLinkIdentity(input.email);
         const signedIn = finishSignIn.runAsStep({
             input: transform({ authIdentityId, input }, (given) => ({
@@ -134,7 +132,7 @@ const signInByLink = createWorkflow(
                 way: SignInWay.Link,
             })),
         });
-        return new WorkflowResponse({ passwordCode, signedIn });
+        return new WorkflowResponse(signedIn);
     },
 );
 
@@ -142,13 +140,18 @@ const confirmByClaimLink = createWorkflow(
     'use-claim-link',
     (input: WorkflowData<ProvenAddress>) => {
         useOneTimeLink({ code: input.code, kind: LinkKind.ClaimOrders });
-        const passwordCode = dropUnprovenWays(input.email);
-        noteConfirmedAddress({
-            customerId: input.customerId,
-            email: input.email,
+        const { customerId, email } = input;
+        const confirmed = confirmAddress({
+            customerId,
+            email,
+            previousEmail: null,
         });
+        const passwordCode = codeForNewPassword(
+            { customerId, email },
+            confirmed,
+        );
         const session = startSession({
-            customerId: input.customerId,
+            customerId,
             staySignedIn: false,
         });
         return new WorkflowResponse({ passwordCode, session });
@@ -215,9 +218,8 @@ export async function useAccountLink(
         signInByLink(scope).run({ input: { code, email, visitor } }),
     );
     return {
-        ...result.signedIn,
+        ...result,
         addedOrders: 0,
-        passwordCode: result.passwordCode,
         returnTo,
     };
 }

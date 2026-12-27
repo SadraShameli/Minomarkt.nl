@@ -262,12 +262,13 @@ export async function readDeposits(
     { category: asked, period }: DepositQuestion,
     now: Date = new Date(),
 ): Promise<ReportView> {
-    const categories = await readCategories(scope);
-    const category = asked === null ? null : findCategory(categories, asked);
-    const [{ depositMode }, all] = await Promise.all([
+    const [categories, { depositMode }, all, booked] = await Promise.all([
+        readCategories(scope),
         readSettings(SettingGroup.Ordering),
         readDishes(scope, now),
+        period === null ? null : bookedBlock(scope, period),
     ]);
+    const category = asked === null ? null : findCategory(categories, asked);
     const dishes =
         category === null
             ? all
@@ -295,7 +296,7 @@ export async function readDeposits(
             ...(category === null
                 ? [categoriesBlock(categories, all)]
                 : [dishesTable('Gerechten zonder statiegeld', without)]),
-            ...(period === null ? [] : [await bookedBlock(scope, period)]),
+            ...(booked === null ? [] : [booked]),
         ],
         contents: [
             'Prijzen en statiegeld van nu.',
