@@ -16,7 +16,7 @@ export const SignInWay = {
     ShowPassword: 'show-password',
 } as const;
 
-const NO_LINK_TODAY: readonly ProblemCode[] = new Set([
+const NO_LINK_TODAY: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.MailLimit,
     ProblemCode.MessageOff,
 ]);
