@@ -7,7 +7,6 @@ import { cn } from '~/lib/utils';
 export const FieldLook = {
     Page: 'page',
     Panel: 'panel',
-    Pill: 'pill',
 } as const;
 export type FieldLook = (typeof FieldLook)[keyof typeof FieldLook];
 
@@ -30,11 +29,6 @@ const LOOKS: Readonly<Record<FieldLook, Look>> = {
         clear: 'h-auto min-h-touch p-0 text-16-18 font-bold hover:bg-transparent',
         icon: 'size-6.5 desktop:size-10',
         input: '@container gap-[11px] border-b-3 border-primary-950 pt-2 pb-space-11-12 hover:border-primary-950 has-[[data-slot=input-group-control]:focus-visible]:border-primary-950 desktop:gap-5 desktop:pt-0 [&_input]:min-h-touch [&_input]:text-[length:max(16px,min(clamp(23px,7.1vw,25px),(100cqi-106px)/(0.56*max(1,var(--letters)))))] [&_input]:leading-[1.2] [&_input]:font-extrabold [&_input]:tracking-[-0.03em] large-text:[&_input]:text-[length:min(23px,8vw)] desktop:[&_input]:text-[length:max(24px,min(clamp(30px,4.4vw,64px),(100cqi-150px)/(0.56*max(1,var(--letters)))))]',
-    },
-    [FieldLook.Pill]: {
-        clear: 'size-touch flex-none rounded-full',
-        icon: 'size-size-22-24',
-        input: 'gap-1.5 [&_input]:h-touch [&_input]:px-1! [&_input]:text-[16px] [&_input]:font-medium desktop:[&_input]:px-2! desktop:[&_input]:text-[19px] narrow:[&_input]:text-[17px] large-text:[&_input]:text-[min(16px,4.8vw)]',
     },
 };
 

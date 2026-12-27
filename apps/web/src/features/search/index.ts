@@ -1,2 +1,2 @@
 export { readSearchCategories } from './search-data';
-export { SiteSearchField } from './search-places';
+export { SEARCH_OPENER_MARK, SearchOpener } from './search-opener';

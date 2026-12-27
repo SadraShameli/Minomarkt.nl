@@ -3,7 +3,7 @@ import * as z from 'zod';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
-import { SiteSearchField } from '~/features/search';
+import { SearchOpener } from '~/features/search';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
@@ -47,7 +47,7 @@ export async function MissingView() {
                         </p>
                     </div>
                     <div>
-                        <SiteSearchField className="motion-safe:animate-[entrance-stretch_1s_var(--ease-soft)_0.6s_backwards]" />
+                        <SearchOpener className="motion-safe:animate-[entrance-stretch_1s_var(--ease-soft)_0.6s_backwards]" />
                         <ArrowLink
                             className={cn(
                                 'mt-space-14-16 [animation-delay:1s] desktop:mt-2.5 desktop:-mb-2.5',

@@ -29,7 +29,7 @@ const usual = {
     emptyText: 'Niets gevonden',
     label: 'Zoek een gerecht',
     list: null,
-    look: 'pill',
+    look: 'page',
     prices: {},
 } as const;
 

@@ -70,7 +70,6 @@ export interface SearchSuggestionsProps {
     readonly hasFocus?: boolean;
     readonly label: string;
     readonly list: ListAtAlgolia | null;
-    readonly listAnchor?: RefObject<HTMLElement | null>;
     readonly listSide?: 'bottom' | 'top';
     readonly look: FieldLook;
     readonly onAnswer?: (answer: SuggestedAnswer) => void;
@@ -95,7 +94,6 @@ function SuggestionField({
     favourites = NO_FAVOURITES,
     hasFocus = false,
     label,
-    listAnchor,
     listSide,
     look,
     onAnswer,
@@ -294,7 +292,6 @@ function SuggestionField({
                     <div className="mt-3 desktop:mt-6">{list}</div>
                 ) : (
                     <ComboboxContent
-                        anchor={listAnchor}
                         className="overflow-clip rounded-xl p-0 desktop:rounded-corner-31-36"
                         data-search-tips=""
                         side={listSide}

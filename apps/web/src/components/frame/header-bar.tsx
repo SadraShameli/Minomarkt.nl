@@ -21,6 +21,7 @@ import {
     NavigationMenuTrigger,
     navigationMenuTriggerStyle,
 } from '~/components/ui/navigation-menu';
+import { SEARCH_OPENER_MARK } from '~/features/search/search-opener';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { useBackCloses } from '~/lib/use-back-closes';
@@ -49,6 +50,7 @@ const SEARCH_PANEL = 'search';
 const HOVER = 'trigger-hover';
 const PRESS_BESIDE = 'outside-press';
 const OPENED = '[aria-expanded="true"]';
+const SEARCH_OPENER = `[${SEARCH_OPENER_MARK}]`;
 const WIDE = '(width >= 1081px)';
 const HIGH_BAR = 60;
 const PLAIN_LINK = { 'aria-expanded': undefined, role: undefined } as const;
@@ -65,7 +67,7 @@ function leaveToBrowser({
     ctrlKey,
     metaKey,
     shiftKey,
-}: MouseEvent): boolean {
+}: Pick<MouseEvent, 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'>): boolean {
     return altKey || ctrlKey || metaKey || shiftKey;
 }
 
@@ -207,6 +209,22 @@ export function HeaderBar({
             wide.removeEventListener('change', close);
             window.removeEventListener('pageshow', close);
         };
+    }, []);
+
+    useEffect(() => {
+        const openSearch = (event: globalThis.MouseEvent): void => {
+            if (
+                event.target instanceof Element &&
+                event.target.closest(SEARCH_OPENER) &&
+                !leaveToBrowser(event)
+            ) {
+                event.preventDefault();
+                setOnPhone(!window.matchMedia(WIDE).matches);
+                setPanel(SEARCH_PANEL);
+            }
+        };
+        document.addEventListener('click', openSearch);
+        return () => document.removeEventListener('click', openSearch);
     }, []);
 
     const change: ChangeValue = (value, details) => {
