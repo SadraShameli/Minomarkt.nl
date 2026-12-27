@@ -1,12 +1,11 @@
 'use client';
 
-import { captureException } from '@sentry/nextjs';
 import { catchError } from 'next/error';
 import { type ReactNode, Suspense, useEffect } from 'react';
 
 function LeftOut({ error }: { readonly error: unknown }) {
     useEffect(() => {
-        captureException(error);
+        reportError(error);
     }, [error]);
 
     return null;

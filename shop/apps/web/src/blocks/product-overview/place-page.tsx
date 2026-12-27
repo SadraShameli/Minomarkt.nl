@@ -80,17 +80,21 @@ export async function describePlace({
     kind,
     searchParams,
 }: PlacePageProps): Promise<Metadata> {
-    const { found, place, town } = await readPlace(kind, address);
+    const [{ found, place, town }, site, asked] = await Promise.all([
+        readPlace(kind, address),
+        readSite(),
+        searchParams,
+    ]);
     if (found === null || place === null) {
         return missingMetadata();
     }
     const facts: MetadataFacts = {
         place: town,
-        site: await readSite(),
+        site,
         siteAddress: environment.SITE_ADDRESS,
     };
     const path = pathOfPlace(place);
-    const pageNumber = askedPage(await searchParams);
+    const pageNumber = askedPage(asked);
     switch (found.kind) {
         case PlaceSort.Category:
             return categoryMetadata(
@@ -126,12 +130,15 @@ export async function PlacePage({
     if (found === null || place === null) {
         notFound();
     }
-    const { shop } = await readPageFacts();
+    const [{ shop }, page] = await Promise.all([
+        readPageFacts(),
+        readOrderPage(orderPageName, book.orderPage),
+    ]);
 
     return (
         <main>
             <OrderPage
-                page={await readOrderPage(orderPageName, book.orderPage)}
+                page={page}
                 path={path ?? pathOfPlace(place)}
                 place={place}
                 placeTexts={placeTexts(found, town)}

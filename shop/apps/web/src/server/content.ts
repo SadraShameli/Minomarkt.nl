@@ -452,16 +452,16 @@ async function readLiveRows<Row extends z.ZodType>(
         .parse(await findAll(payload, { ...question, draft: true }));
 }
 
-function readGlobalDocument(slug: string, tags: string[]) {
-    return readKept(`global ${slug}`, tags, (payload) =>
+const readGlobalDocument = cache((slug: string) =>
+    readKept(`global ${slug}`, [CacheName.Site], (payload) =>
         payload.findGlobal({
             depth: 1,
             draft: false,
             populate: RECORD_FIELDS,
             slug,
         }),
-    );
-}
+    ),
+);
 
 const fieldsOfBlock: FieldsOfBlock = (slug) => {
     const block = blocks.find((one) => one.slug === slug);
@@ -536,7 +536,9 @@ async function openPageOf(
     };
 }
 
-async function readPublicPage(summary: PageSummary): Promise<OpenPage | null> {
+const readPublicPage = cache(async (
+    summary: PageSummary,
+): Promise<OpenPage | null> => {
     const { id } = summary;
     const tags = [pageCacheName(id)];
     const [page] = await readKept(`page ${id}`, tags, (payload) =>
@@ -558,7 +560,7 @@ async function readPublicPage(summary: PageSummary): Promise<OpenPage | null> {
         }),
     );
     return page === undefined ? null : openPageOf(summary, page);
-}
+});
 
 async function findLivePage(id: Id, select: SelectType) {
     const payload = await getPayload({ config, cron: true });
@@ -779,14 +781,14 @@ export const readMenuDesigns = cache(async (): Promise<MenuDesignView[]> => {
 
 export const readSite = cache(async (): Promise<SiteView> => {
     const { icon, socialPhoto } = SiteDocument.parse(
-        await readGlobalDocument('site', [CacheName.Site]),
+        await readGlobalDocument('site'),
     );
     return { icon: photoOf(icon), socialPhoto: photoOf(socialPhoto) };
 });
 
 export const readPageLinks = cache(async (): Promise<PageLinksView> => {
     const [chosen, pages] = await Promise.all([
-        readGlobalDocument('page-links', [CacheName.Site]),
+        readGlobalDocument('page-links'),
         readPages(),
     ]);
     const recordOf = (link: PageLink): RecordView | null => {
@@ -826,7 +828,7 @@ export async function readGlobal<Shape extends z.ZodType>(
     return shape.parse(
         await viewOf(
             global.flattenedFields,
-            await readGlobalDocument(slug, [CacheName.Site]),
+            await readGlobalDocument(slug),
             fieldsOfBlock,
         ),
     );

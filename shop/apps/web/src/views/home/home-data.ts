@@ -189,12 +189,12 @@ export function stepsOf(block: ContentBlock): HomeSteps {
     };
 }
 
-async function reviewsOf(
-    { counter, quotes }: HomeBlocks,
+function reviewsOf(
+    counter: ContentBlock | null,
+    shown: readonly ShownQuote[],
     photo: PhotoView | null,
-): Promise<HomeReviews | null> {
+): HomeReviews | null {
     const rating = counter === null ? null : googleRating(counter);
-    const shown = quotes === null ? [] : await quotesOf(quotes);
     return rating === null && shown.length === 0
         ? null
         : {
@@ -225,11 +225,12 @@ export async function readHomeData({
     if (Object.values(found).every((block) => block === null)) {
         return null;
     }
-    const [menu, settings, status, articles] = await Promise.all([
+    const [menu, settings, status, articles, quotes] = await Promise.all([
         readMenu().then(answerOrNull),
         readSettings().then(answerOrNull),
         readStatus().then(answerOrNull),
         found.articles === null ? [] : readArticles(),
+        found.quotes === null ? [] : quotesOf(found.quotes),
     ]);
     const favourites =
         found.selection === null
@@ -242,7 +243,11 @@ export async function readHomeData({
         catering: found.catering === null ? null : cateringOf(found.catering),
         depositMode: settings?.ordering.depositMode ?? DepositMode.Off,
         groups,
-        reviews: await reviewsOf(found, groups[0]?.dishes[0]?.photo ?? null),
+        reviews: reviewsOf(
+            found.counter,
+            quotes,
+            groups[0]?.dishes[0]?.photo ?? null,
+        ),
         shop: {
             facts: shop?.facts ?? [],
             photo: shop?.photo ?? null,

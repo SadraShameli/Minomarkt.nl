@@ -73,8 +73,10 @@ async function readPackagesPage(searchParams: Promise<AskedParameters>) {
 export async function generateMetadata({
     searchParams,
 }: PackagesPageProps): Promise<Metadata> {
-    const { photo, texts, town, view } =
-        await readPackagesPage(searchParams);
+    const [{ photo, texts, town, view }, site] = await Promise.all([
+        readPackagesPage(searchParams),
+        readSite(),
+    ]);
     return packagesMetadata(
         {
             address: PACKAGES_PATH,
@@ -84,7 +86,7 @@ export async function generateMetadata({
         },
         {
             place: town,
-            site: await readSite(),
+            site,
             siteAddress: environment.SITE_ADDRESS,
         },
         view.page,
@@ -94,8 +96,11 @@ export async function generateMetadata({
 export default async function PackagesPage({
     searchParams,
 }: PackagesPageProps) {
-    const { menu, photo, texts, view } = await readPackagesPage(searchParams);
-    const { orderPage, shop } = await readPageFacts();
+    const [{ menu, photo, texts, view }, { orderPage, shop }] =
+        await Promise.all([
+            readPackagesPage(searchParams),
+            readPageFacts(),
+        ]);
     const breadcrumb = breadcrumbOf(
         {
             above: [],
