@@ -88,6 +88,11 @@ type RefundRow = InferTypeOf<typeof RefundRecord>;
 type ChargebackRow = InferTypeOf<typeof Chargeback>;
 type EntryRow = InferTypeOf<typeof PointsEntry>;
 
+const ACCEPTED: readonly RefundState[] = [
+    RefundState.AtMollie,
+    RefundState.Done,
+];
+
 const text = z.string().nullish();
 
 const Item = z.object({
