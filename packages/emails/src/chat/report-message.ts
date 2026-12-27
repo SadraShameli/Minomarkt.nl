@@ -73,7 +73,6 @@ function defineReport(
         isStillUseful: always,
         kind,
         label,
-        startsOn: true,
         text: (view) =>
             writeHtml([
                 { lines: [[`${sign} `, bold(view.title)]] },

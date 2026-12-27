@@ -98,7 +98,7 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 
 ### Every message
 
-"P" is the part that queues it. The text, the moment, the conditions and the start value per kind stand in `packages/emails/src/messages`. "Key" is the end of the key above.
+"P" is the part that queues it. The text, the moment and the conditions per kind stand in `packages/emails/src/messages`, the start value in `packages/shared/src/settings/messages.ts`. "Key" is the end of the key above.
 
 | `MessageKind` | To | Key | P |
 | --- | --- | --- | --- |

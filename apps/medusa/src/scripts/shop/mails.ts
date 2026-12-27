@@ -12,7 +12,8 @@ import {
     type SmsMessage,
 } from '@minomarkt/emails';
 import { Look, mailInLook } from '@minomarkt/emails/lib/look';
-import { type Sample, samples } from '@minomarkt/emails/samples/index';
+import { samples } from '@minomarkt/emails/samples/index';
+import type { Sample } from '@minomarkt/emails/samples/sample';
 import { withDishesOf } from '@minomarkt/emails/samples/with-order';
 import { cleanPhone } from '@minomarkt/shared/phone';
 import {

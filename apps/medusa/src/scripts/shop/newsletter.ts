@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { newsletterTemplate } from '@minomarkt/emails/messages/customers/newsletter-template';
+import { newsletterTemplate } from '@minomarkt/emails/messages/newsletter';
 import { readMode, ShopMode } from '@minomarkt/shared/mode';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { Channel } from '@minomarkt/shared/values/people';

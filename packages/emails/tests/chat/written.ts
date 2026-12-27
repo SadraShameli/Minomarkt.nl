@@ -1,8 +1,8 @@
 import type { ChatKind } from '@minomarkt/emails/define';
 import { CHAT_MESSAGES } from '@minomarkt/emails/registry';
-import { chatSamples } from '@minomarkt/emails/samples/index';
 
 import { shop } from '../shop.ts';
+import { chatSamples } from './samples.ts';
 
 export function writtenAlert(kind: ChatKind, name?: string) {
     const sample = chatSamples[kind]?.find(

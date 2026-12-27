@@ -150,14 +150,10 @@ export function amountsOf(
 ): Amounts {
     const parts = lines.flatMap(({ amounts }) => amounts);
     const total = addColumns(parts);
-    const rates = [
-        ...new Map(
-            parts.map(({ part, vatRate }) => [
-                `${part}:${vatRate}`,
-                { part, vatRate },
-            ]),
-        ).values(),
-    ];
+    const rates = Map.groupBy(
+        parts,
+        ({ part, vatRate }) => `${part}:${vatRate}`,
+    );
     const netOf = (wanted: AmountPart) =>
         addColumns(parts.filter(({ part }) => part === wanted)).netCents;
     const savings = Map.groupBy(
@@ -167,15 +163,13 @@ export function amountsOf(
 
     return {
         lines: parts,
-        rates: rates.map(({ part, vatRate }) => ({
-            part,
-            vatRate,
-            ...addColumns(
-                parts.filter(
-                    (one) => one.part === part && one.vatRate === vatRate,
-                ),
-            ),
-        })),
+        rates: [...rates.values()].flatMap((rows) =>
+            rows.slice(0, 1).map(({ part, vatRate }) => ({
+                part,
+                vatRate,
+                ...addColumns(rows),
+            })),
+        ),
         total,
         coupons:
             total.couponCents > 0
@@ -193,17 +187,21 @@ export function amountsOf(
     };
 }
 
-const PHOTO = {
+export const PHOTO = {
     id: 'foto_1',
     address: '/api/media/file/voorbeeld-pizza.jpg',
     alternativeText: 'Pizza',
 };
 
-const pizza = inventLine({
+const PIZZA = {
     id: 'pizza',
     name: 'Pizza Voorbeeld',
     pieces: 2,
     pieceCents: 1150,
+};
+
+const pizza = inventLine({
+    ...PIZZA,
     details: {
         photo: PHOTO,
         choices: [
@@ -276,35 +274,21 @@ export const DISCOUNT_LINES = [
 ];
 
 export const PART_REFUNDED_LINES = [
-    inventLine({
-        id: 'pizza',
-        name: 'Pizza Voorbeeld',
-        pieces: 2,
-        pieceCents: 1150,
-        refundedPieces: 1,
-    }),
+    inventLine({ ...PIZZA, refundedPieces: 1 }),
     drink,
 ];
 
-export const REFUNDED_LINES = [
-    inventLine({
-        id: 'pizza',
-        name: 'Pizza Voorbeeld',
-        pieces: 2,
-        pieceCents: 1150,
-        refundedPieces: 2,
-    }),
-];
+export const REFUNDED_LINES = [inventLine({ ...PIZZA, refundedPieces: 2 })];
 
 export const PICKUP = { day: '2027-01-09', start: '18:00', end: '18:15' };
 export const PLACED_AT = '2027-01-09T11:05:00.000Z';
 const PAID_AT = '2027-01-09T11:06:00.000Z';
 
-export function inventOrder(
-    change: Partial<CustomerOrder> = {},
-): CustomerOrder {
-    const lines = change.lines ?? PLAIN_LINES;
-    const amounts = change.amounts ?? amountsOf(lines);
+function paidOrder({
+    amounts,
+    lines = PLAIN_LINES,
+}: Partial<Pick<CustomerOrder, 'amounts' | 'lines'>>) {
+    const counted = amounts ?? amountsOf(lines);
 
     return {
         number: '1042',
@@ -313,7 +297,7 @@ export function inventOrder(
         way: WayToPay.Online,
         method: PayMethod.Ideal,
         lines,
-        amounts,
+        amounts: counted,
         pickup: PICKUP,
         contact: {
             firstName: 'Noor',
@@ -323,11 +307,19 @@ export function inventOrder(
         },
         placedAt: PLACED_AT,
         late: null,
-        paidCents: amounts.total.netCents,
+        paidCents: counted.total.netCents,
         openCents: 0,
         points: null,
-        note: '',
         collector: null,
+    };
+}
+
+export function inventOrder(
+    change: Partial<CustomerOrder> = {},
+): CustomerOrder {
+    return {
+        ...paidOrder(change),
+        note: '',
         paidAt: PAID_AT,
         address: '/afrekenen/order-received/1042/?key=voorbeeld',
         againAddress: '/account/opnieuw/?order=1042&key=voorbeeld',
@@ -336,32 +328,12 @@ export function inventOrder(
 }
 
 export function inventShopOrder(change: Partial<ShopOrder> = {}): ShopOrder {
-    const lines = change.lines ?? PLAIN_LINES;
-    const amounts = change.amounts ?? amountsOf(lines);
+    const order = paidOrder(change);
 
     return {
+        ...order,
         id: 'order_1042',
-        number: '1042',
-        state: OrderState.Received,
-        payState: PayState.Paid,
-        way: WayToPay.Online,
-        method: PayMethod.Ideal,
-        lines,
-        amounts,
-        pickup: PICKUP,
-        contact: {
-            firstName: 'Noor',
-            lastName: 'Voorbeeld',
-            phone: '+31200001042',
-            email: 'noor@example.test',
-        },
-        placedAt: PLACED_AT,
         heldUntil: null,
-        late: null,
-        paidCents: amounts.total.netCents,
-        openCents: 0,
-        points: null,
-        collector: null,
         origin: { source: OrderSource.SearchEngine, detail: '' },
         payments: [
             {
@@ -371,7 +343,7 @@ export function inventShopOrder(change: Partial<ShopOrder> = {}): ShopOrder {
                 purpose: PaymentPurpose.Order,
                 state: PaymentState.Paid,
                 outcome: PaymentOutcome.Booked,
-                amountCents: amounts.total.netCents,
+                amountCents: order.amounts.total.netCents,
                 startedAt: PLACED_AT,
                 paidAt: PAID_AT,
             },
@@ -390,14 +362,7 @@ export function inventShopOrder(change: Partial<ShopOrder> = {}): ShopOrder {
     };
 }
 
-export const PART_REFUND = amountsOf([
-    inventLine({
-        id: 'pizza',
-        name: 'Pizza Voorbeeld',
-        pieces: 1,
-        pieceCents: 1150,
-    }),
-]);
+export const PART_REFUND = amountsOf([inventLine({ ...PIZZA, pieces: 1 })]);
 
 export function inventReceipt(
     { rates, total }: Pick<Amounts, 'rates' | 'total'>,

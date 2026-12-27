@@ -1,15 +1,16 @@
+import type { Id } from '@minomarkt/shared/shapes/basics';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import { Section } from 'react-email';
 import type * as z from 'zod';
 
 import {
     defineMessage,
+    type FramedMail,
     type MailMessage,
-    type MailOrSmsKind,
     MessageGroup,
-    type PresentState,
     type ShopDetails,
 } from '../define.ts';
+import { DashboardPage, inDashboard } from '../lib/addresses.ts';
 import type { AlertText } from '../lib/alert-texts.ts';
 import { withShopName } from '../lib/subject.ts';
 import type { MailDish } from '../lib/values.ts';
@@ -38,15 +39,6 @@ export interface AlertContent extends AlertText {
     quote?: string;
     smallPrint?: string;
     subject?: string;
-}
-
-interface AlertMailInput<Schema extends z.ZodType> {
-    content: (values: z.output<Schema>, shop: ShopDetails) => AlertContent;
-    isStillUseful: (values: z.output<Schema>, present: PresentState) => boolean;
-    kind: MailOrSmsKind;
-    label: string;
-    startsOn: boolean;
-    values: Schema;
 }
 
 function Opening({ line }: { line: OpeningLine }) {
@@ -106,10 +98,26 @@ function AlertMail({
     );
 }
 
+export function toOrder(
+    id: Id,
+    shop: ShopDetails,
+    text = 'Bestelling bekijken',
+) {
+    return { href: inDashboard(DashboardPage.Orders, shop, id), text };
+}
+
+export function toCustomer(
+    id: Id,
+    shop: ShopDetails,
+    text = 'Klant bekijken',
+) {
+    return { href: inDashboard(DashboardPage.Customers, shop, id), text };
+}
+
 export function defineAlertMail<Schema extends z.ZodType>({
     content,
     ...about
-}: AlertMailInput<Schema>): MailMessage {
+}: FramedMail<Schema, AlertContent>): MailMessage {
     return defineMessage({
         ...about,
         channel: MessageChannel.Email,

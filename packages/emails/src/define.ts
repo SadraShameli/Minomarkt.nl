@@ -71,7 +71,6 @@ type Write<Values, Result> = (values: Values, shop: ShopDetails) => Result;
 interface About<Kind> {
     kind: Kind;
     label: string;
-    startsOn: boolean;
 }
 
 interface Checked<Schema extends z.ZodType> {
@@ -86,6 +85,18 @@ interface MailInput<Schema extends z.ZodType>
     subject: Write<z.output<Schema>, string>;
     body: Write<z.output<Schema>, ReactElement>;
     headers?: Write<z.output<Schema>, Record<string, string>>;
+}
+
+export interface FramedMail<Schema extends z.ZodType, Content>
+    extends About<MailOrSmsKind>, Checked<Schema> {
+    content: Write<z.output<Schema>, Content>;
+}
+
+export interface TitledMail<
+    Schema extends z.ZodType,
+    Content,
+> extends FramedMail<Schema, Content> {
+    subject: Write<z.output<Schema>, string>;
 }
 
 interface SmsInput<Schema extends z.ZodType>
@@ -161,7 +172,6 @@ export function defineMessage<Schema extends z.ZodType>(
         kind: input.kind,
         group: input.group,
         label: input.label,
-        startsOn: input.startsOn,
         ...checked(input),
     };
 
@@ -196,7 +206,6 @@ export function defineChatMessage<Schema extends z.ZodType>(
         kind: input.kind,
         channel: MessageChannel.Telegram,
         label: input.label,
-        startsOn: input.startsOn,
         topic: input.topic,
         audience: input.audience,
         isSilent: input.isSilent,

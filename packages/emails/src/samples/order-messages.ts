@@ -8,7 +8,6 @@ import {
 } from '@minomarkt/shared/values/order';
 
 import type { MailOrSmsKind } from '../define.ts';
-import type { Samples } from './index.ts';
 import {
     amountsOf,
     DISCOUNT_LINES,
@@ -20,6 +19,7 @@ import {
     PLACED_AT,
     REFUNDED_LINES,
 } from './orders.ts';
+import { named, type Samples, usual } from './sample.ts';
 
 const order = inventOrder();
 const ready = inventOrder({ state: OrderState.Ready });
@@ -68,190 +68,112 @@ const text = { name: 'Noor', number: '1042' };
 
 export const orderSamples: Samples<MailOrSmsKind> = {
     [MessageKind.OrderConfirmed]: [
-        { name: 'Online betaald', values: { order } },
-        { name: 'Contant', values: { order: cash } },
-        {
-            name: 'Met pakket, korting en punten',
-            values: { order: discounted },
-        },
-        {
-            name: 'Betaald na het afhaalmoment',
-            values: { order: { ...order, late: LatePayment.Over } },
-        },
-        {
-            name: 'Zonder afhaalmoment',
-            values: { order: { ...order, pickup: null } },
-        },
+        named('Online betaald', { order }),
+        named('Contant', { order: cash }),
+        named('Met pakket, korting en punten', { order: discounted }),
+        named('Betaald na het afhaalmoment', {
+            order: { ...order, late: LatePayment.Over },
+        }),
+        named('Zonder afhaalmoment', { order: { ...order, pickup: null } }),
     ],
-    [MessageKind.OrderReceivedShort]: [{ name: 'Gewoon', values: { order } }],
+    [MessageKind.OrderReceivedShort]: usual({ order }),
     [MessageKind.OrderReady]: [
-        { name: 'Gewoon', values: { order: ready } },
-        {
-            name: 'Zonder voornaam',
-            values: {
-                order: {
-                    ...ready,
-                    contact: { ...ready.contact, firstName: '' },
-                },
-            },
-        },
+        named('Gewoon', { order: ready }),
+        named('Zonder voornaam', {
+            order: { ...ready, contact: { ...ready.contact, firstName: '' } },
+        }),
     ],
-    [MessageKind.OrderCancelled]: [
-        { name: 'Gewoon', values: { order: cancelled } },
-    ],
-    [MessageKind.OrderCancelledShort]: [
-        { name: 'Gewoon', values: { order: cancelled } },
-    ],
-    [MessageKind.OrderFinished]: [
-        { name: 'Gewoon', values: { order: pickedUp } },
-    ],
+    [MessageKind.OrderCancelled]: usual({ order: cancelled }),
+    [MessageKind.OrderCancelledShort]: usual({ order: cancelled }),
+    [MessageKind.OrderFinished]: usual({ order: pickedUp }),
     [MessageKind.OrderUnpaid]: [
-        {
-            name: 'Moment nog vrij',
-            values: { order: expired, payAddress },
-        },
-        {
-            name: 'Moment niet meer vrij',
-            values: { order: expired, payAddress: null },
-        },
+        named('Moment nog vrij', { order: expired, payAddress }),
+        named('Moment niet meer vrij', { order: expired, payAddress: null }),
     ],
-    [MessageKind.OrderOnHold]: [{ name: 'Gewoon', values: { order: unpaid } }],
-    [MessageKind.PaymentFailed]: [
-        { name: 'Gewoon', values: { order: unpaid, payAddress } },
-    ],
+    [MessageKind.OrderOnHold]: usual({ order: unpaid }),
+    [MessageKind.PaymentFailed]: usual({ order: unpaid, payAddress }),
     [MessageKind.PaymentLink]: [
-        {
-            name: 'Nieuwe bestelling',
-            values: { changed: false, order: unpaid, payAddress },
-        },
-        {
-            name: 'Na een wijziging',
-            values: {
-                changed: true,
-                order: { ...order, openCents: 350 },
-                payAddress,
-            },
-        },
+        named('Nieuwe bestelling', {
+            changed: false,
+            order: unpaid,
+            payAddress,
+        }),
+        named('Na een wijziging', {
+            changed: true,
+            order: { ...order, openCents: 350 },
+            payAddress,
+        }),
     ],
-    [MessageKind.PaymentReturned]: [
-        {
-            name: 'Gewoon',
-            values: { amountCents: 2830, firstName: 'Noor', number: '1042' },
-        },
-    ],
-    [MessageKind.OrderDetails]: [{ name: 'Gewoon', values: { order } }],
-    [MessageKind.OrderReminder]: [{ name: 'Gewoon', values: { order } }],
-    [MessageKind.OrderRefunded]: [
-        { name: 'Gewoon', values: { order: refunded } },
-    ],
+    [MessageKind.PaymentReturned]: usual({
+        amountCents: 2830,
+        firstName: 'Noor',
+        number: '1042',
+    }),
+    [MessageKind.OrderDetails]: usual({ order }),
+    [MessageKind.OrderReminder]: usual({ order }),
+    [MessageKind.OrderRefunded]: usual({ order: refunded }),
     [MessageKind.OrderPartRefunded]: [
-        {
-            name: 'Een gerecht',
-            values: {
-                amountCents: 1150,
-                changed: false,
-                order: partRefunded,
-            },
-        },
-        {
-            name: 'Na een wijziging',
-            values: {
-                amountCents: 350,
-                changed: true,
-                order,
-            },
-        },
+        named('Een gerecht', {
+            amountCents: 1150,
+            changed: false,
+            order: partRefunded,
+        }),
+        named('Na een wijziging', { amountCents: 350, changed: true, order }),
     ],
-    [MessageKind.OrderNote]: [
-        {
-            name: 'Gewoon',
-            values: { note: 'We maken je pizza zonder ui.', order },
-        },
-    ],
+    [MessageKind.OrderNote]: usual({
+        note: 'We maken je pizza zonder ui.',
+        order,
+    }),
     [MessageKind.Receipt]: [
-        {
-            name: 'Gewoon',
-            values: {
-                order: pickedUp,
-                receipt: inventReceipt(pickedUp.amounts),
-                receiptAddress,
-            },
-        },
-        {
-            name: 'Twee btw-tarieven',
-            values: {
-                order: { ...discounted, state: OrderState.PickedUp },
-                receipt: inventReceipt(discounted.amounts),
-                receiptAddress,
-            },
-        },
+        named('Gewoon', {
+            order: pickedUp,
+            receipt: inventReceipt(pickedUp.amounts),
+            receiptAddress,
+        }),
+        named('Twee btw-tarieven', {
+            order: { ...discounted, state: OrderState.PickedUp },
+            receipt: inventReceipt(discounted.amounts),
+            receiptAddress,
+        }),
     ],
-    [MessageKind.ReceiptRefunded]: [
-        {
-            name: 'Gewoon',
-            values: {
-                order: refunded,
-                receipt: inventReceipt(
-                    refunded.amounts,
-                    DocumentKind.RefundReceipt,
-                ),
-                receiptAddress,
-            },
-        },
-    ],
-    [MessageKind.ReceiptPartRefunded]: [
-        {
-            name: 'Gewoon',
-            values: {
-                order: partRefunded,
-                receipt: inventReceipt(PART_REFUND, DocumentKind.RefundReceipt),
-                receiptAddress,
-            },
-        },
-    ],
-    [MessageKind.WithdrawalReceived]: [
-        {
-            name: 'Gewoon',
-            values: {
-                askedAt: '2027-01-10T09:00:00.000Z',
-                firstName: 'Noor',
-                number: '1042',
-                placedAt: PLACED_AT,
-            },
-        },
-    ],
-    [MessageKind.OrderReadySms]: [{ name: 'Gewoon', values: text }],
+    [MessageKind.ReceiptRefunded]: usual({
+        order: refunded,
+        receipt: inventReceipt(refunded.amounts, DocumentKind.RefundReceipt),
+        receiptAddress,
+    }),
+    [MessageKind.ReceiptPartRefunded]: usual({
+        order: partRefunded,
+        receipt: inventReceipt(PART_REFUND, DocumentKind.RefundReceipt),
+        receiptAddress,
+    }),
+    [MessageKind.WithdrawalReceived]: usual({
+        askedAt: '2027-01-10T09:00:00.000Z',
+        firstName: 'Noor',
+        number: '1042',
+        placedAt: PLACED_AT,
+    }),
+    [MessageKind.OrderReadySms]: usual(text),
     [MessageKind.OrderConfirmedSms]: [
-        {
-            name: 'Gewoon',
-            values: {
-                ...text,
-                address: order.address,
-                late: null,
-                pickup: PICKUP,
-            },
-        },
-        {
-            name: 'Betaald na het afhaalmoment',
-            values: {
-                ...text,
-                address: order.address,
-                late: LatePayment.Over,
-                pickup: PICKUP,
-            },
-        },
+        named('Gewoon', {
+            ...text,
+            address: order.address,
+            late: null,
+            pickup: PICKUP,
+        }),
+        named('Betaald na het afhaalmoment', {
+            ...text,
+            address: order.address,
+            late: LatePayment.Over,
+            pickup: PICKUP,
+        }),
     ],
     [MessageKind.OrderCancelledSms]: [
-        { name: 'Geannuleerd', values: { ...text, unpaid: false } },
-        { name: 'Niet betaald', values: { ...text, unpaid: true } },
+        named('Geannuleerd', { ...text, unpaid: false }),
+        named('Niet betaald', { ...text, unpaid: true }),
     ],
-    [MessageKind.OrderDelayedSms]: [
-        { name: 'Gewoon', values: { ...text, start: '18:15' } },
-    ],
-    [MessageKind.OrderNoteSms]: [
-        {
-            name: 'Gewoon',
-            values: { note: 'We maken je pizza zonder ui.', number: '1042' },
-        },
-    ],
+    [MessageKind.OrderDelayedSms]: usual({ ...text, start: '18:15' }),
+    [MessageKind.OrderNoteSms]: usual({
+        note: 'We maken je pizza zonder ui.',
+        number: '1042',
+    }),
 };

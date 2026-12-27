@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events';
 
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { Modules } from '@medusajs/framework/utils';
-import { LimitName, LimitPlace, LIMITS } from '@minomarkt/shared/limits';
+import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { applyLimits, limitsOf } from '~/api/limits/apply';
@@ -262,6 +262,20 @@ const AUTOMATIC: readonly LimitName[] = [
     LimitName.CounterView,
 ];
 
+const COUNTED_IN_THE_WORK: readonly LimitName[] = [
+    LimitName.AccountMailTotal,
+    LimitName.DoubtfulFormMail,
+    LimitName.DoubtfulNewsletterEntry,
+    LimitName.ErrorReports,
+    LimitName.FormMailTotal,
+    LimitName.FormReceipt,
+    LimitName.NewsletterInvite,
+    LimitName.NewsletterInviteTotal,
+    LimitName.PagePassword,
+    LimitName.StaffPasswordMail,
+    LimitName.UnknownPayment,
+];
+
 describe('the limits of every address', () => {
     it.each(EXPECTED)('%s %s has %j', (method, address, limits) => {
         expect(
@@ -269,15 +283,15 @@ describe('the limits of every address', () => {
         ).toEqual([...limits].toSorted());
     });
 
-    it('has a place for each of the 33 limits that count by address', () => {
-        const byAddress = Object.values(LimitName).filter((name) =>
-            LIMITS[name].places.includes(LimitPlace.Address),
-        );
-        const placed = new Set([
+    it('uses every limit that the work does not count itself', () => {
+        const used = new Set([
             ...EXPECTED.flatMap((row) => row[2]),
             ...AUTOMATIC,
         ]);
-        expect([...placed].toSorted()).toEqual(byAddress.toSorted());
+        const others = Object.values(LimitName).filter(
+            (name) => !used.has(name),
+        );
+        expect(others.toSorted()).toEqual(COUNTED_IN_THE_WORK.toSorted());
     });
 
     it('has no rule with a limit that is not in the table', () => {
