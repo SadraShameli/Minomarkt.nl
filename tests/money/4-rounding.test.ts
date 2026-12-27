@@ -25,7 +25,7 @@ import {
     EXAMPLE_CARTS,
     EXAMPLE_ORDERS,
     expectedRates,
-} from '../carts/index.ts';
+} from '@minomarkt/money/tests/carts/index.ts';
 import {
     type ExampleChange,
     type ExampleItem,
@@ -33,7 +33,7 @@ import {
     type ExampleLine,
     type ExampleRefund,
     type ExpectedRow,
-} from '../carts/schema.ts';
+} from '@minomarkt/money/tests/carts/schema.ts';
 import { askedBy } from '../integration/money/invented-order.ts';
 import { changeDishes } from './change.ts';
 import { endsInAnOrder, ExampleShop } from './example-shop.ts';

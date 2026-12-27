@@ -1,5 +1,4 @@
 import { TermKind } from '@minomarkt/shared/values/catalogue';
-import { FlowTag } from '@minomarkt/tests/flows';
 
 import { dashboard } from '../access/own-staff.ts';
 import {
@@ -25,7 +24,6 @@ function versionsOf({ page }: CataloguePage) {
 
 test(
     'scenario 14: an earlier version comes back, with the stock of now',
-    { tag: FlowTag.EverydayChanges },
     async ({ make, onSite, owner }) => {
         const [before, after] = [
             ownName('Verzonnen tekst van eerst'),

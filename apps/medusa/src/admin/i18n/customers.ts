@@ -33,7 +33,7 @@ export const customers = {
         find: 'Klant zoeken',
         guest: 'gast',
         lastOrder: 'laatste op {{day}}',
-        menu: 'Klantgegevens',
+        menu: 'Zoeken en privacy',
         name: 'Naam',
         noName: 'Zonder naam',
         none: 'We vinden niemand. Probeer een ander deel van de naam of het nummer.',
@@ -44,7 +44,7 @@ export const customers = {
         sameEmail: 'zelfde e-mailadres',
         search: 'Zoeken',
         shopPage: 'Naar de klantpagina',
-        title: 'Klantgegevens',
+        title: 'Zoeken en privacy',
     },
     orders: {
         columns: {

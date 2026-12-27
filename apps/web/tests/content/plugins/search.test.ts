@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { search } from '~/content/plugins/search';
 
 vi.mock('~/environment', () => ({ environment: {} }));
-vi.mock('~/content/lists/made-blocks', () => ({ blocks: [] }));
+vi.mock('~/content/lists/blocks', () => ({ blocks: [] }));
 
 const store = {
     create: vi.fn(),
@@ -36,9 +36,7 @@ function collectionsWithSearch(): CollectionConfig[] {
 }
 
 async function save(document: object): Promise<void> {
-    const pages = collectionsWithSearch().find(
-        ({ slug }) => slug === 'pages',
-    );
+    const pages = collectionsWithSearch().find(({ slug }) => slug === 'pages');
     const [hook] = pages?.hooks?.afterChange ?? [];
     await hook?.({
         doc: document,

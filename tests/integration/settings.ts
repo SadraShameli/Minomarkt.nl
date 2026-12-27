@@ -1,4 +1,4 @@
-import { outsideSettings } from '@minomarkt/infra/local/outside/server';
+import { outsideSettings } from '@minomarkt/tests/fakes/outside/server';
 import { WorkerMode } from '@minomarkt/medusa/src/environment';
 import { ShopMode } from '@minomarkt/shared/mode';
 

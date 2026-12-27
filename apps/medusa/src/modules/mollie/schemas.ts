@@ -124,6 +124,48 @@ export const ChargebackAtMollie = z
 
 export type ChargebackAtMollie = z.output<typeof ChargebackAtMollie>;
 
+export const ListAtMollie = {
+    Payments: 'payments',
+    Refunds: 'refunds',
+    Chargebacks: 'chargebacks',
+} as const;
+
+export type ListAtMollie = (typeof ListAtMollie)[keyof typeof ListAtMollie];
+
+type PageAtMollie<Row> = { rows: Row[]; next: string | null };
+
+const nextFrom = z
+    .object({ href: z.url() })
+    .transform(({ href }) => new URL(href).searchParams.get('from'))
+    .pipe(z.string().min(1));
+
+export function pageOf<Row>(
+    row: z.ZodType<Row>,
+    list: ListAtMollie,
+): z.ZodType<PageAtMollie<Row>> {
+    return z
+        .object({
+            embedded: z.object({ [list]: z.array(row) }),
+            links: z.object({ next: nextFrom.nullable() }),
+        })
+        .transform(({ embedded, links }) => ({
+            rows: Object.values(embedded).flat(),
+            next: links.next,
+        }));
+}
+
+export function toNameOfClient(_name: string, value: unknown): unknown {
+    const found = z.looseObject({}).safeParse(value);
+    return found.success
+        ? Object.fromEntries(
+              Object.entries(found.data).map(([name, part]) => [
+                  name.replace(/^_(?=(?:embedded|links)$)/, ''),
+                  part,
+              ]),
+          )
+        : value;
+}
+
 export const SessionData = z.looseObject({
     mollieId: z.string().nullish(),
     refunds: z.record(z.string(), z.string()).default({}),

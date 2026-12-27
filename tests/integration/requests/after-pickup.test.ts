@@ -3,7 +3,7 @@ import {
     outsideSettings,
     type PretendOutside,
     startOutside,
-} from '@minomarkt/infra/local/outside/server';
+} from '@minomarkt/tests/fakes/outside/server';
 import {
     readOutsideCopy,
     sendOutsideCopy,

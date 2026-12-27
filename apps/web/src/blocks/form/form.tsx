@@ -8,27 +8,8 @@ import { readPageLinks } from '~/server/content';
 import { Words } from '~/views/parts/block-values';
 import type { BlockProps } from '~/views/types';
 
-import { Portions, readPortions } from './portions';
-
-export const FormValues = z.object({
-    amountsArticle: z
-        .object({
-            address: z.string().nullable(),
-            id: z.string(),
-            name: z.string(),
-        })
-        .nullish(),
-    amountsTitle: Words,
+const Values = z.object({
     form: z.enum(FormKind).nullish(),
-    portions: z
-        .array(
-            z.object({
-                advice: Words,
-                dish: z.string().nullish(),
-                name: z.string(),
-            }),
-        )
-        .nullish(),
     text: Words,
     title: Words,
 });
@@ -60,30 +41,25 @@ export async function FormCard({
     );
 }
 
-export async function Form({ block }: BlockProps) {
-    const values = FormValues.parse(block);
-    const { form, text, title } = values;
+export function Form({ block }: BlockProps) {
+    const { form, text, title } = Values.parse(block);
     if (!form) {
         return null;
     }
-    const amounts = await readPortions(values);
 
     return (
-        <div className="grid gap-space-39-48">
-            {amounts && <Portions {...amounts} />}
-            <div>
-                {title && (
-                    <h2 className="mb-space-14-16 text-[calc(clamp(30px,3.3vw,48px)*var(--title-scale))] leading-none font-extrabold tracking-[-0.03em] text-balance">
-                        {title}
-                    </h2>
-                )}
-                {text && (
-                    <p className="mb-space-20-24 max-w-[38em] text-pretty whitespace-pre-line">
-                        {text}
-                    </p>
-                )}
-                <FormCard form={form} title={title} />
-            </div>
+        <div>
+            {title && (
+                <h2 className="mb-space-14-16 text-[calc(clamp(30px,3.3vw,48px)*var(--title-scale))] leading-none font-extrabold tracking-[-0.03em] text-balance">
+                    {title}
+                </h2>
+            )}
+            {text && (
+                <p className="mb-space-20-24 max-w-[38em] text-pretty whitespace-pre-line">
+                    {text}
+                </p>
+            )}
+            <FormCard form={form} title={title} />
         </div>
     );
 }

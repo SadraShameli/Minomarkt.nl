@@ -33,7 +33,6 @@ import {
 } from '@payloadcms/richtext-lexical/rsc';
 import { FieldDescription as FieldDescription_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui';
 
-import { EarlierPhoto as EarlierPhoto_45aff18e075ddfb2ad5b8e6570129088 } from '../../content/admin/earlier-photo';
 import { Leave as Leave_fa585bf85aa414bd488afeaa7de48f6c } from '../../content/admin/leave';
 import {
     MakeRedirect as MakeRedirect_43c691a3597004ff1db9631101808924,
@@ -41,7 +40,6 @@ import {
 } from '../../content/admin/make-redirect';
 import { MenuItemLabel as MenuItemLabel_13874c80b6d91329acb89938374c7574 } from '../../content/admin/menu-item-label';
 import { MissingShopItems as MissingShopItems_48069c252fbcdfba9aa9cc2c5747aee1 } from '../../content/admin/missing-shop-items';
-import { PageNote as PageNote_7b2630024c5ca027156ad5b28dd94de1 } from '../../content/admin/page-note';
 import { ShopItems as ShopItems_fdc761a3eeaa22b06d1d9b6844375b48 } from '../../content/admin/shop-items';
 import { ToStaffAddress as ToStaffAddress_de2a2107aea5c813497696af45fce8b2 } from '../../content/admin/to-staff-address';
 
@@ -87,8 +85,6 @@ export const importMap = {
         HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
     '@payloadcms/richtext-lexical/client#ParagraphFeatureClient':
         ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
-    '/content/admin/page-note#PageNote':
-        PageNote_7b2630024c5ca027156ad5b28dd94de1,
     '@payloadcms/plugin-seo/client#MetaTitleComponent':
         MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860,
     '@payloadcms/ui#FieldDescription':
@@ -97,8 +93,6 @@ export const importMap = {
         MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
     '/content/admin/menu-item-label#MenuItemLabel':
         MenuItemLabel_13874c80b6d91329acb89938374c7574,
-    '/content/admin/earlier-photo#EarlierPhoto':
-        EarlierPhoto_45aff18e075ddfb2ad5b8e6570129088,
     '@payloadcms/next/rsc#FolderTableCell':
         FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
     '@payloadcms/next/rsc#FolderField':

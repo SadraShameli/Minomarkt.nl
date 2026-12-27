@@ -3,7 +3,7 @@ import { randomInt, randomUUID } from 'node:crypto';
 import {
     PaymentChoice,
     type RefundAnswer,
-} from '@minomarkt/infra/local/mollie/store';
+} from '@minomarkt/tests/fakes/mollie/store';
 import { addMinutes, dayOf, momentOf } from '@minomarkt/shared/dates';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
 import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';

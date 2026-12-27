@@ -9,7 +9,6 @@ import sharp from 'sharp';
 
 import { ADMIN_TEXTS } from '~/content/admin/texts';
 import { articles } from '~/content/collections/articles';
-import { earlierPhotos } from '~/content/collections/earlier-photos';
 import { logos } from '~/content/collections/logos';
 import { media } from '~/content/collections/media';
 import { menuDesigns } from '~/content/collections/menu-designs';
@@ -26,7 +25,12 @@ import {
     nameFoldersInDutch,
 } from '~/content/folders/settings';
 import { unknownErrorInDutch } from '~/content/hooks/unknown-error';
-import { globals, plugins } from '~/content/lists/made';
+import { globals } from '~/content/lists/globals';
+import { movedAddresses } from '~/content/plugins/moved-addresses';
+import { redirects } from '~/content/plugins/redirects';
+import { refresh } from '~/content/plugins/refresh';
+import { search } from '~/content/plugins/search';
+import { seo } from '~/content/plugins/seo';
 import { CONTENT_CONNECTIONS } from '~/database-pool';
 import { environment } from '~/environment';
 
@@ -101,7 +105,6 @@ const built = buildConfig({
         menus,
         menuDesigns,
         media,
-        earlierPhotos,
         unknownAddresses,
         users,
     ],
@@ -126,7 +129,7 @@ const built = buildConfig({
         translations: { nl: ADMIN_TEXTS },
     },
     jobs: { autoRun: [{ cron: '* * * * *' }] },
-    plugins,
+    plugins: [movedAddresses, redirects, refresh, search, seo],
     secret: environment.PAYLOAD_SECRET,
     sharp,
     telemetry: false,

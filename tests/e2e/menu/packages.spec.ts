@@ -1,4 +1,4 @@
-import { packages } from '@minomarkt/infra/start-data/data/packages';
+import { packages } from '@minomarkt/scripts/seed/catalogue';
 import type { Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures/shop.ts';
@@ -6,7 +6,6 @@ import { categoryOf } from './catalogue-steps.ts';
 import { packageOf, packagePage } from './shop-data.ts';
 
 const PACKAGES = '/pakketten/';
-const published = packages.filter(({ state }) => state === 'published');
 
 function shown(page: Page) {
     return page
@@ -22,9 +21,9 @@ function field(page: Page) {
 
 test('shows every package and opens one', async ({ page }) => {
     await page.goto(PACKAGES);
-    await expect(shown(page)).toHaveText(published.map(({ name }) => name));
+    await expect(shown(page)).toHaveText(packages.map(({ name }) => name));
     await expect(page.getByRole('status').first()).toHaveText(
-        new RegExp(`${published.length}\\spakketten`),
+        new RegExp(`${packages.length}\\spakketten`),
     );
     await shown(page)
         .filter({ hasText: packageOf('duo').name })
@@ -49,7 +48,7 @@ test('a category narrows the list, and back shows all again', async ({
         `${PACKAGES}?_bundle_category=${categoryOf('burgers').address}`,
     );
     await page.goBack();
-    await expect(shown(page)).toHaveCount(published.length);
+    await expect(shown(page)).toHaveCount(packages.length);
 });
 
 test('a word also finds the dishes inside', async ({ page }) => {
@@ -66,6 +65,6 @@ test('a word without a result can be cleared', async ({ page }) => {
         page.getByRole('heading', { name: 'Geen pakketten gevonden' }),
     ).toBeVisible();
     await page.getByRole('link', { name: 'Wis zoekwoord' }).click();
-    await expect(shown(page)).toHaveCount(published.length);
+    await expect(shown(page)).toHaveCount(packages.length);
     await expect(page).toHaveURL(PACKAGES);
 });

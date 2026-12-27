@@ -28,6 +28,16 @@ const FIELDS: Readonly<Record<string, readonly unknown[]>> = {
             type: 'relationship',
         },
     ],
+    contact: [
+        {
+            flattenedFields: [
+                { name: 'isShown', type: 'checkbox' },
+                { name: 'text', type: 'textarea' },
+            ],
+            name: 'form',
+            type: 'group',
+        },
+    ],
     'menu-book': [{ name: 'title', type: 'text' }],
 };
 
@@ -101,6 +111,17 @@ describe('the record of a page', () => {
             title: 'Over ons',
             topics: [],
         });
+    });
+
+    it.each([
+        [true, 'Schrijf ons.'],
+        [false, ''],
+    ])('holds a part of a page only when it is shown: %s', (isShown, text) => {
+        const form = { isShown, text: 'Schrijf ons.' };
+        const blocks = [{ blockType: 'contact', form }];
+        expect(pageRecord('pages', { ...PAGE, blocks }, fieldsOf).text).toBe(
+            text,
+        );
     });
 
     it('holds the summary and topic of an article', () => {

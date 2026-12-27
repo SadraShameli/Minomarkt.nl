@@ -1,10 +1,9 @@
-import { RefundAnswer } from '@minomarkt/infra/local/mollie/store';
+import { RefundAnswer } from '@minomarkt/tests/fakes/mollie/store';
 import {
     OrderState,
     RefundState,
     RefundWay,
 } from '@minomarkt/shared/values/order';
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 
@@ -55,7 +54,7 @@ async function chooseAmount(modal: Locator, amount: string): Promise<void> {
 
 async function countAtMollie(paymentId: string): Promise<number> {
     const answer = await fetch(
-        `http://127.0.0.1:${readSetting('MOLLIE_PORT')}/v2/payments/${paymentId}/refunds`,
+        `${readSetting('MOLLIE_API_ENDPOINT')}payments/${paymentId}/refunds`,
         { headers: { authorization: 'Bearer test_verzonnen' } },
     );
     return Refunds.parse(await answer.json()).count;
@@ -63,7 +62,6 @@ async function countAtMollie(paymentId: string): Promise<number> {
 
 test(
     'scenario 16: one dish of three goes back, and the order keeps its state',
-    { tag: FlowTag.RefundAndChange },
     async ({ desk, mollie, ownerPage, page }) => {
         const order = await desk.paid(page, mollie, {
             dishAddresses: [SALAD, CAKE, LEMONADE],

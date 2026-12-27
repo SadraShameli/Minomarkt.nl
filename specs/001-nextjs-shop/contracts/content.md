@@ -43,7 +43,7 @@ Owners edit everything. Staff have no rights in Payload, because the inventory g
 | --- | --- | --- |
 | Draft and publish | Medusa's product status | Payload |
 | Planned | `publish_at` with the job `publish-planned` | Payload's planned publishing. Its clock starts with the first question to Payload after a restart |
-| Earlier versions | `catalogue_version` | Payload's versions. A photo has no earlier version (C63) |
+| Earlier versions | `catalogue_version` | Payload's versions. A replaced photo is not kept (C63) |
 | Preview | The site's preview mode, with a signed code for one dish that works for one hour. `GET /dishes/:address` and `/packages/:address` take that code | Payload's live preview, for pages, articles, questions and menus |
 
 ## Page blocks
@@ -54,11 +54,11 @@ One folder per block in `apps/web/src/blocks/<name>/`, with the fields (`config.
 | --- | --- |
 | What a block gets | `{ block, page, place }` and the search parameters. `page` has title, address and all blocks of the page. `place` is `whole` when the block is the page's screen, and `part` when it stands among others |
 | Screen blocks | Product overview, Cart, Checkout, Account dashboard, Welcome offer and Menu board. Such a block gets the whole page and shows the other blocks of that page itself |
-| Known pages | Home, shop, about, contact, catering, articles, menu and the legal pages have a view in `src/views/<name>/` (P23) that places their blocks. Other pages show each block in its plain look |
+| Known pages | Home, catering and contact are one block each, with exactly the fields of that page; the block gives the page its view in `src/views/<name>/` (P23). Shop, about, articles, menu and the legal pages have a view there that places their blocks. Other pages show each block in its plain look |
 | Name | The slug of a block is the name of its folder, also in `address.ts`, which gives `cart`, `afrekenen` and `account` only to a page with the block `cart`, `checkout` or `account-dashboard` |
-| Fields | Every field that today's code has counts, also where the inventory does not name it. The list per block is its `config.ts`. Every block has "Anchor" |
+| Fields | Every field that today's code has counts, also where the inventory does not name it. The list per block is its `config.ts`. Every block that can stand anywhere has "Anchor" |
 | Large photos | Up to 20 MB. They go to `/api/media`, which `proxy.ts` does not touch ([machine-addresses.md](machine-addresses.md#addresses-for-visitors)) |
-| Adding a block, global, plugin or menu design | One file in its folder. `make-lists.ts` of P06 reads the folders and writes the lists before the local start, the image build and the type check |
+| Adding a block, global, plugin or menu design | One file in its folder, and a line in its list: `content/lists/`, for a plugin `payload.config.ts`, and for the look of a block `views/block-views.ts` |
 
 | Blocks | Part |
 | --- | --- |

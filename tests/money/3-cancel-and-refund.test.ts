@@ -12,7 +12,7 @@ import {
 import {
     PaymentChoice,
     RefundAnswer,
-} from '@minomarkt/infra/local/mollie/store';
+} from '@minomarkt/tests/fakes/mollie/store';
 import { withOrderLock } from '@minomarkt/medusa/src/lib/locks';
 import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
 import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';

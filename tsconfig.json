@@ -20,7 +20,6 @@
         "noUnusedParameters": true,
         "paths": {
             "@minomarkt/emails/tests/*": ["./packages/emails/tests/*"],
-            "@minomarkt/infra/*": ["./infra/*"],
             "@minomarkt/medusa/*": ["./apps/medusa/*"],
             "@minomarkt/money/tests/*": ["./packages/money/tests/*"],
             "@minomarkt/observing/*": ["./packages/observing/src/*"],
@@ -41,6 +40,6 @@
         "types": ["bun"],
         "verbatimModuleSyntax": true
     },
-    "include": ["*.ts", "infra", "lint", "tests", "apps/medusa/src/start-data"],
+    "include": ["*.ts", "tests"],
     "exclude": ["node_modules"]
 }

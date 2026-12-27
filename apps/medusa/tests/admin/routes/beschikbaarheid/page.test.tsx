@@ -1,11 +1,9 @@
 import { showWithShop } from '@minomarkt/medusa/tests/admin/components/coupons/show';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import AvailabilityPage from '~/admin/routes/beschikbaarheid/page';
 import type { AvailabilityItem } from '~/workflows/catalogue/availability';
-
-vi.mock('~/admin/lib/live', () => ({ useLive: vi.fn() }));
 
 const ADDRESS = '/admin/shop/availability';
 

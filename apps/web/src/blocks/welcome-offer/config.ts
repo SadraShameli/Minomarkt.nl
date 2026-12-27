@@ -1,11 +1,10 @@
 import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
-import { forPages } from '~/content/page-fields';
 
 export const welcomeOffer: Block = {
     slug: 'welcome-offer',
-    fields: forPages('welcome-offer', [
+    fields: [
         {
             admin: {
                 description:
@@ -44,6 +43,6 @@ export const welcomeOffer: Block = {
             type: 'array',
         },
         anchor(),
-    ]),
+    ],
     labels: { plural: 'Welkomstaanbieding', singular: 'Welkomstaanbieding' },
 };

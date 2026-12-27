@@ -1,6 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 
-import { readMode } from '@minomarkt/shared/mode';
 import { captureException } from '@sentry/bun';
 
 import { PageBrowser } from './browser.ts';
@@ -34,15 +33,7 @@ const server = Bun.serve({
     maxRequestBodySize: RENDER_LIMITS.requestBytes,
     port: environment.port,
     routes: {
-        '/internal/alive': { GET: withKey(() => new Response('OK')) },
-        '/internal/state': {
-            GET: withKey(() =>
-                Response.json({
-                    commit: environment.commit,
-                    mode: readMode(),
-                }),
-            ),
-        },
+        '/health': { GET: () => new Response('OK') },
         '/pdf': {
             POST: withKey((request) =>
                 answerFile(request, {

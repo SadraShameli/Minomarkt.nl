@@ -2,6 +2,7 @@ import { changeOrder } from '@minomarkt/medusa/src/workflows/orders/change-order
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
 import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
+import { readCodedLines } from '@minomarkt/medusa/src/workflows/refunds/coded-lines';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { type RefundTarget, RefundWhat } from '@minomarkt/shared/shapes/refund';
@@ -141,6 +142,29 @@ describe('money check 6: an order that changes', () => {
         await payDifference(orderId);
         expect(await shop.readState(orderId)).toBe(OrderState.Received);
         await cancelToZero(orderId);
+    });
+
+    it('counts two coupons once, however often the order changes', async () => {
+        const coupons = [
+            await shop.newCoupon({ percent: 10 }),
+            await shop.newCoupon({ percent: 5 }),
+        ];
+        const orderId = await newOrder({ ...both(), coupons }, WayToPay.Cash);
+        for (const pieces of [2, 3]) {
+            await changeDishes(shop, owner, orderId, {
+                lines: [{ lineId: await lineOf(orderId, 0), pieces }],
+            });
+        }
+        const { amounts, lines } = await readOrder(shop.scope, orderId);
+        const coded = await readCodedLines(shop.scope, orderId);
+        const { couponCents } = amounts.total;
+        const sumOf = (shares: readonly { readonly cents: number }[]) =>
+            shares.reduce((sum, { cents }) => sum + cents, 0);
+        expect(lines.map((line) => line.pieces)).toEqual([3, 1]);
+        expect(amounts.coupons).toHaveLength(2);
+        expect(couponCents).toBeGreaterThan(0);
+        expect(sumOf(amounts.coupons)).toBe(couponCents);
+        expect(sumOf(coded.flatMap((line) => line.coupons))).toBe(couponCents);
     });
 
     it('scenario 24: a broken package loses its saving', async () => {

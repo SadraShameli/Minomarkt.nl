@@ -10,8 +10,7 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { FlowTag } from '../flows.ts';
-import { FORUM_CHAT, type PretendMessage } from './pretend/server.ts';
+import { FORUM_CHAT, type PretendMessage } from '../fakes/telegram/server.ts';
 import {
     type InventedOrder,
     soon,
@@ -88,7 +87,7 @@ beforeAll(async () => {
 
 afterAll(() => telegramShop.stop());
 
-describe(`the steps of an order in Telegram ${FlowTag.OrderSteps}`, () => {
+describe('the steps of an order in Telegram', () => {
     it('goes from new to picked up with the buttons of the card', async () => {
         const order = await telegramShop.order();
         const steps = [

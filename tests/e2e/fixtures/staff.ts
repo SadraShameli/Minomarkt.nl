@@ -4,7 +4,7 @@ import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
-import { staff } from '@minomarkt/infra/start-data/data/customers';
+import { staff } from '@minomarkt/scripts/seed/people';
 import type { APIRequestContext, APIResponse } from '@playwright/test';
 import { generateSync } from 'otplib';
 import { z } from 'zod';

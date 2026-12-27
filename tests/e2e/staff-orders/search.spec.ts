@@ -1,4 +1,4 @@
-import { orders } from '@minomarkt/infra/start-data/data/orders';
+import { orders } from '@minomarkt/scripts/seed/people';
 import { dayOf } from '@minomarkt/shared/dates';
 import { OrderState } from '@minomarkt/shared/values/order';
 import type { Page } from '@playwright/test';
@@ -113,7 +113,7 @@ test('scenario 14: an order of the old shop is found by its old number', async (
     desk,
     staffPage,
 }) => {
-    const old = orders.find(({ oldNumber }) => oldNumber !== null);
+    const old = orders.find(({ oldNumber }) => oldNumber !== undefined);
     const number = String(old?.oldNumber);
     await find(staffPage, { words: number });
     await expect(linkTo(staffPage, { number })).toBeVisible();

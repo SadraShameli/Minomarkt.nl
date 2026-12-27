@@ -1,5 +1,4 @@
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
-import { FlowTag } from '@minomarkt/tests/flows';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
@@ -80,7 +79,6 @@ test(
             description: '1.4: start-contact.test.ts and details-part.test.tsx',
             type: 'scenario in a unit test',
         },
-        tag: FlowTag.PayInTheShop,
     },
     async ({ page }) => {
         const checkout = new CheckoutPage(page);
@@ -115,7 +113,6 @@ test(
 
 test(
     'an order with choices is paid online',
-    { tag: FlowTag.PayOnline },
     async ({ mollie, page }) => {
         const steps = new OrderSteps(page);
         await steps.open(dishPage('rol-noorderwind'));
@@ -332,14 +329,7 @@ test('window, cart, checkout and order agree on one total', async ({
         .toContain(inWindow);
 });
 
-test('the whole checkout works with the keyboard', async ({
-    browserName,
-    page,
-}) => {
-    test.skip(
-        browserName === 'webkit',
-        'Safari skips links and boxes with Tab until its own setting is on.',
-    );
+test('the whole checkout works with the keyboard', async ({ page }) => {
     const checkout = new CheckoutPage(page);
     await checkout.start(DISH);
     await checkout.firstName.focus();

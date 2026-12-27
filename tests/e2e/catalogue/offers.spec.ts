@@ -1,4 +1,3 @@
-import { FlowTag } from '@minomarkt/tests/flows';
 import { z } from 'zod';
 
 import { dashboard, inDatabase } from '../access/own-staff.ts';
@@ -40,54 +39,50 @@ async function knowPriceLongAgo({ id }: OwnDish): Promise<void> {
     );
 }
 
-test(
-    'scenario 25: a new offer says which price customers see crossed out',
-    { tag: FlowTag.EverydayChanges },
-    async ({ make, onSite, owner }) => {
-        const { page } = owner;
-        const dish = await make.dish({ priceCents: NORMAL_CENTS });
-        await knowPriceLongAgo(dish);
-        const visitor = await onSite(sitePage(dish));
-        await visitor.shows('11,11');
-        await owner.openDish(dish);
-        await page.getByRole('button', { name: NEW_OFFER }).click();
-        const form = owner.form(NEW_OFFER);
-        await owner.field(form, 'Aanbiedingsprijs').fill('12');
-        await owner.save(form);
-        await expect(
-            owner.says(/lager (?:is|zijn) dan de gewone prijs\./),
-        ).toBeVisible();
-        await owner.field(form, 'Aanbiedingsprijs').fill('8.88');
-        await owner.save(form);
+test('scenario 25: a new offer says which price customers see crossed out', async ({
+    make,
+    onSite,
+    owner,
+}) => {
+    const { page } = owner;
+    const dish = await make.dish({ priceCents: NORMAL_CENTS });
+    await knowPriceLongAgo(dish);
+    const visitor = await onSite(sitePage(dish));
+    await visitor.shows('11,11');
+    await owner.openDish(dish);
+    await page.getByRole('button', { name: NEW_OFFER }).click();
+    const form = owner.form(NEW_OFFER);
+    await owner.field(form, 'Aanbiedingsprijs').fill('12');
+    await owner.save(form);
+    await expect(
+        owner.says(/lager (?:is|zijn) dan de gewone prijs\./),
+    ).toBeVisible();
+    await owner.field(form, 'Aanbiedingsprijs').fill('8.88');
+    await owner.save(form);
 
-        const offer = page
-            .getByRole('listitem')
-            .filter({ hasText: 'Van-prijs voor klanten:' });
-        await expect(offer).toContainText('8,88');
-        await expect(offer).toContainText('Loopt nu');
-        await expect(offer).toContainText(
-            /Van-prijs voor klanten:\s*€\s*11,11/,
-        );
-        await expectAccessible(page, { within: 'main' });
-        await visitor.shows('8,88');
-        await expect(
-            visitor.page
-                .getByRole('main')
-                .getByText('Oorspronkelijke prijs')
-                .first(),
-        ).toBeAttached();
+    const offer = page
+        .getByRole('listitem')
+        .filter({ hasText: 'Van-prijs voor klanten:' });
+    await expect(offer).toContainText('8,88');
+    await expect(offer).toContainText('Loopt nu');
+    await expect(offer).toContainText(/Van-prijs voor klanten:\s*€\s*11,11/);
+    await expectAccessible(page, { within: 'main' });
+    await visitor.shows('8,88');
+    await expect(
+        visitor.page
+            .getByRole('main')
+            .getByText('Oorspronkelijke prijs')
+            .first(),
+    ).toBeAttached();
 
-        await offer.getByRole('button', { name: 'Stoppen' }).click();
-        await owner.answer('Stoppen');
-        await expect(owner.says('De aanbieding is gestopt.')).toBeVisible();
-        await expect(offer).toHaveCount(0);
-        await visitor.becomes(() =>
-            expect(
-                visitor.page.getByRole('main').getByText('8,88'),
-            ).toHaveCount(0),
-        );
-    },
-);
+    await offer.getByRole('button', { name: 'Stoppen' }).click();
+    await owner.answer('Stoppen');
+    await expect(owner.says('De aanbieding is gestopt.')).toBeVisible();
+    await expect(offer).toHaveCount(0);
+    await visitor.becomes(() =>
+        expect(visitor.page.getByRole('main').getByText('8,88')).toHaveCount(0),
+    );
+});
 
 test('scenario 25: a price of less than 30 days says why there is none', async ({
     make,
@@ -202,7 +197,7 @@ test('scenario 34: a price list with five dishes counts whole or not at all', as
     }
 });
 
-test('scenario 35: groups, amounts and overrides are refused, and the text stays', async ({
+test('scenario 35: groups, amounts and overrides are refused', async ({
     make,
     owner,
 }) => {
@@ -213,13 +208,16 @@ test('scenario 35: groups, amounts and overrides are refused, and the text stays
     await owner.open(`/price-lists/${id}/edit`);
     const drawer = page.getByRole('dialog');
     await drawer.locator('input[name="title"]').fill(typed);
-    await drawer.getByRole('radio', { name: /Overschrijving/ }).click();
+    await expect(drawer.getByRole('radio')).toHaveCount(0);
     await owner.save(drawer);
-    await expect(
-        owner.says('Kies het type aanbieding. Een overschrijving kan niet.'),
-    ).toBeVisible();
-    await expect(drawer.locator('input[name="title"]')).toHaveValue(typed);
+    await expect(drawer).toBeHidden();
 
+    const asOverride = await send(page, `${LISTS}/${id}`, {
+        type: 'override',
+    });
+    expect((await refusalOf(asOverride)).message).toContain(
+        'Kies het type aanbieding. Een overschrijving kan niet.',
+    );
     const forGroup = await send(page, `${LISTS}/${id}`, {
         rules: { 'customer.groups.id': ['cusgroup_invented'] },
     });

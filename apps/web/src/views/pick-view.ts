@@ -1,6 +1,5 @@
-import { HOME_ADDRESS } from '~/content/fields/address';
 import { PageLink } from '~/content/page-link-list';
-import { SCREEN_BLOCKS } from '~/content/screen-blocks';
+import { PageBlock, SCREEN_BLOCKS } from '~/content/screen-blocks';
 import type {
     ClosedPage,
     OpenPage,
@@ -26,11 +25,15 @@ export type ViewName = (typeof ViewName)[keyof typeof ViewName];
 
 export type OpenViewName = Exclude<ViewName, typeof ViewName.Password>;
 
+const VIEW_OF_PAGE_BLOCK: readonly (readonly [string, OpenViewName])[] = [
+    [PageBlock.Home, ViewName.Home],
+    [PageBlock.Catering, ViewName.Catering],
+    [PageBlock.Contact, ViewName.Contact],
+];
+
 const VIEW_OF_LINK: readonly (readonly [PageLink, OpenViewName])[] = [
     [PageLink.Shop, ViewName.Store],
     [PageLink.About, ViewName.About],
-    [PageLink.Contact, ViewName.Contact],
-    [PageLink.Catering, ViewName.Catering],
     [PageLink.Articles, ViewName.KnowledgeBase],
     [PageLink.Menu, ViewName.Menu],
     [PageLink.Privacy, ViewName.Legal],
@@ -51,14 +54,15 @@ export function pickView(page: PageView, links: PageLinksView): ViewName {
     if (page.needsPassword) {
         return ViewName.Password;
     }
-    if (page.address === HOME_ADDRESS) {
-        return ViewName.Home;
+    const slugs = page.blocks.map(({ blockType }) => blockType);
+    const own = VIEW_OF_PAGE_BLOCK.find(([slug]) => slugs.includes(slug));
+    if (own !== undefined) {
+        return own[1];
     }
     const chosen = VIEW_OF_LINK.find(([link]) => links[link]?.id === page.id);
     if (chosen !== undefined) {
         return chosen[1];
     }
-    const slugs = page.blocks.map(({ blockType }) => blockType);
     if (slugs.some((slug) => SCREEN_BLOCKS.includes(slug))) {
         return ViewName.Screen;
     }

@@ -1,7 +1,6 @@
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
-import { FlowTag } from '@minomarkt/tests/flows';
 
 import type { KeptMessage } from '../fixtures/messages.ts';
 import { expect, test } from '../fixtures/shop.ts';
@@ -69,7 +68,6 @@ test('1.1 and 1.3 a paid order is followed until it is picked up', async ({
 
 test(
     '1.2 and 1.4 without an address and without SMS nothing is promised or sent',
-    { tag: FlowTag.PayInTheShop },
     async ({ messages, page, staffPage }) => {
         const customer = inventCustomer(false);
         const inbox = new Inbox(messages, customer);

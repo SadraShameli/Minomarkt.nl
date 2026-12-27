@@ -26,8 +26,6 @@ vi.mock('~/admin/components/access/use-staff', () => ({
     }),
 }));
 
-vi.mock('~/admin/lib/live', () => ({ useLive: vi.fn() }));
-
 const TEXTS = {
     [AttentionKind.CallCustomer]: /Bel de klant/,
     [AttentionKind.Chargeback]: /teruggehaald door de bank/,

@@ -2,11 +2,10 @@ import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
 import { button } from '~/content/fields/button';
-import { forPages } from '~/content/page-fields';
 
 export const latestArticles: Block = {
     slug: 'latest-articles',
-    fields: forPages('latest-articles', [
+    fields: [
         {
             admin: { description: 'De kop boven de artikelen.' },
             defaultValue: 'Uit de kennisbank',
@@ -38,6 +37,6 @@ export const latestArticles: Block = {
             type: 'number',
         },
         anchor(),
-    ]),
+    ],
     labels: { plural: 'Nieuwste artikelen', singular: 'Nieuwste artikelen' },
 };

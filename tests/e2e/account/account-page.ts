@@ -36,7 +36,7 @@ export function inventPassword(): string {
 
 async function forgetMailTotal(): Promise<void> {
     const redis = new Bun.RedisClient(
-        `redis://127.0.0.1:${readSetting('REDIS_PORT')}`,
+        readSetting('REDIS_URL'),
     );
     try {
         const keys = await redis.keys('limit:account_mail_total:*');

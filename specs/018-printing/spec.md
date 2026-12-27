@@ -92,7 +92,7 @@ Every state has "Bonvoorbeeld". The owner's extra rights on this page are the st
 4. **Given** a job in the queue, **When** the order is moved, changed, paid or refunded before it prints, **Then** it does not print. It shows as failed with "Bestelling gewijzigd. Annuleer deze taak en maak een nieuwe afdrukopdracht." A step such as "In voorbereiding" changes nothing on the receipt and stops nothing.
 5. **Given** a job in the queue, **When** the order is cancelled, **Then** the job is cancelled. If the connector has it already, the last check before printing refuses it.
 6. **Given** a job that surely did not print, **When** staff try again, **Then** it goes to the same station on the same paper.
-7. **Given** a connector that stopped while sending, **When** 120 seconds have passed, **Then** the job is uncertain and stays so. "Opnieuw proberen" first asks: "De printer kan deze bon al hebben afgedrukt. Controleer de printer en bevestig dat je opnieuw wilt versturen."
+7. **Given** a connector that stopped while sending, **When** 120 seconds have passed, **Then** the job is uncertain and stays so. "Opnieuw proberen" first asks: "De printer kan deze bon al hebben afgedrukt. Kijk of de bon eruit kwam en bevestig dat je hem opnieuw wilt printen."
 8. **Given** a printed receipt, **When** staff ask it again on the order page or on "Bonnen", **Then** a new job is made and the order's history says who asked.
 9. **Given** an order whose job still waits, **When** staff ask to print again, **Then** no second job comes. A waiting or failed one is released when automatic release is on; an uncertain one is refused with the way to check it.
 10. **Given** a wrong or withdrawn key, **When** the connector calls, **Then** it gets 401 and learns nothing.

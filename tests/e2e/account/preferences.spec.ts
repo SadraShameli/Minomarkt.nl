@@ -1,5 +1,4 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Locator, Page } from '@playwright/test';
 
 import { OrderSteps } from '../menu/order-steps.ts';
@@ -13,7 +12,6 @@ import {
     test,
 } from './customer-orders.ts';
 import { keepAllergensOfOldShop, readAllergens } from './customer-rows.ts';
-import { heldByUnitTests } from './unit-tests.ts';
 
 const PREFERENCES = '/account/voorkeuren/';
 const PREFERRED = '18:00';
@@ -30,24 +28,6 @@ const PAGES = [
     '/account/verlanglijst/',
     PREFERENCES,
 ] as const;
-
-heldByUnitTests([
-    {
-        file: 'apps/medusa/tests/workflows/newsletter/switch-off.test.ts',
-        scenario: '6.6 the shop',
-        title: 'is off in the shop before Brevo is asked',
-    },
-    {
-        file: 'apps/medusa/tests/workflows/newsletter/switch-off.test.ts',
-        scenario: '6.6 no answer of Brevo',
-        title: 'keeps the address while Brevo gives no answer',
-    },
-    {
-        file: 'apps/medusa/tests/workflows/newsletter/switch-off.test.ts',
-        scenario: '6.6 the alert',
-        title: 'asks staff to do it at Brevo, once',
-    },
-]);
 
 function question(page: Page): Locator {
     return page.getByRole('region', { name: QUESTION });
@@ -121,7 +101,6 @@ test('the choices of messages stay as they were set', async ({
 
 test(
     '6.7 every page asks about allergens of the old shop, which still warn',
-    { tag: FlowTag.Account },
     async ({ account, orders, page }) => {
         const email = await customerOfOldShop(account, orders);
         for (const address of PAGES) {
@@ -142,7 +121,6 @@ test(
 
 test(
     '6.8 "yes" keeps the allergens with time and text, and asks no more',
-    { tag: FlowTag.Account },
     async ({ account, orders, page }) => {
         const email = await customerOfOldShop(account, orders);
         await account.open();
@@ -166,7 +144,6 @@ test(
 
 test(
     '6.8 "no" removes the allergens at once, and nothing warns',
-    { tag: FlowTag.Account },
     async ({ account, orders, page }) => {
         const email = await customerOfOldShop(account, orders);
         await account.open();

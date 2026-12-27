@@ -1,11 +1,10 @@
 import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
-import { forPages } from '~/content/page-fields';
 
 export const cart: Block = {
     slug: 'cart',
-    fields: forPages('cart', [
+    fields: [
         {
             admin: {
                 description:
@@ -36,6 +35,6 @@ export const cart: Block = {
             type: 'checkbox',
         },
         anchor(),
-    ]),
+    ],
     labels: { plural: 'Winkelmandje', singular: 'Winkelmandje' },
 };

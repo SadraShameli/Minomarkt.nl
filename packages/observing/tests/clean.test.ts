@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import {
     cleanAddress,
     cleanReport,
+    cleanSpan,
     cleanText,
     type ErrorReport,
+    type SpanReport,
 } from '../src/clean.ts';
 
 const PRIVATE = {
@@ -179,24 +181,14 @@ describe('a report', () => {
             url: `https://shop.example.test/account/?key=${PRIVATE.key}`,
         },
         sdkProcessingMetadata: {
+            dynamicSamplingContext: {
+                public_key: 'invented',
+                trace_id: 'invented',
+                transaction: `GET /account/${PRIVATE.key}`,
+            },
             normalizedRequest: { headers: { cookie: PRIVATE.cookie } },
         },
         server_name: 'private-server',
-        spans: [
-            {
-                data: {
-                    'db.query.text': PRIVATE.name,
-                    'http.response.status_code': 200,
-                    'url.full': `https://example.test/?key=${PRIVATE.key}`,
-                },
-                description: `select ${PRIVATE.name}`,
-                op: 'db.query',
-                span_id: 'invented',
-                start_timestamp: 1,
-                status: 'ok',
-                trace_id: 'invented',
-            },
-        ],
         tags: { person: PRIVATE.name, program: 'web' },
         transaction: `GET /account/${PRIVATE.key}`,
         user: {
@@ -239,5 +231,81 @@ describe('a report', () => {
             tags: { program: 'web' },
             transaction: 'GET /account/*',
         });
+    });
+});
+
+describe('a measured step', () => {
+    const makeSpan = (more: Partial<SpanReport> = {}): SpanReport => ({
+        attributes: {},
+        is_segment: true,
+        name: 'GET /menu/',
+        span_id: 'invented',
+        start_timestamp: 1,
+        status: 'ok',
+        trace_id: 'invented',
+        ...more,
+    });
+
+    it('holds nothing private', () => {
+        const attributes = {
+            'browser.web_vital.lcp.element': `img[alt="${PRIVATE.name}"]`,
+            'client.address': PRIVATE.internetAddress,
+            'db.query.text': PRIVATE.name,
+            'http.request.header.cookie': PRIVATE.cookie,
+            'sentry.segment.name': `GET /account/${PRIVATE.key}`,
+            'server.address': 'private-server',
+            'url.full': `https://example.test/?key=${PRIVATE.key}`,
+            'user.email': PRIVATE.email,
+            'user.id': 'cus_invented',
+        };
+        const text = JSON.stringify(
+            cleanSpan(
+                makeSpan({
+                    attributes,
+                    links: [
+                        { attributes, span_id: 'other', trace_id: 'other' },
+                    ],
+                    name: `GET /account/${PRIVATE.key}?mail=${PRIVATE.email}`,
+                }),
+            ),
+        );
+        for (const secret of Object.values(PRIVATE)) {
+            expect(text).not.toContain(secret);
+        }
+        expect(text).not.toContain('private-server');
+        expect(text).not.toContain('cus_invented');
+        expect(text).not.toContain('sentry.segment.name');
+    });
+
+    it('never shows a question to the database', () => {
+        const { name } = cleanSpan(
+            makeSpan({
+                attributes: { 'sentry.op': 'db.query' },
+                name: 'customer noor',
+            }),
+        );
+        expect(name).toBe('db.query');
+    });
+
+    it('keeps its address, kind, answer, commit and program', () => {
+        const attributes = {
+            'browser.web_vital.lcp.value': 1200,
+            'http.response.status_code': 200,
+            program: 'web',
+            'sentry.op': 'http.server',
+            'sentry.release': '0123abc',
+        };
+        const span = makeSpan({ attributes, end_timestamp: 2 });
+        expect(cleanSpan(span)).toEqual(span);
+    });
+
+    it('is also cleaned when its kind is no text', () => {
+        const { name } = cleanSpan(
+            makeSpan({
+                attributes: { 'sentry.op': 1 },
+                name: `GET /account/${PRIVATE.key}`,
+            }),
+        );
+        expect(name).toBe('GET /account/*');
     });
 });

@@ -331,7 +331,8 @@ async function setUpChats(
 
 async function connect(api: Api, bot: BotSettings): Promise<SetupFault | null> {
     const address = webhookAddress(bot);
-    if (!address.startsWith('https://')) {
+    const isPretend = readEnvironment().TELEGRAM_API_ROOT !== undefined;
+    if (!address.startsWith('https://') && !isPretend) {
         return SetupFault.NoHttps;
     }
     const secret = await readKey(

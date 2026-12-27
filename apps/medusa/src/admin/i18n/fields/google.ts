@@ -57,6 +57,6 @@ export const google = {
         permission:
             'De menukaart kan niet aan: er is geen toestemming voor het bedrijfsprofiel. Verbind Google eerst.',
         restart:
-            'Een andere client-ID of een ander geheim telt pas als de winkel opnieuw is gestart.',
+            'Een andere client-ID of een ander geheim telt pas als de winkel in Dokploy opnieuw is gestart.',
     },
 };

@@ -1,11 +1,10 @@
 import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
-import { forPages } from '~/content/page-fields';
 
 export const knowledgeBase: Block = {
     slug: 'knowledge-base',
-    fields: forPages('knowledge-base', [
+    fields: [
         {
             admin: {
                 description:
@@ -17,6 +16,6 @@ export const knowledgeBase: Block = {
             type: 'text',
         },
         anchor(),
-    ]),
+    ],
     labels: { plural: 'Alle artikelen', singular: 'Alle artikelen' },
 };

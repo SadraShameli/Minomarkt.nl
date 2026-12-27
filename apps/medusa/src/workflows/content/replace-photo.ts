@@ -229,7 +229,6 @@ function changeOf(
         content: setting ? { [setting.field]: photo } : {},
         encryptedKeys: {},
         group,
-        isWhole: false,
         person,
         version: setting?.version ?? null,
     };

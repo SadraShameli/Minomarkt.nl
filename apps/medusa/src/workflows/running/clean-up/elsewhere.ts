@@ -69,15 +69,10 @@ export async function cleanUpSite(): Promise<number> {
     if (!answer.ok) {
         throw new Error(`The site did not clean up: ${answer.status}.`);
     }
-    const {
-        earlierPhotos,
-        finishedJobs,
-        photosPassedOn,
-        photosWaiting,
-        unknownAddresses,
-    } = SiteCleanUp.parse(await answer.json());
+    const { finishedJobs, photosPassedOn, photosWaiting, unknownAddresses } =
+        SiteCleanUp.parse(await answer.json());
     if (photosWaiting > 0) {
         throw new Error(`${photosWaiting} photos still have to be passed on.`);
     }
-    return earlierPhotos + finishedJobs + photosPassedOn + unknownAddresses;
+    return finishedJobs + photosPassedOn + unknownAddresses;
 }

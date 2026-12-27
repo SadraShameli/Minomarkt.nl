@@ -1,4 +1,4 @@
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import type { Request } from '@playwright/test';
 

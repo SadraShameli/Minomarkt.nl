@@ -3,7 +3,6 @@ import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 import { DrawingName } from '~/components/drawings/names';
 
 const SHOP_NAME = 'Minomarkt';
-const SENTENCE_END = /(?<=[.!?])\s+/u;
 
 export interface RequestStep {
     readonly drawing: DrawingName;
@@ -16,12 +15,14 @@ export interface RequestSteps {
 }
 
 export function requestSteps(
-    text: string,
+    { first, second, text }: Record<'first' | 'second' | 'text', string>,
     address: Pick<CompanyForSite['address'], 'city' | 'street'> | null,
 ): RequestSteps {
-    const [first, second, third, ...others] = text.trim().split(SENTENCE_END);
-    if (!first || !second || !third || others.length > 0 || !address?.street) {
-        return { steps: [], text };
+    if (first === '' || second === '' || !address?.street) {
+        return {
+            steps: [],
+            text: [first, second, text].filter(Boolean).join(' '),
+        };
     }
     return {
         steps: [
@@ -32,6 +33,6 @@ export function requestSteps(
                 text: `Je haalt je bestelling op bij ${SHOP_NAME}, ${address.street} in ${address.city}.`,
             },
         ],
-        text: third,
+        text,
     };
 }

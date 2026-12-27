@@ -8,7 +8,6 @@ import type { LoggedAction } from './log-details.ts';
 export const ACTION_NAMES = {
     [StaffAction.AvailabilitySet]: 'Gerecht of keuze aan- of uitgezet',
     [StaffAction.SystemRefresh]: 'Caches geleegd',
-    [StaffAction.SystemRestart]: 'Programma’s opnieuw gestart',
     [StaffAction.JobRun]: 'Taak met de hand gestart',
     [StaffAction.TelegramCommands]: 'Telegram-opdrachten vernieuwd',
     [StaffAction.TelegramConnect]: 'Telegram-verbinding vernieuwd',

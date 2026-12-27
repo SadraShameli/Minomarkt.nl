@@ -1,0 +1,77 @@
+# syntax=docker/dockerfile:1.24
+ARG BUN_IMAGE=oven/bun:1.5.0-slim
+
+FROM ${BUN_IMAGE} AS manifests
+WORKDIR /app
+COPY --parents package.json bun.lock bunfig.toml apps/*/package.json packages/*/package.json ./
+
+FROM manifests AS packages
+RUN --mount=type=cache,target=/root/.bun/install/cache \
+    bun install --frozen-lockfile --production
+
+FROM manifests AS build
+ARG NEXT_PUBLIC_SENTRY_DSN
+ARG SENTRY_ORG
+ARG SENTRY_PROJECT
+ENV MEDUSA_DISABLE_TELEMETRY=true \
+    NEXT_TELEMETRY_DISABLED=1 \
+    TURBO_TELEMETRY_DISABLED=1
+RUN --mount=type=cache,target=/root/.bun/install/cache \
+    bun install --frozen-lockfile
+COPY . .
+RUN version=$(date --utc +%Y%m%d-%H%M%S) \
+    && printf 'NEXT_DEPLOYMENT_ID=%s\nSHOP_COMMIT=%s\n' "$version" "$version" > apps/web/.env
+RUN bun run make-files
+RUN key=only-while-the-image-is-being-built \
+    && address=http://build.example.test \
+    && ALTCHA_SECRET=$key \
+    COOKIE_SECRET=$key \
+    DASHBOARD_ADDRESS=$address \
+    JWT_SECRET=$key \
+    MEDUSA_DATABASE_URL=postgresql://build@localhost/build \
+    MFA_ENCRYPTION_KEY=$key \
+    NODE_ENV=production \
+    PERSON_KEY=$key \
+    REDIS_URL=redis://localhost \
+    RENDER_URL=$address \
+    SETTINGS_KEY=$key \
+    SITE_ADDRESS=$address \
+    SITE_KEY=$key \
+    SITE_URL=$address \
+    WORKER_MODE=server \
+    bun run --cwd=apps/medusa build
+RUN --mount=type=cache,target=/app/apps/web/.next/cache \
+    --mount=type=secret,id=SENTRY_AUTH_TOKEN,env=SENTRY_AUTH_TOKEN \
+    bun run --cwd=apps/web build
+RUN test -z "$(find apps/web/.next/static -name '*.map')"
+
+FROM ${BUN_IMAGE} AS runtime
+WORKDIR /app
+ENV MEDUSA_DISABLE_TELEMETRY=true \
+    NEXT_TELEMETRY_DISABLED=1 \
+    NODE_ENV=production
+COPY --link --from=packages /app ./
+COPY --link --from=build /app/tsconfig.json ./
+COPY --link --from=build --exclude=**/node_modules /app/packages ./packages
+COPY --link --from=build /app/apps/medusa/.medusa/server ./apps/medusa/.medusa/server
+COPY --link --from=build /app/apps/web/.env ./apps/medusa/.medusa/server/.env
+COPY --link --from=build --exclude=**/node_modules --exclude=**/.next /app/apps/web ./apps/web
+COPY --from=build --chown=bun:bun /app/apps/web/.next ./apps/web/.next
+RUN install --directory --owner=bun --group=bun /photos
+USER bun
+
+FROM runtime AS medusa
+WORKDIR /app/apps/medusa/.medusa/server
+ENV PORT=9000
+EXPOSE 9000
+HEALTHCHECK --interval=15m --timeout=5s --start-period=5m --start-interval=2s --retries=3 \
+    CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && read -r _ code _ <&3 && [[ $code == 200 ]]"]
+CMD ["bun", "--bun", "--preload", "./instrument.mjs", "/app/apps/medusa/node_modules/.bin/medusa", "start"]
+
+FROM runtime AS web
+WORKDIR /app/apps/web
+ENV PORT=3000
+EXPOSE 3000
+HEALTHCHECK --interval=15m --timeout=5s --start-period=5m --start-interval=2s --retries=3 \
+    CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3000 && printf 'GET /robots.txt HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && read -r _ code _ <&3 && [[ $code == 200 ]]"]
+CMD ["bun", "--bun", "node_modules/.bin/next", "start"]

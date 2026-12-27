@@ -1,6 +1,6 @@
 import type { TextField } from 'payload';
 
-import { ANCHOR } from '~/content/page-field-rules';
+export const ANCHOR = 'anchor';
 
 export function anchor(): TextField {
     return {

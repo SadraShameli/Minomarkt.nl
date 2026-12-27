@@ -7,14 +7,12 @@ import { readProblem } from '~/lib/problem';
 import { MOLLIE_PROVIDER_ID } from '~/modules/mollie/index';
 import { MollieProvider } from '~/modules/mollie/provider';
 
-const { closePayment, readPayment, refundPayment } = vi.hoisted(() => ({
-    closePayment: vi.fn(),
+const { readPayment, refundPayment } = vi.hoisted(() => ({
     readPayment: vi.fn(),
     refundPayment: vi.fn(),
 }));
 
 vi.mock('~/modules/mollie/client', () => ({
-    closePayment,
     MollieResult: {
         Done: 'done',
         Waiting: 'waiting',
@@ -69,9 +67,14 @@ describe('starting a session', () => {
         expect(
             await provider.updatePayment({ ...money, data: started }),
         ).toEqual({ data: started });
-        expect(await provider.capturePayment({ data: started })).toEqual({
-            data: started,
-        });
+        for (const work of [
+            provider.capturePayment({ data: started }),
+            provider.cancelPayment({ data: started }),
+            provider.deletePayment({ data: started }),
+            provider.retrievePayment({ data: started }),
+        ]) {
+            expect(await work).toEqual({ data: started });
+        }
         expect(readPayment).not.toHaveBeenCalled();
     });
 });
@@ -95,10 +98,13 @@ describe('authorizing', () => {
     ])('turns %s into %s', async (status, expected) => {
         readPayment.mockResolvedValue({ result: 'done', value: { status } });
 
-        expect(await provider.authorizePayment({ data: started })).toEqual({
-            data: started,
-            status: expected,
-        });
+        const answer = { data: started, status: expected };
+        expect(await provider.authorizePayment({ data: started })).toEqual(
+            answer,
+        );
+        expect(await provider.getPaymentStatus({ data: started })).toEqual(
+            answer,
+        );
     });
 
     it.each(['no_answer', 'not_found'])(
@@ -163,47 +169,6 @@ describe('refunding', () => {
         await expect(refund(undefined)).rejects.toThrow();
         await expect(refund('mino-refund:2', '5.555')).rejects.toThrow();
         expect(refundPayment).not.toHaveBeenCalled();
-    });
-});
-
-describe('closing', () => {
-    it.each(['done', 'refused', 'no_answer'])(
-        'never stops Medusa when the answer is %s',
-        async (result) => {
-            closePayment.mockResolvedValue({ result, detail: 'Invented' });
-
-            expect(await provider.cancelPayment({ data: started })).toEqual({
-                data: started,
-            });
-            expect(await provider.deletePayment({ data: started })).toEqual({
-                data: started,
-            });
-            expect(warn).toHaveBeenCalledTimes(result === 'done' ? 0 : 2);
-        },
-    );
-
-    it('calls nobody without a payment at Mollie', async () => {
-        await provider.deletePayment({ data: session });
-
-        expect(closePayment).not.toHaveBeenCalled();
-    });
-});
-
-describe('reading', () => {
-    it.each([
-        ['paid', 'captured'],
-        ['open', 'pending_authorization'],
-        ['failed', 'error'],
-        ['expired', 'canceled'],
-    ])('gives %s as %s', async (status, expected) => {
-        readPayment.mockResolvedValue({ result: 'done', value: { status } });
-
-        expect(
-            await provider.getPaymentStatus({ data: started }),
-        ).toMatchObject({ status: expected });
-        expect(await provider.retrievePayment({ data: started })).toEqual({
-            data: { ...started, payment: { status } },
-        });
     });
 });
 

@@ -219,9 +219,11 @@ export async function readDishesOfGroup(
         .resolve(Modules.PRODUCT)
         .listProducts(
             { id: rows.map(({ product_id }) => product_id) },
-            { order: { title: 'ASC' }, select: ['id', 'title'], take: null },
+            { select: ['id', 'title'], take: null },
         );
-    return dishes.map(({ id, title }) => ({ id, name: title }));
+    return dishes
+        .map(({ id, title }) => ({ id, name: title }))
+        .toSorted((one, other) => one.name.localeCompare(other.name, 'nl'));
 }
 
 function withStock(

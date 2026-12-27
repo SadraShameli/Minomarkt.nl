@@ -5,24 +5,14 @@ import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
 
-import {
-    type GoogleRating,
-    googleRating,
-} from '~/blocks/counter/google-rating';
 import { DrawingName } from '~/components/drawings/names';
 import type { PageAction } from '~/components/page/page-actions';
 import type { Step } from '~/components/page/step-list';
 import {
     type ArticleSummary,
     type ContentBlock,
-    type LinkView,
-    type OpenPage,
     readArticles,
-    readPageLinks,
-    type RecordView,
-    type TextView,
 } from '~/server/content';
-import { plainText } from '~/server/content-view';
 import type { PhotoView } from '~/server/photo';
 import { readMenu, readSettings, readStatus } from '~/server/shop';
 import { actionOf } from '~/views/parts/actions';
@@ -30,44 +20,47 @@ import {
     LinkValue,
     PhotoValue,
     ShopItemIds,
-    TextValue,
     Words,
 } from '~/views/parts/block-values';
 import { type Fact, FactValues } from '~/views/parts/facts';
-import { firstBlock, otherBlocks } from '~/views/parts/page-blocks';
+import { shownPart } from '~/views/parts/page-blocks';
 import { quotesOf, type ShownQuote } from '~/views/parts/quotes-of';
 import { answerOrNull } from '~/views/parts/shop-answer';
 
 import { type DishGroup, dishGroups } from './dish-groups';
+import { type GoogleRating, googleRating } from './google-rating';
 
-const STEP_DRAWINGS = [DrawingName.Pizza, DrawingName.Clock, DrawingName.Bag];
-const STEP_NUMBER = /^\d+\.\s*/;
-const SPACES = /\s+/g;
+const STEP_DRAWINGS = [
+    ['first', DrawingName.Pizza],
+    ['second', DrawingName.Clock],
+    ['third', DrawingName.Bag],
+] as const;
 
-const Titled = z.object({ title: Words });
-const SelectionValues = z.object({ dishes: ShopItemIds });
-const SplitValues = z.object({
+const StepValue = z.object({ text: Words, title: Words });
+
+const HomeValues = z.object({
+    dishes: ShopItemIds,
+    shop: z.object({ facts: FactValues, photo: PhotoValue, text: Words }),
+    title: Words,
+});
+const ArticlesValues = z.object({ title: Words });
+const CateringValues = z.object({
     button: LinkValue,
     facts: FactValues,
     photo: PhotoValue,
-    text: TextValue,
+    text: Words,
     title: Words,
 });
-const StepValues = z.object({
-    parts: z.array(z.object({ text: TextValue, title: Words })),
+const ReviewsValues = z.object({
+    rating: z.number().nullable(),
+    ratingText: Words,
+});
+const StepsValues = z.object({
+    first: StepValue,
+    second: StepValue,
+    third: StepValue,
     title: Words,
 });
-
-export interface HomeBlocks {
-    readonly articles: ContentBlock | null;
-    readonly catering: ContentBlock | null;
-    readonly counter: ContentBlock | null;
-    readonly hero: ContentBlock | null;
-    readonly quotes: ContentBlock | null;
-    readonly selection: ContentBlock | null;
-    readonly shop: ContentBlock | null;
-    readonly steps: ContentBlock | null;
-}
 
 export interface HomeShop {
     readonly facts: readonly Fact[];
@@ -113,47 +106,6 @@ export interface HomeData {
     readonly title: string;
 }
 
-function plain(text: TextView | null): string {
-    return text === null
-        ? ''
-        : plainText(text.root).replace(SPACES, ' ').trim();
-}
-
-function pathOf(address: string): string {
-    return address.replace(/[?#].*$/, '').replace(/\/$/, '');
-}
-
-function goesTo(link: LinkView | null, page: RecordView | null): boolean {
-    return (
-        link !== null &&
-        page?.address != null &&
-        pathOf(link.address) === pathOf(page.address)
-    );
-}
-
-export function homeBlocks(
-    blocks: readonly ContentBlock[],
-    cateringPage: RecordView | null,
-): HomeBlocks {
-    const splits = blocks.filter(
-        ({ blockType }) => blockType === 'split-content',
-    );
-    const catering =
-        splits.find((block) =>
-            goesTo(SplitValues.parse(block).button, cateringPage),
-        ) ?? null;
-    return {
-        articles: firstBlock(blocks, 'latest-articles'),
-        catering,
-        counter: firstBlock(blocks, 'counter'),
-        hero: firstBlock(blocks, 'shop-hero'),
-        quotes: firstBlock(blocks, 'slider-quote'),
-        selection: firstBlock(blocks, 'product-selection'),
-        shop: otherBlocks(splits, [catering])[0] ?? null,
-        steps: firstBlock(blocks, 'split-icon'),
-    };
-}
-
 export function drawingOfQuote(text: string): DrawingName {
     const words = text.toLowerCase();
     if (words.includes('burger')) {
@@ -174,100 +126,90 @@ export function addressSentence({
 }
 
 export function stepsOf(block: ContentBlock): HomeSteps {
-    const { parts, title } = StepValues.parse(block);
+    const part = shownPart(block.steps);
+    if (part === null) {
+        return { items: [], title: '' };
+    }
+    const { title, ...steps } = StepsValues.parse(part);
     return {
-        items: STEP_DRAWINGS.flatMap((drawing, place) => {
-            const part = parts[place];
-            return part === undefined
-                ? []
-                : [
-                      {
-                          drawing,
-                          text: plain(part.text),
-                          title: part.title.replace(STEP_NUMBER, ''),
-                      },
-                  ];
-        }),
+        items: STEP_DRAWINGS.map(([name, drawing]) => ({
+            drawing,
+            ...steps[name],
+        })).filter((step) => step.title !== '' || step.text !== ''),
         title,
     };
 }
 
-function reviewsOf(
-    counter: ContentBlock | null,
-    shown: readonly ShownQuote[],
-    photo: PhotoView | null,
-): HomeReviews | null {
-    const rating = counter === null ? null : googleRating(counter);
-    return rating === null && shown.length === 0
-        ? null
+async function reviewsOf(
+    block: ContentBlock,
+): Promise<Omit<HomeReviews, 'photo'> | null> {
+    const part = shownPart(block.reviews);
+    if (part === null) {
+        return null;
+    }
+    const { rating: number, ratingText } = ReviewsValues.parse(part);
+    const rating = googleRating(number, ratingText);
+    const quotes = (await quotesOf(part)).map((quote) => ({
+        ...quote,
+        drawing: drawingOfQuote(quote.text),
+    }));
+    return rating === null && quotes.length === 0 ? null : { quotes, rating };
+}
+
+function cateringOf(block: ContentBlock): HomeCatering | null {
+    const part = shownPart(block.catering);
+    if (part === null) {
+        return null;
+    }
+    const { button, ...shown } = CateringValues.parse(part);
+    return { ...shown, link: actionOf(button) };
+}
+
+async function articlesOf(block: ContentBlock): Promise<HomeData['articles']> {
+    const part = shownPart(block.articles);
+    return part === null
+        ? { items: [], title: '' }
         : {
-              photo,
-              quotes: shown.map((quote) => ({
-                  ...quote,
-                  drawing: drawingOfQuote(quote.text),
-              })),
-              rating,
+              items: await readArticles(),
+              title: ArticlesValues.parse(part).title,
           };
 }
 
-function cateringOf(block: ContentBlock): HomeCatering {
-    const { button, facts, photo, text, title } = SplitValues.parse(block);
-    return { facts, link: actionOf(button), photo, text: plain(text), title };
-}
-
-function titleOf(block: ContentBlock | null): string {
-    return block === null ? '' : Titled.parse(block).title;
-}
-
-export async function readHomeData({
-    blocks,
-    title,
-}: Pick<OpenPage, 'blocks' | 'title'>): Promise<HomeData | null> {
-    const { catering } = await readPageLinks();
-    const found = homeBlocks(blocks, catering);
-    if (Object.values(found).every((block) => block === null)) {
-        return null;
-    }
-    const [menu, settings, status, articles, quotes] = await Promise.all([
+export async function readHomeData(
+    block: ContentBlock,
+    pageTitle: string,
+): Promise<HomeData> {
+    const { dishes, shop, title } = HomeValues.parse(block);
+    const [menu, settings, status, articles, reviews] = await Promise.all([
         readMenu().then(answerOrNull),
         readSettings().then(answerOrNull),
         readStatus().then(answerOrNull),
-        found.articles === null ? [] : readArticles(),
-        found.quotes === null ? [] : quotesOf(found.quotes),
+        articlesOf(block),
+        reviewsOf(block),
     ]);
-    const favourites =
-        found.selection === null
-            ? []
-            : SelectionValues.parse(found.selection).dishes;
-    const groups = menu === null ? [] : dishGroups(menu, favourites);
-    const shop = found.shop === null ? null : SplitValues.parse(found.shop);
+    const groups = menu === null ? [] : dishGroups(menu, dishes);
     return {
-        articles: { items: articles, title: titleOf(found.articles) },
-        catering: found.catering === null ? null : cateringOf(found.catering),
+        articles,
+        catering: cateringOf(block),
         depositMode: settings?.ordering.depositMode ?? DepositMode.Off,
         groups,
-        reviews: reviewsOf(
-            found.counter,
-            quotes,
-            groups[0]?.dishes[0]?.photo ?? null,
-        ),
+        reviews: reviews && {
+            ...reviews,
+            photo: groups[0]?.dishes[0]?.photo ?? null,
+        },
         shop: {
-            facts: shop?.facts ?? [],
-            photo: shop?.photo ?? null,
+            ...shop,
             status,
             text: [
                 settings === null
                     ? ''
                     : addressSentence(settings.company.address),
-                plain(shop?.text ?? null),
+                shop.text,
             ]
                 .filter(Boolean)
                 .join(' '),
         },
-        steps:
-            found.steps === null
-                ? { items: [], title: '' }
-                : stepsOf(found.steps),
-        title: titleOf(found.hero) || title,
+        steps: stepsOf(block),
+        title: title || pageTitle,
     };
 }

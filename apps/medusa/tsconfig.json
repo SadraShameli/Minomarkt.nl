@@ -5,12 +5,11 @@
         "moduleResolution": "NodeNext",
         "noEmit": false,
         "paths": {
-            "@minomarkt/infra/*": ["../../infra/*", "../../infra/*.ts"],
             "@minomarkt/medusa/*": ["./*"],
             "@minomarkt/money/src/*": ["../../packages/money/src/*"],
             "@minomarkt/money/tests/*": ["../../packages/money/tests/*"],
             "@minomarkt/print/tests/*": ["../../packages/print/tests/*"],
-            "@minomarkt/tests/*": ["../../tests/*"],
+            "@minomarkt/tests/*": ["../../tests/*", "../../tests/*.ts"],
             "~/*": ["./src/*", "./src/*.ts"]
         },
         "rewriteRelativeImportExtensions": true,
@@ -20,7 +19,6 @@
     "exclude": [
         "node_modules",
         ".medusa/server",
-        ".medusa/admin",
-        "src/start-data"
+        ".medusa/admin"
     ]
 }

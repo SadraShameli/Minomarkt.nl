@@ -4,6 +4,7 @@ import type { Thing } from 'schema-dts';
 import { questionsOf } from '~/blocks/accordion/questions-of';
 import { menuSettings } from '~/blocks/menu-book/menu-settings';
 import { menuBookOf } from '~/blocks/menu-book/sections';
+import { PageBlock } from '~/content/screen-blocks';
 import {
     aboutPageNode,
     articleNode,
@@ -25,6 +26,7 @@ import { cardCategories } from '~/features/menu/card';
 import {
     type ArticleView,
     type ContentBlock,
+    type ContentValues,
     type OpenPage,
     readPage,
     readPageLinks,
@@ -34,7 +36,7 @@ import { plainText } from '~/server/content-view';
 import { readMenu } from '~/server/shop';
 
 import { blocksOnPage } from './anchors';
-import { firstBlock } from './parts/page-blocks';
+import { firstBlock, shownPart } from './parts/page-blocks';
 import { wordsOf } from './parts/page-words';
 import { readShopFacts } from './parts/read-shop-facts';
 import { readArticleBreadcrumb, readPageBreadcrumb } from './parts/read-trail';
@@ -51,11 +53,25 @@ const BLOCKS_WITHOUT_RECORDS: ReadonlySet<string> = new Set([
     'menu-board',
 ]);
 
+function questionPartsOf(block: ContentBlock): ContentValues[] {
+    switch (block.blockType) {
+        case QUESTIONS: {
+            return [block];
+        }
+        case PageBlock.Catering:
+        case PageBlock.Contact: {
+            const part = shownPart(block.questions);
+            return part === null ? [] : [part];
+        }
+        default: {
+            return [];
+        }
+    }
+}
+
 async function readQuestionsNode(page: Pick<PageContent, 'blocks' | 'text'>) {
     const lists = await Promise.all(
-        blocksOnPage(page)
-            .filter(({ blockType }) => blockType === QUESTIONS)
-            .map(questionsOf),
+        blocksOnPage(page).flatMap(questionPartsOf).map(questionsOf),
     );
     const answers = new Map(
         lists

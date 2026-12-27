@@ -2,7 +2,7 @@ import {
     articles,
     type Page,
     pages,
-} from '@minomarkt/infra/start-data/data/pages';
+} from '@minomarkt/scripts/seed/pages';
 
 interface ShownPage {
     readonly address: string;

@@ -17,14 +17,12 @@ import { useTranslation } from 'react-i18next';
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { OldContent } from '~/admin/components/old-content';
-import { LIVE_QUERY } from '~/admin/lib/fresh';
-import { useLive } from '~/admin/lib/live';
+import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 import { DayAnswer, DaysAnswer } from '~/admin/lib/orders/answers';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
 import { readOrders } from '~/admin/lib/orders/read';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
-import { LiveKind } from '~/lib/live-change';
 
 import type { BoardTabProps } from '../board/board-frame.tsx';
 import { AffectedOrders } from './affected-orders.tsx';
@@ -200,7 +198,6 @@ export function Days({ onOpen }: BoardTabProps) {
     const [closingDay, setClosingDay] = useState<string | null>(null);
     const client = useQueryClient();
     const { t } = useTranslation('orders');
-    useLive([LiveKind.Order, LiveKind.Settings], [ORDER_KEYS.days]);
     const query = useQuery({
         queryFn: () =>
             readOrders(
@@ -210,6 +207,7 @@ export function Days({ onOpen }: BoardTabProps) {
             ),
         queryKey: ORDER_KEYS.days,
         refetchOnWindowFocus: false,
+        ...ASKS_AGAIN,
         ...LIVE_QUERY,
     });
     const { data, isError, refetch } = query;

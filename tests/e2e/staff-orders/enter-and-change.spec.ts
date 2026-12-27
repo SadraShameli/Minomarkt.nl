@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Page } from '@playwright/test';
 
 import { inDatabase } from '../access/own-staff.ts';
@@ -62,7 +61,6 @@ async function saveChange(page: Page): Promise<void> {
 
 test(
     'scenario 21: an order by phone is received at once',
-    { tag: FlowTag.RefundAndChange },
     async ({ desk, ownerPage }) => {
         const customer = inventCustomer(false);
         const { pickup } = await desk.store.fillCart();
@@ -236,7 +234,6 @@ test('scenario 22: an entered order that nobody pays expires like any other', as
 
 test(
     'scenario 23: a paid order that becomes dearer says what is left',
-    { tag: FlowTag.RefundAndChange },
     async ({ desk, mollie, ownerPage, page }) => {
         const order = await desk.paid(page, mollie);
         await openChange(desk, ownerPage, order);

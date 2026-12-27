@@ -19,19 +19,19 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { vi } from 'vitest';
 
 import {
+    FORUM_CHAT,
+    PEOPLE,
+    type PretendMessage,
+    type PretendTelegram,
+    startTelegram,
+} from '../fakes/telegram/server.ts';
+import {
     inventDish,
     inventOrder,
     inventStaff,
 } from '../integration/money/invented-order.ts';
 import type { Settings } from '../integration/run-command.ts';
 import { type StartedShop, startShop } from '../integration/start.ts';
-import {
-    FORUM_CHAT,
-    PEOPLE,
-    type PretendMessage,
-    type PretendTelegram,
-    startTelegram,
-} from './pretend/server.ts';
 
 const BOT = 'proefbot';
 const BOT_NUMBER = '7000000001';

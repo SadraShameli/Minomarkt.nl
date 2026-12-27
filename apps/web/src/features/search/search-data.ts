@@ -17,6 +17,7 @@ import {
     USUAL_ADDRESSES,
 } from '~/components/frame/page-addresses';
 import { HOME_ADDRESS } from '~/content/fields/address';
+import { PageBlock } from '~/content/screen-blocks';
 import {
     addressOfSelection,
     canBeOrdered,
@@ -38,7 +39,6 @@ import { type ListAtAlgolia, readListAtAlgolia } from './server/search-algolia';
 import type { Suggestion } from './suggestion-groups';
 import type { SuggestionPrices } from './suggestion-list';
 
-const FAVOURITES_BLOCK = 'product-selection';
 const MOST_FAVOURITES = 6;
 
 const NO_MENU: Menu = {
@@ -76,9 +76,7 @@ export const readFavourites = cache(async (): Promise<DishCard[]> => {
     ]);
     const block =
         home !== null && !home.needsPassword
-            ? home.blocks.find(
-                  ({ blockType }) => blockType === FAVOURITES_BLOCK,
-              )
+            ? home.blocks.find(({ blockType }) => blockType === PageBlock.Home)
             : undefined;
     const chosen = ChosenDishes.safeParse(block);
     return dishesInOrder(

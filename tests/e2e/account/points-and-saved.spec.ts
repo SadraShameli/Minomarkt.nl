@@ -1,5 +1,4 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Locator, Page } from '@playwright/test';
 
 import { dishPage } from '../menu/shop-data.ts';
@@ -11,35 +10,11 @@ import {
     FLATBREAD,
     test,
 } from './customer-orders.ts';
-import { heldByUnitTests } from './unit-tests.ts';
 
 const POINTS = '/account/loyaliteit/';
 const SAVED = '/account/verlanglijst/';
 const HEART = /^Bewaar .+ in verlanglijst$/;
 const NOT_A_POINT = /[^\d–]/g;
-
-heldByUnitTests([
-    {
-        file: 'apps/medusa/tests/workflows/account/read-points.test.ts',
-        scenario: '7.2 the day and the number',
-        title: 'tell the day on which the next ones expire',
-    },
-    {
-        file: 'apps/web/tests/features/account/points/rules.test.ts',
-        scenario: '7.2 the text',
-        title: 'names the next date',
-    },
-    {
-        file: 'apps/web/tests/features/account/points/points-page.test.tsx',
-        scenario: '7.3 the page',
-        title: 'says that the programme is off',
-    },
-    {
-        file: 'apps/web/tests/features/account/frame/account-navigation.test.tsx',
-        scenario: '7.3 the navigation',
-        title: 'leaves the points out when the programme is off',
-    },
-]);
 
 async function pointsIn(row: Locator): Promise<number> {
     const text = await row.getByRole('cell').last().innerText();
@@ -110,7 +85,6 @@ test('7.1 balance, value, goal and history agree', async ({
 
 test(
     '7.4 undo puts a removed dish back in its place',
-    { tag: FlowTag.Account },
     async ({ account, page }) => {
         await account.makeAccount(MessageKind.SignInLinkNew);
         await account.open(SAVED);

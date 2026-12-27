@@ -6,7 +6,6 @@ import { checkout } from './checkout.ts';
 import { content } from './content.ts';
 import { customers } from './customers.ts';
 import { google } from './google.ts';
-import { live } from './live.ts';
 import { mailEvents } from './mail-events.ts';
 import { medusaAdmin } from './medusa-admin.ts';
 import { medusaAuth } from './medusa-auth.ts';
@@ -33,7 +32,6 @@ const PARTS: readonly PartRules[] = [
     content,
     customers,
     google,
-    live,
     mailEvents,
     medusaAdmin,
     medusaAuth,

@@ -92,10 +92,11 @@ Medusa calls a payment provider as soon as a cart gets a payment session. A Moll
 | `initiatePayment` | Nothing at Mollie; stores the session id |
 | `authorizePayment` | No Mollie number: `pending_authorization`. With a number: reads the payment at Mollie; paid gives `captured`, everything else `pending_authorization`. No answer from Mollie stops with `payment_unanswered`, because Medusa would otherwise finish without booking anything |
 | `capturePayment` | Nothing at Mollie: iDEAL and card are taken at once |
-| `cancelPayment`, `deletePayment` | A second safety: closes the payment at Mollie if Mollie allows it. Medusa throws the answer away, so nothing counts on it. **The workflow closes the payment first, through our own step `close-attempt`**, and marks the attempt `canceled` or `replaced` |
+| `cancelPayment`, `deletePayment` | Nothing at Mollie. Medusa throws the answer away. **The workflow closes the payment first, through our own step `close-attempt`**, and marks the attempt `canceled` or `replaced` |
 | `refundPayment` | First looks for a refund with the same key in Mollie's `metadata`. Then makes the refund with the key Medusa passes on, and keeps Mollie's number per key in the payment's data. **Refuses a key that does not start with `mino-`.** See "Cancel" below |
 | `updatePayment` | Keeps what it is given. No call to Mollie |
-| `getPaymentStatus`, `retrievePayment` | Reads Mollie |
+| `getPaymentStatus` | The same as `authorizePayment`. Medusa never calls it |
+| `retrievePayment` | Keeps what it is given. Medusa never calls it |
 | `getWebhookActionAndData` | Always "not supported": Medusa's own payment address stays unused (M2) |
 
 ### `place-order`
@@ -292,7 +293,6 @@ Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-di
 | `block-address`, `release-address` | Lettermint's report, owner | `blocked_address`, also at Lettermint | P04 |
 | `forget-receiver` | `erase-person`, `clean-up` | Empties receiver and values in `message` and Medusa's notification | P04 |
 | `report-blocked-chat`, `clear-blocked-chat` | A Telegram message that is refused because the bot was blocked; the next one that arrives | One alert per time that a chat blocks the bot; takes the mark away again | P04 |
-| `announce` | Every event the dashboard shows | Passes the kind of change and ids to the open dashboards | P04 |
 | `send-order-message` | Staff | Sends an order message again, or a note to the customer | P20 |
 | `queue-refund-message` | `shop.refund.changed`, job `reminders` | One message per refund | P20 |
 | `queue-staff-message` | Medusa's events for a new password and for verifying an email address of staff | The mail to a staff member | P20 |
@@ -303,7 +303,7 @@ Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-di
 | `change-mailbox` | `save-settings` | Asks the new address for the shop's alerts to confirm; the old one counts until then | P20 |
 | `confirm-mailbox` | Link in the mail, `POST /store/shop/mailbox/confirm` | The new address counts; the old one hears it. Only the newest request works | P20 |
 | `reset-second-step` | Owner | After a lost phone; ends every session | P03 |
-| `save-settings`, `restore-settings` | Owner | One group with version, encrypted keys and the event | P03 |
+| `save-settings` | Owner | One group with version, encrypted keys and the event | P03 |
 | `report-unreadable-key` | Reading a setting whose key cannot be decrypted | One alert that the key must be typed again | P03 |
 | `after-settings` | After `save-settings` | New webhook secret, `telegram-setup` for a new bot key, the alert `payment_way_on`, the address of the stock location | P28 |
 | `save-chats` | Owner, `POST /admin/shop/telegram/chats` | The chats of the bots, saved apart from the settings of the bots; then `telegram-setup` | P28 |

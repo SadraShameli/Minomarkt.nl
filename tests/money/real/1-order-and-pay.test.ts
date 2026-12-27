@@ -1,6 +1,6 @@
 import { Modules } from '@medusajs/framework/utils';
 import { updateProductVariantsWorkflow } from '@medusajs/medusa/core-flows';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { expireHolds } from '@minomarkt/medusa/src/jobs/expire-holds';
 import { changeWayOfPaying } from '@minomarkt/medusa/src/workflows/payments/change-way-of-paying';
 import { retryPayment } from '@minomarkt/medusa/src/workflows/payments/retry-payment';

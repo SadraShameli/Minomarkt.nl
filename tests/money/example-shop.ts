@@ -23,8 +23,8 @@ import {
     DISHES,
     LOW_RATE,
     PACKAGES,
-} from '../carts/dishes.ts';
-import { choicesOf } from '../carts/index.ts';
+} from '@minomarkt/money/tests/carts/dishes.ts';
+import { choicesOf } from '@minomarkt/money/tests/carts/index.ts';
 import {
     type ChoiceKey,
     DiscountKind,
@@ -35,7 +35,7 @@ import {
     type ExampleLine,
     type ExamplePackage,
     Outcome,
-} from '../carts/schema.ts';
+} from '@minomarkt/money/tests/carts/schema.ts';
 import type { MoneyShop, TestOrder } from './shop.ts';
 
 const ONE_HUNDRED = 100;

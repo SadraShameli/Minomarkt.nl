@@ -2,13 +2,12 @@ import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
 import { shopItem, ShopItemKind, shopItems } from '~/content/fields/shop-items';
-import { forPages } from '~/content/page-fields';
 
 import { SelectionMode } from './menu-settings';
 
 export const menuBook: Block = {
     slug: 'menu-book',
-    fields: forPages('menu-book', [
+    fields: [
         {
             admin: {
                 description:
@@ -94,6 +93,6 @@ export const menuBook: Block = {
             type: 'checkbox',
         },
         anchor(),
-    ]),
+    ],
     labels: { plural: 'Menukaarten', singular: 'Menukaart' },
 };

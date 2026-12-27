@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { customers } from '@minomarkt/infra/start-data/data/customers';
+import { customers } from '@minomarkt/scripts/seed/people';
 import { ReviewState } from '@minomarkt/shared/values/people';
 import type { Locator, Page } from '@playwright/test';
 import { z } from 'zod';

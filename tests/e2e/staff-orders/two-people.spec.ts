@@ -1,6 +1,5 @@
-import { RefundAnswer } from '@minomarkt/infra/local/mollie/store';
+import { RefundAnswer } from '@minomarkt/tests/fakes/mollie/store';
 import { OrderState } from '@minomarkt/shared/values/order';
-import { FlowTag } from '@minomarkt/tests/flows';
 
 import {
     agree,
@@ -77,7 +76,6 @@ test('scenario 8 with two people: a delay is never 30 minutes', async ({
 
 test(
     'scenario 6 with two people: an order that was cancelled meanwhile is named',
-    { tag: FlowTag.OrderSteps },
     async ({ desk, staffPage }) => {
         skipAroundMidnight();
         const orders = await desk.orders(4);

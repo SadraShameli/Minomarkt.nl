@@ -6,6 +6,7 @@ import { RefundWay } from '@minomarkt/shared/values/order';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
+import { ASKS_AGAIN } from '~/admin/lib/fresh';
 import { askOrders, ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
 
@@ -35,6 +36,7 @@ function Totals({ order }: { readonly order: OrderForStaff }) {
     const { data } = useQuery({
         queryFn: () => readWhatIsLeft(order.id),
         queryKey: [...ORDER_KEYS.order(order.id), 'left-to-refund'],
+        ...ASKS_AGAIN,
     });
     const figures = {
         paid: order.paidCents,

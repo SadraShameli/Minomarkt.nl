@@ -1,107 +1,103 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DrawingName } from '~/components/drawings';
 import {
     addressSentence,
     drawingOfQuote,
-    homeBlocks,
+    readHomeData,
     stepsOf,
 } from '~/views/home/home-data';
 
-import { blockOf, textOf } from '../page';
+import { blockOf } from '../page';
 
 vi.mock('~/environment', () => ({ environment: {} }));
-vi.mock('~/server/shop', () => ({
-    readMenu: vi.fn(),
-    readSettings: vi.fn(),
-    readStatus: vi.fn(),
-}));
-vi.mock('~/server/content', () => ({
+const { readArticles, readQuotes } = vi.hoisted(() => ({
     readArticles: vi.fn(),
-    readPageLinks: vi.fn(),
     readQuotes: vi.fn(),
 }));
 
-const CATERING = { address: '/catering/', id: '7', name: 'Catering' };
+vi.mock('~/server/shop', () => ({
+    readMenu: async () => ({ categories: [], dishes: [] }),
+    readSettings: async () => ({
+        company: { address: { city: '', locality: '', street: '' } },
+        ordering: { depositMode: 'off' },
+    }),
+    readStatus: async () => ({}),
+}));
+vi.mock('~/server/content', () => ({ readArticles, readQuotes }));
 
-function split(id: string, address: string | null) {
-    return {
-        ...blockOf('split-content', {
-            button: address && {
-                address,
-                id: null,
-                kind: 'own_address',
-                look: 'primary',
-                newTab: false,
-                text: 'Lees meer',
-            },
-            facts: [],
-            photo: null,
-            text: null,
-            title: '',
-        }),
-        id,
-    };
+const STEP = { text: null, title: null };
+const HOME = {
+    articles: { isShown: true, title: 'Lees verder' },
+    catering: {
+        button: null,
+        facts: [],
+        isShown: true,
+        photo: null,
+        text: 'Wij koken.',
+        title: 'Voor een groep',
+    },
+    dishes: [],
+    reviews: {
+        isShown: true,
+        quotes: [],
+        rating: 4.8,
+        ratingText: 'op Google',
+    },
+    shop: { facts: [], photo: null, text: 'Kom langs.' },
+    steps: {
+        first: { text: 'Uit het menu.', title: 'Kies' },
+        isShown: true,
+        second: STEP,
+        third: { text: null, title: 'Haal op' },
+        title: 'Zo werkt het',
+    },
+    title: 'Welkom',
+};
+
+function homeWithout(
+    ...names: ('articles' | 'catering' | 'reviews' | 'steps')[]
+) {
+    return blockOf('home', {
+        ...HOME,
+        ...Object.fromEntries(
+            names.map((name) => [name, { ...HOME[name], isShown: false }]),
+        ),
+    });
 }
 
-const NEEDED = [
-    'shop-hero',
-    'product-selection',
-    'split-icon',
-    'latest-articles',
-];
-const BLOCKS = NEEDED.map((slug) => blockOf(slug));
-const shop = split('shop', null);
-const catering = split('catering', '/catering/#aanvragen');
+beforeEach(() => {
+    vi.clearAllMocks();
+    readArticles.mockResolvedValue([{ id: '1' }]);
+    readQuotes.mockResolvedValue([]);
+});
 
-describe('the blocks of the home page', () => {
-    it.each([
-        ['first', [catering, shop]],
-        ['last', [shop, catering]],
-    ])('know the part about catering when it is %s', (_, splits) => {
-        expect(homeBlocks([...BLOCKS, ...splits], CATERING)).toMatchObject({
-            catering: { id: 'catering' },
-            shop: { id: 'shop' },
+describe('the parts of the home page', () => {
+    it('stand there with their own words', async () => {
+        expect(await readHomeData(homeWithout(), 'Home')).toMatchObject({
+            articles: { items: [{ id: '1' }], title: 'Lees verder' },
+            catering: { link: null, text: 'Wij koken.' },
+            reviews: { quotes: [], rating: { label: '4,8 op Google' } },
+            shop: { text: 'Kom langs.' },
+            title: 'Welkom',
         });
     });
 
-    it('go on without the part about the shop, figures or reviews', () => {
-        expect(homeBlocks([...BLOCKS, catering], CATERING)).toMatchObject({
-            counter: null,
-            quotes: null,
-            shop: null,
-        });
-    });
-
-    it.each([
-        ['shop-hero', 'hero'],
-        ['product-selection', 'selection'],
-        ['split-icon', 'steps'],
-        ['latest-articles', 'articles'],
-    ])('miss only their own part without %s', (slug, part) => {
-        const blocks = BLOCKS.filter(({ blockType }) => blockType !== slug);
-        const found = homeBlocks([...blocks, catering, shop], CATERING);
-        expect(
-            Object.entries(found)
-                .filter(([, block]) => block === null)
-                .map(([name]) => name)
-                .toSorted(),
-        ).toEqual(['counter', part, 'quotes'].toSorted());
-    });
-
-    it('are found in another order', () => {
-        const blocks = [...BLOCKS, shop, catering];
-        expect(homeBlocks(blocks.toReversed(), CATERING)).toEqual(
-            homeBlocks(blocks, CATERING),
-        );
-    });
-
-    it('have no part about catering without a link to it', () => {
-        expect(homeBlocks([...BLOCKS, shop], CATERING)).toMatchObject({
+    it('go away one by one when the owner turns them off', async () => {
+        const block = homeWithout('articles', 'catering', 'reviews', 'steps');
+        expect(await readHomeData(block, 'Home')).toMatchObject({
+            articles: { items: [], title: '' },
             catering: null,
-            shop: { id: 'shop' },
+            reviews: null,
+            shop: { text: 'Kom langs.' },
+            steps: { items: [], title: '' },
         });
-        expect(homeBlocks([...BLOCKS, catering], null).catering).toBeNull();
+        expect(readArticles).not.toHaveBeenCalled();
+    });
+
+    it('take the name of the page without a title', async () => {
+        const block = blockOf('home', { ...HOME, title: '' });
+        expect((await readHomeData(block, 'Home')).title).toBe('Home');
     });
 });
 
@@ -129,16 +125,15 @@ describe('the words of the home page', () => {
         expect(addressSentence({ ...address, street: '' })).toBe('');
     });
 
-    it('take the number from a step and give three steps a drawing', () => {
-        const parts = ['1. Kies', '2. Betaal', 'Haal op', '4. Te veel'].map(
-            (title) => ({ text: textOf('Tekst.'), title }),
-        );
-        const block = blockOf('split-icon', { parts, title: 'Zo werkt het' });
-        expect(stepsOf(block)).toEqual({
+    it('give each step its own drawing and leave out an empty one', () => {
+        expect(stepsOf(homeWithout())).toEqual({
             items: [
-                { drawing: 'pizza', text: 'Tekst.', title: 'Kies' },
-                { drawing: 'clock', text: 'Tekst.', title: 'Betaal' },
-                { drawing: 'bag', text: 'Tekst.', title: 'Haal op' },
+                {
+                    drawing: DrawingName.Pizza,
+                    text: 'Uit het menu.',
+                    title: 'Kies',
+                },
+                { drawing: DrawingName.Bag, text: '', title: 'Haal op' },
             ],
             title: 'Zo werkt het',
         });

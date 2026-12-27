@@ -11,8 +11,8 @@ import {
     saveOrderPass,
 } from '@minomarkt/medusa/src/modules/system/order-pass';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
-import loadCatalogue from '@minomarkt/medusa/src/start-data/020-catalogue';
 import type { OrderCartInput } from '@minomarkt/medusa/src/workflows/place/check-before-order';
+import { makeCatalogue } from '@minomarkt/scripts/seed/shop';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     OrderState,
@@ -54,7 +54,7 @@ beforeAll(async () => {
     shop = await startShop();
     orders = shop.scope.resolve<OrdersService>(ORDERS_MODULE);
     pickup = shop.scope.resolve<PickupService>(PICKUP_MODULE);
-    await loadCatalogue({ container: shop.scope, args: [] });
+    await makeCatalogue(shop.scope);
     [dishId = ''] = await findStartDishes(shop.scope, 1);
 });
 

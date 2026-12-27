@@ -2,7 +2,6 @@ import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
-import { FlowTag } from '@minomarkt/tests/flows';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
@@ -26,7 +25,6 @@ function invitationFor(receiver: string) {
 
 test(
     '5.1 and 5.3 a signup counts after the click, also the second time',
-    { tag: FlowTag.Forms },
     async ({ messages, page }) => {
         test.slow();
         const email = inventEmail();

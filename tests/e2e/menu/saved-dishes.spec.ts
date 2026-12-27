@@ -1,5 +1,4 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Locator, Page } from '@playwright/test';
 
 import { AccountPage } from '../account/account-page.ts';
@@ -47,7 +46,6 @@ test('a visitor without an account sees no hearts', async ({ page }) => {
 
 test(
     'a heart saves everywhere, and undo gives the old place back',
-    { tag: FlowTag.Account },
     async ({ messages, page }) => {
         test.slow();
         await new AccountPage(page, messages).makeAccount(

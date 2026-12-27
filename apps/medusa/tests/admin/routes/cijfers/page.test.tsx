@@ -19,7 +19,6 @@ vi.mock('~/admin/components/access/ask-shop', () => ({
 vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => ({ isOwner: known.isOwner, isPending: false }),
 }));
-vi.mock('~/admin/lib/live', () => ({ useLive: vi.fn() }));
 
 const cents = (value: number) => ({ kind: 'cents', value });
 const text = (value: string) => ({ kind: 'text', value });

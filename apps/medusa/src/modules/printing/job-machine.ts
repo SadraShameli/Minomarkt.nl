@@ -16,20 +16,21 @@ export type JobRefusal = (typeof JobRefusal)[keyof typeof JobRefusal];
 export const JOB_REFUSAL_TEXTS: Readonly<Record<JobRefusal, string>> = {
     [JobRefusal.Changed]: 'De printtaak is gewijzigd. Vernieuw de wachtrij.',
     [JobRefusal.CheckPrinter]:
-        'Controleer eerst de printer voordat je een onzekere taak opnieuw verstuurt.',
+        'Kijk eerst of de bon al uit de printer kwam. Print hem daarna pas opnieuw.',
     [JobRefusal.ContentChanged]:
         'De bestelling is gewijzigd. Maak een nieuwe printopdracht.',
-    [JobRefusal.LeaseInvalid]: 'Deze reservering is niet geldig.',
+    [JobRefusal.LeaseInvalid]:
+        'Kijk of de bon eruit kwam en vernieuw de lijst.',
     [JobRefusal.NotCancellable]:
         'Deze taak kan niet veilig worden geannuleerd.',
     [JobRefusal.OtherPrinter]:
-        'Een herpoging gebruikt dezelfde printer en hetzelfde bonformaat.',
+        'Opnieuw printen gaat met dezelfde printer en hetzelfde bonformaat.',
 };
 
 export const JOB_MESSAGES = {
     begun: 'Verzending naar printer gestart',
     cancelled: 'Geannuleerd',
-    claimed: 'Connector heeft de taak gereserveerd',
+    claimed: 'De printer heeft de bon opgehaald',
     made: 'Printtaak aangemaakt',
     done: 'De bestelling is afgerond zonder deze bon.',
     orderChanged:
@@ -38,8 +39,9 @@ export const JOB_MESSAGES = {
     released: 'Vrijgegeven',
     releasedAgain: 'Handmatig opnieuw vrijgegeven',
     stationGone:
-        'Printerstation ontkoppeld. Annuleer deze taak en maak een nieuwe afdrukopdracht.',
-    timeOver: 'Connector niet bereikbaar. Geen automatische herdruk.',
+        'Deze printer is ontkoppeld. Annuleer deze taak en maak een nieuwe afdrukopdracht.',
+    timeOver:
+        'De printer was niet verbonden. Deze bon wordt niet vanzelf opnieuw geprint.',
     tryingAgain:
         'De bon kan nu niet worden gemaakt. We proberen het tien minuten opnieuw.',
     unreadable:

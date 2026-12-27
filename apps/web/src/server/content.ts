@@ -18,14 +18,14 @@ import {
 import { cache } from 'react';
 import * as z from 'zod';
 
-import { EARLIER_PHOTOS } from '~/content/collections/earlier-photos';
 import { MenuDesignKind } from '~/content/collections/menu-designs';
 import { MenuPlace } from '~/content/collections/menus';
 import { HOME_ADDRESS } from '~/content/fields/address';
 import { LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
 import { passOnPhoto } from '~/content/hooks/photo-changed';
-import { blocks, designs } from '~/content/lists/made';
+import { blocks } from '~/content/lists/blocks';
+import { designs } from '~/content/lists/designs';
 import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
 import {
     cleanOldAddress,
@@ -77,7 +77,6 @@ const FOLDERS = 'payload-folders';
 const PHOTOS_PER_PAGE = 40;
 const WORDS_OF_SUMMARY = 30;
 const MOST_UNKNOWN_ADDRESSES = 2000;
-const DAYS_OF_EARLIER_PHOTOS = 90;
 const DAYS_OF_JOBS = 7;
 const DAYS_OF_UNKNOWN_ADDRESSES = 90;
 
@@ -200,7 +199,6 @@ const DesignRow = z.looseObject({
 
 const MenuLinkRow = z.object({
     atBottom: Tick,
-    description: Words,
     photo: z.unknown().optional(),
 });
 
@@ -344,7 +342,6 @@ export interface LogoView {
 
 export interface MenuLinkView {
     readonly atBottom: boolean;
-    readonly description: string;
     readonly link: LinkView;
     readonly photo: PhotoView | null;
 }
@@ -750,7 +747,6 @@ async function menuItemOf(row: unknown): Promise<MenuItemView | null> {
         MenuItemRow.parse(row);
     return {
         children: (await Promise.all(children.map(menuLinkOf))).filter(notNull),
-        description: item.description,
         link: item.link,
         overviewText,
         photo: item.photo,
@@ -1142,9 +1138,6 @@ export async function cleanUpContent(now: Date): Promise<SiteCleanUp> {
     const before = (days: number) => subDays(now, days).toISOString();
     return {
         ...(await passOnWaitingPhotos(payload)),
-        earlierPhotos: await deleteOld(payload, EARLIER_PHOTOS, {
-            createdAt: { less_than: before(DAYS_OF_EARLIER_PHOTOS) },
-        }),
         finishedJobs: await deleteOld(payload, 'payload-jobs', {
             and: [
                 {
@@ -1206,7 +1199,6 @@ export async function readPhotoList(
             collection: FOLDERS,
             depth: 0,
             pagination: false,
-            sort: 'name',
         }),
     ]);
     return {
@@ -1217,7 +1209,8 @@ export async function readPhotoList(
                 id,
                 name,
                 parentId: folder ?? null,
-            })),
+            }))
+            .toSorted((one, other) => one.name.localeCompare(other.name, 'nl')),
         pages: media.totalPages,
         photos: media.docs.flatMap((record) => {
             const photo = photoOf(record);

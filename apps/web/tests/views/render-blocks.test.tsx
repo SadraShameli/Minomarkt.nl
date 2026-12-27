@@ -9,7 +9,7 @@ import { blockOf, NO_SEARCH, openPage } from './page';
 const { tellFault } = vi.hoisted(() => ({ tellFault: vi.fn() }));
 
 vi.stubGlobal('reportError', tellFault);
-vi.mock('~/content/lists/made-views', () => {
+vi.mock('~/views/block-views', () => {
     const Shown = ({ block, place }: BlockProps) => (
         <p>{`${block.id} ${place}`}</p>
     );

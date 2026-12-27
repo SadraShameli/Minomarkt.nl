@@ -1,4 +1,4 @@
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import type { Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures/shop.ts';

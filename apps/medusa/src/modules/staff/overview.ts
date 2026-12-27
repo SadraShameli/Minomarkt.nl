@@ -114,11 +114,14 @@ export async function readStaff(
         .resolve<StaffService>(STAFF_MODULE)
         .listStaffMembers(
             { removed_at: null, ...(id !== undefined && { id }) },
-            { order: { name: 'ASC' }, relations: ['accounts'], take: null },
+            { relations: ['accounts'], take: null },
         );
     await logView(scope, { channel, person, screen: SCREEN, subject: SCREEN });
+    const inOrder = members.toSorted((one, other) =>
+        one.name.localeCompare(other.name, 'nl'),
+    );
     const overview = await Promise.all(
-        members.map(async (member): Promise<StaffOverview> => ({
+        inOrder.map(async (member): Promise<StaffOverview> => ({
             email: member.email,
             id: member.id,
             invitation:

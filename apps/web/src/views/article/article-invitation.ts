@@ -2,13 +2,15 @@ import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import * as z from 'zod';
 
+import { PageAnchor } from '~/content/page-anchors';
+import { PageBlock } from '~/content/screen-blocks';
 import type { OpenPage } from '~/server/content';
-import { anchorsOf } from '~/views/anchors';
 import { RecordValue } from '~/views/parts/block-values';
+import { firstBlock } from '~/views/parts/page-blocks';
 
-const FORM = 'form';
-
-const Amounts = z.object({ amountsArticle: RecordValue.nullish() });
+const Amounts = z.object({
+    amounts: z.object({ article: RecordValue.nullish() }),
+});
 
 export interface ArticleInvitation {
     readonly action: { readonly title: string; readonly url: string };
@@ -17,28 +19,23 @@ export interface ArticleInvitation {
     readonly title: string;
 }
 
-type CateringPage = Pick<OpenPage, 'address' | 'blocks' | 'text'>;
+type CateringPage = Pick<OpenPage, 'address' | 'blocks'>;
 
 export function cateringInvitation(
     articleId: string,
     page: CateringPage | null,
 ): ArticleInvitation | null {
-    const form = page?.blocks.find(({ blockType }) => blockType === FORM);
+    const block = page && firstBlock(page.blocks, PageBlock.Catering);
     if (
         !page ||
-        !form ||
-        Amounts.safeParse(form).data?.amountsArticle?.id !== articleId
+        Amounts.safeParse(block).data?.amounts.article?.id !== articleId
     ) {
         return null;
     }
-    const anchor = anchorsOf(page).get(form.id);
     return {
         action: {
             title: 'Catering aanvragen',
-            url:
-                anchor === undefined
-                    ? page.address
-                    : `${page.address}#${anchor}`,
+            url: `${page.address}#${PageAnchor.CateringForm}`,
         },
         isOrder: false,
         text: 'Vertel ons de datum, het aantal personen en je wensen. We nemen contact met je op over het menu, de prijs en het afhalen.',

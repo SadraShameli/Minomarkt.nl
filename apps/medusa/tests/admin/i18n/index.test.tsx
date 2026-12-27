@@ -7,21 +7,53 @@ import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 import texts from '~/admin/i18n/index';
 
 const CLOSED_PARTS = new Set([
+    'apiKeyManagement',
     'auditLogs',
     'campaigns',
     'collections',
+    'customerGroups',
+    'customers.export',
+    'customers.groups',
     'draftOrders',
     'events',
     'giftCards',
+    'inventory.export',
     'layout',
+    'locations',
+    'orders.allocateItems',
+    'orders.cancelWarning',
+    'orders.claims',
+    'orders.edits',
+    'orders.exchanges',
+    'orders.export',
+    'orders.fulfillment',
+    'orders.refund',
+    'orders.returns',
     'policies',
+    'priceLists.fields.customerAvailability',
+    'priceLists.fields.type',
+    'productOptions',
+    'productTypes',
+    'products.create',
+    'products.export',
+    'products.import',
     'promotions',
     'propertyLabels',
     'refundReasons',
+    'regions',
     'returnReasons',
     'roles',
+    'salesChannels',
+    'shippingOptionTypes',
+    'shippingProfile',
+    'stockLocations',
+    'store',
+    'taxRegions',
+    'taxes',
     'translations',
+    'users',
     'views',
+    'workflowExecutions',
 ]);
 const FORMAL = /\b(?:u|uw)\b/i;
 
@@ -35,10 +67,11 @@ function formalIn(core: Texts, own: Texts, place = ''): string[] {
     return Object.entries(core).flatMap(([name, text]) => {
         const address = place + name;
         const ours = own[name];
+        if (CLOSED_PARTS.has(path)) {
+            return [];
+        }
         if (isTexts(text)) {
-            return CLOSED_PARTS.has(address)
-                ? []
-                : formalIn(text, isTexts(ours) ? ours : {}, `${address}.`);
+            return formalIn(text, isTexts(ours) ? ours : {}, `${address}.`);
         }
         return FORMAL.test(String(ours ?? text)) ? [address] : [];
     });

@@ -1,7 +1,7 @@
 import {
     categories,
     type CategoryKey,
-} from '@minomarkt/infra/start-data/data/dishes';
+} from '@minomarkt/scripts/seed/catalogue';
 import { MenuFault } from '@minomarkt/medusa/src/workflows/google/menu-fault';
 import {
     type MenuRun,

@@ -5,7 +5,6 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useLive } from '~/admin/lib/live';
 import OrderSearch from '~/admin/widgets/order-search';
 
 import { showInDashboard } from '../components/orders/pretend-dashboard.tsx';
@@ -23,8 +22,6 @@ vi.mock('react-i18next', () => {
 vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => staff,
 }));
-
-vi.mock('~/admin/lib/live', () => ({ useLive: vi.fn() }));
 
 const ask = vi.fn();
 
@@ -174,6 +171,7 @@ describe('the list of orders', () => {
         [OrderState.Ready, 10_000],
         [OrderState.PickedUp, 60_000],
     ])('asks again for %s every %i ms', async (state, everyMs) => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
         ask.mockImplementation(async () =>
             Response.json({
                 orders: [inventShort(1042, undefined, { state })],
@@ -184,6 +182,11 @@ describe('the list of orders', () => {
         );
         show();
         await screen.findByRole('link', { name: 'card.open 1042' });
-        expect(vi.mocked(useLive).mock.lastCall?.[2]).toBe(everyMs);
+        ask.mockClear();
+        await vi.advanceTimersByTimeAsync(everyMs - 2000);
+        expect(ask).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(3000);
+        expect(ask).toHaveBeenCalledTimes(1);
+        vi.useRealTimers();
     });
 });

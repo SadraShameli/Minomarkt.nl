@@ -11,10 +11,7 @@ const config: KnipConfig = {
     workspaces: {
         '.': {
             entry: [
-                'infra/**/{main,run,server,start,restart-watch}.ts',
-                'infra/release/step.ts',
-                'lint/plugin.ts',
-                'tests/carts/compare.ts',
+                'tests/fakes/start.ts',
                 'tests/load/*.{js,ts}',
             ],
             ignoreDependencies: [
@@ -22,7 +19,7 @@ const config: KnipConfig = {
                 'eslint-plugin-better-tailwindcss',
                 'tailwindcss',
             ],
-            project: ['*.ts', '{infra,lint,tests}/**/*.{js,ts,tsx}'],
+            project: ['*.ts', '{scripts,tests}/**/*.{js,ts,tsx}'],
         },
         'apps/medusa': {
             entry: [
@@ -30,7 +27,7 @@ const config: KnipConfig = {
                 'instrument.mts',
                 'src/admin/{routes/**/page,widgets/**/*,i18n/index}.{ts,tsx}',
                 'src/api/**/{route,middlewares}.ts',
-                'src/{jobs,links,migration-scripts,scripts,search,start-data,subscribers}/**/*.ts',
+                'src/{jobs,links,migration-scripts,scripts,search,subscribers}/**/*.ts',
                 'src/modules/*/index.ts',
                 'src/modules/*/migrations/*.ts',
                 'src/workflows/hooks/**/*.ts',
@@ -47,13 +44,14 @@ const config: KnipConfig = {
             project: [`{src,tests}/${CODE}`, '*.ts'],
         },
         'apps/web': {
-            entry: [
-                'src/blocks/*/config.ts',
-                'src/content/lists/make-lists.ts',
-                'src/content/{designs,globals,plugins,start-data}/*.ts',
-                'src/migrations/*.ts',
-            ],
+            entry: ['src/migrations/*.ts'],
             project: [`{src,tests}/${CODE}`, '*.ts'],
+        },
+        'packages/emails': {
+            entry: ['previews/*.tsx'],
+            ignoreDependencies: ['@react-email/ui'],
+            includeEntryExports: true,
+            project: `{previews,src,tests}/${CODE}`,
         },
         'packages/*': {
             includeEntryExports: true,

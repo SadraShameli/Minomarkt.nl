@@ -1,12 +1,23 @@
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import {
-    type keptMessageSchema,
-    readKept,
-} from '@minomarkt/infra/local/mails/server';
-import type { MessageChannel } from '@minomarkt/shared/values/message-kinds';
+import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import { expect } from '@playwright/test';
-import type { z } from 'zod';
+import { z } from 'zod';
+
+const keptMessageSchema = z.object({
+    buttons: z
+        .array(z.object({ address: z.string(), text: z.string() }))
+        .default([]),
+    channel: z.enum(MessageChannel),
+    html: z.string().nullable().default(null),
+    keptAt: z.iso.datetime(),
+    kind: z.string(),
+    receiver: z.string(),
+    subject: z.string().default(''),
+    text: z.string(),
+});
 
 export type KeptMessage = z.infer<typeof keptMessageSchema>;
 
@@ -22,19 +33,36 @@ const KEPT_FOLDER = fileURLToPath(
 
 const MESSAGE_TIME = 90_000;
 
+async function readMessage(file: string): Promise<KeptMessage | null> {
+    const text = await readFile(path.join(KEPT_FOLDER, file), 'utf8');
+    try {
+        return keptMessageSchema.parse(JSON.parse(text));
+    } catch {
+        return null;
+    }
+}
+
+async function readKept(): Promise<readonly KeptMessage[]> {
+    const files = await readdir(KEPT_FOLDER).catch(() => []);
+    const kept = await Promise.all(
+        files.filter((file) => file.endsWith('.json')).map(readMessage),
+    );
+    return kept
+        .filter((message) => message !== null)
+        .toSorted((one, other) => other.keptAt.localeCompare(one.keptAt));
+}
+
 export class KeptMessages {
     public async find({
         channel,
         kind,
         receiver,
     }: WantedMessage): Promise<readonly KeptMessage[]> {
-        const kept = await readKept(KEPT_FOLDER);
-        return kept.flatMap(({ message }) =>
-            message?.channel === channel &&
-            message.kind === kind &&
-            message.receiver === receiver
-                ? [message]
-                : [],
+        return (await readKept()).filter(
+            (message) =>
+                message.channel === channel &&
+                message.kind === kind &&
+                message.receiver === receiver,
         );
     }
 

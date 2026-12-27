@@ -1,6 +1,5 @@
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { WayToPay } from '@minomarkt/shared/values/order';
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Page } from '@playwright/test';
 
 import { CartPage } from '../cart/cart-page.ts';
@@ -29,7 +28,6 @@ test.afterEach(async () => {
 
 test(
     'a failed payment is paid again, and the dishes stay until then',
-    { tag: FlowTag.PayAgain },
     async ({ mollie, page }) => {
         const checkout = new CheckoutPage(page);
         const order = new OrderPage(page);
@@ -167,7 +165,6 @@ test('nothing of the form changes while the order is placed', async ({
 
 test(
     '"Bestelling wijzigen" brings everything back to the cart',
-    { tag: FlowTag.PayAgain },
     async ({ mollie, page }) => {
         const checkout = new CheckoutPage(page);
         const order = new OrderPage(page);
@@ -245,7 +242,6 @@ test(
                 type: 'scenario in a unit test',
             },
         ],
-        tag: FlowTag.PayAgain,
     },
     async ({ mollie, page }) => {
         test.setTimeout(LONG);

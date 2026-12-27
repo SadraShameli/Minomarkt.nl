@@ -2,14 +2,14 @@ import type { BunOptions } from '@sentry/bun';
 
 export type ErrorReport = Parameters<NonNullable<BunOptions['beforeSend']>>[0];
 
-export type SpeedReport = Parameters<
-    NonNullable<BunOptions['beforeSendTransaction']>
+export type SpanReport = Parameters<
+    NonNullable<BunOptions['beforeSendSpan']>
 >[0];
 
-type Report = ErrorReport | SpeedReport;
-type Failure = NonNullable<NonNullable<Report['exception']>['values']>[number];
+type Failure = NonNullable<
+    NonNullable<ErrorReport['exception']>['values']
+>[number];
 type Frame = NonNullable<NonNullable<Failure['stacktrace']>['frames']>[number];
-type Span = NonNullable<Report['spans']>[number];
 
 const LONGEST_TEXT = 1000;
 const HIDDEN = '*';
@@ -18,15 +18,26 @@ const LONGEST_PART = 30;
 const VERSION = /^v\d$/;
 const PRIVATE_PART = /[\d@%]/;
 
-const KEPT_SPAN_DATA = [
+const KEPT_ATTRIBUTES: ReadonlySet<string> = new Set([
+    'browser.web_vital.cls.value',
+    'browser.web_vital.inp.value',
+    'browser.web_vital.lcp.value',
     'db.operation.name',
     'db.system.name',
     'http.request.method',
     'http.response.status_code',
+    'program',
+    'sentry.environment',
     'sentry.op',
     'sentry.origin',
+    'sentry.release',
     'sentry.sample_rate',
-] as const;
+    'sentry.sdk.name',
+    'sentry.sdk.version',
+    'sentry.segment.id',
+    'sentry.segment.name.source',
+    'sentry.trace_lifecycle',
+]);
 
 const PERSONAL_FIELD =
     '(?:(?:first|last|full|customer|voor|achter)?[ _]?na(?:me|am)|address(?:_[12])?|adres|street|straat|city|plaats|postcode|postal_code|phone|telefoon|telefoonnummer|e-?mail|password|wachtwoord|token|secret)';
@@ -127,7 +138,9 @@ function withoutSearch(file: string): string {
     return file.replace(/[?#].*$/s, '');
 }
 
-function cleanDebugMeta({ debug_meta: meta }: Report): Report['debug_meta'] {
+function cleanDebugMeta({
+    debug_meta: meta,
+}: ErrorReport): ErrorReport['debug_meta'] {
     return (
         meta && {
             images: meta.images?.map((image) =>
@@ -175,33 +188,27 @@ function cleanFailure({
     };
 }
 
-function cleanSpan(span: Span): Span {
-    const isQuestion = span.op?.startsWith('db') ?? false;
+export function cleanSpan(span: SpanReport): SpanReport {
+    const op = span.attributes['sentry.op'];
+    const isQuestion = typeof op === 'string' && op.startsWith('db');
     return {
-        data: Object.fromEntries(
-            KEPT_SPAN_DATA.flatMap((name) => {
-                const value = span.data[name];
-                return value === undefined ? [] : [[name, value]];
-            }),
+        attributes: Object.fromEntries(
+            Object.entries(span.attributes).filter(([name]) =>
+                KEPT_ATTRIBUTES.has(name),
+            ),
         ),
-        description: isQuestion
-            ? undefined
-            : cleanOptional(span.description, cleanPlace),
-        exclusive_time: span.exclusive_time,
+        end_timestamp: span.end_timestamp,
         is_segment: span.is_segment,
-        op: span.op,
-        origin: span.origin,
+        name: isQuestion ? op : cleanPlace(span.name),
         parent_span_id: span.parent_span_id,
-        segment_id: span.segment_id,
         span_id: span.span_id,
         start_timestamp: span.start_timestamp,
         status: span.status,
-        timestamp: span.timestamp,
         trace_id: span.trace_id,
     };
 }
 
-function cleanContexts({ contexts }: Report): Report['contexts'] {
+function cleanContexts({ contexts }: ErrorReport): ErrorReport['contexts'] {
     const trace = contexts?.trace;
     const runtime = contexts?.runtime;
     return {
@@ -221,22 +228,9 @@ function cleanContexts({ contexts }: Report): Report['contexts'] {
     };
 }
 
-function cleanSampling({
-    sdkProcessingMetadata,
-}: Report): Report['sdkProcessingMetadata'] {
-    const sampling = sdkProcessingMetadata?.dynamicSamplingContext;
-    return sampling
-        ? {
-              dynamicSamplingContext: {
-                  ...sampling,
-                  transaction: cleanOptional(sampling.transaction, cleanPlace),
-              },
-          }
-        : undefined;
-}
-
-export function cleanReport(report: Report) {
+export function cleanReport(report: ErrorReport): ErrorReport {
     const { exception, logentry, request, tags } = report;
+    const sampling = report.sdkProcessingMetadata?.dynamicSamplingContext;
     return {
         contexts: cleanContexts(report),
         debug_meta: cleanDebugMeta(report),
@@ -258,12 +252,12 @@ export function cleanReport(report: Report) {
             url: cleanOptional(request.url, cleanAddress),
         },
         sdk: report.sdk,
-        sdkProcessingMetadata: cleanSampling(report),
-        spans: report.spans?.map(cleanSpan),
-        start_timestamp: report.start_timestamp,
+        sdkProcessingMetadata: sampling && {
+            dynamicSamplingContext: { ...sampling, transaction: undefined },
+        },
         tags: tags && { program: tags.program },
         timestamp: report.timestamp,
         transaction: cleanOptional(report.transaction, cleanPlace),
-        transaction_info: report.transaction_info,
+        type: undefined,
     };
 }

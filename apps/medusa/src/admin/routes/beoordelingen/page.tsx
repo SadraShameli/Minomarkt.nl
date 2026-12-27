@@ -9,9 +9,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Fault, Line } from '~/admin/components/customers/block';
 import { Pages } from '~/admin/components/customers/pages';
 import { OldContent } from '~/admin/components/old-content';
-import { LIVE_QUERY } from '~/admin/lib/fresh';
-import { useLive } from '~/admin/lib/live';
-import { LiveKind } from '~/lib/live-change';
+import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 
 import { readReviews, REVIEWS_KEY } from './parts/read.ts';
 import { Review } from './parts/review.tsx';
@@ -71,10 +69,10 @@ export default function ReviewsPage() {
         queryFn: ({ client: known, queryKey }) =>
             readReviews(question, known.getQueryData(queryKey) !== undefined),
         queryKey: [...REVIEWS_KEY, question.toString()],
+        ...ASKS_AGAIN,
         ...LIVE_QUERY,
     });
     const { data, isError, isPending, refetch } = query;
-    useLive([LiveKind.Review], [REVIEWS_KEY]);
 
     const refresh = (): Promise<unknown> =>
         client.invalidateQueries({ queryKey: REVIEWS_KEY });

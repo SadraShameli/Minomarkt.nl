@@ -1,11 +1,10 @@
 import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
-import { forPages } from '~/content/page-fields';
 
 export const accountDashboard: Block = {
     slug: 'account-dashboard',
-    fields: forPages('account-dashboard', [
+    fields: [
         {
             admin: {
                 description:
@@ -26,6 +25,6 @@ export const accountDashboard: Block = {
             type: 'textarea',
         },
         anchor(),
-    ]),
+    ],
     labels: { plural: 'Accountpagina', singular: 'Accountpagina' },
 };

@@ -16,9 +16,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { useStaff } from '~/admin/components/access/use-staff';
 import { OldContent } from '~/admin/components/old-content';
-import { LIVE_QUERY } from '~/admin/lib/fresh';
-import { useLive } from '~/admin/lib/live';
-import { LiveKind } from '~/lib/live-change';
+import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 import { RequestView } from '~/workflows/requests/request-views';
 
 import { useHandleMany } from './parts/actions.tsx';
@@ -72,11 +70,11 @@ export default function RequestsPage() {
         queryFn: ({ client, queryKey }) =>
             readRequests(question, client.getQueryData(queryKey) !== undefined),
         queryKey: [...REQUESTS_KEY, 'list', question.toString()],
+        ...ASKS_AGAIN,
         ...LIVE_QUERY,
     });
     const { data, isError, isPending, refetch } = query;
     const handleMany = useHandleMany(refetch);
-    useLive([LiveKind.Request], [REQUESTS_KEY]);
 
     function change(name: string, value: string | null): void {
         const next = new URLSearchParams(question);

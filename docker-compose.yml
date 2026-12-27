@@ -1,0 +1,42 @@
+name: minomarkt
+
+services:
+    postgres:
+        image: postgres:19.0-alpine
+        command: [postgres, -cmax_connections=200]
+        environment:
+            POSTGRES_DB: medusa
+            POSTGRES_USER: minomarkt
+            POSTGRES_PASSWORD: minomarkt
+            POSTGRES_HOST_AUTH_METHOD: trust
+            POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C --locale-provider=builtin --builtin-locale=C.UTF-8
+        ports:
+            - 127.0.0.1:5432:5432
+        volumes:
+            - postgres_data:/var/lib/postgresql
+        configs:
+            - source: payload
+              target: /docker-entrypoint-initdb.d/payload.sql
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U minomarkt -d medusa']
+            interval: 10s
+            timeout: 5s
+            retries: 5
+
+    redis:
+        image: redis:8.12.2-alpine
+        command: [redis-server, --maxmemory-policy, noeviction]
+        ports:
+            - 127.0.0.1:6379:6379
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            interval: 10s
+            timeout: 5s
+            retries: 5
+
+configs:
+    payload:
+        content: CREATE DATABASE payload;
+
+volumes:
+    postgres_data:

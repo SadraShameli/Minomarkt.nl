@@ -1,6 +1,5 @@
 import { searchPlugin } from '@payloadcms/plugin-search';
 import type { SearchPluginConfig } from '@payloadcms/plugin-search/types';
-import type { Field } from 'payload';
 import * as z from 'zod';
 
 import { nobody } from '~/content/access/nobody';
@@ -18,21 +17,6 @@ const Collection = z.enum(SEARCHED_COLLECTIONS);
 const Changed = z.object({ id: z.number(), updatedAt: z.string() });
 
 const WEIGHTS = { articles: 1.5, pages: 1 } as const;
-
-const DUTCH_LABELS: Readonly<Record<string, string>> = {
-    doc: 'Pagina of artikel',
-    priority: 'Gewicht',
-    title: 'Titel',
-};
-
-function inDutch(field: Field): readonly Field[] {
-    const label = 'name' in field ? DUTCH_LABELS[field.name] : undefined;
-    return label === undefined ? [] : [{ ...field, label } as Field];
-}
-
-function readOnly(name: string, label: string) {
-    return { admin: { readOnly: true }, label, name };
-}
 
 const removeWhatIsClosed: SkipSync = async ({ collectionSlug, doc, req }) => {
     if (!isPublished(doc) || mayBeFound(doc)) {
@@ -86,21 +70,16 @@ export const search = searchPlugin({
             read: ownerOnly,
             update: ownerOnly,
         },
-        admin: {
-            defaultColumns: ['title', 'address', 'changedAt'],
-            description:
-                'Wat bezoekers vinden als ze zoeken. Dit gaat vanzelf: je hoeft hier niets te doen.',
-        },
+        admin: { hidden: true },
         fields: ({ defaultFields }) => [
-            ...defaultFields.flatMap(inDutch),
-            { ...readOnly('address', 'Adres'), type: 'text' },
-            { ...readOnly('summary', 'Korte tekst'), type: 'textarea' },
-            { ...readOnly('text', 'Tekst'), type: 'textarea' },
-            { ...readOnly('topic', 'Onderwerp'), type: 'text' },
-            { ...readOnly('image', 'Foto'), type: 'text' },
-            { ...readOnly('changedAt', 'Laatst gewijzigd'), type: 'date' },
+            ...defaultFields,
+            { name: 'address', type: 'text' },
+            { name: 'summary', type: 'textarea' },
+            { name: 'text', type: 'textarea' },
+            { name: 'topic', type: 'text' },
+            { name: 'image', type: 'text' },
+            { name: 'changedAt', type: 'date' },
         ],
-        labels: { plural: 'Zoeklijst', singular: 'Zoekresultaat' },
     },
     skipSync: removeWhatIsClosed,
 });

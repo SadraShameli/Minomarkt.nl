@@ -12,24 +12,18 @@ This part gives every other part a place to build in: the folders, one command t
 
 ## Scenarios
 
-1. **Given** a computer with Bun 1.5.0 and Docker, **When** someone runs `bun install` and `bun run local`, **Then** the database, Redis, Medusa, the worker, the site and the render service start, and the screen shows the address of the site and of the dashboard.
+1. **Given** a computer with Bun 1.5.0 and Docker, **When** someone follows [README.md](../../README.md), **Then** the site stands at http://localhost:3000 and the dashboard at http://localhost:9000/app, with invented data.
 2. **Given** a running local shop, **When** the menu opens, **Then** it shows invented dishes, and nothing in it comes from a real customer or order.
-3. **Given** `bun run local:empty`, **When** the shop opens, **Then** it has tables and settings, and no dishes, customers or orders.
-4. **Given** a local order that is paid online, **When** the customer is sent to pay, **Then** the pretend Mollie opens, and its page lets the visitor choose paid, failed, expired, cancelled, late, double or no answer.
-5. **Given** a shop that does not run in local mode, **When** it is told to use the pretend Mollie, **Then** it refuses to start and says why.
-6. **Given** the unchanged print connector, **When** `bun run printer` runs, **Then** a receipt arrives at the pretend printer and can be opened as a file.
-7. **Given** `bun run mails`, **When** the page opens, **Then** every mail, SMS and Telegram text in `packages/emails` is there, with invented content, in light and dark.
-8. **Given** a commit, **When** Dokploy builds it, **Then** the build asks for no database and no secret, the image holds no Node.js, no secret and no address of a server, and the same image can run as a test shop and as the live shop.
+3. **Given** a local order that is paid online, **When** the customer is sent to pay, **Then** the pretend Mollie opens, and its page lets the visitor choose paid, failed, expired, cancelled, late, double or no answer.
+4. **Given** a shop that does not run in local mode, **When** it is told to use the pretend Mollie, **Then** it refuses to start and says why.
+5. **Given** the unchanged print connector, **When** a test sends a receipt, **Then** it arrives at the pretend printer once.
+6. **Given** `bun run emails`, **When** the page opens, **Then** the mails show with invented content.
+7. **Given** a commit, **When** Dokploy builds it, **Then** the build asks for no database and no secret, the image holds no Node.js, no secret and no address of a server.
 
 ## Edge cases
 
 | Case | What happens |
 | --- | --- |
-| Docker is not running, or another Bun version is used | The start stops with one sentence that says what to do |
-| A port is taken by another project | The start chooses free ports once, keeps them, and shows them |
-| The start is stopped halfway | The next start goes on; nothing has to be cleaned by hand |
-| The start data is loaded twice | The second time changes nothing |
-| A program crashes during `bun run local` | Its last lines are shown with its name; the others keep running |
 | A setting is missing or wrong | The program does not start and names the setting, never its value |
 | A mode is not given | The shop runs as a test system: nothing reaches real people (FR-086) |
 | A live key of Mollie stands in a test system | It is never used; the shop says that paying does not work here |
@@ -41,7 +35,7 @@ This part gives every other part a place to build in: the folders, one command t
 | Goes outside | `local` | `test` | `live` |
 | --- | --- | --- | --- |
 | Mollie | Pretend Mollie | Only a key that starts with `test_` | Live key |
-| Mail | Kept on the computer, shown by `bun run mails` | Only to addresses in `TEST_RECEIVERS` | Everyone |
+| Mail | Kept on the computer, in `.local/messages` | Only to addresses in `TEST_RECEIVERS` | Everyone |
 | SMS | Kept on the computer | Only to numbers in `TEST_RECEIVERS` | Everyone |
 | Telegram | Kept on the computer | Only to chats in `TEST_RECEIVERS` | Chats that are on |
 | Google, Brevo, Merchant Center, statistics | Nothing | Nothing | On |
@@ -58,9 +52,9 @@ The two rows with keys and signing in are there because the owner and staff prep
 
 ## Programs
 
-**Alive and state are two questions.** The health check of a container asks only whether the program runs: Medusa's own `/health`, and `GET /internal/alive` on the site and the render service. It never asks the database or Redis. Otherwise a short restart of the database would make every program unhealthy, and the hosting would replace them all. `GET /internal/state` gives the commit of the image, the mode (`local`, `test` or `live`) and whether the database and Redis answer. It is for a release. Both `/internal` addresses need the header `x-site-key`, as every internal address (P03), and are not reachable from the internet.
+**The health check** of a container asks only whether the program runs: `/health` of Medusa and render, and `/robots.txt` of the site. It never asks the database or Redis: a short restart of the database would otherwise make every program unhealthy.
 
-**State of the worker.** Medusa loads no routes in the mode `worker` (read in `dist/loaders/index.js` of 2.25.5: `loadEntrypoints` stops there), so only `/health` answers. The job `worker-state` writes the worker's commit and mode in Redis every minute, with an end after 3 minutes. That also shows that the worker really runs jobs. It is the only job without P04's `defineJob`, because it must also run while `running.jobsStopped` is on.
+**State of the worker.** Medusa loads no routes in the mode `worker` (read in `dist/loaders/index.js` of 2.25.5: `loadEntrypoints` stops there), so only `/health` answers. The job `worker-state` writes the worker's commit and mode in Redis every minute, with an end after 3 minutes. It is the only job without P04's `defineJob`, because it must also run while `running.jobsStopped` is on.
 
 ## Own code, and why
 

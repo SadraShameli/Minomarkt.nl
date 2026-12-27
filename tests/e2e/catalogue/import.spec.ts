@@ -1,4 +1,3 @@
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Locator } from '@playwright/test';
 import { z } from 'zod';
 
@@ -91,7 +90,6 @@ async function lookAt(
 
 test(
     'scenario 27: the owner first reads on a phone what an import changes',
-    { tag: FlowTag.EverydayChanges },
     async ({ make, owner }) => {
         const dishes = [await make.dish(), await make.dish()];
         const { rows, titles } = await exportRows(owner, dishes);

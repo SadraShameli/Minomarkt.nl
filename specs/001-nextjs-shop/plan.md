@@ -41,8 +41,7 @@ packages/
   connector/    the print connector in the shop
   observing/    cleaning error reports
   theme/        Tailwind theme and fonts
-infrastructure/ local databases, images and compose files
-tests/          integration, money, telegram, e2e and load
+tests/          integration, money, telegram, e2e, load and the fakes
 docs/           deployment, testing, measuring
 ```
 

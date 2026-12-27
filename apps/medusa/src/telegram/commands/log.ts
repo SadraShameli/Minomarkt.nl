@@ -172,15 +172,16 @@ function logScreen(
     };
 }
 
-function readMembers(
+async function readMembers(
     scope: MedusaContainer,
     filters: { readonly id?: string } = {},
 ): Promise<Member[]> {
-    return scope.resolve<StaffService>(STAFF_MODULE).listStaffMembers(filters, {
-        order: { name: 'ASC' },
-        select: ['id', 'name'],
-        take: null,
-    });
+    const members = await scope
+        .resolve<StaffService>(STAFF_MODULE)
+        .listStaffMembers(filters, { select: ['id', 'name'], take: null });
+    return members.toSorted((one, other) =>
+        one.name.localeCompare(other.name, 'nl'),
+    );
 }
 
 async function nameFilter(

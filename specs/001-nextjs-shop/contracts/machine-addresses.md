@@ -12,7 +12,7 @@
 
 The real staff address is not written in this public repository. The internal addresses stand [below](#internal-addresses). Medusa's `/hooks/*` and `/cloud/*` are closed, and so is every address without a rule.
 
-Addresses on the staff address that are ours stand under `/admin/shop`, also the live connection (`/admin/shop/live`) and the return from Google (`/admin/shop/google/callback`). There is no `/live`.
+Addresses on the staff address that are ours stand under `/admin/shop`, also the return from Google (`/admin/shop/google/callback`).
 
 ## Addresses for machines
 
@@ -98,8 +98,6 @@ All need the header `x-site-key` and answer 404 without it. None is reachable fr
 
 | Address | On | Does | Part | Used by |
 | --- | --- | --- | --- | --- |
-| `GET /internal/alive` | Site, render | The program runs. Asks no database | P01 | Health check of the containers |
-| `GET /internal/state` | Site, Medusa, render | Commit of the image; the mode (`ShopMode`); whether database and Redis answer: `{ commit, mode, database, redis }`. Render gives only commit and mode. It can take 5 seconds | P01 | Health of a release |
 | `POST /internal/refresh` | Site | `{ all: true }`, `{ names }`, or `{ event, content }` of `shop.dish.changed` and `shop.settings.changed`, so only the site knows the cache names. Answers 204 | P06 | P06's subscriber in Medusa, P28 (`refresh-site`) |
 | `GET /internal/photos` | Site | Photos by name, folder or number, with address and alternative text | P06 | Medusa, for `GET /admin/shop/photos` (P10, P28) |
 | `POST /internal/clean-up` | Site | Removes old unknown addresses and used up jobs of Payload, and passes on photos that Medusa missed. Answers `SiteCleanUp` of `shapes/site-clean-up.ts` | P06 | P29 |

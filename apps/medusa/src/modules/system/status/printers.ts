@@ -28,9 +28,12 @@ export async function readPrinterStatus(
     scope: MedusaContainer,
 ): Promise<PrinterStatus[]> {
     const printing = scope.resolve<PrintingService>(PRINTING_MODULE);
-    const stations = await printing.listPrintStations(
+    const found = await printing.listPrintStations(
         { on: true },
-        { order: { name: 'ASC' }, take: null },
+        { take: null },
+    );
+    const stations = found.toSorted((one, other) =>
+        one.name.localeCompare(other.name, 'nl'),
     );
     const seenAfter = addMinutes(new Date(), -SILENT_AFTER_MINUTES);
     return Promise.all(

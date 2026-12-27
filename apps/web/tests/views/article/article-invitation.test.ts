@@ -7,13 +7,10 @@ import {
 
 import { blockOf, openPage } from '../page';
 
-function catering(form: Readonly<Record<string, unknown>> | null) {
+function catering(article: object | null) {
     return openPage({
         address: '/catering/',
-        blocks: [
-            blockOf('split-icon'),
-            ...(form === null ? [] : [blockOf('form', form)]),
-        ],
+        blocks: [blockOf('catering', { amounts: { article } })],
     });
 }
 
@@ -21,23 +18,20 @@ const CHOSEN = { address: '/kennisbank/groep/', id: '7', name: 'Groep' };
 
 describe('the invitation below an article', () => {
     it('leads the chosen article to the request form', () => {
-        const page = catering({ amountsArticle: CHOSEN, anchor: 'aanvraag' });
-        expect(cateringInvitation('7', page)).toMatchObject({
-            action: { title: 'Catering aanvragen', url: '/catering/#aanvraag' },
+        expect(cateringInvitation('7', catering(CHOSEN))).toMatchObject({
+            action: {
+                title: 'Catering aanvragen',
+                url: '/catering/#aanvragen',
+            },
             isOrder: false,
             title: 'Eten voor een groep?',
         });
     });
 
-    it('leads to the page when the form has no name', () => {
-        const page = catering({ amountsArticle: CHOSEN, anchor: null });
-        expect(cateringInvitation('7', page)?.action.url).toBe('/catering/');
-    });
-
     it.each([
-        ['another article', '8', catering({ amountsArticle: CHOSEN })],
-        ['no chosen article', '7', catering({ amountsArticle: null })],
-        ['no form', '7', catering(null)],
+        ['another article', '8', catering(CHOSEN)],
+        ['no chosen article', '7', catering(null)],
+        ['no block about catering', '7', openPage()],
         ['no page', '7', null],
     ])('is not about catering with %s', (_name, id, page) => {
         expect(cateringInvitation(id, page)).toBeNull();

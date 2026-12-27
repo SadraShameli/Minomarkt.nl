@@ -1,6 +1,6 @@
 import { createHmac, randomInt } from 'node:crypto';
 
-import { terms } from '@minomarkt/infra/start-data/data/terms';
+import { terms } from '@minomarkt/scripts/seed/catalogue';
 import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import type { Page } from '@playwright/test';
 
@@ -52,7 +52,7 @@ async function useUpOwnSearch(visitor: string): Promise<void> {
         .update(`limit:${LimitName.OwnSearch}:${visitor}`)
         .digest('hex');
     const redis = new Bun.RedisClient(
-        `redis://127.0.0.1:${readSetting('REDIS_PORT')}`,
+        readSetting('REDIS_URL'),
     );
     try {
         await redis.set(

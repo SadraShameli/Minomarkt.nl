@@ -7,6 +7,11 @@ export const LIVE_MS = 10_000;
 
 export const LIVE_QUERY = { networkMode: 'always', retry: false } as const;
 
+export const ASKS_AGAIN = {
+    refetchInterval: LIVE_MS,
+    refetchIntervalInBackground: true,
+} as const;
+
 export function useIsOld(updatedAt: number, everyMs: number | null): boolean {
     const [oldAt, setOldAt] = useState<number | null>(null);
 

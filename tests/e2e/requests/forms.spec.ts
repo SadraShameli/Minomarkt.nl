@@ -4,7 +4,6 @@ import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
-import { FlowTag } from '@minomarkt/tests/flows';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { keepInside } from '../fixtures/borders.ts';
@@ -76,7 +75,6 @@ test('1.4 a date of today is refused, tomorrow can be chosen by keyboard', async
 
 test(
     '1.5 a catering request reaches staff',
-    { tag: FlowTag.Forms },
     async ({ page, staffPage }) => {
         const name = inventName();
         await page.goto('/catering/');
@@ -98,7 +96,6 @@ test(
 
 test(
     '1.6 a contact message gives the sender a receipt',
-    { tag: FlowTag.Forms },
     async ({ messages, page }) => {
         const email = inventEmail();
         await forgetSharedLimits();

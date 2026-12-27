@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 
-import type { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import type { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { momentOf } from '@minomarkt/shared/dates';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { RefundPreview, RefundWhat } from '@minomarkt/shared/shapes/refund';

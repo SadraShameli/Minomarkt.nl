@@ -11,7 +11,7 @@ import {
     ClientError,
     ErrorResponse,
 } from 'mollie-api-typescript/models/errors';
-import { z } from 'zod';
+import type { z } from 'zod';
 
 import { readEnvironment } from '~/environment';
 
@@ -19,12 +19,15 @@ import { readKey } from '../system/settings/read.ts';
 import { KeyFault } from '../system/settings/row.ts';
 import {
     ChargebackAtMollie,
+    ListAtMollie,
     OUR_KEY_PREFIX,
+    pageOf,
     payKey,
     PaymentAtMollie,
     PaymentNumber,
     RefundAtMollie,
     RefundStatus,
+    toNameOfClient,
 } from './schemas.ts';
 
 const ANSWER_TIME = 10_000;
@@ -105,10 +108,10 @@ type Fault = {
 
 type Answer<Value> = Done<Value> | Fault;
 
-type OpenList<Page> = (
+type OpenList = (
     mollie: MollieClient,
-    part: { limit: number },
-) => Promise<AsyncIterable<Page>>;
+    part: { from: string | undefined; limit: number },
+) => Promise<{ readonly result: unknown }>;
 
 function done<Value>(value: Value): Done<Value> {
     return { result: MollieResult.Done, value };
@@ -195,10 +198,7 @@ async function readAccepted(call: Promise<unknown>): Promise<unknown> {
         ) {
             throw error;
         }
-        const { _links: links, ...answer } = z
-            .looseObject({ _links: z.unknown() })
-            .parse(JSON.parse(error.body));
-        return { ...answer, links };
+        return JSON.parse(error.body, toNameOfClient);
     }
 }
 
@@ -245,25 +245,32 @@ function toWriteAnswer<Value>(answer: Answer<Value>): WriteAnswer<Value> {
     );
 }
 
-export async function readRowsSince<Row extends { createdAt: string }, Page>(
+export async function readRowsSince<Row extends { createdAt: string }>(
     schema: z.ZodType<Row>,
-    openList: OpenList<Page>,
-    rowsOf: (page: Page) => unknown,
+    openList: OpenList,
+    list: ListAtMollie,
     since: Date,
 ): Promise<ReadAnswer<Row[]>> {
     const start = since.toISOString();
+    const pageSchema = pageOf(schema, list);
     return toReadAnswer(
         await ask(async (mollie) => {
             const rows: Row[] = [];
-            const pages = await openList(mollie, { limit: ROWS_PER_PAGE });
-            for await (const page of pages) {
-                const found = z.array(schema).parse(rowsOf(page));
-                const recent = found.filter((row) => row.createdAt >= start);
+            let from: string | undefined;
+            do {
+                const opened = openList(mollie, { from, limit: ROWS_PER_PAGE });
+                const page = pageSchema.parse(
+                    await readAccepted(opened.then(({ result }) => result)),
+                );
+                const recent = page.rows.filter(
+                    ({ createdAt }) => createdAt >= start,
+                );
                 rows.push(...recent);
-                if (recent.length < found.length) {
-                    break;
-                }
-            }
+                from =
+                    recent.length < page.rows.length
+                        ? undefined
+                        : (page.next ?? undefined);
+            } while (from !== undefined);
             return rows;
         }),
     );
@@ -326,7 +333,7 @@ export function readPaymentsSince(
     return readRowsSince(
         PaymentAtMollie,
         (mollie, part) => mollie.payments.list(part),
-        (page) => page.result.embedded.payments,
+        ListAtMollie.Payments,
         since,
     );
 }
@@ -360,7 +367,7 @@ async function findRefund({
         await readRowsSince(
             RefundAtMollie,
             (mollie, part) => mollie.refunds.list({ paymentId, ...part }),
-            (page) => page.result.embedded.refunds,
+            ListAtMollie.Refunds,
             BEGINNING,
         ),
         (refund) => refund.key === key,
@@ -426,7 +433,7 @@ export function readRefundsSince(
     return readRowsSince(
         RefundAtMollie,
         (mollie, part) => mollie.refunds.all(part),
-        (page) => page.result.embedded.refunds,
+        ListAtMollie.Refunds,
         since,
     );
 }
@@ -448,7 +455,7 @@ export function readChargebacksSince(
     return readRowsSince(
         ChargebackAtMollie,
         (mollie, part) => mollie.chargebacks.all(part),
-        (page) => page.result.embedded.chargebacks,
+        ListAtMollie.Chargebacks,
         since,
     );
 }

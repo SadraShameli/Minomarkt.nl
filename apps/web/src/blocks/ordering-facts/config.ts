@@ -1,11 +1,10 @@
 import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
-import { forPages } from '~/content/page-fields';
 
 export const orderingFacts: Block = {
     slug: 'ordering-facts',
-    fields: forPages('ordering-facts', [
+    fields: [
         {
             admin: {
                 description:
@@ -17,7 +16,7 @@ export const orderingFacts: Block = {
             type: 'text',
         },
         anchor(),
-    ]),
+    ],
     labels: {
         plural: 'Praktische informatie',
         singular: 'Praktische informatie',
