@@ -316,7 +316,7 @@ export function PackageWindow({
                                 current > 0 && (
                                     <Button
                                         aria-label="Terug"
-                                        className="relative size-[calc(var(--stepper-size)-8px)] after:absolute after:-inset-1 [&_svg]:size-size-24"
+                                        className="relative size-[calc(var(--stepper-size)-8px)] after:absolute after:-inset-1 [&_svg:not([class*='size-'])]:size-size-24"
                                         onClick={() => {
                                             moveTo(current - 1);
                                         }}

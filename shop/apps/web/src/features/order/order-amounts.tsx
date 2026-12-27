@@ -47,7 +47,7 @@ export function AmountRow({
 
 export function TotalRow({ children }: Pick<AmountRowProps, 'children'>) {
     return (
-        <div className="mt-space-12 flex items-baseline justify-between gap-space-12 border-t-2 border-current/22 pt-space-16 text-24 font-extrabold large-text:flex-wrap">
+        <div className="mt-space-12 flex items-baseline justify-between gap-space-12 border-t-2 border-current/22 pt-space-16 pb-1 text-24 font-extrabold large-text:flex-wrap">
             <dt>Totaal</dt>
             <dd className="min-w-[3.4em] shrink-0 text-right text-36 leading-none tracking-[-0.02em] large-text:ml-auto large-text:min-w-0">
                 {children}

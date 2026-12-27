@@ -44,7 +44,7 @@ export function SiteSearchForm({
                 prices={prices}
             />
             <Button
-                className="flex-none max-[380px]:px-[13px] desktop:h-14 desktop:px-6.5 desktop:text-[18px]"
+                className="h-size-50 flex-none px-space-20 text-17 max-[380px]:px-[13px] desktop:h-14 desktop:px-6.5 desktop:text-[18px]"
                 type="submit"
                 variant="dark"
             >

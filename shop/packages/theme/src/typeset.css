@@ -56,6 +56,7 @@
         --typeset-h3-tracking: -0.01em;
         --typeset-h3-flow: 21px;
         --typeset-h3-under-h2: var(--spacing-space-22);
+        --typeset-item-after: 8px;
         --typeset-item-inset: var(--spacing-space-28);
         --typeset-dot-color: var(--color-primary-600);
         --typeset-dot-size: 9px;
@@ -200,6 +201,7 @@
         }
 
         &:where(li) {
+            margin-block-end: var(--typeset-item-after, 0);
             padding-inline-start: var(--typeset-item-inset);
             position: relative;
         }

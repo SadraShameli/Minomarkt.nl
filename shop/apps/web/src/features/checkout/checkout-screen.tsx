@@ -145,11 +145,11 @@ function Heading({
     readonly title: string;
 }) {
     return (
-        <header className="mb-4 flex flex-wrap items-baseline justify-between gap-x-space-32 gap-y-1 max-desktop:flex-col desktop:mb-8">
-            <ArrowLink className="desktop:order-1" isBack link={CART_LINK} />
+        <header className="mb-4 flex flex-wrap items-baseline justify-between gap-x-space-32 gap-y-1 desktop:mb-8">
+            <ArrowLink className="order-1" isBack link={CART_LINK} />
             <PageTitle title={title} />
             {introduction !== '' && (
-                <p className="max-w-[34em] desktop:order-2 desktop:basis-full">
+                <p className="order-2 max-w-[34em] basis-full">
                     {unbroken(introduction)}
                 </p>
             )}

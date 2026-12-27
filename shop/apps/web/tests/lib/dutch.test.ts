@@ -28,7 +28,7 @@ describe('Dutch amounts and moments', () => {
     it('writes a pickup time', () => {
         expect(
             pickupText({ day: '2027-01-09', end: '18:15', start: '18:00' }),
-        ).toBe('zaterdag 9 januari, 18:00 - 18:15');
+        ).toBe('zaterdag 9 januari, 18:00–18:15');
     });
 
     it('writes the first pickup time and the day of a preorder', () => {

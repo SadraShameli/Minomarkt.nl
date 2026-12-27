@@ -150,7 +150,7 @@ function PlainItem({
 }
 
 const BUTTON =
-    'h-size-52 shrink px-space-12 text-17 text-primary-200 desktop:h-14 desktop:text-[18px] [&_svg]:size-size-22';
+    "h-size-52 shrink px-space-12 text-17 text-primary-200 desktop:h-14 desktop:text-[18px] [&_svg:not([class*='size-'])]:size-size-22";
 
 export function PhoneMenu({
     account,
