@@ -70,3 +70,5 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C62 | "Snelheidsmeting" goes: the page, the recorder and its command. Sentry shows what is slow (27 December 2026). This replaces the wish in the inventory | Yes |
 | C63 | "Vorige foto terugzetten" goes. Payload's media library is the only place for photos, with no second hidden one beside it (27 December 2026) | Yes |
 | C64 | All commands of `shop` stay, all 24 groups, as WP-CLI has them today (27 December 2026) | Yes |
+| C65 | Nothing deprecated, and no lint exception that hides it: Mollie through `mollie-api-typescript` (27 December 2026) | Yes |
+| C66 | The drawn dishes stay as they are, in code (27 December 2026) | Yes |
