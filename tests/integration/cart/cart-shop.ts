@@ -299,17 +299,11 @@ export class Visitor {
         body: object = {},
         key: string = randomUUID(),
     ): Promise<CartView> {
-        const answer = await this.post(`/${this.cartId}/${path}`, {
-            key,
-            ...body,
-        });
-        if (answer.status !== OK) {
-            const refusal = ShopProblem.safeParse(answer.body).data;
-            throw new Error(
-                `${path} was refused: ${answer.status} ${JSON.stringify(refusal)}`,
-            );
-        }
-        return CartView.parse(answer.body);
+        return this.viewOf(path, await this.send(path, { key, ...body }));
+    }
+
+    public async remove(path: string, body: object = {}): Promise<CartView> {
+        return this.viewOf(path, await this.send(path, body, 'DELETE'));
     }
 
     public async refused(path: string, body: object = {}) {
@@ -359,6 +353,26 @@ export class Visitor {
     public async refusedReading() {
         const { body, status } = await this.ask(`/${this.cartId}`, {});
         return { problem: ShopProblem.parse(body), status };
+    }
+
+    private viewOf(
+        path: string,
+        answer: { readonly body: unknown; readonly status: number },
+    ): CartView {
+        if (answer.status !== OK) {
+            const refusal = ShopProblem.safeParse(answer.body).data;
+            throw new Error(
+                `${path} was refused: ${answer.status} ${JSON.stringify(refusal)}`,
+            );
+        }
+        return CartView.parse(answer.body);
+    }
+
+    private send(path: string, body: object, method = 'POST') {
+        return this.ask(`/${this.cartId}/${path}`, {
+            body: JSON.stringify({ key: randomUUID(), ...body }),
+            method,
+        });
     }
 
     private post(path: string, body: object) {

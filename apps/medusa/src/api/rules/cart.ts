@@ -18,6 +18,10 @@ function change(
     };
 }
 
+function removal(address: string, limit: LimitName): EntryRule {
+    return { ...change(address, limit), method: Method.Delete };
+}
+
 export const cart: PartRules = {
     rules: [
         {
@@ -33,13 +37,13 @@ export const cart: PartRules = {
         },
         change('dishes', LimitName.CartChange),
         change('lines/:line', LimitName.CartChange),
-        change('lines/:line/remove', LimitName.CartChange),
+        removal('lines/:line', LimitName.CartChange),
         change('lines/:line/restore', LimitName.CartChange),
         change('packages', LimitName.CartPackage),
         change('packages/:key', LimitName.CartChange),
-        change('packages/:key/remove', LimitName.CartChange),
+        removal('packages/:key', LimitName.CartChange),
         change('coupon', LimitName.CartCoupon),
-        change('coupon/remove', LimitName.CartCoupon),
+        removal('coupon', LimitName.CartCoupon),
         change('visit', LimitName.CartChange),
         change('welcome', LimitName.CartCoupon),
         change('points', LimitName.CartChange, Access.Customer),
