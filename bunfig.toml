@@ -757,7 +757,10 @@ files = ["apps/web/src/features/measuring/early.ts"]
 "prefer-rest-params" = "off"
 
 [[lint.overrides]]
-files = ["apps/web/src/features/requests/hidden-parts.tsx"]
+files = [
+    "apps/medusa/src/admin/**",
+    "apps/web/src/features/requests/hidden-parts.tsx",
+]
 
 [lint.overrides.rules]
 "nextjs/no-img-element" = "off"
@@ -812,7 +815,10 @@ files = ["apps/web/src/content/tools/command.ts"]
 "unicorn/no-process-exit" = "off"
 
 [[lint.overrides]]
-files = ["apps/web/src/components/frame/page-base.tsx"]
+files = [
+    "apps/web/src/components/frame/page-base.tsx",
+    "packages/print/src/layout/render.tsx",
+]
 
 [lint.overrides.rules]
 "nextjs/no-head-element" = "off"
