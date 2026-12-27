@@ -7,13 +7,13 @@ import {
 } from '@minomarkt/shared/shapes/catalogue';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
+import { Check } from 'lucide-react';
 import Link from 'next/link';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { PageBar } from '~/components/frame/page-bar';
-import { Icon, IconName } from '~/components/icons';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
@@ -333,10 +333,7 @@ export function PackagePage({
                     effect={EntranceEffect.Rise}
                     render={<p />}
                 >
-                    <Icon
-                        className="size-size-26-28 text-primary-700"
-                        name={IconName.Check}
-                    />
+                    <Check className="size-size-26-28 text-primary-700" />
                     <span>
                         <strong className="mb-0.5 block text-18-20 font-bold">
                             100% halal

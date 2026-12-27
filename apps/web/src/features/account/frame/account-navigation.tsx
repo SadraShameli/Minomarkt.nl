@@ -1,6 +1,6 @@
+import { CircleStar, Heart, House, ReceiptText, User } from 'lucide-react';
 import Link from 'next/link';
 
-import { Icon, IconName } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import {
@@ -17,28 +17,28 @@ import { SignOut } from './sign-out';
 
 const LINKS = [
     {
-        icon: IconName.House,
+        icon: House,
         label: 'Overzicht',
         section: AccountSection.Overview,
     },
     {
-        icon: IconName.Receipt,
+        icon: ReceiptText,
         label: 'Bestellingen',
         section: AccountSection.Orders,
     },
     {
-        icon: IconName.Coin,
+        icon: CircleStar,
         label: 'Punten',
         prefix: 'Mino',
         section: AccountSection.Points,
     },
     {
-        icon: IconName.Heart,
+        icon: Heart,
         label: 'Verlanglijst',
         section: AccountSection.Saved,
     },
     {
-        icon: IconName.User,
+        icon: User,
         label: 'Gegevens',
         section: AccountSection.Details,
     },
@@ -81,7 +81,13 @@ export function AccountNavigation({
                 className="isolate w-full max-w-none desktop:w-auto"
             >
                 <NavigationMenuList className="flex-1 justify-between gap-0 max-[349px]:-mx-1.5 desktop:flex-none desktop:justify-start desktop:gap-1.5">
-                    {links.map(({ icon, label, section: target, ...link }) => {
+                    {links.map((entry) => {
+                        const {
+                            icon: Icon,
+                            label,
+                            section: target,
+                            ...link
+                        } = entry;
                         const mark = currentMark(target, section);
                         const isChosen = mark !== undefined;
                         return (
@@ -113,7 +119,7 @@ export function AccountNavigation({
                                                 'text-(--account-marker-ink)',
                                         )}
                                     >
-                                        <Icon name={icon} />
+                                        <Icon />
                                     </span>
                                     <span>
                                         {'prefix' in link && (

@@ -1,6 +1,7 @@
 'use client';
 
 import { ConsentKind } from '@minomarkt/shared/values/people';
+import { ArrowLeft, Check, X } from 'lucide-react';
 import {
     animate,
     motion,
@@ -12,7 +13,6 @@ import {
 } from 'motion/react';
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { Button } from '~/components/ui/button';
 import {
     Card,
@@ -307,7 +307,7 @@ export function ConsentNotice({
                                                 size="icon-sm"
                                                 variant="secondary"
                                             >
-                                                <Icon name={IconName.Close} />
+                                                <X />
                                             </Button>
                                         ) : (
                                             !(
@@ -346,7 +346,7 @@ export function ConsentNotice({
                                         )}
                                         {name === ConsentKind.Functional && (
                                             <p className="flex h-touch items-center gap-2 text-16-17 font-bold whitespace-nowrap desktop:h-13.5 [&_svg]:size-size-20-22">
-                                                <Icon name={IconName.Check} />
+                                                <Check />
                                                 {NOTICE_TEXTS.alwaysOn}
                                             </p>
                                         )}
@@ -404,9 +404,7 @@ export function ConsentNotice({
                                                     size="icon-sm"
                                                     variant="secondary"
                                                 >
-                                                    <Icon
-                                                        name={IconName.Previous}
-                                                    />
+                                                    <ArrowLeft />
                                                 </Button>
                                                 <Steps step={order} />
                                                 <Button

@@ -4,6 +4,7 @@ import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { CartPackage } from '@minomarkt/shared/shapes/cart';
+import { ArrowLeft } from 'lucide-react';
 import {
     type RefObject,
     type SubmitEvent,
@@ -14,7 +15,6 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 
-import { Icon, IconName } from '~/components/icons';
 import type { MotionStyle } from '~/components/motion/timing';
 import { measureTitle } from '~/components/page/title-measure';
 import { Button } from '~/components/ui/button';
@@ -318,7 +318,7 @@ export function PackageWindow({
                                         size="icon"
                                         variant="dark"
                                     >
-                                        <Icon name={IconName.Back} />
+                                        <ArrowLeft />
                                     </Button>
                                 )
                             }

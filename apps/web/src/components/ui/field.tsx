@@ -2,9 +2,9 @@
 
 import { Field as FieldPrimitive } from '@base-ui/react/field';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { ExclamationMarkIcon } from 'lucide-react';
 import * as React from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { Label } from '~/components/ui/label';
 import { cn } from '~/lib/utils';
 
@@ -209,7 +209,7 @@ function FieldError({
             }
         >
             <span className="grid size-[1.3em] shrink-0 place-items-center rounded-pill bg-primary-700 text-white [&>svg]:size-[0.9em] [&>svg]:[stroke-width:3.2]">
-                <Icon name={IconName.Alert} />
+                <ExclamationMarkIcon />
             </span>
             {children ?? (
                 <span className="grid gap-1">

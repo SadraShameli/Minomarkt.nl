@@ -1,8 +1,8 @@
 'use client';
 
+import { Check, ExclamationMark } from 'lucide-react';
 import { useLayoutEffect, useRef } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import type { MotionStyle } from '~/components/motion/timing';
 import { Skeleton } from '~/components/ui/skeleton';
 import { Spinner } from '~/components/ui/spinner';
@@ -102,15 +102,12 @@ export function ProgressMark({
                 className,
             )}
         >
-            {!isWaiting && (
-                <Icon
-                    name={
-                        progress === ScreenProgress.Failed
-                            ? IconName.Alert
-                            : IconName.Check
-                    }
-                />
-            )}
+            {!isWaiting &&
+                (progress === ScreenProgress.Failed ? (
+                    <ExclamationMark />
+                ) : (
+                    <Check />
+                ))}
         </span>
     );
 }

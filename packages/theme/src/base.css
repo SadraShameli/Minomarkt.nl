@@ -74,6 +74,15 @@
         scroll-margin-top: 175px;
     }
 
+    .lucide {
+        stroke-width: 2.2;
+    }
+
+    .lucide-arrow-right,
+    .lucide-arrow-up-right {
+        stroke-width: 2.8;
+    }
+
     :focus-visible {
         outline: 3px solid var(--focus-ring);
         outline-offset: 3px;

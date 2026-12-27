@@ -1,9 +1,9 @@
 'use client';
 
+import { ChevronDown } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { EntranceEffect, play } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import {
@@ -209,7 +209,7 @@ export function Contents({
                 </p>
                 <CollapsibleTrigger className="flex min-h-13 w-full items-center justify-between px-3 text-left text-20-22 leading-[1.45] font-extrabold tracking-[-0.02em] desktop:hidden [&>svg]:size-size-20-22 [&>svg]:flex-none [&>svg]:transition-[rotate] [&>svg]:duration-250 aria-expanded:[&>svg]:rotate-180 motion-reduce:[&>svg]:transition-none">
                     {TITLE}
-                    <Icon name={IconName.Chevron} />
+                    <ChevronDown />
                 </CollapsibleTrigger>
                 <CollapsibleContent className="desktop:block! desktop:h-auto! desktop:overflow-visible desktop:[content-visibility:visible]!">
                     <motion.nav

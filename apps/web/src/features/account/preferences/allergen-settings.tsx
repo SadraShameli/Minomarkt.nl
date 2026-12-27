@@ -8,6 +8,7 @@ import {
     type OwnAllergens,
     type SaveAllergensInput,
 } from '@minomarkt/shared/shapes/own-dishes';
+import { Check } from 'lucide-react';
 import {
     type SubmitEvent,
     useId,
@@ -16,7 +17,6 @@ import {
     useTransition,
 } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { MessageType, showMessage } from '~/components/messages';
 import { Button } from '~/components/ui/button';
 import { Checkbox } from '~/components/ui/checkbox';
@@ -176,7 +176,7 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
                 >
                     {allergens.map((allergen) => (
                         <Label className={ALLERGEN} key={allergen.id}>
-                            <Icon name={IconName.Check} />
+                            <Check />
                             {allergen.name}
                             <Checkbox
                                 checked={chosenIds.includes(allergen.id)}

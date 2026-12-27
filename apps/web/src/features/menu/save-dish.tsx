@@ -5,9 +5,9 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import type { SaveDishInput } from '@minomarkt/shared/shapes/own-dishes';
+import { Heart } from 'lucide-react';
 import { useEffect } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import {
     MessageSource,
     MessageType,
@@ -191,7 +191,7 @@ export function SaveDish({
             pressed={savedDishIds.includes(dish.id)}
             variant="ghost"
         >
-            <Icon name={IconName.Heart} />
+            <Heart />
         </Toggle>
     );
 }

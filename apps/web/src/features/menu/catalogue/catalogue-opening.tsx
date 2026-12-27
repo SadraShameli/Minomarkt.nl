@@ -1,8 +1,8 @@
 import { DeliveryPlace } from '@minomarkt/shared/shapes/measuring';
 import type { ShopStatus } from '@minomarkt/shared/shapes/pickup';
+import { ArrowUpRight } from 'lucide-react';
 
 import { type DrawingName, DRAWINGS } from '~/components/drawings';
-import { Icon, IconName } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
@@ -70,10 +70,7 @@ export function CatalogueOpening({
                             }}
                         >
                             <span className="link-line">Thuisbezorgd</span>
-                            <Icon
-                                className="size-size-16-18 transition-[translate] duration-450 ease-soft motion-safe:group-hover:translate-x-[0.14em] motion-safe:group-hover:-translate-y-[0.14em]"
-                                name={IconName.Outward}
-                            />
+                            <ArrowUpRight className="size-size-16-18 transition-[translate] duration-450 ease-soft motion-safe:group-hover:translate-x-[0.14em] motion-safe:group-hover:-translate-y-[0.14em]" />
                         </a>
                     )}
                     <OpeningGlide title={title} />

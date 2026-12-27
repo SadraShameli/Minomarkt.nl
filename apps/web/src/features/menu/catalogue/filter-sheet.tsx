@@ -1,8 +1,8 @@
 'use client';
 
+import { Check, ChevronDown, Plus } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { ListStep, useList, WAITING_FADE } from '~/components/page/list';
 import { GlidingNumber } from '~/components/page/waiting';
 import { Button } from '~/components/ui/button';
@@ -52,19 +52,17 @@ function OptionTile({
     return (
         <Label className={TILE}>
             <span aria-hidden className="grid flex-none">
-                <Icon
+                <Plus
                     className={cn(
                         SIGN,
                         'group-has-data-checked/option:scale-40 group-has-data-checked/option:opacity-0',
                     )}
-                    name={IconName.Plus}
                 />
-                <Icon
+                <Check
                     className={cn(
                         SIGN,
                         'scale-40 opacity-0 group-has-data-checked/option:scale-100 group-has-data-checked/option:opacity-100',
                     )}
-                    name={IconName.Check}
                 />
             </span>
             <span className="min-w-0 wrap-break-word">{option.name}</span>
@@ -116,10 +114,7 @@ function FilterGroup({ filter, onPress, wished }: FilterGroupProps) {
                             ? 'Toon minder ingrediënten'
                             : `Toon alle ${options.length} ingrediënten`}
                     </span>
-                    <Icon
-                        className="size-size-16-18 [stroke-width:2.8] transition-[rotate] duration-300 ease-soft group-aria-expanded/more:rotate-180 motion-reduce:transition-none"
-                        name={IconName.Chevron}
-                    />
+                    <ChevronDown className="size-size-16-18 [stroke-width:2.8] transition-[rotate] duration-300 ease-soft group-aria-expanded/more:rotate-180 motion-reduce:transition-none" />
                 </button>
             )}
         </FieldSet>

@@ -1,8 +1,8 @@
 'use client';
 
 import { Checkbox as CheckboxPrimitive } from '@base-ui/react/checkbox';
+import { CheckIcon } from 'lucide-react';
 
-import { Icon, IconName } from '~/components/icons';
 import { cn } from '~/lib/utils';
 
 function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
@@ -20,7 +20,7 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
                 keepMounted
                 className="transition-opacity data-unchecked:opacity-0 [&>svg]:size-size-14-16"
             >
-                <Icon name={IconName.Check} />
+                <CheckIcon />
             </CheckboxPrimitive.Indicator>
         </CheckboxPrimitive.Root>
     );

@@ -5,9 +5,9 @@ import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import { Calendar, Clock, type LucideIcon } from 'lucide-react';
 import { type ComponentProps, type ReactNode, useState } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import {
     CheckoutField,
     checkoutProblemTexts,
@@ -40,10 +40,10 @@ interface PickupPartProps {
 
 function PickupNote({
     children,
-    icon,
+    icon: Icon,
 }: {
     readonly children: ReactNode;
-    readonly icon: IconName;
+    readonly icon: LucideIcon;
 }) {
     return (
         <p
@@ -51,7 +51,7 @@ function PickupNote({
             id={fieldId(CheckoutField.Pickup)}
             tabIndex={-1}
         >
-            <Icon name={icon} />
+            <Icon />
             <span>{children}</span>
         </p>
     );
@@ -63,7 +63,7 @@ function ReasonOfNoTimes({
 }: Pick<PickupForCart, 'problem'> & Pick<PickupPartProps, 'contactUrl'>) {
     if (problem === null || problem.code === ProblemCode.NoTimeLeft) {
         return (
-            <PickupNote icon={IconName.Clock}>
+            <PickupNote icon={Clock}>
                 Er zijn nu geen afhaaltijden.{' '}
                 <a className="link-line-always font-bold" href={contactUrl}>
                     Neem contact met ons op.
@@ -72,7 +72,7 @@ function ReasonOfNoTimes({
         );
     }
     return (
-        <PickupNote icon={IconName.Calendar}>
+        <PickupNote icon={Calendar}>
             {checkoutProblemTexts(problem)?.map(({ text }) => text)}
         </PickupNote>
     );
@@ -151,7 +151,7 @@ export function PickupPart({
             ) : (
                 <>
                     {preorder !== null && (
-                        <PickupNote icon={IconName.Calendar}>
+                        <PickupNote icon={Calendar}>
                             {preorderText(preorder)}
                         </PickupNote>
                     )}

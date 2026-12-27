@@ -1,6 +1,7 @@
 'use client';
 
 import { FormKind } from '@minomarkt/shared/values/requests';
+import { Check } from 'lucide-react';
 import { type ComponentType, useEffect, useRef } from 'react';
 
 import { Dinner } from '~/components/drawings/dinner';
@@ -8,7 +9,7 @@ import type { DrawingProps } from '~/components/drawings/drawing';
 import { Envelope } from '~/components/drawings/envelope';
 import { MovementName } from '~/components/drawings/motions';
 import { MovingDrawing } from '~/components/drawings/moving-drawing';
-import { Icon, IconName } from '~/components/icons';
+import { BareInfo } from '~/components/icons';
 import { Enter } from '~/components/motion/enter';
 import { cn } from '~/lib/utils';
 
@@ -58,7 +59,7 @@ export function RequestThanks({ form, isWaiting }: RequestThanksProps) {
                             : 'bg-primary-950 text-white',
                     )}
                 >
-                    <Icon name={isWaiting ? IconName.Info : IconName.Check} />
+                    {isWaiting ? <BareInfo /> : <Check />}
                 </span>
                 <p className="text-[16px] leading-[1.35] font-medium desktop:text-16-18">
                     {isWaiting ? WAITING_TEXT : text}

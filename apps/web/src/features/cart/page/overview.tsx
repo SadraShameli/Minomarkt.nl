@@ -2,10 +2,10 @@
 
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { Check, Clock, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { type ReactNode, useId } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { ButtonLink } from '~/components/page/button-link';
@@ -32,17 +32,14 @@ export interface OverviewProps {
 
 function Fact({
     children,
-    icon,
+    icon: Icon,
 }: {
     readonly children: ReactNode;
-    readonly icon: IconName;
+    readonly icon: LucideIcon;
 }) {
     return (
         <li className="flex gap-space-9-10 leading-[1.35]">
-            <Icon
-                className="mt-0.5 size-size-18-21 shrink-0 text-primary-300"
-                name={icon}
-            />
+            <Icon className="mt-0.5 size-size-18-21 shrink-0 text-primary-300" />
             <span>{children}</span>
         </li>
     );
@@ -54,13 +51,13 @@ function PickupFact({
 }: Pick<OverviewProps, 'cart' | 'contactAddress'>) {
     if (preorder) {
         return (
-            <Fact icon={IconName.Clock}>
+            <Fact icon={Clock}>
                 Afhalen op {preorderDayText(preorder.day)}
             </Fact>
         );
     }
     return (
-        <Fact icon={IconName.Clock}>
+        <Fact icon={Clock}>
             {firstPickup === null ? (
                 <>
                     Geen tijden beschikbaar.{' '}
@@ -144,7 +141,7 @@ export function Overview({
                 <ul className="mt-space-16-20 grid gap-1.5">
                     <PickupFact cart={cart} contactAddress={contactAddress} />
                     {showsPickupNote && (
-                        <Fact icon={IconName.Check}>
+                        <Fact icon={Check}>
                             Geen servicekosten bij afhalen
                         </Fact>
                     )}

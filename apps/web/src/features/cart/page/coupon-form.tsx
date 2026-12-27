@@ -3,10 +3,10 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { X } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { type RefObject, useRef, useState } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { Waiting, WaitingPart } from '~/components/page/waiting';
 import { Badge } from '~/components/ui/badge';
 import { Button } from '~/components/ui/button';
@@ -93,7 +93,7 @@ function Discounts({
                                     variant="ghost"
                                     {...{ [TAKE_OFF_MARK]: id }}
                                 >
-                                    <Icon name={IconName.Close} />
+                                    <X />
                                 </Button>
                             </Badge>
                         </FoldingItem>

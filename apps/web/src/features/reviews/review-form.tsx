@@ -7,13 +7,13 @@ import {
     LONGEST_REVIEW,
     LONGEST_REVIEWER_NAME,
 } from '@minomarkt/shared/shapes/people';
+import { Star } from 'lucide-react';
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Controller, useForm } from 'react-hook-form';
 import type * as z from 'zod';
 
 import { ReviewDone } from '~/components/drawings/review-done';
-import { Icon, IconName } from '~/components/icons';
 import { showMessage } from '~/components/messages/messages';
 import { Enter } from '~/components/motion/enter';
 import { TrapField } from '~/components/page/trap-field';
@@ -105,10 +105,7 @@ function StarChoice({
                             className="absolute inset-0 aspect-auto size-full cursor-pointer opacity-0 after:hidden"
                             value={star}
                         />
-                        <Icon
-                            className="size-[38px] fill-current stroke-primary-700"
-                            name={IconName.Star}
-                        />
+                        <Star className="size-[38px] fill-current stroke-primary-700" />
                         <span className="sr-only">
                             {star} {star === 1 ? 'ster' : 'sterren'}
                         </span>

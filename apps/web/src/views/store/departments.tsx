@@ -1,5 +1,6 @@
 'use client';
 
+import { Plus } from 'lucide-react';
 import {
     type CSSProperties,
     type ReactNode,
@@ -8,7 +9,6 @@ import {
     useState,
 } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { Button } from '~/components/ui/button';
@@ -79,7 +79,7 @@ export function Departments({
                                 size="icon"
                                 variant="outline"
                             >
-                                <Icon name={IconName.Plus} />
+                                <Plus />
                             </Button>
                             <Card
                                 className="relative block rounded-none px-4.5 pt-4.5 pb-4 desktop:w-full desktop:max-w-[500px] desktop:data-[size=default]:rounded-[32px] desktop:data-[size=default]:px-5.5 desktop:data-[size=default]:py-6 narrow:data-[size=default]:px-4 narrow:data-[size=default]:py-4.5"

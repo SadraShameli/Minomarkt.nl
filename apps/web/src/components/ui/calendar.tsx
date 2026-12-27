@@ -1,10 +1,10 @@
 'use client';
 
+import { ChevronDownIcon } from 'lucide-react';
 import * as React from 'react';
 import { type ChevronProps, DayPicker } from 'react-day-picker';
 import { nl } from 'react-day-picker/locale/nl';
 
-import { Icon, IconName } from '~/components/icons';
 import { cn } from '~/lib/utils';
 
 const stepLook =
@@ -18,7 +18,7 @@ function CalendarChevron({ orientation }: ChevronProps) {
                 orientation === 'left' ? 'rotate-90' : '-rotate-90',
             )}
         >
-            <Icon name={IconName.Chevron} />
+            <ChevronDownIcon />
         </span>
     );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -9,7 +10,6 @@ import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { Phone } from '~/components/drawings/phone';
 import { Pizza } from '~/components/drawings/pizza';
 import { useChosenPages } from '~/components/frame/chosen-pages';
-import { Icon, IconName } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { SplitTitle } from '~/components/motion/split-title';
@@ -78,10 +78,7 @@ function OtherPages({ enters }: { readonly enters: boolean }) {
                             </MovingDrawing>
                             <span className="flex items-center gap-space-9-10 text-[21px] leading-[1.05] font-extrabold tracking-[-0.02em] desktop:text-[28px]">
                                 {title}
-                                <Icon
-                                    className="size-[0.8em] flex-none transition-[translate] duration-450 ease-soft motion-safe:group-hover/notice-link:translate-x-[0.25em]"
-                                    name={IconName.Arrow}
-                                />
+                                <ArrowRight className="size-[0.8em] flex-none transition-[translate] duration-450 ease-soft motion-safe:group-hover/notice-link:translate-x-[0.25em]" />
                             </span>
                         </Link>
                     );

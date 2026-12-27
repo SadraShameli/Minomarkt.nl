@@ -1,9 +1,9 @@
 'use client';
 
+import { ArrowUpRight } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { type ComponentProps, useRef } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { linkTarget } from '~/components/page/arrow-link';
 import { ButtonLink } from '~/components/page/button-link';
 import { DELIVERY_PLACE_MARK } from '~/features/measuring';
@@ -77,10 +77,7 @@ export function OrderBar({
                 >
                     {text}
                     {isDelivery && (
-                        <Icon
-                            className="duration-450 ease-soft motion-safe:transition-[translate] motion-safe:group-hover/button:translate-x-[0.14em] motion-safe:group-hover/button:-translate-y-[0.14em]"
-                            name={IconName.Outward}
-                        />
+                        <ArrowUpRight className="duration-450 ease-soft motion-safe:transition-[translate] motion-safe:group-hover/button:translate-x-[0.14em] motion-safe:group-hover/button:-translate-y-[0.14em]" />
                     )}
                 </ButtonLink>
             ))}

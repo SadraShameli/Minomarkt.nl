@@ -1,6 +1,6 @@
 import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
+import { Plus } from 'lucide-react';
 
-import { Icon, IconName } from '~/components/icons';
 import {
     Collapsible,
     CollapsibleContent,
@@ -44,10 +44,7 @@ export function SellerDetails({ seller }: { readonly seller: Seller }) {
         <Collapsible className="mt-space-12-14">
             <CollapsibleTrigger className="group/seller flex min-h-touch items-center gap-2 font-bold">
                 Gegevens van de verkoper
-                <Icon
-                    className="size-size-16-18 transition-[rotate] group-aria-expanded/seller:rotate-45"
-                    name={IconName.Plus}
-                />
+                <Plus className="size-size-16-18 transition-[rotate] group-aria-expanded/seller:rotate-45" />
             </CollapsibleTrigger>
             <CollapsibleContent>
                 <dl className="grid gap-1.5 pt-1">

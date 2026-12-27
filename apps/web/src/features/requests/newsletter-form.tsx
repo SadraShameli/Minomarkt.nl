@@ -2,10 +2,10 @@
 
 import { RequestForms } from '@minomarkt/shared/shapes/requests';
 import { FormKind } from '@minomarkt/shared/values/requests';
+import { ExclamationMark } from 'lucide-react';
 import { useId } from 'react';
 import { Controller } from 'react-hook-form';
 
-import { Icon, IconName } from '~/components/icons';
 import { Alert, AlertContent } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { Spinner } from '~/components/ui/spinner';
@@ -65,7 +65,7 @@ export function NewsletterForm() {
         <>
             {outcome?.kind === Outcome.Refused && (
                 <Alert className="mb-space-12-14" variant="destructive">
-                    <Icon name={IconName.Alert} />
+                    <ExclamationMark />
                     <AlertContent>{outcome.text}</AlertContent>
                 </Alert>
             )}

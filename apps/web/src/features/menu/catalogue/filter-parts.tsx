@@ -1,8 +1,8 @@
 'use client';
 
 import { DishLabel } from '@minomarkt/shared/values/catalogue';
+import { Settings2 } from 'lucide-react';
 
-import { Icon, IconName } from '~/components/icons';
 import { Button } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
@@ -94,7 +94,7 @@ export function FilterButton({ className, countClassName }: FilterButtonProps) {
             type="button"
             {...{ [FILTER_BUTTON_MARK]: '' }}
         >
-            <Icon name={IconName.Filters} />
+            <Settings2 />
             Filters
             {chosen.length > 0 && (
                 <span

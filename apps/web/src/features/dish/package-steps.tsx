@@ -3,9 +3,9 @@
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
+import { Check } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { Item } from '~/components/ui/item';
 import { DishPhoto, PHOTO_SIZES } from '~/features/menu';
@@ -85,7 +85,7 @@ function StepWords({
                         !isDone && 'scale-0',
                     )}
                 >
-                    <Icon name={IconName.Check} />
+                    <Check />
                 </span>
             </span>
             <span className="min-w-0">

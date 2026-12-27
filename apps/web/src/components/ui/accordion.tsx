@@ -1,8 +1,8 @@
 'use client';
 
 import { Accordion as AccordionPrimitive } from '@base-ui/react/accordion';
+import { ChevronDownIcon } from 'lucide-react';
 
-import { Icon, IconName } from '~/components/icons';
 import { useFoldingPanel } from '~/components/ui/collapsible';
 import { holdPlace } from '~/lib/hold-place';
 import { cn } from '~/lib/utils';
@@ -63,7 +63,7 @@ function AccordionTrigger({
                 {...props}
             >
                 {children}
-                <Icon name={IconName.Chevron} />
+                <ChevronDownIcon />
             </AccordionPrimitive.Trigger>
         </AccordionPrimitive.Header>
     );

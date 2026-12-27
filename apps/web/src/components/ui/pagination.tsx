@@ -1,8 +1,8 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
+import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react';
 import * as React from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { cn } from '~/lib/utils';
 
 const pageStyle =
@@ -91,7 +91,7 @@ function PaginationPrevious({
             )}
             {...props}
         >
-            <Icon name={IconName.Back} />
+            <ArrowLeftIcon />
             <span className="max-desktop:hidden">Vorige</span>
         </PaginationLink>
     );
@@ -113,7 +113,7 @@ function PaginationNext({
             {...props}
         >
             <span className="max-desktop:hidden">Volgende</span>
-            <Icon name={IconName.Arrow} />
+            <ArrowRightIcon />
         </PaginationLink>
     );
 }

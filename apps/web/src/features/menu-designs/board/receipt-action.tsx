@@ -1,8 +1,8 @@
 'use client';
 
+import { Download } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { Button } from '~/components/ui/button';
 import { Progress } from '~/components/ui/progress';
 import { word } from '~/features/menu-designs/words';
@@ -148,7 +148,7 @@ function DownloadButton() {
             disabled={board.screens.length === 0}
             onClick={actions.download}
         >
-            <Icon className="size-size-20-22" name={IconName.Download} />
+            <Download className="size-size-20-22" />
             <span className="max-[1000px]:hidden">{long}</span>
             <span className="min-[1001px]:hidden">{short}</span>
         </MainButton>

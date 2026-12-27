@@ -1,4 +1,5 @@
 import { timeOf } from '@minomarkt/shared/dates';
+import { Check } from 'lucide-react';
 
 import { AccountPhone } from '~/components/drawings/account-phone';
 import { Bag } from '~/components/drawings/bag';
@@ -7,7 +8,6 @@ import { MovementName } from '~/components/drawings/motions';
 import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { Wrap } from '~/components/drawings/wrap';
-import { Icon, IconName } from '~/components/icons';
 import { dayText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
@@ -99,10 +99,7 @@ export function OrderSteps({
                         </span>
                         {isFinished && (
                             <span className="absolute -top-1.5 -right-1 grid size-5.5 place-items-center rounded-pill bg-primary-700 text-white desktop:top-4 desktop:right-5 desktop:size-9">
-                                <Icon
-                                    className="size-3/5 stroke-3"
-                                    name={IconName.Check}
-                                />
+                                <Check className="size-3/5 stroke-3" />
                                 <span className="sr-only">Klaar</span>
                             </span>
                         )}

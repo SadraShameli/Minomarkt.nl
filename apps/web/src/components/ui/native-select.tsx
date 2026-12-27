@@ -1,9 +1,9 @@
 'use client';
 
 import { Field as FieldPrimitive } from '@base-ui/react/field';
+import { ChevronDownIcon } from 'lucide-react';
 import * as React from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { fieldHeight, fieldLook } from '~/components/ui/input';
 import { cn } from '~/lib/utils';
 
@@ -42,7 +42,7 @@ function NativeSelect({
                 data-slot="native-select-icon"
                 className="pointer-events-none absolute top-1/2 right-space-16-18 -translate-y-1/2 transition-[rotate] peer-open:rotate-180 [&>svg]:size-size-20-22"
             >
-                <Icon name={IconName.Chevron} />
+                <ChevronDownIcon />
             </span>
         </div>
     );

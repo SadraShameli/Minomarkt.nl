@@ -1,4 +1,5 @@
-import { Icon, IconName } from '~/components/icons';
+import { ArrowRight } from 'lucide-react';
+
 import { linkTarget, type PageLink } from '~/components/page/arrow-link';
 import { ButtonLink } from '~/components/page/button-link';
 import {
@@ -63,7 +64,7 @@ export function ArrowLabel({ children }: { readonly children: string }) {
     return (
         <>
             <span className="link-line">{children}</span>
-            <Icon name={IconName.Arrow} />
+            <ArrowRight />
         </>
     );
 }

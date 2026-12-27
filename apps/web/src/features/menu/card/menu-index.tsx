@@ -1,8 +1,8 @@
 'use client';
 
+import { X } from 'lucide-react';
 import { useRef } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import type { MotionStyle } from '~/components/motion/timing';
 import {
     Sheet,
@@ -72,10 +72,7 @@ export function MenuIndex({
                         aria-label="Sluiten"
                         className="grid size-size-44-48 flex-none place-items-center rounded-full bg-primary-300 transition-colors hover:bg-primary-400 focus-visible:rounded-full"
                     >
-                        <Icon
-                            className="size-size-20-22"
-                            name={IconName.Close}
-                        />
+                        <X className="size-size-20-22" />
                     </SheetClose>
                 </SheetHeader>
                 <SheetBody className="px-5 pb-5 desktop:px-10 desktop:pb-10">

@@ -1,8 +1,8 @@
 'use client';
 
+import { X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { useList } from '~/components/page/list';
 import { ListBar } from '~/components/page/list-bar';
 import { followKeyboard, keyboardHeight } from '~/lib/follow-page';
@@ -131,7 +131,7 @@ export function BarSearch({
                 onClick={({ detail }) => close(detail === 0)}
                 type="button"
             >
-                <Icon name={IconName.Close} />
+                <X />
             </button>
         </div>
     );

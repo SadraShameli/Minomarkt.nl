@@ -2,9 +2,9 @@
 
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer';
 import { type VariantProps } from 'class-variance-authority';
+import { XIcon } from 'lucide-react';
 import * as React from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { windowBodyStyle, windowCloseVariants } from '~/components/ui/dialog';
 import { useWindowRoot } from '~/lib/use-window-root';
 import { cn } from '~/lib/utils';
@@ -146,7 +146,7 @@ function DrawerContent({
                                         : 'top-3.5 right-3.5',
                                 )}
                             >
-                                <Icon name={IconName.Close} />
+                                <XIcon />
                             </DrawerPrimitive.Close>
                         )}
                     </DrawerPrimitive.Popup>

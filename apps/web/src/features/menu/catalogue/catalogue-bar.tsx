@@ -1,9 +1,9 @@
 'use client';
 
+import { ChevronDown, Search } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { PageBar } from '~/components/frame/page-bar';
-import { Icon, IconName } from '~/components/icons';
 import { cn } from '~/lib/utils';
 
 import { showListStart, useCatalogueWish } from './catalogue-wish';
@@ -98,10 +98,7 @@ export function CatalogueBar({ drawing, rows }: CatalogueBarProps) {
                         <span className={cn(isLong && 'max-[411px]:w-min')}>
                             {name.replaceAll(SPACE_BEFORE_LAST_WORD, '\u00A0')}
                         </span>
-                        <Icon
-                            className="hidden h-auto w-full rotate-180 min-[375px]:block"
-                            name={IconName.Chevron}
-                        />
+                        <ChevronDown className="hidden h-auto w-full rotate-180 min-[375px]:block" />
                     </button>
                     <FilterButton
                         className={cn(
@@ -124,7 +121,7 @@ export function CatalogueBar({ drawing, rows }: CatalogueBarProps) {
                         ref={loupe}
                         type="button"
                     >
-                        <Icon name={IconName.Search} />
+                        <Search />
                     </button>
                 </div>
                 {isSearching && (

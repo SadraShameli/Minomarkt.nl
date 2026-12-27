@@ -1,9 +1,9 @@
 'use client';
 
 import { DishLabel } from '@minomarkt/shared/values/catalogue';
+import { Search, X } from 'lucide-react';
 import { useRef } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { WAITING_FADE } from '~/components/page/list';
@@ -70,7 +70,7 @@ export function MenuFilter({
                             size="icon-xs"
                             type="submit"
                         >
-                            <Icon name={IconName.Search} />
+                            <Search />
                         </InputGroupButton>
                     </InputGroupAddon>
                     <InputGroupInput
@@ -102,7 +102,7 @@ export function MenuFilter({
                                 }}
                                 size="icon-xs"
                             >
-                                <Icon name={IconName.Close} />
+                                <X />
                             </InputGroupButton>
                         </InputGroupAddon>
                     )}
@@ -180,7 +180,7 @@ export function MenuResults({
                         type="button"
                     >
                         <span className="link-line">{clearLabel}</span>
-                        <Icon name={IconName.Close} />
+                        <X />
                     </button>
                 )}
             </div>

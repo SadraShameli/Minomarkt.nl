@@ -2,11 +2,11 @@
 
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import { Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
-import { Icon, IconName } from '~/components/icons';
 import { MessageType, showMessage } from '~/components/messages';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -127,7 +127,7 @@ export function AddressCard({
                     ref={ask}
                     type="button"
                 >
-                    <Icon name={IconName.Trash} />
+                    <Trash2 />
                 </button>
             </div>
             <address className="mt-1 mb-4 grid text-[16px] wrap-anywhere desktop:mt-2 desktop:mb-6 desktop:text-[19px]">

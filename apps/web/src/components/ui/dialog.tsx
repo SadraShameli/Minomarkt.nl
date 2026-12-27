@@ -2,9 +2,9 @@
 
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { cva } from 'class-variance-authority';
+import { XIcon } from 'lucide-react';
 import * as React from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { useWindowRoot } from '~/lib/use-window-root';
 import { cn } from '~/lib/utils';
 
@@ -83,7 +83,7 @@ function DialogContent({
                             'top-3.5 right-3.5 desktop:top-7 desktop:right-7',
                         )}
                     >
-                        <Icon name={IconName.Close} />
+                        <XIcon />
                     </DialogPrimitive.Close>
                 )}
             </DialogPrimitive.Popup>

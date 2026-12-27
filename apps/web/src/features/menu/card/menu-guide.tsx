@@ -1,8 +1,8 @@
 'use client';
 
+import { List } from 'lucide-react';
 import type { MouseEvent } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { PanelTone } from '~/components/page/panels';
@@ -116,7 +116,7 @@ export function MenuGuide({ categories, guide, onOpenIndex }: MenuGuideProps) {
                     onClick={onOpenIndex}
                     type="button"
                 >
-                    <Icon name={IconName.List} />
+                    <List />
                     <span className="max-desktop:sr-only">Hele kaart</span>
                 </button>
                 <ul

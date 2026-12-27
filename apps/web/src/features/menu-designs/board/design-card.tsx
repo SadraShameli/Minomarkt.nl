@@ -1,9 +1,9 @@
 'use client';
 
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useInView } from 'motion/react';
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 
-import { Icon, IconName } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { hasReducedMotion } from '~/components/motion/reduced';
@@ -135,7 +135,7 @@ export function DesignCard({
                     {name}
                     {isWhole && (
                         <span className="ml-space-8-9 inline-grid size-size-24-26 place-items-center rounded-full bg-white align-[-3px] text-primary-950 [&>svg]:size-size-14-16 [&>svg]:[stroke-width:3]">
-                            <Icon name={IconName.Check} />
+                            <Check />
                             <span className="sr-only">
                                 {word('card_on_receipt')}
                             </span>
@@ -219,7 +219,7 @@ export function DesignCard({
                                         'disabled:bg-primary-900 disabled:text-white',
                                 )}
                                 disabled={index === 0}
-                                icon={IconName.Previous}
+                                icon={ArrowLeft}
                                 label={word('card_previous', name)}
                                 onClick={() => go(-1)}
                             />
@@ -244,7 +244,7 @@ export function DesignCard({
                                         'disabled:bg-primary-900 disabled:text-white',
                                 )}
                                 disabled={index === last}
-                                icon={IconName.Next}
+                                icon={ArrowRight}
                                 label={word('card_next', name)}
                                 onClick={() => go(1)}
                             />

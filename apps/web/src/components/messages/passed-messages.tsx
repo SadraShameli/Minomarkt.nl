@@ -1,16 +1,17 @@
 import 'server-only';
 
+import { Check, ExclamationMark } from 'lucide-react';
 import { cookies } from 'next/headers';
 
-import { Icon, IconName } from '~/components/icons';
+import { BareInfo } from '~/components/icons';
 import { Alert, AlertContent } from '~/components/ui/alert';
 
 import { MESSAGES_COOKIE, readPassed } from './passed-message';
 
 const MARKS = {
-    error: IconName.Alert,
-    info: IconName.Info,
-    success: IconName.Check,
+    error: <ExclamationMark />,
+    info: <BareInfo />,
+    success: <Check />,
 } as const;
 
 export async function PassedMessages() {
@@ -25,7 +26,7 @@ export async function PassedMessages() {
                         key={text}
                         variant={kind === 'error' ? 'destructive' : 'info'}
                     >
-                        <Icon name={MARKS[kind]} />
+                        {MARKS[kind]}
                         <AlertContent>
                             <p>{text}</p>
                             {link && (

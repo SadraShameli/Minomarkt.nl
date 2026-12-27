@@ -80,7 +80,7 @@ Read [the rules for every workflow](specs/001-nextjs-shop/contracts/workflows.md
 - Tailwind with the names of `packages/theme` only. A size carries its pixels on a phone and on a computer, `p-space-20-24`; one number when they are equal. No SCSS, CSS modules, `style` for looks, hex, `rgb()`, named colours or colour values in brackets. See-through with the slash form, `bg-primary-950/40`.
 - **Never red**, also not for errors, warnings or removing. Error and warning text is `primary-700`. A bin button stays `primary-950`, without another colour on hover or focus.
 - Phone first, WCAG 2.2 AA, calm with reduced motion. [Which colours may stand on each other](specs/006-design-base/spec.md#colours-together).
-- Icons from `components/icons`, photos through `components/photo/photo.tsx`, drawings from `components/drawings`. A dish photo is never called a photo from the kitchen.
+- Icons from `lucide-react`; brands and the two drawings lucide does not have from `components/icons`. The line thickness stands in `packages/theme/src/base.css`. Photos through `components/photo/photo.tsx`, drawings from `components/drawings`. A dish photo is never called a photo from the kitchen.
 
 ## 7. Money, time, people and texts
 
