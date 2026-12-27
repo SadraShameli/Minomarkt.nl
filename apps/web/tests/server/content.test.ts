@@ -23,21 +23,9 @@ import {
     readSite,
     readTopics,
     redirectToShopItem,
-    searchContent,
 } from '~/server/content';
 
 type Row = Readonly<Record<string, unknown>>;
-
-const AskedWords = z.tuple(
-    [
-        z.object({
-            where: z.object({
-                and: z.array(z.object({ or: z.array(z.unknown()) })),
-            }),
-        }),
-    ],
-    z.unknown(),
-);
 
 const shownAsDraft = vi.hoisted(() => new Set<string>());
 
@@ -869,18 +857,6 @@ describe('the search', () => {
             ['pages-1', '/over-ons/'],
             ['articles-1', '/kennisbank/kebab/'],
         ]);
-    });
-
-    it('wants every word somewhere in a record', async () => {
-        find.mockResolvedValueOnce({
-            docs: [{ doc: { relationTo: 'articles', value: 7 }, id: 2 }],
-        });
-        await expect(searchContent(['kip', 'halal'])).resolves.toEqual([
-            { collection: 'articles', id: '7' },
-        ]);
-        const [{ where }] = AskedWords.parse(find.mock.calls.at(-1));
-        expect(where.and).toHaveLength(2);
-        expect(where.and[0]?.or).toContainEqual({ title: { like: 'kip' } });
     });
 });
 

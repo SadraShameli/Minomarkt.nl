@@ -3,7 +3,6 @@ import {
     FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
     FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
 } from '@payloadcms/next/rsc';
-import { ReindexButton as ReindexButton_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client';
 import {
     MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
     MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860,
@@ -101,8 +100,6 @@ export const importMap = {
         MakeRedirectInList_43c691a3597004ff1db9631101808924,
     '/content/admin/make-redirect#MakeRedirect':
         MakeRedirect_43c691a3597004ff1db9631101808924,
-    '@payloadcms/plugin-search/client#ReindexButton':
-        ReindexButton_aead06e4cbf6b2620c5c51c9ab283634,
     '/content/admin/leave#Leave': Leave_fa585bf85aa414bd488afeaa7de48f6c,
     '/content/admin/missing-shop-items#MissingShopItems':
         MissingShopItems_48069c252fbcdfba9aa9cc2c5747aee1,

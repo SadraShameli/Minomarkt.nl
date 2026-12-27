@@ -268,7 +268,6 @@ The fields of each group are the schemas in `packages/shared/src/settings`. Thes
 | `menu-designs` | The six designs with their settings |
 | `redirects`, `unknown-addresses` | From, target (content, shop or own address), kind, made by, on; address, times, first and last seen (90 days) |
 | `users` | Medusa's id and name only, hidden |
-| `search` | One record per page and article, kept by Payload's search plugin |
 | Globals `site`, `packages-page`, `footer`, `error-pages`, `page-links` | The page settings of inventory.md. `site` holds the icon and the standard picture for social media; logo and photo of the business are settings in Medusa |
 
 Every block of inventory.md, "Page blocks" (26), is one Payload block with the same fields, and the ones that today's code has on top. A block that shows dishes stores Medusa ids only. Every collection has a hidden `oldId` (FR-074).

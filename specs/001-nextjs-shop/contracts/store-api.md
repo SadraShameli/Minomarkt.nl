@@ -302,7 +302,7 @@ The browser asks Algolia directly with the search-only key, as today. Clicks are
 | List | Provider | Holds | Used |
 | --- | --- | --- | --- |
 | `site` | `algolia`, our own provider on Medusa's `AbstractSearchProviderService` (P15) | Dishes, packages, pages and articles | Always, when `search.enabled` is on |
-| `dishes` | Medusa's own `search-postgres`, in Dutch | Dishes and packages | When Algolia does not answer within 2 seconds. Pages then come from Payload's search collection |
+| `dishes` | Medusa's own `search-postgres`, in Dutch | Dishes and packages | When Algolia does not answer within 2 seconds. Pages and articles then come from the site's own list of page records |
 
 **Why a provider and not an own subscriber.** Read on 26 December 2026 in Medusa 2.25.5 and its documentation. Medusa has an official guide for an own Search Module provider, and calls its older Algolia guide deprecated. The three things we need fit in it:
 

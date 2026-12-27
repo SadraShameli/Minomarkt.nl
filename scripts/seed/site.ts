@@ -4,7 +4,9 @@ import { findRefusal } from '@minomarkt/web/src/content/fields/address';
 import { LinkKind } from '@minomarkt/web/src/content/fields/link';
 import { ShopItemKind } from '@minomarkt/web/src/content/fields/shop-items';
 import { NO_REFRESH } from '@minomarkt/web/src/content/hooks/refresh';
-import { blocks, designs, globals } from '@minomarkt/web/src/content/lists/made';
+import { blocks } from '@minomarkt/web/src/content/lists/blocks';
+import { designs } from '@minomarkt/web/src/content/lists/designs';
+import { globals } from '@minomarkt/web/src/content/lists/globals';
 import {
     MadeBy,
     RedirectPeriod,

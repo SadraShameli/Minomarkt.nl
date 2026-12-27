@@ -119,7 +119,6 @@
         "@payloadcms/live-preview-react": "3.97.0",
         "@payloadcms/next": "3.97.0",
         "@payloadcms/plugin-redirects": "3.97.0",
-        "@payloadcms/plugin-search": "3.97.0",
         "@payloadcms/plugin-seo": "3.97.0",
         "@payloadcms/richtext-lexical": "3.97.0",
         "@payloadcms/translations": "3.97.0",
@@ -1276,8 +1275,6 @@
     "@payloadcms/next": ["@payloadcms/next@3.97.0", "", { "dependencies": { "@dnd-kit/core": "6.3.1", "@dnd-kit/modifiers": "9.0.0", "@dnd-kit/sortable": "10.0.0", "@payloadcms/graphql": "3.97.0", "@payloadcms/translations": "3.97.0", "@payloadcms/ui": "3.97.0", "busboy": "^1.6.0", "dequal": "2.0.3", "file-type": "21.3.4", "graphql-http": "^1.22.0", "graphql-playground-html": "1.6.30", "http-status": "2.1.0", "path-to-regexp": "6.3.0", "qs-esm": "8.0.1", "sass": "1.77.4", "uuid": "13.0.2" }, "peerDependencies": { "graphql": "^16.8.1", "next": ">=15.2.9 <15.3.0 || >=15.3.9 <15.4.0 || >=15.4.11 <15.5.0 || >=16.4.5 <17.0.0", "payload": "3.97.0" } }, "sha512-nOM887+guWHXLke05nygrhedGZnuSjk6abZHid5zwHkHUAlCNz7tu+dZyofo35O5H1GGWMcZzCb3C7Q0QyIwWw=="],
 
     "@payloadcms/plugin-redirects": ["@payloadcms/plugin-redirects@3.97.0", "", { "dependencies": { "@payloadcms/translations": "3.97.0", "payload": "3.97.0" } }, "sha512-nhNkOAY0gAWZx5h9ANeRIdCSsfQcBEeiuARqqXyobDWaKKzQIqYq7bRb2uMPM7zrrsq6oE8sxVQIIXPqe2ux9A=="],
-
-    "@payloadcms/plugin-search": ["@payloadcms/plugin-search@3.97.0", "", { "dependencies": { "@payloadcms/next": "3.97.0", "@payloadcms/ui": "3.97.0" }, "peerDependencies": { "payload": "3.97.0", "react": "~19.0.9 || ~19.1.10 || ~19.2.9 || ^19.3.1", "react-dom": "~19.0.9 || ~19.1.10 || ~19.2.9 || ^19.3.1" } }, "sha512-2jJKJC/EwLMtMiIWJ/EUNNsizAZ8BWZ8vDgoxYwJKnFkmroSKyF/jDNJ7tvIuLatlndVtLoGubdqJ+bxxT0L8w=="],
 
     "@payloadcms/plugin-seo": ["@payloadcms/plugin-seo@3.97.0", "", { "dependencies": { "@payloadcms/translations": "3.97.0", "@payloadcms/ui": "3.97.0" }, "peerDependencies": { "payload": "3.97.0", "react": "~19.0.9 || ~19.1.10 || ~19.2.9 || ^19.3.1", "react-dom": "~19.0.9 || ~19.1.10 || ~19.2.9 || ^19.3.1" } }, "sha512-vYvgZ+onT7zUrxi5KTml1dGsHzgheJZtPspgTcRQYDnH83UBhXlQ5llMOerzzCpQJ6n6lx4PiyJVlx0NKn7hMA=="],
 

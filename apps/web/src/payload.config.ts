@@ -29,7 +29,6 @@ import { globals } from '~/content/lists/globals';
 import { movedAddresses } from '~/content/plugins/moved-addresses';
 import { redirects } from '~/content/plugins/redirects';
 import { refresh } from '~/content/plugins/refresh';
-import { search } from '~/content/plugins/search';
 import { seo } from '~/content/plugins/seo';
 import { CONTENT_CONNECTIONS } from '~/database-pool';
 import { environment } from '~/environment';
@@ -129,7 +128,7 @@ const built = buildConfig({
         translations: { nl: ADMIN_TEXTS },
     },
     jobs: { autoRun: [{ cron: '* * * * *' }] },
-    plugins: [movedAddresses, redirects, refresh, search, seo],
+    plugins: [movedAddresses, redirects, refresh, seo],
     secret: environment.PAYLOAD_SECRET,
     sharp,
     telemetry: false,

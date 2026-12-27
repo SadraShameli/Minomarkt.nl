@@ -7,9 +7,9 @@ import { addressOf } from '~/server/content-address';
 
 export const SEARCHED_COLLECTIONS = ['pages', 'articles'] as const;
 
-export type SearchedCollection = (typeof SEARCHED_COLLECTIONS)[number];
+type SearchedCollection = (typeof SEARCHED_COLLECTIONS)[number];
 
-export type FieldsOf = (slug: string) => readonly FlattenedField[] | undefined;
+type FieldsOf = (slug: string) => readonly FlattenedField[] | undefined;
 
 const PUBLISHED = 'published';
 const PRIVATE_BLOCKS: readonly string[] = [
@@ -81,7 +81,6 @@ const Question = z.object({
 });
 
 const Reach = z.object({
-    _status: z.string().nullish(),
     blocks: Rows,
     password: Words,
 });
@@ -97,10 +96,6 @@ const Source = z.object({
     title: z.string(),
     topic: z.object({ name: z.string() }).nullish().catch(null),
 });
-
-export function isPublished(document: unknown): boolean {
-    return Reach.parse(document)._status === PUBLISHED;
-}
 
 export function mayBeFound(document: unknown): boolean {
     const { blocks, password } = Reach.parse(document);

@@ -37,7 +37,6 @@ import {
     mayBeFound,
     pageRecord,
     SEARCHED_COLLECTIONS,
-    type SearchedCollection,
 } from '~/features/search/content/page-records';
 import config from '~/payload.config';
 
@@ -253,13 +252,6 @@ const OldRow = z.object({
     oldId: z.number().nullish(),
 });
 
-const FoundRow = z.object({
-    doc: z.object({
-        relationTo: z.enum(SEARCHED_COLLECTIONS),
-        value: Key,
-    }),
-});
-
 const OldPhotoRow = z.object({
     oldAddress: z.string().nullish(),
     oldId: z.number().nullish(),
@@ -388,11 +380,6 @@ export interface RedirectView {
     readonly goal: RedirectGoal;
     readonly isTemporary: boolean;
     readonly madeBy: MadeBy;
-}
-
-export interface FoundContent {
-    readonly collection: SearchedCollection;
-    readonly id: Id;
 }
 
 export type Draft =
@@ -1238,30 +1225,6 @@ export async function readSearchPages(): Promise<SearchPage[]> {
         ),
     );
     return lists.flat();
-}
-
-export async function searchContent(
-    words: readonly string[],
-): Promise<FoundContent[]> {
-    const payload = await getPayload({ config, cron: true });
-    const { docs } = await payload.find({
-        collection: 'search',
-        depth: 0,
-        pagination: false,
-        select: { doc: true },
-        sort: ['-priority', 'title'],
-        where: {
-            and: words.map((word) => ({
-                or: ['title', 'summary', 'topic', 'text'].map((field) => ({
-                    [field]: { like: word },
-                })),
-            })),
-        },
-    });
-    return z
-        .array(FoundRow)
-        .parse(docs)
-        .map(({ doc }) => ({ collection: doc.relationTo, id: doc.value }));
 }
 
 const StoredRedirect = z.object({

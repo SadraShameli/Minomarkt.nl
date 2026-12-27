@@ -1,9 +1,13 @@
 import 'server-only';
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { FoundKind, ListGroup } from '@minomarkt/shared/shapes/search';
+import {
+    FoundKind,
+    ListGroup,
+    type SearchPage,
+} from '@minomarkt/shared/shapes/search';
 
-import { searchContent } from '~/server/content';
+import { readSearchPages } from '~/server/content';
 import { searchShop } from '~/server/shop';
 
 import type { FoundDocument } from './search-algolia';
@@ -39,6 +43,25 @@ async function searchDishes(
     ];
 }
 
+function hasWords(
+    { summary, text, title, topics }: SearchPage,
+    words: readonly string[],
+): boolean {
+    const fields = [title, summary, text, ...topics].map((field) =>
+        field.toLowerCase(),
+    );
+    return words.every((word) =>
+        fields.some((field) => field.includes(word.toLowerCase())),
+    );
+}
+
+function articlesFirst(one: SearchPage, other: SearchPage): number {
+    return (
+        one.group.localeCompare(other.group) ||
+        one.title.localeCompare(other.title, 'nl')
+    );
+}
+
 async function searchPages(
     words: readonly string[],
     kinds: readonly ListGroup[],
@@ -49,12 +72,10 @@ async function searchPages(
     ) {
         return [];
     }
-    return (await searchContent(words))
-        .map(({ collection, id }) => ({
-            group: collection,
-            id: `${collection}-${id}`,
-        }))
-        .filter(({ group }) => kinds.includes(group));
+    return (await readSearchPages())
+        .filter((page) => kinds.includes(page.group) && hasWords(page, words))
+        .toSorted(articlesFirst)
+        .map(({ group, id }) => ({ group, id }));
 }
 
 export async function searchOurselves(
