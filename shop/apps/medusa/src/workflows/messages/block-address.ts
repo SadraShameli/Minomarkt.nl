@@ -190,6 +190,7 @@ async function markFailed(
         id: row.id,
         last_error: event,
         state: MessageState.Failed,
+        about: [],
         values: null,
     });
 }

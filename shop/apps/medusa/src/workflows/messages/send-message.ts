@@ -105,6 +105,7 @@ async function closeSent(
         service_number: serviceNumber,
         state: MessageState.Sent,
         values: keptForSms,
+        ...(keptForSms === null && { about: [] }),
     });
 }
 
@@ -120,6 +121,7 @@ async function closeNotNeeded(
         lease_until: null,
         result,
         state: MessageState.NotNeeded,
+        about: [],
         values: null,
     });
 }
