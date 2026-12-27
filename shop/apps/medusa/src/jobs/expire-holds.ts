@@ -7,6 +7,7 @@ import {
     PointsState,
 } from '@minomarkt/shared/values/order';
 import { subMinutes } from 'date-fns';
+import { z } from 'zod';
 
 import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
 import { COUPONS_MODULE } from '../modules/coupons/index.ts';
@@ -22,6 +23,8 @@ import { freeLostOrder } from '../workflows/payments/free-lost-order.ts';
 import { readUnfinishedOrders } from '../workflows/place/unfinished-orders.ts';
 
 const CHECKOUT_MINUTES = 5;
+
+const OrderLinks = z.array(z.object({ order_id: z.string() }));
 
 async function readEndedCarts(scope: MedusaContainer): Promise<string[]> {
     const ended = { order_id: null, hold_until: { $lte: new Date() } };
@@ -80,7 +83,7 @@ async function readLostOrders(scope: MedusaContainer): Promise<string[]> {
             ),
     ]);
     const known = new Set([
-        ...links.map((link) => link.order_id),
+        ...OrderLinks.parse(links).map((link) => link.order_id),
         ...records.map((record) => record.order_id),
     ]);
     return orderIds.filter((orderId) => !known.has(orderId));
