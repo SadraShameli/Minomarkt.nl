@@ -20,6 +20,7 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
+import { idsOf } from '~/lib/ids-of';
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
@@ -44,7 +45,7 @@ import { placeOrder } from '../place/place-order.ts';
 import { removeCarts } from '../running/clean-up/carts.ts';
 import { queuePaymentLink } from './queue-payment-link.ts';
 
-const PAYMENT_CAN_FOLLOW: readonly (ProblemCode | undefined)[] = new Set([
+const PAYMENT_CAN_FOLLOW: ReadonlySet<ProblemCode | undefined> = new Set([
     ProblemCode.PaymentNotPossible,
     ProblemCode.PaymentUnanswered,
 ]);
@@ -196,7 +197,7 @@ export async function findEnteredCart(
             filters: { metadata: { entered: key } },
             pagination: { take: 1 },
         });
-    return data[0]?.id ?? null;
+    return idsOf(data)[0] ?? null;
 }
 
 async function findOrMakeCart(
