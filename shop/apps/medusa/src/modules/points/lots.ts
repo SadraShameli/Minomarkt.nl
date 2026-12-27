@@ -115,7 +115,8 @@ export class Lots {
                 ]);
                 return;
             }
-            default: {
+            case PointsKind.Earned:
+            case PointsKind.Manual: {
                 if (adds) {
                     this.#add(points, {
                         earnedFor: kind === PointsKind.Earned ? order_id : null,
