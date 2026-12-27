@@ -10,7 +10,7 @@ import {
     CART_PERIOD,
     ONLY_WITH_ADDRESS_SEARCH,
     ONLY_WITH_SMS,
-} from '~/content/words-in-text';
+} from '~/content/utilities/words-in-text';
 import { cartPeriod } from '~/lib/cart-period';
 
 import { readCartDays } from './cart-days';

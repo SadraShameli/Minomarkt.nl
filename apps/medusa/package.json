@@ -29,7 +29,7 @@
         "@medusajs/ui": "4.3.12",
         "@minomarkt/emails": "workspace:*",
         "@minomarkt/money": "workspace:*",
-        "@minomarkt/observing": "workspace:*",
+        "@minomarkt/observability": "workspace:*",
         "@minomarkt/print": "workspace:*",
         "@minomarkt/shared": "workspace:*",
         "@sentry/bun": "catalog:",

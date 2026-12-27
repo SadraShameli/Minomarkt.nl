@@ -15,8 +15,8 @@ import {
     readAllContent,
     valueOf,
     walkFields,
-} from '~/content/all-content';
-import { readPhotoUses } from '~/content/ask-shop-about-photo';
+} from '~/content/utilities/all-content';
+import { readPhotoUses } from '~/content/utilities/ask-shop-about-photo';
 
 type PhotoId = number | string;
 

@@ -12,12 +12,12 @@ import { NewsletterChange } from '@minomarkt/shared/shapes/account';
 import { SignupState } from '@minomarkt/shared/values/requests';
 
 import { isReached } from '~/api/limits/count';
+import brevo, { optOutSubject } from '~/integrations/brevo';
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import { sendOutsideCopy } from '~/lib/outside-copy';
 import { personKeys } from '~/lib/person-key';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
-import brevo, { optOutSubject } from '~/outside-copies/brevo';
 
 import { saveConsent } from './account-consent.ts';
 import { cancelSignups } from './end-signups.ts';

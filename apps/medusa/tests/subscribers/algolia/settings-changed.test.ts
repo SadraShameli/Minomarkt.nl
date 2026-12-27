@@ -9,7 +9,7 @@ const { readSettings, sendOutsideCopy } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/lib/outside-copy', () => ({ sendOutsideCopy }));
-vi.mock('~/outside-copies/algolia', () => ({
+vi.mock('~/integrations/algolia', () => ({
     default: { service: 'algolia' },
     FULL_REBUILD: 'site:full',
 }));

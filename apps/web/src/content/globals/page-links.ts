@@ -1,8 +1,8 @@
 import type { GlobalConfig, RelationshipField } from 'payload';
 
 import { GLOBAL_ACCESS } from '~/content/access/global';
-import { PAGE_LINKS } from '~/content/page-link-list';
-import { GLOBAL_VERSIONS } from '~/content/versions';
+import { PAGE_LINKS } from '~/content/utilities/page-link-list';
+import { GLOBAL_VERSIONS } from '~/content/utilities/versions';
 
 export const pageLinks: GlobalConfig = {
     access: GLOBAL_ACCESS,

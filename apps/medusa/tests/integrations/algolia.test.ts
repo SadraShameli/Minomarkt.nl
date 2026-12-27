@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import algolia, {
     CHANGED_DOCUMENTS,
     FULL_REBUILD,
-} from '~/outside-copies/algolia';
+} from '~/integrations/algolia';
 
 const { raise, readOutsideCopy, refresh } = vi.hoisted(() => ({
     raise: vi.fn(),

@@ -1,4 +1,4 @@
-import { ShopItemKind } from './fields/shop-items';
+import { ShopItemKind } from '../fields/shop-items';
 
 export const RedirectTarget = {
     Content: 'reference',

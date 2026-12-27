@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
+import { PAGE_LINKS, PageLink } from '~/content/utilities/page-link-list';
 import { readPageLinks } from '~/server/content';
 
 export interface ShopPages {

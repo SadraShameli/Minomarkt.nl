@@ -134,7 +134,7 @@ const built = buildConfig({
     sharp,
     telemetry: false,
     typescript: {
-        outputFile: path.join(source, 'content/lists/made-types.ts'),
+        outputFile: path.join(source, 'payload-types.ts'),
     },
     upload: {
         abortOnLimit: true,

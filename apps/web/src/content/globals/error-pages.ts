@@ -1,8 +1,8 @@
 import type { GlobalConfig } from 'payload';
 
 import { GLOBAL_ACCESS } from '~/content/access/global';
-import { USUAL_NOT_FOUND } from '~/content/error-page-texts';
-import { GLOBAL_VERSIONS } from '~/content/versions';
+import { USUAL_NOT_FOUND } from '~/content/utilities/error-page-texts';
+import { GLOBAL_VERSIONS } from '~/content/utilities/versions';
 
 export const errorPages: GlobalConfig = {
     access: GLOBAL_ACCESS,

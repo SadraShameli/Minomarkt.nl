@@ -1,8 +1,8 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
+import algoliaOrders from '~/integrations/algolia-orders';
 import { FinderJob, listen } from '~/lib/listen';
 import { sendOutsideCopy } from '~/lib/outside-copy';
-import algoliaOrders from '~/outside-copies/algolia-orders';
 
 const listener = listen(
     ShopEvent.OrderReceived,

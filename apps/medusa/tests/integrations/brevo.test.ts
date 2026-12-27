@@ -2,7 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { subDays } from 'date-fns';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import brevo, { optOutSubject, pickupSubject } from '~/outside-copies/brevo';
+import brevo, { optOutSubject, pickupSubject } from '~/integrations/brevo';
 
 const { alertAboutOptOut, findPickupsToSend, sendOptOut } = vi.hoisted(() => ({
     alertAboutOptOut: vi.fn(),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { PageLink } from '~/content/page-link-list';
+import { PageLink } from '~/content/utilities/page-link-list';
 import type { PageLinksView } from '~/server/content';
 import { pickView, ViewName } from '~/views/pick-view';
 

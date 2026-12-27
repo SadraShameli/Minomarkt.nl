@@ -1,9 +1,5 @@
 import { Modules } from '@medusajs/framework/utils';
-import {
-    outsideSettings,
-    type PretendOutside,
-    startOutside,
-} from '@minomarkt/tests/fakes/outside/server';
+import brevo, { pickupSubject } from '@minomarkt/medusa/src/integrations/brevo';
 import {
     readOutsideCopy,
     sendOutsideCopy,
@@ -15,9 +11,6 @@ import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
-import brevo, {
-    pickupSubject,
-} from '@minomarkt/medusa/src/outside-copies/brevo';
 import { setNewsletter } from '@minomarkt/medusa/src/workflows/newsletter/set-newsletter';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
@@ -25,6 +18,11 @@ import {
     OutsideCopyService,
     SettingGroup,
 } from '@minomarkt/shared/values/staff-actions';
+import {
+    outsideSettings,
+    type PretendOutside,
+    startOutside,
+} from '@minomarkt/tests/fakes/outside/server';
 import { subDays, subMinutes } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 

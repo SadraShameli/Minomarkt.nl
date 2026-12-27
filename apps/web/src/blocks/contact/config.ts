@@ -5,7 +5,7 @@ import { link } from '~/content/fields/link';
 import { part } from '~/content/fields/part';
 import { questionsPart } from '~/content/fields/questions-part';
 import { richText } from '~/content/fields/rich-text';
-import { PageAnchor } from '~/content/page-anchors';
+import { PageAnchor } from '~/content/utilities/page-anchors';
 
 export const contact: Block = {
     slug: 'contact',

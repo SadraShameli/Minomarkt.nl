@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cleanOldAddress } from '~/content/redirect-values';
+import { cleanOldAddress } from '~/content/utilities/redirect-values';
 
 describe('cleanOldAddress', () => {
     it.each([

@@ -73,7 +73,7 @@ Gebruik het account waarmee de sleutel is opgeslagen, anders kan het programma h
 **Windows**, in Taakplanner:
 
 1. Maak een taak met de trigger "Bij aanmelden" van dat account.
-2. Programma: het volledige pad van `bun.exe`. Argumenten: `packages\connector\src\print-connector\main.ts --site ... --station ... --printer ...`. Beginnen in: het volledige pad van de map `shop`.
+2. Programma: het volledige pad van `bun.exe`. Argumenten: `apps\print-connector\src\main.ts --site ... --station ... --printer ...`. Beginnen in: het volledige pad van de map `shop`.
 3. Laat de taak opnieuw starten na een fout, en laat geen tweede tegelijk draaien.
 
 **macOS**, met een LaunchAgent van dat account in `~/Library/LaunchAgents/`:
@@ -88,7 +88,7 @@ Gebruik het account waarmee de sleutel is opgeslagen, anders kan het programma h
     <key>ProgramArguments</key>
     <array>
         <string>/VOLLEDIG/PAD/bun</string>
-        <string>packages/connector/src/print-connector/main.ts</string>
+        <string>apps/print-connector/src/main.ts</string>
         <string>--site</string>
         <string>https://winkel.example.test</string>
         <string>--station</string>

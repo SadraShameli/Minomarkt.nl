@@ -1,4 +1,5 @@
 import { Modules } from '@medusajs/framework/utils';
+import brevo, { optOutSubject } from '@minomarkt/medusa/src/integrations/brevo';
 import {
     readOutsideCopy,
     sendOutsideCopy,
@@ -9,9 +10,6 @@ import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { encryptKeys } from '@minomarkt/medusa/src/modules/system/settings/change';
-import brevo, {
-    optOutSubject,
-} from '@minomarkt/medusa/src/outside-copies/brevo';
 import { confirmSignup } from '@minomarkt/medusa/src/workflows/newsletter/confirm-signup';
 import { setNewsletter } from '@minomarkt/medusa/src/workflows/newsletter/set-newsletter';
 import { LinkKind } from '@minomarkt/shared/values/people';

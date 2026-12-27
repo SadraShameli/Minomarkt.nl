@@ -22,7 +22,7 @@ vi.mock('~/lib/outside-copy', () => ({
     SendResult: { Closed: 'closed', Done: 'done', Waiting: 'waiting' },
     sendOutsideCopy: calls.sendOutsideCopy,
 }));
-vi.mock('~/outside-copies/algolia', () => ({
+vi.mock('~/integrations/algolia', () => ({
     CHANGED_DOCUMENTS: 'site',
     default: { service: 'algolia' },
 }));

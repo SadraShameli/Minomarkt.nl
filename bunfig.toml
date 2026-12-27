@@ -7,9 +7,9 @@ exact = true
 ignorePatterns = [
     "bun.lock",
     "next-env.d.ts",
-    "**/content/lists/made-types.ts",
+    "**/payload-types.ts",
     "**/migrations/",
-    "packages/connector/src/print-connector/",
+    "apps/print-connector/src/",
     "packages/print/src/printing/",
     "packages/theme/src/colors.css",
 ]
@@ -24,9 +24,9 @@ stylesheet = "./apps/web/src/app/globals.css"
 [lint]
 ignorePatterns = [
     "next-env.d.ts",
-    "**/content/lists/made-types.ts",
+    "**/payload-types.ts",
     "apps/web/src/app/(payload)/",
-    "packages/connector/src/print-connector/",
+    "apps/print-connector/src/",
     "packages/print/src/printing/",
 ]
 inlineConfig = false
@@ -468,7 +468,7 @@ files = ["apps/web/src/**"]
 [[lint.overrides]]
 files = [
     "apps/web/src/server/shop.ts",
-    "apps/web/src/content/ask-shop-about-photo.ts",
+    "apps/web/src/content/utilities/ask-shop-about-photo.ts",
     "apps/web/src/proxy.ts",
     "apps/web/src/environment.ts",
 ]
@@ -766,7 +766,7 @@ files = [
 "react/rules-of-hooks" = "off"
 
 [[lint.overrides]]
-files = ["apps/medusa/src/outside-copies/**"]
+files = ["apps/medusa/src/integrations/**"]
 
 [lint.overrides.rules]
 "import/no-default-export" = "off"

@@ -15,7 +15,7 @@ import {
 import { SYSTEM_MODULE } from '../modules/system/index.ts';
 import type { SystemService } from '../modules/system/service.ts';
 
-const SENDERS_FOLDER = path.join(__dirname, '../outside-copies');
+const SENDERS_FOLDER = path.join(__dirname, '../integrations');
 const DAYS_BACK = 3;
 const COPIES_PER_TURN = 200;
 
@@ -31,7 +31,7 @@ function isSender(value: unknown): value is OutsideSender {
 async function loadSenders(): Promise<OutsideSender[]> {
     const loaded = await loadFolder(SENDERS_FOLDER);
     if (!loaded.every(isSender)) {
-        throw new Error('A file in outside-copies has no sender');
+        throw new Error('A file in integrations has no sender');
     }
     return loaded;
 }

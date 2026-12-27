@@ -1,4 +1,4 @@
-import { cleanOldAddress } from '~/content/redirect-values';
+import { cleanOldAddress } from '~/content/utilities/redirect-values';
 import { decodePath } from '~/lib/paths';
 
 import { isWordPressPath } from './fixed-addresses';

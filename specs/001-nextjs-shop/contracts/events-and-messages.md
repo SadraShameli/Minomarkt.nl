@@ -223,7 +223,7 @@ Medusa's scheduled jobs, in the worker only, made with `defineJob` of P04. Each 
 
 "Smaller copies of new photos" needs no job any more: `next/image` makes them when asked.
 
-**`outside-copies`** is one job of P04 with one file per service in `apps/medusa/src/outside-copies/<service>.ts`. A file gives the sender, the waiting times, the greatest age and, where the table "When a listener fails" says so, `findMissing`.
+**`outside-copies`** is one job of P04 with one file per service in `apps/medusa/src/integrations/<service>.ts`. A file gives the sender, the waiting times, the greatest age and, where the table "When a listener fails" says so, `findMissing`.
 
 | Service in `outside_copy` | File by | Again after | At most |
 | --- | --- | --- | --- |

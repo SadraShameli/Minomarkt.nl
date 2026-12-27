@@ -11,7 +11,7 @@ import {
     REDIRECT_SHOP_ITEMS,
     RedirectPeriod,
     RedirectTarget,
-} from '~/content/redirect-values';
+} from '~/content/utilities/redirect-values';
 
 const NO_OLD_ADDRESS =
     'Vul het oude adres in, bijvoorbeeld /oude-pagina/. De homepage kan geen doorverwijzing zijn.';

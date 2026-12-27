@@ -22,7 +22,7 @@
             "@minomarkt/emails/tests/*": ["./packages/emails/tests/*"],
             "@minomarkt/medusa/*": ["./apps/medusa/*"],
             "@minomarkt/money/tests/*": ["./packages/money/tests/*"],
-            "@minomarkt/observing/*": ["./packages/observing/src/*"],
+            "@minomarkt/observability/*": ["./packages/observability/src/*"],
             "@minomarkt/print/receipt/*": ["./packages/print/src/receipt/*"],
             "@minomarkt/print/src/*": ["./packages/print/src/*"],
             "@minomarkt/print/tests/*": ["./packages/print/tests/*"],

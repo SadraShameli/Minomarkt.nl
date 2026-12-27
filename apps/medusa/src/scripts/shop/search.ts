@@ -7,8 +7,8 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import algolia, { CHANGED_DOCUMENTS } from '~/integrations/algolia';
 import { sendOutsideCopy, SendResult } from '~/lib/outside-copy';
-import algolia, { CHANGED_DOCUMENTS } from '~/outside-copies/algolia';
 import {
     countSalesRank,
     readRankChanges,

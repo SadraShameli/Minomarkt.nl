@@ -4,7 +4,7 @@ import path from 'node:path';
 import type { Payload } from 'payload';
 import * as z from 'zod';
 
-import { PHOTO_SETTINGS } from '~/content/photo-settings';
+import { PHOTO_SETTINGS } from '~/content/utilities/photo-settings';
 import { environment } from '~/environment';
 
 const PROGRESS = 'photo-copies:last';

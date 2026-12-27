@@ -12,7 +12,7 @@ import { ArrowLink } from '~/components/page/arrow-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Alert, AlertContent } from '~/components/ui/alert';
-import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
+import { PAGE_LINKS, PageLink } from '~/content/utilities/page-link-list';
 import {
     accountAddress,
     AccountSection,

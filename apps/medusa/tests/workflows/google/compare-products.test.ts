@@ -1,9 +1,9 @@
 import { addDays, subDays } from 'date-fns';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import merchant from '~/integrations/merchant';
 import { throwGoogleFault } from '~/lib/google/errors';
 import { sendOutsideCopy } from '~/lib/outside-copy';
-import merchant from '~/outside-copies/merchant';
 import { compareProducts } from '~/workflows/google/compare-products';
 import type { insertProduct } from '~/workflows/google/merchant-center';
 
