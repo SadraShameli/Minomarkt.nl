@@ -11,7 +11,6 @@
     },
     "dependencies": {
         "@minomarkt/observability": "workspace:*",
-        "@minomarkt/shared": "workspace:*",
         "@sentry/bun": "catalog:",
         "puppeteer-core": "catalog:",
         "zod": "catalog:"

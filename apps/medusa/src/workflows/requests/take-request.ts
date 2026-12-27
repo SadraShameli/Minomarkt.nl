@@ -40,13 +40,13 @@ import { findRepeat, senderKeyOf, type SentRequest } from './repeat';
 import { RequestNote, skippedNote } from './request-views';
 import { showRequest } from './show-request';
 
-export const TakenAs = {
+const TakenAs = {
     Dropped: 'dropped',
     New: 'new',
     Repeat: 'repeat',
 } as const;
 
-export type TakenAs = (typeof TakenAs)[keyof typeof TakenAs];
+type TakenAs = (typeof TakenAs)[keyof typeof TakenAs];
 
 type Taken =
     | { readonly as: typeof TakenAs.Dropped }
@@ -206,7 +206,7 @@ async function writeRequest(
     return showRequest({ ...request, created_at: sentAt });
 }
 
-export async function saveRequest(
+async function saveRequest(
     scope: MedusaContainer,
     { input, verdict: { box } }: SaveRequestInput,
 ): Promise<Taken> {

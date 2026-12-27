@@ -112,7 +112,7 @@ function netOf(rows: readonly { readonly net_cents: number }[]): number {
     return rows.reduce((total, { net_cents }) => total + net_cents, 0);
 }
 
-export function payStateOf(rows: PaymentsToCount): PayState {
+function payStateOf(rows: PaymentsToCount): PayState {
     const facts = {
         ...rows,
         state: OrderState.Received,
@@ -221,13 +221,6 @@ async function readPayments(
             refunds: refunds.get(orderId) ?? [],
         };
     };
-}
-
-export function readPaymentRows(
-    scope: MedusaContainer,
-    orderIds: readonly string[],
-): Promise<(orderId: string) => PaymentRows> {
-    return readPayments(scope, orderIds, {});
 }
 
 async function readMoney(

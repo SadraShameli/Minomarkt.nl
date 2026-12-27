@@ -111,7 +111,6 @@
       "version": "0.1.0",
       "dependencies": {
         "@minomarkt/observability": "workspace:*",
-        "@minomarkt/shared": "workspace:*",
         "@sentry/bun": "catalog:",
         "puppeteer-core": "catalog:",
         "zod": "catalog:",
@@ -247,7 +246,6 @@
         "react": "catalog:",
         "react-dom": "catalog:",
         "tailwindcss": "catalog:",
-        "zod": "catalog:",
       },
       "devDependencies": {
         "@types/bun": "catalog:",

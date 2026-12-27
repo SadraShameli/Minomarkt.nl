@@ -252,6 +252,24 @@ function fulfil(orderId: string): void {
     useDishStock({ orderId });
 }
 
+export const readReadyTurn = createStep(
+    'read-ready-turn',
+    async ({ orderId }: { orderId: string }, { container }) => {
+        const [, ...before] = await container
+            .resolve<OrdersService>(ORDERS_MODULE)
+            .listOrderStateChanges(
+                { order_id: orderId },
+                { order: { changed_at: 'DESC', id: 'DESC' }, take: null },
+            );
+        const wasReady = before.some(
+            ({ from_state, to_state }) =>
+                from_state === OrderState.Ready ||
+                to_state === OrderState.Ready,
+        );
+        return new StepResponse(wasReady ? (before[0]?.id ?? null) : null);
+    },
+);
+
 function tellCustomer(orderId: string): void {
     const order = readMessageOrderStep({ orderId, state: OrderState.Ready });
     const turn = readReadyTurn({ orderId });
@@ -288,24 +306,6 @@ export const completeReady = createWorkflow(
         useChoiceStock({ orderId: input.orderId });
         fulfil(input.orderId);
         return new WorkflowResponse(input.orderId);
-    },
-);
-
-export const readReadyTurn = createStep(
-    'read-ready-turn',
-    async ({ orderId }: { orderId: string }, { container }) => {
-        const [, ...before] = await container
-            .resolve<OrdersService>(ORDERS_MODULE)
-            .listOrderStateChanges(
-                { order_id: orderId },
-                { order: { changed_at: 'DESC', id: 'DESC' }, take: null },
-            );
-        const wasReady = before.some(
-            ({ from_state, to_state }) =>
-                from_state === OrderState.Ready ||
-                to_state === OrderState.Ready,
-        );
-        return new StepResponse(wasReady ? (before[0]?.id ?? null) : null);
     },
 );
 

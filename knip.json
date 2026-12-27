@@ -1,13 +1,16 @@
 {
     "$schema": "https://unpkg.com/knip@latest/schema.json",
-    "ignoreBinaries": ["docker", "k6"],
     "ignoreExportsUsedInFile": {
         "interface": true,
         "type": true
     },
     "workspaces": {
         ".": {
-            "entry": ["tests/fakes/start.ts", "tests/load/*.{js,ts}"],
+            "entry": [
+                "tests/load/*.{js,ts}",
+                "tests/money/{stopped-program,write-watch}.ts",
+                "tests/stubs/*.ts"
+            ],
             "ignoreDependencies": [
                 "^@medusajs/.+",
                 "eslint-plugin-better-tailwindcss",
@@ -25,30 +28,30 @@
                 "src/{jobs,links,migration-scripts,search,subscribers}/**/*.ts",
                 "src/modules/*/index.ts",
                 "src/modules/*/migrations/*.ts",
-                "src/workflows/hooks/**/*.ts"
-            ],
-            "ignoreDependencies": [
-                "@medusajs/admin-sdk",
-                "@medusajs/cli",
-                "@medusajs/dashboard"
+                "src/workflows/hooks/**/*.ts",
+                "src/database-pool.ts",
+                "src/telegram/{commands,screens}/*.ts",
+                "src/modules/index.ts"
             ],
             "project": ["{src,tests}/**/*.{ts,tsx}", "*.{mts,ts}"]
         },
         "apps/print-connector": {
-            "entry": ["src/main.ts"],
             "project": ["{src,tests}/**/*.ts"]
         },
         "apps/render": {
-            "entry": ["instrument.ts", "src/server.ts"],
+            "entry": ["instrument.ts"],
             "project": ["{src,tests}/**/*.{ts,tsx}", "*.ts"]
         },
         "apps/web": {
-            "entry": ["src/migrations/*.ts"],
+            "entry": [
+                "src/migrations/*.ts",
+                "src/content/admin/*.tsx",
+                "src/content/tools/command.ts"
+            ],
             "project": ["{src,tests}/**/*.{ts,tsx}", "*.ts"]
         },
         "packages/emails": {
             "entry": ["previews/*.tsx"],
-            "ignoreDependencies": ["@react-email/ui"],
             "includeEntryExports": true,
             "project": "{previews,src,tests}/**/*.{ts,tsx}"
         },
@@ -56,5 +59,9 @@
             "includeEntryExports": true,
             "project": "{scripts,src,tests}/**/*.{ts,tsx}"
         }
+    },
+    "ignoreBinaries": ["k6"],
+    "ignoreIssues": {
+        "packages/emails/previews/**": ["exports"]
     }
 }

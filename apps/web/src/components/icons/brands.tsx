@@ -15,7 +15,7 @@ import {
     siYoutube,
 } from 'simple-icons';
 
-export const BrandName = {
+const BrandName = {
     Facebook: 'facebook',
     Google: 'google',
     Instagram: 'instagram',
@@ -33,7 +33,7 @@ export const BrandName = {
     YouTube: 'youtube',
 } as const;
 
-export type BrandName = (typeof BrandName)[keyof typeof BrandName];
+type BrandName = (typeof BrandName)[keyof typeof BrandName];
 
 interface BrandShape {
     readonly path: string;

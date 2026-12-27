@@ -40,4 +40,4 @@ function Textarea({ className, ...props }: React.ComponentProps<'textarea'>) {
     );
 }
 
-export { Textarea, TextareaControl };
+export { Textarea,  };

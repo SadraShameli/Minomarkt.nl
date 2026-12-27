@@ -5,13 +5,13 @@ export {
     type BreadcrumbPage,
     categoriesAbove,
     type Crumb,
-    type TrailLink,
+    
 } from './breadcrumb';
 export {
     categoryDescription,
-    dishDescription,
+    
     inSentence,
-    packageDescription,
+    
     tagDescription,
     termDescription,
     textDescription,
@@ -42,7 +42,7 @@ export {
     contactPageNode,
 } from './structured-data/information-page';
 export { listNode } from './structured-data/list';
-export { menuNode, type ShownCategory } from './structured-data/menu';
+export { menuNode,  } from './structured-data/menu';
 export { organizationNode } from './structured-data/organization';
 export { packageNode } from './structured-data/package';
 export {
@@ -53,11 +53,11 @@ export {
 } from './structured-data/pages';
 export { restaurantNode } from './structured-data/restaurant';
 export type { ShopFacts } from './structured-data/shop-facts';
-export { type DescribedPage, storeNode } from './structured-data/store';
+export {  storeNode } from './structured-data/store';
 export {
-    dishTitle,
-    missingPageTitle,
+    
+    
     pageTitle,
-    searchPageTitle,
-    titleOfListPage,
+    
+    
 } from './titles';

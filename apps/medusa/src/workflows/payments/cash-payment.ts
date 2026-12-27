@@ -245,7 +245,7 @@ function required(id: string | null | undefined): string {
     return id;
 }
 
-export function collectCash(
+function collectCash(
     input: WorkflowData<CollectCashInput>,
 ): WorkflowData<CashPlan> {
     const plan = planCash(input);

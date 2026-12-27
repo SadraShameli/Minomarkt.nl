@@ -68,7 +68,7 @@ export function personOfActor(actor: Actor): NamedPerson | null {
         : null;
 }
 
-export async function readStateOfNow(
+async function readStateOfNow(
     scope: MedusaContainer,
     state: OrderState | null,
     change: StateChangeRow | null,

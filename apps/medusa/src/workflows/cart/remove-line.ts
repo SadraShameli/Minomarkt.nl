@@ -54,7 +54,7 @@ export function rememberRemoved(
     return [...notes.removedLines, removed].slice(-MOST_REMOVED);
 }
 
-export function removingLines(
+function removingLines(
     cart: ShopCart,
     key: string,
     lines: readonly CartRow[],

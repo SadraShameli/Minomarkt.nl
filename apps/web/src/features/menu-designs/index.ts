@@ -5,7 +5,7 @@ export {
     type DesignSettings,
     type DesignValues,
     image,
-    type KnownItems,
+    
     products,
     readDesignValues,
     text,

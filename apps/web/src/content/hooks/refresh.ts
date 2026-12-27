@@ -45,7 +45,7 @@ async function waitForStorage({
     await wait(TIME_BETWEEN_LOOKS_MS);
 }
 
-export async function refreshSite(names: readonly string[]): Promise<void> {
+async function refreshSite(names: readonly string[]): Promise<void> {
     const answer = await fetch(
         new URL('/internal/refresh', environment.SITE_URL),
         {

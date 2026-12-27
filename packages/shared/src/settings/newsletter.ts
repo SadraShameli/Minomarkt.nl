@@ -2,11 +2,11 @@ import * as z from 'zod';
 
 import { Digits, KeyText, orEmpty } from './fields.ts';
 
-export const NewsletterProvider = {
+const NewsletterProvider = {
     Brevo: 'brevo',
 } as const;
 
-export type NewsletterProvider =
+type NewsletterProvider =
     (typeof NewsletterProvider)[keyof typeof NewsletterProvider];
 
 export const NewsletterSettings = z.object({

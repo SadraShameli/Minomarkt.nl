@@ -350,7 +350,7 @@ function lineOf(
     };
 }
 
-export const handleRequest = createWorkflow(
+const handleRequest = createWorkflow(
     'handle-request',
     (input: WorkflowData<HandleRequestInput>) => {
         const deleted = when(

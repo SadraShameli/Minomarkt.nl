@@ -101,7 +101,7 @@ export function sentenceOfOffer(problem: ShopProblem): string {
         : SENTENCES[fault](dish.join(NAME_BORDER));
 }
 
-export async function withOfferSentence<Result>(
+async function withOfferSentence<Result>(
     work: () => Promise<Result>,
 ): Promise<Result> {
     try {

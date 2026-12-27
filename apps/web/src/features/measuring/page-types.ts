@@ -1,6 +1,6 @@
 import { DeviceType, PageType } from '@minomarkt/shared/shapes/measuring';
 
-export const PAGE_TYPE_MARK = 'data-page-type';
+const PAGE_TYPE_MARK = 'data-page-type';
 export const DELIVERY_PLACE_MARK = 'data-delivery-place';
 
 const SEARCH_WORD = 's';
