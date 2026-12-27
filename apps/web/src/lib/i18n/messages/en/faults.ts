@@ -13,6 +13,6 @@ export const faults: Translated<typeof source> = {
     retry: 'Try again',
     title: 'Something went wrong',
     tooSlow: 'This is taking too long. Check your internet and try again.',
-    typedIsLost: 'You will lose what you have filled in.',
+    typedIsLost: 'You’ll lose everything you’ve entered.',
     undo: 'Undo',
 };

@@ -7,7 +7,7 @@ export const menuSheets: Translated<typeof source> = {
     alsoOrderVia: 'از {service} هم سفارش دهید',
     call: 'تماس',
     callNumber: 'تماس با {phone}',
-    chooseGlaze: 'سس روکش را انتخاب کنید',
+    chooseGlaze: 'سس روی دنده را انتخاب کنید',
     continued: '{title} · ادامه',
     delivery: 'ارسال با پیک',
     deliveryVia: 'ارسال از طریق {service}',
@@ -24,7 +24,7 @@ export const menuSheets: Translated<typeof source> = {
     orOrderVia: 'یا از {service} سفارش دهید',
     pickup: 'تحویل حضوری',
     pickupOrVisit: 'تحویل حضوری یا خرید در محل',
-    pickupVia: 'تحویل حضوری از {site}',
+    pickupVia: 'سفارش از {site} برای تحویل حضوری',
     price: {
         extra: '{choice} + {amount}',
         from: 'از',
@@ -38,8 +38,8 @@ export const menuSheets: Translated<typeof source> = {
         outside: 'بیرون',
     },
     tableCards: {
-        grill: 'کارت گریل',
-        kapsalon: 'کارت کاپسالون',
+        grill: 'منوی گریل',
+        kapsalon: 'منوی کاپسالون',
     },
     titles: {
         more: 'بیشتر',

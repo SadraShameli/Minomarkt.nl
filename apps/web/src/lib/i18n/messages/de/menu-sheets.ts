@@ -11,7 +11,7 @@ export const menuSheets: Translated<typeof source> = {
     continued: '{title} · Fortsetzung',
     delivery: 'Lieferung',
     deliveryVia: 'Lieferung über {service}',
-    halal: '100 % halal',
+    halal: '100\u00A0% halal',
     hours: {
         closed: 'geschlossen',
         daily: 'täglich',

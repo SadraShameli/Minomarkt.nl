@@ -5,7 +5,7 @@ import type { findability as source } from '~/lib/i18n/messages/nl/findability';
 export const findability: Translated<typeof source> = {
     descriptions: {
         category:
-            '{name}: замовте онлайн у {shop} {town} і заберіть самостійно.',
+            'Перегляньте асортимент у категорії «{name}». Замовте онлайн і заберіть замовлення в {shop} {town}.',
         dish: 'Замовте онлайн у {shop} {town} і заберіть свою їжу.',
         tag: 'Це наші страви з позначкою «{name}».',
         term: {
@@ -20,7 +20,7 @@ export const findability: Translated<typeof source> = {
         menu: 'Меню {shop}',
         parking: 'Безкоштовне паркування',
         summary:
-            '{shop} {town}: піца, бургери та капсалони халяль із собою, а також турецький і перський супермаркет із халяльним м’ясником.',
+            '{shop} {town}: халяльні піци, бургери й капсалони на самовивіз, а також супермаркет і крамниця турецьких та перських продуктів із відділом халяльного м’яса.',
     },
     titles: {
         missing: 'Сторінку не знайдено',
