@@ -11,7 +11,7 @@ import {
     it,
 } from 'vitest';
 
-import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { type StartedShop, startShop } from '../start.ts';
 import { accountsOf, newAddress, OLD_PASSWORD } from './accounts.ts';
 

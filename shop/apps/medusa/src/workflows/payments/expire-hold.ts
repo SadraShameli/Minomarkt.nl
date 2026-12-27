@@ -22,24 +22,24 @@ import {
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
-import { withCartLock } from '../../lib/locks.ts';
-import { readProblem, throwProblem } from '../../lib/problem.ts';
-import { COUPONS_MODULE } from '../../modules/coupons/index.ts';
-import type { CouponsService } from '../../modules/coupons/service.ts';
+import { withCartLock } from '~/lib/locks';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponsService } from '~/modules/coupons/service';
 import {
     type OrderRow,
     readRecord,
     StepKind,
-} from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
-import type { PickupService } from '../../modules/pickup/service.ts';
-import { POINTS_MODULE } from '../../modules/points/index.ts';
+} from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { POINTS_MODULE } from '~/modules/points/index';
 import {
     PointsCause,
     type PointsService,
-} from '../../modules/points/service.ts';
+} from '~/modules/points/service';
 import { findOrderOfCart } from '../hooks/complete-cart.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import {

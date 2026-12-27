@@ -9,8 +9,8 @@ import {
     Expected,
     Part,
     visit,
-} from '../../../apps/render/watch/check-shop.ts';
-import { openDoor } from '../../../infra/local/gateway.ts';
+} from '@minomarkt/render/watch/check-shop';
+import { openDoor } from '@minomarkt/infra/local/gateway';
 import { readSetting } from '../fixtures/settings.ts';
 
 const CHECKOUT = '/afrekenen/';

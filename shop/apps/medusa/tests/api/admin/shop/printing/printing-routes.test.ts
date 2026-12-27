@@ -7,15 +7,15 @@ import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { POST as cancel } from '../../../../../src/api/admin/shop/printing/jobs/[id]/cancel/route.ts';
-import { POST as release } from '../../../../../src/api/admin/shop/printing/jobs/[id]/release/route.ts';
-import { POST as retry } from '../../../../../src/api/admin/shop/printing/jobs/[id]/retry/route.ts';
-import { POST as print } from '../../../../../src/api/admin/shop/printing/jobs/route.ts';
-import { POST as revoke } from '../../../../../src/api/admin/shop/printing/stations/[id]/revoke/route.ts';
-import { POST as pair } from '../../../../../src/api/admin/shop/printing/stations/route.ts';
-import { findRule } from '../../../../../src/api/rules/index.ts';
-import { readProblem } from '../../../../../src/lib/problem.ts';
-import { STAFF_ACTIONS } from '../../../../../src/modules/staff/access/actions.ts';
+import { POST as cancel } from '~/api/admin/shop/printing/jobs/[id]/cancel/route';
+import { POST as release } from '~/api/admin/shop/printing/jobs/[id]/release/route';
+import { POST as retry } from '~/api/admin/shop/printing/jobs/[id]/retry/route';
+import { POST as print } from '~/api/admin/shop/printing/jobs/route';
+import { POST as revoke } from '~/api/admin/shop/printing/stations/[id]/revoke/route';
+import { POST as pair } from '~/api/admin/shop/printing/stations/route';
+import { findRule } from '~/api/rules/index';
+import { readProblem } from '~/lib/problem';
+import { STAFF_ACTIONS } from '~/modules/staff/access/actions';
 
 const work = vi.hoisted(() => ({
     askToPair: vi.fn(),
@@ -29,13 +29,13 @@ const work = vi.hoisted(() => ({
 const PERSON = { id: 'staff_invented', name: 'Sam', role: Role.Staff };
 
 vi.mock(
-    '../../../../../src/modules/staff/access/require-staff.ts',
+    '~/modules/staff/access/require-staff',
     async (original) => ({
         ...(await original<object>()),
         requireStaff: work.requireStaff,
     }),
 );
-vi.mock('../../../../../src/workflows/printing/print-receipt.ts', async () => {
+vi.mock('~/workflows/printing/print-receipt', async () => {
     const { z } = await import('zod');
     return {
         printAgain: work.printAgain,
@@ -45,11 +45,11 @@ vi.mock('../../../../../src/workflows/printing/print-receipt.ts', async () => {
         }),
     };
 });
-vi.mock('../../../../../src/workflows/printing/handle-print-job.ts', () => ({
+vi.mock('~/workflows/printing/handle-print-job', () => ({
     handleJob: work.handleJob,
     JobWork: { Cancel: 'cancel', Release: 'release', Retry: 'retry' },
 }));
-vi.mock('../../../../../src/workflows/printing/save-station.ts', async () => {
+vi.mock('~/workflows/printing/save-station', async () => {
     const { z } = await import('zod');
     return {
         askToPair: work.askToPair,

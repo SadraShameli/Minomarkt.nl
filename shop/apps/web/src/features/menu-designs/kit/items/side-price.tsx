@@ -1,5 +1,5 @@
-import { dearerSides, type MenuItem } from '../../menu/menu-item';
-import { word } from '../../words';
+import { dearerSides, type MenuItem } from '~/features/menu-designs/menu/menu-item';
+import { word } from '~/features/menu-designs/words';
 
 export function SidePrice({ item }: { readonly item: MenuItem }) {
     return dearerSides(item).map(({ label, surcharge }) => (

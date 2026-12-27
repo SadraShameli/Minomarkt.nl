@@ -7,7 +7,7 @@ import {
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 
 const WAIT_SECONDS = 30;
 const HOLD_SECONDS = 10;

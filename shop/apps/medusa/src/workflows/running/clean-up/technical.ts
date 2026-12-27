@@ -2,14 +2,14 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { subDays, subYears } from 'date-fns';
 
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../../modules/payments/index.ts';
-import type { PaymentsService } from '../../../modules/payments/service.ts';
-import { STAFF_MODULE } from '../../../modules/staff/index.ts';
-import type { StaffService } from '../../../modules/staff/service.ts';
-import { SYSTEM_MODULE } from '../../../modules/system/index.ts';
-import type { SystemService } from '../../../modules/system/service.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 import { inBatches, ONE_BATCH } from './batches.ts';
 import { KEEP_DAYS, KEEP_YEARS } from './periods.ts';
 

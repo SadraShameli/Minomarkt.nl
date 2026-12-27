@@ -1,7 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import type { ShopCheck } from '@minomarkt/shared/shapes/shop-check';
 
-import { readShopState } from '../../../workflows/running/read-shop-state.ts';
+import { readShopState } from '~/workflows/running/read-shop-state';
 
 export async function GET(
     { scope }: MedusaRequest,

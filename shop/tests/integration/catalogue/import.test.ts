@@ -7,21 +7,21 @@ import { VatClass } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { exportDishes } from '../../../apps/medusa/src/workflows/catalogue/export-dishes.ts';
+import { exportDishes } from '@minomarkt/medusa/src/workflows/catalogue/export-dishes';
 import {
     importDishes,
     type ImportedDishes,
-} from '../../../apps/medusa/src/workflows/catalogue/import-dishes.ts';
+} from '@minomarkt/medusa/src/workflows/catalogue/import-dishes';
 import {
     ImportResult,
     lookAtImport,
-} from '../../../apps/medusa/src/workflows/catalogue/look-at-import.ts';
-import { readDishList } from '../../../apps/medusa/src/workflows/catalogue/read/read-dishes.ts';
-import { readDishChoices } from '../../../apps/medusa/src/workflows/catalogue/read/read-dish-choices.ts';
-import { readLastVersionId } from '../../../apps/medusa/src/workflows/catalogue/read-version.ts';
-import { saveDish } from '../../../apps/medusa/src/workflows/catalogue/save-dish.ts';
-import type { DishChange } from '../../../apps/medusa/src/workflows/catalogue/schemas.ts';
-import { readDishContent } from '../../../apps/medusa/src/workflows/catalogue/write-version.ts';
+} from '@minomarkt/medusa/src/workflows/catalogue/look-at-import';
+import { readDishList } from '@minomarkt/medusa/src/workflows/catalogue/read/read-dishes';
+import { readDishChoices } from '@minomarkt/medusa/src/workflows/catalogue/read/read-dish-choices';
+import { readLastVersionId } from '@minomarkt/medusa/src/workflows/catalogue/read-version';
+import { saveDish } from '@minomarkt/medusa/src/workflows/catalogue/save-dish';
+import type { DishChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
+import { readDishContent } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
 import { type StartedShop, startShop } from '../start.ts';
 import {
     actOf,

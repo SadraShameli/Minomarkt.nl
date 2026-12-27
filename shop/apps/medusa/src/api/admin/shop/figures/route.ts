@@ -5,9 +5,9 @@ import type {
 import type { ReportView } from '@minomarkt/shared/shapes/report';
 import { ProblemCode } from '@minomarkt/shared/problems';
 
-import { throwProblem } from '../../../../lib/problem.ts';
-import { ReportName } from '../../../../workflows/reports/asked-report.ts';
-import { readAsked } from '../../../../workflows/reports/report-query.ts';
+import { throwProblem } from '~/lib/problem';
+import { ReportName } from '~/workflows/reports/asked-report';
+import { readAsked } from '~/workflows/reports/report-query';
 import { answerReport } from './answer.ts';
 
 const SHOWN_HERE: readonly string[] = [

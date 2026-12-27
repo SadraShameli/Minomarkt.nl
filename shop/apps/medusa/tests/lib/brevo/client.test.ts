@@ -3,12 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     BrevoResult,
     ContactStanding,
-} from '../../../src/lib/brevo/answers.ts';
+} from '~/lib/brevo/answers';
 import {
     connectBrevo,
     isNewsletterOn,
     openBrevo,
-} from '../../../src/lib/brevo/client.ts';
+} from '~/lib/brevo/client';
 
 const { keepMessage, readKey, readSettings } = vi.hoisted(() => ({
     keepMessage: vi.fn(),
@@ -16,8 +16,8 @@ const { keepMessage, readKey, readSettings } = vi.hoisted(() => ({
     readSettings: vi.fn(),
 }));
 
-vi.mock('../../../src/lib/kept-message.ts', () => ({ keepMessage }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/lib/kept-message', () => ({ keepMessage }));
+vi.mock('~/modules/system/settings/read', () => ({
     readKey,
     readSettings,
 }));

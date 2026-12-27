@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 
-import type { dishes } from '../../../infra/start-data/data/dishes.ts';
+import type { dishes } from '@minomarkt/infra/start-data/data/dishes';
 import { dashboard } from '../access/own-staff.ts';
 import { expect } from '../fixtures/shop.ts';
 import { OrderSteps } from '../menu/order-steps.ts';

@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 
 import type { ShopDetails } from '@minomarkt/emails';
 
-import { settings } from '../../start-data/data/settings.ts';
+import { settings } from '@minomarkt/infra/start-data/data/settings';
 
 const { name, phone, email, kvk, address, logo } = settings.company;
 

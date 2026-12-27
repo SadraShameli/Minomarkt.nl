@@ -5,9 +5,9 @@ import {
     RefusalInput,
 } from '@minomarkt/shared/shapes/refusals';
 
-import { refuseMeasuring } from '../../../../workflows/measuring/refuse-measuring.ts';
-import { refuseMessages } from '../../../../workflows/review-requests/refuse-messages.ts';
-import { readInput } from '../../../read-input.ts';
+import { refuseMeasuring } from '~/workflows/measuring/refuse-measuring';
+import { refuseMessages } from '~/workflows/review-requests/refuse-messages';
+import { readInput } from '~/api/read-input';
 
 export async function POST(
     { body, scope }: MedusaRequest<unknown>,

@@ -2,13 +2,13 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
-import { confirmStockAlert } from '../../../src/workflows/stock-alerts/confirm-stock-alert.ts';
+import { readProblem } from '~/lib/problem';
+import { confirmStockAlert } from '~/workflows/stock-alerts/confirm-stock-alert';
 import {
     readStopCode,
     stopAddressOf,
-} from '../../../src/workflows/stock-alerts/stop-code.ts';
-import { stopStockAlert } from '../../../src/workflows/stock-alerts/stop-stock-alert.ts';
+} from '~/workflows/stock-alerts/stop-code';
+import { stopStockAlert } from '~/workflows/stock-alerts/stop-stock-alert';
 import { makeDish } from '../menu/examples.ts';
 import {
     alertRow,
@@ -27,16 +27,16 @@ const calls = vi.hoisted(() => ({
     useLink: vi.fn(),
 }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({ PERSON_KEY: KEY }),
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: calls.readSettings,
 }));
-vi.mock('../../../src/workflows/menu/read-menu.ts', () => ({
+vi.mock('~/workflows/menu/read-menu', () => ({
     readMenu: async () => ({ dishes: [makeDish('dish')] }),
 }));
-vi.mock('../../../src/workflows/messages/queue-message.ts', async () => {
+vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         queueMessage: sdk.createStep(

@@ -2,8 +2,8 @@ import { isIP } from 'node:net';
 
 import type { MedusaRequest } from '@medusajs/framework/http';
 
-import { readEnvironment } from '../../environment.ts';
-import { isSameSecret } from '../../lib/same-secret.ts';
+import { readEnvironment } from '~/environment';
+import { isSameSecret } from '~/lib/same-secret';
 
 const STAFF_ADDRESS = /^\/(?:admin|auth)\//;
 

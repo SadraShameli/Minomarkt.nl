@@ -10,13 +10,13 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { json2csv } from 'json-2-csv';
 
-import { actorOf } from '../../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
+import { actorOf } from '~/modules/staff/access/log';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     noteLogRead,
     readLog,
-} from '../../../../../modules/staff/log-overview.ts';
-import { logRow } from '../../../../../modules/staff/log-row.ts';
+} from '~/modules/staff/log-overview';
+import { logRow } from '~/modules/staff/log-row';
 import { readLogQuestion } from '../read-filters.ts';
 
 const MOST_LINES = 50_000;

@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 
-import { CouponState } from '../../workflows/customers/coupon-state.ts';
+import { CouponState } from '~/workflows/customers/coupon-state';
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import {
     type ConfirmedAction,

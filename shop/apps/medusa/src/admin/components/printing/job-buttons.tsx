@@ -6,15 +6,15 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import type { PrintJobView } from '../../../workflows/printing/read/board-shape.ts';
+import type { PrintJobView } from '~/workflows/printing/read/board-shape';
 import {
     askPrinting,
     PRINT_ADDRESSES,
     PRINT_KEYS,
     type PrintAnswer,
     printAgain,
-} from '../../lib/printing/api.ts';
-import { buttonsOf, JobAction } from '../../lib/printing/job-actions.ts';
+} from '~/admin/lib/printing/api';
+import { buttonsOf, JobAction } from '~/admin/lib/printing/job-actions';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 
 const Changed = z.object({ id: z.string() });

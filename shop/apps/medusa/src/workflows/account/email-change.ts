@@ -16,11 +16,11 @@ import {
     RefusalKind,
 } from '@minomarkt/shared/values/people';
 
-import { personKeys } from '../../lib/person-key.ts';
-import { throwProblem } from '../../lib/problem.ts';
-import { OLD_PASSWORD_PROVIDER } from '../../modules/old-password/service.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
+import { personKeys } from '~/lib/person-key';
+import { throwProblem } from '~/lib/problem';
+import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
 import { queueMessage } from '../messages/queue-message.ts';
 import {
     moveNewsletter,

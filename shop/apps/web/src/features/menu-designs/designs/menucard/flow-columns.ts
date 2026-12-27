@@ -1,4 +1,4 @@
-import type { MenuItem } from '../../menu/menu-item';
+import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 import type { CardSection } from './sections';
 
 const TITLE_ROWS = 1.6;

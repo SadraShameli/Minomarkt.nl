@@ -3,7 +3,7 @@ import { Modules, ProductStatus } from '@medusajs/framework/utils';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import type { DishVersion, VersionContent } from './write-version.ts';
 
 export const UNCHECKED_ALLERGENS =

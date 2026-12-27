@@ -7,7 +7,7 @@ import {
     SendFaultName,
     throwSendFault,
     type WrittenFault,
-} from '../../lib/sending.ts';
+} from '~/lib/sending';
 import {
     AcceptedSms,
     BirdProblem,

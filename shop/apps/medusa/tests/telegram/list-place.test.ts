@@ -1,7 +1,7 @@
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { describe, expect, it } from 'vitest';
 
-import type { ShopContext } from '../../src/telegram/context.ts';
+import type { ShopContext } from '~/telegram/context';
 import {
     listButtonOn,
     listPlaceOn,
@@ -9,8 +9,8 @@ import {
     subjectIn,
     toList,
     toOrder,
-} from '../../src/telegram/list-place.ts';
-import { orderButton } from '../../src/telegram/order-list.ts';
+} from '~/telegram/list-place';
+import { orderButton } from '~/telegram/order-list';
 
 const ULID = '0'.repeat(26);
 

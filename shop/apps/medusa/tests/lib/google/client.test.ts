@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as z from 'zod';
 
-import { askGoogle, googleClient } from '../../../src/lib/google/client.ts';
-import { readGoogleFault } from '../../../src/lib/google/errors.ts';
+import { askGoogle, googleClient } from '~/lib/google/client';
+import { readGoogleFault } from '~/lib/google/errors';
 import {
     CLIENT,
     keysOf,
@@ -24,15 +24,15 @@ vi.mock('@medusajs/framework/logger', () => ({
 vi.mock('@medusajs/framework', () => ({
     container: { resolve: () => ({ changeSetting: calls.changeSetting }) },
 }));
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => pretendEnvironment,
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     forgetSettings: vi.fn(),
     readKey: calls.readKey,
     readSettings: calls.readSettings,
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: () => ({ run: calls.raiseAlert }),
 }));
 

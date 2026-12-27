@@ -9,19 +9,19 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 
-import { LEDGER_MODULE } from '../../../modules/ledger/index.ts';
-import type { LedgerService } from '../../../modules/ledger/service.ts';
-import type { OrderRow } from '../../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { PICKUP_MODULE } from '../../../modules/pickup/index.ts';
-import type { PickupService } from '../../../modules/pickup/service.ts';
-import { SYSTEM_MODULE } from '../../../modules/system/index.ts';
-import type { SystemService } from '../../../modules/system/service.ts';
-import { SubjectType, subjectText } from '../../messages/person-message.ts';
-import { AlertPlace } from '../../messages/raise-alert.ts';
-import { bookingOfNow } from '../../staff-orders/read/order-facts.ts';
-import type { MoneyRows } from '../../staff-orders/read/order-money.ts';
+import { LEDGER_MODULE } from '~/modules/ledger/index';
+import type { LedgerService } from '~/modules/ledger/service';
+import type { OrderRow } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { SubjectType, subjectText } from '~/workflows/messages/person-message';
+import { AlertPlace } from '~/workflows/messages/raise-alert';
+import { bookingOfNow } from '~/workflows/staff-orders/read/order-facts';
+import type { MoneyRows } from '~/workflows/staff-orders/read/order-money';
 import { isIn, momentsOf, type Period } from './period.ts';
 import { ReportDate } from './report-date.ts';
 

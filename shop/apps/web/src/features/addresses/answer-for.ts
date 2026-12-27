@@ -2,7 +2,7 @@ import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
 import { after, type NextRequest, NextResponse } from 'next/server';
 
 import { PAGE_LINKS } from '~/content/page-link-list';
-import { environment } from '~/environment';
+import { environment } from '@minomarkt/web/src/environment';
 import { MISSING_PAGE } from '~/lib/missing-page';
 import { PREVIEW_COOKIE } from '~/server/preview-cookie';
 

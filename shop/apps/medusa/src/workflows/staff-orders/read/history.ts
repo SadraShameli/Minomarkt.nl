@@ -24,10 +24,10 @@ import { z } from 'zod';
 import {
     type StateChangeRow,
     StateReason,
-} from '../../../modules/orders/history.ts';
-import { chosenTimeOf } from '../../../modules/pickup/times.ts';
-import { PointsCause } from '../../../modules/points/service.ts';
-import { LOG_DETAILS } from '../../../modules/staff/access/log-details.ts';
+} from '~/modules/orders/history';
+import { chosenTimeOf } from '~/modules/pickup/times';
+import { PointsCause } from '~/modules/points/service';
+import { LOG_DETAILS } from '~/modules/staff/access/log-details';
 import type { LogRow, OrderFacts } from './order-facts.ts';
 import { refundChangedAt } from './refund-moments.ts';
 

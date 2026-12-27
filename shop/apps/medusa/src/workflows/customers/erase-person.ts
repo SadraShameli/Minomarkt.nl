@@ -20,16 +20,16 @@ import { PrivacyKind, PrivacyState } from '@minomarkt/shared/values/people';
 import { addDays, addMinutes } from 'date-fns';
 import { z } from 'zod';
 
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 import {
     decryptText,
     encryptText,
-} from '../../modules/system/settings/cipher.ts';
+} from '~/modules/system/settings/cipher';
 import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlertAlone } from '../messages/raise-alert.ts';
 import { erasePersonData } from './erase/index.ts';

@@ -19,7 +19,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { describe, expect, it } from 'vitest';
 
-import { historyOf } from '../../../../src/workflows/staff-orders/read/history.ts';
+import { historyOf } from '~/workflows/staff-orders/read/history';
 import {
     at,
     inventCash,

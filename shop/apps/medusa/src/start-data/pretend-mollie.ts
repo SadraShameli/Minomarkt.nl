@@ -6,15 +6,15 @@ import type { PayMethod } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { PageAction } from '../../../../infra/local/mollie/page.ts';
+import { PageAction } from '@minomarkt/infra/local/mollie/page';
 import {
     PaymentChoice,
     RefundAnswer as MollieRefundAnswer,
-} from '../../../../infra/local/mollie/store.ts';
+} from '@minomarkt/infra/local/mollie/store';
 import {
     PaymentAnswer,
     RefundAnswer,
-} from '../../../../infra/start-data/data/orders.ts';
+} from '@minomarkt/infra/start-data/data/orders';
 import { readEnvironment } from '../environment';
 import { ORDERS_MODULE } from '../modules/orders';
 import { readRecord } from '../modules/orders/history';

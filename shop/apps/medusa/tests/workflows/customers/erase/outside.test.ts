@@ -1,15 +1,15 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { describe, expect, it, vi } from 'vitest';
 
-import { measuring } from '../../../../src/workflows/customers/erase/outside.ts';
-import type { PersonData } from '../../../../src/workflows/customers/erase/source.ts';
+import { measuring } from '~/workflows/customers/erase/outside';
+import type { PersonData } from '~/workflows/customers/erase/source';
 
 const { forgetMeasuring } = vi.hoisted(() => ({ forgetMeasuring: vi.fn() }));
 
-vi.mock('../../../../src/workflows/measuring/forget.ts', () => ({
+vi.mock('~/workflows/measuring/forget', () => ({
     forgetMeasuring,
 }));
-vi.mock('../../../../src/workflows/newsletter/forget-contact.ts', () => ({
+vi.mock('~/workflows/newsletter/forget-contact', () => ({
     forgetContact: vi.fn(),
 }));
 

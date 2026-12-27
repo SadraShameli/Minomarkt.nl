@@ -5,42 +5,42 @@ import { OrderState, PickupTimeState } from '@minomarkt/shared/values/order';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { throwProblem } from '../../../src/lib/problem.ts';
-import verzet from '../../../src/telegram/commands/verzet.ts';
-import type { ShopContext } from '../../../src/telegram/context.ts';
-import { toText } from '../../../src/telegram/screen-text.ts';
+import { throwProblem } from '~/lib/problem';
+import verzet from '~/telegram/commands/verzet';
+import type { ShopContext } from '~/telegram/context';
+import { toText } from '~/telegram/screen-text';
 import freeTimes, {
     freeTimesScreen,
-} from '../../../src/telegram/screens/free-times.ts';
+} from '~/telegram/screens/free-times';
 import {
     askToMove,
     carryOutMove,
-} from '../../../src/workflows/staff-orders/move-with-question.ts';
-import { readInShort } from '../../../src/workflows/staff-orders/read/order-in-short.ts';
-import { readPickupDay } from '../../../src/workflows/staff-orders/read/pickup-days.ts';
+} from '~/workflows/staff-orders/move-with-question';
+import { readInShort } from '~/workflows/staff-orders/read/order-in-short';
+import { readPickupDay } from '~/workflows/staff-orders/read/pickup-days';
 import { inventShort } from '../invent-short.ts';
 
-vi.mock('../../../src/telegram/access.ts', () => ({
+vi.mock('~/telegram/access', () => ({
     AskedKind: { Command: 'command' },
     openPersonal: vi.fn(),
     requireLowestRole: vi.fn(),
 }));
 
 vi.mock(
-    '../../../src/workflows/staff-orders/move-with-question.ts',
+    '~/workflows/staff-orders/move-with-question',
     () => ({ askToMove: vi.fn(), carryOutMove: vi.fn() }),
 );
 
-vi.mock('../../../src/workflows/staff-orders/read/find-record.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord: async () => ({ visible_number: 1042 }),
 }));
 
 vi.mock(
-    '../../../src/workflows/staff-orders/read/order-in-short.ts',
+    '~/workflows/staff-orders/read/order-in-short',
     () => ({ readInShort: vi.fn() }),
 );
 
-vi.mock('../../../src/workflows/staff-orders/read/pickup-days.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/pickup-days', () => ({
     readFreeTimes: async () => [],
     readPickupDay: vi.fn(),
 }));

@@ -1,8 +1,8 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 
-import { STAFF_MODULE } from '../../../modules/staff/index.ts';
-import type { StaffService } from '../../../modules/staff/service.ts';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
 
 export async function readStaffNames(
     scope: MedusaContainer,

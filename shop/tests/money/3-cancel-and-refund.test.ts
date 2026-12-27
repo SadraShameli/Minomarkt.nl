@@ -39,39 +39,39 @@ import {
     vi,
 } from 'vitest';
 
-import { withOrderLock } from '../../apps/medusa/src/lib/locks.ts';
-import { LEDGER_MODULE } from '../../apps/medusa/src/modules/ledger/index.ts';
-import type { LedgerService } from '../../apps/medusa/src/modules/ledger/service.ts';
-import { StepKind } from '../../apps/medusa/src/modules/orders/history.ts';
-import { PAYMENTS_MODULE } from '../../apps/medusa/src/modules/payments/index.ts';
-import type { PaymentsService } from '../../apps/medusa/src/modules/payments/service.ts';
-import { PICKUP_MODULE } from '../../apps/medusa/src/modules/pickup/index.ts';
-import type { PickupService } from '../../apps/medusa/src/modules/pickup/service.ts';
-import { makeReady } from '../../apps/medusa/src/workflows/orders/make-ready.ts';
-import { notPickedUp } from '../../apps/medusa/src/workflows/orders/not-picked-up.ts';
-import { startPreparing } from '../../apps/medusa/src/workflows/orders/start-preparing.ts';
-import { retryPayment } from '../../apps/medusa/src/workflows/payments/retry-payment.ts';
-import { planOpenChargebacks } from '../../apps/medusa/src/workflows/payments/sync-outside.ts';
-import { syncPayments } from '../../apps/medusa/src/workflows/payments/sync-payments.ts';
-import { changeState } from '../../apps/medusa/src/workflows/place/change-state.ts';
-import { readLines } from '../../apps/medusa/src/workflows/place/save-line-amounts.ts';
+import { withOrderLock } from '@minomarkt/medusa/src/lib/locks';
+import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
+import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
+import { StepKind } from '@minomarkt/medusa/src/modules/orders/history';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
+import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
+import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
+import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-up';
+import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
+import { retryPayment } from '@minomarkt/medusa/src/workflows/payments/retry-payment';
+import { planOpenChargebacks } from '@minomarkt/medusa/src/workflows/payments/sync-outside';
+import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
+import { changeState } from '@minomarkt/medusa/src/workflows/place/change-state';
+import { readLines } from '@minomarkt/medusa/src/workflows/place/save-line-amounts';
 import {
     readRows,
     standingRows,
-} from '../../apps/medusa/src/workflows/place/write-amount-rows.ts';
+} from '@minomarkt/medusa/src/workflows/place/write-amount-rows';
 import {
     continueCancel,
     startCancel,
-} from '../../apps/medusa/src/workflows/refunds/cancel-order.ts';
-import { previewRefund } from '../../apps/medusa/src/workflows/refunds/preview-refund.ts';
-import { refundByHand } from '../../apps/medusa/src/workflows/refunds/refund-by-hand.ts';
-import { refundOrder } from '../../apps/medusa/src/workflows/refunds/refund-order.ts';
+} from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
+import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
+import { refundByHand } from '@minomarkt/medusa/src/workflows/refunds/refund-by-hand';
+import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
 import {
     RefundAnswer as SentAnswer,
     sendRefund,
-} from '../../apps/medusa/src/workflows/refunds/send-refund.ts';
-import { readOrder } from '../../apps/medusa/src/workflows/staff-orders/read/read-order.ts';
-import { PaymentChoice, RefundAnswer } from '../../infra/local/mollie/store.ts';
+} from '@minomarkt/medusa/src/workflows/refunds/send-refund';
+import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
+import { PaymentChoice, RefundAnswer } from '@minomarkt/infra/local/mollie/store';
 import { askedBy, problemOf } from '../integration/money/invented-order.ts';
 import { changeDishes } from './change.ts';
 import type { PretendMollie } from './mollie.ts';

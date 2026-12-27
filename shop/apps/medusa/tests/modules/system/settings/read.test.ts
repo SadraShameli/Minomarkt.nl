@@ -1,17 +1,17 @@
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { encryptText } from '../../../../src/modules/system/settings/cipher.ts';
+import { encryptText } from '~/modules/system/settings/cipher';
 import {
     forgetSettings,
     readKey,
     readSettings,
-} from '../../../../src/modules/system/settings/read.ts';
+} from '~/modules/system/settings/read';
 import {
     readKeyAtStart,
     readSettingsAtStart,
-} from '../../../../src/modules/system/settings/read-at-start.ts';
-import type { SettingRow } from '../../../../src/modules/system/settings/row.ts';
+} from '~/modules/system/settings/read-at-start';
+import type { SettingRow } from '~/modules/system/settings/row';
 
 const MAIN_KEY = 'invented-settings-key-for-the-tests-only';
 const OTHER_KEY = 'another-invented-settings-key-for-the-tests';
@@ -23,12 +23,12 @@ const { destroy, readRow, run, state } = vi.hoisted(() => ({
     state: { isMedusaReady: true },
 }));
 
-vi.mock('../../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SETTINGS_KEY: MAIN_KEY }),
 }));
 
 vi.mock(
-    '../../../../src/modules/system/settings/row.ts',
+    '~/modules/system/settings/row',
     async (importOriginal) => ({
         ...(await importOriginal<object>()),
         openConnection: () => ({ destroy }),
@@ -36,7 +36,7 @@ vi.mock(
     }),
 );
 
-vi.mock('../../../../src/workflows/settings/report-unreadable-key.ts', () => ({
+vi.mock('~/workflows/settings/report-unreadable-key', () => ({
     reportUnreadableKey: () => ({ run }),
 }));
 

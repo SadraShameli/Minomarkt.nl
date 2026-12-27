@@ -23,6 +23,9 @@
         "noUnusedLocals": true,
         "noUnusedParameters": true,
         "paths": {
+            "@minomarkt/emails/tests/*": [
+                "./packages/emails/tests/*"
+            ],
             "@minomarkt/infra/*": [
                 "./infra/*"
             ],
@@ -31,6 +34,12 @@
             ],
             "@minomarkt/money/tests/*": [
                 "./packages/money/tests/*"
+            ],
+            "@minomarkt/observing/*": [
+                "./packages/observing/src/*"
+            ],
+            "@minomarkt/print/receipt/*": [
+                "./packages/print/src/receipt/*"
             ],
             "@minomarkt/print/src/*": [
                 "./packages/print/src/*"

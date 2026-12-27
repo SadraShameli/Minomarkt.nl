@@ -2,9 +2,9 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { RequestAction } from '@minomarkt/shared/values/requests';
 import { subYears } from 'date-fns';
 
-import { SmallLock, underSmallLock } from '../../../lib/locks.ts';
-import { REQUESTS_MODULE } from '../../../modules/requests/index.ts';
-import type { RequestsService } from '../../../modules/requests/service.ts';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { REQUESTS_MODULE } from '~/modules/requests/index';
+import type { RequestsService } from '~/modules/requests/service';
 import {
     forEachRow,
     inBatches,

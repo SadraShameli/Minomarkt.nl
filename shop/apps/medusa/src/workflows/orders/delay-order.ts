@@ -16,7 +16,7 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { TimeRule } from '../../modules/pickup/times.ts';
+import { TimeRule } from '~/modules/pickup/times';
 import { logAction } from '../access/log-action.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';

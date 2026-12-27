@@ -6,8 +6,8 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import type { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../../lib/problem.ts';
-import { isIssuedAfter, throwUnauthorized } from '../../../lib/session.ts';
+import { throwProblem } from '~/lib/problem';
+import { isIssuedAfter, throwUnauthorized } from '~/lib/session';
 import { STAFF_MODULE } from '../index.ts';
 import type { StaffService } from '../service.ts';
 import { STAFF_ACTIONS } from './actions.ts';

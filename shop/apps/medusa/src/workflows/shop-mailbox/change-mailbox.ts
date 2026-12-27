@@ -16,11 +16,11 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { throwProblem } from '~/lib/problem';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { actorOf } from '~/modules/staff/access/log';
+import { readSettings } from '~/modules/system/settings/read';
 import { logAction } from '../access/log-action.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 

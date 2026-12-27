@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { ProblemCode } from '../../src/problems.ts';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     OwnOrderKind,
     OwnOrdersQuestion,
     PointsQuestion,
-} from '../../src/shapes/account.ts';
-import { PostcodeQuestion } from '../../src/shapes/addresses.ts';
-import { isProblem } from '../../src/shapes/answers.ts';
-import { SearchQuestion } from '../../src/shapes/search.ts';
+} from '@minomarkt/shared/shapes/account';
+import { PostcodeQuestion } from '@minomarkt/shared/shapes/addresses';
+import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { SearchQuestion } from '@minomarkt/shared/shapes/search';
 
 describe('isProblem', () => {
     it('tells a refusal from an answer', () => {

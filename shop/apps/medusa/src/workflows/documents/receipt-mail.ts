@@ -16,9 +16,9 @@ import {
     RefundState,
 } from '@minomarkt/shared/values/order';
 
-import type { StoredDocument } from '../../modules/documents/service.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
+import type { StoredDocument } from '~/modules/documents/service';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { readRefundsOfSale } from '../order-messages/queue-refund-message.ts';

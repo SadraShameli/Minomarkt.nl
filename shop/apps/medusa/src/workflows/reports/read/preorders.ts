@@ -7,9 +7,9 @@ import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { AmountPart, OrderState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { readCatalogue } from '../../menu/read-catalogue.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { readCatalogue } from '~/workflows/menu/read-catalogue';
 import { readReportOrders, ReportDate } from './order-facts.ts';
 import {
     buildReport,

@@ -3,8 +3,8 @@ import { MAIL_LOGO } from '@minomarkt/emails/lib/addresses';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { readEnvironment } from '../../environment.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { readEnvironment } from '~/environment';
+import { readSettings } from '~/modules/system/settings/read';
 
 export async function readShopDetails(): Promise<ShopDetails> {
     const { address, email, kvk, logo, phone } = await readSettings(

@@ -3,7 +3,7 @@ import { amountText } from '@minomarkt/shared/amounts';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { SeveralOrders } from '../../../components/orders/several-orders.tsx';
+import { SeveralOrders } from '~/admin/components/orders/several-orders';
 import { ChooseReady, Tick, useSelection } from '../hand-over/selection.tsx';
 import {
     BoardFrame,

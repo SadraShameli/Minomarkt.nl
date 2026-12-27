@@ -2,19 +2,19 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
+import { readProblem } from '~/lib/problem';
+import { ORDERS_MODULE } from '~/modules/orders/index';
 import {
     type AskedOrder,
     findAskedOrder,
-} from '../../../src/workflows/checkout/read-order-view.ts';
+} from '~/workflows/checkout/read-order-view';
 
 const { readCustomerOf } = vi.hoisted(() => ({ readCustomerOf: vi.fn() }));
 
-vi.mock('../../../src/workflows/orders/read-order-points.ts', () => ({
+vi.mock('~/workflows/orders/read-order-points', () => ({
     readCustomerOf,
 }));
-vi.mock('../../../src/workflows/orders/read/customer-order.ts', () => ({
+vi.mock('~/workflows/orders/read/customer-order', () => ({
     readCustomerOrder: vi.fn(),
 }));
 

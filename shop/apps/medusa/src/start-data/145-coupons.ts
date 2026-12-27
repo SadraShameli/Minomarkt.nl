@@ -10,13 +10,13 @@ import {
     type Coupon,
     CouponKind,
     coupons,
-} from '../../../../infra/start-data/data/coupons.ts';
+} from '@minomarkt/infra/start-data/data/coupons';
 import {
     categories,
     type CategoryKey,
     type DishKey,
-} from '../../../../infra/start-data/data/dishes.ts';
-import { settings } from '../../../../infra/start-data/data/settings.ts';
+} from '@minomarkt/infra/start-data/data/dishes';
+import { settings } from '@minomarkt/infra/start-data/data/settings';
 import { CouponWork } from '../workflows/customers/check-coupon-change';
 import {
     type CouponDiscount,

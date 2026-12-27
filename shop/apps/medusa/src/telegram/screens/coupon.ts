@@ -16,16 +16,16 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { readProblem } from '../../lib/problem.ts';
-import { CouponState } from '../../workflows/customers/coupon-state.ts';
+import { readProblem } from '~/lib/problem';
+import { CouponState } from '~/workflows/customers/coupon-state';
 import {
     type CouponForStaff,
     CouponQuestion,
     COUPONS_PER_PAGE,
     readCoupon,
     readCoupons,
-} from '../../workflows/customers/read/coupons.ts';
-import { startStoppingCoupon } from '../../workflows/customers/start-coupon.ts';
+} from '~/workflows/customers/read/coupons';
+import { startStoppingCoupon } from '~/workflows/customers/start-coupon';
 import { HOME_BUTTON } from '../answer.ts';
 import { resultScreen, showQuestion } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';

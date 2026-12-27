@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import {
     phoneDigitsOf,
     toFoundPerson,
-} from '../../../../src/workflows/customers/read/find-people.ts';
-import type { PersonRow } from '../../../../src/workflows/customers/read/person-rows.ts';
+} from '~/workflows/customers/read/find-people';
+import type { PersonRow } from '~/workflows/customers/read/person-rows';
 
 const ROW: PersonRow = {
     customer_id: null,

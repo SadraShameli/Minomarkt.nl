@@ -6,7 +6,7 @@ import {
     columnsOf,
     jobOf,
     type StoredJob,
-} from '../../../src/modules/printing/claim.ts';
+} from '~/modules/printing/claim';
 
 const NOW = new Date('2027-01-09T16:00:00.000Z');
 

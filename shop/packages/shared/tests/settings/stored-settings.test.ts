@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 
-import { Settings } from '../../src/settings/groups.ts';
-import { SettingGroup } from '../../src/values/staff-actions.ts';
+import { Settings } from '@minomarkt/shared/settings/groups';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 const FIRST_SAVED = {
     [SettingGroup.Company]: {

@@ -18,8 +18,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { LiveKind } from '../../lib/live-change.ts';
-import { OrderMessagesView } from '../../workflows/order-messages/shapes.ts';
+import { LiveKind } from '~/lib/live-change';
+import { OrderMessagesView } from '~/workflows/order-messages/shapes';
 import { useLive } from '../lib/live.ts';
 import { momentText } from '../lib/moment-text.ts';
 import { askShop } from './access/ask-shop.ts';

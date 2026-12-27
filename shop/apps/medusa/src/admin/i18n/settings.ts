@@ -3,7 +3,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import {
     ACTION_NAMES,
     RESULT_NAMES,
-} from '../../modules/staff/access/log-texts.ts';
+} from '~/modules/staff/access/log-texts';
 import { blocks, fields, notices } from './fields/all.ts';
 
 interface GroupText {

@@ -8,17 +8,17 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { JobList } from '../../../../src/admin/routes/bonnen/job-list.tsx';
-import type { PrintJobView } from '../../../../src/workflows/printing/read/board-shape.ts';
+import { JobList } from '~/admin/routes/bonnen/job-list';
+import type { PrintJobView } from '~/workflows/printing/read/board-shape';
 import { inventBoard, inventJob } from './invent-job.ts';
 
 const { ask, run } = vi.hoisted(() => ({ ask: vi.fn(), run: vi.fn() }));
 
-vi.mock('../../../../src/admin/components/access/ask-shop.ts', () => ({
+vi.mock('~/admin/components/access/ask-shop', () => ({
     askShop: ask,
 }));
 vi.mock(
-    '../../../../src/admin/components/access/use-confirmed-action.tsx',
+    '~/admin/components/access/use-confirmed-action',
     () => ({ useConfirmedAction: () => ({ isRunning: false, run }) }),
 );
 

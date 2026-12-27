@@ -3,8 +3,8 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { PlaceOrderInput } from '@minomarkt/shared/shapes/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem, throwProblem } from '../../../src/lib/problem.ts';
-import { orderAndPay } from '../../../src/workflows/checkout/order-and-pay.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { orderAndPay } from '~/workflows/checkout/order-and-pay';
 
 const { captureException, place, start } = vi.hoisted(() => ({
     captureException: vi.fn(),
@@ -13,10 +13,10 @@ const { captureException, place, start } = vi.hoisted(() => ({
 }));
 
 vi.mock('@sentry/bun', () => ({ captureException }));
-vi.mock('../../../src/workflows/place/place-order.ts', () => ({
+vi.mock('~/workflows/place/place-order', () => ({
     placeOrder: place,
 }));
-vi.mock('../../../src/workflows/payments/start-payment.ts', () => ({
+vi.mock('~/workflows/payments/start-payment', () => ({
     startPayment: () => ({ run: start }),
 }));
 

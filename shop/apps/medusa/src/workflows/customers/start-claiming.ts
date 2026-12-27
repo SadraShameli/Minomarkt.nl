@@ -6,13 +6,13 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { pointsText } from '../../lib/count-text.ts';
-import { throwProblem } from '../../lib/problem.ts';
+import { pointsText } from '~/lib/count-text';
+import { throwProblem } from '~/lib/problem';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../modules/staff/access/confirm.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
+} from '~/modules/staff/access/confirm';
+import { actorOf } from '~/modules/staff/access/log';
 import {
     claimOrder,
     type PointsOfClaim,

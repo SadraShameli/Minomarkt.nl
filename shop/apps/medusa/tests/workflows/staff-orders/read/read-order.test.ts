@@ -16,9 +16,9 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { PointsCause } from '../../../../src/modules/points/service.ts';
-import type { OrderFacts } from '../../../../src/workflows/staff-orders/read/order-facts.ts';
-import { assembleOrder } from '../../../../src/workflows/staff-orders/read/read-order.ts';
+import { PointsCause } from '~/modules/points/service';
+import type { OrderFacts } from '~/workflows/staff-orders/read/order-facts';
+import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
 import {
     at,
     inventBooking,

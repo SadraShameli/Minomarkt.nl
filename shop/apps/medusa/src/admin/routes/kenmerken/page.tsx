@@ -13,15 +13,15 @@ import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
-import type { ListedTerm } from '../../../workflows/catalogue/read/read-terms.ts';
-import { OwnerOnly } from '../../components/access/owner-only.tsx';
+import type { ListedTerm } from '~/workflows/catalogue/read/read-terms';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
 import {
     useCatalogueSave,
     useTerms,
-} from '../../components/catalogue/catalogue-client.ts';
-import { OrderList } from '../../components/catalogue/order-list.tsx';
-import { SaveBar } from '../../components/catalogue/save-bar.tsx';
-import { TermDrawer } from '../../components/catalogue/term-form.tsx';
+} from '~/admin/components/catalogue/catalogue-client';
+import { OrderList } from '~/admin/components/catalogue/order-list';
+import { SaveBar } from '~/admin/components/catalogue/save-bar';
+import { TermDrawer } from '~/admin/components/catalogue/term-form';
 
 const KINDS = Object.values(TermKind);
 

@@ -7,11 +7,11 @@ import {
     layBesideOld,
     readTaxLines,
     readTaxLinesReport,
-} from '../../../../src/workflows/reports/read/tax-lines.ts';
+} from '~/workflows/reports/read/tax-lines';
 import { NAMES_WHAT_COUNTS, rowsOf } from './blocks.ts';
 import { DAY, pretendShop, tablesOf } from './pretend-shop.ts';
 
-vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: vi.fn(),
 }));
 

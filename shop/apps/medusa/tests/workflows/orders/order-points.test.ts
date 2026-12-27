@@ -6,14 +6,14 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import { PointsCause } from '../../../src/modules/points/service.ts';
+import { PointsCause } from '~/modules/points/service';
 import {
     type PointsPosition,
     readPosition,
     readTarget,
-} from '../../../src/workflows/orders/order-points.ts';
+} from '~/workflows/orders/order-points';
 
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlert: vi.fn(),
 }));
 

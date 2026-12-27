@@ -7,14 +7,14 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
-import { AskedReport } from '../../../src/workflows/reports/asked-report.ts';
-import { makeReport } from '../../../src/workflows/reports/make-report.ts';
-import { readCheckedTax } from '../../../src/workflows/reports/make-tax-report.ts';
+import { readProblem } from '~/lib/problem';
+import { AskedReport } from '~/workflows/reports/asked-report';
+import { makeReport } from '~/workflows/reports/make-report';
+import { readCheckedTax } from '~/workflows/reports/make-tax-report';
 import {
     count,
     tableBlock,
-} from '../../../src/workflows/reports/read/view.ts';
+} from '~/workflows/reports/read/view';
 
 const known = vi.hoisted(() => ({
     askRender: vi.fn(),
@@ -31,25 +31,25 @@ vi.mock('@medusajs/framework/workflows-sdk', async (original) => ({
         run: (asked: object) => known.run(name, asked),
     }),
 }));
-vi.mock('../../../src/workflows/access/log-action.ts', () => ({
+vi.mock('~/workflows/access/log-action', () => ({
     logAction: vi.fn(),
 }));
-vi.mock('../../../src/workflows/documents/render-document.ts', () => ({
+vi.mock('~/workflows/documents/render-document', () => ({
     askRender: known.askRender,
 }));
-vi.mock('../../../src/workflows/reports/file-style.ts', () => ({
+vi.mock('~/workflows/reports/file-style', () => ({
     FILE_STYLE: 'body{margin:0}',
 }));
-vi.mock('../../../src/modules/staff/access/log.ts', () => ({
+vi.mock('~/modules/staff/access/log', () => ({
     writeLog: known.writeLog,
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => ({ legalName: 'Voorbeeldwinkel' }),
 }));
-vi.mock('../../../src/workflows/reports/read/staff-figures.ts', () => ({
+vi.mock('~/workflows/reports/read/staff-figures', () => ({
     readStaffFigures: known.readFigures,
 }));
-vi.mock('../../../src/workflows/reports/read/tax.ts', () => ({
+vi.mock('~/workflows/reports/read/tax', () => ({
     AMOUNTS: [],
     KIND_NAMES: {},
     readTax: known.readTax,

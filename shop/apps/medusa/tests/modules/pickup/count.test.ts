@@ -6,7 +6,7 @@ import {
     isHeld,
     laterEnd,
     type TimeSpan,
-} from '../../../src/modules/pickup/count.ts';
+} from '~/modules/pickup/count';
 
 function span(start: string, end: string): TimeSpan {
     return {

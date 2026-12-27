@@ -14,8 +14,8 @@ import {
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind } from '@minomarkt/shared/values/people';
 
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
 import type { AccountContact } from '../account/contact.ts';
 import { endSessions } from '../account/customer-token.ts';
 import { putOnAddress } from '../account/email-change.ts';

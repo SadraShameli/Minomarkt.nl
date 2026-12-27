@@ -7,7 +7,7 @@ import {
     type PaidLine,
     paidLines,
     readPaidOrder,
-} from '../../../src/workflows/measuring/order-items.ts';
+} from '~/workflows/measuring/order-items';
 import { amountRow, ORDER, PretendOrder } from './pretend-order.ts';
 
 const IDS = new Map([

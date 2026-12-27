@@ -8,18 +8,18 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { logView } from '../../modules/staff/access/log.ts';
+import { logView } from '~/modules/staff/access/log';
 import {
     BOX_VIEWS,
     listOfDays,
     VIEW_NAMES,
-} from '../../telegram/screens/request.ts';
+} from '~/telegram/screens/request';
 import {
     readRequest,
     readRequests,
     RequestQuestion,
-} from '../../workflows/requests/read-requests.ts';
-import { SIGNUP_LABELS } from '../../workflows/requests/request-views.ts';
+} from '~/workflows/requests/read-requests';
+import { SIGNUP_LABELS } from '~/workflows/requests/request-views';
 import {
     actorFrom,
     type CommandContext,

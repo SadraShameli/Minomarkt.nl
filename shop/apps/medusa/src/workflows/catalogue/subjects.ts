@@ -7,9 +7,9 @@ import { ShopEvent } from '@minomarkt/shared/events';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
 
-import { HiddenProduct, PACKAGE_TYPE } from '../../lib/hidden-products.ts';
-import { PACKAGES_MODULE } from '../../modules/packages/index.ts';
-import type { PackagesService } from '../../modules/packages/service.ts';
+import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
+import { PACKAGES_MODULE } from '~/modules/packages/index';
+import type { PackagesService } from '~/modules/packages/service';
 
 const HIDDEN: readonly string[] = Object.values(HiddenProduct);
 

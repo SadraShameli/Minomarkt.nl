@@ -3,7 +3,7 @@ import type { MailRequest } from '@minomarkt/emails/lib/values';
 import { RequestForms } from '@minomarkt/shared/shapes/requests';
 import type { FormKind } from '@minomarkt/shared/values/requests';
 
-import type { FormRequest } from '../../modules/requests/models/form-request.ts';
+import type { FormRequest } from '~/modules/requests/models/form-request';
 
 export type RequestRow = Omit<InferTypeOf<typeof FormRequest>, 'events'>;
 

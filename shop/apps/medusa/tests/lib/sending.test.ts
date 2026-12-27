@@ -6,7 +6,7 @@ import {
     readSendFault,
     SendFaultName,
     throwSendFault,
-} from '../../src/lib/sending.ts';
+} from '~/lib/sending';
 
 function thrownBy(work: () => never): Error {
     try {

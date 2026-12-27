@@ -6,11 +6,11 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
-import { OrderAction } from '../../lib/orders/actions-per-state.ts';
-import { ORDER_ADDRESSES } from '../../lib/orders/api.ts';
-import { ORDER_KEYS } from '../../lib/orders/query-keys.ts';
-import { readOrders, RefusedReading } from '../../lib/orders/read.ts';
-import { useOrderAnswer } from '../../lib/orders/use-order-answer.ts';
+import { OrderAction } from '~/admin/lib/orders/actions-per-state';
+import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
+import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
+import { readOrders, RefusedReading } from '~/admin/lib/orders/read';
+import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import { ContactDrawer } from './contact-drawer.tsx';
 import { MoveDrawer } from './move-drawer.tsx';

@@ -1,4 +1,4 @@
-import { GoogleAction, type GoogleFault } from '../../lib/google/errors.ts';
+import { GoogleAction, type GoogleFault } from '~/lib/google/errors';
 import type { GoogleMenu } from './build-menu.ts';
 import { type FaultyDish, MenuFault } from './menu-fault.ts';
 

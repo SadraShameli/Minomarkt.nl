@@ -18,11 +18,11 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import {
     releaseAtLettermint,
     ReleaseResult,
-} from '../../modules/lettermint/service.ts';
+} from '~/modules/lettermint/service';
 import { logAction } from '../access/log-action.ts';
 import { endBlocks, putBlocksBack } from './blocked-addresses.ts';
 

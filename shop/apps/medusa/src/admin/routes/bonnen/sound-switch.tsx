@@ -2,7 +2,7 @@ import { Label, Switch, Text } from '@medusajs/ui';
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { PrintJobView } from '../../../workflows/printing/read/board-shape.ts';
+import type { PrintJobView } from '~/workflows/printing/read/board-shape';
 import { Announcements } from './announcements.ts';
 
 const Sound = {

@@ -7,7 +7,7 @@ import {
     readPackageWindow,
 } from '~/app/api/menu/read-window';
 
-import { sampleDish, samplePackage } from '../../sample-dish';
+import { sampleDish, samplePackage } from '@minomarkt/web/tests/sample-dish';
 
 const shop = vi.hoisted(() => ({
     readDish: vi.fn(),

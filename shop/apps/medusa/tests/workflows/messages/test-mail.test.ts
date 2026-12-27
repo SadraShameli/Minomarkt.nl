@@ -6,20 +6,20 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { sendTestMail } from '../../../src/workflows/messages/test-mail.ts';
+import { sendTestMail } from '~/workflows/messages/test-mail';
 
 const { fetchPicture, send } = vi.hoisted(() => ({
     fetchPicture: vi.fn(),
     send: vi.fn(),
 }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         SITE_ADDRESS: 'https://shop.example.test',
         SITE_URL: 'http://site.example.test:3000',
     }),
 }));
-vi.mock('../../../src/modules/lettermint/service.ts', () => ({
+vi.mock('~/modules/lettermint/service', () => ({
     LettermintService: class {
         public send = send;
     },

@@ -10,7 +10,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 
-import { withCatalogueLock } from '../../lib/locks.ts';
+import { withCatalogueLock } from '~/lib/locks';
 import { mergedMetadata } from './category-metadata.ts';
 import {
     findStoredCategory,

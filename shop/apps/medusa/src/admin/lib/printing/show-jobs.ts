@@ -3,8 +3,8 @@ import { JobState } from '@minomarkt/shared/values/order';
 import {
     DONE_STATES,
     isActive,
-} from '../../../modules/printing/job-machine.ts';
-import type { PrintJobView } from '../../../workflows/printing/read/board-shape.ts';
+} from '~/modules/printing/job-machine';
+import type { PrintJobView } from '~/workflows/printing/read/board-shape';
 
 export const JobFilter = {
     Queue: 'queue',

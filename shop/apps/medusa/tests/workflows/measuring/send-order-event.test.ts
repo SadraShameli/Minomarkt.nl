@@ -10,15 +10,15 @@ import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SendResult, sendOutsideCopy } from '../../../src/lib/outside-copy.ts';
+import { SendResult, sendOutsideCopy } from '~/lib/outside-copy';
 import {
     AdConsent,
     GoogleFault,
     OrderEvent,
     OrderEventName,
     throwFault,
-} from '../../../src/modules/google-analytics/schemas.ts';
-import googleAnalytics from '../../../src/outside-copies/google_analytics.ts';
+} from '~/modules/google-analytics/schemas';
+import googleAnalytics from '~/outside-copies/google_analytics';
 import {
     amountRow,
     hoursAgo,

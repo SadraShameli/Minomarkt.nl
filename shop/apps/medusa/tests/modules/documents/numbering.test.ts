@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     nextNumber,
     skipNumbers,
-} from '../../../src/modules/documents/numbering.ts';
+} from '~/modules/documents/numbering';
 
 const JANUARY = new Date('2027-01-09T12:00:00.000Z');
 

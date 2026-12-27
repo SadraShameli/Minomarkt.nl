@@ -3,12 +3,12 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
-import { OwnerOnly } from '../../../components/access/owner-only.tsx';
-import { CopyPackage } from '../../../components/catalogue/copy-package.tsx';
-import { usePackage } from '../../../components/catalogue/package-client.ts';
-import { PackageForm } from '../../../components/catalogue/package-form.tsx';
-import { PreviewButton } from '../../../components/catalogue/preview-button.tsx';
-import { VersionList } from '../../../components/catalogue/version-list.tsx';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { CopyPackage } from '~/admin/components/catalogue/copy-package';
+import { usePackage } from '~/admin/components/catalogue/package-client';
+import { PackageForm } from '~/admin/components/catalogue/package-form';
+import { PreviewButton } from '~/admin/components/catalogue/preview-button';
+import { VersionList } from '~/admin/components/catalogue/version-list';
 
 const LIST = '/pakketten';
 const NEW = 'nieuw';

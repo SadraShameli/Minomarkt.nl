@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { mergedMetadata } from '../../../src/workflows/catalogue/category-metadata.ts';
+import { mergedMetadata } from '~/workflows/catalogue/category-metadata';
 
 it('keeps what is not changed and takes out what is emptied', () => {
     expect(

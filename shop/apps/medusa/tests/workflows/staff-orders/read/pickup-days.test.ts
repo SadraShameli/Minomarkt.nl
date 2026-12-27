@@ -7,7 +7,7 @@ import {
     type DayFacts,
     type DayRow,
     dayForStaff,
-} from '../../../../src/workflows/staff-orders/read/pickup-days.ts';
+} from '~/workflows/staff-orders/read/pickup-days';
 
 const DAY = '2027-01-09';
 

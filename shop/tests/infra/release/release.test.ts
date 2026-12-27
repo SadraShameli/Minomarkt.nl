@@ -1,27 +1,27 @@
 import { ShopMode } from '@minomarkt/shared/mode';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { WORKER_STATE } from '../../../apps/medusa/src/jobs/worker-state.ts';
+import { WORKER_STATE } from '@minomarkt/medusa/src/jobs/worker-state';
 import {
     describeApplications,
     Place,
     Program,
     RELEASED_PROGRAMS,
     wantedSettings,
-} from '../../../infra/release/applications.ts';
-import { goBackByHand } from '../../../infra/release/go-back.ts';
-import { makeApplications } from '../../../infra/release/make-applications.ts';
+} from '@minomarkt/infra/release/applications';
+import { goBackByHand } from '@minomarkt/infra/release/go-back';
+import { makeApplications } from '@minomarkt/infra/release/make-applications';
 import {
     type Outside,
     ReleaseForm,
     runRelease,
-} from '../../../infra/release/release.ts';
-import { RunningShop } from '../../../infra/release/running-shop.ts';
+} from '@minomarkt/infra/release/release';
+import { RunningShop } from '@minomarkt/infra/release/running-shop';
 import {
     findFault,
     readPagePaths,
     WORKER_STATE_KEY,
-} from '../../../infra/release/step.ts';
+} from '@minomarkt/infra/release/step';
 import { PretendDokploy } from './pretend-dokploy.ts';
 
 const OLDER = 'a'.repeat(40);

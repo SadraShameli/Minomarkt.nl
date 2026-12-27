@@ -2,10 +2,10 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { Route, Routes, useNavigate } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import ChoiceGroupPage from '../../../../src/admin/routes/keuzes/[id]/page.tsx';
-import ChoiceGroupsPage from '../../../../src/admin/routes/keuzes/page.tsx';
-import { group } from '../../components/catalogue/invent-group.ts';
-import { showWithShop } from '../../components/coupons/show.tsx';
+import ChoiceGroupPage from '~/admin/routes/keuzes/[id]/page';
+import ChoiceGroupsPage from '~/admin/routes/keuzes/page';
+import { group } from '@minomarkt/medusa/tests/admin/components/catalogue/invent-group';
+import { showWithShop } from '@minomarkt/medusa/tests/admin/components/coupons/show';
 
 const { prompt, warning } = vi.hoisted(() => ({
     prompt: vi.fn(),

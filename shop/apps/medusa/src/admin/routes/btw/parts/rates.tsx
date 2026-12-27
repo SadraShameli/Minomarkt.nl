@@ -17,11 +17,11 @@ import { type FormEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { shortDayText } from '../../../../workflows/reports/read/view.ts';
-import { askShop } from '../../../components/access/ask-shop.ts';
-import { useConfirmedAction } from '../../../components/access/use-confirmed-action.tsx';
-import { Choice } from '../../../components/reports/fields.tsx';
-import { REPORTS_KEY } from '../../../components/reports/read-report.ts';
+import { shortDayText } from '~/workflows/reports/read/view';
+import { askShop } from '~/admin/components/access/ask-shop';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { Choice } from '~/admin/components/reports/fields';
+import { REPORTS_KEY } from '~/admin/components/reports/read-report';
 
 const ADDRESS = '/admin/shop/tax/rates';
 const RATES_KEY = [...REPORTS_KEY, 'rates'];

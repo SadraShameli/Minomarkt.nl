@@ -75,8 +75,15 @@ typeAware = true
 "no-prototype-builtins" = "error"
 "no-redeclare" = "off"
 "no-regex-spaces" = "error"
+"no-restricted-imports" = [
+    "error",
+    { patterns = [
+        { regex = "^\\.\\./\\.\\.(?:/|$)", message = "Write the short name: ~/ for src/ of an app, otherwise @minomarkt/<folder>/." },
+    ] },
+]
 "no-restricted-syntax" = [
     "error",
+    { selector = "ImportExpression > Literal[value=/^\\.\\.\\/\\.\\.(?:\\/|$)/], CallExpression[callee.object.name='vi'] > Literal[value=/^\\.\\.\\/\\.\\.(?:\\/|$)/]", message = "Write the short name: ~/ for src/ of an app, otherwise @minomarkt/<folder>/." },
     { selector = "TSEnumDeclaration", message = "Write fixed values as an `as const` object with a type of the same name." },
     { selector = "BinaryExpression[operator='instanceof'][right.name='ShopProblem']", message = "Read a refusal with readProblem(error)." },
     { selector = "JSXAttribute[name.name=/^(?:color|fill|floodColor|stopColor|stroke)$/] > Literal[value=/^(?!(?:none|currentColor|transparent|inherit|green|blue|orange|grey|purple)$)[a-z]+$/i]", message = "Colours come from packages/theme." },
@@ -534,6 +541,7 @@ files = ["apps/medusa/src/**"]
 "no-restricted-imports" = [
     "error",
     { patterns = [
+        { regex = "^\\.\\./\\.\\.(?:/|$)", message = "Write ~/ for another folder of Medusa." },
         { regex = "^(?:payload$|@payloadcms/|next$|next/)", message = "Medusa never reads Payload's database. Ask the site through its internal addresses." },
     ] },
 ]

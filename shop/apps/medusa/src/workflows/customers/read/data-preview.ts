@@ -6,12 +6,12 @@ import {
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { z } from 'zod';
 
-import { throwProblem } from '../../../lib/problem.ts';
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../../modules/payments/index.ts';
-import type { PaymentsService } from '../../../modules/payments/service.ts';
-import { NOT_FINISHED, REFUND_ENDED } from '../../account/privacy-request.ts';
+import { throwProblem } from '~/lib/problem';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
+import { NOT_FINISHED, REFUND_ENDED } from '~/workflows/account/privacy-request';
 import { exportPersonData } from '../erase/index.ts';
 import type { PersonData } from '../erase/source.ts';
 import { type AskedPerson, questionOf } from '../privacy-question.ts';
