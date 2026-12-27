@@ -3,7 +3,7 @@ import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { PointsSummary } from '~/features/cart/page/points-summary';
+import { GuestPoints, MemberPoints } from '~/features/cart/page/points-summary';
 
 const { change } = vi.hoisted(() => ({ change: vi.fn() }));
 
@@ -26,10 +26,12 @@ const NOTHING: Points = {
 };
 
 function textOf(points: Partial<Points> | null): string {
+    const cart = { points: points && { ...NOTHING, ...points } };
     const { container } = render(
-        <PointsSummary
-            cart={{ points: points && { ...NOTHING, ...points } }}
-        />,
+        <>
+            <MemberPoints cart={cart} />
+            <GuestPoints cart={cart} />
+        </>,
     );
     return container.textContent.replaceAll('\u00A0', ' ');
 }
@@ -40,7 +42,7 @@ afterEach(() => {
     vi.resetAllMocks();
 });
 
-describe('PointsSummary', () => {
+describe('the points in the overview', () => {
     it('is not there without the programme', () => {
         expect(textOf(null)).toBe('');
     });

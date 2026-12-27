@@ -13,7 +13,8 @@ vi.mock('~/features/cart', () => ({
         <p>Totaal {amountText(cart.amounts.total.netCents)}</p>
     ),
     CouponForm: () => null,
-    PointsSummary: () => null,
+    GuestPoints: () => null,
+    MemberPoints: () => null,
 }));
 
 const DISH: CartLine = {

@@ -69,7 +69,7 @@ This file says what the part does and which states it has. It points to the over
 
 ## Overview
 
-Subtotal, in which the package discounts are already taken off, as today: what a package saves stands at the package itself, times its number, and not as a line of its own. Then "waarvan statiegeld" or the deposit as its own line; "Korting" with one line per coupon and "Mino Punten"; "Totaal"; the VAT in it per rate; "Eerstvolgende afhaaltijd: ..."; "Geen servicekosten bij afhalen" when that setting is on; points; coupon. On a phone a bar at the bottom shows the total and "Naar afrekenen", and goes away where the button of the overview is in view, at the footer, and while the cart is empty.
+Subtotal, in which the package discounts are already taken off, as today: what a package saves stands at the package itself, times its number, and not as a line of its own. Then "waarvan statiegeld" or the deposit as its own line; "Korting" with one line per coupon and "Mino Punten"; "Totaal"; the VAT in it per rate; the points of a member; coupon; "Eerstvolgende afhaaltijd: ..."; "Geen servicekosten bij afhalen" when that setting is on; "Naar afrekenen"; what a guest would earn with an account. So what changes the total stands above the button, and what a guest may skip below it. On a phone a bar at the bottom shows the total and "Naar afrekenen", and goes away where the button of the overview is in view, at the footer, and while the cart is empty.
 
 ## Edge cases
 

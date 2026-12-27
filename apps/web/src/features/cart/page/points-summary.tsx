@@ -37,24 +37,6 @@ function useEarned(name: 'guestEarns' | 'memberEarns', points: Points) {
     });
 }
 
-function Guest({ points }: { readonly points: Points }) {
-    const t = useTranslations('cart.points');
-    const earns = useEarned('guestEarns', points);
-
-    return (
-        <>
-            <p>{points.earned > 0 ? earns : t('guest')}</p>
-            <ArrowLink
-                className="relative mt-space-11-12 min-h-0 text-16-17 after:absolute after:inset-x-0 after:-inset-y-3 max-[379px]:text-[15px]"
-                link={{
-                    title: t('signIn'),
-                    url: accountAddress(AccountSection.Overview),
-                }}
-            />
-        </>
-    );
-}
-
 function Member({
     onSpend,
     points,
@@ -131,17 +113,44 @@ function hasText({
     spent,
 }: Points): boolean {
     return (
-        !signedIn ||
-        earned > 0 ||
-        (spent === 0 && (needed > 0 || spendable > 0))
+        signedIn &&
+        (earned > 0 || (spent === 0 && (needed > 0 || spendable > 0)))
     );
 }
 
-export function PointsSummary({
-    cart: { points },
-}: {
+interface PointsProps {
     readonly cart: Pick<CartView, 'points'>;
-}) {
+}
+
+function AccountOffer({ points }: { readonly points: Points }) {
+    const t = useTranslations('cart.points');
+    const { isWaiting } = useCart();
+    const earns = useEarned('guestEarns', points);
+
+    return (
+        <Waiting
+            className="mt-space-16-20 text-16-17 leading-[1.4] tabular-nums"
+            isWaiting={isWaiting}
+        >
+            <p>{points.earned > 0 ? earns : t('guest')}</p>
+            <ArrowLink
+                className="relative mt-1 min-h-0 text-16-17 after:absolute after:inset-x-0 after:-inset-y-3 max-[379px]:text-[15px]"
+                link={{
+                    title: t('signIn'),
+                    url: accountAddress(AccountSection.Overview),
+                }}
+            />
+        </Waiting>
+    );
+}
+
+export function GuestPoints({ cart: { points } }: PointsProps) {
+    return points === null || points.signedIn ? null : (
+        <AccountOffer points={points} />
+    );
+}
+
+export function MemberPoints({ cart: { points } }: PointsProps) {
     const { isWaiting, store } = useCart();
     const [isSending, setIsSending] = useState(false);
     const box = useRef<HTMLDivElement>(null);
@@ -171,18 +180,14 @@ export function PointsSummary({
             ref={box}
             tabIndex={-1}
         >
-            {points.signedIn ? (
-                <Member
-                    onSpend={() => {
-                        if (!isSending) {
-                            void spend(points.spendable);
-                        }
-                    }}
-                    points={points}
-                />
-            ) : (
-                <Guest points={points} />
-            )}
+            <Member
+                onSpend={() => {
+                    if (!isSending) {
+                        void spend(points.spendable);
+                    }
+                }}
+                points={points}
+            />
         </Waiting>
     );
 }

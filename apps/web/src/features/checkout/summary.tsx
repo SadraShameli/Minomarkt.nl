@@ -13,7 +13,12 @@ import {
     CollapsibleContent,
     CollapsibleTrigger,
 } from '~/components/ui/collapsible';
-import { AmountLines, CouponForm, PointsSummary } from '~/features/cart';
+import {
+    AmountLines,
+    CouponForm,
+    GuestPoints,
+    MemberPoints,
+} from '~/features/cart';
 import { holdPlace } from '~/lib/hold-place';
 import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
@@ -99,8 +104,9 @@ export function Summary({
                 </CollapsibleContent>
             </Collapsible>
             <AmountLines cart={cart} />
-            <PointsSummary cart={cart} />
+            <MemberPoints cart={cart} />
             <CouponForm cart={cart} />
+            <GuestPoints cart={cart} />
         </Enter>
     );
 }

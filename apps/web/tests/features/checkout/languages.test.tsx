@@ -5,7 +5,7 @@ import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { PointsSummary } from '~/features/cart/page/points-summary';
+import { MemberPoints } from '~/features/cart/page/points-summary';
 import { PickupPart } from '~/features/checkout/pickup-part';
 import { Summary } from '~/features/checkout/summary';
 import { SummaryDishes } from '~/features/checkout/summary-dishes';
@@ -17,7 +17,8 @@ import { EXAMPLE_PICKUP, TODAY } from './example-pickup';
 vi.mock('~/features/cart', () => ({
     AmountLines: () => null,
     CouponForm: () => null,
-    PointsSummary: () => null,
+    GuestPoints: () => null,
+    MemberPoints: () => null,
 }));
 vi.mock('~/features/cart/cart-provider', () => ({
     useCart: () => ({ isWaiting: false, store: {} }),
@@ -83,7 +84,7 @@ describe.each(LOCALES)('the checkout in %s', (locale) => {
     it('tells about the points with all numbers', () => {
         const text = textIn(
             locale,
-            <PointsSummary
+            <MemberPoints
                 cart={{
                     points: {
                         balance: 38,

@@ -21,7 +21,7 @@ import { routes } from '~/lib/routes';
 
 import { AmountLines } from './amount-lines';
 import { CouponForm } from './coupon-form';
-import { PointsSummary } from './points-summary';
+import { GuestPoints, MemberPoints } from './points-summary';
 
 const BUTTON = 'mt-space-18-22 w-full';
 
@@ -147,19 +147,20 @@ export function Overview({
             </h2>
             <AmountLines cart={cart} />
             <div data-bar-rival>
-                <CheckoutButton
-                    cart={cart}
-                    className={BUTTON}
-                    reopensAt={reopensAt}
-                />
+                <MemberPoints cart={cart} />
+                <CouponForm cart={cart} />
                 <ul className="mt-space-16-20 grid gap-1.5">
                     <PickupFact cart={cart} contactAddress={contactAddress} />
                     {showsPickupNote && (
                         <Fact icon={Check}>{t('noServiceCosts')}</Fact>
                     )}
                 </ul>
-                <PointsSummary cart={cart} />
-                <CouponForm cart={cart} />
+                <CheckoutButton
+                    cart={cart}
+                    className={BUTTON}
+                    reopensAt={reopensAt}
+                />
+                <GuestPoints cart={cart} />
             </div>
         </Enter>
     );
