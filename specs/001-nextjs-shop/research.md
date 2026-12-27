@@ -26,6 +26,7 @@ Read in source and official guides on 26 December 2026. What was run is in secti
 | Old passwords | Bun itself: its own SHA-384 and `Bun.password.verify`, which checks every bcrypt hash of the kinds `$2a`, `$2b`, `$2x` and `$2y` (read in the source of Bun 1.5.0) | bcryptjs (87.7 million downloads): not needed next to Bun; phpass (23,000 downloads) and wordpress-hash-node (2016): too little used, and for older kinds that no customer has | A small provider that checks the old password once and saves a new one, for the one kind the live shop has: `$wp` (SHA-384 with key `wp-sha384`, then bcrypt) |
 | Roles and action log | Medusa users and its user table | Medusa's own roles and log need the paid Enterprise licence; plugins have 0 to 11 stars | Small owner and staff roles, and the log |
 | Reviews, saved dishes, order again, preorders | The official Medusa examples | Small plugins | Our own rules on top |
+| The next turn of a job | cron-parser, which Medusa itself uses for its schedules | Medusa knows no Dutch time | The Dutch clock of the daily jobs |
 | Limits on attempts | rate-limiter-flexible (3,614 stars, 22.8 million downloads) | Medusa limits only wrong second-step codes; its rate-limit plugin is archived | Which limit counts where |
 
 The money rules that follow from this, with every Medusa fault behind them, are in [money-rules.md](money-rules.md).

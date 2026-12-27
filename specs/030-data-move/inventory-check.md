@@ -735,7 +735,7 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md), with the numbe
 | 803 | Register ip | `M/workflows/account/finish-sign-in.ts`, `M/api/rules/medusa-auth.ts` | built | `api/rules/rules.test.ts` |
 | 804 | Google sign in ip | `M/api/rules/account.ts` | built | `api/rules/account.test.ts` |
 | 805 | Reorder | `M/api/rules/account.ts`, `M/api/rules/checkout.ts` | built | `api/rules/account.test.ts` |
-| 806 | Reorder click | `M/api/limits/apply.ts` | built | `api/limits/apply.test.ts` |
+| 806 | Reorder click | `M/api/store/shop/orders/[id]/again/route.ts`, `M/lib/make-once.ts` | built | `api/store/shop/orders/again.test.ts` |
 | 807 | Magic link ip | `M/api/rules/account.ts` | built | `api/rules/account.test.ts` |
 | 808 | Magic link email | `M/api/rules/account.ts` | built | `api/rules/account.test.ts` |
 | 809 | Email change | `M/api/rules/account.ts` | built | `api/rules/account.test.ts` |

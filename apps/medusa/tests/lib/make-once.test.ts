@@ -46,6 +46,13 @@ describe('makeOnce', () => {
         expect(made).toBe(3);
     });
 
+    it('keeps the answer as long as it is told', async () => {
+        await makeOnce(scope, KEY, make, 10);
+        expect(cache.set).toHaveBeenLastCalledWith(
+            expect.objectContaining({ ttl: 10 }),
+        );
+    });
+
     it('keeps nothing of work that failed', async () => {
         const fail = () => Promise.reject(new Error('refused'));
         await expect(makeOnce(scope, KEY, fail)).rejects.toThrow('refused');

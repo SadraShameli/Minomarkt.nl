@@ -91,7 +91,7 @@ describe('the addresses of an account', () => {
         ],
         ['account/google/finish', [LimitName.GoogleSignInIp]],
         ['me/claim', [LimitName.MagicLinkEmail]],
-        ['orders/:id/again', [LimitName.Reorder, LimitName.ReorderClick]],
+        ['orders/:id/again', [LimitName.Reorder]],
         ['privacy', [LimitName.SiteForm]],
     ])('%s counts what the contract names', (address, limits) => {
         expect(ruleOf('POST', `/store/shop/${address}`)?.limit).toEqual(limits);

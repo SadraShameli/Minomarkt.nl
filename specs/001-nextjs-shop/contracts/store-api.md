@@ -94,7 +94,7 @@ One moment decides: `keptUntil`, which Medusa writes on the cart itself. The coo
 | `POST /orders/:id/change` | "Bestelling wijzigen", in the same two states, and for the cart of an order that ended before the shop received it, which is not closed again. An unpaid order is refused with `ordering_off` while ordering is off, so it can still be paid. `reopen-cart` reads the payment at Mollie first, puts the same lines, choices, packages, coupon, points and details in a new cart and closes the unpaid order, without a mail. Answers with the `CartView` and the new line per old line; paid meanwhile: the order. A payment that comes in afterwards is paid back by itself (M3) | P13 | Reorder |
 | `POST /orders/:id/returned` | Back from Mollie: `settle-payment` at once | P13 | |
 | `POST /orders/:id/withdraw` | Request to withdraw. Off at the start, switch `ordering.withdrawalEnabled` | P13 | Site form |
-| `POST /orders/:id/again` | Order again, for guests and customers. Sets the origin `reorder_link` when it came from a link | P14 | Reorder, Reorder click |
+| `POST /orders/:id/again` | Order again, for guests and customers. Sets the origin `reorder_link` when it came from a link | P14 | Reorder; a second click within 10 seconds gets the first answer |
 | `POST /orders/:id/review-question?key=` | Answers `{ ask: true }` only the first time for an order that is received: then the page may ask for a review at Google. Fills "Asked for a Google review at" of `order_record` | P13 | |
 | `GET /orders/:id/receipt?key=` | Receipt as PDF, never cached | P18 | |
 

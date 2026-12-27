@@ -172,7 +172,7 @@ A row is written for: every change, refused, cancelled and expired, and every vi
 
 ## The limits
 
-One table, `LIMITS`, with the numbers of today. Admin person list, Admin own refresh and Unknown payment came with the review of safety, Counter work and Counter view with the review of the staff screens, and Error reports with the tunnel of Sentry. "By address" means the middleware counts it, and no other part has to do anything. "In the work" means the named part calls `countAttempt(name, subject)` or `isReached(name, subject)`.
+One table, `LIMITS`, with the numbers of today. Admin person list, Admin own refresh and Unknown payment came with the review of safety, Counter work and Counter view with the review of the staff screens, and Error reports with the tunnel of Sentry. A second click on ordering again has no limit any more: `makeOnce` in its route gives the first answer for 10 seconds. "By address" means the middleware counts it, and no other part has to do anything. "In the work" means the named part calls `countAttempt(name, subject)` or `isReached(name, subject)`.
 
 The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on the staff address it is the address that the proxy gives. The site's `proxy.ts` (L010) removes both headers from every request that comes in and sets them itself on every rewrite, also for Telegram, Brevo, Lettermint, Mollie and the print connector. A machine address that arrives without a visitor counts each caller apart by its own proof and is never counted together with others, so a mistake there can never lock out Telegram. IPv4 counts whole, IPv6 by its first 64 bits, as today. A page that the site makes for its cache has no visitor and is not counted.
 
@@ -197,7 +197,6 @@ The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on
 | Register ip | 10 in 1 hour | Refuse | Visitor | By address: `register` of staff. In the work: P14, before a new account, whichever way it is made |
 | Google sign in ip | 20 in 15 minutes | Refuse | Visitor | By address: `account/google/finish` |
 | Reorder | 30 in 1 hour | Let through | Visitor | By address: `again`, `pay`, `way`, `cancel` of an order |
-| Reorder click | 1 in 10 seconds | Let through | Customer, cart, or without both the key of the press, with the order | By address: `again`. The second click gives the first answer, without a message |
 | Magic link ip | 10 in 1 hour | Refuse | Visitor | By address: `account/link` |
 | Magic link email | 5 in 1 hour | Refuse | Email address | By address: `account/link`, `me/claim`, and `account/email` for the new address |
 | Email change | 5 in 1 day | Refuse | Customer | By address: `account/email` |

@@ -121,13 +121,4 @@ describe('an order that cannot be ordered again', () => {
     ] as const)('explains %o', (problem, text) => {
         expect(refusedMessages(problem)).toEqual([{ kind: 'error', text }]);
     });
-
-    it('opens the cart silently after a second press', () => {
-        expect(
-            refusedMessages({
-                code: ProblemCode.TooManyAttempts,
-                values: { limit: LimitName.ReorderClick, waitSeconds: 9 },
-            }),
-        ).toEqual([]);
-    });
 });

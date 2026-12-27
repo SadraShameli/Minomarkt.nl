@@ -56,7 +56,11 @@ const ONLY_IN_THE_NEW_SHOP: ReadonlySet<string> = new Set([
     LimitName.UnknownPayment,
 ]);
 
-const inventory = readRows('001-nextjs-shop/inventory.md');
+const ANSWERED_ONCE = 'reorder_click';
+
+const inventory = readRows('001-nextjs-shop/inventory.md').filter(
+    ({ name }) => name !== ANSWERED_ONCE,
+);
 const plan = readRows('004-access/plan.md');
 const names = Object.values(LimitName).toSorted();
 const limits = new Map<string, (typeof LIMITS)[LimitName]>(
@@ -109,10 +113,10 @@ describe('the place of a limit', () => {
         },
     );
 
-    it('counts 34 limits by address', () => {
+    it('counts 33 limits by address', () => {
         const byAddress = Object.values(LIMITS).filter(({ places }) =>
             places.includes(LimitPlace.Address),
         );
-        expect(byAddress).toHaveLength(34);
+        expect(byAddress).toHaveLength(33);
     });
 });

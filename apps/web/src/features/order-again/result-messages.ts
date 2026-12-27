@@ -1,4 +1,3 @@
-import { LimitName } from '@minomarkt/shared/limits';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import type { OrderAgain } from '@minomarkt/shared/shapes/order';
@@ -101,12 +100,6 @@ export function againMessages(again: OrderAgain): PassedMessage[] {
 }
 
 export function refusedMessages(problem: Refusal): PassedMessage[] {
-    if (
-        problem.code === ProblemCode.TooManyAttempts &&
-        problem.values.limit === LimitName.ReorderClick
-    ) {
-        return [];
-    }
     const text =
         problem.code === ProblemCode.OrderingOff
             ? 'Online bestellen staat op dit moment uit.'

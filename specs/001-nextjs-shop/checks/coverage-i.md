@@ -108,7 +108,7 @@ Compared with every place that writes a cookie or browser storage, and with the 
 | Register ip | 10 in 1 hour | `apps/medusa/src/workflows/account/finish-sign-in.ts`; staff in `medusa-auth.ts` | built |
 | Google sign in ip | 20 in 15 minutes | `apps/medusa/src/api/rules/account.ts` | built |
 | Reorder | 30 in 1 hour | `apps/medusa/src/api/rules/account.ts`; in `checkout.ts` also paying again and changing an unpaid order | built |
-| Reorder click | 1 in 10 seconds | `apps/medusa/src/api/limits/apply.ts`; the second click gets the first answer | built |
+| Reorder click | 1 in 10 seconds | `apps/medusa/src/api/store/shop/orders/[id]/again/route.ts`; the second click gets the first answer | built |
 | Magic link ip | 10 in 1 hour | `apps/medusa/src/api/rules/account.ts` | built |
 | Magic link email | 5 in 1 hour | `apps/medusa/src/api/rules/account.ts` | built |
 | Email change | 5 in 1 day | `apps/medusa/src/api/rules/account.ts` | built |
