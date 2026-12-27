@@ -151,9 +151,9 @@ it('adds up a package whose required choice costs money', () => {
     expect(receipt).toContain('Los besteld€16,00');
     expect(receipt).toContain('Pakketvoordeel−€2,00');
     expect(receipt).toContain('Pakketprijs€14,00');
-    expect(
-        textOf(screen.getByRole('group', { name: OFFERED.name })),
-    ).toContain('€14,00');
+    expect(textOf(screen.getByRole('group', { name: OFFERED.name }))).toContain(
+        '€14,00',
+    );
 });
 
 it('starts pickup with choosing only when there is something to choose', () => {

@@ -147,9 +147,7 @@ export function algoliaEvents(
                 quantity: pieces,
                 ...(queryNumber && { queryID: queryNumber }),
             })),
-            value: eurosOf(
-                sumOf(part, ({ cents, pieces }) => cents * pieces),
-            ),
+            value: eurosOf(sumOf(part, ({ cents, pieces }) => cents * pieces)),
         })),
     );
 }

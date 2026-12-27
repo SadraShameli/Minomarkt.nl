@@ -1,9 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    packageSaving,
-    requiredChoicesCents,
-    sumOf,
-} from '@minomarkt/money';
+import { packageSaving, requiredChoicesCents, sumOf } from '@minomarkt/money';
 import { choicePriceCents } from '@minomarkt/shared/choices/check-choices';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import type {
