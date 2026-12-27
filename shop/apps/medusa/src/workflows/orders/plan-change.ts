@@ -457,9 +457,15 @@ function newOrderOf(
             copy === null ? [] : [[copy.key, copy] as const],
         ),
     );
-    const withoutSaving = new Set(
+    const netDishesCents = addColumns(
+        order.allLines.filter(({ part }) => part === AmountPart.Goods),
+    ).netCents;
+    const lostSavings = new Set(
         order.packages
-            .filter(({ savingCents }) => savingCents === 0)
+            .filter(
+                ({ savingCents }) =>
+                    savingCents === 0 && netDishesCents > 0,
+            )
             .map(({ key }) => key),
     );
     return {
@@ -478,7 +484,7 @@ function newOrderOf(
         packages: [...packages.values()].map(({ items, key, price }) => ({
             items,
             key,
-            price: withoutSaving.has(key) ? { rule: PriceRule.Sum } : price,
+            price: lostSavings.has(key) ? { rule: PriceRule.Sum } : price,
         })),
         points: order.points,
     };
