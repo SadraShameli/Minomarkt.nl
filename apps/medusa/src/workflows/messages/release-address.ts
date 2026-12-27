@@ -11,7 +11,7 @@ import type { Actor } from '@minomarkt/shared/shapes/staff';
 import { ActorKind, type Channel, Role } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
-    type StaffAction,
+    StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
 import { throwProblem } from '~/lib/problem';
