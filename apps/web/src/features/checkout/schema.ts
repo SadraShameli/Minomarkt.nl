@@ -1,4 +1,3 @@
-import { cleanPhone } from '@minomarkt/shared/phone';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
@@ -14,8 +13,9 @@ import {
     checkoutProblemTexts,
 } from '~/components/problem-text/checkout';
 import type { ShopWords } from '~/components/problem-text/shop-words';
+import type { IsPhone } from '~/lib/phone-check';
 
-export function checkoutEntry(words: ShopWords) {
+export function checkoutEntry(words: ShopWords, isPhone: IsPhone) {
     const textOf = (problem: ShopProblem): string =>
         checkoutProblemTexts(problem, words)?.[0]?.text ??
         words.faults('general');
@@ -57,7 +57,7 @@ export function checkoutEntry(words: ShopWords) {
         phone: z.string().check(
             z.trim(),
             z.refine(
-                (phone) => cleanPhone(phone) !== null,
+                (phone) => phone !== '' && isPhone(phone),
                 textOf({ code: ProblemCode.InvalidPhone, values: {} }),
             ),
         ),

@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { isPhone } from '@minomarkt/shared/phone';
 import type { ConfirmationWays } from '@minomarkt/shared/shapes/site-settings';
 import {
     act,
@@ -51,7 +52,7 @@ function Part({
             pickupConfirmed: false,
         },
         mode: 'onTouched',
-        resolver: zodResolver(checkoutEntry(useShopWords())),
+        resolver: zodResolver(checkoutEntry(useShopWords(), isPhone)),
     });
     return (
         <FormProvider {...form}>

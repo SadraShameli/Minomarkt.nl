@@ -495,6 +495,12 @@ export const catalogue = {
         titleHint: 'Klanten lezen deze naam boven de keuzes.',
     },
     export: 'Exporteren',
+    hiddenProduct: {
+        keuzes: 'Hier bewaart de winkel de prijzen en de voorraad van de keuzes bij gerechten. Je hoeft hier niets te doen. Keuzes pas je aan op de pagina Keuzes.',
+        statiegeld:
+            'Hiermee rekent de winkel het statiegeld apart af. Je hoeft hier niets te doen. Hoeveel statiegeld een gerecht heeft, stel je in bij het gerecht.',
+        title: 'Dit is geen gerecht',
+    },
     import: {
         agree_one: '{{count}} gerecht opslaan',
         agree_other: '{{count}} gerechten opslaan',

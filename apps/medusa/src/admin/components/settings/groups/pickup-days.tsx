@@ -11,6 +11,7 @@ import {
     type ConfirmedAction,
     useConfirmedAction,
 } from '~/admin/components/access/use-confirmed-action';
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 import { NotRead } from '~/admin/components/not-read';
 import { FieldFrame } from '~/admin/components/settings/field-frame';
 import { DaysAnswer } from '~/admin/lib/orders/answers';
@@ -131,6 +132,8 @@ function DayRow({
 export function PickupDays() {
     const [entry, setEntry] = useState(EMPTY);
     const [faults, setFaults] = useState<readonly string[]>([]);
+    const { closes, day: newDay, opens, reason: why } = entry;
+    useLeaveQuestion([closes, newDay, opens, why].some((text) => text !== ''));
     const { isRunning, run } = useConfirmedAction();
     const { t } = useTranslation('settings');
     const client = useQueryClient();

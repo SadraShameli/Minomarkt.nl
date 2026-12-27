@@ -10,9 +10,9 @@ import {
 
 const FILLED_IN = {
     firstName: 'Noor',
+    hasPhone: true,
     hasTime: true,
     isPickupConfirmed: true,
-    phone: '020 000 1234',
 };
 
 describe('filledParts', () => {
@@ -26,7 +26,7 @@ describe('filledParts', () => {
             filledParts({ ...FILLED_IN, firstName: ' ' })[CheckoutPart.Details],
         ).toBe(false);
         expect(
-            filledParts({ ...FILLED_IN, phone: '123' })[CheckoutPart.Details],
+            filledParts({ ...FILLED_IN, hasPhone: false })[CheckoutPart.Details],
         ).toBe(false);
     });
 

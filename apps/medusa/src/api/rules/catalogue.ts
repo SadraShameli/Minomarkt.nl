@@ -46,6 +46,7 @@ export const catalogue: PartRules = {
                     'core:ProductVariantSection',
                 ),
                 ...inOrder(
+                    'hidden-product',
                     'package-editor',
                     'dish-photos',
                     'dish-price-vat',

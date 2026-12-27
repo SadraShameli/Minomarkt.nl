@@ -11,3 +11,7 @@ export function cleanPhone(input: string): string | null {
         ? phone.number
         : null;
 }
+
+export function isPhone(input: string): boolean {
+    return cleanPhone(input) !== null;
+}

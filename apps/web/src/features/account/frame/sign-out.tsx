@@ -8,6 +8,7 @@ import { Button } from '~/components/ui/button';
 import { endSession } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
 import { openAddress } from '~/lib/i18n/open-address';
+import { askBeforeAction } from '~/lib/leaving';
 import { routes } from '~/lib/routes';
 
 import { usePageOwner } from './page-owner';
@@ -55,7 +56,7 @@ export function SignOut({
             <Button
                 aria-disabled={isBusy}
                 className="desktop:text-16-18"
-                onClick={() => void leave()}
+                onClick={() => askBeforeAction(() => void leave())}
                 size="link"
                 variant="link"
             >

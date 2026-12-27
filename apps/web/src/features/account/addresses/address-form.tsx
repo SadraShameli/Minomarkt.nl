@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useMemo } from 'react';
 import { Controller, FormProvider, useForm } from 'react-hook-form';
 
+import { LeaveQuestion } from '~/components/leave-question';
 import { MessageType, showMessage } from '~/components/messages';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { ButtonLink } from '~/components/page/button-link';
@@ -29,6 +30,12 @@ import {
     AccountSection,
 } from '~/features/account/frame/sections';
 import { useRouter } from '~/lib/i18n/navigation';
+import { letGo } from '~/lib/leaving';
+import {
+    afterPhoneCheck,
+    isPhoneSoFar,
+    loadPhoneCheck,
+} from '~/lib/phone-check';
 
 import { submitAddress } from './actions';
 import { AddressFields } from './address-fields';
@@ -73,14 +80,14 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
     const signIn = useTranslations('signIn');
     const t = useTranslations('account');
     const schema = useMemo(
-        () => checkedAddress({ account: t, signIn }),
+        () => checkedAddress({ account: t, signIn }, isPhoneSoFar),
         [signIn, t],
     );
     const router = useRouter();
     const { change, isBusy } = useAddressChange();
     const form = useForm<AddressEntry>({
         defaultValues: entryOf(address),
-        resolver: zodResolver(schema),
+        resolver: afterPhoneCheck(zodResolver(schema)),
     });
     const id = address?.id ?? null;
     const draftOwner = {
@@ -106,6 +113,7 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
         await change({
             ask: () => submitAddress({ entry, id, owner }),
             onDone: () => {
+                letGo();
                 showMessage({
                     kind: MessageType.Success,
                     text: t('addresses.saved'),
@@ -145,6 +153,7 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
                     aria-labelledby={TITLE_ID}
                     method="post"
                     noValidate
+                    onFocus={() => void loadPhoneCheck()}
                     onSubmit={(event) => {
                         event.preventDefault();
                         void form.handleSubmit(save)(event);
@@ -197,6 +206,7 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
                     </FieldGroup>
                 </form>
             </FormProvider>
+            <LeaveQuestion hasOwnSearch isTyped={form.formState.isDirty} />
         </AccountPart>
     );
 }
