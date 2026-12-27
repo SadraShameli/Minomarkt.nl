@@ -6,6 +6,8 @@ import { type Flow, type FlowHome, FLOWS, FlowTag } from '@minomarkt/tests/flows
 export const SHOP_FOLDER = resolve(import.meta.dirname, '../..');
 export const BROWSER_TESTS = 'tests/e2e';
 
+const PRIVACY_TEXT = 'infra/legal/privacybeleid.html';
+const OPEN_VALUE = '[nog invullen]';
 const BROWSER_TEST = '.spec.ts';
 const TEST = '.test.ts';
 
@@ -66,5 +68,10 @@ export function findMissing(shop = SHOP_FOLDER): readonly string[] {
                     `Verhaal ${flow.number} (${flow.tag}), bouwdeel ${part}: geen test in ${folder}`,
             ),
     );
-    return [...parts, ...flows];
+    const texts = readFileSync(join(shop, PRIVACY_TEXT), 'utf8').includes(
+        OPEN_VALUE,
+    )
+        ? [`Privacytekst: vul in ${PRIVACY_TEXT} in wat er bij ${OPEN_VALUE} hoort`]
+        : [];
+    return [...parts, ...flows, ...texts];
 }

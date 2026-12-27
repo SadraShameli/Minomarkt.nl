@@ -6,6 +6,7 @@ import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { Moment } from '@minomarkt/shared/shapes/basics';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import {
     SettingGroup,
     StaffAction,
@@ -18,7 +19,7 @@ import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
 import { readMovableOrder } from '../orders/move-booking.ts';
-import { moveOrder, NOT_PICKED_UP_YET } from '../orders/move-order.ts';
+import { moveOrder } from '../orders/move-order.ts';
 import { type Asker, Confirmed, readConfirmed } from './confirmation.ts';
 import { readPickupDay } from './read/pickup-days.ts';
 
@@ -97,7 +98,7 @@ export async function askToMove(
     const { booking } = await readMovableOrder(
         scope,
         { orderId, ...asked },
-        NOT_PICKED_UP_YET,
+        TO_BE_PICKED_UP,
     );
     const now = chosenTimeOf({
         endsAt: booking.ends_at,

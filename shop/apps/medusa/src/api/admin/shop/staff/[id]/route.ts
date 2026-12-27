@@ -17,7 +17,7 @@ import {
     type StaffAnswer,
     StaffWork,
 } from '~/workflows/staff/change-staff';
-import { StaffChanges } from '~/workflows/staff/staff-input';
+import { SeenStaffChanges } from '~/workflows/staff/staff-input';
 import { NoDetails, startStaffChange } from '../start-change.ts';
 
 export async function GET(
@@ -42,8 +42,8 @@ export function POST(
         request,
         response,
         about,
-        StaffChanges,
-        (changes) => ({ ...about, changes }),
+        SeenStaffChanges,
+        ({ seen, ...changes }) => ({ ...about, changes, seen }),
     );
 }
 

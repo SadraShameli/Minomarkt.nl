@@ -312,7 +312,7 @@ describe('a closed day', () => {
     it('is refused as soon as it is closed', async () => {
         await pickup.createPickupDays({ day, closed: true });
         expect(await problemOf(take('cart_closed'))).toBe(
-            ProblemCode.TimeNotOffered,
+            ProblemCode.DayClosed,
         );
         const days = await pickup.readDays({
             ...rules,
@@ -320,5 +320,27 @@ describe('a closed day', () => {
             leaveOut: null,
         });
         expect(days).toEqual([]);
+    });
+
+    it('still takes a payment that came late', async () => {
+        const time = {
+            startsAt: momentOf(day, '12:00'),
+            endsAt: momentOf(day, '12:30'),
+        };
+        const late = { holdUntil: null, mayGoOver: { person: null } };
+        expect(
+            await problemOf(
+                take('cart_late', {
+                    ...late,
+                    wanted: { rule: TimeRule.Payable, ...time },
+                }),
+            ),
+        ).toBe(ProblemCode.DayClosed);
+        expect(
+            await take('cart_late', {
+                ...late,
+                wanted: { rule: TimeRule.Any, ...time },
+            }),
+        ).toMatchObject({ day, hold_until: null });
     });
 });

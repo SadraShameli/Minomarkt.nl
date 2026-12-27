@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { Place, Program, RELEASED_PROGRAMS } from './applications.ts';
 import { Dokploy, ReleaseProblem } from './dokploy.ts';
 import { goBack } from './go-back.ts';
-import { hasImages, readNewestCommit } from './registry.ts';
+import { hasImages, isReplaced } from './registry.ts';
 import { isCommit, messageOf, RunningShop } from './running-shop.ts';
 import {
     readDokploySettings,
@@ -37,7 +37,7 @@ export interface ShopCheck {
 export interface Outside {
     readonly checkShop: (check: ShopCheck) => Promise<boolean>;
     readonly hasImages: (commit: string) => Promise<boolean>;
-    readonly readNewestCommit: (branch: string) => Promise<string>;
+    readonly isReplaced: (commit: string, branch: string) => Promise<boolean>;
     readonly say: (text: string) => void;
 }
 
@@ -55,12 +55,21 @@ interface Progress {
     now: string;
 }
 
+async function requireDescribed({ shop }: Release): Promise<void> {
+    const differences = await shop.findDifferences();
+    if (differences.length > 0) {
+        throw new ReleaseProblem(
+            `Dokploy is not as applications.ts says: ${differences.join('; ')}. Run make-applications.ts first`,
+        );
+    }
+}
+
 async function requireNewest({
     branch,
     commit,
     outside,
 }: Release): Promise<void> {
-    if (branch !== null && (await outside.readNewestCommit(branch)) !== commit) {
+    if (branch !== null && (await outside.isReplaced(commit, branch))) {
         throw new ReleaseProblem('a newer commit replaces this release');
     }
 }
@@ -81,6 +90,7 @@ async function checkStart(release: Release): Promise<string | null> {
     if (await shop.isDeploying()) {
         throw new ReleaseProblem('another release is running');
     }
+    await requireDescribed(release);
     if (!(await outside.hasImages(commit))) {
         throw new ReleaseProblem('the image of this commit does not exist');
     }
@@ -271,7 +281,8 @@ if (import.meta.main) {
             outside: {
                 checkShop: shopChecker(values.first ? readServer() : null),
                 hasImages: (commit) => hasImages(commit, github),
-                readNewestCommit: (branch) => readNewestCommit(branch, github),
+                isReplaced: (commit, branch) =>
+                    isReplaced(commit, branch, github),
                 say: console.log,
             },
             shop: await RunningShop.open(

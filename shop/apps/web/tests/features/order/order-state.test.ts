@@ -613,6 +613,12 @@ describe('next to the state', () => {
         expect(extrasOf(named('Dubbel betaald'))[0]?.text).toBe(
             'Je hebt €25,00 te veel betaald. We hebben dit teruggestuurd.',
         );
+        expect(extrasOf(named('Dubbel betaald, nog niet terug'))).toEqual([
+            expect.objectContaining({
+                kind: OrderExtra.PaidTwiceStillOwed,
+                text: 'Je hebt €25,00 te veel betaald. Je krijgt dit nog van ons terug.',
+            }),
+        ]);
         expect(
             extrasOf(named('Betaling teruggehaald door de bank'))[0]?.text,
         ).toBe(`Je bank heeft je betaling teruggehaald. Bel ons op ${PHONE}.`);

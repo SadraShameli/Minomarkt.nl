@@ -332,6 +332,17 @@ describe('messages', () => {
     });
 });
 
+describe('error reports', () => {
+    it('says which sentence of the privacy text must change', async () => {
+        const [warning] = await check(SettingGroup.Errors, {
+            sendPersonalData: true,
+        });
+        expect(warning).toContain('Privacybeleid');
+        expect(warning).toContain('accountnummer en e-mailadres');
+        expect(await check(SettingGroup.Errors, {})).toEqual([]);
+    });
+});
+
 describe('ordering', () => {
     it('refuses a separate deposit, and warns for another VAT day', async () => {
         await expect(
@@ -340,5 +351,22 @@ describe('ordering', () => {
         expect(
             await check(SettingGroup.Ordering, { vatDay: 'pickup_day' }),
         ).toHaveLength(1);
+    });
+
+    it('puts the button to withdraw on only when mail has an address', async () => {
+        const wanted = { withdrawalEnabled: true };
+        await expect(
+            check(SettingGroup.Ordering, wanted),
+        ).rejects.toMatchObject(refusal('withdrawalEnabled'));
+        calls.readSettingRow.mockImplementation(
+            async (_scope: unknown, group: SettingGroup) =>
+                group === SettingGroup.Messages
+                    ? {
+                          content: { shopMailbox: 'winkel@example.test' },
+                          encrypted_keys: null,
+                      }
+                    : null,
+        );
+        expect(await check(SettingGroup.Ordering, wanted)).toEqual([]);
     });
 });

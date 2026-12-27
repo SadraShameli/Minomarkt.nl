@@ -9,7 +9,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { OrderState } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { RefusalKind } from '@minomarkt/shared/values/people';
 import { addHours } from 'date-fns';
 
@@ -32,12 +32,6 @@ const MINUTES_PER_HOUR = 60;
 const HOURS_BEFORE_PICKUP = 4;
 const HOURS_AHEAD = 6;
 const FIRST = 'first';
-
-const NOT_PICKED_UP: readonly OrderState[] = [
-    OrderState.Received,
-    OrderState.Preparing,
-    OrderState.Ready,
-];
 
 export interface ReminderToSend {
     readonly key: string;
@@ -117,7 +111,7 @@ export async function findReminders(
             },
             ...(only !== null && { order_id: only.orderId }),
         },
-        NOT_PICKED_UP,
+        TO_BE_PICKED_UP,
     );
     const ahead = booked.filter(
         (order) => order.record.email_key !== null && isOrderedAhead(order),

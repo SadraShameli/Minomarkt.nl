@@ -109,7 +109,7 @@ import {
     SignedInByLink,
     type SignInLinkInput,
 } from '@minomarkt/shared/shapes/sign-in';
-import { ShopCheck } from '@minomarkt/shared/shapes/shop-check';
+import { ShopCheck, type ShopPart } from '@minomarkt/shared/shapes/shop-check';
 import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SpamChallenge } from '@minomarkt/shared/shapes/spam-check';
 import type { FormKind } from '@minomarkt/shared/values/requests';
@@ -400,9 +400,9 @@ export function checkContentPerson(input: ContentHandle) {
     return askAboutStaff('/internal/staff/check', input, ContentPerson);
 }
 
-export function readShopCheck() {
+export function readShopCheck(parts: readonly ShopPart[]) {
     return askMedusa(
-        { address: '/internal/check' },
+        { address: '/internal/check', query: { parts: parts.join(',') } },
         {},
         readAs(ShopCheck),
     );
@@ -613,7 +613,6 @@ function tellOrder<Shape extends z.ZodType>(
     { key, number }: OrderAccess,
     body: object,
     shape: Shape,
-    waitMs = LONGEST_WAIT_MS,
 ): ShopAnswer<z.output<Shape>> {
     return askForVisitor(
         {
@@ -622,7 +621,7 @@ function tellOrder<Shape extends z.ZodType>(
             method: Method.Post,
             parts: { id: number },
             query: { key },
-            waitMs,
+            waitMs: LONGEST_WAIT_FOR_ORDER_MS,
         },
         shape,
     );
@@ -643,59 +642,26 @@ export function retryPayment(
     order: OrderAccess,
     input: Sent<RetryPaymentInput, 'orderId'>,
 ) {
-    return tellOrder(
-        '/pay',
-        order,
-        input,
-        PlacedOrder,
-        LONGEST_WAIT_FOR_ORDER_MS,
-    );
+    return tellOrder('/pay', order, input, PlacedOrder);
 }
 
 export function changeWayOfPaying(
     order: OrderAccess,
     input: Sent<ChangeWayOfPayingInput, 'orderId'>,
 ) {
-    return tellOrder(
-        '/way',
-        order,
-        input,
-        PlacedOrder,
-        LONGEST_WAIT_FOR_ORDER_MS,
-    );
+    return tellOrder('/way', order, input, PlacedOrder);
 }
 
 export function cancelOrder(order: OrderAccess, input: ActionInput) {
-    return tellOrder(
-        '/cancel',
-        order,
-        input,
-        OrderView,
-        LONGEST_WAIT_FOR_ORDER_MS,
-    );
+    return tellOrder('/cancel', order, input, OrderView);
 }
 
-export function reopenCart(
-    order: OrderAccess,
-    input: ReopenCartInput,
-) {
-    return tellOrder(
-        '/change',
-        order,
-        input,
-        ChangedOrder,
-        LONGEST_WAIT_FOR_ORDER_MS,
-    );
+export function reopenCart(order: OrderAccess, input: ReopenCartInput) {
+    return tellOrder('/change', order, input, ChangedOrder);
 }
 
 export function settlePayment(order: OrderAccess) {
-    return tellOrder(
-        '/returned',
-        order,
-        {},
-        OrderView,
-        LONGEST_WAIT_FOR_ORDER_MS,
-    );
+    return tellOrder('/returned', order, {}, OrderView);
 }
 
 export function askWithdrawal(order: OrderAccess, input: ActionInput) {

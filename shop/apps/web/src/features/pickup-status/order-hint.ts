@@ -1,4 +1,8 @@
-import type { ClockTime } from '@minomarkt/shared/shapes/basics';
+import {
+    clockTimeOf,
+    minutesOf,
+    startTimes,
+} from '@minomarkt/shared/pickup-steps';
 import type { ShopStatus } from '@minomarkt/shared/shapes/pickup';
 
 import type { OpeningNow } from '~/components/page/opening-text';
@@ -6,7 +10,6 @@ import { orderingOffText } from '~/components/problem-text/checkout';
 import { unbroken } from '~/lib/unbroken';
 
 const HINT_MINUTES = 75;
-const MINUTES_IN_HOUR = 60;
 
 type Rules = Pick<
     ShopStatus,
@@ -16,17 +19,6 @@ type Rules = Pick<
     | 'reopensAt'
     | 'slotMinutes'
 >;
-
-function minutesOf(time: ClockTime): number {
-    const [hours = 0, minutes = 0] = time.split(':').map(Number);
-    return hours * MINUTES_IN_HOUR + minutes;
-}
-
-function clockTimeOf(minutes: number): ClockTime {
-    return [Math.floor(minutes / MINUTES_IN_HOUR), minutes % MINUTES_IN_HOUR]
-        .map((part) => String(part).padStart(2, '0'))
-        .join(':');
-}
 
 export function openingWithHint(
     { text, time, today, tomorrow }: OpeningNow,
@@ -39,10 +31,11 @@ export function openingWithHint(
         return text;
     }
     const now = minutesOf(time);
-    const lastMoment = Math.max(
-        0,
-        minutesOf(today.closes) - slotMinutes - leadMinutes,
-    );
+    const lastStart = startTimes(today, slotMinutes).at(-1);
+    const lastMoment =
+        lastStart === undefined
+            ? 0
+            : Math.max(0, minutesOf(lastStart) - Math.max(1, leadMinutes));
     if (now < lastMoment - HINT_MINUTES) {
         return text;
     }

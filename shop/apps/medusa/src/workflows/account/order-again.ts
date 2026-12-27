@@ -28,6 +28,7 @@ import { captureException } from '@sentry/bun';
 
 import { withCartLock } from '~/lib/locks';
 import { readProblem, throwProblem } from '~/lib/problem';
+import { comingOpening } from '~/modules/system/settings/coming-opening';
 import { readSettings } from '~/modules/system/settings/read';
 import { againWhenShort } from '../cart/again-when-short.ts';
 import { answerOnce } from '../cart/change-cart.ts';
@@ -332,9 +333,11 @@ export async function orderAgain(
 ): Promise<OrderedAgain> {
     const { asked, input } = request;
     const orderId = await findAskedOrder(scope, asked);
-    const { enabled, reopensAt } = await readSettings(SettingGroup.Ordering);
-    if (!enabled) {
-        return throwProblem(ProblemCode.OrderingOff, { reopensAt });
+    const ordering = await readSettings(SettingGroup.Ordering);
+    if (!ordering.enabled) {
+        return throwProblem(ProblemCode.OrderingOff, {
+            reopensAt: comingOpening(ordering),
+        });
     }
     const answerKey = `order-again:${orderId}:${input.key}`;
     const kept = await readKept(scope, answerKey);

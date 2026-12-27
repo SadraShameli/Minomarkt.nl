@@ -1,21 +1,17 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import type { ReviewsSettings } from '@minomarkt/shared/settings/reviews';
 import { OrderState } from '@minomarkt/shared/values/order';
-import {
-    RefusalKind,
-    ReviewRequestState,
-} from '@minomarkt/shared/values/people';
+import { ReviewRequestState } from '@minomarkt/shared/values/people';
 import { subDays } from 'date-fns';
 
 import type { OrderRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
-import { PEOPLE_MODULE } from '~/modules/people/index';
-import type { PeopleService } from '~/modules/people/service';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
 import { readUsable } from '../messages/person-message.ts';
 import type { CustomerOrder } from '../orders/read/customer-order.ts';
+import { refusesReviews } from './refuses-reviews.ts';
 import { dishesToReview } from './review-links.ts';
 
 export const DAYS_AFTER_PICKUP = 7;
@@ -46,25 +42,6 @@ export interface OrderToJudge {
     readonly order: CustomerOrder;
     readonly record: OrderRow;
     readonly settings: ReviewsSettings;
-}
-
-async function isStopped(
-    scope: MedusaContainer,
-    { email_key: emailKey, phone_key: phoneKey }: OrderRow,
-): Promise<boolean> {
-    const people = scope.resolve<PeopleService>(PEOPLE_MODULE);
-    const keys = [
-        ...(emailKey === null ? [] : [{ email_key: emailKey }]),
-        ...(phoneKey === null ? [] : [{ phone_key: phoneKey }]),
-    ];
-    if (keys.length === 0) {
-        return false;
-    }
-    const refusals = await people.listMessageRefusals(
-        { $or: keys, kind: RefusalKind.Review },
-        { select: ['id'], take: 1 },
-    );
-    return refusals.length > 0;
 }
 
 async function wasAskedRecently(
@@ -110,7 +87,7 @@ export async function judgeOrder(
     if (!record.review_notice || record.review_objection) {
         return ReviewSkip.NoConsent;
     }
-    if (await isStopped(scope, record)) {
+    if (await refusesReviews(scope, record.email_key)) {
         return ReviewSkip.Stopped;
     }
     if (

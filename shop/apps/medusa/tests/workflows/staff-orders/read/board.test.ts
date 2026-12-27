@@ -106,6 +106,21 @@ describe('boardOfDay', () => {
     });
 });
 
+describe('the value of a day (N8)', () => {
+    it.each([
+        ['cancelled', { state: OrderState.Cancelled }],
+        ['waiting for its cancellation', { state: OrderState.CancelRequested }],
+        ['refunded', { payState: PayState.Refunded }],
+    ])('leaves out an order that is %s', (_, values) => {
+        const orders = [invent(), invent({ id: 'order_two', ...values })];
+        expect(boardOfDay(TODAY, orders, BoardShown.All)).toMatchObject({
+            averageCents: 1000,
+            count: 2,
+            totalCents: 1000,
+        });
+    });
+});
+
 describe('boardOfOpen', () => {
     it('lists the groups in their order, without finished orders', () => {
         const board = boardOfOpen(

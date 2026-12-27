@@ -298,7 +298,10 @@ test.describe('the settings of the shop', () => {
                     await sendConfirmed(
                         page,
                         `/admin/shop/pickup/days/${day}/hours`,
-                        { hours: null },
+                        {
+                            hours: null,
+                            seen: { closes: '17:00', opens: '13:00' },
+                        },
                     );
                 }
                 await store.close();

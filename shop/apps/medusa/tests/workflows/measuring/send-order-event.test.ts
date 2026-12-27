@@ -1,6 +1,7 @@
 import {
     AmountPart,
     OrderState,
+    PaymentOutcome,
     PayMethod,
     PaymentState,
     WayToPay,
@@ -121,6 +122,23 @@ describe('an order that is placed', () => {
         order.records = [makeRecord({ way_to_pay: WayToPay.Cash })];
         await send();
         expect(sentEvent().properties.params.payment_type).toBe('cod');
+    });
+
+    it('is paid online after it was to be paid in the shop (N1)', async () => {
+        order.records = [makeRecord({ way_to_pay: WayToPay.Cash })];
+        order.payments = [
+            {
+                made_at: hoursAgo(1),
+                method: PayMethod.Ideal,
+                outcome: PaymentOutcome.Booked,
+                paid_at: hoursAgo(1),
+                state: PaymentState.Paid,
+            },
+        ];
+        await send();
+        expect(sentEvent().properties.params.payment_type).toBe(
+            'mollie_wc_gateway_ideal',
+        );
     });
 
     it('takes the way that was paid with, not the last attempt', async () => {

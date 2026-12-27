@@ -516,6 +516,12 @@ export const alertSamples: AlertSamples = {
     [AlertKind.PaymentWayOn]: [
         { name: usual, values: { way: PayMethod.Bancontact } },
     ],
+    [AlertKind.OrderingStillOff]: [
+        {
+            name: 'Bestellen staat nog uit',
+            values: { alert: AlertKind.OrderingStillOff, reopensAt: NOW },
+        },
+    ],
     [AlertKind.ChoiceStockWrong]: [
         {
             name: 'Voorraad van een keuze',

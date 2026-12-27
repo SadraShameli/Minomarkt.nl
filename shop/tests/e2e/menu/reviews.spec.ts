@@ -186,7 +186,7 @@ test('a buyer is marked after approval, with the answer of the shop', async ({
     try {
         const answered = await ownerPage.request.post(
             `/admin/shop/reviews/${id}`,
-            { data: { answer: 'Fijn om te lezen.' } },
+            { data: { answer: 'Fijn om te lezen.', seen: null } },
         );
         expect(answered.ok()).toBe(true);
         const review = page

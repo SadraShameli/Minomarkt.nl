@@ -45,6 +45,7 @@ export function inventCoupon(
         isUsed: false,
         isWelcomeNow: false,
         madeAt: '2027-01-02T12:00:00.000Z',
+        savedState: 'seen_1',
         state: 'active',
         used: 0,
         uses: [],

@@ -100,6 +100,19 @@ describe('reading coupons', () => {
         });
     });
 
+    it('counts the uses of each coupon by itself', async () => {
+        const other = `promo_${randomUUID()}`;
+        const unused = `promo_${randomUUID()}`;
+        await coupons.createCouponUses([
+            { promotion_id: other, state: CouponUseState.Held },
+            { promotion_id: other, state: CouponUseState.Used },
+            { promotion_id: other, state: CouponUseState.GivenBack },
+        ]);
+        const counts = await coupons.countUses([other, unused]);
+        expect([...counts]).toEqual([[other, 2]]);
+        expect((await coupons.countUses([])).size).toBe(0);
+    });
+
     it('finds by a part of the code and by state', async () => {
         const ask = async (question: Record<string, unknown>) =>
             (await readCoupons(shop.scope, CouponQuestion.parse(question)))

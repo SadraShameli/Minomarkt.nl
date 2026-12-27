@@ -36,6 +36,7 @@ export type SetupValues = AlertValues<
     | typeof AlertKind.PreorderNoLimit
     | typeof AlertKind.PublishRefused
     | typeof AlertKind.KeysUnreadable
+    | typeof AlertKind.OrderingStillOff
 >;
 
 export type TelegramValues = AlertValues<
@@ -159,6 +160,14 @@ export function setupText(values: SetupValues): AlertText {
                 paragraphs: [
                     `${values.name} is een pre-order zonder voorraad, dus er is geen maximum.`,
                     'Vul bij het gerecht in hoeveel je er kunt maken.',
+                ],
+            };
+        case AlertKind.OrderingStillOff:
+            return {
+                title: 'Online bestellen staat nog uit',
+                paragraphs: [
+                    `Je wilde weer open op ${momentText(values.reopensAt)}, maar dat gaat niet vanzelf.`,
+                    'Zet bestellen weer aan bij de instellingen.',
                 ],
             };
         case AlertKind.PublishRefused:

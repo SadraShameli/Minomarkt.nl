@@ -130,6 +130,7 @@ export const AlertKind = {
     MailboxConfirm: 'mailbox_confirm',
     MailboxChanged: 'mailbox_changed',
     PaymentWayOn: 'payment_way_on',
+    OrderingStillOff: 'ordering_still_off',
     ChoiceStockWrong: 'choice_stock_wrong',
     SearchRefreshRefused: 'search_refresh_refused',
     GoogleFailed: 'google_failed',

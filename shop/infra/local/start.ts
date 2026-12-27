@@ -297,13 +297,13 @@ async function runShop({ commit, kind, stop }: Choices): Promise<void> {
         const MEDUSA_PUBLISHABLE_KEY =
             (await databases.publishableKey(stop)) ?? '';
         await keepSettings({ MEDUSA_PUBLISHABLE_KEY });
-        await (image
-            ? image.makeContentTables(MEDUSA_PUBLISHABLE_KEY, stop)
-            : makeContentTables(
-                  projects[kind],
-                  { ...loading, MEDUSA_PUBLISHABLE_KEY },
-                  stop,
-              ));
+        if (!image) {
+            await makeContentTables(
+                projects[kind],
+                { ...loading, MEDUSA_PUBLISHABLE_KEY },
+                stop,
+            );
+        }
         console.log("Programma's starten...");
         for (const program of describePrograms(
             { ...settings, MEDUSA_PUBLISHABLE_KEY },
@@ -316,6 +316,9 @@ async function runShop({ commit, kind, stop }: Choices): Promise<void> {
         await Promise.all(
             programs.map((program) => program.waitUntilUp(stop)),
         );
+        if (image && programs.every(({ isUp }) => isUp)) {
+            await image.askPrograms(stop);
+        }
         let isFilled = false;
         if (programs.some(({ isMedusa, isUp }) => isMedusa && isUp)) {
             isFilled = await fillShop(

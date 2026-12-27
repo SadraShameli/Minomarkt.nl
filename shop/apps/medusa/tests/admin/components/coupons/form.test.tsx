@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CouponDrawer } from '~/admin/components/coupons/form';
@@ -48,6 +49,23 @@ function show(
                 ? { product_categories: [] }
                 : save(String(body));
         },
+    );
+}
+
+function Refreshing() {
+    const [savedState, setSavedState] = useState('seen_1');
+    return (
+        <>
+            <button onClick={() => setSavedState('seen_2')} type="button">
+                refresh
+            </button>
+            <CouponDrawer
+                coupon={inventCoupon({ savedState })}
+                isOpen
+                onClose={onClose}
+                onSaved={onSaved}
+            />
+        </>
     );
 }
 
@@ -154,6 +172,23 @@ describe('the form of a coupon', () => {
         expect(field('code').disabled).toBe(true);
         expect(field('amount').disabled).toBe(true);
         expect(field('minimum').disabled).toBe(false);
+    });
+
+    it('sends what it was opened with, also after a refresh', async () => {
+        const asked = showWithShop(<Refreshing />, (address) =>
+            address.startsWith('/admin/shop/')
+                ? { id: 'promo_1' }
+                : { product_categories: [], products: [] },
+        );
+        fireEvent.click(screen.getByText('refresh'));
+        send();
+        await waitFor(() => expect(onSaved).toHaveBeenCalled());
+        expect(asked).toContainEqual(
+            expect.objectContaining({
+                body: expect.objectContaining({ seen: 'seen_1' }),
+                method: 'POST',
+            }),
+        );
     });
 
     it('has no number of pieces for an amount for the whole order', () => {
