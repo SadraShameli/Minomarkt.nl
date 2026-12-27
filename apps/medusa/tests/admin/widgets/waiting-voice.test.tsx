@@ -11,7 +11,7 @@ const read = vi.fn<(part: string) => Promise<string>>();
 
 function Part({ name }: { readonly name: string }) {
     const query = useQuery({ queryFn: () => read(name), queryKey: [name] });
-    return query.data === undefined ? <NotRead query={query} /> : query.data;
+    return query.data ?? <NotRead query={query} />;
 }
 
 function voices(): (string | null)[] {
