@@ -13,6 +13,15 @@ export const common: Translated<typeof source> = {
         ofPackages: 'Anzahl Pakete',
         remove: 'Aus dem Warenkorb entfernen',
     },
+    amounts: {
+        coupon: 'Rabattcode {code}',
+        deposit: 'Pfand',
+        depositInside: 'davon Pfand',
+        points: 'Mino Punkte',
+        subtotal: 'Zwischensumme',
+        total: 'Gesamt',
+        vatInside: 'davon {percent} MwSt.',
+    },
     back: 'Zurück',
     busy: 'Lädt',
     carousel: {

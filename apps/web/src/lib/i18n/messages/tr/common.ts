@@ -13,6 +13,15 @@ export const common: Translated<typeof source> = {
         ofPackages: 'Menü adedi',
         remove: 'Sepetten çıkar',
     },
+    amounts: {
+        coupon: 'İndirim kodu {code}',
+        deposit: 'Depozito',
+        depositInside: 'depozito dahil',
+        points: 'Mino Puan',
+        subtotal: 'Ara toplam',
+        total: 'Toplam',
+        vatInside: '{percent} KDV dahil',
+    },
     back: 'Geri',
     busy: 'Yükleniyor',
     carousel: {

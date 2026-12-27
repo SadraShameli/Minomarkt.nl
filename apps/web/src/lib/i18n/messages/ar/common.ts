@@ -13,6 +13,15 @@ export const common: Translated<typeof source> = {
         ofPackages: 'عدد الوجبات',
         remove: 'إزالة من السلة',
     },
+    amounts: {
+        coupon: 'رمز الخصم {code}',
+        deposit: 'تأمين العبوة',
+        depositInside: 'منها تأمين العبوة',
+        points: 'نقاط Mino',
+        subtotal: 'المجموع الفرعي',
+        total: 'المجموع',
+        vatInside: 'منها ضريبة {percent}',
+    },
     back: 'رجوع',
     busy: 'جارٍ التحميل',
     carousel: {

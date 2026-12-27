@@ -2,6 +2,7 @@ import { priceOfPiece } from '@minomarkt/money';
 import { mustChoose } from '@minomarkt/shared/choices/must-choose';
 import type { Amounts } from '@minomarkt/shared/shapes/amounts';
 import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
+import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import { AmountPart, DepositMode } from '@minomarkt/shared/values/order';
 
 import { equalCopies, type PackageCopy } from '~/workflows/cart/package-lines';
@@ -55,6 +56,7 @@ function toLine(
         preorder: dish?.preorder ?? null,
         pieces,
         pieceCents: priceOfPiece(row),
+        unit: dish?.unit ?? DishUnit.Piece,
         wasPieceCents:
             wasCents === null
                 ? null

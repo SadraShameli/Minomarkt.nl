@@ -13,6 +13,15 @@ export const common: Translated<typeof source> = {
         ofPackages: 'Кількість наборів',
         remove: 'Видалити з кошика',
     },
+    amounts: {
+        coupon: 'Код знижки {code}',
+        deposit: 'Застава за тару',
+        depositInside: 'зокрема застава за тару',
+        points: 'Бали Mino',
+        subtotal: 'Сума',
+        total: 'Усього',
+        vatInside: 'зокрема ПДВ {percent}',
+    },
     back: 'Назад',
     busy: 'Завантаження',
     carousel: {

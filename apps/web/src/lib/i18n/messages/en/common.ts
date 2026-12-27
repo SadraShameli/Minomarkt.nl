@@ -13,6 +13,15 @@ export const common: Translated<typeof source> = {
         ofPackages: 'Number of meal deals',
         remove: 'Remove from cart',
     },
+    amounts: {
+        coupon: 'Discount code {code}',
+        deposit: 'Deposit',
+        depositInside: 'deposit included',
+        points: 'Mino Points',
+        subtotal: 'Subtotal',
+        total: 'Total',
+        vatInside: '{percent} VAT included',
+    },
     back: 'Back',
     busy: 'Busy',
     carousel: {

@@ -13,6 +13,15 @@ export const common: Translated<typeof source> = {
         ofPackages: 'Liczba zestawów',
         remove: 'Usuń z koszyka',
     },
+    amounts: {
+        coupon: 'Kod rabatowy {code}',
+        deposit: 'Kaucja',
+        depositInside: 'w tym kaucja',
+        points: 'Punkty Mino',
+        subtotal: 'Suma częściowa',
+        total: 'Razem',
+        vatInside: 'w tym VAT {percent}',
+    },
     back: 'Wstecz',
     busy: 'Wczytywanie',
     carousel: {
