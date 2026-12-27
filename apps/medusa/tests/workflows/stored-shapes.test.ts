@@ -435,6 +435,7 @@ describe('a request from before a change of its form', () => {
             email: 'sam@example.test',
             form: FormKind.Catering,
             id: 'formreq_1',
+            language: 'nl',
             last_touched_at: new Date(MOMENT),
             name: 'Sam Voorbeeld',
             page: null,

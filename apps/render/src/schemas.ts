@@ -52,7 +52,10 @@ const source = {
     path: z.string().min(1).optional(),
 };
 
-function hasOneSource(request: { html?: string; path?: string }): boolean {
+function hasOneSource(request: {
+    html?: string | undefined;
+    path?: string | undefined;
+}): boolean {
     return (request.html === undefined) !== (request.path === undefined);
 }
 

@@ -20,10 +20,7 @@ const SOURCE = path.join(import.meta.dirname, '../../../src');
 
 async function read() {
     const { default: config } = await import('~/lib/i18n/request');
-    return config({
-        locale: undefined,
-        requestLocale: Promise.resolve(undefined),
-    });
+    return config({ requestLocale: Promise.resolve(undefined) });
 }
 
 beforeEach(() => {

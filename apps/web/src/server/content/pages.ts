@@ -65,7 +65,7 @@ export interface ClosedPage extends PageSummary {
 
 export interface OpenPage extends PageSummary {
     readonly blocks: readonly ContentBlock[];
-    readonly madeAt?: string;
+    readonly madeAt?: string | undefined;
     readonly needsPassword: false;
     readonly photo: PhotoView | null;
     readonly searchDescription: string;

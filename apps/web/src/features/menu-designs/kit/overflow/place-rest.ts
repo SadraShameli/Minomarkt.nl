@@ -27,6 +27,6 @@ export function placeRest<Name extends string>(
         emptiest.rows += rowsOf(id);
     }
     return Object.fromEntries(
-        columns.map(({ ids, name }) => [name, ids]),
+        columns.map(({ ids, name }): [Name, readonly Id[]] => [name, ids]),
     ) as Record<Name, readonly Id[]>;
 }

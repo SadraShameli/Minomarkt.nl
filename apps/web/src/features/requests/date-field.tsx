@@ -186,9 +186,9 @@ export function DateField({
                     >
                         {first !== null && (
                             <Calendar
+                                {...(month && { month })}
                                 disabled={{ before: dateOf(first) }}
                                 mode="single"
-                                month={month}
                                 onDayClick={(date, { disabled }) => {
                                     if (!disabled) {
                                         choose(date);

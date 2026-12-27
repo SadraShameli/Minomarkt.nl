@@ -203,9 +203,9 @@ describe('while ordering is off', () => {
                 staffId: 'staff_invented',
             });
             expect(await answerOf(without)).toBe(ProblemCode.OrderingOff);
-            expect(
-                (await Promise.all(inputs.map(answerOf))).toSorted(),
-            ).toEqual([ProblemCode.OrderingOff, 'placed']);
+            expect(new Set(await Promise.all(inputs.map(answerOf)))).toEqual(
+                new Set([ProblemCode.OrderingOff, 'placed']),
+            );
             expect(await answerOf(owner)).toBe('placed');
         } finally {
             await system.deleteSettings(setting.id);
