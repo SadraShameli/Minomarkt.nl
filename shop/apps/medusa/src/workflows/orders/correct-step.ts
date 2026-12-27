@@ -84,7 +84,7 @@ export async function readStepBack(
 const planCorrection = createStep(
     'plan-correction',
     async (input: CorrectStepInput, { container }) => {
-        const { actor, channel, orderId, seenState } = input;
+        const { actor, channel, orderId } = input;
         const to = await orRefuse(
             container,
             {

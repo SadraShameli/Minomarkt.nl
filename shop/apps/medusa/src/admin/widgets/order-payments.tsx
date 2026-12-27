@@ -235,7 +235,7 @@ function MoneyButtons({ order }: { readonly order: OrderForStaff }) {
                                     className="text-ui-fg-subtle"
                                     size="small"
                                 >
-                                    {t(reason.key, reason.values)}
+                                    {t(reason.key, reason.values ?? {})}
                                 </Text>
                             )}
                         </div>

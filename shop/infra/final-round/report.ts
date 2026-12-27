@@ -111,7 +111,11 @@ function isCounted(round: Round): boolean {
 
 function missingIn(round: Round): readonly string[] {
     const silent = isCounted(round)
-        ? findSilent(round.results.flatMap(({ ran }) => ran ?? []))
+        ? findSilent(
+              round.results.flatMap(({ ran }) =>
+                  ran === undefined ? [] : [ran],
+              ),
+          )
         : [];
     return [
         ...round.missing,
