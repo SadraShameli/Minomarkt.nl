@@ -2,7 +2,6 @@ import { Role } from '@minomarkt/shared/values/people';
 import type { Locator, Page } from '@playwright/test';
 
 import { dashboard } from '../access/own-staff.ts';
-import { CatalogueMaker } from '../fixtures/catalogue-maker.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
 import { LONGEST_CACHE_MS, ONE_PROJECT } from '../menu/shop-data.ts';
@@ -162,21 +161,12 @@ class DishOnSite {
 }
 
 interface CatalogueFixtures {
-    readonly make: CatalogueMaker;
     readonly onSite: (address: string) => Promise<DishOnSite>;
     readonly owner: CataloguePage;
     readonly staff: SignedIn;
 }
 
 export const test = base.extend<CatalogueFixtures>({
-    make: async ({ newVisitor, request }, use) => {
-        const visit = { newVisitor, request };
-        const make = new CatalogueMaker(
-            (await signInAs(Role.Owner, visit)).page,
-        );
-        await use(make);
-        await make.removeMade((await signInAs(Role.Owner, visit)).page);
-    },
     onSite: async ({ newVisitor }, use) => {
         await use(
             async (address) => new DishOnSite(await newVisitor(), address),

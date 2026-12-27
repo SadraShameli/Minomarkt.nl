@@ -3,7 +3,7 @@ import { expect, test as setup } from '@playwright/test';
 
 import { makePerson, signInByCall } from '../access/own-staff.ts';
 import { readSetting } from './settings.ts';
-import { sessionFile, signInAtSite } from './staff.ts';
+import { sessionFile, signInAtSite, STAFF_NAMES } from './staff.ts';
 import { openStore } from './store.ts';
 
 setup('the shop is filled, open and not live', async ({ playwright }) => {
@@ -18,7 +18,10 @@ setup('the shop is filled, open and not live', async ({ playwright }) => {
 
 for (const role of Object.values(Role)) {
     setup(`${role} signs in`, async ({ request }) => {
-        await signInByCall({ request }, await makePerson(request, role));
+        await signInByCall(
+            { request },
+            await makePerson(request, role, STAFF_NAMES[role]),
+        );
         await signInAtSite(request);
         await request.storageState({ path: sessionFile(role) });
     });

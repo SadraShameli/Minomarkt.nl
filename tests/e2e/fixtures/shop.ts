@@ -10,20 +10,23 @@ import {
 } from '@playwright/test';
 
 import { keepInside } from './borders.ts';
+import { type CatalogueMaker, signInMaker } from './catalogue-maker.ts';
 import { FoundMenu } from './found-menu.ts';
 import { FoundPages } from './found-pages.ts';
 import { KeptMessages } from './messages.ts';
 import { MolliePage } from './mollie.ts';
 import { readSetting } from './settings.ts';
 import { sessionFile } from './staff.ts';
-import { openStore } from './store.ts';
+import { openStore, type Store } from './store.ts';
 
 interface Fixtures {
+    make: CatalogueMaker;
     messages: KeptMessages;
     mollie: MolliePage;
     newVisitor: () => Promise<Page>;
     ownerPage: Page;
     staffPage: Page;
+    store: Store;
 }
 
 interface WorkerFixtures {
@@ -62,6 +65,14 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
         const refused = await keepInside(context, inventVisitorAddress());
         await use(context);
         expect(refused, 'the site called nobody outside').toEqual([]);
+    },
+    make: async ({ playwright }, use) => {
+        const request = await playwright.request.newContext();
+        const make = await signInMaker(request);
+        await use(make);
+        const again = await playwright.request.newContext();
+        await make.removeMade((await signInMaker(again)).page);
+        await Promise.all([request.dispose(), again.dispose()]);
     },
     menu: [
         async ({ playwright }, use) => {
@@ -120,6 +131,11 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     },
     staffPage: async ({ browser }, use) => {
         await withStaffPage(browser, Role.Staff, use);
+    },
+    store: async ({ playwright }, use) => {
+        const store = await openStore(playwright);
+        await use(store);
+        await store.close();
     },
 });
 

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
-import type { Role } from '@minomarkt/shared/values/people';
+import { Role } from '@minomarkt/shared/values/people';
 import type { APIRequestContext, APIResponse } from '@playwright/test';
 import { generateSync } from 'otplib';
 import { z } from 'zod';
@@ -16,6 +16,11 @@ export interface StaffAccount {
     readonly name: string;
     readonly password: string;
 }
+
+export const STAFF_NAMES = {
+    [Role.Owner]: 'Eva Eigenaar',
+    [Role.Staff]: 'Mees Medewerker',
+} as const satisfies Readonly<Record<Role, string>>;
 
 const CODE_TIME = 30_000;
 const SPARE_TIME = 1000;

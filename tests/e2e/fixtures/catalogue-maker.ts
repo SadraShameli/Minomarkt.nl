@@ -7,6 +7,7 @@ import {
     TermKind,
 } from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';
+import { Role } from '@minomarkt/shared/values/people';
 import {
     type APIRequestContext,
     type APIResponse,
@@ -14,7 +15,7 @@ import {
 } from '@playwright/test';
 import { z } from 'zod';
 
-import { dashboard } from '../access/own-staff.ts';
+import { dashboard, makePerson, signInByCall } from '../access/own-staff.ts';
 
 const NOT_FOUND = 404;
 
@@ -390,6 +391,13 @@ export class CatalogueMaker {
         );
         return product.variants[0]?.id ?? '';
     }
+}
+
+export async function signInMaker(
+    request: APIRequestContext,
+): Promise<CatalogueMaker> {
+    await signInByCall({ request }, await makePerson(request, Role.Owner));
+    return new CatalogueMaker({ request });
 }
 
 function groupBody({

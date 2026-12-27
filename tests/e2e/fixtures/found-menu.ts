@@ -12,11 +12,14 @@ import {
     PriceRule,
     TermKind,
 } from '@minomarkt/shared/values/catalogue';
-import { Role } from '@minomarkt/shared/values/people';
 import { type APIRequestContext, expect } from '@playwright/test';
 
-import { makePerson, signInByCall } from '../access/own-staff.ts';
-import { CatalogueMaker, type OwnDish, ownName } from './catalogue-maker.ts';
+import {
+    type CatalogueMaker,
+    type OwnDish,
+    ownName,
+    signInMaker,
+} from './catalogue-maker.ts';
 import { readSetting } from './settings.ts';
 import { isPlain, OWN_ADDRESS, type Store } from './store.ts';
 
@@ -279,14 +282,8 @@ export class FoundMenu {
     }
 
     private open(): Promise<CatalogueMaker> {
-        this.maker ??= this.signIn();
+        this.maker ??= signInMaker(this.request);
         return this.maker;
-    }
-
-    private async signIn(): Promise<CatalogueMaker> {
-        const { request } = this;
-        await signInByCall({ request }, await makePerson(request, Role.Owner));
-        return new CatalogueMaker({ request });
     }
 
     private async makeDish(priceCents: number, name?: string): Promise<Dish> {

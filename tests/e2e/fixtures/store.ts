@@ -18,6 +18,7 @@ import { DishAvailability, DishUnit } from '@minomarkt/shared/values/catalogue';
 import {
     PayMethod,
     PickupTimeState,
+    VatClass,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import {
@@ -58,6 +59,7 @@ export function isPlain(dish: Dish): boolean {
     return (
         dish.availability === DishAvailability.Available &&
         dish.unit === DishUnit.Piece &&
+        dish.vatClass === VatClass.Low &&
         dish.priceCents !== null &&
         dish.offer === null &&
         dish.preorder === null &&
@@ -187,21 +189,18 @@ export class Store {
         });
     }
 
-    public async order(way: WayToPay = WayToPay.Cash): Promise<PlacedOrder> {
-        const placed = await this.tryToPlace(await this.fillCart(way));
+    public async order(
+        way: WayToPay = WayToPay.Cash,
+        wish: CartWish = {},
+    ): Promise<PlacedOrder> {
+        const placed = await this.tryToPlace(await this.fillCart(way, wish));
         expect(placed.ok(), `place: ${placed.status()}`).toBe(true);
         return PlacedOrder.parse(await placed.json());
     }
 
     private async findDish(address?: string): Promise<string> {
         const dish = (await this.menu()).dishes.find((one) =>
-            address === undefined
-                ? one.availability === DishAvailability.Available &&
-                  one.preorder === null &&
-                  one.stock === null &&
-                  !one.hasChoices &&
-                  !one.address.startsWith(OWN_ADDRESS)
-                : one.address === address,
+            address === undefined ? isPlain(one) : one.address === address,
         );
         if (dish === undefined) {
             throw new Error(
