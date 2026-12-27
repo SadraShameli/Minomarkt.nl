@@ -10,9 +10,20 @@
     }
 }
 
+@utility fades-inside {
+    [data-leaving]
+        &
+        :is(section, [data-layer-panel]):not(section section)
+        > :not([data-entered='waiting']) {
+        opacity: 0.5;
+        transition: opacity 180ms 100ms;
+    }
+}
+
 @utility link-line {
-    background: linear-gradient(currentcolor, currentcolor) 0 100% / 0
-        var(--line-thickness, 2px) no-repeat;
+    background: linear-gradient(currentcolor, currentcolor)
+        calc(50% - 50% * var(--forward)) 100% / 0 var(--line-thickness, 2px)
+        no-repeat;
     transition: background-size 0.2s;
 
     :is(a, button):is(:hover, :focus-visible) &,
@@ -32,13 +43,14 @@
             transparent 34% 66%,
             currentcolor 66%
         )
-        100% 100% / 300% var(--line-thickness, 2px) no-repeat;
+        calc(50% + 50% * var(--forward)) 100% / 300% var(--line-thickness, 2px)
+        no-repeat;
     transition: background-position 0.4s;
 
     :is(a, button):is(:hover, :focus-visible) &,
     &:is(a, button):is(:hover, :focus-visible) {
         @media (prefers-reduced-motion: no-preference) {
-            background-position: 0 100%;
+            background-position: calc(50% - 50% * var(--forward)) 100%;
         }
     }
 }
