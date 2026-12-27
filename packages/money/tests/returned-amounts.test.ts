@@ -210,7 +210,10 @@ describe('money of a bank for dishes that are gone', () => {
     });
 
     it('owes nothing again when a second chargeback comes back', () => {
-        const [first, second] = [[soup(2), wine], [soup(1), wine]];
+        const [first, second] = [
+            [soup(2), wine],
+            [soup(1), wine],
+        ];
         const { result } = returned(first, second, 2699, 1000);
         expect(
             result.lines.find(({ lineId }) => lineId === 'soup'),
