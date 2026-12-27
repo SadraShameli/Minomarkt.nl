@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
     keepPresses,
@@ -149,6 +149,57 @@ it('says after 20 seconds without scripts that a part is missing', () => {
     expect(message?.hidden).toBe(true);
     vi.advanceTimersByTime(1);
     expect(message?.hidden).toBe(false);
+});
+
+describe('on a part that gets its code later than the page', () => {
+    let isAnswering = false;
+
+    beforeEach(() => {
+        isAnswering = false;
+        document.addEventListener(
+            'pointercancel',
+            (event) => {
+                if (!isAnswering) {
+                    event.stopPropagation();
+                }
+            },
+            { capture: true },
+        );
+    });
+
+    it('a press waits for that part', () => {
+        press(part('<button id="dish" type="button">Bestellen</button>'));
+        makeReady();
+        vi.advanceTimersByTime(2000);
+        expect(done).not.toHaveBeenCalled();
+        isAnswering = true;
+        vi.advanceTimersByTime(100);
+        expect(done).toHaveBeenCalledExactlyOnceWith('dish');
+    });
+
+    it('a press waits too when the page is ready already', () => {
+        const dish = part('<button id="dish" type="button">Bestellen</button>');
+        makeReady();
+        expect(press(dish).defaultPrevented).toBe(true);
+        expect(done).not.toHaveBeenCalled();
+        isAnswering = true;
+        vi.advanceTimersByTime(100);
+        expect(done).toHaveBeenCalledExactlyOnceWith('dish');
+        expect(press(dish).defaultPrevented).toBe(false);
+        expect(done).toHaveBeenCalledTimes(2);
+    });
+
+    it('a press says after 20 seconds that the part is missing', () => {
+        const message = document.querySelector<HTMLElement>(
+            `#${MISSING_PART_ID}`,
+        );
+        press(part('<button id="dish" type="button">Bestellen</button>'));
+        makeReady();
+        expect(message?.hidden).toBe(true);
+        vi.advanceTimersByTime(LONGEST_WAIT + 100);
+        expect(message?.hidden).toBe(false);
+        expect(done).not.toHaveBeenCalled();
+    });
 });
 
 it('says it at the first press when nobody pressed before', () => {

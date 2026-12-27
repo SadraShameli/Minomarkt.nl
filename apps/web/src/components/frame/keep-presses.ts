@@ -24,12 +24,16 @@ export function keepPresses({
     const LONGEST_WAIT = 20_000;
     const LONGEST_SENDING = 30_000;
     const UNTIL_CLICK = 100;
+    const HARMLESS = 'pointercancel';
+    const ASK_AGAIN = 50;
 
     const sending = new Set<EventTarget>();
     let kept: Element[] = [];
     let halted: Animation[] = [];
     let isReady = false;
     let isMissing = false;
+    let endsAt = 0;
+    let nextTry = 0;
 
     const missingPart = (): HTMLElement | null =>
         document.querySelector<HTMLElement>(`#${missingPartId}`);
@@ -52,6 +56,18 @@ export function keepPresses({
         return taken;
     };
 
+    const isAnswering = (control: Element): boolean => {
+        let hasArrived = false;
+        const arrive = (): void => {
+            hasArrived = true;
+        };
+        control.addEventListener(HARMLESS, arrive, { capture: true });
+        control.dispatchEvent(new PointerEvent(HARMLESS, { bubbles: true }));
+        control.removeEventListener(HARMLESS, arrive, { capture: true });
+
+        return hasArrived;
+    };
+
     const press = (control: Element): void => {
         if (control instanceof HTMLElement && control.isConnected) {
             control.click();
@@ -65,10 +81,24 @@ export function keepPresses({
         }
     };
 
+    const answerKept = (): void => {
+        window.clearTimeout(nextTry);
+        const isWaiting = kept.some(
+            (control) => control.isConnected && !isAnswering(control),
+        );
+        if (!isWaiting) {
+            pressInTurn(takeKept());
+        } else if (performance.now() < endsAt) {
+            nextTry = window.setTimeout(answerKept, ASK_AGAIN);
+        } else {
+            takeKept();
+            explain();
+        }
+    };
+
     const keep = (event: MouseEvent): void => {
         const { target } = event;
         if (
-            isReady ||
             !event.isTrusted ||
             event.button !== 0 ||
             event.metaKey ||
@@ -81,7 +111,10 @@ export function keepPresses({
             return;
         }
         const control = controlOf(target);
-        if (!control) {
+        if (
+            !control ||
+            (isReady && (performance.now() > endsAt || isAnswering(control)))
+        ) {
             return;
         }
         event.preventDefault();
@@ -95,6 +128,9 @@ export function keepPresses({
             kept = kept.filter((earlier) => earlier !== control);
         }
         kept.push(control);
+        if (isReady) {
+            answerKept();
+        }
     };
 
     const reload = (message: HTMLElement): void => {
@@ -139,11 +175,12 @@ export function keepPresses({
 
     const start = (): void => {
         isReady = true;
+        endsAt = performance.now() + LONGEST_WAIT;
         const message = missingPart();
         if (message) {
             message.hidden = true;
         }
-        pressInTurn(takeKept());
+        answerKept();
     };
 
     const sendOnce = (event: SubmitEvent): void => {
