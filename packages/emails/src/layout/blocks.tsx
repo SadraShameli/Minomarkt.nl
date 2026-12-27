@@ -24,7 +24,7 @@ import { LeftToRight, Lines } from './lines.tsx';
 export const LETTERS =
     'break-words font-mail text-primary-950 dark:text-primary-50';
 export const QUIET = 'font-mail text-primary-900 dark:text-primary-300';
-export const ON_CARD = 'font-mail text-primary-900 dark:text-primary-50';
+const ON_CARD = 'font-mail text-primary-900 dark:text-primary-50';
 export const LINE =
     'border-0 border-t border-solid border-primary-200 dark:border-primary-800';
 

@@ -231,7 +231,7 @@ const GONE: Readonly<Partial<Record<ProblemCode, Gone>>> = {
     [ProblemCode.ChoiceOff]: DISH,
 };
 
-export function refundSums({ chargeback, paidCents, refunds }: OrderView) {
+function refundSums({ chargeback, paidCents, refunds }: OrderView) {
     const sumOf = (...states: readonly RefundState[]): Cents =>
         refunds
             .filter(({ state }) => states.includes(state))
