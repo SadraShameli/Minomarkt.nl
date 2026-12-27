@@ -229,6 +229,22 @@ Together 115 minutes; the shop is open after 105.
 
 What the shop itself notices goes to staff by Telegram and mail as in the table above, and every program is started again by its own health check.
 
+## Error reports at Sentry
+
+The addresses and the shares stand in the dashboard, under "Foutmeldingen". Without an address, with the switch off, and in the modes `local` and `test` nothing goes to Sentry.
+
+**Readable errors.** Our own code on the site is squeezed together. A build with these three settings in Dokploy sends the source maps to Sentry, so a report names our own file and line. Without them the build works too, and says that it sends nothing. A wrong token does not stop the build: the log says so, and the errors of that version stay unreadable.
+
+| Setting | Holds |
+| --- | --- |
+| `SENTRY_AUTH_TOKEN` | A token of the organization, made at Sentry under "Settings", "Auth Tokens". Only the build gets it, as a build secret: it stands in no image, layer or log |
+| `SENTRY_ORGANIZATION` | The short name of the organization. Medusa uses it too, with `SENTRY_READ_KEY`, for the figures about speed |
+| `SENTRY_PROJECT` | The short name of the project |
+
+The maps are deleted before the image is made, and a build that leaves one behind fails. The release at Sentry has the name of the version (`SHOP_COMMIT`), as in every report. Medusa, its worker and `render` need no maps: their code is not squeezed.
+
+**Reports of visitors** go to `/monitoring` on the site, which passes them on, so an ad blocker does not hide a fault. It takes only reports for the address in the settings, at most 1 MB each and 200 in 10 minutes for one visitor, and leaves out the visitor's internet address and the page they came from.
+
 ## Changing a key
 
 Always: make a copy first (`postgres`, tab "Backups", the button that runs it now), change the value in Dokploy **and** in the owner's store, deploy the programs named here, and look at "Status".
