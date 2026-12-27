@@ -79,12 +79,12 @@ interface WantedVariant {
     readonly variantId: string;
 }
 
-const UNPAID: readonly OrderState[] = new Set([
+const UNPAID: ReadonlySet<OrderState> = new Set([
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
 ]);
 
-const CANCELLED: readonly OrderState[] = new Set([
+const CANCELLED: ReadonlySet<OrderState> = new Set([
     OrderState.CancelRequested,
     OrderState.Cancelled,
 ]);
