@@ -99,6 +99,14 @@ export const order: Translated<typeof source> = {
         none: 'الان هیچ روش پرداختی در دسترس نیست. با ما تماس بگیرید یا بعداً دوباره امتحان کنید.',
         privacy:
             'با ادامه دادن، <link>سیاست حریم خصوصی</link> ما را می‌پذیرید.',
+        sentence: {
+            applepay: 'با Apple Pay',
+            bancontact: 'با Bancontact',
+            cash: 'نقدی هنگام تحویل',
+            creditcard: 'با کارت',
+            ideal: 'با iDEAL یا Wero',
+            paypal: 'با PayPal',
+        },
         title: 'تکمیل پرداخت',
         total: 'جمع کل با مالیات',
         unsure: 'مشکلی پیش آمد. پیش از پرداخت دوباره، ببینید پولی از حسابتان کم شده است یا نه.',

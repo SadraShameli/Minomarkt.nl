@@ -21,6 +21,7 @@ import {
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
 import { RefundWhat } from '@minomarkt/shared/shapes/refund';
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -197,6 +198,7 @@ describe('money check 7: choices with a condition, stock and a price', () => {
                 fromLink: false,
                 key: crypto.randomUUID(),
             },
+            language: DEFAULT_LOCALE,
         });
         expect(again.skipped).toEqual([]);
         const [line] = (await readCart(shop.scope, cartId)).lines;

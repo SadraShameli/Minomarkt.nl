@@ -1,7 +1,6 @@
 'use client';
 
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useActionState } from 'react';
 

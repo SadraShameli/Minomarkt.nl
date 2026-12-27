@@ -1,6 +1,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { connection } from 'next/server';
 
+import { readFactLanguage } from '~/blocks/ordering-facts/read-fact-language';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { environment } from '~/environment';
 import { aiText } from '~/features/findability/ai-text';
@@ -11,13 +12,15 @@ import { readMenu, readSettings } from '~/server/shop';
 
 export async function GET(): Promise<Response> {
     await connection();
-    const [menu, settings, articles, links, pages] = await Promise.all([
-        readMenu(),
-        readSettings(),
-        readArticles(),
-        readPageLinks(),
-        readPages(),
-    ]);
+    const [menu, settings, articles, links, pages, language] =
+        await Promise.all([
+            readMenu(),
+            readSettings(),
+            readArticles(),
+            readPageLinks(),
+            readPages(),
+            readFactLanguage(),
+        ]);
     if (isProblem(menu) || isProblem(settings)) {
         return new Response(null, { status: 503 });
     }
@@ -29,6 +32,7 @@ export async function GET(): Promise<Response> {
         articlesPage: articlesPage?.address
             ? { address: articlesPage.address, name: articlesPage.name }
             : null,
+        language,
         menu,
         menuAddress:
             [links.menu?.address, links.order?.address].find(

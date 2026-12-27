@@ -12,7 +12,8 @@ const PART = 'invented';
 const FOR_EVERY_ADDRESS = ['[...path]', '[...missing]', '[...slug]'];
 const WITHOUT_OWN_FILE = new Set(['/cart', '/api/media/file', '/sitemap.xml']);
 
-type Address = string | ((first: string, second: string) => string);
+type Address =
+    string | ((first: string, second: string, third: string) => string);
 
 interface Addresses {
     readonly [name: string]: Address | Addresses;
@@ -38,7 +39,7 @@ function addressesIn(list: Addresses): string[] {
             return addressesIn(entry);
         }
         return withoutEnd(
-            typeof entry === 'string' ? entry : entry(PART, PART),
+            typeof entry === 'string' ? entry : entry(PART, PART, PART),
         );
     });
 }

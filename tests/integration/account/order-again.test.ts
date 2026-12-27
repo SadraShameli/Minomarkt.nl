@@ -4,6 +4,7 @@ import { Modules } from '@medusajs/framework/utils';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { orderAgain } from '@minomarkt/medusa/src/workflows/account/order-again';
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 
@@ -45,6 +46,7 @@ it('adds to the open cart of the account, so there stays one', async () => {
             number: String(record?.visible_number),
         },
         input: { cartId: null, fromLink: false, key: randomUUID() },
+        language: DEFAULT_LOCALE,
     });
 
     expect(cartId).toBe(customer.cartId);

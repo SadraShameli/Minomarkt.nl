@@ -96,6 +96,14 @@ export const order: Translated<typeof source> = {
         none: 'Brak dostępnych metod płatności. Skontaktuj się z nami lub spróbuj później.',
         privacy:
             'Przechodząc dalej, akceptujesz naszą <link>politykę prywatności</link>.',
+        sentence: {
+            applepay: 'przez Apple Pay',
+            bancontact: 'przez Bancontact',
+            cash: 'gotówką przy odbiorze',
+            creditcard: 'kartą',
+            ideal: 'przez iDEAL lub Wero',
+            paypal: 'przez PayPal',
+        },
         title: 'Dokończ płatność',
         total: 'Razem z VAT',
         unsure: 'Coś poszło nie tak. Zanim zapłacisz ponownie, sprawdź, czy pieniądze nie zostały już pobrane.',
