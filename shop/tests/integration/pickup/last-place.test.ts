@@ -344,3 +344,43 @@ describe('a closed day', () => {
         ).toMatchObject({ day, hold_until: null });
     });
 });
+
+describe('the moment on which a day was closed', () => {
+    const closed = {
+        closed: true,
+        closes: null,
+        opens: null,
+        person: null,
+        reason: 'Verzonnen',
+    };
+    const read = async (at: string) =>
+        (await pickup.listPickupDays({ day: at }))[0]?.closed_at ?? null;
+
+    it('stays when the closed day gets other hours, and starts anew after reopening', async () => {
+        const own = addDays(dayOf(new Date()), 25);
+        await pickup.saveDay(shop.scope, own, () => ({ ...closed, day: own }));
+        const first = await read(own);
+        expect(first).not.toBeNull();
+        await pickup.saveDay(
+            shop.scope,
+            own,
+            (stored) =>
+                stored && { ...stored, closes: '18:00', opens: '14:00' },
+        );
+        expect(await read(own)).toEqual(first);
+        await pickup.saveDay(
+            shop.scope,
+            own,
+            (stored) => stored && { ...stored, closed: false, reason: null },
+        );
+        expect(await read(own)).toBeNull();
+        await pickup.saveDay(
+            shop.scope,
+            own,
+            (stored) => stored && { ...closed, day: own },
+        );
+        expect((await read(own))?.getTime()).toBeGreaterThan(
+            first?.getTime() ?? 0,
+        );
+    });
+});

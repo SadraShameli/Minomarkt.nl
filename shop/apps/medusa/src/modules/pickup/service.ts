@@ -46,7 +46,7 @@ type DayRow = InferTypeOf<typeof PickupDay>;
 export type StoredDay = Pick<
     DayRow,
     'closed' | 'closes' | 'day' | 'opens' | 'person' | 'reason'
->;
+> & { readonly closed_at?: Date | string | null };
 
 export interface ChangedDay {
     readonly before: StoredDay | null;
@@ -104,13 +104,21 @@ export interface TimeQuestion extends PickupRules {
 
 function storedDayOf({
     closed,
+    closed_at,
     closes,
     day,
     opens,
     person,
     reason,
 }: DayRow): StoredDay {
-    return { closed, closes, day, opens, person, reason };
+    return { closed, closed_at, closes, day, opens, person, reason };
+}
+
+function momentOfClosing({ closed, closed_at: at }: StoredDay): Date | null {
+    if (!closed) {
+        return null;
+    }
+    return at == null ? new Date() : new Date(at);
 }
 
 function columnOf(owner: BookingOwner) {
@@ -306,9 +314,13 @@ export class PickupService extends MedusaService({
             if (isChanged && after === null) {
                 await this.deletePickupDays({ day }, context);
             } else if (isChanged && after !== null) {
+                const wanted = { ...after, closed_at: momentOfClosing(after) };
                 await (row === undefined
-                    ? this.createPickupDays(after, context)
-                    : this.updatePickupDays({ id: row.id, ...after }, context));
+                    ? this.createPickupDays(wanted, context)
+                    : this.updatePickupDays(
+                          { id: row.id, ...wanted },
+                          context,
+                      ));
             }
             const now = new Date();
             const bookings = await this.listPickupBookings(
