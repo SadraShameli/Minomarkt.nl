@@ -1,4 +1,9 @@
-import { ordered, PATH_ORDER } from '@minomarkt/money/tests/orders';
+import { order } from '@minomarkt/money/tests/examples';
+import {
+    ordered,
+    PATH_ORDER,
+    pathAmounts,
+} from '@minomarkt/money/tests/orders';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     OrderState,
@@ -338,6 +343,28 @@ describe('answerOf', () => {
         expect(answerOf(new Error('Invented fault'))).toBe(
             RefundAnswer.NoAnswer,
         );
+    });
+});
+
+describe('a new try', () => {
+    it('pays the dishes of the refund that failed', () => {
+        const dinner = ordered(
+            pathAmounts(
+                order('grill', 2, { dishCents: 1500 }),
+                order('beer', 1),
+            ),
+        );
+        const paid = money(3370, [3370]);
+        const first = divideRefund(
+            { what: 'lines', lines: [{ lineId: 'beer', pieces: 1 }] },
+            paid,
+            dinner,
+        );
+        const again = divideRefund(amount(370), paid, dinner, first.lines);
+        expect(again).toEqual(first);
+        expect(again.rates).toMatchObject([
+            { vatRate: 2100, netCents: 370, vatCents: 64 },
+        ]);
     });
 });
 

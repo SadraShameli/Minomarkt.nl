@@ -1,4 +1,8 @@
-import type { Amounts, RateAmounts } from '@minomarkt/shared/shapes/amounts';
+import type {
+    Amounts,
+    LineAmounts,
+    RateAmounts,
+} from '@minomarkt/shared/shapes/amounts';
 import type { AmountRowKind } from '@minomarkt/shared/values/order';
 
 import {
@@ -9,6 +13,7 @@ import type { ChangedLine, LedgerRow } from '../src/change-amounts.ts';
 import { addColumns, NO_AMOUNTS } from '../src/columns.ts';
 import {
     addCoupons,
+    NOTHING_CHARGED_BACK,
     type OrderedLine,
     type RefundAmounts,
     type RefundInput,
@@ -24,6 +29,7 @@ export function ordered(
         refundedPieces: 0,
         refunded: NO_AMOUNTS,
         refundedCoupons: [],
+        chargedBack: NOTHING_CHARGED_BACK,
         dishId:
             cartLines.find(({ lineId }) => lineId === line.lineId)?.dishId ??
             line.lineId,
@@ -47,6 +53,7 @@ export function afterChange(
             refundedPieces: old?.refundedPieces ?? 0,
             refunded: old?.refunded ?? NO_AMOUNTS,
             refundedCoupons: old?.refundedCoupons ?? [],
+            chargedBack: old?.chargedBack ?? NOTHING_CHARGED_BACK,
             dishId: old?.dishId ?? line.dishId,
             packageKey: old?.packageKey ?? line.packageKey,
         };
@@ -75,6 +82,29 @@ export function afterRefund<Line extends OrderedLine>(
     });
 }
 
+export function afterChargeback<Line extends OrderedLine>(
+    lines: readonly Line[],
+    shares: readonly LineAmounts[],
+): Line[] {
+    return lines.map((line) => {
+        const share = shares.find(
+            ({ lineId, part }) => lineId === line.lineId && part === line.part,
+        );
+        return share === undefined
+            ? line
+            : {
+                  ...line,
+                  chargedBack: {
+                      ...addColumns(line.chargedBack, share),
+                      coupons: addCoupons(
+                          line.chargedBack.coupons,
+                          share.coupons,
+                      ),
+                  },
+              };
+    });
+}
+
 export function paid(leftCents: number, paymentId = 'payment') {
     return { paymentId, leftCents };
 }
@@ -88,6 +118,7 @@ export function refundOf(
         target: { what: 'all' },
         owedCents: 0,
         paymentsNewestFirst: [paid(1_000_000)],
+        triedLines: [],
         ...changes,
     };
 }

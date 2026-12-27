@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { calculateAmounts } from '../src/calculate-amounts.ts';
-import { oppositeRows, subtractRows } from '../src/columns.ts';
+import { oppositeRows, subtractRows, sumPerRate } from '../src/columns.ts';
 import { sum } from '../src/divide.ts';
 import { refundAmounts, shareOfLines } from '../src/refund-amounts.ts';
 import {
@@ -12,7 +12,14 @@ import {
     pointsOff,
     randomCart,
 } from './examples.ts';
-import { afterRefund, ordered, paid, PATH_ORDER, refundOf } from './orders.ts';
+import {
+    afterChargeback,
+    afterRefund,
+    ordered,
+    paid,
+    PATH_ORDER,
+    refundOf,
+} from './orders.ts';
 import { makeRandom, times } from './random.ts';
 
 const packaged = firstPackage();
@@ -248,6 +255,117 @@ describe('what goes back first', () => {
             refundOf(lines, { paymentsNewestFirst: [paid(1000)] }),
         );
         expect(refund.amountCents).toBe(1000);
+    });
+});
+
+describe('a refund that is tried again', () => {
+    const dinner = calculateAmounts(
+        cart([order('grill', 2, { dishCents: 1500 }), order('beer')]),
+    );
+    const lines = ordered(dinner);
+    const first = refundAmounts(
+        refundOf(lines, {
+            target: { what: 'lines', lines: [{ lineId: 'beer', pieces: 1 }] },
+        }),
+    );
+    const again = (amountCents: number, from = lines) =>
+        refundAmounts(
+            refundOf(from, {
+                target: { what: 'amount', amountCents },
+                triedLines: first.lines,
+            }),
+        );
+
+    it('books the same dish and the same VAT', () => {
+        expect(again(370).lines).toEqual(first.lines);
+        expect(again(370).lines).toMatchObject([
+            { lineId: 'beer', pieces: 1, vatRate: 2100, vatCents: 64 },
+        ]);
+    });
+
+    it('divides a smaller amount over those dishes only', () => {
+        expect(again(200).lines).toMatchObject([
+            { lineId: 'beer', pieces: 0, netCents: 200, vatCents: 35 },
+        ]);
+    });
+
+    it('takes from the other dishes what does not fit any more', () => {
+        const since = afterRefund(lines, again(200));
+        expect(again(370, since).lines).toMatchObject([
+            { lineId: 'beer', pieces: 1, netCents: 170, vatCents: 29 },
+            { lineId: 'grill', pieces: 0, netCents: 200, vatCents: 17 },
+        ]);
+    });
+
+    it('takes the VAT of a dish that got another rate', () => {
+        const moved = lines.map((line) =>
+            line.lineId === 'beer'
+                ? { ...line, vatRate: 900, vatCents: 31, baseCents: 339 }
+                : line,
+        );
+        expect(again(370, moved).rates).toMatchObject([
+            { vatRate: 900, netCents: 370, vatCents: 31 },
+        ]);
+    });
+});
+
+describe('a refund after a chargeback', () => {
+    const amounts = calculateAmounts(cart([order('grill'), order('beer')]));
+    const lines = ordered(amounts);
+    const back = shareOfLines(lines, 1245).map((line) => ({
+        ...line,
+        pieces: 0,
+    }));
+    const afterBank = afterChargeback(lines, back);
+    const target = {
+        what: 'lines' as const,
+        lines: [{ lineId: 'beer', pieces: 1 }],
+    };
+
+    it('pays the whole dish and ends every rate at zero', () => {
+        expect(back.map(({ netCents }) => netCents)).toEqual([960, 285]);
+        const refund = refundAmounts(
+            refundOf(afterBank, {
+                target,
+                paymentsNewestFirst: [paid(370, 'second'), paid(0, 'first')],
+            }),
+        );
+        expect(refund.amountCents).toBe(370);
+        expect(refund.lines).toMatchObject([
+            { lineId: 'beer', pieces: 1, netCents: 85, vatCents: 15 },
+            { lineId: 'grill', pieces: 0, netCents: 285, vatCents: 24 },
+        ]);
+        expect(
+            subtractRows(
+                [...amounts.rates, ...refund.parts.flatMap(({ rows }) => rows)],
+                sumPerRate(back),
+            ),
+        ).toEqual([]);
+    });
+
+    it('refuses a dish that costs more than the bank left', () => {
+        const grill = {
+            ...target,
+            lines: [{ lineId: 'grill', pieces: 1 }],
+        };
+        expect(() =>
+            refundAmounts(refundOf(afterBank, { target: grill })),
+        ).toThrow(RangeError);
+    });
+
+    it('loses no cent over two chargebacks', () => {
+        const small = calculateAmounts(
+            cart([
+                order('grill', 1, { dishCents: 300 }),
+                order('beer', 1, { dishCents: 300 }),
+            ]),
+        );
+        const first = shareOfLines(ordered(small), 305);
+        const second = shareOfLines(
+            afterChargeback(ordered(small), first),
+            295,
+        );
+        expect(subtractRows(small.rates, [...first, ...second])).toEqual([]);
     });
 });
 

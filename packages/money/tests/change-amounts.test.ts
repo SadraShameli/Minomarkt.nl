@@ -12,7 +12,7 @@ import {
     openRows,
 } from '../src/change-amounts.ts';
 import { oppositeRows, subtractRows } from '../src/columns.ts';
-import { refundAmounts } from '../src/refund-amounts.ts';
+import { refundAmounts, shareOfLines } from '../src/refund-amounts.ts';
 import {
     amountOff,
     cart,
@@ -25,6 +25,7 @@ import {
 } from './examples.ts';
 import {
     afterChange,
+    afterChargeback,
     afterRefund,
     ledger,
     ordered,
@@ -351,6 +352,24 @@ describe('a change after a refund', () => {
             discountsAsAdded: [pointsOff(placed.pointsSpent)],
         });
         expect(again.differenceCents).toBe(0);
+    });
+
+    it('keeps what the bank took back out of a cheaper order', () => {
+        const input = cart([order('grill'), order('beer')]);
+        const placed = calculateAmounts(input);
+        const back = shareOfLines(ordered(placed), 1245);
+        const changed = change(
+            afterChargeback(ordered(placed), back),
+            cart([order('beer')]),
+        );
+        expect(changed.differenceCents).toBe(-285);
+        expect(subtractRows([...placed.rates, ...changed.rows], back)).toEqual([
+            expect.objectContaining({
+                vatRate: 2100,
+                netCents: 85,
+                vatCents: 15,
+            }),
+        ]);
     });
 
     it('keeps money of a refund that failed on a dish without pieces', () => {

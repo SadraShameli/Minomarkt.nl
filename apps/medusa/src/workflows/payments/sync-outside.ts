@@ -8,6 +8,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import {
+    centsLeftOn,
     type OrderedLine,
     type refundAmounts,
     shareOfLines,
@@ -85,11 +86,7 @@ export function splitOutsideRefund(
 ): RefundPiece[] {
     const differenceCents = Math.min(amountCents, owedCents);
     const orderCents = amountCents - differenceCents;
-    const leftCents = lines.reduce(
-        (sum, { netCents, refunded }) => sum + netCents - refunded.netCents,
-        0,
-    );
-    const sharedCents = Math.min(orderCents, leftCents);
+    const sharedCents = Math.min(orderCents, centsLeftOn(lines));
     const pieces: RefundPiece[] = [];
     if (differenceCents > 0) {
         pieces.push({

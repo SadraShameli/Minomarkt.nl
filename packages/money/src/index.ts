@@ -26,6 +26,9 @@ export {
     worthOfPoints,
 } from './points.ts';
 export {
+    centsLeftOn,
+    lineAmountsOf,
+    NOTHING_CHARGED_BACK,
     type OrderedLine,
     type RefundAmounts,
     refundAmounts,

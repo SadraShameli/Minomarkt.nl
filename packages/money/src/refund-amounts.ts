@@ -7,7 +7,9 @@ import { type RefundTarget, RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { RefundPurpose } from '@minomarkt/shared/values/order';
 
 import {
+    addColumns,
     isWithoutAmounts,
+    NO_AMOUNTS,
     oppositeRows,
     subtractColumns,
     sumColumns,
@@ -15,10 +17,13 @@ import {
 } from './columns.ts';
 import { at, divideAmount, Rounding, shareOf, sum } from './divide.ts';
 
+export type ChargedBack = AmountColumns & Pick<LineAmounts, 'coupons'>;
+
 export type OrderedLine = LineAmounts & {
     refundedPieces: number;
     refunded: AmountColumns;
     refundedCoupons: LineAmounts['coupons'];
+    chargedBack: ChargedBack;
 };
 
 export type PaymentLeft = { paymentId: string; leftCents: number };
@@ -28,6 +33,7 @@ export type RefundInput = {
     target: RefundTarget;
     owedCents: number;
     paymentsNewestFirst: readonly PaymentLeft[];
+    triedLines: readonly LineAmounts[];
 };
 
 export type RefundPart = {
@@ -50,6 +56,11 @@ type Discounts = Pick<
     AmountColumns,
     'couponCents' | 'packageCents' | 'pointsCents'
 >;
+
+export const NOTHING_CHARGED_BACK: ChargedBack = {
+    ...NO_AMOUNTS,
+    coupons: [],
+};
 
 export function between(
     value: number,
@@ -187,7 +198,43 @@ function isEmpty(line: LineAmounts): boolean {
     return line.pieces === 0 && isWithoutAmounts(line);
 }
 
-export function leftOfLines(lines: readonly OrderedLine[]): LineAmounts[] {
+export function withMoneyBack<Line extends OrderedLine>(line: Line): Line {
+    return {
+        ...line,
+        refunded: addColumns(line.refunded, line.chargedBack),
+        refundedCoupons: addCoupons(
+            line.refundedCoupons,
+            line.chargedBack.coupons,
+        ),
+        chargedBack: NOTHING_CHARGED_BACK,
+    };
+}
+
+export function lineAmountsOf({
+    chargedBack: _chargedBack,
+    refunded: _refunded,
+    refundedCoupons: _refundedCoupons,
+    refundedPieces: _refundedPieces,
+    ...line
+}: OrderedLine): LineAmounts {
+    return line;
+}
+
+export function centsLeftOn(
+    lines: readonly Pick<
+        OrderedLine,
+        'chargedBack' | 'netCents' | 'refunded'
+    >[],
+): number {
+    return sum(
+        lines.map(
+            ({ chargedBack, netCents, refunded }) =>
+                netCents - refunded.netCents - chargedBack.netCents,
+        ),
+    );
+}
+
+function leftAfterRefunds(lines: readonly OrderedLine[]): LineAmounts[] {
     return lines
         .map((line) =>
             withoutPart(line, {
@@ -197,6 +244,10 @@ export function leftOfLines(lines: readonly OrderedLine[]): LineAmounts[] {
             }),
         )
         .filter((line) => !isEmpty(line));
+}
+
+export function leftOfLines(lines: readonly OrderedLine[]): LineAmounts[] {
+    return leftAfterRefunds(lines.map(withMoneyBack));
 }
 
 function netOf(lines: readonly AmountColumns[]): number {
@@ -286,6 +337,76 @@ function subtractLines(
         .filter((line) => !isEmpty(line));
 }
 
+function isInside(part: LineAmounts, whole: LineAmounts): boolean {
+    return (
+        part.vatRate === whole.vatRate &&
+        part.pieces <= whole.pieces &&
+        Object.values(subtractColumns(whole, part)).every((cents) => cents >= 0)
+    );
+}
+
+function takeFromLine(line: LineAmounts, wanted: LineAmounts): LineAmounts {
+    const cents = Math.min(line.netCents, wanted.netCents);
+    const pieces = Math.min(line.pieces, wanted.pieces);
+    if (cents === line.netCents && pieces === line.pieces) {
+        return line;
+    }
+    if (isInside(wanted, line)) {
+        return wanted;
+    }
+    return cents === line.netCents
+        ? { ...line, pieces }
+        : withColumns(line, pieces, shareOfNet(line, cents));
+}
+
+function addShares(
+    first: readonly LineAmounts[],
+    second: readonly LineAmounts[],
+): LineAmounts[] {
+    return [
+        ...Map.groupBy(
+            [...first, ...second],
+            ({ lineId, part }) => `${lineId}:${part}`,
+        ).values(),
+    ].flatMap(([line, ...others]) =>
+        line === undefined
+            ? []
+            : [
+                  others.reduce(
+                      (total, share) => ({
+                          ...total,
+                          ...addColumns(total, share),
+                          pieces: total.pieces + share.pieces,
+                          coupons: addCoupons(total.coupons, share.coupons),
+                      }),
+                      line,
+                  ),
+              ],
+    );
+}
+
+function takeWanted(
+    left: readonly LineAmounts[],
+    wanted: readonly LineAmounts[],
+): LineAmounts[] {
+    const ownShares = wanted.flatMap((share) => {
+        const line = left.find(
+            ({ lineId, part }) =>
+                lineId === share.lineId && part === share.part,
+        );
+        return line === undefined ? [] : [takeFromLine(line, share)];
+    });
+    const missingCents = netOf(wanted) - netOf(ownShares);
+    return missingCents === 0
+        ? ownShares
+        : addShares(
+              ownShares,
+              takeAmount(subtractLines(left, ownShares), missingCents)
+                  .filter(({ netCents }) => netCents > 0)
+                  .map((line) => ({ ...line, pieces: 0 })),
+          );
+}
+
 function takeFromPayments(
     payments: readonly PaymentLeft[],
     amountCents: number,
@@ -308,25 +429,33 @@ function takeFromPayments(
     };
 }
 
-function readTarget(
-    { target, owedCents, paymentsNewestFirst }: RefundInput,
-    left: readonly LineAmounts[],
-): { owedDifferenceCents: number; lines: LineAmounts[] } {
+function readTarget({
+    lines,
+    target,
+    owedCents,
+    paymentsNewestFirst,
+    triedLines,
+}: RefundInput): { owedDifferenceCents: number; lines: LineAmounts[] } {
+    const left = leftOfLines(lines);
     switch (target.what) {
         case RefundWhat.Lines: {
             return {
                 owedDifferenceCents: owedCents,
-                lines: takePieces(left, target.lines),
+                lines: takeWanted(
+                    left,
+                    takePieces(leftAfterRefunds(lines), target.lines),
+                ),
             };
         }
         case RefundWhat.Amount: {
             const owedDifferenceCents = Math.min(owedCents, target.amountCents);
+            const orderCents = target.amountCents - owedDifferenceCents;
             return {
                 owedDifferenceCents,
-                lines: takeAmount(
-                    left,
-                    target.amountCents - owedDifferenceCents,
-                ),
+                lines:
+                    triedLines.length > 0 && orderCents <= netOf(triedLines)
+                        ? takeWanted(left, takeAmount(triedLines, orderCents))
+                        : takeAmount(left, orderCents),
             };
         }
         case RefundWhat.All: {
@@ -346,10 +475,7 @@ function readTarget(
 }
 
 export function refundAmounts(input: RefundInput): RefundAmounts {
-    const { owedDifferenceCents, lines: chosenLines } = readTarget(
-        input,
-        leftOfLines(input.lines),
-    );
+    const { owedDifferenceCents, lines: chosenLines } = readTarget(input);
     const orderCents = netOf(chosenLines);
     const lines = orderCents === 0 ? [] : chosenLines;
 

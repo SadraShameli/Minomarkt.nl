@@ -624,7 +624,9 @@ export async function readCustomerOrder(
     const points = customerId === null ? null : pointsOfOrder(entries);
     const amounts = orderAmounts(
         lines,
-        amountsOfRemovedLines({ money: { lines: rows, refunds } }),
+        amountsOfRemovedLines({
+            money: { chargebacks, lines: rows, refunds },
+        }),
         depositOf(rows),
         pointsToShow(points),
     );

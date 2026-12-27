@@ -15,6 +15,7 @@ import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { giveBackRefund, oppositeRows } from '@minomarkt/money';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ShopEvent } from '@minomarkt/shared/events';
+import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { BookRefundInput } from '@minomarkt/shared/shapes/refund';
 import {
     AmountRowKind,
@@ -47,10 +48,12 @@ import {
     writeAmountRows,
 } from '~/workflows/place/write-amount-rows';
 
+import { withChargedBack } from './coded-lines';
 import {
     areSharesRight,
     type CorrectedVat,
     readRefundRecord,
+    readSharesAtBank,
     refundedColumns,
     type RefundRow,
     saveRefundedSharesStep,
@@ -90,6 +93,7 @@ function correctionOfFailure(
     lines: readonly LineRow[],
     refunds: readonly RefundRow[],
     stored: readonly StoredRow[],
+    atBank: readonly LineAmounts[],
 ): Pick<PlannedBooking, 'correctedVat' | 'rows'> {
     if (refund.state !== RefundState.Failed || areSharesRight(lines, refunds)) {
         return { correctedVat: [], rows: [] };
@@ -99,11 +103,14 @@ function correctionOfFailure(
         { ...refund, state: RefundState.Requested },
     ];
     const after = giveBackRefund({
-        lines: lines.map((line) =>
-            orderedLineOf({
-                ...line,
-                ...refundedColumns(line, whileItCounted),
-            }),
+        lines: withChargedBack(
+            lines.map((line) =>
+                orderedLineOf({
+                    ...line,
+                    ...refundedColumns(line, whileItCounted),
+                }),
+            ),
+            atBank,
         ),
         refundLines: sharesOf(refund),
     });
@@ -158,16 +165,23 @@ async function planBooking(
     const payments = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
     const refund = await readRefundRecord(scope, refundId);
     const orderId = refund.order_id;
-    const [belongsToSale, stored, lines, refunds] = await Promise.all([
+    const [belongsToSale, stored, lines, refunds, atBank] = await Promise.all([
         isOfSale(payments, refund),
         readRows(scope, orderId),
         scope
             .resolve<OrdersService>(ORDERS_MODULE)
             .listOrderLineAmounts({ order_id: orderId }),
         payments.listRefundRecords({ order_id: orderId }),
+        readSharesAtBank(scope, orderId),
     ]);
     const booked = rowsOfRefund(refund, belongsToSale, stored);
-    const correction = correctionOfFailure(refund, lines, refunds, stored);
+    const correction = correctionOfFailure(
+        refund,
+        lines,
+        refunds,
+        stored,
+        atBank,
+    );
     const planned = {
         orderId,
         correctedVat: correction.correctedVat,

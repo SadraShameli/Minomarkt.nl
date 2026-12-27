@@ -2,6 +2,7 @@ import {
     calculateAmounts,
     type ChangedLine,
     DiscountKind,
+    NOTHING_CHARGED_BACK,
     refundAmounts,
 } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -220,6 +221,7 @@ function savedLines(
         ...line,
         dishId: lines.find(({ id }) => id === line.lineId)?.dishId ?? '',
         packageKey: null,
+        chargedBack: NOTHING_CHARGED_BACK,
         refunded: NO_AMOUNTS,
         refundedCoupons: [],
         refundedPieces: 0,
@@ -779,6 +781,7 @@ describe('packages', () => {
             ...line,
             dishId: line.lineId.replace('line_', ''),
             packageKey: copy.key,
+            chargedBack: NOTHING_CHARGED_BACK,
             refunded: NO_AMOUNTS,
             refundedCoupons: [],
             refundedPieces: 0,

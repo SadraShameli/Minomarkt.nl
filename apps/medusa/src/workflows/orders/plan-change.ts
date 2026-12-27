@@ -5,6 +5,7 @@ import {
     changeAmounts,
     type Discount,
     DiscountKind,
+    lineAmountsOf,
     pointsEarned,
     priceOfPiece,
     refundAmounts,
@@ -498,14 +499,8 @@ function amountsBefore({
     pointsSpent,
 }: OrderToChange): Amounts {
     const lines = allLines.map(
-        ({
-            dishId: _dishId,
-            packageKey: _packageKey,
-            refunded: _refunded,
-            refundedCoupons: _refundedCoupons,
-            refundedPieces: _refundedPieces,
-            ...line
-        }) => line,
+        ({ dishId: _dishId, packageKey: _packageKey, ...line }) =>
+            lineAmountsOf(line),
     );
     const total = sumColumns(lines);
     return {
@@ -632,6 +627,7 @@ function refundsAfter(
         owedCents,
         paymentsNewestFirst: money.paymentsNewestFirst,
         target: { amountCents: owedCents, what: RefundWhat.Amount },
+        triedLines: [],
     });
     return parts.map(({ amountCents, paymentId }) => ({
         amountCents,

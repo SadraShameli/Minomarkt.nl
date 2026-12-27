@@ -388,6 +388,7 @@ function orderedLines(
         return {
             ...line,
             refundedPieces: before.reduce((sum, part) => sum + part.pieces, 0),
+            chargedBack: { ...NOTHING_REFUNDED, coupons: [] },
             refunded: before.reduce(plus, NOTHING_REFUNDED),
             refundedCoupons: line.coupons
                 .map(({ code }) => ({

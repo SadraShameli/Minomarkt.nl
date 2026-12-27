@@ -2,12 +2,14 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { generateEntityId } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import {
+    centsLeftOn,
     type OrderedLine,
     refundAmounts,
     type RefundPart,
 } from '@minomarkt/money';
 import { momentOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import {
     type RefundTarget,
@@ -81,7 +83,8 @@ export function targetOf(
 export function divideRefund(
     target: RefundTarget,
     money: OrderMoney,
-    lines: Awaited<ReturnType<typeof readCodedLines>>,
+    lines: readonly OrderedLine[],
+    triedLines: readonly LineAmounts[] = [],
 ) {
     if (
         target.what === RefundWhat.Amount &&
@@ -97,6 +100,7 @@ export function divideRefund(
             target,
             owedCents: money.owedDifferenceCents,
             paymentsNewestFirst: money.paymentsNewestFirst,
+            triedLines,
         });
     } catch (error) {
         if (error instanceof RangeError) {
@@ -131,7 +135,7 @@ export function stillOwedOf(
             ({ lineId, part }) =>
                 lineId === share.lineId && part === share.part,
         );
-        const left = line ? line.netCents - line.refunded.netCents : 0;
+        const left = line ? centsLeftOn([line]) : 0;
         return sum + Math.min(share.netCents, left);
     }, 0);
     return Math.max(
@@ -143,15 +147,17 @@ export function stillOwedOf(
     );
 }
 
-async function checkRetry(
+interface Retry {
+    readonly old: RefundRow;
+    readonly refunds: readonly RefundRow[];
+}
+
+async function readRetry(
     scope: MedusaContainer,
     { orderId, retryOf }: SendRefundInput,
-    amountCents: number,
-    lines: readonly OrderedLine[],
-    { owedDifferenceCents }: OrderMoney,
-): Promise<void> {
+): Promise<Retry | null> {
     if (retryOf === undefined) {
-        return;
+        return null;
     }
     const refunds = await scope
         .resolve<PaymentsService>(PAYMENTS_MODULE)
@@ -170,6 +176,15 @@ async function checkRetry(
     if (old.state !== RefundState.Failed || isTried) {
         await refuseOrder(scope, orderId, ProblemCode.AlreadyDone);
     }
+    return { old, refunds };
+}
+
+function checkRetry(
+    { old, refunds }: Retry,
+    amountCents: number,
+    lines: readonly OrderedLine[],
+    { owedDifferenceCents }: OrderMoney,
+): void {
     const maximumCents = stillOwedOf(old, refunds, lines, owedDifferenceCents);
     if (amountCents > maximumCents) {
         throwProblem(ProblemCode.RefundTooMuch, { maximumCents });
@@ -240,16 +255,24 @@ async function removeRecords(
 export const saveRefundRecords = createStep(
     'save-refund-records',
     async (input: RefundToSave, { container }) => {
-        const [money, lines] = await Promise.all([
+        const [money, lines, retry] = await Promise.all([
             readOrderMoney(container, input.orderId),
             readCodedLines(container, input.orderId),
+            readRetry(container, input),
         ]);
         const target = targetOf(input, money);
         if (target.what === RefundWhat.Amount && target.amountCents === 0) {
             return new StepResponse<string[], SavedRecords | null>([], null);
         }
-        const { amountCents, parts } = divideRefund(target, money, lines);
-        await checkRetry(container, input, amountCents, lines, money);
+        const { amountCents, parts } = divideRefund(
+            target,
+            money,
+            lines,
+            retry === null ? [] : sharesOf(retry.old),
+        );
+        if (retry !== null) {
+            checkRetry(retry, amountCents, lines, money);
+        }
         const records = recordsOf(input, parts, money);
         const refundIds = records.map(({ id }) => id);
         await container

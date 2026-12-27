@@ -16,9 +16,22 @@ import {
     sumPerRate,
 } from '../src/columns.ts';
 import { sum } from '../src/divide.ts';
-import { refundAmounts } from '../src/refund-amounts.ts';
+import {
+    centsLeftOn,
+    NOTHING_CHARGED_BACK,
+    refundAmounts,
+    shareOfLines,
+    withMoneyBack,
+} from '../src/refund-amounts.ts';
 import { order, randomCart } from './examples.ts';
-import { afterChange, afterRefund, ordered, paid, refundOf } from './orders.ts';
+import {
+    afterChange,
+    afterChargeback,
+    afterRefund,
+    ordered,
+    paid,
+    refundOf,
+} from './orders.ts';
 import type { Random } from './random.ts';
 
 type RandomOrder = {
@@ -64,7 +77,7 @@ function checkOrder({ amounts, lines, ledger }: RandomOrder): void {
         amounts,
     );
     for (const line of lines) {
-        const left = subtractColumns(line, line.refunded);
+        const left = subtractColumns(line, withMoneyBack(line).refunded);
         checkNotBelowZero(line, 'a line is not below zero');
         checkNotBelowZero(line.refunded, 'a refund is not below zero');
         checkNotBelowZero(left, 'what is left is not below zero');
@@ -79,7 +92,7 @@ function checkOrder({ amounts, lines, ledger }: RandomOrder): void {
     const left = lines.map((line) => ({
         part: line.part,
         vatRate: line.vatRate,
-        ...subtractColumns(line, line.refunded),
+        ...subtractColumns(line, withMoneyBack(line).refunded),
     }));
     check(
         subtractRows(ledger, left).every(
@@ -90,11 +103,25 @@ function checkOrder({ amounts, lines, ledger }: RandomOrder): void {
     );
 }
 
+function chargeBackSome(before: RandomOrder, random: Random): RandomOrder {
+    const left = centsLeftOn(before.lines);
+    if (left === 0 || random(0, 3) !== 0) {
+        return before;
+    }
+    const shares = shareOfLines(before.lines, random(1, left)).map((line) => ({
+        ...line,
+        pieces: 0,
+    }));
+    return {
+        ...before,
+        lines: afterChargeback(before.lines, shares),
+        ledger: subtractRows(before.ledger, shares),
+    };
+}
+
 function refundSome(before: RandomOrder, random: Random): RandomOrder {
     const { lines } = before;
-    const left = sum(
-        lines.map((line) => line.netCents - line.refunded.netCents),
-    );
+    const left = centsLeftOn(lines);
     if (left === 0) {
         return before;
     }
@@ -107,6 +134,13 @@ function refundSome(before: RandomOrder, random: Random): RandomOrder {
                   what: 'lines' as const,
                   lines: [{ lineId: chosen.lineId, pieces: 1 }],
               };
+    const beforeBank = lines.map((line) => ({
+        ...line,
+        chargedBack: NOTHING_CHARGED_BACK,
+    }));
+    if (refundAmounts(refundOf(beforeBank, { target })).amountCents > left) {
+        return before;
+    }
     const refund = refundAmounts(
         refundOf(lines, {
             target,
@@ -170,8 +204,7 @@ function changeSome(
         ...input.lines,
     ]);
     const isNothingLeft = lines.every(
-        ({ part, netCents, refunded }) =>
-            part === 'deposit' || netCents === refunded.netCents,
+        (line) => line.part === 'deposit' || centsLeftOn([line]) === 0,
     );
     check(
         !onlyAdds ||
@@ -203,6 +236,8 @@ export function checkRandomOrder(random: Random): void {
     };
     checkOrder(current);
     for (const round of [1, 2, 3]) {
+        current = chargeBackSome(current, random);
+        checkOrder(current);
         current = refundSome(current, random);
         checkOrder(current);
         current = changeSome(current, random, `new-${round}`);

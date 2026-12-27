@@ -50,6 +50,7 @@ import {
     type OrderedLine,
     shareOfNet,
     subtractCoupons,
+    withMoneyBack,
 } from './refund-amounts.ts';
 
 export type ChangedLine = OrderedLine & {
@@ -512,7 +513,8 @@ function addCouponTotals(
 }
 
 export function changeAmounts(input: ChangeInput): ChangeAmounts {
-    const { lines: linesBefore, newOrder } = input;
+    const { newOrder } = input;
+    const linesBefore = input.lines.map(withMoneyBack);
     checkRefunded(linesBefore, newOrder);
 
     const oldLines = freezeMoneyWithoutPieces(linesBefore, newOrder);

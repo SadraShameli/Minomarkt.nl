@@ -19,6 +19,7 @@ import {
     leftOfLines,
     type OrderedLine,
     subtractCoupons,
+    withMoneyBack,
 } from './refund-amounts.ts';
 
 export type MoveInput = {
@@ -64,14 +65,15 @@ export function moveAmounts({
     };
 
     const movedLines = lines.map((line) => {
-        const left = subtractColumns(line, line.refunded);
+        const { refunded } = withMoneyBack(line);
+        const left = subtractColumns(line, refunded);
         const { vatRate, vatCents, baseCents } = withNewVat({
             ...left,
             lineId: line.lineId,
             part: line.part,
             vatRate: line.vatRate,
         });
-        const moved = addColumns(line.refunded, {
+        const moved = addColumns(refunded, {
             ...left,
             vatCents,
             baseCents,
@@ -105,7 +107,7 @@ export function giveBackRefund({
             return line;
         }
         const isAtOtherRate = share.vatRate !== line.vatRate;
-        const left = subtractColumns(line, line.refunded);
+        const left = subtractColumns(line, withMoneyBack(line).refunded);
         const vatCents = isAtOtherRate
             ? between(
                   vatInside(left.netCents + share.netCents, line.vatRate) -

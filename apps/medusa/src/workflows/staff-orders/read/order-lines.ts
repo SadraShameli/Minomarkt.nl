@@ -1,5 +1,10 @@
 import { ProductStatus } from '@medusajs/framework/utils';
-import { roundToCents, sumColumns, sumPerRate } from '@minomarkt/money';
+import {
+    lineAmountsOf,
+    roundToCents,
+    sumColumns,
+    sumPerRate,
+} from '@minomarkt/money';
 import type { Amounts, LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { OrderedChoices } from '@minomarkt/shared/shapes/choices';
@@ -12,6 +17,7 @@ import {
     orderedLineOf,
 } from '~/workflows/place/save-line-amounts';
 import { withCodes } from '~/workflows/refunds/coded-lines';
+import { sharesAtBank } from '~/workflows/refunds/refund-shares';
 
 import type { MedusaOrder, OrderFacts, ProductOfLine } from './order-facts';
 
@@ -32,13 +38,8 @@ function couponsOf(item: Item | undefined): LineAmounts['coupons'] {
 }
 
 function amountsOfRow(row: LineRow, item: Item | undefined): LineAmounts {
-    const {
-        refunded: _refunded,
-        refundedPieces: _pieces,
-        ...amounts
-    } = orderedLineOf(row);
     return {
-        ...amounts,
+        ...lineAmountsOf(orderedLineOf(row)),
         coupons: row.part === AmountPart.Goods ? couponsOf(item) : [],
     };
 }
@@ -106,7 +107,10 @@ export function orderLines(facts: LineFacts): OrderLine[] {
 export function amountsOfRemovedLines({
     money,
 }: {
-    readonly money: Pick<OrderFacts['money'], 'lines' | 'refunds'>;
+    readonly money: Pick<
+        OrderFacts['money'],
+        'chargebacks' | 'lines' | 'refunds'
+    >;
 }): LineAmounts[] {
     const removed = money.lines.filter(
         (row) =>
@@ -118,14 +122,12 @@ export function amountsOfRemovedLines({
                     amount <= 0,
             ),
     );
-    return withCodes(removed.map(orderedLineOf), new Map(), money.refunds).map(
-        ({
-            refunded: _refunded,
-            refundedCoupons: _refundedCoupons,
-            refundedPieces: _refundedPieces,
-            ...line
-        }) => line,
-    );
+    return withCodes(
+        removed.map(orderedLineOf),
+        new Map(),
+        money.refunds,
+        sharesAtBank(money.chargebacks),
+    ).map(lineAmountsOf);
 }
 
 function packagesOf(lines: readonly OrderLine[]): Amounts['packages'] {
