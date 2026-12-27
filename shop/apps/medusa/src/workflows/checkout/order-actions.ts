@@ -33,7 +33,7 @@ import { startCancel } from '../refunds/cancel-order.ts';
 
 type WayBack = keyof Pick<OrderView['possible'], 'otherWay' | 'pay'>;
 
-const CANCELLED: readonly OrderState[] = new Set([
+const CANCELLED: ReadonlySet<OrderState> = new Set([
     OrderState.CancelRequested,
     OrderState.Cancelled,
 ]);
