@@ -3,9 +3,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '~/app/internal/refresh/route';
 import { CacheName } from '~/server/cache-names';
 
-const { revalidateTag } = vi.hoisted(() => ({ revalidateTag: vi.fn() }));
+const { after, renewAddressBook, revalidateTag } = vi.hoisted(() => ({
+    after: vi.fn(),
+    renewAddressBook: vi.fn(),
+    revalidateTag: vi.fn(),
+}));
 
 vi.mock('next/cache', () => ({ revalidateTag }));
+vi.mock('next/server', () => ({ after }));
+vi.mock('~/features/addresses/renew-address-book', () => ({
+    renewAddressBook,
+}));
 
 function ask(body: unknown): Promise<Response> {
     return POST(
@@ -21,37 +29,41 @@ function cleared(): unknown[] {
 }
 
 beforeEach(() => {
+    after.mockReset();
     revalidateTag.mockReset();
 });
 
 describe('refreshing', () => {
-    it('clears names at once', async () => {
+    it('makes names old, so nobody waits for the new answer', async () => {
         const answer = await ask({ names: ['content', 'page:1'] });
         expect(answer.status).toBe(204);
         expect(revalidateTag.mock.calls).toEqual([
-            ['content', { expire: 0 }],
-            ['page:1', { expire: 0 }],
+            ['content', 'max'],
+            ['page:1', 'max'],
         ]);
+        expect(after).toHaveBeenCalledExactlyOnceWith(renewAddressBook);
     });
 
-    it('clears everything', async () => {
+    it('empties everything at once when that is asked', async () => {
         await ask({ all: true });
-        expect(cleared()).toEqual(Object.values(CacheName));
+        expect(revalidateTag.mock.calls).toEqual(
+            Object.values(CacheName).map((name) => [name, { expire: 0 }]),
+        );
     });
 
-    it('knows what a dish and a setting clear', async () => {
+    it('knows what a dish and a setting make old', async () => {
         const content = {
             categoryIds: ['c'],
             dishIds: ['d'],
             packageIds: ['p'],
         };
         await ask({ content, event: 'shop.dish.changed' });
-        expect(cleared()).toEqual([
-            'menu',
-            'dish:d',
-            'package:p',
-            'category:c',
-        ]);
+        expect(cleared()).toEqual(['menu']);
+        await ask({
+            content: { fields: [], group: 'hours' },
+            event: 'shop.settings.changed',
+        });
+        expect(cleared()).toEqual(['menu', 'settings', 'hours']);
     });
 
     it.each([
@@ -59,10 +71,12 @@ describe('refreshing', () => {
         {},
         { names: [] },
         { names: ['order:1'] },
+        { names: ['dish:1'] },
         { content: {}, event: 'shop.dish.changed' },
         { content: { orderId: 'o' }, event: 'shop.order.received' },
     ])('refuses %o', async (body) => {
         expect((await ask(body)).status).toBe(400);
         expect(revalidateTag).not.toHaveBeenCalled();
+        expect(after).not.toHaveBeenCalled();
     });
 });
