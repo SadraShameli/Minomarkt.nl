@@ -25,7 +25,7 @@ import { articlesAddress, askedArticles } from './knowledge-base/list-address';
 import { PageRecords } from './page-records';
 import { readMetadataFacts } from './parts/metadata-facts';
 import { wordsOf } from './parts/page-words';
-import { PasswordView } from './password/password-view';
+import { PasswordView } from './password/on-demand';
 
 const MissingView = dynamic(
     async () => (await import('./missing/missing-view')).MissingView,

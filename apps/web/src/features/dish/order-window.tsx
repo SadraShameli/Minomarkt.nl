@@ -4,6 +4,7 @@ import {
     type ReactNode,
     type RefObject,
     Suspense,
+    useDeferredValue,
     useEffect,
     useRef,
     useState,
@@ -15,10 +16,9 @@ import { Dialog, DialogContent } from '~/components/ui/dialog';
 import { Drawer, DrawerContent } from '~/components/ui/drawer';
 import { followKeyboard, keyboardHeight, ZOOMED_IN } from '~/lib/follow-page';
 
+import { OPENER_MARK } from './open-window';
 import { WindowStartContext } from './window-layout';
 import { WindowSkeleton } from './window-skeleton';
-
-export const OPENER_MARK = 'data-order-opener';
 
 const OPENER = `[${OPENER_MARK}]`;
 const DESKTOP = '(min-width: 801px)';
@@ -120,11 +120,13 @@ export function focusAfterClosing(
 
 export function OrderWindow({
     children,
-    isOpen,
+    isOpen: isWanted,
     onClose,
     opener,
     startAt,
 }: OrderWindowProps) {
+    const isMounted = useDeferredValue(true, false);
+    const isOpen = isMounted && isWanted;
     const isDesktop = useDesktopAtOpening(isOpen);
     const room = useRoomAroundKeyboard(isOpen && isDesktop);
     const title = useRef<HTMLHeadingElement>(null);
@@ -172,7 +174,9 @@ export function OrderWindow({
                 title,
             }}
         >
-            <Suspense fallback={<WindowSkeleton />}>{children}</Suspense>
+            <Suspense fallback={<WindowSkeleton />}>
+                {children ?? <WindowSkeleton />}
+            </Suspense>
         </WindowStartContext>
     );
 

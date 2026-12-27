@@ -1,5 +1,8 @@
 @import '@minomarkt/theme/index.css';
 @import 'shadcn/tailwind.css';
-@import '../features/menu-designs/designs.css';
+
+@source not '../features/menu-designs/designs';
+@source not '../features/menu-designs/kit';
+@source inline('start-[-99999px]');
 
 @custom-variant dark (&:is(.dark *));

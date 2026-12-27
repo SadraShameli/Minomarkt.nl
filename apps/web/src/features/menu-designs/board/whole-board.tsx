@@ -1,5 +1,7 @@
 'use client';
 
+import '~/features/menu-designs/screens.css';
+
 import { useState } from 'react';
 
 import { createDownloadJob } from '~/features/menu-designs/files/download-job';

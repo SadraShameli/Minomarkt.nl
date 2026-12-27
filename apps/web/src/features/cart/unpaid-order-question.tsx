@@ -1,3 +1,5 @@
+import { useDeferredValue } from 'react';
+
 import { ConfirmDialog } from '~/components/confirm-dialog';
 
 import { type AskedOrder, OrderChoice } from './cart-store';
@@ -7,6 +9,8 @@ export function UnpaidOrderQuestion({
 }: {
     readonly asked: AskedOrder | null;
 }) {
+    const isMounted = useDeferredValue(true, false);
+
     return (
         <ConfirmDialog
             cancelLabel="Annuleren en aanpassen"
@@ -15,7 +19,7 @@ export function UnpaidOrderQuestion({
             onCancel={() => asked?.choose(OrderChoice.Cancel)}
             onClose={() => asked?.choose(OrderChoice.Stay)}
             onConfirm={() => asked?.choose(OrderChoice.Pay)}
-            open={asked !== null}
+            open={isMounted && asked !== null}
             title="Je hebt een bestelling die je nog niet hebt betaald."
         />
     );

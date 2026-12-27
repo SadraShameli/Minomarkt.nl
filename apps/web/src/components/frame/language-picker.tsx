@@ -14,9 +14,8 @@ import {
 } from '~/components/ui/dropdown-menu';
 import { addressWithKey } from '~/features/order/kept-key';
 import { switchLanguage } from '~/lib/i18n/switch-language';
-import { cn } from '~/lib/utils';
 
-export function LanguagePicker({ className }: { readonly className?: string }) {
+export function LanguagePicker() {
     const t = useTranslations('frame.language');
     const locale = useLocale();
 
@@ -24,14 +23,11 @@ export function LanguagePicker({ className }: { readonly className?: string }) {
         <DropdownMenu modal={false}>
             <DropdownMenuTrigger
                 aria-label={t('current', { language: LANGUAGES[locale].name })}
-                className={cn(
-                    'h-size-44-52 gap-1 px-space-11-12 text-16-17 noscript:hidden',
-                    className,
-                )}
+                className="h-size-44-52 min-w-touch gap-1 px-space-11-12 text-16-17 max-[379px]:px-1 noscript:hidden"
                 render={<Button size="none" variant="ghost" />}
             >
                 <span className="uppercase">{locale}</span>
-                <ChevronDown aria-hidden />
+                <ChevronDown aria-hidden className="max-[379px]:hidden" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" sideOffset={12}>
                 <DropdownMenuRadioGroup value={locale}>

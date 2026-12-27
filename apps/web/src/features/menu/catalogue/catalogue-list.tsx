@@ -1,6 +1,5 @@
 'use client';
 
-import type { DishCard as DishCardShape } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import { useEffect, useRef } from 'react';
@@ -13,6 +12,7 @@ import { Pager } from '~/components/page/pager';
 import { Panel } from '~/components/page/panels';
 import { DishCard } from '~/features/menu/dish-card';
 import { LabelPlace } from '~/features/menu/dish-labels';
+import type { ShownDish } from '~/features/menu/shown-dish';
 import { cn } from '~/lib/utils';
 
 import { showListStart } from './catalogue-wish';
@@ -24,7 +24,7 @@ import { FilterPlace } from './filter-place';
 
 export interface ListedDish {
     readonly category: string | undefined;
-    readonly dish: DishCardShape;
+    readonly dish: ShownDish;
 }
 
 export interface EmptyNotice {

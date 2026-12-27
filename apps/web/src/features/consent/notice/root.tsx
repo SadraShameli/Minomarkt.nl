@@ -3,8 +3,10 @@
 import { MeasuringChoice } from '@minomarkt/shared/values/people';
 import { AnimatePresence } from 'motion/react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { lazy, useEffect, useEffectEvent, useRef, useState } from 'react';
 
+import { PlaceBoundary } from '~/components/frame/place-boundary';
+import { showMissingPart } from '~/components/messages';
 import type { Choice, Consent } from '~/features/consent/choice';
 import { choiceWords } from '~/features/consent/choice-words';
 import {
@@ -22,8 +24,16 @@ import {
 import { usePathname } from '~/lib/i18n/navigation';
 import { useInBrowser } from '~/lib/use-in-browser';
 
-import { ConsentNotice } from './cards';
 import { CONSENT_OPENER_MARK } from './texts';
+
+const ConsentNotice = lazy(async () => {
+    try {
+        return { default: (await import('./cards')).ConsentNotice };
+    } catch (error) {
+        showMissingPart();
+        throw error;
+    }
+});
 
 const FIRST_LINK = 'header a[href]';
 const OPENER = `[${CONSENT_OPENER_MARK}]`;
@@ -154,16 +164,18 @@ export function ConsentRoot({
             </p>
             <AnimatePresence onExitComplete={giveFocusBack}>
                 {isInBrowser && (isManaged || isAsking) && (
-                    <ConsentNotice
-                        isCookieDrawn={
-                            withoutSlash(path) === withoutSlash(policyAddress)
-                        }
-                        key="notice"
-                        onClose={close}
-                        onSave={save}
-                        policyAddress={policyAddress}
-                        present={isManaged ? choice : null}
-                    />
+                    <PlaceBoundary key="notice">
+                        <ConsentNotice
+                            isCookieDrawn={
+                                withoutSlash(path) ===
+                                withoutSlash(policyAddress)
+                            }
+                            onClose={close}
+                            onSave={save}
+                            policyAddress={policyAddress}
+                            present={isManaged ? choice : null}
+                        />
+                    </PlaceBoundary>
                 )}
             </AnimatePresence>
         </>

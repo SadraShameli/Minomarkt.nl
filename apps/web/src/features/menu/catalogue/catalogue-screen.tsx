@@ -1,6 +1,5 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { FilterName } from '@minomarkt/shared/shapes/measuring';
 import type { ReactNode } from 'react';
 
@@ -16,13 +15,12 @@ import { PackageTone } from '~/features/menu/package-card';
 import { PackageRow } from '~/features/menu/package-row';
 import { PHOTO_SIZES } from '~/features/menu/photo-sizes';
 import { RowTitle } from '~/features/menu/row-title';
+import { ShownDish } from '~/features/menu/shown-dish';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { readSettings, readStatus } from '~/server/shop';
 
 import { CartLinkBar } from './cart-link-bar';
-import { CatalogueBar } from './catalogue-bar';
-import { CatalogueList } from './catalogue-list';
 import { CatalogueOpening } from './catalogue-opening';
 import {
     aboutPhoto,
@@ -31,8 +29,6 @@ import {
     splitText,
 } from './catalogue-texts';
 import { catalogueBreadcrumb } from './catalogue-trail';
-import { CatalogueWishProvider } from './catalogue-wish';
-import { CategoryList } from './category-list';
 import {
     bagDrawings,
     categoryRows,
@@ -45,6 +41,12 @@ import {
     dishCountText,
     mixesCategories,
 } from './filter-dishes';
+import {
+    CatalogueBar,
+    CatalogueList,
+    CatalogueWishProvider,
+    CategoryList,
+} from './on-demand';
 import type { CatalogueView } from './read-catalogue';
 import { addressOfSelection, LABEL_PLACES } from './selection';
 
@@ -209,7 +211,7 @@ export async function CatalogueScreen({
                                       ({ id }) => id === dish.categoryIds[0],
                                   )?.name
                                 : undefined,
-                            dish: DishCard.parse(dish),
+                            dish: ShownDish.parse(dish),
                         }))}
                         filters={catalogueFilters(searched, selection, menu)}
                         notice={emptyNotice(

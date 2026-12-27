@@ -1,7 +1,6 @@
 import 'server-only';
 
 import type { CartDays } from '@minomarkt/shared/cart-days';
-import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
 
@@ -15,6 +14,7 @@ import type { PageLink } from '~/components/page/arrow-link';
 import type { TrailLink } from '~/components/page/trail';
 import { PageBlock } from '~/content/utilities/screen-blocks';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
+import type { ShownDish } from '~/features/menu';
 import { routes } from '~/lib/routes';
 import type { ContentBlock } from '~/server/content-view';
 import { readPageLinks } from '~/server/content/page-links';
@@ -54,7 +54,7 @@ const SelectionValues = z.object({
 const FactsValues = z.object({ title: Words });
 
 export interface WelcomeFavourites {
-    readonly dishes: readonly DishCard[];
+    readonly dishes: readonly ShownDish[];
     readonly link: PageLink | undefined;
     readonly text: string;
     readonly title: string;
