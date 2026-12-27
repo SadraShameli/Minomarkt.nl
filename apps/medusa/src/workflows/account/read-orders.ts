@@ -49,22 +49,6 @@ const KIND_OF: Readonly<Record<OrderState, OwnOrderKind>> = {
     [OrderState.Cancelled]: OwnOrderKind.Cancelled,
 };
 
-const OrdersWithDishes = z.array(
-    z.object({
-        id: z.string(),
-        items: z
-            .array(
-                z
-                    .object({
-                        product_title: z.string().nullish(),
-                        title: z.string().nullish(),
-                    })
-                    .nullable(),
-            )
-            .nullish(),
-    }),
-);
-
 export interface OwnOrder {
     readonly dishes: string;
     readonly kind: OwnOrderKind;

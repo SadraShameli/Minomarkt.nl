@@ -54,23 +54,6 @@ const OrdersWithLines = z.array(
 
 const REPEAT_HOURS = 24;
 
-const OrdersWithLines = z.array(
-    z.object({
-        id: z.string(),
-        items: z
-            .array(
-                z
-                    .object({
-                        id: z.string(),
-                        product_id: z.string().nullish(),
-                        quantity: z.coerce.number(),
-                    })
-                    .nullable(),
-            )
-            .nullish(),
-    }),
-);
-
 export type Reviewer =
     | { kind: typeof ActorKind.Customer; customerId: string }
     | {
