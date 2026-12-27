@@ -206,7 +206,10 @@ function Choices({
                         value === ''
                             ? activeOnes.length === 0
                             : activeOnes.includes(value);
-                    const shared: ComponentProps<'a'> = {
+                    const shared: Pick<
+                        ComponentProps<'a'>,
+                        'aria-current' | 'children' | 'className'
+                    > = {
                         'aria-current': isActive || undefined,
                         className: cn(
                             CHOICE,
@@ -239,12 +242,13 @@ function Choices({
                             scroll={false}
                         />
                     ) : (
-                        <a
+                        <span
                             {...shared}
                             aria-disabled
                             data-slot="list-choice"
                             data-value={value}
                             key={value}
+                            role="link"
                         />
                     );
                 })}
