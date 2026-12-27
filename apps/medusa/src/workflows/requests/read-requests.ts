@@ -3,6 +3,10 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { RequestForStaff } from '@minomarkt/shared/shapes/requests';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import {
+    MessageKind,
+    MessageState,
+} from '@minomarkt/shared/values/message-kinds';
+import {
     FormKind,
     RequestAction,
     RequestBox,
@@ -20,10 +24,13 @@ import type { FormRequestEvent } from '~/modules/requests/models/form-request-ev
 import type { BoxCount, RequestsService } from '~/modules/requests/service';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 
 import {
     countsAsUnread,
     possibleActions,
+    requestMailKey,
     RequestNote,
     RequestView,
     VIEW_CONTENT,
@@ -78,6 +85,10 @@ const HISTORY_TEXTS: Readonly<Record<RequestAction | RequestNote, string>> = {
     [RequestNote.Received]: 'Ingestuurd',
     [RequestNote.FoundReal]:
         'Opnieuw ingestuurd met een geldige controle: naar de inbox verplaatst',
+    [RequestNote.ReceiptFailed]:
+        'De bevestiging per e-mail aan de afzender is niet aangekomen',
+    [RequestNote.ReceiptLeftOut]:
+        'De afzender kreeg geen bevestiging per e-mail',
     [RequestNote.ReceiptSkipped]:
         'De afzender kreeg geen bevestiging per e-mail: de limiet is bereikt',
     [RequestNote.ShopMailSkipped]:
@@ -192,24 +203,57 @@ function historyOf(
         });
 }
 
+async function readFailedReceipts(
+    scope: MedusaContainer,
+    rows: readonly RowWithEvents[],
+): Promise<ReadonlyMap<string, EventRow>> {
+    const keys = rows.flatMap(({ email, id }) =>
+        email === null ? [] : requestMailKey(id, MessageKind.FormReceipt),
+    );
+    if (keys.length === 0) {
+        return new Map();
+    }
+    const receipts = await scope
+        .resolve<SystemService>(SYSTEM_MODULE)
+        .listMessages(
+            { key: keys, state: [MessageState.Failed, MessageState.NotNeeded] },
+            { select: ['id', 'key', 'created_at'], take: keys.length },
+        );
+    return new Map(
+        receipts.map(({ created_at: time, id, key }) => [
+            key,
+            { action: RequestNote.ReceiptFailed, id, person: null, time },
+        ]),
+    );
+}
+
 async function showForStaff(
     scope: MedusaContainer,
     rows: readonly RowWithEvents[],
 ): Promise<RequestForStaff[]> {
-    const [members, signups] = await Promise.all([
+    const [failed, members, signups] = await Promise.all([
+        readFailedReceipts(scope, rows),
         readMembers(scope, rows),
         readSignups(scope, rows),
     ]);
-    return rows.map((row) => ({
-        ...showRequest(row),
-        assignedTo: assigneeOf(members, row.assigned_to),
-        closedAt: row.closed_at?.toISOString() ?? null,
-        history: historyOf(members, row.events),
-        possibleActions: possibleActions(row),
-        read: row.read,
-        revision: row.revision,
-        signup: signups.get(row.id) ?? null,
-    }));
+    return rows.map((row) => {
+        const receipt = failed.get(
+            requestMailKey(row.id, MessageKind.FormReceipt),
+        );
+        return {
+            ...showRequest(row),
+            assignedTo: assigneeOf(members, row.assigned_to),
+            closedAt: row.closed_at?.toISOString() ?? null,
+            history: historyOf(members, [
+                ...row.events,
+                ...(receipt ? [receipt] : []),
+            ]),
+            possibleActions: possibleActions(row),
+            read: row.read,
+            revision: row.revision,
+            signup: signups.get(row.id) ?? null,
+        };
+    });
 }
 
 export async function readRequests(

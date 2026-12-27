@@ -25,6 +25,8 @@ import { textOrNull } from '~/lib/text-or-null';
 import { REQUESTS_MODULE } from '~/modules/requests/index';
 import type { RequestsService } from '~/modules/requests/service';
 import {
+    NO_MAIL_ROOM,
+    type QueueAnswer,
     queueMessage,
     type QueueMessageInput,
 } from '~/workflows/messages/queue-message';
@@ -38,7 +40,7 @@ import {
 } from './judge';
 import { type CountedLimit, giveBackMails, planMails } from './mails';
 import { findRepeat, senderKeyOf, type SentRequest } from './repeat';
-import { RequestNote, skippedNote } from './request-views';
+import { requestMailKey, RequestNote, skippedNote } from './request-views';
 import { showRequest } from './show-request';
 
 const TakenAs = {
@@ -289,14 +291,18 @@ const planMailsStep = createStep(
         if (request === null) {
             return new StepResponse<TellPlan, CountedLimit[]>(TELL_NOBODY, []);
         }
-        const { counted, queued, skipped } = await planMails(
+        const { counted, isReceiptLeftOut, queued, skipped } = await planMails(
             container,
             request,
         );
-        if (skipped.length > 0) {
+        const notes = [
+            ...skipped.map((kind) => skippedNote(kind)),
+            ...(isReceiptLeftOut ? [RequestNote.ReceiptLeftOut] : []),
+        ];
+        if (notes.length > 0) {
             await requestsOf(container).createFormRequestEvents(
-                skipped.map((kind) => ({
-                    action: skippedNote(kind),
+                notes.map((action) => ({
+                    action,
                     request_id: request.id,
                     time: new Date(),
                 })),
@@ -304,7 +310,7 @@ const planMailsStep = createStep(
         }
         const mails = queued.map((kind): QueueMessageInput => {
             const mail = {
-                key: `request:${request.id}:${kind}`,
+                key: requestMailKey(request.id, kind),
                 subject: { id: request.id, type: 'request' },
             };
             return kind === MessageKind.FormReceipt
@@ -325,6 +331,32 @@ const planMailsStep = createStep(
     },
 );
 
+interface UnsentMail {
+    readonly answer: QueueAnswer;
+    readonly note: RequestNote;
+    readonly requestId: string;
+}
+
+const noteUnsentMail = createStep(
+    'note-unsent-request-mail',
+    async ({ answer, note, requestId }: UnsentMail, { container }) => {
+        if (answer !== NO_MAIL_ROOM) {
+            return new StepResponse<undefined, string | null>(undefined, null);
+        }
+        const { id } = await requestsOf(container).createFormRequestEvents({
+            action: note,
+            request_id: requestId,
+            time: new Date(),
+        });
+        return new StepResponse<undefined, string | null>(undefined, id);
+    },
+    async (id, { container }) => {
+        if (id) {
+            await requestsOf(container).deleteFormRequestEvents([id]);
+        }
+    },
+);
+
 export const takeRequest = createWorkflow(
     'take-request',
     (judged: WorkflowData<JudgedRequest>) => {
@@ -340,21 +372,35 @@ export const takeRequest = createWorkflow(
             { plan },
             ({ plan: { toShop } }) => toShop !== null,
         ).then(() => {
-            queueMessage(
+            const answer = queueMessage(
                 transform({ plan }, (work) => filled(work.plan.toShop)),
             ).config({ name: 'queue-mail-to-shop' });
+            noteUnsentMail(
+                transform({ answer, plan }, (work) => ({
+                    answer: work.answer,
+                    note: RequestNote.ShopMailSkipped,
+                    requestId: filled(work.plan.request).id,
+                })),
+            ).config({ name: 'note-unsent-mail-to-shop' });
         });
         when(
             'queue-receipt',
             { plan },
             ({ plan: { receipt } }) => receipt !== null,
         ).then(() => {
-            queueMessage(
+            const answer = queueMessage(
                 transform({ judged, plan }, (work) => ({
                     ...filled(work.plan.receipt),
                     language: work.judged.language,
                 })),
             ).config({ name: 'queue-form-receipt' });
+            noteUnsentMail(
+                transform({ answer, plan }, (work) => ({
+                    answer: work.answer,
+                    note: RequestNote.ReceiptSkipped,
+                    requestId: filled(work.plan.request).id,
+                })),
+            ).config({ name: 'note-unsent-form-receipt' });
         });
         when(
             'tell-staff',
