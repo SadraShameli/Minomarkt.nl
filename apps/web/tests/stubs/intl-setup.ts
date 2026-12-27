@@ -1,5 +1,10 @@
-import type { ReactNode } from 'react';
-import type * as ReactDomClient from 'react-dom/client';
+import type * as TestingLibrary from '@testing-library/react';
+import {
+    createElement,
+    type ElementType,
+    Fragment,
+    type ReactNode,
+} from 'react';
 import type * as ReactDomServer from 'react-dom/server';
 import { vi } from 'vitest';
 
@@ -9,29 +14,28 @@ async function inDutch(): Promise<(node: ReactNode) => ReactNode> {
     return (node) => withMessages(Locale.Dutch, node);
 }
 
-vi.mock('react-dom/client', async (load) => {
-    const actual = await load<typeof ReactDomClient>();
+vi.mock('@testing-library/react', async (load) => {
+    const actual = await load<typeof TestingLibrary>();
     const dutch = await inDutch();
+    const inWords =
+        (Own: ElementType<{ children: ReactNode }> = Fragment) =>
+        ({ children }: { readonly children: ReactNode }) =>
+            dutch(createElement(Own, null, children));
     return {
         ...actual,
-        createRoot: (...input: Parameters<typeof actual.createRoot>) => {
-            const root = actual.createRoot(...input);
-            return {
-                render: (node: ReactNode) => root.render(dutch(node)),
-                unmount: () => root.unmount(),
-            };
-        },
-        hydrateRoot: (
-            container: Parameters<typeof actual.hydrateRoot>[0],
-            node: ReactNode,
-            options?: Parameters<typeof actual.hydrateRoot>[2],
-        ) => {
-            const root = actual.hydrateRoot(container, dutch(node), options);
-            return {
-                render: (next: ReactNode) => root.render(dutch(next)),
-                unmount: () => root.unmount(),
-            };
-        },
+        render: (node: ReactNode, options?: TestingLibrary.RenderOptions) =>
+            actual.render(node, {
+                ...options,
+                wrapper: inWords(options?.wrapper),
+            }),
+        renderHook: <Result, Props>(
+            hook: (props: Props) => Result,
+            options?: TestingLibrary.RenderHookOptions<Props>,
+        ) =>
+            actual.renderHook(hook, {
+                ...options,
+                wrapper: inWords(options?.wrapper),
+            }),
     };
 });
 
