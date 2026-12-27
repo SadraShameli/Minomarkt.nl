@@ -109,7 +109,8 @@ class Answer extends EventEmitter {
 }
 
 function requestOf(rule: Rule, asked: Asked): MedusaRequest {
-    const headers = asked.headers ?? fromSite;
+    const headers: Readonly<Record<string, string>> =
+        asked.headers ?? fromSite;
     return {
         body: asked.body ?? {},
         get: (name: string) => headers[name],
@@ -642,6 +643,7 @@ describe('the dashboard', () => {
     it('counts every change and every view by itself', () => {
         expect(limits(save)).toEqual([LimitName.AdminInteraction]);
         expect(limits(request)).toEqual([LimitName.AdminPersonalData]);
+        expect(limits(board)).toEqual([LimitName.CounterView]);
     });
 
     it.each(ONLY_LOOKING)('counts nothing at %s', async (address) => {

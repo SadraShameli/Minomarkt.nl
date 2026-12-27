@@ -25,7 +25,10 @@ import { StoredContactChange } from '~/workflows/orders/follow-contact';
 import { OpenChange } from '~/workflows/orders/open-change';
 import { Placing } from '~/workflows/place/placing';
 import { type RefundRow, sharesOf } from '~/workflows/refunds/refund-shares';
-import { showRequest } from '~/workflows/requests/show-request';
+import {
+    type RequestRow,
+    showRequest,
+} from '~/workflows/requests/show-request';
 import { readConfirmed } from '~/workflows/staff-orders/confirmation';
 
 const { useConfirmation } = vi.hoisted(() => ({ useConfirmation: vi.fn() }));
@@ -373,17 +376,26 @@ describe('a cart from before a change', () => {
 
 describe('a request from before a change of its form', () => {
     it('shows the answers it has', () => {
-        const { answers } = showRequest({
+        const stored: RequestRow = {
             answers: { name: 'Sam Voorbeeld' },
+            assigned_to: null,
             box: RequestBox.Active,
+            closed_at: null,
             created_at: new Date(MOMENT),
+            deleted_at: null,
             email: 'sam@example.test',
             form: FormKind.Catering,
             id: 'formreq_1',
+            last_touched_at: new Date(MOMENT),
             name: 'Sam Voorbeeld',
             page: null,
             phone: null,
-        } as Parameters<typeof showRequest>[0]);
+            read: false,
+            repeat_key: null,
+            revision: 1,
+            updated_at: new Date(MOMENT),
+        };
+        const { answers } = showRequest(stored);
         expect(answers).toEqual([{ label: 'Naam', value: 'Sam Voorbeeld' }]);
     });
 });

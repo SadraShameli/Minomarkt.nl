@@ -4,15 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { throwGoogleFault } from '~/lib/google/errors';
 import { sendOutsideCopy } from '~/lib/outside-copy';
 import merchant from '~/outside-copies/merchant';
-import type { GoogleProduct } from '~/workflows/google/build-product';
 import { compareProducts } from '~/workflows/google/compare-products';
+import type { insertProduct } from '~/workflows/google/merchant-center';
 
 import { type CopyRow, scopeWithCopies } from './pretend-copies.ts';
 import { dishesFor } from './pretend-merchant.ts';
 
 const calls = vi.hoisted(() => ({
     deleteProduct: vi.fn(),
-    insertProduct: vi.fn(),
+    insertProduct: vi.fn<typeof insertProduct>(),
     openMerchant: vi.fn(),
     raiseAlert: vi.fn(),
     readDishes: vi.fn(),
@@ -44,7 +44,7 @@ function compare(options = {}) {
 
 function sentOffers(): string[] {
     return calls.insertProduct.mock.calls.map(
-        ([, , product]: [unknown, unknown, GoogleProduct]) => product.offerId,
+        ([, , product]) => product.offerId,
     );
 }
 

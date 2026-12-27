@@ -42,7 +42,7 @@ const ledger = {
 };
 const response = { json: vi.fn(), set: vi.fn() };
 
-function ask(handler: typeof GET, body?: object) {
+function ask(handler: typeof GET | typeof POST, body?: object) {
     return handler(
         {
             auth_context: {},

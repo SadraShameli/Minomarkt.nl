@@ -16,6 +16,7 @@ function stored(values: Partial<DayRow>): DayRow {
         id: 'pickday_invented',
         day: DAY,
         closed: false,
+        closed_at: null,
         opens: null,
         closes: null,
         reason: null,

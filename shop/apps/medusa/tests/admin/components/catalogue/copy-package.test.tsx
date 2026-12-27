@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
 import { copyOf, CopyPackage } from '~/admin/components/catalogue/copy-package';
+import { PRODUCT_STATUS } from '~/workflows/catalogue/product-status';
 import type { PackageForStaff } from '~/workflows/catalogue/read/read-packages';
 import { NewPackage } from '~/workflows/catalogue/save-package';
 
@@ -27,7 +28,7 @@ const stored: PackageForStaff = {
         items: [{ amount: 2, position: 0, product_id: 'prod_1' }],
         photos: [],
         shape: 1,
-        status: 'published',
+        status: PRODUCT_STATUS.Published,
         subject: 'package',
         subtitle: null,
         title: 'Verzonnen pakket',

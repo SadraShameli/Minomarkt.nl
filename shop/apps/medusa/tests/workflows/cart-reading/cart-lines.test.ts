@@ -165,7 +165,7 @@ describe('a line', () => {
             day: '2027-01-09',
             orderUntil: '2027-01-08T11:00:00.000Z',
         };
-        const rows = ['toast', 'fries', 'gone'].map((id, position) =>
+        const rows = (['toast', 'fries', 'soup'] as const).map((id, position) =>
             rowOf(id, 1, { id, position }),
         );
         const lines = toCartLines(

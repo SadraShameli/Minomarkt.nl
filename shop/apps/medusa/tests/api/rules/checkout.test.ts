@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { findRule } from '~/api/rules/index';
 import { Access } from '~/api/rules/types';
 
-const SHOP = join(import.meta.dirname, '../../../src/api/store/shop');
+const SHOP = join(__dirname, '../../../src/api/store/shop');
 const HANDLER = /export async function (GET|POST|DELETE)\(/g;
 
 const EXPECTED: Readonly<

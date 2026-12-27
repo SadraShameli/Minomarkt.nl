@@ -11,11 +11,17 @@ import mails from '~/scripts/shop/mails';
 
 import { contextWith, onlyLook } from './person.ts';
 
+interface SentMail {
+    readonly content: { readonly html: string; readonly subject: string };
+    readonly template: string;
+    readonly to: string;
+}
+
 const calls = vi.hoisted(() => ({
     key: vi.fn(),
     order: vi.fn(),
     record: vi.fn(),
-    send: vi.fn(),
+    send: vi.fn<(mail: SentMail) => Promise<{ id: string }>>(),
     settings: vi.fn(),
     shop: vi.fn(),
     sms: vi.fn(),
@@ -98,15 +104,7 @@ async function listed() {
 }
 
 function sentMails() {
-    return calls.send.mock.calls.map(
-        ([mail]: [
-            {
-                content: { html: string; subject: string };
-                template: string;
-                to: string;
-            },
-        ]) => mail,
-    );
+    return calls.send.mock.calls.map(([mail]) => mail);
 }
 
 beforeEach(() => {

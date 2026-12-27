@@ -152,11 +152,12 @@ describe('sending', () => {
 
     it('leaves buttons and topic out when there are none', async () => {
         answer.mockResolvedValue(sent());
-        await service.send({
+        const plain = {
             ...ALERT,
             content: { ...ALERT.content, buttons: [] },
             provider_data: { ...ALERT.provider_data, topic: null },
-        });
+        };
+        await service.send(plain);
         expect(payloads()[0]).not.toHaveProperty('reply_markup');
         expect(payloads()[0]).not.toHaveProperty('message_thread_id');
     });

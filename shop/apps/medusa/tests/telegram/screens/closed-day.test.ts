@@ -145,7 +145,10 @@ describe('the orders of a closed day', () => {
         });
         vi.mocked(readPickupDay).mockResolvedValueOnce(open);
         const work = closedDay.actions?.[0]?.afterConfirming;
-        const screen = await work?.carryOut(contextWith(), {});
+        const screen =
+            work && 'carryOut' in work
+                ? await work.carryOut(contextWith(), {})
+                : null;
         expect(screen && toText(screen)).toContain('van 12:00 tot 21:00');
     });
 });

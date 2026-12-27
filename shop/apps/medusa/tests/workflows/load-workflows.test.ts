@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { expect, it } from 'vitest';
 
-const SOURCE = join(import.meta.dirname, '../../src');
+const SOURCE = join(__dirname, '../../src');
 const LONG_LOAD = 120_000;
 
 const files = readdirSync(SOURCE, { encoding: 'utf8', recursive: true })

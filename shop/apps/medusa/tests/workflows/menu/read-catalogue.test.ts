@@ -66,6 +66,7 @@ function makeDetails(
         order_until: null,
         unit: DishUnit.Piece,
         low_stock_at: null,
+        raw_low_stock_at: null,
         one_per_order: false,
         mail_note: null,
         hidden: false,
@@ -83,6 +84,7 @@ function makeDetails(
         search_title: null,
         search_description: null,
         sales_rank: null,
+        raw_sales_rank: null,
         ...values,
     };
 }
@@ -261,7 +263,7 @@ describe('the order of dishes', () => {
 });
 
 describe('the choices of a dish', () => {
-    const group = {
+    const group: StoredCatalogue['groups'][number] = {
         ...ROW,
         id: 'sauce',
         title: 'Saus',
@@ -275,10 +277,13 @@ describe('the choices of a dish', () => {
         shown_when_choice_ids: [],
         position: 0,
         old_id: null,
+        choices: [],
+        dishes: [],
     };
-    const choice = {
+    const choice: StoredCatalogue['choices'][number] = {
         ...ROW,
         id: 'garlic',
+        group,
         group_id: 'sauce',
         label: 'Knoflook',
         short_text: null,
@@ -289,14 +294,17 @@ describe('the choices of a dish', () => {
         off_by: null,
         position: 0,
         old_short_name: null,
+        dishes: [],
     };
-    const own = {
+    const own: StoredCatalogue['dishChoices'][number] = {
         ...ROW,
         id: 'own',
         product_id: 'pizza',
+        choice,
         choice_id: 'garlic',
         available: null,
         price_cents: null,
+        raw_price_cents: null,
         label: null,
         variant_id: null,
         off_until: null,
@@ -314,6 +322,7 @@ describe('the choices of a dish', () => {
                 {
                     ...ROW,
                     id: 'pizza-sauce',
+                    group,
                     group_id: 'sauce',
                     position: 0,
                     product_id: 'pizza',
@@ -325,7 +334,7 @@ describe('the choices of a dish', () => {
                 ['garlic-variant', priceOf(75)],
             ]),
             stock: new Map(stock),
-        } as Partial<StoredCatalogue>);
+        });
         return { choice: dish?.choiceGroups[0]?.choices[0], dish };
     }
 
@@ -386,6 +395,7 @@ describe('a package', () => {
                         search_title: null,
                         search_description: null,
                         sales_rank: null,
+                        raw_sales_rank: null,
                     },
                 ],
                 packageItems: ['one', 'two'].map((id, position) => ({

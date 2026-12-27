@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { expect, it } from 'vitest';
 
-const FOLDER = join(import.meta.dirname, '../../src/admin');
+const FOLDER = join(__dirname, '../../src/admin');
 const START = /<div className="[^"]*\boverflow-x-auto\b[^"]*">\s*<Table>/g;
 
 const files = readdirSync(FOLDER, { encoding: 'utf8', recursive: true })

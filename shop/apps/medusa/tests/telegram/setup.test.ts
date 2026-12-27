@@ -1,5 +1,9 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
+import {
+    ChatService,
+    type TelegramSettings,
+} from '@minomarkt/shared/settings/telegram';
 import { Role } from '@minomarkt/shared/values/people';
 import { Api } from 'grammy';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -40,7 +44,12 @@ interface Refusal {
     readonly text: string;
 }
 
-const BOT = { enabled: true, id: 'kitchen', localWebhookUrl: '' };
+const BOT: TelegramSettings['bots'][number] = {
+    enabled: true,
+    id: 'kitchen',
+    localWebhookUrl: '',
+    type: ChatService.Telegram,
+};
 const ADDRESS = 'https://example.test/wp-json/mino/v1/telegram/webhook/kitchen';
 const GROUP = '-1000000000001';
 const FIVE = { alerts: 12, forms: 14, log: 15, orders: 11, reports: 13 };

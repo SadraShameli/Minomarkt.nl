@@ -104,11 +104,11 @@ describe('forget-card', () => {
     it('leaves only number, state and total', async () => {
         const { result } = await forgetCard(scope).run({ input: {} });
         expect(result).toEqual({ done: 1, failed: 0 });
-        const [{ payload } = { payload: {} }] = calls;
+        const payload = calls[0]?.payload;
         expect(payload).toMatchObject({ chat_id: '-100', message_id: 55 });
-        expect(payload.text).toMatch(/#1042 · Opgehaald/);
-        expect(payload.text).toMatch(/11,15/);
-        expect(payload.text).not.toMatch(/Anna|Soep|\+31/);
+        expect(payload?.text).toMatch(/#1042 · Opgehaald/);
+        expect(payload?.text).toMatch(/11,15/);
+        expect(payload?.text).not.toMatch(/Anna|Soep|\+31/);
         expect(payload).not.toHaveProperty('reply_markup');
         expect(telegram.updateTelegramCards).toHaveBeenCalledWith({
             fingerprint: 'forgotten:forgotten',
