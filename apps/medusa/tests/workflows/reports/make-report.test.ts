@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { PaperLayout } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import {
     ReportFileType,
@@ -14,7 +15,7 @@ import { readCheckedTax } from '~/workflows/reports/make-tax-report';
 import { count, tableBlock } from '~/workflows/reports/read/view';
 
 const known = vi.hoisted(() => ({
-    askRender: vi.fn(),
+    renderFile: vi.fn(),
     readFigures: vi.fn(),
     readTax: vi.fn(),
     run: vi.fn<
@@ -37,7 +38,7 @@ vi.mock('~/workflows/access/log-action', () => ({
     logAction: vi.fn(),
 }));
 vi.mock('~/workflows/documents/render-document', () => ({
-    askRender: known.askRender,
+    renderFile: known.renderFile,
 }));
 vi.mock('~/modules/staff/access/log', () => ({
     writeLog: known.writeLog,
@@ -94,38 +95,36 @@ const FIGURES = {
 
 beforeEach(() => {
     vi.clearAllMocks();
-    known.askRender.mockResolvedValue(Buffer.from('file'));
+    known.renderFile.mockResolvedValue(Buffer.from('file'));
     known.readFigures.mockResolvedValue(viewWith(1));
     known.readTax.mockResolvedValue({ differences: [], view: viewWith(1) });
 });
 
 describe('making a file', () => {
-    it.each([
-        [ReportFileType.Pdf, 'pdf'],
-        [ReportFileType.Png, 'image'],
-    ])('as %s asks the render service for %s', async (type, path) => {
-        const answer = await make(type, FIGURES);
-        expect(known.askRender).toHaveBeenCalledWith(
-            path,
-            expect.objectContaining({
-                html: expect.stringContaining(
-                    '<style>body{margin:0}',
-                ) as unknown,
-            }),
-        );
-        expect(answer).toMatchObject({
-            file: {
-                name: `mino-figures-period-2027-01-01-tot-2027-01-31.${type}`,
-            },
-        });
-    });
+    it.each([ReportFileType.Pdf, ReportFileType.Png])(
+        'as %s asks for a page of A4',
+        async (type) => {
+            const answer = await make(type, FIGURES);
+            expect(known.renderFile).toHaveBeenCalledWith(
+                type,
+                expect.stringContaining('<style>body{margin:0}'),
+                PaperLayout.A4,
+                expect.any(Function),
+            );
+            expect(answer).toMatchObject({
+                file: {
+                    name: `mino-figures-period-2027-01-01-tot-2027-01-31.${type}`,
+                },
+            });
+        },
+    );
 
     it('as a table works without the render service', async () => {
-        known.askRender.mockRejectedValue(new Error('offline'));
+        known.renderFile.mockRejectedValue(new Error('offline'));
         await expect(make(ReportFileType.Csv, FIGURES)).resolves.toHaveProperty(
             'file',
         );
-        expect(known.askRender).not.toHaveBeenCalled();
+        expect(known.renderFile).not.toHaveBeenCalled();
     });
 
     it('is written in the log without its content', async () => {
@@ -144,23 +143,21 @@ describe('making a file', () => {
         );
     });
 
-    it('sends a long image to PDF and says when nothing works', async () => {
-        const stateOf = async () => {
-            const fault = await make(ReportFileType.Png, FIGURES).catch(
-                (error: unknown) => error,
-            );
-            return readProblem(fault);
-        };
-        known.askRender.mockRejectedValueOnce(
-            new Error('Too large', { cause: 422 }),
+    it('sends a long image to PDF', async () => {
+        known.renderFile.mockImplementationOnce(
+            async (
+                _type: string,
+                _html: string,
+                _paper: string,
+                refuseLongImage: () => never,
+            ) => refuseLongImage(),
         );
-        await expect(stateOf()).resolves.toMatchObject({
+        const fault = await make(ReportFileType.Png, FIGURES).catch(
+            (error: unknown) => error,
+        );
+        expect(readProblem(fault)).toMatchObject({
             code: ProblemCode.NotPossibleNow,
             values: { state: 'choose_pdf' },
-        });
-        known.askRender.mockRejectedValueOnce(new Error('offline'));
-        await expect(stateOf()).resolves.toMatchObject({
-            values: { state: 'render_failed' },
         });
         expect(known.writeLog).not.toHaveBeenCalled();
     });

@@ -20,12 +20,6 @@ const HOURS_KEPT = 24;
 const MINUTES_TO_WORK = 30;
 const LARGEST_FILE = 50 * 1024 * 1024;
 
-const CONTENT_TYPES = {
-    [ReportFileType.Csv]: 'text/csv; charset=utf-8',
-    [ReportFileType.Pdf]: 'application/pdf',
-    [ReportFileType.Png]: 'image/png',
-} as const satisfies Readonly<Record<ReportFileType, string>>;
-
 export interface MadeFile {
     readonly content: Buffer;
     readonly name: string;
@@ -41,10 +35,6 @@ export interface FileInBackground {
 
 function systemOf(scope: MedusaContainer): SystemService {
     return scope.resolve<SystemService>(SYSTEM_MODULE);
-}
-
-export function contentTypeOf({ type }: Pick<MadeFile, 'type'>): string {
-    return CONTENT_TYPES[type];
 }
 
 export async function keepFile(

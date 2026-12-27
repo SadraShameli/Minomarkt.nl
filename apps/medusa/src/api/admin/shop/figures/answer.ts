@@ -6,6 +6,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
 import { Channel } from '@minomarkt/shared/values/people';
 
+import { sendFile } from '~/api/send-file';
 import { throwProblem } from '~/lib/problem';
 import { actorOf } from '~/modules/staff/access/log';
 import { requireStaff } from '~/modules/staff/access/require-staff';
@@ -18,21 +19,9 @@ import {
 } from '~/workflows/reports/asked-report';
 import { type FileAnswer, makeReport } from '~/workflows/reports/make-report';
 import { actionToSee, FileQuestion } from '~/workflows/reports/report-query';
-import { contentTypeOf, type MadeFile } from '~/workflows/reports/stored-file';
 import { readBody } from '~/workflows/settings/input';
 
 type Request = AuthenticatedMedusaRequest;
-
-export function sendReportFile(response: MedusaResponse, file: MadeFile): void {
-    response
-        .set({
-            'cache-control': 'no-store, private',
-            'content-disposition': `attachment; filename="${file.name}"`,
-            'content-type': contentTypeOf(file),
-            'x-robots-tag': 'noindex',
-        })
-        .send(file.content);
-}
 
 export async function answerReport(
     { auth_context: auth, scope }: Request,
@@ -63,5 +52,5 @@ export async function answerFile(
         response.status(202).json(answer);
         return;
     }
-    sendReportFile(response, answer.file);
+    sendFile(response, { ...answer.file, kind: answer.file.type });
 }

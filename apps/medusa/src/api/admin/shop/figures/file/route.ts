@@ -5,6 +5,7 @@ import type {
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Channel } from '@minomarkt/shared/values/people';
 
+import { sendFile } from '~/api/send-file';
 import { throwProblem } from '~/lib/problem';
 import { actorOf } from '~/modules/staff/access/log';
 import { requireStaff } from '~/modules/staff/access/require-staff';
@@ -17,7 +18,7 @@ import {
 import { openStoredFile, readFileState } from '~/workflows/reports/stored-file';
 import { readBody } from '~/workflows/settings/input';
 
-import { answerFile, sendReportFile } from '../answer.ts';
+import { answerFile } from '../answer.ts';
 
 async function answerStored(
     { auth_context: auth, query, scope }: AuthenticatedMedusaRequest,
@@ -33,7 +34,7 @@ async function answerStored(
     }
     const file = await openStoredFile(scope, id, actor);
     await noteStoredDownload(scope, actor, Channel.Dashboard, file);
-    sendReportFile(response, file);
+    sendFile(response, { ...file, kind: file.type });
 }
 
 export async function GET(

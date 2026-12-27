@@ -16,6 +16,7 @@ import { readReportStylesheet } from '@minomarkt/print/styles/stylesheets';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
+import { PaperLayout } from '@minomarkt/shared/values/order';
 import type { Channel } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
@@ -26,13 +27,14 @@ import {
 import { captureException } from '@sentry/bun';
 
 import { throwProblem } from '~/lib/problem';
+import { PrintRefusal } from '~/modules/printing/refusals';
 import { type StaffActor, writeLog } from '~/modules/staff/access/log';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { readSettings } from '~/modules/system/settings/read';
 
 import { logAction, type LogActionInput } from '../access/log-action.ts';
-import { askRender } from '../documents/render-document.ts';
+import { renderFile } from '../documents/render-document.ts';
 import {
     actionFor,
     type AskedReport,
@@ -52,13 +54,10 @@ import { cellText, reportTable, rowsOf, toTable } from './table-file.ts';
 
 const FILE_ID = 'repfile';
 const MOST_ROWS_AT_ONCE = 10_000;
-const PAPER = { heightMm: 297, widthMm: 210 };
-const IMAGE = { scale: 2, size: { widthPx: 794 } };
-const TOO_LARGE = 422;
 
 export const FileRefusal = {
     ChoosePdf: 'choose_pdf',
-    RenderFailed: 'render_failed',
+    RenderFailed: PrintRefusal.RenderFailed,
 } as const;
 
 export type FileRefusal = (typeof FileRefusal)[keyof typeof FileRefusal];
@@ -77,11 +76,11 @@ interface BackgroundFile extends FileRequest {
 
 export type FileAnswer = { readonly file: MadeFile } | { readonly id: string };
 
-function refuseFile(state: FileRefusal): never {
+function refuseLongImage(): never {
     return throwProblem(ProblemCode.NotPossibleNow, {
         at: null,
         person: null,
-        state,
+        state: FileRefusal.ChoosePdf,
     });
 }
 
@@ -92,27 +91,6 @@ function fileName({ asked, type }: FileRequest, now: Date): string {
             ? 'totaal'
             : [...new Set([period.from, period.to])].join('-tot-');
     return `mino-${kindOf(asked)}-${days}.${type}`;
-}
-
-async function askFile(
-    type: Exclude<ReportFileType, typeof ReportFileType.Csv>,
-    html: string,
-): Promise<Buffer> {
-    try {
-        return type === ReportFileType.Pdf
-            ? await askRender('pdf', { html, paper: PAPER })
-            : await askRender('image', { html, ...IMAGE });
-    } catch (error) {
-        if (
-            type === ReportFileType.Png &&
-            error instanceof Error &&
-            error.cause === TOO_LARGE
-        ) {
-            return refuseFile(FileRefusal.ChoosePdf);
-        }
-        captureException(error);
-        return refuseFile(FileRefusal.RenderFailed);
-    }
 }
 
 async function contentOf(
@@ -132,7 +110,7 @@ async function contentOf(
         reportPage(view, frame),
         await readReportStylesheet(),
     );
-    return askFile(type, html);
+    return renderFile(type, html, PaperLayout.A4, refuseLongImage);
 }
 
 async function ordersTable(
