@@ -14,7 +14,7 @@ const DRAFT = 'mino-checkout-draft';
 const REST_AFTER_CHOICE_MS = 500;
 const MOST_TRIES = 3;
 
-const Draft = z.partial(
+const Draft = z.exactPartial(
     z.object({
         email: z.string(),
         firstName: z.string(),

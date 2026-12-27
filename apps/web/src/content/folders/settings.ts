@@ -44,7 +44,7 @@ export function nameFoldersInDutch(config: SanitizedConfig): SanitizedConfig {
     return config;
 }
 
-export const FOLDER_SETTINGS: Config['folders'] = {
+export const FOLDER_SETTINGS: NonNullable<Config['folders']> = {
     browseByFolder: true,
     collectionOverrides: [guardFolders],
     collectionSpecific: false,

@@ -71,6 +71,7 @@ services:
             - bash
             - -ec
             - |
+                [[ $$SHOP_MODE =~ ^(live|test)$$ ]] || { echo 'SHOP_MODE is not test or live'; exit 1; }
                 bun --bun /app/apps/medusa/node_modules/.bin/medusa db:migrate --execute-safe-links --execute-safe-search
                 cd /app/apps/web
                 bun run content:upgrade

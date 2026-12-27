@@ -97,7 +97,7 @@ export function CardFields({
     const id = useId();
     const form = useRef<CardForm | null>(null);
     const group = useRef<HTMLDivElement>(null);
-    const places = useRef<Partial<Record<CardField, HTMLElement>>>({});
+    const places = useRef<Partial<Record<CardField, HTMLElement | null>>>({});
     const [wasShown, setWasShown] = useState(isShown);
     const [isAsked, setIsAsked] = useState(false);
     const [changes, setChanges] = useState<Faults>({});
@@ -201,8 +201,7 @@ export function CardFields({
                                         aria-labelledby={labelId}
                                         className={FRAME}
                                         ref={(element) => {
-                                            places.current[field] =
-                                                element ?? undefined;
+                                            places.current[field] = element;
                                         }}
                                         role="group"
                                     />

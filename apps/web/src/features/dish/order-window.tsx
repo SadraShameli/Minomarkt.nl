@@ -33,7 +33,7 @@ interface OrderWindowProps {
     readonly isOpen: boolean;
     readonly onClose: () => void;
     readonly opener: HTMLElement | null;
-    readonly startAt?: RefObject<HTMLElement | null>;
+    readonly startAt?: RefObject<HTMLElement | null> | undefined;
 }
 
 function followWidth(tell: () => void): () => void {

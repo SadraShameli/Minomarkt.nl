@@ -55,9 +55,9 @@ const Link = z.object({ text: Words }).nullish();
 const HiddenPart = z.object({ isShown: z.literal(false) });
 
 interface TextNode {
-    readonly children?: TextNode[];
+    readonly children?: TextNode[] | undefined;
     readonly fields?: unknown;
-    readonly text?: string;
+    readonly text?: string | undefined;
     readonly type: string;
 }
 

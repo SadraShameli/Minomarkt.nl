@@ -100,7 +100,7 @@ const PLAIN_CARD = { 'aria-roledescription': undefined, role: undefined };
 export interface MovingRowProps {
     readonly buttonsClassName?: string;
     readonly card?: ReactElement;
-    readonly cardClassName?: string;
+    readonly cardClassName?: string | undefined;
     readonly children: ReactNode;
     readonly className?: string | undefined;
     readonly heading: ReactNode;
