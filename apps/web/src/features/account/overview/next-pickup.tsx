@@ -263,7 +263,9 @@ function NoOrders({ beat }: FirstCardProps) {
     return (
         <FirstCard beat={beat} className={NEW}>
             <div className={BODY}>
-                <h2 className={TITLE}>{t('orders.empty')}</h2>
+                <h2 className={cn(TITLE, 'max-desktop:max-w-[56%]')}>
+                    {t('orders.empty')}
+                </h2>
                 <OrderPageLink className={ACTION}>
                     {t('frame.order')}
                 </OrderPageLink>

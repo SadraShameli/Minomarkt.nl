@@ -22,7 +22,7 @@ import {
 
 const TYPING_PAUSE = 350;
 
-const LEFT_TO_RIGHT = { className: 'rtl:text-end', dir: 'ltr' } as const;
+const LEFT_TO_RIGHT = { dir: 'ltr' } as const;
 
 const INPUTS: Readonly<
     Record<

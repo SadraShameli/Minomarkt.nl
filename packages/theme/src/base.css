@@ -24,6 +24,10 @@
         --forward: 1;
     }
 
+    [dir='rtl'] :is(input, p)[dir='ltr'] {
+        text-align: end;
+    }
+
     body {
         background-color: var(--color-white);
         color: var(--color-primary-950);
