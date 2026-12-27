@@ -11,15 +11,16 @@ import {
     type SearchParams,
 } from 'nuqs/server';
 
+import { Parameter } from '~/lib/parameters';
 import { folders, routes } from '~/lib/routes';
 
 export const CatalogueParameter = {
-    Allergens: '_product_allergens',
-    Categories: '_product_category',
-    Ingredients: '_product_ingredients',
-    Labels: '_product_labels',
-    Page: '_paged',
-    Word: '_product_search',
+    Allergens: Parameter.Allergen,
+    Categories: Parameter.Category,
+    Ingredients: Parameter.Ingredient,
+    Labels: Parameter.Label,
+    Page: Parameter.Page,
+    Word: Parameter.Word,
 } as const;
 
 export type CatalogueParameter =

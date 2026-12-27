@@ -155,7 +155,7 @@ describe('all addresses of the site', () => {
         ],
         [
             { collection: 'topics', record: record('halal'), type: 'content' },
-            '/kennisbank/?_kb_category=halal',
+            '/kennisbank/?onderwerp=halal',
         ],
         [{ collection: null, record: null, type: 'content' }, null],
         [{ id: 'd1', kind: 'dish', type: 'shop' }, '/gerecht/pizza-test/'],
@@ -188,7 +188,7 @@ describe('all addresses of the site', () => {
             },
         ]);
         expect(await read()).toMatchObject({
-            redirects: [['/oud/', '/verhalen/?_kb_category=halal']],
+            redirects: [['/oud/', '/verhalen/?onderwerp=halal']],
         });
     });
 

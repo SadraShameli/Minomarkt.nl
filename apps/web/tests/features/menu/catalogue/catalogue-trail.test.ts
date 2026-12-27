@@ -57,7 +57,7 @@ describe('the breadcrumb of a list of dishes', () => {
     });
 
     it('keeps filters out of the addresses', () => {
-        expect(namesOf(null, undefined, { _paged: '2' })).toEqual([
+        expect(namesOf(null, undefined, { pagina: '2' })).toEqual([
             ['Home', '/'],
             ['Eten bestellen', '/producten/'],
         ]);

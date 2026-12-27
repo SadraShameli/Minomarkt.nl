@@ -4,12 +4,13 @@ import * as z from 'zod';
 
 import type { ListChoice } from '~/components/page/list-bar';
 import type { Translator } from '~/lib/i18n/translator';
+import { Parameter } from '~/lib/parameters';
 import type { ArticleSummary } from '~/server/content/articles';
 
 export const ArticlesParameter = {
-    Page: '_paged',
-    Search: '_kb_search',
-    Topic: '_kb_category',
+    Page: Parameter.Page,
+    Search: Parameter.Word,
+    Topic: Parameter.Topic,
 } as const;
 
 const ARTICLES_PER_PAGE = 5;

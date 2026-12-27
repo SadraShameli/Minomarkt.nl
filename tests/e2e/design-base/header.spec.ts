@@ -131,7 +131,7 @@ test.describe('without scripts', () => {
             .getByRole('link', { exact: true, name: 'Zoeken' });
         await expect(link).not.toHaveAttribute('aria-expanded');
         await link.click();
-        await expect(page).toHaveURL(/\/\?s=$/);
+        await expect(page).toHaveURL(/\/zoeken\/$/);
         await expect(
             page.locator('main input[name=s][type=search]'),
         ).toBeVisible();

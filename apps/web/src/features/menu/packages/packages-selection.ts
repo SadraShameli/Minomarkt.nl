@@ -20,15 +20,16 @@ import { drawnDishes, packedDishes } from '~/features/dish';
 import { cleanWord, severalValues } from '~/features/menu/catalogue/selection';
 import { DISH_KINDS } from '~/features/menu/dish-kinds';
 import type { Translator } from '~/lib/i18n/translator';
+import { Parameter } from '~/lib/parameters';
 import { plainText, plainWords } from '~/lib/plain-words';
 import { routes } from '~/lib/routes';
 
 import { MOST_TILES } from './tile-plan';
 
 export const PackagesParameter = {
-    Categories: '_bundle_category',
-    Page: '_paged',
-    Word: '_bundle_search',
+    Categories: Parameter.Category,
+    Page: Parameter.Page,
+    Word: Parameter.Word,
 } as const;
 
 const MOST_IN_BAG = 5;

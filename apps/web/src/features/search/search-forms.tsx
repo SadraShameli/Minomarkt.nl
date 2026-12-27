@@ -24,7 +24,7 @@ export function HeaderSearchForm(data: HeaderSearchFormProps) {
 
     return (
         <form
-            action={localizedPath(routes.home, locale)}
+            action={localizedPath(routes.search, locale)}
             className="desktop:min-h-[390px]"
             method="get"
             ref={findScroller}

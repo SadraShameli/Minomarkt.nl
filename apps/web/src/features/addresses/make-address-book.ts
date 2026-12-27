@@ -5,6 +5,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { environment } from '~/environment';
 import type { LocalPaths } from '~/lib/page-paths';
+import { Parameter } from '~/lib/parameters';
 import { routes } from '~/lib/routes';
 import { readArticles } from '~/server/content/articles';
 import { readPageLinks } from '~/server/content/page-links';
@@ -42,7 +43,7 @@ function addressOfGoal(
                 return null;
             }
             return goal.collection === TOPICS
-                ? `${articlesPage}?${new URLSearchParams({ _kb_category: address }).toString()}`
+                ? `${articlesPage}?${new URLSearchParams({ [Parameter.Topic]: address }).toString()}`
                 : address;
         }
         case 'shop': {

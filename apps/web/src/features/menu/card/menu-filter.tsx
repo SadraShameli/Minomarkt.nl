@@ -25,6 +25,7 @@ import {
 } from '~/components/ui/input-group';
 import { Toggle } from '~/components/ui/toggle';
 import { LABEL_ICONS } from '~/features/menu/dish-labels';
+import { Parameter } from '~/lib/parameters';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
@@ -56,7 +57,7 @@ export function MenuFilter({
             effect={EntranceEffect.Form}
         >
             <form
-                action={localizedPath(routes.home, locale)}
+                action={localizedPath(routes.search, locale)}
                 className="desktop:flex-[0_1_400px]"
                 method="get"
                 onSubmit={(event) => {
@@ -84,7 +85,7 @@ export function MenuFilter({
                         className="px-0 text-16-18 leading-tight font-semibold text-ellipsis large-text:text-[min(18px,6vw)] [&::-webkit-search-cancel-button]:hidden"
                         enterKeyHint="search"
                         id={MENU_WORD_ID}
-                        name="s"
+                        name={Parameter.Word}
                         onChange={({ target }) => type(target.value)}
                         placeholder={placeholder}
                         ref={input}

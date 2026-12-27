@@ -175,8 +175,8 @@ test('another language opens the same page with the same filters', async ({
 }) => {
     const dutchMenu = await menu.read();
     for (const address of [
-        '/producten/?_paged=2',
-        '/?s=pizza',
+        '/producten/?pagina=2',
+        '/zoeken/?zoek=pizza',
         dishPage(await menu.dish()),
     ]) {
         await test.step(address, async () => {
@@ -253,7 +253,7 @@ test('the title of a dish and of the search is in the language', async ({
     const dish = await menu.dish();
     const titles = new Set<string>();
     for (const locale of LOCALES) {
-        await openIn(page, locale, '/?s=pizza');
+        await openIn(page, locale, '/zoeken/?zoek=pizza');
         titles.add(await page.title());
         await openIn(page, locale, dishPage(dish));
         titles.add(await page.title());

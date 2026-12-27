@@ -288,11 +288,11 @@ describe('the sitemap', () => {
         ]);
         const all = await addresses();
         expect(all.filter((address) => address.includes('?'))).toEqual([
-            '/kennisbank/?_kb_category=deeg',
-            '/pl/poradnik/?_kb_category=deeg',
+            '/kennisbank/?onderwerp=deeg',
+            '/pl/poradnik/?onderwerp=deeg',
         ]);
         expect(
-            (await entry('/kennisbank/?_kb_category=deeg'))?.lastModified,
+            (await entry('/kennisbank/?onderwerp=deeg'))?.lastModified,
         ).toBe(LATER);
     });
 

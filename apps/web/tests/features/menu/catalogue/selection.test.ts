@@ -50,26 +50,26 @@ describe('reading an address', () => {
         ['/producten/', {}, {}],
         [
             '/producten/',
-            { _product_category: 'drinken,nagerechten' },
+            { categorie: 'drinken,nagerechten' },
             { categories: ['drinken', 'nagerechten'] },
         ],
         [
             '/producten/',
-            { _product_category: ['drinken', 'nagerechten'] },
+            { categorie: ['drinken', 'nagerechten'] },
             { categories: ['drinken', 'nagerechten'] },
         ],
         [
             '/producten/',
-            { _product_category: 'dranken' },
+            { categorie: 'dranken' },
             { categories: ['drinken'] },
         ],
         [
             '/producten/',
             {
-                _product_allergens: 'gluten,onbekend',
-                _product_ingredients: 'kip,kip,ei',
-                _product_labels: 'pittig,vegetarisch,lekker',
-                _product_search: '  kip   wrap ',
+                allergeen: 'gluten,onbekend',
+                ingredient: 'kip,kip,ei',
+                kenmerk: 'pittig,vegetarisch,lekker',
+                zoek: '  kip   wrap ',
             },
             {
                 allergens: ['gluten'],
@@ -87,7 +87,7 @@ describe('reading an address', () => {
         expect(read('/ingredient/kip/').ingredients).toEqual(['kip']);
         expect(read('/allergeen/gluten/').allergens).toEqual([]);
         expect(
-            read('/kenmerk/pittig/', { _product_labels: 'pittig' }).labels,
+            read('/kenmerk/pittig/', { kenmerk: 'pittig' }).labels,
         ).toEqual([]);
     });
 
@@ -101,53 +101,53 @@ describe('the one right address', () => {
     it.each<[string, SearchParams, string]>([
         [
             '/producten/',
-            { _paged: '2', _product_category: 'pizza' },
-            '/categorie/pizza/?_paged=2',
+            { pagina: '2', categorie: 'pizza' },
+            '/categorie/pizza/?pagina=2',
         ],
         [
             '/producten/',
-            { _product_category: 'dranken' },
+            { categorie: 'dranken' },
             '/categorie/drinken/',
         ],
         [
             '/categorie/pizza/',
-            { _product_category: 'pizza,drinken' },
-            '/producten/?_product_category=pizza,drinken',
+            { categorie: 'pizza,drinken' },
+            '/producten/?categorie=pizza,drinken',
         ],
         [
             '/producten/',
-            { _product_labels: ['pittig'], utm_source: 'qr' },
-            '/producten/?_product_labels=pittig&utm_source=qr',
+            { kenmerk: ['pittig'], utm_source: 'qr' },
+            '/producten/?kenmerk=pittig&utm_source=qr',
         ],
         [
             '/ingredient/kip/',
-            { _product_category: 'pizza' },
-            '/categorie/pizza/?_product_ingredients=kip',
+            { categorie: 'pizza' },
+            '/categorie/pizza/?ingredient=kip',
         ],
-        ['/producten/', { _product_category: 'weg' }, '/producten/'],
+        ['/producten/', { categorie: 'weg' }, '/producten/'],
     ])('%s %o', (path, parameters, expected) => {
         expect(correct(path, parameters)).toBe(expected);
     });
 
     it.each<[string, SearchParams]>([
         ['/producten/', {}],
-        ['/producten', { _product_search: '' }],
-        ['/categorie/pizza/', { _paged: '3' }],
+        ['/producten', { zoek: '' }],
+        ['/categorie/pizza/', { pagina: '3' }],
         [
             '/producten/',
-            { _product_category: 'drinken,nagerechten', utm_source: 'qr' },
+            { categorie: 'drinken,nagerechten', utm_source: 'qr' },
         ],
-        ['/ingredient/kip/', { _product_labels: 'pittig' }],
-        ['/allergeen/gluten/', { _product_category: 'pizza' }],
+        ['/ingredient/kip/', { kenmerk: 'pittig' }],
+        ['/allergeen/gluten/', { categorie: 'pizza' }],
     ])('leaves %s %o alone', (path, parameters) => {
         expect(correct(path, parameters)).toBeNull();
     });
 
     it('turns a page that is too high into the last one', () => {
-        expect(correct('/producten/', { _paged: '40' }, 4)).toBe(
-            '/producten/?_paged=4',
+        expect(correct('/producten/', { pagina: '40' }, 4)).toBe(
+            '/producten/?pagina=4',
         );
-        expect(correct('/producten/', { _paged: '40' }, 1)).toBe('/producten/');
+        expect(correct('/producten/', { pagina: '40' }, 1)).toBe('/producten/');
     });
 });
 
@@ -155,7 +155,7 @@ it('reads back every address it writes', () => {
     const selections: Selection[] = [
         inCategories({ word: 'kip & kaas' }, ['drinken', 'nagerechten']),
         { ...EVERYTHING, ingredients: ['kip'], labels: [DishLabel.Spicy] },
-        read('/dieet/vegetarisch/', { _product_category: 'pizza' }),
+        read('/dieet/vegetarisch/', { categorie: 'pizza' }),
     ];
     for (const selection of selections) {
         expect(selectionAt(addressOfSelection(selection, BOOK), BOOK)).toEqual(

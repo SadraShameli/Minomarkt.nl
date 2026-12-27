@@ -1,19 +1,20 @@
 import { ListGroup } from '@minomarkt/shared/shapes/search';
 import type { SearchParams } from 'nuqs/server';
 
+import { Parameter } from '~/lib/parameters';
 import { routes } from '~/lib/routes';
 
 export const SearchParameter = {
-    Kind: '_site_type',
-    Page: '_paged',
-    Word: 's',
+    Kind: Parameter.Kind,
+    Page: Parameter.Page,
+    Word: Parameter.Word,
 } as const;
 
 const KIND_VALUES: Readonly<Record<ListGroup, string>> = {
-    [ListGroup.Dishes]: 'product',
-    [ListGroup.Packages]: 'package',
-    [ListGroup.Articles]: 'article',
-    [ListGroup.Pages]: 'page',
+    [ListGroup.Dishes]: 'gerecht',
+    [ListGroup.Packages]: 'pakket',
+    [ListGroup.Articles]: 'artikel',
+    [ListGroup.Pages]: 'pagina',
 };
 
 const LONGEST_WORD = 100;
@@ -60,14 +61,19 @@ export function searchAddress({
     page = 1,
     word,
 }: Partial<AskedSearch> & Pick<AskedSearch, 'word'>): string {
-    const parameters = new URLSearchParams({ [SearchParameter.Word]: word });
+    const parameters = new URLSearchParams();
+    if (word !== '') {
+        parameters.set(SearchParameter.Word, word);
+    }
     if (group !== null) {
         parameters.set(SearchParameter.Kind, KIND_VALUES[group]);
     }
     if (page > 1) {
         parameters.set(SearchParameter.Page, String(page));
     }
-    return `${routes.home}?${parameters.toString()}`;
+    return parameters.size === 0
+        ? routes.search
+        : `${routes.search}?${parameters.toString()}`;
 }
 
 export function groupsInOrder(

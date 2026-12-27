@@ -64,13 +64,13 @@ function choicesFor(parameters: Record<string, string>, menu: Menu = PACKAGES) {
 describe('the packages of an address', () => {
     it.each<[Record<string, string | string[]>, string[]]>([
         [{}, ['duo', 'snack', 'feest']],
-        [{ _bundle_category: 'pizza' }, ['duo', 'feest']],
-        [{ _bundle_category: 'pizza,burgers' }, ['feest']],
-        [{ _bundle_category: 'onbekend,drinken' }, ['duo', 'snack', 'feest']],
-        [{ _bundle_search: 'twee' }, ['duo', 'feest']],
-        [{ _bundle_search: "DONER'S" }, ['feest']],
-        [{ _bundle_search: 'patat', _bundle_category: 'pizza' }, ['feest']],
-        [{ _bundle_search: 'niets' }, []],
+        [{ categorie: 'pizza' }, ['duo', 'feest']],
+        [{ categorie: 'pizza,burgers' }, ['feest']],
+        [{ categorie: 'onbekend,drinken' }, ['duo', 'snack', 'feest']],
+        [{ zoek: 'twee' }, ['duo', 'feest']],
+        [{ zoek: "DONER'S" }, ['feest']],
+        [{ zoek: 'patat', categorie: 'pizza' }, ['feest']],
+        [{ zoek: 'niets' }, []],
     ])('%o', (parameters, expected) => {
         expect(idsFor(parameters)).toEqual(expected);
     });
@@ -101,16 +101,16 @@ describe('the choices', () => {
 
     it('switch off what gives nothing and lead to the next address', () => {
         const choices = choicesFor({
-            _bundle_category: 'pizza',
-            _bundle_search: 'voor twee',
+            categorie: 'pizza',
+            zoek: 'voor twee',
         });
         const wraps = choices.find(({ label }) => label === 'Wraps');
         expect(wraps?.isAvailable).toBe(true);
         expect(decodeURIComponent(wraps?.url ?? '').replace('+', ' ')).toBe(
-            '/pakketten/?_bundle_search=voor twee&_bundle_category=wraps-en-broodjes',
+            '/pakketten/?zoek=voor twee&categorie=wraps-en-broodjes',
         );
         expect(
-            choicesFor({ _bundle_search: 'snackpakket' }).find(
+            choicesFor({ zoek: 'snackpakket' }).find(
                 ({ label }) => label === "Pizza's",
             )?.isAvailable,
         ).toBe(false);
@@ -131,7 +131,7 @@ it('draws every choice, with its own dish first in the bag', () => {
 });
 
 it('keeps the other choices open next to the chosen one', () => {
-    const choices = choicesFor({ _bundle_category: 'wraps-en-broodjes' });
+    const choices = choicesFor({ categorie: 'wraps-en-broodjes' });
     expect(choices.every(({ isAvailable }) => isAvailable)).toBe(true);
     expect(
         choices.filter(({ isActive }) => isActive).map(({ value }) => value),
@@ -144,18 +144,18 @@ it('shows 12 on a page, and the last page for one that is too high', () => {
     );
     const view = packagesView(
         { ...PACKAGES, packages },
-        { _paged: '7' },
+        { pagina: '7' },
         DUTCH,
     );
     expect(view).toMatchObject({ count: '14 pakketten', page: 2 });
     expect(view.packages).toHaveLength(2);
-    expect(view.addresses).toEqual(['/pakketten/', '/pakketten/?_paged=2']);
+    expect(view.addresses).toEqual(['/pakketten/', '/pakketten/?pagina=2']);
 });
 
 it.each([
-    [{ _bundle_search: 'niets' }, 'Probeer een ander woord.', 'Wis zoekwoord'],
+    [{ zoek: 'niets' }, 'Probeer een ander woord.', 'Wis zoekwoord'],
     [
-        { _bundle_category: 'pizza', _bundle_search: 'niets' },
+        { categorie: 'pizza', zoek: 'niets' },
         'Probeer een ander woord of wis de filters.',
         'Wis filters',
     ],

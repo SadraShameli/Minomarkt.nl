@@ -40,7 +40,7 @@ const book: AddressBook = {
         ['/eerste/', '/tweede/'],
         ['/tweede/', '/gerecht/pizza-test/'],
         ['/kaart.pdf', '/producten/'],
-        ['/met-vraag/', '/producten/?_product_category=kapsalon#lijst'],
+        ['/met-vraag/', '/producten/?categorie=kapsalon#lijst'],
         ['/rond/', '/om/'],
         ['/om/', '/rond/'],
         ['/elders/', 'https://other.example.test/pagina/'],
@@ -68,8 +68,8 @@ function moved(address: string, isTemporary = false): AddressAnswer {
 describe('resolveAddress', () => {
     it.each([
         '/',
-        '/?s=pizza',
-        '/producten/?_paged=2&utm_source=qr',
+        '/zoeken/?zoek=pizza',
+        '/producten/?pagina=2&utm_source=qr',
         '/gerecht/pizza-test/?proef=12',
         '/caf%C3%A9/',
         '/caf%c3%a9/',
@@ -97,7 +97,7 @@ describe('resolveAddress', () => {
         [
             'a target with its own question',
             '/met-vraag/?utm_source=x',
-            '/producten/?_product_category=kapsalon&utm_source=x#lijst',
+            '/producten/?categorie=kapsalon&utm_source=x#lijst',
         ],
         ['another site', '/elders/', 'https://other.example.test/pagina/'],
         ['an own path in capitals', '/Account/', '/account/'],

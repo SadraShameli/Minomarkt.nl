@@ -120,7 +120,7 @@ describe('the filter window', () => {
         const sheet = within(await screen.findByRole('dialog'));
         fireEvent.click(sheet.getByText('Pittig'));
         expect(lastMove()).toEqual([
-            '/producten/?_product_search=kip&_product_labels=pittig',
+            '/producten/?zoek=kip&kenmerk=pittig',
             'new',
         ]);
         fireEvent.click(sheet.getByText('kip'));
@@ -135,7 +135,7 @@ describe('the filter window', () => {
     });
 
     it('builds on the wish that is still under way', async () => {
-        list.asked = '/categorie/pizza/?_product_labels=pittig';
+        list.asked = '/categorie/pizza/?kenmerk=pittig';
         show({}, true);
         const sheet = within(await screen.findByRole('dialog'));
         expect(
@@ -145,7 +145,7 @@ describe('the filter window', () => {
         ).toBe('true');
         fireEvent.click(sheet.getByText('kaas'));
         expect(lastMove()[0]).toBe(
-            '/categorie/pizza/?_product_ingredients=kaas&_product_labels=pittig',
+            '/categorie/pizza/?ingredient=kaas&kenmerk=pittig',
         );
     });
 });
@@ -160,7 +160,7 @@ describe('the chosen filters', () => {
             screen.getByRole('link', { name: 'Verwijder filter kip' }),
         );
         expect(lastMove()).toEqual([
-            '/producten/?_product_labels=pittig',
+            '/producten/?kenmerk=pittig',
             'new',
         ]);
     });

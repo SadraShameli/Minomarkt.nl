@@ -17,7 +17,7 @@ describe('the kind of page', () => {
     it.each([
         ['/', PageType.Home],
         ['/?utm_source=qr', PageType.Home],
-        ['/?s=pizza', PageType.Search],
+        ['/pl/szukaj/?zoek=pizza', PageType.Search],
         ['/zoeken/', PageType.Search],
         ['/producten/', PageType.Catalogue],
         ['/categorie/pizza/', PageType.Catalogue],

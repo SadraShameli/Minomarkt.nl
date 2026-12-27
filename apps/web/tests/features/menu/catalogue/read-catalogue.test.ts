@@ -84,20 +84,20 @@ it('gives all listed dishes without a search', async () => {
 
 it('keeps the order of the search', async () => {
     calls.searchSite.mockResolvedValue({ dishIds: ['cola', 'ayran', 'weg'] });
-    const { found } = await read({ asked: { _product_search: 'drinken' } });
+    const { found } = await read({ asked: { zoek: 'drinken' } });
     expect(found.map(({ id }) => id)).toEqual(['cola', 'ayran']);
 });
 
 it('knows that a search without an answer is not an empty one', async () => {
     calls.searchSite.mockResolvedValue(null);
     await expect(
-        read({ asked: { _product_search: 'cola' } }),
+        read({ asked: { zoek: 'cola' } }),
     ).resolves.toMatchObject({ found: [], isAnswered: false });
 });
 
 it.each([
-    [{ _product_category: 'dranken' }, 'permanent /categorie/drinken/'],
-    [{ _paged: '9' }, 'temporary /producten/'],
+    [{ categorie: 'dranken' }, 'permanent /categorie/drinken/'],
+    [{ pagina: '9' }, 'temporary /producten/'],
 ])('sends %o to its right address', async (asked, expected) => {
     await expect(read({ asked })).rejects.toThrow(expected);
 });

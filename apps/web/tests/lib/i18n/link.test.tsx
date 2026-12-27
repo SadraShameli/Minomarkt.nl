@@ -97,7 +97,7 @@ it.each([
     ['/welkom/', false],
     ['/afmelden/?key=1', false],
     ['/kennisbank/?onderwerp=vlees', false],
-    ['/?s=kip', false],
+    ['/?utm_source=qr', false],
     ['/api/media/file/kaart.pdf', false],
     ['#gerechten', false],
     ['tel:+31200000000', false],

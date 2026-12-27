@@ -108,6 +108,8 @@ Google's own tag counts the first page, and each later page when the address cha
 | Key events                             | `purchase`, `generate_lead`, `contact_click`                                                      |
 | Own dimensions                         | One per detail that a report uses. Google shows a detail only from the day its dimension was made |
 
+**Site search.** Google knows the word of a search page by the name `s`, which the old shop had. The new shop has `zoek` on `/zoeken/`. At the switch, fill in `zoek` under Enhanced measurement, "Site search", advanced settings, on the owner's word. The event `search` of the site itself does not depend on it.
+
 Under Enhanced measurement, write down what is on before the switch and leave it so until the comparison below is finished. A change there changes the figures of one period and not of the other.
 
 ## Adding a tag for ads

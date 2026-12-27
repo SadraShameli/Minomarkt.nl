@@ -45,7 +45,7 @@ test('a new name and a new price follow within a minute', async ({
             page.getByRole('region', { name: 'Gerechten' }),
         ).toContainText('€8,88', AT_ONCE);
     });
-    await page.goto(`/?s=${before}`);
+    await page.goto(`/zoeken/?zoek=${before}`);
     await expect(foundCard(page, before)).toHaveCount(0);
 });
 
@@ -98,7 +98,7 @@ test('a page follows, and leaves when it goes offline', async ({
         address: title.toLowerCase(),
         title,
     });
-    await page.goto(`/?s=${title}`);
+    await page.goto(`/zoeken/?zoek=${title}`);
     await expect(foundCard(page, title)).toHaveCount(0);
     await content.change('pages', id, { _status: 'published' });
     await untilSearchShows(
@@ -131,7 +131,7 @@ test('a page with a password is never found', async ({ content, page }) => {
         () => expect(foundCard(page, open)).toBeVisible(AT_ONCE),
         LONGEST_FOR_PAGES_MS,
     );
-    await page.goto(`/?s=${closed}`);
+    await page.goto(`/zoeken/?zoek=${closed}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(foundCard(page, closed)).toHaveCount(0);
 });

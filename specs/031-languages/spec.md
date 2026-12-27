@@ -81,7 +81,7 @@ sadra.nl, folder `src/lib/i18n` and `src/app/[locale]`. The same names in our sp
 - **One word belongs to one thing per folder, over all languages together.** "Salata" is a salad in Turkish and lettuce in Polish: with one each, the language menu would open the wrong page. Saving a word of another is refused, in Medusa and in Payload, and Dutch addresses count too. Not checked: the Dutch address of a category and the name of a tag, which staff change on Medusa's own screens; there the Dutch one wins.
 - **A word is saved, never made from the name**, so correcting a name changes no address. An old word stays in `local_address` (`is_current` is false) and keeps working; a page of Payload gets a redirect, as in Dutch.
 - The pages with a fixed place (home, cart, account, checkout, the list of articles) can have no word of their own in Payload.
-- Filters behind the question mark stay Dutch, also `_kb_category`: they are values, and they survive a change of language.
+- Filters behind the question mark stay Dutch, such as `onderwerp`: they are names and values, and they survive a change of language.
 - The language menu links with the words that are there; the proxy makes the last step to the word of the dish. `hreflang`, the sitemap and all other links are right at once.
 - A link with a word of another language keeps its number, key and everything else in that one redirect. Only reading is redirected: a POST is answered at once, so nothing that was sent is lost.
 - The shop knows no address of the shop before this one, neither in the code nor as data (C88). Only the link to stop messages in an old mail works, because the law asks it.
