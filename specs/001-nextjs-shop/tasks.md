@@ -18,9 +18,8 @@ Only what is still to do. What is done stands in the git history. Nothing here i
 
 On the owner's word, on the Windows VPS, never on the server (C50, C54). In turns: one run of all tests and one of all lint, then every fault is repaired at once, then the same run again (C53).
 
-- [ ] Read all parts together once more, by people who did not write them: the owner's decisions, the money rules against the code, contradictions between parts.
 - [ ] Prepare test accounts: Mollie in test mode, an own account at Algolia, a test chat in Telegram, a test sender at Lettermint, a test place at Sentry.
-- [ ] Types, lint, format, unused code, unit tests.
+- [ ] Unit tests. Types, lint, format and unused code are green on the last commit, and stay part of the last run.
 - [ ] Modules and workflows against a started Medusa, and the money tests with the pretend Mollie and with Mollie's test mode.
 - [ ] The 112 example carts, equal to the old shop to the cent, except the differences that the owner approved.
 - [ ] Browser tests on phone and computer with the check for WCAG. When WebKit does not start on Bun, the main flows by hand in Safari on an iPhone and a Mac.
