@@ -7,7 +7,7 @@ import { toText } from '~/telegram/screen-text';
 import { couponScreen, couponsScreen } from '~/telegram/screens/coupon';
 import type { CouponForStaff } from '~/workflows/customers/read/coupons';
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 
 const listPromotions = vi.fn();
 

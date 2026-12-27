@@ -2,9 +2,11 @@ import type { BunOptions, ExhaustiveDataCollection } from '@sentry/bun';
 
 import { cleanReport, cleanSpan } from './clean.ts';
 
+export const SENTRY_TUNNEL = { path: '/monitoring' } as const;
+
 const TRACES_SAMPLE_RATE = 0.1;
 
-type Integration = Extract<
+export type Integration = Extract<
     BunOptions['integrations'],
     readonly unknown[]
 >[number];
@@ -29,6 +31,7 @@ export type ReportOptions = Pick<
 interface ReportParts {
     readonly commit: string | undefined;
     readonly dsn: string;
+    readonly integrations?: readonly Integration[];
     readonly program: string;
 }
 
@@ -59,6 +62,7 @@ const TRACE_WITHOUT_ADDRESS: Integration = {
 export function makeReportOptions({
     commit,
     dsn,
+    integrations = [],
     program,
 }: ReportParts): ReportOptions {
     return {
@@ -74,7 +78,7 @@ export function makeReportOptions({
         dsn,
         environment: process.env.NODE_ENV,
         initialScope: { attributes: { program }, tags: { program } },
-        integrations: [TRACE_WITHOUT_ADDRESS],
+        integrations: [TRACE_WITHOUT_ADDRESS, ...integrations],
         maxBreadcrumbs: 0,
         release: commit,
         tracesSampleRate: TRACES_SAMPLE_RATE,

@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { logger } from '@minomarkt/observability/logger';
 import * as z from 'zod';
 
 import { environment } from '~/environment';
@@ -99,7 +100,7 @@ export async function makeMenuFile(
         if (!(error instanceof UnmadeFile)) {
             throw error;
         }
-        console.error('A menu file could not be made.', error);
+        logger.error('A menu file could not be made.', error);
         return { content: null, fault: error.fault };
     }
 }

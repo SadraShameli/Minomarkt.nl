@@ -16,7 +16,7 @@ vi.mock('~/api/limits/count', () => ({ countAttempt }));
 vi.mock('~/api/limits/visitor', () => ({
     readVisitor: () => '192.0.2.1',
 }));
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 
 async function post(body: unknown): Promise<number | undefined> {
     const sendStatus = vi.fn<(status: number) => void>();

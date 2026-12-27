@@ -16,7 +16,7 @@ import figures from '~/telegram/screens/figures';
 import { readAskedReport } from '~/workflows/reports/asked-report';
 import { makeReport } from '~/workflows/reports/make-report';
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/modules/staff/access/require-staff', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     requireRole: vi.fn(),

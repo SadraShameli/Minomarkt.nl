@@ -13,7 +13,7 @@ const calls = vi.hoisted(() => ({
     writeLog: vi.fn(),
 }));
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/lib/jobs/run-job', () => ({
     JobOutcome: {
         AlreadyRan: 'already_ran',

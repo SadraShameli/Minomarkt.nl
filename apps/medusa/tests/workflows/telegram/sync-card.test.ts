@@ -29,7 +29,7 @@ const { clear, move, report } = vi.hoisted(() => ({
     report: vi.fn(),
 }));
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/workflows/telegram/move-chat', () => ({
     moveChat: () => ({ run: move }),
 }));

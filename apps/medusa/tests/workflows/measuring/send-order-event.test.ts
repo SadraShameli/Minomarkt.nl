@@ -1,3 +1,4 @@
+import { captureError } from '@minomarkt/observability/logger';
 import {
     AmountPart,
     OrderState,
@@ -8,7 +9,6 @@ import {
 } from '@minomarkt/shared/values/order';
 import { Channel, MeasuringChoice } from '@minomarkt/shared/values/people';
 import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import googleAnalytics from '~/integrations/google-analytics';
@@ -32,7 +32,7 @@ import {
     YES,
 } from './pretend-order.ts';
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 
 const PLACED = `${ORDER}:${OrderEventName.OrderPlaced}`;
 const PURCHASE = `${ORDER}:${OrderEventName.Purchase}`;
@@ -247,7 +247,7 @@ describe('an event that Google does not take', () => {
         await send();
         await send();
         expect(order.track).toHaveBeenCalledOnce();
-        expect(captureException).toHaveBeenCalledOnce();
+        expect(captureError).toHaveBeenCalledOnce();
         expect(order.copies).toMatchObject([
             { fingerprint: null, sent_at: NOW },
         ]);

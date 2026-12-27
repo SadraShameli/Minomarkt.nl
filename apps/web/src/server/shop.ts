@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { logger } from '@minomarkt/observability/logger';
 import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
 import {
     Account,
@@ -201,7 +202,7 @@ function reasonOf(error: unknown): string {
 }
 
 function report({ address, method }: Question, reason: string): void {
-    console.error(
+    logger.error(
         `Medusa gave no good answer to ${method ?? Method.Get} ${address}: ${reason}`,
     );
 }

@@ -16,6 +16,7 @@ import {
     markFulfillmentAsDeliveredWorkflow,
     markOrderFulfillmentAsDeliveredWorkflow,
 } from '@medusajs/medusa/core-flows';
+import { captureError } from '@minomarkt/observability/logger';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
@@ -29,7 +30,6 @@ import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { readProblem, throwProblem } from '~/lib/problem';
@@ -332,7 +332,7 @@ async function tryHandOver(
     } catch (error) {
         const problem = readProblem(error);
         if (problem === null) {
-            captureException(
+            captureError(
                 new Error('One of several orders was not handed over', {
                     cause: error,
                 }),

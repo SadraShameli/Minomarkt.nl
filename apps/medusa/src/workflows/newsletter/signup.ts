@@ -8,12 +8,12 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
 import {
     FormKind,
     RequestBox,
     SignupState,
 } from '@minomarkt/shared/values/requests';
-import { captureException } from '@sentry/bun';
 
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import { personKeys } from '~/lib/person-key';
@@ -112,7 +112,7 @@ async function saveAndSend(
         const { result: state } = await sendSignup(scope).run({ input: saved });
         return state;
     } catch (error) {
-        captureException(
+        captureError(
             new Error(
                 `The signup of ${requestId} waits for the job newsletter-signups`,
                 { cause: error },

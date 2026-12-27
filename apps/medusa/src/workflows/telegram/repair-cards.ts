@@ -5,7 +5,7 @@ import {
     StepResponse,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { captureException } from '@sentry/bun';
+import { captureError } from '@minomarkt/observability/logger';
 
 import type { OpenChat } from '../messages/open-chats.ts';
 import {
@@ -29,7 +29,7 @@ async function repairOrder(
     try {
         return (await syncCards(scope, orderId, chats)) === 0;
     } catch (error) {
-        captureException(error, { tags: { order: orderId } });
+        captureError(error, { fields: { order: orderId }, tag: 'telegram' });
         return false;
     }
 }

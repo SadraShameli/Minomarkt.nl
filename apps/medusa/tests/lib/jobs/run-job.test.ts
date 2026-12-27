@@ -1,6 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { MedusaError, Modules } from '@medusajs/framework/utils';
-import { captureException } from '@sentry/bun';
+import { captureError } from '@minomarkt/observability/logger';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { defineJob, JobOutcome, runJobOnce } from '~/lib/jobs/run-job';
@@ -31,7 +31,7 @@ const { alert, loadFolder, settings } = vi.hoisted(() => ({
     settings: { jobsStopped: false },
 }));
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/lib/load-folder', () => ({ loadFolder }));
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => settings,
@@ -201,7 +201,7 @@ describe('a job that fails', () => {
             finished_at: NOW,
         });
         expect(JSON.stringify(logger.error.mock.calls)).not.toContain('anna');
-        expect(captureException).toHaveBeenCalledOnce();
+        expect(captureError).toHaveBeenCalledOnce();
     });
 
     it('alerts from the third failure in a row with one key', async () => {
@@ -238,7 +238,7 @@ describe('a job that fails', () => {
             nextMinute();
         }
         expect(runs).toHaveLength(3);
-        expect(captureException).toHaveBeenCalledTimes(4);
+        expect(captureError).toHaveBeenCalledTimes(4);
     });
 });
 

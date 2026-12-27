@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
+import { captureError } from '@minomarkt/observability/logger';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import type {
@@ -7,7 +8,6 @@ import type {
     PostcodeQuestion,
 } from '@minomarkt/shared/shapes/addresses';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 
 import { readKey } from '~/modules/system/settings/read';
 
@@ -48,7 +48,7 @@ async function readKept(
         );
         return kept.success ? kept.data : null;
     } catch (error) {
-        captureException(error);
+        captureError(error);
         return null;
     }
 }
@@ -63,12 +63,12 @@ async function keep(
             .resolve(Modules.CACHING)
             .set({ data, key, tags: [], ttl: KEPT_SECONDS });
     } catch (error) {
-        captureException(error);
+        captureError(error);
     }
 }
 
 function refuseSearch(reason: string): never {
-    captureException(new Error(`The address search ${reason}`));
+    captureError(new Error(`The address search ${reason}`));
     return throwProblem(ProblemCode.PostcodeUnavailable, {});
 }
 

@@ -1,8 +1,8 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { Notice, StrangerText } from '@minomarkt/emails/chat/texts';
+import { captureError } from '@minomarkt/observability/logger';
 import { Role } from '@minomarkt/shared/values/people';
-import { captureException } from '@sentry/bun';
 import { Api, Composer } from 'grammy';
 import type { Update } from 'grammy/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -17,7 +17,7 @@ import { makeBot } from '~/telegram/bot';
 import type { ShopContext } from '~/telegram/context';
 import { noteArrival } from '~/telegram/late';
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/api/limits/count', () => ({ countAttempt: vi.fn() }));
 vi.mock('~/modules/staff/access/telegram-person', () => ({
     readTelegramPerson: vi.fn(),
@@ -341,6 +341,6 @@ describe('an unexpected error', () => {
             }),
         );
         expect(JSON.stringify(call.mock.calls)).toContain('2:s:hm::');
-        expect(captureException).toHaveBeenCalledOnce();
+        expect(captureError).toHaveBeenCalledOnce();
     });
 });

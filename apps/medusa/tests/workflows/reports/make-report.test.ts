@@ -26,7 +26,7 @@ const known = vi.hoisted(() => ({
 vi.mock('@minomarkt/print/styles/stylesheets', () => ({
     readReportStylesheet: async () => 'body{margin:0}',
 }));
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('@medusajs/framework/workflows-sdk', async (original) => ({
     ...(await original<object>()),
     createWorkflow: (name: string) => () => ({

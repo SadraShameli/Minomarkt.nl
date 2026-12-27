@@ -30,7 +30,7 @@ const { loadFolder } = vi.hoisted(() => ({
     loadFolder: vi.fn<() => Promise<unknown[]>>(),
 }));
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/lib/load-folder', () => ({ loadFolder }));
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => ({ jobsStopped: false }),

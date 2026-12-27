@@ -397,7 +397,6 @@ files = ["apps/*/src/**"]
 excludeFiles = [
     "apps/*/src/environment.ts",
     "apps/web/src/instrumentation*.ts",
-    "apps/web/src/features/error-reports/**",
     "apps/web/src/lib/checkout-policy.ts",
 ]
 

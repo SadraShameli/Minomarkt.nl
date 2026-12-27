@@ -1,57 +1,17 @@
 import { LimitName, LIMITS } from '@minomarkt/shared/limits';
+import { redis, rows } from '@minomarkt/tests/stubs/limit-redis';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { countAttempt, giveBackAttempt, isReached } from '~/api/limits/count';
 import { visitorOf } from '~/api/limits/visitor';
 
-const { captureException, redis, rows } = vi.hoisted(() => {
-    const kept = new Map<string, { count: number; ends: number }>();
-    const readRow = (key: string) => {
-        const row = kept.get(key);
-        return row && row.ends > Date.now() ? row : undefined;
-    };
-    return {
-        captureException: vi.fn(),
-        rows: kept,
-        redis: {
-            isReady: true,
-            on: vi.fn(),
-            connect: () => Promise.resolve(),
-            eval: (
-                _script: string,
-                options: { keys: string[]; arguments: string[] },
-            ) => {
-                const [key = ''] = options.keys;
-                const [points, seconds] = options.arguments.map(Number);
-                const row = readRow(key) ?? {
-                    count: 0,
-                    ends: Date.now() + (seconds ?? 0) * 1000,
-                };
-                row.count += points ?? 0;
-                kept.set(key, row);
-                return Promise.resolve([row.count, row.ends - Date.now()]);
-            },
-            multi: () => {
-                const answers: (number | string | null)[] = [];
-                const chain = {
-                    get: (key: string) => {
-                        answers.push(readRow(key)?.count.toString() ?? null);
-                        return chain;
-                    },
-                    pTTL: (key: string) => {
-                        answers.push((readRow(key)?.ends ?? 0) - Date.now());
-                        return chain;
-                    },
-                    exec: () => Promise.resolve(answers),
-                };
-                return chain;
-            },
-        },
-    };
-});
+const { captureError } = vi.hoisted(() => ({ captureError: vi.fn() }));
 
-vi.mock('redis', () => ({ createClient: () => redis }));
-vi.mock('@sentry/bun', () => ({ captureException }));
+vi.mock(
+    '@minomarkt/observability/redis',
+    () => import('@minomarkt/tests/stubs/limit-redis'),
+);
+vi.mock('@minomarkt/observability/logger', () => ({ captureError }));
 vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         PERSON_KEY: 'invented-person-key-with-enough-characters',
@@ -76,7 +36,7 @@ beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2027-01-09T12:00:00Z') });
     rows.clear();
     redis.isReady = true;
-    captureException.mockClear();
+    captureError.mockClear();
 });
 
 afterEach(() => {
@@ -205,11 +165,11 @@ describe('without Redis', () => {
     it('reports once per limit and minute', async () => {
         vi.advanceTimersByTime(3_600_000);
         await countTimes(LimitName.Postcode, VISITOR, 3);
-        expect(captureException).toHaveBeenCalledTimes(1);
+        expect(captureError).toHaveBeenCalledTimes(1);
         await countAttempt(LimitName.PickupSlots, VISITOR);
-        expect(captureException).toHaveBeenCalledTimes(2);
+        expect(captureError).toHaveBeenCalledTimes(2);
         vi.advanceTimersByTime(60_000);
         await countAttempt(LimitName.Postcode, VISITOR);
-        expect(captureException).toHaveBeenCalledTimes(3);
+        expect(captureError).toHaveBeenCalledTimes(3);
     });
 });

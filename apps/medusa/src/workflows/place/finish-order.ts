@@ -9,12 +9,12 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
 import { addMinutes } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { withCartLock } from '~/lib/locks';
@@ -187,7 +187,7 @@ const emptyNotes = createStep(
                 .resolve(Modules.ORDER)
                 .updateOrders(orderId, { metadata: null });
         } catch (error) {
-            captureException(
+            captureError(
                 new Error('The notes of an order were not emptied', {
                     cause: error,
                 }),

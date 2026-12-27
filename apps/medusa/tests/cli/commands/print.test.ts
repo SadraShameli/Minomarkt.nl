@@ -12,7 +12,7 @@ const { findRecord, printAgain, readPrinting } = vi.hoisted(() => ({
     readPrinting: vi.fn(),
 }));
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/workflows/printing/print-receipt', () => ({
     printAgain,
 }));

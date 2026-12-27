@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { captureError } from '@minomarkt/observability/logger';
 import { dayOf } from '@minomarkt/shared/dates';
 import type { PointsSettings } from '@minomarkt/shared/settings/points';
 import type { Day } from '@minomarkt/shared/shapes/basics';
@@ -9,7 +10,6 @@ import {
     PointsState,
 } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { addDays, subDays } from 'date-fns';
 import { z } from 'zod';
 
@@ -138,7 +138,7 @@ async function readNext(
         const expiry = await points.nextExpiry(customerId, settings);
         return { expiry, isUnknown: false };
     } catch (error) {
-        captureException(
+        captureError(
             new Error('The next expiry of points is unknown', { cause: error }),
         );
         return { expiry: null, isUnknown: true };

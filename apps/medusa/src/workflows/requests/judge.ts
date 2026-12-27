@@ -1,7 +1,7 @@
+import { captureError } from '@minomarkt/observability/logger';
 import { LimitName } from '@minomarkt/shared/limits';
 import type { RequestInput } from '@minomarkt/shared/shapes/requests';
 import { RequestBox } from '@minomarkt/shared/values/requests';
-import { captureException } from '@sentry/bun';
 import {
     type Challenge,
     createChallenge,
@@ -170,7 +170,7 @@ export async function judgeRequest({
                 : DOUBTFUL;
         });
     } catch (error) {
-        captureException(
+        captureError(
             new Error('The spam check could not reach Redis', {
                 cause: error,
             }),

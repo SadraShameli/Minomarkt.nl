@@ -2,6 +2,7 @@ import 'server-only';
 
 import { setTimeout as wait } from 'node:timers/promises';
 
+import { logger } from '@minomarkt/observability/logger';
 import { unstable_cache } from 'next/cache';
 
 const LONGEST_WAIT_MS = 2000;
@@ -45,7 +46,7 @@ export async function keep<Value>(
         if (endsKeeping(error)) {
             throw error;
         }
-        console.error(
+        logger.error(
             `What is kept of ${name[0]} was not renewed: ${error instanceof Error ? error.name : 'unknown'}`,
         );
         return kept;

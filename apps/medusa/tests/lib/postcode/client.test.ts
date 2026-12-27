@@ -5,12 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { findAddress } from '~/lib/postcode/client';
 import { readProblem } from '~/lib/problem';
 
-const { captureException, readKey } = vi.hoisted(() => ({
-    captureException: vi.fn(),
+const { captureError, readKey } = vi.hoisted(() => ({
+    captureError: vi.fn(),
     readKey: vi.fn(),
 }));
 
-vi.mock('@sentry/bun', () => ({ captureException }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError }));
 vi.mock('~/modules/system/settings/read', () => ({ readKey }));
 
 const FOUND = { city: 'Voorbeeldstad', street: 'Voorbeeldstraat' };
@@ -104,7 +104,7 @@ describe('an address by postcode', () => {
         answer.mockResolvedValue(new Response('{}', { status: 404 }));
         expect(await problemOf(find())).toBe('postcode_unknown');
         expect(cache.set).not.toHaveBeenCalled();
-        expect(captureException).not.toHaveBeenCalled();
+        expect(captureError).not.toHaveBeenCalled();
     });
 });
 
@@ -117,8 +117,8 @@ describe('a search that does not work', () => {
     ])('says so for %s, and reports it', async (_, reply) => {
         answer.mockResolvedValue(reply());
         expect(await problemOf(find())).toBe('postcode_unavailable');
-        expect(captureException).toHaveBeenCalledOnce();
-        const report = String(captureException.mock.calls[0]?.[0]);
+        expect(captureError).toHaveBeenCalledOnce();
+        const report = String(captureError.mock.calls[0]?.[0]);
         expect(report).not.toMatch(/1234|invented-/);
     });
 

@@ -1,3 +1,4 @@
+import { logger } from '@minomarkt/observability/logger';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { keep } from '~/server/keep';
@@ -40,7 +41,7 @@ function letTimePass(seconds: number): void {
 
 beforeEach(async () => {
     vi.useFakeTimers({ now: Date.parse('2027-01-09T21:00:00Z') });
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
     stored.clear();
     wait.mockReset().mockReturnValue(new Promise(() => undefined));
     read.mockReset().mockResolvedValueOnce('evening');
@@ -79,7 +80,7 @@ describe('what the site keeps', () => {
         letTimePass(600);
         read.mockRejectedValue(new TypeError('fetch failed'));
         await expect(keep(MENU, read)).resolves.toBe('evening');
-        expect(console.error).toHaveBeenCalledExactlyOnceWith(
+        expect(logger.error).toHaveBeenCalledExactlyOnceWith(
             'What is kept of shop was not renewed: TypeError',
         );
     });

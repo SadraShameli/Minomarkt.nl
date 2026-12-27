@@ -1,15 +1,14 @@
 import { fileURLToPath } from 'node:url';
 
 import { withPayload } from '@payloadcms/next/withPayload';
+import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
 import {
     PHASE_DEVELOPMENT_SERVER,
-    PHASE_PRODUCTION_BUILD,
     PHASE_PRODUCTION_SERVER,
 } from 'next/constants.js';
 
 import { PHOTO_SETTINGS } from './src/content/utilities/photo-settings.ts';
-import { withSourceMaps } from './src/features/error-reports/source-maps.ts';
 
 const STARTING_PHASES: ReadonlySet<string> = new Set([
     PHASE_DEVELOPMENT_SERVER,
@@ -67,10 +66,19 @@ function colourHintsForAdmin(whole: NextConfig): NextConfig {
     };
 }
 
-export default async function readConfig(phase: string): Promise<NextConfig> {
+async function readConfig(phase: string): Promise<NextConfig> {
     if (STARTING_PHASES.has(phase)) {
         await import('./src/environment.ts');
     }
-    const whole = colourHintsForAdmin(withPayload(config));
-    return phase === PHASE_PRODUCTION_BUILD ? withSourceMaps(whole) : whole;
+    return colourHintsForAdmin(withPayload(config));
 }
+
+export default withSentryConfig(readConfig, {
+    authToken: process.env.SENTRY_AUTH_TOKEN,
+    buildTimeInstrumentation: false,
+    org: process.env.SENTRY_ORG,
+    project: process.env.SENTRY_PROJECT,
+    release: { name: process.env.NEXT_DEPLOYMENT_ID, setCommits: false },
+    sourcemaps: { delete: true },
+    telemetry: false,
+});

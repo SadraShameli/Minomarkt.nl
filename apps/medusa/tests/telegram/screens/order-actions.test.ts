@@ -16,7 +16,7 @@ import { takeStep } from '~/workflows/staff-orders/staff-steps';
 
 const { delay, sync } = vi.hoisted(() => ({ delay: vi.fn(), sync: vi.fn() }));
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/telegram/deliver', () => ({
     answerShort: vi.fn(),
     isOnScreen: vi.fn(),

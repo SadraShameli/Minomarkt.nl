@@ -16,7 +16,7 @@ import { ORDER } from '../staff-orders/invent-facts.ts';
 
 const { raise } = vi.hoisted(() => ({ raise: vi.fn() }));
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/telegram/connection', () => ({
     connectBot: vi.fn(),
 }));

@@ -22,7 +22,7 @@ const calls = vi.hoisted(() => {
         title,
     });
     return {
-        captureException: vi.fn(),
+        captureError: vi.fn(),
         profile: makeSource('Profiel'),
         readFigures: vi.fn(),
         search: makeSource('Zoeken'),
@@ -30,7 +30,9 @@ const calls = vi.hoisted(() => {
     };
 });
 
-vi.mock('@sentry/bun', () => ({ captureException: calls.captureException }));
+vi.mock('@minomarkt/observability/logger', () => ({
+    captureError: calls.captureError,
+}));
 vi.mock('~/workflows/reports/read/google/analytics', () => ({
     analyticsSource: { ...calls.visits, name: 'analytics' },
 }));
@@ -145,7 +147,7 @@ describe('the figures for the owner', () => {
             'Niet beschikbaar. Probeer het later opnieuw.',
         );
         expect(figuresOf(view, 'Bezoek')).toEqual({ Aantal: 3 });
-        expect(calls.captureException).toHaveBeenCalledOnce();
+        expect(calls.captureError).toHaveBeenCalledOnce();
     });
 
     it('wait for a week that a source has not finished', async () => {
@@ -154,7 +156,7 @@ describe('the figures for the owner', () => {
         expect(textOf(view, 'Profiel')).toBe(
             'Niet beschikbaar. Nog niet volledig.',
         );
-        expect(calls.captureException).not.toHaveBeenCalled();
+        expect(calls.captureError).not.toHaveBeenCalled();
     });
 
     it('leave a comparison empty when its days are missing', async () => {

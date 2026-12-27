@@ -1,3 +1,4 @@
+import { logger } from '@minomarkt/observability/logger';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -26,7 +27,7 @@ function addressesOf(
 beforeEach(() => {
     vi.useFakeTimers();
     ask.mockReset();
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
 });
 
 afterEach(() => {
@@ -139,6 +140,6 @@ describe('the list of addresses', () => {
         fail();
         await vi.advanceTimersByTimeAsync(10_000);
         expect(addressesOf(await keeper.readAgain())).toEqual(['/']);
-        expect(console.error).toHaveBeenCalledTimes(1);
+        expect(logger.error).toHaveBeenCalledTimes(1);
     });
 });

@@ -10,11 +10,11 @@ import type {
     PersonSource,
 } from '~/workflows/customers/erase/source';
 
-const { asked, captureException, sourceNamed } = vi.hoisted(() => {
+const { asked, captureError, sourceNamed } = vi.hoisted(() => {
     const asked = { calls: [] as string[], failing: new Set<string>() };
     return {
         asked,
-        captureException: vi.fn<(error: Error) => unknown>(),
+        captureError: vi.fn<(error: Error) => unknown>(),
         sourceNamed: (name: string) => ({
             erase: async () => {
                 asked.calls.push(name);
@@ -30,7 +30,7 @@ const { asked, captureException, sourceNamed } = vi.hoisted(() => {
     };
 });
 
-vi.mock('@sentry/bun', () => ({ captureException }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError }));
 
 vi.mock('~/workflows/customers/erase/account', () => ({
     account: sourceNamed('account'),
@@ -94,7 +94,7 @@ function placeOf(name: PersonSource['name']): number {
 beforeEach(() => {
     asked.calls.length = 0;
     asked.failing.clear();
-    captureException.mockReset();
+    captureError.mockReset();
 });
 
 describe('the order of the sources', () => {
@@ -122,7 +122,7 @@ describe('erasing', () => {
         expect(results.filter(({ isDone }) => !isDone)).toEqual([
             { erased: 0, isDone: false, name: 'brevo' },
         ]);
-        const [[error] = []] = captureException.mock.calls;
+        const [[error] = []] = captureError.mock.calls;
         expect(String(error)).not.toContain('noor@example.test');
         expect(error).toBeDefined();
         expect(error?.cause).toBeUndefined();

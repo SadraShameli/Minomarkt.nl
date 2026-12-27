@@ -1,3 +1,5 @@
+import { logger } from '@minomarkt/observability/logger';
+
 import { cleanAddress } from '~/content/utilities/redirect-values';
 import { decodePath } from '~/lib/paths';
 
@@ -40,7 +42,7 @@ export function rememberUnknown(
         try {
             await send(address);
         } catch (error) {
-            console.error(
+            logger.error(
                 `An unknown address was not kept: ${error instanceof Error ? error.name : 'unknown'}`,
             );
         }

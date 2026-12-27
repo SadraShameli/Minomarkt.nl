@@ -1,6 +1,6 @@
 import type * as Emails from '@minomarkt/emails';
 import { samples } from '@minomarkt/emails/samples/index';
-import { captureException } from '@sentry/bun';
+import { captureError } from '@minomarkt/observability/logger';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { personKeys } from '~/lib/person-key';
@@ -34,7 +34,7 @@ const { raised, state } = vi.hoisted(() => {
     };
 });
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/environment', () => ({
     readEnvironment: () => pretendEnvironment,
 }));
@@ -163,7 +163,7 @@ async function sendUntilClosed(row: MessageRow): Promise<void> {
 
 beforeEach(() => {
     vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
-    vi.mocked(captureException).mockReset();
+    vi.mocked(captureError).mockReset();
     raised.splice(0);
     state.settings = pretendSettings();
     road = makeRoad();
@@ -465,7 +465,7 @@ describe('a refusal', () => {
         refuseWith(SendFaultName.Rejected);
         addMail();
         expect(await send()).toBe('failed');
-        expect(captureException).toHaveBeenCalledOnce();
+        expect(captureError).toHaveBeenCalledOnce();
         expect(raised).toMatchObject([{ kind: 'message_failed' }]);
     });
 
@@ -474,7 +474,7 @@ describe('a refusal', () => {
         addMail({ key: 'alert:refund_failed:order_1:mailbox' });
         expect(await send()).toBe('failed');
         expect(raised).toEqual([]);
-        expect(captureException).toHaveBeenCalledTimes(2);
+        expect(captureError).toHaveBeenCalledTimes(2);
     });
 
     it('in a test shop closes the message quietly', async () => {

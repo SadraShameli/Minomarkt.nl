@@ -7,7 +7,7 @@ import type { VisitorRequest } from '~/api/store/shop/visitor';
 
 const { orderAgain } = vi.hoisted(() => ({ orderAgain: vi.fn() }));
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/workflows/account/order-again', () => ({ orderAgain }));
 
 const kept = new Map<string, unknown>();

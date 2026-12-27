@@ -20,7 +20,7 @@ import { workOfParts } from '~/telegram/handlers';
 import type { Screen } from '~/telegram/screen';
 import { toText } from '~/telegram/screen-text';
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/telegram/access', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     requireLowestRole: vi.fn(),

@@ -1,3 +1,4 @@
+import { logger } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -23,7 +24,7 @@ vi.mock('~/features/search/server/search-fallback', () => ({
 const LIST = { appId: 'APP', listName: 'site_v4', searchKey: 'invented' };
 
 beforeEach(() => {
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
     readListAtAlgolia.mockReset().mockResolvedValue(LIST);
     readMenu.mockReset().mockResolvedValue({
         dishes: [

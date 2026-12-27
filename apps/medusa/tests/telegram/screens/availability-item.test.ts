@@ -23,7 +23,7 @@ import { startSettingAvailability } from '~/workflows/catalogue/set-availability
 
 const { commands } = joinParts(stock);
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/telegram/deliver', () => ({
     answerShort: vi.fn(),
     deliver: vi.fn(),

@@ -1,3 +1,4 @@
+import { logger } from '@minomarkt/observability/logger';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { cremeSettings } from '~/content/designs/creme';
@@ -86,7 +87,7 @@ function refusal(status: number, text: string): Response {
 
 beforeEach(() => {
     vi.stubGlobal('fetch', render);
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
 });
 
 afterEach(() => {

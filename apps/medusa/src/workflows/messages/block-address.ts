@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { captureError } from '@minomarkt/observability/logger';
 import { dayOf } from '@minomarkt/shared/dates';
 import {
     AlertKind,
@@ -7,7 +8,6 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { BlockReason, RefusalKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { describeError } from '~/lib/describe-error';
@@ -195,8 +195,9 @@ async function reportFailed(
     event: ReportKind,
 ): Promise<void> {
     if (isAlert(row)) {
-        captureException(new Error('An alert did not arrive'), {
-            tags: { event, kind: row.kind },
+        captureError(new Error('An alert did not arrive'), {
+            fields: { event, kind: row.kind },
+            tag: 'messages',
         });
     } else {
         await raiseMessageFailed(scope, row);
