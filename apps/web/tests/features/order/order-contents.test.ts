@@ -117,6 +117,22 @@ describe('the amounts of an order', () => {
         });
     });
 
+    it('keeps a difference on its way apart from a refund on its way', () => {
+        const view = mixedOrder();
+        const refunds = view.refunds.map((refund) => ({
+            ...refund,
+            purpose:
+                refund.state === RefundState.Done
+                    ? refund.purpose
+                    : RefundPurpose.Difference,
+        }));
+        expect(orderSums({ ...view, refunds })).toMatchObject({
+            differenceOnItsWayCents: 250,
+            refundOnItsWayCents: 0,
+            refundedCents: 500,
+        });
+    });
+
     it('names the difference after a change by itself', () => {
         const view = mixedOrder();
         const refunds = view.refunds.map((refund) => ({

@@ -132,6 +132,7 @@ export const order: Translated<typeof source> = {
     },
     refunds: {
         difference: 'مابه‌التفاوت بازپرداخت‌شده پس از تغییر سفارش',
+        differenceOnItsWay: 'مابه‌التفاوت پس از تغییر سفارش، در راه است',
         done: 'بازپرداخت شده',
         left: 'جمع کل پس از بازپرداخت',
         onItsWay: 'بازپرداخت در راه است',

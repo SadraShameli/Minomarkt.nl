@@ -130,6 +130,7 @@ export const order: Translated<typeof source> = {
     },
     refunds: {
         difference: 'Повернута різниця після зміни',
+        differenceOnItsWay: 'Різниця після зміни повертається на рахунок',
         done: 'Повернено',
         left: 'Разом після повернення',
         onItsWay: 'Кошти повертаються на рахунок',

@@ -29,6 +29,7 @@ export type OrderEntry = OrderedDish | OrderedCopies;
 export interface OrderSums extends ShownSums {
     readonly coupons: OrderView['amounts']['coupons'];
     readonly differenceBackCents: Cents;
+    readonly differenceOnItsWayCents: Cents;
     readonly deposit: { readonly cents: Cents; readonly isInside: boolean };
     readonly pointsCents: Cents;
     readonly refundOnItsWayCents: Cents;
@@ -155,10 +156,18 @@ export function vatPerRate({ rates }: Contents['amounts']): OrderSums['vat'] {
 export function orderSums(view: OrderView): OrderSums {
     const { amounts } = view;
     const { depositCents, total } = amounts;
+    const { onItsWay } = refundSums(view);
+    const { onItsWay: differenceOnItsWayCents } = refundSums({
+        ...view,
+        refunds: view.refunds.filter(
+            ({ purpose }) => purpose === RefundPurpose.Difference,
+        ),
+    });
     return {
         ...shownSums(view),
         coupons: amounts.coupons,
         differenceBackCents: paidBack(view.refunds, RefundPurpose.Difference),
+        differenceOnItsWayCents,
         deposit: {
             cents: depositCents,
             isInside: amounts.lines.every(
@@ -166,7 +175,7 @@ export function orderSums(view: OrderView): OrderSums {
             ),
         },
         pointsCents: total.pointsCents,
-        refundOnItsWayCents: refundSums(view).onItsWay,
+        refundOnItsWayCents: onItsWay - differenceOnItsWayCents,
         refundedCents: paidBack(view.refunds, RefundPurpose.Order),
         totalCents: total.netCents,
         vat: vatPerRate(amounts),

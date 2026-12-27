@@ -128,6 +128,7 @@ export const order = {
     },
     refunds: {
         difference: 'Terugbetaald verschil na een wijziging',
+        differenceOnItsWay: 'Verschil na een wijziging, onderweg naar je',
         done: 'Terugbetaald',
         left: 'Totaal na terugbetaling',
         onItsWay: 'Terugbetaling onderweg',

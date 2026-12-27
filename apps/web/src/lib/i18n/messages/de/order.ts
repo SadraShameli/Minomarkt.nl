@@ -133,6 +133,7 @@ export const order: Translated<typeof source> = {
     },
     refunds: {
         difference: 'Erstattete Differenz nach einer Änderung',
+        differenceOnItsWay: 'Differenz nach einer Änderung, unterwegs zu dir',
         done: 'Erstattet',
         left: 'Gesamt nach Erstattung',
         onItsWay: 'Erstattung unterwegs',

@@ -129,6 +129,7 @@ export const order: Translated<typeof source> = {
     },
     refunds: {
         difference: 'Değişiklikten sonra iade edilen fark',
+        differenceOnItsWay: 'Değişiklikten sonraki fark, sana doğru yolda',
         done: 'İade edildi',
         left: 'İade sonrası toplam',
         onItsWay: 'İade yolda',
