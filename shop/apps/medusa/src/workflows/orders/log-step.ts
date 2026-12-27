@@ -1,6 +1,10 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
-import { CORRECT_STEPS } from '@minomarkt/shared/values/order-steps';
+import { OrderState } from '@minomarkt/shared/values/order';
+import {
+    CORRECT_STEPS,
+    ORDER_STEPS,
+} from '@minomarkt/shared/values/order-steps';
 import {
     ActionResult,
     StaffAction,
@@ -29,23 +33,70 @@ export async function requireLastChange(
     return change;
 }
 
+const STAFF_STEPS: readonly OrderState[] = [
+    OrderState.Preparing,
+    OrderState.Ready,
+    OrderState.PickedUp,
+    OrderState.NotPickedUp,
+];
+
+type StepAction =
+    | typeof StaffAction.OrderCorrectStep
+    | typeof StaffAction.OrderStep;
+
+type Step = Pick<StateChangeRow, 'from_state' | 'to_state'>;
+
+export interface LineOfStep {
+    readonly action: StepAction;
+    readonly key: string;
+    readonly subject: string;
+}
+
+export function actionOfStep({
+    from_state: from,
+    to_state: to,
+}: Step): StepAction | null {
+    if (from === null) {
+        return null;
+    }
+    if (CORRECT_STEPS[from].includes(to)) {
+        return StaffAction.OrderCorrectStep;
+    }
+    return STAFF_STEPS.includes(to) && ORDER_STEPS[from].includes(to)
+        ? StaffAction.OrderStep
+        : null;
+}
+
+export function lineOfStep(change: StateChangeRow): LineOfStep | null {
+    const action = actionOfStep(change);
+    return action === null
+        ? null
+        : { action, key: `order-step:${change.id}`, subject: change.order_id };
+}
+
 export const readLineOfStep = createStep(
     'read-line-of-step',
     async ({ orderId }: { orderId: string }, { container }) => {
         const change = await requireLastChange(container, orderId);
-        const { channel, from_state: from, id, to_state: to } = change;
-        const isBack = from !== null && CORRECT_STEPS[from].includes(to);
+        const known = lineOfStep(change);
+        if (known === null) {
+            throw new Error(`Order ${orderId} took no step of the staff.`);
+        }
+        const { action, ...line } = known;
         const taken = {
-            channel,
-            details: { from: from ?? undefined, to },
-            key: `order-step:${id}`,
+            ...line,
+            channel: change.channel,
+            details: {
+                from: change.from_state ?? undefined,
+                to: change.to_state,
+            },
             person: await readActorOfChange(container, change),
             result: ActionResult.Done,
-            subject: orderId,
         };
-        const line: LogActionInput = isBack
-            ? { ...taken, action: StaffAction.OrderCorrectStep }
-            : { ...taken, action: StaffAction.OrderStep };
-        return new StepResponse(line);
+        const entry: LogActionInput =
+            action === StaffAction.OrderCorrectStep
+                ? { ...taken, action }
+                : { ...taken, action };
+        return new StepResponse(entry);
     },
 );

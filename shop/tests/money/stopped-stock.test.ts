@@ -32,6 +32,7 @@ import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
 import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
 import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
+import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-up';
 import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
 import { finishBeforeAction } from '@minomarkt/medusa/src/workflows/payments/stopped-work';
 import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
@@ -561,6 +562,61 @@ describe('a step back from picked up that stops halfway', () => {
         expect((await readStepBack(orderId)).people).toEqual([owner.staffId]);
         await handOver(shop.scope, { ...askedBy(owner), orderId });
         expect(await shop.checkMoney(orderId)).toMatchObject({ openCents: 0 });
+    });
+});
+
+describe('a step that stops before its log line', () => {
+    const takeSteps = {
+        [OrderState.Preparing]: () => preparedOrder(WayToPay.Cash),
+        [OrderState.PickedUp]: async () => {
+            const orderId = await readyOrder(WayToPay.Cash);
+            await handOver(shop.scope, { ...askedBy(owner), orderId });
+            return orderId;
+        },
+        [OrderState.NotPickedUp]: async () => {
+            const orderId = await readyOrder(WayToPay.Cash);
+            await shop.scope
+                .resolve(ContainerRegistrationKeys.PG_CONNECTION)
+                .raw(
+                    `update "pickup_booking" set
+                        "starts_at" = now() - interval '2 hours',
+                        "ends_at" = now() - interval '1 hour'
+                    where "order_id" = ?`,
+                    [orderId],
+                );
+            await notPickedUp(shop.scope, { ...askedBy(owner), orderId });
+            return orderId;
+        },
+    };
+
+    async function readLines(orderId: string, to: OrderState) {
+        const lines = await shop.scope
+            .resolve<StaffService>(STAFF_MODULE)
+            .listActionLogs({
+                action: StaffAction.OrderStep,
+                subject: orderId,
+            });
+        return lines.filter(({ details }) => details?.['to'] === to);
+    }
+
+    it.each([
+        OrderState.Preparing,
+        OrderState.PickedUp,
+        OrderState.NotPickedUp,
+    ] as const)('gets the line of %s once', async (state) => {
+        const orderId = await takeSteps[state]();
+        const written = await readLines(orderId, state);
+        expect(written).toHaveLength(1);
+        await shop.scope
+            .resolve<StaffService>(STAFF_MODULE)
+            .deleteActionLogs(written.map(({ id }) => id));
+        for (let turn = 0; turn < 2; turn += 1) {
+            await letTimePass(shop, orderId, 2);
+            await syncPayments(shop.scope);
+        }
+        const lines = await readLines(orderId, state);
+        expect(lines.map(({ person }) => person)).toEqual([owner.staffId]);
+        expect(await shop.readState(orderId)).toBe(state);
     });
 });
 

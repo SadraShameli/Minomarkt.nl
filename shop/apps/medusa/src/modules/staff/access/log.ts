@@ -58,8 +58,10 @@ export function actorOf({
     return { kind: ActorKind.Staff, name, role, staffId: id };
 }
 
+type LogLine = Pick<LogEntry, 'action' | 'key' | 'subject'>;
+
 function rowKeyOf(
-    { action, key, subject }: LogEntry,
+    { action, key, subject }: LogLine,
     ...outcome: readonly string[]
 ): string {
     return createHash('sha256')
@@ -118,6 +120,24 @@ export async function writeLog(
         (await wasUndone(staff, entry))
         ? staff.addLogRow({ ...row, key: rowKeyOf(entry, 'done_again') })
         : false;
+}
+
+export async function findUnlogged<Line extends LogLine>(
+    scope: MedusaContainer,
+    lines: readonly Line[],
+): Promise<Line[]> {
+    if (lines.length === 0) {
+        return [];
+    }
+    const keyOf = (line: Line): string => rowKeyOf(line, ActionResult.Done);
+    const rows = await scope
+        .resolve<StaffService>(STAFF_MODULE)
+        .listActionLogs(
+            { key: lines.map(keyOf) },
+            { select: ['id', 'key'], take: lines.length },
+        );
+    const known = new Set(rows.map(({ key }) => key));
+    return lines.filter((line) => !known.has(keyOf(line)));
 }
 
 export async function writeRefused(
