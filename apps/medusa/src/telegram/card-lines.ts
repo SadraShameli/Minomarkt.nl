@@ -56,7 +56,7 @@ export function dishLines(
         return [
             [bold(`${pieces}×`), ` ${name}${back}`],
             ...(withChoices && answers !== ''
-                ? [['    ', italic(answers)]]
+                ? [[' '.repeat(4), italic(answers)]]
                 : []),
         ];
     });

@@ -48,9 +48,9 @@ import { readShopDetails } from './shop-details';
 export const MESSAGE_OFF = 'off';
 
 export type QueueAnswer =
-    | { readonly id: string }
     | typeof MESSAGE_OFF
-    | typeof MessageResult.NoAddress;
+    | typeof MessageResult.NoAddress
+    | { readonly id: string };
 
 interface AnyMessage {
     readonly dueAt?: Moment;

@@ -321,8 +321,10 @@ async function open(page: Page, source: PageSource): Promise<void> {
     if (failed) {
         throw new RenderProblem(
             RenderError.PageFailed,
-            await failed.evaluate(
-                (element) => element.getAttribute('data-failed') ?? '',
+            await failed.evaluate((element) =>
+                element instanceof HTMLElement
+                    ? (element.dataset.failed ?? '')
+                    : '',
             ),
         );
     }

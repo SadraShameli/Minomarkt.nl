@@ -211,7 +211,7 @@ async function readAll(
     return changesOf(
         documents
             .filter(({ id }) => id > lastId)
-            .toSorted((one, other) => (one.id < other.id ? -1 : 1)),
+            .toSorted(({ id: one }, { id: other }) => (one < other ? -1 : 1)),
         [],
     );
 }
