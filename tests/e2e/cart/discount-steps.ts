@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import type { dishes } from '@minomarkt/infra/start-data/data/dishes';
+import type { dishes } from '@minomarkt/scripts/seed/catalogue';
 import type { Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 

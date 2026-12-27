@@ -13,7 +13,7 @@ import {
 import { subMinutes } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { FORUM_CHAT } from './pretend/server.ts';
+import { FORUM_CHAT } from '../fakes/telegram/server.ts';
 import {
     OWNER,
     soon,

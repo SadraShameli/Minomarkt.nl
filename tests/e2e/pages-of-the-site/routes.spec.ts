@@ -1,4 +1,4 @@
-import { pages } from '@minomarkt/infra/start-data/data/pages';
+import { pages } from '@minomarkt/scripts/seed/pages';
 
 import { expect, test } from '../fixtures/shop.ts';
 

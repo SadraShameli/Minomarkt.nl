@@ -1,5 +1,5 @@
-import { pages } from '@minomarkt/infra/start-data/data/pages';
-import { settings } from '@minomarkt/infra/start-data/data/settings';
+import { pages } from '@minomarkt/scripts/seed/pages';
+import { settings } from '@minomarkt/scripts/seed/people';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { Page } from '@playwright/test';
 

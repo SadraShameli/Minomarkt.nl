@@ -1,0 +1,8 @@
+{
+    "editor.codeActionsOnSave": {
+        "source.fixAll.stylelint": "explicit"
+    },
+    "editor.formatOnSave": true,
+    "emmet.showExpandedAbbreviation": "never",
+    "git.ignoreLimitWarning": true
+}

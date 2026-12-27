@@ -89,7 +89,7 @@ async function giveNumber(
 }
 
 async function askBot(page: Page, text: string): Promise<string> {
-    const address = `http://localhost:${readSetting('TELEGRAM_PORT')}/state`;
+    const address = new URL('/state', readSetting('TELEGRAM_API_ROOT')).href;
     const read = async () => {
         const state = await page.request.get(address);
         return TelegramState.parse(await state.json()).messages.filter(

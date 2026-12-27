@@ -5,7 +5,7 @@ import { repairCards } from '@minomarkt/medusa/src/workflows/telegram/repair-car
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { FORUM_CHAT } from './pretend/server.ts';
+import { FORUM_CHAT } from '../fakes/telegram/server.ts';
 import {
     OWNER,
     soon,

@@ -1,5 +1,4 @@
-import { dishes } from '@minomarkt/infra/start-data/data/dishes';
-import { packages } from '@minomarkt/infra/start-data/data/packages';
+import { dishes, packages } from '@minomarkt/scripts/seed/catalogue';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 

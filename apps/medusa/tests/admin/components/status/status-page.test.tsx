@@ -58,9 +58,6 @@ const STATUS = {
 function show(role: Role) {
     vi.stubGlobal('fetch', ask);
     ask.mockImplementation(async (address: string) => {
-        if (address.endsWith('/restart')) {
-            return Response.json({ restart: null });
-        }
         return Response.json(
             address.endsWith('/retry')
                 ? { state: 'open' }

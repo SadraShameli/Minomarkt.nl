@@ -1,8 +1,7 @@
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
-import { coupons } from '@minomarkt/infra/start-data/data/coupons';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
+import { coupons } from '@minomarkt/scripts/seed/people';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
-import { FlowTag } from '@minomarkt/tests/flows';
 
 import { AccountPage } from '../account/account-page.ts';
 import { CheckoutPage, Way } from '../checkout/checkout-page.ts';
@@ -32,7 +31,10 @@ function welcomeCoupon() {
     if (offer?.discount.kind !== 'percent') {
         throw new Error('The invented data has no welcome offer in percent.');
     }
-    return { code: offer.code, percent: offer.discount.percent };
+    return {
+        code: offer.code,
+        percent: offer.discount.percentHundredths / 100,
+    };
 }
 
 const { code: CODE, percent: PERCENT } = welcomeCoupon();
@@ -53,7 +55,6 @@ class WelcomeSteps extends DiscountSteps {
 
 test(
     '5.1 and 5.2 the offer is remembered and applied by itself',
-    { tag: FlowTag.LowerPrices },
     async ({ page }) => {
         const steps = new WelcomeSteps(page);
         await steps.visit();

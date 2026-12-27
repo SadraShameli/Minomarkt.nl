@@ -1,4 +1,4 @@
-import { dishes } from '@minomarkt/infra/start-data/data/dishes';
+import { dishes } from '@minomarkt/scripts/seed/catalogue';
 import type { Page, Request, Route } from '@playwright/test';
 import { z } from 'zod';
 

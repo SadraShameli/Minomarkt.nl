@@ -2,7 +2,6 @@ import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Page } from '@playwright/test';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
@@ -35,7 +34,6 @@ async function confirm(account: AccountPage, email: string): Promise<void> {
 
 test(
     '3.1 and 3.2 another address counts after its own mailbox confirmed it',
-    { tag: FlowTag.Account },
     async ({ messages, newVisitor, page }) => {
         const { account, newEmail, oldEmail, password } = await start(
             page,
@@ -55,7 +53,6 @@ test(
 
 test(
     '3.3 "this was not me" puts the old address back',
-    { tag: FlowTag.Account },
     async ({ messages, newVisitor, page }) => {
         const { account, newEmail, oldEmail, password } = await start(
             page,

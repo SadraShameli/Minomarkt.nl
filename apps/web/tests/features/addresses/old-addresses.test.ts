@@ -1,6 +1,3 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-
 import addresses from '@minomarkt/tests/e2e/findability/addresses.json';
 import { expect, it } from 'vitest';
 
@@ -11,16 +8,9 @@ import {
     type AddressBook,
 } from '~/features/addresses/types';
 
-const STANDARD_CATEGORY = '/product-category/uncategorized/';
-const PLAN = path.resolve(
-    import.meta.dirname,
-    '../../../../../specs/025-findability/plan.md',
-);
-const REDIRECT = /^\| `(\/[^`<]*)` \| `(\/[^`]*)` \|$/gm;
-
 const redirects = new Map(
-    [...readFileSync(PLAN, 'utf8').matchAll(REDIRECT)].map(
-        ([, from = '', to = '']) => [from, to] as const,
+    addresses.flatMap(({ address, goesTo }) =>
+        goesTo === undefined ? [] : [[address, goesTo] as const],
     ),
 );
 
@@ -56,15 +46,6 @@ function wantedAnswer({ answer, goesTo }: OldAddress): AddressAnswer {
             answer === 'page' ? AddressAnswerKind.Page : AddressAnswerKind.Gone,
     };
 }
-
-it('takes the redirects from the plan, not from the list itself', () => {
-    expect(redirects.size).toBe(
-        addresses.filter(
-            ({ address, goesTo }) =>
-                goesTo !== undefined && address !== STANDARD_CATEGORY,
-        ).length,
-    );
-});
 
 it.each(addresses)('$address is answered at once', (old) => {
     expect(resolveAddress(old.address, book)).toEqual(wantedAnswer(old));

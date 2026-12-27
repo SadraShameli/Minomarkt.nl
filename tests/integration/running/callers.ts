@@ -41,7 +41,6 @@ export const CALLERS: Readonly<Record<string, Reach>> = {
     'apps/web/src/components/map/map-canvas.tsx': OutsideService.Google,
     'apps/web/src/content/ask-shop-about-photo.ts': OWN_PROGRAM,
     'apps/web/src/content/hooks/refresh.ts': OWN_PROGRAM,
-    'apps/web/src/content/start-data/finder.ts': OWN_PROGRAM,
     'apps/web/src/features/addresses/answer-for.ts': OWN_PROGRAM,
     'apps/web/src/features/dish/window-data.ts': OWN_PROGRAM,
     'apps/web/src/features/measuring/customer-reviews.tsx':

@@ -1,6 +1,5 @@
 import { readFile } from 'node:fs/promises';
 
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Download, Page } from '@playwright/test';
 
 import { expect } from '../fixtures/shop.ts';
@@ -54,7 +53,6 @@ async function saved(
 
 test(
     '3.1 and 3.4 everything comes in one bundle',
-    { tag: FlowTag.MenuDesigns },
     async ({ staffBoard: board }) => {
         const asked = await board.pretendFiles(ready);
         await board.open();

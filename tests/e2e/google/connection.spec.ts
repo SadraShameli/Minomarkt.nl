@@ -1,4 +1,4 @@
-import { settings } from '@minomarkt/infra/start-data/data/settings';
+import { settings } from '@minomarkt/scripts/seed/people';
 import { MenuRunState } from '@minomarkt/medusa/src/workflows/google/menu-run';
 import { GooglePermission } from '@minomarkt/shared/settings/google';
 import {

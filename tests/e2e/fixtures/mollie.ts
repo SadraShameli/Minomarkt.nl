@@ -1,7 +1,7 @@
 import {
     PaymentChoice,
     type RefundAnswer,
-} from '@minomarkt/infra/local/mollie/store';
+} from '@minomarkt/tests/fakes/mollie/store';
 import { expect, type Page } from '@playwright/test';
 
 import { readSetting } from './settings.ts';
@@ -74,11 +74,8 @@ export class MolliePage {
     }
 
     private async opensPretendPage(): Promise<boolean> {
-        const pretendPort = process.env.MOLLIE_PORT;
-        const isPretend = ({ hostname, port }: URL): boolean =>
-            ['127.0.0.1', 'localhost'].includes(hostname) &&
-            port !== '' &&
-            port === pretendPort;
+        const { origin: pretend } = new URL(readSetting('MOLLIE_API_ENDPOINT'));
+        const isPretend = ({ origin }: URL): boolean => origin === pretend;
         await this.page.waitForURL(
             (address) =>
                 isPretend(address) ||

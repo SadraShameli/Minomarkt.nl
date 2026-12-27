@@ -4,7 +4,6 @@ import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { Weekday } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
@@ -97,7 +96,6 @@ test.describe('the settings of the shop', () => {
 
     test(
         'bring a new phone number to the site',
-        { tag: FlowTag.EverydayChanges },
         async ({ page: site }) => {
             const { page } = owner;
             await openGroup(page, SettingGroup.Company);
@@ -246,7 +244,6 @@ test.describe('the settings of the shop', () => {
 
     test(
         'give one day other hours and take them back',
-        { tag: FlowTag.EverydayChanges },
         async ({ playwright }) => {
             const { page } = owner;
             const store = await openStore(playwright);

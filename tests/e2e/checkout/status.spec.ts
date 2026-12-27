@@ -1,4 +1,4 @@
-import { pickupDays } from '@minomarkt/infra/start-data/data/settings';
+import { pickupDays } from '@minomarkt/scripts/seed/people';
 import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
 import type { Locator, Page } from '@playwright/test';

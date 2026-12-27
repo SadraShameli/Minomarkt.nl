@@ -238,7 +238,7 @@ describe('an address without a rule', () => {
 });
 
 describe('the site key', () => {
-    it.each(['/store/products', '/internal/state', '/store/customers/me'])(
+    it.each(['/store/products', '/internal/photos', '/store/customers/me'])(
         'opens %s only when it is right',
         async (address) => {
             for (const key of [undefined, '', 'wrong']) {

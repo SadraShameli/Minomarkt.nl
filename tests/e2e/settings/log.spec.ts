@@ -60,12 +60,12 @@ test.describe('the log', () => {
         await page.request.post(dashboard('/admin/shop/confirmations/cancel'), {
             data: { code: cancelled.code },
         });
-        const late = await askQuestion(page, '/admin/shop/system/restart');
+        const late = await askQuestion(page, '/admin/shop/system/refresh');
         await inDatabase(
             (sql) =>
                 sql`update "confirmation" set "expires_at" = now() - interval '1 second' where "person" = ${person.id} and "used_at" is null`,
         );
-        await page.request.post(dashboard('/admin/shop/system/restart'), {
+        await page.request.post(dashboard('/admin/shop/system/refresh'), {
             data: { confirmation: late.code },
         });
         await page.goto(dashboard('/app/settings/medewerkers'));
@@ -74,7 +74,7 @@ test.describe('the log', () => {
         for (const [result, action, shown] of [
             ['refused', 'Medewerker gewijzigd', 'Geweigerd'],
             ['cancelled', 'Online bestellen aan- of uitgezet', 'Geannuleerd'],
-            ['expired', 'Programma’s opnieuw gestart', 'Verlopen'],
+            ['expired', 'Caches geleegd', 'Verlopen'],
             ['done', 'Klantgegevens bekeken', 'Gelukt'],
         ] as const) {
             await openLog(page, { person: person.id, result });

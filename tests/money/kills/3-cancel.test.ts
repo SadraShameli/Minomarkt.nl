@@ -1,4 +1,4 @@
-import { RefundAnswer } from '@minomarkt/infra/local/mollie/store';
+import { RefundAnswer } from '@minomarkt/tests/fakes/mollie/store';
 import {
     continueCancel,
     startCancel,

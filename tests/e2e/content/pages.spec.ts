@@ -1,4 +1,4 @@
-import { GONE_DISH } from '@minomarkt/infra/start-data/data/pages';
+import { GONE_DISH } from '@minomarkt/scripts/seed/pages';
 
 import { type ContentRecord, refusalOf, siteAddress } from '../pages/content.ts';
 import { expect, ownName, test } from './content-test.ts';

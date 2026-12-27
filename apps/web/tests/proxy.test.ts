@@ -323,9 +323,9 @@ describe('which scripts may run', () => {
 describe('the internal addresses', () => {
     it.each([
         '/internal',
-        '/internal/alive',
-        '/%69nternal/alive',
-        '/internal%2Falive',
+        '/internal/refresh',
+        '/%69nternal/refresh',
+        '/internal%2Frefresh',
     ])('gives 404 for %s without the key', async (path) => {
         expect((await ask(path)).status).toBe(404);
         expect((await ask(path, { key: '' })).status).toBe(404);
@@ -335,7 +335,7 @@ describe('the internal addresses', () => {
     });
 
     it('opens with the key', async () => {
-        const { status } = await ask('/internal/alive', { key: SITE_KEY });
+        const { status } = await ask('/internal/refresh', { key: SITE_KEY });
         expect(status).toBe(200);
     });
 
@@ -410,7 +410,7 @@ describe('an old or unknown address', () => {
     it.each([
         ['POST', '/wp-json/mollie/v1/webhook'],
         ['GET', '/?s=pizza'],
-        ['GET', '/internal/alive'],
+        ['GET', '/internal/refresh'],
     ])('is never asked for at %s %s', async (method, path) => {
         await ask(path, { method });
         expect(answerFor).not.toHaveBeenCalled();
@@ -481,7 +481,7 @@ describe('where the proxy runs', () => {
     it.each([
         ['/', true],
         ['/menu', true],
-        ['/internal/alive', true],
+        ['/internal/refresh', true],
         ['/api/mail-events', true],
         ['/api/mediax', true],
         ['/api/media', false],

@@ -7,8 +7,8 @@ import {
     Modules,
     PromotionStatus,
 } from '@medusajs/framework/utils';
-import { startMollie } from '@minomarkt/infra/local/mollie/server';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
 import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';

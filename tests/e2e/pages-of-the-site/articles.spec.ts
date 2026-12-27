@@ -1,4 +1,4 @@
-import { articles, topics } from '@minomarkt/infra/start-data/data/pages';
+import { articles, topics } from '@minomarkt/scripts/seed/pages';
 import type { Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures/shop.ts';

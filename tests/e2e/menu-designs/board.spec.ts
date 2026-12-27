@@ -1,5 +1,4 @@
 import AxeBuilder from '@axe-core/playwright';
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Page } from '@playwright/test';
 
 import { expect } from '../fixtures/shop.ts';
@@ -32,7 +31,6 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 test(
     '1.1 six designs stand in three groups',
-    { tag: FlowTag.MenuDesigns },
     async ({ page }) => {
         const board = new BoardSteps(page);
         await board.open();

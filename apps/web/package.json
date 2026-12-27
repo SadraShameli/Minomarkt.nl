@@ -14,7 +14,7 @@
         "dev": "bun --bun next dev",
         "make-files": "bun src/content/lists/make-lists.ts",
         "start": "bun --bun next start",
-        "typecheck": "bun --bun next typegen && bun check --no-script --no-pretty"
+        "typecheck": "bun --bun payload generate:types --disable-transpile && bun --bun next typegen && bun check --no-script --no-pretty"
     },
     "dependencies": {
         "@base-ui/react": "1.10.0",
@@ -50,7 +50,7 @@
         "motion": "15.0.3",
         "next": "16.5.3",
         "nuqs": "2.10.3",
-        "payload": "3.97.0",
+        "payload": "catalog:",
         "qrcode": "1.5.4",
         "react": "catalog:",
         "react-day-picker": "10.0.3",

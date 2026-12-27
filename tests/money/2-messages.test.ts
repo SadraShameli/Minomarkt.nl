@@ -1,5 +1,5 @@
-import { PageAction } from '@minomarkt/infra/local/mollie/page';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { PageAction } from '@minomarkt/tests/fakes/mollie/page';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';

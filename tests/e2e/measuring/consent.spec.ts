@@ -1,4 +1,3 @@
-import { FlowTag } from '@minomarkt/tests/flows';
 
 import { inventEmail } from '../account/account-page.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
@@ -250,7 +249,6 @@ test.describe('what is loaded', () => {
     for (const { choice, name, runs } of LOADED_AFTER) {
         test(
             `after ${name}`,
-            { tag: FlowTag.CookieChoices },
             async ({ context, page, services }) => {
                 if (choice !== null) {
                     await chooseBefore(context, choice);

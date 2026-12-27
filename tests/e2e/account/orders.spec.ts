@@ -1,6 +1,5 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { WayToPay } from '@minomarkt/shared/values/order';
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Locator, Page } from '@playwright/test';
 
 import { OrderSteps } from '../menu/order-steps.ts';
@@ -21,7 +20,6 @@ import {
     test,
 } from './customer-orders.ts';
 import { forgetDishOfOrder, forgetPackageOfOrder } from './customer-rows.ts';
-import { heldByUnitTests } from './unit-tests.ts';
 
 const LIST = '/account/bestellingen/';
 const CART = /\/cart\/$/;
@@ -29,24 +27,6 @@ const NOT_FOUND = 'Bestelling niet gevonden';
 const UNKNOWN_NUMBER = '999999999';
 const ADDED_ONE = '1 product opnieuw toegevoegd.';
 const AGAIN = /^Opnieuw/;
-
-heldByUnitTests([
-    {
-        file: 'apps/web/tests/features/account/dates.test.ts',
-        scenario: '4.1 the word for an order of today',
-        title: 'names today and spells out another day',
-    },
-    {
-        file: 'apps/medusa/tests/workflows/account/order-again.test.ts',
-        scenario: '4.5 the price of today',
-        title: 'puts the dishes next to what is there, at the price of today',
-    },
-    {
-        file: 'apps/medusa/tests/workflows/account/order-again.test.ts',
-        scenario: '4.6 a package with a dish that is off',
-        title: 'has a dish that is off',
-    },
-]);
 
 async function ordersOfNewCustomer(
     account: AccountPage,
@@ -193,7 +173,6 @@ test("4.4 somebody else's order looks the same as none", async ({
 
 test(
     '4.5 ordering again adds to the cart and names what is missing',
-    { tag: FlowTag.Account },
     async ({ account, orders, page }) => {
         const order = theOnly(
             await ordersOfNewCustomer(account, page, orders, [

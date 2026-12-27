@@ -23,7 +23,7 @@ async function withLocalRedis<Result>(
     work: (redis: Bun.RedisClient) => Promise<Result>,
 ): Promise<Result> {
     const redis = new Bun.RedisClient(
-        `redis://127.0.0.1:${readSetting('REDIS_PORT')}`,
+        readSetting('REDIS_URL'),
     );
     try {
         return await work(redis);

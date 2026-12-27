@@ -1,4 +1,4 @@
-import { customers } from '@minomarkt/infra/start-data/data/customers';
+import { customers } from '@minomarkt/scripts/seed/people';
 import { BrowserEventName } from '@minomarkt/shared/shapes/measuring';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { Locator, Page } from '@playwright/test';

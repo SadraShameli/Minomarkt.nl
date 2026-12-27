@@ -157,11 +157,9 @@ for (const { address, name, status } of ALL) {
         });
 
         test(`${name} can be walked with Tab`, async ({
-            browserName,
             context,
             page,
         }) => {
-            test.skip(browserName === 'webkit', 'Safari skips links with Tab');
             test.slow();
             await chooseBefore(context, NOTHING);
             await page.goto(address);

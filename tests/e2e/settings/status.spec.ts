@@ -41,7 +41,7 @@ async function expectOnStatus(
 }
 
 function telegramAddress(path: string): string {
-    return `http://localhost:${readSetting('TELEGRAM_PORT')}${path}`;
+    return new URL(path, readSetting('TELEGRAM_API_ROOT')).href;
 }
 
 async function setTelegram(page: Page, mode: 'down' | 'up'): Promise<void> {

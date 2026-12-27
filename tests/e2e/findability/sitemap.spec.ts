@@ -1,11 +1,11 @@
 import {
     categories,
     dishes,
+    packages,
     tags,
-} from '@minomarkt/infra/start-data/data/dishes';
-import { packages } from '@minomarkt/infra/start-data/data/packages';
-import { articles } from '@minomarkt/infra/start-data/data/pages';
-import { terms } from '@minomarkt/infra/start-data/data/terms';
+    terms,
+} from '@minomarkt/scripts/seed/catalogue';
+import { articles } from '@minomarkt/scripts/seed/pages';
 import type { APIRequestContext } from '@playwright/test';
 
 import { expect, test } from '../fixtures/shop.ts';
@@ -35,9 +35,7 @@ const WANTED = [
         .map(({ address }) => `/kennisbank/${address}/`),
     ...categories.map(({ address }) => `/product-category/${address}/`),
     ...usedTags.map(({ address }) => `/product-tag/${address}/`),
-    ...packages
-        .filter(({ state }) => state === 'published')
-        .map(({ address }) => `/pakketten/${address}/`),
+    ...packages.map(({ address }) => `/pakketten/${address}/`),
     ...dishes
         .filter(({ state }) => state === 'published')
         .map(({ address }) => `/product/${address}/`),

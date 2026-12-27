@@ -7,6 +7,7 @@ import own = require('./src/modules/index');
 const environment = settings.readEnvironment();
 const redisUrl = environment.REDIS_URL;
 const searchPrefix = mode.readMode();
+const isHttps = environment.DASHBOARD_ADDRESS.startsWith('https:');
 
 module.exports = utils.defineConfig({
     projectConfig: {
@@ -16,8 +17,11 @@ module.exports = utils.defineConfig({
         },
         redisUrl,
         workerMode: environment.WORKER_MODE,
-        cookieOptions: { path: '/', sameSite: 'lax', secure: true },
-        sessionOptions: { name: '__Host-medusa', ttl: 10 * 60 * 60 * 1000 },
+        cookieOptions: { path: '/', sameSite: 'lax', secure: isHttps },
+        sessionOptions: {
+            name: isHttps ? '__Host-medusa' : 'medusa',
+            ttl: 10 * 60 * 60 * 1000,
+        },
         http: {
             storeCors: environment.SITE_ADDRESS,
             adminCors: environment.DASHBOARD_ADDRESS,

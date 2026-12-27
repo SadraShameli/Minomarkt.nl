@@ -3,7 +3,7 @@ import { createMedusaContainer } from '@medusajs/framework/utils';
 import {
     outsideSettings,
     startOutside,
-} from '@minomarkt/infra/local/outside/server';
+} from '@minomarkt/tests/fakes/outside/server';
 import { Role } from '@minomarkt/shared/values/people';
 import {
     afterAll,

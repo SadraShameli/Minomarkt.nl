@@ -1,6 +1,5 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
-import { FlowTag } from '@minomarkt/tests/flows';
 
 import { AccountPage } from '../account/account-page.ts';
 import { CheckoutPage } from '../checkout/checkout-page.ts';
@@ -22,7 +21,6 @@ test.setTimeout(WITH_OWNER);
 
 test(
     '4.1 a code in small letters counts the same in cart and checkout',
-    { tag: FlowTag.LowerPrices },
     async ({ newVisitor, page, request }) => {
         const owner = await signInAs(Role.Owner, { newVisitor, request });
         const code = await makeCoupon(owner.page);
@@ -52,7 +50,6 @@ test(
 
 test(
     '4.2 each refused code stays in the field with its reason',
-    { tag: FlowTag.LowerPrices },
     async ({ newVisitor, page, request }) => {
         const { page: owner } = await signInAs(Role.Owner, {
             newVisitor,
@@ -162,7 +159,6 @@ test('4.2 a code for other email addresses is refused', async ({
 
 test(
     '4.3 a code goes away below its minimum and says why',
-    { tag: FlowTag.LowerPrices },
     async ({ newVisitor, page, request }) => {
         const owner = await signInAs(Role.Owner, { newVisitor, request });
         const code = await makeCoupon(owner.page, {
@@ -183,7 +179,6 @@ test(
 
 test(
     '4.4 a code that stands alone keeps out the next one, or replaces it',
-    { tag: FlowTag.LowerPrices },
     async ({ newVisitor, page, request }) => {
         const owner = await signInAs(Role.Owner, { newVisitor, request });
         const alone = await makeCoupon(owner.page, {

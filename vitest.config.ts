@@ -25,8 +25,6 @@ const config = defineConfig({
                     environment: 'node',
                     include: [
                         '{apps,packages}/*/tests/**/*.test.ts',
-                        '{infra,lint}/**/*.test.ts',
-                        'tests/{carts,e2e,infra}/**/*.test.ts',
                     ],
                     name: 'unit',
                 },

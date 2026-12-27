@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import { Behaviour } from '@minomarkt/infra/local/printer/page';
 import { momentOf } from '@minomarkt/shared/dates';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import {
@@ -8,7 +7,7 @@ import {
     OrderState,
     PaperLayout,
 } from '@minomarkt/shared/values/order';
-import { FlowTag } from '@minomarkt/tests/flows';
+import { Behaviour } from '@minomarkt/tests/fakes/printer';
 import { z } from 'zod';
 
 import {
@@ -45,7 +44,6 @@ test.skip(
 
 test(
     'the unchanged connector prints a receipt once (scenarios 8 and 12)',
-    { tag: FlowTag.Printing },
     async ({ printer, staffPage, station }) => {
         const order = await findOrder(staffPage, isPrintable);
         const jobId = await printOrder(staffPage, order);
@@ -53,10 +51,10 @@ test(
             `${jobId}: ${JobState.Submitted}`,
         );
         await printer.connect(station);
-        const receipt = await printer.readReceipt(1);
+        const receipt = printer.readReceipt(1);
         expect(receipt).toContain(`#${order.number}`);
         expect(receipt).toContain('Waarvan btw 9%');
-        expect(await printer.readReceipt(2)).toBeNull();
+        expect(printer.readReceipt(2)).toBeNull();
         const [job] = await readJobs(staffPage, order.id);
         expect(job?.state).toBe(JobState.Submitted);
     },
@@ -78,7 +76,7 @@ test('a receipt is drawn as a PDF for an A4 printer', async ({
     expect(await printer.connect(sheet, 'ipp')).toContain(
         `${jobId}: ${JobState.Submitted}`,
     );
-    expect(await printer.readReceipt(1)).toMatch(/^%PDF/);
+    expect(printer.readReceipt(1)).toMatch(/^%PDF/);
     await withdrawStation(ownerPage, sheet);
     await choosePrinting(ownerPage, {
         paper: PaperLayout.Thermal,
@@ -88,13 +86,12 @@ test('a receipt is drawn as a PDF for an A4 printer', async ({
 
 test(
     'a broken connection leaves an uncertain job, and staff must look first (scenarios 6 and 7)',
-    { tag: FlowTag.Printing },
     async ({ printer, staffPage, station }) => {
         const order = await findOrder(staffPage, isPrintable);
         await printOrder(staffPage, order);
-        await printer.behave(Behaviour.Halfway);
+        printer.behave(Behaviour.Halfway);
         await printer.connect(station);
-        await printer.behave(Behaviour.Printed);
+        printer.behave(Behaviour.Printed);
         await printer.connect(station);
         const [job] = await readJobs(staffPage, order.id);
         expect(job?.state).toBe(JobState.Uncertain);
@@ -141,7 +138,7 @@ test('an order that changed is not printed (scenario 4)', async ({
     );
     expect(delayed.ok()).toBe(true);
     await printer.connect(station);
-    expect(await printer.readReceipt(1)).toBeNull();
+    expect(printer.readReceipt(1)).toBeNull();
     const [job] = await readJobs(staffPage, order.id);
     expect(job).toMatchObject({
         message:
@@ -165,7 +162,7 @@ test('two connectors of one station print each receipt once (scenario 11)', asyn
         printer.connect(station, 'escPos', 'two'),
     ]);
     expect(said.filter((text) => text.includes(jobId))).toHaveLength(1);
-    expect(await printer.readReceipt(2)).toBeNull();
+    expect(printer.readReceipt(2)).toBeNull();
     await withdrawStation(ownerPage, other);
 });
 
@@ -180,7 +177,7 @@ test('a wrong key learns nothing (scenario 10)', async ({
     const said = await printer.connect(stranger);
     expect(said).toContain('401');
     expect(said).not.toContain(jobId);
-    expect(await printer.readReceipt(1)).toBeNull();
+    expect(printer.readReceipt(1)).toBeNull();
 });
 
 test('a connector that stops while it sends leaves the job uncertain (scenario 7)', async ({

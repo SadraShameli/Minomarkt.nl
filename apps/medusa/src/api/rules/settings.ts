@@ -49,17 +49,6 @@ export const settings: PartRules = {
             role: Access.Owner,
         },
         {
-            address: '/admin/shop/system/restart',
-            method: Method.Get,
-            role: Access.Owner,
-        },
-        {
-            action: StaffAction.SystemRestart,
-            address: '/admin/shop/system/restart',
-            method: Method.Post,
-            role: Access.Owner,
-        },
-        {
             address: '/admin/shop/staff',
             method: Method.Get,
             role: Access.Owner,

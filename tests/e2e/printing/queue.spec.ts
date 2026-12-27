@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
 import { JobState, OrderState } from '@minomarkt/shared/values/order';
-import { FlowTag } from '@minomarkt/tests/flows';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import {
@@ -61,7 +60,6 @@ test('a test receipt opens without a printer (scenario 16)', async ({
 
 test(
     'staff cancel a waiting job and ask a new one (scenarios 2, 5 and 9)',
-    { tag: FlowTag.Printing },
     async ({ staffPage, station }) => {
         const order = await findOrder(staffPage, isPrintable);
         const jobId = await printOrder(staffPage, order);

@@ -8,7 +8,7 @@ import {
     PRETEND_MENU,
     PRETEND_PRODUCTS,
     PRETEND_REFUSALS,
-} from '@minomarkt/infra/local/outside/google-names';
+} from '@minomarkt/tests/fakes/outside/google-names';
 import type { GooglePermission } from '@minomarkt/shared/settings/google';
 import type { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
@@ -138,7 +138,7 @@ async function withLocalRedis<Result>(
     work: (redis: Bun.RedisClient) => Promise<Result>,
 ): Promise<Result> {
     const redis = new Bun.RedisClient(
-        `redis://127.0.0.1:${readSetting('REDIS_PORT')}`,
+        readSetting('REDIS_URL'),
     );
     try {
         return await work(redis);

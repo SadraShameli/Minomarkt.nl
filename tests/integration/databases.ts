@@ -1,114 +1,68 @@
 import { randomBytes } from 'node:crypto';
-import path from 'node:path';
 
-import { chooseSubnet } from '@minomarkt/infra/local/project';
-import { RedisClient } from 'bun';
+import { RedisClient, SQL } from 'bun';
 
-import { findFreePort, LOCALHOST, SHOP_FOLDER } from './places.ts';
-import { runCommand, type Settings } from './run-command.ts';
-
-const COMPOSE_FILE = path.join(SHOP_FOLDER, 'infra/local/compose.yaml');
-const PREPARED_DATABASE = 'medusa';
+const PREPARED_DATABASE = 'tests';
 
 export interface DatabasePlace {
-    readonly composeSettings: Settings;
     readonly postgresAddress: string;
-    readonly project: string;
     readonly redisAddress: string;
 }
 
-function compose(
-    place: DatabasePlace,
-    ...parameters: readonly string[]
-): Promise<string> {
-    return runCommand(
-        'docker',
-        [
-            'compose',
-            '--file',
-            COMPOSE_FILE,
-            '--project-name',
-            place.project,
-            ...parameters,
-        ],
-        SHOP_FOLDER,
-        place.composeSettings,
-    );
+function readAddress(name: string): string {
+    const address = process.env[name];
+    if (address === undefined || address === '') {
+        throw new Error(`${name} is missing. Copy .env.example to .env.`);
+    }
+    return address;
 }
 
-function newPassword(): string {
-    return randomBytes(24).toString('hex');
-}
-
-export async function choosePlace(): Promise<DatabasePlace> {
-    const project =
-        process.env.TESTS_PROJECT ??
-        `shop-tests-${randomBytes(4).toString('hex')}`;
-    const medusaPassword = newPassword();
-    const postgresPort = await findFreePort();
-    const redisPort = await findFreePort();
+export function readPlace(): DatabasePlace {
     return {
-        composeSettings: {
-            MEDUSA_DATABASE_PASSWORD: medusaPassword,
-            PAYLOAD_DATABASE_PASSWORD: newPassword(),
-            POSTGRES_PASSWORD: newPassword(),
-            POSTGRES_PORT: String(postgresPort),
-            REDIS_PORT: String(redisPort),
-            SHOP_PROJECT: project,
-            SHOP_SUBNET: await chooseSubnet(project),
-        },
-        postgresAddress: `postgres://medusa:${medusaPassword}@${LOCALHOST}:${postgresPort}`,
-        project,
-        redisAddress: `redis://${LOCALHOST}:${redisPort}`,
+        postgresAddress: readAddress('MEDUSA_DATABASE_URL'),
+        redisAddress: readAddress('REDIS_URL'),
     };
 }
 
-export async function startDatabases(place: DatabasePlace): Promise<void> {
-    await compose(place, 'up', '--detach', '--wait');
+function addressOf({ postgresAddress }: DatabasePlace, name: string): string {
+    const address = new URL(postgresAddress);
+    address.pathname = `/${name}`;
+    return address.href;
 }
 
-export async function removeDatabases(place: DatabasePlace): Promise<void> {
-    await compose(place, 'down', '--volumes');
+async function dropDatabases(sql: SQL): Promise<void> {
+    const found: { datname: string }[] = await sql`
+        SELECT datname FROM pg_database
+        WHERE datname = ${PREPARED_DATABASE} OR datname LIKE 'tests\\_%'
+    `;
+    for (const { datname } of found) {
+        await sql`DROP DATABASE ${sql(datname)} WITH (FORCE)`;
+    }
 }
 
-export function preparedDatabase(place: DatabasePlace): string {
-    return `${place.postgresAddress}/${PREPARED_DATABASE}`;
-}
-
-export function askPreparedDatabase(
+export async function makePreparedDatabase(
     place: DatabasePlace,
-    question: string,
 ): Promise<string> {
-    return compose(
-        place,
-        'exec',
-        '--no-TTY',
-        'postgres',
-        'psql',
-        '--username=postgres',
-        `--dbname=${PREPARED_DATABASE}`,
-        '--tuples-only',
-        '--no-align',
-        `--command=${question}`,
-    );
+    await using sql = new SQL(place.postgresAddress, { max: 1 });
+    await dropDatabases(sql);
+    await sql`CREATE DATABASE ${sql(PREPARED_DATABASE)}`;
+    return addressOf(place, PREPARED_DATABASE);
 }
 
 export async function copyPreparedDatabase(
     place: DatabasePlace,
 ): Promise<string> {
-    const name = `shop_${randomBytes(6).toString('hex')}`;
-    await compose(
-        place,
-        'exec',
-        '--no-TTY',
-        'postgres',
-        'createdb',
-        '--username=postgres',
-        '--owner=medusa',
-        `--template=${PREPARED_DATABASE}`,
-        name,
-    );
-    return `${place.postgresAddress}/${name}`;
+    const name = `${PREPARED_DATABASE}_${randomBytes(6).toString('hex')}`;
+    await using sql = new SQL(place.postgresAddress, { max: 1 });
+    await sql`
+        CREATE DATABASE ${sql(name)} TEMPLATE ${sql(PREPARED_DATABASE)}
+    `;
+    return addressOf(place, name);
+}
+
+export async function removeDatabases(place: DatabasePlace): Promise<void> {
+    await using sql = new SQL(place.postgresAddress, { max: 1 });
+    await dropDatabases(sql);
 }
 
 export async function freeLocks(redisAddress: string): Promise<void> {
@@ -126,15 +80,12 @@ export async function emptyRedis(
     place: DatabasePlace,
     database: number,
 ): Promise<string> {
-    await compose(
-        place,
-        'exec',
-        '--no-TTY',
-        'redis',
-        'redis-cli',
-        '-n',
-        String(database),
-        'flushdb',
-    );
-    return `${place.redisAddress}/${database}`;
+    const address = `${place.redisAddress}/${database}`;
+    const redis = new RedisClient(address);
+    try {
+        await redis.send('FLUSHDB', []);
+    } finally {
+        redis.close();
+    }
+    return address;
 }

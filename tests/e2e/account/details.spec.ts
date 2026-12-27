@@ -1,6 +1,7 @@
-import { pages } from '@minomarkt/infra/start-data/data/pages';
+import { pages } from '@minomarkt/scripts/seed/pages';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { Page } from '@playwright/test';
+import { z } from 'zod';
 
 import {
     addEarlierOrders,
@@ -24,15 +25,11 @@ const PAGES = [
     '/account/voorkeuren/',
 ] as const;
 
+const AccountBlock = z.object({ heading: z.string(), intro: z.string() });
+
 function accountBlock() {
-    for (const { address, blocks } of pages) {
-        for (const block of address === '/account/' ? blocks : []) {
-            if (block.block === 'account-dashboard') {
-                return block;
-            }
-        }
-    }
-    throw new Error('The invented account page has no block.');
+    const page = pages.find(({ address }) => address === '/account/');
+    return AccountBlock.parse(page?.blocks[0]);
 }
 
 function partsOutside(page: Page): Promise<string[]> {
@@ -70,7 +67,7 @@ test('the page block gives the account its heading and text', async ({
     account,
     page,
 }) => {
-    const { text, title } = accountBlock();
+    const { heading: title, intro: text } = accountBlock();
     await account.open();
     const main = page.getByRole('main');
     await expect(main).toContainText(title);
