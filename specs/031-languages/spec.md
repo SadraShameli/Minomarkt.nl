@@ -84,7 +84,7 @@ sadra.nl, folder `src/lib/i18n` and `src/app/[locale]`. The same names in our sp
 - Filters behind the question mark stay Dutch, also `_kb_category`: they are values, and they survive a change of language.
 - The language menu links with the words that are there; the proxy makes the last step to the word of the dish. `hreflang`, the sitemap and all other links are right at once.
 - A link with a word of another language keeps its number, key and everything else in that one redirect. Only reading is redirected: a POST is answered at once, so nothing that was sent is lost.
-- The code knows no address of the shop before this one (C86). What Google knows of it is data in Payload's list of redirects.
+- The shop knows no address of the shop before this one, neither in the code nor as data (C88). Only the link to stop messages in an old mail works, because the law asks it.
 - Google sends people back to `/account/google/` without a prefix, the address that is known there. Mollie gets the address in the language of the order.
 - A link in the text of a category is a Dutch address in every language; `readMenu` gives it the word of the language.
 - An address that staff type by hand in Payload or at a dish gets the word of a dish or category by itself. One of a page that is not in the table takes one redirect; choose the page itself to avoid that. The same goes for a dish that "order again" could not add.
@@ -268,7 +268,7 @@ The dashboard, Telegram, `menu-designs` and `components/ui` have no texts for cu
 - `/en/` goes to `/en`.
 - A cookie with an unknown language: as if there is none.
 - Two tabs in two languages: each tab keeps its own; the order gets the language of the tab that ordered.
-- An old redirect opened with a prefix: one step, with the prefix and the words of the language.
+- A redirect of the list opened with a prefix: one step, with the prefix and the words of the language.
 - `/pl/cart/`, `/pl/warenkorb/`: one step to `/pl/koszyk/`. `/nl/koszyk/`: one step to `/winkelmandje/`. `/cart/` without a prefix does not exist.
 - `/koszyk/` without a prefix: it does not exist, because without a prefix an address is Dutch.
 - The address book is not there yet: the page opens at the word that was asked when it is Dutch or of that language.

@@ -4,7 +4,7 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 
 ## What it does
 
-**For visitors:** every public address that Google knows opens the right page, at once or with one step. A shared link shows a title, a text and a photo.
+**For visitors:** every address of the shop opens its page at once, and one that staff renamed goes there in one step. Nothing leads from an address of the old shop (C88). A shared link shows a title, a text and a photo.
 
 **For Google and AI services:** titles, descriptions, structured data, sitemap, robots file, news feed and a text summary, always from the current content.
 
@@ -14,8 +14,8 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 
 ### Addresses
 
-1. **Given** an address from the list of old addresses, **When** it is opened, **Then** it gives the page itself, or one permanent redirect to the page that replaces it.
-2. **Given** an old address without a slash at the end that also has a redirect, **When** it is opened, **Then** there is still one step and not two.
+1. **Given** an address in the sitemap, **When** it is opened, **Then** it gives the page itself, without a redirect.
+2. **Given** a renamed address without a slash at the end that also has a redirect, **When** it is opened, **Then** there is still one step and not two.
 3. **Given** a page that was renamed twice, **When** the first address is opened, **Then** it goes to the newest address in one step.
 4. **Given** a category, dish, package, article or term that gets another address, **When** the owner saves, **Then** the old address redirects within one minute, without anyone making a redirect.
 5. **Given** a redirect from an address, **When** a new page is published on that address, **Then** the page is shown and the redirect is off.
@@ -41,8 +41,8 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 
 ## Edge cases
 
-- Capitals, encoded letters and double slashes in an old address: they find the same page, still in one step.
-- The same old address is in the 22 redirects of today and was also an old page: the redirect made by a person wins.
+- Capitals, encoded letters and double slashes in a renamed address: they find the same page, still in one step.
+- The owner made a redirect from an address, and a page is renamed away from it: the redirect made by a person wins.
 - A page of Payload and a dish get the same address: P06 refuses it, because fixed addresses such as `/gerecht/` are taken.
 - Someone sends thousands of invented addresses: the list stays small, and the shop stays fast.
 - An unknown address holds a key or an email address after the question mark: that part is never stored.

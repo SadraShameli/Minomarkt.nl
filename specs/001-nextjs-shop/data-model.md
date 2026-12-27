@@ -267,7 +267,7 @@ The fields of each group are the schemas in `packages/shared/src/settings`. Thes
 | `media`, with folders and every kind of file                           | One original. Of a photo: without location data, alternative text or "only decoration", focus point                                                       |
 | `menus`                                                                | Main, footer and legal, with items and pictures                                                                                                           |
 | `menu-designs`                                                         | The six designs with their settings                                                                                                                       |
-| `redirects`, `unknown-addresses`                                       | From, target (content, shop or own address), kind, made by, on; address, times, first and last seen (90 days)                                             |
+| `redirects`, `unknown-addresses`                                       | From, target (content, shop or own address), kind, made by, on; address, times, first and last seen (90 days). Starts empty (C88)                         |
 | `users`                                                                | Medusa's id and name only, hidden                                                                                                                         |
 | Globals `site`, `packages-page`, `footer`, `error-pages`, `page-links` | The page settings of inventory.md. `site` holds the icon and the standard picture for social media; logo and photo of the business are settings in Medusa |
 
