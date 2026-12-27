@@ -54,7 +54,7 @@ const groups = {
     [SettingGroup.Messages]: {
         title: 'Berichten',
         explanation:
-            'Welke mails, sms’jes en meldingen de winkel verstuurt.',
+            'Welke berichten en meldingen de winkel verstuurt.',
     },
     [SettingGroup.Telegram]: {
         title: 'Telegram',
