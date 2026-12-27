@@ -363,7 +363,6 @@ No route, job or event starts these. They exist because Medusa cannot put one co
 | `follow-move` | `delay-order`, `move-order`, `finish-follow` in `withWholeOrder` | Delay: the SMS. Move: the VAT of another tax day, the amount rows before the lines, so a second run books the same. Last the log line; without that line it runs again. An SMS with another time than the present one is not sent | P02 |
 | `follow-contact-change` | `change-contact`, `finish-follow` in `withWholeOrder` | The address of the order when it is removed, the keys on `order_record` and `coupon_use`, last the log line | P02 |
 | `complete-ready`, `take-pickup-back`, `undo-ready` | `make-ready`, `correct-step`, `complete-step` | To ready: messages, stock and the fulfilment; picked up to ready: cash, place, points and `updateFulfillmentWorkflow` with `delivered_at: null`; ready to preparing: the stock of choices and dishes, and the fulfilment | P02 |
-| `raise-stock-low`, `raise-stock-out`, `raise-stock-below` | `reportStock`, after stock went down | The three alerts about stock, each once per order | P02 |
 | `refill-cart`, `add-old-discounts` | `reopen-cart` | The lines in the new cart; after the cancel, coupon, points and welcome offer | P13 |
 | `begin-erasing-person` | `erase-person` | Takes the request for one run. With an open order it stays waiting; otherwise the mail about it is queued before the address is gone | P21 |
 | `queue-log-line` | The step `log-action` | The line of a staff action in the topic "Log" of the Telegram group | P03 |

@@ -1,4 +1,5 @@
 import type {
+    Context,
     MedusaContainer,
     WorkflowTransaction,
 } from '@medusajs/framework/types';
@@ -25,11 +26,14 @@ type OrderAlertKind =
     | typeof AlertKind.PointsShort
     | typeof AlertKind.PointsSkipped
     | typeof AlertKind.RefundFailed
+    | typeof AlertKind.StockBelow
+    | typeof AlertKind.StockLow
+    | typeof AlertKind.StockOut
     | typeof AlertKind.WelcomeTwice;
 
 interface AlertOf<Kind extends OrderAlertKind> {
     readonly kind: Kind;
-    readonly subject: AlertSubject & { readonly type: SubjectType };
+    readonly subject: AlertSubject;
     readonly values: AlertValues<Kind>;
 }
 
@@ -68,14 +72,32 @@ export async function takeAlertsBack(
     }
 }
 
+interface StepOfAlerts {
+    readonly context: Context;
+    readonly idempotencyKey: string;
+}
+
 export async function sendAlerts(
     scope: MedusaContainer,
     alerts: readonly OrderAlert[],
+    step?: StepOfAlerts,
 ): Promise<SentAlert[]> {
     const sent: SentAlert[] = [];
     try {
         for (const alert of alerts) {
             const { transaction } = await raiseAlertAlone(scope).run({
+                ...(step && {
+                    context: {
+                        ...step.context,
+                        parentStepIdempotencyKey: step.idempotencyKey,
+                        preventReleaseEvents: true,
+                        transactionId: [
+                            step.idempotencyKey,
+                            alert.kind,
+                            alert.subject.id,
+                        ].join(':'),
+                    },
+                }),
                 input: alert,
             });
             sent.push({ kind: alert.kind, transaction });

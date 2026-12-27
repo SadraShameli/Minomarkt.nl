@@ -48,26 +48,19 @@ vi.mock('~/workflows/messages/dish-photos', () => ({
         new Map(ids.map((id) => [id, PHOTO])),
 }));
 
-vi.mock('~/workflows/messages/raise-alert', async () => {
-    const { createStep, StepResponse } =
-        await import('@medusajs/framework/workflows-sdk');
-    const raise = createStep(
-        'raise-pretend-alert',
-        async (alert: (typeof alerts.raised)[number]) => {
-            alerts.raised.push(alert);
-            return new StepResponse(alert.kind, alert.kind);
-        },
-        async (kind) => {
+vi.mock('~/workflows/messages/raise-alert', () => ({
+    raiseAlertAlone: () => ({
+        cancel: async ({ transaction }: { transaction: unknown }) => {
             alerts.raised = alerts.raised.filter(
-                (alert) => alert.kind !== kind,
+                (alert) => alert !== transaction,
             );
         },
-    );
-    return {
-        raiseAlert: (kind: string, subject: unknown, values: unknown) =>
-            raise({ kind, subject, values }),
-    };
-});
+        run: async ({ input }: { input: (typeof alerts.raised)[number] }) => {
+            alerts.raised.push(input);
+            return { transaction: input };
+        },
+    }),
+}));
 
 const fail = createStep('choice-stock-test-fail', async () => {
     throw new Error('Invented fault');
