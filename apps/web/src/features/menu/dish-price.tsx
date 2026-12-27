@@ -39,14 +39,14 @@ const priceVariants = cva('tabular-nums', {
     variants: {
         look: {
             card: 'block text-[20px] leading-none font-extrabold tracking-[-0.02em] desktop:text-[25px]',
-            page: 'flex flex-wrap items-baseline gap-x-space-12 text-48 leading-none font-extrabold tracking-[-0.02em] desktop:max-[1001px]:text-[34px]',
+            page: 'flex flex-wrap items-baseline gap-x-space-11-12 text-40-48 leading-none font-extrabold tracking-[-0.02em] desktop:max-[1001px]:text-[34px]',
             plain: '',
-            window: 'block text-24 font-extrabold',
+            window: 'block text-22-24 font-extrabold',
         },
     },
 });
 
-const fromVariants = cva('text-15 font-semibold tracking-normal', {
+const fromVariants = cva('text-14-15 font-semibold tracking-normal', {
     variants: {
         look: { card: 'mb-[3px] block', page: '', plain: '', window: '' },
     },
@@ -55,10 +55,10 @@ const fromVariants = cva('text-15 font-semibold tracking-normal', {
 const wasVariants = cva('line-through', {
     variants: {
         look: {
-            card: 'block text-15 font-semibold',
-            page: 'text-24 font-semibold tracking-normal',
+            card: 'block text-14-15 font-semibold',
+            page: 'text-22-24 font-semibold tracking-normal',
             plain: '',
-            window: 'text-18 font-medium',
+            window: 'text-16-18 font-medium',
         },
     },
 });
@@ -66,10 +66,10 @@ const wasVariants = cva('line-through', {
 const noteVariants = cva('', {
     variants: {
         look: {
-            card: 'mt-1 block text-12 leading-[1.2] font-medium tracking-normal text-primary-900',
-            page: 'order-3 basis-full text-16 leading-[1.35] font-medium tracking-normal',
-            plain: 'block text-12 font-medium text-primary-900',
-            window: 'block text-16 font-medium',
+            card: 'mt-1 block text-14-12 leading-[1.2] font-medium tracking-normal text-primary-900',
+            page: 'order-3 basis-full text-15-16 leading-[1.35] font-medium tracking-normal',
+            plain: 'block text-14-12 font-medium text-primary-900',
+            window: 'block text-15-16 font-medium',
         },
     },
 });

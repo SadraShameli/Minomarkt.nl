@@ -11,10 +11,7 @@ export const NONCE_HEADER = 'x-nonce';
 export const POLICY_HEADER = 'Content-Security-Policy';
 
 const CHECKOUT = '/afrekenen';
-const CHECKOUT_PARENTS = [
-    '/afrekenen/order-pay/',
-    '/onderdelen/betalen/',
-] as const;
+const PAY_PAGES = '/afrekenen/order-pay/';
 
 const MOLLIE = 'https://js.mollie.com';
 const TAG_MANAGER = 'https://*.googletagmanager.com';
@@ -31,7 +28,7 @@ export function isCheckout(path: string): boolean {
     return (
         path === CHECKOUT ||
         path === `${CHECKOUT}/` ||
-        CHECKOUT_PARENTS.some((parent) => path.startsWith(parent))
+        path.startsWith(PAY_PAGES)
     );
 }
 

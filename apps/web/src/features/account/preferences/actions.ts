@@ -9,7 +9,7 @@ import { readAccount, saveMessages, savePickupTime } from '~/server/shop';
 
 import { type Preferences, preferencesOf, SentPreferences } from './schema';
 
-export type PreferencesAnswer =
+type PreferencesAnswer =
     | {
           readonly newsletterChange: NewsletterChange | null;
           readonly result: typeof AddressResult.Done;

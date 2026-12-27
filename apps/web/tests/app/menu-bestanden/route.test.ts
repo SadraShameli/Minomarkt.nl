@@ -1,26 +1,24 @@
+import { Role } from '@minomarkt/shared/values/people';
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET } from '~/app/(site)/menu-bestanden/[file]/route';
 
-const { knownDesigns, loadDesigns, makeMenuFile, startTry } = vi.hoisted(
+const { knownDesigns, loadDesigns, makeMenuFile, readStaff } = vi.hoisted(
     () => ({
         knownDesigns: vi.fn(),
         loadDesigns: vi.fn(),
         makeMenuFile: vi.fn(),
-        startTry: vi.fn(),
+        readStaff: vi.fn(),
     }),
 );
 
+vi.mock('~/content/sign-in/medusa-staff', () => ({ readStaff }));
 vi.mock('~/features/menu-designs/files/make-file', () => ({
     knownDesigns,
     makeMenuFile,
 }));
 vi.mock('~/features/menu-designs/menu/load-designs', () => ({ loadDesigns }));
-vi.mock('~/server/visitor-address', () => ({
-    readVisitorAddress: () => Promise.resolve('192.0.2.7'),
-}));
-vi.mock('~/server/wrong-tries', () => ({ startTry }));
 
 const LOADED = { designs: [], menu: {} };
 
@@ -39,7 +37,11 @@ beforeEach(() => {
     knownDesigns.mockReturnValue([
         { address: 'tafelmenu', isPrinted: true, screens: ['grill'] },
     ]);
-    startTry.mockResolvedValue({ waitSeconds: 0 });
+    readStaff.mockResolvedValue({
+        name: 'Sam',
+        role: Role.Staff,
+        userId: 'user_1',
+    });
     makeMenuFile.mockResolvedValue({
         content: new TextEncoder().encode('%PDF'),
         fault: null,
@@ -56,7 +58,6 @@ describe('the address of a menu file', () => {
         );
         expect(answer.headers.get('x-robots-tag')).toBe('noindex');
         expect(await answer.text()).toBe('%PDF');
-        expect(startTry).toHaveBeenCalledWith('menu_files', '192.0.2.7');
     });
 
     it.each([
@@ -66,15 +67,14 @@ describe('the address of a menu file', () => {
         ['menu-tafelmenu.pdf', '?screens=verzonnen'],
     ])('%s%s does not exist, and starts nothing', async (file, question) => {
         expect((await ask(file, question)).status).toBe(404);
-        expect(startTry).not.toHaveBeenCalled();
         expect(makeMenuFile).not.toHaveBeenCalled();
     });
 
-    it('refuses who asks too much', async () => {
-        startTry.mockResolvedValue({ waitSeconds: 60 });
+    it('is for signed-in staff only', async () => {
+        readStaff.mockResolvedValue(null);
         const answer = await ask('menu-tafelmenu.pdf');
-        expect(answer.status).toBe(429);
-        expect(answer.headers.get('retry-after')).toBe('60');
+        expect(answer.status).toBe(401);
+        expect(loadDesigns).not.toHaveBeenCalled();
         expect(makeMenuFile).not.toHaveBeenCalled();
     });
 

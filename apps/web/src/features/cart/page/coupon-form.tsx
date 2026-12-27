@@ -85,7 +85,7 @@ function Discounts({
                             }}
                         >
                             <Badge
-                                className="mb-2 flex w-full gap-space-12 bg-primary-800 py-0.5 pr-0.5 pl-space-20 text-18 font-bold text-white max-[359px]:grid max-[359px]:grid-cols-[minmax(0,1fr)_auto] max-[359px]:gap-x-1.5 max-[359px]:gap-y-0 max-[359px]:rounded-[19px] max-[359px]:py-2 max-[359px]:pr-1.5 max-[359px]:pl-3.5 max-[359px]:text-[15px] desktop:py-0 desktop:pr-1.5"
+                                className="mb-2 flex w-full gap-space-11-12 bg-primary-800 py-0.5 pr-0.5 pl-space-16-20 text-16-18 font-bold text-white max-[359px]:grid max-[359px]:grid-cols-[minmax(0,1fr)_auto] max-[359px]:gap-x-1.5 max-[359px]:gap-y-0 max-[359px]:rounded-[19px] max-[359px]:py-2 max-[359px]:pr-1.5 max-[359px]:pl-3.5 max-[359px]:text-[15px] desktop:py-0 desktop:pr-1.5"
                                 render={<div />}
                             >
                                 <span className="min-w-0 leading-[1.3] wrap-anywhere">
@@ -98,7 +98,7 @@ function Discounts({
                                 </span>
                                 <Button
                                     aria-label={`Verwijder ${name}`}
-                                    className="text-white hover:bg-transparent max-[359px]:col-start-2 max-[359px]:row-span-2 max-[359px]:row-start-1 [&_svg:not([class*='size-'])]:size-size-20"
+                                    className="text-white hover:bg-transparent max-[359px]:col-start-2 max-[359px]:row-span-2 max-[359px]:row-start-1 [&_svg:not([class*='size-'])]:size-size-18-20"
                                     onClick={() => {
                                         onTakeOff(takesOff);
                                     }}
@@ -169,7 +169,7 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
     }
 
     return (
-        <div className="mt-space-20 text-white noscript:hidden">
+        <div className="mt-space-16-20 text-white noscript:hidden">
             <Discounts
                 discounts={discountsOf(cart)}
                 list={list}
@@ -210,7 +210,7 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
                     />
                     <Button
                         aria-disabled={isSending}
-                        className="px-space-22 text-17 max-[359px]:px-3 max-[359px]:text-[15px]"
+                        className="px-space-18-22 text-16-17 max-[359px]:px-3 max-[359px]:text-[15px]"
                         onClick={() => {
                             if (!isSending) {
                                 void applyCode();
@@ -224,7 +224,7 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
                     </Button>
                 </div>
                 <FieldError
-                    className="mt-space-10 text-17 leading-[1.35] font-semibold text-white"
+                    className="mt-space-9-10 text-16-17 leading-[1.35] font-semibold text-white"
                     id={`${id}-fault`}
                 >
                     {fault}

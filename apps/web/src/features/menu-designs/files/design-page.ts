@@ -2,7 +2,7 @@ import * as z from 'zod';
 
 import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
 
-const PAGES = '/internal/menu-designs';
+const PAGES = '/menu-scherm';
 const BETWEEN_SCREENS = ',';
 const AFTER_KIND = ':';
 

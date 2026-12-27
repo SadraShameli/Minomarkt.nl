@@ -74,7 +74,7 @@ export function DownloadButton({ code }: { readonly code: string }) {
     }
 
     return (
-        <div className="flex flex-col items-start gap-space-24">
+        <div className="flex flex-col items-start gap-space-20-24">
             <div className="flex flex-wrap gap-2">
                 {[FileKind.Readable, FileKind.ForMachines].map((kind) => (
                     <Button

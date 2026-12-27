@@ -72,3 +72,4 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C64 | All commands of `shop` stay, all 24 groups, as WP-CLI has them today (27 December 2026) | Yes |
 | C65 | Nothing deprecated, and no lint exception that hides it: Mollie through `mollie-api-typescript` (27 December 2026) | Yes |
 | C66 | The drawn dishes stay as they are, in code (27 December 2026) | Yes |
+| C67 | No trace of the old shop in the code: no WordPress names, no old addresses, cookies, buttons or numbers. What must survive is data in ordinary tables. Also the old passwords: customers with an account choose a new one once, or use Google (27 December 2026). In part replaces C13 | Yes |

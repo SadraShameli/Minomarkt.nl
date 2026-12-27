@@ -41,11 +41,11 @@ function rowsOf({ address, email, kvk, legalName, phone, vat }: Seller) {
 export function SellerDetails({ seller }: { readonly seller: Seller }) {
     const rows = rowsOf(seller);
     return rows.length === 0 ? null : (
-        <Collapsible className="mt-space-14">
+        <Collapsible className="mt-space-12-14">
             <CollapsibleTrigger className="group/seller flex min-h-touch items-center gap-2 font-bold">
                 Gegevens van de verkoper
                 <Icon
-                    className="size-size-18 transition-[rotate] group-aria-expanded/seller:rotate-45"
+                    className="size-size-16-18 transition-[rotate] group-aria-expanded/seller:rotate-45"
                     name={IconName.Plus}
                 />
             </CollapsibleTrigger>

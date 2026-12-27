@@ -4,6 +4,7 @@ import type { MetadataRoute } from 'next';
 import { connection } from 'next/server';
 import * as z from 'zod';
 
+import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
 import { environment } from '~/environment';
@@ -24,7 +25,6 @@ import { addressOf } from '~/server/content-address';
 import { readMenu } from '~/server/shop';
 import { articlesAddress } from '~/views/knowledge-base/list-address';
 
-const PACKAGES_PAGE = '/pakketten/';
 const MENU_BOARD = 'menu-board';
 const KNOWLEDGE_BASE = 'knowledge-base';
 

@@ -105,7 +105,7 @@ async function DeadLink({
                 <p className={AUTH_INTRODUCTION} role="alert">
                     {wholeEmailWord(text)}
                 </p>
-                <div className="flex flex-wrap gap-x-space-20">
+                <div className="flex flex-wrap gap-x-space-16-20">
                     {(await waysOut(moment)).map((way) => (
                         <Link
                             className={AUTH_LINK}

@@ -112,7 +112,7 @@ export function ContactDetails({
                     )}
                     key={label}
                 >
-                    <dt className="text-17 font-semibold text-primary-800 narrow:text-[16px]">
+                    <dt className="text-16-17 font-semibold text-primary-800 narrow:text-[16px]">
                         {label}
                     </dt>
                     <dd className="wrap-anywhere">

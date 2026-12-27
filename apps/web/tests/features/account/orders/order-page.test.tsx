@@ -1,8 +1,8 @@
+import { ORDER_EXAMPLES } from '@minomarkt/web/tests/features/order/order-examples';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { OrderNotFound, OrderPage } from '~/features/account/orders/order-page';
-import { ORDER_EXAMPLES } from '~/features/order/order-examples';
 import { type OrderButton, orderState } from '~/features/order/order-state';
 
 vi.mock('~/features/order/order-buttons', () => ({
@@ -14,10 +14,7 @@ vi.mock('~/features/order/order-buttons', () => ({
         )),
 }));
 vi.mock('~/features/receipt', () => ({ ReceiptLinks: () => 'Bon' }));
-vi.mock('~/features/account/frame/actions', () => ({
-    endSession: vi.fn(),
-    signOut: vi.fn(),
-}));
+vi.mock('~/features/account/frame/actions', () => ({ endSession: vi.fn() }));
 
 const around = {
     isSignedIn: true,

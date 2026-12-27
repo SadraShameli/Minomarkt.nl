@@ -64,7 +64,7 @@ function SheetContent({
                     'data-[side=left]:inset-y-2.5 data-[side=left]:w-[calc(100%-20px)] data-[side=left]:rounded-(--sheet-corner) data-[side=left]:data-ending-style:opacity-0 data-[side=left]:data-starting-style:opacity-0 desktop:data-[side=left]:inset-y-6 desktop:data-[side=left]:w-[min(620px,calc(100%-48px))]',
                     'data-[side=right]:inset-y-2.5 data-[side=right]:w-[calc(100%-20px)] data-[side=right]:rounded-(--sheet-corner) data-[side=right]:data-ending-style:opacity-0 data-[side=right]:data-starting-style:opacity-0 desktop:data-[side=right]:inset-y-6 desktop:data-[side=right]:w-[min(620px,calc(100%-48px))]',
                     'data-[side=top]:inset-0 data-[side=top]:m-auto data-[side=top]:h-fit data-[side=top]:max-h-[calc(100dvh-24px)] data-[side=top]:w-[calc(100%-24px)] data-[side=top]:max-w-[1120px] data-[side=top]:rounded-(--sheet-corner) data-[side=top]:bg-primary-200 data-[side=top]:[clip-path:inset(0_round_var(--sheet-corner))] data-[side=top]:data-ending-style:-translate-y-5 data-[side=top]:data-ending-style:opacity-0 data-[side=top]:data-ending-style:[clip-path:inset(0_0_100%_round_var(--sheet-corner))] data-[side=top]:data-starting-style:-translate-y-5 data-[side=top]:data-starting-style:opacity-0 data-[side=top]:data-starting-style:[clip-path:inset(0_0_100%_round_var(--sheet-corner))] desktop:data-[side=top]:max-h-[calc(100dvh-48px)] desktop:data-[side=top]:w-[calc(100%-48px)]',
-                    'data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:mx-auto data-[side=bottom]:max-h-[calc(100dvh-var(--spacing-below-82))] data-[side=bottom]:max-w-[560px] data-[side=bottom]:rounded-t-corner-32 data-[side=bottom]:data-ending-style:translate-y-full data-[side=bottom]:data-starting-style:translate-y-full',
+                    'data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:mx-auto data-[side=bottom]:max-h-[calc(100dvh-var(--spacing-below-73-82))] data-[side=bottom]:max-w-[560px] data-[side=bottom]:rounded-t-corner-28-32 data-[side=bottom]:data-ending-style:translate-y-full data-[side=bottom]:data-starting-style:translate-y-full',
                     'data-[side=header]:inset-x-3 data-[side=header]:top-[74px] data-[side=header]:block data-[side=header]:rounded-(--sheet-corner) data-[side=header]:bg-primary-200 data-[side=header]:duration-550 data-[side=header]:ease-soft data-[side=header]:[--sheet-corner:28px] data-[side=header]:[clip-path:inset(0_round_var(--sheet-corner))] data-[side=header]:data-ending-style:[clip-path:inset(0_0_100%_round_var(--sheet-corner))] data-[side=header]:data-starting-style:[clip-path:inset(0_0_100%_round_var(--sheet-corner))] supports-[top:anchor(bottom)]:data-[side=header]:top-[calc(anchor(--header-bar_bottom,66px)+8px)] desktop:data-[side=header]:inset-x-[max(16px,calc((100vw-1400px)/2))] desktop:data-[side=header]:top-[104px] desktop:data-[side=header]:[--sheet-corner:44px] desktop:supports-[top:anchor(bottom)]:data-[side=header]:top-[calc(anchor(--header-bar_bottom,92px)+12px)]',
                     className,
                 )}
@@ -107,7 +107,7 @@ function SheetBody({ className, ...props }: React.ComponentProps<'div'>) {
             data-slot="sheet-body"
             className={cn(
                 windowBodyStyle,
-                'px-(--sheet-pad) pb-space-28',
+                'px-(--sheet-pad) pb-space-23-28',
                 className,
             )}
             {...props}
@@ -120,7 +120,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<'div'>) {
         <div
             data-slot="sheet-footer"
             className={cn(
-                'mt-auto flex flex-none items-center gap-space-12 border-t-2 border-primary-100 px-3 pt-[9px] pb-[max(12px,calc(env(safe-area-inset-bottom)-9px))] desktop:px-7 desktop:py-4 large-text:flex-col large-text:items-stretch large-text:gap-0',
+                'mt-auto flex flex-none items-center gap-space-11-12 border-t-2 border-primary-100 px-3 pt-[9px] pb-[max(12px,calc(env(safe-area-inset-bottom)-9px))] desktop:px-7 desktop:py-4 large-text:flex-col large-text:items-stretch large-text:gap-0',
                 className,
             )}
             {...props}
@@ -148,7 +148,7 @@ function SheetDescription({
     return (
         <SheetPrimitive.Description
             data-slot="sheet-description"
-            className={cn('text-18 text-pretty', className)}
+            className={cn('text-16-18 text-pretty', className)}
             {...props}
         />
     );

@@ -14,11 +14,11 @@ type Props = {
 
 export function MapWaiting({ canShow, isLoading, name, onShow }: Props) {
     return (
-        <div className="relative grid h-full content-center justify-items-center overflow-hidden bg-primary-200 px-space-16 pt-space-16 pb-[calc(var(--spacing-size-48)+40px)] text-primary-950">
+        <div className="relative grid h-full content-center justify-items-center overflow-hidden bg-primary-200 px-space-14-16 pt-space-14-16 pb-[calc(var(--spacing-size-44-48)+40px)] text-primary-950">
             <Streets className="absolute inset-0 size-full" />
-            <Pin className="mb-space-34" name={name} />
+            <Pin className="mb-space-28-34" name={name} />
             {canShow && (
-                <div className="relative grid max-w-75 justify-items-center gap-2 rounded-corner-24 bg-white p-space-12 pb-space-14 text-center shadow-float noscript:hidden">
+                <div className="relative grid max-w-75 justify-items-center gap-2 rounded-corner-21-24 bg-white p-space-11-12 pb-space-12-14 text-center shadow-float noscript:hidden">
                     <Button
                         aria-busy={isLoading}
                         onClick={() => {

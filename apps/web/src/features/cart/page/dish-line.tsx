@@ -125,7 +125,7 @@ export function DishLine({
                 />
             </div>
             <LineControls
-                className="col-span-2 col-start-2 mt-space-10 min-[1181px]:col-auto min-[1181px]:mt-0 min-[1181px]:min-h-(--photo) min-[1181px]:self-start"
+                className="col-span-2 col-start-2 mt-space-9-10 min-[1181px]:col-auto min-[1181px]:mt-0 min-[1181px]:min-h-(--photo) min-[1181px]:self-start"
                 id={id}
                 name={name}
                 onPieces={(wanted) => {

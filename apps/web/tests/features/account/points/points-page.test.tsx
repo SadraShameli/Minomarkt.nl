@@ -3,10 +3,7 @@ import { expect, it, vi } from 'vitest';
 
 import { PointsOff } from '~/features/account/points/points-page';
 
-vi.mock('~/features/account/frame/actions', () => ({
-    endSession: vi.fn(),
-    signOut: vi.fn(),
-}));
+vi.mock('~/features/account/frame/actions', () => ({ endSession: vi.fn() }));
 
 it('says that the programme is off', () => {
     render(<PointsOff />);

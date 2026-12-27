@@ -13,7 +13,6 @@ import { Icon, IconName } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { SplitTitle } from '~/components/motion/split-title';
-import { cn } from '~/lib/utils';
 
 import { Panel, Panels, PanelTone } from './panels';
 import { Trail, type TrailLink } from './trail';
@@ -77,7 +76,7 @@ function OtherPages({ enters }: { readonly enters: boolean }) {
                             >
                                 <Picture className="size-full" />
                             </MovingDrawing>
-                            <span className="flex items-center gap-space-10 text-[21px] leading-[1.05] font-extrabold tracking-[-0.02em] desktop:text-[28px]">
+                            <span className="flex items-center gap-space-9-10 text-[21px] leading-[1.05] font-extrabold tracking-[-0.02em] desktop:text-[28px]">
                                 {title}
                                 <Icon
                                     className="size-[0.8em] flex-none transition-[translate] duration-450 ease-soft motion-safe:group-hover/notice-link:translate-x-[0.25em]"
@@ -109,24 +108,17 @@ function OtherPages({ enters }: { readonly enters: boolean }) {
 
 export interface NoticePageProps {
     readonly children: ReactNode;
-    readonly className?: string;
     readonly isAnswer?: boolean;
     readonly trail: readonly TrailLink[];
 }
 
 export function NoticePage({
     children,
-    className,
     isAnswer = false,
     trail,
 }: NoticePageProps) {
     return (
-        <Panels
-            className={cn(
-                '[--sign-overhang:36px] desktop:[--sign-overhang:54px] low:[--sign-overhang:40px]',
-                className,
-            )}
-        >
+        <Panels className="[--sign-overhang:36px] desktop:[--sign-overhang:54px] low:[--sign-overhang:40px]">
             <Panel
                 className="flow-root pb-0 desktop:first:pt-[104px]"
                 tone={PanelTone.Sand}

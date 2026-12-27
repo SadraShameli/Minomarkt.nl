@@ -298,13 +298,13 @@ export function PhotoCollage({
                 )}
                 effect={EntranceEffect.Drawing}
             >
-                <PhotoOpens className="relative block aspect-square overflow-clip [--photo-corner:var(--radius-corner-28)] desktop:row-span-2 desktop:[--photo-corner:44px]">
+                <PhotoOpens className="relative block aspect-square overflow-clip [--photo-corner:var(--radius-corner-24-28)] desktop:row-span-2 desktop:[--photo-corner:44px]">
                     {first}
                 </PhotoOpens>
                 {others.map((photo, place) => (
                     <PhotoOpens
                         className={cn(
-                            'relative block min-h-0 overflow-clip [--photo-corner:var(--radius-corner-28)] max-desktop:hidden',
+                            'relative block min-h-0 overflow-clip [--photo-corner:var(--radius-corner-24-28)] max-desktop:hidden',
                             others.length === 1 && 'row-span-2',
                         )}
                         key={place}

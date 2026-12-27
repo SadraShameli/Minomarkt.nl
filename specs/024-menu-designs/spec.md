@@ -13,15 +13,17 @@ For customers: the block Menu book, in which the owner sets which categories, si
 1. **Given** six published designs, **When** the page Menu TV opens, **Then** they stand in the groups "Voor de tv", "Om te printen" and "Om te vouwen", in the owner's order, each with its size, number of screens or pages and what is on it.
 2. **Given** a price was changed and published, **When** the page is opened a minute after that, **Then** each design shows the new price.
 3. **Given** a design with more than one screen, **When** the arrows, a swipe or the arrow keys are used, **Then** the next screen shows with its place, "2 van 5".
-4. **Given** a screen is clicked, **When** the viewer opens, **Then** it fills the window, can be made up to 4 times larger with buttons, wheel, two fingers or a double tap, and goes to the next screen.
+4. **Given** a screen is clicked, **When** it opens in a new tab, **Then** it is a plain picture of its own size that the browser itself zooms, also for a visitor who is not signed in, such as the television in the restaurant.
 5. **Given** an address with `?view=` and the name of a design, **When** it opens, **Then** that design stands in the middle.
 
 ### 2. Light and dark
 
-1. **Given** the choice "Donker", **When** it is made, **Then** all designs, the viewer and the next files are dark.
+1. **Given** the choice "Donker", **When** it is made, **Then** all designs, an opened screen and the next files are dark.
 2. **Given** a choice was made earlier in this browser, **When** the page opens again, **Then** it is the same. An address with `?theme=dark` wins.
 
 ### 3. Files
+
+Only signed-in staff make files. A visitor sees "Inloggen om te downloaden" and comes back to the same receipt after signing in.
 
 1. **Given** nothing is chosen, **When** "Download alles" is clicked, **Then** every screen and page comes in one bundle.
 2. **Given** some screens are on the receipt, **When** "Download 3 schermen" is clicked, **Then** only those come: a TV screen as PNG, print as PDF, PNG or both.
@@ -57,7 +59,7 @@ For customers: the block Menu book, in which the owner sets which categories, si
 | Different prices per size | Columns with the sizes as heading |
 | No published design | One sentence in place of the groups, no receipt |
 | Menu cannot be read | "Het menu kon niet worden geladen." with "Opnieuw proberen" |
-| Someone presses download many times | One download at a time in a browser, and a limit per visitor at the server |
+| Someone presses download many times | One download at a time in a browser |
 | The internet goes away during a download | The receipt says "er is geen internet" at the failed ones |
 | Settings changed while a file is made | That file has the old or the new menu, never a mix within one file |
 | Reduced motion | No flight to the receipt, no gliding film |

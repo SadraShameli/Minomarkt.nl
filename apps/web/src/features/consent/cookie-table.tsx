@@ -15,7 +15,7 @@ import { COOKIE_LIST_TEXTS, KIND_TITLES } from './notice/texts';
 import { type ConsentService, SERVICES, type StoredValue } from './services';
 
 const PART = { [FOLD_PART_MARK]: '' };
-const HEADING = 'mt-space-22 mb-1.5 text-18 leading-[1.3] font-bold';
+const HEADING = 'mt-space-18-22 mb-1.5 text-16-18 leading-[1.3] font-bold';
 const CELL =
     'h-auto p-3 px-2.5 align-top leading-[1.35] whitespace-normal wrap-anywhere first:w-auto first:pl-4.5 last:pr-2.5 last:pl-2.5 desktop:h-auto desktop:px-2.5 desktop:py-3 desktop:first:pl-4.5 desktop:last:pr-2.5 narrow:first:pl-4.5 tablet:first:w-auto low:h-auto lowest:h-auto @max-[680px]:p-0! lowest:narrow:h-auto';
 const STACKED_CELL =

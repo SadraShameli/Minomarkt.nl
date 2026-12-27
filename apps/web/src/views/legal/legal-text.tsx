@@ -28,7 +28,7 @@ const BlockNode = z.object({
 });
 
 const FOLD_TEXT =
-    'typeset-answer [&_strong]:font-medium [--typeset-dot-color:var(--color-primary-600)] [--typeset-dot-size:9px] [--typeset-dot-top:0.62em] [--typeset-item-inset:var(--spacing-space-28)] [&_:is(h3,h4)]:mt-space-22 [&_:is(h3,h4)]:mb-1.5 [&_:is(h3,h4)]:text-18 [&_:is(h3,h4)]:leading-[1.3] [&_:is(h3,h4)]:font-bold [&_:is(h3,h4)]:tracking-normal [&_:is(h3,h4):first-child]:mt-1.5 [&_:is(p,ul,ol)]:mt-0!';
+    'typeset-answer [&_strong]:font-medium [--typeset-dot-color:var(--color-primary-600)] [--typeset-dot-size:9px] [--typeset-dot-top:0.62em] [--typeset-item-inset:var(--spacing-space-23-28)] [&_:is(h3,h4)]:mt-space-18-22 [&_:is(h3,h4)]:mb-1.5 [&_:is(h3,h4)]:text-16-18 [&_:is(h3,h4)]:leading-[1.3] [&_:is(h3,h4)]:font-bold [&_:is(h3,h4)]:tracking-normal [&_:is(h3,h4):first-child]:mt-1.5 [&_:is(p,ul,ol)]:mt-0!';
 
 type Convert = (args: JSXConverterArgs) => unknown;
 type ShowEntering = (shown: Shown) => ReactNode;

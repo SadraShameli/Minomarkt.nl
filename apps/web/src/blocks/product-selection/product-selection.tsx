@@ -51,7 +51,7 @@ export async function ProductSelection({ block }: BlockProps) {
 
     return (
         <Section actions={actionsOf([button])} text={text} title={title}>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,var(--spacing-size-220)),1fr))] gap-[11px] desktop:gap-4">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,var(--spacing-size-190-220)),1fr))] gap-[11px] desktop:gap-4">
                 {dishes.map((dish) => (
                     <li className="min-w-0" key={dish.id}>
                         <DishCard

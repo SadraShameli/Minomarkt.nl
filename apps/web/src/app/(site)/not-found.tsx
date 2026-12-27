@@ -8,14 +8,14 @@ export default function NotFound() {
         <main>
             <Panels>
                 <Panel isTall tone={PanelTone.Sand}>
-                    <h1 className="text-48 leading-none font-extrabold tracking-[-0.03em]">
+                    <h1 className="text-40-48 leading-none font-extrabold tracking-[-0.03em]">
                         {USUAL_NOT_FOUND.title}
                     </h1>
-                    <p className="mt-space-16 max-w-[34em]">
+                    <p className="mt-space-14-16 max-w-[34em]">
                         {USUAL_NOT_FOUND.text}
                     </p>
                     <ArrowLink
-                        className="mt-space-16"
+                        className="mt-space-14-16"
                         link={{
                             title: 'Terug naar de homepagina',
                             url: HOME_ADDRESS,

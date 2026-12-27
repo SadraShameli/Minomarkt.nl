@@ -1,5 +1,6 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 
+import { USUAL_ADDRESSES } from '~/components/frame/page-addresses';
 import { SplitTitle } from '~/components/motion/split-title';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
@@ -43,8 +44,6 @@ const RELATED_TITLE =
 
 const RELATED_LIST = 'desktop:max-xl:[&_article:nth-child(3)]:hidden';
 
-const ORDER_PAGE = '/producten/';
-
 async function readCateringPage(): Promise<OpenPage | null> {
     const { catering } = await readPageLinks();
     const page = catering === null ? null : await readPageById(catering.id);
@@ -65,7 +64,7 @@ async function ArticleEnd({ article }: { readonly article: Article }) {
     const invitation: ArticleInvitation =
         cateringInvitation(article.id, catering) ??
         orderInvitation(
-            links.order?.address ?? ORDER_PAGE,
+            links.order?.address ?? USUAL_ADDRESSES.order,
             settings.company.address,
         );
     return (

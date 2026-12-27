@@ -99,7 +99,7 @@ function DishRow({
     return (
         <li
             className={cn(
-                'grid items-start gap-x-space-12 max-desktop:grid-rows-[repeat(3,auto)_1fr] desktop:items-center',
+                'grid items-start gap-x-space-11-12 max-desktop:grid-rows-[repeat(3,auto)_1fr] desktop:items-center',
                 isInPackage
                     ? 'grid-cols-[44px_minmax(0,1fr)_auto] pt-1.5 desktop:grid-cols-[76px_minmax(0,1fr)_auto] desktop:gap-x-5 desktop:pt-2'
                     : 'grid-cols-[56px_minmax(0,1fr)_auto] py-4 desktop:grid-cols-[128px_minmax(0,1fr)_auto] desktop:gap-x-7 desktop:py-6',
@@ -147,7 +147,7 @@ function DishRow({
                     AMOUNT,
                     isInPackage
                         ? 'text-[16px] desktop:text-[20px]'
-                        : 'text-18 desktop:text-[24px]',
+                        : 'text-16-18 desktop:text-[24px]',
                 )}
             >
                 {amountText(totalCents)}
@@ -160,7 +160,7 @@ function PackageRows({ ordered }: { readonly ordered: OrderedCopies }) {
     const { copies, dishes, name, savingCents, totalCents } = ordered;
     return (
         <>
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-space-12 pt-4 pb-2 desktop:items-center desktop:gap-x-7 desktop:pt-6 desktop:pb-2.5">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-space-11-12 pt-4 pb-2 desktop:items-center desktop:gap-x-7 desktop:pt-6 desktop:pb-2.5">
                 <div>
                     <h3
                         className={cn(TITLE, 'text-[19px] desktop:text-[28px]')}
@@ -171,7 +171,7 @@ function PackageRows({ ordered }: { readonly ordered: OrderedCopies }) {
                         {amountText(totalCents / copies)} per stuk
                     </p>
                     {savingCents > 0 && (
-                        <p className="mt-space-10 w-fit rounded-pill bg-primary-200 px-space-16 py-2 text-16 leading-[1.2] font-bold">
+                        <p className="mt-space-9-10 w-fit rounded-pill bg-primary-200 px-space-14-16 py-2 text-15-16 leading-[1.2] font-bold">
                             Je bespaart {amountText(savingCents)}
                         </p>
                     )}
@@ -179,7 +179,7 @@ function PackageRows({ ordered }: { readonly ordered: OrderedCopies }) {
                 <span
                     className={cn(
                         AMOUNT,
-                        'col-start-2 text-18 desktop:text-[24px]',
+                        'col-start-2 text-16-18 desktop:text-[24px]',
                     )}
                 >
                     {amountText(totalCents)}

@@ -11,3 +11,5 @@ export const USUAL_ADDRESSES: PageAddresses = {
     order: '/producten/',
     shop: '/winkel/',
 };
+
+export const PACKAGES_PAGE = '/pakketten/';

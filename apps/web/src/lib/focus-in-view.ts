@@ -1,9 +1,7 @@
-import {
-    floorOfBars,
-    HEADER,
-    keyboardHeight,
-} from '~/components/messages/place';
+import { floorOfBars } from '~/components/messages/place';
 import { hasReducedMotion } from '~/components/motion/reduced';
+
+import { HEADER, keyboardHeight, partsOf, sharesColumn } from './follow-page';
 
 const ROW = '[data-slot="field"]';
 const GAP = 16;
@@ -15,13 +13,11 @@ const OWN_SCROLLS = ['touchmove', 'wheel'] as const;
 function headerBottom(column: DOMRect): number {
     return Math.max(
         0,
-        ...[...document.querySelectorAll<HTMLElement>(HEADER)]
-            .filter((header) => header.checkVisibility())
-            .map((header) => header.getBoundingClientRect())
-            .filter(
-                ({ left, right }) => left < column.right && right > column.left,
-            )
-            .map(({ bottom }) => bottom),
+        ...partsOf(
+            HEADER,
+            (header, box) =>
+                header.checkVisibility() && sharesColumn(box, column),
+        ).map((header) => header.getBoundingClientRect().bottom),
     );
 }
 

@@ -48,7 +48,7 @@ export function CatalogueOpening({
                 <Enter
                     beat={beat}
                     className={cn(
-                        'mt-4 flex max-w-[calc(100%-var(--bag-width)-12px)] flex-col items-start gap-1.5 font-semibold max-desktop:text-[16px] max-desktop:leading-[1.3] desktop:mt-6 desktop:max-w-none desktop:gap-x-space-28 desktop:gap-y-0 min-[1341px]:flex-row min-[1341px]:flex-wrap min-[1341px]:items-center',
+                        'mt-4 flex max-w-[calc(100%-var(--bag-width)-12px)] flex-col items-start gap-1.5 font-semibold max-desktop:text-[16px] max-desktop:leading-[1.3] desktop:mt-6 desktop:max-w-none desktop:gap-x-space-23-28 desktop:gap-y-0 min-[1341px]:flex-row min-[1341px]:flex-wrap min-[1341px]:items-center',
                         hasIntro
                             ? 'max-[599px]:min-h-[max(92px,calc(var(--bag-width)*1.17-42px))]'
                             : 'max-desktop:min-h-[92px]',
@@ -61,7 +61,7 @@ export function CatalogueOpening({
                     />
                     {deliveryUrl !== '' && (
                         <a
-                            className="group inline-flex min-h-touch items-center gap-space-9 font-bold"
+                            className="group inline-flex min-h-touch items-center gap-space-8-9 font-bold"
                             href={deliveryUrl}
                             rel="noopener"
                             target="_blank"
@@ -71,7 +71,7 @@ export function CatalogueOpening({
                         >
                             <span className="link-line">Thuisbezorgd</span>
                             <Icon
-                                className="size-size-18 transition-[translate] duration-450 ease-soft motion-safe:group-hover:translate-x-[0.14em] motion-safe:group-hover:-translate-y-[0.14em]"
+                                className="size-size-16-18 transition-[translate] duration-450 ease-soft motion-safe:group-hover:translate-x-[0.14em] motion-safe:group-hover:-translate-y-[0.14em]"
                                 name={IconName.Outward}
                             />
                         </a>
@@ -80,7 +80,7 @@ export function CatalogueOpening({
                 </Enter>
             )}
             className={cn(
-                'min-h-0 pb-[26px] desktop:min-h-0 desktop:pb-space-60 min-[1001px]:col-start-1 min-[1001px]:row-start-1 min-[1001px]:pl-(--side-room) low:pb-12',
+                'min-h-0 pb-[26px] desktop:min-h-0 desktop:pb-space-49-60 min-[1001px]:col-start-1 min-[1001px]:row-start-1 min-[1001px]:pl-(--side-room) low:pb-12',
                 BAG_ROOM,
                 !hasIntro &&
                     'max-desktop:[&_h1]:max-w-[calc(100%-var(--bag-width)-8px)] max-desktop:[&_h1]:[--title-inset:calc(2*var(--spacing-gutter)+var(--bag-width)+8px)]',

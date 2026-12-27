@@ -34,7 +34,7 @@ export function conflictTitle(names: readonly string[]): string {
 
 function Notice({ icon, text, title }: NoticeProps) {
     return (
-        <Alert className="w-full items-center gap-space-12 rounded-none bg-transparent p-0 text-17 leading-[1.25] desktop:gap-space-12 desktop:rounded-none desktop:p-0 desktop:text-17 [&>svg]:size-9 [&>svg]:bg-primary-700 [&>svg]:stroke-[2.6] [&>svg]:p-2">
+        <Alert className="w-full items-center gap-space-11-12 rounded-none bg-transparent p-0 text-16-17 leading-[1.25] desktop:gap-space-11-12 desktop:rounded-none desktop:p-0 desktop:text-16-17 [&>svg]:size-9 [&>svg]:bg-primary-700 [&>svg]:stroke-[2.6] [&>svg]:p-2">
             <Icon name={icon} />
             <AlertContent className="gap-0">
                 <AlertTitle>{title}</AlertTitle>

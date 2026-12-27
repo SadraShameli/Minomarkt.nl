@@ -213,7 +213,7 @@ function PointsSteps({ settings }: { readonly settings: PointsForSite }) {
         <ul className="mt-5 grid gap-[11px] desktop:mt-26 desktop:grid-cols-3 desktop:gap-5">
             {pointsSteps(settings).map(({ drawing, text, title }) => (
                 <Enter
-                    className="grid grid-cols-[var(--spacing-size-72)_minmax(0,1fr)] items-center gap-x-space-18 rounded-[24px] bg-white p-4 text-[16px] leading-[1.35] desktop:block desktop:rounded-[32px] desktop:px-7 desktop:pt-0 desktop:pb-7 desktop:text-[20px] desktop:leading-[1.45] narrow:px-5 narrow:pb-6 narrow:text-[18px]"
+                    className="grid grid-cols-[var(--spacing-size-62-72)_minmax(0,1fr)] items-center gap-x-space-16-18 rounded-[24px] bg-white p-4 text-[16px] leading-[1.35] desktop:block desktop:rounded-[32px] desktop:px-7 desktop:pt-0 desktop:pb-7 desktop:text-[20px] desktop:leading-[1.45] narrow:px-5 narrow:pb-6 narrow:text-[18px]"
                     data-drawing-area=""
                     effect={EntranceEffect.Card}
                     key={title}

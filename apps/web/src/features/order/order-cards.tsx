@@ -39,7 +39,7 @@ const GAP = 'grid grid-cols-[minmax(0,1fr)] gap-3.5 desktop:gap-6';
 const CORNERS = 'rounded-[24px] desktop:data-[size=default]:rounded-[32px]';
 
 const MAP =
-    'h-size-300 rounded-none desktop:h-size-300 narrow:h-size-300 large-text:h-size-300';
+    'h-size-258-300 rounded-none desktop:h-size-258-300 narrow:h-size-258-300 large-text:h-size-258-300';
 
 const OWN_ORDERS = {
     title: 'Bekijk mijn bestellingen',
@@ -54,7 +54,8 @@ const POINTS: ReadonlySet<OrderExtra> = new Set([
     OrderExtra.PointsTakenOff,
 ]);
 
-const COIN = 'size-size-52 drop-shadow-[0_10px_9px] drop-shadow-primary-950/26';
+const COIN =
+    'size-size-44-52 drop-shadow-[0_10px_9px] drop-shadow-primary-950/26';
 
 interface OrderCardsProps {
     readonly buttons: readonly UsableButton[];
@@ -83,7 +84,7 @@ function PageCard({
                 <Card
                     className={cn(
                         CORNERS,
-                        'gap-space-10 desktop:data-[size=default]:py-8',
+                        'gap-space-9-10 desktop:data-[size=default]:py-8',
                     )}
                 />
             }
@@ -114,7 +115,7 @@ function ExtraCard({
 }) {
     return (
         <PageCard>
-            <div className="flex flex-wrap items-center justify-between gap-x-space-28 gap-y-space-14">
+            <div className="flex flex-wrap items-center justify-between gap-x-space-23-28 gap-y-space-12-14">
                 <p className="max-w-[40em] text-pretty">{unbroken(text)}</p>
                 <OrderButtonItems
                     buttons={usableButtons(buttons, places)}
@@ -138,7 +139,7 @@ function PlaceCard({
             <ShopMap className={MAP} />
             <div className="px-4 pt-4 pb-4.5 desktop:px-9 desktop:pt-5.5 desktop:pb-6.5">
                 <p>
-                    <strong className="text-20 font-bold">
+                    <strong className="text-18-20 font-bold">
                         {unbroken(`${street}, ${postcode} ${city}`)}
                     </strong>
                 </p>
@@ -160,7 +161,7 @@ function PointsCard({
     return (
         extras.length > 0 && (
             <PageCard title="Mino Punten">
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-space-16">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-space-14-16">
                     <div className="grid gap-1.5">
                         {extras.map(({ kind, text }) => (
                             <p key={kind}>{unbroken(text)}</p>
@@ -235,10 +236,10 @@ export function OrderCards({
             >
                 <PageCard isLarge title="Jouw bestelling">
                     <OrderLines view={view} />
-                    <div className="mt-space-18 border-t-2 border-primary-200 pt-space-18">
+                    <div className="mt-space-16-18 border-t-2 border-primary-200 pt-space-16-18">
                         <OrderAmounts view={view} />
                     </div>
-                    <div className="mt-space-18 text-17 leading-[1.4]">
+                    <div className="mt-space-16-18 text-16-17 leading-[1.4]">
                         <CoolingOffNote
                             answer={view.coolingOff}
                             contact={company}

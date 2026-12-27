@@ -13,7 +13,6 @@ import { Alert } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { Checkbox } from '~/components/ui/checkbox';
 import { Field, FieldLabel } from '~/components/ui/field';
-import { NativeCheckbox } from '~/features/account/frame/native-checkbox';
 import { returnAddress } from '~/features/account/frame/sections';
 import { answerInTime } from '~/lib/answer-in-time';
 import { cn } from '~/lib/utils';
@@ -24,18 +23,10 @@ import { AUTH_FORM, AUTH_LINK } from './auth-look';
 import { EmailInput } from './email-field';
 import { PasswordPart } from './password-part';
 import { LinkEntry, PasswordEntry, type SignInEntry } from './schema';
-import {
-    needsPassword,
-    signInFault,
-    type SignInState,
-    SignInWay,
-    WAY_FIELD,
-} from './sign-in-state';
+import { needsPassword, signInFault } from './sign-in-state';
 
 export interface SignInCardProps {
-    readonly action: (data: FormData) => void;
     readonly address?: string;
-    readonly earlier: SignInState;
     readonly googleButton?: ReactNode;
     readonly notice?: string;
     readonly onLinkSent: () => void;
@@ -43,18 +34,14 @@ export interface SignInCardProps {
 }
 
 export function SignInCard({
-    action,
     address,
-    earlier,
     googleButton,
     notice,
     onLinkSent,
     returnTo,
 }: SignInCardProps) {
     const id = useId();
-    const [isPasswordShown, setIsPasswordShown] = useState(
-        earlier.isPasswordShown,
-    );
+    const [isPasswordShown, setIsPasswordShown] = useState(false);
     const schema: z.ZodType<SignInEntry, SignInEntry> = isPasswordShown
         ? PasswordEntry
         : LinkEntry;
@@ -68,18 +55,10 @@ export function SignInCard({
         setError,
         setFocus,
     } = useForm<SignInEntry>({
-        defaultValues: { email: earlier.email, staySignedIn: false },
+        defaultValues: { email: '', staySignedIn: false },
         resolver: zodResolver(schema),
     });
-    const { errors, isSubmitted, isSubmitting } = formState;
-    const earlierFault = isSubmitted ? null : earlier.fault;
-
-    function errorOf(name: 'email' | 'password'): string | undefined {
-        return (
-            errors[name]?.message ??
-            (earlierFault?.field === name ? earlierFault.text : undefined)
-        );
-    }
+    const { errors, isSubmitting } = formState;
 
     useEffect(() => {
         if (getValues('password')) {
@@ -124,21 +103,23 @@ export function SignInCard({
     return (
         <>
             {notice && (
-                <Alert className="mb-space-14">{wholeEmailWord(notice)}</Alert>
+                <Alert className="mb-space-12-14">
+                    {wholeEmailWord(notice)}
+                </Alert>
             )}
             {googleButton && !isPasswordShown && (
                 <CardPart>
                     {googleButton}
-                    <p className="mt-[calc(8px+var(--account-room)*0.03)] mb-[calc(4px+var(--account-room)*0.03)] text-center text-16 leading-[1.3] smallest:mt-[5px] smallest:mb-0 smallest:text-[14px] lowest:mt-[5px] lowest:mb-0">
+                    <p className="mt-[calc(8px+var(--account-room)*0.03)] mb-[calc(4px+var(--account-room)*0.03)] text-center text-15-16 leading-[1.3] smallest:mt-[5px] smallest:mb-0 smallest:text-[14px] lowest:mt-[5px] lowest:mb-0">
                         {wholeEmailWord('of met je e-mailadres')}
                     </p>
                 </CardPart>
             )}
             <form
-                action={action}
                 aria-busy={isSubmitting}
                 className={AUTH_FORM}
                 data-sign-in-form=""
+                method="post"
                 noValidate
                 onSubmit={(event) => {
                     if (isSubmitting) {
@@ -148,13 +129,10 @@ export function SignInCard({
                     void handleSubmit(send)(event);
                 }}
             >
-                <input name="address" type="hidden" value={address ?? ''} />
-                <input name="returnTo" type="hidden" value={returnTo} />
                 <CardPart>
                     <EmailInput
                         {...register('email')}
-                        defaultValue={earlier.email}
-                        error={errorOf('email')}
+                        error={errors.email?.message}
                         id={`${id}-email`}
                     />
                 </CardPart>
@@ -168,7 +146,7 @@ export function SignInCard({
                         >
                             Ga verder
                         </Button>
-                        <p className="text-16 leading-[1.35] text-pretty">
+                        <p className="text-15-16 leading-[1.35] text-pretty">
                             We mailen je een link om in te loggen of een account
                             te maken.
                         </p>
@@ -180,62 +158,40 @@ export function SignInCard({
                             ...register('password', {
                                 onChange: () => setIsPasswordShown(true),
                             }),
-                            error: errorOf('password'),
+                            error: errors.password?.message,
                             id: `${id}-password`,
                         }}
                         isBusy={isSubmitting}
                         isShown={isPasswordShown}
                         staySignedIn={
-                            <>
-                                <NativeCheckbox
-                                    isChecked={false}
-                                    name="staySignedIn"
-                                >
-                                    Ingelogd blijven
-                                </NativeCheckbox>
-                                <Controller
-                                    control={control}
-                                    name="staySignedIn"
-                                    render={({
-                                        field: {
-                                            name,
-                                            onChange,
-                                            value,
-                                            ...field
-                                        },
-                                    }) => (
-                                        <Field
-                                            className="min-h-touch items-center noscript:hidden"
-                                            orientation="horizontal"
-                                        >
-                                            <Checkbox
-                                                {...field}
-                                                checked={value}
-                                                id={`${id}-stay`}
-                                                onCheckedChange={onChange}
-                                            />
-                                            <FieldLabel>
-                                                Ingelogd blijven
-                                            </FieldLabel>
-                                        </Field>
-                                    )}
-                                />
-                            </>
+                            <Controller
+                                control={control}
+                                name="staySignedIn"
+                                render={({
+                                    field: { name, onChange, value, ...field },
+                                }) => (
+                                    <Field
+                                        className="min-h-touch items-center"
+                                        orientation="horizontal"
+                                    >
+                                        <Checkbox
+                                            {...field}
+                                            checked={value}
+                                            id={`${id}-stay`}
+                                            onCheckedChange={onChange}
+                                        />
+                                        <FieldLabel>
+                                            Ingelogd blijven
+                                        </FieldLabel>
+                                    </Field>
+                                )}
+                            />
                         }
                     />
                     <button
                         className={cn(AUTH_LINK, 'justify-self-start')}
-                        name={WAY_FIELD}
-                        onClick={(event) => {
-                            event.preventDefault();
-                            change(!isPasswordShown);
-                        }}
-                        type="submit"
-                        value={
-                            isPasswordShown
-                                ? SignInWay.ShowLink
-                                : SignInWay.ShowPassword
-                        }
+                        onClick={() => change(!isPasswordShown)}
+                        type="button"
                     >
                         <span className="link-line-always text-left">
                             {wholeEmailWord(

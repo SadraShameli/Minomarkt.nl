@@ -1,7 +1,7 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { LinkKind } from '@minomarkt/shared/values/people';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { setCookies } from '@minomarkt/web/tests/cookies';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { LinkColumn } from '~/features/account/link/link-column';
@@ -12,7 +12,10 @@ const { showMessage, submitLink } = vi.hoisted(() => ({
     submitLink: vi.fn(),
 }));
 
-vi.mock('~/components/messages', () => ({ showMessage }));
+vi.mock('~/components/messages', () => ({
+    MessageSource: { Page: 'page' },
+    showMessage,
+}));
 vi.mock('~/features/account/link/actions', () => ({ submitLink }));
 
 const EMAIL = 'gast@example.test';
@@ -60,7 +63,7 @@ it('says at once what changed in the cart', async () => {
     const text = 'De korting is vervallen.';
     submitLink.mockImplementation(async () => {
         setCookies(
-            `mino_messages=${encodeURIComponent(JSON.stringify([text]))}`,
+            `mino_messages=${encodeURIComponent(JSON.stringify([{ kind: 'info', text }]))}`,
         );
         return { done: '1 eerdere bestelling is aan je account toegevoegd.' };
     });

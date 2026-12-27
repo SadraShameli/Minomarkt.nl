@@ -56,26 +56,17 @@ import {
     toBoardDesign,
 } from './screens';
 
-export interface ViewedScreens {
-    readonly first: BoardScreen;
-    readonly opener: HTMLElement;
-    readonly screens: readonly BoardScreen[];
-}
-
 export interface BoardActions {
     readonly add: (screens: readonly BoardScreen[]) => void;
     readonly clear: () => void;
     readonly clearDownload: () => void;
-    readonly closeViewer: () => void;
     readonly download: () => void;
-    readonly downloadScreen: (screen: BoardScreen, kind: FileType) => void;
     readonly remove: (screens: readonly BoardScreen[], name: string) => void;
     readonly repeat: (() => void) | null;
     readonly retry: () => void;
     readonly setTheme: (theme: ScreenTheme) => void;
     readonly stop: () => void;
     readonly togglePrintKind: (kind: FileType) => void;
-    readonly view: (viewed: ViewedScreens) => void;
 }
 
 export interface BoardState {
@@ -83,9 +74,9 @@ export interface BoardState {
     readonly board: Board;
     readonly download: DownloadState;
     readonly isComplete: boolean;
+    readonly isStaff: boolean;
     readonly printKinds: readonly FileType[];
     readonly theme: ScreenTheme;
-    readonly viewed: ViewedScreens | null;
     readonly wantedDesign: null | string;
 }
 
@@ -189,16 +180,17 @@ function useDesigns({ designs, menu }: LoadedDesigns) {
 
 export function BoardProvider({
     children,
+    isStaff,
     job,
     loaded,
 }: {
     readonly children: ReactNode;
+    readonly isStaff: boolean;
     readonly job: DownloadJob;
     readonly loaded: LoadedDesigns;
 }) {
     const { onFound, ready, sourced } = useDesigns(loaded);
     const [query, setQuery] = useQueryStates(BOARD_PARSERS);
-    const [viewed, setViewed] = useState<ViewedScreens | null>(null);
     const download = useSyncExternalStore(job.subscribe, job.read, job.read);
     const theme = chosenValue(query.theme, useMemory(MemoryName.Theme), THEME);
     const printKinds = chosenValue(
@@ -261,11 +253,9 @@ export function BoardProvider({
             offerBack(board.chosen, word('receipt_cleared'));
         },
         clearDownload,
-        closeViewer: () => setViewed(null),
         download: () => {
             const { chosen, screens } = board;
             job.start({
-                isOneScreen: false,
                 printKinds,
                 screens: chosen.length > 0 ? chosen : screens,
                 theme,
@@ -277,13 +267,6 @@ export function BoardProvider({
                 );
             }
         },
-        downloadScreen: (screen, kind) =>
-            job.start({
-                isOneScreen: true,
-                printKinds: [kind],
-                screens: [screen],
-                theme,
-            }),
         remove: (screens, name) => {
             const ids = screens.map(({ id }) => id);
             clearDownload();
@@ -303,7 +286,6 @@ export function BoardProvider({
             clearDownload();
             keepPrintKinds(togglePrintKind(printKinds, kind));
         },
-        view: setViewed,
     };
 
     return (
@@ -313,9 +295,9 @@ export function BoardProvider({
                 board,
                 download,
                 isComplete: ready.length === sourced.length,
+                isStaff,
                 printKinds,
                 theme,
-                viewed,
                 wantedDesign: query.view,
             }}
         >

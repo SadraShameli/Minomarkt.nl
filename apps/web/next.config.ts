@@ -9,6 +9,7 @@ import {
 } from 'next/constants.js';
 
 import { PHOTO_SETTINGS } from './src/content/photo-settings.ts';
+import { OLD_ACCOUNT_ADDRESSES } from './src/features/addresses/old-account-addresses.ts';
 import { withSourceMaps } from './src/features/error-reports/source-maps.ts';
 
 const STARTING_PHASES: ReadonlySet<string> = new Set([
@@ -38,6 +39,7 @@ const config: NextConfig = {
     outputFileTracingRoot: workspace,
     poweredByHeader: false,
     reactCompiler: true,
+    redirects: () => Promise.resolve(OLD_ACCOUNT_ADDRESSES),
     skipTrailingSlashRedirect: true,
     turbopack: { root: workspace },
 };

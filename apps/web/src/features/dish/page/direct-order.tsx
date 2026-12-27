@@ -5,8 +5,8 @@ import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import {
     createContext,
-    type SubmitEvent,
     type ReactNode,
+    type SubmitEvent,
     useContext,
     useRef,
     useState,
@@ -165,7 +165,7 @@ function DirectOrder({
             />
             <Button
                 aria-disabled={isSending}
-                className="h-(--stepper-size,var(--spacing-size-60)) px-(--order-room)"
+                className="h-(--stepper-size,var(--spacing-size-52-60)) px-(--order-room)"
                 type="submit"
             >
                 Bestellen

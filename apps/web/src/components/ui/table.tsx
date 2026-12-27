@@ -11,7 +11,7 @@ function Table({
         <div
             data-slot="table-container"
             className={cn(
-                'w-full overflow-x-auto rounded-corner-28 text-primary-950',
+                'w-full overflow-x-auto rounded-corner-24-28 text-primary-950',
                 variant === 'white' ? 'bg-white' : 'bg-primary-100',
             )}
         >
@@ -119,7 +119,7 @@ function TableCaption({
         <caption
             data-slot="table-caption"
             className={cn(
-                'caption-top px-4 py-space-14 text-left text-18 font-bold desktop:px-6.5',
+                'caption-top px-4 py-space-12-14 text-left text-16-18 font-bold desktop:px-6.5',
                 className,
             )}
             {...props}

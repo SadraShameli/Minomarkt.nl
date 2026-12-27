@@ -1,38 +1,67 @@
+import { USUAL_ADDRESSES } from '~/components/frame/page-addresses';
+import { isUnder } from '~/lib/paths';
+
 const NEWS_FEED = '/feed/';
 const SITEMAP = '/sitemap.xml';
 const ARTICLES = '/kennisbank/';
-const ORDER_PAGE = '/producten/';
 
-const OWN_PATHS = [
-    '/.well-known',
-    '/_next',
-    '/account',
-    '/admin',
-    '/afmelden',
-    '/afrekenen',
-    '/api',
-    '/bestelling-ontvangen',
-    '/feed',
-    '/internal',
-    '/mail',
-    '/menu-bestanden',
-    '/mijn-gegevens',
-    '/nieuwsbrief',
-    '/onderdelen',
-    '/print',
-    SITEMAP,
-    '/staff',
-    '/voorbeeld',
-    '/voorraadmelding',
-    '/winkelmail',
-    '/wp-admin/admin-post.php',
-    '/wp-content/uploads',
-    '/wp-json/mino/v1/newsletter/brevo',
-    '/wp-json/mino/v1/print/connector',
-    '/wp-json/mino/v1/telegram/webhook',
-    '/wp-json/mollie/v1/webhook',
-    '/zoeken',
-] as const;
+interface ShopAddress {
+    readonly isInBook?: boolean;
+    readonly isWithoutSlash?: boolean;
+    readonly path: string;
+}
+
+const SHOP_ADDRESSES: readonly ShopAddress[] = [
+    { isWithoutSlash: true, path: '/.well-known' },
+    { isWithoutSlash: true, path: '/_next' },
+    { path: '/account' },
+    { isWithoutSlash: true, path: '/account/link/open' },
+    { isWithoutSlash: true, path: '/admin' },
+    { path: '/afmelden' },
+    { path: '/afrekenen' },
+    { isInBook: true, path: '/allergen' },
+    { isWithoutSlash: true, path: '/api' },
+    { path: '/bestelling-ontvangen' },
+    { isInBook: true, path: '/cart' },
+    { isInBook: true, path: '/diet' },
+    { path: '/feed' },
+    { isInBook: true, path: '/ingredient' },
+    { isWithoutSlash: true, path: '/internal' },
+    { path: '/mail' },
+    { isWithoutSlash: true, path: '/menu-bestanden' },
+    { isWithoutSlash: true, path: '/menu-scherm' },
+    { path: '/mijn-gegevens' },
+    { isInBook: true, path: '/monitoring' },
+    { path: '/nieuwsbrief' },
+    { isInBook: true, path: '/pakketten' },
+    { isWithoutSlash: true, path: '/print' },
+    { isInBook: true, path: '/product' },
+    { isInBook: true, path: '/product-category' },
+    { isInBook: true, path: '/product-tag' },
+    { path: SITEMAP },
+    { isWithoutSlash: true, path: '/staff' },
+    { path: '/voorbeeld' },
+    { path: '/voorraadmelding' },
+    { path: '/winkelmail' },
+    { isInBook: true, path: '/wp-admin' },
+    { path: '/wp-content/uploads' },
+    { isInBook: true, isWithoutSlash: true, path: '/wp-json' },
+    { path: '/wp-json/mino/v1/newsletter/brevo' },
+    { path: '/wp-json/mino/v1/print/connector' },
+    { path: '/wp-json/mino/v1/telegram/webhook' },
+    { path: '/wp-json/mollie/v1/webhook' },
+    { path: '/zoeken' },
+];
+
+const OWN_PATHS = SHOP_ADDRESSES.filter(({ isInBook }) => !isInBook).map(
+    ({ path }) => path,
+);
+const PATHS_WITHOUT_SLASH = SHOP_ADDRESSES.filter(
+    ({ isWithoutSlash }) => isWithoutSlash,
+).map(({ path }) => path);
+const FIRST_PARTS = new Set(
+    SHOP_ADDRESSES.map(({ path }) => path.split('/')[1]),
+);
 
 const WORDPRESS_PATHS = [
     '/author',
@@ -78,9 +107,15 @@ export interface NewPlace {
 }
 
 function isBelow(path: string, parents: readonly string[]): boolean {
-    return parents.some(
-        (parent) => path === parent || path.startsWith(`${parent}/`),
-    );
+    return parents.some((parent) => isUnder(path, parent));
+}
+
+export function isShopAddress(firstPart: string): boolean {
+    return FIRST_PARTS.has(firstPart);
+}
+
+export function isWithoutSlash(path: string): boolean {
+    return isBelow(path, PATHS_WITHOUT_SLASH);
 }
 
 export function isOwnPath(path: string): boolean {
@@ -109,7 +144,7 @@ export function newPlaceOf(path: string): NewPlace | null {
         return { parameters: { _kb_category: topic }, path: ARTICLES };
     }
     if (path === STANDARD_CATEGORY) {
-        return { path: ORDER_PAGE };
+        return { path: USUAL_ADDRESSES.order };
     }
     const category = BELOW_CATEGORY.exec(path)?.[1];
     if (category !== undefined) {

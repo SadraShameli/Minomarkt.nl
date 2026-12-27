@@ -39,7 +39,7 @@ export function ConfirmForm({ code }: { readonly code: string }) {
     return (
         <form
             action={confirm}
-            className="flex flex-col items-start gap-space-24"
+            className="flex flex-col items-start gap-space-20-24"
         >
             <p>Bevestig dat meldingen van de winkel hier mogen binnenkomen.</p>
             <input name="code" type="hidden" value={code} />

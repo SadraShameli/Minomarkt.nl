@@ -10,10 +10,10 @@ import {
     EmptyTitle,
 } from '~/components/ui/empty';
 import { Skeleton } from '~/components/ui/skeleton';
-import type { LoadedDesigns } from '~/features/menu-designs/menu/load-designs';
 import { word } from '~/features/menu-designs/words';
 
 import { BoardPanel } from './board-panel';
+import type { WholeBoardProps } from './whole-board';
 
 const WAITING_CARDS = [1, 2] as const;
 
@@ -28,16 +28,16 @@ function WaitingBoard() {
             </p>
             <div
                 aria-hidden
-                className="grid gap-space-16 desktop:grid-cols-2 desktop:pt-13 noscript:hidden"
+                className="grid gap-space-14-16 desktop:grid-cols-2 desktop:pt-13 noscript:hidden"
             >
                 {WAITING_CARDS.map((card) => (
                     <div
-                        className="grid gap-space-14 rounded-corner-26 bg-primary-100 p-space-16"
+                        className="grid gap-space-12-14 rounded-corner-23-26 bg-primary-100 p-space-14-16"
                         key={card}
                     >
-                        <Skeleton className="h-11 w-[55%] rounded-corner-12" />
-                        <Skeleton className="aspect-video rounded-corner-12" />
-                        <Skeleton className="h-size-48 w-size-170 rounded-pill" />
+                        <Skeleton className="h-11 w-[55%] rounded-corner-10-12" />
+                        <Skeleton className="aspect-video rounded-corner-10-12" />
+                        <Skeleton className="h-size-44-48 w-size-146-170 rounded-pill" />
                     </div>
                 ))}
             </div>
@@ -88,6 +88,6 @@ export function NoDesigns() {
     );
 }
 
-export function BoardPage({ loaded }: { readonly loaded: LoadedDesigns }) {
-    return <WholeBoard loaded={loaded} />;
+export function BoardPage(props: WholeBoardProps) {
+    return <WholeBoard {...props} />;
 }

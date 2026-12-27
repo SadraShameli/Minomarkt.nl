@@ -5,9 +5,9 @@ import type { ReactNode } from 'react';
 import { PageBase } from '~/components/frame/page-base';
 import { PageFooter } from '~/components/frame/page-footer';
 import { CONTENT_ID, SkipLink } from '~/components/frame/skip-link';
+import { ArrivedMessages } from '~/components/messages/arrived-messages';
 import { CheckoutHeader } from '~/features/checkout/checkout-header';
 import { CheckoutPartsProvider } from '~/features/checkout/checkout-parts';
-import { OrderAgainMessages } from '~/features/order-again';
 import { NONCE_HEADER } from '~/lib/checkout-policy';
 
 export const metadata: Metadata = {
@@ -29,7 +29,7 @@ export default async function CheckoutLayout({
                 <CheckoutHeader />
                 <main id={CONTENT_ID}>{children}</main>
                 <PageFooter />
-                <OrderAgainMessages />
+                <ArrivedMessages />
             </CheckoutPartsProvider>
         </PageBase>
     );

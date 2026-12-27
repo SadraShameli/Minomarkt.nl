@@ -36,7 +36,7 @@ describe('readPdfRequest', () => {
     });
 
     it('takes a path of the site with its search part', () => {
-        const path = '/internal/menu-designs/creme?screens=grill&theme=dark';
+        const path = '/menu-scherm/creme?screens=grill&theme=dark';
         expect(readPdfRequest({ path, paper }, siteUrl).source).toEqual({
             kind: 'path',
             address: new URL(path, siteUrl),

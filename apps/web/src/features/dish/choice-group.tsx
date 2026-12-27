@@ -49,15 +49,15 @@ const THREE = 3;
 const COVERS_TILE =
     'absolute inset-0 my-0 size-full cursor-pointer rounded-[inherit] opacity-0 after:hidden data-disabled:cursor-not-allowed data-disabled:opacity-0';
 const TILE =
-    'group/choice relative mb-0 flex cursor-pointer bg-primary-100 text-18 leading-[1.2] font-bold transition-colors hover:bg-primary-300 has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-primary-700 has-data-checked:bg-primary-950 has-data-checked:text-white has-data-checked:hover:bg-primary-950 has-data-disabled:cursor-not-allowed has-data-disabled:bg-transparent has-data-disabled:inset-ring-2 has-data-disabled:inset-ring-primary-300';
+    'group/choice relative mb-0 flex cursor-pointer bg-primary-100 text-16-18 leading-[1.2] font-bold transition-colors hover:bg-primary-300 has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-primary-700 has-data-checked:bg-primary-950 has-data-checked:text-white has-data-checked:hover:bg-primary-950 has-data-disabled:cursor-not-allowed has-data-disabled:bg-transparent has-data-disabled:inset-ring-2 has-data-disabled:inset-ring-primary-300';
 const PILL =
-    'min-h-size-48 items-center gap-2 rounded-corner-24 py-1.5 pr-space-18 pl-space-12';
+    'min-h-size-44-48 items-center gap-2 rounded-corner-21-24 py-1.5 pr-space-16-18 pl-space-11-12';
 const BLOCK =
-    'min-h-[52px] flex-col justify-center gap-0.5 rounded-[17px] px-3 py-[9px] desktop:min-h-size-68 desktop:rounded-corner-22 desktop:px-space-18 desktop:py-space-12';
+    'min-h-[52px] flex-col justify-center gap-0.5 rounded-[17px] px-3 py-[9px] desktop:min-h-size-58-68 desktop:rounded-corner-19-22 desktop:px-space-16-18 desktop:py-space-11-12';
 const BLOCK_IN_ROW =
     'max-navigation:flex-row max-navigation:items-center max-navigation:justify-between';
 const SIGN =
-    'col-start-1 row-start-1 size-size-20 transition-[opacity,scale] duration-250 ease-soft [stroke-width:2.8] motion-reduce:transition-none';
+    'col-start-1 row-start-1 size-size-18-20 transition-[opacity,scale] duration-250 ease-soft [stroke-width:2.8] motion-reduce:transition-none';
 
 interface ChoiceGroupProps {
     readonly avoidedIds: readonly Id[];
@@ -193,7 +193,7 @@ function ChoiceTile({
                     (note) =>
                         note && (
                             <span
-                                className="mt-[3px] block text-15 leading-[1.25] font-medium"
+                                className="mt-[3px] block text-14-15 leading-[1.25] font-medium"
                                 key={note}
                             >
                                 {note}
@@ -202,7 +202,7 @@ function ChoiceTile({
                 )}
             </span>
             {choice.priceCents > 0 && (
-                <span className="flex-none text-16 font-semibold tabular-nums">
+                <span className="flex-none text-15-16 font-semibold tabular-nums">
                     +{amountText(choice.priceCents)}
                 </span>
             )}
@@ -240,20 +240,20 @@ function Choices({
                     .map(renderChoice)}
             </div>
             <CollapsibleContent>
-                <div className={cn(className, 'pt-2 desktop:pt-space-10')}>
+                <div className={cn(className, 'pt-2 desktop:pt-space-9-10')}>
                     {choices
                         .filter(({ id }) => !openIds.includes(id))
                         .map(renderChoice)}
                 </div>
             </CollapsibleContent>
-            <CollapsibleTrigger className="group/more mt-2 inline-flex min-h-size-48 items-center gap-2 font-bold">
+            <CollapsibleTrigger className="group/more mt-2 inline-flex min-h-size-44-48 items-center gap-2 font-bold">
                 <span className="link-line">
                     {isOpen
                         ? 'Toon minder opties'
                         : `Toon alle ${choices.length} opties`}
                 </span>
                 <Icon
-                    className="size-size-18 [stroke-width:2.8] transition-[rotate] duration-300 ease-soft group-aria-expanded/more:rotate-180 motion-reduce:transition-none"
+                    className="size-size-16-18 [stroke-width:2.8] transition-[rotate] duration-300 ease-soft group-aria-expanded/more:rotate-180 motion-reduce:transition-none"
                     name={IconName.Chevron}
                 />
             </CollapsibleTrigger>
@@ -267,10 +267,10 @@ function layoutOf(
     isDescribed: boolean,
 ): string {
     if (isPill) {
-        return 'flex flex-wrap gap-2 desktop:gap-space-10';
+        return 'flex flex-wrap gap-2 desktop:gap-space-9-10';
     }
     return cn(
-        'grid grid-cols-2 gap-2 desktop:gap-space-10 large-text:grid-cols-1',
+        'grid grid-cols-2 gap-2 desktop:gap-space-9-10 large-text:grid-cols-1',
         isDescribed && 'max-navigation:grid-cols-1',
         choices.length === THREE &&
             (isDescribed
@@ -334,20 +334,20 @@ function ChoiceGroup({ avoidedIds, group, onPress, state }: ChoiceGroupProps) {
             {...{ [GROUP_MARK]: group.id }}
         >
             <FieldLegend
-                className="data-[variant=legend]:mb-[11px] data-[variant=legend]:w-full data-[variant=legend]:text-[21px] data-[variant=legend]:leading-[1.1] data-[variant=legend]:tracking-[-0.02em] desktop:data-[variant=legend]:mb-space-14 desktop:data-[variant=legend]:text-26"
+                className="data-[variant=legend]:mb-[11px] data-[variant=legend]:w-full data-[variant=legend]:text-[21px] data-[variant=legend]:leading-[1.1] data-[variant=legend]:tracking-[-0.02em] desktop:data-[variant=legend]:mb-space-12-14 desktop:data-[variant=legend]:text-23-26"
                 id={`${id}-title`}
             >
-                <span className="flex items-baseline justify-between gap-space-12 large-text:flex-wrap large-text:gap-y-0">
+                <span className="flex items-baseline justify-between gap-space-11-12 large-text:flex-wrap large-text:gap-y-0">
                     <span className="min-w-0 wrap-break-word">
                         {group.title}
                     </span>{' '}
-                    <span className="flex-none text-16 font-semibold tracking-normal">
+                    <span className="flex-none text-15-16 font-semibold tracking-normal">
                         {ruleOf(group, choices)}
                     </span>
                 </span>
             </FieldLegend>
             {group.helpText !== '' && (
-                <p className="mb-space-14">{group.helpText}</p>
+                <p className="mb-space-12-14">{group.helpText}</p>
             )}
             {isSingle ? (
                 <RadioGroup
@@ -379,7 +379,7 @@ function ChoiceGroup({ avoidedIds, group, onPress, state }: ChoiceGroupProps) {
             )}
             <Field>
                 <FieldError
-                    className="mt-space-12 w-fit items-center gap-space-10 rounded-corner-22 bg-primary-700 py-space-10 pr-space-18 pl-space-12 leading-[1.25] text-white [&>span]:first:border-2 [&>span]:first:border-current"
+                    className="mt-space-11-12 w-fit items-center gap-space-9-10 rounded-corner-19-22 bg-primary-700 py-space-9-10 pr-space-16-18 pl-space-11-12 leading-[1.25] text-white [&>span]:first:border-2 [&>span]:first:border-current"
                     id={`${id}-error`}
                 >
                     {text}
@@ -404,7 +404,7 @@ export function ChoiceGroups({
     return (
         <div
             className={cn(
-                'mt-4 grid grid-cols-1 gap-[23px] desktop:mt-space-28 desktop:gap-space-36',
+                'mt-4 grid grid-cols-1 gap-[23px] desktop:mt-space-23-28 desktop:gap-space-30-36',
                 className,
             )}
         >

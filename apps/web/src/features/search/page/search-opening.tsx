@@ -135,7 +135,7 @@ export function SearchOpening({
                                     render={<li />}
                                 >
                                     <Link
-                                        className="inline-flex h-size-48 items-center rounded-pill bg-primary-100 px-[15px] text-[16px] font-bold text-primary-950 transition-colors hover:bg-primary-300 max-[379px]:px-[11px] desktop:px-5 desktop:text-[18px]"
+                                        className="inline-flex h-size-44-48 items-center rounded-pill bg-primary-100 px-[15px] text-[16px] font-bold text-primary-950 transition-colors hover:bg-primary-300 max-[379px]:px-[11px] desktop:px-5 desktop:text-[18px]"
                                         href={searchAddress({ word: choice })}
                                         prefetch={false}
                                     >

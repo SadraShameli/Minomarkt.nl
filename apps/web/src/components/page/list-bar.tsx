@@ -137,7 +137,7 @@ function useChosenInView(row: RefObject<HTMLElement | null>, active: string) {
 }
 
 const CHOICE =
-    "relative inline-flex h-size-48 flex-none items-center rounded-pill px-[15px] text-[16px] font-bold whitespace-nowrap transition-colors before:absolute before:inset-0 before:-z-2 before:rounded-[inherit] before:bg-(--list-field) before:transition-colors before:content-[''] focus-visible:rounded-pill aria-current:text-white aria-disabled:cursor-default aria-disabled:opacity-45 desktop:px-5 desktop:text-[18px] [&[href]:hover]:before:bg-(--list-field-hover)";
+    "relative inline-flex h-size-44-48 flex-none items-center rounded-pill px-[15px] text-[16px] font-bold whitespace-nowrap transition-colors before:absolute before:inset-0 before:-z-2 before:rounded-[inherit] before:bg-(--list-field) before:transition-colors before:content-[''] focus-visible:rounded-pill aria-current:text-white aria-disabled:cursor-default aria-disabled:opacity-45 desktop:px-5 desktop:text-[18px] [&[href]:hover]:before:bg-(--list-field-hover)";
 
 const DARK_GROUND =
     'before:bg-primary-950 [&[href]:hover]:before:bg-primary-950';
@@ -337,7 +337,7 @@ export function ListBar({
                     <InputGroupInput
                         aria-label={search.placeholder}
                         autoComplete="off"
-                        className="px-0 text-18 leading-tight font-semibold text-ellipsis large-text:text-[min(18px,6vw)] [&::-webkit-search-cancel-button]:hidden"
+                        className="px-0 text-16-18 leading-tight font-semibold text-ellipsis large-text:text-[min(18px,6vw)] [&::-webkit-search-cancel-button]:hidden"
                         enterKeyHint="search"
                         name={search.parameter}
                         onChange={({ target }) => type(target.value)}

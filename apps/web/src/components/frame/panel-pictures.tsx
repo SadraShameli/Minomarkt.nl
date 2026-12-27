@@ -131,7 +131,7 @@ export function PanelPictures({
 }) {
     return (
         <div
-            className="relative isolate aspect-square overflow-clip rounded-corner-32"
+            className="relative isolate aspect-square overflow-clip rounded-corner-28-32"
             ref={place}
         >
             {photos.map((photo, order) => (

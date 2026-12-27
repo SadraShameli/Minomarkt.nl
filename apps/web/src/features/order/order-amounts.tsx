@@ -28,8 +28,8 @@ export function AmountRow({
     return (
         <div
             className={cn(
-                'flex justify-between gap-space-20 py-1 large-text:flex-wrap large-text:gap-y-0',
-                isSmall && 'text-17',
+                'flex justify-between gap-space-16-20 py-1 large-text:flex-wrap large-text:gap-y-0',
+                isSmall && 'text-16-17',
             )}
         >
             <dt className="text-balance">{label}</dt>
@@ -47,9 +47,9 @@ export function AmountRow({
 
 export function TotalRow({ children }: Pick<AmountRowProps, 'children'>) {
     return (
-        <div className="mt-space-12 flex items-baseline justify-between gap-space-12 border-t-2 border-current/22 pt-space-16 pb-1 text-24 font-extrabold large-text:flex-wrap">
+        <div className="mt-space-11-12 flex items-baseline justify-between gap-space-11-12 border-t-2 border-current/22 pt-space-14-16 pb-1 text-22-24 font-extrabold large-text:flex-wrap">
             <dt>Totaal</dt>
-            <dd className="min-w-[3.4em] shrink-0 text-right text-36 leading-none tracking-[-0.02em] large-text:ml-auto large-text:min-w-0">
+            <dd className="min-w-[3.4em] shrink-0 text-right text-30-36 leading-none tracking-[-0.02em] large-text:ml-auto large-text:min-w-0">
                 {children}
             </dd>
         </div>
@@ -69,7 +69,7 @@ export function OrderAmounts({ view }: { readonly view: OrderView }) {
         vat,
     } = orderSums(view);
     return (
-        <dl className="text-19 tabular-nums">
+        <dl className="text-17-19 tabular-nums">
             <AmountRow label="Subtotaal">{amountText(subtotalCents)}</AmountRow>
             {deposit.cents > 0 && (
                 <AmountRow

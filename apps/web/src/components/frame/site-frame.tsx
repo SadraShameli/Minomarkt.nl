@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { SLOTS } from '~/app/(site)/slots';
+import { OrderWindowPlace } from '~/features/dish';
 
 import { ChosenPages } from './chosen-pages';
 import { FooterEdgeProvider } from './footer-edge';
@@ -13,7 +13,6 @@ import { CONTENT_ID, SkipLink } from './skip-link';
 
 export async function SiteFrame({ children }: { children: ReactNode }) {
     const { bar, header, pages } = await readFrame();
-    const { orderWindow: OrderWindow } = SLOTS;
 
     return (
         <ChosenPages addresses={pages}>
@@ -25,11 +24,9 @@ export async function SiteFrame({ children }: { children: ReactNode }) {
                 </div>
                 <PageFooter />
                 <OrderBar {...bar} />
-                {OrderWindow && (
-                    <PlaceBoundary>
-                        <OrderWindow />
-                    </PlaceBoundary>
-                )}
+                <PlaceBoundary>
+                    <OrderWindowPlace />
+                </PlaceBoundary>
             </FooterEdgeProvider>
         </ChosenPages>
     );

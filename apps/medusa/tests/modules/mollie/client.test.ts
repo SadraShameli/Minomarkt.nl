@@ -25,7 +25,9 @@ import {
 } from '~/modules/mollie/client';
 import { payKey, refundKey, returnKey } from '~/modules/mollie/schemas';
 
+const HAL = 'application/hal+json';
 const HOUR = 3_600_000;
+const LINK = { href: 'https://mollie.example.test/', type: HAL };
 const LONG_AGO = new Date(0);
 const SHOP = 'http://127.0.0.1:1';
 
@@ -105,6 +107,13 @@ async function paid(attemptId?: string): Promise<string> {
     return id;
 }
 
+function hal(body: unknown, status = 200): Response {
+    return Response.json(body, {
+        status,
+        headers: { 'content-type': HAL },
+    });
+}
+
 function answerWith(make: (request: Request) => Response) {
     const requests: Request[] = [];
     const server = Bun.serve({
@@ -181,7 +190,7 @@ describe('a payment', () => {
 
     it('without our ids has no metadata', async () => {
         const server = answerWith(() =>
-            Response.json({
+            hal({
                 resource: 'payment',
                 id: 'tr_old',
                 status: 'paid',
@@ -350,13 +359,7 @@ describe('a refund', () => {
     });
 
     it('is not sent when the earlier refunds cannot be read', async () => {
-        const server = answerWith(
-            () =>
-                new Response('{}', {
-                    status: 503,
-                    headers: { 'retry-after': '0' },
-                }),
-        );
+        const server = answerWith(() => new Response('{}', { status: 503 }));
 
         expect(
             await refundPayment({
@@ -365,9 +368,7 @@ describe('a refund', () => {
                 amountCents: 500,
             }),
         ).toMatchObject({ result: MollieResult.NoAnswer });
-        expect(server.requests.every(({ method }) => method === 'GET')).toBe(
-            true,
-        );
+        expect(server.requests.map(({ method }) => method)).toEqual(['GET']);
         await server.stop();
     });
 });
@@ -419,20 +420,27 @@ describe('lists', () => {
         const row = (id: string) => ({
             resource: 'refund',
             id,
+            mode: 'test',
+            description: '',
             paymentId: 'tr_1',
             status: 'refunded',
             amount: { currency: 'EUR', value: '1.00' },
             metadata: null,
             createdAt: '2027-01-09T12:00:00+00:00',
+            _links: { self: LINK, payment: LINK },
         });
         const server = answerWith((request) => {
             const isSecond = new URL(request.url).searchParams.has('from');
-            return Response.json({
+            return hal({
+                count: 1,
                 _embedded: { refunds: [row(isSecond ? 're_1' : 're_2')] },
                 _links: {
+                    self: LINK,
+                    previous: null,
                     next: isSecond
                         ? null
-                        : { href: `${request.url}&from=re_1` },
+                        : { href: `${request.url}&from=re_1`, type: HAL },
+                    documentation: LINK,
                 },
             });
         });
@@ -440,24 +448,128 @@ describe('lists', () => {
         expect(
             valueOf(await readRefundsSince(LONG_AGO)).map(({ id }) => id),
         ).toEqual(['re_2', 're_1']);
+        expect(
+            server.requests.map(({ url }) =>
+                new URL(url).searchParams.get('limit'),
+            ),
+        ).toEqual(['250', '250']);
+
+        server.requests.length = 0;
+        expect(
+            valueOf(await readRefundsSince(new Date('2027-01-10T00:00:00Z'))),
+        ).toEqual([]);
+        expect(server.requests).toHaveLength(1);
+        await server.stop();
+    });
+
+    it('without their rows are no answer, never empty', async () => {
+        const server = answerWith(() =>
+            hal({
+                count: 0,
+                _embedded: {},
+                _links: {
+                    self: LINK,
+                    previous: null,
+                    next: null,
+                    documentation: LINK,
+                },
+            }),
+        );
+
+        expect(await findPayment('molpay_1', new Date())).toMatchObject({
+            result: MollieResult.NoAnswer,
+        });
+        await server.stop();
+    });
+});
+
+describe('an accepted answer that the client of Mollie does not know', () => {
+    const made = {
+        amount: { currency: 'EUR', value: '25.00' },
+        createdAt: '2027-01-09T12:00:00+00:00',
+    };
+
+    it.each([
+        [201, HAL],
+        [201, 'application/json'],
+        [202, HAL],
+    ])('keeps the payment, status %i as %s', async (status, type) => {
+        const server = answerWith(() =>
+            Response.json(
+                {
+                    ...made,
+                    id: 'tr_made',
+                    status: 'open',
+                    method: null,
+                    metadata: null,
+                    _links: { checkout: LINK },
+                },
+                { status, headers: { 'content-type': type } },
+            ),
+        );
+
+        expect(valueOf(await pay())).toMatchObject({
+            id: 'tr_made',
+            payAddress: LINK.href,
+        });
+        await server.stop();
+    });
+
+    it('keeps the refund', async () => {
+        const server = answerWith(({ method }) =>
+            method === 'POST'
+                ? hal(
+                      {
+                          ...made,
+                          id: 're_made',
+                          paymentId: 'tr_1',
+                          status: 'pending',
+                          metadata: { key: refundKey('1') },
+                      },
+                      201,
+                  )
+                : hal({
+                      count: 0,
+                      _embedded: { refunds: [] },
+                      _links: {
+                          self: LINK,
+                          previous: null,
+                          next: null,
+                          documentation: LINK,
+                      },
+                  }),
+        );
+        const answer = await refundPayment({
+            paymentId: 'tr_1',
+            key: refundKey('1'),
+            amountCents: 2500,
+        });
+
+        expect(valueOf(answer).id).toBe('re_made');
         await server.stop();
     });
 });
 
 describe('no certain answer', () => {
     it.each([400, 408, 409, 429, 500, 503])(
-        'after status %i is never a refusal',
+        'after status %i is never a refusal, and is not sent again',
         async (status) => {
             const server = answerWith(() =>
-                Response.json(
-                    { status, title: 'Invented', detail: 'Invented' },
-                    { status, headers: { 'retry-after': '0' } },
+                hal(
+                    {
+                        status,
+                        title: 'Invented',
+                        detail: 'Invented',
+                        _links: { documentation: LINK },
+                    },
+                    status,
                 ),
             );
 
             expect(await pay()).toMatchObject({
                 result: MollieResult.NoAnswer,
             });
+            expect(server.requests).toHaveLength(1);
             await server.stop();
         },
     );
@@ -481,7 +593,11 @@ describe('no certain answer', () => {
         ];
         for (const body of bodies) {
             const server = answerWith(
-                () => new Response(body, { status: 201 }),
+                () =>
+                    new Response(body, {
+                        status: 201,
+                        headers: { 'content-type': HAL },
+                    }),
             );
 
             expect(await pay()).toMatchObject({
@@ -489,6 +605,36 @@ describe('no certain answer', () => {
             });
             await server.stop();
         }
+    });
+
+    it('that stops halfway ends in time and is never a refusal', async () => {
+        const server = answerWith(
+            () =>
+                new Response(
+                    new ReadableStream({
+                        start: (controller) => {
+                            controller.enqueue(
+                                new TextEncoder().encode('{"id":'),
+                            );
+                        },
+                    }),
+                    { status: 201, headers: { 'content-type': HAL } },
+                ),
+        );
+
+        expect(await pay()).toMatchObject({ result: MollieResult.NoAnswer });
+        await server.stop();
+    }, 15_000);
+
+    it('never puts the text of an answer in the detail', async () => {
+        const server = answerWith(
+            () => new Response('klant@example.test', { status: 201 }),
+        );
+        const answer = await pay();
+
+        expect(answer).toMatchObject({ result: MollieResult.NoAnswer });
+        expect(JSON.stringify(answer)).not.toContain('klant@example.test');
+        await server.stop();
     });
 
     it('when our own key cannot be read is never a refusal', async () => {

@@ -15,14 +15,14 @@ export function CartLinkBar() {
             role="navigation"
         >
             <ButtonLink
-                className="gap-space-12"
+                className="gap-space-11-12"
                 href="/cart/"
                 prefetch={false}
                 size="bar"
                 variant="dark"
             >
                 Winkelmandje bekijken
-                <span className="min-w-size-30 rounded-pill bg-white px-2 text-center text-16 leading-(--spacing-size-30) font-bold text-primary-950 tabular-nums">
+                <span className="min-w-size-28-30 rounded-pill bg-white px-2 text-center text-15-16 leading-(--spacing-size-28-30) font-bold text-primary-950 tabular-nums">
                     {count}
                 </span>
             </ButtonLink>

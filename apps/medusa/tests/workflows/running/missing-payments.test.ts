@@ -84,7 +84,7 @@ describe('payments that a restore lost', () => {
         });
         const restoredAt = new Date('2027-01-09T20:30:00.000Z');
         expect(await readMissingPayments(scope, restoredAt)).toHaveLength(1);
-        expect(readRowsSince.mock.calls[0]?.[2]).toEqual(
+        expect(readRowsSince.mock.calls[0]?.[3]).toEqual(
             new Date('2027-01-09T20:20:00.000Z'),
         );
     });

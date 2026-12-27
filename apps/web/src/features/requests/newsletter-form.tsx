@@ -25,13 +25,13 @@ const LINE =
     'relative isolate grid grid-cols-[minmax(0,1fr)_auto] p-[5px] large-text:grid-cols-[minmax(0,1fr)] large-text:gap-3.5';
 
 const EDGE =
-    'before:absolute before:inset-x-0 before:top-0 before:-z-1 before:h-[calc(var(--spacing-size-50)+10px)] before:rounded-pill before:border-2 before:border-primary-700 before:bg-white before:transition-[border-color] has-[[data-slot=input]:hover]:before:border-primary-800 has-[[data-slot=input]:focus-visible]:before:field-focus has-[[data-slot=input][aria-invalid=true]]:before:border-3 has-[[data-slot=input][aria-invalid=true]]:before:border-primary-700';
+    'before:absolute before:inset-x-0 before:top-0 before:-z-1 before:h-[calc(var(--spacing-size-44-50)+10px)] before:rounded-pill before:border-2 before:border-primary-700 before:bg-white before:transition-[border-color] has-[[data-slot=input]:hover]:before:border-primary-800 has-[[data-slot=input]:focus-visible]:before:field-focus has-[[data-slot=input][aria-invalid=true]]:before:border-3 has-[[data-slot=input][aria-invalid=true]]:before:border-primary-700';
 
 const INPUT =
-    '[&_[data-slot=field]]:contents [&_[data-slot=input]]:h-size-50 [&_[data-slot=input]]:rounded-pill [&_[data-slot=input]]:border-2 [&_[data-slot=input]]:border-transparent [&_[data-slot=input]]:outline-none';
+    '[&_[data-slot=field]]:contents [&_[data-slot=input]]:h-size-44-50 [&_[data-slot=input]]:rounded-pill [&_[data-slot=input]]:border-2 [&_[data-slot=input]]:border-transparent [&_[data-slot=input]]:outline-none';
 
 const FAULT =
-    '[&_[data-slot=field-error]]:col-span-full [&_[data-slot=field-error]]:mt-0 [&_[data-slot=field-error]]:items-center [&_[data-slot=field-error]]:gap-space-10 [&_[data-slot=field-error]]:pt-space-19 [&_[data-slot=field-error]]:text-17 [&_[data-slot=field-error]]:text-primary-800';
+    '[&_[data-slot=field-error]]:col-span-full [&_[data-slot=field-error]]:mt-0 [&_[data-slot=field-error]]:items-center [&_[data-slot=field-error]]:gap-space-9-10 [&_[data-slot=field-error]]:pt-space-17-19 [&_[data-slot=field-error]]:text-16-17 [&_[data-slot=field-error]]:text-primary-800';
 
 export function NewsletterForm() {
     const id = useId();
@@ -65,7 +65,7 @@ export function NewsletterForm() {
     return (
         <>
             {outcome?.kind === Outcome.Refused && (
-                <Alert className="mb-space-14" variant="destructive">
+                <Alert className="mb-space-12-14" variant="destructive">
                     <Icon name={IconName.Alert} />
                     <AlertContent>{outcome.text}</AlertContent>
                 </Alert>
@@ -104,7 +104,7 @@ export function NewsletterForm() {
                 ))}
                 <Button
                     aria-disabled={isSending}
-                    className="col-start-2 row-start-1 h-size-50 px-space-24 text-17 max-[350px]:px-2.5 large-text:col-auto large-text:row-auto large-text:-mx-[5px]"
+                    className="col-start-2 row-start-1 h-size-44-50 px-space-20-24 text-16-17 max-[350px]:px-2.5 large-text:col-auto large-text:row-auto large-text:-mx-[5px]"
                     type="submit"
                     variant="dark"
                 >

@@ -138,7 +138,7 @@ export async function OrderButtons({
     const usable = usableButtons(buttons, { googleUrl, order: access, pages });
     return (
         usable.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-space-28 gap-y-2">
+            <div className="flex flex-wrap items-center gap-x-space-23-28 gap-y-2">
                 <OrderButtonItems buttons={usable} order={access} />
             </div>
         )

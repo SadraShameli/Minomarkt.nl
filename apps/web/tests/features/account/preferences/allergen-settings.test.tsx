@@ -26,9 +26,6 @@ const { keepAllergens, showMessage, submitAllergens } = vi.hoisted(() => ({
     submitAllergens: vi.fn(),
 }));
 
-vi.mock('~/features/account/frame/native-checkbox', () => ({
-    NativeCheckbox: () => null,
-}));
 vi.mock('~/features/account/preferences/allergen-action', () => ({
     submitAllergens,
 }));
@@ -66,20 +63,6 @@ function isChecked(name: string): boolean {
 async function press(name: string): Promise<void> {
     await act(async () => {
         fireEvent.click(screen.getByRole('button', { name }));
-    });
-}
-
-async function withdraw(): Promise<void> {
-    const button = screen.getByRole('button', {
-        name: 'Toestemming intrekken',
-    });
-    const formId = button.getAttribute('form');
-    const form = [...document.forms].find(({ id }) => id === formId);
-    if (form === undefined) {
-        throw new Error('The button to withdraw has no form.');
-    }
-    await act(async () => {
-        fireEvent.submit(form);
     });
 }
 
@@ -124,7 +107,7 @@ it('withdraws at once and says so', async () => {
         consent: AllergenConsent.None,
     });
     show({ allergens: [MILK], consent: AllergenConsent.Given });
-    await withdraw();
+    await press('Toestemming intrekken');
     expect(submitAllergens).toHaveBeenCalledWith({ consent: false });
     expect(keepAllergens).toHaveBeenCalledWith([]);
     expect(showMessage).toHaveBeenCalledWith({
@@ -143,7 +126,7 @@ it('keeps the warnings when the shop refuses', async () => {
         values: {},
     });
     show({ allergens: [MILK], consent: AllergenConsent.Given });
-    await withdraw();
+    await press('Toestemming intrekken');
     expect(keepAllergens).not.toHaveBeenCalled();
     expect(isChecked('Melk')).toBe(true);
 });

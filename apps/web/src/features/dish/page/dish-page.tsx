@@ -8,6 +8,7 @@ import {
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 
+import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { PageLink } from '~/components/page/arrow-link';
@@ -36,7 +37,7 @@ interface DishPageProps {
 const LONGEST_ROW = 6;
 const ALL_PACKAGES = {
     title: 'Bekijk alle pakketten',
-    url: '/pakketten/',
+    url: PACKAGES_PAGE,
 } as const;
 
 function linkOf(button: Dish['relatedButton'], orderUrl: string): PageLink {
@@ -70,7 +71,7 @@ function DishUsage({
                 <>
                     <RowTitle>Gebruiksaanwijzing</RowTitle>
                     <Enter
-                        className="mt-space-20 max-w-[44em] text-pretty whitespace-pre-line desktop:text-[20px]"
+                        className="mt-space-16-20 max-w-[44em] text-pretty whitespace-pre-line desktop:text-[20px]"
                         effect={EntranceEffect.Text}
                         render={<p />}
                     >
@@ -80,7 +81,7 @@ function DishUsage({
             )}
             {productNumber && (
                 <Enter
-                    className="text-16 not-first:mt-space-16"
+                    className="text-15-16 not-first:mt-space-14-16"
                     effect={EntranceEffect.Text}
                     render={<p />}
                 >

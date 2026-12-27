@@ -30,6 +30,7 @@ import {
     ToastViewport,
     useToastManager,
 } from '~/components/ui/toast';
+import { followPage, onNextFrame } from '~/lib/follow-page';
 import { cn } from '~/lib/utils';
 
 import {
@@ -118,39 +119,27 @@ function useHost(isUsed: boolean): Host {
     return host;
 }
 
-function followLayout(plan: () => void): () => void {
-    const moves = new AbortController();
-    const options = { capture: true, passive: true, signal: moves.signal };
-    LAYOUT_MOVES.forEach((type) =>
-        window.addEventListener(type, plan, options),
-    );
-    window.visualViewport?.addEventListener('resize', plan, options);
-
-    return () => moves.abort();
+function followLayout(hear: () => void): () => void {
+    return followPage({ hear, moves: LAYOUT_MOVES, seesKeyboard: true });
 }
 
 function useSharedFloor(own: RefObject<HTMLElement | null>): void {
     useEffect(() => {
         const { style } = document.documentElement;
-        let frame = 0;
-        const write = () => {
-            frame = 0;
+        const { cancel, plan } = onNextFrame(() => {
             if (own.current) {
                 style.setProperty(
                     SHARED_FLOOR,
                     `${floorOfBars(own.current)}px`,
                 );
             }
-        };
-        const plan = () => {
-            frame ||= window.requestAnimationFrame(write);
-        };
+        });
         plan();
         const stop = followLayout(plan);
 
         return () => {
             stop();
-            window.cancelAnimationFrame(frame);
+            cancel();
             style.removeProperty(SHARED_FLOOR);
         };
     }, [own]);
@@ -245,7 +234,7 @@ function Message({
         >
             <ToastContent className={cn(isBehind && 'opacity-0')}>
                 {data?.photo ? (
-                    <div className="size-size-52 shrink-0 overflow-clip rounded-corner-14 [&_img]:size-full [&_img]:object-cover">
+                    <div className="size-size-44-52 shrink-0 overflow-clip rounded-corner-12-14 [&_img]:size-full [&_img]:object-cover">
                         {data.photo}
                     </div>
                 ) : (
@@ -361,21 +350,19 @@ function MessageStack({
             return undefined;
         }
         settle();
-        let frame = window.requestAnimationFrame(() => {
+        const standing = window.requestAnimationFrame(() => {
             hasStood.current = true;
         });
-        const plan = () => {
-            window.cancelAnimationFrame(frame);
-            frame = window.requestAnimationFrame(() => {
-                hasStood.current = true;
-                settle();
-            });
-        };
+        const { cancel, plan } = onNextFrame(() => {
+            hasStood.current = true;
+            settle();
+        });
         const stop = followLayout(plan);
 
         return () => {
             stop();
-            window.cancelAnimationFrame(frame);
+            cancel();
+            window.cancelAnimationFrame(standing);
         };
     }, [isStanding]);
 
@@ -444,7 +431,7 @@ function MessageStack({
             <div
                 className={cn(
                     scrolls &&
-                        'pointer-events-auto -mx-space-16 no-scrollbar max-h-(--toast-room) overflow-x-hidden overflow-y-auto overscroll-contain px-space-16',
+                        'pointer-events-auto -mx-space-14-16 no-scrollbar max-h-(--toast-room) overflow-x-hidden overflow-y-auto overscroll-contain px-space-14-16',
                 )}
                 ref={scroller}
                 style={{ '--toast-room': `${place.height}px` } as CSSProperties}
@@ -483,7 +470,7 @@ function MessageStack({
                             ? 'Meldingen inklappen'
                             : `Alle ${active.length} meldingen tonen`
                     }
-                    className="pointer-events-auto absolute bottom-0 -left-1.75 z-20 h-size-28 min-w-size-28 translate-y-(--count-y) px-2 text-16 tabular-nums shadow-float after:absolute after:-inset-2 motion-safe:transition-[translate] motion-safe:duration-420 motion-safe:ease-soft"
+                    className="pointer-events-auto absolute bottom-0 -left-1.75 z-20 h-size-26-28 min-w-size-26-28 translate-y-(--count-y) px-2 text-15-16 tabular-nums shadow-float after:absolute after:-inset-2 motion-safe:transition-[translate] motion-safe:duration-420 motion-safe:ease-soft"
                     onClick={({ detail }) =>
                         setIsFolded(
                             detail === 0 ? !isFolded : wasOpenAtPress.current,

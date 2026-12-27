@@ -9,7 +9,7 @@ const LAYER = [
 ].join(' ');
 
 const PANEL =
-    'relative min-h-(--layer-height) px-gutter pt-below-104 pb-(--panel-end) desktop:pt-[max(132px,8vw)] desktop:pb-[152px] motion-reduce:rounded-b-(--layer-round) motion-safe:sticky motion-safe:top-0 motion-safe:[clip-path:inset(0_0_var(--layer-cut,0px)_round_0_0_var(--layer-corner,0px)_var(--layer-corner,0px))]';
+    'relative min-h-(--layer-height) px-gutter pt-below-91-104 pb-(--panel-end) desktop:pt-[max(132px,8vw)] desktop:pb-[152px] motion-reduce:rounded-b-(--layer-round) motion-safe:sticky motion-safe:top-0 motion-safe:[clip-path:inset(0_0_var(--layer-cut,0px)_round_0_0_var(--layer-corner,0px)_var(--layer-corner,0px))]';
 
 export const FIRST_PANEL = `${PANEL} [--layer-corner:var(--layer-round)] [--layer-cut:calc(var(--layer-peek)+100lvh-100dvh)] motion-reduce:[clip-path:inset(0_0_var(--layer-cut)_round_0_0_var(--layer-corner)_var(--layer-corner))]`;
 

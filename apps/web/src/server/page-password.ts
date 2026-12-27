@@ -8,6 +8,7 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import { cookies } from 'next/headers';
 
 import { environment } from '~/environment';
+import { UNKNOWN_VISITOR } from '~/lib/visitor-address';
 
 import {
     type ClosedPage,
@@ -20,7 +21,6 @@ import { readVisitorAddress } from './visitor-address';
 import { startTry } from './wrong-tries';
 
 const OPEN_SECONDS = 10 * 24 * 60 * 60;
-const UNKNOWN_VISITOR = 'unknown';
 
 const NOT_FOUND: ShopProblem = { code: ProblemCode.NotFound, values: {} };
 const WRONG_PASSWORD: ShopProblem = {

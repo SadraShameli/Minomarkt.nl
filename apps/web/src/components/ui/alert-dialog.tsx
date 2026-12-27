@@ -56,7 +56,7 @@ function AlertDialogContent({
                 data-slot="alert-dialog-content"
                 className={cn(
                     windowPopupStyle,
-                    'max-h-[calc(100dvh-2*var(--window-edge))] max-w-[560px] gap-space-24 overflow-y-auto overscroll-contain p-(--window-pad)',
+                    'max-h-[calc(100dvh-2*var(--window-edge))] max-w-[560px] gap-space-20-24 overflow-y-auto overscroll-contain p-(--window-pad)',
                     className,
                 )}
                 {...props}
@@ -72,7 +72,7 @@ function AlertDialogHeader({
     return (
         <div
             data-slot="alert-dialog-header"
-            className={cn('flex flex-col gap-space-14', className)}
+            className={cn('flex flex-col gap-space-12-14', className)}
             {...props}
         />
     );
@@ -86,7 +86,7 @@ function AlertDialogFooter({
         <div
             data-slot="alert-dialog-footer"
             className={cn(
-                'flex flex-wrap items-center gap-space-12',
+                'flex flex-wrap items-center gap-space-11-12',
                 className,
             )}
             {...props}
@@ -102,7 +102,7 @@ function AlertDialogMedia({
         <div
             data-slot="alert-dialog-media"
             className={cn(
-                'grid size-size-52 place-items-center rounded-full bg-primary-100 [&_svg]:size-size-24',
+                'grid size-size-44-52 place-items-center rounded-full bg-primary-100 [&_svg]:size-size-22-24',
                 className,
             )}
             {...props}
@@ -118,7 +118,7 @@ function AlertDialogTitle({
         <AlertDialogPrimitive.Title
             data-slot="alert-dialog-title"
             className={cn(
-                'text-[clamp(20px,6vw,25px)] leading-none font-extrabold tracking-[-0.03em] text-balance wrap-break-word desktop:text-36 narrow:text-30',
+                'text-[clamp(20px,6vw,25px)] leading-none font-extrabold tracking-[-0.03em] text-balance wrap-break-word desktop:text-30-36 narrow:text-25-30',
                 className,
             )}
             {...props}
@@ -133,7 +133,7 @@ function AlertDialogDescription({
     return (
         <AlertDialogPrimitive.Description
             data-slot="alert-dialog-description"
-            className={cn('text-18 text-pretty wrap-break-word', className)}
+            className={cn('text-16-18 text-pretty wrap-break-word', className)}
             {...props}
         />
     );

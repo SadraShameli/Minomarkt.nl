@@ -9,7 +9,7 @@ const pageStyle =
     'flex h-11 min-w-11 items-center justify-center rounded-pill px-2 text-[16px] font-bold tabular-nums transition-colors focus-visible:rounded-pill [&[href]:hover]:bg-(--pager-hover,var(--color-primary-200)) desktop:h-12 desktop:min-w-12 desktop:px-3 desktop:text-[18px]';
 
 const stepStyle =
-    'gap-space-10 aria-disabled:invisible desktop:px-[18px] [&>svg]:size-5 [&>svg]:flex-none [&>svg]:transition-[translate] [&>svg]:duration-450 [&>svg]:ease-soft';
+    'gap-space-9-10 aria-disabled:invisible desktop:px-[18px] [&>svg]:size-5 [&>svg]:flex-none [&>svg]:transition-[translate] [&>svg]:duration-450 [&>svg]:ease-soft';
 
 function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
     return (

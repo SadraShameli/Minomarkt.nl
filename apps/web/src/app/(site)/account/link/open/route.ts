@@ -13,12 +13,8 @@ import {
     clearLinkCode,
     writeLinkCode,
 } from '~/features/account/link/link-cookie';
+import { PRIVATE_HEADERS } from '~/lib/requests';
 import { lookAtLink } from '~/server/shop';
-
-const PRIVATE_HEADERS = {
-    'cache-control': 'no-store',
-    'referrer-policy': 'no-referrer',
-} as const;
 
 async function pageOf({ code, moment }: MailLink): Promise<string> {
     if (moment !== null) {

@@ -16,7 +16,7 @@ export function KeepLink({ address }: { readonly address: string }) {
     const { copy, state } = useCopy(address, shown);
 
     return (
-        <div className="grid gap-space-14">
+        <div className="grid gap-space-12-14">
             <p className="max-w-[40em] text-pretty">
                 Je krijgt geen bevestiging van ons. Met deze link zie je altijd
                 hoe het met je bestelling staat. Bewaar hem goed en deel hem
@@ -24,7 +24,7 @@ export function KeepLink({ address }: { readonly address: string }) {
                 dan bellen we je.
             </p>
             <p
-                className="text-16 leading-[1.4] font-bold wrap-anywhere"
+                className="text-15-16 leading-[1.4] font-bold wrap-anywhere"
                 data-clarity-mask="true"
                 ref={shown}
             >

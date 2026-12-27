@@ -121,7 +121,7 @@ describe('the words of the menu board', () => {
 
     it.each<[Omit<DownloadFault, 'screens'>, string]>([
         [
-            { reason: FaultReason.Limit },
+            { reason: FaultReason.SignedOut },
             'je hebt in korte tijd veel bestanden gemaakt. Probeer het later opnieuw.',
         ],
         [{ reason: FaultReason.Offline }, 'er is geen internet.'],

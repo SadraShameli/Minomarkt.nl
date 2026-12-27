@@ -11,7 +11,7 @@ export function AccountListFault({ address }: { readonly address: string }) {
             </p>
             <ButtonLink
                 as="a"
-                className="mt-space-24"
+                className="mt-space-20-24"
                 href={address}
                 variant="dark"
             >

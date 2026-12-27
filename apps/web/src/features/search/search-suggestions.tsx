@@ -235,7 +235,7 @@ function SuggestionField({
 
     return (
         <div
-            className={cn('relative max-md:scroll-mt-below-100', className)}
+            className={cn('relative max-md:scroll-mt-below-87-100', className)}
             data-slot="search-field"
         >
             <label className="sr-only" htmlFor={id}>
@@ -296,7 +296,7 @@ function SuggestionField({
                 ) : (
                     <ComboboxContent
                         anchor={listAnchor}
-                        className="overflow-clip rounded-xl p-0 desktop:rounded-corner-36"
+                        className="overflow-clip rounded-xl p-0 desktop:rounded-corner-31-36"
                         data-search-tips=""
                         side={listSide}
                         sideOffset={12}

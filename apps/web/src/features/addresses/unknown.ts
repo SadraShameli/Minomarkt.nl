@@ -1,4 +1,5 @@
 import { cleanOldAddress } from '~/content/redirect-values';
+import { decodePath } from '~/lib/paths';
 
 import { isWordPressPath } from './fixed-addresses';
 
@@ -7,14 +8,6 @@ const MOST_IN_A_MINUTE = 60;
 const MINUTE_MS = 60_000;
 const ATTACK_NAMES =
     /\/(?:\.|cgi-bin|phpmyadmin|pma|vendor|wordpress|wp|wp-[^/]*)(?:\/|$)|\.(?:asp|aspx|bak|cgi|env|git|jsp|php|sql)(?:\/|$)/;
-
-function decodePath(path: string): string | null {
-    try {
-        return decodeURIComponent(path);
-    } catch {
-        return null;
-    }
-}
 
 export function addressToRemember(pathname: string): string | null {
     const decoded = decodePath(pathname);

@@ -211,3 +211,16 @@ test('signing in works with the keyboard alone', async ({
         page.getByRole('heading', { name: said('E-mail verzonden') }),
     ).toBeVisible();
 });
+
+test.describe('without scripts', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('the account asks for JavaScript', async ({ page }) => {
+        await page.goto('/account/');
+        await expect(
+            page.getByText(
+                'Voor je account heeft deze pagina JavaScript nodig.',
+            ),
+        ).toBeVisible();
+    });
+});

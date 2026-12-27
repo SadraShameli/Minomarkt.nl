@@ -11,11 +11,11 @@ import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PaymentAnswer, SentPayment } from '~/features/order/actions';
-import { ORDER_EXAMPLES } from '~/features/order/order-examples';
 import { OrderRow } from '~/features/order/order-state';
 import { payScreen } from '~/features/order/pay-screen';
 
 import { EXAMPLE_PAGES, EXAMPLE_SETTINGS } from './example-settings';
+import { ORDER_EXAMPLES } from './order-examples';
 
 const ORDER = { key: 'invented-key-1', number: '1001' };
 const PRIVATE_PAGE = '/afrekenen/order-received/1001/?key=invented-key-1';

@@ -124,7 +124,7 @@ export const access: PartRules = {
         {
             address: '/admin/shop/content-link',
             method: Method.Post,
-            role: Access.Owner,
+            role: Access.Staff,
         },
         {
             address: '/admin/shop/settings/:group',

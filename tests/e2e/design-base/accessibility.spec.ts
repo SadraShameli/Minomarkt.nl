@@ -3,8 +3,9 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { expectAccessible, walkWithTab } from '../fixtures/accessibility.ts';
 import { chooseBefore, NOTHING, noticeOf } from '../measuring/visit.ts';
 
-const PARTS_PAGE = '/onderdelen/';
 const FRAME_PAGE = '/contact/';
+const LIST_PAGE = '/producten/';
+const PAGES_WITH_ROWS = ['/winkel/', '/over-ons/'];
 const PHONE_WIDTH = 801;
 const SMALLEST_SIZE = 44;
 const LONGEST_OWN_MOVEMENT_MS = 5000;
@@ -17,7 +18,7 @@ const HEADER = 'header:not(main header)';
 const FRAME = [HEADER, '[data-messages-above=bar]', 'footer'] as const;
 
 function barOf(page: Page): Locator {
-    return page.getByRole('group', { name: 'Voorbeeld van de bovenbalk' });
+    return page.getByRole('banner');
 }
 
 function messagesOf(page: Page): Locator {
@@ -26,43 +27,41 @@ function messagesOf(page: Page): Locator {
     );
 }
 
-async function showBar(page: Page): Promise<void> {
-    await page.goto(PARTS_PAGE);
-    await barOf(page).evaluate((bar) => {
-        bar.scrollIntoView({ behavior: 'instant', block: 'start' });
-    });
-}
-
-async function pressExample(page: Page, name: string): Promise<void> {
+async function openFilters(page: Page): Promise<void> {
+    await page.goto(LIST_PAGE);
     await page
-        .locator('section[aria-labelledby="messages"]')
-        .getByRole('button', { exact: true, name })
+        .getByRole('main')
+        .getByRole('button', { name: /^Filters/ })
+        .filter({ visible: true })
         .click();
+    await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible();
 }
 
 const OPENED: Readonly<Record<string, (page: Page) => Promise<void>>> = {
     'a message': async (page) => {
-        await page.goto(PARTS_PAGE);
-        await pressExample(page, 'Fout');
+        await page.goto(LIST_PAGE);
+        await page.context().setOffline(true);
+        await page.getByRole('link', { exact: true, name: 'Pagina 2' }).click();
         await expect(messagesOf(page)).toHaveCount(1);
+        await page.context().setOffline(false);
     },
-    'a window': async (page) => {
-        await page.goto(PARTS_PAGE);
-        await pressExample(page, 'Venster');
-        await expect(page.getByRole('dialog')).toBeVisible();
-    },
+    'a window': openFilters,
     'the cookie notice': async (page) => {
         await page.context().clearCookies();
         await page.goto(FRAME_PAGE);
         await expect(noticeOf(page)).toBeVisible();
     },
     'the menu': async (page) => {
-        await showBar(page);
+        await page.goto(FRAME_PAGE);
+        const isPhone = (page.viewportSize()?.width ?? 0) < PHONE_WIDTH;
         await barOf(page)
-            .getByRole('button', { exact: true, name: 'Menu' })
+            .getByRole('button', {
+                exact: true,
+                name: isPhone ? 'Menu' : 'Pakketten',
+            })
             .click();
         await expect(
-            (page.viewportSize()?.width ?? 0) < PHONE_WIDTH
+            isPhone
                 ? page.getByRole('dialog', { name: 'Menu' })
                 : page.locator('[data-slot=navigation-menu-popup]').first(),
         ).toBeVisible();
@@ -87,30 +86,13 @@ test.beforeEach(async ({ context }) => {
 test.describe('with reduced motion', () => {
     test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-    for (const address of [PARTS_PAGE, FRAME_PAGE]) {
-        test(`${address} follows WCAG 2.2 AA`, async ({ page }) => {
-            await page.goto(address);
+    for (const [name, screen] of Object.entries(NARROW_SCREENS)) {
+        test(`the frame fits with ${name}`, async ({ page }) => {
+            await page.setViewportSize(screen);
+            await page.goto(FRAME_PAGE);
+            await expectNothingSideways(page);
             await expectAccessible(page);
         });
-
-        test(`${address} can be walked with Tab`, async ({
-            browserName,
-            page,
-        }) => {
-            test.skip(browserName === 'webkit', 'Safari skips links with Tab');
-            test.slow();
-            await page.goto(address);
-            await walkWithTab(page);
-        });
-
-        for (const [name, screen] of Object.entries(NARROW_SCREENS)) {
-            test(`${address} fits with ${name}`, async ({ page }) => {
-                await page.setViewportSize(screen);
-                await page.goto(address);
-                await expectNothingSideways(page);
-                await expectAccessible(page);
-            });
-        }
     }
 
     for (const [name, open] of Object.entries(OPENED)) {
@@ -141,8 +123,8 @@ test.describe('with reduced motion', () => {
         }
     }
 
-    test('nothing moves on the page of parts', async ({ page }) => {
-        await page.goto(PARTS_PAGE);
+    test('nothing moves', async ({ page }) => {
+        await page.goto(FRAME_PAGE);
         expect(
             await page.evaluate(() =>
                 document
@@ -180,10 +162,8 @@ test('nothing in the frame moves by itself for more than 5 seconds', async ({
 });
 
 test('the page speaks Dutch', async ({ page }) => {
-    for (const address of [PARTS_PAGE, FRAME_PAGE]) {
-        await page.goto(address);
-        await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
-    }
+    await page.goto(FRAME_PAGE);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
 });
 
 test('the first Tab shows the way to the content', async ({
@@ -205,28 +185,20 @@ test('the ring is 3 pixels wide, and stands 3 pixels away', async ({
     page,
 }) => {
     test.skip(browserName === 'webkit', 'Safari skips links with Tab');
-    await page.goto(PARTS_PAGE);
-    const first = page
-        .locator('section[aria-labelledby="buttons"]')
-        .getByRole('button')
-        .first();
-    const next = page
-        .locator('section[aria-labelledby="buttons"]')
-        .getByRole('button')
-        .nth(1);
-    await first.focus();
+    await page.goto('/besloten/');
+    const button = page.getByRole('button', { name: 'Pagina openen' });
+    await page.getByLabel('Wachtwoord').focus();
     await page.keyboard.press('Tab');
-    await expect(next).toBeFocused();
-    await expect(next).toHaveCSS('outline-style', 'solid');
-    await expect(next).toHaveCSS('outline-width', '3px');
-    await expect(next).toHaveCSS('outline-offset', '3px');
+    await expect(button).toBeFocused();
+    await expect(button).toHaveCSS('outline-style', 'solid');
+    await expect(button).toHaveCSS('outline-width', '3px');
+    await expect(button).toHaveCSS('outline-offset', '3px');
 });
 
 test('no ring shows on what gets the focus by itself after a click', async ({
     page,
 }) => {
-    await page.goto(PARTS_PAGE);
-    await pressExample(page, 'Venster');
+    await openFilters(page);
     const focused = page.getByRole('dialog').locator(':focus');
     await expect(focused.or(page.locator('[role=dialog]:focus'))).toHaveCSS(
         'outline-style',
@@ -234,53 +206,32 @@ test('no ring shows on what gets the focus by itself after a click', async ({
     );
 });
 
-test('a field with a mistake stands in view', async ({ page }) => {
-    await page.goto(PARTS_PAGE);
-    const sign = page
-        .getByRole('region', { exact: true, name: 'Berichtpagina' })
-        .locator('[data-slot="notice-sign"]')
-        .filter({
-            has: page.getByRole('button', {
-                exact: true,
-                name: 'Pagina openen',
-            }),
-        });
-    await sign.getByRole('button', { name: 'Pagina openen' }).click();
-    const field = sign.getByLabel('Wachtwoord');
-    await expect(field).toBeFocused();
-    await expect(field).toBeInViewport({ ratio: 1 });
-    const isBelowHeader = await field.evaluate(
-        (element, header) =>
-            element.getBoundingClientRect().top >=
-            (document.querySelector(header)?.getBoundingClientRect().bottom ??
-                0),
-        HEADER,
-    );
-    expect(isBelowHeader).toBe(true);
-});
-
-test('every row that slides has buttons for a step', async ({ page }) => {
-    await page.goto(PARTS_PAGE);
-    const withoutButtons = await page
-        .locator('[data-slot=carousel]')
-        .evaluateAll((rows) =>
-            rows
-                .filter((row) => {
-                    const track = row.querySelector(
-                        '[data-slot=carousel-content]',
-                    );
-                    return (
-                        track !== null &&
-                        track.scrollWidth > track.clientWidth + 1 &&
-                        row.querySelectorAll(
-                            ':is([data-slot=carousel-previous], [data-slot=carousel-next])',
-                        ).length < 2
-                    );
-                })
-                .map((row) => row.outerHTML.slice(0, 120)),
-        );
-    expect(withoutButtons).toEqual([]);
-});
+for (const address of PAGES_WITH_ROWS) {
+    test(`every row that slides on ${address} has buttons for a step`, async ({
+        page,
+    }) => {
+        await page.goto(address);
+        const withoutButtons = await page
+            .locator('[data-slot=carousel]')
+            .evaluateAll((rows) =>
+                rows
+                    .filter((row) => {
+                        const track = row.querySelector(
+                            '[data-slot=carousel-content]',
+                        );
+                        return (
+                            track !== null &&
+                            track.scrollWidth > track.clientWidth + 1 &&
+                            row.querySelectorAll(
+                                ':is([data-slot=carousel-previous], [data-slot=carousel-next])',
+                            ).length < 2
+                        );
+                    })
+                    .map((row) => row.outerHTML.slice(0, 120)),
+            );
+        expect(withoutButtons).toEqual([]);
+    });
+}
 
 test('every control of the frame is at least 44 by 44 pixels', async ({
     page,

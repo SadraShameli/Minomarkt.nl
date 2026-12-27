@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { expect } from '../fixtures/shop.ts';
-import { openWindow } from '../menu/order-steps.ts';
+import { expect, test as base } from '../fixtures/shop.ts';
+import { siteAddress } from '../pages/content.ts';
 
 export const DESIGN = {
     Classic: { address: 'proefscherm-klassiek', name: 'Proefscherm klassiek' },
@@ -23,21 +23,26 @@ type InventedDesign = (typeof DESIGN)[keyof typeof DESIGN];
 const BOARD = '/menu-tv/';
 const FILES = '**/menu-bestanden/**';
 const DESIGNS = Object.keys(DESIGN).length;
-const PLACE = /^(\d+) van (\d+)$/;
+const LONGEST_SIGN_IN = 30_000;
 
 export class BoardSteps {
     public readonly receipt: Locator;
 
-    public readonly viewer: Locator;
-
-    public constructor(private readonly page: Page) {
+    public constructor(public readonly page: Page) {
         this.receipt = page.getByRole('region', { name: 'Jouw bon' });
-        this.viewer = openWindow(page);
     }
 
     public async open(question = ''): Promise<void> {
-        await this.page.goto(`${BOARD}${question}`);
+        await this.page.goto(siteAddress(`${BOARD}${question}`));
         await expect(this.page.locator('[data-design]')).toHaveCount(DESIGNS);
+    }
+
+    public async signIn(question = ''): Promise<void> {
+        await this.open(question);
+        await this.receipt.getByRole('button', { name: 'Inloggen' }).click();
+        await expect(this.downloadButton().first()).toBeVisible({
+            timeout: LONGEST_SIGN_IN,
+        });
     }
 
     public card({ address }: InventedDesign): Locator {
@@ -62,11 +67,9 @@ export class BoardSteps {
 
     public screenNames(design: InventedDesign): Promise<string[]> {
         return this.card(design)
-            .locator('[data-slot="carousel-item"] > button')
-            .evaluateAll((buttons) =>
-                buttons.map(
-                    (button) => button.getAttribute('aria-label') ?? '',
-                ),
+            .locator('[data-slot="carousel-item"] > a')
+            .evaluateAll((links) =>
+                links.map((link) => link.getAttribute('aria-label') ?? ''),
             );
     }
 
@@ -87,19 +90,10 @@ export class BoardSteps {
         return this.currentScreen(design);
     }
 
-    public async view(design: InventedDesign): Promise<void> {
+    public async view(design: InventedDesign): Promise<Page> {
+        const opened = this.page.waitForEvent('popup');
         await this.currentScreen(design).click();
-        await expect(this.viewer).toBeVisible();
-    }
-
-    public zoom(): Locator {
-        return this.viewer.getByRole('button', { name: /Passend maken/ });
-    }
-
-    public async place(): Promise<{ at: number; total: number }> {
-        const text = await this.viewer.getByRole('status').innerText();
-        const [, at, total] = PLACE.exec(text.trim()) ?? [];
-        return { at: Number(at), total: Number(total) };
+        return opened;
     }
 
     public async unfoldReceipt(): Promise<void> {
@@ -156,3 +150,9 @@ export function fileName({ pathname }: URL): string {
 export function ready(name: string) {
     return { body: `inhoud van ${name}`, status: 200 };
 }
+
+export const test = base.extend<{ staffBoard: BoardSteps }>({
+    staffBoard: async ({ staffPage }, use) => {
+        await use(new BoardSteps(staffPage));
+    },
+});

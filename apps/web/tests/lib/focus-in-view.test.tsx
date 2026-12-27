@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { focusInView } from '~/lib/focus-in-view';
+import type * as FollowPage from '~/lib/follow-page';
 
 const { room } = vi.hoisted(() => ({
     room: { bars: 0, keyboard: 0, reduced: false },
@@ -8,7 +9,9 @@ const { room } = vi.hoisted(() => ({
 
 vi.mock('~/components/messages/place', () => ({
     floorOfBars: () => room.bars,
-    HEADER: 'header:not(main header)',
+}));
+vi.mock('~/lib/follow-page', async (load) => ({
+    ...(await load<typeof FollowPage>()),
     keyboardHeight: () => room.keyboard,
 }));
 vi.mock('~/components/motion/reduced', () => ({

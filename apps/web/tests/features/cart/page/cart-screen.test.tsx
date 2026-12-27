@@ -42,7 +42,9 @@ vi.mock('~/features/cart/cart-provider', () => ({
     useCart: () => ({ ...state, store }),
 }));
 vi.mock('~/features/cart/measure-cart', () => ({ measureCartPage }));
-vi.mock('~/features/order-again', () => ({ OrderAgainMessages: () => null }));
+vi.mock('~/components/messages/arrived-messages', () => ({
+    ArrivedMessages: () => null,
+}));
 vi.mock('~/features/cart/page/cart-bar', () => ({
     CartBar: () => <p>De balk</p>,
 }));
@@ -82,21 +84,21 @@ const UNREACHABLE: CartAnswer = {
 
 function show(loaded: CartAnswer, showsExtras = true): string {
     return render(
-            <CartScreen
-                contactAddress="/contact/"
-                depositMode="off"
-                favourites={[]}
-                introduction="Klopt alles?"
-                loaded={loaded}
-                orderUrl="/producten/"
-                reopensAt={null}
-                showsExtras={showsExtras}
-                showsPickupNote={false}
-                title="Winkelmandje"
-                toldCoupons={[]}
-                trail={[]}
-            />,
-        ).container.textContent;
+        <CartScreen
+            contactAddress="/contact/"
+            depositMode="off"
+            favourites={[]}
+            introduction="Klopt alles?"
+            loaded={loaded}
+            orderUrl="/producten/"
+            reopensAt={null}
+            showsExtras={showsExtras}
+            showsPickupNote={false}
+            title="Winkelmandje"
+            toldCoupons={[]}
+            trail={[]}
+        />,
+    ).container.textContent;
 }
 
 beforeEach(() => {

@@ -19,7 +19,7 @@
         background-color: var(--color-white);
         color: var(--color-primary-950);
         font-family: var(--font-sans);
-        font-size: var(--text-18);
+        font-size: var(--text-16-18);
         font-weight: 400;
         line-height: 1.45;
         overflow-x: hidden;
@@ -63,7 +63,8 @@
     select,
     summary,
     textarea {
-        scroll-margin-block: var(--spacing-below-96) var(--spacing-space-128);
+        scroll-margin-block: var(--spacing-below-84-96)
+            var(--spacing-space-105-128);
     }
 
     input,
@@ -79,6 +80,6 @@
     }
 
     :where(a, button, summary):focus-visible {
-        border-radius: var(--radius-corner-12);
+        border-radius: var(--radius-corner-10-12);
     }
 }

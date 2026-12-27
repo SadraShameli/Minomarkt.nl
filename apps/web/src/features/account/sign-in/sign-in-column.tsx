@@ -1,42 +1,25 @@
 'use client';
 
-import { useActionState, useState } from 'react';
-
-import {
-    accountAddress,
-    AccountSection,
-} from '~/features/account/frame/sections';
-import { cn } from '~/lib/utils';
+import { useState } from 'react';
 
 import { AuthCard } from './auth-card';
 import { AUTH_LINK } from './auth-look';
 import { AuthTitle } from './auth-title';
 import { MailSent } from './mail-sent';
 import { SignInCard, type SignInCardProps } from './sign-in-card';
-import { NOTHING_SENT } from './sign-in-state';
-import { signInWithoutScripts } from './without-scripts';
 
 const LINK_SENT =
     'Je ontvangt binnen een minuut een e-mail met een link. Klik daarop om verder te gaan.';
 
 const BACK = 'Terug naar inloggen';
 
-interface SignInColumnProps extends Omit<
-    SignInCardProps,
-    'action' | 'earlier' | 'onLinkSent'
-> {
+interface SignInColumnProps extends Omit<SignInCardProps, 'onLinkSent'> {
     readonly heading?: string;
     readonly intro?: string;
 }
 
 export function SignInColumn({ heading, intro, ...card }: SignInColumnProps) {
-    const { address = null, returnTo } = card;
-    const [earlier, action] = useActionState(
-        signInWithoutScripts,
-        NOTHING_SENT,
-    );
-    const [isSentHere, setIsSent] = useState<boolean | null>(null);
-    const isSent = isSentHere ?? earlier.isSent;
+    const [isSent, setIsSent] = useState(false);
 
     return (
         <>
@@ -52,34 +35,20 @@ export function SignInColumn({ heading, intro, ...card }: SignInColumnProps) {
                 {isSent ? (
                     <MailSent text={LINK_SENT}>
                         <button
-                            className={cn(AUTH_LINK, 'noscript:hidden')}
+                            className={AUTH_LINK}
                             onClick={() => setIsSent(false)}
                             type="button"
                         >
                             <span className="link-line-always">{BACK}</span>
                         </button>
-                        <a
-                            className={cn(AUTH_LINK, 'not-noscript:hidden')}
-                            href={
-                                address ??
-                                accountAddress(
-                                    AccountSection.Overview,
-                                    returnTo,
-                                )
-                            }
-                        >
-                            <span className="link-line-always">{BACK}</span>
-                        </a>
                     </MailSent>
                 ) : (
                     <>
-                        <h2 className="mb-[calc(var(--spacing-space-10)+var(--account-room)*0.034)] text-[clamp(18px,5.2vw,24px)] leading-[1.05] font-extrabold tracking-[-0.02em] text-balance desktop:text-[32px] lowest:mb-2 lowest:text-[28px]">
+                        <h2 className="mb-[calc(var(--spacing-space-9-10)+var(--account-room)*0.034)] text-[clamp(18px,5.2vw,24px)] leading-[1.05] font-extrabold tracking-[-0.02em] text-balance desktop:text-[32px] lowest:mb-2 lowest:text-[28px]">
                             Inloggen of account aanmaken
                         </h2>
                         <SignInCard
                             {...card}
-                            action={action}
-                            earlier={earlier}
                             onLinkSent={() => setIsSent(true)}
                         />
                     </>

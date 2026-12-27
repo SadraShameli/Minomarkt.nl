@@ -12,6 +12,7 @@ import {
     parseAsString,
 } from 'nuqs/server';
 
+import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import type { ListChoices } from '~/components/page/list-bar';
 import {
     type AskedParameters,
@@ -24,8 +25,6 @@ export const PackagesParameter = {
     Page: '_paged',
     Word: '_bundle_search',
 } as const;
-
-export const PACKAGES_PATH = '/pakketten/';
 
 const PACKAGES_PER_PAGE = 6;
 const MOST_WORDS = 6;
@@ -204,7 +203,7 @@ export function packagesView(menu: Menu, asked: AskedParameters): PackagesView {
     const page = Math.min(pages, Math.max(1, values.page));
     const start = (page - 1) * PACKAGES_PER_PAGE;
     const addressFor = (categories: string[], toPage = 1): string =>
-        serialize(PACKAGES_PATH, { categories, page: toPage, word });
+        serialize(PACKAGES_PAGE, { categories, page: toPage, word });
 
     return {
         active,

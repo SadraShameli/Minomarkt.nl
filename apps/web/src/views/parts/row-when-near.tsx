@@ -38,7 +38,7 @@ function StillRow({
             className={cn('relative', className)}
             role="region"
         >
-            <div className="flex min-h-size-52 items-center low:min-h-[46px]">
+            <div className="flex min-h-size-44-52 items-center low:min-h-[46px]">
                 {heading}
             </div>
             <div

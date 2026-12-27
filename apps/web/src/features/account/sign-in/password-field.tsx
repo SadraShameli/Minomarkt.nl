@@ -54,7 +54,7 @@ export function PasswordField({
                     type={isShown ? 'text' : 'password'}
                     {...input}
                 />
-                <InputGroupAddon align="inline-end" className="noscript:hidden">
+                <InputGroupAddon align="inline-end">
                     <InputGroupButton onClick={() => setIsShown(!isShown)}>
                         {isShown ? 'Verberg' : 'Toon'}
                         <span className="sr-only">{label.toLowerCase()}</span>

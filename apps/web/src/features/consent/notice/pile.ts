@@ -28,7 +28,7 @@ const OPENING: Spring = { damping: 0.52, strength: 9.5 };
 const OPENING_WAIT = 0.17;
 const OPENING_STEP = 0.055;
 const LEAN = { downwards: 0.6, reach: 460, strength: 0.2 };
-const SWIPE = { enough: 0.2, most: 24, softness: 90, speed: 450, start: 9 };
+const SWIPE_START = 9;
 
 export function poseBehind(
     { rotate, x, y }: Pose,
@@ -60,25 +60,5 @@ export function leanTo(
 }
 
 export function startsSwipe({ x, y }: Pick<Pose, 'x' | 'y'>): boolean {
-    return Math.abs(x) >= SWIPE.start && Math.abs(x) >= Math.abs(y);
-}
-
-export function followFinger(distance: number): number {
-    return (
-        Math.sign(distance) *
-        SWIPE.most *
-        (1 - Math.exp(-Math.abs(distance) / SWIPE.softness))
-    );
-}
-
-export function isSwiped(
-    distance: number,
-    speed: number,
-    width: number,
-): boolean {
-    return (
-        Math.abs(distance) > width * SWIPE.enough ||
-        (Math.abs(speed) > SWIPE.speed &&
-            Math.sign(speed) === Math.sign(distance))
-    );
+    return Math.abs(x) >= SWIPE_START && Math.abs(x) >= Math.abs(y);
 }

@@ -19,16 +19,16 @@ export async function OrderingFacts({ block }: BlockProps) {
 
     return (
         <div className="@container">
-            <div className="rounded-xl bg-primary-50 p-space-24 lg:p-space-32">
+            <div className="rounded-xl bg-primary-50 p-space-20-24 lg:p-space-26-32">
                 {title && (
-                    <h2 className="mb-space-16 text-22 leading-[1.1] font-extrabold tracking-[-0.3px]">
+                    <h2 className="mb-space-14-16 text-20-22 leading-[1.1] font-extrabold tracking-[-0.3px]">
                         {unbroken(title)}
                     </h2>
                 )}
                 <dl>
                     {orderingFacts(settings).map(({ label, link, text }) => (
                         <div
-                            className="grid grid-cols-[minmax(0,1fr)] gap-x-space-24 gap-y-1 border-b border-dark-100 py-space-12 last:border-b-0 @min-[520px]:grid-cols-[var(--spacing-size-160)_minmax(0,1fr)]"
+                            className="grid grid-cols-[minmax(0,1fr)] gap-x-space-20-24 gap-y-1 border-b border-dark-100 py-space-11-12 last:border-b-0 @min-[520px]:grid-cols-[var(--spacing-size-138-160)_minmax(0,1fr)]"
                             key={label}
                         >
                             <dt className="font-semibold">{label}</dt>
