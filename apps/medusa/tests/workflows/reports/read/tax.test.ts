@@ -214,7 +214,7 @@ describe('the tax report', () => {
         expect(rowsOf(cancelled, TOTAL).at(-1)).toEqual([
             'Totaal',
             null,
-            ...[50, 50, 0, 0, 0, 0, 0],
+            50, 50, 0, 0, 0, 0, 0,
         ]);
         expect(textOf(cancelled, 'Controle')).toContain(
             '1 bestelling en 1 terugbetaling.',
