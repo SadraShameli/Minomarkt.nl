@@ -108,6 +108,6 @@ When `save-dish` sets a normal price at or below a running offer, it asks first 
 | Package editor | Bundled Products guide; medusa-bundled-products (2 stars) | One rule instead of four |
 | Terms | Medusa's tags, types and collections | No address, text or place, and one list for everything |
 | Versions, copy | Medusa's docs and core flows | None |
-| Import with preview | Medusa's import | See "Import" |
+| Import with preview | Medusa's import | It does not know our fields, a mistake halfway leaves half a file, and it needs Medusa's upload address, which is closed |
 | Off until tomorrow | Restock guide, stock settings | No end time |
 | Routes on Medusa's price list addresses, two widgets | Hooks in Medusa's price list workflows | There are none. The screens themselves are Medusa's; without our routes overlap, "was" price and price history would be missing |

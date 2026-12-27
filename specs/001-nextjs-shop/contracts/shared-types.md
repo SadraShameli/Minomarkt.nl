@@ -71,7 +71,6 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 | `RefundPreview`, `ChangePreview` | Lines, amounts per VAT rate, points, stock choice, difference, key | P02 | Dashboard |
 | `Receipt` | The content of a receipt or invoice; contains today's `receiptDataSchema` unchanged | P18 | Printing, emails, files |
 | `ReportView` | Title, name of the date, what is in it, made on, and blocks: `figures`, `table`, `bars`, `text`. A value has a kind: `cents`, `count`, `percent`, `text`, `day` | P19 | Dashboard, Telegram, files |
-| `SpeedMeasurement` | Name, start, end, share, kind, slower than how many milliseconds, number of files, size | P29 | P28 |
 | `StaffPerson` | User, role, Telegram accounts, second step done | P03 | Every staff route |
 | `PersonForStaff` | Contact, counts, balance, next expiry, blocked address, sign-in ways | P21 | Dashboard, Telegram |
 | `RequestForms`, `RequestInput`, `RequestForStaff` | Fields per form with label and check; what a visitor sends; what staff see | P22 | Site, dashboard, Telegram, emails |

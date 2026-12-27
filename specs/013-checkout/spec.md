@@ -283,7 +283,7 @@ While ordering is off for everybody, the owner can place one real order through 
 | --- | --- |
 | `CardFields` | Card numbers may only be typed in Mollie's own frames. No component of shadcn or React from Mollie exists. The part only loads the script `js.mollie.com/v1/mollie.js`, only when the customer chooses the card, places four frames in Field, and asks for a token. It needs Mollie's profile number and whether Mollie is in test mode: both are in `GET /settings`, group `keys` |
 | `CheckoutSteps` | Three links in the header that follow the page and show what is filled in. shadcn has no stepper. The dark shape moves with Motion's `layoutId`; what is in view comes from Motion's `useInView` |
-| `OrderSteps` | Four steps of an order, see "Progress" |
+| `OrderSteps` | The four steps of an order, as a list in a Card. shadcn's Progress is a bar with a number |
 
 ## Own code, and why
 

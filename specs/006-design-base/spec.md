@@ -111,7 +111,7 @@ Where the current site uses 700 on 200 for small text, the new one uses 800. Tha
 | `ShortText` | A text of 2 lines ends at a whole word, and after a whole ingredient when at least 60% of the text stays, without a loose "met" or "en" before the dots (`utils/whole-words.ts`). CSS `line-clamp` cuts in the middle of a word. The whole text stays for a screen reader; without scripts `line-clamp` counts |
 | `unbroken` | A number stays on one line with its word, and "16:00 tot 21:00" stays together (`utils/unbroken.ts`), and so do dates, streets, the phone number and the names that `src/Core/UnbrokenText.php` lists (T036). CSS cannot tell which space this is |
 | `early-presses.tsx` | A press before the scripts are ready is kept and done afterwards, and a form is not sent twice, as `src/Core/early-clicks.js` today (T037) |
-| Three brand icons | lucide has no brand icons any more. `simple-icons` has all but linkedin and twitter, and no logo of Google in its colours. See "Icons" |
+| Three brand icons | lucide has no brand icons any more. `simple-icons` has all but linkedin and twitter, and no logo of Google in its colours. |
 
 The tilted stack is one set of values for messages and for the cookie notice (P26): at most 3 cards behind the front one, their turns, their shift and the spring, from `assets/scripts/card-pile/values.ts`.
 
