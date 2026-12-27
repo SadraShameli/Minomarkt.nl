@@ -52,6 +52,8 @@ import {
     saveReturnRecord,
 } from './save-refund-records.ts';
 
+const ALL_DONE: string = TransactionState.DONE;
+
 const EQUAL_REFUND_WAITS_MINUTES = 60;
 const REFUSED = 'Mollie heeft de terugbetaling geweigerd.';
 const FAILED_LATER = 'Mollie heeft de terugbetaling later afgekeurd.';
@@ -593,7 +595,7 @@ function faultOf({
     readonly errors: readonly { readonly error: unknown }[];
     readonly transaction: WorkflowTransaction;
 }): unknown {
-    return transaction.getState() === TransactionState.DONE
+    return transaction.getState() === ALL_DONE
         ? null
         : (errors[0]?.error ?? new Error('The workflow gave no error.'));
 }
