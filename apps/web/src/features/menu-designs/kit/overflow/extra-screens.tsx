@@ -48,7 +48,7 @@ function ExtraSheet({
         <Sheet className={cn('flex flex-col', SHEET_LOOKS[format.key])}>
             <header className="flex items-end justify-between gap-[20px]">
                 <div className="flex min-w-0 flex-col gap-[10px]">
-                    <h1 className="text-[length:var(--kit-extra-title,34px)] leading-none font-bold tracking-[-0.03em] text-balance text-kit-ink rtl:leading-[1.15]">
+                    <h1 className="text-[length:var(--kit-extra-title,34px)] leading-none font-bold tracking-[-0.03em] text-balance text-kit-ink">
                         {title}
                     </h1>
                     <Subtitle text={t('alsoOnCard')} />

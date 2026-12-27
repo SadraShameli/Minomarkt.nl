@@ -34,7 +34,7 @@ export function GrillCard({ boxed, source: { menu, values } }: CardProps) {
                         <HalalSeal className="size-[58px]" />
                     </div>
                     <h1
-                        className="mt-[14px] text-[length:calc(58px*var(--kit-title-fit,1))] leading-[0.95] font-bold tracking-[-0.03em] text-kit-ink rtl:leading-[1.15]"
+                        className="mt-[14px] text-[length:calc(58px*var(--kit-title-fit,1))] leading-[0.95] font-bold tracking-[-0.03em] text-kit-ink"
                         data-fit-title
                     >
                         {values.table_grill_title}{' '}

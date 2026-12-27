@@ -60,7 +60,7 @@ export function CardPage({ aside, business, children, title }: CardPageProps) {
             <header className={cn(TWO_COLUMNS, 'items-end')}>
                 <div className="flex min-w-0 items-end gap-[14px]">
                     <h1
-                        className="overflow-hidden pb-[0.08em] rtl:-mt-[0.24em] rtl:-mb-[0.14em] rtl:pt-[0.24em] rtl:pb-[0.24em] text-[length:calc(44px*var(--kit-title-fit,1))] leading-[0.9] font-bold tracking-[-0.03em] whitespace-nowrap text-kit-ink"
+                        className="overflow-hidden pb-[0.08em] rtl:-mt-[0.16em] rtl:-mb-[0.06em] rtl:pt-[0.16em] rtl:pb-[0.16em] text-[length:calc(44px*var(--kit-title-fit,1))] leading-[0.9] font-bold tracking-[-0.03em] whitespace-nowrap text-kit-ink"
                         data-fit-title
                     >
                         {title}
