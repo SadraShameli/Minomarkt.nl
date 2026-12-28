@@ -266,11 +266,7 @@
 }
 
 .home-dishes {
-    --below: oklch(from var(--color-primary-950) 0.06 c h);
-
-    box-shadow:
-        0 6px 14px color-mix(in srgb, var(--below) 60%, transparent),
-        0 24px 48px color-mix(in srgb, var(--below) 80%, transparent);
+    box-shadow: var(--shadow-counter);
 }
 
 .home-dishes [data-dish-stage] {
@@ -333,33 +329,29 @@
 
 .home-counter-row {
     --edge-place: calc(100% - var(--front) + 7px);
-    --grain: color-mix(in srgb, var(--color-primary-950) 12%, transparent);
-    --groove: color-mix(in srgb, var(--color-primary-950) 55%, transparent);
-    --shade: color-mix(in srgb, var(--color-primary-950) 45%, transparent);
-    --sheen: color-mix(in srgb, var(--color-white) 22%, transparent);
     --top-place: calc(100% - var(--front));
 
     background-attachment: local;
     background-image:
         linear-gradient(var(--color-primary-600) 0 0),
-        linear-gradient(var(--sheen), transparent 70%),
+        linear-gradient(var(--shine-22), transparent 70%),
         repeating-linear-gradient(
             2deg,
             transparent 0 5px,
-            var(--grain) 5px 6px,
+            var(--shade-12) 5px 6px,
             transparent 6px 11px
         ),
         linear-gradient(var(--color-primary-400) 0 0),
-        linear-gradient(var(--shade), transparent 45%),
+        linear-gradient(var(--shade-45), transparent 45%),
         repeating-linear-gradient(
             90deg,
-            var(--groove) 0 2px,
+            var(--shade-55) 0 2px,
             transparent 2px 88px
         ),
         repeating-linear-gradient(
             91deg,
             transparent 0 9px,
-            var(--grain) 9px 10px,
+            var(--shade-12) 9px 10px,
             transparent 10px 23px
         ),
         linear-gradient(var(--color-primary-700) 0 0);
@@ -434,11 +426,7 @@
     }
 
     &::before {
-        background: radial-gradient(
-            closest-side,
-            color-mix(in srgb, var(--color-primary-950) 55%, transparent),
-            transparent
-        );
+        background: radial-gradient(closest-side, var(--shade-55), transparent);
         bottom: calc(var(--floor) - 7px);
         content: '';
         height: 14px;
@@ -476,8 +464,7 @@
 .home-counter-name {
     background: var(--color-primary-50);
     border-radius: 4px;
-    box-shadow: 0 4px 7px
-        color-mix(in srgb, var(--color-primary-950) 40%, transparent);
+    box-shadow: var(--shadow-name-sign);
     display: inline-block;
     line-height: 1;
     padding: 9px 12px;
@@ -497,8 +484,7 @@
             var(--color-primary-500) 60%
         );
         border-radius: 50%;
-        box-shadow: 0 2px 2px
-            color-mix(in srgb, var(--color-primary-950) 35%, transparent);
+        box-shadow: var(--shadow-pin);
         content: '';
         height: 8px;
         left: calc(50% - 4px);
