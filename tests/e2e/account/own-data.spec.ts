@@ -114,9 +114,6 @@ test('8.1 a copy comes by mail after a confirmation', async ({
     expect(forMachines.suggestedFilename()).toBe('mijn-gegevens.json');
     const written = await readFile(await forMachines.path(), 'utf8');
     expect(JSON.stringify(JSON.parse(written))).toContain(email);
-    await expect(
-        page.getByText('Gelukt. Het bestand staat bij je downloads.'),
-    ).toBeVisible();
 });
 
 test('8.2 the account goes, and its order keeps the amounts', async ({

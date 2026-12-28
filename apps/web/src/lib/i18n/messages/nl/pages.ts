@@ -268,7 +268,6 @@ export const pages = {
         fileName: 'mijn-gegevens',
         machine: 'Als gegevensbestand (JSON)',
         readable: 'Gegevens downloaden',
-        saved: 'Gelukt. Het bestand staat bij je downloads.',
         text: 'Hier download je de kopie van je gegevens. Dat kan 7 dagen lang, zo vaak als je wilt. Bewaar het bestand op een veilige plek. Met het gegevensbestand kan een ander programma je gegevens inlezen.',
         title: 'Mijn gegevens',
         wrongLink:

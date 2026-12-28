@@ -19,9 +19,9 @@ describe('confirming the mailbox of the shop', () => {
         render(<ConfirmForm code="invented-code" />);
         expect(confirmMailbox).not.toHaveBeenCalled();
         fireEvent.click(screen.getByRole('button'));
-        expect((await screen.findByRole('status')).textContent).toContain(
-            'Gelukt',
-        );
+        expect(
+            await screen.findByRole('heading', { level: 1, name: 'Gelukt' }),
+        ).toBeDefined();
         expect(confirmMailbox).toHaveBeenCalledExactlyOnceWith({
             code: 'invented-code',
         });

@@ -270,7 +270,6 @@ export const pages: Translated<typeof source> = {
         fileName: 'bilgilerim',
         machine: 'Veri dosyası olarak (JSON)',
         readable: 'Bilgilerimi indir',
-        saved: 'Tamam. Dosya indirilenler klasöründe.',
         text: 'Bilgilerinin kopyasını buradan indirebilirsin. 7 gün boyunca istediğin kadar indirebilirsin. Dosyayı güvenli bir yerde sakla. Veri dosyasıyla başka bir program bilgilerini okuyabilir.',
         title: 'Bilgilerim',
         wrongLink:

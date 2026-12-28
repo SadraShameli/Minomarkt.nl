@@ -18,14 +18,7 @@ export default async function ShopMailboxPage({
         notFound();
     }
     return (
-        <main
-            className="flex flex-col gap-space-20-24 px-gutter py-panel"
-            dir="ltr"
-            lang="nl"
-        >
-            <h1 className="text-27-32 font-extrabold desktop:text-40-48">
-                Adres voor meldingen
-            </h1>
+        <main dir="ltr" lang="nl">
             <ConfirmForm code={link.data.code} />
         </main>
     );
