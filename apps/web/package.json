@@ -26,7 +26,6 @@
         "@minomarkt/observability": "workspace:*",
         "@minomarkt/shared": "workspace:*",
         "@minomarkt/theme": "workspace:*",
-        "@next/third-parties": "16.5.3",
         "@payloadcms/db-postgres": "3.97.0",
         "@payloadcms/live-preview-react": "3.97.0",
         "@payloadcms/next": "3.97.0",

@@ -2,6 +2,7 @@
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
+import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import type { ReactNode, RefObject } from 'react';
 
 import {
@@ -16,6 +17,7 @@ import { holdPress } from '~/lib/press-guard';
 import type { RefusedDish } from './dish-form';
 import { orderWindow } from './order-window-part';
 import type { RefusedPackage } from './package-window';
+import type { DishForWindow } from './window-shapes';
 
 export const OPENER_MARK = 'data-order-opener';
 
@@ -111,6 +113,17 @@ function reopenerHere(): (request: WindowRequest) => void {
     };
 }
 
+async function stockAlertFor({
+    dish,
+    hasStockAlert,
+}: DishForWindow): Promise<ReactNode> {
+    if (!hasStockAlert || dish.availability !== DishAvailability.SoldOut) {
+        return null;
+    }
+    const { StockAlert } = await import('./stock-alert');
+    return <StockAlert dish={dish} isEnabled />;
+}
+
 async function loadDish(
     request: DishRequest,
     startAt: StartAt,
@@ -122,23 +135,26 @@ async function loadDish(
         import('./window-data'),
     ]);
     const known = await answerInTime(() => dishWindows.read(address));
-    return typeof known === 'string'
-        ? faultOf(known)
-        : {
-              content: (
-                  <DishWindow
-                      {...known}
-                      again={again}
-                      change={line}
-                      onDone={closeWindow}
-                      onRefused={(refused) => {
-                          reopen({ ...request, again: refused });
-                      }}
-                      startAt={startAt}
-                      startChoiceId={startChoiceId}
-                  />
-              ),
-          };
+    if (typeof known === 'string') {
+        return faultOf(known);
+    }
+    return {
+        content: (
+            <DishWindow
+                again={again}
+                change={line}
+                depositMode={known.depositMode}
+                dish={known.dish}
+                onDone={closeWindow}
+                onRefused={(refused) => {
+                    reopen({ ...request, again: refused });
+                }}
+                startAt={startAt}
+                startChoiceId={startChoiceId}
+                stockAlert={await stockAlertFor(known)}
+            />
+        ),
+    };
 }
 
 async function loadPackage(

@@ -3,14 +3,14 @@
 import { useTranslations } from 'next-intl';
 import {
     createContext,
-    type Dispatch,
     type ReactNode,
-    type SetStateAction,
     useContext,
     useEffect,
     useState,
     useTransition,
 } from 'react';
+
+import { WaitingContext } from './said-waiting';
 
 type Move = (go: () => Promise<void> | void) => void;
 
@@ -20,25 +20,7 @@ const MoveContext = createContext<Move>((go) => {
     void go();
 });
 
-const WaitingContext = createContext<Dispatch<SetStateAction<number>>>(
-    () => undefined,
-);
-
 export const useMove = (): Move => useContext(MoveContext);
-
-export function useSaidWaiting(isWaiting = true): void {
-    const setWaiting = useContext(WaitingContext);
-
-    useEffect(() => {
-        if (!isWaiting) {
-            return undefined;
-        }
-        setWaiting((count) => count + 1);
-        return () => {
-            setWaiting((count) => count - 1);
-        };
-    }, [isWaiting, setWaiting]);
-}
 
 export function MovingProvider({ children }: { readonly children: ReactNode }) {
     const t = useTranslations('common');

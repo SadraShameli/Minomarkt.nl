@@ -1,18 +1,18 @@
 {
-    "home": 387,
+    "home": 384,
     "content": 443,
     "article": 438,
     "list of dishes": 425,
-    "dish": 411,
+    "dish": 408,
     "packages": 400,
     "search": 425,
-    "checkout": 355,
-    "order": 389,
-    "account": 430,
-    "form of the account": 433,
-    "page behind a link in a mail": 393,
-    "screen": 273,
+    "checkout": 352,
+    "order": 386,
+    "account": 414,
+    "form of the account": 416,
+    "page behind a link in a mail": 390,
+    "screen": 268,
     "preview": 453,
-    "admin": 902,
-    "not found": 376
+    "admin": 897,
+    "not found": 373
 }

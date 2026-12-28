@@ -38,7 +38,6 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/menu/' }));
 vi.mock('~/components/problem-text/cart', () => ({
     cartProblemText: ({ code }: { readonly code: string }) => code,
 }));
-vi.mock('~/features/dish/stock-alert', () => ({ StockAlert: () => null }));
 vi.mock('~/features/measuring', () => ({
     dishItem: vi.fn(),
     measureViewItem: vi.fn(),
@@ -89,10 +88,10 @@ function show(onDone = vi.fn(), onRefused = vi.fn()) {
                 <DishWindow
                     depositMode={DepositMode.Off}
                     dish={DISH}
-                    hasStockAlert={false}
                     onDone={onDone}
                     onRefused={onRefused}
                     startAt={{ current: null }}
+                    stockAlert={null}
                 />
             </OrderWindow>
         </OrderActionsContext>,

@@ -2,8 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { cn } from '~/lib/utils';
 
-const spinnerLook =
-    'inline-block size-size-30-34 shrink-0 animate-[spin_0.8s_linear_infinite] rounded-pill border-4 border-current border-e-transparent';
+import { spinnerLook } from './spinner-look';
 
 function Spinner({ className, ...props }: React.ComponentProps<'span'>) {
     const t = useTranslations('common');
@@ -19,4 +18,4 @@ function Spinner({ className, ...props }: React.ComponentProps<'span'>) {
     );
 }
 
-export { Spinner, spinnerLook };
+export { Spinner };

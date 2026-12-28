@@ -16,7 +16,7 @@ import {
 
 import { MessageType, showMessage } from '~/components/messages';
 import { hasReducedMotion } from '~/components/motion/reduced';
-import { useSaidWaiting } from '~/lib/moving';
+import { useSaidWaiting } from '~/lib/said-waiting';
 import { cn } from '~/lib/utils';
 
 export const WaitingLook = {

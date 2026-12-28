@@ -1,21 +1,42 @@
-import { onDemand } from '~/lib/on-demand';
-
 import type { RecordedClient } from './recording';
 
-const recording = onDemand(() => import('./recording'));
-let goingTo: string | null = null;
+export interface Recorder {
+    readonly recordWhenAllowed: (client: RecordedClient) => void;
+    readonly stopBeforePrivatePage: (address: string) => void;
+}
 
-async function start(client: RecordedClient, address: string): Promise<void> {
-    const { recordWhenAllowed, stopBeforePrivatePage } = await recording.load();
-    recordWhenAllowed(client);
-    stopBeforePrivatePage(goingTo ?? address);
+interface AskedRecording {
+    readonly address: string;
+    readonly client: RecordedClient;
+}
+
+let asked: AskedRecording | null = null;
+let goingTo: null | string = null;
+let recorder: null | Recorder = null;
+
+function startWhenConnected(): void {
+    if (asked === null || recorder === null) {
+        return;
+    }
+    try {
+        recorder.recordWhenAllowed(asked.client);
+        recorder.stopBeforePrivatePage(goingTo ?? asked.address);
+    } catch (error) {
+        reportError(error);
+    }
+}
+
+export function connectRecorder(ofPage: Recorder): void {
+    recorder = ofPage;
+    startWhenConnected();
 }
 
 export function startRecording(client: RecordedClient, address: string): void {
-    start(client, address).catch(reportError);
+    asked = { address, client };
+    startWhenConnected();
 }
 
 export function noteTransition(address: string): void {
     goingTo = address;
-    recording.read()?.stopBeforePrivatePage(address);
+    recorder?.stopBeforePrivatePage(address);
 }

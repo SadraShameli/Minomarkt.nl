@@ -78,6 +78,15 @@ describe('the code that a page loads at once', () => {
         ).toEqual([]);
     });
 
+    it('has no texts of a page in the look of a broken site', () => {
+        const { packages } = browserCode(
+            [path.join(SOURCE_FOLDER, 'app/global-error.tsx')],
+            { withLate: false },
+        );
+        expect([...packages.keys()]).toContain('@base-ui/react/button');
+        expect([...packages.keys()]).not.toContain('next-intl');
+    });
+
     it.each(pages)('has no heavy package on $name', ({ starts }) => {
         const { files, packages } = browserCode(browserStarts(starts), {
             withLate: false,
@@ -128,6 +137,18 @@ describe('the code that a page loads at once', () => {
                 /^(?:@hookform\/|react-hook-form$)/.test(address),
             ),
         ).toEqual([]);
+    });
+
+    it('has filters in the address only in the part that has them', () => {
+        const page = pages.find(({ name }) => name === PAGE_OF_PAYLOAD);
+        const starts = browserStarts(page?.starts ?? []);
+        const adapter = 'nuqs/adapters/next/app';
+        expect([
+            ...browserCode(starts, { withLate: false }).packages.keys(),
+        ]).not.toContain(adapter);
+        expect([
+            ...browserCode(starts, { withLate: true }).packages.keys(),
+        ]).toContain(adapter);
     });
 
     it('has the windows of Base UI on no page that shows none', () => {

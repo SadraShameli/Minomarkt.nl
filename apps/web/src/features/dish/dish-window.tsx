@@ -3,6 +3,7 @@
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import { useLocale, useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 
 import { ArrowLink } from '~/components/page/arrow-link';
 import {
@@ -21,17 +22,20 @@ import { routes } from '~/lib/routes';
 
 import { DishForm, type DishFormProps } from './dish-form';
 import { ingredientsOf } from './ingredients';
-import { StockAlert } from './stock-alert';
 import { OrderWindowHead, OrderWindowTitle } from './window-layout';
 import type { DishForWindow } from './window-shapes';
 
-type DishWindowProps = DishForWindow &
-    Omit<DishFormProps, 'children' | 'dish' | 'side'>;
+interface DishWindowProps
+    extends
+        Omit<DishForWindow, 'hasStockAlert'>,
+        Omit<DishFormProps, 'children' | 'dish' | 'side'> {
+    readonly stockAlert: ReactNode;
+}
 
 export function DishWindow({
     depositMode,
     dish,
-    hasStockAlert,
+    stockAlert,
     ...form
 }: DishWindowProps) {
     const t = useTranslations('common');
@@ -102,7 +106,7 @@ export function DishWindow({
                         />
                     </p>
                 )}
-                <StockAlert dish={dish} isEnabled={hasStockAlert} />
+                {stockAlert}
                 {page !== address && (
                     <ArrowLink
                         link={{

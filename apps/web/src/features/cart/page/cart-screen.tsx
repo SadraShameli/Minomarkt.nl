@@ -33,8 +33,8 @@ import { closedText } from '~/features/cart/cart-texts';
 import type { CartEvent } from '~/features/cart/cart-wishes';
 import { measureCartPage } from '~/features/cart/measure-cart';
 import type { ShownDish } from '~/features/menu';
-import { useSaidWaiting } from '~/lib/moving';
 import { routes } from '~/lib/routes';
+import { useSaidWaiting } from '~/lib/said-waiting';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 

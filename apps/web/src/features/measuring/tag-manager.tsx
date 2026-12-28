@@ -1,16 +1,19 @@
 'use client';
 
 import { ConsentKind } from '@minomarkt/shared/values/people';
-import { GoogleTagManager } from '@next/third-parties/google';
+import Script from 'next/script';
 import { useEffect, useState } from 'react';
 
 import { isAllowed, runsUntilRefused } from '~/features/consent/choice';
 import { useConsent } from '~/features/consent/consent';
 import { connectMeasure } from '~/lib/measure';
 
+import { pushToDataLayer } from './connect';
 import { followConsent, followRefusals } from './follow-consent';
 import { guardPageViews } from './page-views';
 import { isPrivateAddress } from './private-address';
+
+const GOOGLE_SCRIPT = 'https://www.googletagmanager.com/gtm.js';
 
 export type TagManagerProps = {
     readonly containerId: string;
@@ -33,10 +36,19 @@ function Started({
     nonce,
 }: Pick<TagManagerProps, 'containerId' | 'nonce'>) {
     useEffect(() => {
-        hasStarted = true;
+        if (!hasStarted) {
+            hasStarted = true;
+            pushToDataLayer({ event: 'gtm.js', 'gtm.start': Date.now() });
+        }
     }, []);
 
-    return <GoogleTagManager gtmId={containerId} {...(nonce && { nonce })} />;
+    return (
+        <Script
+            id="tag-manager"
+            src={`${GOOGLE_SCRIPT}?${new URLSearchParams({ id: containerId })}`}
+            {...(nonce && { nonce })}
+        />
+    );
 }
 
 export function TagManager({

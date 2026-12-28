@@ -4,7 +4,6 @@ import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { directionOf } from '@minomarkt/shared/values/locale';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
-import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ReactNode } from 'react';
 
 import { MessagesPlace } from '~/components/messages/messages-place';
@@ -12,6 +11,7 @@ import { PhotoFades } from '~/components/photo/photo-fades';
 import { CartProvider } from '~/features/cart';
 import { CartMessagesPlace } from '~/features/cart/cart-messages-place';
 import { ConsentPlace } from '~/features/consent/consent-place';
+import { RecorderPlace } from '~/features/error-reports/recorder-place';
 import { EarlyScript } from '~/features/measuring/early-script';
 import { VisitorPlace } from '~/features/menu/visitor-place';
 import { LETTERS } from '~/fonts/fonts';
@@ -55,25 +55,24 @@ export async function PageBase({
                 <NextIntlClientProvider messages={messages}>
                     <HoldFaults />
                     <DirectionProvider direction={direction}>
-                        <NuqsAdapter>
-                            <MovingProvider>
-                                <VisitorPlace>
-                                    <CartProvider>
-                                        {children}
-                                        <MessagesPlace />
-                                        <PlaceBoundary>
-                                            <CartMessagesPlace />
-                                        </PlaceBoundary>
-                                        <PlaceBoundary>
-                                            <ConsentPlace nonce={nonce} />
-                                        </PlaceBoundary>
-                                    </CartProvider>
-                                </VisitorPlace>
-                            </MovingProvider>
-                        </NuqsAdapter>
+                        <MovingProvider>
+                            <VisitorPlace>
+                                <CartProvider>
+                                    {children}
+                                    <MessagesPlace />
+                                    <PlaceBoundary>
+                                        <CartMessagesPlace />
+                                    </PlaceBoundary>
+                                    <PlaceBoundary>
+                                        <ConsentPlace nonce={nonce} />
+                                    </PlaceBoundary>
+                                </CartProvider>
+                            </VisitorPlace>
+                        </MovingProvider>
                     </DirectionProvider>
                 </NextIntlClientProvider>
                 <EarlyPressesAnswer />
+                <RecorderPlace />
             </body>
         </html>
     );

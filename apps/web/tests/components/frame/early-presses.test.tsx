@@ -72,7 +72,8 @@ function makeReady(): void {
 beforeEach(() => {
     vi.useFakeTimers();
     listeners = new AbortController();
-    for (const target of [window, document]) {
+    const targets: readonly EventTarget[] = [window, document];
+    for (const target of targets) {
         const listen = target.addEventListener.bind(target);
         vi.spyOn(target, 'addEventListener').mockImplementation(
             (type: string, listener: unknown, options?: unknown) => {
