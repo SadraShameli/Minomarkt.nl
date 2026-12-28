@@ -1,8 +1,13 @@
 import { placeRoute } from '~/blocks/product-overview/place-page';
 import { PlaceKind } from '~/features/menu/catalogue/selection';
+import { BUILD_ONLY } from '~/lib/build-only';
 
 const { describe, Page } = placeRoute(PlaceKind.Tag);
 
-export const generateMetadata = describe;
+export const prefetch = 'partial';
 
-export default Page;
+export function generateStaticParams() {
+    return [{ tag: BUILD_ONLY }];
+}
+
+export { Page as default, describe as generateMetadata };

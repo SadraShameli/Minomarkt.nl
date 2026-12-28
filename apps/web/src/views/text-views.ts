@@ -1,12 +1,9 @@
 import dynamic from 'next/dynamic';
-import type { ComponentType } from 'react';
 
-import { type OpenViewName, ViewName } from './pick-view';
-import type { ViewProps } from './types';
+import { ViewName } from './pick-view';
+import type { Views } from './types';
 
-export { pickView } from './pick-view';
-
-export const VIEWS: Readonly<Record<OpenViewName, ComponentType<ViewProps>>> = {
+export const TEXT_VIEWS = {
     [ViewName.About]: dynamic(
         async () => (await import('./about/about-view')).AboutView,
     ),
@@ -19,11 +16,6 @@ export const VIEWS: Readonly<Record<OpenViewName, ComponentType<ViewProps>>> = {
     [ViewName.Home]: dynamic(
         async () => (await import('./home/home-view')).HomeView,
     ),
-    [ViewName.KnowledgeBase]: dynamic(
-        async () =>
-            (await import('./knowledge-base/knowledge-base-view'))
-                .KnowledgeBaseView,
-    ),
     [ViewName.Legal]: dynamic(
         async () => (await import('./legal/legal-view')).LegalView,
     ),
@@ -33,10 +25,7 @@ export const VIEWS: Readonly<Record<OpenViewName, ComponentType<ViewProps>>> = {
     [ViewName.Plain]: dynamic(
         async () => (await import('./plain/plain-view')).PlainView,
     ),
-    [ViewName.Screen]: dynamic(
-        async () => (await import('./screen/screen-view')).ScreenView,
-    ),
     [ViewName.Store]: dynamic(
         async () => (await import('./store/store-view')).StoreView,
     ),
-};
+} as const satisfies Views;

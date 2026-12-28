@@ -12,6 +12,7 @@ import {
     OrderButton,
     PreorderBadge,
     preorderTitle,
+    useDishNow,
     useVisitor,
 } from '~/features/menu';
 import { Link } from '~/lib/i18n/navigation';
@@ -44,7 +45,7 @@ const PHOTO =
 
 export function DishSlide({
     depositMode,
-    dish,
+    dish: shown,
     isEarly,
     isFirst,
 }: {
@@ -53,6 +54,7 @@ export function DishSlide({
     readonly isEarly: boolean;
     readonly isFirst: boolean;
 }) {
+    const dish = useDishNow(shown);
     const t = useTranslations('common');
     const locale = useLocale();
     const photo = useRef<HTMLDivElement>(null);

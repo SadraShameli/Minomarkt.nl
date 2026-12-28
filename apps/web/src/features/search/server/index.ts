@@ -1,4 +1,4 @@
 import 'server-only';
 
-export { countSearchWord } from '~/server/shop';
+export { countAfterwards, readSearchResults } from './read-results';
 export { searchSite } from './search-site';

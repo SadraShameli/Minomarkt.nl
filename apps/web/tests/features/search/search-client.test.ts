@@ -11,6 +11,7 @@ const { askFallback, liteClient, searchForHits } = vi.hoisted(() => ({
 
 vi.mock('algoliasearch/lite', () => ({ liteClient }));
 vi.mock('~/features/search/fallback-action', () => ({ askFallback }));
+vi.mock('~/lib/i18n/document-locale', () => ({ documentLocale: () => 'nl' }));
 
 const LIST = { appId: 'APP', listName: 'site_v3', searchKey: 'invented' };
 const NEWER = { ...LIST, listName: 'site_v4' };

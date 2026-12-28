@@ -1,4 +1,5 @@
 import { account } from './account';
+import { articles } from './articles';
 import { cart } from './cart';
 import { checkout } from './checkout';
 import { common } from './common';
@@ -22,6 +23,7 @@ import { signIn } from './sign-in';
 
 export const dutchMessages = {
     account,
+    articles,
     cart,
     checkout,
     common,

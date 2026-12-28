@@ -1,3 +1,4 @@
+import { groupedBy } from '@minomarkt/shared/grouped';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 
 import type { DownloadRequest } from '~/features/menu-designs/board/board-state';
@@ -48,7 +49,7 @@ export function filesToMake(
     const pages = printKinds.includes(FileType.Pdf)
         ? screens.filter(({ design }) => !isForTv(design))
         : [];
-    const documents = Map.groupBy(pages, ({ design }) => design.address);
+    const documents = groupedBy(pages, ({ design }) => design.address);
 
     return [
         ...pictures.map((screen) =>

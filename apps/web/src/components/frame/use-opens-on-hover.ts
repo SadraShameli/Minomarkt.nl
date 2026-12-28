@@ -7,9 +7,14 @@ import {
 } from 'react';
 
 import { HOVER_CLOSES_MS, HOVER_OPENS_MS } from './hover-times';
+import {
+    closeList,
+    closeListFromOutside,
+    isListOpen,
+    turnList,
+} from './open-list';
 
 const MOUSE = 'mouse';
-const OPEN = ':popover-open';
 
 export function useOpensOnHover(
     button: RefObject<HTMLButtonElement | null>,
@@ -20,6 +25,22 @@ export function useOpensOnHover(
 
     useEffect(() => () => window.clearTimeout(timer.current), []);
 
+    useEffect(
+        () =>
+            button.current && list.current
+                ? closeListFromOutside(button.current, list.current)
+                : undefined,
+        [button, list],
+    );
+
+    const isClosed = (): boolean =>
+        list.current !== null && !isListOpen(list.current);
+    const close = (): void => {
+        if (list.current) {
+            closeList(list.current);
+        }
+    };
+
     const plan = (change: () => void, wait: number): void => {
         window.clearTimeout(timer.current);
         timer.current = window.setTimeout(change, wait);
@@ -29,7 +50,7 @@ export function useOpensOnHover(
             return;
         }
         plan(() => {
-            if (list.current?.matches(OPEN) === false) {
+            if (isClosed()) {
                 button.current?.click();
                 isByHover.current = true;
             }
@@ -38,7 +59,8 @@ export function useOpensOnHover(
     const leave = (): void => {
         plan(() => {
             if (isByHover.current) {
-                list.current?.hidePopover();
+                isByHover.current = false;
+                close();
             }
         }, HOVER_CLOSES_MS);
     };
@@ -47,10 +69,12 @@ export function useOpensOnHover(
         if (isByHover.current) {
             event.preventDefault();
             isByHover.current = false;
+        } else if (list.current) {
+            turnList(list.current);
         }
     };
     const forget = (): void => {
-        if (list.current?.matches(OPEN) === false) {
+        if (isClosed()) {
             isByHover.current = false;
         }
     };
@@ -58,6 +82,7 @@ export function useOpensOnHover(
 
     return {
         buttonProps: { ...hover, onClick: keepOpen },
+        close,
         listProps: { ...hover, onToggle: forget },
     };
 }

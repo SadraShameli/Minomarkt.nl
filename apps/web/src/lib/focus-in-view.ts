@@ -1,6 +1,7 @@
 import { hasReducedMotion } from '~/components/motion/reduced';
 
 import { HEADER, keyboardHeight, partsOf, sharesColumn } from './follow-page';
+import { isShown } from './is-shown';
 
 const BARS = '[data-messages-above="bar"]';
 const ROW = '[data-slot="field"]';
@@ -16,7 +17,7 @@ function headerBottom(column: DOMRect): number {
         ...partsOf(
             HEADER,
             (header, box) =>
-                header.checkVisibility() && sharesColumn(box, column),
+                isShown(header) && sharesColumn(box, column),
         ).map((header) => header.getBoundingClientRect().bottom),
     );
 }
@@ -26,7 +27,7 @@ function heightOfBars(column: DOMRect): number {
         0,
         ...partsOf(
             BARS,
-            (bar, box) => bar.checkVisibility() && sharesColumn(box, column),
+            (bar, box) => isShown(bar) && sharesColumn(box, column),
         ).map((bar) => window.innerHeight - bar.offsetTop),
     );
 }

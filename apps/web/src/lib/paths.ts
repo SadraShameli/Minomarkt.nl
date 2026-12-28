@@ -18,3 +18,7 @@ export function cleanPath(path: string): string {
     const slash = parts.at(-1)?.includes('.') ? '' : '/';
     return parts.length === 0 ? '/' : `/${parts.join('/')}${slash}`;
 }
+
+export function pathOf(segments: readonly string[]): string {
+    return `/${segments.join('/')}/`;
+}

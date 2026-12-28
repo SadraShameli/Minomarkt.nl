@@ -1,7 +1,6 @@
 'use client';
 
-import { ListName } from '@minomarkt/shared/values/measuring';
-import type { DepositMode } from '@minomarkt/shared/values/order';
+import { FilterName, ListName } from '@minomarkt/shared/values/measuring';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
@@ -9,19 +8,22 @@ import { DISHES_ANCHOR } from '~/components/frame/bar-rules';
 import { ListResults } from '~/components/page/list';
 import { ListEmpty } from '~/components/page/list-empty';
 import { ListStatus } from '~/components/page/list-status';
+import { ListTitle } from '~/components/page/list-title';
 import { Pager } from '~/components/page/pager';
 import { Panel } from '~/components/page/panels';
 import { DishCard } from '~/features/menu/dish-card';
 import { LabelPlace } from '~/features/menu/dish-labels';
+import { MeasureResults } from '~/features/menu/measure-lists';
 import type { ShownDish } from '~/features/menu/shown-dish';
 import { cn } from '~/lib/utils';
 
+import { useCatalogue } from './catalogue-here';
 import { showListStart } from './catalogue-wish';
 import { CategoryKinds } from './category-list';
 import { ChosenFilters } from './chosen-filters';
-import type { CatalogueFilter } from './filter-dishes';
 import { PlainFilters } from './filter-parts';
 import { FilterPlace } from './filter-place';
+import { LABEL_PLACES } from './selection';
 
 export interface ListedDish {
     readonly category: string | undefined;
@@ -35,30 +37,17 @@ export interface EmptyNotice {
     readonly url: string;
 }
 
-interface CatalogueListProps {
-    readonly addresses: readonly string[];
-    readonly count: string;
-    readonly depositMode: DepositMode;
-    readonly dishes: readonly ListedDish[];
-    readonly filters: readonly CatalogueFilter[];
-    readonly notice: EmptyNotice;
-    readonly orderPage: string;
-    readonly page: number;
-}
-
 const EARLY_PHOTOS = 4;
 
-export function CatalogueList({
-    addresses,
-    count,
-    depositMode,
-    dishes,
-    filters,
-    notice,
-    orderPage,
-    page,
-}: CatalogueListProps) {
+export function CatalogueList({ pageWords }: { readonly pageWords: string }) {
     const t = useTranslations('menu.catalogue');
+    const {
+        base: {
+            book: { orderPage },
+            depositMode,
+        },
+        view: { addresses, count, dishes, filters, notice, page, selection },
+    } = useCatalogue();
     const shownPage = useRef(page);
     const isEmpty = dishes.length === 0;
 
@@ -122,6 +111,17 @@ export function CatalogueList({
                 filters={filters}
             />
             <PlainFilters filters={filters} />
+            <ListTitle page={page} words={pageWords} />
+            <MeasureResults
+                filters={{
+                    [FilterName.ProductCategory]: selection.categories,
+                    [FilterName.ProductIngredients]: selection.ingredients,
+                    [FilterName.ProductLabels]: selection.labels.map(
+                        (label) => LABEL_PLACES[label].address,
+                    ),
+                }}
+                results={dishes.map(({ dish }) => dish.id).join(',')}
+            />
         </Panel>
     );
 }

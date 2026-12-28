@@ -1,47 +1,41 @@
-import type { Category, Dish } from '@minomarkt/shared/shapes/catalogue';
-import { FilterName } from '@minomarkt/shared/values/measuring';
 import { useLocale, useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 
 import { DRAWINGS } from '~/components/drawings';
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
-import { List, ListResults } from '~/components/page/list';
-import { ListBar } from '~/components/page/list-bar';
-import { ListEmpty } from '~/components/page/list-empty';
-import { ListStatus } from '~/components/page/list-status';
+import { PAGE_IN_WORDS } from '~/components/page/page-in-words';
 import { PageTitle } from '~/components/page/page-title';
-import { Pager } from '~/components/page/pager';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Trail, type TrailLink } from '~/components/page/trail';
 import {
     type PickupSettings,
     pickupTexts,
 } from '~/features/dish/page/pickup-texts';
-import { MeasureResults } from '~/features/menu/measure-lists';
-import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { MovingTiles } from './moving-tiles';
-import { PackageTile } from './package-tile';
-import { PackagesBag } from './packages-bag';
-import { PackagesParameter, type PackagesView } from './packages-selection';
-import { tilesFor, TileShape } from './tile-plan';
+import {
+    OpeningBag,
+    PackagesFilter,
+    PackagesHere,
+    PackageTiles,
+} from './packages-here';
+import type { PackagesBase } from './packages-view';
 
 interface PackagesScreenProps {
-    readonly categories: readonly Category[];
-    readonly dishes: readonly Dish[];
+    readonly base: PackagesBase;
     readonly question: string;
+    readonly search: string;
     readonly settings: PickupSettings;
     readonly text: string;
     readonly title: string;
     readonly trail: readonly TrailLink[];
-    readonly view: PackagesView;
 }
 
-const { Card, Pop, Rise, Tile, Title } = EntranceEffect;
+const { Card, Pop, Rise, Title } = EntranceEffect;
 
 const [trailBeat = 0, titleBeat = 0, textBeat = 0, choicesBeat = 0] = beatsOf([
     Rise,
@@ -52,18 +46,6 @@ const [trailBeat = 0, titleBeat = 0, textBeat = 0, choicesBeat = 0] = beatsOf([
 
 const BOX = 'rounded-[28px] desktop:rounded-[40px]';
 
-const ROW_LOOK = {
-    choice: 'min-h-[50px] h-auto gap-1.5 pe-3.5 ps-1.5 font-semibold desktop:min-h-[60px] desktop:gap-2 desktop:pe-5 desktop:ps-2.5',
-    row: 'mx-0 flex-wrap overflow-visible px-0 py-0 desktop:flex-none desktop:py-0',
-} as const;
-
-const SPANS: Readonly<Record<TileShape, string>> = {
-    [TileShape.Big]: 'col-span-full desktop:row-span-2 xl:col-span-2',
-    [TileShape.Full]: 'col-span-full desktop:row-span-2',
-    [TileShape.Slim]: 'desktop:col-span-2 desktop:row-span-2 xl:col-span-1',
-    [TileShape.Wide]: 'desktop:col-span-2 desktop:row-span-2 xl:row-span-1',
-};
-
 const STEP_GROUNDS = [
     'bg-primary-100',
     'bg-primary-200',
@@ -71,19 +53,23 @@ const STEP_GROUNDS = [
     'bg-primary-950 text-white',
 ] as const;
 
+function drawingsOf(
+    names: readonly DrawingName[],
+    draw: (name: DrawingName) => ReactNode,
+): Record<string, ReactNode> {
+    return Object.fromEntries(
+        [...new Set(names)].map((name) => [name, draw(name)]),
+    );
+}
+
 function PackagesOpening({
+    pictures,
     text,
     title,
     trail,
-    view: { active, choices },
-}: Pick<PackagesScreenProps, 'text' | 'title' | 'trail' | 'view'>) {
-    const pictures = Object.fromEntries(
-        [...new Set(choices.flatMap(({ packed }) => packed))].map((name) => [
-            name,
-            DRAWINGS[name].picture,
-        ]),
-    );
-
+}: Pick<PackagesScreenProps, 'text' | 'title' | 'trail'> & {
+    readonly pictures: Readonly<Record<string, ReactNode>>;
+}) {
     return (
         <header
             className={cn(
@@ -115,25 +101,36 @@ function PackagesOpening({
                 </Enter>
             </div>
             <div className="relative mt-2.5 h-[250px] min-w-0 desktop:h-[280px] xl:mt-0 xl:h-auto">
-                <PackagesBag
-                    active={active.join(',')}
-                    choices={choices.map(({ packed, value }) => ({
-                        packed,
-                        value,
-                    }))}
-                    parameter={PackagesParameter.Categories}
-                    pictures={pictures}
-                />
+                <OpeningBag pictures={pictures} />
             </div>
         </header>
     );
 }
 
 function PackagesPicker({
+    base: { choices },
     question,
-    view,
-}: Pick<PackagesScreenProps, 'question' | 'view'>) {
-    const t = useTranslations('menu.packages');
+}: Pick<PackagesScreenProps, 'base' | 'question'>) {
+    const drawings = drawingsOf(
+        choices.map(({ drawing }) => drawing),
+        (name) => (
+            <Enter
+                beat={choicesBeat}
+                className="flex-none"
+                effect={Pop}
+                render={<span />}
+            >
+                <NamedDrawing
+                    className={cn(
+                        'size-9 desktop:size-[42px] [&_svg]:size-full',
+                        name === DrawingName.Takeaway &&
+                            'p-1.5 desktop:p-[7px]',
+                    )}
+                    name={name}
+                />
+            </Enter>
+        ),
+    );
 
     return (
         <div
@@ -149,59 +146,10 @@ function PackagesPicker({
             >
                 {unbroken(question)}
             </p>
-            <ListBar
-                choices={{
-                    items: view.choices.map(
-                        ({
-                            drawing,
-                            isActive,
-                            isAvailable,
-                            label,
-                            url,
-                            value,
-                        }) => ({
-                            isActive,
-                            isAvailable,
-                            label,
-                            picture: (
-                                <Enter
-                                    beat={choicesBeat}
-                                    className="flex-none"
-                                    effect={Pop}
-                                    render={<span />}
-                                >
-                                    <NamedDrawing
-                                        className={cn(
-                                            'size-9 desktop:size-[42px] [&_svg]:size-full',
-                                            drawing === DrawingName.Takeaway &&
-                                                'p-1.5 desktop:p-[7px]',
-                                        )}
-                                        name={drawing}
-                                    />
-                                </Enter>
-                            ),
-                            url,
-                            value,
-                        }),
-                    ),
-                    label: question,
-                    look: ROW_LOOK,
-                    parameter: PackagesParameter.Categories,
-                }}
+            <PackagesFilter
                 className="gap-3 [--list-field-hover:var(--color-white)] in-data-[tone=sand]:[--list-field:var(--color-primary-50)] desktop:grid desktop:gap-4"
-                search={{
-                    parameter: PackagesParameter.Word,
-                    placeholder: t('search'),
-                    value: view.word,
-                }}
-                url={routes.packages}
-            />
-            <ListStatus
-                className="mt-0 mb-0 desktop:mt-0 desktop:mb-0"
-                clearLabel={view.clearLabel}
-                count={view.count}
-                isClearShown={view.isFiltered && view.packages.length > 0}
-                url={routes.packages}
+                drawings={drawings}
+                question={question}
             />
         </div>
     );
@@ -261,43 +209,27 @@ function PickupSteps({ settings }: Pick<PackagesScreenProps, 'settings'>) {
 }
 
 export function PackagesScreen({
-    categories,
-    dishes,
+    base,
     question,
+    search,
     settings,
     text,
     title,
     trail,
-    view,
 }: PackagesScreenProps) {
-    const t = useTranslations('menu.packages');
     const packages = useTranslations('common.package')('title');
-    const looks = tilesFor(view.packages.length);
-    const tiles = view.packages.flatMap((offered, index) => {
-        const look = looks[index];
-        return look
-            ? [
-                  {
-                      className: cn('min-w-0', SPANS[look.shape]),
-                      content: (
-                          <Enter className="h-full min-w-0" effect={Tile}>
-                              <PackageTile
-                                  categories={categories}
-                                  dishes={dishes}
-                                  isFirst={index === 0}
-                                  look={look}
-                                  offered={offered}
-                              />
-                          </Enter>
-                      ),
-                      id: offered.id,
-                  },
-              ]
-            : [];
-    });
+    const titles = useTranslations('findability.titles');
+    const { choices, packages: shown } = base;
+    const packed = shown.flatMap(({ drawn }) =>
+        drawn.map(({ drawing }) => drawing),
+    );
+    const pictures = drawingsOf(
+        [...choices.flatMap((choice) => choice.packed), ...packed],
+        (name) => DRAWINGS[name].picture,
+    );
 
     return (
-        <List>
+        <PackagesHere base={base} search={search}>
             <Panels>
                 <Panel
                     aria-label={packages}
@@ -305,47 +237,31 @@ export function PackagesScreen({
                 >
                     <div className="grid grid-cols-[minmax(0,1fr)] gap-2 desktop:gap-4 xl:grid-cols-2">
                         <PackagesOpening
+                            pictures={pictures}
                             text={text}
                             title={title}
                             trail={trail}
-                            view={view}
                         />
-                        <PackagesPicker question={question} view={view} />
+                        <PackagesPicker base={base} question={question} />
                     </div>
-                    <MeasureResults
-                        filters={{
-                            [FilterName.BundleCategory]: view.active,
-                            [FilterName.BundleSearch]:
-                                view.word === '' ? [] : [view.word],
-                        }}
-                        results={view.packages.map(({ id }) => id).join(',')}
-                    />
                     <div
                         className="mt-2 scroll-mt-[78px] desktop:mt-4 desktop:scroll-mt-28"
                         data-slot="list-start"
                     >
-                        <ListResults>
-                            {view.packages.length === 0 ? (
-                                <ListEmpty
-                                    clearLabel={view.clearLabel}
-                                    heading={<h2 />}
-                                    text={view.advice}
-                                    title={t('none')}
-                                    url={routes.packages}
+                        <PackageTiles
+                            drawings={drawingsOf(packed, (name) => (
+                                <NamedDrawing
+                                    className="size-full [&_svg]:size-full"
+                                    name={name}
                                 />
-                            ) : (
-                                <MovingTiles key={view.page} tiles={tiles} />
-                            )}
-                            <Pager
-                                addresses={view.addresses}
-                                current={view.page}
-                                label={t('pages')}
-                            />
-                        </ListResults>
+                            ))}
+                            pageWords={titles('page', { page: PAGE_IN_WORDS })}
+                            pictures={pictures}
+                        />
                     </div>
                     <PickupSteps settings={settings} />
                 </Panel>
             </Panels>
-        </List>
+        </PackagesHere>
     );
 }

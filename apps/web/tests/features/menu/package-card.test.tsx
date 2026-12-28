@@ -8,8 +8,11 @@ import {
     looksInRow,
     PackageCard,
     PackageTone,
-    type PackedDish,
 } from '~/features/menu/package-card';
+import {
+    packageCardFacts,
+    type PackedDish,
+} from '~/features/menu/package-card-facts';
 
 vi.mock('~/features/menu/order-button', () => ({
     OrderButton: ({ children }: { readonly children: ReactNode }) => (
@@ -84,9 +87,8 @@ function show(
     assert(look);
     const { container } = render(
         <PackageCard
-            dishes={dishes}
             look={look}
-            offered={{ ...OFFERED, ...offered }}
+            offered={packageCardFacts({ ...OFFERED, ...offered }, dishes)}
         />,
     );
     return container.textContent.replaceAll('\u00A0', ' ');

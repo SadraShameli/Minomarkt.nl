@@ -11,58 +11,36 @@ import { Panel } from '~/components/page/panels';
 import { Photo } from '~/components/photo/photo';
 import { DishRow, RowTitle, type ShownDish } from '~/features/menu';
 import type { SearchCategory } from '~/features/search/search-data';
-import { unbroken } from '~/lib/unbroken';
+
+import { Notice } from './search-notice';
 
 const CATEGORY_PHOTO_SIZES = '(max-width: 599px) 44px, 76px';
 const CATEGORIES_TITLE = 'search-categories';
 const NEXT_PART = 'mt-[37px] first:mt-0 desktop:mt-18 desktop:first:mt-0';
 
-export interface SearchNotice {
-    readonly text?: string;
-    readonly title: string;
-}
-
 interface SearchStartProps {
     readonly categories: readonly SearchCategory[];
     readonly depositMode: DepositMode;
     readonly favourites: readonly ShownDish[];
-    readonly notice: SearchNotice | null;
-}
-
-function Notice({ text, title }: SearchNotice) {
-    return (
-        <Enter
-            className="mb-[33px] grid justify-items-center text-center desktop:mb-16"
-            data-drawing-area=""
-            effect={EntranceEffect.Rise}
-        >
-            <NamedDrawing
-                className="[&>svg]:h-[90px] [&>svg]:w-auto desktop:[&>svg]:h-[130px]"
-                name={DrawingName.Plate}
-            />
-            <h2 className="mt-space-20-24 text-[calc(clamp(34px,4vw,56px)*var(--title-scale))] leading-none font-extrabold tracking-[-0.03em] text-balance">
-                {unbroken(title)}
-            </h2>
-            {text !== undefined && (
-                <p className="mt-space-12-14 max-w-[34em] text-balance">
-                    {unbroken(text)}
-                </p>
-            )}
-        </Enter>
-    );
 }
 
 export function SearchStart({
     categories,
     depositMode,
     favourites,
-    notice,
 }: SearchStartProps) {
     const t = useTranslations('search');
 
     return (
         <Panel aria-label={t('chooseDish')}>
-            {notice !== null && <Notice {...notice} />}
+            <Notice
+                drawing={
+                    <NamedDrawing
+                        className="[&>svg]:h-[90px] [&>svg]:w-auto desktop:[&>svg]:h-[130px]"
+                        name={DrawingName.Plate}
+                    />
+                }
+            />
             <div>
                 {favourites.length > 0 && (
                     <div className={NEXT_PART}>
