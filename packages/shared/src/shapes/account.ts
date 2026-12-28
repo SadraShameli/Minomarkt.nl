@@ -36,15 +36,19 @@ export const Account = z.object({
     displayName: z.string(),
     hasPassword: z.boolean(),
     googleConnected: z.boolean(),
-    nextOrder: OrderView.nullable(),
-    lastOrders: z.array(OrderView).max(MOST_LAST_ORDERS),
-    ordersToClaim: count.nullable(),
     points: z.object({ balance: z.int(), pending: z.int() }).nullable(),
     messages: MessageChoices,
     pickupTime: ClockTime.nullable(),
     pickupTimes: z.array(ClockTime),
 });
 export type Account = z.infer<typeof Account>;
+
+export const AccountOverview = z.object({
+    nextOrder: OrderView.nullable(),
+    lastOrders: z.array(OrderView).max(MOST_LAST_ORDERS),
+    ordersToClaim: count.nullable(),
+});
+export type AccountOverview = z.infer<typeof AccountOverview>;
 
 export const DetailsInput = z.object({
     firstName: name,

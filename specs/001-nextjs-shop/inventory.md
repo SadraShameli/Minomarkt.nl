@@ -397,6 +397,7 @@ The names are the ones in the code. The last column is what happens when the cou
 | New address mail ip            | 5 in 1 day        | Refuse          |
 | New address mail total         | 10 in 1 day       | Refuse          |
 | Password change                | 5 in 31 days      | Refuse          |
+| Menu now                       | 600 in 10 minutes | Let through     |
 
 **Limits that count otherwise than today**, each with its reason:
 
