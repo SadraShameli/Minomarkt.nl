@@ -12,7 +12,7 @@ import type {
 import type { DishCard, Package } from '@minomarkt/shared/shapes/catalogue';
 import type { LineChoices } from '@minomarkt/shared/shapes/choices';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useSyncExternalStore } from 'react';
 
 export type DishChange = Pick<ChangeLineInput, 'lineId' | 'pieces' | 'choices'>;
 
@@ -97,14 +97,26 @@ export interface OrderActions {
     readonly isBusy: (dishOrPackageId: Id) => boolean;
 }
 
-export const OrderActionsContext = createContext<OrderActions | null>(null);
+export interface OrderActionsSource {
+    readonly first: OrderActions;
+    readonly read: () => OrderActions;
+    readonly watch: (tell: () => void) => () => void;
+}
+
+export const OrderActionsContext = createContext<OrderActionsSource | null>(
+    null,
+);
 
 export function useOrderActions(): OrderActions {
-    const actions = useContext(OrderActionsContext);
+    const source = useContext(OrderActionsContext);
 
-    if (actions === null) {
+    if (source === null) {
         throw new Error('useOrderActions needs the provider of the cart.');
     }
 
-    return actions;
+    return useSyncExternalStore(
+        source.watch,
+        source.read,
+        () => source.first,
+    );
 }

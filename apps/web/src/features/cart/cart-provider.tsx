@@ -14,7 +14,11 @@ import {
     useSyncExternalStore,
 } from 'react';
 
-import { type OrderActions, OrderActionsContext } from '~/features/menu';
+import {
+    type OrderActions,
+    OrderActionsContext,
+    type OrderActionsSource,
+} from '~/features/menu';
 import { usePathname } from '~/lib/i18n/navigation';
 import { folders, routes } from '~/lib/routes';
 
@@ -37,7 +41,7 @@ const PAGES_WITH_CART: ReadonlySet<string> = new Set([
     routes.checkout.index,
 ]);
 
-const CartContext = createContext<Cart | null>(null);
+const CartContext = createContext<CartClient | null>(null);
 
 function piecesPerDish(
     amounts: Cart['amounts'],
@@ -103,6 +107,28 @@ function readNothing(): CartSnapshot {
     return NOTHING_KNOWN;
 }
 
+function actionsSourceOf(cartClient: CartClient): OrderActionsSource {
+    const first = orderActionsOf({ ...NOTHING_KNOWN, cartClient });
+    let known: CartSnapshot = NOTHING_KNOWN;
+    let actions = first;
+    return {
+        first,
+        read: () => {
+            const snapshot = cartClient.read();
+            if (snapshot !== known) {
+                known = snapshot;
+                actions = orderActionsOf({ ...snapshot, cartClient });
+            }
+            return actions;
+        },
+        watch: cartClient.watch,
+    };
+}
+
+function AskedOrderPlace() {
+    return <UnpaidOrderPlace asked={useCart().askedOrder} />;
+}
+
 export function CartProvider({
     children,
     depositMode,
@@ -115,12 +141,7 @@ export function CartProvider({
     const [cartClient] = useState(
         () => new CartClient(queries, locale, depositMode),
     );
-    const snapshot = useSyncExternalStore(
-        cartClient.watch,
-        cartClient.read,
-        readNothing,
-    );
-    const cart: Cart = { ...snapshot, cartClient };
+    const [actions] = useState(() => actionsSourceOf(cartClient));
     const page = usePathname();
 
     useWaitingLinks(cartClient);
@@ -135,21 +156,27 @@ export function CartProvider({
     }, [cartClient, page]);
 
     return (
-        <CartContext value={cart}>
-            <OrderActionsContext value={orderActionsOf(cart)}>
+        <CartContext value={cartClient}>
+            <OrderActionsContext value={actions}>
                 {children}
-                <UnpaidOrderPlace asked={cart.askedOrder} />
+                <AskedOrderPlace />
             </OrderActionsContext>
         </CartContext>
     );
 }
 
 export function useCart(): Cart {
-    const cart = useContext(CartContext);
+    const cartClient = useContext(CartContext);
 
-    if (cart === null) {
+    if (cartClient === null) {
         throw new Error('useCart needs CartProvider around the page.');
     }
 
-    return cart;
+    const snapshot = useSyncExternalStore(
+        cartClient.watch,
+        cartClient.read,
+        readNothing,
+    );
+
+    return { ...snapshot, cartClient };
 }

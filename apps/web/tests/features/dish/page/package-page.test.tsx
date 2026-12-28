@@ -17,6 +17,8 @@ import {
     OrderActionsContext,
 } from '~/features/menu/order-actions';
 
+import { stillActions } from '../../../still-actions';
+
 vi.mock('~/features/menu/ask-menu-now', () => ({
     askItemsNow: () => Promise.reject(new Error('The shop is silent')),
     askMenuNow: () => Promise.reject(new Error('The shop is silent')),
@@ -101,7 +103,7 @@ const OFFERED = samplePackage({
 function show(dishes = [PIZZA, COLA], offered = OFFERED): void {
     render(
         <WithQuery>
-            <OrderActionsContext value={actions}>
+            <OrderActionsContext value={stillActions(actions)}>
                 <PackagePage
                     categories={[]}
                     dishes={dishes}

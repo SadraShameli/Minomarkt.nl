@@ -42,6 +42,7 @@ export { LateDishRow } from './on-demand';
 export {
     type OrderActions,
     OrderActionsContext,
+    type OrderActionsSource,
     type OrderAnswer,
     type SeenDish,
     type SeenItem,
