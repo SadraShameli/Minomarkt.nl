@@ -1,13 +1,12 @@
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
-import { PageLink } from '@minomarkt/web/src/content/utilities/page-link-list';
 import type { Locator, Page } from '@playwright/test';
 
 import type { FoundMenu } from '../fixtures/found-menu.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { expectNothingSideways } from '../fixtures/sideways.ts';
 import { OWN_ADDRESS } from '../fixtures/store.ts';
-import { dishPage } from '../menu/shop-data.ts';
+import { categoryPage, dishPage, packagePage } from '../menu/shop-data.ts';
 
 function rowOf(page: Page, name: string): Locator {
     return page.getByRole('region', { exact: true, name });
@@ -70,9 +69,28 @@ test('the buttons stop at both ends', async ({ page }) => {
 test.describe('before the scripts run', () => {
     test.use({ javaScriptEnabled: false });
 
-    test('the rows stay inside the screen', async ({ page, pages }) => {
-        const { address } = await pages.chosen(PageLink.Order);
-        for (const shown of ['/winkelmandje/', address]) {
+    test('every kind of page stays inside the screen', async ({
+        menu,
+        page,
+        pages,
+    }) => {
+        const [open, articles, [category], dish, offered] = await Promise.all([
+            pages.open(),
+            pages.articles(),
+            menu.categories(),
+            dishInPackages(menu, 1),
+            menu.package(),
+        ]);
+        const article = articles.find(({ isPublished }) => isPublished);
+        for (const shown of [
+            ...open.map(({ address }) => address),
+            ...(article ? [article.address] : []),
+            ...(category ? [categoryPage(category)] : []),
+            dishPage(dish),
+            packagePage(offered),
+            '/pakketten/',
+            '/zoeken/',
+        ]) {
             await page.goto(shown);
             await expectNothingSideways(page);
         }
