@@ -1,6 +1,7 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { timeOf } from '@minomarkt/shared/dates';
 import { dateText } from '@minomarkt/shared/format';
+import type { Photo as DishPhoto } from '@minomarkt/shared/shapes/catalogue';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { Clock } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -26,13 +27,13 @@ import { OrderAction } from './order-action';
 import { isInHand, photosOf, piecesText, stateLabel } from './order-summary';
 
 const CARD =
-    'relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-space-11-12 rounded-[24px] px-4 pt-3.5 pb-4 has-[h2_a:focus-visible]:outline-3 has-[h2_a:focus-visible]:outline-offset-3 has-[h2_a:focus-visible]:outline-primary-700';
+    'relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-space-11-12 rounded-[24px] px-4 pt-3.5 pb-4 has-[h2_a:focus-visible]:outline-3 has-[h2_a:focus-visible]:outline-offset-3 has-[h2_a:focus-visible]:outline-primary-700';
 
 const ENDED =
-    'bg-white desktop:grid-cols-[344px_minmax(0,1fr)_auto_auto] desktop:gap-x-9 desktop:rounded-[32px] desktop:py-5 desktop:pe-8 desktop:ps-5 narrow:grid-cols-[214px_minmax(0,1fr)_auto_auto] narrow:gap-x-5 narrow:pe-7 tablet:grid-cols-[214px_minmax(0,1fr)_auto] tablet:gap-y-2.5';
+    'bg-white desktop:grid-cols-[104px_minmax(0,1fr)_auto_auto] desktop:gap-x-7 desktop:rounded-[32px] desktop:py-5 desktop:pe-8 desktop:ps-5 narrow:grid-cols-[96px_minmax(0,1fr)_auto_auto] narrow:gap-x-5 narrow:pe-7 tablet:grid-cols-[96px_minmax(0,1fr)_auto] tablet:gap-y-2.5';
 
 const OPEN =
-    'bg-primary-950 text-white focus-on-dark desktop:grid-cols-[332px_minmax(0,1fr)_auto] desktop:items-end desktop:gap-x-9 desktop:gap-y-8 desktop:rounded-[32px] desktop:py-8 desktop:pe-10 desktop:ps-8 desktop:has-[+[data-ended]]:mb-3 narrow:grid-cols-[202px_minmax(0,1fr)_minmax(70px,auto)_auto] narrow:gap-6 narrow:p-7';
+    'bg-primary-950 text-white focus-on-dark desktop:grid-cols-[220px_minmax(0,1fr)_auto] desktop:items-end desktop:gap-x-9 desktop:gap-y-8 desktop:rounded-[32px] desktop:py-8 desktop:pe-10 desktop:ps-8 desktop:has-[+[data-ended]]:mb-3 narrow:grid-cols-[180px_minmax(0,1fr)_minmax(70px,auto)_auto] narrow:gap-6 narrow:p-7';
 
 const LINK =
     "outline-none after:absolute after:inset-0 after:rounded-[24px] desktop:after:rounded-[32px] after:content-['']";
@@ -42,76 +43,49 @@ const DETAILS = 'mt-[5px] text-[15px] desktop:mt-2 desktop:text-[18px]';
 const TOTAL =
     'block text-[21px] leading-[1.1] font-extrabold tracking-[-0.02em]';
 
-const SMALL_PHOTO =
+const PHOTO =
     'relative block size-[68px] flex-none overflow-clip [--photo-corner:16px] desktop:size-26 desktop:[--photo-corner:22px] narrow:size-24';
 
 const BIG_PHOTO =
-    'desktop:aspect-square desktop:size-auto desktop:[--photo-corner:24px] narrow:size-auto narrow:[--photo-corner:18px]';
-
-const BIG_ROW: Readonly<Record<number, string>> = {
-    1: 'desktop:grid desktop:grid-cols-1',
-    2: 'desktop:grid desktop:grid-cols-2',
-    3: 'desktop:grid desktop:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] narrow:grid-cols-2',
-};
+    'desktop:size-55 desktop:[--photo-corner:24px] narrow:size-45';
 
 interface OrderCardProps {
     readonly around: OrderAround;
     readonly order: OrderView;
 }
 
-function CardPhotos({
+function CardPhoto({
     isOpen,
-    order,
-}: Pick<OrderCardProps, 'order'> & { readonly isOpen: boolean }) {
-    const photos = photosOf(order);
-
+    photo,
+}: {
+    readonly isOpen: boolean;
+    readonly photo: DishPhoto | undefined;
+}) {
     return (
         <div
             aria-hidden
             className={cn(
-                'col-span-full empty:max-desktop:hidden desktop:col-span-1',
-                isOpen
-                    ? 'desktop:row-span-2 desktop:self-center'
-                    : 'tablet:row-span-2',
+                'self-start empty:max-desktop:hidden desktop:self-center',
+                isOpen ? 'desktop:row-span-2' : 'tablet:row-span-2',
             )}
         >
-            {photos.length > 0 && (
-                <div
-                    className={cn(
-                        'flex gap-2 desktop:gap-2.5',
-                        isOpen && BIG_ROW[photos.length],
-                        isOpen && 'desktop:gap-3 narrow:gap-2',
-                    )}
+            {photo && (
+                <PhotoOpens
+                    className={cn(PHOTO, isOpen && BIG_PHOTO)}
+                    order={0}
                 >
-                    {photos.map((photo, place) => (
-                        <PhotoOpens
-                            className={cn(
-                                SMALL_PHOTO,
-                                isOpen && BIG_PHOTO,
-                                place === 2 && 'narrow:hidden',
-                                isOpen &&
-                                    photos.length === 3 &&
-                                    (place === 0
-                                        ? 'min-[1181px]:row-span-2'
-                                        : 'min-[1181px]:aspect-auto min-[1181px]:h-0 min-[1181px]:min-h-full'),
-                            )}
-                            key={photo.id}
-                            order={place}
-                        >
-                            <Photo
-                                boxShape={1}
-                                isEarly={isOpen}
-                                isFirst={isOpen && place === 0}
-                                photo={{ ...photo, alternativeText: '' }}
-                                sizes={
-                                    isOpen
-                                        ? '(max-width: 50em) 68px, 320px'
-                                        : '(max-width: 50em) 68px, 104px'
-                                }
-                            />
-                        </PhotoOpens>
-                    ))}
-                </div>
+                    <Photo
+                        boxShape={1}
+                        isEarly={isOpen}
+                        isFirst={isOpen}
+                        photo={{ ...photo, alternativeText: '' }}
+                        sizes={
+                            isOpen
+                                ? '(max-width: 50em) 68px, 220px'
+                                : '(max-width: 50em) 68px, 104px'
+                        }
+                    />
+                </PhotoOpens>
             )}
         </div>
     );
@@ -191,6 +165,7 @@ export function OrderCard({ around, order }: OrderCardProps) {
     const { amounts, number, placedAt } = order;
     const difference = differenceText(order, around);
     const isOpen = isInHand(order);
+    const [photo] = photosOf(order);
 
     return (
         <Enter
@@ -199,10 +174,11 @@ export function OrderCard({ around, order }: OrderCardProps) {
             effect={EntranceEffect.Card}
             render={<li />}
         >
-            <CardPhotos isOpen={isOpen} order={order} />
+            <CardPhoto isOpen={isOpen} photo={photo} />
             <div
                 className={cn(
-                    'col-span-full mt-[11px] min-w-0 desktop:col-span-1 desktop:mt-0',
+                    'min-w-0 desktop:col-span-1',
+                    photo ? 'col-span-2' : 'col-span-full',
                     isOpen
                         ? 'desktop:self-start narrow:col-span-2'
                         : 'tablet:row-span-2',
@@ -236,7 +212,7 @@ export function OrderCard({ around, order }: OrderCardProps) {
             </div>
             <p
                 className={cn(
-                    'mt-3.5 text-[15px] desktop:mt-0 desktop:min-w-23 desktop:text-end desktop:text-[18px]',
+                    'col-span-2 mt-3.5 text-[15px] desktop:col-span-1 desktop:mt-0 desktop:min-w-23 desktop:text-end desktop:text-[18px]',
                     isOpen
                         ? 'max-desktop:order-1 desktop:self-start'
                         : 'tablet:self-end',
