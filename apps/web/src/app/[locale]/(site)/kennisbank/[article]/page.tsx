@@ -19,6 +19,8 @@ async function readShownArticle(
     return readArticle(addressOf(LinkKind.Article, article));
 }
 
+export const prefetch = 'partial';
+
 export function generateStaticParams() {
     return [{ article: BUILD_ONLY }];
 }

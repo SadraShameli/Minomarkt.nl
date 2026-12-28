@@ -41,6 +41,8 @@ async function readShownPackage(
     return { menu, offered };
 }
 
+export const prefetch = 'partial';
+
 export function generateStaticParams() {
     return [{ package: BUILD_ONLY }];
 }

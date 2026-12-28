@@ -42,6 +42,23 @@ describe('when a page is made', () => {
         expect(source).toContain('BUILD_ONLY');
     });
 
+    it('is remembered by the browser for the pages that are kept, and no others', () => {
+        const pages = globSync('**/page.tsx', { cwd: APP }).filter((file) =>
+            sourceOf(file).includes("export const prefetch = 'partial';"),
+        );
+        expect(pages.toSorted()).toEqual(
+            [
+                '[...path]',
+                'gerecht/[dish]',
+                'kennisbank/[article]',
+                '',
+                'pakketten/[package]',
+            ]
+                .map((folder) => path.join(PAGES, folder, 'page.tsx'))
+                .toSorted(),
+        );
+    });
+
     it('is at every visit for the checkout, which has its own nonce', () => {
         expect(sourceOf('[locale]/(checkout)/layout.tsx')).toContain(
             'await headers()',

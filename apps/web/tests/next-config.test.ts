@@ -46,10 +46,11 @@ describe('the settings of Next.js', () => {
         expect(JSON.stringify(whole)).not.toContain(TOKEN);
     });
 
-    it('send a page that is made per visit once, without a copy', async () => {
+    it('let each page say whether the browser remembers it', async () => {
         const whole = await loadConfig();
         expect(whole.cacheComponents).toBe(true);
-        expect(whole.experimental?.cachedNavigations).toBe(false);
+        expect(whole.experimental?.cachedNavigations).toBe(true);
+        expect(whole.partialPrefetching).toBe(false);
     });
 
     it('make no source maps for the browser without a token', async () => {
@@ -108,7 +109,6 @@ describe('the settings of Next.js', () => {
     it('keep whole pages, and load a page ahead whole', async () => {
         const whole = await loadConfig();
         expect(whole.cacheComponents).toBe(true);
-        expect(whole.partialPrefetching).toBe(true);
     });
 
     it('show nobody a kept page of more than an hour old', async () => {

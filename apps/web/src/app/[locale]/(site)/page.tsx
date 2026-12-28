@@ -6,6 +6,8 @@ import { describeContentPage } from '~/views/describe-content-page';
 import { HomeView } from '~/views/home/home-view';
 import { PageFrame } from '~/views/page-frame';
 
+export const prefetch = 'partial';
+
 export async function generateMetadata({
     searchParams,
 }: PageProps<'/[locale]'>): Promise<Metadata> {

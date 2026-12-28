@@ -49,6 +49,8 @@ async function readReviewedDish(
     return { ...shown, reviews: isProblem(answer) ? [] : answer.reviews };
 }
 
+export const prefetch = 'partial';
+
 export function generateStaticParams() {
     return [{ dish: BUILD_ONLY }];
 }

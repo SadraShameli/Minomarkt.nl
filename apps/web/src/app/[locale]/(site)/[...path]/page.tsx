@@ -10,6 +10,8 @@ async function addressFrom(params: Path): Promise<string> {
     return `/${(await params).path.join('/')}/`;
 }
 
+export const prefetch = 'partial';
+
 export function generateStaticParams() {
     return [{ path: [BUILD_ONLY] }];
 }
