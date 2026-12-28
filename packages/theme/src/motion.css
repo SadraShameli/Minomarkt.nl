@@ -341,17 +341,24 @@
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-    [data-entered='opening']:is(
-            [data-enter='card'],
-            [data-enter='form'],
-            [data-enter='pop'],
-            [data-enter='rise']
-        ):not(:focus-within):is(
+    [data-entered='opening']:is([data-enter='pop'], [data-enter='rise']):not(
+            :focus-within
+        ):is(
             :any-link,
             button,
             :has(:any-link, button, input, label, select, summary, textarea)
         ) {
         animation: enter-appear var(--enter-time) var(--ease-soft)
+            var(--enter-wait) backwards;
+    }
+
+    [data-entered='opening']:is([data-enter='card'], [data-enter='form']):not(
+            :focus-within
+        ):has(:any-link, button, input, label, select, summary, textarea) {
+        --enter-x: 0px;
+        --enter-y: 48px;
+
+        animation: enter-move var(--enter-time) var(--ease-soft)
             var(--enter-wait) backwards;
     }
 }
