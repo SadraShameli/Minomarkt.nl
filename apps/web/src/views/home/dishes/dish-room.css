@@ -8,7 +8,7 @@
         --steps-left: calc(var(--photo-left) - var(--step-size) / 2);
         --steps-height: calc(var(--photo-height) + var(--dots-row));
         --draw: 54px;
-        --front: 60px;
+        --front: 76px;
         --surface: 24px;
         --counter-room: calc(
             var(--front) + var(--surface) + 1.5 * var(--draw) + 6px
@@ -182,7 +182,7 @@
             --title-size: clamp(44px, min(5vw, 100svh * 0.105), 74px);
             --title-block: calc(var(--stage-height) * 0.24);
             --draw: clamp(58px, 9svh, 82px);
-            --front: clamp(72px, 9.4svh, 88px);
+            --front: clamp(88px, 11.4svh, 106px);
             --surface: 32px;
             --words-width: calc(6 * var(--title-size));
             --space-between: clamp(56px, 8vw, 120px);
@@ -261,6 +261,14 @@
             }
         }
     }
+}
+
+.home-dishes {
+    --below: oklch(from var(--color-primary-950) 0.06 c h);
+
+    box-shadow:
+        0 6px 14px color-mix(in srgb, var(--below) 60%, transparent),
+        0 24px 48px color-mix(in srgb, var(--below) 80%, transparent);
 }
 
 .home-dishes [data-dish-stage] {
@@ -389,24 +397,26 @@
     --size: calc(0.86 + 0.42 * var(--near, 0));
     --tilt: -2deg;
 
+    align-items: center;
     background: none;
     border-radius: 16px;
     color: var(--color-primary-950);
-    display: block;
+    display: flex;
     flex: 1 0 auto;
+    flex-direction: column;
     font-size: clamp(14px, 1.1vw, 16px);
     font-weight: 700;
     height: 100%;
+    justify-content: flex-start;
     max-width: 170px;
     min-width: 86px;
     outline-offset: -4px;
     padding: calc(
-            var(--counter-room) - var(--front) + (var(--front) - 32px) / 2 +
-                6px
+            var(--counter-room) - var(--front) + 7px +
+                (var(--front) - 7px - 34px) / 2
         )
         4px 0;
     position: relative;
-    text-align: center;
 
     &:nth-child(3n + 2) {
         --tilt: 2deg;
