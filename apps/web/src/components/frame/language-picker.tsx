@@ -9,6 +9,7 @@ import { Button } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
 import { LanguageLink } from './language-links';
+import { useOpensOnHover } from './use-opens-on-hover';
 
 const LIST_PLACE =
     'supports-[position-area:end]:inset-auto supports-[position-area:end]:my-3 supports-[position-area:end]:max-h-[calc(100%-32px)] supports-[position-area:end]:[position-area:block-end_span-inline-start] supports-[position-area:end]:[position-try-fallbacks:flip-inline,flip-block,flip-block_flip-inline] supports-[position-area:end]:[position-try-order:most-height] not-supports-[position-area:end]:m-auto';
@@ -20,15 +21,19 @@ export function LanguagePicker() {
     const t = useTranslations('frame.language');
     const locale = useLocale();
     const listId = useId();
+    const button = useRef<HTMLButtonElement>(null);
     const list = useRef<HTMLUListElement>(null);
+    const { buttonProps, listProps } = useOpensOnHover(button, list);
 
     return (
         <>
             <Button
                 className="h-size-44-52 min-w-touch gap-1 px-space-11-12 text-16-17 max-[379px]:px-1"
                 popoverTarget={listId}
+                ref={button}
                 size="none"
                 variant="ghost"
+                {...buttonProps}
             >
                 <span className="uppercase">{locale}</span>
                 <span className="sr-only">
@@ -42,6 +47,7 @@ export function LanguagePicker() {
                 id={listId}
                 popover="auto"
                 ref={list}
+                {...listProps}
             >
                 {LOCALES.map((option) => (
                     <li className="not-first:mt-0.5" key={option}>

@@ -1,7 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 const WIDE = { height: 800, width: 1081 };
-const LONGEST_HOVER_MS = 2000;
 
 test.use({ viewport: WIDE });
 
@@ -31,23 +30,60 @@ test('the page has one banner', async ({ page }) => {
     await expect(page.getByRole('banner')).toHaveCount(1);
 });
 
-test('a click opens the panel, pointing does not', async ({ page }) => {
+async function pointAt(page: Page, part: Locator): Promise<void> {
+    const box = await part.boundingBox();
+    if (box === null) {
+        throw new Error('The part is not on the screen.');
+    }
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
+        steps: 5,
+    });
+}
+
+test('pointing opens a panel, goes on to the next and closes', async ({
+    page,
+}) => {
     const { first, panel, second } = partsOf(page);
-    await page.clock.install();
-    await page.reload();
-    await expect(first).toHaveAttribute('aria-expanded', 'false');
-    await first.hover();
-    await page.clock.runFor(LONGEST_HOVER_MS);
+    await pointAt(page, first);
+    await expect(first).toHaveAttribute('aria-expanded', 'true');
+    await pointAt(page, second);
+    await expect(second).toHaveAttribute('aria-expanded', 'true');
+    await expect(panel).toBeVisible();
+    await page.mouse.move(WIDE.width / 2, WIDE.height - 5, { steps: 5 });
     await expect(panel).toHaveCount(0);
-    await first.click();
+});
+
+test('a click on what pointing opened keeps it open', async ({ page }) => {
+    const { first, panel } = partsOf(page);
+    await pointAt(page, first);
+    await expect(first).toHaveAttribute('aria-expanded', 'true');
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.mouse.move(WIDE.width / 2, WIDE.height - 5, { steps: 5 });
     await expect(panel.getByRole('link').first()).toBeVisible();
-    const links = await panel.getByRole('link').allInnerTexts();
-    await second.click();
-    await expect
-        .poll(() => panel.getByRole('link').allInnerTexts())
-        .not.toEqual(links);
-    await second.click();
-    await expect(panel).toHaveCount(0);
+});
+
+test('the search stays open once a word stands in it', async ({ page }) => {
+    const { first, header } = partsOf(page);
+    const opener = header.getByRole('button', { exact: true, name: 'Zoeken' });
+    await pointAt(page, opener);
+    const field = page.locator('[data-slot=navigation-menu-popup] input');
+    await expect(field).toBeFocused();
+    await field.fill('pizza');
+    await pointAt(page, first);
+    await expect(first).toHaveAttribute('aria-expanded', 'false');
+    await expect(field).toHaveValue('pizza');
+});
+
+test('pointing opens the languages and leaving closes them', async ({
+    page,
+}) => {
+    const { header } = partsOf(page);
+    const languages = header.getByRole('list', { name: 'Taal' });
+    await pointAt(page, header.locator('button[popovertarget]'));
+    await expect(languages).toBeVisible();
+    await page.mouse.move(5, WIDE.height - 5, { steps: 5 });
+    await expect(languages).toBeHidden();
 });
 
 for (const way of ['Escape', 'beside'] as const) {
