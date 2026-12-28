@@ -4,6 +4,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import type { FoundMenu } from '../fixtures/found-menu.ts';
 import { expect, test } from '../fixtures/shop.ts';
+import { expectNothingSideways } from '../fixtures/sideways.ts';
 import { OWN_ADDRESS } from '../fixtures/store.ts';
 import { dishPage } from '../menu/shop-data.ts';
 
@@ -65,6 +66,19 @@ test('the buttons stop at both ends', async ({ page }) => {
     await expect(row.getByRole('listitem').first()).toBeInViewport();
 });
 
+test.describe('before the scripts run', () => {
+    test.use({ javaScriptEnabled: false });
+
+    for (const address of ['/winkelmandje/', '/winkel/']) {
+        test(`the rows of ${address} stay inside the screen`, async ({
+            page,
+        }) => {
+            await page.goto(address);
+            await expectNothingSideways(page);
+        });
+    }
+});
+
 for (const address of ['/', '/winkelmandje/', '/winkel/']) {
     test(`a card beside the screen of ${address} enters with the slide`, async ({
         page,
@@ -81,7 +95,8 @@ for (const address of ['/', '/winkelmandje/', '/winkel/']) {
             await next.click({ timeout: 1000 });
             expect(
                 await last?.evaluate(
-                    (card) => card instanceof HTMLElement && card.dataset.entered,
+                    (card) =>
+                        card instanceof HTMLElement && card.dataset.entered,
                 ),
             ).toBe('shown');
         }).toPass();
