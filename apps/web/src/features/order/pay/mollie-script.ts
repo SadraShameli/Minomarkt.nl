@@ -148,7 +148,7 @@ function makeForm(mollie: MollieObject): CardForm {
     return {
         askToken: async () => {
             let timer: number | undefined;
-            const timeout = new Promise<never>((_, reject) => {
+            const timeout = new Promise<never>((_resolve, reject) => {
                 timer = window.setTimeout(() => {
                     reject(new Error('Mollie did not answer the card form'));
                 }, LONGEST_WAIT_MS);
