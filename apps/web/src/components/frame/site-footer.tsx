@@ -221,7 +221,7 @@ function Socials({ socials }: Pick<CompanyForSite, 'socials'>) {
             <FooterTitle className="max-desktop:mb-0">
                 {t('follow')}
             </FooterTitle>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap justify-end gap-2 desktop:justify-start">
                 {socials.map(({ icon, name, url }) => (
                     <a
                         aria-label={name}
