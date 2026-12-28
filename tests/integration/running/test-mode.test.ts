@@ -117,7 +117,7 @@ const LIVE_KEYS = {
 } as const;
 
 const ALGOLIA_APP = 'INVENTED';
-const LIVE_LIST = 'live_site_v1';
+const LIVE_LIST = 'minomarkt_live_site_v1';
 
 const Host = {
     Bird: 'eu1.platform.bird.com',
@@ -435,7 +435,7 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
     },
     [OutsideService.Algolia]: async () => {
         expect(await openAlgolia(LIVE_LIST)).toBeNull();
-        expect(await openAlgolia('test_site_v1')).not.toBeNull();
+        expect(await openAlgolia('minomarkt_test_site_v1')).not.toBeNull();
         await expectNobody();
     },
     [OutsideService.SearchEngines]: async () => {

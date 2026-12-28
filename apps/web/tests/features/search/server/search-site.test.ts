@@ -75,7 +75,7 @@ function setSearch(values: object = {}): void {
         search: {
             appId: 'APP',
             enabled: true,
-            listName: 'test_site_v3',
+            listName: 'minomarkt_test_site_v3',
             searchKey: 'invented',
             ...values,
         },
@@ -126,7 +126,7 @@ describe('searching with Algolia', () => {
                 expect.objectContaining({
                     analytics: false,
                     clickAnalytics: false,
-                    indexName: 'test_site_v3',
+                    indexName: 'minomarkt_test_site_v3',
                     query: 'kip',
                 }),
             ],
@@ -181,7 +181,10 @@ describe('our own search takes over', () => {
         ['search is off', { enabled: false }],
         ['there is no list', { listName: null }],
         ['there is no key', { searchKey: '' }],
-        ['the list is that of the live shop', { listName: 'live_site_v3' }],
+        [
+            'the list is that of the live shop',
+            { listName: 'minomarkt_live_site_v3' },
+        ],
     ])('when %s', async (_name, values) => {
         setSearch(values);
         await expect(searchSite('kip')).resolves.toEqual(OURS);

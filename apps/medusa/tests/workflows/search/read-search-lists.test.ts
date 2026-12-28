@@ -19,7 +19,10 @@ function hold(names: Readonly<Record<string, string>>): void {
 beforeEach(() => {
     vi.stubEnv('SHOP_MODE', 'test');
     raw.mockReset();
-    hold({ site: 'test_site_v3', site_tr: 'test_site_tr_v1' });
+    hold({
+        site: 'minomarkt_test_site_v3',
+        site_tr: 'minomarkt_test_site_tr_v1',
+    });
 });
 
 afterEach(() => {
@@ -29,8 +32,8 @@ afterEach(() => {
 describe('the names of the lists at Algolia', () => {
     it('are the versions in use, per language', async () => {
         await expect(readSearchLists(scope)).resolves.toEqual({
-            nl: 'test_site_v3',
-            tr: 'test_site_tr_v1',
+            nl: 'minomarkt_test_site_v3',
+            tr: 'minomarkt_test_site_tr_v1',
         });
         expect(raw).toHaveBeenCalledWith(
             expect.stringContaining('"active_version"'),
@@ -44,8 +47,8 @@ describe('the names of the lists at Algolia', () => {
     });
 
     it.each([
-        ['on a computer', 'local', 'test_site_v3'],
-        ['for a live list on a test system', 'test', 'live_site_v3'],
+        ['on a computer', 'local', 'minomarkt_test_site_v3'],
+        ['for a live list on a test system', 'test', 'minomarkt_live_site_v3'],
     ])('are none %s', async (_name, mode, list) => {
         vi.stubEnv('SHOP_MODE', mode);
         hold({ site: list });

@@ -39,6 +39,10 @@ function refuse(message: string): never {
     throw new MedusaError(MedusaError.Types.INVALID_DATA, message);
 }
 
+function noList(message: string): never {
+    throw new MedusaError(MedusaError.Types.NOT_FOUND, message);
+}
+
 async function ask<Answer>(
     list: string,
     question: () => Promise<Answer>,
@@ -47,10 +51,7 @@ async function ask<Answer>(
         return await question();
     } catch (error) {
         if (MissingAnswer.safeParse(error).success) {
-            throw new MedusaError(
-                MedusaError.Types.NOT_FOUND,
-                `Algolia has no list "${list}".`,
-            );
+            noList(`Algolia has no list "${list}".`);
         }
         throw error;
     }
@@ -96,7 +97,7 @@ export class AlgoliaService extends AbstractSearchProviderService {
 
     async #open(list: string): Promise<Algoliasearch | null> {
         if (!list.startsWith(this.#beginning)) {
-            refuse(`The list "${list}" at Algolia is not ours.`);
+            noList(`The list "${list}" at Algolia is not ours.`);
         }
         return openAlgolia(list);
     }

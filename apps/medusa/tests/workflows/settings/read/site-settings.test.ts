@@ -74,7 +74,7 @@ beforeEach(() => {
     }
     saved.welcome = { enabled: true, promotionId: 'promo_1' };
     answerKeys({});
-    readSearchLists.mockResolvedValue({ nl: 'test_site_v3' });
+    readSearchLists.mockResolvedValue({ nl: 'minomarkt_test_site_v3' });
 });
 
 afterEach(() => {
@@ -291,13 +291,13 @@ describe('the welcome offer', () => {
 
 describe('the search list', () => {
     it.each([
-        [Locale.Dutch, 'test_site_v3'],
-        [Locale.Turkish, 'test_site_tr_v1'],
-        [Locale.Polish, 'test_site_v3'],
+        [Locale.Dutch, 'minomarkt_test_site_v3'],
+        [Locale.Turkish, 'minomarkt_test_site_tr_v1'],
+        [Locale.Polish, 'minomarkt_test_site_v3'],
     ])('gives the list for %s, or the Dutch one', async (language, list) => {
         readSearchLists.mockResolvedValue({
-            nl: 'test_site_v3',
-            tr: 'test_site_tr_v1',
+            nl: 'minomarkt_test_site_v3',
+            tr: 'minomarkt_test_site_tr_v1',
         });
         const { search } = await readSiteSettings(makeScope(), language);
         expect(search.listName).toBe(list);
