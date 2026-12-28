@@ -18,6 +18,7 @@ import { showFault, useRefusal } from './details/use-refusal';
 
 interface OwnChange<Input, Answer> {
     readonly ask: (input: Input) => Promise<Answer | Refusal>;
+    readonly isShownAtOnce?: boolean;
     readonly moment?: AccountMoment;
     readonly name: string;
     readonly onDone: (answer: Answer, input: Input) => void;
@@ -31,6 +32,7 @@ interface OwnChange<Input, Answer> {
 
 export function useOwnChange<Input, Answer extends object>({
     ask,
+    isShownAtOnce = false,
     moment,
     name,
     onDone,
@@ -86,8 +88,11 @@ export function useOwnChange<Input, Answer extends object>({
         onSettled: () => onSettled?.(),
         onSuccess: async (answer, input) => {
             onDone(answer, input);
-            await renew(touches);
-            onRenewed?.();
+            const renewal = renew(touches);
+            if (!isShownAtOnce) {
+                await renewal;
+                onRenewed?.();
+            }
         },
     });
 

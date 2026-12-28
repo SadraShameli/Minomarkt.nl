@@ -36,6 +36,7 @@ export function GoogleConnection({
 
     const end = useOwnChange({
         ask: () => submitGoogleEnd(customerId),
+        isShownAtOnce: true,
         moment: AccountMoment.Google,
         name: 'google',
         onDone: () => {

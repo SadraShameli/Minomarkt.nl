@@ -153,6 +153,42 @@ describe('AddressCard', () => {
         expect(mocks.submitDefault).toHaveBeenCalledOnce();
     });
 
+    it('removes the next one while the first renewal still runs', async () => {
+        renew.mockReturnValue(new Promise<void>(() => {}));
+        keepBoth();
+        render(
+            <WithQuery client={client}>
+                {[ADDRESS, OTHER].map((address) => (
+                    <AddressCard
+                        address={address}
+                        isOnly={false}
+                        key={address.id}
+                        owner="cus_1"
+                        titleId="title"
+                    />
+                ))}
+            </WithQuery>,
+        );
+        for (const [place, id] of ['cuaddr_1', 'cuaddr_2'].entries()) {
+            fireEvent.click(
+                screen.getAllByRole('button', { name: /^Verwijder adres/ })[
+                    0
+                ] ?? document.body,
+            );
+            fireEvent.click(
+                screen.getByRole('button', { name: 'Verwijderen' }),
+            );
+            await vi.waitFor(() => {
+                expect(mocks.showMessage).toHaveBeenCalledTimes(place + 1);
+            });
+            expect(mocks.submitRemoval).toHaveBeenLastCalledWith({
+                id,
+                owner: 'cus_1',
+            });
+        }
+        expect(kept()).toEqual({ addresses: [] });
+    });
+
     it('marks the default and takes the name of the person as title', () => {
         show({ address_name: '', is_default_shipping: true });
 

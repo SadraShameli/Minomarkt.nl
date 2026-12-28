@@ -36,6 +36,7 @@ export function useAddressChange<Input>({
 
     return useOwnChange({
         ...change,
+        isShownAtOnce: changed !== undefined,
         onDone: () => {
             if (changed) {
                 client.setQueryData(
