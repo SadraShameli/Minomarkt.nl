@@ -86,7 +86,6 @@ export const dish: Translated<typeof source> = {
         title: 'نظرها',
         tooLong: 'حداکثر {maximum} نویسه بنویسید.',
         tooMany: 'امروز چند نظر فرستاده‌اید. فردا دوباره امتحان کنید.',
-        unchecked: 'خرید بررسی نشده',
         unknownName: 'مشتری',
         what: 'چطور بود؟',
         write: 'نظر بنویسید',

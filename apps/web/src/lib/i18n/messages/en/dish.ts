@@ -87,7 +87,6 @@ export const dish: Translated<typeof source> = {
         tooLong: 'Please use no more than {maximum} characters.',
         tooMany:
             'You’ve already posted a few reviews today. Please try again tomorrow.',
-        unchecked: 'Purchase not checked',
         unknownName: 'Customer',
         what: 'How was it?',
         write: 'Write a review',

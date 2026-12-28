@@ -85,7 +85,6 @@ export const dish: Translated<typeof source> = {
         title: 'Değerlendirmeler',
         tooLong: 'En fazla {maximum} karakter kullan.',
         tooMany: 'Bugün birkaç değerlendirme gönderdin. Yarın tekrar dene.',
-        unchecked: 'Satın alma kontrol edilmedi',
         unknownName: 'Müşteri',
         what: 'Nasıl buldun?',
         write: 'Değerlendirme yaz',

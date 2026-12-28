@@ -86,7 +86,6 @@ export const dish: Translated<typeof source> = {
         title: 'Відгуки',
         tooLong: 'Максимальна кількість символів: {maximum}.',
         tooMany: 'Сьогодні ви вже надіслали кілька відгуків. Спробуйте завтра.',
-        unchecked: 'Покупку не перевірено',
         unknownName: 'Клієнт',
         what: 'Вам сподобалося?',
         write: 'Написати відгук',

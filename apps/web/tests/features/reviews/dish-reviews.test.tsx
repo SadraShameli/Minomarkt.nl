@@ -19,7 +19,7 @@ const REVIEW: DishReview = {
     text: 'Lekker!',
 };
 
-it('says of every review whether the purchase was seen', () => {
+it('marks only the review of a real buyer', () => {
     render(
         withMessages(
             'nl',
@@ -34,11 +34,9 @@ it('says of every review whether the purchase was seen', () => {
             />,
         ),
     );
-    const [bought, unchecked] = screen
+    const [bought, other] = screen
         .getAllByRole('listitem')
         .map((review) => review.textContent);
     expect(bought).toContain('Geverifieerde koper');
-    expect(bought).not.toContain('Aankoop niet gecontroleerd');
-    expect(unchecked).toContain('Aankoop niet gecontroleerd');
-    expect(unchecked).not.toContain('Geverifieerde koper');
+    expect(other).not.toContain('Geverifieerde koper');
 });

@@ -87,7 +87,6 @@ export const dish: Translated<typeof source> = {
         tooLong: 'Schreib höchstens {maximum} Zeichen.',
         tooMany:
             'Du hast heute schon ein paar Bewertungen geschrieben. Versuch es morgen noch einmal.',
-        unchecked: 'Kauf nicht geprüft',
         unknownName: 'Kunde',
         what: 'Wie hat es dir geschmeckt?',
         write: 'Schreib eine Bewertung',

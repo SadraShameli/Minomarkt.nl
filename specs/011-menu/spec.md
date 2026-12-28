@@ -79,7 +79,7 @@ Texts of the consent, all new:
 ### Story 6: Reviews and saved dishes (P2)
 
 1. **Given** any visitor, **When** they send 1 to 5 stars with a text, **Then** they read "Bedankt voor je beoordeling! We controleren elke beoordeling voordat deze online komt." and staff get it to approve.
-2. **Given** a review from an account, a private order page or a review link that belongs to a picked up order with that dish, **When** it is approved, **Then** it shows "Geverifieerde koper". Every other review shows "Aankoop niet gecontroleerd".
+2. **Given** a review from an account, a private order page or a review link that belongs to a picked up order with that dish, **When** it is approved, **Then** it shows "Geverifieerde koper".
 3. **Given** a form with a mistake, **When** it is sent, **Then** each field says what is wrong and everything typed stays.
 4. **Given** a signed-in customer, **When** they press the heart, **Then** the dish is saved everywhere on the page. Taking it off can be undone from the message and puts it back in its old place.
 

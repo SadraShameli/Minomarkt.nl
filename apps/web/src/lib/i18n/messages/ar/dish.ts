@@ -85,7 +85,6 @@ export const dish: Translated<typeof source> = {
         title: 'التقييمات',
         tooLong: 'استخدم {maximum} حرفًا كحد أقصى.',
         tooMany: 'أرسلت عدة تقييمات اليوم. حاول مرة أخرى غدًا.',
-        unchecked: 'لم يتم التحقق من الشراء',
         unknownName: 'زبون',
         what: 'ما رأيك؟',
         write: 'اكتب تقييمًا',
