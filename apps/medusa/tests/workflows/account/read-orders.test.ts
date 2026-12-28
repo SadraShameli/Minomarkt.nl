@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { OwnOrdersQuestion } from '@minomarkt/shared/shapes/account';
 import { OrderView } from '@minomarkt/shared/shapes/order';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -70,6 +71,7 @@ async function read(question: object = {}) {
         scope,
         ME,
         OwnOrdersQuestion.parse(question),
+        Locale.Dutch,
     );
     return {
         ...answer,

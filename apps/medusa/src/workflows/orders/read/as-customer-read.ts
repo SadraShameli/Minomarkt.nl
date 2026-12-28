@@ -21,6 +21,7 @@ const OrderWithWords = z.object({
         .array(
             z.object({
                 id: z.string(),
+                product_id: z.string().nullish(),
                 metadata: z.object({ words: LineWords.nullish() }).nullish(),
             }),
         )
@@ -34,34 +35,43 @@ interface OrderedDishes {
     readonly removedDishes: readonly RemovedDish[];
 }
 
-async function readKeptWords(
-    scope: MedusaContainer,
-    orderId: string,
-): Promise<ReadonlyMap<string, LineWords>> {
+async function readItems(scope: MedusaContainer, orderId: string) {
     const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
         {
             entity: 'order',
-            fields: ['items.id', 'items.metadata'],
+            fields: ['items.id', 'items.metadata', 'items.product_id'],
             filters: { id: orderId },
         },
         { throwIfKeyNotFound: true },
     );
-    return new Map(
-        (OrderWithWords.parse(data[0]).items ?? []).flatMap(
-            ({ id, metadata }) =>
-                metadata?.words ? [[id, metadata.words] as const] : [],
-        ),
-    );
+    return OrderWithWords.parse(data[0]).items ?? [];
 }
 
 async function readWords(
     scope: MedusaContainer,
     orderId: string,
     language: Locale,
-    lines: readonly OrderLine[],
+    { lines, removedDishes }: OrderedDishes,
 ): Promise<ReadonlyMap<string, LineWords>> {
-    const kept = await readKeptWords(scope, orderId);
-    const added = lines.filter(({ id }) => !kept.has(id));
+    const [orderLanguage, items] = await Promise.all([
+        languageOfOrder(scope, orderId),
+        readItems(scope, orderId),
+    ]);
+    const kept = new Map(
+        items.flatMap(({ id, metadata }) =>
+            metadata?.words && language === orderLanguage
+                ? [[id, metadata.words] as const]
+                : [],
+        ),
+    );
+    const removed = removedDishes.map(({ id, name }) => ({
+        choices: [],
+        dishId: items.find((item) => item.id === id)?.product_id ?? null,
+        id,
+        name,
+        package: null,
+    }));
+    const added = [...lines, ...removed].filter(({ id }) => !kept.has(id));
     const words = await linesInLanguage(scope, language, added);
     return new Map([
         ...kept,
@@ -102,15 +112,16 @@ export async function asCustomerRead<Order extends OrderedDishes>(
     scope: MedusaContainer,
     orderId: string,
     order: Order,
+    languageOfPage?: Locale,
 ): Promise<Order> {
-    const language = await languageOfOrder(scope, orderId);
+    const language = languageOfPage ?? (await languageOfOrder(scope, orderId));
     if (language === DEFAULT_LOCALE) {
         return order;
     }
     const { lines, removedDishes }: OrderedDishes = order;
     const [addresses, words, notes, allergens] = await Promise.all([
         readOwnAddresses(scope, language),
-        readWords(scope, orderId, language, lines),
+        readWords(scope, orderId, language, order),
         readMailNotes(scope, language, lines),
         termsInLanguage(
             scope,

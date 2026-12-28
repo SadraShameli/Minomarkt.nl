@@ -6,6 +6,7 @@ import { readInput } from '~/api/read-input';
 import {
     actionOf,
     askedOrderOf,
+    languageOf,
     type VisitorRequest,
 } from '~/api/store/shop/visitor';
 import { cancelOwnOrder } from '~/workflows/checkout/order-actions';
@@ -24,5 +25,5 @@ export async function POST(
     await cancelOwnOrder(scope, { ...input, orderId });
     response
         .set('cache-control', 'no-store')
-        .json(await viewOfOrder(scope, orderId));
+        .json(await viewOfOrder(scope, orderId, languageOf(request)));
 }

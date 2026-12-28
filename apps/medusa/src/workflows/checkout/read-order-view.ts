@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderView } from '@minomarkt/shared/shapes/order';
+import type { Locale } from '@minomarkt/shared/values/locale';
 
 import { throwProblem } from '~/lib/problem';
 import { isSameSecret } from '~/lib/same-secret';
@@ -8,7 +9,6 @@ import type { OrderRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { problemInLanguage } from '~/workflows/menu/problem-in-language';
-import { languageOfOrder } from '~/workflows/messages/language-of';
 import { readMessagesWay } from '~/workflows/messages/messages-way';
 import { readCustomerOf } from '~/workflows/orders/read-order-points';
 import { asCustomerRead } from '~/workflows/orders/read/as-customer-read';
@@ -61,13 +61,11 @@ export async function findAskedOrder(
 export async function viewOfOrder(
     scope: MedusaContainer,
     orderId: string,
+    language: Locale,
 ): Promise<OrderView> {
-    const [language, dutch] = await Promise.all([
-        languageOfOrder(scope, orderId),
-        readCustomerOrder(scope, orderId),
-    ]);
+    const dutch = await readCustomerOrder(scope, orderId);
     const [order, messagesBy] = await Promise.all([
-        asCustomerRead(scope, orderId, dutch),
+        asCustomerRead(scope, orderId, dutch, language),
         readMessagesWay(scope, dutch.contact),
     ]);
     const possible = await Promise.all(
@@ -98,6 +96,7 @@ export async function viewOfOrder(
 export async function readOrderView(
     scope: MedusaContainer,
     asked: AskedOrder,
+    language: Locale,
 ): Promise<OrderView> {
-    return viewOfOrder(scope, await findAskedOrder(scope, asked));
+    return viewOfOrder(scope, await findAskedOrder(scope, asked), language);
 }
