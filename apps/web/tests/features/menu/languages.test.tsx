@@ -92,6 +92,7 @@ describe.each(LOCALES)('in %s', (locale) => {
     it('a package says what it saves', () => {
         const offered = {
             dishesCents: 2200,
+            id: 'samen',
             priceCents: 1980,
             requiredCents: 0,
             savingCents: 220,

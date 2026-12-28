@@ -42,9 +42,9 @@ import {
     startChoices,
     withoutChoices,
 } from './choice-state';
-import { dishWindows } from './window-data';
 import { ClosedFoot, WindowFoot } from './window-foot';
 import { OrderWindowLayout, WindowSide } from './window-layout';
+import { askWindowAgain, dishWindow } from './window-queries';
 import type { WindowDish } from './window-shapes';
 
 interface DishStart {
@@ -182,7 +182,7 @@ export function DishForm(props: DishFormProps) {
         onDone();
         release();
         const answer = await answering;
-        dishWindows.forget(dish.address);
+        askWindowAgain(dishWindow(dish.address));
         if (!isProblem(answer)) {
             return;
         }

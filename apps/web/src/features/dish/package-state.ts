@@ -125,6 +125,21 @@ export function fillPackage(
     };
 }
 
+export function withDishesOf(
+    state: PackageState,
+    parts: readonly PackagePart[],
+): PackageState {
+    return {
+        ...state,
+        steps: state.steps.map((step) => ({
+            ...step,
+            dish:
+                parts.find(({ item }) => item.id === step.item.id)?.dish ??
+                step.dish,
+        })),
+    };
+}
+
 export function settlePackage(
     state: PackageState,
     off: readonly ChoiceOff[],

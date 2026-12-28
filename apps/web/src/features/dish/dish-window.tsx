@@ -1,9 +1,8 @@
 'use client';
 
-import { DishUnit } from '@minomarkt/shared/values/catalogue';
+import { DishAvailability, DishUnit } from '@minomarkt/shared/values/catalogue';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import { useLocale, useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
 
 import { ArrowLink } from '~/components/page/arrow-link';
 import {
@@ -16,28 +15,27 @@ import {
     PHOTO_SIZES,
     PriceLook,
     SaveDish,
+    useWindowDishesNow,
 } from '~/features/menu';
 import { usePathname } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 
 import { DishForm, type DishFormProps } from './dish-form';
 import { ingredientsOf } from './ingredients';
+import { StockAlert } from './on-demand';
 import { OrderWindowHead, OrderWindowTitle } from './window-layout';
 import type { DishForWindow } from './window-shapes';
 
 interface DishWindowProps
-    extends
-        Omit<DishForWindow, 'hasStockAlert'>,
-        Omit<DishFormProps, 'children' | 'dish' | 'side'> {
-    readonly stockAlert: ReactNode;
-}
+    extends DishForWindow, Omit<DishFormProps, 'children' | 'dish' | 'side'> {}
 
 export function DishWindow({
     depositMode,
-    dish,
-    stockAlert,
+    dish: shown,
+    hasStockAlert,
     ...form
 }: DishWindowProps) {
+    const [dish = shown] = useWindowDishesNow([shown]);
     const t = useTranslations('common');
     const locale = useLocale();
     const page = usePathname();
@@ -106,7 +104,10 @@ export function DishWindow({
                         />
                     </p>
                 )}
-                {stockAlert}
+                {hasStockAlert &&
+                    dish.availability === DishAvailability.SoldOut && (
+                        <StockAlert dish={dish} isEnabled />
+                    )}
                 {page !== address && (
                     <ArrowLink
                         link={{

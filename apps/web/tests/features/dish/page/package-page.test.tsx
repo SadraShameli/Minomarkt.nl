@@ -6,6 +6,7 @@ import {
     sampleGroup,
     samplePackage,
 } from '@minomarkt/web/tests/sample-dish';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -15,6 +16,10 @@ import {
     type OrderActions,
     OrderActionsContext,
 } from '~/features/menu/order-actions';
+
+vi.mock('~/features/menu/ask-menu-now', () => ({
+    askMenuNow: () => Promise.reject(new Error('The shop is silent')),
+}));
 
 const { visitor } = vi.hoisted(() => ({
     visitor: {
@@ -94,17 +99,19 @@ const OFFERED = samplePackage({
 
 function show(dishes = [PIZZA, COLA], offered = OFFERED): void {
     render(
-        <OrderActionsContext value={actions}>
-            <PackagePage
-                categories={[]}
-                dishes={dishes}
-                more={[]}
-                offered={offered}
-                orderUrl="/eten-bestellen/"
-                settings={settings}
-                trail={[{ title: 'Home', url: '/' }]}
-            />
-        </OrderActionsContext>,
+        <WithQuery>
+            <OrderActionsContext value={actions}>
+                <PackagePage
+                    categories={[]}
+                    dishes={dishes}
+                    more={[]}
+                    offered={offered}
+                    orderUrl="/eten-bestellen/"
+                    settings={settings}
+                    trail={[{ title: 'Home', url: '/' }]}
+                />
+            </OrderActionsContext>
+        </WithQuery>,
     );
 }
 

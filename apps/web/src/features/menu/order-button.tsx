@@ -25,6 +25,7 @@ import { cn } from '~/lib/utils';
 
 import { LEAST_PIECES } from './amount-field';
 import { canBeOrdered } from './availability-badge';
+import { useDishNow, usePackageNow } from './menu-now';
 import { useOrderActions } from './order-actions';
 import { useVisitor } from './visitor';
 
@@ -136,8 +137,14 @@ function OpeningButton({
     );
 }
 
-function OrderDish({ children, dish, startChoiceId, ...look }: OrderDishProps) {
+function OrderDish({
+    children,
+    dish: shown,
+    startChoiceId,
+    ...look
+}: OrderDishProps) {
     const t = useTranslations('common.order');
+    const dish = useDishNow(shown);
 
     return canBeOrdered(dish) ? (
         <OpeningButton
@@ -161,7 +168,8 @@ function OrderPackage({
 }: OrderPackageProps) {
     const t = useTranslations('common.package');
     const { addPackage } = useOrderActions();
-    const { address, available, id, itemIds, needsChoices } = offered;
+    const { address, available, id, itemIds, needsChoices } =
+        usePackageNow(offered);
 
     return (
         <OpeningButton

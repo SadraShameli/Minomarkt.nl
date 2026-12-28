@@ -1,6 +1,7 @@
 import type {
     Category,
     Dish,
+    DishCard,
     Package,
 } from '@minomarkt/shared/shapes/catalogue';
 
@@ -11,10 +12,9 @@ import {
     type DishWord,
 } from '~/features/menu/dish-kinds';
 
-export interface PackedDish {
-    readonly dish: Dish;
+export interface PackedDish<Packed extends DishCard = Dish> {
+    readonly dish: Packed;
     readonly id: string;
-    readonly isAvailable: boolean;
     readonly pieces: number;
 }
 
@@ -70,15 +70,14 @@ function piecesIn({ address, text }: Dish, { drawing }: CountedKind): number {
 }
 
 export function packedDishes(
-    { items, unavailableDishIds }: Package,
+    { items }: Pick<Package, 'items'>,
     dishes: readonly Dish[],
 ): PackedDish[] {
     return items
         .toSorted((one, other) => one.position - other.position)
         .flatMap(({ dishId, id, pieces }) => {
             const dish = dishes.find((known) => known.id === dishId);
-            const isAvailable = !unavailableDishIds.includes(dishId);
-            return dish ? [{ dish, id, isAvailable, pieces }] : [];
+            return dish ? [{ dish, id, pieces }] : [];
         });
 }
 

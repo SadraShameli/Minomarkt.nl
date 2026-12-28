@@ -3,6 +3,7 @@ import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { CategoryKind } from '@minomarkt/shared/values/catalogue';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import { sampleDish, samplePackage } from '@minomarkt/web/tests/sample-dish';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { cleanup, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -15,6 +16,9 @@ interface RowProps {
     readonly title: string;
 }
 
+vi.mock('~/features/menu/ask-menu-now', () => ({
+    askMenuNow: () => Promise.reject(new Error('The shop is silent')),
+}));
 vi.mock('~/features/dish/page/dish-opening', () => ({
     DishOpening: () => null,
 }));
@@ -78,20 +82,22 @@ const inPizzas = { categoryIds: [PIZZAS.id] };
 function show(changes: Partial<Dish>, packageIds: string[] = []): string[] {
     const dish = sampleDish('pizza', { ...inPizzas, ...changes });
     render(
-        <DishPage
-            dish={dish}
-            menu={{
-                categories: [PIZZAS],
-                dishes: [dish, sampleDish('calzone', inPizzas)],
-                packages: packageIds.map(packageWith),
-                terms: [],
-            }}
-            orderUrl="/eten/"
-            privacyUrl="/privacybeleid/"
-            reviews={[]}
-            settings={settings}
-            trail={[]}
-        />,
+        <WithQuery>
+            <DishPage
+                dish={dish}
+                menu={{
+                    categories: [PIZZAS],
+                    dishes: [dish, sampleDish('calzone', inPizzas)],
+                    packages: packageIds.map(packageWith),
+                    terms: [],
+                }}
+                orderUrl="/eten/"
+                privacyUrl="/privacybeleid/"
+                reviews={[]}
+                settings={settings}
+                trail={[]}
+            />
+        </WithQuery>,
     );
     return screen.getAllByRole('heading').map((title) => title.textContent);
 }

@@ -19,6 +19,7 @@ import { localPathsOf, typedAddressIn } from '~/features/addresses/menu-places';
 import {
     DishRow,
     MeasureViewedDish,
+    MenuNowPlace,
     PackageRow,
     RowTitle,
     ShownDish,
@@ -118,7 +119,9 @@ export function DishPage({
     const hasUsage = dish.usage.trim() !== '' || Boolean(dish.productNumber);
 
     return (
-        <>
+        <MenuNowPlace
+            ids={[dish, ...packages, ...related].map(({ id }) => id)}
+        >
             <MeasureViewedDish dish={ShownDish.parse(dish)} />
             <Panels>
                 <DishOpening
@@ -184,6 +187,6 @@ export function DishPage({
                     />
                 </Panel>
             </Panels>
-        </>
+        </MenuNowPlace>
     );
 }

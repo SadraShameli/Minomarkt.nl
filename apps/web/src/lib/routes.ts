@@ -103,6 +103,7 @@ export const apiRoutes = {
         `${folders.api}/menu/dishes/${encodeURIComponent(address)}` as const,
     packageWindow: (address: string) =>
         `${folders.api}/menu/packages/${encodeURIComponent(address)}` as const,
+    menuNow: `${folders.api}/menu/now`,
     mediaFile: (name: string) =>
         `${folders.api}/media/file/${encodeURIComponent(name)}` as const,
     mediaFiles: `${folders.api}/media/file/`,

@@ -21,6 +21,7 @@ import {
     orderUntilText,
     preorderTitle,
 } from './availability-badge';
+import { useDishNow } from './menu-now';
 import type { ShownDish } from './shown-dish';
 import { useVisitor } from './visitor';
 
@@ -64,12 +65,16 @@ function Notice({ icon: Icon, text, title }: NoticeProps) {
 }
 
 interface DishNoticesProps {
-    readonly dish: DishState & DishWithAllergens;
+    readonly dish: DishState & DishWithAllergens & Pick<ShownDish, 'id'>;
     readonly saysSoldOut?: boolean;
 }
 
-export function DishNotices({ dish, saysSoldOut = true }: DishNoticesProps) {
+export function DishNotices({
+    dish: shown,
+    saysSoldOut = true,
+}: DishNoticesProps) {
     const t = useTranslations('common');
+    const dish = useDishNow(shown);
     const locale = useLocale();
     const conflicts = useVisitor().conflictsOf(dish);
     const preorder = preorderTitle(dish, t, locale);

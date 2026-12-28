@@ -41,7 +41,7 @@ import {
     type SetDetailsInput,
     type SetPointsInput,
 } from '@minomarkt/shared/shapes/cart';
-import { DishReviews, Menu } from '@minomarkt/shared/shapes/catalogue';
+import { DishReviews, Menu, MenuNow } from '@minomarkt/shared/shapes/catalogue';
 import {
     ChangedOrder,
     CheckoutCart,
@@ -493,6 +493,13 @@ export const readSettings = cache(async (): ShopAnswer<SiteSettings> => {
     );
     return isProblem(settings) ? settings : withCentreInWords(settings);
 });
+
+export function readMenuNow(ids: readonly Id[]): ShopAnswer<MenuNow> {
+    return askForVisitor(
+        { address: `${OWN}/menu/now`, query: { ids: ids.join(',') } },
+        MenuNow,
+    );
+}
 
 export function readDishReviews(dishId: Id): ShopAnswer<DishReviews> {
     return askForEverybody(

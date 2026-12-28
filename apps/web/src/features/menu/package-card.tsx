@@ -13,6 +13,7 @@ import { DishPhoto } from './dish-photo';
 import { OrderButton } from './order-button';
 import { PackagePrice, PackageSaving } from './package-price';
 import { PHOTO_SIZES, type PhotoPlace } from './photo-sizes';
+import { pricedPackage } from './priced-package';
 
 export const PackageTone = {
     Dark: 'dark',
@@ -164,6 +165,7 @@ export function PackageCard({ dishes, look, offered }: PackageCardProps) {
             return dish ? [{ dish, id, pieces }] : [];
         });
     const toOrder = packageToOrder(offered, dishes);
+    const priced = pricedPackage(offered);
 
     return (
         <Card
@@ -210,7 +212,7 @@ export function PackageCard({ dishes, look, offered }: PackageCardProps) {
                     bodyRoom(look),
                 )}
             >
-                <PackageSaving offered={offered} />
+                <PackageSaving offered={priced} />
                 <h3
                     className={cn(
                         'mb-[11px] text-[length:min(var(--card-title),12cqi)] leading-[0.98] font-extrabold tracking-[-0.03em] text-balance desktop:mb-3.5',
@@ -257,7 +259,7 @@ export function PackageCard({ dishes, look, offered }: PackageCardProps) {
                 >
                     <PackagePrice
                         className="flex-col-reverse flex-nowrap items-start"
-                        offered={offered}
+                        offered={priced}
                     />
                     <OrderButton
                         className="px-space-16-20"

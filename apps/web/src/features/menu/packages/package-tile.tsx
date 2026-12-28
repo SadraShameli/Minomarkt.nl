@@ -17,6 +17,7 @@ import { DishPhoto } from '~/features/menu/dish-photo';
 import { OrderButton } from '~/features/menu/order-button';
 import { PackagePrice, PackageSaving } from '~/features/menu/package-price';
 import { PHOTO_SIZES, type PhotoPlace } from '~/features/menu/photo-sizes';
+import { pricedPackage } from '~/features/menu/priced-package';
 import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
@@ -187,7 +188,7 @@ export function PackageTile({
                     <PackageSaving
                         className="h-auto gap-1.5 bg-primary-950 py-[5px] text-[14px] leading-[1.2] font-semibold text-white has-[>svg]:ps-2 has-[>svg]:pe-[9px] max-[380px]:has-[>svg]:px-[7px] desktop:py-[7px] desktop:text-[15px] desktop:has-[>svg]:ps-[11px] desktop:has-[>svg]:pe-3.5 max-[380px]:[&>svg]:hidden"
                         icon={<Tag />}
-                        offered={offered}
+                        offered={pricedPackage(offered)}
                     />
                 </span>
             </div>
@@ -273,7 +274,7 @@ export function PackageTile({
                             'flex-col-reverse flex-nowrap items-start [--price-size:27px] desktop:[--price-size:30px]',
                             shape.price,
                         )}
-                        offered={offered}
+                        offered={pricedPackage(offered)}
                     />
                     <OrderButton
                         className="gap-[7px] px-[18px]"

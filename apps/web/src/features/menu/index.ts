@@ -30,6 +30,12 @@ export { DishPhoto } from './dish-photo';
 export { DishPrice, type PricedDish, PriceLook, priceNow } from './dish-price';
 export { DishRow } from './dish-row';
 export { MeasureResults, MeasureViewedDish } from './measure-lists';
+export {
+    MenuNowPlace,
+    useDishNow,
+    usePackageNow,
+    useWindowDishesNow,
+} from './menu-now';
 export { LateDishRow } from './on-demand';
 export {
     type OrderActions,
@@ -43,6 +49,7 @@ export { looksInRow, PackageCard } from './package-card';
 export { PackagePrice, PackageSaving } from './package-price';
 export { PackageRow } from './package-row';
 export { PHOTO_SIZES } from './photo-sizes';
+export { pricedPackage } from './priced-package';
 export { RowTitle } from './row-title';
 export { SaveDish } from './save-dish';
 export { ShownDish } from './shown-dish';

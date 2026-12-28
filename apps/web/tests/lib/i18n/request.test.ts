@@ -83,10 +83,10 @@ describe('the language', () => {
         );
         expect(readers.toSorted()).toEqual(
             [
-                'features/dish/window-data.ts',
                 'lib/i18n/locale-header.ts',
                 'lib/i18n/request-locale.ts',
                 'lib/i18n/request.ts',
+                'lib/query/ask-site.ts',
                 'proxy.ts',
             ].map((file) => path.normalize(file)),
         );

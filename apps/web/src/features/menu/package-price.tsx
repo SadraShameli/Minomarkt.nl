@@ -1,16 +1,15 @@
+'use client';
+
 import { lowestPackagePrice } from '@minomarkt/money';
 import { amountText } from '@minomarkt/shared/amounts';
-import type { Package } from '@minomarkt/shared/shapes/catalogue';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { Badge } from '~/components/ui/badge';
 import { cn } from '~/lib/utils';
 
-type PricedPackage = Pick<
-    Package,
-    'dishesCents' | 'priceCents' | 'requiredCents' | 'savingCents'
->;
+import { usePackageNow } from './menu-now';
+import type { PricedPackage } from './priced-package';
 
 interface PackagePriceProps {
     readonly className?: string;
@@ -28,8 +27,9 @@ export function PackageSaving({
 }: PackageSavingProps) {
     const t = useTranslations('common.package');
     const locale = useLocale();
+    const { savingCents } = usePackageNow(offered);
 
-    return offered.savingCents > 0 ? (
+    return savingCents > 0 ? (
         <Badge
             className={cn('px-space-14-16', className)}
             size="lg"
@@ -37,15 +37,19 @@ export function PackageSaving({
         >
             {icon}
             {t('saving', {
-                amount: amountText(offered.savingCents, { locale }),
+                amount: amountText(savingCents, { locale }),
             })}
         </Badge>
     ) : null;
 }
 
-export function PackagePrice({ className, offered }: PackagePriceProps) {
+export function PackagePrice({
+    className,
+    offered: shown,
+}: PackagePriceProps) {
     const t = useTranslations('common.price');
     const locale = useLocale();
+    const offered = usePackageNow(shown);
     const price = lowestPackagePrice(offered);
     if (price === null) {
         return null;

@@ -23,6 +23,7 @@ import {
     pricePerPackage,
     settlePackage,
     startPackage,
+    withDishesOf,
     withStepState,
 } from '~/features/dish/package-state';
 
@@ -245,5 +246,35 @@ describe('changing a package', () => {
         expect(chosenAt(lost, 1)).toEqual([]);
         expect(lost.current).toBe(1);
         expect(firstFaultyStep(choose(lost, 1, 'samba'), 2, [])).toBeNull();
+    });
+});
+
+describe('a package whose dishes changed while its window is open', () => {
+    it('takes the new dish into its step and drops what is sold out', () => {
+        const soldOut = DISHES.map((dish) =>
+            dish.id === 'pizza'
+                ? {
+                      ...dish,
+                      choiceGroups: [
+                          sampleGroup('size', [
+                              sampleChoice('small', {
+                                  available: false,
+                                  startAnswer: true,
+                              }),
+                              sampleChoice('large', { priceCents: 200 }),
+                          ]),
+                      ],
+                  }
+                : dish,
+        );
+        const state = settlePackage(
+            withDishesOf(startPackage(PARTS, []), partsOf(PACKAGE, soldOut)),
+            [],
+            [],
+        );
+        const step = state.steps.find(({ dish }) => dish.id === 'pizza');
+        expect(step?.state.answers).toEqual([
+            { choiceIds: ['large'], groupId: 'size' },
+        ]);
     });
 });

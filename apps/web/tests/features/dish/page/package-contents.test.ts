@@ -24,7 +24,7 @@ function drawn(
 ): string[] {
     const dish = sampleDish(address, { categoryIds: [category], text });
     return drawnDishes(
-        [{ dish, id: 'item', isAvailable: true, pieces }],
+        [{ dish, id: 'item', pieces }],
         CATEGORIES,
     ).map(
         ({ count, drawing, word }) => `${drawing}: ${KINDS(word, { count })}`,
@@ -94,7 +94,7 @@ describe('the drawings of a package', () => {
         });
         expect(
             drawnDishes(
-                [{ dish, id: 'item', isAvailable: true, pieces: 1 }],
+                [{ dish, id: 'item', pieces: 1 }],
                 CATEGORIES,
             ),
         ).toEqual([
@@ -106,7 +106,7 @@ describe('the drawings of a package', () => {
         const pizza = (id: string) => ({
             dish: sampleDish(id, { categoryIds: [CategoryKind.Pizza] }),
             id,
-            isAvailable: true,
+           
             pieces: 1,
         });
         expect(drawnDishes([pizza('one'), pizza('two')], CATEGORIES)).toEqual([
@@ -116,25 +116,19 @@ describe('the drawings of a package', () => {
 });
 
 describe('the contents of a package', () => {
-    it('keeps the order and knows what is off', () => {
+    it('keeps the order and leaves out what is gone', () => {
         const offered = samplePackage({
             items: [
                 { dishId: 'cola', id: 'b', pieces: 2, position: 2 },
                 { dishId: 'pizza', id: 'a', pieces: 1, position: 1 },
                 { dishId: 'gone', id: 'c', pieces: 1, position: 3 },
             ],
-            unavailableDishIds: ['cola'],
         });
         const packed = packedDishes(offered, [
             sampleDish('cola'),
             sampleDish('pizza'),
         ]);
-        expect(
-            packed.map(({ dish, isAvailable }) => [dish.id, isAvailable]),
-        ).toEqual([
-            ['pizza', true],
-            ['cola', false],
-        ]);
+        expect(packed.map(({ dish }) => dish.id)).toEqual(['pizza', 'cola']);
     });
 
     it('leaves out the first sentence, which names the dishes', () => {

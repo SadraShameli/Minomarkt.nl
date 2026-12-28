@@ -26,6 +26,7 @@ import { DishCount } from './dish-count';
 import { LabelPlace, PhotoLabels } from './dish-labels';
 import { DishPhoto } from './dish-photo';
 import { DishPrice, PriceLook } from './dish-price';
+import { useDishNow } from './menu-now';
 import { useOrderActions } from './order-actions';
 import { OrderButton } from './order-button';
 import { PHOTO_SIZES, type PhotoPlace } from './photo-sizes';
@@ -110,7 +111,7 @@ export function DishCard({
     category,
     className,
     depositMode,
-    dish,
+    dish: shown,
     heading: Heading = 'h3',
     isEarly = false,
     isFirst = false,
@@ -119,6 +120,7 @@ export function DishCard({
     place = LabelPlace.Row,
 }: DishCardProps) {
     const t = useTranslations('common.order');
+    const dish = useDishNow(shown);
     const media = useRef<HTMLDivElement>(null);
     const { conflictsOf, mayOrder } = useVisitor();
     const { amountOf } = useOrderActions();

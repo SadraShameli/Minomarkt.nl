@@ -88,10 +88,10 @@ function show(onDone = vi.fn(), onRefused = vi.fn()) {
                 <DishWindow
                     depositMode={DepositMode.Off}
                     dish={DISH}
+                    hasStockAlert={false}
                     onDone={onDone}
                     onRefused={onRefused}
                     startAt={{ current: null }}
-                    stockAlert={null}
                 />
             </OrderWindow>
         </OrderActionsContext>,

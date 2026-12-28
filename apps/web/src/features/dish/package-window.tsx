@@ -28,7 +28,9 @@ import {
     DishPhoto,
     LEAST_PIECES,
     PHOTO_SIZES,
+    usePackageNow,
     useVisitor,
+    useWindowDishesNow,
 } from '~/features/menu';
 import { useOrderActions } from '~/features/menu/order-actions';
 import type { Translator } from '~/lib/i18n/translator';
@@ -52,10 +54,10 @@ import {
     pricePerPackage,
     settlePackage,
     startPackage,
+    withDishesOf,
     withStepState,
 } from './package-state';
 import { nameWithPieces, PackageRest, PackageSteps } from './package-steps';
-import { packageWindows } from './window-data';
 import { ClosedFoot, WindowFoot } from './window-foot';
 import {
     OrderWindowHead,
@@ -63,6 +65,7 @@ import {
     OrderWindowTitle,
     WindowSide,
 } from './window-layout';
+import { askWindowAgain, packageWindow } from './window-queries';
 import type { PackageForWindow } from './window-shapes';
 
 export interface RefusedPackage {
@@ -151,10 +154,10 @@ function taskOf(
 export function PackageWindow({
     again,
     change,
-    dishes,
+    dishes: shownDishes,
     maxItems,
     maxPerDish,
-    offered,
+    offered: shown,
     onDone,
     onRefused,
     picture,
@@ -165,6 +168,8 @@ export function PackageWindow({
     const { addPackage, changePackage, piecesPerDish } = useOrderActions();
     const { allergens, conflictsOf, mayOrder, reload } = useVisitor();
     const avoidedIds = allergens.map(({ id }) => id);
+    const dishes = useWindowDishesNow(shownDishes);
+    const offered = usePackageNow(shown);
     const parts = partsOf(offered, dishes);
     const [start] = useState(
         () =>
@@ -184,7 +189,7 @@ export function PackageWindow({
     );
     const isSent = useRef(false);
     const form = useRef<HTMLFormElement>(null);
-    const state = settlePackage(kept, off, avoidedIds);
+    const state = settlePackage(withDishesOf(kept, parts), off, avoidedIds);
     const { current, steps } = state;
     const step = steps[current];
     const isLast = current >= steps.length - 1;
@@ -262,7 +267,7 @@ export function PackageWindow({
         onDone();
         release();
         const answer = await answering;
-        packageWindows.forget(offered.address);
+        askWindowAgain(packageWindow(offered.address));
         if (!isProblem(answer)) {
             return;
         }

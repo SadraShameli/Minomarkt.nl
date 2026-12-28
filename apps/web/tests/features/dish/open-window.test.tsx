@@ -1,6 +1,6 @@
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { sampleDish } from '@minomarkt/web/tests/sample-dish';
-import { render, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
@@ -11,11 +11,12 @@ import {
     readWindow,
     WindowKind,
 } from '~/features/dish/open-window';
+import { currentQueryClient } from '~/lib/query/query-client';
 
 interface Shown {
     readonly again?: RefusedDish;
     readonly onRefused: (refused: RefusedDish) => void;
-    readonly stockAlert?: ReactNode;
+    readonly hasStockAlert?: boolean;
 }
 
 const { read, shown } = vi.hoisted(() => ({
@@ -28,17 +29,17 @@ vi.mock('~/components/messages', () => ({
     MessageType: {},
 }));
 vi.mock('~/features/dish/dish-window', () => ({
-    DishWindow: ({ stockAlert, ...props }: Shown) => {
+    DishWindow: (props: Shown) => {
         shown(props);
-        return stockAlert;
+        return null;
     },
 }));
 vi.mock('~/features/dish/order-window', () => ({ OrderWindow: () => null }));
-vi.mock('~/features/dish/window-data', () => ({
-    dishWindows: { read },
+vi.mock('~/features/dish/window-queries', () => ({
+    dishWindow: () => ({ queryFn: read, queryKey: ['dish-window'] }),
 }));
-vi.mock('~/features/dish/stock-alert', () => ({
-    StockAlert: () => <p>Laat het me weten</p>,
+vi.mock('~/features/menu/menu-now', () => ({
+    MenuNowPlace: ({ children }: { readonly children: ReactNode }) => children,
 }));
 
 const REFUSED: RefusedDish = {
@@ -73,6 +74,7 @@ beforeEach(() => {
 
 afterEach(() => {
     closeWindow();
+    currentQueryClient().clear();
     vi.clearAllMocks();
 });
 
@@ -93,19 +95,18 @@ it('stays closed when the customer went to another page', async () => {
     expect(readWindow()?.isOpen).toBe(false);
 });
 
-it.each([
-    ['a dish that is sold out', DishAvailability.SoldOut, true, 1],
-    ['a dish that can be ordered', DishAvailability.Available, true, 0],
-    ['a shop that sends no message', DishAvailability.SoldOut, false, 0],
-])(
-    'asks for the address with %s: %s, %s',
-    async (_, availability, hasStockAlert, times) => {
-        read.mockResolvedValue({
-            dish: sampleDish('kapsalon', { availability }),
-            hasStockAlert,
-        });
-        await openDish();
-        render(readWindow()?.content);
-        expect(screen.queryAllByText('Laat het me weten')).toHaveLength(times);
-    },
-);
+it('asks for a dish once while it is fresh', async () => {
+    await openDish();
+    await openDish();
+    expect(read).toHaveBeenCalledOnce();
+});
+
+it('passes on whether the shop sends a message for a sold out dish', async () => {
+    read.mockResolvedValue({
+        dish: sampleDish('kapsalon', { availability: DishAvailability.SoldOut }),
+        hasStockAlert: true,
+    });
+    await openDish();
+    render(readWindow()?.content);
+    expect(shown.mock.lastCall?.[0].hasStockAlert).toBe(true);
+});
