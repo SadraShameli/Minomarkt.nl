@@ -43,7 +43,10 @@ function pileStyle(
     isBack = false,
 ): Record<`--${string}`, string> {
     const isClose = Math.abs(away) < FARTHEST;
-    const { height, pose, shown } = pilePlace(away, isBack);
+    const { height, pose, shown } = pilePlace(
+        isClose ? away : Math.sign(away) * FARTHEST,
+        isBack,
+    );
 
     return {
         '--away': String(isClose ? away : 0),
