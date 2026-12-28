@@ -1,3 +1,5 @@
+import { setTimeout as wait } from 'node:timers/promises';
+
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     createStep,
@@ -34,6 +36,8 @@ import { findPersonData } from './read/person-data';
 
 const MINUTES_FOR_ONE_TURN = 15;
 const DAYS_TO_TRY = 7;
+const LOOKS = 10;
+const TIME_BETWEEN_LOOKS_MS = 500;
 
 const texts = z.array(z.string());
 
@@ -202,7 +206,13 @@ async function sendMailFirst(
         return true;
     }
     await sendOneMessage(scope, { messageId });
-    return (await findMailOnItsWay(scope, requestId)) === undefined;
+    for (let look = 0; look < LOOKS; look += 1) {
+        if ((await findMailOnItsWay(scope, requestId)) === undefined) {
+            return true;
+        }
+        await wait(TIME_BETWEEN_LOOKS_MS);
+    }
+    return false;
 }
 
 function isTooLate({ startedAt }: ErasePlan): boolean {
