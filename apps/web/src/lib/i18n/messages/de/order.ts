@@ -24,7 +24,10 @@ export const order: Translated<typeof source> = {
         collector: 'Wer holt ab?',
         keepLink: 'Speichere deinen Link',
         note: 'Anmerkungen',
-        onward: 'Weiter',
+        onward: 'Noch etwas Leckeres?',
+        onwardText:
+            'Sieh dir deine Bestellungen an oder schau, was wir noch machen.',
+        onwardTextGuest: 'Schau, was wir noch für dich machen.',
         order: 'Deine Bestellung',
         parking: 'Parken ist hier kostenlos: {place}.',
     },

@@ -278,7 +278,14 @@ export function OrderCards({
                         <CollectorCard collector={view.collector} />
                     )}
                     <PointsCard extras={points} places={places} />
-                    <PageCard>
+                    <PageCard title={t('cards.onward')}>
+                        <p className="mb-space-14-16">
+                            {t(
+                                isSignedIn
+                                    ? 'cards.onwardText'
+                                    : 'cards.onwardTextGuest',
+                            )}
+                        </p>
                         <nav aria-label={t('cards.onward')}>
                             <OrderTiles>
                                 {isSignedIn && (

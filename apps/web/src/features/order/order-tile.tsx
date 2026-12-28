@@ -96,7 +96,7 @@ export function TileLabel({
             {children}
             <ArrowRight
                 aria-hidden
-                className="ms-auto size-4.5 @min-[620px]:hidden rtl:-scale-x-100"
+                className="ms-auto size-4.5 transition-[translate] duration-450 ease-soft motion-safe:group-hover/button:translate-x-[calc(0.25em*var(--forward))] rtl:-scale-x-100"
             />
         </>
     );

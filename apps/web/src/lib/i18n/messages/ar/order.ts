@@ -24,7 +24,10 @@ export const order: Translated<typeof source> = {
         collector: 'من سيستلم الطلب',
         keepLink: 'احتفظ بالرابط',
         note: 'ملاحظات',
-        onward: 'خطوات أخرى',
+        onward: 'هل تريد طبقًا آخر؟',
+        onwardText:
+            'اطّلع على طلباتك أو شاهد ما نحضّره أيضًا.',
+        onwardTextGuest: 'شاهد ما نحضّره لك أيضًا.',
         order: 'طلبك',
         parking: 'موقف السيارات مجاني عند {place}.',
     },
