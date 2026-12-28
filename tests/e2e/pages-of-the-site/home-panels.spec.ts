@@ -14,14 +14,17 @@ const CORNER = 44;
 const panelsOf = (page: Page): Locator => page.locator('main section');
 
 async function lowestPartIsWhole(panel: Locator): Promise<boolean> {
-    return panel.evaluate((section) => {
+    return panel.evaluate(async (section) => {
         const parts = [
-            ...section.querySelectorAll<HTMLElement>('a, button, h3, p, svg'),
+            ...section.querySelectorAll<HTMLElement>(
+                'a, button, h3, img, li, p, svg, [data-enter]',
+            ),
         ].filter((part) => {
             const { left, right, width } = part.getBoundingClientRect();
 
             return (
                 part.checkVisibility({ checkOpacity: true }) &&
+                getComputedStyle(part).pointerEvents !== 'none' &&
                 width > 0 &&
                 left >= 0 &&
                 right <= window.innerWidth
@@ -40,11 +43,14 @@ async function lowestPartIsWhole(panel: Locator): Promise<boolean> {
             behavior: 'instant',
             top: place.bottom - window.innerHeight / 3,
         });
+        for (const _ of ['scrolled', 'painted']) {
+            await new Promise(requestAnimationFrame);
+        }
         const { bottom, left, width } = lowest.getBoundingClientRect();
 
         return document
             .elementsFromPoint(left + width / 2, bottom - 2)
-            .some((shown) => section !== shown && section.contains(shown));
+            .some((shown) => lowest.contains(shown));
     });
 }
 
