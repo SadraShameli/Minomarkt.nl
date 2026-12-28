@@ -8,7 +8,10 @@ import createNextIntlPlugin from 'next-intl/plugin';
 
 import { PHOTO_SETTINGS } from './src/content/utilities/photo-settings.ts';
 
-const { NEXT_PUBLIC_SENTRY_DSN: reportsTo = '' } = process.env;
+const {
+    NEXT_PUBLIC_SENTRY_DSN: reportsTo = '',
+    SITE_ADDRESS: siteAddress = 'http://localhost',
+} = process.env;
 
 const isAotBuild = process.env.SITE_AOT === '1';
 const isProduction = process.env.NODE_ENV === 'production';
@@ -40,7 +43,10 @@ const config: NextConfig = {
         cacheHandler: imageCache,
         output: 'standalone' as const,
     }),
-    ...(!isProduction && { logging: { browserToTerminal: true } }),
+    ...(!isProduction && {
+        allowedDevOrigins: [new URL(siteAddress).hostname],
+        logging: { browserToTerminal: true },
+    }),
     cacheMaxMemorySize: BYTES_OF_KEPT_PAGES,
     devIndicators: false,
     env: { NEXT_PUBLIC_SENTRY_DSN: reportsTo },
