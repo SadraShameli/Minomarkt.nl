@@ -1,3 +1,4 @@
+import { submitFormOf } from '@minomarkt/medusa/tests/admin/submit-form-of';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
@@ -58,7 +59,7 @@ function show(): void {
 function search(words: string): void {
     const field = screen.getByLabelText('people.field');
     fireEvent.change(field, { target: { value: words } });
-    fireEvent.submit(field);
+    submitFormOf(field);
 }
 
 beforeEach(() => {

@@ -61,8 +61,8 @@ function couponOf(changes: Record<string, unknown> = {}): CouponInput {
     });
 }
 
-function act() {
-    return { channel: Channel.Dashboard, person: owner };
+function act(person = owner) {
+    return { channel: Channel.Dashboard, person };
 }
 
 async function make(coupon: CouponInput): Promise<string> {
@@ -79,16 +79,22 @@ async function seenOf(id: string): Promise<string> {
     return (await readCoupon(shop.scope, id)).savedState;
 }
 
-async function change(id: string, coupon: CouponInput, switchOn = false) {
+async function change(
+    id: string,
+    coupon: CouponInput,
+    { person = owner, switchOn = false } = {},
+) {
     const { code } = await questionOf(
-        startChangingCoupon(shop.scope, act(), id, {
+        startChangingCoupon(shop.scope, act(person), id, {
             coupon,
             seen: await seenOf(id),
             switchOn,
             work: CouponWork.Change,
         }),
     );
-    return startChangingCoupon(shop.scope, act(), id, { confirmation: code });
+    return startChangingCoupon(shop.scope, act(person), id, {
+        confirmation: code,
+    });
 }
 
 async function stop(id: string) {
@@ -260,7 +266,11 @@ describe('changing a coupon', () => {
         const { code } = await questionOf(
             startChangingCoupon(shop.scope, act(), id, withNote('Mijn')),
         );
-        await change(id, { ...coupon, note: 'Van de ander' });
+        await change(
+            id,
+            { ...coupon, note: 'Van de ander' },
+            { person: await makeStaff(shop.scope) },
+        );
         const answers = [
             await problemOf(
                 startChangingCoupon(shop.scope, act(), id, {
@@ -292,7 +302,7 @@ describe('changing a coupon', () => {
             }),
         );
         expect(again?.code).toBe(ProblemCode.AlreadyDone);
-        await change(id, coupon, true);
+        await change(id, coupon, { switchOn: true });
         expect((await findCouponRow(shop.scope, id))?.isOn).toBe(true);
     });
 

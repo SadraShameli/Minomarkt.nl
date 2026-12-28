@@ -72,15 +72,17 @@ beforeEach(() => {
 describe('search settings', () => {
     it('puts them in place without touching a dish', async () => {
         calls.putSearchSettings.mockResolvedValue([
-            'live_site_v1',
-            'live_site_tr_v1',
+            'minomarkt_live_site_v1',
+            'minomarkt_live_site_tr_v1',
         ]);
         const { output } = await runCli(
             'search',
             'settings',
             ...OWNER_CONFIRMS,
         );
-        expect(output).toContain('live_site_v1, live_site_tr_v1');
+        expect(output).toContain(
+            'minomarkt_live_site_v1, minomarkt_live_site_tr_v1',
+        );
         expect(calls.reindex).not.toHaveBeenCalled();
         expect(calls.writeLog).toHaveBeenCalledWith(
             expect.anything(),
@@ -103,7 +105,9 @@ describe('search settings', () => {
     });
 
     it('only names them with --dry-run', async () => {
-        calls.readSearchLists.mockResolvedValue({ nl: 'live_site_v1' });
+        calls.readSearchLists.mockResolvedValue({
+            nl: 'minomarkt_live_site_v1',
+        });
         const { output } = await runCli('search', 'settings', '--dry-run');
         expect(output).toContain('1 synoniemen en 2 samengestelde');
         expect(calls.putSearchSettings).not.toHaveBeenCalled();

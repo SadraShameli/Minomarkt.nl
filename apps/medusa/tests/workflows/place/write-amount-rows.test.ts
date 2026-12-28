@@ -37,6 +37,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     addUpMoney,
     type MoneyFacts,
+    moneyPerPayment,
 } from '~/workflows/place/read-order-money';
 import {
     standingRows,
@@ -554,6 +555,31 @@ describe('ledger = paid - back + open', () => {
         cheaper.refund(amountOf(1716));
         check(cheaper, [484, 2500, 2016, 0]);
         refundAll(cheaper);
+    });
+});
+
+describe('moneyPerPayment', () => {
+    it('puts the later payment first, also in the same second (31)', () => {
+        const paidAt = new Date('2027-01-09T12:00:00.000Z');
+        const online = ['molpay_1', 'molpay_2'].map((id) => ({
+            id,
+            amount_cents: 1000,
+            made_at: paidAt,
+            outcome: PaymentOutcome.Booked,
+            paid_at: paidAt,
+        }));
+        const newestFirst = (rows: typeof online) =>
+            moneyPerPayment({
+                cash: [],
+                chargebacks: [],
+                online: rows,
+                refunds: [],
+            }).map(({ paymentId }) => paymentId);
+        expect(newestFirst(online)).toEqual(['molpay_2', 'molpay_1']);
+        expect(newestFirst(online.toReversed())).toEqual([
+            'molpay_2',
+            'molpay_1',
+        ]);
     });
 });
 

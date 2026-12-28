@@ -5,6 +5,7 @@ import {
     createMedusaContainer,
     Modules,
 } from '@medusajs/framework/utils';
+import { pretendEventBus } from '@minomarkt/medusa/tests/workflows/pretend-event-bus';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { PrivacyKind, PrivacyState } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -134,7 +135,7 @@ beforeEach(() => {
                 id: 'cus_1',
             }),
         }),
-        [Modules.EVENT_BUS]: asValue({ emit: calls.emit }),
+        [Modules.EVENT_BUS]: asValue(pretendEventBus(calls.emit)),
         [Modules.LOCKING]: asValue({
             execute: (_: string, work: () => unknown) => work(),
         }),

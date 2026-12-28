@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { mayLeave, OutsideService, readMode, ShopMode } from '../src/mode.ts';
+import {
+    mayLeave,
+    OutsideService,
+    readMode,
+    searchPrefix,
+    ShopMode,
+} from '../src/mode.ts';
 
 const RECEIVERS = 'staff@example.test, +31600000000,-1000000000001';
 
@@ -30,8 +36,8 @@ const testCases: readonly Case[] = [
     [OutsideService.Brevo, undefined, false],
     [OutsideService.MerchantCenter, undefined, false],
     [OutsideService.Statistics, undefined, false],
-    [OutsideService.Algolia, 'test_site_v1', true],
-    [OutsideService.Algolia, 'live_site_v1', false],
+    [OutsideService.Algolia, 'minomarkt_test_site_v1', true],
+    [OutsideService.Algolia, 'minomarkt_live_site_v1', false],
     [OutsideService.Algolia, undefined, false],
     [OutsideService.SearchEngines, undefined, false],
     [OutsideService.KeyCheck, undefined, true],
@@ -128,4 +134,8 @@ describe('mayLeave in live', () => {
         vi.stubEnv('SHOP_MODE', ShopMode.Live);
         expect(mayLeave(OutsideService.Mollie, 'live_invented')).toBe(true);
     });
+});
+
+it('names the lists at Algolia as the keys of the shop allow', () => {
+    expect(searchPrefix(ShopMode.Live)).toBe('minomarkt_live');
 });

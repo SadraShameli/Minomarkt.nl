@@ -746,6 +746,17 @@ describe('a step that stops before its log line', () => {
         },
     };
 
+    async function loseLines(ids: readonly string[]): Promise<void> {
+        await shop.scope
+            .resolve(ContainerRegistrationKeys.PG_CONNECTION)
+            .transaction(async (database) => {
+                await database.raw(
+                    "set local session_replication_role = 'replica'",
+                );
+                await database('action_log').whereIn('id', ids).delete();
+            });
+    }
+
     async function readLines(orderId: string, to: OrderState) {
         const lines = await shop.scope
             .resolve<StaffService>(STAFF_MODULE)
@@ -764,9 +775,7 @@ describe('a step that stops before its log line', () => {
         const orderId = await takeSteps[state]();
         const written = await readLines(orderId, state);
         expect(written).toHaveLength(1);
-        await shop.scope
-            .resolve<StaffService>(STAFF_MODULE)
-            .deleteActionLogs(written.map(({ id }) => id));
+        await loseLines(written.map(({ id }) => id));
         await repairTwice(orderId);
         const lines = await readLines(orderId, state);
         expect(lines.map(({ person }) => person)).toEqual([owner.staffId]);

@@ -73,7 +73,7 @@ The tag of Clarity fires on the custom event `statistics_allowed`, and on nothin
 **To change at the switch, on the owner's word.** The live container still listens to the name of the old shop, `cmplz_event_statistics`. Until this is published, Clarity records nothing in the new shop. In one version of the container:
 
 1. The trigger of Clarity gets the event name `statistics_allowed`.
-2. Its rule on paths gets the new words: `/winkelmandje/` for `/cart/`, `/afrekenen/` for `/checkout/`. A rule on `order-received` goes away, because Tag Manager does not load on the page of an order. Remember the words of the other languages, such as `/en/cart/`.
+2. Its rule on paths keeps the pages of an account out, in every language: `/account/` and its words such as `/tr/hesap/`. The cart and the checkout are recorded, the checkout masked. The old rule on `order-received` goes away, because Tag Manager does not load on the page of an order.
 
 Publish it right after the address records point to the new shop, not before: the old shop needs the old name until then.
 

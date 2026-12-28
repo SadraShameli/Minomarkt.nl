@@ -1,4 +1,4 @@
-import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
+import { Modules } from '@medusajs/framework/utils';
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
@@ -30,13 +30,29 @@ import {
 } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { z } from 'zod';
 
+import { ANSWERS_THE_QUESTION, useOfIndex } from '../query-plan.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
-const Plan = z.object({
-    rows: z.array(z.object({ 'QUERY PLAN': z.string() })),
-});
+const MANY_ORDERS = [
+    `insert into "order_address" ("id", "first_name", "last_name")
+    select 'ordaddr_' || n, md5(n::text), md5('a' || n)
+    from generate_series(1, 5000) as n`,
+    `insert into "order" (
+        "id", "currency_code", "email", "shipping_address_id"
+    )
+    select 'order_' || n, 'eur', md5(n::text), 'ordaddr_' || n
+    from generate_series(1, 5000) as n`,
+    `select gin_clean_pending_list("indexrelid")
+    from "pg_index" join "pg_class" on "pg_class"."oid" = "indexrelid"
+    where "relname" in (
+        'IDX_order_address_first_name_words',
+        'IDX_order_address_last_name_words',
+        'IDX_order_email_words'
+    )`,
+    'analyze "order_address"',
+    'analyze "order"',
+];
 
 interface Invented {
     readonly dish: string;
@@ -91,7 +107,7 @@ const ORDERS: readonly Invented[] = [
 let shop: StartedShop;
 let nextNumber = 910_000;
 
-async function place(given: Invented): Promise<void> {
+async function place(given: Invented): Promise<string> {
     const { scope } = shop;
     const order = await scope.resolve(Modules.ORDER).createOrders({
         currency_code: 'eur',
@@ -152,6 +168,7 @@ async function place(given: Invented): Promise<void> {
                 state: PaymentState.Paid,
             });
     }
+    return order.id;
 }
 
 async function find(question: Record<string, unknown>): Promise<number[]> {
@@ -245,7 +262,7 @@ describe('the state of payment', () => {
     ] as const)('is the same in the list for %s', async (what, back, state) => {
         nextNumber += 1;
         const number = nextNumber;
-        await place({
+        const orderId = await place({
             dish: 'Betaalproef',
             email: `betaal-${number}@example.test`,
             isPaid: what !== 'nothing',
@@ -258,7 +275,7 @@ describe('the state of payment', () => {
         });
         const payments = shop.scope.resolve<PaymentsService>(PAYMENTS_MODULE);
         const [payment] = await payments.listMolliePayments({
-            key: `mino-${number}`,
+            order_id: orderId,
         });
         if (back === 'chargeback') {
             await payments.createChargebacks({
@@ -274,7 +291,7 @@ describe('the state of payment', () => {
                     key: `refund-${number}-${place}`,
                     mollie_payment_id: payment?.id ?? '',
                     mollie_refund_id: `re_${number}_${place}`,
-                    order_id: payment?.order_id ?? '',
+                    order_id: orderId,
                     purpose,
                     requested_at: new Date('2027-01-08T10:00:00Z'),
                     source: RefundSource.Staff,
@@ -308,31 +325,26 @@ describe('a search that finds much', () => {
 
     it.each([
         ['IDX_order_line_amount_name_words', byDish('stoofpot')],
-        ['IDX_order_address_last_name_words', byContact('voorbeeld', null, [])],
-        ['IDX_order_email_words', byContact('voorbeeld', null, [])],
+        [
+            'IDX_order_address_last_name_words',
+            byContact('voorbeeld', null, []),
+            MANY_ORDERS,
+        ],
+        [
+            'IDX_order_email_words',
+            byContact('voorbeeld', null, []),
+            MANY_ORDERS,
+        ],
         ['IDX_pickup_booking_start_time', byPickup(null, '18:15')],
-    ])('can use %s', async (index, { sql, values }) => {
-        const database = shop.scope.resolve(
-            ContainerRegistrationKeys.PG_CONNECTION,
-        );
-        const bindings = values.map((value) =>
-            typeof value === 'object' && !(value instanceof Date)
-                ? [...value]
-                : value,
-        );
-        const found: unknown = await database.transaction<unknown>(
-            async (transaction) => {
-                await transaction.raw('set local enable_seqscan = off');
-                return transaction.raw(
-                    `explain select 1 from "order_record" as "record" where ${sql}`,
-                    bindings,
-                );
-            },
-        );
-        const plan = Plan.parse(found)
-            .rows.map((row) => row['QUERY PLAN'])
-            .join(' ');
-        expect(plan).toContain(index);
+    ])('can use %s', async (index, { sql, values }, rows?: string[]) => {
+        const use = await useOfIndex(shop.scope, {
+            bindings: values,
+            index,
+            query: `select 1 from "order_record" as "record" where ${sql}`,
+            rows,
+        });
+        expect(use).toContain(index);
+        expect(use).toMatch(ANSWERS_THE_QUESTION);
     });
 });
 

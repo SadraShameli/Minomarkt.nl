@@ -49,20 +49,27 @@ const ADDRESS = {
 let shop: StartedShop;
 let accounts: ReturnType<typeof accountsOf>;
 let owner: StaffPerson;
+let colleague: StaffPerson;
 let email: string;
 let customerId: string;
 
-function act() {
-    return { channel: Channel.Dashboard, person: owner };
+function act(person = owner) {
+    return { channel: Channel.Dashboard, person };
 }
 
-function ask(correction: Correction, id = customerId) {
-    return startCorrecting(shop.scope, act(), id, correction);
+function ask(correction: Correction, id = customerId, person = owner) {
+    return startCorrecting(shop.scope, act(person), id, correction);
 }
 
-async function correct(correction: Correction, id = customerId) {
-    const { code } = await questionOf(ask(correction, id));
-    return startCorrecting(shop.scope, act(), id, { confirmation: code });
+async function correct(
+    correction: Correction,
+    id = customerId,
+    person = owner,
+) {
+    const { code } = await questionOf(ask(correction, id, person));
+    return startCorrecting(shop.scope, act(person), id, {
+        confirmation: code,
+    });
 }
 
 async function signIn(address: string) {
@@ -102,23 +109,33 @@ async function seenOf(id: string): Promise<string> {
     return address === undefined ? 'unknown' : savedStateOfAddress(address);
 }
 
-async function save(name: string, isDefault = false, id: string | null = null) {
-    return correct({
-        address: {
-            ...ADDRESS,
-            address_name: name,
-            is_default_shipping: isDefault,
+async function save(
+    name: string,
+    isDefault = false,
+    id: string | null = null,
+    person = owner,
+) {
+    return correct(
+        {
+            address: {
+                ...ADDRESS,
+                address_name: name,
+                is_default_shipping: isDefault,
+            },
+            addressId: id,
+            seen: id === null ? null : await seenOf(id),
+            work: CorrectionWork.Address,
         },
-        addressId: id,
-        seen: id === null ? null : await seenOf(id),
-        work: CorrectionWork.Address,
-    });
+        customerId,
+        person,
+    );
 }
 
 beforeAll(async () => {
     shop = await startShop();
     accounts = accountsOf(shop);
     owner = await makeStaff(shop.scope);
+    colleague = await makeStaff(shop.scope);
 });
 
 afterAll(() => shop.stop());
@@ -170,7 +187,7 @@ describe('correcting an account', () => {
                 work: CorrectionWork.Details,
             }) as const;
         const { code } = await questionOf(ask(nameOf('Mijn')));
-        await correct(nameOf('Ander'));
+        await correct(nameOf('Ander'), customerId, colleague);
         const late = await problemOf(
             startCorrecting(shop.scope, act(), customerId, {
                 confirmation: code,
@@ -236,7 +253,11 @@ describe('correcting an account', () => {
         const { code } = await questionOf(
             ask({ work: CorrectionWork.SignOut }),
         );
-        await correct({ email: newAddress(), work: CorrectionWork.Email });
+        await correct(
+            { email: newAddress(), work: CorrectionWork.Email },
+            customerId,
+            colleague,
+        );
         const late = await problemOf(
             startCorrecting(shop.scope, act(), customerId, {
                 confirmation: code,
@@ -388,7 +409,7 @@ describe('the address book', () => {
             work: CorrectionWork.Address,
         } as const;
         const { code } = await questionOf(ask(stale));
-        await save('Van de ander', true, id);
+        await save('Van de ander', true, id, colleague);
         const problems = [
             await problemOf(
                 startCorrecting(shop.scope, act(), customerId, {

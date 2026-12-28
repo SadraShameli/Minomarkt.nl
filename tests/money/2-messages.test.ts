@@ -34,6 +34,7 @@ import {
     readMessages,
     readPayments,
     waitForAlert,
+    waitForFreeOrder,
 } from './watch.ts';
 
 const DISH_CENTS = 1950;
@@ -209,6 +210,7 @@ describe('money check 2: messages of Mollie', () => {
                 ),
                 shop.sendMessage(mollieId),
             ]);
+            await waitForFreeOrder(shop, orderId);
             await letTimePass(shop, orderId, 2);
             await syncPayments(shop.scope);
             await waitForReceived(orderId);

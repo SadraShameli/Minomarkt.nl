@@ -89,7 +89,7 @@ describe('the receipt of a customer', () => {
             `<html dir="${directionOf(language)}" lang="${language}">`,
         );
         expect(html).toContain('Totaal');
-        expect(html).toContain('font-family:Vazirmatn');
+        expect(html).toContain("font-family:'Baloo Bhaijaan 2'");
     });
 
     it('gives the same answer for a wrong key and an unknown order', async () => {

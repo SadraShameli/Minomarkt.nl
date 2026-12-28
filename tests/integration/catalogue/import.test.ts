@@ -144,13 +144,13 @@ describe('looking at a file', () => {
         ]);
     });
 
-    it('asks before unchecked allergens go online', async () => {
+    it('puts a dish online without a question about allergens', async () => {
         const id = await makeDish();
         const { rows } = await lookAtImport(shop.scope, {
             file: `Id;Status\n${id};Online\n`,
         });
         expect(rows[0]).toMatchObject({
-            notes: [expect.stringContaining('allergenen') as unknown],
+            notes: [],
             result: ImportResult.Changed,
         });
     });

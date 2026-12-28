@@ -249,10 +249,10 @@ describe('a refusal', () => {
     it('comes for a group or choice that is not there', async () => {
         const other = await makeGroup(shop.scope, [1]);
         for (const work of [
-            save(dishId, [], ['gone']),
-            save(dishId, [own(other.choiceIds[0] ?? '')]),
+            () => save(dishId, [], ['gone']),
+            () => save(dishId, [own(other.choiceIds[0] ?? '')]),
         ]) {
-            const problem = await problemOf(work);
+            const problem = await problemOf(work());
             expect(problem?.code).toBe(ProblemCode.DetailsMissing);
         }
     });

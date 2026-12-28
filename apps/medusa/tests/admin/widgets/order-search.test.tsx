@@ -1,4 +1,5 @@
 import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
+import { submitFormOf } from '@minomarkt/medusa/tests/admin/submit-form-of';
 import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { OrderState, PayState } from '@minomarkt/shared/values/order';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
@@ -119,7 +120,7 @@ describe('the list of orders', () => {
         const field = await screen.findByLabelText('search.words');
         fireEvent.change(field, { target: { value: 'Anna' } });
         expect(lastQuestion()).not.toHaveProperty('words');
-        fireEvent.submit(field);
+        submitFormOf(field);
         await waitFor(() =>
             expect(lastQuestion()).toEqual({ state: 'ready', words: 'Anna' }),
         );

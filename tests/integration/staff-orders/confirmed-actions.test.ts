@@ -21,7 +21,7 @@ import {
 } from '@minomarkt/medusa/src/workflows/staff-orders/confirm-refund';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { RefundWhat } from '@minomarkt/shared/shapes/refund';
+import { RefundTarget, RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -112,7 +112,10 @@ describe('giving money back', () => {
         await payCash(orderId);
         const refund = (body: Parameters<typeof startRefunding>[3]) =>
             startRefunding(shop.scope, askerOf(noor), orderId, body);
-        const target = { amountCents: 200, what: RefundWhat.Amount } as const;
+        const target = RefundTarget.parse({
+            amountCents: 200,
+            what: RefundWhat.Amount,
+        });
         const { key } = await startPreview(shop.scope, askerOf(noor), orderId, {
             target,
         });

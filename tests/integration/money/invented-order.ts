@@ -116,7 +116,7 @@ const receiveSoup = createWorkflow(
 
 const Rows = z.array(z.object({ id: z.string() }));
 
-async function readId(
+export async function readId(
     scope: MedusaContainer,
     entity: 'region' | 'shipping_option' | 'shipping_profile',
 ): Promise<string> {
@@ -180,7 +180,6 @@ export async function inventStaff(
             email: `${role}@example.test`,
             name,
             role,
-            user_id: `user_${role}`,
         });
     return { kind: ActorKind.Staff, name, role, staffId: id };
 }

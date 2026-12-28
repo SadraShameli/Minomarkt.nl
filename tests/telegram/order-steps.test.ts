@@ -3,7 +3,8 @@ import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
 import { takeStep } from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
-import { dayOf, momentOf } from '@minomarkt/shared/dates';
+import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
+import type { Day } from '@minomarkt/shared/shapes/basics';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -66,11 +67,10 @@ async function makeReady({ id }: InventedOrder): Promise<void> {
     }
 }
 
-async function putInThePast({ id }: InventedOrder): Promise<void> {
+async function pickUpOn(day: Day, { id }: InventedOrder): Promise<void> {
     const pickup =
         telegramShop.shop.scope.resolve<PickupService>(PICKUP_MODULE);
     const [booking] = await pickup.listPickupBookings({ order_id: id });
-    const day = dayOf(new Date());
     await pickup.updatePickupBookings({
         day,
         ends_at: momentOf(day, '00:01'),
@@ -127,7 +127,7 @@ describe('the steps of an order in Telegram', () => {
             ),
         );
         await expectState(order, OrderState.Ready);
-        await putInThePast(order);
+        await pickUpOn(addDays(dayOf(new Date()), -1), order);
         await pressOn(() => cardOf(order), button);
         await expectState(order, OrderState.NotPickedUp);
     });
@@ -155,7 +155,7 @@ describe('the steps of an order in Telegram', () => {
         const orders = [await telegramShop.order(), await telegramShop.order()];
         for (const order of orders) {
             await makeReady(order);
-            await putInThePast(order);
+            await pickUpOn(dayOf(new Date()), order);
         }
         const screen = await telegramShop.say(STAFF.id, '/opgehaald');
         const now = () => messageNow(screen);

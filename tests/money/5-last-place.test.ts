@@ -253,17 +253,23 @@ describe('money check 5: the last one', () => {
         const dish = await shop.newDish({ priceCents: DISH_CENTS, stock: 1 });
         const pickup = shop.nextTime();
         const cart = { dishes: [{ dishId: dish.id }], pickup };
-        const [first, second] = await fillCarts(
-            2,
-            () => cart,
-            () => WayToPay.Online,
+        const online = () => WayToPay.Online;
+        const [first, second] = await fillCarts(2, () => cart, online);
+        const [other] = await fillCarts(
+            1,
+            () => ({ dishes: [{ dishId: ordered.id }], pickup }),
+            online,
         );
-        if (!first || !second) {
-            throw new Error('Two carts are needed.');
+        if (!first || !second || !other) {
+            throw new Error('Three carts are needed.');
         }
         const { orderId } = await shop.place(first);
         const { refused } = await placeTogether([second]);
-        expect(refused.map(({ code }) => code)).toEqual([ProblemCode.TimeFull]);
+        expect(refused).toEqual([soldOut(dish)]);
+        const { refused: withoutPlace } = await placeTogether([other]);
+        expect(withoutPlace.map(({ code }) => code)).toEqual([
+            ProblemCode.TimeFull,
+        ]);
         await letTimePass(shop, orderId, HOLD_IS_OVER);
         await expireHolds(shop.scope);
         expect(await shop.readState(orderId)).toBe(OrderState.PaymentExpired);
@@ -301,12 +307,25 @@ describe('two orders that change at the same moment', () => {
         });
         const [choiceId = ''] = group.choiceIds;
         const answers = [{ choiceIds: [choiceId], groupId: group.id }];
-        expect(
-            await changeTwoOrders(ordered, () => add(dish.id, answers)),
-        ).toEqual({
-            ...oneOfTwo,
-            refused: [soldOut({ id: choiceId }, 'Truffel')],
-        });
+        const { refused, ...others } = await changeTwoOrders(ordered, () =>
+            add(dish.id, answers),
+        );
+        expect(others).toEqual(oneOfTwo);
+        const anyName: unknown = expect.any(String);
+        const choice = { id: choiceId, name: 'Truffel' };
+        const goneBeforeTheCheck = {
+            code: ProblemCode.ChoiceOff,
+            values: {
+                choice,
+                dish: { id: dish.id, name: anyName },
+                group: { id: group.id, name: anyName },
+            },
+        };
+        expect(refused).toHaveLength(1);
+        expect([
+            soldOut(choice, choice.name),
+            goneBeforeTheCheck,
+        ]).toContainEqual(refused[0]);
     });
 
     it('both get a dish that may go below zero', async () => {

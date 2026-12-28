@@ -395,11 +395,9 @@ describe('money check 6: an order that changes', () => {
         const { mollie_id: mollieId } = await shop.newestPayment(orderId);
         await shop.mollie.chargeBack(mollieId, DISH_CENTS);
         await syncPayments(shop.scope);
-        const [dishLine, soupLine] = [
-            await lineOf(orderId, 0),
-            await lineOf(orderId, 1),
-        ];
-        const withoutDish = { lines: [{ lineId: dishLine, pieces: 0 }] };
+        const withoutDish = {
+            lines: [{ lineId: await lineOf(orderId, 0), pieces: 0 }],
+        };
         const { input } = await prepareChange(
             shop,
             owner,
@@ -407,8 +405,8 @@ describe('money check 6: an order that changes', () => {
             withoutDish,
         );
         await refund(orderId, {
-            lines: [{ lineId: soupLine, pieces: 1 }],
-            what: RefundWhat.Lines,
+            amountCents: SOUP_CENTS / 2,
+            what: RefundWhat.Amount,
         });
         expect(
             await problemOf(prepareChange(shop, owner, orderId, withoutDish)),

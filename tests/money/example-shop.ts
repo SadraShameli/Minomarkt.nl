@@ -23,6 +23,7 @@ import {
     type ExamplePackage,
     Outcome,
 } from '@minomarkt/money/tests/carts/schema.ts';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { DishOrder } from '@minomarkt/shared/shapes/cart';
 import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
@@ -35,7 +36,9 @@ import {
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { expect } from 'vitest';
 
+import { problemOf } from '../integration/money/invented-order.ts';
 import type { MoneyShop, TestOrder } from './shop.ts';
 
 const ONE_HUNDRED = 100;
@@ -146,9 +149,18 @@ export class ExampleShop {
         const codes = new Map<string, string>();
         for (const discount of cart.discounts) {
             if (discount.kind === DiscountKind.Points) {
-                await setPoints(this.shop.scope).run({
-                    input: { ...by(), cartId, points: discount.points },
-                });
+                const spend = (points: number) =>
+                    setPoints(this.shop.scope).run({
+                        input: { ...by(), cartId, points },
+                    });
+                const maximum = cart.expected.pointsSpent;
+                if (discount.points > maximum) {
+                    expect(await problemOf(spend(discount.points))).toEqual({
+                        code: ProblemCode.PointsMaximum,
+                        values: { maximum },
+                    });
+                }
+                await spend(Math.min(discount.points, maximum));
                 continue;
             }
             const code = await this.newCoupon(discount);

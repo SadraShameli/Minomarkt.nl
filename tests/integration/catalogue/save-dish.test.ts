@@ -339,25 +339,16 @@ describe('a copy', () => {
 });
 
 describe('the addresses', () => {
-    it('ask before an unchecked dish is published', async () => {
+    it('publish a dish without allergens at once', async () => {
         const id = await makeDish();
         const version = await readLastVersionId(shop.scope, id);
         const path = `/admin/shop/dishes/${id}`;
         const change = { status: ProductStatus.PUBLISHED };
-        const asked = await asOwner('POST', path, { change, version });
-        const problem = ShopProblem.parse(asked.answer);
-        if (problem.code !== ProblemCode.NeedsConfirmation) {
-            throw new Error(`Another answer: ${problem.code}`);
-        }
-        const { code: confirmation } = problem.values;
-        expect((await asOwner('POST', path, { confirmation })).status).toBe(
-            200,
-        );
+        expect(await asOwner('POST', path, { change, version })).toMatchObject({
+            status: 200,
+        });
         expect((await readDishContent(shop.scope, id)).status).toBe(
             ProductStatus.PUBLISHED,
-        );
-        expect((await asOwner('POST', path, { confirmation })).status).toBe(
-            409,
         );
     });
 
@@ -374,12 +365,7 @@ describe('the addresses', () => {
         const id = await makeDish();
         expect(
             await asOwner('POST', `/admin/products/${id}`, { status }),
-        ).toMatchObject({
-            answer: {
-                message: expect.stringContaining('allergenen') as unknown,
-            },
-            status: 400,
-        });
+        ).toMatchObject({ status: 200 });
         expect(
             await asOwner('POST', path, { title: 'Via Medusa' }),
         ).toMatchObject({ status: 200 });
@@ -413,6 +399,22 @@ describe('the addresses', () => {
             metadata: { google_id: '1' },
         });
         expect(refused.status).toBe(400);
+    });
+
+    it("keep the planned moment when Medusa's own screen fails", async () => {
+        const asOther = await signIn(shop, Role.Owner);
+        const { handle } = await readDishContent(shop.scope, await makeDish());
+        const publish_at = '2027-03-01T10:00:00.000Z';
+        const id = await makeDish({ details: { publish_at } });
+        const { status } = await asOther('POST', `/admin/products/${id}`, {
+            handle,
+            status: ProductStatus.PUBLISHED,
+        });
+        expect(status).toBeGreaterThanOrEqual(400);
+        expect(await readDishContent(shop.scope, id)).toMatchObject({
+            details: { publish_at },
+            status: ProductStatus.DRAFT,
+        });
     });
 
     it('keep a dish that is in a package, and say which', async () => {

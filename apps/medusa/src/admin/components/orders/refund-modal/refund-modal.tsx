@@ -10,7 +10,6 @@ import { AskingWindow } from '~/admin/components/access/asking-window';
 import { Refusal } from '~/admin/components/problem-text/orders';
 import { ASKS_AGAIN } from '~/admin/lib/fresh';
 import { askOrders, ORDER_ADDRESSES } from '~/admin/lib/orders/api';
-import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
 
 import { Check } from './check';
 import { Choose } from './choose';
@@ -35,8 +34,9 @@ async function readWhatIsLeft(orderId: string): Promise<RefundPreview | null> {
 function Totals({ order }: { readonly order: OrderForStaff }) {
     const { t } = useTranslation('orders');
     const { data } = useQuery({
+        enabled: order.leftToRefundCents > 0,
         queryFn: () => readWhatIsLeft(order.id),
-        queryKey: [...ORDER_KEYS.order(order.id), 'left-to-refund'],
+        queryKey: ['left-to-refund', order.id, order.leftToRefundCents],
         ...ASKS_AGAIN,
     });
     const figures = {

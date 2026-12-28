@@ -78,7 +78,8 @@ services:
             - -ec
             - |
                 [[ $$SHOP_MODE =~ ^(live|test)$$ ]] || { echo 'SHOP_MODE is not test or live'; exit 1; }
-                bun --bun /app/apps/medusa/node_modules/.bin/medusa db:migrate --execute-safe-links --execute-safe-search
+                bun --bun /app/apps/medusa/node_modules/.bin/medusa db:migrate --skip-search --execute-safe-links
+                bun --bun /app/apps/medusa/node_modules/.bin/medusa db:migrate:search --execute-safe-search || echo 'The search lists were not made. The shop starts, and "search rebuild" makes them later.'
                 cd /app/apps/web
                 bun run content:upgrade
                 bun /app/scripts/database-logins.ts

@@ -3,6 +3,8 @@ import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
 import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/service';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
 import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
@@ -263,8 +265,14 @@ export async function expectSameAtMedusa(
     const lines = await shop.scope
         .resolve<OrdersService>(ORDERS_MODULE)
         .listOrderLineAmounts({ order_id: orderId });
+    const takenBack = await shop.scope
+        .resolve<PaymentsService>(PAYMENTS_MODULE)
+        .listCashPayments({ order_id: orderId, taken_back_at: { $ne: null } });
     expect(await readAtMedusa(shop, orderId)).toMatchObject({
-        refundedCents,
+        refundedCents: takenBack.reduce(
+            (sum, cash) => sum + cash.amount_cents,
+            refundedCents,
+        ),
         transactionCents: paidCents - backCents,
     });
     expect((await readAtMedusa(shop, orderId)).pieces).toEqual(
