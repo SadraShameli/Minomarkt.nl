@@ -99,7 +99,7 @@ export function Summary({
                     <ChevronDown className="size-size-18-20 transition-[rotate] duration-300 ease-soft group-aria-expanded/contents:rotate-180" />
                     {t(isOpen ? 'hide' : 'show')}
                 </CollapsibleTrigger>
-                <CollapsibleContent>
+                <CollapsibleContent className="overflow-x-visible">
                     <SummaryDishes cart={cart} />
                 </CollapsibleContent>
             </Collapsible>
