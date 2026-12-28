@@ -185,6 +185,7 @@ describe('useFreshCheckout', () => {
             pickup: EXAMPLE_PICKUP,
         });
         await passMinute();
+        await act(() => vi.advanceTimersToNextTimerAsync());
         expect(askCheckoutNow).toHaveBeenCalledOnce();
         expect(askCheckoutNow.mock.lastCall?.[0]).toBe('cus_1');
         expect(result.current.closed).toEqual(closed);

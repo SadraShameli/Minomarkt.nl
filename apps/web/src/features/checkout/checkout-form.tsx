@@ -232,7 +232,8 @@ export function CheckoutForm({
         owner: customerId,
     });
     const { mutateAsync: sendDetails } = useMutation({
-        mutationFn: saveDetails,
+        mutationFn: (sent: Parameters<typeof saveDetails>[0]) =>
+            saveDetails(sent),
         networkMode: 'always',
         retry: false,
     });
