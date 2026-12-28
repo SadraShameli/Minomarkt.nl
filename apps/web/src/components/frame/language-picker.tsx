@@ -25,13 +25,15 @@ export function LanguagePicker() {
     return (
         <>
             <Button
-                aria-label={t('current', { language: LANGUAGES[locale].name })}
                 className="h-size-44-52 min-w-touch gap-1 px-space-11-12 text-16-17 max-[379px]:px-1"
                 popoverTarget={listId}
                 size="none"
                 variant="ghost"
             >
                 <span className="uppercase">{locale}</span>
+                <span className="sr-only">
+                    {t('current', { language: LANGUAGES[locale].name })}
+                </span>
                 <ChevronDown aria-hidden className="max-[379px]:hidden" />
             </Button>
             <ul
