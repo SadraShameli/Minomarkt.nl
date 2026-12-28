@@ -110,7 +110,12 @@ const ACTION = { key: 'invented-action' };
 const SECRET = 'secret-order-key';
 
 const OWN_ORDER = { key: null, number: '1001' };
-const PAYMENT = { ...ACTION, cardToken: null, method: PayMethod.Ideal };
+const PAYMENT = {
+    ...ACTION,
+    cardToken: null,
+    expectedOpenCents: 2500,
+    method: PayMethod.Ideal,
+};
 const ORDER = {
     ...PAYMENT,
     agreedChanges: [],

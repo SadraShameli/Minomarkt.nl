@@ -41,6 +41,7 @@ import { attemptOnSession } from './medusa-payments';
 import { hasLostHold } from './unpaid-order';
 
 export interface PaymentToStart extends StartPaymentInput {
+    readonly expectedOpenCents?: number;
     readonly placedForCents?: number;
 }
 
@@ -94,6 +95,7 @@ export async function openAttempt(
     order: OrderRow,
     wanted: WantedPayment,
     cardToken: string | null,
+    isAlreadyPlaced = false,
 ): Promise<AttemptRow> {
     const attempts = await readAttempts(scope, order.order_id);
     const paid = attempts.find(isPaidButNotSettled);
@@ -112,6 +114,7 @@ export async function openAttempt(
                 ? await repeatAttempt(scope, known, order)
                 : known;
         if (
+            isAlreadyPlaced ||
             attempt.state === PaymentState.Creating ||
             (isWanted(attempt, wanted) && !isForAnotherCard(attempt, cardToken))
         ) {
@@ -163,7 +166,13 @@ export function isAsPlaced(
 const openAttemptStep = createStep(
     { name: 'open-attempt', maxRetries: 0 },
     async (
-        { cardToken, method, orderId, placedForCents }: PaymentToStart,
+        {
+            cardToken,
+            expectedOpenCents,
+            method,
+            orderId,
+            placedForCents,
+        }: PaymentToStart,
         { container },
     ) => {
         const orders = container.resolve<OrdersService>(ORDERS_MODULE);
@@ -172,7 +181,11 @@ const openAttemptStep = createStep(
             readOrderMoney(container, orderId),
             readAttempts(container, orderId),
         ]);
-        if (!PAYABLE_STATES.has(record.state) || money.openCents <= 0) {
+        if (
+            !PAYABLE_STATES.has(record.state) ||
+            money.openCents <= 0 ||
+            (expectedOpenCents ?? money.openCents) !== money.openCents
+        ) {
             return refuseOrder(container, orderId);
         }
         const placed = { cardToken, method, placedForCents };
@@ -189,6 +202,7 @@ const openAttemptStep = createStep(
             record,
             { amountCents: money.openCents, method, purpose },
             cardToken,
+            placedForCents !== undefined,
         );
         return new StepResponse({
             attemptId: attempt.id,

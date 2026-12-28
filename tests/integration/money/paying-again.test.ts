@@ -73,8 +73,17 @@ async function newOrder(way: WayToPay, chosen = nextTime()): Promise<string> {
     return orderId;
 }
 
-function retry(orderId: string) {
-    return retryPayment(shop.scope, { ...guest(), ...IDEAL, orderId });
+async function openCentsOf(orderId: string): Promise<number> {
+    return (await readOrderMoney(shop.scope, orderId)).openCents;
+}
+
+async function retry(orderId: string) {
+    return retryPayment(shop.scope, {
+        ...guest(),
+        ...IDEAL,
+        expectedOpenCents: await openCentsOf(orderId),
+        orderId,
+    });
 }
 
 function payInTheShop(orderId: string) {
@@ -85,10 +94,11 @@ function payInTheShop(orderId: string) {
     });
 }
 
-function payOnline(orderId: string) {
+async function payOnline(orderId: string) {
     return changeWayOfPaying(shop.scope, {
         ...guest(),
         ...IDEAL,
+        expectedOpenCents: await openCentsOf(orderId),
         orderId,
         way: WayToPay.Online,
     });
@@ -240,6 +250,7 @@ describe('paying again', () => {
         const card = {
             ...guest(),
             cardToken: 'tkn_once',
+            expectedOpenCents: await openCentsOf(orderId),
             method: PayMethod.CreditCard,
             orderId,
         };
@@ -264,6 +275,22 @@ describe('paying again', () => {
             PaymentState.Open,
             PaymentState.Failed,
         ]);
+    });
+
+    it('never asks another amount than the page showed', async () => {
+        const orderId = await newOrder(WayToPay.Online);
+        const before = await attemptsOf(orderId);
+        const shown = (await openCentsOf(orderId)) - 100;
+        const press = { ...guest(), ...IDEAL, orderId };
+        expect(
+            await problemOf(
+                retryPayment(shop.scope, {
+                    ...press,
+                    expectedOpenCents: shown,
+                }),
+            ),
+        ).toBe(ProblemCode.NotPossibleNow);
+        expect(await attemptsOf(orderId)).toEqual(before);
     });
 
     it('asks nothing more when the payment came in meanwhile', async () => {

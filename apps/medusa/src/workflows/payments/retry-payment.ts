@@ -40,7 +40,10 @@ import {
     requireWelcomeOffer,
 } from './unpaid-order';
 
-type RetryInput = Pick<RetryPaymentInput, 'actor' | 'channel' | 'orderId'>;
+type RetryInput = Pick<
+    RetryPaymentInput,
+    'actor' | 'cardToken' | 'channel' | 'orderId'
+>;
 
 interface RetryPlan {
     readonly holdUntil: Moment;
@@ -50,10 +53,22 @@ interface RetryPlan {
 
 const planRetry = createStep(
     'plan-retry',
-    async ({ orderId }: RetryInput, { container }) => {
+    async ({ cardToken, orderId }: RetryInput, { container }) => {
         const record = await readOrderRecord(container, orderId);
         if (!isUnpaid(record.state)) {
             return refuseOrder(container, record.order_id);
+        }
+        const samePress = findSamePress(
+            await readAttempts(container, orderId),
+            orderId,
+            cardToken,
+        );
+        if (
+            samePress &&
+            !isOpenAttempt(samePress) &&
+            !isPaidButNotSettled(samePress)
+        ) {
+            throwProblem(ProblemCode.PaymentNotPossible, {});
         }
         await requireWelcomeOffer(container, record);
         const plan: RetryPlan = {
@@ -156,19 +171,9 @@ export async function retryPayment(
     if (isUnpaid(before.state) && state === OrderState.Received) {
         return answerFor(scope, orderId, null);
     }
-    const samePress = findSamePress(
-        await readAttempts(scope, orderId),
-        orderId,
-        cardToken,
-    );
-    if (
-        samePress &&
-        !isOpenAttempt(samePress) &&
-        !isPaidButNotSettled(samePress)
-    ) {
-        throwProblem(ProblemCode.PaymentNotPossible, {});
-    }
-    await holdAgain(scope).run({ input: { actor, channel, orderId } });
+    await holdAgain(scope).run({
+        input: { actor, cardToken, channel, orderId },
+    });
     const { result } = await startPayment(scope).run({ input });
     return answerFor(scope, orderId, result.payAddress);
 }

@@ -9,6 +9,7 @@ import type { PrintingService } from '@minomarkt/medusa/src/modules/printing/ser
 import { retryPayment } from '@minomarkt/medusa/src/workflows/payments/retry-payment';
 import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
 import { placeOrder } from '@minomarkt/medusa/src/workflows/place/place-order';
+import { readOrderMoney } from '@minomarkt/medusa/src/workflows/place/read-order-money';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     AmountRowKind,
@@ -165,6 +166,8 @@ describe('money check 2: messages of Mollie', () => {
             actor: { kind: ActorKind.Guest },
             cardToken: null,
             channel: Channel.Site,
+            expectedOpenCents: (await readOrderMoney(shop.scope, orderId))
+                .openCents,
             key: crypto.randomUUID(),
             method: PayMethod.Ideal,
             orderId,

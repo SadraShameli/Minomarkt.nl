@@ -72,6 +72,7 @@ const ACTION = {
 const ONLINE = {
     ...ACTION,
     cardToken: null,
+    expectedOpenCents: 2500,
     method: PayMethod.Ideal,
 } as const;
 const TIME_OVER = { code: ProblemCode.TimeInvalid, values: {} } as const;

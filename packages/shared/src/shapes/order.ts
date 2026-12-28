@@ -415,6 +415,7 @@ export const StartPaymentInput = OrderInput.extend({
 export type StartPaymentInput = z.infer<typeof StartPaymentInput>;
 
 export const RetryPaymentInput = StartPaymentInput.extend({
+    expectedOpenCents: Cents,
     method: z.enum(PayMethod),
 });
 export type RetryPaymentInput = z.infer<typeof RetryPaymentInput>;
