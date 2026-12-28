@@ -1,6 +1,7 @@
 import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
+import { pretendEventBus } from '@minomarkt/medusa/tests/workflows/pretend-event-bus';
 import { MessagesSettings } from '@minomarkt/shared/settings/messages';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Role } from '@minomarkt/shared/values/people';
@@ -76,7 +77,7 @@ beforeEach(() => {
     scope = createMedusaContainer();
     scope.register(PEOPLE_MODULE, asValue(calls));
     scope.register(SYSTEM_MODULE, asValue(calls));
-    scope.register(Modules.EVENT_BUS, asValue(calls));
+    scope.register(Modules.EVENT_BUS, asValue(pretendEventBus(calls.emit)));
     calls.readSettings.mockResolvedValue(MessagesSettings.parse({}));
     calls.makeLink.mockResolvedValue({
         code: 'invented code',
