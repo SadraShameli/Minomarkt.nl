@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { CONNECTIONS } from '~/database-pool';
-import { doEachTogether, mapTogether, settleTogether } from '~/lib/do-each';
+import {
+    allInOrder,
+    doEachTogether,
+    mapTogether,
+    readAhead,
+    settleTogether,
+} from '~/lib/do-each';
 
 const MANY = Array.from({ length: CONNECTIONS * 2 }, (_, index) => index);
 
@@ -9,6 +15,30 @@ const later = (moment: number) =>
     new Promise((resolve) => {
         setTimeout(resolve, moment);
     });
+
+describe('readings that are started together', () => {
+    const refuse = async (moment: number, text: string): Promise<never> => {
+        await later(moment);
+        throw new Error(text);
+    };
+
+    it('give the first refusal of the list, not the fastest one', async () => {
+        await expect(
+            allInOrder([refuse(3, 'gone'), refuse(0, 'changed')]),
+        ).rejects.toThrow('gone');
+        expect(await allInOrder([1, Promise.resolve('two')])).toEqual([
+            1,
+            'two',
+        ]);
+    });
+
+    it('may be refused before somebody waits for them', async () => {
+        const reading = readAhead(refuse(0, 'gone'));
+        await later(3);
+        await expect(reading).rejects.toThrow('gone');
+        expect(await readAhead(Promise.resolve(1))).toBe(1);
+    });
+});
 
 describe('items that are handled together', () => {
     it('keep their order and leave connections for others', async () => {

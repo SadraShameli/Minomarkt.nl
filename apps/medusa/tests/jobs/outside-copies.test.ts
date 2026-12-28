@@ -244,6 +244,27 @@ describe('the job for outside services', () => {
         expect(rows[1]).toMatchObject({ fingerprint: 'new' });
     });
 
+    it.each([
+        ['together', false, 2],
+        ['one by one when both need the same', true, 1],
+    ])('sends its copies %s', async (_, oneByOne, underWay) => {
+        const answer = Promise.withResolvers<null>();
+        const send = vi.fn(async () => {
+            await answer.promise;
+            return { fingerprint: 'new' };
+        });
+        const sender = makeSender({ send, ...(oneByOne && { oneByOne }) });
+        loadFolder.mockResolvedValue([sender]);
+        for (const subject of ['subject_1', 'subject_2']) {
+            addRow({ next_attempt_at: NOW, service: Merchant, subject });
+        }
+        const sending = sendOutsideCopies(scope);
+        await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(underWay));
+        answer.resolve(null);
+        await sending;
+        expect(send).toHaveBeenCalledTimes(2);
+    });
+
     it('sends once with two workers', async () => {
         const sender = makeSender();
         loadFolder.mockResolvedValue([sender]);
