@@ -146,6 +146,7 @@ export function AllergenSettings({
                             <Check />
                             {allergen.name}
                             <Checkbox
+                                aria-label={allergen.name}
                                 checked={chosenIds.includes(allergen.id)}
                                 className="absolute inset-0 my-0 size-full opacity-0 after:hidden"
                                 onCheckedChange={(isChosen) => {

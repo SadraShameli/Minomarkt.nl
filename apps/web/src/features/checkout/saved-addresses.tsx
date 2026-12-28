@@ -57,7 +57,10 @@ export function SavedAddresses({
             >
                 {addresses.map(({ id, lines, title }) => (
                     <FieldChoice className="content-start" key={id}>
-                        <RadioGroupItem value={id} />
+                        <RadioGroupItem
+                            aria-label={[title, ...lines].join(', ')}
+                            value={id}
+                        />
                         <FieldTitle>{title}</FieldTitle>
                         {lines.length > 0 && (
                             <span className="col-span-2 col-start-2 grid text-16-17">
@@ -69,7 +72,10 @@ export function SavedAddresses({
                     </FieldChoice>
                 ))}
                 <FieldChoice className="content-start">
-                    <RadioGroupItem value={OTHER} />
+                    <RadioGroupItem
+                        aria-label={t('otherAddress')}
+                        value={OTHER}
+                    />
                     <FieldTitle>{t('otherAddress')}</FieldTitle>
                 </FieldChoice>
             </RadioGroup>

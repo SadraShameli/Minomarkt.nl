@@ -106,6 +106,7 @@ function StarChoice({
                         key={star}
                     >
                         <RadioGroupItem
+                            aria-label={t('stars', { count: star })}
                             className="absolute inset-0 aspect-auto size-full cursor-pointer opacity-0 after:hidden"
                             value={star}
                         />

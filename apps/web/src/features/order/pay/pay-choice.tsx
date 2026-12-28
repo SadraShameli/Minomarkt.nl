@@ -154,6 +154,7 @@ export function PayChoice({
                     <div data-pay={one} key={one}>
                         <FieldChoice>
                             <RadioGroupItem
+                                aria-label={titleOf(one, titles)}
                                 disabled={isCard && isCardOff}
                                 value={one}
                             />
