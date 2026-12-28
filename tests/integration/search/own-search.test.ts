@@ -3,7 +3,7 @@ import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
 import type { DishService } from '@minomarkt/medusa/src/modules/dish/service';
 import { fillList } from '@minomarkt/medusa/src/workflows/search/fill-list';
 import { searchShop } from '@minomarkt/medusa/src/workflows/search/search-shop';
-import { afterAll, beforeAll, expect, it } from 'vitest';
+import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
 
@@ -44,15 +44,13 @@ beforeAll(async () => {
         names.set(id, title);
     }
     const list = shop.scope.resolve(Modules.SEARCH);
-    await expect
-        .poll(
-            async () => {
-                await list.reindex({ index: 'dishes' });
-                return (await find('kapsalon')).length;
-            },
-            { timeout: 60_000 },
-        )
-        .toBeGreaterThan(0);
+    await vi.waitFor(
+        async () => {
+            await list.reindex({ index: 'dishes' });
+            expect(await find('kapsalon')).not.toEqual([]);
+        },
+        { timeout: 60_000 },
+    );
 });
 
 afterAll(async () => {

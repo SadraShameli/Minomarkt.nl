@@ -17,6 +17,7 @@ import {
     PointsState,
 } from '@minomarkt/shared/values/order';
 import { ActorKind, BlockReason } from '@minomarkt/shared/values/people';
+import { subDays } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -128,7 +129,7 @@ describe('readPerson', () => {
     ])('opens a guest with %s from any order', async (_, contact) => {
         const first = await makeOrder(shop.scope, {
             ...contact,
-            placedAt: new Date('2027-01-01T12:00:00Z'),
+            placedAt: subDays(new Date(), 1),
         });
         const second = await makeOrder(shop.scope, contact);
         const person = await readPerson(shop.scope, second);

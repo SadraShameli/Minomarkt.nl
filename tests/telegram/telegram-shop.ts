@@ -7,6 +7,7 @@ import { readKey } from '@minomarkt/medusa/src/modules/system/settings/read';
 import { TELEGRAM_MODULE } from '@minomarkt/medusa/src/modules/telegram/index';
 import type { TelegramService } from '@minomarkt/medusa/src/modules/telegram/service';
 import { startSaving } from '@minomarkt/medusa/src/workflows/settings/change-settings';
+import { toEuros } from '@minomarkt/money';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import {
     BotKey,
@@ -39,6 +40,7 @@ const BOT = 'proefbot';
 const BOT_NUMBER = '7000000001';
 const TOKEN = `${BOT_NUMBER}:invented-token-of-the-pretend-telegram`;
 const WEBHOOK_PATH = `/webhooks/telegram/${BOT}`;
+const WARNING_OF_NO_MAIL = 'Bericht niet verstuurd';
 const WITHIN = { interval: 250, timeout: 30_000 };
 
 export const READY_CHAT = '-1000000000002';
@@ -183,10 +185,14 @@ async function readNumber({ scope }: StartedShop, id: string): Promise<string> {
 }
 
 function isAnswerTo(
-    { chatId, from, onlyFor }: PretendMessage,
+    { chatId, from, onlyFor, text }: PretendMessage,
     userId: number,
 ): boolean {
-    return from === null && (chatId === String(userId) || onlyFor === userId);
+    return (
+        from === null &&
+        (chatId === String(userId) || onlyFor === userId) &&
+        !text.includes(WARNING_OF_NO_MAIL)
+    );
 }
 
 export async function startTelegramShop(
@@ -242,7 +248,10 @@ export async function startTelegramShop(
                     start,
                 });
                 await createOrderPaymentCollectionWorkflow(shop.scope).run({
-                    input: { amount: SOUP_CENTS / 100, order_id: id },
+                    input: {
+                        amount: Number(toEuros(SOUP_CENTS)),
+                        order_id: id,
+                    },
                 });
                 return { id, number: await readNumber(shop, id) };
             },

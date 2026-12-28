@@ -1,8 +1,9 @@
 import {
     countAttempt,
+    giveBackAttempt,
     isReached,
 } from '@minomarkt/medusa/src/api/limits/count';
-import { LimitName, LIMITS } from '@minomarkt/shared/limits';
+import { LimitName } from '@minomarkt/shared/limits';
 import { Session } from '@minomarkt/shared/shapes/sign-in';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import {
@@ -206,10 +207,10 @@ describe('changing a password', () => {
 describe('the mails for accounts of one day', () => {
     it('are not used up by addresses without an account', async () => {
         const total = LimitName.AccountMailTotal;
-        const { number } = LIMITS[total];
-        for (let counted = 1; counted < number; counted += 1) {
+        while ((await isReached(total)).allowed) {
             await countAttempt(total);
         }
+        await giveBackAttempt(total, '');
         for (let asked = 0; asked < 3; asked += 1) {
             expect(
                 await accounts.post('account/password', {
