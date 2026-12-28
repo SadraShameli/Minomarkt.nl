@@ -128,6 +128,13 @@ afterEach(() => {
 });
 
 describe('CartScreen', () => {
+    it('shows no fault while the first dish is on its way', () => {
+        Object.assign(state, { count: 1, isChanging: true, isWaiting: true });
+        const text = show(NO_CART);
+        expect(text).toContain('Je winkelmandje is leeg');
+        expect(text).not.toContain('Er ging iets mis');
+    });
+
     it('tells the cart whose page it is', () => {
         show(NO_CART);
         expect(store.standOnPageOf).toHaveBeenCalledExactlyOnceWith('cus_1');

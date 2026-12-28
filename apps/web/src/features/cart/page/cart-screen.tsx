@@ -126,7 +126,7 @@ function useShownCart(loaded: CartAnswer, customerId: Id | null): ShownCart {
         cart: null,
         isReading,
         state:
-            shown === null && !isUnknown && count > 0
+            shown === null && !isUnknown && !isChanging && count > 0
                 ? ScreenState.Failed
                 : ScreenState.Empty,
     };
