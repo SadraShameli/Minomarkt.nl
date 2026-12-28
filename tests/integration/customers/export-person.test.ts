@@ -80,24 +80,27 @@ describe('a copy for a customer', () => {
         expect(request?.file).not.toContain('Noorelia');
         const code = await codeOf(requestId);
         for (const type of Object.values(DataFileType)) {
-            const { content } = await readCopyByLink(shop.scope, code, type);
+            const { content } = await readCopyByLink(
+                shop.scope,
+                code,
+                type,
+                Locale.Dutch,
+            );
             expect(content).toContain('Noorelia');
             expect(content).not.toContain('Anderlief');
         }
     });
 
-    it('is in the language of the page where it was asked', async () => {
+    it('is in the language of the page where it is opened', async () => {
         const requestId = await askCopy();
-        await people.updatePrivacyRequests({
-            id: requestId,
-            language: Locale.Polish,
-        });
         await exportPerson(shop.scope).run({ input: { requestId } });
         const { content } = await readCopyByLink(
             shop.scope,
             await codeOf(requestId),
             DataFileType.Html,
+            Locale.Polish,
         );
+        expect(content).toContain('Noorelia');
         expect(content).toContain('lang="pl"');
         expect(content).toContain('Moje dane');
         expect(content).not.toContain('Voornaam');
@@ -112,7 +115,7 @@ describe('a copy for a customer', () => {
             id: requestId,
         });
         const problem = await problemOf(
-            readCopyByLink(shop.scope, code, DataFileType.Html),
+            readCopyByLink(shop.scope, code, DataFileType.Html, Locale.Dutch),
         );
         expect(problem?.code).toBe(ProblemCode.LinkExpired);
     });
