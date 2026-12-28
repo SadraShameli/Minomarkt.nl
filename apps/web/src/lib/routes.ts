@@ -1,7 +1,6 @@
 import { type Placed, shownAddress } from '@minomarkt/shared/placed';
 import type { Locale } from '@minomarkt/shared/values/locale';
 
-import { Parameter } from './parameters';
 
 export const folders = {
     account: '/account',
@@ -100,21 +99,37 @@ export const routes = {
     tag: (placed: Placed) => `${folders.tag}/${shownAddress(placed)}/` as const,
 } as const;
 
+const ACCOUNT = `${folders.api}/account` as const;
+
 export const apiRoutes = {
+    account: {
+        addresses: `${ACCOUNT}/addresses`,
+        details: `${ACCOUNT}/details`,
+        dishes: (question: string) => `${ACCOUNT}/dishes${question}` as const,
+        order: (number: string) =>
+            `${ACCOUNT}/orders/${encodeURIComponent(number)}` as const,
+        orders: (question: string) => `${ACCOUNT}/orders${question}` as const,
+        overview: `${ACCOUNT}/overview`,
+        points: (question: string) => `${ACCOUNT}/points${question}` as const,
+        visitor: `${ACCOUNT}/visitor`,
+    },
     cart: `${folders.api}/cart`,
     checkout: `${folders.api}/cart/checkout`,
     dishList: `${folders.api}/menu/list`,
-    foundIds: `${folders.api}/search/ids`,
     dishWindow: (address: string) =>
         `${folders.api}/menu/dishes/${encodeURIComponent(address)}` as const,
+    foundIds: `${folders.api}/search/ids`,
     packageWindow: (address: string) =>
         `${folders.api}/menu/packages/${encodeURIComponent(address)}` as const,
     menuNow: `${folders.api}/menu/now`,
     mediaFile: (name: string) =>
         `${folders.api}/media/file/${encodeURIComponent(name)}` as const,
     mediaFiles: `${folders.api}/media/file/`,
-    orderAgain: (number: string, key: string | null = null) =>
-        `${folders.api}/orders/${encodeURIComponent(number)}/again${key === null ? '' : `?${new URLSearchParams({ [Parameter.Key]: key })}`}` as const,
+    order: (number: string) =>
+        `${folders.api}/orders/${encodeURIComponent(number)}` as const,
+    ordering: `${folders.api}/menu/ordering`,
+    orderAgain: (number: string) =>
+        `${folders.api}/orders/${encodeURIComponent(number)}/again` as const,
     refusal: `${folders.api}/measuring/refusal`,
     requestChallenge: `${folders.api}/requests/challenge`,
     requestStart: `${folders.api}/requests/start`,

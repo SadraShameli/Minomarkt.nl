@@ -1,3 +1,4 @@
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import {
     fireEvent,
     render,
@@ -8,12 +9,10 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { showMessage } from '~/components/messages';
-import {
-    OrderButtonItems,
-    usableButtons,
-} from '~/features/order/order-buttons';
-import { OrderAction } from '~/features/order/order-state';
+import { OrderButtonItems } from '~/features/order/order-buttons';
+import { OrderAction } from '~/features/order/order-kinds';
 import { AfterPress, type PressAnswer } from '~/features/order/press-answer';
+import { usableButtons } from '~/features/order/usable-buttons';
 import type { OrderPress } from '~/features/order/use-order-press';
 
 import { EXAMPLE_PAGES } from './example-settings';
@@ -43,7 +42,11 @@ vi.mock('~/environment', () => ({
 
 function show(action: OrderAction, label: string): void {
     const buttons = usableButtons([{ action, address: null, label }], PLACES);
-    render(<OrderButtonItems buttons={buttons} order={ORDER} />);
+    render(
+        <WithQuery>
+            <OrderButtonItems buttons={buttons} order={ORDER} />
+        </WithQuery>,
+    );
 }
 
 function click(name: string): void {
@@ -88,7 +91,11 @@ describe('the buttons of an order', () => {
             })),
             PLACES,
         );
-        render(<OrderButtonItems buttons={buttons} order={ORDER} />);
+        render(
+        <WithQuery>
+            <OrderButtonItems buttons={buttons} order={ORDER} />
+        </WithQuery>,
+    );
         for (const link of screen.getAllByRole('link')) {
             expect(link.querySelector('svg[aria-hidden]')).not.toBeNull();
         }

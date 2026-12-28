@@ -1,21 +1,19 @@
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AddressCard } from '~/features/account/addresses/address-card';
+import { createQueryClient } from '~/lib/query/query-client';
+import { queryKeys } from '~/lib/query/query-keys';
 
 const mocks = vi.hoisted(() => ({
-    refresh: vi.fn(),
-    replace: vi.fn(),
     showMessage: vi.fn(),
     submitDefault: vi.fn(),
     submitRemoval: vi.fn(),
 }));
 
-vi.mock('next/navigation', () => ({
-    useRouter: () => ({ refresh: mocks.refresh, replace: mocks.replace }),
-}));
 vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error', Info: 'info', Success: 'success' },
     showMessage: mocks.showMessage,
@@ -42,20 +40,36 @@ const ADDRESS: MedusaAddress = {
     postal_code: '1234AB',
 };
 
+const client = createQueryClient();
+const renew = vi.spyOn(client, 'invalidateQueries');
+
 function show(changes: Partial<MedusaAddress> = {}): void {
     render(
-        <AddressCard
-            address={{ ...ADDRESS, ...changes }}
-            isOnly={false}
-            owner="cus_1"
-            titleId="title"
-        />,
+        <WithQuery client={client}>
+            <AddressCard
+                address={{ ...ADDRESS, ...changes }}
+                isOnly={false}
+                owner="cus_1"
+                titleId="title"
+            />
+        </WithQuery>,
     );
 }
+
+const OTHER = { ...ADDRESS, id: 'cuaddr_2', is_default_shipping: true };
+
+function keepBoth(): void {
+    client.setQueryData(queryKeys.addresses('cus_1'), {
+        addresses: [ADDRESS, OTHER],
+    });
+}
+
+const kept = () => client.getQueryData(queryKeys.addresses('cus_1'));
 
 const trash = () => screen.getByRole('button', { name: /^Verwijder adres/ });
 
 beforeEach(() => {
+    renew.mockResolvedValue();
     mocks.submitDefault.mockResolvedValue({ received: true });
     mocks.submitRemoval.mockResolvedValue({ received: true });
 });
@@ -80,7 +94,8 @@ describe('AddressCard', () => {
         expect(mocks.submitRemoval).not.toHaveBeenCalled();
     });
 
-    it('removes after the question', async () => {
+    it('removes after the question, before the new answer', async () => {
+        keepBoth();
         show();
         fireEvent.click(trash());
         fireEvent.click(screen.getByRole('button', { name: 'Verwijderen' }));
@@ -91,14 +106,19 @@ describe('AddressCard', () => {
                 text: 'Adres verwijderd.',
             });
         });
+        expect(kept()).toEqual({ addresses: [OTHER] });
         expect(mocks.submitRemoval).toHaveBeenCalledExactlyOnceWith({
             id: 'cuaddr_1',
             owner: 'cus_1',
         });
-        expect(mocks.refresh).toHaveBeenCalled();
+        expect(renew.mock.calls).toEqual([
+            [{ queryKey: queryKeys.addresses('cus_1') }],
+            [{ queryKey: queryKeys.accountOverviews('cus_1') }],
+        ]);
     });
 
-    it('makes the address the default', async () => {
+    it('makes the address the only default', async () => {
+        keepBoth();
         show();
         fireEvent.click(
             screen.getByRole('button', {
@@ -112,6 +132,61 @@ describe('AddressCard', () => {
                 text: 'Standaardadres bijgewerkt.',
             });
         });
+        expect(kept()).toEqual({
+            addresses: [
+                { ...ADDRESS, is_default_shipping: true },
+                { ...OTHER, is_default_shipping: false },
+            ],
+        });
+    });
+
+    it('sends a second press only after the first was answered', () => {
+        mocks.submitDefault.mockReturnValue(
+            Promise.withResolvers<object>().promise,
+        );
+        show();
+        const button = screen.getByRole('button', {
+            name: 'Maak Thuis het standaardadres',
+        });
+        fireEvent.click(button);
+        fireEvent.click(button);
+        expect(mocks.submitDefault).toHaveBeenCalledOnce();
+    });
+
+    it('removes the next one while the first renewal still runs', async () => {
+        renew.mockReturnValue(new Promise<void>(() => {}));
+        keepBoth();
+        render(
+            <WithQuery client={client}>
+                {[ADDRESS, OTHER].map((address) => (
+                    <AddressCard
+                        address={address}
+                        isOnly={false}
+                        key={address.id}
+                        owner="cus_1"
+                        titleId="title"
+                    />
+                ))}
+            </WithQuery>,
+        );
+        for (const [place, id] of ['cuaddr_1', 'cuaddr_2'].entries()) {
+            fireEvent.click(
+                screen.getAllByRole('button', { name: /^Verwijder adres/ })[
+                    0
+                ] ?? document.body,
+            );
+            fireEvent.click(
+                screen.getByRole('button', { name: 'Verwijderen' }),
+            );
+            await vi.waitFor(() => {
+                expect(mocks.showMessage).toHaveBeenCalledTimes(place + 1);
+            });
+            expect(mocks.submitRemoval).toHaveBeenLastCalledWith({
+                id,
+                owner: 'cus_1',
+            });
+        }
+        expect(kept()).toEqual({ addresses: [] });
     });
 
     it('marks the default and takes the name of the person as title', () => {

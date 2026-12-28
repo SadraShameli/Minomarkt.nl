@@ -1,14 +1,19 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import { useRef, useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useLocale } from 'next-intl';
+import { useRef } from 'react';
 
 import { showMessage } from '~/components/messages';
 import { usePageOwner } from '~/features/account/frame/page-owner';
-import { answerInTime, LONGEST_WAIT_FOR_ORDER_MS } from '~/lib/answer-in-time';
+import { LONGEST_WAIT_FOR_ORDER_MS } from '~/lib/answer-in-time';
 import { openAddress } from '~/lib/i18n/open-address';
+import { answered, Unanswered } from '~/lib/query/answered';
+import { queryKeys } from '~/lib/query/query-keys';
 import { routes } from '~/lib/routes';
 import { useFreshPage } from '~/lib/use-fresh-page';
 
 import type { AskedOrder } from './order-address';
+import { orderKey } from './order-query';
 import { AfterPress, type PressAnswer } from './press-answer';
 
 export interface OrderPress {
@@ -20,48 +25,82 @@ export interface OrderPress {
 export function useOrderPress(
     order: AskedOrder,
     submit: (press: OrderPress) => Promise<PressAnswer>,
+    onLookedAgain?: () => void,
 ) {
+    const client = useQueryClient();
     const owner = usePageOwner();
     const key = useRef<string | null>(null);
-    const [isBusy, setIsBusy] = useState(false);
+    const queryKey = orderKey(order, owner, useLocale());
+    const mutationKey = [...queryKey, 'press'];
     useFreshPage();
 
-    function stay(text: string): void {
-        setIsBusy(false);
-        showMessage({ kind: 'error', text });
+    async function lookAgain(): Promise<void> {
+        const isFollowed =
+            client
+                .getQueryCache()
+                .find({ exact: true, queryKey })
+                ?.isActive() ?? false;
+        if (!isFollowed) {
+            window.location.reload();
+            return;
+        }
+        key.current = null;
+        await Promise.all([
+            client.invalidateQueries({ queryKey }),
+            ...(owner === null
+                ? []
+                : [
+                      queryKeys.orders(owner),
+                      queryKeys.accountOverviews(owner),
+                      queryKeys.allPoints(owner),
+                  ].map((touched) =>
+                      client.invalidateQueries({ queryKey: touched }),
+                  )),
+        ]);
+        onLookedAgain?.();
     }
 
-    async function press(): Promise<void> {
-        if (isBusy) {
-            return;
-        }
-        setIsBusy(true);
-        const attempt = (key.current ??= crypto.randomUUID());
-        const answer = await answerInTime(
-            () => submit({ key: attempt, order, owner }),
-            LONGEST_WAIT_FOR_ORDER_MS,
-        );
-        if (typeof answer === 'string') {
-            stay(answer);
-            return;
-        }
-        switch (answer.after) {
-            case AfterPress.LookAgain: {
-                window.location.reload();
-                return;
+    const { isPending, isSuccess, data, mutate } = useMutation({
+        mutationFn: (attempt: string) =>
+            answered(
+                () => submit({ key: attempt, order, owner }),
+                LONGEST_WAIT_FOR_ORDER_MS,
+            ),
+        mutationKey,
+        networkMode: 'always',
+        onError: (error) => {
+            if (!(error instanceof Unanswered)) {
+                throw error;
             }
-            case AfterPress.Stay: {
-                if (!answer.isUnknown) {
-                    key.current = null;
+            showMessage({ kind: 'error', text: error.text });
+        },
+        onSuccess: async (answer) => {
+            switch (answer.after) {
+                case AfterPress.LookAgain: {
+                    await lookAgain();
+                    break;
                 }
-                stay(answer.text);
-                return;
+                case AfterPress.Stay: {
+                    if (!answer.isUnknown) {
+                        key.current = null;
+                    }
+                    showMessage({ kind: 'error', text: answer.text });
+                    break;
+                }
+                case AfterPress.ToCart: {
+                    openAddress(routes.cart);
+                }
             }
-            case AfterPress.ToCart: {
-                openAddress(routes.cart);
-            }
+        },
+    });
+    const isLeaving = isSuccess && data.after === AfterPress.ToCart;
+
+    function press(): void {
+        if (client.isMutating({ mutationKey }) === 0 && !isLeaving) {
+            key.current ??= crypto.randomUUID();
+            mutate(key.current);
         }
     }
 
-    return { isBusy, press };
+    return { isBusy: isPending || isLeaving, press };
 }

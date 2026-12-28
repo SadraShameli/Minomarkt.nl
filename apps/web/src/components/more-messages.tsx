@@ -10,7 +10,9 @@ export function MoreMessages({
     messages,
 }: {
     readonly children: ReactNode;
-    readonly messages: Partial<Messages>;
+    readonly messages: {
+        readonly [Part in keyof Messages]?: Partial<Messages[Part]>;
+    };
 }) {
     return (
         <NextIntlClientProvider

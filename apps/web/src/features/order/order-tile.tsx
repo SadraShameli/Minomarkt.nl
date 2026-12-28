@@ -19,7 +19,7 @@ import { linkTarget, type PageLink } from '~/components/page/arrow-link';
 import { ButtonLink } from '~/components/page/button-link';
 import { cn } from '~/lib/utils';
 
-import { OrderAction } from './order-state';
+import { OrderAction } from './order-kinds';
 
 export const OrderOnward = {
     KeepShopping: 'keep_shopping',

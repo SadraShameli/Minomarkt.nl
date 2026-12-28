@@ -1,55 +1,43 @@
 import 'server-only';
 
 import { confirmationWay } from '@minomarkt/shared/confirmation-way';
+import { timeOf } from '@minomarkt/shared/dates';
+import { dateText, dayWithoutYearText } from '@minomarkt/shared/format';
 import { localizedPath } from '@minomarkt/shared/locale-path';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
-import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import type {
     ConfirmationWays,
     SiteSettings,
 } from '@minomarkt/shared/shapes/site-settings';
-import { PaymentState } from '@minomarkt/shared/values/order';
-import type { ComponentProps, ReactNode } from 'react';
+import { OrderState, PaymentState } from '@minomarkt/shared/values/order';
+import { getTranslations } from 'next-intl/server';
 
 import { phoneInGroups } from '~/components/page/contact-details';
-import { Panels } from '~/components/page/panels';
 import { environment } from '~/environment';
-import type { CustomerReviews } from '~/features/measuring';
-import { pickupText } from '~/lib/dutch';
+import type { AccountTexts } from '~/features/account/account-texts';
+import { pickupDayTexts } from '~/features/account/dates';
+import { pickupClockText, pickupText } from '~/lib/dutch';
+import { routes } from '~/lib/routes';
+import { unbroken } from '~/lib/unbroken';
 import { readSession } from '~/server/session';
 import { readOrder, readSettings, settlePayment } from '~/server/shop';
 
-import { type Following, followingOf } from './following';
+import { followingOf } from './following';
 import { type AskedOrder, privateAddress } from './order-address';
-import { usableButtons } from './order-buttons';
-import { OrderCards } from './order-cards';
-import { Unseen, unseenAfter } from './order-hidden';
-import { OrderOpening } from './order-opening';
+import { isPackage } from './is-package';
+import { type OrderedDish, orderEntries, orderSums } from './order-contents';
+import { OrderAction, OrderExtra, OrderRow } from './order-kinds';
 import {
-    OrderAction,
-    type OrderButton,
-    OrderExtra,
-    OrderRow,
     orderState,
     type OrderStateView,
     type OrderWords,
 } from './order-state';
 import { readOrderWords } from './order-words';
 import { readShopPages, type ShopPages } from './shop-pages';
-
-type ReviewQuestion = Pick<
-    ComponentProps<typeof CustomerReviews>,
-    'mayLeave' | 'merchantId' | 'order'
->;
-
-export interface ShownOrder {
-    readonly content: ReactNode;
-    readonly following: Following | null;
-    readonly isReceived: boolean;
-    readonly review: ReviewQuestion | null;
-    readonly spoken: string;
-}
+import type { ShownOrder } from './shown-order';
+import { usableButtons } from './usable-buttons';
 
 const MILLISECONDS = 1000;
 
@@ -88,7 +76,7 @@ function withLaterText(state: OrderStateView): OrderStateView {
     return isLater ? { ...state, text: laterText.text } : state;
 }
 
-function isBelow({ action }: OrderButton, hasSteps: boolean): boolean {
+function isBelow(action: OrderAction, hasSteps: boolean): boolean {
     return (
         ALWAYS_BELOW.has(action) || (hasSteps && BELOW_THE_STEPS.has(action))
     );
@@ -114,7 +102,7 @@ function reviewOf(
     { contact, number, pickup }: OrderView,
     { google }: SiteSettings,
     row: OrderRow,
-): ReviewQuestion | null {
+): ShownOrder['review'] {
     return pickup === null
         ? null
         : {
@@ -144,22 +132,89 @@ function linkToKeep(
         : null;
 }
 
-export function showOrder({
-    isSignedIn,
-    order,
-    pages,
-    settings,
-    view,
-    words,
-}: {
+function reviewsOf({ lines, state }: OrderView): ShownOrder['reviews'] {
+    if (state !== OrderState.PickedUp) {
+        return [];
+    }
+    const names = new Map(
+        lines.flatMap(({ address, localAddress, name }) =>
+            address === null
+                ? []
+                : [[routes.dish({ address, localAddress }), name] as const],
+        ),
+    );
+    return [...names].map(([address, name]) => ({
+        name,
+        url: `${address}#reviews`,
+    }));
+}
+
+function lineOf({
+    address,
+    choices,
+    id,
+    localAddress,
+    name,
+    photo,
+    pieceCents,
+    unit,
+}: OrderView['lines'][number]) {
+    return {
+        address,
+        choices,
+        id,
+        name,
+        photo,
+        pieceCents,
+        unit,
+        ...(localAddress !== undefined && { localAddress }),
+    };
+}
+
+function entriesOf(view: OrderView): ShownOrder['entries'] {
+    const shownDish = ({ line, ...dish }: OrderedDish) => ({
+        ...dish,
+        line: lineOf(line),
+    });
+    return orderEntries(view).map((entry) =>
+        isPackage(entry)
+            ? { ...entry, dishes: entry.dishes.map(shownDish) }
+            : shownDish(entry),
+    );
+}
+
+function sumsOf(view: OrderView): ShownOrder['sums'] {
+    const { coupons, removed, vat, ...sums } = orderSums(view);
+    return {
+        ...sums,
+        coupons: [...coupons],
+        removed: [...removed],
+        vat: [...vat],
+    };
+}
+
+interface OrderToShow {
+    readonly account: AccountTexts;
     readonly isSignedIn: boolean;
     readonly order: AskedOrder;
     readonly pages: ShopPages;
     readonly settings: SiteSettings;
     readonly view: OrderView;
     readonly words: OrderWords;
-}): ShownOrder {
+}
+
+export function showOrder({
+    account,
+    isSignedIn,
+    order,
+    pages,
+    settings,
+    view,
+    words,
+}: OrderToShow): ShownOrder {
     const { company, messages, points, reviews } = settings;
+    const { locale } = words;
+    const { collector, contact, note, number, pickup, placedAt } = view;
     const state = withLaterText(
         orderState(view, {
             ...words,
@@ -169,55 +224,74 @@ export function showOrder({
             ways: messages,
         }),
     );
-    const { buttons, row, steps } = state;
+    const { drawing, extras, momentLabel, row, steps, text, title, tone } =
+        state;
     const places = { googleUrl: reviews.googleUrl, order, pages };
     const hasSteps = steps.length > 0;
-    const above = buttons.filter((button) => !isBelow(button, hasSteps));
-    const below = buttons.filter((button) => isBelow(button, hasSteps));
     return {
-        content: (
-            <Panels>
-                <OrderOpening
-                    buttons={usableButtons(above, places)}
-                    order={order}
-                    state={state}
-                    view={view}
-                />
-                <OrderCards
-                    buttons={usableButtons(below, places)}
-                    company={company}
-                    isSignedIn={isSignedIn}
-                    linkToKeep={linkToKeep(order, view, messages, words)}
-                    places={places}
-                    state={state}
-                    view={view}
-                />
-            </Panels>
-        ),
+        buttons: usableButtons(state.buttons, places).map((button) => ({
+            ...button,
+            isBelow: isBelow(button.action, hasSteps),
+        })),
+        collector,
+        contact: {
+            name: `${contact.firstName} ${contact.lastName}`.trim(),
+            phone: contact.phone,
+        },
+        drawing,
+        entries: entriesOf(view),
+        extras: extras.map(({ buttons, kind, text: line }) => ({
+            buttons: usableButtons(buttons, places),
+            kind,
+            text: line,
+        })),
         following: followingOf(row),
         isReceived: row >= OrderRow.ReceivedPaid,
+        linkToKeep: linkToKeep(order, view, messages, words),
+        note,
+        number,
+        pickup: pickup && {
+            clock: pickupClockText(pickup, locale),
+            day: unbroken(dayWithoutYearText(pickup.day, locale)),
+            label: momentLabel,
+            shownDay: pickupDayTexts(account, { day: pickup.day, locale }),
+        },
+        placedAt: {
+            date: dateText(placedAt, locale),
+            time: timeOf(new Date(placedAt)),
+        },
+        receipts: view.receipts,
+        receivedAt: view.receivedAt,
         review: reviewOf(view, settings, row),
+        reviews: reviewsOf(view),
         spoken: spokenText(state, view, words),
+        steps: [...steps],
+        sums: sumsOf(view),
+        text,
+        title,
+        tone,
     };
 }
 
 export async function readShownOrder(
     order: AskedOrder,
     { isReturning }: { readonly isReturning: boolean },
-): Promise<ShownOrder | Unseen> {
-    const [view, settings, session, pages, words] = await Promise.all([
+): Promise<Refusal | ShownOrder> {
+    const [view, settings, session, pages, words, account] = await Promise.all([
         isReturning ? readReturned(order) : readOrder(order),
         readSettings(),
         readSession(),
         readShopPages(),
         readOrderWords(),
+        getTranslations('account'),
     ]);
     if (isProblem(view)) {
-        return unseenAfter(view);
+        return view;
     }
     return isProblem(settings)
-        ? Unseen.OutOfReach
+        ? settings
         : showOrder({
+              account,
               isSignedIn: session !== null,
               order,
               pages,
@@ -225,8 +299,4 @@ export async function readShownOrder(
               view,
               words,
           });
-}
-
-export function isShown(answer: ShownOrder | Unseen): answer is ShownOrder {
-    return typeof answer !== 'string';
 }

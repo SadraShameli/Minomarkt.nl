@@ -1,14 +1,6 @@
-import type { OrderView } from '@minomarkt/shared/shapes/order';
-import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
-import {
-    DrawingShadow,
-    NamedDrawing,
-} from '~/components/drawings/named-drawing';
-import { DrawingName } from '~/components/drawings/names';
-import { ShopMap } from '~/components/map/shop-map';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { Panel, PanelTone } from '~/components/page/panels';
@@ -20,29 +12,21 @@ import {
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { KeepLink } from './keep-link';
+import { CORNERS } from './card-corners';
+import { KeepLink } from './on-demand';
+import type { AskedOrder } from './order-address';
 import { OrderAmounts } from './order-amounts';
-import {
-    OrderButtonItems,
-    type UsableButton,
-    usableButtons,
-} from './order-buttons';
+import { OrderButtonItems } from './order-buttons';
+import { CoinDrawing } from './order-drawings';
+import { OrderExtra } from './order-kinds';
 import { OrderLines } from './order-lines';
-import { type OrderPlaces, shoppingLink } from './order-links';
-import {
-    OrderExtra,
-    type OrderExtraLine,
-    type OrderStateView,
-} from './order-state';
+import { shoppingLink } from './order-links';
 import { OrderSteps } from './order-steps';
 import { OrderOnward, OrderTile, OrderTiles } from './order-tile';
+import type { ShopPages } from './shop-pages';
+import type { ShownOrder } from './shown-order';
 
 const GAP = 'grid grid-cols-[minmax(0,1fr)] gap-3.5 desktop:gap-6';
-
-const CORNERS = 'rounded-[24px] desktop:data-[size=default]:rounded-[32px]';
-
-const MAP =
-    'h-size-258-300 rounded-none desktop:h-size-258-300 narrow:h-size-258-300 large-text:h-size-258-300';
 
 const POINTS: ReadonlySet<OrderExtra> = new Set([
     OrderExtra.PointsEarned,
@@ -53,14 +37,14 @@ const POINTS: ReadonlySet<OrderExtra> = new Set([
 ]);
 
 interface OrderCardsProps {
-    readonly buttons: readonly UsableButton[];
-    readonly company: Pick<CompanyForSite, 'address' | 'email' | 'phone'>;
     readonly isSignedIn: boolean;
-    readonly linkToKeep: string | null;
-    readonly places: OrderPlaces;
-    readonly state: OrderStateView;
-    readonly view: OrderView;
+    readonly order: AskedOrder;
+    readonly pages: Pick<ShopPages, 'orderUrl'>;
+    readonly place: ReactNode;
+    readonly shown: ShownOrder;
 }
+
+type ShownExtra = ShownOrder['extras'][number];
 
 function PageCard({
     children,
@@ -103,22 +87,20 @@ function PageCard({
 
 function ExtraCard({
     extra: { buttons, text },
-    places,
+    order,
 }: {
-    readonly extra: OrderExtraLine;
-    readonly places: OrderPlaces;
+    readonly extra: ShownExtra;
+    readonly order: AskedOrder;
 }) {
-    const usable = usableButtons(buttons, places);
-
     return (
         <PageCard>
             <p className="max-w-[40em] text-pretty">{unbroken(text)}</p>
-            {usable.length > 0 && (
+            {buttons.length > 0 && (
                 <div className="mt-space-12-14">
                     <OrderTiles>
                         <OrderButtonItems
-                            buttons={usable}
-                            order={places.order}
+                            buttons={buttons}
+                            order={order}
                         />
                     </OrderTiles>
                 </div>
@@ -127,45 +109,15 @@ function ExtraCard({
     );
 }
 
-function PlaceCard({
-    address: { city, locality, postcode, street },
-}: Pick<CompanyForSite, 'address'>) {
-    const t = useTranslations('order.cards');
-
-    return (
-        <Card
-            className={cn(
-                CORNERS,
-                'gap-0 overflow-hidden p-0 desktop:data-[size=default]:p-0',
-            )}
-        >
-            <ShopMap className={MAP} />
-            <div className="px-4 pt-4 pb-4.5 desktop:px-9 desktop:pt-5.5 desktop:pb-6.5">
-                <p>
-                    <strong className="text-18-20 font-bold" dir="ltr">
-                        {unbroken(`${street}, ${postcode} ${city}`)}
-                    </strong>
-                </p>
-                {locality !== '' && (
-                    <p>{unbroken(t('parking', { place: locality }))}</p>
-                )}
-            </div>
-        </Card>
-    );
-}
-
 function PointsCard({
     extras,
-    places,
+    order,
 }: {
-    readonly extras: readonly OrderExtraLine[];
-    readonly places: OrderPlaces;
+    readonly extras: readonly ShownExtra[];
+    readonly order: AskedOrder;
 }) {
     const t = useTranslations('common.amounts');
-    const usable = usableButtons(
-        extras.flatMap(({ buttons }) => buttons),
-        places,
-    );
+    const buttons = extras.flatMap((extra) => extra.buttons);
 
     return (
         extras.length > 0 && (
@@ -176,19 +128,15 @@ function PointsCard({
                             <p key={kind}>{unbroken(text)}</p>
                         ))}
                     </div>
-                    <NamedDrawing
-                        className="[&>svg]:size-size-44-52"
-                        name={DrawingName.Coin}
-                        shadow={DrawingShadow.Small}
-                    />
+                    <CoinDrawing className="[&>svg]:size-size-44-52" />
                 </div>
-                {usable.length > 0 && (
+                {buttons.length > 0 && (
                     <div className="mt-space-12-14">
                         <OrderTiles>
                             <OrderButtonItems
-                                buttons={usable}
+                                buttons={buttons}
                                 isAllTiles
-                                order={places.order}
+                                order={order}
                             />
                         </OrderTiles>
                     </div>
@@ -201,7 +149,7 @@ function PointsCard({
 function CollectorCard({
     collector: { name, phone },
 }: {
-    readonly collector: NonNullable<OrderView['collector']>;
+    readonly collector: NonNullable<ShownOrder['collector']>;
 }) {
     const t = useTranslations('order.cards');
 
@@ -220,15 +168,15 @@ function CollectorCard({
 }
 
 export function OrderCards({
-    buttons,
-    company,
     isSignedIn,
-    linkToKeep,
-    places,
-    state: { extras, steps },
-    view,
+    order,
+    pages,
+    place,
+    shown,
 }: OrderCardsProps) {
     const t = useTranslations('order');
+    const { collector, entries, extras, linkToKeep, note, steps, sums } = shown;
+    const buttons = shown.buttons.filter(({ isBelow }) => isBelow);
     const points = extras.filter(({ kind }) => POINTS.has(kind));
     const others = extras.filter(
         ({ kind }) => kind !== OrderExtra.TimeChanged && !POINTS.has(kind),
@@ -253,31 +201,35 @@ export function OrderCards({
                         </PageCard>
                     )}
                     {others.map((extra) => (
-                        <ExtraCard extra={extra} key={extra.kind} places={places} />
+                        <ExtraCard
+                            extra={extra}
+                            key={extra.kind}
+                            order={order}
+                        />
                     ))}
                     <PageCard isLarge title={t('cards.order')}>
-                        <OrderLines view={view} />
+                        <OrderLines entries={entries} />
                         <div className="mt-space-16-18 border-t-2 border-primary-200 pt-space-16-18">
-                            <OrderAmounts view={view} />
+                            <OrderAmounts sums={sums} />
                         </div>
                     </PageCard>
                 </div>
                 <div className={GAP}>
-                    <PlaceCard address={company.address} />
-                    {view.note !== '' && (
+                    {place}
+                    {note !== '' && (
                         <PageCard title={t('cards.note')}>
                             <p
                                 className="wrap-anywhere whitespace-pre-line"
                                 dir="auto"
                             >
-                                {view.note}
+                                {note}
                             </p>
                         </PageCard>
                     )}
-                    {view.collector !== null && (
-                        <CollectorCard collector={view.collector} />
+                    {collector !== null && (
+                        <CollectorCard collector={collector} />
                     )}
-                    <PointsCard extras={points} places={places} />
+                    <PointsCard extras={points} order={order} />
                     <PageCard title={t('cards.onward')}>
                         <p className="mb-space-14-16">
                             {t(
@@ -302,10 +254,10 @@ export function OrderCards({
                                 <OrderButtonItems
                                     buttons={buttons}
                                     isAllTiles
-                                    order={places.order}
+                                    order={order}
                                 />
                                 <OrderTile
-                                    link={shoppingLink(places.pages, t)}
+                                    link={shoppingLink(pages, t)}
                                     sign={OrderOnward.KeepShopping}
                                 />
                             </OrderTiles>

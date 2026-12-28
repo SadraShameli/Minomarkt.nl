@@ -1,19 +1,24 @@
 import type { Term } from '@minomarkt/shared/shapes/choices';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
+import { AllergenConsent } from '@minomarkt/shared/values/people';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { UNTIL_BROWSER_CLOSES, writeCookie } from '~/features/consent/choice';
 import { useVisitor, VisitorProvider } from '~/features/menu/visitor';
+import { savedDishes } from '~/features/menu/visitor-query';
+import { createQueryClient } from '~/lib/query/query-client';
 
-const { readVisitorLists, usePathname } = vi.hoisted(() => ({
-    readVisitorLists: vi.fn(),
+const { askOrdering, askVisitor, usePathname } = vi.hoisted(() => ({
+    askOrdering: vi.fn(),
+    askVisitor: vi.fn(),
     usePathname: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({ usePathname }));
-vi.mock('~/features/menu/actions', () => ({ readVisitorLists }));
+vi.mock('~/features/menu/ask-visitor', () => ({ askOrdering, askVisitor }));
 
 function term(id: string, kind: Term['kind'] = TermKind.Allergen): Term {
     return {
@@ -27,29 +32,34 @@ function term(id: string, kind: Term['kind'] = TermKind.Allergen): Term {
 }
 
 const LISTS = {
-    allergens: [term('gluten')],
+    allergens: { allergens: [term('gluten')], consent: AllergenConsent.Given },
     customerId: 'cus_1',
     savedDishIds: ['pizza'],
 };
 
-function renderVisitor(
-    isOrderingOn = true,
-    readOrdering?: () => Promise<boolean>,
-) {
+const GUEST = { allergens: null, customerId: null, savedDishIds: null };
+
+let client = createQueryClient();
+
+function renderVisitor(isOrderingOn = true) {
+    client = createQueryClient();
     return renderHook(() => useVisitor(), {
         wrapper: ({ children }: { children: ReactNode }) => (
-            <VisitorProvider
-                isOrderingOn={isOrderingOn}
-                readOrdering={readOrdering}
-            >
-                {children}
-            </VisitorProvider>
+            <WithQuery client={client}>
+                <VisitorProvider isOrderingOn={isOrderingOn}>
+                    {children}
+                </VisitorProvider>
+            </WithQuery>
         ),
     });
 }
 
-function markSignedIn(isSignedIn: boolean): void {
-    writeCookie('mino_signed_in', '1', isSignedIn ? UNTIL_BROWSER_CLOSES : -1);
+function markSignedIn(isSignedIn: boolean, mark = 'first'): void {
+    writeCookie(
+        'mino_signed_in',
+        mark,
+        isSignedIn ? UNTIL_BROWSER_CLOSES : -1,
+    );
 }
 
 function comeBack(): void {
@@ -61,7 +71,7 @@ function comeBack(): void {
 beforeEach(() => {
     markSignedIn(true);
     usePathname.mockReturnValue('/menu/');
-    readVisitorLists.mockResolvedValue(LISTS);
+    askVisitor.mockResolvedValue(LISTS);
 });
 
 afterEach(() => {
@@ -78,7 +88,7 @@ describe('a guest', () => {
         const { result } = renderVisitor();
         comeBack();
         expect(result.current.isSignedIn).toBe(false);
-        expect(readVisitorLists).not.toHaveBeenCalled();
+        expect(askVisitor).not.toHaveBeenCalled();
     });
 
     it('is known after signing in in the same tab', async () => {
@@ -90,7 +100,7 @@ describe('a guest', () => {
         await act(() => result.current.reload());
         expect(result.current.isSignedIn).toBe(false);
         expect(result.current.allergens).toEqual([]);
-        expect(readVisitorLists).toHaveBeenCalledOnce();
+        expect(askVisitor).toHaveBeenCalledOnce();
     });
 });
 
@@ -117,7 +127,7 @@ describe('the lists of a visitor', () => {
     it('forgets everything after signing out in another tab', async () => {
         const { result } = renderVisitor();
         await waitFor(() => expect(result.current.isSignedIn).toBe(true));
-        readVisitorLists.mockResolvedValue(null);
+        askVisitor.mockResolvedValue(GUEST);
         comeBack();
         await waitFor(() => expect(result.current.isSignedIn).toBe(false));
         expect(result.current.allergens).toEqual([]);
@@ -127,7 +137,7 @@ describe('the lists of a visitor', () => {
     it('reads again when the window gets the focus', async () => {
         const { result } = renderVisitor();
         await waitFor(() => expect(result.current.isSignedIn).toBe(true));
-        readVisitorLists.mockResolvedValue(null);
+        askVisitor.mockResolvedValue(GUEST);
         act(() => {
             window.dispatchEvent(new Event('focus'));
         });
@@ -137,20 +147,20 @@ describe('the lists of a visitor', () => {
     it('keeps the warnings when a list has no answer', async () => {
         const { result } = renderVisitor();
         await waitFor(() => expect(result.current.isSignedIn).toBe(true));
-        readVisitorLists.mockResolvedValue({
+        askVisitor.mockResolvedValue({
             allergens: null,
             customerId: 'cus_1',
             savedDishIds: [],
         });
         comeBack();
         await waitFor(() => expect(result.current.savedDishIds).toEqual([]));
-        expect(result.current.allergens).toEqual(LISTS.allergens);
+        expect(result.current.allergens).toEqual(LISTS.allergens.allergens);
     });
 
     it('keeps nothing of the customer before', async () => {
         const { result } = renderVisitor();
         await waitFor(() => expect(result.current.isSignedIn).toBe(true));
-        readVisitorLists.mockResolvedValue({
+        askVisitor.mockResolvedValue({
             allergens: null,
             customerId: 'cus_2',
             savedDishIds: null,
@@ -161,68 +171,89 @@ describe('the lists of a visitor', () => {
         expect(result.current.savedDishIds).toEqual([]);
     });
 
-    it('changes nothing while it is unknown whose they are', async () => {
+    it('changes nothing when the shop gives no answer', async () => {
         const { result } = renderVisitor();
         await waitFor(() => expect(result.current.isSignedIn).toBe(true));
-        readVisitorLists.mockResolvedValue({
-            allergens: [],
-            customerId: null,
-            savedDishIds: [],
-        });
+        askVisitor.mockRejectedValue(new Error('The site got status 503.'));
         await act(() => result.current.reload());
         expect(result.current.customerId).toBe('cus_1');
         expect(result.current.savedDishIds).toEqual(['pizza']);
     });
 
     it('keeps a heart that was pressed while reading', async () => {
-        const reading = Promise.withResolvers<typeof LISTS>();
-        readVisitorLists.mockReturnValue(reading.promise);
         const { result } = renderVisitor();
-        act(() => result.current.keepSavedDishes(['pizza', 'wrap']));
+        await waitFor(() => expect(result.current.isSignedIn).toBe(true));
+        const reading = Promise.withResolvers<typeof LISTS>();
+        askVisitor.mockReturnValue(reading.promise);
+        comeBack();
+        await act(async () => vi.dynamicImportSettled());
+        act(() => {
+            client.setQueryData(savedDishes('cus_1').queryKey, [
+                'pizza',
+                'wrap',
+            ]);
+        });
         await act(async () => {
             reading.resolve(LISTS);
             await reading.promise;
         });
         expect(result.current.savedDishIds).toEqual(['pizza', 'wrap']);
-        expect(result.current.allergens).toEqual(LISTS.allergens);
     });
 
-    it('ignores an old answer that arrives late', async () => {
+    it('asks again when somebody else signed in while it was asking', async () => {
         const old = Promise.withResolvers<typeof LISTS>();
-        readVisitorLists.mockReturnValueOnce(old.promise);
-        readVisitorLists.mockResolvedValueOnce(null);
+        askVisitor.mockReturnValueOnce(old.promise);
+        askVisitor.mockResolvedValueOnce({ ...LISTS, customerId: 'cus_2' });
         const { result } = renderVisitor();
-        await act(() => result.current.reload());
+        await act(async () => vi.dynamicImportSettled());
+        markSignedIn(true, 'second');
         await act(async () => {
             old.resolve(LISTS);
             await old.promise;
         });
-        expect(result.current.isSignedIn).toBe(false);
+        await waitFor(() => expect(result.current.customerId).toBe('cus_2'));
+        expect(askVisitor).toHaveBeenCalledTimes(2);
+    });
+
+    it('throws away everything of the person before', async () => {
+        const { result } = renderVisitor();
+        await waitFor(() => expect(result.current.isSignedIn).toBe(true));
+        client.setQueryData(['person', 'cus_1', 'addresses'], { addresses: [] });
+        client.setQueryData(['everybody', 'invented'], { count: 1 });
+        askVisitor.mockResolvedValue({ ...LISTS, customerId: 'cus_2' });
+        comeBack();
+        await waitFor(() => expect(result.current.customerId).toBe('cus_2'));
+        const left = client
+            .getQueryCache()
+            .getAll()
+            .map(({ queryKey }) => queryKey);
+        expect(left).not.toContainEqual(['person', 'cus_1', 'addresses']);
+        expect(left).toContainEqual(['everybody', 'invented']);
     });
 });
 
 describe('may this visitor order', () => {
     it('asks nothing while ordering is on', () => {
-        const readOrdering = vi.fn();
-        const { result } = renderVisitor(true, readOrdering);
+        const { result } = renderVisitor();
         expect(result.current.mayOrder).toBe(true);
-        expect(readOrdering).not.toHaveBeenCalled();
+        expect(askOrdering).not.toHaveBeenCalled();
     });
 
-    it('says no without somebody to ask', async () => {
+    it('says no when the shop does', async () => {
+        askOrdering.mockResolvedValue({ isAllowed: false });
         const { result } = renderVisitor(false);
         await waitFor(() => expect(result.current.isSignedIn).toBe(true));
         expect(result.current.mayOrder).toBe(false);
     });
 
     it('asks once per page and follows the answer', async () => {
-        const readOrdering = vi.fn().mockResolvedValue(true);
-        const { rerender, result } = renderVisitor(false, readOrdering);
+        askOrdering.mockResolvedValue({ isAllowed: true });
+        const { rerender, result } = renderVisitor(false);
         await waitFor(() => expect(result.current.mayOrder).toBe(true));
         rerender();
-        expect(readOrdering).toHaveBeenCalledTimes(1);
+        expect(askOrdering).toHaveBeenCalledTimes(1);
         usePathname.mockReturnValue('/producten/');
         rerender();
-        await waitFor(() => expect(readOrdering).toHaveBeenCalledTimes(2));
+        await waitFor(() => expect(askOrdering).toHaveBeenCalledTimes(2));
     });
 });

@@ -1,10 +1,9 @@
 'use server';
 
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { GuestReview } from '@minomarkt/shared/shapes/people';
-import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { cookies } from 'next/headers';
 import * as z from 'zod';
 
@@ -21,13 +20,11 @@ import {
 const Trap = z.object({ trap: z.string() });
 
 export type ReviewForm = SentReview & z.infer<typeof Trap>;
-export type ReviewAnswer =
-    ShopProblem | { readonly isStaff: boolean; readonly received: true };
-
-export async function readReviewer(): Promise<Id | null> {
-    const own = await readOwnCustomer();
-    return isProblem(own) ? null : own.customer.id;
+interface SentReviewAnswer {
+    readonly isStaff: boolean;
+    readonly received: true;
 }
+export type ReviewAnswer = Refusal | SentReviewAnswer;
 
 export async function submitReview(
     form: ReviewForm,

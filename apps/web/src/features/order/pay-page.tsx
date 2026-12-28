@@ -14,9 +14,9 @@ import {
     privateAddress,
 } from './order-address';
 import { OrderHidden, Unseen, unseenAfter } from './order-hidden';
-import { readReturned } from './order-shown';
 import { readOrderWords } from './order-words';
 import { payScreen } from './pay-screen';
+import { readReturned } from './read-order';
 import { readShopPages } from './shop-pages';
 
 export async function PayPage({

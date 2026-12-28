@@ -10,7 +10,8 @@ import { Parameter } from '~/lib/parameters';
 import { askedPlace, returnAddress } from './frame/sections';
 import { type KnownCustomer, SignedIn } from './frame/signed-in';
 import { Overview } from './overview/overview';
-import { startOwnLists } from './server/own';
+import { readShownOverview } from './overview/read-overview';
+import { whenSignedIn } from './server/own';
 
 interface AccountDashboardProps {
     readonly heading: string;
@@ -25,11 +26,11 @@ export async function AccountDashboard({
 }: AccountDashboardProps) {
     const returnTo = askedPlace((await searchParams)[Parameter.Return]);
 
-    const lists = startOwnLists();
+    const reading = whenSignedIn(readShownOverview);
 
     async function show(known: KnownCustomer) {
         return returnTo === AccountPlace.Dashboard ? (
-            <Overview {...known} lists={lists} text={intro} />
+            <Overview {...known} reading={reading} text={intro} />
         ) : (
             redirect({
                 href: returnAddress(returnTo),

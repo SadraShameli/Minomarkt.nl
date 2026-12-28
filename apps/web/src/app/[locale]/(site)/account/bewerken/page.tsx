@@ -14,6 +14,8 @@ import {
     SignedIn,
 } from '~/features/account/frame/signed-in';
 import { whenSignedIn } from '~/features/account/server/own';
+import { HandOver } from '~/lib/query/hand-over';
+import { queryKeys } from '~/lib/query/query-keys';
 import { readAddresses } from '~/server/shop';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,17 +37,22 @@ async function OwnDetails({
         return <AccountOutOfReach address={ADDRESS} />;
     }
 
+    const { customerId, points } = account;
+
     return (
-        <DetailsPage
-            account={account}
-            address={
-                known.addresses.find(
-                    ({ is_default_shipping: isDefault }) => isDefault,
-                ) ?? null
-            }
-            hasSearch={settings.services.addressSearch}
-            isGoogleOn={settings.google.customerClientId !== ''}
-        />
+        <HandOver
+            answers={[
+                { answer: account, queryKey: queryKeys.account(customerId) },
+                { answer: known, queryKey: queryKeys.addresses(customerId) },
+            ]}
+        >
+            <DetailsPage
+                hasSearch={settings.services.addressSearch}
+                isGoogleOn={settings.google.customerClientId !== ''}
+                owner={customerId}
+                showsPoints={points !== null}
+            />
+        </HandOver>
     );
 }
 

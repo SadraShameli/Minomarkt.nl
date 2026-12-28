@@ -60,7 +60,19 @@ A browser test deletes them before the page loads and goes through the main flow
 
 **On a kept page** a query never gets `initialData` or a `HydrationBoundary`: TanStack Query then asks `Date.now()`, and Next.js stops making the page. The page gives its values as props, and the fresh answer comes over them. `placeholderData` does not fit either, because it goes away when a question fails.
 
-**A page per visit** hands its answers over with `HandOver` of `lib/query/hand-over.tsx`: a new `QueryClient` for each request, and `answers` with the same key as in the browser. The page reads through `server/shop.ts` and leaves out a refusal, so the browser asks that itself. A query that a page hands over has `staleTime: 0` and `refetchOnMount: false`: the browser asks nothing twice after the page came, and asks again when somebody returns to the tab or after a change.
+**A page per visit** hands its answers over with `HandOver` of `lib/query/hand-over.tsx`: `answers` with the same key as in the browser. The page reads through `server/shop.ts` and leaves out a refusal, so the browser asks that itself. A query of such a page gets `...useAskedAgain()` of `lib/query/handed-over.tsx`. Then the browser
+
+- asks nothing after a page that just came, and shows its answers at once, also over older ones it knew;
+- asks again when a left page comes back, and never puts the old answers of that page back;
+- asks again after a change, and when somebody returns to the tab.
+
+`HydrationBoundary` of TanStack Query compares the clock of the server with that of the visitor and gives a known query its new answer after the first look, so it does neither of the first two.
+
+**What belongs to one person** is asked with `askOwn` of `lib/query/ask-own.ts`: it names the person in `x-page-person`, and throws the answer away when somebody else signed in meanwhile. On the site its route answers through `answerOwner` of `app/api/account/for-owner.ts`: 401 without a session, 409 for somebody else, and `private, no-store`. Medusa compares the name with the token. After 401 and 409 the browser asks who it is.
+
+**Ready words.** An answer for the account holds the texts, amounts and states as they are shown, made on the server by the same functions as before (`show-order.ts`, `read-order.ts`, `read-points.ts`). So the browser loads neither the rules of an order nor its words, and an amount is worked out in one place. Drawings and fixed words come from the page as props.
+
+**What the server drew stays.** A page that only shows something keeps the HTML of the server. The code to draw it again stands in one late file with its question (`overview/late-overview.ts`) and is loaded when that question is asked. `useLiveView` compares the answer of the browser with the one that was handed over: while they say the same, the look of the server stays; after that the browser draws. `Arrived` around it keeps the opening movement from playing twice. So a visitor who only looks loads nothing extra.
 
 **A kept list.**
 
@@ -88,7 +100,13 @@ One page for all questions was considered first. The HTML of page 2 or a filter 
 
 The page holds the hours and the moment it was made; the first look of the browser equals it, and `useClock` takes over after that.
 
-**A mutation.** A Server Action started by `useMutation`. Afterwards `invalidateQueries` with the start of the keys it changes, as `askWindowAgain` in `features/dish/window-queries.ts`.
+**A mutation.** A Server Action started by `useMutation`, with `networkMode: 'always'`: without a connection it fails at once, and is never sent later by somebody else. `answered` of `lib/query/answered.ts` makes a refusal and a missing answer an error. In the account `useOwnChange` does all of it: one press at a time, the renewed questions in `touches`, and whose page it is. Afterwards `invalidateQueries` with the start of the keys it changes, as `askWindowAgain` in `features/dish/window-queries.ts`. What is certain after the answer, such as a removed address, is changed in the kept answer first, together with its message; the new question only confirms it.
+
+## Who it is
+
+The one question about the visitor is `GET /api/account/visitor`: the id, the saved dishes and the allergens. It fills the keys of that person, and everything of anybody else is thrown away at the same moment. The header, the hearts, the warnings, a review and the watch on a private page use it, so a page asks it once. The cart asks it twice: its guard comes later in the answer of the server, and looks for itself. A guest has no `mino_signed_in` and asks nothing.
+
+A private page knows the value of `mino_signed_in` it was made with. When the cookie holds another one, the page hides before it asks: when the tab is seen again, after Back, and when a left page comes back. A browser that keeps a page keeps it hidden.
 
 ## The cart
 
@@ -102,6 +120,7 @@ The query of the cart is the only cart, and it holds only what the shop answered
 - **A new line** has an id of its own until the shop answers. What is pressed on it meanwhile is sent for the real line, and it keeps its place on the page.
 - **What waits is marked** and never shown as certain: a price that comes from a page and not from now, the total with a coupon, points, a package or a welcome offer that may still come, the VAT of a dish that was not in the cart, and the subtotal and the total of somebody who signed in and may have an older cart.
 
+- **Somebody else.** When a customer signs out or another one signs in, also in another tab, the cart client lets go of everything at once: the cart it showed, an answer that is still under way and the presses that still wait. Only then it asks the cart of now. A guest who signs in keeps the cart on the screen, because it goes along.
 - **Order again** is a press like the others. The cart opens at once, without a full page load, and the dishes stand in it with the prices of now: the browser asks them as soon as somebody touches the button (`GET /api/orders/<number>/again`), so the page of an order carries nothing for it. What is gone, sold out or changed is not shown; what the shop refuses goes back alone, and the cart says why.
 - **What works out a press** (`cart-work.ts`: `provisional-cart.ts` with the amounts of `packages/money`, and `added-ids.ts`, which finds the ids of the shop for lines that were shown early) loads at the first sign of use. Until then the number in the header already counts.
 - **A part of the page follows the cart by itself** (`useCart`, `useOrderActions`). The frame holds only what never changes: a change in it before a part works in the browser makes React draw that part anew, and what somebody typed or pressed in it is lost.
@@ -118,9 +137,13 @@ The query of the cart is the only cart, and it holds only what the shop answered
 | `GET /store/shop/me/overview`        | `AccountOverview`: the next order, the last ones, and how many earlier orders can be added               |
 | `GET /store/shop/me/ordered-before`  | `OrderedBefore`: yes or no, for the welcome page                                                         |
 | `GET /store/customers/me?fields=`    | Only the fields the site uses. Where only the id counts, only the id                                     |
+| `GET /api/account/visitor` on the site | Who it is, with the saved dishes and the allergens. For a guest three times nothing |
+| `GET /api/account/overview`, `/details`, `/addresses`, `/dishes`, `/orders`, `/orders/:number`, `/points` on the site | The answer of that page of the account, only for the person in `x-page-person` |
+| `GET /api/orders/:number` on the site | An order that was opened with its key. The key stands in `x-order-key`, never in the address |
+| `GET /api/menu/ordering` on the site | May this visitor order while ordering is off |
 | `GET /api/cart` on the site          | The cart of the cookie, or none, never kept                                                              |
 | `GET /api/cart/checkout` on the site | That cart, its pickup times and whether ordering is on, never kept                                       |
-| `GET /api/orders/<number>/again` on the site | What of an order can be ordered now, with its choices and the prices of now, never kept          |
+| `GET /api/orders/<number>/again` on the site | What of an order can be ordered now, with its choices and the prices of now, never kept. The person and the key of the order stand in the headers          |
 | `GET /api/menu/now` on the site      | `MenuNow`, never kept                                                                                    |
 | `GET /api/menu/now?ids=` on the site | `ItemsNow`, never kept                                                                                   |
 | `GET /api/menu/list` on the site     | `DishList`: every listed dish as a card shows it, with what the filters need, in one language           |
@@ -145,7 +168,6 @@ Measured on 28 December on the compiled site, on a busy Mac: first byte, the mid
 | A dish                              | 11 ms     | 2 ms      | 383 to 396 kB   |
 | A package                           | 14 ms     | 2.2 ms    | 384 to 401 kB   |
 | An article                          | 18 ms     | 2.9 ms    | 412 to 403 kB   |
-| Account, signed in                  | 56 ms     | 59 ms     | 367 to 379 kB   |
 | Cart, empty                         | 12.7 ms   | 13.3 ms   | 416 to 389 kB   |
 | Cart, filled                        | 191 ms    | 161 ms    | 416 to 389 kB   |
 | Checkout                            | 10 ms     | 10 ms     | 305 to 313 kB   |
@@ -191,5 +213,26 @@ The same on a phone from the press to the new list, the middle of 5 in turns. Th
 - The menu and contact no longer load the code of the lists: 426 to 409 kB. The order page has a route of its own as well.
 - **Heavier than before:** home, the packages and the search, by TanStack Query and, on the last two, by the code that answers a press in the browser. Their largest paint did not move.
 - **Slower than before:** an address with a typed word that somebody opens directly, 1 to 3.5 ms in most tries. That is what a page per visit costs since the browser remembers kept pages. It was measured with a pause between two visits, because counting a searched word runs on after the page. Typing on a page asks no page any more, and the search in the header no longer loads the site anew.
+
+### The account, 28 December
+
+First byte: the middle of 40 in turns, of the orders and the wishlist 60, on a busy Mac. The times of two rows cannot be compared, because the Mac was not equally busy. "Old" is `320d597c8` with its own Medusa, "start" is `7b02cd28f`, the site just before the account moved, with the same Medusa as now. So start and now show what this change costs. Largest paint: the middle of 5 in turns on an imitated slow phone, 390 wide, 4 times slower, 1.5 Mbit and 150 ms per request. Scripts: the first load of the route, gzip.
+
+| Page        | First byte: old, start, now | HTML, packed    | Largest paint  | Scripts: old, start, now |
+| ----------- | --------------------------- | --------------- | -------------- | ------------------------ |
+| Overview    | 47, 45, 43 ms               | 66.0 to 63.5 kB | 4.04 to 4.17 s | 376, 389, 392 kB         |
+| Orders      | 143, 107, 105 ms            | 38.2 to 39.1 kB | 1.41 to 1.35 s | 381, 395, 401 kB         |
+| One order   | 47, 28, 26 ms               | 38.8 to 38.1 kB | 2.24 to 2.23 s | 375, 389, 393 kB         |
+| Addresses   | 69, 24, 22 ms               | 38.4 to 35.4 kB | 1.32 to 1.27 s | 375, 389, 396 kB         |
+| Details     | 41, 17, 16 ms               | 41.4 to 38.0 kB | 1.32 to 1.28 s | 400, 414, 419 kB         |
+| Points      | 38, 17, 17 ms               | 50.3 to 50.9 kB | 1.45 to 1.43 s | 381, 395, 400 kB         |
+| Wishlist    | 60, 21, 22 ms               | 38.0 to 38.4 kB | 1.28 to 1.30 s | 398, 412, 418 kB         |
+| Preferences | 38, 16, 15 ms               | 39.8 to 37.4 kB | 1.28 to 1.28 s | 399, 413, 417 kB         |
+
+From a press on that phone: the form of an address stands there after 152 instead of 887 ms, another kind of orders after 313 instead of 411 ms. A press is answered within 48 ms, before and now. Only the form of an address takes 96 to 120 ms to its first paint, which is the form itself; before, the first paint came after 40 to 48 ms and showed nothing yet.
+
+- **Heavier than before:** every page of the account by 17 to 21 kB. About 13 of it is TanStack Query on every page, the rest is its part for changes and the code that lets the browser draw what changes.
+- **Slower than before:** the largest paint of the overview, by 0.1 second. It is a text that enters after the scripts.
+- What the first press needs is loaded while the page rests, with `useLoadedAhead` of `lib/use-idle.ts`. The `import()` of such a part stands in one place: the bundler makes a file for each place, and the browser would load the part twice.
 
 On 27 December the packages, the cart and the search became slower because Next.js sent every page per visit twice ([what the browser remembers](../001-nextjs-shop/contracts/store-api.md#pages-kept-whole)).

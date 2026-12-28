@@ -5,13 +5,13 @@ import { orderWordsIn } from '@minomarkt/web/tests/features/order/order-words-in
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
+import { OrderStepToTake } from '~/features/account/orders/order-step';
 import {
-    OrderStepToTake,
     piecesText,
     stateLabel,
     stepToTake,
 } from '~/features/account/orders/order-summary';
-import { OrderRow } from '~/features/order/order-state';
+import { OrderRow } from '~/features/order/order-kinds';
 
 const around = {
     ...orderWordsIn(Locale.Dutch),

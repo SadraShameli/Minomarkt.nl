@@ -48,7 +48,7 @@ import {
     saveDetails,
 } from '~/server/shop';
 
-import { readAccountOf, readOwnCustomer, refusalForOther } from './own';
+import { readAccountOf, refusalForOther } from './own';
 import { keepSession } from './start-session';
 
 const SentDetails = z.object({ entry: DetailsEntry, owner: Id });
@@ -58,7 +58,7 @@ const WRONG_DETAILS: Refusal = {
     values: { fields: [] },
 };
 
-interface SavedDetails {
+export interface SavedDetails {
     readonly emailProblem: Refusal | null;
     readonly newEmail: string | null;
 }
@@ -196,13 +196,6 @@ export async function submitPrivacy(
         return { code: ProblemCode.NotFound, values: {} };
     }
     return forOwner(owner, () => askPrivacy(input.data));
-}
-
-export async function hasSessionEnded(owner: Id): Promise<boolean> {
-    const own = await readOwnCustomer();
-    return isProblem(own)
-        ? own.code === ProblemCode.NotAllowed
-        : own.customer.id !== Id.safeParse(owner).data;
 }
 
 export async function endSession(

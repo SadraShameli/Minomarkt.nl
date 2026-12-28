@@ -12,20 +12,13 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { ButtonLink } from '~/components/page/button-link';
 import { Button } from '~/components/ui/button';
-import {
-    accountAddress,
-    AccountSection,
-} from '~/features/account/frame/sections';
-import { useRouter } from '~/lib/i18n/navigation';
 import { Parameter } from '~/lib/parameters';
 
 import { submitDefault, submitRemoval } from './actions';
 import { expectFocus } from './opened-title';
 import { OpeningLink } from './opening-link';
 import { shownPostcode } from './postcode';
-import { useAddressChange } from './use-address-change';
-
-const ADDRESSES = accountAddress(AccountSection.Addresses);
+import { ADDRESSES, useAddressChange } from './use-address-change';
 
 const ACTIONS =
     'mt-auto flex min-h-size-44-48 flex-wrap items-center gap-space-9-10';
@@ -61,10 +54,8 @@ export function AddressCard({
 }: AddressCardProps) {
     const { id, is_default_shipping: isDefault } = address;
     const t = useTranslations('account.addresses');
-    const router = useRouter();
     const questionId = useId();
     const [isAsking, setIsAsking] = useState(false);
-    const { change, isBusy } = useAddressChange();
     const ask = useRef<HTMLButtonElement>(null);
     const keep = useRef<HTMLButtonElement>(null);
     const lines = linesOf(address);
@@ -77,37 +68,39 @@ export function AddressCard({
         (willAsk ? keep : ask).current?.focus();
     }
 
-    function remove(): void {
-        void change({
-            ask: () => submitRemoval({ id, owner }),
-            onDone: () => {
-                showMessage({
-                    kind: MessageType.Info,
-                    text: t('removed'),
-                });
+    const removal = useAddressChange({
+        ask: submitRemoval,
+        changed: (addresses) =>
+            addresses.filter((other) => other.id !== id),
+        name: 'remove-address',
+        onDone: () => {
+            showMessage({ kind: MessageType.Info, text: t('removed') });
+            if (isOnly) {
+                expectFocus();
+            } else {
                 document.getElementById(titleId)?.focus();
-                if (isOnly) {
-                    expectFocus();
-                }
-                router.replace(ADDRESSES, { scroll: false });
-                router.refresh();
-            },
-        });
-    }
-
-    function makeDefault(): void {
-        void change({
-            ask: () => submitDefault({ id, owner }),
-            onDone: () => {
-                showMessage({
-                    kind: MessageType.Success,
-                    text: t('defaultChanged'),
-                });
-                ask.current?.focus({ preventScroll: true });
-                router.refresh();
-            },
-        });
-    }
+            }
+        },
+        owner,
+    });
+    const choice = useAddressChange({
+        ask: submitDefault,
+        changed: (addresses) =>
+            addresses.map((other) => ({
+                ...other,
+                is_default_shipping: other.id === id,
+            })),
+        name: 'default-address',
+        onDone: () => {
+            showMessage({
+                kind: MessageType.Success,
+                text: t('defaultChanged'),
+            });
+            ask.current?.focus({ preventScroll: true });
+        },
+        owner,
+    });
+    const isBusy = removal.isBusy || choice.isBusy;
 
     return (
         <Enter
@@ -168,7 +161,7 @@ export function AddressCard({
                     <Button
                         aria-disabled={isBusy}
                         className={SMALL}
-                        onClick={remove}
+                        onClick={() => removal.change({ id, owner })}
                         size="sm"
                         variant="dark"
                     >
@@ -192,7 +185,7 @@ export function AddressCard({
                             aria-disabled={isBusy}
                             aria-label={t('makeDefaultNamed', { name })}
                             className={SMALL}
-                            onClick={makeDefault}
+                            onClick={() => choice.change({ id, owner })}
                             size="sm"
                             variant="secondary"
                         >

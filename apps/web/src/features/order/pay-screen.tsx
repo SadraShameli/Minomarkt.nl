@@ -24,18 +24,17 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 import type { AskedOrder } from './order-address';
-import {
-    OrderButtonItems,
-    type UsableButton,
-    usableButtons,
-} from './order-buttons';
-import { OrderRow, orderState, type OrderWords } from './order-state';
+import { OrderButtonItems } from './order-buttons';
+import { OrderRow } from './order-kinds';
+import { orderState, type OrderWords } from './order-state';
 import { OrderSummary } from './order-summary';
 import { OrderTiles } from './order-tile';
 import { PayForm } from './pay-form';
 import { cardSettingsOf } from './pay/card-settings';
 import { startWay, type WaysThatAreOn } from './pay/ways-to-pay';
 import type { ShopPages } from './shop-pages';
+import type { UsableButton } from './shown-order';
+import { usableButtons } from './usable-buttons';
 
 const CLOSED_ROWS: ReadonlySet<OrderRow> = new Set([
     OrderRow.ExpiredTimeOver,

@@ -152,7 +152,6 @@ const OWN = '/store/shop';
 const CUSTOMER = '/store/customers/me';
 const STATUS = `${OWN}/status`;
 
-
 const NO_ADDRESS_PART = /^\.{0,2}$/;
 
 const NOT_ALLOWED_STATUS: ReadonlySet<number> = new Set([401, 403]);

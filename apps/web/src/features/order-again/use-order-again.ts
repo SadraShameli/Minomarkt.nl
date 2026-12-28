@@ -8,6 +8,7 @@ import { useCart } from '~/features/cart';
 import { WishKind } from '~/features/cart/wish-kind';
 import { useRouter } from '~/lib/i18n/navigation';
 import { useMove } from '~/lib/moving';
+import type { Asking } from '~/lib/query/ask-own';
 import { queryKeys } from '~/lib/query/query-keys';
 import { routes } from '~/lib/routes';
 import type { OrderAccess } from '~/server/shop';
@@ -60,11 +61,11 @@ export function useOrderAgain({ fromLink, order }: OrderedOrder) {
 
     const items = {
         networkMode: 'always',
-        queryFn: async ({ signal }: { readonly signal: AbortSignal }) => {
+        queryFn: async (asking: Asking) => {
             const { askAgainItems } = await import('./ask-again');
-            return askAgainItems(order, owner, signal);
+            return askAgainItems(order, owner, asking);
         },
-        queryKey: queryKeys.orderAgain(number, locale),
+        queryKey: queryKeys.orderAgain(owner, number, locale),
         staleTime: FRESH_FOR_MS,
     } as const;
 

@@ -19,3 +19,13 @@ export function useIdle(): boolean {
 
     return isIdle;
 }
+
+export function useLoadedAhead(load: () => Promise<unknown>): void {
+    const isIdle = useIdle();
+
+    useEffect(() => {
+        if (isIdle) {
+            load().catch(() => undefined);
+        }
+    }, [isIdle, load]);
+}

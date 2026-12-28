@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
     titleOfNames,
     titleOfOrder,
-} from '~/features/account/frame/order-title';
+} from '~/features/account/orders/order-title-text';
 
 function namesIn(names: readonly string[], locale: Locale = Locale.Dutch) {
     return titleOfNames(translatorIn(locale, 'account'), names, locale);

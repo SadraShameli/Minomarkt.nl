@@ -2,16 +2,8 @@ export { AmountRow, TotalRow, VatRow } from './amount-rows';
 export { OrderAmounts } from './order-amounts';
 export { vatPerRate } from './order-contents';
 export { DishChoices, OrderLines } from './order-lines';
-export {
-    differenceText,
-    type OrderAround,
-    OrderExtra,
-    type OrderExtraLine,
-    orderState,
-    type OrderStateView,
-    OrderTone,
-} from './order-state';
-export { OrderSteps } from './order-steps';
+export { OrderExtra, OrderTone } from './order-kinds';
+export { differenceText, type OrderAround, orderState } from './order-state';
 export { type CardFieldsHandle, readCardToken } from './pay/card-fields';
 export type { CardSettings } from './pay/mollie-script';
 export { PayPart } from './pay/pay-part';

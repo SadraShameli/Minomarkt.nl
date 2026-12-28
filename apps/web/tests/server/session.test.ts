@@ -10,6 +10,7 @@ vi.mock('next/headers', () => ({ cookies: () => Promise.resolve(store) }));
 
 const NAME = '__Host-mino_customer';
 const GUARDS = { httpOnly: true, path: '/', sameSite: 'lax', secure: true };
+const MARK: unknown = expect.stringMatching(/^[\da-f-]{36}$/);
 const MARKER = { ...GUARDS, httpOnly: false, name: 'mino_signed_in' };
 
 afterEach(() => {
@@ -43,7 +44,7 @@ describe('session of a customer', () => {
         expect(store.set).toHaveBeenCalledWith({
             ...MARKER,
             expires: keepUntil,
-            value: '1',
+            value: MARK,
         });
     });
 
@@ -54,7 +55,7 @@ describe('session of a customer', () => {
             name: NAME,
             value: 'token',
         });
-        expect(store.set).toHaveBeenCalledWith({ ...MARKER, value: '1' });
+        expect(store.set).toHaveBeenCalledWith({ ...MARKER, value: MARK });
     });
 
     it('clears with the same guards, or the browser refuses it', async () => {

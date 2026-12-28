@@ -13,7 +13,7 @@ import { type Preferences, PreferencesDraft, preferencesOf } from './schema';
 
 const SentPreferences = z.object({ changes: PreferencesDraft, owner: Id });
 
-interface SavedPreferences {
+export interface SavedPreferences {
     readonly newsletterChange: NewsletterChange | null;
     readonly saved: Preferences;
 }

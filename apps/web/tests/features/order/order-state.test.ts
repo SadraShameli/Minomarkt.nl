@@ -13,12 +13,8 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import {
-    type OrderAround,
-    OrderExtra,
-    OrderRow,
-    orderState,
-} from '~/features/order/order-state';
+import { OrderExtra, OrderRow } from '~/features/order/order-kinds';
+import { type OrderAround, orderState } from '~/features/order/order-state';
 
 import { ORDER_EXAMPLES } from './order-examples';
 import { orderWordsIn } from './order-words-in';

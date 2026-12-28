@@ -103,6 +103,8 @@ Counted from production builds of the same day, before and after the changes bel
 - The order window loads the form for a stock alert only for a dish that is sold out: 59 instead of 76 kB when a dish opens.
 - With reports of errors on, each visit loads 8 kB less.
 
+Since the account answers a change in the browser, its pages load 17 to 21 kB more than on `320d597c8`: [measured](../../032-kept-pages/spec.md#the-account-28-december).
+
 Left as it is: zod is 23 kB on every page, because cookies are read through a zod shape. Sentry is 95 kB, loaded after the page. The menu of the computer is 40 kB and also comes on a phone, whose search button needs it.
 
 ## How sure each number is

@@ -922,6 +922,95 @@ it('reads the cart again when somebody else signed in', async () => {
     writeCookie('mino_signed_in', '', -1);
 });
 
+describe('the cart of the customer before', () => {
+    const signIn = (mark: string) => {
+        writeCookie('mino_signed_in', mark, 1000);
+    };
+    const look = () =>
+        act(() => {
+            window.dispatchEvent(new Event('focus'));
+        });
+
+    beforeEach(() => {
+        signIn('one');
+    });
+
+    afterEach(() => {
+        writeCookie('mino_signed_in', '', -1);
+    });
+
+    it('goes away before the answer, and also when none comes', async () => {
+        await open(1);
+        expect(cart.cart?.lines).toHaveLength(1);
+        askCartNow.mockRejectedValueOnce(new Error('away'));
+        signIn('two');
+        look();
+        expect(cart.cart).toBeNull();
+        await pass(0);
+        expect(cart.cart).toBeNull();
+        expect(cart.shown).toBeNull();
+    });
+
+    it('never comes back with a late answer', async () => {
+        await open(1);
+        const late = Promise.withResolvers<CartAnswer>();
+        askCartNow.mockReturnValueOnce(late.promise);
+        act(() => {
+            document.dispatchEvent(new Event('visibilitychange'));
+        });
+        await pass(0);
+        askCartNow.mockResolvedValueOnce(kept(3));
+        signIn('two');
+        look();
+        await pass(0);
+        await act(async () => {
+            late.resolve(kept(1));
+        });
+        await pass(0);
+        expect(cart.count).toBe(3);
+        expect(cart.hasFailed).toBe(false);
+    });
+
+    it('is not kept when the answer finds somebody else', async () => {
+        await open(1);
+        askCartNow.mockImplementationOnce(() => {
+            signIn('two');
+            return Promise.resolve(kept(1));
+        });
+        askCartNow.mockResolvedValueOnce(kept(3));
+        act(() => {
+            document.dispatchEvent(new Event('visibilitychange'));
+        });
+        await pass(0);
+        expect(cart.count).toBe(3);
+    });
+
+    it('gets no waiting press of that customer', async () => {
+        await open(1);
+        const slow = Promise.withResolvers<CartAnswer>();
+        actions.submitWish.mockReturnValueOnce(slow.promise);
+        act(() => {
+            void order.setAmount(sampleSeenDish('kapsalon'), 2);
+        });
+        await pass(JOIN_MS);
+        act(() => {
+            void order.setAmount(sampleSeenDish('friet'), 1);
+        });
+        askCartNow.mockResolvedValueOnce(kept(3));
+        signIn('two');
+        setCookie('3.3');
+        look();
+        expect(cart.shown).toBeNull();
+        expect(cart.count).toBe(3);
+        await act(async () => {
+            slow.resolve(kept(2));
+        });
+        await pass(JOIN_MS);
+        expect(actions.submitWish).toHaveBeenCalledOnce();
+        expect(cart.count).toBe(3);
+    });
+});
+
 it('asks a signed-in customer for the cart once', async () => {
     writeCookie('mino_signed_in', 'one', 1000);
     await open(1);

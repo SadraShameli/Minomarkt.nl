@@ -4,6 +4,12 @@ import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 const TOO_MANY = 429;
 const UNAVAILABLE = 503;
 
+const STATUSES: Readonly<Partial<Record<ProblemCode, number>>> = {
+    [ProblemCode.ChangedMeanwhile]: 409,
+    [ProblemCode.NotAllowed]: 401,
+    [ProblemCode.NotFound]: 404,
+};
+
 export const NEVER_KEPT = { 'cache-control': 'no-store' } as const;
 
 export function refuse(problem: ShopProblem): Response {
@@ -16,5 +22,8 @@ export function refuse(problem: ShopProblem): Response {
             status: TOO_MANY,
         });
     }
-    return new Response(null, { headers: NEVER_KEPT, status: UNAVAILABLE });
+    return new Response(null, {
+        headers: NEVER_KEPT,
+        status: STATUSES[problem.code] ?? UNAVAILABLE,
+    });
 }

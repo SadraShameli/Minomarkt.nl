@@ -9,7 +9,7 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { SplitTitle } from '~/components/motion/split-title';
 import { Panel } from '~/components/page/panels';
-import { ACCOUNT_HEADING } from '~/features/account/frame/account-frame';
+import { ACCOUNT_HEADING } from '~/features/account/frame/account-looks';
 import { cn } from '~/lib/utils';
 
 const BENEFITS = [

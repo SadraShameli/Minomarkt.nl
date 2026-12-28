@@ -6,7 +6,7 @@ import { SplitTitle } from '~/components/motion/split-title';
 import { OrderPageLink } from '~/components/page/order-page-link';
 import { cn } from '~/lib/utils';
 
-import { ACCOUNT_HEADING } from './account-frame';
+import { ACCOUNT_HEADING } from './account-looks';
 
 export function AccountEmpty({ title }: { readonly title: string }) {
     const t = useTranslations('account.frame');

@@ -2,7 +2,7 @@ import { Locale } from '@minomarkt/shared/values/locale';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { expect, it } from 'vitest';
 
-import { pointsTileText } from '~/features/account/overview/tiles';
+import { pointsTileText } from '~/features/account/points/rules';
 
 import { POINTS } from '../points/points-settings';
 

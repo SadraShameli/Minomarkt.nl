@@ -1,41 +1,29 @@
-import 'server-only';
+import type { ComponentProps, ComponentType } from 'react';
 
-import { isProblem } from '@minomarkt/shared/shapes/answers';
-import type { ComponentProps, ComponentType, ReactNode } from 'react';
-
-import { PartMessages } from '~/components/part-messages';
 import type { Button } from '~/components/ui/button';
 import { OrderAgainButton } from '~/features/order-again';
-import { readSettings } from '~/server/shop';
 
+import { CancelOrder, ChangeOrder } from './on-demand';
 import type { AskedOrder } from './order-address';
-import { OrderButtonLink, type OrderPlaces, placeOf } from './order-links';
-import { CancelOrder, ChangeOrder } from './order-question';
-import { OrderAction, type OrderButton } from './order-state';
+import { OrderButtonLink } from './order-links';
+import { OrderAction } from './order-kinds';
 import {
     OrderTile,
-    OrderTiles,
     SignOf,
     TileGround,
     TileLabel,
     tileLook,
 } from './order-tile';
-import { readShopPages } from './shop-pages';
+import type { UsableButton } from './shown-order';
 
 type ButtonLook = Pick<
     ComponentProps<typeof Button>,
     'className' | 'size' | 'variant'
 >;
 
-interface DoneHereProps extends ButtonLook {
-    readonly children: ReactNode;
+interface DoneHereProps
+    extends ButtonLook, Pick<ComponentProps<typeof Button>, 'children'> {
     readonly order: AskedOrder;
-}
-
-export interface UsableButton {
-    readonly action: OrderAction;
-    readonly label: string;
-    readonly url: string | null;
 }
 
 const PAYMENTS: ReadonlySet<OrderAction> = new Set([
@@ -51,19 +39,6 @@ const DONE_HERE: Readonly<
     [OrderAction.Cancel]: CancelOrder,
     [OrderAction.Change]: ChangeOrder,
 };
-
-export function usableButtons(
-    buttons: readonly OrderButton[],
-    places: OrderPlaces,
-): UsableButton[] {
-    return buttons.flatMap((button) => {
-        const { action, label } = button;
-        const url = placeOf(button, places);
-        return url === null && DONE_HERE[action] === undefined
-            ? []
-            : [{ action, label, url }];
-    });
-}
 
 function OrderButtonItem({
     button: { action, label, url },
@@ -136,28 +111,4 @@ export function OrderButtonItems({
             order={order}
         />
     ));
-}
-
-export async function OrderButtons({
-    access,
-    buttons,
-}: {
-    readonly access: AskedOrder;
-    readonly buttons: readonly OrderButton[];
-}) {
-    const [settings, pages] = await Promise.all([
-        readSettings(),
-        readShopPages(),
-    ]);
-    const googleUrl = isProblem(settings) ? '' : settings.reviews.googleUrl;
-    const usable = usableButtons(buttons, { googleUrl, order: access, pages });
-    return (
-        usable.length > 0 && (
-            <PartMessages parts={['order']}>
-                <OrderTiles>
-                    <OrderButtonItems buttons={usable} order={access} />
-                </OrderTiles>
-            </PartMessages>
-        )
-    );
 }
