@@ -71,9 +71,8 @@ export function searchAddress({
     if (page > 1) {
         parameters.set(SearchParameter.Page, String(page));
     }
-    return parameters.size === 0
-        ? routes.search
-        : `${routes.search}?${parameters.toString()}`;
+    const question = parameters.toString();
+    return question === '' ? routes.search : `${routes.search}?${question}`;
 }
 
 export function groupsInOrder(

@@ -2,7 +2,10 @@ import type { LiteClient } from 'algoliasearch/lite';
 import type { InstantSearchProps } from 'react-instantsearch';
 import * as z from 'zod/mini';
 
+import { documentLocale } from '~/lib/i18n/document-locale';
 import { inTime } from '~/lib/in-time';
+import { currentQueryClient } from '~/lib/query/query-client';
+import { queryKeys } from '~/lib/query/query-keys';
 
 import {
     askFallback,
@@ -128,10 +131,7 @@ export function makeSearchClient({
         return answerOf(question, answer.hits);
     }
 
-    async function ask(question: Question): Promise<Answer> {
-        if (!SIGN_THAT_COUNTS.test(question.query)) {
-            return answerOf(question, []);
-        }
+    async function askAnew(question: Question): Promise<Answer> {
         if (list === null) {
             return askOurselves(question);
         }
@@ -143,6 +143,20 @@ export function makeSearchClient({
         } catch {
             return askOurselves(question);
         }
+    }
+
+    async function ask(question: Question): Promise<Answer> {
+        const { hitsPerPage, query } = question;
+        return SIGN_THAT_COUNTS.test(query)
+            ? currentQueryClient().fetchQuery({
+                  queryFn: () => askAnew(question),
+                  queryKey: queryKeys.suggestions(
+                      query,
+                      hitsPerPage,
+                      documentLocale(),
+                  ),
+              })
+            : answerOf(question, []);
     }
 
     return {
