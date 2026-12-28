@@ -59,6 +59,7 @@ const settings = {
             street: 'Voorbeeldstraat 1',
         },
     },
+    ordering: { depositMode: 'off' },
     pickup: { daysAhead: 7, leadMinutes: 30, slotMinutes: 15 },
 } as SiteSettings;
 
@@ -99,6 +100,7 @@ function show(dishes = [PIZZA, COLA], offered = OFFERED): void {
                 dishes={dishes}
                 more={[]}
                 offered={offered}
+                orderUrl="/eten-bestellen/"
                 settings={settings}
                 trail={[{ title: 'Home', url: '/' }]}
             />

@@ -85,6 +85,7 @@ export default async function ShownPackagePage({
                     .filter(({ id }) => id !== offered.id)
                     .slice(0, LONGEST_ROW)}
                 offered={offered}
+                orderUrl={orderPage.address}
                 settings={shop.settings}
                 trail={trailOf(breadcrumb)}
             />

@@ -6,6 +6,8 @@ import {
     DishCard,
     type Package,
 } from '@minomarkt/shared/shapes/catalogue';
+import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
+import { ListName } from '@minomarkt/shared/values/measuring';
 import { Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -26,11 +28,13 @@ import {
     DishLabels,
     DishNotices,
     DishPhoto,
+    DishRow,
     PackagePrice,
     PackageRow,
     PackageSaving,
     PHOTO_SIZES,
     RowTitle,
+    ShownDish,
 } from '~/features/menu';
 import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
@@ -52,13 +56,15 @@ import {
     pickupTexts,
     type PickupWords,
 } from './pickup-texts';
+import { dishesBesidePackage } from './related';
 
 interface PackagePageProps {
     readonly categories: readonly Category[];
     readonly dishes: readonly Dish[];
     readonly more: readonly Package[];
     readonly offered: Package;
-    readonly settings: PickupSettings;
+    readonly orderUrl: string;
+    readonly settings: PickupSettings & Pick<SiteSettings, 'ordering'>;
     readonly trail: readonly TrailLink[];
 }
 
@@ -276,12 +282,15 @@ export function PackagePage({
     dishes,
     more,
     offered,
+    orderUrl,
     settings,
     trail,
 }: PackagePageProps) {
     const t = useTranslations('dish');
     const common = useTranslations('common');
+    const extras = useTranslations('cart')('extras');
     const locale = useLocale();
+    const beside = dishesBesidePackage(offered, { categories, dishes });
     const packed = packedDishes(offered, dishes);
     const toOrder = packageToOrder(offered, dishes);
     const rest = textAfterContents(offered);
@@ -346,8 +355,21 @@ export function PackagePage({
                     </span>
                 </Enter>
             </Panel>
-            {more.length > 0 && (
+            {beside.length > 0 && (
                 <Panel tone={PanelTone.Light}>
+                    <DishRow
+                        depositMode={settings.ordering.depositMode}
+                        dishes={beside.map((dish) => ShownDish.parse(dish))}
+                        link={{ title: common('allDishes'), url: orderUrl }}
+                        listName={ListName.RelatedProducts}
+                        title={extras}
+                    />
+                </Panel>
+            )}
+            {more.length > 0 && (
+                <Panel
+                    tone={beside.length > 0 ? PanelTone.Sand : PanelTone.Light}
+                >
                     <PackageRow
                         dishes={dishes}
                         link={{
