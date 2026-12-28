@@ -132,7 +132,11 @@ export function orderEntries(view: Contents): OrderEntry[] {
             });
         }
     }
-    const groups = Map.groupBy(copies.values(), identityOf);
+    const groups = new Map<string, Copy[]>();
+    for (const copy of copies.values()) {
+        const identity = identityOf(copy);
+        groups.set(identity, [...(groups.get(identity) ?? []), copy]);
+    }
     const firstCopies = new Map(
         [...groups.values()].flatMap((group) => {
             const joined = joinCopies(group);
