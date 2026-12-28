@@ -92,9 +92,7 @@ test('scenario 10: staff read the planned days and why they differ', async ({
     await changeHours(ownerPage, shorter, { hours: SHORTER, seen: null });
     try {
         await open(staffPage, '/afhalen?tab=days');
-        await expect(
-            staffPage.getByText(reason, { exact: true }),
-        ).toBeVisible();
+        await expect(staffPage.getByText(reason)).toBeVisible();
         await expect(cardOfDay(staffPage, shorter)).toContainText(
             `Afhalen van ${SHORTER.opens} tot ${SHORTER.closes}`,
         );

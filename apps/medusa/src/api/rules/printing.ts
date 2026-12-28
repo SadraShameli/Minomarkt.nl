@@ -38,7 +38,7 @@ export const printing: PartRules = {
             view: true,
         },
         {
-            address: '/admin/shop/printing/test',
+            address: '/admin/shop/printing/test-receipt',
             method: Method.Get,
             role: Access.Staff,
         },

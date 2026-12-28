@@ -189,7 +189,7 @@ test('scenario 21, a refusal: what was typed stays', async ({
         .getByRole('button', { name: 'Controleer bestelling' })
         .click();
     await expect(ownerPage.getByRole('alert').last()).toContainText(
-        'Vul bij de contactgegevens een e-mailadres in.',
+        'Vul bij de contactgegevens een e-mailadres in dat werkt.',
     );
     await expect(ownerPage.getByLabel('Voornaam')).toHaveValue('Femke');
     await expect(ownerPage.getByLabel(`Aantal ${name}`)).toHaveValue('1');
@@ -257,7 +257,7 @@ test('scenario 23: a paid order that becomes dearer says what is left', async ({
     ).toContainText(euros(cents));
     await saveChange(ownerPage);
     const status = await openOrder(ownerPage, order);
-    await expect(status.getByText('Ontvangen')).toBeVisible();
+    await expect(status.getByText('Ontvangen', { exact: true })).toBeVisible();
     await expect(
         section(ownerPage, 'Betaling en terugbetalingen').getByText(
             /^Nog te ontvangen/,

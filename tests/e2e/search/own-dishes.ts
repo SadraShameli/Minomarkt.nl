@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import type { CatalogueMaker } from '../fixtures/catalogue-maker.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
+import { forgetSharedLimits } from '../requests/requests.ts';
 
 export const ONE_PROJECT = 'computer chromium';
 export const LONGEST_FOLLOWING_MS = 75_000;
@@ -33,6 +34,7 @@ class OwnDishes {
 
     public async make({ name, shortText = '' }: NewDish): Promise<OwnDish> {
         const address = `verzonnen-${crypto.randomUUID()}`;
+        await forgetSharedLimits();
         const answer = await this.owner.request.post('/admin/shop/dishes', {
             data: {
                 category_ids: [await this.categoryId()],

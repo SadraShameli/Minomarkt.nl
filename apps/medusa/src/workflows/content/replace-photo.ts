@@ -24,6 +24,7 @@ import { z } from 'zod';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
 import { changeCategoryMetadata } from '~/workflows/catalogue/category-metadata';
+import { GIVES_WAY } from '~/workflows/catalogue/subjects';
 import { writeVersion } from '~/workflows/catalogue/write-version';
 import { VERSION_FOLLOWS } from '~/workflows/hooks/products';
 import { saveSettings } from '~/workflows/settings/save-settings';
@@ -288,6 +289,7 @@ export const replacePhoto = createWorkflow(
             emitEventStep({
                 data: { categoryIds, dishIds: [], packageIds: [] },
                 eventName: ShopEvent.DishChanged,
+                options: GIVES_WAY,
             });
         });
         when({ found }, ({ found: { settings } }) =>

@@ -24,7 +24,7 @@ const PHOTO_SIZES = '(max-width: 50em) 56px, 128px';
 const PHOTO_SIZES_IN_PACKAGE = '(max-width: 50em) 44px, 76px';
 
 const TITLE =
-    '-mb-[0.1em] line-clamp-2 w-fit max-w-full pb-[0.1em] leading-[1.05] font-extrabold tracking-[-0.02em] wrap-break-word rtl:-mb-[0.16em] rtl:pb-[0.16em]';
+    '-mb-[0.1em] line-clamp-2 w-fit max-w-full pb-[0.1em] leading-[1.05] font-extrabold tracking-[-0.02em] wrap-break-word has-focus-visible:overflow-visible rtl:-mb-[0.16em] rtl:pb-[0.16em]';
 const AMOUNT =
     'col-start-3 row-start-1 leading-[1.1] font-extrabold tracking-[-0.02em] tabular-nums';
 const UNIT =

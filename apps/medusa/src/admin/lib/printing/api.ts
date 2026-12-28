@@ -53,7 +53,7 @@ export const PRINT_ADDRESSES = {
     settings: '/admin/shop/settings/printing',
     stations: `${PRINTING}/stations`,
     test: (question: Omit<ReceiptQuestion, 'documentId'>) =>
-        `${PRINTING}/test?${fileQuery(question)}` as const,
+        `${PRINTING}/test-receipt?${fileQuery(question)}` as const,
 } as const;
 
 const BOARD = ['shop', 'printing', 'board'] as const;

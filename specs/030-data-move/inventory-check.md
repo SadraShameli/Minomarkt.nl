@@ -149,13 +149,13 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md) were laid next 
 
 **To look at in the round:** Page "Bonnen": pair, choose printer and paper, preview, test receipt, with the pretend printer.
 
-| #   | Line                                                              | Built in                                    | See it |
-| --- | ----------------------------------------------------------------- | ------------------------------------------- | ------ |
-| 611 | pair and revoke a station                                         | `M/workflows/printing/save-station.ts`      | look   |
-| 612 | default printer and paper size                                    | `M/admin/routes/bonnen/print-settings.tsx`  | look   |
-| 614 | preview                                                           | `M/admin/routes/bonnen/receipt-preview.tsx` | look   |
-| 615 | test receipt                                                      | `M/api/admin/shop/printing/test/route.ts`   | look   |
-| 621 | The connector's code and the pairing of the computers in the shop | `apps/print-connector/src/main.ts`          | look   |
+| #   | Line                                                              | Built in                                          | See it |
+| --- | ----------------------------------------------------------------- | ------------------------------------------------- | ------ |
+| 611 | pair and revoke a station                                         | `M/workflows/printing/save-station.ts`            | look   |
+| 612 | default printer and paper size                                    | `M/admin/routes/bonnen/print-settings.tsx`        | look   |
+| 614 | preview                                                           | `M/admin/routes/bonnen/receipt-preview.tsx`       | look   |
+| 615 | test receipt                                                      | `M/api/admin/shop/printing/test-receipt/route.ts` | look   |
+| 621 | The connector's code and the pairing of the computers in the shop | `apps/print-connector/src/main.ts`                | look   |
 
 ## Form requests
 

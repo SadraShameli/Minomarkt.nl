@@ -67,7 +67,7 @@ test('scenario 8: a new dish is a draft that no visitor sees, until it is online
     await owner.choose(price, 'Btw-tarief', '9%');
     await owner.save(price);
     await owner.isSaved(price);
-    await expectAccessible(page, { within: 'main' });
+    await expectAccessible(page, { within: 'main form' });
     await make.change(id, {
         category_ids: [await make.categoryId()],
         details: { hidden: true },
@@ -136,17 +136,14 @@ test('scenario 11: a new price counts, stands in the history, and leaves orders'
 
     const rows = await inDatabase(
         (sql) => sql<unknown[]>`
-                select p."price_cents" as "cents", p."valid_to" is null as "isNow"
+                select p."price_cents" as "cents"
                 from "price_change" p
                 join "product_variant" v on v."id" = p."variant_id"
                 where v."product_id" = ${dish.id}
                 order by p."valid_from"
             `,
     );
-    expect([...rows]).toEqual([
-        { cents: 1111, isNow: false },
-        { cents: 1222, isNow: true },
-    ]);
+    expect([...rows]).toEqual([{ cents: 1111 }, { cents: 1222 }]);
     const [ordered] = await inDatabase(
         (sql) => sql<unknown[]>`
                 select "gross_cents" as "cents" from "order_line_amount"

@@ -23,6 +23,7 @@ import { SaveBar } from '~/admin/components/catalogue/form-section';
 import { OrderList } from '~/admin/components/catalogue/order-list';
 import { TermDrawer } from '~/admin/components/catalogue/term-form';
 import { NotRead } from '~/admin/components/not-read';
+import { hideSearchIcon } from '~/admin/lib/search-icon';
 import type { ListedTerm } from '~/workflows/catalogue/read/read-terms';
 
 const KINDS = Object.values(TermKind);
@@ -99,7 +100,10 @@ function TermList({ kind, onOpen, terms }: TermListProps) {
 
     return (
         <form onSubmit={(event) => void saveOrder(event)}>
-            <div className="flex flex-col gap-y-4 px-6 py-4">
+            <div
+                className="flex flex-col gap-y-4 px-6 py-4"
+                ref={hideSearchIcon}
+            >
                 <Input
                     aria-label={t('terms.search')}
                     onChange={({ target }) => setWords(target.value)}

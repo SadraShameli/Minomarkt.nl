@@ -115,7 +115,7 @@ test.describe('words that type themselves', () => {
     test('stop when the visitor does something', async ({ page }) => {
         await page.clock.install();
         await page.goto('/zoeken/');
-        const input = page.locator('main input[name=s][type=search]');
+        const input = page.locator('main input[name=zoek][type=search]');
         await expect(input).not.toHaveAttribute('placeholder', 'Zoeken');
         await input.click();
         await expect(input).toHaveAttribute('placeholder', 'Zoeken');
@@ -129,7 +129,7 @@ test.describe('words that type themselves', () => {
         await openReady(page, '/zoeken/');
         await page.clock.runFor(LONGEST_TYPING_MS);
         await expect(
-            page.locator('main input[name=s][type=search]'),
+            page.locator('main input[name=zoek][type=search]'),
         ).toHaveAttribute('placeholder', 'Zoeken');
     });
 });
@@ -160,7 +160,7 @@ test('signs alone find nothing, and code stays text', async ({ page }) => {
 });
 
 test('the back button brings the word back', async ({ page }) => {
-    const input = page.locator('main input[name=s][type=search]');
+    const input = page.locator('main input[name=zoek][type=search]');
     const words = page.getByRole('list', { name: 'Probeer een zoekwoord' });
     await page.goto('/zoeken/');
     await words.getByRole('link', { name: 'pizza' }).click();
@@ -191,7 +191,7 @@ test.describe('without scripts', () => {
 
     test('the form gives the same page', async ({ page }) => {
         await page.goto('/zoeken/');
-        const input = page.locator('main input[name=s][type=search]');
+        const input = page.locator('main input[name=zoek][type=search]');
         await input.fill('pizza');
         await input.press('Enter');
         await expect(page).toHaveURL(/\/zoeken\/\?zoek=pizza$/);

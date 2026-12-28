@@ -137,7 +137,7 @@ test.describe('without scripts', () => {
         await link.click();
         await expect(page).toHaveURL(/\/zoeken\/$/);
         await expect(
-            page.locator('main input[name=s][type=search]'),
+            page.locator('main input[name=zoek][type=search]'),
         ).toBeVisible();
     });
 

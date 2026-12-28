@@ -67,6 +67,10 @@ function customerToken(): string {
     return `${content}.${signature}`;
 }
 
+function withShopKey(): Record<string, string> {
+    return { 'x-publishable-api-key': readSetting('MEDUSA_PUBLISHABLE_KEY') };
+}
+
 async function askAll(
     request: APIRequestContext,
     headers: Record<string, string> = {},
@@ -74,7 +78,7 @@ async function askAll(
     const open: string[] = [];
     for (const { method, path } of CLOSED) {
         const answer = await request.fetch(dashboard(path), {
-            headers,
+            headers: { ...withShopKey(), ...headers },
             maxRedirects: 0,
             method,
         });
@@ -123,8 +127,8 @@ test.describe('what is closed', () => {
         ownerPage,
     }) => {
         const sent: readonly Record<string, string>[] = [
-            {},
-            { 'x-site-key': 'verzonnen-sleutel' },
+            withShopKey(),
+            { ...withShopKey(), 'x-site-key': 'verzonnen-sleutel' },
         ];
         for (const headers of sent) {
             for (const path of NOT_ON_STAFF_ADDRESS) {
