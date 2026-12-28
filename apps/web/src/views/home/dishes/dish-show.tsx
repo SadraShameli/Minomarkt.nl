@@ -12,7 +12,6 @@ import {
 import { flushSync } from 'react-dom';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
-import type { MotionStyle } from '~/components/motion/timing';
 import { PLAIN_CARD, useTrackpad } from '~/components/page/moving-row';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { StepButtons } from '~/components/page/step-buttons';
@@ -38,7 +37,10 @@ const ENOUGH = 0.08;
 const AT_REST = 0.02;
 const CALM = { duration: 25 } as const;
 
-function pileStyle(away: number, isBack = false) {
+function pileStyle(
+    away: number,
+    isBack = false,
+): Record<`--${string}`, string> {
     const isClose = Math.abs(away) < FARTHEST;
     const { height, pose, shown } = pilePlace(away, isBack);
 
@@ -48,7 +50,7 @@ function pileStyle(away: number, isBack = false) {
         '--pile-height': String(height),
         '--pile-pose': String(pose),
         '--pile-shown': String(shown),
-    } satisfies MotionStyle;
+    };
 }
 
 interface DishShowProps {
