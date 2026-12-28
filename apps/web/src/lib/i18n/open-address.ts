@@ -1,8 +1,11 @@
 import { localizedPath } from '@minomarkt/shared/locale-path';
 
+import { noteLeaving } from '~/lib/use-leaving';
+
 import { documentLocale } from './document-locale';
 
 function fadePage(): void {
+    noteLeaving();
     document.documentElement.dataset.pageLeaving = '';
 }
 
