@@ -1,5 +1,6 @@
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { WithQuery } from '@minomarkt/web/tests/with-query';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -18,6 +19,7 @@ import {
     type OrderActions,
     useOrderActions,
 } from '~/features/menu/order-actions';
+import { queryKeys } from '~/lib/query/query-keys';
 
 import { EXAMPLE_CART } from '../checkout/example-cart';
 import {
@@ -60,10 +62,12 @@ const BUSY = { code: 'busy', values: {} } as const;
 
 let cart: Cart;
 let order: OrderActions;
+let queries: QueryClient;
 
 function Page() {
     cart = useCart();
     order = useOrderActions();
+    queries = useQueryClient();
     return null;
 }
 
@@ -218,6 +222,20 @@ describe('CartProvider', () => {
         expect(cart.isWaiting).toBe(false);
     });
 
+    it('believes one answer for everybody who asked for it', async () => {
+        setCookie('3.3');
+        askCartNow.mockResolvedValue(kept(3));
+        await open(0);
+        act(() => {
+            cart.cartClient.readAgain();
+            cart.cartClient.readAgain();
+        });
+        await pass(0);
+        expect(askCartNow).toHaveBeenCalledTimes(2);
+        expect(cart.hasFailed).toBe(false);
+        expect(cart.count).toBe(3);
+    });
+
     it('starts with the cart of the page without another question', async () => {
         await open(0);
         setCookie('2.2');
@@ -251,6 +269,7 @@ describe('CartProvider', () => {
             problem: null,
         };
         act(() => {
+            queries.setQueryData(queryKeys.cart('nl'), onLastDay);
             cart.cartClient.open(onLastDay);
         });
         expect(cart.count).toBe(2);
@@ -360,7 +379,9 @@ describe('CartProvider', () => {
             );
         });
         await pass(0);
-        expect(new Set(counts)).toEqual(new Set([3]));
+        expect(
+            counts.filter((count, place) => count !== counts[place - 1]),
+        ).toEqual([1, 3]);
         expect(cart.waitsForTotal).toBe(false);
     });
 
@@ -409,6 +430,7 @@ describe('CartProvider', () => {
         expect(actions.submitWish.mock.lastCall?.[0].wish).toMatchObject({
             change: { pieces: 4 },
         });
+        expect(askCartNow).toHaveBeenCalledOnce();
     });
 
     it('goes back to what the shop accepted, and tells why', async () => {

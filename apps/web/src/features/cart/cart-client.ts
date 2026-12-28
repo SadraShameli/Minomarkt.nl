@@ -304,9 +304,7 @@ export class CartClient {
             this.seenSession = readSession();
             this.hasToRead = false;
             this.publish();
-            if (loaded.kept && isLastDay(loaded.kept.keptUntil)) {
-                this.readAgain();
-            }
+            this.prolong(loaded);
         });
     }
 
@@ -352,6 +350,7 @@ export class CartClient {
         if (!this.queue.isRunning) {
             this.keep(answer);
             this.publish();
+            this.prolong(answer);
         }
     }
 
@@ -495,6 +494,11 @@ export class CartClient {
         return this.queue.settled();
     }
 
+    private get answersRead(): number {
+        const known = this.queries.getQueryState<ReadCart>(this.queryKey);
+        return known?.dataUpdateCount ?? 0;
+    }
+
     private get isOfOther(): boolean {
         return this.seenSession !== null && !this.isSameSession;
     }
@@ -591,6 +595,12 @@ export class CartClient {
         this.publish();
     }
 
+    private prolong({ kept }: CartAnswer): void {
+        if (kept && isLastDay(kept.keptUntil)) {
+            this.readAgain();
+        }
+    }
+
     private renew(): void {
         if (
             this.kept &&
@@ -605,11 +615,11 @@ export class CartClient {
     private async ask(): Promise<boolean> {
         const session = readSession();
         const { seenSession } = this;
-        const asking = { hasCome: false };
+        const { answersRead } = this;
         this.hasFailed = false;
         this.seenCookie = readCountCookie();
-        try {
-            await this.queries.query<ReadCart>({
+        await this.queries
+            .query<ReadCart>({
                 queryFn: async ({ signal }) => {
                     const { askCartNow } = await import('./ask-cart');
                     const answer = await inTime(
@@ -620,27 +630,25 @@ export class CartClient {
                     if (readSession() !== session) {
                         throw new SiteRefusal(OTHER_PERSON);
                     }
-                    asking.hasCome = true;
                     this.hasToRead = false;
                     return answer;
                 },
                 queryKey: this.queryKey,
-            });
-        } catch {
-            asking.hasCome = false;
-        }
+            })
+            .catch(() => undefined);
         if (seenSession !== this.seenSession) {
             return false;
         }
-        this.hasFailed = !asking.hasCome;
-        if (asking.hasCome) {
+        const hasCome = this.answersRead > answersRead;
+        this.hasFailed = !hasCome;
+        if (hasCome) {
             this.keepCookie();
         }
         this.publish();
         if (!this.isSameSession) {
             this.followCookie();
         }
-        return asking.hasCome;
+        return hasCome;
     }
 
     private async loadWork(): Promise<void> {
@@ -707,7 +715,7 @@ export class CartClient {
     ): Promise<OrderAnswer> {
         this.turn += 1;
         this.prepare();
-        if (!this.queue.isRunning) {
+        if (!this.queue.isRunning && !this.hasToRead) {
             void this.queries.cancelQueries({ queryKey: this.queryKey });
         }
         let giveAnswer: (answer: OrderAnswer) => void = () => undefined;
