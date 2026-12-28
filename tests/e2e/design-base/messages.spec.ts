@@ -107,6 +107,12 @@ test('keeps an error above a window', async ({ context, page }) => {
     await loseInternet(page, '/producten/');
     await expect(messages).toContainText(NO_INTERNET);
     await context.setOffline(false);
+    const closer = page
+        .getByRole('main')
+        .getByRole('button', { exact: true, name: 'Zoeken sluiten' });
+    if (await closer.isVisible()) {
+        await closer.click();
+    }
     await page
         .getByRole('main')
         .getByRole('button', { name: /^Filters/ })

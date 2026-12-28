@@ -1,6 +1,6 @@
 import { expect, type Page, type Request, test } from '@playwright/test';
 
-import { isDrawn, loadMessages } from '../fixtures/ready.ts';
+import { isDrawn, loadMessages, openReady } from '../fixtures/ready.ts';
 
 const ARTICLES = '/kennisbank/';
 const DISHES = '/producten/';
@@ -185,7 +185,7 @@ test('nothing found offers a way back', async ({ page }) => {
 test('another page starts at the top with the focus on a result', async ({
     page,
 }) => {
-    await page.goto(DISHES);
+    await openReady(page, DISHES);
     const second = page.getByRole('link', { exact: true, name: 'Pagina 2' });
     await second.click();
     await expect(second).toHaveAttribute('aria-current', 'page');
