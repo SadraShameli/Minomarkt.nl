@@ -1,4 +1,3 @@
-import type { MenuNow } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import {
     sampleChoice,
@@ -11,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import {
     dishWithNow,
     packageWithNow,
+    type PresentMenu,
     windowDishWithNow,
 } from '~/features/menu/with-now';
 
@@ -22,9 +22,17 @@ const DISH = sampleDish('kapsalon', {
 });
 const PACKAGE = samplePackage({ priceCents: 1980 });
 
-function nowOf(dish: typeof DISH, offered = PACKAGE): MenuNow {
-    return { dishes: [dish], packages: [offered] };
+function nowOf(dish: typeof DISH, offered = PACKAGE): PresentMenu {
+    return {
+        asked: [dish.id, offered.id],
+        menu: { dishes: [dish], packages: [offered] },
+    };
 }
+
+const NOTHING_LEFT: PresentMenu = {
+    asked: [DISH.id, PACKAGE.id],
+    menu: { dishes: [], packages: [] },
+};
 
 describe('price and stock now on a kept page', () => {
     it('leave the page alone when nothing changed', () => {
@@ -33,9 +41,19 @@ describe('price and stock now on a kept page', () => {
         expect(packageWithNow(PACKAGE, nowOf(DISH))).toBe(PACKAGE);
     });
 
-    it('leave the page alone before the answer and without the dish', () => {
+    it('leave the page alone before the answer, and what was not asked', () => {
         expect(dishWithNow(DISH, null)).toBe(DISH);
-        expect(dishWithNow(DISH, { dishes: [], packages: [] })).toBe(DISH);
+        expect(dishWithNow(DISH, { ...NOTHING_LEFT, asked: [] })).toBe(DISH);
+    });
+
+    it('let nobody order what the shop took off', () => {
+        expect(dishWithNow(DISH, NOTHING_LEFT).availability).toBe(
+            DishAvailability.SoldOut,
+        );
+        expect(windowDishWithNow(DISH, NOTHING_LEFT).availability).toBe(
+            DishAvailability.SoldOut,
+        );
+        expect(packageWithNow(PACKAGE, NOTHING_LEFT).available).toBe(false);
     });
 
     it('come over what the page holds, and the words stay', () => {

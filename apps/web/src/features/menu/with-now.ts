@@ -1,64 +1,77 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { Dish, MenuNow } from '@minomarkt/shared/shapes/catalogue';
+import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { replaceEqualDeep } from '@tanstack/react-query';
+
+export interface PresentMenu {
+    readonly asked: readonly Id[];
+    readonly menu: MenuNow;
+}
 
 interface Known {
     readonly id: Id;
 }
 
-function renew<Shown extends Known>(
-    shown: Shown,
-    present: readonly Known[],
-): Shown {
-    const now = present.find(({ id }) => id === shown.id);
-    if (now === undefined) {
-        return shown;
-    }
+const GONE_DISH = { availability: DishAvailability.SoldOut } as const;
+const NOT_AVAILABLE = { available: false } as const;
+
+function renew<Shown extends Known>(shown: Shown, now: object): Shown {
     const known = Object.entries<unknown>({ ...now }).filter(([name]) =>
         Object.hasOwn(shown, name),
     );
     return replaceEqualDeep(shown, { ...shown, ...Object.fromEntries(known) });
 }
 
+function withId<Item extends Known>(
+    items: readonly Item[],
+    { id }: Known,
+): Item | undefined {
+    return items.find((item) => item.id === id);
+}
+
 export function dishWithNow<Shown extends Known>(
     shown: Shown,
-    menu: MenuNow | null,
+    present: null | PresentMenu,
 ): Shown {
-    if (menu === null) {
+    if (present?.asked.includes(shown.id) !== true) {
         return shown;
     }
-    return renew(
-        shown,
-        menu.dishes.map(({ choiceGroups: _, ...dish }) => dish),
-    );
+    const now = withId(present.menu.dishes, shown);
+    if (now === undefined) {
+        return renew(shown, GONE_DISH);
+    }
+    const { choiceGroups: _, ...dish } = now;
+    return renew(shown, dish);
 }
 
 export function packageWithNow<Shown extends Known>(
     shown: Shown,
-    menu: MenuNow | null,
+    present: null | PresentMenu,
 ): Shown {
-    return menu === null ? shown : renew(shown, menu.packages);
+    return present?.asked.includes(shown.id) === true
+        ? renew(shown, withId(present.menu.packages, shown) ?? NOT_AVAILABLE)
+        : shown;
 }
 
 export function windowDishWithNow<Shown extends Pick<Dish, 'choiceGroups' | 'id'>>(
     shown: Shown,
-    menu: MenuNow | null,
+    present: null | PresentMenu,
 ): Shown {
-    const groups =
-        menu?.dishes.find(({ id }) => id === shown.id)?.choiceGroups ?? [];
+    const now = present && withId(present.menu.dishes, shown);
+    if (!now) {
+        return dishWithNow(shown, present);
+    }
     const choiceGroups = shown.choiceGroups.map((group) => {
-        const { choices } = groups.find(({ id }) => id === group.id) ?? {};
-        return choices === undefined
-            ? group
-            : {
-                  ...group,
-                  choices: group.choices.map((choice) =>
-                      renew(choice, choices),
-                  ),
-              };
+        const choices = withId(now.choiceGroups, group)?.choices ?? [];
+        return {
+            ...group,
+            choices: group.choices.map((choice) =>
+                renew(choice, withId(choices, choice) ?? NOT_AVAILABLE),
+            ),
+        };
     });
     return replaceEqualDeep(shown, {
-        ...dishWithNow(shown, menu),
+        ...dishWithNow(shown, present),
         choiceGroups,
     });
 }

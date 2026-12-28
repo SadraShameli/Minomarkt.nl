@@ -1,21 +1,26 @@
 'use client';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import type { Dish, MenuNow } from '@minomarkt/shared/shapes/catalogue';
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { createContext, type ReactNode, useContext } from 'react';
 
 import { queryKeys } from '~/lib/query/query-keys';
 
-import { dishWithNow, packageWithNow, windowDishWithNow } from './with-now';
+import {
+    dishWithNow,
+    packageWithNow,
+    type PresentMenu,
+    windowDishWithNow,
+} from './with-now';
 
-const PresentMenu = createContext<MenuNow | null>(null);
+const Present = createContext<null | PresentMenu>(null);
 
 function menuNow(ids: readonly Id[]) {
     return queryOptions({
         queryFn: async ({ queryKey: [, , asked], signal }) => {
             const { askMenuNow } = await import('./ask-menu-now');
-            return askMenuNow(asked, signal);
+            return { asked, menu: await askMenuNow(asked, signal) };
         },
         queryKey: queryKeys.menuNow(ids),
         staleTime: 0,
@@ -31,24 +36,24 @@ export function MenuNowPlace({
 }) {
     const { data = null } = useQuery(menuNow(ids));
 
-    return <PresentMenu value={data}>{children}</PresentMenu>;
+    return <Present value={data}>{children}</Present>;
 }
 
 export function useDishNow<Shown extends { readonly id: Id }>(
     shown: Shown,
 ): Shown {
-    return dishWithNow(shown, useContext(PresentMenu));
+    return dishWithNow(shown, useContext(Present));
 }
 
 export function usePackageNow<Shown extends { readonly id: Id }>(
     shown: Shown,
 ): Shown {
-    return packageWithNow(shown, useContext(PresentMenu));
+    return packageWithNow(shown, useContext(Present));
 }
 
 export function useWindowDishesNow<
     Shown extends Pick<Dish, 'choiceGroups' | 'id'>,
 >(shown: readonly Shown[]): Shown[] {
-    const menu = useContext(PresentMenu);
-    return shown.map((dish) => windowDishWithNow(dish, menu));
+    const present = useContext(Present);
+    return shown.map((dish) => windowDishWithNow(dish, present));
 }
