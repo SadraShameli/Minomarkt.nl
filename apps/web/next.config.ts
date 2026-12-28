@@ -1,4 +1,3 @@
-import { availableParallelism, totalmem } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 import { withPayload } from '@payloadcms/next/withPayload';
@@ -17,7 +16,6 @@ const isAotBuild = process.env.SITE_AOT === '1';
 const isProduction = process.env.NODE_ENV === 'production';
 
 const RELOADING_HEADER = 'Critical-CH';
-const BYTES_PER_WORKER = 4 * 1024 ** 3;
 const BYTES_OF_KEPT_PAGES = 128 * 1024 ** 2;
 
 const withNextIntl = createNextIntlPlugin({
@@ -52,13 +50,6 @@ const config: NextConfig = {
     env: { NEXT_PUBLIC_SENTRY_DSN: reportsTo },
     experimental: {
         ...(isAotBuild && { isrFlushToDisk: false }),
-        cpus: Math.max(
-            1,
-            Math.min(
-                availableParallelism(),
-                Math.floor(totalmem() / BYTES_PER_WORKER),
-            ),
-        ),
         devMemoryThresholdRestart: false,
         staleTimes: { static: 30 },
         turbopackPluginRuntimeStrategy: 'childProcesses',
