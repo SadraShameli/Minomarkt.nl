@@ -108,7 +108,7 @@ function OrderOpening({ order, state }: OrderPartProps) {
     return (
         <>
             <BackLink />
-            <div className="grid gap-[calc(11px+var(--account-room)*0.032)] desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-end desktop:gap-x-14 desktop:gap-y-8 narrow:grid-cols-1">
+            <div className="grid gap-[calc(11px+var(--account-room)*0.032)] desktop:gap-6">
                 <div>
                     <PageTitle beat={TITLE_BEAT} title={title} />
                     <Enter
@@ -140,7 +140,7 @@ function OrderOpening({ order, state }: OrderPartProps) {
                 {pickup && (
                     <Enter
                         beat={MOMENT_BEAT}
-                        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[24px] bg-white px-4 py-[calc(9px+var(--account-room)*0.032)] text-primary-950 desktop:min-w-[360px] desktop:gap-x-8 desktop:rounded-[32px] desktop:px-8 desktop:py-[calc(16px+var(--account-room)*0.037)]"
+                        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[24px] bg-white px-4 py-[calc(9px+var(--account-room)*0.032)] text-primary-950 desktop:w-fit desktop:min-w-[360px] desktop:gap-x-8 desktop:rounded-[32px] desktop:px-8 desktop:py-[calc(16px+var(--account-room)*0.037)]"
                         effect={EntranceEffect.Card}
                     >
                         <h2 className="self-end text-[15px] leading-[1.3] desktop:text-[18px]">
