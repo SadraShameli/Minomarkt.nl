@@ -195,6 +195,15 @@ function isAnswerTo(
     );
 }
 
+async function requireAllHandled({ scope }: StartedShop): Promise<void> {
+    const open = await scope
+        .resolve<TelegramService>(TELEGRAM_MODULE)
+        .listTelegramUpdates({ attempts: 0, handled_at: null }, { take: 1 });
+    if (open.length > 0) {
+        throw new Error('A message to the bot is still being handled');
+    }
+}
+
 export async function startTelegramShop(
     settings: Settings = {},
 ): Promise<TelegramShop> {
@@ -282,7 +291,8 @@ export async function startTelegramShop(
                     text,
                     userId,
                 });
-                return soon(() => {
+                return soon(async () => {
+                    await requireAllHandled(shop);
                     const answer = [...telegram.messages.values()].findLast(
                         (message) =>
                             !known.has(message.id) &&
