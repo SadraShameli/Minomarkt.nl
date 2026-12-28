@@ -340,6 +340,8 @@ What people do takes longer than what the programs do: signing in, the printers,
 
 **So the best hour by day is the morning, before the kitchen opens.** Then there is no order for the same afternoon that nobody sees, a repair may still be built, and ordering opens with the restaurant.
 
+**The closing of step 4 begins at 10:00, and at the latest at 10:30.** Then ordering opens at 12:00 or 12:30, and one repair of an hour still ends before 14:00, after which nothing may be built until 16:30. Later than 10:30 nobody closes the old shop: it stays open, and **OWNER** chooses another hour, after 16:30 or in the evening.
+
 ### What the practice found
 
 Each of these would have stopped the switch or a part of it:
