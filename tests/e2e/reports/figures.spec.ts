@@ -24,6 +24,7 @@ const CASH_IN = 'Contant ontvangen, na terugbetalingen';
 const CASH_OPEN = 'Nog contant te ontvangen';
 
 test('scenario 1: cash moves from open to received at pickup', async ({
+    ownerPage,
     playwright,
     staffPage,
 }) => {
@@ -34,11 +35,13 @@ test('scenario 1: cash moves from open to received at pickup', async ({
         OrderState.Preparing,
         OrderState.Ready,
     ]);
-    const { toCollectCents } = await readOrder(staffPage, orderId);
+    const { pickup, toCollectCents } = await readOrder(staffPage, orderId);
     expect(toCollectCents).toBeGreaterThan(0);
-    const before = await readView(staffPage, FIGURES);
+    const day = pickup?.day ?? '';
+    const ofThatDay = `${FIGURES}?choice=own&from=${day}&to=${day}`;
+    const before = await readView(ownerPage, ofThatDay);
     await takeSteps(staffPage, orderId, [OrderState.PickedUp]);
-    const after = await readView(staffPage, FIGURES);
+    const after = await readView(ownerPage, ofThatDay);
     const change = (title: string, label: string): number =>
         figureOf(after, title, label) - figureOf(before, title, label);
     expect(change('Contant', CASH_OPEN)).toBe(-toCollectCents);

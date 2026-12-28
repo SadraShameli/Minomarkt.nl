@@ -32,11 +32,16 @@ test.beforeEach(async ({ context }, { project }) => {
     await chooseBefore(context, NOTHING);
 });
 
+const Found = z.tuple([z.object({ id: z.string() })]);
+
 async function findOrder(number: string): Promise<string> {
-    const [found] = await inDatabase(
-        (sql) => sql`select "id" from "order" where "display_id" = ${number}`,
+    const [{ id }] = Found.parse(
+        await inDatabase(
+            (sql) =>
+                sql`select "id" from "order" where "display_id" = ${number}`,
+        ),
     );
-    return z.object({ id: z.string() }).parse(found).id;
+    return id;
 }
 
 for (const locale of [Locale.Turkish, Locale.Arabic, Locale.Ukrainian]) {

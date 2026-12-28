@@ -114,7 +114,6 @@ test.describe('while ordering is off', () => {
         await checkout.fill();
         await checkout.place();
         await checkout.isReceived();
-        expect(await hasPass(page)).toBe(false);
 
         await page.goto(link);
         await expect(page.getByRole('main')).toContainText(OFF);

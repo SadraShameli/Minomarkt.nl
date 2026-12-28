@@ -17,7 +17,7 @@ import { z } from 'zod';
 
 import { dashboard, inDatabase } from '../access/own-staff.ts';
 import { runJob } from '../access/run-job.ts';
-import type { OwnDish } from '../fixtures/catalogue-maker.ts';
+import { type OwnDish, read } from '../fixtures/catalogue-maker.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
 import {
@@ -37,6 +37,7 @@ const IN_CONTAINER = 'host.docker.internal';
 const JOB = 'google-menu';
 const RESULT = '{"menu":';
 const MENU = '/admin/shop/google/menu';
+const NOT_FOUND = 404;
 const DISHES = '/admin/shop/dishes';
 const PENDING = 'google-connection:*';
 
@@ -313,7 +314,12 @@ export class GoogleShop {
     ): Promise<void> {
         const before = await this.saveDish(id, change);
         this.undo.push(async () => {
-            await this.saveDish(id, valuesBefore(before, change));
+            const answer = await this.page.request.get(
+                dashboard(`${DISHES}/${id}`),
+            );
+            if (answer.status() !== NOT_FOUND) {
+                await this.saveDish(id, valuesBefore(before, change));
+            }
         });
     }
 
@@ -332,10 +338,7 @@ export class GoogleShop {
     }
 
     public async readDish(id: string): Promise<StoredDish> {
-        const answer = await this.page.request.get(
-            dashboard(`${DISHES}/${id}`),
-        );
-        return StoredDish.parse(await answer.json());
+        return read(this.page, `${DISHES}/${id}`, StoredDish);
     }
 
     private async saveDish(

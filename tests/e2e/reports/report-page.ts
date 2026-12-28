@@ -1,5 +1,6 @@
 import { buffer } from 'node:stream/consumers';
 
+import { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import { ReportBlockKind, ReportView } from '@minomarkt/shared/shapes/report';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
@@ -17,6 +18,7 @@ const Order = z.object({
     lines: z.array(z.object({ id: z.string() })),
     number: z.string(),
     paidCents: z.number(),
+    pickup: z.nullable(ChosenTime),
     refunds: z.array(z.object({ id: z.string() })),
     state: z.enum(OrderState),
     toCollectCents: z.number(),

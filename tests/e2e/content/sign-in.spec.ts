@@ -10,13 +10,14 @@ import { ExtraOwner } from './extra-owner.ts';
 const CODE_LIVES_SECONDS = 60;
 const ONLY_OWNERS = 'Alleen de eigenaar kan de inhoud van de site aanpassen.';
 
-const CALLBACK = /\/staff\/callback\?/;
+const CALLBACK = '/staff/callback?';
+const isCallback = (address: URL): boolean => address.href.includes(CALLBACK);
 
 async function holdCode(page: Page): Promise<string> {
     await page.context().clearCookies({ name: '__Host-staff' });
-    await page.route(CALLBACK, (route) => route.abort());
+    await page.route(isCallback, (route) => route.abort());
     const asked = page.waitForEvent('requestfailed', (request) =>
-        CALLBACK.test(request.url()),
+        request.url().includes(CALLBACK),
     );
     await page.goto(siteAddress('/admin'));
     const address = (await asked).url();

@@ -75,7 +75,10 @@ export async function sendConfirmed(
             data: { confirmation: question.data.values.code },
         });
     }
-    expect(answer.ok(), `${path}: ${answer.status()}`).toBe(true);
+    expect(
+        answer.ok(),
+        `${path}: ${answer.status()} ${await answer.text()}`,
+    ).toBe(true);
 }
 
 export async function saveGroup(

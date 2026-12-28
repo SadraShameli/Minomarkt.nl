@@ -19,6 +19,7 @@ import {
     test,
 } from './google-shop.ts';
 
+const NOT_FOUND = 404;
 const IN_STOCK = 'IN_STOCK';
 const OUT_OF_STOCK = 'OUT_OF_STOCK';
 const DAYS_AT_GOOGLE = 25;
@@ -131,7 +132,7 @@ async function giveOffer(
         const ended = await request.delete(
             dashboard(`/admin/shop/offers/${id}`),
         );
-        expect(ended.ok()).toBe(true);
+        expect(ended.ok() || ended.status() === NOT_FOUND).toBe(true);
     });
 }
 

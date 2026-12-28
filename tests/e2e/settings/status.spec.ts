@@ -1,3 +1,4 @@
+import { cleanPhone } from '@minomarkt/shared/phone';
 import {
     MessageChannel,
     MessageKind,
@@ -219,10 +220,11 @@ test.describe('the page Status', () => {
         try {
             const { orderId } = await store.order();
             const { contact } = await readOrder(page, orderId);
+            const receiver = cleanPhone(contact.phone) ?? '';
             const wanted = {
                 channel: MessageChannel.Sms,
                 kind: MessageKind.OrderConfirmedSms,
-                receiver: contact.phone,
+                receiver,
             };
             const lineOn = (one: Page) =>
                 one
@@ -243,7 +245,7 @@ test.describe('the page Status', () => {
             ).toHaveCount(0);
 
             await repairSms();
-            await forgetSending(contact.phone);
+            await forgetSending(receiver);
             const pressedAt = new Date().toISOString();
             await openStatus(page);
             await lineOn(page).getByRole('button', { name: TRY_AGAIN }).click();

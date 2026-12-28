@@ -187,10 +187,10 @@ test.describe('staff', () => {
         const { page } = owner;
         const cook = await makePerson(request, Role.Staff);
         const other = await makePerson(request, Role.Staff);
+        const { chats } = Chats.parse(
+            await (await page.request.get(dashboard(CHATS))).json(),
+        );
         await withPretendBot(page, async () => {
-            const { chats } = Chats.parse(
-                await (await page.request.get(dashboard(CHATS))).json(),
-            );
             const stranger = await askBot(page, '/hulp');
             expect(stranger).toContain('Toegang tot de Mino-bot');
             expect(stranger).toContain(String(STRANGER));
@@ -231,12 +231,12 @@ test.describe('staff', () => {
                     work: 'remove',
                 });
                 const removed = await askBot(page, '/hulp');
-                await sendConfirmed(page, CHATS, {
-                    chats,
-                    seen: await savedStateAt(page, CHATS),
-                });
                 expect(removed).toContain('Toegang tot de Mino-bot');
             }
+        });
+        await sendConfirmed(page, CHATS, {
+            chats,
+            seen: await savedStateAt(page, CHATS),
         });
     });
 
@@ -257,7 +257,9 @@ test.describe('staff', () => {
         const refused = await phone.request.get(dashboard('/admin/orders'));
         expect(refused.status()).toBe(401);
         await fillPassword(phone, person);
-        await expect(phone).toHaveURL(PROFILE);
+        await expect(phone).toHaveURL(
+            readMode() === ShopMode.Local ? ORDERS : PROFILE,
+        );
     });
 
     test('are out after they are removed, and never by themselves', async ({

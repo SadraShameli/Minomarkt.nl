@@ -150,6 +150,7 @@ export async function read<Answer>(
     path: string,
     shape: z.ZodType<Answer>,
 ): Promise<Answer> {
+    await forgetSharedLimits();
     const answer = await page.request.get(dashboard(path));
     expect(answer.ok(), `${path}: ${answer.status()}`).toBe(true);
     return shape.parse(await answer.json());
@@ -161,6 +162,8 @@ export async function refusalOf(
     expect(answer.ok(), `${answer.url()} is refused`).toBe(false);
     return Refusal.parse(await answer.json());
 }
+
+const CHOICE_GROUPS = '/admin/shop/choice-groups';
 
 export class CatalogueMaker {
     private readonly made: string[] = [];
@@ -381,7 +384,12 @@ export class CatalogueMaker {
     }
 
     public async removeMade(page: Asker = this.page): Promise<void> {
-        for (const path of this.made.toReversed()) {
+        const isGroup = (path: string) => path.startsWith(CHOICE_GROUPS);
+        const lastFirst = this.made.toReversed();
+        for (const path of [
+            ...lastFirst.filter((path) => !isGroup(path)),
+            ...lastFirst.filter(isGroup),
+        ]) {
             const answer = await send(page, path, {}, 'delete');
             expect(
                 answer.ok() || answer.status() === NOT_FOUND,

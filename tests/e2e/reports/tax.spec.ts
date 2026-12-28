@@ -182,9 +182,9 @@ test('scenario 16: an order made cheaper is lower once', async ({
     );
     const address = `/admin/shop/orders/${order.id}/change`;
     const wanted = {
-        lines: order.lines.slice(0, 1).map(({ id }) => ({
+        lines: order.lines.map(({ id }, place) => ({
             lineId: id,
-            pieces: 1,
+            pieces: place === 0 ? 1 : 0,
         })),
     };
     const preview = await ownerPage.request.post(`${address}/preview`, {

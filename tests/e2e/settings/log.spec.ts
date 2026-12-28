@@ -100,7 +100,7 @@ test.describe('the log', () => {
         await openLog(page, { person: person.id });
         const line = page
             .getByRole('row')
-            .filter({ hasText: 'Instellingen gewijzigd' });
+            .filter({ hasText: 'Pagina zonder toegang geopend' });
         await expect(line.first()).toContainText(person.name);
         await expect(line.first()).toContainText('Geweigerd');
     });
@@ -123,11 +123,13 @@ test.describe('the log', () => {
         const { page, person } = owner;
         await page.goto(dashboard('/app/settings/medewerkers'));
         await expect(page.getByText(person.email)).toBeVisible();
-        await openLog(page, { person: person.id });
         const main = page.getByRole('main');
-        await expect(
-            main.getByRole('button', { name: 'Details' }).first(),
-        ).toBeVisible();
+        await expect(async () => {
+            await openLog(page, { person: person.id });
+            await expect(
+                main.getByRole('button', { name: 'Details' }).first(),
+            ).toBeVisible({ timeout: 1000 });
+        }).toPass();
         await expect(
             main.getByRole('button', { name: /verwijder|wijzig|aanpas/i }),
         ).toHaveCount(0);

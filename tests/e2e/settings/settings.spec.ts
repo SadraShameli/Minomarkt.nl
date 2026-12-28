@@ -106,7 +106,7 @@ test.describe('the settings of the shop', () => {
             await expect(
                 site
                     .getByRole('contentinfo')
-                    .locator('a[href="tel:+31200000091"]'),
+                    .locator('a[href="tel:0200000091"]'),
             ).toBeVisible({ timeout: 1000 });
         }).toPass({ timeout: ON_SITE_WITHIN_MS });
     });
@@ -292,6 +292,6 @@ test.describe('the settings of the shop', () => {
         await expect(page.getByLabel(PLACE)).toHaveCount(0);
         await expect
             .poll(() => readLog(person))
-            .toContainEqual({ action: 'settings.change', result: 'refused' });
+            .toContainEqual({ action: 'address.open', result: 'refused' });
     });
 });

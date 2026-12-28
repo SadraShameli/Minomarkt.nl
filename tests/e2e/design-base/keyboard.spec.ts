@@ -6,10 +6,10 @@ import { OPENED } from './opened.ts';
 
 test.use({ contextOptions: { reducedMotion: 'reduce' }, trace: 'off' });
 
-const STAYS_OPEN = ['a window', 'the cookie notice'];
+const STAYS_OPEN = new Set(['a window', 'the cookie notice']);
 
 for (const [name, open] of Object.entries(OPENED).filter(([one]) =>
-    STAYS_OPEN.includes(one),
+    STAYS_OPEN.has(one),
 )) {
     test(`${name} can be walked with Tab when it is open`, async ({
         context,
