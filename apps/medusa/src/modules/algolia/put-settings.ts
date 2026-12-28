@@ -29,9 +29,6 @@ export async function putSettings(
 ): Promise<AlgoliaOptions> {
     const options = Definition.parse(definition).provider_options.algolia;
     const { compounds, synonyms } = options;
-    if (compounds.length > 0 && mayLeave(OutsideService.Algolia)) {
-        await writeCompounds(client, compounds);
-    }
     await client.setSettings({
         indexName,
         indexSettings: options.settings,
@@ -42,6 +39,9 @@ export async function putSettings(
             synonymHit: synonyms,
             replaceExistingSynonyms: true,
         });
+    }
+    if (compounds.length > 0 && mayLeave(OutsideService.Algolia)) {
+        await writeCompounds(client, compounds);
     }
     return options;
 }

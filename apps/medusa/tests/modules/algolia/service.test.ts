@@ -45,7 +45,7 @@ function makeClient() {
         })),
         saveObjects: vi.fn(async () => [{ taskID: 6 }, TASK]),
         saveSynonyms: vi.fn(async () => ({ taskID: 2 })),
-        searchDictionaryEntries: vi.fn(
+        customPost: vi.fn(
             async (): Promise<{
                 hits: DictionaryEntry[];
                 nbPages: number;
@@ -150,7 +150,7 @@ describe('making a list', () => {
 
     it('leaves the dictionary alone in the mode test', async () => {
         await makeProvider().upsertIndex({ index: makeDefinition() });
-        expect(client.searchDictionaryEntries).not.toHaveBeenCalled();
+        expect(client.customPost).not.toHaveBeenCalled();
         expect(client.batchDictionaryEntries).not.toHaveBeenCalled();
     });
 
@@ -194,7 +194,7 @@ describe('the dictionary of compound words', () => {
 
     beforeEach(() => {
         vi.stubEnv('SHOP_MODE', 'live');
-        client.searchDictionaryEntries
+        client.customPost
             .mockResolvedValueOnce({ hits: [theirs, same], nbPages: 2 })
             .mockResolvedValueOnce({ hits: [changed, gone], nbPages: 2 });
     });

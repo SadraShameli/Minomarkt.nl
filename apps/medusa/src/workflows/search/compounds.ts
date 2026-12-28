@@ -13,6 +13,18 @@ const LANGUAGE = 'nl';
 const OUR_PREFIX = 'mino-';
 const ENTRIES_AT_ONCE = 1000;
 
+const StoredEntries = z.object({
+    hits: z.array(
+        z.object({
+            decomposition: z.array(z.string()).optional(),
+            objectID: z.string(),
+            word: z.string().optional(),
+        }),
+    ),
+    nbPages: z.int().nonnegative(),
+});
+type StoredEntry = z.infer<typeof StoredEntries>['hits'][number];
+
 export const Compound = z.object({
     word: z.string(),
     decomposition: z.array(z.string()).min(1),
@@ -66,29 +78,29 @@ function entryOf({ decomposition, word }: Compound): DictionaryEntry {
     };
 }
 
-function isSame(one: DictionaryEntry, other: DictionaryEntry): boolean {
+function isSame(one: StoredEntry, other: DictionaryEntry): boolean {
     return (
         one.word === other.word &&
         one.decomposition?.join(' ') === other.decomposition?.join(' ')
     );
 }
 
-async function readOurEntries(
-    client: Algoliasearch,
-): Promise<DictionaryEntry[]> {
-    const ours: DictionaryEntry[] = [];
+async function readOurEntries(client: Algoliasearch): Promise<StoredEntry[]> {
+    const ours: StoredEntry[] = [];
     let page = 0;
     let pages = 1;
     while (page < pages) {
-        const answer = await client.searchDictionaryEntries({
-            dictionaryName: DICTIONARY,
-            searchDictionaryEntriesParams: {
-                query: '',
-                language: LANGUAGE,
-                page,
-                hitsPerPage: ENTRIES_AT_ONCE,
-            },
-        });
+        const answer = StoredEntries.parse(
+            await client.customPost({
+                path: `1/dictionaries/${DICTIONARY}/search`,
+                body: {
+                    query: '',
+                    language: LANGUAGE,
+                    page,
+                    hitsPerPage: ENTRIES_AT_ONCE,
+                },
+            }),
+        );
         ours.push(
             ...answer.hits.filter(({ objectID }) =>
                 objectID.startsWith(OUR_PREFIX),
@@ -112,7 +124,7 @@ async function change(
     }
 }
 
-function remove({ objectID }: DictionaryEntry): BatchDictionaryEntriesRequest {
+function remove({ objectID }: StoredEntry): BatchDictionaryEntriesRequest {
     return { action: 'deleteEntry', body: { objectID } };
 }
 
