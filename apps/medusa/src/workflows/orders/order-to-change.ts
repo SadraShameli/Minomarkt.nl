@@ -336,6 +336,18 @@ async function readStoredOrder(
     return StoredOrder.parse(data[0]);
 }
 
+async function readOrderWithCoupons(scope: MedusaContainer, orderId: string) {
+    const order = await readStoredOrder(scope, orderId);
+    const promotions = (order.promotions ?? []).filter(
+        (promotion) => promotion != null,
+    );
+    const coupons = await readCoupons(
+        scope,
+        promotions.map(({ id }) => id),
+    );
+    return { coupons, order, promotions };
+}
+
 export async function readOrderToChange(
     scope: MedusaContainer,
     orderId: string,
@@ -350,7 +362,7 @@ export async function readOrderToChange(
         bookings,
         ordering,
         pointsSettings,
-        order,
+        { coupons: ownCoupons, order, promotions },
         wasRefundedAtBank,
     ] = await Promise.all([
         readRecord(orders, orderId),
@@ -374,7 +386,7 @@ export async function readOrderToChange(
             ),
         readSettings(SettingGroup.Ordering),
         readSettings(SettingGroup.Points),
-        readStoredOrder(scope, orderId),
+        readOrderWithCoupons(scope, orderId),
         readWasRefundedAtBank(scope, orderId),
     ]);
     const items = await readItems(scope, rows);
@@ -426,9 +438,6 @@ export async function readOrderToChange(
     const depositItem = order.items.find(
         ({ metadata }) => metadata?.kind === LineKind.Deposit,
     );
-    const promotions = (order.promotions ?? []).filter(
-        (promotion) => promotion != null,
-    );
     const pointsDiscountCents = allLines.reduce(
         (sum, { pointsCents }) => sum + pointsCents,
         0,
@@ -439,10 +448,7 @@ export async function readOrderToChange(
     return {
         allLines,
         bookedDay: bookings[0]?.day ?? null,
-        coupons: await readCoupons(
-            scope,
-            promotions.map(({ id }) => id),
-        ),
+        coupons: ownCoupons,
         customerId: order.customer?.has_account ? order.customer.id : null,
         deposit:
             depositItem === undefined

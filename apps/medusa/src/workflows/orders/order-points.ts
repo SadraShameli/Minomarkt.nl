@@ -359,8 +359,11 @@ async function alertsOfBalance(
     before: readonly Entry[],
 ): Promise<OrderAlert[]> {
     const { customerId, orderNumber } = input;
-    const changed = lastChanged(before, await readEntries(points, input));
-    const { balance } = await points.readBalance(customerId);
+    const [entries, { balance }] = await Promise.all([
+        readEntries(points, input),
+        points.readBalance(customerId),
+    ]);
+    const changed = lastChanged(before, entries);
     return changed && balance < 0
         ? [
               {

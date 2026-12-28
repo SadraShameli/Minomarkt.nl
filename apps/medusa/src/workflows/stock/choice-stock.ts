@@ -437,16 +437,15 @@ const holdChoiceStockStep = createStep(
     ) => {
         const present = await readStockLines(container, orderId);
         const wanted = wantedChoices(lines ?? present);
-        const stored = await readHolds(container, [
-            ...new Set(
-                [...present, ...(lines ?? [])].map(({ lineId }) => lineId),
-            ),
+        const [stored, items] = await Promise.all([
+            readHolds(container, [
+                ...new Set(
+                    [...present, ...(lines ?? [])].map(({ lineId }) => lineId),
+                ),
+            ]),
+            readChoiceItems(container, wanted),
         ]);
-        const planned = planHolds(
-            wanted,
-            stored,
-            await readChoiceItems(container, wanted),
-        );
+        const planned = planHolds(wanted, stored, items);
         const previous = planned.map(({ current }) => current);
         const changes = await underStockLock(container, previous, async () => {
             const free = await readFreePieces(container, previous);

@@ -163,8 +163,10 @@ export async function readAllowedStep(
     { kind, orderId, seenState, to }: AskedChange,
 ) {
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
-    const record = await readRecord(orders, orderId);
-    const last = await readLastChange(orders, orderId);
+    const [record, last] = await Promise.all([
+        readRecord(orders, orderId),
+        readLastChange(orders, orderId),
+    ]);
     const from = last === null ? null : record.state;
     const refusal = judgeStep({ from, to, kind, seenState });
     if (refusal !== null) {

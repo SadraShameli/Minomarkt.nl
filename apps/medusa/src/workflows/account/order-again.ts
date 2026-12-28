@@ -341,11 +341,11 @@ async function againInLanguage(
                 problem: await problemInLanguage(scope, language, problem),
             })),
         );
-    return {
-        added: again.added,
-        separated: await inWords(again.separated),
-        skipped: await inWords(again.skipped),
-    };
+    const [separated, skipped] = await Promise.all([
+        inWords(again.separated),
+        inWords(again.skipped),
+    ]);
+    return { added: again.added, separated, skipped };
 }
 
 async function addToCart(
@@ -354,19 +354,21 @@ async function addToCart(
     orderId: string,
 ): Promise<OrderedAgain> {
     const { fromLink, key } = request.input;
-    const { lines } = await readCustomerOrder(scope, orderId);
-    const cartId = await findCart(scope, request);
+    const [{ lines }, cartId] = await Promise.all([
+        readCustomerOrder(scope, orderId),
+        findCart(scope, request),
+    ]);
     const { result: again } = await againWhenShort(() =>
         addAgain(scope).run({ input: { cartId, key, lines } }),
     );
     if (fromLink && again.added.length > 0) {
         await rememberLink(scope, cartId);
     }
-    return {
-        again: await againInLanguage(scope, request.language, lines, again),
-        cart: await readCartView(scope, cartId, request.language),
-        cartId,
-    };
+    const [answer, cart] = await Promise.all([
+        againInLanguage(scope, request.language, lines, again),
+        readCartView(scope, cartId, request.language),
+    ]);
+    return { again: answer, cart, cartId };
 }
 
 export async function orderAgain(

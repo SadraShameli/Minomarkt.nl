@@ -15,6 +15,7 @@ import {
     languageOf,
     type VisitorRequest,
 } from '~/api/store/shop/visitor';
+import { readAhead } from '~/lib/do-each';
 import { readProblem } from '~/lib/problem';
 import { readCartView } from '~/workflows/cart-reading/read-cart-view';
 import { againWhenShort } from '~/workflows/cart/again-when-short';
@@ -45,8 +46,7 @@ export async function readOwnCart<Answer>(
     request: VisitorRequest,
     read: (cartId: string) => Promise<Answer>,
 ): Promise<Answer> {
-    const answer = read(request.params.id ?? '');
-    answer.catch(() => undefined);
+    const answer = readAhead(read(request.params.id ?? ''));
     await requireCartOfVisitor(request);
     return answer;
 }

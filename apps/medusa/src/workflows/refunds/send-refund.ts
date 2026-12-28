@@ -31,6 +31,7 @@ import { OrderState, RefundState } from '@minomarkt/shared/values/order';
 import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 import { z } from 'zod';
 
+import { mapTogether } from '~/lib/do-each';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { MollieResult, refundPayment } from '~/modules/mollie/client';
 import { SessionData } from '~/modules/mollie/schemas';
@@ -603,10 +604,12 @@ async function sendRecord(
                     : RefundAnswer.Accepted,
         };
     }
-    const { medusaId } = await readPayments(scope, refund);
-    const others = await scope
-        .resolve<PaymentsService>(PAYMENTS_MODULE)
-        .listRefundRecords({ order_id: orderId });
+    const [{ medusaId }, others] = await Promise.all([
+        readPayments(scope, refund),
+        scope
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .listRefundRecords({ order_id: orderId }),
+    ]);
     let answer: RefundAnswer = RefundAnswer.Waiting;
     let mollieRefundId: string | null = null;
     if (equalRefundWaitsUntil(refund, others, new Date()) === null) {
@@ -645,11 +648,10 @@ export async function sendSavedRefunds(
     scope: MedusaContainer,
     refundIds: readonly string[],
 ): Promise<SentRefund[]> {
-    const refunds: { refund: RefundRow; route: RefundRoute }[] = [];
-    for (const refundId of refundIds) {
+    const refunds = await mapTogether(refundIds, async (refundId) => {
         const refund = await readRefundRecord(scope, refundId);
-        refunds.push({ refund, route: await chooseRoute(scope, refund) });
-    }
+        return { refund, route: await chooseRoute(scope, refund) };
+    });
     const sent: SentRefund[] = [];
     for (const { refund, route } of refunds) {
         sent.push(await sendRecord(scope, refund, route));

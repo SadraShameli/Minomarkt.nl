@@ -72,8 +72,10 @@ const HOURLY_BEFORE_MINUTE = 5;
 const resumeAttempts = createStep(
     { name: 'resume-attempts', maxRetries: 0 },
     async ({ orderId }: { orderId: string }, { container }) => {
-        const record = await readOrderRecord(container, orderId);
-        const attempts = await readAttempts(container, orderId);
+        const [record, attempts] = await Promise.all([
+            readOrderRecord(container, orderId),
+            readAttempts(container, orderId),
+        ]);
         const creating = attempts.filter(
             (attempt) =>
                 isOpenAttempt(attempt) &&
@@ -179,9 +181,8 @@ async function askAgain(
 async function planAttempts(scope: MedusaContainer): Promise<SyncWork[]> {
     const now = new Date();
     const before = subMinutes(now, MINUTES_FOR_THE_FIRST_TRY);
-    const attempts = await scope
-        .resolve<PaymentsService>(PAYMENTS_MODULE)
-        .listMolliePayments({
+    const [attempts, unfinished] = await Promise.all([
+        scope.resolve<PaymentsService>(PAYMENTS_MODULE).listMolliePayments({
             created_at: { $lte: before },
             outcome: PaymentOutcome.None,
             $or: [
@@ -192,10 +193,12 @@ async function planAttempts(scope: MedusaContainer): Promise<SyncWork[]> {
                 },
                 { state: PaymentState.Replaced, paid_at: { $ne: null } },
             ],
-        });
+        }),
+        readUnfinished(scope, before),
+    ]);
     const orderIds = new Set([
         ...attempts.map((attempt) => attempt.order_id),
-        ...(await readUnfinished(scope, before)),
+        ...unfinished,
     ]);
     return [...orderIds].map((orderId) => () => askAgain(scope, orderId));
 }
@@ -228,8 +231,10 @@ export async function syncPayments(
 ): Promise<{ handled: number }> {
     const startedAt = new Date();
     const settled = subMinutes(startedAt, MINUTES_FOR_THE_FIRST_TRY);
-    const since = await readStartOfLists(scope);
-    const skipsLists = await hasNothingAtMollie(scope);
+    const [since, skipsLists] = await Promise.all([
+        readStartOfLists(scope),
+        hasNothingAtMollie(scope),
+    ]);
     const plans: (() => Promise<SyncWork[]>)[] = [
         () => planMessages(scope),
         () => planAttempts(scope),

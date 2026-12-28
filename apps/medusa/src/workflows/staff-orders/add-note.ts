@@ -22,6 +22,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { allInOrder } from '~/lib/do-each';
 import { withOrderLock } from '~/lib/locks';
 import { readProblem } from '~/lib/problem';
 import { readRecord } from '~/modules/orders/history';
@@ -60,9 +61,11 @@ const saveNote = createStep(
     'save-staff-note',
     async ({ actor, key, orderId, text }: AddNoteInput, { container }) => {
         const orders = container.resolve<OrdersService>(ORDERS_MODULE);
-        await readRecord(orders, orderId);
         const id = noteIdOf(orderId, key);
-        const [known] = await orders.listOrderNotes({ id }, { take: 1 });
+        const [, [known]] = await allInOrder([
+            readRecord(orders, orderId),
+            orders.listOrderNotes({ id }, { take: 1 }),
+        ]);
         if (known) {
             return new StepResponse({ id, isNew: false }, null);
         }
