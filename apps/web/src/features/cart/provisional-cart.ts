@@ -405,6 +405,24 @@ function changePackage(
     );
 }
 
+function withPointsCents(cart: CartView, pointsCents: number): CartView {
+    const { amounts } = cart;
+    return {
+        ...cart,
+        amounts: { ...amounts, total: { ...amounts.total, pointsCents } },
+    };
+}
+
+function spendPoints(cart: CartView, spent: number): CartView {
+    const { points } = cart;
+    return points?.spendable === spent
+        ? {
+              ...withPointsCents(cart, points.spendableCents),
+              points: { ...points, spent },
+          }
+        : cart;
+}
+
 function step(
     cart: CartView,
     pending: PendingWish,
@@ -448,16 +466,9 @@ function step(
             });
         }
         case WishKind.SetPoints: {
-            const { amounts } = cart;
             return wish.points > 0
-                ? known(cart, false)
-                : known({
-                      ...cart,
-                      amounts: {
-                          ...amounts,
-                          total: { ...amounts.total, pointsCents: 0 },
-                      },
-                  });
+                ? known(spendPoints(cart, wish.points), false)
+                : known(withPointsCents(cart, 0));
         }
         default: {
             return known(cart, false);

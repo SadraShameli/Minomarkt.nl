@@ -364,4 +364,32 @@ describe('the provisional cart', () => {
         });
         expect(after).toMatchObject({ knowsGoods: true, knowsTotal: false });
     });
+
+    it('shows the points at once that the shop offered to spend', () => {
+        const kept: CartView = {
+            ...cartOf(LINES),
+            points: {
+                balance: 120,
+                earned: 8,
+                earnedCents: 40,
+                needed: 0,
+                neededForCents: 250,
+                signedIn: true,
+                spendable: 100,
+                spendableCents: 500,
+                spent: 0,
+            },
+        };
+        const spend = (points: number) =>
+            provisionalCart(
+                kept,
+                pending({ kind: WishKind.SetPoints, points }),
+                FACTS,
+            );
+        const after = spend(100);
+        expect(after.cart?.amounts.total.pointsCents).toBe(500);
+        expect(after.cart?.points?.spent).toBe(100);
+        expect(after).toMatchObject({ knowsGoods: true, knowsTotal: false });
+        expect(spend(60).cart).toBe(kept);
+    });
 });
