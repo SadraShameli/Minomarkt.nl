@@ -12,7 +12,7 @@ export function askPoints(
 ): Promise<ShownPoints> {
     return askOwn(
         owner,
-        apiRoutes.account.points(question),
+        `${apiRoutes.account.points}${question}`,
         ShownPoints,
         asking,
     );

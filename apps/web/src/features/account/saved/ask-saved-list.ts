@@ -12,7 +12,7 @@ export function askSavedList(
 ): Promise<ShownSaved> {
     return askOwn(
         owner,
-        apiRoutes.account.dishes(question),
+        `${apiRoutes.account.dishes}${question}`,
         ShownSaved,
         asking,
     );

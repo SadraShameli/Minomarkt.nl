@@ -12,7 +12,7 @@ export function askOrders(
 ): Promise<ShownOrders> {
     return askOwn(
         owner,
-        apiRoutes.account.orders(question),
+        `${apiRoutes.account.orders}${question}`,
         ShownOrders,
         asking,
     );
