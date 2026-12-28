@@ -15,6 +15,7 @@ import {
 } from '~/lib/follow-page';
 import { usePathname } from '~/lib/i18n/navigation';
 import { pixelsOf } from '~/lib/pixels-of';
+import { useInBrowser } from '~/lib/use-in-browser';
 
 import {
     blockRegion,
@@ -144,6 +145,7 @@ export function useBarRoom(
     holds: boolean,
 ): boolean | null {
     const pathname = usePathname();
+    const isInBrowser = useInBrowser();
     const [isShown, setIsShown] = useState<boolean | null>(null);
     const retreat = useRef<null | ReturnType<typeof startRetreat>>(null);
     const operated = useRef<readonly Region[]>([]);
@@ -180,10 +182,6 @@ export function useBarRoom(
         const element = bar.current;
         operated.current = holds || !element ? [] : operatedRegions(element);
         look();
-    });
-
-    const rest = useEffectEvent(() => {
-        setIsShown((before) => before ?? false);
     });
 
     const leaveFocus = useEffectEvent(() => {
@@ -225,7 +223,6 @@ export function useBarRoom(
             looking.cancel,
             measuring.cancel,
         ];
-        rest();
         opening.plan();
 
         return () => {
@@ -235,5 +232,5 @@ export function useBarRoom(
         };
     }, [pathname]);
 
-    return isShown;
+    return isShown ?? (isInBrowser ? false : null);
 }

@@ -154,7 +154,7 @@ describe('AddressCard', () => {
     });
 
     it('removes the next one while the first renewal still runs', async () => {
-        renew.mockReturnValue(new Promise<void>(() => {}));
+        renew.mockReturnValue(Promise.withResolvers<undefined>().promise);
         keepBoth();
         render(
             <WithQuery client={client}>

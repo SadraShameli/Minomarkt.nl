@@ -1,3 +1,4 @@
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import {
     act,
     fireEvent,
@@ -10,8 +11,6 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { PageOf } from '~/features/account/frame/page-owner';
 import { OrderAgainButton, OrderAgainFromLink } from '~/features/order-again';
-
-import { WithQuery } from '../../with-query';
 
 const { askAgainItems, orderAgain, push, replace } = vi.hoisted(() => ({
     askAgainItems: vi.fn(),

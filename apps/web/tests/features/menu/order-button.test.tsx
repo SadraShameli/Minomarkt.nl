@@ -4,6 +4,7 @@ import {
     sampleGroup,
     samplePackage,
 } from '@minomarkt/web/tests/sample-dish';
+import { stillActions } from '@minomarkt/web/tests/still-actions';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -14,8 +15,6 @@ import {
     OrderActionsContext,
 } from '~/features/menu/order-actions';
 import { OrderButton } from '~/features/menu/order-button';
-
-import { stillActions } from '../../still-actions';
 
 const { addDish, addPackage, openWindow, visitor } = vi.hoisted(() => ({
     addDish: vi.fn(),

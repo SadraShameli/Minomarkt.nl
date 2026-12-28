@@ -6,6 +6,7 @@ import { LOCALES } from '@minomarkt/shared/values/locale';
 import { ListName } from '@minomarkt/shared/values/measuring';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import { sampleDish } from '@minomarkt/web/tests/sample-dish';
+import { stillActions } from '@minomarkt/web/tests/still-actions';
 import { withMessages } from '@minomarkt/web/tests/with-messages';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -18,8 +19,6 @@ import {
 } from '~/features/menu/order-actions';
 import { PackagePrice, PackageSaving } from '~/features/menu/package-price';
 import { messagesIn } from '~/lib/i18n/messages';
-
-import { stillActions } from '../../still-actions';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/menu/' }));
 vi.mock('~/features/measuring', () => ({

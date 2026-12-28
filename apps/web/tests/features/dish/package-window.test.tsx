@@ -5,6 +5,7 @@ import {
     sampleGroup,
     samplePackage,
 } from '@minomarkt/web/tests/sample-dish';
+import { stillActions } from '@minomarkt/web/tests/still-actions';
 import { withMessages } from '@minomarkt/web/tests/with-messages';
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -16,8 +17,6 @@ import {
     OrderActionsContext,
 } from '~/features/menu/order-actions';
 import { messagesIn } from '~/lib/i18n/messages';
-
-import { stillActions } from '../../still-actions';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/pakketten/' }));
 vi.mock('~/features/measuring', () => ({

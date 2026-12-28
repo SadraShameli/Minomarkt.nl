@@ -1,3 +1,4 @@
+import { stillActions } from '@minomarkt/web/tests/still-actions';
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -6,8 +7,6 @@ import {
     OrderActionsContext,
     useOrderActions,
 } from '~/features/menu/order-actions';
-
-import { stillActions } from '../../still-actions';
 
 const actions: OrderActions = {
     addDish: vi.fn(),

@@ -46,8 +46,8 @@ it.each([
 });
 
 it('says that a press can be answered, so an early one is not lost', async () => {
-    const onReady = Promise.withResolvers<void>();
-    document.addEventListener(PRESSES_READY, () => onReady.resolve(), {
+    const onReady = Promise.withResolvers<undefined>();
+    document.addEventListener(PRESSES_READY, () => onReady.resolve(undefined), {
         once: true,
     });
     render(<GlobalError error={BROKEN} reset={vi.fn()} retry={vi.fn()} />);

@@ -108,7 +108,7 @@ describe('comparing the dishes with Merchant Center', () => {
         });
         await compareProducts(scope, { dishIds: ['1'] });
         const [first, second] = calls.insertProduct.mock.calls.map(
-            ([, , product]) => product,
+            (call) => call[2],
         );
         expect(calls.insertProduct).toHaveBeenCalledTimes(2);
         expect(second).not.toEqual(first);

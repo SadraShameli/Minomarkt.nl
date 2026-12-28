@@ -16,6 +16,7 @@ import {
 import { keepTyped } from '~/features/account/form-draft';
 import { visitorQuery } from '~/features/menu/visitor-query';
 import { replaceAddress } from '~/lib/i18n/open-address';
+import { useIsNewVisit } from '~/lib/query/handed-over';
 import { signedInMark } from '~/lib/signed-in-marker';
 
 const FORM_FIELD = 'form :is(input:not([type="search"]), select, textarea)';
@@ -26,6 +27,7 @@ interface SessionWatchProps {
     readonly mark: string | null;
     readonly signIn?: ScreenMessage['link'] | undefined;
     readonly text: string;
+    readonly visit: string;
 }
 
 function hidePage(isHidden: boolean): void {
@@ -37,10 +39,17 @@ export function SessionWatch({
     mark,
     signIn,
     text,
+    visit,
 }: SessionWatchProps) {
+    const isNewVisit = useIsNewVisit(visit);
     const { data, dataUpdatedAt, isFetchedAfterMount, refetch } = useQuery({
         ...visitorQuery,
-        refetchOnMount: 'always',
+        refetchOnMount: ({ state }) =>
+            isNewVisit() &&
+            state.data?.customerId === customerId &&
+            signedInMark() === mark
+                ? false
+                : 'always',
     });
     const knownMark = useRef(mark);
     const isClosing = useRef(false);

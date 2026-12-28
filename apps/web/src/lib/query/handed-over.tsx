@@ -62,6 +62,19 @@ function takeAnswers(
     return !left.has(visit);
 }
 
+export function useIsNewVisit(visit: string): () => boolean {
+    const client = useQueryClient();
+
+    useEffect(
+        () => () => {
+            readVisits(client).left.add(visit);
+        },
+        [client, visit],
+    );
+
+    return () => !readVisits(client).left.has(visit);
+}
+
 export function HandedOver({
     answers,
     children,
@@ -72,19 +85,13 @@ export function HandedOver({
     readonly visit: string;
 }) {
     const client = useQueryClient();
+    useIsNewVisit(visit);
     const handed = useMemo(
         () => ({
             answers,
             isJustHanded: takeAnswers(client, visit, answers),
         }),
         [answers, client, visit],
-    );
-
-    useEffect(
-        () => () => {
-            readVisits(client).left.add(visit);
-        },
-        [client, visit],
     );
 
     return <HandedAnswers value={handed}>{children}</HandedAnswers>;
@@ -102,10 +109,10 @@ function isAsHanded(
     data: object,
 ): boolean {
     const hash = hashKey(queryKey);
-    const handed = answers.find((one) => hashKey(one.queryKey) === hash);
-    return (
-        handed !== undefined &&
-        replaceEqualDeep(handed.answer, data) === handed.answer
+    return answers.some(
+        (handed) =>
+            hashKey(handed.queryKey) === hash &&
+            replaceEqualDeep(handed.answer, data) === handed.answer,
     );
 }
 

@@ -1,7 +1,7 @@
 const OPEN = ':popover-open';
 const OPEN_MARK = 'open';
 
-export function knowsPopover(): boolean {
+function knowsPopover(): boolean {
     return Reflect.has(HTMLElement.prototype, 'popover');
 }
 

@@ -1,4 +1,5 @@
 import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -18,7 +19,6 @@ import {
     useOrderActions,
 } from '~/features/menu/order-actions';
 
-import { WithQuery } from '../../with-query';
 import { EXAMPLE_CART } from '../checkout/example-cart';
 import {
     sampleLine,

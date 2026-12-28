@@ -11,13 +11,11 @@ afterEach(() => {
     vi.unstubAllGlobals();
 });
 
-async function timesAsked(error: Error): Promise<number> {
-    const ask = vi.fn().mockRejectedValue(error);
-    await createQueryClient().prefetchQuery({
-        queryFn: ask,
-        queryKey: KEY,
-        retryDelay: 0,
-    });
+async function timesAsked(refusal: Error): Promise<number> {
+    const ask = vi.fn().mockRejectedValue(refusal);
+    await createQueryClient()
+        .query({ queryFn: ask, queryKey: KEY, retryDelay: 0 })
+        .catch(() => undefined);
     return ask.mock.calls.length;
 }
 

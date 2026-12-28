@@ -63,6 +63,7 @@ export async function SignedIn({
                 customerId={account.customerId}
                 mark={mark}
                 text={t('sessionEnded')}
+                visit={crypto.randomUUID()}
             />
             {children({ account, settings })}
         </PageOf>

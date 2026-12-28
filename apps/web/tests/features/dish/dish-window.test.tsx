@@ -7,6 +7,7 @@ import {
     sampleDish,
     sampleGroup,
 } from '@minomarkt/web/tests/sample-dish';
+import { stillActions } from '@minomarkt/web/tests/still-actions';
 import {
     act,
     cleanup,
@@ -23,8 +24,6 @@ import {
     type OrderActions,
     OrderActionsContext,
 } from '~/features/menu/order-actions';
-
-import { stillActions } from '../../still-actions';
 
 const { addDish, reload, visitor } = vi.hoisted(() => ({
     addDish: vi.fn(),

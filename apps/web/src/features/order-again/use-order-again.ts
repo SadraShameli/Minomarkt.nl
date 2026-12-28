@@ -78,7 +78,7 @@ export function useOrderAgain({ fromLink, order }: OrderedOrder) {
                 kind: WishKind.OrderAgain,
                 order: { key: order.key, number },
             },
-            queries.fetchQuery(items).then((again) => ({ again: again.items })),
+            queries.query(items).then((again) => ({ again: again.items })),
             owner,
         );
         if (isAnswered) {
@@ -109,7 +109,7 @@ export function useOrderAgain({ fromLink, order }: OrderedOrder) {
             });
         },
         prepare: (): void => {
-            void queries.prefetchQuery(items);
+            queries.query(items).catch(() => undefined);
         },
     };
 }

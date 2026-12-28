@@ -126,7 +126,7 @@ async function loadDish(
         import('./window-queries'),
     ]);
     const known = await answerInTime(() =>
-        currentQueryClient().fetchQuery(dishWindow(address)),
+        currentQueryClient().query(dishWindow(address)),
     );
     if (typeof known === 'string') {
         return faultOf(known);
@@ -167,7 +167,7 @@ async function loadPackage(
         import('./window-queries'),
     ]);
     const known = await answerInTime(() =>
-        currentQueryClient().fetchQuery(packageWindow(address)),
+        currentQueryClient().query(packageWindow(address)),
     );
     return typeof known === 'string'
         ? faultOf(known)
@@ -279,8 +279,8 @@ export async function prepareWindow(
         ]);
         const client = currentQueryClient();
         await (kind === WindowKind.Dish
-            ? client.prefetchQuery(dishWindow(address))
-            : client.prefetchQuery(packageWindow(address)));
+            ? client.query(dishWindow(address))
+            : client.query(packageWindow(address)));
     } catch {
         return;
     }

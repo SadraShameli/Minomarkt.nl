@@ -16,7 +16,7 @@ import { createContext, useContext, useSyncExternalStore } from 'react';
 
 export type DishChange = Pick<ChangeLineInput, 'lineId' | 'pieces' | 'choices'>;
 
-export type SeenLine = Pick<CartLine, 'choices' | 'pieceCents'>;
+type SeenLine = Pick<CartLine, 'choices' | 'pieceCents'>;
 
 export interface SeenDish extends Pick<
     DishCard,

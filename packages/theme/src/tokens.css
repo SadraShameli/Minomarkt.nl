@@ -29,6 +29,28 @@
         0 1px 5px color-mix(in srgb, var(--color-primary-950) 16%, transparent),
         0 14px 30px
             color-mix(in srgb, var(--color-primary-950) 20%, transparent);
+    --shadow-counter:
+        0 6px 14px
+            color-mix(
+                in srgb,
+                oklch(from var(--color-primary-950) 0.06 c h) 60%,
+                transparent
+            ),
+        0 24px 48px
+            color-mix(
+                in srgb,
+                oklch(from var(--color-primary-950) 0.06 c h) 80%,
+                transparent
+            );
+    --shadow-name-sign: 0 4px 7px
+        color-mix(in srgb, var(--color-primary-950) 40%, transparent);
+    --shadow-pin: 0 2px 2px
+        color-mix(in srgb, var(--color-primary-950) 35%, transparent);
+
+    --shade-12: color-mix(in srgb, var(--color-primary-950) 12%, transparent);
+    --shade-45: color-mix(in srgb, var(--color-primary-950) 45%, transparent);
+    --shade-55: color-mix(in srgb, var(--color-primary-950) 55%, transparent);
+    --shine-22: color-mix(in srgb, var(--color-white) 22%, transparent);
 
     --radius-xs: 6px;
     --radius-sm: 8px;

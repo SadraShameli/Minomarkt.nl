@@ -58,7 +58,11 @@ function useFreshList(owner: Id, shownIds: readonly Id[]): void {
         const isSaving =
             client.isMutating({ mutationKey: queryKeys.savedDishes(owner) }) >
             0;
-        if (isOwn && !isSaving && savedDishIds.join() !== shownIds.join()) {
+        if (
+            isOwn &&
+            !isSaving &&
+            savedDishIds.join(',') !== shownIds.join(',')
+        ) {
             void client.invalidateQueries({
                 queryKey: queryKeys.savedLists(owner),
             });

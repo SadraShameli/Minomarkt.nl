@@ -6,6 +6,7 @@ import {
     sampleGroup,
     samplePackage,
 } from '@minomarkt/web/tests/sample-dish';
+import { stillActions } from '@minomarkt/web/tests/still-actions';
 import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
@@ -16,8 +17,6 @@ import {
     type OrderActions,
     OrderActionsContext,
 } from '~/features/menu/order-actions';
-
-import { stillActions } from '../../../still-actions';
 
 vi.mock('~/features/menu/ask-menu-now', () => ({
     askItemsNow: () => Promise.reject(new Error('The shop is silent')),

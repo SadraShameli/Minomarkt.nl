@@ -57,7 +57,6 @@ const config: NextConfig = {
         cachedNavigations: true,
         devMemoryThresholdRestart: false,
         staleTimes: { static: 30 },
-        turbopackPluginRuntimeStrategy: 'childProcesses',
         turbopackRustReactCompiler: true,
     },
     expireTime: LONGEST_KEPT_MS / 1000,
@@ -108,13 +107,25 @@ function colourHintsForAdmin(whole: NextConfig): NextConfig {
     };
 }
 
+function loadersInOwnProcesses(whole: NextConfig): NextConfig {
+    return {
+        ...whole,
+        experimental: {
+            ...whole.experimental,
+            turbopackPluginRuntimeStrategy: 'childProcesses',
+        },
+    };
+}
+
 const siteConfig = colourHintsForAdmin(withPayload(withNextIntl(config)));
 
-export default reportsTo === ''
-    ? siteConfig
-    : withSentryConfig(siteConfig, {
-          buildTimeInstrumentation: false,
-          release: { inject: false, setCommits: false },
-          sourcemaps: { delete: true },
-          telemetry: false,
-      });
+export default loadersInOwnProcesses(
+    reportsTo === ''
+        ? siteConfig
+        : withSentryConfig(siteConfig, {
+              buildTimeInstrumentation: false,
+              release: { inject: false, setCommits: false },
+              sourcemaps: { delete: true },
+              telemetry: false,
+          }),
+);

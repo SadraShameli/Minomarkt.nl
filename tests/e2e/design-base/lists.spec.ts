@@ -4,9 +4,9 @@ import { isDrawn, loadMessages } from '../fixtures/ready.ts';
 
 const ARTICLES = '/kennisbank/';
 const DISHES = '/producten/';
-const FOUND = /\/api\/search\/ids/;
+const FOUND = '/api/search/ids';
 const NOWHERE = 'qqzzxx';
-const TOPIC = /onderwerp=/;
+const TOPIC = 'onderwerp=';
 const WORD = 'eten';
 
 function partsOf(page: Page) {
@@ -51,7 +51,7 @@ test('one word is one step back', async ({ page }) => {
 test('back and forward bring back word and choice', async ({ page }) => {
     const { choices, field } = partsOf(page);
     await choices.first().click();
-    await expect(page).toHaveURL(TOPIC);
+    await expect(page).toHaveURL(new RegExp(TOPIC));
     await field.fill(WORD);
     await expect(page).toHaveURL(/zoek=eten/);
     await page.goBack();
@@ -70,7 +70,7 @@ test('a choice is answered in the browser, without a new page', async ({
     const all = await count.innerText();
     const asked: string[] = [];
     page.on('request', (request) => {
-        if (TOPIC.test(request.url())) {
+        if (request.url().includes(TOPIC)) {
             asked.push(request.url());
         }
     });
@@ -85,7 +85,7 @@ test('the old list stays while a word is on its way', async ({ page }) => {
     const all = await count.innerText();
     const { promise: waits, resolve: answer }: PromiseWithResolvers<void> =
         Promise.withResolvers();
-    await page.route(FOUND, async (route) => {
+    await page.route(new RegExp(FOUND), async (route) => {
         await waits;
         await route.continue();
     });
@@ -123,7 +123,7 @@ test('a word that takes too long gives the list back, and still comes', async ({
     const all = await count.innerText();
     const { promise: waits, resolve: answer }: PromiseWithResolvers<void> =
         Promise.withResolvers();
-    await page.route(FOUND, async (route) => {
+    await page.route(new RegExp(FOUND), async (route) => {
         await waits;
         await route.continue();
     });
@@ -144,13 +144,13 @@ test('a late answer never replaces a newer one', async ({ page }) => {
     await page.goto(ARTICLES);
     const { promise: waits, resolve: answer }: PromiseWithResolvers<void> =
         Promise.withResolvers();
-    await page.route(FOUND, async (route) => {
+    await page.route(new RegExp(FOUND), async (route) => {
         await waits;
         await route.continue().catch(() => undefined);
     });
     const isEnded = new Promise<void>((resolve) => {
         const look = (request: Request): void => {
-            if (FOUND.test(request.url())) {
+            if (request.url().includes(FOUND)) {
                 resolve();
             }
         };
