@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
+import { PartMessages } from '~/components/part-messages';
 import { LinkKind } from '~/content/fields/link';
 import { PackagePage } from '~/features/dish/page/package-page';
 import {
@@ -83,17 +84,19 @@ export default async function ShownPackagePage({
 
     return (
         <main>
-            <PackagePage
-                categories={categories}
-                dishes={dishes}
-                more={packages
-                    .filter(({ id }) => id !== offered.id)
-                    .slice(0, LONGEST_ROW)}
-                offered={offered}
-                orderUrl={orderPage.address}
-                settings={shop.settings}
-                trail={trailOf(breadcrumb)}
-            />
+            <PartMessages parts={['dish']}>
+                <PackagePage
+                    categories={categories}
+                    dishes={dishes}
+                    more={packages
+                        .filter(({ id }) => id !== offered.id)
+                        .slice(0, LONGEST_ROW)}
+                    offered={offered}
+                    orderUrl={orderPage.address}
+                    settings={shop.settings}
+                    trail={trailOf(breadcrumb)}
+                />
+            </PartMessages>
             <StructuredData
                 address={address}
                 nodes={[

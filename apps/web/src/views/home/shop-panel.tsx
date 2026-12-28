@@ -3,13 +3,12 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { OpeningHours } from '~/components/page/opening-hours';
 import { Panel, PanelTone } from '~/components/page/panels';
-import { orderingOffText } from '~/components/problem-text/checkout';
-import { useShopWords } from '~/components/problem-text/shop-words';
 import { cn } from '~/lib/utils';
 
 import type { HomeShop } from './home-data';
-import { HalfPagePhoto, PanelFacts, PanelText, WITH_PHOTO } from './panel-parts';
 import { OpeningTitle } from './opening-title';
+import { HalfPagePhoto, PanelFacts, WITH_PHOTO } from './panel-parts';
+import { ShopText } from './shop-text';
 
 const SHOP_ANCHOR = 'onze-winkel';
 
@@ -36,15 +35,8 @@ export function ShopPanel({
 }: {
     readonly shop: HomeShop;
 }) {
-    const words = useShopWords();
     const isTextOnly = photo === null;
-    const sentences = [
-        text,
-        status === null || status.orderingOn
-            ? ''
-            : orderingOffText(status.reopensAt, words),
-    ].filter(Boolean);
-    if (isTextOnly && status === null && sentences.length === 0) {
+    if (isTextOnly && status === null && text === '') {
         return null;
     }
 
@@ -67,7 +59,16 @@ export function ShopPanel({
                 }
             >
                 {status && <OpeningTitle status={status} />}
-                <PanelText className={TEXT}>{sentences.join(' ')}</PanelText>
+                <ShopText
+                    className={TEXT}
+                    status={
+                        status && {
+                            orderingOn: status.orderingOn,
+                            reopensAt: status.reopensAt,
+                        }
+                    }
+                    text={text}
+                />
                 <PanelFacts className={FACTS} facts={facts} />
                 {status && (
                     <Enter

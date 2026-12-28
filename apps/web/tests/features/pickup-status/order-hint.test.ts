@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { openingAt } from '~/components/page/opening-text';
 import {
+    isOrderingOn,
     openingWithHint,
     pickupWindowText,
 } from '~/features/pickup-status/order-hint';
@@ -49,6 +50,7 @@ function textAt(moment: string, changes: Partial<ShopStatus> = {}): string {
     return openingWithHint(
         now,
         status,
+        new Date(moment),
         translatorIn(Locale.Dutch, 'opening'),
         shopWordsIn(Locale.Dutch),
     ).replace(FIXED_SPACE, ' ');
@@ -150,5 +152,22 @@ describe('pickupWindowText', () => {
         expect(pickupWindowText({ ...LIVE, daysAhead: 1 }, WORDS)).toContain(
             'tot 1 dag vooruit.',
         );
+    });
+});
+
+describe('whether the shop takes orders', () => {
+    const OFF = { orderingOn: false, reopensAt: '2027-01-13T16:00:00Z' };
+
+    it('is worked out with the clock of the browser', () => {
+        expect(isOrderingOn(OFF, new Date('2027-01-13T15:59:59Z'))).toBe(false);
+        expect(isOrderingOn(OFF, new Date('2027-01-13T16:00:00Z'))).toBe(true);
+    });
+
+    it('is what the page says before the browser works, or without an end', () => {
+        expect(isOrderingOn(OFF, null)).toBe(false);
+        expect(
+            isOrderingOn({ ...OFF, reopensAt: null }, new Date()),
+        ).toBe(false);
+        expect(isOrderingOn({ ...OFF, orderingOn: true }, null)).toBe(true);
     });
 });

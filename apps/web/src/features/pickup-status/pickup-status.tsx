@@ -22,7 +22,9 @@ export function PickupStatus({
         <OpeningStatus
             className={className}
             days={status.pickupHours}
-            describe={(now) => openingWithHint(now, status, t, words)}
+            describe={(now, moment) =>
+                openingWithHint(now, status, moment, t, words)
+            }
             hasClock
             now={status.now}
             otherDays={status.otherDays}

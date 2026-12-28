@@ -27,6 +27,7 @@ import {
 } from './footer-parts';
 import { LanguagePicker } from './language-picker';
 import { isFilledLogo } from './partner-logo';
+import { ShownYear } from './shown-year';
 
 export interface FooterNewsletter {
     readonly text: string;
@@ -319,7 +320,8 @@ function Legal({
                 ))}
                 <p className="col-span-full text-primary-900 desktop:leading-5 desktop:text-balance">
                     <span dir="ltr">
-                        <span className="relative top-[0.135em]">©</span> {year}{' '}
+                        <span className="relative top-[0.135em]">©</span>{' '}
+                        <ShownYear year={year} />{' '}
                         {shopName}
                     </span>
                 </p>

@@ -43,7 +43,7 @@ export function PanelText({
     className,
 }: {
     readonly children: string;
-    readonly className?: string;
+    readonly className?: string | undefined;
 }) {
     return (
         children !== '' && (

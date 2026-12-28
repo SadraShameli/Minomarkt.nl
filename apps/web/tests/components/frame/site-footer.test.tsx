@@ -1,7 +1,7 @@
 import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 import { render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SiteFooter } from '~/components/frame/site-footer';
 
@@ -35,6 +35,14 @@ vi.mock('~/components/photo/photo', () => ({
         <span role="img" aria-label={photo.alternativeText} />
     ),
 }));
+
+beforeEach(() => {
+    vi.setSystemTime('2027-01-09T12:00:00Z');
+});
+
+afterEach(() => {
+    vi.useRealTimers();
+});
 
 function show(changed: Partial<ComponentProps<typeof SiteFooter>> = {}) {
     return render(
