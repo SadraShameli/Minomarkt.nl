@@ -24,8 +24,8 @@ vi.mock('next-intl', async (load) => {
         ) => <Provider {...given} locale="nl" />,
     };
 });
-vi.mock('~/features/cart', () => ({
-    CartProvider: ({ children }: Around) => (
+vi.mock('~/features/cart/cart-place', () => ({
+    CartPlace: ({ children }: Around) => (
         <div data-around="cart">{children}</div>
     ),
 }));

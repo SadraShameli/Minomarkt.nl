@@ -64,7 +64,7 @@ export function ItemsNowPlace({
     );
 }
 
-export function useNow(id: Id): DishCardNow | null | undefined {
+export function useCardNow(id: Id): DishCardNow | null | undefined {
     return dishNow(id, useContext(Present));
 }
 

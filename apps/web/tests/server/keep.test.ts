@@ -42,7 +42,7 @@ const MENU = { name: ['shop', 'menu'], seconds: 60 } as const;
 const read = vi.fn<() => Promise<string>>();
 
 function letTimePass(seconds: number): void {
-    vi.setSystemTime(Date.now() + seconds * 1000);
+    vi.advanceTimersByTime(seconds * 1000);
     for (const [key, { value }] of stored) {
         stored.set(key, { isOld: seconds >= 60, value });
     }

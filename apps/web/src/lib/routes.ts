@@ -104,12 +104,12 @@ export const apiRoutes = {
     account: {
         addresses: `${ACCOUNT}/addresses`,
         details: `${ACCOUNT}/details`,
-        dishes: (question: string) => `${ACCOUNT}/dishes${question}` as const,
+        dishes: `${ACCOUNT}/dishes`,
         order: (number: string) =>
             `${ACCOUNT}/orders/${encodeURIComponent(number)}` as const,
-        orders: (question: string) => `${ACCOUNT}/orders${question}` as const,
+        orders: `${ACCOUNT}/orders`,
         overview: `${ACCOUNT}/overview`,
-        points: (question: string) => `${ACCOUNT}/points${question}` as const,
+        points: `${ACCOUNT}/points`,
         visitor: `${ACCOUNT}/visitor`,
     },
     cart: `${folders.api}/cart`,

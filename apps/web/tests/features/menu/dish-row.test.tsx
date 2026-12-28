@@ -1,6 +1,7 @@
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/values/measuring';
 import { DepositMode } from '@minomarkt/shared/values/order';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -38,6 +39,7 @@ function show(count: number): void {
             listName={ListName.ProductSelection}
             title="Vaak gekozen"
         />,
+        { wrapper: WithQuery },
     );
 }
 

@@ -35,6 +35,7 @@ vi.mock('algoliasearch/lite', () => ({ liteClient }));
 vi.mock('next/cache', () => ({
     unstable_cache: (read: () => Promise<unknown>) => read,
 }));
+vi.mock('~/server/content/articles', () => ({ readArticles: vi.fn() }));
 vi.mock('~/server/content/search-pages', () => ({ readSearchPages }));
 vi.mock('~/server/shop', () => ({
     countSearchWord,

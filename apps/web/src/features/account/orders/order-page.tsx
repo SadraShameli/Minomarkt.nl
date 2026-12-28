@@ -19,7 +19,7 @@ import {
 } from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
 import { orderNumberText } from '~/features/account/order-number';
-import { ORDER_WORDS } from '~/features/order/browser-words';
+import { OWN_ORDER_WORDS } from '~/features/order/browser-words';
 import type { ShownOrder } from '~/features/order/shown-order';
 
 import { OrderBody, OrderIntroduction } from './order-parts';
@@ -67,7 +67,7 @@ export function OrderPage({ owner, shown, showsPoints }: OrderPageProps) {
     };
 
     return (
-        <ChosenWords order={ORDER_WORDS}>
+        <ChosenWords order={OWN_ORDER_WORDS}>
             <AccountFrame
                 opening={
                     <LiveIntroduction {...asked} around={introduction}>

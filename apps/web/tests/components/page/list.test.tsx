@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { List, ListStep, useList } from '~/components/page/list';
@@ -127,9 +133,11 @@ describe('a list that the browser answers itself', () => {
         rerender(list(null));
         window.history.replaceState(null, '', '/producten/');
         rerender(list(null));
-        fireEvent.click(screen.getByRole('button'));
+        act(() => {
+            fireEvent.click(screen.getByRole('button'));
+            rerender(list('/producten/?zoek=qq'));
+        });
         expect(window.location.search).toBe('?zoek=qq');
-        rerender(list('/producten/?zoek=qq'));
         rerender(list(null, true));
         expect(window.location.search).toBe('');
     });

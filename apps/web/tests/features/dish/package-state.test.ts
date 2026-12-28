@@ -7,7 +7,7 @@ import {
     sampleGroup,
     samplePackage,
 } from '@minomarkt/web/tests/sample-dish';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { chosenAnswers, pressChoice } from '~/features/dish/choice-state';
 import {
@@ -26,6 +26,8 @@ import {
     withDishesOf,
     withStepState,
 } from '~/features/dish/package-state';
+
+vi.mock('~/environment', () => ({ environment: {} }));
 
 const SAUCE = sampleGroup(
     'sauce',

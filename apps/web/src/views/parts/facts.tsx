@@ -1,24 +1,11 @@
 import { useRender } from '@base-ui/react/use-render';
 import type { ReactElement } from 'react';
-import * as z from 'zod';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
-import { DrawingName } from '~/components/drawings/names';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { Words } from './block-values';
-
-export const FactValues = z.array(
-    z.object({
-        description: Words,
-        drawing: z.enum(DrawingName).nullable(),
-        id: z.string(),
-        label: Words,
-    }),
-);
-
-export type Fact = z.output<typeof FactValues>[number];
+import type { Fact } from './fact-values';
 
 const LIST =
     'mt-[calc(var(--fact-size)*0.36+clamp(6px,1.4svh,var(--spacing-space-12-14)))] grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-space-11-12 [--fact-size:clamp(62px,9.6svh,92px)] max-desktop:mt-[23px] max-desktop:mb-4 max-desktop:grid-flow-row max-desktop:grid-cols-2 max-desktop:gap-[9px] low:[--fact-size:58px] narrow:gap-2 large-text:grid-cols-[minmax(0,1fr)]';

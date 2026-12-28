@@ -36,7 +36,7 @@ const PageRow = z.object({
     id: Key,
     meta: SearchTexts,
     needsPassword: z.boolean(),
-    slugs: z.array(z.string()),
+    slugs: z.array(z.string()).optional(),
     title: z.string(),
     updatedAt: z.string(),
 });
@@ -47,7 +47,7 @@ export interface PageSummary {
     readonly isOutOfGoogle: boolean;
     readonly needsPassword: boolean;
     readonly paths?: PagePaths;
-    readonly slugs?: readonly string[];
+    readonly slugs?: readonly string[] | undefined;
     readonly title: string;
     readonly titleLanguages: readonly Locale[];
     readonly updatedAt: string;
@@ -75,7 +75,9 @@ export const readPages = cache(async (): Promise<PageSummary[]> => {
                 .map(({ blocks, password, ...page }) => ({
                     ...page,
                     needsPassword: password !== null,
-                    slugs: blocks.map(({ blockType }) => blockType),
+                    ...(password === null && {
+                        slugs: blocks.map(({ blockType }) => blockType),
+                    }),
                 }));
         }),
         readNameFacts('pages'),
