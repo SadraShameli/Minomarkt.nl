@@ -15,7 +15,6 @@ import type {
 import { DishAvailability, TermKind } from '@minomarkt/shared/values/catalogue';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { takeTurns } from '~/lib/do-each';
 import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
@@ -445,12 +444,11 @@ export async function readShopNow(
     cart: ShopCart,
 ): Promise<ShopNow> {
     const now = new Date();
-    const turn = takeTurns();
     const [stored, contents, limits, allergenIdsToAvoid] = await Promise.all([
-        readStoredSale(scope, now, null, turn),
-        readStoredPackages(scope, null, turn),
+        readStoredSale(scope, now),
+        readStoredPackages(scope),
         readSettings(SettingGroup.Ordering),
-        turn(() => readAllergensToAvoid(scope, cart)),
+        readAllergensToAvoid(scope, cart),
     ]);
     const dishes = assembleSale(stored, now);
     return {

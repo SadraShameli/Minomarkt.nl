@@ -13,7 +13,6 @@ import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
 
-import { takeTurns, type Turn } from '~/lib/do-each';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
 import { toPackagePrice } from '~/workflows/menu/read-catalogue';
@@ -62,7 +61,6 @@ export function problemOfCopy(
 export async function readPackagesNow(
     scope: MedusaContainer,
     copies: readonly PackageLine[],
-    turn: Turn = takeTurns(),
 ): Promise<PackagesNow> {
     if (copies.length === 0) {
         return { lostKeys: [], prices: new Map() };
@@ -70,15 +68,13 @@ export async function readPackagesNow(
     const ids = [...new Set(copies.map(({ packageId }) => packageId))];
     const service = scope.resolve<PackagesService>(PACKAGES_MODULE);
     const [{ data }, details, items] = await Promise.all([
-        turn(() =>
-            scope.resolve(ContainerRegistrationKeys.QUERY).graph({
-                entity: 'product',
-                fields: ['id', 'title'],
-                filters: { id: ids, status: ProductStatus.PUBLISHED },
-            }),
-        ),
-        turn(() => service.listPackageDetails({ product_id: ids })),
-        turn(() => service.listPackageItems({ package_id: ids })),
+        scope.resolve(ContainerRegistrationKeys.QUERY).graph({
+            entity: 'product',
+            fields: ['id', 'title'],
+            filters: { id: ids, status: ProductStatus.PUBLISHED },
+        }),
+        service.listPackageDetails({ product_id: ids }),
+        service.listPackageItems({ package_id: ids }),
     ]);
     const packages = NamedPackages.parse(data).map(
         ({ id, title }): PackageOnMenu => {

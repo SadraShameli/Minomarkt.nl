@@ -15,7 +15,6 @@ import {
 } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { takeTurns, type Turn } from '~/lib/do-each';
 import { readSettings } from '~/modules/system/settings/read';
 import {
     calculateCart,
@@ -183,14 +182,14 @@ async function readLostCoupons(
 ): Promise<CheckedCoupon[]> {
     const lost = lostCodes(codesBefore, coupons);
     const staying = coupons.filter(staysOnCart).map(({ code }) => code);
-    const checked =
+    const [checked, lonely] = await Promise.all([
         lost.length === 0
             ? []
-            : await checkCoupons(scope, cart, [...staying, ...lost]);
-    const lonely =
+            : checkCoupons(scope, cart, [...staying, ...lost]),
         codesBefore.includes(POINTS_DISCOUNT) && !wantsPoints(cart)
-            ? await codeThatStandsAlone(scope, staying)
-            : null;
+            ? codeThatStandsAlone(scope, staying)
+            : null,
+    ]);
     return [
         ...checked.filter(({ code }) => lost.includes(code)),
         ...(lonely === null ? [] : [lostPoints(lonely)]),
@@ -225,7 +224,6 @@ async function readSoldNow(
     scope: MedusaContainer,
     { lines, notes }: ShopCart,
     language: Locale,
-    turn: Turn,
 ): Promise<SoldNow> {
     const shown = [
         ...lines,
@@ -240,10 +238,10 @@ async function readSoldNow(
     }
     const now = new Date();
     const [dutch, contents] = await Promise.all([
-        readStoredSale(scope, now, [...ids], turn),
+        readStoredSale(scope, now, [...ids]),
         packageIds.length === 0
             ? { packageDetails: [], packageItems: [] }
-            : readStoredPackages(scope, packageIds, turn),
+            : readStoredPackages(scope, packageIds),
     ]);
     const stored = await storedInLanguage(scope, language, {
         ...dutch,
@@ -271,34 +269,38 @@ async function rowsInLanguage(
     });
 }
 
+async function readPickup(
+    scope: MedusaContainer,
+    { customer, id: cartId, lines, notes }: ShopCart,
+    reading: Promise<readonly CartRow[]>,
+): Promise<PickupForCart | null> {
+    if (lines.length === 0) {
+        return null;
+    }
+    const rows = await reading;
+    return offerPickup(scope, {
+        cartId,
+        customerId: customer?.id ?? null,
+        dishNames: new Map(rows.map(({ dishId, name }) => [dishId, name])),
+        onCart: notes.pickup,
+    });
+}
+
 async function readCartNow(
     scope: MedusaContainer,
     cartId: string,
     language: Locale,
-    turn: Turn,
 ): Promise<CartNow> {
-    const cart = await readCart(scope, cartId, turn);
-    const rows = await rowsInLanguage(scope, cart, language);
-    const [allergenIdsToAvoid, calculated, free, pickup, sold] =
+    const cart = await readCart(scope, cartId);
+    const reading = rowsInLanguage(scope, cart, language);
+    const [allergenIdsToAvoid, calculated, free, pickup, rows, sold] =
         await Promise.all([
-            turn(() => readAllergensToAvoid(scope, cart)),
-            turn(() => calculateCart(scope, cart)),
-            turn(() => readFreePoints(scope, cart)),
-            cart.lines.length === 0
-                ? null
-                : offerPickup(
-                      scope,
-                      {
-                          cartId,
-                          customerId: cart.customer?.id ?? null,
-                          dishNames: new Map(
-                              rows.map(({ dishId, name }) => [dishId, name]),
-                          ),
-                          onCart: cart.notes.pickup,
-                      },
-                      turn,
-                  ),
-            readSoldNow(scope, cart, language, turn),
+            readAllergensToAvoid(scope, cart),
+            calculateCart(scope, cart),
+            readFreePoints(scope, cart),
+            readPickup(scope, cart, reading),
+            reading,
+            readSoldNow(scope, cart, language),
         ]);
     return { allergenIdsToAvoid, calculated, cart, free, pickup, rows, sold };
 }
@@ -309,7 +311,6 @@ export async function readCheckoutCart(
     language: Locale,
     codesBefore: readonly string[] = [],
 ): Promise<CheckoutCart> {
-    const turn = takeTurns();
     const menuForExtras = readMenuForExtras(scope, language);
     const [
         { allergenIdsToAvoid, calculated, cart, free, pickup, rows, sold },
@@ -318,11 +319,11 @@ export async function readCheckoutCart(
         pointsSettings,
         welcomeCode,
     ] = await Promise.all([
-        readCartNow(scope, cartId, language, turn),
-        turn(() => readOpenOrder(scope, cartId)),
+        readCartNow(scope, cartId, language),
+        readOpenOrder(scope, cartId),
         readSettings(SettingGroup.Ordering),
         readSettings(SettingGroup.Points),
-        turn(() => readWelcomeCode(scope)),
+        readWelcomeCode(scope),
     ]);
     const { amounts, coupons } = calculated;
     const { depositMode } = ordering;

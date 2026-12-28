@@ -13,7 +13,6 @@ import {
 import type { VatClass } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { takeTurns, type Turn } from '~/lib/do-each';
 import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { Choice } from '~/modules/choices/models/choice';
@@ -363,7 +362,6 @@ async function readSaleRows(
     scope: MedusaContainer,
     draftId: string | null,
     onlyIds: readonly string[] | null,
-    turn: Turn,
 ): Promise<SaleRows> {
     const dishService = scope.resolve<DishService>(DISH_MODULE);
     const choiceService = scope.resolve<ChoicesService>(CHOICES_MODULE);
@@ -378,20 +376,16 @@ async function readSaleRows(
         allGroups,
         terms,
     ] = await Promise.all([
-        turn(() => readProducts(scope, draftId, onlyIds)),
-        turn(() =>
-            choiceService.listChoices({}, { order: { position: 'ASC' } }),
-        ),
-        turn(() => readChoiceTermIds(scope)),
-        turn(() => dishService.listDishDetails(ofProducts)),
-        turn(() => choiceService.listDishChoices(ofProducts)),
-        turn(() => choiceService.listDishChoiceGroups(ofProducts)),
-        turn(() => choiceService.listChoiceGroups({})),
-        turn(() =>
-            dishService.listDishTerms(
-                {},
-                { order: { position: 'ASC', name: 'ASC' } },
-            ),
+        readProducts(scope, draftId, onlyIds),
+        choiceService.listChoices({}, { order: { position: 'ASC' } }),
+        readChoiceTermIds(scope),
+        dishService.listDishDetails(ofProducts),
+        choiceService.listDishChoices(ofProducts),
+        choiceService.listDishChoiceGroups(ofProducts),
+        choiceService.listChoiceGroups({}),
+        dishService.listDishTerms(
+            {},
+            { order: { position: 'ASC', name: 'ASC' } },
         ),
     ]);
     const isPackage = ({ type }: StoredProduct): boolean =>
@@ -437,7 +431,6 @@ async function withPricesAndStock(
     scope: MedusaContainer,
     rows: SaleRows,
     now: Date,
-    turn: Turn,
 ): Promise<StoredSale> {
     const { choices, dishChoices, dishes } = rows;
     const dishVariantIds = dishes.flatMap(
@@ -456,51 +449,51 @@ async function withPricesAndStock(
         ]),
     ];
     const [prices, stock] = await Promise.all([
-        turn(() => readMedusaPrices(scope, pricedIds, now)),
-        turn(() => readStock(scope, countedIds)),
+        readMedusaPrices(scope, pricedIds, now),
+        readStock(scope, countedIds),
     ]);
-    const priceRows = await turn(() =>
-        readRowsOfOffers(
-            scope.resolve<DishService>(DISH_MODULE),
-            dishVariantIds,
-            prices,
-            now,
-        ),
+    const priceRows = await readRowsOfOffers(
+        scope.resolve<DishService>(DISH_MODULE),
+        dishVariantIds,
+        prices,
+        now,
     );
     return { ...rows, priceRows, prices, stock };
 }
 
-export async function readStoredSale(
+async function readSale(
     scope: MedusaContainer,
+    draftId: string | null,
+    onlyIds: readonly string[] | null,
     now: Date,
-    onlyIds: readonly string[] | null = null,
-    turn: Turn = takeTurns(),
 ): Promise<StoredSale> {
     return withPricesAndStock(
         scope,
-        await readSaleRows(scope, null, onlyIds, turn),
+        await readSaleRows(scope, draftId, onlyIds),
         now,
-        turn,
     );
+}
+
+export function readStoredSale(
+    scope: MedusaContainer,
+    now: Date,
+    onlyIds: readonly string[] | null = null,
+): Promise<StoredSale> {
+    return readSale(scope, null, onlyIds, now);
 }
 
 export async function readStoredPackages(
     scope: MedusaContainer,
     onlyIds: readonly string[] | null = null,
-    turn: Turn = takeTurns(),
 ): Promise<StoredPackages> {
     const service = scope.resolve<PackagesService>(PACKAGES_MODULE);
     const [packageDetails, packageItems] = await Promise.all([
-        turn(() =>
-            service.listPackageDetails(
-                onlyIds === null ? {} : { product_id: [...onlyIds] },
-            ),
+        service.listPackageDetails(
+            onlyIds === null ? {} : { product_id: [...onlyIds] },
         ),
-        turn(() =>
-            service.listPackageItems(
-                onlyIds === null ? {} : { package_id: [...onlyIds] },
-                { order: { position: 'ASC' } },
-            ),
+        service.listPackageItems(
+            onlyIds === null ? {} : { package_id: [...onlyIds] },
+            { order: { position: 'ASC' } },
         ),
     ]);
     return { packageDetails, packageItems };
@@ -511,10 +504,9 @@ export async function readStoredCatalogue(
     draftId: string | null,
     now: Date,
     onlyIds: readonly string[] | null = null,
-    turn: Turn = takeTurns(),
 ): Promise<StoredCatalogue> {
     const [
-        rows,
+        sale,
         stored,
         categories,
         ratings,
@@ -522,16 +514,15 @@ export async function readStoredCatalogue(
         vatClasses,
         versionMoments,
     ] = await Promise.all([
-        readSaleRows(scope, draftId, onlyIds, turn),
-        readStoredPackages(scope, onlyIds, turn),
-        turn(() => readCategories(scope)),
-        turn(() => readRatings(scope, onlyIds)),
-        turn(() => readTitleLanguages(scope)),
-        turn(() => readVatClasses(scope, onlyIds)),
-        turn(() => readLastVersions(scope, onlyIds)),
+        readSale(scope, draftId, onlyIds, now),
+        readStoredPackages(scope, onlyIds),
+        readCategories(scope),
+        readRatings(scope, onlyIds),
+        readTitleLanguages(scope),
+        readVatClasses(scope, onlyIds),
+        readLastVersions(scope, onlyIds),
     ]);
-    const sale = await withPricesAndStock(scope, rows, now, turn);
-    const packageIds = new Set(rows.packages.map(({ id }) => id));
+    const packageIds = new Set(sale.packages.map(({ id }) => id));
     return {
         ...sale,
         categories,

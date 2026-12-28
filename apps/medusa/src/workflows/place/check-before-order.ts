@@ -257,11 +257,13 @@ async function checkCartToOrder(
     input: OrderCartInput,
 ): Promise<CheckedCart> {
     const { cartId, channel, method, pickupConfirmed, way } = input;
+    const reading = readCart(scope, cartId);
+    reading.catch(() => undefined);
     const ordering = await readSettings(SettingGroup.Ordering, {
         fresh: true,
     });
     const needsPass = await needsOrderPass(scope, input, ordering);
-    const cart = await readCart(scope, cartId);
+    const cart = await reading;
     if (cart.lines.length === 0) {
         throwProblem(ProblemCode.CartEmpty, {});
     }
