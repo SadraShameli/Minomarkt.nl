@@ -24,9 +24,9 @@ import { useLoadedAhead } from '~/lib/use-idle';
 import { cn } from '~/lib/utils';
 
 import { AddressCard } from './address-card';
-import { AddressForm } from './on-demand';
+import { AddressForm, loadForm } from './on-demand';
 import { FocusOpenedTitle } from './opened-title';
-import { loadForm, OpeningLink } from './opening-link';
+import { OpeningLink } from './opening-link';
 import { ADDRESSES } from './use-address-change';
 
 const TITLE_ID = 'addresses-title';

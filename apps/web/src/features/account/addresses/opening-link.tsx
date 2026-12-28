@@ -5,14 +5,11 @@ import type { ComponentProps } from 'react';
 import { Link } from '~/lib/i18n/navigation';
 import { openHere } from '~/lib/i18n/open-here';
 
+import { loadForm } from './on-demand';
 import { expectFocus } from './opened-title';
 
-export function loadForm(): Promise<unknown> {
-    return import('./address-form');
-}
-
 function prepare(): void {
-    loadForm().catch(() => undefined);
+    void loadForm();
 }
 
 interface OpeningLinkProps extends Omit<
