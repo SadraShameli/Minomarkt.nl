@@ -2,12 +2,16 @@ import { amountText } from '@minomarkt/shared/amounts';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 
 import { AccountPage } from '../account/account-page.ts';
-import { readSetting } from '../fixtures/settings.ts';
+import { readSetting, secureSite } from '../fixtures/settings.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
 import { dishPage, ONE_PROJECT } from '../menu/shop-data.ts';
 import { expect, test } from '../pages/catalogue.ts';
 import { CART, CartPage, CHECKOUT } from './cart-page.ts';
-import { makeCoupon, TWO_EUROS } from './discount-steps.ts';
+import {
+    makeCoupon,
+    REST_AFTER_PRESS_MS,
+    TWO_EUROS,
+} from './discount-steps.ts';
 
 const SLOW_MS = 1500;
 
@@ -69,9 +73,10 @@ test('1.3 quick presses show at once and go out as one change', async ({
     const costs = amountText(5 * (dish.priceCents ?? 0));
     const changes = cart.countChanges();
     const more = cart.more(line);
-    await more.evaluate((button: HTMLButtonElement) => {
+    await more.evaluate(async (button: HTMLButtonElement) => {
         for (let press = 0; press < 4; press += 1) {
             button.click();
+            await new Promise(requestAnimationFrame);
         }
     });
     await expect(cart.amount(line)).toHaveValue('5');
@@ -163,6 +168,7 @@ test('a dish is added once when its answer got lost', async ({
     const cart = new CartPage(page);
     const dish = await menu.dish();
     await cart.addDish(await menu.dish({ place: 1 }));
+    await page.clock.install();
     await page.goto(dishPage(dish));
     await cart.loseNextAnswer();
     const order = new OrderSteps(page).orderButton();
@@ -170,6 +176,7 @@ test('a dish is added once when its answer got lost', async ({
     await expect(
         cart.message('Er ging iets mis. Probeer het opnieuw.'),
     ).toBeVisible();
+    await page.clock.fastForward(REST_AFTER_PRESS_MS);
     await order.click();
     await expect(
         cart.message(`${dish.name} toegevoegd aan winkelmandje`),
@@ -287,7 +294,7 @@ test('2.4 a dish that went off closes the checkout', async ({
 });
 
 test('an unknown cart is a new empty one', async ({ context, page }) => {
-    const url = readSetting('SITE_ADDRESS');
+    const url = secureSite();
     const end = Math.floor(Date.now() / 1000) + 86_400 * 2;
     await context.addCookies([
         {

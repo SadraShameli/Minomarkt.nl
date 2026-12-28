@@ -96,7 +96,7 @@ test('offers the days and times that the shop gives', async ({
             [times.first(), offered[place]?.at(0)],
             [times.last(), offered[place]?.at(-1)],
         ] as const) {
-            await expect(option).toContainText(`${time?.start} - ${time?.end}`);
+            await expect(option).toContainText(`${time?.start}–${time?.end}`);
         }
     }
 });
@@ -148,10 +148,10 @@ test('two customers want the last place and one gets it', async ({
     let start = '';
     for (const checkout of both) {
         await checkout.start(await menu.dish());
+        await checkout.fill();
         await checkout.chooseDay(DAY_WITH_ROOM);
         start ||= await ownTime(checkout, info, 2);
         await checkout.chooseTime(start);
-        await checkout.fill();
         await checkout.note.fill('Laatste plek');
     }
     const [first] = both;

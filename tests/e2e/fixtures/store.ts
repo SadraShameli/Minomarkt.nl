@@ -122,7 +122,7 @@ export class Store {
     public async fillCart(
         way: WayToPay = WayToPay.Cash,
         {
-            chooseTime = (times) => times.at(-1),
+            chooseTime = (times) => times[randomInt(times.length)],
             details = {},
             dishAddresses,
             packageAddress,

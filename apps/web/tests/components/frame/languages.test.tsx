@@ -133,7 +133,9 @@ describe('the parts around a page', () => {
             '{language}',
             LANGUAGES[locale].name,
         );
-        expect(screen.getByRole('button', { name: current })).toBeDefined();
+        expect(
+            screen.getByRole('button', { name: `${locale} ${current}` }),
+        ).toBeDefined();
         expect(
             screen.getByRole('button', { name: consent.open }),
         ).toBeDefined();

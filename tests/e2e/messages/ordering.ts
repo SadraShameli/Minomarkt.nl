@@ -165,12 +165,15 @@ export class StaffOrder {
 
     public async refundAmount(amountCents: number): Promise<void> {
         const target = { amountCents, what: RefundWhat.Amount };
+        const { id } = await this.read();
+        const address = `/admin/shop/orders/${id}/refund`;
         const answer = await this.page.request.post(
-            dashboard(`${this.address}/refund/preview`),
+            dashboard(`${address}/preview`),
             { data: { target } },
         );
         const { key } = RefundPreview.parse(await answer.json());
-        await this.post('refund', {
+        await forgetSharedLimits();
+        await sendConfirmed(this.page, address, {
             previewKey: key,
             reason: 'Verzonnen reden',
             stock: [],

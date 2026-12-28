@@ -57,6 +57,7 @@ const StoredDish = z.object({
     stock: z.object({ number: z.number().nullable() }),
     version: z.string().nullable(),
 });
+const StoredPackage = z.object({ version: z.string() });
 const StoredGroup = z.looseObject({
     choices: z.array(z.looseObject({ id: z.string(), label: z.string() })),
     state: z.string(),
@@ -279,6 +280,9 @@ export class CatalogueMaker {
             MadeProduct,
         );
         this.keep(`/admin/products/${productId}`);
+        const path = `/admin/shop/packages/${productId}`;
+        const { version } = await read(this.page, path, StoredPackage);
+        await this.do(path, { change: { status: 'published' }, version });
         return { address, id: productId, name };
     }
 
