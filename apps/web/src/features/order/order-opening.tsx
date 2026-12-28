@@ -16,12 +16,13 @@ import { cn } from '~/lib/utils';
 import type { AskedOrder } from './order-address';
 import { OrderButtonItems, type UsableButton } from './order-buttons';
 import { OrderExtra, type OrderStateView, OrderTone } from './order-state';
+import { OrderTiles, TileGround } from './order-tile';
 
 export const OPENING_TEXT =
     'mt-3 max-w-[33em] text-pretty short:mt-[9px] short:text-[16px] short:leading-[1.35] smallest:mt-1.5 smallest:leading-[1.3] desktop:mt-[clamp(14px,2.5svh,22px)] desktop:text-[20px]';
 
 export const OPENING_ACTIONS =
-    'mt-[clamp(14px,3svh,26px)] flex flex-wrap items-center gap-x-space-23-28 gap-y-2 smallest:mt-[9px]';
+    'mt-[clamp(14px,3svh,26px)] smallest:mt-[9px]';
 
 const PANEL =
     'short:pb-[23px] smallest:pb-4 desktop:grid desktop:grid-cols-[minmax(0,1fr)_clamp(200px,31vw,440px)] desktop:items-center desktop:gap-x-6 desktop:pb-(--opening-foot) desktop:[--opening-foot:clamp(36px,8svh,72px)]';
@@ -147,11 +148,14 @@ export function OrderOpening({
                         className={OPENING_ACTIONS}
                         effect={EntranceEffect.Rise}
                     >
-                        <OrderButtonItems
-                            buttons={buttons}
-                            isOnDark={tone === OrderTone.Dark}
-                            order={order}
-                        />
+                        <OrderTiles>
+                            <OrderButtonItems
+                                buttons={buttons}
+                                ground={TileGround.Panel}
+                                isOnDark={tone === OrderTone.Dark}
+                                order={order}
+                            />
+                        </OrderTiles>
                     </Enter>
                 )}
                 <Facts state={state} view={view} />

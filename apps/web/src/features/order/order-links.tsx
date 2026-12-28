@@ -1,5 +1,3 @@
-import { ArrowRight } from 'lucide-react';
-
 import { linkTarget, type PageLink } from '~/components/page/arrow-link';
 import { ButtonLink } from '~/components/page/button-link';
 import {
@@ -13,6 +11,7 @@ import {
     privateAddress,
 } from './order-address';
 import { OrderAction, type OrderButton, type OrderWords } from './order-state';
+import { type OrderSign, SignOf } from './order-tile';
 import { trustedPayAddress } from './pay/pay-address';
 import type { ShopPages } from './shop-pages';
 
@@ -66,32 +65,18 @@ export function shoppingLink(
     return { title: t('actions.keepShopping'), url: orderUrl };
 }
 
-export function ArrowLabel({ children }: { readonly children: string }) {
-    return (
-        <>
-            <span className="link-line">{children}</span>
-            <ArrowRight className="rtl:-scale-x-100" />
-        </>
-    );
-}
-
-export function OrderLink({ link }: { readonly link: PageLink }) {
-    return (
-        <ButtonLink as="a" size="link" variant="link" {...linkTarget(link)}>
-            <ArrowLabel>{link.title}</ArrowLabel>
-        </ButtonLink>
-    );
-}
-
 export function OrderButtonLink({
     link,
+    sign,
     variant = 'default',
 }: {
     readonly link: PageLink;
+    readonly sign: OrderSign;
     readonly variant?: 'dark' | 'default' | 'outline';
 }) {
     return (
         <ButtonLink as="a" variant={variant} {...linkTarget(link)}>
+            <SignOf sign={sign} />
             {link.title}
         </ButtonLink>
     );

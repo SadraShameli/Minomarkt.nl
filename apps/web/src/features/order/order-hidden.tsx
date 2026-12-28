@@ -7,13 +7,10 @@ import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 
-import {
-    contactLink,
-    OrderButtonLink,
-    OrderLink,
-    shoppingLink,
-} from './order-links';
+import { contactLink, OrderButtonLink, shoppingLink } from './order-links';
 import { OPENING_ACTIONS, OPENING_TEXT } from './order-opening';
+import { OrderAction } from './order-state';
+import { OrderOnward, OrderTile, OrderTiles, TileGround } from './order-tile';
 import type { ShopPages } from './shop-pages';
 
 export const Unseen = {
@@ -49,10 +46,19 @@ export function OrderHidden({
     const t = useTranslations('order');
     const [first, second] =
         reason === Unseen.Hidden
-            ? [contactLink(pages, t), shoppingLink(pages, t)]
+            ? [
+                  { link: contactLink(pages, t), sign: OrderAction.Contact },
+                  {
+                      link: shoppingLink(pages, t),
+                      sign: OrderOnward.KeepShopping,
+                  },
+              ]
             : [
-                  { title: t('actions.tryAgain'), url: address },
-                  contactLink(pages, t),
+                  {
+                      link: { title: t('actions.tryAgain'), url: address },
+                      sign: OrderAction.Refresh,
+                  },
+                  { link: contactLink(pages, t), sign: OrderAction.Contact },
               ];
     return (
         <Panels>
@@ -71,8 +77,10 @@ export function OrderHidden({
                     className={OPENING_ACTIONS}
                     effect={EntranceEffect.Rise}
                 >
-                    <OrderButtonLink link={first} variant="dark" />
-                    <OrderLink link={second} />
+                    <OrderTiles>
+                        <OrderButtonLink {...first} variant="dark" />
+                        <OrderTile {...second} ground={TileGround.Panel} />
+                    </OrderTiles>
                 </Enter>
             </Panel>
         </Panels>

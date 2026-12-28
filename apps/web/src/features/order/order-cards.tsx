@@ -28,13 +28,14 @@ import {
     usableButtons,
 } from './order-buttons';
 import { OrderLines } from './order-lines';
-import { OrderLink, type OrderPlaces, shoppingLink } from './order-links';
+import { type OrderPlaces, shoppingLink } from './order-links';
 import {
     OrderExtra,
     type OrderExtraLine,
     type OrderStateView,
 } from './order-state';
 import { OrderSteps } from './order-steps';
+import { OrderOnward, OrderTile, OrderTiles } from './order-tile';
 
 const GAP = 'grid grid-cols-[minmax(0,1fr)] gap-3.5 desktop:gap-6';
 
@@ -107,15 +108,21 @@ function ExtraCard({
     readonly extra: OrderExtraLine;
     readonly places: OrderPlaces;
 }) {
+    const usable = usableButtons(buttons, places);
+
     return (
         <PageCard>
-            <div className="flex flex-wrap items-center justify-between gap-x-space-23-28 gap-y-space-12-14">
-                <p className="max-w-[40em] text-pretty">{unbroken(text)}</p>
-                <OrderButtonItems
-                    buttons={usableButtons(buttons, places)}
-                    order={places.order}
-                />
-            </div>
+            <p className="max-w-[40em] text-pretty">{unbroken(text)}</p>
+            {usable.length > 0 && (
+                <div className="mt-space-12-14">
+                    <OrderTiles>
+                        <OrderButtonItems
+                            buttons={usable}
+                            order={places.order}
+                        />
+                    </OrderTiles>
+                </div>
+            )}
         </PageCard>
     );
 }
@@ -155,6 +162,10 @@ function PointsCard({
     readonly places: OrderPlaces;
 }) {
     const t = useTranslations('common.amounts');
+    const usable = usableButtons(
+        extras.flatMap(({ buttons }) => buttons),
+        places,
+    );
 
     return (
         extras.length > 0 && (
@@ -171,14 +182,17 @@ function PointsCard({
                         shadow={DrawingShadow.Small}
                     />
                 </div>
-                <OrderButtonItems
-                    buttons={usableButtons(
-                        extras.flatMap(({ buttons }) => buttons),
-                        places,
-                    )}
-                    isAllText
-                    order={places.order}
-                />
+                {usable.length > 0 && (
+                    <div className="mt-space-12-14">
+                        <OrderTiles>
+                            <OrderButtonItems
+                                buttons={usable}
+                                isAllTiles
+                                order={places.order}
+                            />
+                        </OrderTiles>
+                    </div>
+                )}
             </PageCard>
         )
     );
@@ -265,26 +279,29 @@ export function OrderCards({
                     )}
                     <PointsCard extras={points} places={places} />
                     <PageCard>
-                        <nav
-                            aria-label={t('cards.onward')}
-                            className="grid justify-items-start gap-0.5"
-                        >
-                            {isSignedIn && (
-                                <OrderLink
-                                    link={{
-                                        title: t('actions.myOrders'),
-                                        url: accountAddress(
-                                            AccountSection.Orders,
-                                        ),
-                                    }}
+                        <nav aria-label={t('cards.onward')}>
+                            <OrderTiles>
+                                {isSignedIn && (
+                                    <OrderTile
+                                        link={{
+                                            title: t('actions.myOrders'),
+                                            url: accountAddress(
+                                                AccountSection.Orders,
+                                            ),
+                                        }}
+                                        sign={OrderOnward.MyOrders}
+                                    />
+                                )}
+                                <OrderButtonItems
+                                    buttons={buttons}
+                                    isAllTiles
+                                    order={places.order}
                                 />
-                            )}
-                            <OrderButtonItems
-                                buttons={buttons}
-                                isAllText
-                                order={places.order}
-                            />
-                            <OrderLink link={shoppingLink(places.pages, t)} />
+                                <OrderTile
+                                    link={shoppingLink(places.pages, t)}
+                                    sign={OrderOnward.KeepShopping}
+                                />
+                            </OrderTiles>
                         </nav>
                     </PageCard>
                 </div>

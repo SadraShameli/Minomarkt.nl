@@ -31,6 +31,7 @@ import {
 } from './order-buttons';
 import { OrderRow, orderState, type OrderWords } from './order-state';
 import { OrderSummary } from './order-summary';
+import { OrderTiles } from './order-tile';
 import { PayForm } from './pay-form';
 import { cardSettingsOf } from './pay/card-settings';
 import { startWay, type WaysThatAreOn } from './pay/ways-to-pay';
@@ -82,9 +83,9 @@ function Closed({
                     <p>{unbroken(text)}</p>
                 </AlertContent>
             </Alert>
-            <div className="flex flex-wrap items-center gap-x-space-23-28 gap-y-space-11-12">
+            <OrderTiles>
                 <OrderButtonItems buttons={buttons} order={order} />
-            </div>
+            </OrderTiles>
         </Card>
     );
 }

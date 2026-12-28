@@ -9,15 +9,17 @@ import { OrderAgainButton } from '~/features/order-again';
 import { readSettings } from '~/server/shop';
 
 import type { AskedOrder } from './order-address';
-import {
-    ArrowLabel,
-    OrderButtonLink,
-    OrderLink,
-    type OrderPlaces,
-    placeOf,
-} from './order-links';
+import { OrderButtonLink, type OrderPlaces, placeOf } from './order-links';
 import { CancelOrder, ChangeOrder } from './order-question';
 import { OrderAction, type OrderButton } from './order-state';
+import {
+    OrderTile,
+    OrderTiles,
+    SignOf,
+    TileGround,
+    TileLabel,
+    tileLook,
+} from './order-tile';
 import { readShopPages } from './shop-pages';
 
 type ButtonLook = Pick<
@@ -35,11 +37,6 @@ export interface UsableButton {
     readonly label: string;
     readonly url: string | null;
 }
-
-const AS_TEXT: ButtonLook = {
-    size: 'link',
-    variant: 'link',
-};
 
 const PAYMENTS: ReadonlySet<OrderAction> = new Set([
     OrderAction.ContinuePaying,
@@ -70,13 +67,15 @@ export function usableButtons(
 
 function OrderButtonItem({
     button: { action, label, url },
+    ground,
     isOnDark,
-    isText,
+    isTile,
     order,
 }: {
     readonly button: UsableButton;
+    readonly ground: TileGround;
     readonly isOnDark: boolean;
-    readonly isText: boolean;
+    readonly isTile: boolean;
     readonly order: AskedOrder;
 }) {
     const usualVariant = isOnDark ? 'outline' : 'dark';
@@ -88,18 +87,27 @@ function OrderButtonItem({
             title: label,
             url,
         };
-        return isText ? (
-            <OrderLink link={link} />
+        return isTile ? (
+            <OrderTile ground={ground} link={link} sign={action} />
         ) : (
-            <OrderButtonLink link={link} variant={variant} />
+            <OrderButtonLink link={link} sign={action} variant={variant} />
         );
     }
     const DoneHere = DONE_HERE[action];
-    const look: ButtonLook = isText ? AS_TEXT : { variant };
+    const look: ButtonLook = isTile ? tileLook(ground) : { variant };
     return (
         DoneHere && (
             <DoneHere order={order} {...look}>
-                {isText ? <ArrowLabel>{label}</ArrowLabel> : label}
+                {isTile ? (
+                    <TileLabel ground={ground} sign={action}>
+                        {label}
+                    </TileLabel>
+                ) : (
+                    <>
+                        <SignOf sign={action} />
+                        {label}
+                    </>
+                )}
             </DoneHere>
         )
     );
@@ -107,20 +115,23 @@ function OrderButtonItem({
 
 export function OrderButtonItems({
     buttons,
-    isAllText = false,
+    ground = TileGround.Card,
+    isAllTiles = false,
     isOnDark = false,
     order,
 }: {
     readonly buttons: readonly UsableButton[];
-    readonly isAllText?: boolean;
+    readonly ground?: TileGround;
+    readonly isAllTiles?: boolean;
     readonly isOnDark?: boolean;
     readonly order: AskedOrder;
 }) {
     return buttons.map((button, place) => (
         <OrderButtonItem
             button={button}
+            ground={ground}
             isOnDark={isOnDark}
-            isText={isAllText || place > 0}
+            isTile={isAllTiles || place > 0}
             key={button.action}
             order={order}
         />
@@ -143,9 +154,9 @@ export async function OrderButtons({
     return (
         usable.length > 0 && (
             <PartMessages parts={['order']}>
-                <div className="flex flex-wrap items-center gap-x-space-23-28 gap-y-2">
+                <OrderTiles>
                     <OrderButtonItems buttons={usable} order={access} />
-                </div>
+                </OrderTiles>
             </PartMessages>
         )
     );

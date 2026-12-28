@@ -79,6 +79,24 @@ describe('the buttons of an order', () => {
         ).toEqual([]);
     });
 
+    it('gives every action a sign that is not read out', () => {
+        const buttons = usableButtons(
+            [OrderAction.Pay, OrderAction.Contact].map((action) => ({
+                action,
+                address: null,
+                label: action,
+            })),
+            PLACES,
+        );
+        render(<OrderButtonItems buttons={buttons} order={ORDER} />);
+        for (const link of screen.getAllByRole('link')) {
+            expect(link.querySelector('svg[aria-hidden]')).not.toBeNull();
+        }
+        expect(
+            screen.getByRole('link', { name: OrderAction.Contact }),
+        ).toBeTruthy();
+    });
+
     it('asks before it cancels, and does nothing after no', async () => {
         show(OrderAction.Cancel, 'Annuleren');
         click('Annuleren');
