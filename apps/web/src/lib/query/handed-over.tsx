@@ -123,6 +123,7 @@ export function useLiveView<Answer extends object, View>(
 
 export function useAskedAgain() {
     return {
+        gcTime: Infinity,
         refetchOnMount: useContext(HandedAnswers).isJustHanded
             ? isInvalidated
             : true,

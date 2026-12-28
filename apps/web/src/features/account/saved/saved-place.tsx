@@ -96,7 +96,8 @@ export function SavedPlace({
     const place = useRef<HTMLDivElement>(null);
     const removed = useRemovedDishes();
     useFreshList(owner, dishIds);
-    const isAllRemoved = dishIds.every((id) => removed.has(id));
+    const isAllRemoved =
+        dishIds.length > 0 && dishIds.every((id) => removed.has(id));
 
     useEffect(() => {
         const { activeElement } = document;
@@ -109,11 +110,11 @@ export function SavedPlace({
     }, [removed]);
 
     useEffect(() => {
-        if (isAllRemoved && dishIds.length > 0) {
+        if (isAllRemoved) {
             place.current?.focus({ preventScroll: true });
             place.current?.scrollIntoView({ block: 'nearest' });
         }
-    }, [dishIds.length, isAllRemoved]);
+    }, [isAllRemoved]);
 
     return (
         <RemovedContext value={removed}>

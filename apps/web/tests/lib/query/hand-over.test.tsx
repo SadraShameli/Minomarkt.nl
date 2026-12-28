@@ -65,6 +65,20 @@ it('shows a newer page at once, over what the browser knew', async () => {
     expect(ask).not.toHaveBeenCalled();
 });
 
+it('still knows the answer when a left page comes back much later', async () => {
+    vi.useFakeTimers();
+    ask.mockReturnValue(Promise.withResolvers<{ count: number }>().promise);
+    const client = createQueryClient();
+    const left = await page(2);
+    const { rerender } = render(<WithQuery client={client}>{left}</WithQuery>);
+    rerender(<WithQuery client={client}>{null}</WithQuery>);
+    await vi.advanceTimersByTimeAsync(60 * 60_000);
+    rerender(<WithQuery client={client}>{left}</WithQuery>);
+    expect(screen.getByText(/^2 gerechten/)).toBeTruthy();
+    vi.useRealTimers();
+    ask.mockResolvedValue({ count: 9 });
+});
+
 it('never puts the old answer of a left page back, and asks again', async () => {
     const client = createQueryClient();
     const left = await page(2);

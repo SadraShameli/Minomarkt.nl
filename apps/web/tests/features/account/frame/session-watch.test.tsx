@@ -171,6 +171,15 @@ describe('a page of the session before', () => {
         },
     );
 
+    it('is hidden and closed although an older question still waits', async () => {
+        askVisitor.mockImplementation(waiting);
+        await show();
+        signIn(null);
+        await happens('focus');
+        expect(document.documentElement.hidden).toBe(true);
+        expect(reload).toHaveBeenCalledOnce();
+    });
+
     it('is hidden at once when it opens again', async () => {
         askVisitor.mockImplementation(waiting);
         signIn('second');

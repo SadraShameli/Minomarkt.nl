@@ -2,7 +2,7 @@
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { DepositMode } from '@minomarkt/shared/values/order';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import {
     accountAddress,
@@ -32,26 +32,32 @@ export function OwnSaved({
     texts,
 }: OwnSavedProps) {
     const { answeredHere, data } = useOwnList(ownSavedList, owner, SAVED);
-    const list = (
-        <OwnList
-            address={SAVED}
-            answeredHere={answeredHere}
-            fault={fault}
-            heading={<h2 />}
-            list={data?.list}
-            texts={texts}
-        >
-            {data && data.dishes.length > 0 && (
-                <SavedTiles depositMode={depositMode} dishes={data.dishes} />
-            )}
-        </OwnList>
-    );
+    const [dishIds, setDishIds] = useState<readonly Id[]>(data?.dishIds ?? []);
+    if (data && data.dishIds !== dishIds) {
+        setDishIds(data.dishIds);
+    }
 
-    return data === undefined ? (
-        list
-    ) : (
-        <SavedPlace dishIds={data.dishIds} empty={empty} owner={owner}>
-            {data.list.hasNone ? empty : list}
+    return (
+        <SavedPlace dishIds={dishIds} empty={empty} owner={owner}>
+            {data?.list.hasNone ? (
+                empty
+            ) : (
+                <OwnList
+                    address={SAVED}
+                    answeredHere={answeredHere}
+                    fault={fault}
+                    heading={<h2 />}
+                    list={data?.list}
+                    texts={texts}
+                >
+                    {data && data.dishes.length > 0 && (
+                        <SavedTiles
+                            depositMode={depositMode}
+                            dishes={data.dishes}
+                        />
+                    )}
+                </OwnList>
+            )}
         </SavedPlace>
     );
 }

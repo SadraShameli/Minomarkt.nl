@@ -17,7 +17,6 @@ import { keepTyped } from '~/features/account/form-draft';
 import { visitorQuery } from '~/features/menu/visitor-query';
 import { replaceAddress } from '~/lib/i18n/open-address';
 import { signedInMark } from '~/lib/signed-in-marker';
-import { useSeenAgain } from '~/lib/use-seen-again';
 
 const FORM_FIELD = 'form :is(input:not([type="search"]), select, textarea)';
 const KEPT_FIELD = `${TYPED_FIELD}, form iframe`;
@@ -85,7 +84,7 @@ export function SessionWatch({
 
     async function look(): Promise<void> {
         hideFromOther();
-        const { isError } = await refetch({ cancelRefetch: false });
+        const { isError } = await refetch({ cancelRefetch: isOfOther() });
         if (isError && isOfOther()) {
             close();
         }
@@ -101,7 +100,6 @@ export function SessionWatch({
         knownMark.current = signedInMark();
         hidePage(false);
     });
-    useSeenAgain(look);
 
     useLayoutEffect(() => {
         hideNow();
@@ -136,7 +134,15 @@ export function SessionWatch({
                 hidePage(true);
             }
         };
-        window.addEventListener('popstate', () => void lookNow(), { signal });
+        const see = (): void => {
+            if (document.visibilityState === 'visible') {
+                void lookNow();
+            }
+        };
+        document.addEventListener('visibilitychange', see, { signal });
+        for (const name of ['focus', 'pageshow', 'popstate']) {
+            window.addEventListener(name, see, { signal });
+        }
         window.addEventListener('pagehide', hideWhenKept, { signal });
         document.addEventListener('input', noteChange, { signal });
         return () => {
