@@ -183,6 +183,167 @@ it('says after 20 seconds without scripts that a part is missing', () => {
     expect(message?.hidden).toBe(false);
 });
 
+describe('a page that moves under a press', () => {
+    const spot = { clientX: 40, clientY: 200, detail: 1 };
+
+    function point(
+        type: string,
+        element: Element,
+        change: PointerEventInit = {},
+    ): void {
+        element.dispatchEvent(
+            new PointerEvent(type, {
+                bubbles: true,
+                isPrimary: true,
+                ...spot,
+                ...change,
+            }),
+        );
+    }
+
+    function touch(element: Element, change?: PointerEventInit): void {
+        point('pointerdown', element, change);
+    }
+
+    function twoLinks(): readonly [HTMLElement, HTMLElement] {
+        return [
+            part('<a href="#one" id="one">Een</a>'),
+            part('<a href="#two" id="two">Twee</a>'),
+        ];
+    }
+
+    it('gives the press to what the finger touched', () => {
+        const [one, two] = twoLinks();
+        makeReady();
+        touch(one);
+        expect(press(two, spot).defaultPrevented).toBe(true);
+        expect(done).toHaveBeenCalledExactlyOnceWith('one');
+    });
+
+    it('does the same when the press lands between two parts', () => {
+        const [one] = twoLinks();
+        makeReady();
+        touch(one);
+        press(document.body, spot);
+        expect(done).toHaveBeenCalledExactlyOnceWith('one');
+    });
+
+    it('holds that press too until scripts run', () => {
+        const dish = part('<button id="dish" type="button">Bestellen</button>');
+        touch(dish);
+        press(document.body, spot);
+        expect(done).not.toHaveBeenCalled();
+        makeReady();
+        expect(done).toHaveBeenCalledExactlyOnceWith('dish');
+    });
+
+    it('presses nothing else when the touched part is gone', () => {
+        const [one, two] = twoLinks();
+        makeReady();
+        touch(one);
+        one.remove();
+        expect(press(two, spot).defaultPrevented).toBe(true);
+        expect(done).not.toHaveBeenCalled();
+    });
+
+    it('presses nothing in a form that is being sent', () => {
+        const form = part(
+            '<form id="form"><button id="pay" type="button">Betalen</button></form>',
+        );
+        const pay = form.querySelector('button') ?? form;
+        makeReady();
+        touch(pay);
+        form.setAttribute('aria-busy', 'true');
+        press(document.body, spot);
+        expect(done).not.toHaveBeenCalled();
+    });
+
+    it('leaves a press alone that somebody slid away on purpose', () => {
+        const [one, two] = twoLinks();
+        makeReady();
+        touch(one);
+        const event = press(two, { ...spot, clientY: spot.clientY + 40 });
+        expect(event.defaultPrevented).toBe(false);
+        expect(done).toHaveBeenCalledExactlyOnceWith('two');
+    });
+
+    it('leaves a part alone that opened something itself', () => {
+        const button = part(
+            '<button aria-expanded="false" id="time" type="button">Tijd</button>',
+        );
+        makeReady();
+        touch(button);
+        button.setAttribute('aria-expanded', 'true');
+        expect(press(document.body, spot).defaultPrevented).toBe(false);
+        expect(done).not.toHaveBeenCalled();
+    });
+
+    it.each(['contextmenu', 'gotpointercapture', 'pointercancel'])(
+        'leaves the rest to who took the press over: %s',
+        (type) => {
+            const [one, two] = twoLinks();
+            makeReady();
+            touch(one);
+            point(type, one);
+            press(two, spot);
+            expect(done).toHaveBeenCalledExactlyOnceWith('two');
+        },
+    );
+
+    it('is no press after a swipe that comes back', () => {
+        const [one, two] = twoLinks();
+        makeReady();
+        touch(one);
+        point('pointermove', one, { clientX: spot.clientX + 60 });
+        point('pointermove', one);
+        press(two, spot);
+        expect(done).toHaveBeenCalledExactlyOnceWith('two');
+    });
+
+    it.each([
+        ['a second finger', { isPrimary: false }],
+        ['the middle button', { button: 1 }],
+        ['a key held down', { ctrlKey: true }],
+    ])('leaves %s alone', (_name, change) => {
+        const [one, two] = twoLinks();
+        makeReady();
+        touch(one);
+        touch(one, change);
+        press(two, spot);
+        expect(done).toHaveBeenCalledExactlyOnceWith('two');
+    });
+
+    it('presses a label once, with its field', () => {
+        const label = part(
+            '<label id="label">Ja <input id="yes" type="checkbox"></label>',
+        );
+        const field = label.querySelector('input');
+        makeReady();
+        touch(label);
+        press(document.body, spot);
+        expect(field?.checked).toBe(true);
+    });
+
+    it('counts a touch for one press', () => {
+        const [one, two] = twoLinks();
+        makeReady();
+        touch(one);
+        press(one, spot);
+        press(two, spot);
+        expect(done.mock.calls.flat()).toEqual(['one', 'two']);
+    });
+
+    it('keeps a part moving that is pressed, until a key is used', () => {
+        const card = part(
+            '<div data-entered="entering"><button type="button">Kies</button></div>',
+        );
+        touch(card.querySelector('button') ?? card);
+        expect(card.dataset.pressed).toBe('');
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+        expect(card.dataset.pressed).toBeUndefined();
+    });
+});
+
 describe('on a part that gets its code later than the page', () => {
     let answers = (_: EventTarget | null): boolean => false;
     const asked = vi.fn<(pointer: number) => void>();

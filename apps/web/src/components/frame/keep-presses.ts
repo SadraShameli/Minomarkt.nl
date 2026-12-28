@@ -9,6 +9,14 @@ interface Loss {
     times: number;
 }
 
+interface Touch {
+    readonly control: Element;
+    readonly expanded: string | null;
+    liftedAt: number;
+    readonly x: number;
+    readonly y: number;
+}
+
 export interface PressSettings {
     readonly missingPartId: string;
     readonly readyEvent: string;
@@ -27,6 +35,13 @@ export function keepPresses({
     const COUNTING = '[data-slot="button-group"] button';
     const PRESSABLE =
         'a[href], button, input, label, select, summary, textarea';
+    const TOUCHABLE = `${SCRIPTED}, ${PRESSABLE}`;
+    const FIELDS = 'input, select, textarea';
+    const ENTERING = '[data-entered="opening"], [data-entered="entering"]';
+    const PRESSED = '[data-pressed]';
+    const STEADY = 10;
+    const LATEST_CLICK = 1000;
+    const EXPANDED = 'aria-expanded';
     const SITE_FILES = '/_next/';
     const STYLES = `link[rel="stylesheet"][href*="${SITE_FILES}"]`;
     const WAITING = '[aria-busy="true"]';
@@ -44,6 +59,7 @@ export function keepPresses({
     const timesUnstyled = new Map<string, number>();
     let kept: Element[] = [];
     let halted: Animation[] = [];
+    let touched: Touch | null = null;
     let isReady = false;
     let isMissing = false;
     let isScriptLost = false;
@@ -85,6 +101,9 @@ export function keepPresses({
 
     const press = (control: Element): void => {
         if (control instanceof HTMLElement && control.isConnected) {
+            if (control.matches(FIELDS)) {
+                control.focus();
+            }
             control.click();
         }
     };
@@ -117,8 +136,45 @@ export function keepPresses({
         }
     };
 
+    const isAway = ({ x, y }: Touch, event: MouseEvent): boolean =>
+        Math.hypot(event.clientX - x, event.clientY - y) > STEADY;
+
+    const forgetTouch = (): void => {
+        touched = null;
+    };
+
+    const missedBy = (event: MouseEvent): Element | null => {
+        const { detail, isTrusted, target, timeStamp } = event;
+        if (!touched || !isTrusted || detail === 0) {
+            return null;
+        }
+        const { control, expanded, liftedAt } = touched;
+        const hasLanded = target instanceof Node && control.contains(target);
+        const hasAnswered = control.getAttribute(EXPANDED) !== expanded;
+
+        return hasLanded ||
+            hasAnswered ||
+            isAway(touched, event) ||
+            timeStamp - liftedAt > LATEST_CLICK
+            ? null
+            : control;
+    };
+
+    const stop = (event: MouseEvent): void => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    };
+
+    const keepFocus = (event: MouseEvent): void => {
+        if (missedBy(event)) {
+            stop(event);
+        }
+    };
+
     const keep = (event: MouseEvent): void => {
         const { target } = event;
+        const missed = missedBy(event);
+        forgetTouch();
         if (
             !event.isTrusted ||
             event.button !== 0 ||
@@ -127,23 +183,35 @@ export function keepPresses({
             event.shiftKey ||
             event.altKey ||
             !(target instanceof Element) ||
-            missingPart()?.contains(target)
+            (!missed && missingPart()?.contains(target))
         ) {
             return;
         }
-        const control = controlOf(target);
+        if (missed) {
+            stop(event);
+            if (!missed.isConnected || missed.closest(WAITING)) {
+                return;
+            }
+        }
+        const control = controlOf(missed ?? target);
         if (!control) {
+            if (missed) {
+                press(missed);
+            }
+
             return;
         }
         if (isReady && (performance.now() > endsAt || isAnswering(control))) {
             if (control.matches(OPENERS)) {
                 kept = kept.filter((earlier) => !earlier.matches(OPENERS));
             }
+            if (missed) {
+                press(missed);
+            }
 
             return;
         }
-        event.preventDefault();
-        event.stopImmediatePropagation();
+        stop(event);
         if (isMissing) {
             explain();
 
@@ -373,6 +441,52 @@ export function keepPresses({
         halted = [];
     };
 
+    const touch = (event: PointerEvent): void => {
+        const { altKey, button, clientX, clientY, isPrimary, target } = event;
+        const isPlain =
+            isPrimary &&
+            button === 0 &&
+            !altKey &&
+            !event.ctrlKey &&
+            !event.metaKey &&
+            !event.shiftKey;
+        touched = null;
+        if (!isPlain || !(target instanceof Element)) {
+            return;
+        }
+        const control = target.closest(TOUCHABLE);
+        touched = control && {
+            control,
+            expanded: control.getAttribute(EXPANDED),
+            liftedAt: Infinity,
+            x: clientX,
+            y: clientY,
+        };
+        let part = target.closest<HTMLElement>(ENTERING);
+        while (part) {
+            part.dataset.pressed = '';
+            part = part.parentElement?.closest<HTMLElement>(ENTERING) ?? null;
+        }
+    };
+
+    const followTouch = (event: PointerEvent): void => {
+        if (touched && isAway(touched, event)) {
+            forgetTouch();
+        }
+    };
+
+    const lift = ({ timeStamp }: PointerEvent): void => {
+        if (touched) {
+            touched.liftedAt = timeStamp;
+        }
+    };
+
+    const showEntrances = (): void => {
+        for (const part of document.querySelectorAll<HTMLElement>(PRESSED)) {
+            delete part.dataset.pressed;
+        }
+    };
+
     const standStill = ({ isPrimary, target }: PointerEvent): void => {
         if (!isPrimary || !(target instanceof Element)) {
             return;
@@ -395,11 +509,22 @@ export function keepPresses({
 
     document.addEventListener(readyEvent, start);
     document.addEventListener(readyEvent, explainShape);
+    window.addEventListener('pointerdown', touch, { capture: true });
+    window.addEventListener('pointermove', followTouch, {
+        capture: true,
+        passive: true,
+    });
+    window.addEventListener('pointerup', lift, { capture: true });
+    window.addEventListener('mousedown', keepFocus, { capture: true });
+    for (const end of ['contextmenu', 'gotpointercapture', 'pointercancel']) {
+        window.addEventListener(end, forgetTouch);
+    }
     window.addEventListener('click', keep, { capture: true });
     window.addEventListener('click', answerMissingPart);
     window.addEventListener('submit', sendOnce);
     window.addEventListener('pointerdown', standStill, { capture: true });
     window.addEventListener('pointercancel', moveOn);
+    window.addEventListener('keydown', showEntrances, { capture: true });
     window.addEventListener('pointerup', () => {
         window.setTimeout(moveOn, UNTIL_CLICK);
     });

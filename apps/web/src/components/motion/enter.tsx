@@ -137,6 +137,7 @@ export function Enter({
                 movements.current = null;
                 if (part.current) {
                     part.current.dataset.entered = Entered.Shown;
+                    delete part.current.dataset.pressed;
                 }
                 setRounds((round) => round + 1);
             },
@@ -182,6 +183,9 @@ export function Enter({
         const element = part.current;
         if (element?.dataset.entered === Entered.Waiting) {
             element.dataset.entered = Entered.Shown;
+        }
+        if (element?.dataset.pressed !== undefined) {
+            return;
         }
         for (const movement of movements.current ?? []) {
             movement.finish();
