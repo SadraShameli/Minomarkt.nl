@@ -11,7 +11,7 @@ function Empty({
         <div
             data-slot="empty"
             className={cn(
-                'w-full min-w-0 rounded-[28px] px-5 py-6.5 text-primary-950 desktop:rounded-[44px] desktop:p-14',
+                'w-full min-w-0 rounded-[24px] px-4 py-6.5 text-primary-950 desktop:rounded-[32px] desktop:px-8 desktop:py-14',
                 variant === 'white' ? 'bg-white' : 'bg-primary-100',
                 className,
             )}

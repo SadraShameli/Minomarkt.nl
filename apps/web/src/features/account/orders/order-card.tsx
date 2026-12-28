@@ -29,13 +29,13 @@ const CARD =
     'relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-space-11-12 rounded-[24px] px-4 pt-3.5 pb-4 has-[h2_a:focus-visible]:outline-3 has-[h2_a:focus-visible]:outline-offset-3 has-[h2_a:focus-visible]:outline-primary-700';
 
 const ENDED =
-    'bg-white desktop:grid-cols-[344px_minmax(0,1fr)_auto_auto] desktop:gap-x-9 desktop:rounded-[36px] desktop:py-5 desktop:pe-8 desktop:ps-5 narrow:grid-cols-[214px_minmax(0,1fr)_auto_auto] narrow:gap-x-5 narrow:pe-7 tablet:grid-cols-[214px_minmax(0,1fr)_auto] tablet:gap-y-2.5';
+    'bg-white desktop:grid-cols-[344px_minmax(0,1fr)_auto_auto] desktop:gap-x-9 desktop:rounded-[32px] desktop:py-5 desktop:pe-8 desktop:ps-5 narrow:grid-cols-[214px_minmax(0,1fr)_auto_auto] narrow:gap-x-5 narrow:pe-7 tablet:grid-cols-[214px_minmax(0,1fr)_auto] tablet:gap-y-2.5';
 
 const OPEN =
-    'bg-primary-950 text-white focus-on-dark desktop:grid-cols-[332px_minmax(0,1fr)_auto] desktop:items-end desktop:gap-x-9 desktop:gap-y-8 desktop:rounded-[40px] desktop:py-8 desktop:pe-10 desktop:ps-8 desktop:has-[+[data-ended]]:mb-3 narrow:grid-cols-[202px_minmax(0,1fr)_minmax(70px,auto)_auto] narrow:gap-6 narrow:p-7';
+    'bg-primary-950 text-white focus-on-dark desktop:grid-cols-[332px_minmax(0,1fr)_auto] desktop:items-end desktop:gap-x-9 desktop:gap-y-8 desktop:rounded-[32px] desktop:py-8 desktop:pe-10 desktop:ps-8 desktop:has-[+[data-ended]]:mb-3 narrow:grid-cols-[202px_minmax(0,1fr)_minmax(70px,auto)_auto] narrow:gap-6 narrow:p-7';
 
 const LINK =
-    "outline-none after:absolute after:inset-0 after:rounded-corner-31-36 after:content-['']";
+    "outline-none after:absolute after:inset-0 after:rounded-[24px] desktop:after:rounded-[32px] after:content-['']";
 
 const DETAILS = 'mt-[5px] text-[15px] desktop:mt-2 desktop:text-[18px]';
 

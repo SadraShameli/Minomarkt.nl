@@ -86,7 +86,7 @@ function OrderPhotos({ photos }: { readonly photos: readonly DishPhoto[] }) {
 }
 
 const CARD =
-    'relative mt-[calc(14px+var(--account-room)*0.052)] grid gap-[calc(9px+var(--account-room)*0.04)] rounded-[28px] bg-white px-4 py-[calc(12px+var(--account-room)*0.04)] min-[561px]:grid-cols-[minmax(0,1fr)_270px] desktop:mt-[calc(16px+var(--account-room)*0.084)] desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-center desktop:gap-10 desktop:rounded-[44px] desktop:py-[calc(22px+var(--account-room)*0.06)] desktop:pe-12 desktop:ps-14 narrow:p-10';
+    'relative mt-[calc(14px+var(--account-room)*0.052)] grid gap-[calc(9px+var(--account-room)*0.04)] rounded-[24px] bg-white px-4 py-[calc(12px+var(--account-room)*0.04)] min-[561px]:grid-cols-[minmax(0,1fr)_270px] desktop:mt-[calc(16px+var(--account-room)*0.084)] desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-center desktop:gap-10 desktop:rounded-[32px] desktop:py-[calc(22px+var(--account-room)*0.06)] desktop:pe-12 desktop:ps-14 narrow:p-10';
 
 const NEXT = 'bg-primary-950 text-white focus-on-dark';
 

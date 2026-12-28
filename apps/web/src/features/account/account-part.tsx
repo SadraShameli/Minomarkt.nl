@@ -21,7 +21,7 @@ export function AccountPart({
     return (
         <Enter
             className={cn(
-                'grid gap-4 rounded-[24px] bg-white px-4 py-5 desktop:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] desktop:gap-x-[72px] desktop:gap-y-6 desktop:rounded-[40px] desktop:px-12 desktop:pt-11 desktop:pb-12 narrow:gap-x-10 narrow:p-9',
+                'grid gap-4 rounded-[24px] bg-white px-4 py-5 desktop:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] desktop:gap-x-[72px] desktop:gap-y-6 desktop:rounded-[32px] desktop:px-12 desktop:pt-11 desktop:pb-12 narrow:gap-x-10 narrow:p-9',
                 className,
             )}
             effect={EntranceEffect.Form}
