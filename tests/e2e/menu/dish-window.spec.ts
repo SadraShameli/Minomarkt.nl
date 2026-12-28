@@ -36,6 +36,9 @@ const PANELS: Readonly<Record<string, (page: Page) => Promise<void>>> = {
         page.getByRole('button', { exact: true, name: 'Menu' }).click(),
 };
 
+const SWIPE = 500;
+const SWIPE_STEPS = 12;
+
 test('a card opens the window with everything about the dish', async ({
     menu,
     page,
@@ -137,10 +140,21 @@ test('closes when a phone swipes it down', async ({ own, page, viewport }) => {
     const box = await steps.window.boundingBox();
     const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
     const y = (box?.y ?? 0) + 8;
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(x, y + 500, { steps: 12 });
-    await page.mouse.up();
+    const finger = await page.context().newCDPSession(page);
+    await finger.send('Input.dispatchTouchEvent', {
+        touchPoints: [{ x, y }],
+        type: 'touchStart',
+    });
+    for (let step = 1; step <= SWIPE_STEPS; step += 1) {
+        await finger.send('Input.dispatchTouchEvent', {
+            touchPoints: [{ x, y: y + (SWIPE * step) / SWIPE_STEPS }],
+            type: 'touchMove',
+        });
+    }
+    await finger.send('Input.dispatchTouchEvent', {
+        touchPoints: [],
+        type: 'touchEnd',
+    });
     await steps.isGone();
 });
 
