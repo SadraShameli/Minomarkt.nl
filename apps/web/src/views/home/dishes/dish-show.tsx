@@ -28,22 +28,27 @@ import type { DishGroup } from '~/views/home/dish-groups';
 
 import { DishCounter } from './dish-counter';
 import { DishDots } from './dish-dots';
+import { pilePlace } from './dish-pile';
 import { DishSlide } from './dish-slide';
 
 const READY = 4;
 const PILE = 3;
 const FARTHEST = 2.5;
 const ENOUGH = 0.08;
+const AT_REST = 0.02;
 const CALM = { duration: 25 } as const;
 
-function startOfPile(order: number): MotionStyle {
-    const away = order < FARTHEST ? order : 0;
+function pileStyle(away: number, isBack: boolean) {
+    const isClose = Math.abs(away) < FARTHEST;
+    const { height, pose, shown } = pilePlace(away, isBack);
 
     return {
-        '--away': String(away),
-        '--far': String(Math.min(1, away)),
-        '--order': String(order * 10),
-    };
+        '--away': String(isClose ? away : 0),
+        '--far': String(isClose ? Math.min(1, Math.abs(away)) : 0),
+        '--pile-height': String(height),
+        '--pile-pose': String(pose),
+        '--pile-shown': String(shown),
+    } satisfies MotionStyle;
 }
 
 interface DishShowProps {
@@ -69,6 +74,9 @@ export function DishShow({
     const [reach, setReach] = useState(0);
     const [seen, setSeen] = useState<ReadonlySet<number>>(() => new Set());
     const moved = useRef<HTMLElement[]>([]);
+    const isBack = useRef(false);
+    const lastLocation = useRef(0);
+    const lastStep = useRef<null | number>(null);
     useTrackpad(api);
 
     const slides = groups.flatMap((group) =>
@@ -96,20 +104,36 @@ export function DishShow({
         if (!api) {
             return;
         }
-        const { offsetLocation, scrollSnaps } = api.internalEngine();
+        const { offsetLocation, scrollSnaps, target } = api.internalEngine();
+        const width = api.slideNodes()[0]?.offsetWidth ?? 1;
+        const location = offsetLocation.get();
+        const progress = ((scrollSnaps[0] ?? 0) - location) / width;
+        const step = Math.floor(progress);
+        const isAtRest = Math.abs(progress - Math.round(progress)) < AT_REST;
+        const ahead = target.get() - location;
+        const walked = location - lastLocation.current;
+        const direction = Math.abs(ahead) > 1 ? ahead : walked;
+        if (isAtRest) {
+            lastStep.current = null;
+        }
+        if (Math.abs(direction) > 1) {
+            if (step !== lastStep.current) {
+                isBack.current = direction > 0;
+                lastStep.current = isAtRest ? null : step;
+            }
+            lastLocation.current = location;
+        }
         const [from] = moved.current;
         for (const [order, slide] of api.slideNodes().entries()) {
             const shift = slide === from ? Number(slide.dataset.shift) : 0;
-            const snap = (scrollSnaps[order] ?? 0) - shift * slide.offsetWidth;
-            const away = (offsetLocation.get() - snap) / slide.offsetWidth;
-            const isClose = Math.abs(away) < FARTHEST;
-            slide.style.setProperty('--order', String(Math.round(away * 10)));
-            slide.toggleAttribute('data-far', !isClose);
-            slide.style.setProperty('--away', isClose ? String(away) : '0');
-            slide.style.setProperty(
-                '--far',
-                isClose ? String(Math.min(1, Math.abs(away))) : '0',
-            );
+            const snap = (scrollSnaps[order] ?? 0) - shift * width;
+            const away = (location - snap) / width;
+            slide.toggleAttribute('data-far', Math.abs(away) >= FARTHEST);
+            for (const [name, value] of Object.entries(
+                pileStyle(away, isBack.current),
+            )) {
+                slide.style.setProperty(name, value);
+            }
         }
     });
 
@@ -174,8 +198,15 @@ export function DishShow({
     });
     const rest = useEffectEvent(putBack);
     useEffect(() => {
-        const select = () => follow();
+        const select = () => {
+            follow();
+            paint();
+        };
         const scroll = () => paint();
+        const settle = () => {
+            isBack.current = false;
+            paint();
+        };
         const begin = () => {
             rest();
             paint();
@@ -185,13 +216,13 @@ export function DishShow({
         api?.on('pointerUp', pointerUp);
         api?.on('select', select);
         api?.on('scroll', scroll);
-        api?.on('settle', scroll);
+        api?.on('settle', settle);
         api?.on('reInit', begin);
         return () => {
             api?.off('pointerUp', pointerUp);
             api?.off('select', select);
             api?.off('scroll', scroll);
-            api?.off('settle', scroll);
+            api?.off('settle', settle);
             api?.off('reInit', begin);
         };
     }, [api]);
@@ -240,7 +271,7 @@ export function DishShow({
                             inert={isInBrowser && order !== place}
                             key={`${slide.group.key}-${slide.dish.id}`}
                             render={<li />}
-                            style={startOfPile(order)}
+                            style={pileStyle(order, false)}
                         >
                             {isShown(slide, order) && (
                                 <DishSlide

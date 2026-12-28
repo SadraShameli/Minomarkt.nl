@@ -282,31 +282,28 @@
 }
 
 .home-dishes-item {
-    --ahead: max(0, var(--away, 0));
     --faded: min(1, max(0, 2.6 * var(--far, 0) - 0.3));
-    --gone: min(1, max(0, -1.9 * var(--away, 0)));
     --hold: calc(var(--away, 0) * var(--forward) * -100cqi);
 
-    z-index: calc(50 - var(--order, 0));
+    z-index: var(--pile-height, 0);
 
     @media (scripting: none) {
         --away: 0 !important;
         --far: 0 !important;
+        --pile-pose: 0 !important;
+        --pile-shown: 1 !important;
     }
 }
 
 .home-dishes-photo {
-    opacity: calc(
-        min(1, 2.4 - var(--ahead)) *
-            (1 - var(--gone) * var(--gone) * (3 - 2 * var(--gone)))
-    );
+    opacity: var(--pile-shown, 1);
     transform: translateX(var(--hold))
         translate(
-            calc(var(--forward) * var(--ahead) * 5.5%),
-            calc(var(--ahead) * -2.5%)
+            calc(var(--forward) * var(--pile-pose, 0) * 5.5%),
+            calc(var(--pile-pose, 0) * -2.5%)
         )
-        rotate(calc(var(--forward) * var(--ahead) * 5deg))
-        scale(calc(1 - 0.05 * var(--ahead)));
+        rotate(calc(var(--forward) * var(--pile-pose, 0) * 5deg))
+        scale(calc(1 - 0.05 * var(--pile-pose, 0)));
 
     [data-far] & {
         visibility: hidden;
