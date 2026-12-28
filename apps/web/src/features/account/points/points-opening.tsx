@@ -32,9 +32,7 @@ export function PointsOpening({ balance, settings }: PointsOpeningProps) {
                     className="min-[1320px]:whitespace-nowrap"
                     title={`${balance} ${unit}`}
                 >
-                    <span className="block">
-                        <CountUp>{String(balance)}</CountUp>
-                    </span>{' '}
+                    <CountUp>{String(balance)}</CountUp>{' '}
                     {unit}
                 </PageTitle>
                 {(worth > 0 || balance < 0) && (
