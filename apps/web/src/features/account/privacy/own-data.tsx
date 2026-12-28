@@ -74,6 +74,7 @@ export function OwnData({ customerId }: { readonly customerId: Id }) {
                     <Button
                         aria-busy={isBusy && isCopying}
                         aria-disabled={isBusy}
+                        className="h-auto min-h-size-52-60 max-w-full shrink py-1.5 leading-[1.15] whitespace-normal"
                         onClick={() => ask(PrivacyKind.Copy)}
                         variant="dark"
                     >
