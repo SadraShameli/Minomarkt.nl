@@ -70,6 +70,8 @@ export function AddressCard({
 
     const removal = useAddressChange({
         ask: submitRemoval,
+        changed: (addresses) =>
+            addresses.filter((other) => other.id !== id),
         name: 'remove-address',
         onDone: () => {
             showMessage({ kind: MessageType.Info, text: t('removed') });
@@ -83,6 +85,11 @@ export function AddressCard({
     });
     const choice = useAddressChange({
         ask: submitDefault,
+        changed: (addresses) =>
+            addresses.map((other) => ({
+                ...other,
+                is_default_shipping: other.id === id,
+            })),
         name: 'default-address',
         onDone: () => {
             showMessage({

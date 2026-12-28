@@ -56,6 +56,16 @@ function show(changes: Partial<MedusaAddress> = {}): void {
     );
 }
 
+const OTHER = { ...ADDRESS, id: 'cuaddr_2', is_default_shipping: true };
+
+function keepBoth(): void {
+    client.setQueryData(queryKeys.addresses('cus_1'), {
+        addresses: [ADDRESS, OTHER],
+    });
+}
+
+const kept = () => client.getQueryData(queryKeys.addresses('cus_1'));
+
 const trash = () => screen.getByRole('button', { name: /^Verwijder adres/ });
 
 beforeEach(() => {
@@ -84,7 +94,8 @@ describe('AddressCard', () => {
         expect(mocks.submitRemoval).not.toHaveBeenCalled();
     });
 
-    it('removes after the question', async () => {
+    it('removes after the question, before the new answer', async () => {
+        keepBoth();
         show();
         fireEvent.click(trash());
         fireEvent.click(screen.getByRole('button', { name: 'Verwijderen' }));
@@ -95,6 +106,7 @@ describe('AddressCard', () => {
                 text: 'Adres verwijderd.',
             });
         });
+        expect(kept()).toEqual({ addresses: [OTHER] });
         expect(mocks.submitRemoval).toHaveBeenCalledExactlyOnceWith({
             id: 'cuaddr_1',
             owner: 'cus_1',
@@ -105,7 +117,8 @@ describe('AddressCard', () => {
         ]);
     });
 
-    it('makes the address the default', async () => {
+    it('makes the address the only default', async () => {
+        keepBoth();
         show();
         fireEvent.click(
             screen.getByRole('button', {
@@ -118,6 +131,12 @@ describe('AddressCard', () => {
                 kind: 'success',
                 text: 'Standaardadres bijgewerkt.',
             });
+        });
+        expect(kept()).toEqual({
+            addresses: [
+                { ...ADDRESS, is_default_shipping: true },
+                { ...OTHER, is_default_shipping: false },
+            ],
         });
     });
 

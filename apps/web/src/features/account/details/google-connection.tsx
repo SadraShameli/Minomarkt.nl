@@ -2,6 +2,7 @@
 
 import type { Account } from '@minomarkt/shared/shapes/account';
 import { AccountPlace, GooglePurpose } from '@minomarkt/shared/values/people';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 
@@ -11,6 +12,7 @@ import { AccountMoment } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
 import { AccountPart, PartTitle } from '~/features/account/account-part';
 import { useGoogle } from '~/features/account/google/use-google';
+import { ownAccount } from '~/features/account/queries';
 import { submitGoogleEnd } from '~/features/account/server/actions';
 import { useOwnChange } from '~/features/account/use-own-change';
 import { askBeforeAction } from '~/lib/leaving';
@@ -21,6 +23,7 @@ export function GoogleConnection({
     googleConnected: isConnected,
 }: Pick<Account, 'customerId' | 'googleConnected'>) {
     const t = useTranslations('account.details.google');
+    const client = useQueryClient();
     const goToGoogle = useGoogle(customerId);
     const [isLeaving, startLeaving] = useTransition();
 
@@ -36,6 +39,10 @@ export function GoogleConnection({
         moment: AccountMoment.Google,
         name: 'google',
         onDone: () => {
+            client.setQueryData(
+                ownAccount(customerId).queryKey,
+                (kept) => kept && { ...kept, googleConnected: false },
+            );
             showMessage({
                 kind: MessageType.Success,
                 text: t('disconnected'),
