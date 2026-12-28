@@ -72,7 +72,11 @@ export default function FiguresPage() {
                 <Tabs onValueChange={choose} value={shown?.name ?? TODAY}>
                     <Tabs.List className="flex-wrap">
                         {tabs.map(({ name }) => (
-                            <Tabs.Trigger key={name} value={name}>
+                            <Tabs.Trigger
+                                aria-controls={undefined}
+                                key={name}
+                                value={name}
+                            >
                                 {t(`tabs.${name}`)}
                             </Tabs.Trigger>
                         ))}

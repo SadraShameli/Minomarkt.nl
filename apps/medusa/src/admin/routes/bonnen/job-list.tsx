@@ -17,6 +17,7 @@ import { StateBadge } from '~/admin/components/orders/state-badge';
 import { JobBadge } from '~/admin/components/printing/job-badge';
 import { JobButtons } from '~/admin/components/printing/job-buttons';
 import { ageText } from '~/admin/lib/printing/show-jobs';
+import { hideSearchIcon } from '~/admin/lib/search-icon';
 import { isActive } from '~/modules/printing/job-machine';
 import type {
     PrintedOrder,
@@ -227,10 +228,12 @@ export function JobList({ jobs, onWords, words, ...queue }: JobListProps) {
         <QueueContext value={queue}>
             <DataTable instance={table}>
                 <DataTable.Toolbar>
-                    <DataTable.Search
-                        className="min-w-80"
-                        placeholder={t('board.search')}
-                    />
+                    <div ref={hideSearchIcon}>
+                        <DataTable.Search
+                            className="min-w-80"
+                            placeholder={t('board.search')}
+                        />
+                    </div>
                 </DataTable.Toolbar>
                 <DataTable.Table emptyState={{ empty, filtered: empty }} />
             </DataTable>

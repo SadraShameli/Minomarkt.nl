@@ -12,6 +12,7 @@ import {
 import { NotRead } from '~/admin/components/not-read';
 import { OldContent } from '~/admin/components/old-content';
 import { ASKS_AGAIN } from '~/admin/lib/fresh';
+import { hideSearchIcon } from '~/admin/lib/search-icon';
 import type { AvailabilityItem } from '~/workflows/catalogue/availability';
 
 interface AvailabilitySearchProps {
@@ -35,7 +36,10 @@ function AvailabilitySearch({
     const isAsked = words.trim() !== '';
     return (
         <section>
-            <div className="flex flex-col gap-y-3 px-6 py-4">
+            <div
+                className="flex flex-col gap-y-3 px-6 py-4"
+                ref={hideSearchIcon}
+            >
                 <Heading level="h2">{t('availability.search')}</Heading>
                 <Input
                     aria-label={t('availability.search')}

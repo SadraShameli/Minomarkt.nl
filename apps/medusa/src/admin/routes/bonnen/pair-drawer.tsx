@@ -66,7 +66,9 @@ function StationKey({ paired }: { readonly paired: PairedStation }) {
                 </Button>
             </div>
             {copied === Copied.Failed && (
-                <Alert variant="warning">{t('pair.copyFailed')}</Alert>
+                <Alert role="alert" variant="warning">
+                    {t('pair.copyFailed')}
+                </Alert>
             )}
         </div>
     );

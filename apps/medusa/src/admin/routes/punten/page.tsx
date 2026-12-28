@@ -162,7 +162,11 @@ export default function PointsPage() {
             >
                 <Tabs.List className="flex-wrap px-6 py-4">
                     {Object.values(PointsFilter).map((one) => (
-                        <Tabs.Trigger key={one} value={one}>
+                        <Tabs.Trigger
+                            aria-controls={undefined}
+                            key={one}
+                            value={one}
+                        >
                             {t(`points.filters.${one}`)}
                         </Tabs.Trigger>
                     ))}
