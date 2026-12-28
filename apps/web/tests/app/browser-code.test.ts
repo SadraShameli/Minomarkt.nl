@@ -139,6 +139,18 @@ describe('the code that a page loads at once', () => {
         ).toEqual([]);
     });
 
+    it('has filters in the address only in the part that has them', () => {
+        const page = pages.find(({ name }) => name === PAGE_OF_PAYLOAD);
+        const starts = browserStarts(page?.starts ?? []);
+        const adapter = 'nuqs/adapters/next/app';
+        expect([
+            ...browserCode(starts, { withLate: false }).packages.keys(),
+        ]).not.toContain(adapter);
+        expect([
+            ...browserCode(starts, { withLate: true }).packages.keys(),
+        ]).toContain(adapter);
+    });
+
     it('has the windows of Base UI on no page that shows none', () => {
         const home = pages.find(({ name }) => name === '[locale]/(site)');
         const { files, packages } = browserCode(

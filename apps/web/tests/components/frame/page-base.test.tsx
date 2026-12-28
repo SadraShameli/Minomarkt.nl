@@ -24,9 +24,6 @@ vi.mock('next-intl', async (load) => {
         ) => <Provider {...given} locale="nl" />,
     };
 });
-vi.mock('nuqs/adapters/next/app', () => ({
-    NuqsAdapter: ({ children }: Around) => children,
-}));
 vi.mock('~/features/cart', () => ({
     CartProvider: ({ children }: Around) => (
         <div data-around="cart">{children}</div>
