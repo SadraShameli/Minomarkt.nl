@@ -1,3 +1,4 @@
+import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { SearchParams } from 'nuqs/server';
@@ -58,6 +59,7 @@ async function OwnPoints({
                 }}
                 owner={customerId}
                 settings={settings}
+                shown={isProblem(answer) ? null : answer}
             />
         </HandOverList>
     );

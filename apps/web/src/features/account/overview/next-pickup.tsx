@@ -189,24 +189,23 @@ function LatestOrder({
     );
 }
 
-export interface NoOrdersTexts {
+export interface NoOrders {
     readonly order: string;
+    readonly picture: ReactNode;
     readonly title: string;
 }
 
-interface NoOrdersProps extends FirstCardProps {
-    readonly picture: ReactNode;
-    readonly texts: NoOrdersTexts;
-}
-
-function NoOrders({ beat, picture, texts }: NoOrdersProps) {
+function NewCustomer({
+    beat,
+    none: { order, picture, title },
+}: FirstCardProps & { readonly none: NoOrders }) {
     return (
         <FirstCard beat={beat} className={NEW}>
             <div className={BODY}>
                 <h2 className={cn(TITLE, 'max-desktop:max-w-[56%]')}>
-                    {texts.title}
+                    {title}
                 </h2>
-                <OrderPageLink className={ACTION}>{texts.order}</OrderPageLink>
+                <OrderPageLink className={ACTION}>{order}</OrderPageLink>
             </div>
             {picture}
         </FirstCard>
@@ -216,10 +215,13 @@ function NoOrders({ beat, picture, texts }: NoOrdersProps) {
 export function FirstOrder({
     beat,
     first,
-    ...none
-}: NoOrdersProps & { readonly first: ShownOverview['first'] }) {
+    none,
+}: FirstCardProps & {
+    readonly first: ShownOverview['first'];
+    readonly none: NoOrders;
+}) {
     if (first === null) {
-        return <NoOrders beat={beat} {...none} />;
+        return <NewCustomer beat={beat} none={none} />;
     }
     return first.isNext ? (
         <NextPickup beat={beat} first={first} />

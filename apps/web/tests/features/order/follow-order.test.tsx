@@ -9,6 +9,7 @@ import { followingOf } from '~/features/order/following';
 import { OrderRow } from '~/features/order/order-kinds';
 import { orderKey } from '~/features/order/order-query';
 import type { ShownOrder } from '~/features/order/shown-order';
+import { HandedOver } from '~/lib/query/handed-over';
 import { createQueryClient } from '~/lib/query/query-client';
 
 type Review = ComponentProps<typeof CustomerReviews>;
@@ -40,12 +41,11 @@ vi.mock('~/features/measuring', () => ({
     },
 }));
 
-vi.mock('~/features/order/order-opening', () => ({
-    OrderOpening: ({ shown }: { readonly shown: ShownOrder }) => (
+vi.mock('~/features/order/whole-order', () => ({
+    WholeOrder: ({ shown }: { readonly shown: ShownOrder }) => (
         <h1>{shown.title}</h1>
     ),
 }));
-vi.mock('~/features/order/order-cards', () => ({ OrderCards: () => null }));
 
 function shownIn(row: OrderRow, text: string): ShownOrder {
     return {
@@ -66,33 +66,55 @@ function shownIn(row: OrderRow, text: string): ShownOrder {
     } as ShownOrder;
 }
 
+const AROUND = {
+    isSignedIn: false,
+    order: ORDER,
+    pages: { orderUrl: '/producten/' },
+    pictures: {
+        coin: null,
+        openings: { clock: null, 'filled-bag': null },
+        place: null,
+        steps: { 'account-phone': null, bag: null, grill: null, wrap: null },
+    },
+};
+
 let client = createQueryClient();
 
-function page(isSeen: boolean) {
+function page(first: ShownOrder | null) {
     return (
         <WithQuery client={client}>
-            <FollowOrder
-                seen={
-                    isSeen
-                        ? {
-                              isSignedIn: false,
-                              order: ORDER,
-                              owner: null,
-                              pages: { orderUrl: '/producten/' },
-                          }
-                        : null
+            <HandedOver
+                answers={
+                    first === null
+                        ? []
+                        : [
+                              {
+                                  answer: first,
+                                  queryKey: orderKey(ORDER, null, 'nl'),
+                              },
+                          ]
                 }
+                visit={first === null ? 'second' : 'first'}
             >
-                <p>Niet te zien</p>
-            </FollowOrder>
+                <FollowOrder
+                    seen={
+                        first && {
+                            around: AROUND,
+                            first: <h1>{first.title}</h1>,
+                            owner: null,
+                        }
+                    }
+                >
+                    <p>Niet te zien</p>
+                </FollowOrder>
+            </HandedOver>
         </WithQuery>
     );
 }
 
 function follow(first: ShownOrder) {
     client = createQueryClient();
-    client.setQueryData(orderKey(ORDER, null, 'nl'), first);
-    return render(page(true));
+    return render(page(first));
 }
 
 const WAITING = shownIn(OrderRow.PaymentOpen, 'Wachten');
@@ -215,7 +237,7 @@ describe('the page without the key in the address', () => {
         expect(window.location.search).toBe('');
         expect(JSON.stringify(window.history.state)).toContain(KEY);
         window.history.replaceState({ other: 1 }, '');
-        rerender(page(false));
+        rerender(page(null));
         expect(screen.queryByText('Niet te zien')).toBeNull();
         await pass(LONG);
         expect(askOrder).toHaveBeenCalledWith(
@@ -232,7 +254,7 @@ describe('the page without the key in the address', () => {
         const replace = vi
             .spyOn(window.location, 'replace')
             .mockImplementation(() => undefined);
-        render(page(false));
+        render(page(null));
         expect(String(replace.mock.calls[0]?.[0])).toContain(
             `${PAGE}?code=${KEY}`,
         );
@@ -243,7 +265,7 @@ describe('the page without the key in the address', () => {
         const replace = vi
             .spyOn(window.location, 'replace')
             .mockImplementation(() => undefined);
-        render(page(false));
+        render(page(null));
         expect(screen.getByText('Niet te zien')).toBeDefined();
         expect(replace).not.toHaveBeenCalled();
     });

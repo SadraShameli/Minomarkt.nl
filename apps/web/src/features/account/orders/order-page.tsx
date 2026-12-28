@@ -23,10 +23,11 @@ import {
 } from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
 import { orderNumberText } from '~/features/account/order-number';
-import { PicturesOfOrder } from '~/features/order/order-pictures';
 import { STEP_PICTURES } from '~/features/order/server-pictures';
+import type { ShownOrder } from '~/features/order/shown-order';
 
-import { OwnOrder, OwnOrderOpening, OwnOrderPanel } from './own-order';
+import { OrderBody, OrderIntroduction } from './order-parts';
+import { LiveIntroduction, LiveOrder, OwnOrderPanel } from './own-order';
 
 const ORDERS = accountAddress(AccountSection.Orders);
 
@@ -44,73 +45,66 @@ function BackLink() {
 }
 
 interface OrderPageProps {
-    readonly number: string;
     readonly owner: Id;
+    readonly shown: ShownOrder;
     readonly showsPoints: boolean;
 }
 
-export function OrderPage({ number, owner, showsPoints }: OrderPageProps) {
+export function OrderPage({ owner, shown, showsPoints }: OrderPageProps) {
     const locale = useLocale();
     const t = useTranslations('account.orders');
+    const { number } = shown;
     const asked = { number, owner };
+    const introduction = {
+        back: <BackLink />,
+        numberText: t('number', { number: orderNumberText(number, locale) }),
+        pictures: STEP_PICTURES,
+    };
+    const body = {
+        coin: (
+            <NamedDrawing
+                className="flex-none [&_svg]:size-11"
+                name={DrawingName.Coin}
+                shadow={DrawingShadow.Small}
+            />
+        ),
+        texts: {
+            collector: t('details.collector'),
+            lines: t('details.lines'),
+            note: t('details.note'),
+            phone: t('details.phone'),
+            pickup: t('details.pickup'),
+            receipts: t('details.receipts'),
+            reviews: t('review.title'),
+            reviewsText: t('review.text'),
+        },
+    };
 
     return (
         <PartMessages parts={['order']}>
-            <PicturesOfOrder
-                pictures={{
-                    coin: (
-                        <NamedDrawing
-                            className="flex-none [&_svg]:size-11"
-                            name={DrawingName.Coin}
-                            shadow={DrawingShadow.Small}
-                        />
-                    ),
-                    openings: {
-                        [DrawingName.Clock]: null,
-                        [DrawingName.FilledBag]: null,
-                    },
-                    place: null,
-                    steps: STEP_PICTURES,
-                }}
+            <AccountFrame
+                opening={
+                    <LiveIntroduction {...asked} around={introduction}>
+                        <OrderIntroduction {...introduction} shown={shown} />
+                    </LiveIntroduction>
+                }
+                renderPanel={(panel) => (
+                    <OwnOrderPanel
+                        {...asked}
+                        {...panel}
+                        picture={<AccountPicture name={DrawingName.Bag} />}
+                    />
+                )}
+                section={AccountSection.Order}
+                showsPoints={showsPoints}
             >
-                <AccountFrame
-                    opening={
-                        <OwnOrderOpening
-                            {...asked}
-                            back={<BackLink />}
-                            numberText={t('number', {
-                                number: orderNumberText(number, locale),
-                            })}
-                        />
-                    }
-                    renderPanel={(panel) => (
-                        <OwnOrderPanel
-                            {...asked}
-                            {...panel}
-                            picture={<AccountPicture name={DrawingName.Bag} />}
-                        />
-                    )}
-                    section={AccountSection.Order}
-                    showsPoints={showsPoints}
-                >
-                    <Panel tone={PanelTone.Light}>
-                        <OwnOrder
-                            {...asked}
-                            texts={{
-                                collector: t('details.collector'),
-                                lines: t('details.lines'),
-                                note: t('details.note'),
-                                phone: t('details.phone'),
-                                pickup: t('details.pickup'),
-                                receipts: t('details.receipts'),
-                                reviews: t('review.title'),
-                                reviewsText: t('review.text'),
-                            }}
-                        />
-                        <SignOutOnPhone />
-                    </Panel>
-                </AccountFrame>
-            </PicturesOfOrder>
+                <Panel tone={PanelTone.Light}>
+                    <LiveOrder {...asked} {...body}>
+                        <OrderBody {...body} shown={shown} />
+                    </LiveOrder>
+                    <SignOutOnPhone />
+                </Panel>
+            </AccountFrame>
         </PartMessages>
     );
 }

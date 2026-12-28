@@ -20,7 +20,7 @@ import { OrderButtonItems } from './order-buttons';
 import { OrderExtra } from './order-kinds';
 import { OrderLines } from './order-lines';
 import { shoppingLink } from './order-links';
-import { usePictures } from './order-pictures';
+import type { Pictures } from './order-pictures';
 import { OrderSteps } from './order-steps';
 import { OrderOnward, OrderTile, OrderTiles } from './order-tile';
 import type { ShopPages } from './shop-pages';
@@ -40,6 +40,7 @@ interface OrderCardsProps {
     readonly isSignedIn: boolean;
     readonly order: AskedOrder;
     readonly pages: Pick<ShopPages, 'orderUrl'>;
+    readonly pictures: Omit<Pictures, 'openings'>;
     readonly shown: ShownOrder;
 }
 
@@ -109,14 +110,15 @@ function ExtraCard({
 }
 
 function PointsCard({
+    coin,
     extras,
     order,
 }: {
+    readonly coin: ReactNode;
     readonly extras: readonly ShownExtra[];
     readonly order: AskedOrder;
 }) {
     const t = useTranslations('common.amounts');
-    const { coin } = usePictures();
     const buttons = extras.flatMap((extra) => extra.buttons);
 
     return (
@@ -171,10 +173,10 @@ export function OrderCards({
     isSignedIn,
     order,
     pages,
+    pictures: { coin, place, steps: stepPictures },
     shown,
 }: OrderCardsProps) {
     const t = useTranslations('order');
-    const { place } = usePictures();
     const { collector, entries, extras, linkToKeep, note, steps, sums } = shown;
     const buttons = shown.buttons.filter(({ isBelow }) => isBelow);
     const points = extras.filter(({ kind }) => POINTS.has(kind));
@@ -185,7 +187,7 @@ export function OrderCards({
         <Panel className={cn(GAP, 'content-start')} tone={PanelTone.Light}>
             {steps.length > 0 && (
                 <PageCard>
-                    <OrderSteps steps={steps} />
+                    <OrderSteps pictures={stepPictures} steps={steps} />
                 </PageCard>
             )}
             <div
@@ -225,7 +227,7 @@ export function OrderCards({
                     {collector !== null && (
                         <CollectorCard collector={collector} />
                     )}
-                    <PointsCard extras={points} order={order} />
+                    <PointsCard coin={coin} extras={points} order={order} />
                     <PageCard title={t('cards.onward')}>
                         <p className="mb-space-14-16">
                             {t(

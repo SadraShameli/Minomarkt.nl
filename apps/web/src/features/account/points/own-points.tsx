@@ -3,65 +3,79 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { ReactNode } from 'react';
 
-import { useOwnList } from '~/features/account/list/use-own-list';
+import { Arrived } from '~/components/motion/enter';
 import { OwnList, type OwnListTexts } from '~/features/account/list/own-list';
-import { ownPoints } from '~/features/account/queries';
+import { useOwnList } from '~/features/account/list/use-own-list';
+import { latePoints, ownPoints } from '~/features/account/queries';
+import { useLiveView } from '~/lib/query/handed-over';
 
 import { LivePizza } from './live-pizza';
 import { POINTS } from './points-address';
-import { PointsOpening } from './points-opening';
-import { PointsTable, type TableTexts } from './points-table';
+import type { TableTexts } from './points-table';
 import type { ShownPoints } from './shown-points';
 
 export type KnownPoints = Pick<ShownPoints, 'conditions' | 'opening'>;
 
-interface OwnPointsProps {
-    readonly known: KnownPoints;
+interface LivePointsProps {
+    readonly children: ReactNode;
     readonly owner: Id;
 }
 
-export function OwnPointsOpening({
+function usePoints(owner: Id) {
+    const list = useOwnList(ownPoints, owner, POINTS);
+    return {
+        ...list,
+        live: useLiveView(list.shownKey, list.data, latePoints),
+    };
+}
+
+export function LiveOpening({
     children,
     earning,
-    known,
     order,
     owner,
-}: OwnPointsProps & {
-    readonly children: ReactNode;
+    pizza,
+}: LivePointsProps & {
     readonly earning: string;
     readonly order: string;
+    readonly pizza: ReactNode;
 }) {
-    const { data } = useOwnList(ownPoints, owner, POINTS);
-    const { opening } = data ?? known;
+    const { live } = usePoints(owner);
 
-    return (
-        <PointsOpening
-            earning={earning}
-            opening={opening}
-            order={order}
-            pizza={<LivePizza slices={opening.slices}>{children}</LivePizza>}
-        />
+    return live === null ? (
+        children
+    ) : (
+        <Arrived>
+            <live.view.PointsOpening
+                earning={earning}
+                opening={live.answer.opening}
+                order={order}
+                pizza={
+                    <LivePizza slices={live.answer.opening.slices}>
+                        {pizza}
+                    </LivePizza>
+                }
+            />
+        </Arrived>
     );
 }
 
-export function OwnConditions({ known, owner }: OwnPointsProps) {
-    const { data } = useOwnList(ownPoints, owner, POINTS);
-
-    return (data ?? known).conditions;
+export function LiveConditions({ children, owner }: LivePointsProps) {
+    return usePoints(owner).data?.conditions ?? children;
 }
 
 export function OwnHistory({
+    children,
     fault,
     none,
     owner,
     texts,
-}: {
+}: LivePointsProps & {
     readonly fault: ReactNode;
     readonly none: ReactNode;
-    readonly owner: Id;
     readonly texts: OwnListTexts & { readonly table: TableTexts };
 }) {
-    const { answeredHere, data } = useOwnList(ownPoints, owner, POINTS);
+    const { answeredHere, data, live } = usePoints(owner);
 
     return data?.list.hasNone ? (
         none
@@ -74,14 +88,18 @@ export function OwnHistory({
             list={data?.list}
             texts={texts}
         >
-            {data && data.entries.length > 0 && (
-                <PointsTable
-                    balance={data.balance}
-                    entries={data.entries}
-                    texts={texts.table}
-                    worth={data.worth}
-                />
-            )}
+            {data &&
+                data.entries.length > 0 &&
+                (live ? (
+                    <live.view.PointsTable
+                        balance={live.answer.balance}
+                        entries={live.answer.entries}
+                        texts={texts.table}
+                        worth={live.answer.worth}
+                    />
+                ) : (
+                    children
+                ))}
         </OwnList>
     );
 }

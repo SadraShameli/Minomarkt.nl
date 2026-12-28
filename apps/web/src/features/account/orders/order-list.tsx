@@ -11,12 +11,16 @@ import {
 } from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
 
+import { OrderRows } from './order-rows';
 import { OwnOrders } from './own-orders';
+import type { ShownOrder } from './shown-orders';
 
 export function OrderList({
+    orders,
     owner,
     showsPoints,
 }: {
+    readonly orders: readonly ShownOrder[];
     readonly owner: Id;
     readonly showsPoints: boolean;
 }) {
@@ -40,7 +44,12 @@ export function OrderList({
                         pickup: t('orders.pickupMoment'),
                         search: t('orders.search'),
                     }}
-                />
+                >
+                    <OrderRows
+                        orders={orders}
+                        pickupLabel={t('orders.pickupMoment')}
+                    />
+                </OwnOrders>
                 <SignOutOnPhone />
             </Panel>
         </AccountFrame>

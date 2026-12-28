@@ -11,28 +11,27 @@ import {
     useState,
 } from 'react';
 
-import { Panels } from '~/components/page/panels';
+import { Arrived } from '~/components/motion/enter';
 import { useCart } from '~/features/cart';
 import { askCart } from '~/features/cart/server/cart-actions';
 import { CustomerReviews } from '~/features/measuring';
 import { answerInTime } from '~/lib/answer-in-time';
-import { useAskedAgain } from '~/lib/query/handed-over';
+import { onDemand } from '~/lib/on-demand';
+import { useAskedAgain, useLiveView } from '~/lib/query/handed-over';
 
 import { claimReviewQuestion } from './actions';
 import { keepKey, putKeyBack, takeKeyOutOfAddress } from './kept-key';
-import type { AskedOrder } from './order-address';
-import { OrderCards } from './order-cards';
-import { OrderOpening } from './order-opening';
 import { shownOrder } from './order-query';
-import type { ShopPages } from './shop-pages';
 import type { ShownOrder } from './shown-order';
+import type { OrderSurroundings } from './whole-order';
 
 interface SeenOrder {
-    readonly isSignedIn: boolean;
-    readonly order: AskedOrder;
+    readonly around: OrderSurroundings;
+    readonly first: ReactNode;
     readonly owner: Id | null;
-    readonly pages: Pick<ShopPages, 'orderUrl'>;
 }
+
+const lateOrder = onDemand(() => import('./late-order'));
 
 function pauseUntilNext({
     state: { data, dataUpdateCount, errorUpdateCount },
@@ -45,13 +44,16 @@ function pauseUntilNext({
     return mostQuestions !== null && asked >= mostQuestions ? false : pauseMs;
 }
 
-function OrderInSight({ isSignedIn, order, owner, pages }: SeenOrder) {
+function OrderInSight({ around, first, owner }: SeenOrder) {
+    const { order } = around;
     const { store } = useCart();
+    const asked = shownOrder(lateOrder, order, owner, useLocale());
     const { data: shown } = useQuery({
-        ...shownOrder(order, owner, useLocale()),
+        ...asked,
         ...useAskedAgain(),
         refetchInterval: pauseUntilNext,
     });
+    const live = useLiveView(asked.queryKey, shown, lateOrder);
     const [news, setNews] = useState('');
     const spoken = shown?.spoken;
     const isReceived = shown?.isReceived ?? false;
@@ -82,15 +84,16 @@ function OrderInSight({ isSignedIn, order, owner, pages }: SeenOrder) {
     return (
         shown && (
             <>
-                <Panels>
-                    <OrderOpening order={order} shown={shown} />
-                    <OrderCards
-                        isSignedIn={isSignedIn}
-                        order={order}
-                        pages={pages}
-                        shown={shown}
-                    />
-                </Panels>
+                {live ? (
+                    <Arrived>
+                        <live.view.WholeOrder
+                            around={around}
+                            shown={live.answer}
+                        />
+                    </Arrived>
+                ) : (
+                    first
+                )}
                 <p aria-live="polite" className="sr-only">
                     {news}
                 </p>

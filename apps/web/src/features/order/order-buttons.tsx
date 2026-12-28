@@ -1,5 +1,3 @@
-'use client';
-
 import type { ComponentProps, ComponentType, ReactNode } from 'react';
 
 import type { Button } from '~/components/ui/button';

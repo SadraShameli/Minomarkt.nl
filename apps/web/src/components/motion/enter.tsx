@@ -5,6 +5,7 @@ import { useRender } from '@base-ui/react/use-render';
 import { useInView } from 'motion/react';
 import {
     createContext,
+    type ReactNode,
     type Ref,
     useContext,
     useEffect,
@@ -47,6 +48,11 @@ export type Movement = Pick<Animation, 'finish'> & {
 type PlayInside = (moment: EntranceMoment) => readonly Movement[];
 
 const InnerParts = createContext<Set<PlayInside> | null>(null);
+const HasArrived = createContext(false);
+
+export function Arrived({ children }: { readonly children: ReactNode }) {
+    return <HasArrived value>{children}</HasArrived>;
+}
 
 export function usePlayOnEnter(play: PlayInside): void {
     const innerParts = useContext(InnerParts);
@@ -104,6 +110,7 @@ export function Enter({
 }: EnterProps) {
     const entrance: Partial<Entrance> = effect ? ENTRANCES[effect] : {};
     const { classes = '', drawingWait = 0, step = 0, time = 0 } = entrance;
+    const hasArrived = useContext(HasArrived);
     const part = useRef<HTMLElement>(null);
     const movements = useRef<readonly Movement[] | null>(null);
     const [rounds, setRounds] = useState(0);
@@ -213,7 +220,8 @@ export function Enter({
                 props,
             ),
             'data-enter': effect ?? '',
-            'data-entered': beat === undefined ? undefined : Entered.Opening,
+            'data-entered':
+                beat === undefined || hasArrived ? undefined : Entered.Opening,
             onFocus: showAtOnce,
         },
         ref: ref ? [part, ref] : part,

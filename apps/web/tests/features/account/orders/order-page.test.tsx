@@ -6,19 +6,17 @@ import {
 import { ORDER_EXAMPLES } from '@minomarkt/web/tests/features/order/order-examples';
 import { orderWordsIn } from '@minomarkt/web/tests/features/order/order-words-in';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
-import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { OrderNotFound } from '~/features/account/orders/order-page';
 import {
-    OwnOrder,
-    OwnOrderOpening,
-} from '~/features/account/orders/own-order';
+    OrderBody,
+    OrderIntroduction,
+} from '~/features/account/orders/order-parts';
 import { showOrder } from '~/features/order/read-order';
+import { STEP_PICTURES } from '~/features/order/server-pictures';
 import type { UsableButton } from '~/features/order/shown-order';
-import { createQueryClient } from '~/lib/query/query-client';
-import { queryKeys } from '~/lib/query/query-keys';
 
 vi.mock('~/features/order/order-buttons', () => ({
     OrderButtonItems: ({ buttons }: { buttons: readonly UsableButton[] }) =>
@@ -30,6 +28,7 @@ vi.mock('~/features/order/order-buttons', () => ({
 }));
 vi.mock('~/features/receipt', () => ({ ReceiptLinks: () => 'Bon' }));
 vi.mock('~/features/account/server/actions', () => ({ endSession: vi.fn() }));
+vi.mock('~/components/map/shop-map', () => ({ ShopMap: () => null }));
 vi.mock('~/server/shop', () => ({}));
 vi.mock('~/server/session', () => ({}));
 vi.mock('~/environment', () => ({
@@ -37,7 +36,6 @@ vi.mock('~/environment', () => ({
 }));
 vi.mock('~/features/order/shop-pages', () => ({}));
 
-const ASKED = { number: '1042', owner: 'cus_1' };
 const TEXTS = {
     collector: 'Naam',
     lines: 'Jouw bestelling',
@@ -54,23 +52,22 @@ describe.each(ORDER_EXAMPLES)('$name', ({ view }) => {
         const shown = showOrder({
             account: translatorIn(Locale.Dutch, 'account'),
             isSignedIn: true,
-            order: { key: null, number: ASKED.number },
+            order: { key: null, number: '1042' },
             pages: EXAMPLE_PAGES,
             settings: EXAMPLE_SETTINGS,
             view,
             words: orderWordsIn(Locale.Dutch),
         });
-        const client = createQueryClient();
-        client.setQueryData(queryKeys.order('cus_1', '1042', 'nl'), shown);
         render(
-            <WithQuery client={client}>
-                <OwnOrderOpening
-                    {...ASKED}
+            <>
+                <OrderIntroduction
                     back={null}
                     numberText="Bestelling #1042"
+                    pictures={STEP_PICTURES}
+                    shown={shown}
                 />
-                <OwnOrder {...ASKED} texts={TEXTS} />
-            </WithQuery>,
+                <OrderBody coin={null} shown={shown} texts={TEXTS} />
+            </>,
         );
         expect(
             screen.getByRole('heading', { level: 1, name: shown.title }),

@@ -11,57 +11,42 @@ import {
 import { DrawingName } from '~/components/drawings/names';
 import { Wrap } from '~/components/drawings/wrap';
 
-import { type Pictures, PicturesOfOrder } from './order-pictures';
+import type { Pictures, StepPictures } from './order-pictures';
 import { PlaceCard } from './place-card';
+import type { ShownOrder } from './shown-order';
 
 const OPENING =
     '[&>svg]:h-[62px] [&>svg]:w-auto desktop:[&>svg]:h-auto desktop:[&>svg]:w-[clamp(150px,min(19vw,32svh),280px)]';
 
 const STEP = 'h-full w-auto';
 
-export const STEP_PICTURES: Pictures['steps'] = {
+export const STEP_PICTURES: StepPictures = {
     [DrawingName.AccountPhone]: <AccountPhone className={STEP} />,
     [DrawingName.Bag]: <Bag className={STEP} />,
     [DrawingName.Grill]: <Grill className={STEP} />,
     [DrawingName.Wrap]: <Wrap className={STEP} />,
 };
 
-export function PicturesOfPage({
-    address,
-    children,
-}: {
-    readonly address: CompanyForSite['address'] | null;
-    readonly children: ReactNode;
-}) {
-    return (
-        <PicturesOfOrder
-            pictures={{
-                coin: (
-                    <NamedDrawing
-                        className="[&>svg]:size-size-44-52"
-                        name={DrawingName.Coin}
-                        shadow={DrawingShadow.Small}
-                    />
-                ),
-                openings: {
-                    [DrawingName.Clock]: (
-                        <NamedDrawing
-                            className={OPENING}
-                            name={DrawingName.Clock}
-                        />
-                    ),
-                    [DrawingName.FilledBag]: (
-                        <NamedDrawing
-                            className={OPENING}
-                            name={DrawingName.FilledBag}
-                        />
-                    ),
-                },
-                place: address && <PlaceCard address={address} />,
-                steps: STEP_PICTURES,
-            }}
-        >
-            {children}
-        </PicturesOfOrder>
-    );
+function openingPicture(name: ShownOrder['drawing']): ReactNode {
+    return <NamedDrawing className={OPENING} name={name} />;
+}
+
+export function picturesOfPage(
+    address: CompanyForSite['address'],
+): Pictures {
+    return {
+        coin: (
+            <NamedDrawing
+                className="[&>svg]:size-size-44-52"
+                name={DrawingName.Coin}
+                shadow={DrawingShadow.Small}
+            />
+        ),
+        openings: {
+            [DrawingName.Clock]: openingPicture(DrawingName.Clock),
+            [DrawingName.FilledBag]: openingPicture(DrawingName.FilledBag),
+        },
+        place: <PlaceCard address={address} />,
+        steps: STEP_PICTURES,
+    };
 }

@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ShownList } from '~/features/account/list/shown-list';
 import { OwnOrders } from '~/features/account/orders/own-orders';
 import type { ShownOrders } from '~/features/account/orders/shown-orders';
-import { createQueryClient } from '~/lib/query/query-client';
+import { HandedOver } from '~/lib/query/handed-over';
 import { queryKeys } from '~/lib/query/query-keys';
 
 const { askOrders, search } = vi.hoisted(() => ({
@@ -42,6 +42,7 @@ vi.mock('~/features/account/orders/order-card', () => ({
 }));
 
 const ADDRESS = '/account/bestellingen/';
+const MADE_BY_SERVER = 'Zoals de server het maakte';
 const TEXTS = {
     kind: 'Soort',
     noneFound: 'Geen bestellingen gevonden',
@@ -73,18 +74,34 @@ function ordersOn(page: number, number: string): ShownOrders {
 }
 
 function show(first: ShownOrders | null): void {
-    const client = createQueryClient();
-    if (first !== null) {
-        client.setQueryData(queryKeys.orderList('cus_1', 'nl', ''), first);
-    }
     render(
-        <WithQuery client={client}>
-            <OwnOrders
-                empty={<p>Nog geen bestellingen</p>}
-                fault={<p role="alert">Er ging iets mis</p>}
-                owner="cus_1"
-                texts={TEXTS}
-            />
+        <WithQuery>
+            <HandedOver
+                answers={
+                    first === null
+                        ? []
+                        : [
+                              {
+                                  answer: first,
+                                  queryKey: queryKeys.orderList(
+                                      'cus_1',
+                                      'nl',
+                                      '',
+                                  ),
+                              },
+                          ]
+                }
+                visit="one"
+            >
+                <OwnOrders
+                    empty={<p>Nog geen bestellingen</p>}
+                    fault={<p role="alert">Er ging iets mis</p>}
+                    owner="cus_1"
+                    texts={TEXTS}
+                >
+                    <p>{MADE_BY_SERVER}</p>
+                </OwnOrders>
+            </HandedOver>
         </WithQuery>,
     );
 }
@@ -121,7 +138,7 @@ describe('a list of the account', () => {
         await turnTo('Bladzijde 2');
 
         expect(window.location.search).toBe('?pagina=2');
-        expect(screen.getByText('Bestelling 1001')).toBeDefined();
+        expect(screen.getByText(MADE_BY_SERVER)).toBeDefined();
 
         await act(async () => {
             next.resolve(ordersOn(2, '1002'));
@@ -145,7 +162,7 @@ describe('a list of the account', () => {
         await turnTo('Bladzijde 2');
 
         await waitFor(() => expect(window.location.search).toBe(''));
-        expect(screen.getByText('Bestelling 1001')).toBeDefined();
+        expect(screen.getByText(MADE_BY_SERVER)).toBeDefined();
         expect(screen.queryByRole('alert')).toBeNull();
     });
 

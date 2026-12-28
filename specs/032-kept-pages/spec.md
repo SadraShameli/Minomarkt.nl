@@ -57,6 +57,8 @@ The owner wants every advice of [Medusa's page about a fast shop](https://docs.m
 
 **Ready words.** An answer for the account holds the texts, amounts and states as they are shown, made on the server by the same functions as before (`show-order.ts`, `read-order.ts`, `read-points.ts`). So the browser loads neither the rules of an order nor its words, and an amount is worked out in one place. Drawings and fixed words come from the page as props.
 
+**What the server drew stays.** A page that only shows something keeps the HTML of the server. The code to draw it again stands in one late file with its question (`overview/late-overview.ts`) and is loaded when that question is asked. `useLiveView` compares the answer of the browser with the one that was handed over: while they say the same, the look of the server stays; after that the browser draws. `Arrived` around it keeps the opening movement from playing twice. So a visitor who only looks loads nothing extra.
+
 **A kept list.**
 
 1. The server makes the page without `searchParams`, in the page and in its metadata.

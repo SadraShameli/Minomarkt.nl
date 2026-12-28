@@ -12,7 +12,7 @@ import { OPENING_ACTIONS, OPENING_TEXT } from './opening-looks';
 import type { AskedOrder } from './order-address';
 import { OrderButtonItems } from './order-buttons';
 import { OrderExtra, OrderTone } from './order-kinds';
-import { usePictures } from './order-pictures';
+import type { Pictures } from './order-pictures';
 import { OrderTiles, TileGround } from './order-tile';
 import type { ShownOrder } from './shown-order';
 
@@ -40,6 +40,7 @@ const [TITLE_BEAT, TEXT_BEAT, ACTIONS_BEAT, FACTS_BEAT, DRAWING_BEAT] = beatsOf(
 
 interface OrderOpeningProps {
     readonly order: AskedOrder;
+    readonly pictures: Pictures['openings'];
     readonly shown: ShownOrder;
 }
 
@@ -106,10 +107,9 @@ function Facts({
     );
 }
 
-export function OrderOpening({ order, shown }: OrderOpeningProps) {
+export function OrderOpening({ order, pictures, shown }: OrderOpeningProps) {
     const { drawing, text, title, tone } = shown;
     const buttons = shown.buttons.filter(({ isBelow }) => !isBelow);
-    const pictures = usePictures().openings;
 
     return (
         <Panel className={PANEL} tone={tone}>

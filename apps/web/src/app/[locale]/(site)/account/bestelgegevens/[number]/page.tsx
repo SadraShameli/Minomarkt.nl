@@ -57,8 +57,8 @@ async function OwnOrder({
             ]}
         >
             <OrderPage
-                number={number}
                 owner={customerId}
+                shown={answer}
                 showsPoints={showsPoints}
             />
         </HandOver>

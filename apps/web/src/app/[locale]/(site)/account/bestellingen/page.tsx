@@ -1,3 +1,4 @@
+import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { SearchParams } from 'nuqs/server';
@@ -30,16 +31,22 @@ async function OwnOrders({
     readonly asked: SearchParams;
     readonly reading: ReturnType<typeof readShownOrders>;
 }) {
+    const answer = await reading;
+
     return (
         <HandOverList
-            answer={await reading}
+            answer={answer}
             queryKey={queryKeys.orderList(
                 customerId,
                 await getLocale(),
                 askedQuestion(asked),
             )}
         >
-            <OrderList owner={customerId} showsPoints={points !== null} />
+            <OrderList
+                orders={isProblem(answer) ? [] : answer.orders}
+                owner={customerId}
+                showsPoints={points !== null}
+            />
         </HandOverList>
     );
 }

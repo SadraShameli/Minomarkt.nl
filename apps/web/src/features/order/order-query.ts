@@ -2,8 +2,10 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { Locale } from '@minomarkt/shared/values/locale';
 import { type QueryKey, queryOptions } from '@tanstack/react-query';
 
+import type { OnDemand } from '~/lib/on-demand';
 import { queryKeys } from '~/lib/query/query-keys';
 
+import type { askOrder as AskOrder } from './ask-order';
 import type { AskedOrder } from './order-address';
 import type { ShownOrder } from './shown-order';
 
@@ -19,14 +21,19 @@ export function orderKey(
         : queryKeys.orderWithKey(number, locale);
 }
 
+interface AskingPart {
+    readonly askOrder: typeof AskOrder;
+}
+
 export function shownOrder(
+    late: OnDemand<AskingPart>,
     order: AskedOrder,
     owner: Id | null,
     locale: Locale,
 ) {
     return queryOptions<ShownOrder>({
         queryFn: async (asking) => {
-            const { askOrder } = await import('./ask-order');
+            const { askOrder } = await late.load();
             return askOrder(order, owner, asking);
         },
         queryKey: orderKey(order, owner, locale),

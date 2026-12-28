@@ -1,11 +1,12 @@
 import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { useQuery } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { type ReactNode, useState } from 'react';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { onDemand } from '~/lib/on-demand';
 import { HandOver } from '~/lib/query/hand-over';
-import { useAskedAgain } from '~/lib/query/handed-over';
+import { useAskedAgain, useLiveView } from '~/lib/query/handed-over';
 import { createQueryClient } from '~/lib/query/query-client';
 
 const { connection } = vi.hoisted(() => ({
@@ -76,4 +77,62 @@ it('never puts the old answer of a left page back, and asks again', async () => 
         expect(screen.getByText(/^9 gerechten/)).toBeTruthy();
     });
     expect(ask).toHaveBeenCalledOnce();
+});
+
+describe('what the server drew', () => {
+    const late = onDemand(() =>
+        Promise.resolve({
+            View: ({ count }: { readonly count: number }) => (
+                <p>{count}, getekend in de browser</p>
+            ),
+        }),
+    );
+
+    function Drawn() {
+        const { data } = useQuery({
+            queryFn: ask,
+            queryKey: KEY,
+            ...useAskedAgain(),
+        });
+        const live = useLiveView(KEY, data, late);
+        return live ? (
+            <live.view.View count={live.answer.count} />
+        ) : (
+            <p>getekend door de server</p>
+        );
+    }
+
+    it('stays while the answer says the same, and loads nothing', async () => {
+        const client = createQueryClient();
+        render(
+            <WithQuery client={client}>
+                {await HandOver({
+                    answers: [{ answer: { count: 2 }, queryKey: KEY }],
+                    children: <Drawn />,
+                })}
+            </WithQuery>,
+        );
+        act(() => {
+            client.setQueryData(KEY, { count: 2 });
+        });
+        expect(screen.getByText('getekend door de server')).toBeTruthy();
+        expect(late.isAsked()).toBe(false);
+    });
+
+    it('gives way to the browser when the answer is another one', async () => {
+        const client = createQueryClient();
+        render(
+            <WithQuery client={client}>
+                {await HandOver({
+                    answers: [{ answer: { count: 2 }, queryKey: KEY }],
+                    children: <Drawn />,
+                })}
+            </WithQuery>,
+        );
+        act(() => {
+            client.setQueryData(KEY, { count: 3 });
+        });
+        expect(screen.getByText('getekend door de server')).toBeTruthy();
+        expect(await screen.findByText('3, getekend in de browser')).toBeTruthy();
+    });
 });

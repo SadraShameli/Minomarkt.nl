@@ -18,8 +18,9 @@ import { type AskedOrder, privateAddress } from './order-address';
 import { OrderHidden, Unseen, unseenAfter } from './order-hidden';
 import { orderKey } from './order-query';
 import { readShownOrder } from './read-order';
-import { PicturesOfPage } from './server-pictures';
+import { picturesOfPage } from './server-pictures';
 import { readShopPages } from './shop-pages';
+import { WholeOrder } from './whole-order';
 
 async function SeenOrder({ order }: { readonly order: AskedOrder }) {
     const [answer, own, locale, pages, session, settings] = await Promise.all([
@@ -31,7 +32,15 @@ async function SeenOrder({ order }: { readonly order: AskedOrder }) {
         readSettings(),
     ]);
     const owner = isProblem(own) ? null : own.customer.id;
-    const isSeen = !isProblem(answer) && !isProblem(settings);
+    const around = isProblem(settings)
+        ? null
+        : {
+              isSignedIn: session !== null,
+              order,
+              pages,
+              pictures: picturesOfPage(settings.company.address),
+          };
+    const isSeen = !isProblem(answer) && around !== null;
 
     return (
         <>
@@ -48,38 +57,34 @@ async function SeenOrder({ order }: { readonly order: AskedOrder }) {
                             : []
                     }
                 >
-                    <PicturesOfPage
-                        address={
-                            isProblem(settings)
-                                ? null
-                                : settings.company.address
+                    <FollowOrder
+                        seen={
+                            around && !isProblem(answer)
+                                ? {
+                                      around,
+                                      first: (
+                                          <WholeOrder
+                                              around={around}
+                                              shown={answer}
+                                          />
+                                      ),
+                                      owner,
+                                  }
+                                : null
                         }
                     >
-                        <FollowOrder
-                            seen={
-                                isSeen
-                                    ? {
-                                          isSignedIn: session !== null,
-                                          order,
-                                          owner,
-                                          pages,
-                                      }
-                                    : null
-                            }
-                        >
-                            {!isSeen && (
-                                <OrderHidden
-                                    address={privateAddress(order)}
-                                    pages={pages}
-                                    reason={
-                                        isProblem(answer)
-                                            ? unseenAfter(answer)
-                                            : Unseen.OutOfReach
-                                    }
-                                />
-                            )}
-                        </FollowOrder>
-                    </PicturesOfPage>
+                        {!isSeen && (
+                            <OrderHidden
+                                address={privateAddress(order)}
+                                pages={pages}
+                                reason={
+                                    isProblem(answer)
+                                        ? unseenAfter(answer)
+                                        : Unseen.OutOfReach
+                                }
+                            />
+                        )}
+                    </FollowOrder>
                 </HandOver>
             </PageOf>
             {isSeen && order.key === null && (

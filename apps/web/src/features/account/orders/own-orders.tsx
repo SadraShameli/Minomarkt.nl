@@ -9,21 +9,32 @@ import {
 } from '~/features/account/frame/sections';
 import { OwnList, type OwnListTexts } from '~/features/account/list/own-list';
 import { useOwnList } from '~/features/account/list/use-own-list';
-import { ownOrders } from '~/features/account/queries';
-
-import { OrderCard } from './order-card';
+import { lateOrders, ownOrders } from '~/features/account/queries';
+import { useLiveView } from '~/lib/query/handed-over';
 
 const ORDERS = accountAddress(AccountSection.Orders);
 
 interface OwnOrdersProps {
+    readonly children: ReactNode;
     readonly empty: ReactNode;
     readonly fault: ReactNode;
     readonly owner: Id;
     readonly texts: OwnListTexts & { readonly pickup: string };
 }
 
-export function OwnOrders({ empty, fault, owner, texts }: OwnOrdersProps) {
-    const { answeredHere, data } = useOwnList(ownOrders, owner, ORDERS);
+export function OwnOrders({
+    children,
+    empty,
+    fault,
+    owner,
+    texts,
+}: OwnOrdersProps) {
+    const { answeredHere, data, shownKey } = useOwnList(
+        ownOrders,
+        owner,
+        ORDERS,
+    );
+    const live = useLiveView(shownKey, data, lateOrders);
 
     return data?.list.hasNone ? (
         empty
@@ -36,17 +47,16 @@ export function OwnOrders({ empty, fault, owner, texts }: OwnOrdersProps) {
             list={data?.list}
             texts={texts}
         >
-            {data && data.orders.length > 0 && (
-                <ul className="grid min-h-(--list-lowest) content-start gap-space-11-12">
-                    {data.orders.map((order) => (
-                        <OrderCard
-                            key={order.number}
-                            order={order}
-                            pickupLabel={texts.pickup}
-                        />
-                    ))}
-                </ul>
-            )}
+            {data &&
+                data.orders.length > 0 &&
+                (live ? (
+                    <live.view.OrderRows
+                        orders={live.answer.orders}
+                        pickupLabel={texts.pickup}
+                    />
+                ) : (
+                    children
+                ))}
         </OwnList>
     );
 }

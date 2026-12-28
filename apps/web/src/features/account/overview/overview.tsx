@@ -25,7 +25,9 @@ import { queryKeys } from '~/lib/query/query-keys';
 import { cn } from '~/lib/utils';
 
 import { ClaimOrders } from './claim-orders';
-import { OwnFirstOrder, OwnOverview } from './own-overview';
+import { FirstOrder } from './next-pickup';
+import { OverviewPanels } from './overview-panels';
+import { LiveFirstOrder, LiveOverview } from './own-overview';
 import type { ShownOverview } from './shown-overview';
 
 const GREETING = 'account-greeting';
@@ -74,6 +76,54 @@ export async function Overview({
         );
     }
 
+    const none = {
+        order: t('frame.order'),
+        picture: answer.first === null && (
+            <NamedDrawing
+                className={BURGER}
+                name={DrawingName.AccountBurger}
+                shadow={DrawingShadow.Large}
+            />
+        ),
+        title: t('orders.empty'),
+    };
+    const around = {
+        claim: answer.hasClaim && (
+            <PartMessages parts={['account']}>
+                <ClaimOrders
+                    customerId={customerId}
+                    focusAfter={GREETING}
+                    isConfirmed={emailConfirmed}
+                />
+            </PartMessages>
+        ),
+        drawings: {
+            addresses: <SmallDrawing name={DrawingName.House} />,
+            details: <SmallDrawing name={DrawingName.Card} />,
+            pizza: answer.tiles.points && (
+                <PointsPizza slices={answer.tiles.points.slices} />
+            ),
+            preferences: <SmallDrawing name={DrawingName.Plate} />,
+            saved: (
+                <NamedDrawing
+                    className={SAVED_DRAWING}
+                    name={DrawingName.HeartPizza}
+                />
+            ),
+        },
+        recent: { all: t('orders.all'), title: t('overview.recent') },
+        signOut: <SignOutOnPhone />,
+        tiles: {
+            addresses: t('frame.tabs.addresses'),
+            details: t('frame.tabs.details'),
+            detailsText: t('overview.tiles.details'),
+            preferences: t('frame.tabs.preferences'),
+            preferencesText: t('overview.tiles.preferences'),
+            saved: t('frame.titles.saved'),
+        },
+        title: t('overview.title'),
+    };
+
     return (
         <HandOver
             answers={[
@@ -116,69 +166,21 @@ export async function Overview({
                                 {text}
                             </Enter>
                         )}
-                        <OwnFirstOrder
-                            beat={0}
-                            owner={customerId}
-                            picture={
-                                <NamedDrawing
-                                    className={BURGER}
-                                    name={DrawingName.AccountBurger}
-                                    shadow={DrawingShadow.Large}
-                                />
-                            }
-                            texts={{
-                                order: t('frame.order'),
-                                title: t('orders.empty'),
-                            }}
-                        />
+                        <LiveFirstOrder beat={0} none={none} owner={customerId}>
+                            <FirstOrder
+                                beat={0}
+                                first={answer.first}
+                                none={none}
+                            />
+                        </LiveFirstOrder>
                     </>
                 }
                 section={AccountSection.Overview}
                 showsPoints={points !== null}
             >
-                <OwnOverview
-                    claim={
-                        answer.hasClaim && (
-                            <PartMessages parts={['account']}>
-                                <ClaimOrders
-                                    customerId={customerId}
-                                    focusAfter={GREETING}
-                                    isConfirmed={emailConfirmed}
-                                />
-                            </PartMessages>
-                        )
-                    }
-                    drawings={{
-                        addresses: <SmallDrawing name={DrawingName.House} />,
-                        details: <SmallDrawing name={DrawingName.Card} />,
-                        pizza: answer.tiles.points && (
-                            <PointsPizza slices={answer.tiles.points.slices} />
-                        ),
-                        preferences: <SmallDrawing name={DrawingName.Plate} />,
-                        saved: (
-                            <NamedDrawing
-                                className={SAVED_DRAWING}
-                                name={DrawingName.HeartPizza}
-                            />
-                        ),
-                    }}
-                    owner={customerId}
-                    recent={{
-                        all: t('orders.all'),
-                        title: t('overview.recent'),
-                    }}
-                    tiles={{
-                        addresses: t('frame.tabs.addresses'),
-                        details: t('frame.tabs.details'),
-                        detailsText: t('overview.tiles.details'),
-                        preferences: t('frame.tabs.preferences'),
-                        preferencesText: t('overview.tiles.preferences'),
-                        saved: t('frame.titles.saved'),
-                    }}
-                    title={t('overview.title')}
-                >
-                    <SignOutOnPhone />
-                </OwnOverview>
+                <LiveOverview around={around} owner={customerId}>
+                    <OverviewPanels around={around} shown={answer} />
+                </LiveOverview>
             </AccountFrame>
         </HandOver>
     );

@@ -25,12 +25,15 @@ import { cn } from '~/lib/utils';
 
 import {
     type KnownPoints,
-    OwnConditions,
+    LiveConditions,
+    LiveOpening,
     OwnHistory,
-    OwnPointsOpening,
 } from './own-points';
 import { POINTS } from './points-address';
+import { PointsOpening } from './points-opening';
+import { PointsTable } from './points-table';
 import { earningText, pointsSteps } from './rules';
+import type { ShownPoints } from './shown-points';
 
 function PointsSteps({ settings }: { readonly settings: PointsForSite }) {
     const locale = useLocale();
@@ -85,23 +88,38 @@ interface PointsPageProps {
     readonly known: KnownPoints;
     readonly owner: Id;
     readonly settings: PointsForSite;
+    readonly shown: ShownPoints | null;
 }
 
-export function PointsPage({ known, owner, settings }: PointsPageProps) {
+export function PointsPage({
+    known,
+    owner,
+    settings,
+    shown,
+}: PointsPageProps) {
     const locale = useLocale();
     const t = useTranslations('account');
+    const { conditions, opening } = shown ?? known;
+    const table = {
+        balance: t('points.table.balance'),
+        date: t('points.table.date'),
+        order: t('points.table.order'),
+        points: t('points.table.points'),
+        value: t('points.table.value'),
+        what: t('points.table.what'),
+    };
+    const around = {
+        earning: earningText(t, settings, locale),
+        order: t('frame.order'),
+        pizza: <PointsPizza slices={opening.slices} />,
+    };
 
     return (
         <AccountFrame
             opening={
-                <OwnPointsOpening
-                    earning={earningText(t, settings, locale)}
-                    known={known}
-                    order={t('frame.order')}
-                    owner={owner}
-                >
-                    <PointsPizza slices={known.opening.slices} />
-                </OwnPointsOpening>
+                <LiveOpening {...around} owner={owner}>
+                    <PointsOpening {...around} opening={opening} />
+                </LiveOpening>
             }
             section={AccountSection.Points}
             showsPoints
@@ -129,16 +147,18 @@ export function PointsPage({ known, owner, settings }: PointsPageProps) {
                         kind: t('frame.kind'),
                         noneFound: t('points.noneFound'),
                         pages: t('points.pages'),
-                        table: {
-                            balance: t('points.table.balance'),
-                            date: t('points.table.date'),
-                            order: t('points.table.order'),
-                            points: t('points.table.points'),
-                            value: t('points.table.value'),
-                            what: t('points.table.what'),
-                        },
+                        table,
                     }}
-                />
+                >
+                    {shown && (
+                        <PointsTable
+                            balance={shown.balance}
+                            entries={shown.entries}
+                            texts={table}
+                            worth={shown.worth}
+                        />
+                    )}
+                </OwnHistory>
             </Panel>
             <Panel tone={PanelTone.Light}>
                 <SplitTitle className={ACCOUNT_HEADING}>
@@ -150,7 +170,7 @@ export function PointsPage({ known, owner, settings }: PointsPageProps) {
                     effect={EntranceEffect.Rise}
                     render={<p />}
                 >
-                    <OwnConditions known={known} owner={owner} />
+                    <LiveConditions owner={owner}>{conditions}</LiveConditions>
                 </Enter>
                 <SignOutOnPhone />
             </Panel>

@@ -2,13 +2,14 @@ import { timeOf } from '@minomarkt/shared/dates';
 import { dayMonthText } from '@minomarkt/shared/format';
 import { Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 
 import { MovementName } from '~/components/drawings/motions';
 import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { cn } from '~/lib/utils';
 
-import { usePictures } from './order-pictures';
+import type { StepPictures } from './order-pictures';
 import type { ShownOrder } from './shown-order';
 
 type ShownStep = ShownOrder['steps'][number];
@@ -20,8 +21,14 @@ const MOVEMENTS = {
     [DrawingName.Wrap]: MovementName.Wrap,
 } as const;
 
-function StepDrawing({ drawing, isCurrent }: ShownStep) {
-    const pictures = usePictures().steps;
+function StepDrawing({
+    isCurrent,
+    movement,
+    picture,
+}: Pick<ShownStep, 'isCurrent'> & {
+    readonly movement: MovementName;
+    readonly picture: ReactNode;
+}) {
     return (
         <span
             aria-hidden
@@ -33,9 +40,9 @@ function StepDrawing({ drawing, isCurrent }: ShownStep) {
             <MovingDrawing
                 className="h-full"
                 isRepeating={isCurrent}
-                movement={MOVEMENTS[drawing]}
+                movement={movement}
             >
-                {pictures[drawing]}
+                {picture}
             </MovingDrawing>
         </span>
     );
@@ -52,9 +59,11 @@ function lookOf({ isCurrent, isDone }: ShownStep): string {
 
 export function OrderSteps({
     className,
+    pictures,
     steps,
 }: {
     readonly className?: string;
+    readonly pictures: StepPictures;
     readonly steps: readonly ShownStep[];
 }) {
     const locale = useLocale();
@@ -82,7 +91,11 @@ export function OrderSteps({
                         data-drawing-area
                         key={step.label}
                     >
-                        <StepDrawing {...step} />
+                        <StepDrawing
+                            isCurrent={step.isCurrent}
+                            movement={MOVEMENTS[step.drawing]}
+                            picture={pictures[step.drawing]}
+                        />
                         <span>
                             <strong className="block text-[15px] leading-[1.05] font-extrabold tracking-[-0.02em] desktop:text-[26px] narrow:text-[21px]">
                                 {step.label}

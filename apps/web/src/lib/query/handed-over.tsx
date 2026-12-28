@@ -1,9 +1,11 @@
 'use client';
 
 import {
+    hashKey,
     type Query,
     type QueryClient,
     type QueryKey,
+    replaceEqualDeep,
     useQueryClient,
 } from '@tanstack/react-query';
 import {
@@ -14,6 +16,8 @@ import {
     useMemo,
 } from 'react';
 
+import { type OnDemand, useLatePart } from '~/lib/on-demand';
+
 import type { HandedAnswer } from './hand-over';
 
 interface Visits {
@@ -23,7 +27,15 @@ interface Visits {
 
 const visitsOf = new WeakMap<QueryClient, Visits>();
 
-const IsJustHanded = createContext(false);
+interface Handed {
+    readonly answers: readonly HandedAnswer[];
+    readonly isJustHanded: boolean;
+}
+
+const HandedAnswers = createContext<Handed>({
+    answers: [],
+    isJustHanded: false,
+});
 
 function readVisits(client: QueryClient): Visits {
     const known = visitsOf.get(client);
@@ -60,8 +72,11 @@ export function HandedOver({
     readonly visit: string;
 }) {
     const client = useQueryClient();
-    const isJustHanded = useMemo(
-        () => takeAnswers(client, visit, answers),
+    const handed = useMemo(
+        () => ({
+            answers,
+            isJustHanded: takeAnswers(client, visit, answers),
+        }),
         [answers, client, visit],
     );
 
@@ -72,7 +87,7 @@ export function HandedOver({
         [client, visit],
     );
 
-    return <IsJustHanded value={isJustHanded}>{children}</IsJustHanded>;
+    return <HandedAnswers value={handed}>{children}</HandedAnswers>;
 }
 
 function isInvalidated<Answer, Fault, Data, Key extends QueryKey>({
@@ -81,9 +96,34 @@ function isInvalidated<Answer, Fault, Data, Key extends QueryKey>({
     return state.isInvalidated;
 }
 
+function isAsHanded(
+    { answers }: Handed,
+    queryKey: QueryKey,
+    data: object,
+): boolean {
+    const hash = hashKey(queryKey);
+    const handed = answers.find((one) => hashKey(one.queryKey) === hash);
+    return (
+        handed !== undefined &&
+        replaceEqualDeep(handed.answer, data) === handed.answer
+    );
+}
+
+export function useLiveView<Answer extends object, View>(
+    queryKey: QueryKey,
+    answer: Answer | undefined,
+    late: OnDemand<View>,
+): { readonly answer: Answer; readonly view: View } | null {
+    const handed = useContext(HandedAnswers);
+    const isNew = answer !== undefined && !isAsHanded(handed, queryKey, answer);
+    const view = useLatePart(late, isNew);
+
+    return isNew && view !== null ? { answer, view } : null;
+}
+
 export function useAskedAgain() {
     return {
-        refetchOnMount: useContext(IsJustHanded) ? isInvalidated : true,
+        refetchOnMount: useContext(HandedAnswers).isJustHanded ? isInvalidated : true,
         staleTime: 0,
     } as const;
 }
