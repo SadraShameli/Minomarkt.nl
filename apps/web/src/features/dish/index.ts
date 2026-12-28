@@ -6,4 +6,8 @@ export {
 } from './open-window';
 export { OrderWindowPlace } from './order-window-place';
 export { drawnDishes, packedDishes } from './page/package-contents';
-export { type PackageToOrder, packageToOrder } from './package-choices';
+export {
+    type DishInPackage,
+    type PackageToOrder,
+    packageToOrder,
+} from './package-choices';

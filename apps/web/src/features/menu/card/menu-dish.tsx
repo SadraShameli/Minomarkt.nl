@@ -15,6 +15,7 @@ import {
     WindowKind,
 } from '~/features/dish';
 import { LABEL_ICONS } from '~/features/menu/dish-labels';
+import { useNow } from '~/features/menu/menu-now';
 import { useVisitor } from '~/features/menu/visitor';
 import { extraAmountText } from '~/lib/extra-amount';
 import { Link } from '~/lib/i18n/navigation';
@@ -24,6 +25,7 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 import { type CardDish, type CardSize, CategoryLayout } from './card-data';
+import { cardDishWithNow } from './card-dish-now';
 
 const DISH_MARK = 'data-menu-dish';
 
@@ -99,7 +101,8 @@ function Price({ dish, isOrderable, onPress, size }: PriceProps) {
     );
 }
 
-export function MenuDish({ dish, layout }: MenuDishProps) {
+export function MenuDish({ dish: shown, layout }: MenuDishProps) {
+    const dish = cardDishWithNow(shown, useNow(shown.id));
     const t = useTranslations('menu.card');
     const common = useTranslations('common.dish');
     const locale = useLocale();

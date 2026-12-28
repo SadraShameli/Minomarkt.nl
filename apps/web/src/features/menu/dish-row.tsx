@@ -7,6 +7,7 @@ import { MovingRow, type MovingRowProps } from '~/components/page/moving-row';
 import { cn } from '~/lib/utils';
 
 import { DishCard } from './dish-card';
+import { MenuNowPlace } from './menu-now';
 import { RowTitle } from './row-title';
 import type { ShownDish } from './shown-dish';
 
@@ -42,25 +43,27 @@ export function DishRow({
     }
 
     return (
-        <MovingRow
-            cardClassName={CARD_WIDTH}
-            heading={<RowTitle>{title}</RowTitle>}
-            label={title}
-            link={link}
-            linkClassName={linkClassName}
-            names={{ next: t('next'), previous: t('previous') }}
-            text={text}
-            textClassName={textClassName}
-            trackClassName={cn('desktop:gap-4', trackClassName)}
-        >
-            {dishes.map((dish) => (
-                <DishCard
-                    depositMode={depositMode}
-                    dish={dish}
-                    key={dish.id}
-                    listName={listName}
-                />
-            ))}
-        </MovingRow>
+        <MenuNowPlace>
+            <MovingRow
+                cardClassName={CARD_WIDTH}
+                heading={<RowTitle>{title}</RowTitle>}
+                label={title}
+                link={link}
+                linkClassName={linkClassName}
+                names={{ next: t('next'), previous: t('previous') }}
+                text={text}
+                textClassName={textClassName}
+                trackClassName={cn('desktop:gap-4', trackClassName)}
+            >
+                {dishes.map((dish) => (
+                    <DishCard
+                        depositMode={depositMode}
+                        dish={dish}
+                        key={dish.id}
+                        listName={listName}
+                    />
+                ))}
+            </MovingRow>
+        </MenuNowPlace>
     );
 }
