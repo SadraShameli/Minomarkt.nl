@@ -1,5 +1,6 @@
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
+import { PageLink } from '@minomarkt/web/src/content/utilities/page-link-list';
 import type { Locator, Page } from '@playwright/test';
 
 import type { FoundMenu } from '../fixtures/found-menu.ts';
@@ -69,14 +70,13 @@ test('the buttons stop at both ends', async ({ page }) => {
 test.describe('before the scripts run', () => {
     test.use({ javaScriptEnabled: false });
 
-    for (const address of ['/winkelmandje/', '/winkel/']) {
-        test(`the rows of ${address} stay inside the screen`, async ({
-            page,
-        }) => {
-            await page.goto(address);
+    test('the rows stay inside the screen', async ({ page, pages }) => {
+        const { address } = await pages.chosen(PageLink.Order);
+        for (const shown of ['/winkelmandje/', address]) {
+            await page.goto(shown);
             await expectNothingSideways(page);
-        });
-    }
+        }
+    });
 });
 
 for (const address of ['/', '/winkelmandje/', '/winkel/']) {
