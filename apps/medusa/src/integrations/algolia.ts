@@ -17,6 +17,7 @@ import {
     type SentCopy,
 } from '~/lib/outside-copy';
 import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
+import { withOneMenu } from '~/workflows/search/fill-list';
 import { refreshSearch, statusOf } from '~/workflows/search/refresh-search';
 import { SEARCH_LISTS, SearchList } from '~/workflows/search/search-lists';
 
@@ -60,22 +61,23 @@ async function sendChanges(scope: MedusaContainer): Promise<SentCopy | null> {
         service,
         subject: CHANGED_DOCUMENTS,
     });
-    const faults: unknown[] = [];
-    const missing: SearchList[] = [];
-    for (const index of SEARCH_LISTS) {
-        try {
-            await scope.resolve(Modules.SEARCH).reindex({
-                index,
-                since: last?.sent_at ?? new Date(0),
-            });
-        } catch (error) {
-            if (NoListInUse.safeParse(error).success) {
-                missing.push(index);
-            } else {
-                faults.push(error);
-            }
-        }
-    }
+    const since = last?.sent_at ?? new Date(0);
+    const sent = await withOneMenu(scope, () =>
+        Promise.allSettled(
+            SEARCH_LISTS.map((index) =>
+                scope.resolve(Modules.SEARCH).reindex({ index, since }),
+            ),
+        ),
+    );
+    const reasons = sent.map((one): unknown =>
+        one.status === 'rejected' ? one.reason : null,
+    );
+    const missing = SEARCH_LISTS.filter(
+        (_, place) => NoListInUse.safeParse(reasons[place]).success,
+    );
+    const faults = reasons.filter(
+        (reason) => reason !== null && !NoListInUse.safeParse(reason).success,
+    );
     if (missing.length > 0) {
         scope
             .resolve<Logger>(ContainerRegistrationKeys.LOGGER)

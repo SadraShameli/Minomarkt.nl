@@ -15,6 +15,7 @@ import {
     fillList,
     followDishes,
     type ListChange,
+    withOneMenu,
 } from '~/workflows/search/fill-list';
 import { SearchList } from '~/workflows/search/search-lists';
 
@@ -307,6 +308,30 @@ describe('a partial rebuild', () => {
         await expect(fill(SearchList.Site, { catchup: SINCE })).rejects.toThrow(
             'more than can be compared',
         );
+    });
+});
+
+describe('one turn for all lists', () => {
+    const fillBoth = () =>
+        Promise.all([fill(SearchList.Site), fill(SearchList.Dishes)]);
+
+    it('reads the menu once', async () => {
+        await withOneMenu(scope, fillBoth);
+        expect(openCatalogue).toHaveBeenCalledOnce();
+    });
+
+    it('fails with the menu, and not before a list asks for it', async () => {
+        openCatalogue.mockRejectedValue(new Error('No menu'));
+        await expect(withOneMenu(scope, fillBoth)).rejects.toThrow('No menu');
+        await expect(withOneMenu(scope, async () => 'no list')).resolves.toBe(
+            'no list',
+        );
+    });
+
+    it('ends with the turn, so a rebuild sees what changed since', async () => {
+        await withOneMenu(scope, fillBoth);
+        await fillBoth();
+        expect(openCatalogue).toHaveBeenCalledTimes(3);
     });
 });
 
