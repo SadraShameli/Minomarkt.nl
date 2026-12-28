@@ -29,7 +29,7 @@ import { sumPerRate } from '@minomarkt/money';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Day } from '@minomarkt/shared/shapes/basics';
-import { RefundWhat } from '@minomarkt/shared/shapes/refund';
+import { RefundTarget, RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     BookingState,
@@ -502,7 +502,10 @@ describe('the job repair-orders, after a stop before any write', () => {
             const refundOf = async (orderId: string) => {
                 const [line] = await readLines(shop.scope, orderId);
                 const lines = [{ lineId: line?.lineId ?? '', pieces: 1 }];
-                const target = { lines, what: RefundWhat.Lines } as const;
+                const target = RefundTarget.parse({
+                    lines,
+                    what: RefundWhat.Lines,
+                });
                 const { key, stockQuestions } = await previewRefund(
                     shop.scope,
                     { orderId, target },

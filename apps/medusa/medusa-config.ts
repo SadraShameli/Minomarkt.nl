@@ -98,6 +98,7 @@ module.exports = utils.defineConfig({
         {
             resolve: '@medusajs/medusa/locking',
             options: {
+                waitLockingTimeout: 30,
                 providers: [
                     {
                         resolve: '@medusajs/medusa/locking-redis',

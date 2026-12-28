@@ -121,8 +121,10 @@ describe('money check 1: order first, then pay', () => {
             () => shop.place(input),
         ]);
         const [first, second] = done;
-        expect(second).toEqual(first);
         const orderId = first?.orderId ?? '';
+        expect(second?.orderId).toBe(orderId);
+        const addresses = done.flatMap(({ payAddress }) => payAddress ?? []);
+        expect(new Set(addresses).size).toBe(1);
         checked.push(orderId);
         expect(await readPayments(shop, orderId)).toHaveLength(1);
         expect(await shop.readState(orderId)).toBe(

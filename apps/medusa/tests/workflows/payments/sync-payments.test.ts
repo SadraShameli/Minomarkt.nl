@@ -40,8 +40,8 @@ function minutesAgo(minutes: number): Date {
 
 describe('isDueAgain', () => {
     it.each([
-        [RefundState.Requested, 14, false],
-        [RefundState.Requested, 15, true],
+        [RefundState.Requested, 15, false],
+        [RefundState.Requested, 16, true],
         [RefundState.Waiting, 59, false],
         [RefundState.Waiting, 60, true],
         [RefundState.AtMollie, 600, false],

@@ -60,7 +60,12 @@ export class MolliePage {
         }
         const bank = this.page.locator('button[name="issuer"]').first();
         const states = this.page.locator('input[name="final_state"]').first();
-        await expect(bank.or(states)).toBeVisible();
+        const ideal = this.page.getByText('iDEAL | Wero', { exact: true });
+        await expect(bank.or(states).or(ideal)).toBeVisible();
+        if (await ideal.isVisible()) {
+            await ideal.click();
+            await expect(bank.or(states)).toBeVisible();
+        }
         if (await bank.isVisible()) {
             await bank.click();
         }
@@ -74,8 +79,9 @@ export class MolliePage {
     }
 
     private async opensPretendPage(): Promise<boolean> {
-        const { origin: pretend } = new URL(readSetting('MOLLIE_API_ENDPOINT'));
-        const isPretend = ({ origin }: URL): boolean => origin === pretend;
+        const pretend = URL.parse(process.env.MOLLIE_API_ENDPOINT ?? '');
+        const isPretend = ({ origin }: URL): boolean =>
+            origin === pretend?.origin;
         await this.page.waitForURL(
             (address) =>
                 isPretend(address) || address.href.startsWith(REAL_PAGE),

@@ -268,18 +268,22 @@ describe('leftAtMedusa', () => {
 
 describe('canGoThroughMedusa', () => {
     const key = 'mino-refund:new';
-    const atMedusa = (amounts: readonly string[]) => ({
+    const atMedusa = (amounts: readonly string[], ofRefund: string) => ({
         data: {},
         captures: [{ amount: '25' }],
         refunds: amounts.map((amount) => ({
             id: `ref_${amount}`,
             amount,
-            idempotency_key: key,
+            idempotency_key: ofRefund,
         })),
     });
-    const isPossible = (amounts: readonly string[], amountCents: number) =>
+    const isPossible = (
+        amounts: readonly string[],
+        amountCents: number,
+        ofRefund = key,
+    ) =>
         canGoThroughMedusa(
-            atMedusa(amounts),
+            atMedusa(amounts, ofRefund),
             { amount_cents: amountCents },
             2500,
             new Set([key]),
@@ -293,8 +297,23 @@ describe('canGoThroughMedusa', () => {
         expect(isPossible(['3'], 300)).toBe(true);
     });
 
-    it('goes around Medusa when it already gave everything (32)', () => {
+    it('goes around Medusa, which never takes a whole refund twice', () => {
         expect(isPossible(['25'], 2500)).toBe(false);
+    });
+
+    it('goes around Medusa when others are on their way there', () => {
+        expect(
+            canGoThroughMedusa(
+                atMedusa(['20'], 'mino-refund:other'),
+                { amount_cents: 2500 },
+                2500,
+                new Set([key, 'mino-refund:other']),
+            ),
+        ).toBe(false);
+    });
+
+    it('goes around Medusa when it already gave everything (32)', () => {
+        expect(isPossible(['25'], 2500, 'mino-refund:old')).toBe(false);
     });
 });
 
