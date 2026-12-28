@@ -12,6 +12,7 @@ import { PhotoFades } from '~/components/photo/photo-fades';
 import { CartProvider } from '~/features/cart';
 import { CartMessagesPlace } from '~/features/cart/cart-messages-place';
 import { ConsentPlace } from '~/features/consent/consent-place';
+import { RecorderPlace } from '~/features/error-reports/recorder-place';
 import { EarlyScript } from '~/features/measuring/early-script';
 import { VisitorPlace } from '~/features/menu/visitor-place';
 import { LETTERS } from '~/fonts/fonts';
@@ -74,6 +75,7 @@ export async function PageBase({
                     </DirectionProvider>
                 </NextIntlClientProvider>
                 <EarlyPressesAnswer />
+                <RecorderPlace />
             </body>
         </html>
     );
