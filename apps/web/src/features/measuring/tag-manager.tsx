@@ -36,7 +36,12 @@ function Started({
         hasStarted = true;
     }, []);
 
-    return <GoogleTagManager gtmId={containerId} {...(nonce && { nonce })} />;
+    return (
+        <GoogleTagManager
+            gtmId={containerId}
+            {...(nonce && { dataLayer: { script_nonce: nonce }, nonce })}
+        />
+    );
 }
 
 export function TagManager({
