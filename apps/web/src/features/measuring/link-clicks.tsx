@@ -3,6 +3,8 @@
 import { DeliveryPlace } from '@minomarkt/shared/values/measuring';
 import { useEffect } from 'react';
 
+import { urlOf } from '~/lib/url-of';
+
 import { measureDeliveryClick } from './events';
 import { DELIVERY_PLACE_MARK } from './page-types';
 
@@ -13,7 +15,7 @@ type Props = {
 };
 
 function hostOf(address: string): string | null {
-    return URL.canParse(address) ? new URL(address).hostname : null;
+    return urlOf(address)?.hostname ?? null;
 }
 
 function placeOf(link: HTMLAnchorElement): DeliveryPlace {

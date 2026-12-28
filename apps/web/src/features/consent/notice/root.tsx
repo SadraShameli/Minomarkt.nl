@@ -21,6 +21,7 @@ import {
     TagManager,
 } from '~/features/measuring';
 import { usePathname } from '~/lib/i18n/navigation';
+import { isVisible } from '~/lib/is-shown';
 import { onDemand, useLatePart } from '~/lib/on-demand';
 import { useInBrowser } from '~/lib/use-in-browser';
 
@@ -146,11 +147,10 @@ export function ConsentRoot({
         if (!isOurs) {
             return;
         }
-        const target = opener.current?.checkVisibility({
-            visibilityProperty: true,
-        })
-            ? opener.current
-            : document.querySelector<HTMLElement>(FIRST_LINK);
+        const target =
+            opener.current !== null && isVisible(opener.current)
+                ? opener.current
+                : document.querySelector<HTMLElement>(FIRST_LINK);
         target?.focus({ preventScroll: true });
         opener.current = null;
     };
