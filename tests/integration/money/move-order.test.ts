@@ -146,7 +146,35 @@ beforeAll(async () => {
 afterAll(() => shop.stop());
 
 describe('a delay', () => {
+    it.each([
+        ['without a key', true, {}, false, '15:30'],
+        ['with a key', true, { birdKey: 'bk_eu1_invented' }, true, '16:00'],
+        ['switched off', false, {}, false, '16:30'],
+    ])('tells about SMS %s', async (_, smsEnabled, keys, isTold, start) => {
+        const orderId = await inventOrder(shop.scope, dish, {
+            day,
+            end: start.replace(/00$/, '15').replace(/30$/, '45'),
+            start,
+        });
+        const { starts_at } = await bookingOf(orderId);
+        await changeSettings(SettingGroup.Keys, { smsEnabled }, keys);
+        const { result } = await delayOrder(shop.scope).run({
+            input: {
+                ...askedBy(sam),
+                orderId,
+                seenStart: starts_at.toISOString(),
+            },
+        });
+        await changeSettings(SettingGroup.Keys, { smsEnabled: true });
+        expect(result.isTold).toBe(isTold);
+    });
+
     it('that is asked twice at once moves the order once', async () => {
+        await changeSettings(
+            SettingGroup.Keys,
+            { smsEnabled: true },
+            { birdKey: 'bk_eu1_invented' },
+        );
         const orderId = await inventOrder(shop.scope, dish, {
             day,
             end: '18:15',
@@ -184,29 +212,6 @@ describe('a delay', () => {
                 key: { $like: `order:${orderId}:order_delayed_sms:%` },
             });
         expect(messages).toHaveLength(1);
-    });
-
-    it.each([
-        ['without a key', true, {}, false, '15:30'],
-        ['with a key', true, { birdKey: 'bk_eu1_invented' }, true, '16:00'],
-        ['switched off', false, {}, false, '16:30'],
-    ])('tells about SMS %s', async (_, smsEnabled, keys, isTold, start) => {
-        const orderId = await inventOrder(shop.scope, dish, {
-            day,
-            end: start.replace(/00$/, '15').replace(/30$/, '45'),
-            start,
-        });
-        const { starts_at } = await bookingOf(orderId);
-        await changeSettings(SettingGroup.Keys, { smsEnabled }, keys);
-        const { result } = await delayOrder(shop.scope).run({
-            input: {
-                ...askedBy(sam),
-                orderId,
-                seenStart: starts_at.toISOString(),
-            },
-        });
-        await changeSettings(SettingGroup.Keys, { smsEnabled: true });
-        expect(result.isTold).toBe(isTold);
     });
 });
 

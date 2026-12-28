@@ -1,3 +1,4 @@
+import { createOrderPaymentCollectionWorkflow } from '@medusajs/medusa/core-flows';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
@@ -13,7 +14,7 @@ import {
     ChatService,
 } from '@minomarkt/shared/settings/telegram';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { ChatEvent } from '@minomarkt/shared/values/message-kinds';
+import { AlertKind, ChatEvent } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { vi } from 'vitest';
@@ -29,6 +30,7 @@ import {
     inventDish,
     inventOrder,
     inventStaff,
+    SOUP_CENTS,
 } from '../integration/money/invented-order.ts';
 import type { Settings } from '../integration/run-command.ts';
 import { type StartedShop, startShop } from '../integration/start.ts';
@@ -159,6 +161,17 @@ async function saveBot(shop: StartedShop, owner: Actor): Promise<string> {
     return secret.value;
 }
 
+async function silenceFailedMails(
+    { scope }: StartedShop,
+    owner: Actor,
+): Promise<void> {
+    await startSaving(scope, toPerson(owner), SettingGroup.Messages, {
+        content: { chatAlerts: { [AlertKind.MessageFailed]: false } },
+        keys: {},
+        version: null,
+    });
+}
+
 async function readNumber({ scope }: StartedShop, id: string): Promise<string> {
     const [record] = await scope
         .resolve<OrdersService>(ORDERS_MODULE)
@@ -200,7 +213,10 @@ export async function startTelegramShop(
         const staff = await inventStaff(shop.scope, Role.Staff);
         await linkAccounts(shop, owner, staff);
         await addChats(shop);
+        await silenceFailedMails(shop, owner);
         const secret = await saveBot(shop, owner);
+        await shop.worker.stop();
+        await shop.worker.start();
         const connect = async () => {
             await telegram.call(BOT_NUMBER, 'setWebhook', {
                 secret_token: secret,
@@ -225,17 +241,22 @@ export async function startTelegramShop(
                     end,
                     start,
                 });
+                await createOrderPaymentCollectionWorkflow(shop.scope).run({
+                    input: { amount: SOUP_CENTS / 100, order_id: id },
+                });
                 return { id, number: await readNumber(shop, id) };
             },
             owner,
-            press: async (userId, { buttons, id }, start) => {
+            press: async (userId, { buttons, id, text }, start) => {
                 const data = buttons
                     .flat()
                     .find((button) =>
                         button.callback_data?.startsWith(start),
                     )?.callback_data;
                 if (data === undefined) {
-                    throw new Error(`The message has no button ${start}`);
+                    throw new Error(
+                        `The message has no button ${start}: ${text}`,
+                    );
                 }
                 await telegram.act({
                     action: 'tap',
