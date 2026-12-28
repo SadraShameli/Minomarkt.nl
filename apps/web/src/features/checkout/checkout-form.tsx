@@ -73,6 +73,7 @@ import { CollectBox } from './collect-box';
 import { DetailsPart } from './details-part';
 import {
     DetailsSaver,
+    type Draft,
     forgetDraft,
     newestDetails,
     readDraft,
@@ -115,6 +116,16 @@ const FIELD_ORDER = [
     ['pickupConfirmed', CheckoutField.PickupConfirmed],
 ] as const satisfies readonly (readonly [EntryField, CheckoutField])[];
 
+const TYPED_FIELDS = [
+    'firstName',
+    'lastName',
+    'phone',
+    'email',
+    'note',
+] as const satisfies readonly EntryField[];
+
+type TypedField = (typeof TYPED_FIELDS)[number];
+
 export interface CheckoutFormProps {
     readonly accountEmail: string | null;
     readonly addresses: readonly SavedAddress[];
@@ -154,6 +165,22 @@ function elementOf(field: EntryField): HTMLElement | null {
         (known === CheckoutField.Time
             ? document.getElementById(fieldId(CheckoutField.Pickup))
             : null)
+    );
+}
+
+function typedEarly(
+    fields: HTMLFormControlsCollection | undefined,
+    first: Pick<CheckoutEntry, TypedField>,
+): Draft {
+    return Object.fromEntries(
+        TYPED_FIELDS.flatMap((field) => {
+            const element = fields?.namedItem(field);
+            return (element instanceof HTMLInputElement ||
+                element instanceof HTMLTextAreaElement) &&
+                element.value !== first[field]
+                ? [[field, element.value]]
+                : [];
+        }),
     );
 }
 
@@ -271,6 +298,7 @@ export function CheckoutForm({
     const { chosen, ways } = useWaysHere(waysOfShop, wished);
     const [changed, setChanged] = useState<ChangedTotal | null>(null);
     const cardFields = useRef<CardFieldsHandle>(null);
+    const filledForm = useRef<HTMLFormElement>(null);
     const isChecking = useRef(false);
     const key = useRef<string | null>(null);
     const [firstName, phone, typedTime, isPickupConfirmed] = useWatch({
@@ -297,7 +325,14 @@ export function CheckoutForm({
     const begin = useEffectEvent((): void => {
         cartClient.open(loaded);
         measureBeginCheckout(firstCart);
-        const draft = readDraft(customerId);
+        const draft = {
+            ...readDraft(customerId),
+            ...typedEarly(filledForm.current?.elements, {
+                email: start.email,
+                ...collector,
+                note: start.note,
+            }),
+        };
         const { pickup: draftedTime, pickupByShop, ...typed } = draft;
         for (const [name, value] of Object.entries(typed)) {
             if (Object.hasOwn(getValues(), name)) {
@@ -572,6 +607,7 @@ export function CheckoutForm({
                 noValidate
                 onFocus={() => void loadPhoneCheck()}
                 onSubmit={(event) => void submit(event)}
+                ref={filledForm}
             >
                 <div className="contents" inert={isSending}>
                     <DetailsPart

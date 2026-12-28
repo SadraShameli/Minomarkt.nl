@@ -240,6 +240,27 @@ describe('CheckoutForm', () => {
         );
     });
 
+    it('saves what was typed before the page worked', async () => {
+        const element = HTMLInputElement.prototype;
+        const value = Object.getOwnPropertyDescriptor(element, 'value');
+        const read = vi
+            .spyOn(element, 'value', 'get')
+            .mockImplementation(function (this: HTMLInputElement) {
+                return this.name === 'firstName'
+                    ? 'Vroeg'
+                    : String(value?.get?.call(this));
+            });
+        openCheckout();
+        read.mockRestore();
+        await waitFor(() =>
+            expect(saveDetails).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    details: expect.objectContaining({ firstName: 'Vroeg' }),
+                }),
+            ),
+        );
+    });
+
     it('starts with the way to pay of the draft, and keeps a later choice', async () => {
         window.sessionStorage.setItem(
             'mino-checkout-draft',
