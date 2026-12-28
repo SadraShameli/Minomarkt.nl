@@ -116,7 +116,7 @@ const receiveSoup = createWorkflow(
 
 const Rows = z.array(z.object({ id: z.string() }));
 
-async function readId(
+export async function readId(
     scope: MedusaContainer,
     entity: 'region' | 'shipping_option' | 'shipping_profile',
 ): Promise<string> {

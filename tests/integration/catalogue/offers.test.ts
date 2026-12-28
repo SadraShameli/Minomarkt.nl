@@ -18,7 +18,15 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+    afterAll,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 import { z } from 'zod';
 
 import { newCart } from '../money/ordering.ts';
@@ -137,8 +145,11 @@ async function saveAs(
 
 beforeAll(async () => {
     shop = await startShop();
-    asOwner = await signIn(shop, Role.Owner);
     categoryId = await makeCategory(shop.scope);
+});
+
+beforeEach(async () => {
+    asOwner = await signIn(shop, Role.Owner);
 });
 
 afterAll(async () => {
