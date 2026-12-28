@@ -12,7 +12,7 @@
         "build:next": "next build",
         "content:photos": "payload run --disable-transpile ./src/content/tools/command.ts photos",
         "content:upgrade": "payload run --disable-transpile ./src/content/tools/command.ts upgrade",
-        "dev": "NODE_PATH=../../node_modules/.bun/node_modules next dev --hostname localhost --port ${SITE_PORT:-3300}",
+        "dev": "NODE_PATH=$(dirname $(realpath node_modules/payload)):../../node_modules/.bun/node_modules next dev --hostname localhost --port ${SITE_PORT:-3300}",
         "start": "HOSTNAME=localhost PORT=${SITE_PORT:-3300} ./.next/site",
         "typecheck": "payload generate:types --disable-transpile && next typegen && bun check --no-script --no-pretty",
         "weight": "bun scripts/check-page-weight.ts",
