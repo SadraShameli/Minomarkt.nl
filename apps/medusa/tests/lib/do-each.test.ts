@@ -1,60 +1,61 @@
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { mapInGroups, takeTurns } from '~/lib/do-each';
+import { CONNECTIONS } from '~/database-pool';
+import { doEachTogether, mapTogether, settleTogether } from '~/lib/do-each';
 
-it('works on a group at a time and keeps the order', async () => {
-    let busy = 0;
-    let busiest = 0;
-    const found = await mapInGroups([5, 1, 4, 2, 3], 2, async (item) => {
-        busy += 1;
-        busiest = Math.max(busiest, busy);
-        await new Promise((resolve) => setTimeout(resolve, item));
-        busy -= 1;
-        return item * 10;
+const MANY = Array.from({ length: CONNECTIONS * 2 }, (_, index) => index);
+
+const later = (moment: number) =>
+    new Promise((resolve) => {
+        setTimeout(resolve, moment);
     });
-    expect(found).toEqual([50, 10, 40, 20, 30]);
-    expect(busiest).toBe(2);
-});
 
-it('gives nothing for nothing', async () => {
-    expect(await mapInGroups([], 5, async () => 1)).toEqual([]);
-});
-
-it('starts no next group after a fault', async () => {
-    const seen: number[] = [];
-    const work = mapInGroups([1, 2, 3], 2, async (item) => {
-        seen.push(item);
-        throw new Error('Invented fault');
+describe('items that are handled together', () => {
+    it('keep their order and leave connections for others', async () => {
+        let busy = 0;
+        let busiest = 0;
+        const found = await mapTogether(MANY, async (item) => {
+            busy += 1;
+            busiest = Math.max(busiest, busy);
+            await later(item % 3);
+            busy -= 1;
+            return item * 10;
+        });
+        expect(found).toEqual(MANY.map((item) => item * 10));
+        expect(busiest).toBe(CONNECTIONS / 2);
     });
-    await expect(work).rejects.toThrow('Invented fault');
-    expect(seen).toEqual([1, 2]);
-});
 
-it('lets works of different places share one limit', async () => {
-    let busy = 0;
-    let busiest = 0;
-    const turn = takeTurns(2);
-    const work = async (value: number): Promise<number> => {
-        busy += 1;
-        busiest = Math.max(busiest, busy);
-        await new Promise((resolve) => setTimeout(resolve, value));
-        busy -= 1;
-        return value;
-    };
-    const inner = async (): Promise<number> =>
-        (await turn(() => work(3))) + (await turn(() => work(1)));
-    expect(await Promise.all([inner(), turn(() => work(2)), inner()])).toEqual([
-        4, 2, 4,
-    ]);
-    expect(busiest).toBe(2);
-});
-
-it('gives the turn on after a fault', async () => {
-    const turn = takeTurns(1);
-    const failing = turn(async () => {
-        throw new Error('Invented fault');
+    it('give nothing for nothing', async () => {
+        expect(await mapTogether([], async () => 1)).toEqual([]);
     });
-    const next = turn(async () => 'done');
-    await expect(failing).rejects.toThrow('Invented fault');
-    expect(await next).toBe('done');
+
+    it('start no next one after a fault', async () => {
+        const seen: number[] = [];
+        const work = mapTogether(MANY, async (item) => {
+            seen.push(item);
+            await later(1);
+            throw new Error('Invented fault');
+        });
+        await expect(work).rejects.toThrow('Invented fault');
+        await later(5);
+        expect(seen).toHaveLength(CONNECTIONS / 2);
+    });
+
+    it('are all tried when a fault may not stop the others', async () => {
+        const fault = new Error('Invented fault');
+        const work = async (item: number) => {
+            if (item === 1) {
+                throw fault;
+            }
+            return item;
+        };
+        expect(await settleTogether([1, 2, 3], work)).toEqual({
+            faults: [fault],
+            results: [2, 3],
+        });
+        await expect(doEachTogether([1, 2, 3], work)).rejects.toMatchObject({
+            errors: [fault],
+        });
+        expect(await doEachTogether([2, 3], work)).toBe(2);
+    });
 });

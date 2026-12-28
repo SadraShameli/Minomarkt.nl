@@ -8,7 +8,7 @@ import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import type { Locale } from '@minomarkt/shared/values/locale';
 
-import { mapInGroups } from '~/lib/do-each';
+import { mapTogether } from '~/lib/do-each';
 import { linesInLanguage } from '~/workflows/menu/names-in-language';
 import { readOrder } from '~/workflows/staff-orders/read/read-order';
 
@@ -26,7 +26,6 @@ import {
 } from './source';
 
 const ORDERS_AT_ONCE = 100;
-const EXPORTS_AT_ONCE = 3;
 
 const NO_CONTACT = {
     address_1: null,
@@ -193,10 +192,8 @@ export const orders: PersonSource = {
         return done(orderIds.length);
     },
     export: async (scope, { orderIds }, words) => {
-        const records = await mapInGroups(
-            orderIds,
-            EXPORTS_AT_ONCE,
-            async (id) => exportOrder(scope, await readOrder(scope, id), words),
+        const records = await mapTogether(orderIds, async (id) =>
+            exportOrder(scope, await readOrder(scope, id), words),
         );
         return part(words.t('file.titles.orders'), records);
     },

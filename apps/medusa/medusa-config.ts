@@ -14,7 +14,7 @@ module.exports = utils.defineConfig({
     projectConfig: {
         databaseUrl: environment.MEDUSA_DATABASE_URL,
         databaseDriverOptions: {
-            pool: database.databasePool(environment.WORKER_MODE),
+            pool: database.DATABASE_POOL,
         },
         redisUrl,
         workerMode: environment.WORKER_MODE,

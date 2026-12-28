@@ -5,7 +5,7 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { z } from 'zod';
 
 import merchantCopy from '~/integrations/merchant';
-import { takeTurns } from '~/lib/do-each';
+import { mapTogether } from '~/lib/do-each';
 import { isWithoutConnection, readGoogleFault } from '~/lib/google/errors';
 import {
     fingerprintOf,
@@ -25,7 +25,6 @@ import {
 } from './read-products';
 import { isRemoved, MERCHANT, syncProduct } from './sync-product';
 
-const CALLS_AT_ONCE = 10;
 const MOST_REFUSED_SHOWN = 50;
 const DISAPPROVED = 'DISAPPROVED';
 const SOME_DISH = 'Een gerecht';
@@ -184,35 +183,28 @@ export async function compareProducts(
         return { state: merchant };
     }
     const found = await readDishesForGoogle(scope);
-    const counts = {
-        [SendResult.Closed]: 0,
-        [SendResult.Done]: 0,
-        [SendResult.Waiting]: 0,
-    };
     const sender = {
         ...merchantCopy,
         send: (_scope: MedusaContainer, dishId: string) =>
             syncProduct(scope, merchant, dishId, found),
     };
-    const turn = takeTurns(CALLS_AT_ONCE);
-    await Promise.all(
-        (dishIds ?? findDifferent(found, await readRows(scope))).map((dishId) =>
-            turn(async () => {
-                counts[await sendOutsideCopy(scope, sender, dishId)] += 1;
-            }),
-        ),
+    const results = await mapTogether(
+        dishIds ?? findDifferent(found, await readRows(scope)),
+        (dishId) => sendOutsideCopy(scope, sender, dishId),
     );
+    const countOf = (result: SendResult) =>
+        results.filter((one) => one === result).length;
     if (dishIds === undefined) {
         await tellFaults(scope, found);
     }
     const isJudged =
         lastVerdict === undefined || lastVerdict?.day === dayOf(new Date());
     return {
-        done: counts[SendResult.Done],
+        done: countOf(SendResult.Done),
         state: CompareState.Compared,
         verdict: isJudged
             ? (lastVerdict ?? null)
             : await readVerdict(merchant, found),
-        waiting: counts[SendResult.Waiting],
+        waiting: countOf(SendResult.Waiting),
     };
 }
