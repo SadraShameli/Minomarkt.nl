@@ -377,7 +377,9 @@ function faultOf(error: unknown): SetupFault | null {
 async function reconnectWaiting(bot: BotSettings): Promise<boolean> {
     const connection = await connectBot(bot.id);
     if (connection === null) {
-        return false;
+        throw new Error(
+            `Bot ${bot.id} is not connected: ${SetupFault.KeyMissing}.`,
+        );
     }
     const {
         last_error_date: failedAt,

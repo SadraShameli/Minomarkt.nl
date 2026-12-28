@@ -11,6 +11,7 @@ import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { encryptText } from '@minomarkt/medusa/src/modules/system/settings/cipher';
+import { orderAndPay } from '@minomarkt/medusa/src/workflows/checkout/order-and-pay';
 import { changeWayOfPaying } from '@minomarkt/medusa/src/workflows/payments/change-way-of-paying';
 import { expireHold } from '@minomarkt/medusa/src/workflows/payments/expire-hold';
 import { retryPayment } from '@minomarkt/medusa/src/workflows/payments/retry-payment';
@@ -173,7 +174,85 @@ afterAll(async () => {
     await mollie.stop();
 });
 
+describe('sending the same cart again', () => {
+    async function inputOfCart() {
+        const cartId = await newCart(shop.scope, dishId, nextTime());
+        const input = await inputFor(shop.scope, cartId, {
+            way: WayToPay.Online,
+            method: PayMethod.Ideal,
+        });
+        return { ...input, cardToken: null };
+    }
+
+    it('gives the open payment, and never replaces it by another way', async () => {
+        const input = await inputOfCart();
+        const first = await orderAndPay(shop.scope, input);
+        expect(first.payAddress).not.toBeNull();
+        expect(await orderAndPay(shop.scope, input)).toEqual(first);
+        const withCard = {
+            ...input,
+            cardToken: 'tkn_invented',
+            method: PayMethod.CreditCard,
+        };
+        expect(await orderAndPay(shop.scope, withCard)).toEqual({
+            ...first,
+            payAddress: null,
+        });
+        expect(
+            (await attemptsOf(first.orderId)).map(({ method, state }) => [
+                method,
+                state,
+            ]),
+        ).toEqual([[PayMethod.Ideal, PaymentState.Open]]);
+    });
+
+    it('gives a card its own payment, and another card none', async () => {
+        const input = {
+            ...(await inputOfCart()),
+            cardToken: 'tkn_invented',
+            method: PayMethod.CreditCard,
+        };
+        const first = await orderAndPay(shop.scope, input);
+        expect(first.payAddress).not.toBeNull();
+        expect(await orderAndPay(shop.scope, input)).toEqual(first);
+        const other = { ...input, cardToken: 'tkn_other' };
+        expect((await orderAndPay(shop.scope, other)).payAddress).toBeNull();
+        expect(await attemptsOf(first.orderId)).toHaveLength(1);
+    });
+
+    it('starts nothing after the hold or a failure', async () => {
+        const input = await inputOfCart();
+        const { orderId } = await orderAndPay(shop.scope, input);
+        await endHold(orderId);
+        expect((await orderAndPay(shop.scope, input)).payAddress).toBeNull();
+        const failed = await inputOfCart();
+        const second = await orderAndPay(shop.scope, failed);
+        await chooseAtMollie(second.orderId, PaymentChoice.Failed);
+        await askMollie(shop.scope, second.orderId);
+        expect((await orderAndPay(shop.scope, failed)).payAddress).toBeNull();
+        expect(await attemptsOf(second.orderId)).toHaveLength(1);
+    });
+});
+
 describe('paying again', () => {
+    it('does not hold the time again for a card that has failed', async () => {
+        const orderId = await newOrder(WayToPay.Online);
+        const card = {
+            ...guest(),
+            cardToken: 'tkn_once',
+            method: PayMethod.CreditCard,
+            orderId,
+        };
+        await retryPayment(shop.scope, card);
+        await chooseAtMollie(orderId, PaymentChoice.Failed);
+        await askMollie(shop.scope, orderId);
+        await expire(orderId);
+        expect(await problemOf(retryPayment(shop.scope, card))).toBe(
+            ProblemCode.PaymentNotPossible,
+        );
+        expect((await recordOf(orderId)).state).toBe(OrderState.PaymentExpired);
+    });
+
     it('makes one new attempt after a failure, however often', async () => {
         const orderId = await newOrder(WayToPay.Online);
         await chooseAtMollie(orderId, PaymentChoice.Failed);

@@ -283,6 +283,13 @@ describe('setting up a bot', () => {
         },
     );
 
+    it('tells it when a bot that is on has no key', async () => {
+        vi.mocked(readBots).mockResolvedValue([BOT]);
+        vi.mocked(connectBot).mockResolvedValue(null);
+        await expect(reconnectWaitingBots()).rejects.toThrow();
+        expect(calls).toEqual([]);
+    });
+
     it('takes the list away from a chat that is off', async () => {
         chats = chats.map((chat) => ({ ...chat, on: false }));
         await setUpBot(scope, BOT, SetupWork.Connection);

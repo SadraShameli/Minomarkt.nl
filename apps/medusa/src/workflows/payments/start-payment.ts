@@ -27,9 +27,9 @@ import { refuseOrder } from '~/workflows/place/change-state';
 import { readOrderMoney } from '~/workflows/place/read-order-money';
 
 import {
-    attemptIdOfCard,
     type AttemptRow,
     closeOneAttempt,
+    findSamePress,
     isOpenAttempt,
     isPaidButNotSettled,
     makeAttempt,
@@ -38,6 +38,11 @@ import {
     sendNewAttempt,
 } from './attempts';
 import { attemptOnSession } from './medusa-payments';
+import { hasLostHold } from './unpaid-order';
+
+export interface PaymentToStart extends StartPaymentInput {
+    readonly placedForCents?: number;
+}
 
 export interface StartedPayment {
     readonly attemptId: string;
@@ -95,12 +100,7 @@ export async function openAttempt(
     if (paid) {
         return paid;
     }
-    const samePress =
-        cardToken === null
-            ? undefined
-            : attempts.find(
-                  ({ id }) => id === attemptIdOfCard(order.order_id, cardToken),
-              );
+    const samePress = findSamePress(attempts, order.order_id, cardToken);
     if (samePress) {
         return samePress.state === PaymentState.Creating
             ? repeatAttempt(scope, samePress, order)
@@ -133,10 +133,37 @@ export async function openAttempt(
     return sendNewAttempt(scope, attempt, order, cardToken);
 }
 
+export function isAsPlaced(
+    attempts: readonly AttemptRow[],
+    order: Pick<OrderRow, 'hold_until' | 'order_id' | 'state'>,
+    openCents: number,
+    {
+        cardToken,
+        method,
+        placedForCents,
+    }: Pick<PaymentToStart, 'cardToken' | 'method' | 'placedForCents'>,
+): boolean {
+    if (placedForCents === undefined) {
+        return true;
+    }
+    const samePress = findSamePress(attempts, order.order_id, cardToken);
+    return (
+        placedForCents === openCents &&
+        !hasLostHold(order, new Date()) &&
+        attempts.every((attempt) =>
+            cardToken === null
+                ? isOpenAttempt(attempt) &&
+                  attempt.amount_cents === openCents &&
+                  attempt.method === method
+                : attempt === samePress,
+        )
+    );
+}
+
 const openAttemptStep = createStep(
     { name: 'open-attempt', maxRetries: 0 },
     async (
-        { cardToken, method, orderId }: StartPaymentInput,
+        { cardToken, method, orderId, placedForCents }: PaymentToStart,
         { container },
     ) => {
         const orders = container.resolve<OrdersService>(ORDERS_MODULE);
@@ -147,6 +174,10 @@ const openAttemptStep = createStep(
         ]);
         if (!PAYABLE_STATES.has(record.state) || money.openCents <= 0) {
             return refuseOrder(container, orderId);
+        }
+        const placed = { cardToken, method, placedForCents };
+        if (!isAsPlaced(attempts, record, money.openCents, placed)) {
+            return throwProblem(ProblemCode.PaymentNotPossible, {});
         }
         const purpose = attempts.some(
             ({ outcome }) => outcome === PaymentOutcome.Booked,
@@ -187,7 +218,7 @@ const requireStarted = createStep(
 
 export const startPayment = createWorkflow(
     'start-payment',
-    (input: WorkflowData<StartPaymentInput>) => {
+    (input: WorkflowData<PaymentToStart>) => {
         const attempt = withWholeOrder(input.orderId, () => {
             const opened = openAttemptStep(input);
             requireStarted(opened);

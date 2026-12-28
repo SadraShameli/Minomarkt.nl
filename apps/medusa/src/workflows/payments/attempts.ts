@@ -97,12 +97,22 @@ export function isPaidButNotSettled({
     );
 }
 
-export function attemptIdOfCard(orderId: string, cardToken: string): string {
+function attemptIdOfCard(orderId: string, cardToken: string): string {
     const hash = createHash('sha256')
         .update(`${orderId}:${cardToken}`)
         .digest('hex')
         .slice(0, CARD_HASH_LENGTH);
     return `${ATTEMPT_ID}_${hash}`;
+}
+
+export function findSamePress(
+    attempts: readonly AttemptRow[],
+    orderId: string,
+    cardToken: string | null,
+): AttemptRow | undefined {
+    return cardToken === null
+        ? undefined
+        : attempts.find(({ id }) => id === attemptIdOfCard(orderId, cardToken));
 }
 
 function methodOf(

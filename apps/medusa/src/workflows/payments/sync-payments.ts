@@ -190,6 +190,7 @@ async function planAttempts(scope: MedusaContainer): Promise<SyncWork[]> {
                     state: PaymentState.Replaced,
                     created_at: { $gte: subDays(now, DAYS_TO_ASK_REPLACED) },
                 },
+                { state: PaymentState.Replaced, paid_at: { $ne: null } },
             ],
         });
     const orderIds = new Set([

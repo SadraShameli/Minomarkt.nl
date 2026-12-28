@@ -21,7 +21,11 @@ import {
     saveAnswerOfMollie,
     sendNewAttempt,
 } from '~/workflows/payments/attempts';
-import { isWanted, openAttempt } from '~/workflows/payments/start-payment';
+import {
+    isAsPlaced,
+    isWanted,
+    openAttempt,
+} from '~/workflows/payments/start-payment';
 
 import { ORDER, pretendPayments, WANTED } from './pretend-payments';
 
@@ -291,6 +295,60 @@ describe('openAttempt', () => {
     it('refuses without a key, and leaves nothing open', async () => {
         readKey.mockResolvedValue({ ok: false, reason: 'missing' });
         expect((await open()).state).toBe(PaymentState.Failed);
+    });
+});
+
+describe('isAsPlaced', () => {
+    const CARD = 'tkn_invented';
+    const known = () => [...payments.rows.values()];
+    const asPlaced = (
+        changes: Partial<Parameters<typeof isAsPlaced>[3]> = {},
+        openCents = 2500,
+        order = ORDER,
+    ) =>
+        isAsPlaced(known(), order, openCents, {
+            cardToken: null,
+            method: PayMethod.Ideal,
+            placedForCents: 2500,
+            ...changes,
+        });
+
+    it('starts the first payment only for the agreed amount, in time', () => {
+        expect(asPlaced()).toBe(true);
+        expect(asPlaced({}, 3500)).toBe(false);
+        const late = { ...ORDER, hold_until: new Date(Date.now() - MINUTE) };
+        expect(asPlaced({}, 2500, late)).toBe(false);
+    });
+
+    it('goes on with the open payment and never replaces it', async () => {
+        const first = await open();
+        expect(asPlaced()).toBe(true);
+        expect(asPlaced({ method: PayMethod.GooglePay })).toBe(false);
+        expect(
+            asPlaced({ cardToken: CARD, method: PayMethod.CreditCard }),
+        ).toBe(false);
+        await payments.service.updateMolliePayments({
+            id: first.id,
+            state: PaymentState.Failed,
+        });
+        expect(asPlaced()).toBe(false);
+    });
+
+    it('knows the same card, and refuses another one', async () => {
+        await payWithCard(CARD);
+        const method = PayMethod.CreditCard;
+        expect(asPlaced({ cardToken: CARD, method })).toBe(true);
+        expect(asPlaced({ cardToken: 'tkn_other', method })).toBe(false);
+    });
+
+    it('leaves the choice free on the page of the order', async () => {
+        await open();
+        expect(
+            isAsPlaced(known(), ORDER, 3500, {
+                cardToken: null,
+                method: PayMethod.GooglePay,
+            }),
+        ).toBe(true);
     });
 });
 
