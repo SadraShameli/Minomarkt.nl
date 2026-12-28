@@ -64,7 +64,7 @@ import {
 import type { AttemptRow } from './attempts';
 import { keyOfToldReturn, returnPayment } from './return-payment';
 
-const AGAIN_AFTER_NO_ANSWER_MINUTES = 15;
+const AGAIN_AFTER_NO_ANSWER_MINUTES = 16;
 const AGAIN_AFTER_WAITING_MINUTES = 60;
 const TELL_NO_ANSWER_MINUTES = 20;
 const DAYS_TO_LOOK_FOR_CHANGES = 30;

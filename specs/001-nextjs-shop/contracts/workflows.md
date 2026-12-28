@@ -176,7 +176,7 @@ Every run accepts work that is done already. After a crash `sync-payments` start
 
 1. Own run under the order's lock: reads `readOrderMoney`, refuses more than what is left, divides over the payments, newest first, and writes one `refund_record` per payment and purpose in the state `requested`, each with its key. What we owe because of a cheaper order comes first, as `difference`; the rest is `order`. This run is finished before anything is sent.
 2. Per record an own run under the order's lock. Medusa's `refundPaymentWorkflow` as a step, with the key. Not `refundPaymentsWorkflow`: it has no hook and no key. Straight to Mollie, and then `book-refund` ourselves: when Medusa does not know the payment, or when Medusa has less left on that payment than we do before this refund, because Mollie failed an earlier refund that Medusa counts as done. Then every record of that payment goes this way.
-3. The answer is saved in an own run: accepted `at_mollie`, waiting for Mollie's hour `waiting`, refused `failed`, with the alert before it is saved, no answer stays `requested`. No answer is tried again after 15 minutes with the same record and key, because Medusa may block that key until then. After a refusal or a late failure a new try makes a new record.
+3. The answer is saved in an own run: accepted `at_mollie`, waiting for Mollie's hour `waiting`, refused `failed`, with the alert before it is saved, no answer stays `requested`. No answer is tried again after 16 minutes with the same record and key, because Medusa blocks that key for 15. After a refusal or a late failure a new try makes a new record.
 
 A payment that goes back by itself (M3) takes the same way with its own key, outside the sums of the order.
 
