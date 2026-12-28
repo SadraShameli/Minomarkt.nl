@@ -80,14 +80,30 @@ export function withCatalogueLock<Result>(
     return withLock(LockKind.Catalogue, LockKind.Catalogue, steps);
 }
 
+function underLock<Result>(
+    scope: MedusaContainer,
+    id: string,
+    work: () => Promise<Result>,
+): Promise<Result> {
+    return scope.resolve(Modules.LOCKING).execute(id, work, {
+        timeout: WAIT_SECONDS,
+        expire: HOLD_SECONDS,
+    });
+}
+
+export function underCartLock<Result>(
+    scope: MedusaContainer,
+    cartId: string,
+    work: () => Promise<Result>,
+): Promise<Result> {
+    return underLock(scope, cartId, work);
+}
+
 export function underCatalogueLock<Result>(
     scope: MedusaContainer,
     work: () => Promise<Result>,
 ): Promise<Result> {
-    return scope.resolve(Modules.LOCKING).execute(LockKind.Catalogue, work, {
-        timeout: WAIT_SECONDS,
-        expire: HOLD_SECONDS,
-    });
+    return underLock(scope, LockKind.Catalogue, work);
 }
 
 export function holdCatalogueLonger(

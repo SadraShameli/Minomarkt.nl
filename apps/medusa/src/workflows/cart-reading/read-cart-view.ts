@@ -35,11 +35,7 @@ import {
     type SaleNow,
     saleOf,
 } from '~/workflows/cart/check-line';
-import {
-    type CartRow,
-    readCart,
-    type ShopCart,
-} from '~/workflows/cart/read-cart';
+import type { CartRow, ShopCart } from '~/workflows/cart/read-cart';
 import { offerPickup } from '~/workflows/checkout/read-pickup-for-cart';
 import { storedInLanguage } from '~/workflows/menu/in-language';
 import { linesInLanguage, withWords } from '~/workflows/menu/names-in-language';
@@ -65,6 +61,7 @@ import { limitProblems } from './cart-problems';
 import { readMenuForExtras } from './menu-for-extras';
 import { type OpenOrder, readOpenOrder } from './open-order';
 import { readExtras } from './read-extras';
+import { readWholeCart } from './read-whole-cart';
 
 interface CartNow {
     readonly allergenIdsToAvoid: readonly string[];
@@ -291,7 +288,7 @@ async function readCartNow(
     cartId: string,
     language: Locale,
 ): Promise<CartNow> {
-    const cart = await readCart(scope, cartId);
+    const cart = await readWholeCart(scope, cartId);
     const reading = rowsInLanguage(scope, cart, language);
     const [allergenIdsToAvoid, calculated, free, pickup, rows, sold] =
         await Promise.all([
