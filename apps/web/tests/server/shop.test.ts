@@ -28,6 +28,7 @@ import {
     readCustomerId,
     readCustomerWithAddresses,
     readDishReviews,
+    readItemsNow,
     readMenu,
     readMenuNow,
     readMenuWithDraft,
@@ -446,7 +447,10 @@ describe('an address', () => {
 it('asks price and stock of now for each visit', async () => {
     const now = { dishes: [], packages: [] };
     ask.mockResolvedValue(Response.json(now));
-    await expect(readMenuNow(['prod_1', 'prod_2'])).resolves.toEqual(now);
+    await expect(readMenuNow()).resolves.toEqual(now);
+    expect(lastAddress()).toBe(`${PLACE}/menu/now`);
+    ask.mockResolvedValue(Response.json(now));
+    await expect(readItemsNow(['prod_1', 'prod_2'])).resolves.toEqual(now);
     expect(lastAddress()).toBe(`${PLACE}/menu/now?ids=prod_1%2Cprod_2`);
     expect(keepAs).not.toHaveBeenCalled();
 });

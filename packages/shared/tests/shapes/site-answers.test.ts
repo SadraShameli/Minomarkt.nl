@@ -6,7 +6,7 @@ import {
 } from '@minomarkt/shared/shapes/account';
 import { PostcodeQuestion } from '@minomarkt/shared/shapes/addresses';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { MenuNowQuestion } from '@minomarkt/shared/shapes/catalogue';
+import { ItemsNowQuestion } from '@minomarkt/shared/shapes/catalogue';
 import { SearchQuestion } from '@minomarkt/shared/shapes/search';
 import { describe, expect, it } from 'vitest';
 
@@ -25,10 +25,10 @@ describe('questions in an address', () => {
     });
 
     it('hold many ids with commas between them', () => {
-        expect(MenuNowQuestion.parse({ ids: 'prod_1,prod_2' })).toEqual({
+        expect(ItemsNowQuestion.parse({ ids: 'prod_1,prod_2' })).toEqual({
             ids: ['prod_1', 'prod_2'],
         });
-        expect(MenuNowQuestion.safeParse({ ids: '' }).success).toBe(false);
+        expect(ItemsNowQuestion.safeParse({ ids: '' }).success).toBe(false);
     });
 
     it('fill in what is left out', () => {

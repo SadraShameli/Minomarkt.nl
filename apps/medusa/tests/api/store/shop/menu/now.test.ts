@@ -5,11 +5,16 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { GET } from '~/api/store/shop/menu/now/route';
 import { readProblem } from '~/lib/problem';
 
-const { readMenuNow } = vi.hoisted(() => ({ readMenuNow: vi.fn() }));
+const { readItemsNow, readMenuNow } = vi.hoisted(() => ({
+    readItemsNow: vi.fn(),
+    readMenuNow: vi.fn(),
+}));
 
+vi.mock('~/workflows/menu/read-items-now', () => ({ readItemsNow }));
 vi.mock('~/workflows/menu/read-menu-now', () => ({ readMenuNow }));
 
-const NOW = { dishes: [], packages: [] };
+const LIST = { dishes: [], packages: [] };
+const NOW = { dishes: [], packages: [{ id: 'box' }] };
 const scope = {};
 const response = { json: vi.fn(), set: vi.fn() };
 
@@ -23,23 +28,33 @@ function ask(query: object) {
 beforeEach(() => {
     vi.resetAllMocks();
     response.set.mockReturnValue(response);
-    readMenuNow.mockResolvedValue(NOW);
+    readItemsNow.mockResolvedValue(NOW);
+    readMenuNow.mockResolvedValue(LIST);
 });
 
 it('asks for the ids between the commas and is never kept', async () => {
     await ask({ ids: 'prod_1,prod_2' });
-    expect(readMenuNow).toHaveBeenCalledExactlyOnceWith(scope, {
+    expect(readItemsNow).toHaveBeenCalledExactlyOnceWith(scope, {
         ids: ['prod_1', 'prod_2'],
     });
     expect(response.set).toHaveBeenCalledWith('cache-control', 'no-store');
     expect(response.json).toHaveBeenCalledWith(NOW);
 });
 
-it.each([{}, { ids: '' }, { ids: ['prod_1'] }])(
+it('gives the whole list without ids and never keeps it', async () => {
+    await ask({});
+    expect(readMenuNow).toHaveBeenCalledExactlyOnceWith(scope);
+    expect(readItemsNow).not.toHaveBeenCalled();
+    expect(response.set).toHaveBeenCalledWith('cache-control', 'no-store');
+    expect(response.json).toHaveBeenCalledWith(LIST);
+});
+
+it.each([{ ids: '' }, { ids: ['prod_1'] }])(
     'refuses %j',
     async (query) => {
         const problem = await ask(query).catch(readProblem);
         expect(problem).toMatchObject({ code: ProblemCode.DetailsMissing });
+        expect(readItemsNow).not.toHaveBeenCalled();
         expect(readMenuNow).not.toHaveBeenCalled();
     },
 );

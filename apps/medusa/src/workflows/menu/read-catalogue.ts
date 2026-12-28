@@ -2,16 +2,15 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { packageSaving, requiredChoicesCents, sumOf } from '@minomarkt/money';
 import { choicePriceCents } from '@minomarkt/shared/choices/check-choices';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
-import {
-    type Category,
-    type Dish,
-    type DishNow,
-    type Menu,
-    MenuNow,
-    type Package,
-    type PackageNow,
-    type PackagePrice,
-    type Photo,
+import type {
+    Category,
+    Dish,
+    DishNow,
+    Menu,
+    Package,
+    PackageNow,
+    PackagePrice,
+    Photo,
 } from '@minomarkt/shared/shapes/catalogue';
 import type {
     Choice,
@@ -78,6 +77,11 @@ export type SaleDish = {
 export type CardDish = SaleDish & Pick<Dish, 'categoryIds' | 'rating'>;
 
 export type SaleNow = Pick<Dish, keyof DishNow>;
+
+export interface AssembledNow {
+    readonly dishes: readonly SaleNow[];
+    readonly packages: readonly PackageNow[];
+}
 
 export type SalePackage = Omit<Package, 'titleLanguages' | 'updatedAt'>;
 
@@ -642,18 +646,18 @@ function toCategory(
 export function assembleNow(
     stored: StoredNow & StoredPackages,
     now: Date,
-): MenuNow {
+): AssembledNow {
     const terms = stored.terms.map(toTerm);
     const dishes = stored.dishes.map((product) =>
         toSaleNow(product, stored, terms, now),
     );
     const dishesById = new Map(dishes.map((dish) => [dish.id, dish]));
-    return MenuNow.parse({
+    return {
         dishes,
         packages: stored.packages.map((product) =>
             toPackageNow(product, stored, dishesById),
         ),
-    });
+    };
 }
 
 export function assembleSale(stored: StoredSale, now: Date): SaleDish[] {

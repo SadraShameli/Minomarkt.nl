@@ -8,6 +8,7 @@ import {
     ClaimedOrders,
     type DetailsInput,
     type MessageChoices,
+    OrderedBefore,
     OwnOrders,
     type OwnOrdersQuestion,
     OwnPoints,
@@ -48,6 +49,7 @@ import {
 } from '@minomarkt/shared/shapes/cart';
 import {
     DishReviews,
+    ItemsNow,
     Menu,
     MenuNow,
 } from '@minomarkt/shared/shapes/catalogue';
@@ -478,10 +480,14 @@ export const readMenuWithDraft = cache(
     },
 );
 
-export function readMenuNow(ids: readonly Id[]) {
+export function readMenuNow() {
+    return askForVisitor({ address: `${OWN}/menu/now` }, MenuNow);
+}
+
+export function readItemsNow(ids: readonly Id[]) {
     return askForVisitor(
         { address: `${OWN}/menu/now`, query: { ids: ids.join(',') } },
-        MenuNow,
+        ItemsNow,
     );
 }
 
@@ -832,6 +838,10 @@ export async function readAccount(): ShopAnswer<Account> {
 
 export function readAccountOverview() {
     return askForVisitor({ address: `${OWN}/me/overview` }, AccountOverview);
+}
+
+export function readOrderedBefore() {
+    return askForVisitor({ address: `${OWN}/me/ordered-before` }, OrderedBefore);
 }
 
 export function saveDetails(input: DetailsInput) {

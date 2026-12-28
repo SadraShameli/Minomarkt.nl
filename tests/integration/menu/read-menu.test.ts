@@ -15,9 +15,11 @@ import { REVIEWS_MODULE } from '@minomarkt/medusa/src/modules/reviews/index';
 import type { ReviewsService } from '@minomarkt/medusa/src/modules/reviews/service';
 import { readCatalogue } from '@minomarkt/medusa/src/workflows/menu/read-catalogue';
 import { readDishReviews } from '@minomarkt/medusa/src/workflows/menu/read-dish-reviews';
+import { readItemsNow } from '@minomarkt/medusa/src/workflows/menu/read-items-now';
 import { readMenuNow } from '@minomarkt/medusa/src/workflows/menu/read-menu-now';
 import {
     DishReviews,
+    ItemsNow,
     Menu,
     MenuNow,
 } from '@minomarkt/shared/shapes/catalogue';
@@ -180,19 +182,25 @@ it('gives the menu in the shared shape, without drafts', async () => {
 });
 
 it('gives the same price and stock of now as the menu', async () => {
-    const menu = MenuNow.parse(await readCatalogue(shop.scope));
+    const whole = await readCatalogue(shop.scope);
+    const menu = ItemsNow.parse(whole);
     const pizza = menu.dishes.find(({ id }) => id === pizzaId);
     const [pack] = menu.packages;
     if (!pizza || !pack) {
         throw new Error('The dish or the package is not on the menu.');
     }
     expect(
-        await readMenuNow(shop.scope, { ids: [pizzaId, pack.id, draftId] }),
+        await readItemsNow(shop.scope, { ids: [pizzaId, pack.id, draftId] }),
     ).toEqual({ dishes: [pizza], packages: [pack] });
-    expect(await readMenuNow(shop.scope, { ids: [pack.id] })).toEqual({
+    expect(await readItemsNow(shop.scope, { ids: [pack.id] })).toEqual({
         dishes: [],
         packages: [pack],
     });
+    const { dishes, packages } = MenuNow.parse(whole);
+    const list = await readMenuNow(shop.scope);
+    expect(list.dishes).toHaveLength(dishes.length);
+    expect(list.dishes).toEqual(expect.arrayContaining(dishes));
+    expect(list.packages).toEqual(expect.arrayContaining(packages));
 });
 
 it('says when a dish last changed', async () => {
