@@ -72,7 +72,7 @@ The tag of Clarity fires on the custom event `statistics_allowed`, and on nothin
 
 Its rule on paths keeps the pages of an account out, in every language: `/account/` and its words such as `/tr/hesap/`. The cart and the checkout are recorded, the checkout masked. Tag Manager does not load on the page of an order.
 
-The checkout runs only scripts with the nonce of that visit. The site gives it to Tag Manager as `script_nonce`, and the tag of Clarity starts with `<script nonce="{{script_nonce}}">`. A new tag with its own HTML needs the same, or the browser stops it there.
+The checkout runs only scripts with the nonce of that visit or from the addresses in its policy. Tag Manager writes a tag with its own HTML into the page without a nonce, so the browser stops it there. Make a new tag from a template that loads its script from an address, as Clarity does, and add that address to the policy.
 
 ### Consent
 
