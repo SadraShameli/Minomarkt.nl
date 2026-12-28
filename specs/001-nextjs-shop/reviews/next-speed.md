@@ -23,6 +23,59 @@ Research of the morning of 27 December 2026, on commit `788ed73ac`, Next.js 16.5
 
 A visitor does not see 15 to 30 ms. For it the site would need 100 changed files, a way around the random numbers of Sentry that leans on the inside of Next.js, and prices that lag up to an hour on a page. Look again when the menu takes longer than 200 ms, or when Next.js and Sentry go together without help.
 
+## 28 December 2026: what the browser does with a page
+
+Measured on the compiled site of commit `ec8418041` and on the same site with the changes below, in turns, the middle of 3 runs. "Slow phone" is what Lighthouse calls mobile: 390 wide, the processor 4 times slower, 1.5 Mbit and 0.56 seconds of waiting per request, behind a proxy with HTTP/2 and Brotli as Traefik does. "Blocked" is the total blocking time, counted until 3.5 seconds after the page has loaded.
+
+| Page           | First paint  | Largest paint | Blocked        | HTML, packed |
+| -------------- | ------------ | ------------- | -------------- | ------------ |
+| Home           | 2.64 to 2.64 | 2.64 to 2.64  | 177 to 111 ms  | 73 kB        |
+| Dish list      | 2.20 to 2.20 | 10.2 to 2.3   | 1483 to 147 ms | 65 kB        |
+| Dish           | 2.21 to 2.16 | 3.29 to 3.24  | 273 to 51 ms   | 45 kB        |
+| Package        | 2.26 to 2.19 | 7.1 to 2.3    | 1451 to 130 ms | 56 kB        |
+| Packages       | 2.24 to 2.17 | 3.15 to 3.08  | 104 to 59 ms   | 58 kB        |
+| Menu           | 1.99 to 1.98 | 2.91 to 2.89  | 185 to 157 ms  | 66 kB        |
+| Search         | 1.88 to 1.87 | 1.88 to 1.87  | 1622 to 112 ms | 51 kB        |
+| Cart, filled   | 1.90 to 1.93 | 6.8 to 3.1    | 850 to 76 ms   | 48 kB        |
+| Cart, empty    | 1.88 to 1.88 | 6.8 to 6.8    | 777 to 67 ms   | 44 kB        |
+| Checkout       | 1.85 to 1.85 | 2.86 to 2.87  | 56 to 95 ms    | 41 kB        |
+| Signing in     | 2.02 to 2.08 | 2.92 to 2.98  | 208 to 251 ms  | 60 kB        |
+| Catering       | 1.87 to 1.88 | 2.78 to 2.78  | 51 to 47 ms    | 75 kB        |
+| Contact        | 1.88 to 1.89 | 6.5 to 6.5    | 44 to 35 ms    | 46 kB        |
+| Store          | 2.27 to 2.26 | 2.91 to 2.90  | 42 to 24 ms    | 43 kB        |
+| Article        | 2.25 to 2.25 | 2.28 to 2.25  | 263 to 31 ms   | 42 kB        |
+| Not found      | 1.87 to 1.86 | 3.05 to 3.04  | 51 to 34 ms    | 46 kB        |
+| Home, Persian  | 2.86 to 2.86 | 2.86 to 2.86  | 175 to 139 ms  | 76 kB        |
+
+Paints are in seconds. The rows of the checkout and signing in did not change; they show how much the Mac itself varies. Nothing jumps: the layout shift is 0.001 at most. The server makes a page in 15 to 40 ms, and in 63 to 79 ms with a cart, before and after. A computer on a fast line paints first after 0.06 to 0.24 seconds.
+
+| Press on a slow phone          | Slowest answer |
+| ------------------------------ | -------------- |
+| Typing in the search           | 968 to 88 ms   |
+| The arrow of the dishes at home | 328 to 88 ms   |
+| Another group of dishes at home | 240 to 144 ms  |
+| Opening the menu               | 232 to 104 ms  |
+| Filter, order window, amount   | 72 to 56 ms at most |
+
+What was wrong, and is repaired:
+
+- **One changed word styled the whole page again.** A rule such as `has-data-[width=paired]:[&>:not([data-width=paired])]:col-span-full` has `:has()` before a child without a class, tag or attribute of its own. The browser then cannot know which elements it is about and takes them all, on every page, also without a form. So a child behind `:has()` always gets a class, a tag or an attribute, and never `*` or only `:not()`.
+- **Hidden words in a sliding row made the page of a phone wide.** They are `absolute` and escaped a row that was not `relative`. Until the scripts ran, a phone laid the page out 1560 wide and 3376 high: header and order bar beyond the screen, and photos far down loaded at once. On these pages the parts below the screen now enter while scrolling, as on every other page; before they were simply there.
+- All 54 dishes of the home page got a new place at every step of the slider, also the hidden ones. Now only those near the front: 5 instead of 40 ms per step.
+- Measuring a short text put a new node in the page at each try: 0.03 instead of 0.6 ms now.
+- The fourth and fifth photo of the home page come after the page has loaded. The page is loaded 0.4 seconds earlier.
+- Photos have a width of 1080 besides 900 and 1200, for a phone that shows them over its whole width: 60 instead of 78 kB for the photo of a package.
+- The photos of the first three lines of the cart come with the page.
+
+Left as it is:
+
+- **Entering texts.** On a dish, the packages, the menu, the checkout, signing in, catering and not found, the largest paint is a text that enters from see-through, and Chrome counts it when that movement ends: 0.9 to 1.2 seconds after the first paint. Without movement both are the same moment. The movement is the owner's design.
+- **The cookie notice** is the largest text on contact and comes after the scripts, at 6.5 seconds. Lighter scripts bring it forward.
+- **Cart, empty:** the edge of the first package stands on the first screen and waits behind the scripts. Loading it early costs 32 kB before the first paint.
+- **A scope for the styles of a text** (`@scope`) saves about 10 ms on a slow phone, and a Safari before 17.4 would lose those styles. Not taken.
+- A photo is kept by the browser for 4 hours, and its address holds the name of the release, so every deploy asks for all photos again.
+- The page after ordering was not measured: it needs an order.
+
 ## How sure each number is
 
 | Mark               | Meaning                                                                                                                                                                                                                                            |
