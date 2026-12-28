@@ -15,6 +15,7 @@ const doors = vi.hoisted(() => ({
     readSession: vi.fn(),
 }));
 
+vi.mock('next/server', () => ({ connection: () => Promise.resolve() }));
 vi.mock('~/server/shop', () => doors);
 vi.mock('~/server/session', () => ({ readSession: doors.readSession }));
 
