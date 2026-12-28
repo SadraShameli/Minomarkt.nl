@@ -245,9 +245,11 @@ it('does not wait at its stop for a Sentry that never answers', async () => {
     const silent = createServer(() => undefined).listen(port, LOCALHOST);
     await once(silent, 'listening');
     await shop.worker.stop();
+    const settings = { ...shop.settings, ...reporting(dsnAt(port)) };
+    const server = await Program.started('The silent Medusa', settings);
+    onTestFinished(() => server.stop());
     const worker = await Program.started('The silent worker', {
-        ...shop.settings,
-        ...reporting(dsnAt(port)),
+        ...settings,
         WORKER_MODE: WorkerMode.Worker,
     });
     onTestFinished(() => worker.stop());
@@ -258,7 +260,7 @@ it('does not wait at its stop for a Sentry that never answers', async () => {
     });
     await asked;
     const start = performance.now();
-    await worker.stop();
+    await Promise.all([server.stop(), worker.stop()]);
     expect(performance.now() - start).toBeLessThan(LONGEST_STOP_MS);
     expect(worker.lastOutput).toContain('Gracefully shutting down');
     silent.closeAllConnections();
