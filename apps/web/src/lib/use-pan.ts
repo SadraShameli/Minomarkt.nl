@@ -24,7 +24,7 @@ const SPEED_MS = 100;
 const HELD_MS = 200;
 const SECOND = 1000;
 
-function momentOf({ pageX, pageY, timeStamp }: PointerEvent): Moment {
+function placeAt({ pageX, pageY, timeStamp }: PointerEvent): Moment {
     return { time: timeStamp, x: pageX, y: pageY };
 }
 
@@ -60,7 +60,7 @@ function followPointer(
     pressed: PointerEvent,
     { onEnd, onMove }: PanSteps,
 ): () => void {
-    const start = momentOf(pressed);
+    const start = placeAt(pressed);
     const moments = [start];
     const ended = new AbortController();
     const options = { capture: true, passive: true, signal: ended.signal };
@@ -74,7 +74,7 @@ function followPointer(
         if (event.pointerId !== pressed.pointerId) {
             return;
         }
-        last = momentOf(event);
+        last = placeAt(event);
         const isStarted = moments.length > 1;
         const distance = Math.hypot(last.x - start.x, last.y - start.y);
         if (isStarted || distance >= LEAST_DISTANCE) {
@@ -89,7 +89,7 @@ function followPointer(
         ended.abort();
         if (moments.length > 1) {
             if (event.type === 'pointerup') {
-                last = momentOf(event);
+                last = placeAt(event);
             }
             onEnd(event, panNow());
         }
