@@ -25,9 +25,9 @@ export async function register(): Promise<void> {
     ) {
         return;
     }
-    const { endWithoutWaiting } = await import('~/server/stopping');
+    const { endWithoutWaiting, stopAtOnce } = await import('~/server/stopping');
     endWithoutWaiting(STOPS_WITHIN_MS);
-    await import('~/environment').catch(() => process.exit(1));
+    await import('~/environment').catch(stopAtOnce);
     const { cleanLogs } = await import('@minomarkt/observability/logs');
     cleanLogs();
     const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;

@@ -33,6 +33,7 @@ const { cleanLogs, reports } = vi.hoisted(() => ({
 const photos = vi.hoisted(() => ({ checkPhotoLibrary: vi.fn() }));
 const stopping = vi.hoisted(() => ({
     endWithoutWaiting: vi.fn<(endsWithinMs: number) => void>(),
+    stopAtOnce: vi.fn<() => never>(),
 }));
 
 vi.mock('@minomarkt/observability/logs', () => ({ cleanLogs }));
@@ -134,11 +135,11 @@ it('checks the library for photos once reports have started', async () => {
 
 it('stops the program when a setting is missing', async () => {
     vi.stubEnv('SITE_KEY', undefined);
-    const exit = vi.spyOn(process, 'exit').mockImplementation(() => {
+    stopping.stopAtOnce.mockImplementation(() => {
         throw new Error('stopped');
     });
     await expect(start()).rejects.toThrow('stopped');
-    expect(exit).toHaveBeenCalledExactlyOnceWith(1);
+    expect(stopping.stopAtOnce).toHaveBeenCalledOnce();
     expect(reports.startServerReports).not.toHaveBeenCalled();
 });
 
