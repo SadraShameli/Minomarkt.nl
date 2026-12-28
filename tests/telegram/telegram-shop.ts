@@ -7,6 +7,7 @@ import { readKey } from '@minomarkt/medusa/src/modules/system/settings/read';
 import { TELEGRAM_MODULE } from '@minomarkt/medusa/src/modules/telegram/index';
 import type { TelegramService } from '@minomarkt/medusa/src/modules/telegram/service';
 import { startSaving } from '@minomarkt/medusa/src/workflows/settings/change-settings';
+import { toEuros } from '@minomarkt/money';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import {
     BotKey,
@@ -233,7 +234,10 @@ export async function startTelegramShop(
                     start,
                 });
                 await createOrderPaymentCollectionWorkflow(shop.scope).run({
-                    input: { amount: SOUP_CENTS / 100, order_id: id },
+                    input: {
+                        amount: Number(toEuros(SOUP_CENTS)),
+                        order_id: id,
+                    },
                 });
                 return { id, number: await readNumber(shop, id) };
             },
