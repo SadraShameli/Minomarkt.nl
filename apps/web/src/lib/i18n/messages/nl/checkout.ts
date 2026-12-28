@@ -26,6 +26,7 @@ export const checkout = {
         day: 'Datum',
         full: '{time} (vol)',
         gone: 'Je afhaalmoment van {time} is niet meer beschikbaar. Kies een ander tijdstip.',
+        moved: 'Afhalen om {before} kan niet meer. We hebben {day}, {time} voor je ingevuld.',
         note: 'Opmerkingen',
         noteExample: 'Bijv. extra vet eraf, grof gehakt, etc.',
         noTimes:

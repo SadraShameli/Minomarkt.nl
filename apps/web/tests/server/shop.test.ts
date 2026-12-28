@@ -163,6 +163,7 @@ const EMPTY_CART = {
     openOrder: null,
     packages: [],
     pickup: null,
+    pickupByShop: false,
     points: null,
     preorder: null,
     problems: [],

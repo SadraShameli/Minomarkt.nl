@@ -209,13 +209,16 @@ export function CheckoutForm({
             }),
     );
     const [start] = useState(() => newestDetails(firstCart, {}));
+    const isChosenBefore = start.pickup !== null && !start.pickupByShop;
+    const [isTimeByShop, setIsTimeByShop] = useState(!isChosenBefore);
+    const [timeBefore, setTimeBefore] = useState<ChosenTime | null>(null);
     const [schema] = useState(() => checkoutEntry(words, isPhoneSoFar));
     const form = useForm<CheckoutEntry>({
         defaultValues: {
             email: start.email,
             ...collector,
             note: start.note,
-            pickup: start.pickup ?? firstPickup.start,
+            pickup: isChosenBefore ? start.pickup : firstPickup.start,
             pickupConfirmed: false,
         },
         mode: 'onTouched',
@@ -244,7 +247,7 @@ export function CheckoutForm({
     const cardFields = useRef<CardFieldsHandle>(null);
     const isChecking = useRef(false);
     const key = useRef<string | null>(null);
-    const [firstName, phone, time, isPickupConfirmed] = useWatch({
+    const [firstName, phone, typedTime, isPickupConfirmed] = useWatch({
         control,
         name: ['firstName', 'phone', 'pickup', 'pickupConfirmed'],
     });
@@ -253,6 +256,12 @@ export function CheckoutForm({
     const totalCents = cart.amounts.total.netCents;
     const content = contentOf(cart);
     const faults = cartFaults(cart, words);
+    const isMoving =
+        isTimeByShop &&
+        !isSending &&
+        pickup.start !== null &&
+        (typedTime === null || !isStillFree(pickup.days, typedTime));
+    const time = isMoving ? pickup.start : typedTime;
     const hasTime = time !== null && isStillFree(pickup.days, time);
     const cannotOrder = faults.length > 0 || pickup.problem !== null;
 
@@ -260,23 +269,32 @@ export function CheckoutForm({
         store.take(loaded);
         measureBeginCheckout(firstCart);
         const draft = readDraft(customerId);
-        const { pickup: typedTime, ...typed } = draft;
+        const { pickup: draftedTime, pickupByShop, ...typed } = draft;
         for (const [name, value] of Object.entries(typed)) {
             if (Object.hasOwn(getValues(), name)) {
                 setValue(name as EntryField, value);
             }
         }
-        if (typedTime) {
-            setValue('pickup', typedTime);
+        const isKeptByShop =
+            start.pickup !== null &&
+            isStillFree(firstPickup.days, start.pickup);
+        const isDraftChosen =
+            draftedTime !== undefined && pickupByShop !== true;
+        if (isDraftChosen) {
+            setValue('pickup', draftedTime);
+            setIsTimeByShop(false);
         }
-        const missing: Draft = {
+        saver.choose({
             ...(!isSameCollector(collector, start) && collector),
-            ...(start.pickup === null &&
-                firstPickup.start !== null && {
+            ...draft,
+            ...(!isDraftChosen &&
+                isTimeByShop &&
+                firstPickup.start !== null &&
+                (draftedTime !== undefined || !isKeptByShop) && {
                     pickup: firstPickup.start,
+                    pickupByShop: true,
                 }),
-        };
-        saver.choose({ ...missing, ...draft });
+        });
     });
 
     useLayoutEffect(() => store.standOnPageOf(customerId), [customerId, store]);
@@ -324,6 +342,20 @@ export function CheckoutForm({
         );
     }, [firstName, hasTime, isPickupConfirmed, phone, phonePart, showFilled]);
 
+    const moveTime = useEffectEvent((): void => {
+        if (time !== null) {
+            setTimeBefore(typedTime);
+            setValue('pickup', time);
+            saver.choose({ pickup: time, pickupByShop: true });
+        }
+    });
+
+    useEffect(() => {
+        if (isMoving) {
+            moveTime();
+        }
+    }, [isMoving]);
+
     useFreshPage();
 
     function showFaults(shown: readonly FieldFault[]): void {
@@ -361,6 +393,7 @@ export function CheckoutForm({
         { pickup: chosenTime, pickupConfirmed }: CheckoutEntry,
         agreed: Agreed,
     ): Promise<boolean> {
+        setIsTimeByShop(false);
         measureSentOrder(cart, chosen);
         const unsaved = await saver.saveNow();
         if (unsaved !== null) {
@@ -481,9 +514,10 @@ export function CheckoutForm({
 
     function chooseTime(next: ChosenTime | null): void {
         setValue('pickup', next, { shouldValidate: next !== null });
+        setIsTimeByShop(false);
         measureSelectPickupSlot();
         if (next !== null) {
-            saver.choose({ pickup: next });
+            saver.choose({ pickup: next, pickupByShop: false });
         }
     }
 
@@ -528,6 +562,7 @@ export function CheckoutForm({
                         onChoose={chooseTime}
                         pickup={pickup}
                         preorder={cart.preorder}
+                        timeBefore={isTimeByShop ? timeBefore : null}
                         timeFault={errors.pickup?.message ?? null}
                     />
                     <Summary

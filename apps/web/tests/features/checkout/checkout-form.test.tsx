@@ -378,3 +378,48 @@ describe('CheckoutForm', () => {
         });
     });
 });
+
+describe('the time in the checkout', () => {
+    const OVER = { day: TODAY, end: '18:15', start: '18:00' };
+    const timeField = () =>
+        screen.getByRole<HTMLSelectElement>('combobox', { name: /Tijdstip/ });
+
+    it('is the next one when the shop filled in one that is over', () => {
+        openCheckout({ cart: { ...CART, pickup: OVER, pickupByShop: true } });
+        expect(timeField().value).toBe('18:15');
+        expect(screen.queryByText(/niet meer beschikbaar/)).toBeNull();
+    });
+
+    it('is named when the customer chose one that is over', () => {
+        openCheckout({ cart: { ...CART, pickup: OVER } });
+        expect(timeField().value).toBe('');
+        expect(screen.getByText(/18:00–18:15 is niet meer/)).toBeTruthy();
+    });
+
+    it('is saved as filled in by the shop', async () => {
+        openCheckout();
+        await waitFor(() => expect(saveDetails).toHaveBeenCalled());
+        expect(saveDetails).toHaveBeenCalledWith(
+            expect.objectContaining({
+                details: expect.objectContaining({
+                    pickup: EXAMPLE_PICKUP.start,
+                    pickupByShop: true,
+                }),
+            }),
+        );
+    });
+
+    it('is saved as chosen when the customer changes it', async () => {
+        openCheckout();
+        fireEvent.change(timeField(), { target: { value: '18:30' } });
+        await waitFor(() => expect(saveDetails).toHaveBeenCalled());
+        expect(saveDetails).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                details: expect.objectContaining({
+                    pickup: { day: TODAY, end: '18:45', start: '18:30' },
+                    pickupByShop: false,
+                }),
+            }),
+        );
+    });
+});

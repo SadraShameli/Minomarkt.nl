@@ -30,6 +30,9 @@ import { TimeSelect } from './time-select';
 
 const NOTE_ID = fieldId(CheckoutField.Note);
 
+const NOTE =
+    'mb-space-16-20 flex gap-space-11-12 rounded-corner-19-22 bg-primary-100 px-space-16-20 py-space-14-16 leading-[1.4] font-medium focus-visible:field-focus [&>svg]:size-size-22-24 [&>svg]:shrink-0';
+
 interface PickupPartProps {
     readonly chosen: ChosenTime | null;
     readonly className?: string;
@@ -39,6 +42,7 @@ interface PickupPartProps {
     readonly onChoose: (time: ChosenTime | null) => void;
     readonly pickup: PickupForCart;
     readonly preorder: CartView['preorder'];
+    readonly timeBefore: ChosenTime | null;
     readonly timeFault: string | null;
 }
 
@@ -51,7 +55,7 @@ function PickupNote({
 }) {
     return (
         <p
-            className="mb-space-16-20 flex gap-space-11-12 rounded-corner-19-22 bg-primary-100 px-space-16-20 py-space-14-16 leading-[1.4] font-medium focus-visible:field-focus [&>svg]:size-size-22-24 [&>svg]:shrink-0"
+            className={NOTE}
             id={fieldId(CheckoutField.Pickup)}
             tabIndex={-1}
         >
@@ -95,8 +99,12 @@ function MomentChoice({
     chosen,
     onChoose,
     pickup: { days },
+    timeBefore,
     timeFault,
-}: Pick<PickupPartProps, 'chosen' | 'onChoose' | 'pickup' | 'timeFault'>) {
+}: Pick<
+    PickupPartProps,
+    'chosen' | 'onChoose' | 'pickup' | 'timeBefore' | 'timeFault'
+>) {
     const t = useTranslations('checkout.pickup');
     const locale = useLocale();
     const [pressed, setPressed] = useState<Day | null>(null);
@@ -129,6 +137,20 @@ function MomentChoice({
                 }}
                 times={shown?.times ?? []}
             />
+            <div role="status">
+                {timeBefore && chosen && (
+                    <p className={NOTE}>
+                        <Clock />
+                        <span>
+                            {t('moved', {
+                                before: pickupClockText(timeBefore, locale),
+                                day: dayWithoutYearText(chosen.day, locale),
+                                time: pickupClockText(chosen, locale),
+                            })}
+                        </span>
+                    </p>
+                )}
+            </div>
         </>
     );
 }
@@ -142,6 +164,7 @@ export function PickupPart({
     onChoose,
     pickup,
     preorder,
+    timeBefore,
     timeFault,
 }: PickupPartProps) {
     const t = useTranslations('checkout.pickup');
@@ -176,6 +199,7 @@ export function PickupPart({
                         chosen={chosen}
                         onChoose={onChoose}
                         pickup={pickup}
+                        timeBefore={timeBefore}
                         timeFault={timeFault}
                     />
                 </>

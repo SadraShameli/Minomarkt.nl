@@ -30,6 +30,7 @@ export const checkout: Translated<typeof source> = {
         day: 'Date',
         full: '{time} (full)',
         gone: 'Your pickup time of {time} is no longer available. Pick another time.',
+        moved: 'Pickup at {before} is no longer possible. We’ve filled in {day}, {time} for you.',
         note: 'Notes',
         noteExample: 'E.g. trim the fat, coarse mince, etc.',
         noTimes:

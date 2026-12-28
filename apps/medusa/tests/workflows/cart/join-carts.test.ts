@@ -100,6 +100,23 @@ describe('the notes of two carts', () => {
         expect(joined.discountOrder).toEqual(['GAST', 'BEIDE', 'KLANT']);
     });
 
+    it('keep a chosen time above one that the shop filled in', () => {
+        const other = { ...PICKUP, end: '20:15', start: '20:00' };
+        const chosen: CartNotes = { ...NEW_NOTES, pickup: PICKUP };
+        const filledIn: CartNotes = {
+            ...NEW_NOTES,
+            pickup: other,
+            pickupByShop: true,
+        };
+        const own = { pickup: PICKUP, pickupByShop: false };
+        expect(joinNotes(chosen, filledIn, 0)).toMatchObject(own);
+        expect(joinNotes(filledIn, chosen, 0)).toMatchObject(own);
+        expect(joinNotes(NEW_NOTES, filledIn, 0)).toMatchObject({
+            pickup: other,
+            pickupByShop: true,
+        });
+    });
+
     it('take what the guest chose last and keep the rest', () => {
         const account: CartNotes = {
             ...NEW_NOTES,
