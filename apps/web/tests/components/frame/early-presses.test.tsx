@@ -424,6 +424,60 @@ describe('what was typed before the page works', () => {
         expect(heard).toHaveBeenCalledExactlyOnceWith('17:00');
     });
 
+    describe('when the page starts to work under the fingers', () => {
+        let isAwake = false;
+
+        beforeEach(() => {
+            isAwake = false;
+            document.addEventListener(
+                'pointercancel',
+                (event) => {
+                    if (!isAwake) {
+                        event.stopPropagation();
+                    }
+                },
+                { capture: true },
+            );
+        });
+
+        it('keeps the letters that came after it', () => {
+            const code = field('<input type="text">');
+            listen(code);
+            makeReady();
+            use(code, new Event('input', { bubbles: true }), 'WEL');
+            isAwake = true;
+            use(code, new Event('input', { bubbles: true }), 'WELK');
+            vi.advanceTimersByTime(1000);
+            expect(code.value).toBe('WELK');
+            expect(heard.mock.calls.flat().at(-1)).toBe('WELK');
+        });
+
+        it.each([
+            [
+                'the next key',
+                () => new KeyboardEvent('keydown', { bubbles: true, key: 'k' }),
+            ],
+            [
+                'a press',
+                () =>
+                    new MouseEvent('click', {
+                        bubbles: true,
+                        cancelable: true,
+                    }),
+            ],
+        ])('is told before %s', (_name, makeEvent) => {
+            const code = field('<input type="text">');
+            makeReady();
+            use(code, new Event('input', { bubbles: true }), 'WEL');
+            code.addEventListener('input', () => heard(code.value));
+            code.addEventListener('keydown', () => heard('event'));
+            code.addEventListener('click', () => heard('event'));
+            isAwake = true;
+            use(code, makeEvent());
+            expect(heard.mock.calls.flat()).toEqual(['WEL', 'event']);
+        });
+    });
+
     it('is left alone once the page works', () => {
         const code = field('<input type="text">');
         makeReady();

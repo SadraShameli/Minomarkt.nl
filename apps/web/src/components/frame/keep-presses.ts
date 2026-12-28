@@ -175,18 +175,18 @@ export function keepPresses({
     };
 
     const keepTyped = ({ isTrusted, target }: Event, key = ''): void => {
-        if (
-            !isTrusted ||
-            !isField(target) ||
-            (isReady && (performance.now() > endsAt || isAnswering(target)))
-        ) {
+        if (!isTrusted || !isField(target)) {
             return;
         }
+        const isWaiting =
+            !isReady || (performance.now() <= endsAt && !isAnswering(target));
         const isEntered = key === 'Enter' && target.form === null;
-        if (key === '' || isEntered) {
+        if (isWaiting && (key === '' || isEntered)) {
             typed.set(target, { isEntered, value: target.value });
+        } else if (key === '') {
+            typed.delete(target);
         }
-        if (isReady) {
+        if (isReady && typed.size > 0) {
             handOverTyped();
         }
     };
@@ -260,11 +260,14 @@ export function keepPresses({
     };
 
     const keep = (event: MouseEvent): void => {
-        const { target } = event;
+        const { isTrusted, target } = event;
+        if (isReady && isTrusted && typed.size > 0) {
+            handOverTyped();
+        }
         const missed = missedBy(event);
         forgetTouch();
         if (
-            !event.isTrusted ||
+            !isTrusted ||
             event.button !== 0 ||
             event.metaKey ||
             event.ctrlKey ||
