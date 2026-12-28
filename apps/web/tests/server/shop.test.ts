@@ -31,7 +31,6 @@ import {
     readDishReviews,
     readItemsNow,
     readMenu,
-    readItemsNow,
     readMenuNow,
     readMenuWithDraft,
     readOrder,
