@@ -42,8 +42,9 @@ export async function waitFor<Value>(
     name: string,
     read: () => Promise<Value>,
     isRight: (value: Value) => boolean,
+    longestWait = LONGEST_WAIT,
 ): Promise<Value> {
-    const end = Date.now() + LONGEST_WAIT;
+    const end = Date.now() + longestWait;
     let value = await read();
     while (!isRight(value)) {
         if (Date.now() > end) {

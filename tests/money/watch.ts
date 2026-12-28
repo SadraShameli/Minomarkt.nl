@@ -20,10 +20,13 @@ import type {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import type { OrderState } from '@minomarkt/shared/values/order';
+import { RedisClient } from 'bun';
 import { expect } from 'vitest';
 
 import type { MoneyShop } from './shop.ts';
 import { waitFor } from './together.ts';
+
+const LONGEST_LOCK = 120_000;
 
 const ofOrder = '"order_id" = ?';
 
@@ -64,6 +67,23 @@ export async function letTimePass(
             `update "${table}" set ${changes.join(', ')} where ${condition}`,
             [...columns.map(() => minutes), orderId],
         );
+    }
+}
+
+export async function waitForFreeOrder(
+    { started: { settings } }: MoneyShop,
+    orderId: string,
+): Promise<void> {
+    const redis = new RedisClient(settings.REDIS_URL ?? '');
+    try {
+        await waitFor(
+            'The free order',
+            () => redis.exists(`medusa_lock:${orderId}`),
+            (isHeld) => !isHeld,
+            LONGEST_LOCK,
+        );
+    } finally {
+        redis.close();
     }
 }
 
