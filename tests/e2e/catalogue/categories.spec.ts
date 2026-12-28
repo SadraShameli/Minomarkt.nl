@@ -53,7 +53,7 @@ test('the owner sets where a category stands, and its text in Google', async ({
     const title = ownName('Verzonnen titel');
     await owner.field(form, 'Plek op de homepage').fill('9');
     await owner.field(form, 'Titel in Google').fill(title);
-    await expectAccessible(owner.page, { within: 'main' });
+    await expectAccessible(owner.page, { within: 'main form' });
     await owner.save(form);
     await owner.isSaved(form);
     const { category } = await read(

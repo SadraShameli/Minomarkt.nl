@@ -263,6 +263,7 @@ export class CatalogueMaker {
     public async package(
         items: readonly { readonly amount: number; readonly dish: OwnDish }[],
         price: PackagePrice,
+        { isPublished = true }: Pick<WantedDish, 'isPublished'> = {},
     ): Promise<OwnDish> {
         const name = ownName('Verzonnen pakket');
         const address = addressFor(name);
@@ -280,9 +281,11 @@ export class CatalogueMaker {
             MadeProduct,
         );
         this.keep(`/admin/products/${productId}`);
-        const path = `/admin/shop/packages/${productId}`;
-        const { version } = await read(this.page, path, StoredPackage);
-        await this.do(path, { change: { status: 'published' }, version });
+        if (isPublished) {
+            const path = `/admin/shop/packages/${productId}`;
+            const { version } = await read(this.page, path, StoredPackage);
+            await this.do(path, { change: { status: 'published' }, version });
+        }
         return { address, id: productId, name };
     }
 

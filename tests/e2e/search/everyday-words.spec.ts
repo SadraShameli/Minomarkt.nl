@@ -52,12 +52,16 @@ test('everyday words find their dish', async ({ ownDishes, page }, {
         'The dishes belong to the whole shop, so one browser makes them.',
     );
     test.setTimeout(5 * LONGEST_FOLLOWING_MS);
+    const mark = `proefkaart${crypto
+        .randomUUID()
+        .replaceAll(/[^a-f]/g, '')
+        .slice(0, 8)}`;
     for (const name of DISHES) {
-        await ownDishes.make({ name });
+        await ownDishes.make({ name, shortText: mark });
     }
     for (const [word, names] of WORDS) {
         await test.step(word, () =>
-            untilSearchShows(page, word, async () => {
+            untilSearchShows(page, `${word} ${mark}`, async () => {
                 for (const name of names) {
                     await expect(foundCard(page, name).first()).toBeVisible({
                         timeout: 1000,

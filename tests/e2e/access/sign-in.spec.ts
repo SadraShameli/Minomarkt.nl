@@ -210,6 +210,8 @@ test('the content admin opens for the owner, in this browser only', async ({
     await signInByCall(colleague, await makePerson(request, Role.Staff));
     await colleague.goto(content);
     await expect(
-        colleague.getByText('Alleen de eigenaar kan de inhoud van de site'),
+        colleague.getByRole('heading', {
+            name: 'Alleen de eigenaar kan de inhoud van de site',
+        }),
     ).toBeVisible();
 });

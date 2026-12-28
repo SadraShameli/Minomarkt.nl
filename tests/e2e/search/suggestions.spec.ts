@@ -102,7 +102,7 @@ test('the group of a page with exactly that name comes first', async ({
     const field = new SearchField(page);
     await field.openInHeader();
     await field.input.pressSequentially(title);
-    await expect(field.groups.first()).toHaveText("Pagina's");
+    await expect(field.groups.first()).toHaveText('Pagina’s');
     await expect(field.results.first()).toHaveAttribute('href', address);
 });
 

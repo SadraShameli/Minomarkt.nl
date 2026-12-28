@@ -103,6 +103,7 @@ test('scenario 23: a package with a draft or removed dish is not published', asy
             { amount: 1, dish: draft },
         ],
         { rule: PriceRule.Sum },
+        { isPublished: false },
     );
     await owner.open(`/pakketten/${pack.id}`);
     const form = owner.form(FORM);
