@@ -56,18 +56,23 @@ function twelve(choices: readonly object[]) {
     }));
 }
 
-async function giveTwelveToppings(page: Page): Promise<void> {
-    let toppings = '';
+async function giveTwelveToppings(
+    page: Page,
+    { address }: { readonly address: string },
+): Promise<void> {
+    const real = await page.request.get(`/api/menu/dishes/${address}`);
+    const { dish: own } = WindowAnswer.parse(await real.json());
+    const toppings = own.choiceGroups.find(
+        ({ title }) => title === 'Extra beleg',
+    )?.id;
     await page.route('**/api/menu/dishes/*', async (route) => {
         const response = await route.fetch();
         const answer = WindowAnswer.parse(await response.json());
-        const choiceGroups = answer.dish.choiceGroups.map((group) => {
-            if (group.title !== 'Extra beleg') {
-                return group;
-            }
-            toppings = group.id;
-            return { ...group, choices: twelve(group.choices) };
-        });
+        const choiceGroups = answer.dish.choiceGroups.map((group) =>
+            group.id === toppings
+                ? { ...group, choices: twelve(group.choices) }
+                : group,
+        );
         await route.fulfill({
             json: { ...answer, dish: { ...answer.dish, choiceGroups } },
             response,
@@ -216,7 +221,7 @@ test('more than 8 choices fold, and a chosen one stays in view', async ({
     own,
     page,
 }) => {
-    await giveTwelveToppings(page);
+    await giveTwelveToppings(page, own.roll);
     const steps = new OrderSteps(page);
     await steps.open(dishPage(own.roll));
     const group = steps.group('Extra beleg');
