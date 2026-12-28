@@ -5,7 +5,7 @@ import type { AddressBook } from '~/features/addresses/types';
 
 const BOOK: AddressBook = {
     dutch: new Map([['/tim/', '/team/']]),
-    live: new Set(['/', '/team/']),
+    live: new Set(['/', '/account/', '/team/', '/winkelmandje/']),
     local: new Map(),
     reads: new Map([
         ['/producten/', 'order'],
@@ -63,7 +63,11 @@ describe('the page behind an address', () => {
         );
     });
 
-    it('stays as it is for an unknown page', () => {
+    it('keeps the question of the account, which is a page of Payload too', () => {
         expect(inside('/account/', '?terug=a')).toBe('/account/?terug=a');
+    });
+
+    it('stays as it is for an unknown page', () => {
+        expect(inside('/onbekend/', '?a=b')).toBe('/onbekend/?a=b');
     });
 });

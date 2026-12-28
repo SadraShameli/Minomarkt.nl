@@ -2,6 +2,7 @@ import { insideFolders } from '~/lib/inside-paths';
 import { listQuestion } from '~/lib/list-question';
 import { folders, routes } from '~/lib/routes';
 
+import { isOwnPath } from './fixed-addresses';
 import { PageReads } from './page-reads';
 import type { AddressBook } from './types';
 
@@ -80,7 +81,7 @@ export function insideAddress(
             return { path, search };
         }
         case null: {
-            return { path, search: '' };
+            return { path, search: isOwnPath(path) ? search : '' };
         }
         case PageReads.Articles: {
             return listPage(insideFolders.articles, path, search);
