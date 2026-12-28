@@ -764,21 +764,19 @@ dns "$zone" > "$MOVE/evening/out/zone-before.json"
 jq -r '.[] | select(.type | IN("A","AAAA","ALIAS","CNAME","MX","TXT")) | [.name, .type, .ttl, (.records | map(.content) | join(" "))] | @tsv' "$MOVE/evening/out/zone-before.json"
 ```
 
-Look which records lead to the old server: `@` and `www`, each perhaps with `A`, `AAAA`, `ALIAS` or `CNAME`. **All of them change; a forgotten `AAAA` keeps a part of the visitors at the old shop.** `MX`, `TXT` and every record of mail, of the staff address and of the owner's second domain stay as they are.
+Look which records lead to the old server: `@` and `www`, each perhaps with `A`, `AAAA`, `ALIAS` or `CNAME`. `MX`, `TXT` and every record of mail, of the staff address and of the owner's second domain stay as they are.
+
+**A record keeps its kind and only gets another target**: `@` its `ALIAS` and `www` its `CNAME`, both to the staff address, which leads to the new server already. The company refuses an `A` beside an `ALIAS` or `CNAME`. Deleting first would leave a moment without an address, and name servers remember "no address" for ten minutes. The target has no `AAAA`, so no visitor stays behind at the old server.
 
 ```bash
-jq -n --arg ip "$NEW_IP" '{overwrite: true, zone: [{name: "@", type: "A", ttl: 300, records: [{content: $ip}]}]}' > "$MOVE/evening/out/zone-new.json"
-dns --request POST --data @"$MOVE/evening/out/zone-new.json" "$zone/validate"
-dns --request PUT --data @"$MOVE/evening/out/zone-new.json" "$zone"
+move_name() { jq -n --arg name "$1" --arg type "$2" --arg to "$3" '{overwrite: true, zone: [{name: $name, type: $type, ttl: 300, records: [{content: $to}]}]}' | dns --request PUT --data @- "$zone"; }
+move_name @ ALIAS "$STAFF."
+move_name www CNAME "$STAFF."
 ```
 
-Records of another kind that point to the old server go away, one command per record that the list showed. With `NEW_IP6` the `AAAA` gets that address instead:
+The way back is the same with the old targets of `zone-before.json`. Both ways were tried on a spare name on 28 December 2026: the name always had an address.
 
-```bash
-dns --request DELETE --data '{"filters":[{"name":"@","type":"AAAA"}]}' "$zone"
-```
-
-`www` stays when it is a `CNAME` to `@`; otherwise it gets the same change. Then from outside:
+Then from outside:
 
 ```bash
 for server in "${RESOLVERS[@]}"; do dig +short "@$server" "$SITE" A "$SITE" AAAA "www.$SITE" A "www.$SITE" AAAA; done
