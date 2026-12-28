@@ -67,9 +67,15 @@ export async function POST(
         Object.keys(change),
         async (productId) => {
             await requireChangeableProduct(request.scope, productId, change);
-            await updateProduct(request, response);
-            if (change.status === ProductStatus.PUBLISHED) {
-                await forgetPlannedMoment(request.scope, productId);
+            const bringBack =
+                change.status === ProductStatus.PUBLISHED
+                    ? await forgetPlannedMoment(request.scope, productId)
+                    : null;
+            try {
+                await updateProduct(request, response);
+            } catch (error) {
+                await bringBack?.();
+                throw error;
             }
         },
     );
