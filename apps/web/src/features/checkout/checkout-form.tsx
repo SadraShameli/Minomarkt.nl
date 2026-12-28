@@ -318,6 +318,13 @@ export function CheckoutForm({
         !isSending &&
         pickup.start !== null &&
         (typedTime === null || !isStillFree(pickup.days, typedTime));
+    const [wasMoving, setWasMoving] = useState(false);
+    if (isMoving !== wasMoving) {
+        setWasMoving(isMoving);
+        if (isMoving) {
+            setTimeBefore(typedTime);
+        }
+    }
     const time = isMoving ? pickup.start : typedTime;
     const hasTime = time !== null && isStillFree(pickup.days, time);
     const cannotOrder = faults.length > 0 || pickup.problem !== null;
@@ -415,7 +422,6 @@ export function CheckoutForm({
 
     const moveTime = useEffectEvent((): void => {
         if (time !== null) {
-            setTimeBefore(typedTime);
             setValue('pickup', time);
             saver.choose({ pickup: time, pickupByShop: true });
         }

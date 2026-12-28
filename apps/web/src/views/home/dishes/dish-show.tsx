@@ -106,7 +106,7 @@ export function DishShow({
         moved.current = [];
     };
 
-    const paint = useEffectEvent(() => {
+    const draw = (): void => {
         if (!api) {
             return;
         }
@@ -141,7 +141,7 @@ export function DishShow({
                 slide.style.setProperty(name, value);
             }
         }
-    });
+    };
 
     const chooseGroup = (key: string): void => {
         const wanted = startOf(key);
@@ -178,7 +178,7 @@ export function DishShow({
         }
         engine.translate.to(from);
         api.scrollTo(wanted);
-        paint();
+        draw();
     };
 
     const follow = useEffectEvent(() => {
@@ -202,6 +202,7 @@ export function DishShow({
             api.scrollPrev(hasReducedMotion());
         }
     });
+    const paint = useEffectEvent(draw);
     const rest = useEffectEvent(putBack);
     useEffect(() => {
         const select = () => {

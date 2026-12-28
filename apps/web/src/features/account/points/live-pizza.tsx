@@ -4,10 +4,7 @@ import { type ReactNode, useState } from 'react';
 
 import { onDemand, useLatePart } from '~/lib/on-demand';
 
-const pizza = onDemand(
-    async () =>
-        (await import('~/components/drawings/points-pizza')).PointsPizza,
-);
+const pizza = onDemand(() => import('~/components/drawings/points-pizza'));
 
 export function LivePizza({
     children,
@@ -17,11 +14,11 @@ export function LivePizza({
     readonly slices: number;
 }) {
     const [first] = useState(slices);
-    const Pizza = useLatePart(pizza, slices !== first);
+    const loaded = useLatePart(pizza, slices !== first);
 
-    return Pizza === null || slices === first ? (
+    return loaded === null || slices === first ? (
         children
     ) : (
-        <Pizza slices={slices} />
+        <loaded.PointsPizza slices={slices} />
     );
 }
