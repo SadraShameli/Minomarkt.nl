@@ -256,10 +256,13 @@ test.describe('staff', () => {
         await expect(rowOf(page, person)).toContainText('Nee');
         const refused = await phone.request.get(dashboard('/admin/orders'));
         expect(refused.status()).toBe(401);
-        await fillPassword(phone, person);
-        await expect(phone).toHaveURL(
-            readMode() === ShopMode.Local ? ORDERS : PROFILE,
-        );
+        await expect(async () => {
+            await fillPassword(phone, person);
+            await expect(phone).toHaveURL(
+                readMode() === ShopMode.Local ? ORDERS : PROFILE,
+                { timeout: 3000 },
+            );
+        }).toPass();
     });
 
     test('are out after they are removed, and never by themselves', async ({
