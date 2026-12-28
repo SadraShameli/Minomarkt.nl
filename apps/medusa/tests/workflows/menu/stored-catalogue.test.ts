@@ -148,7 +148,9 @@ describe('what is stored of the menu', () => {
     it('reads and prices only the asked dishes with their choices', async () => {
         const { listDishDetails, scope } = shopWith([product('soup')]);
         const stored = await readStoredCatalogue(scope, null, NOW, ['soup']);
-        expect(listDishDetails).toHaveBeenCalledWith({ product_id: ['soup'] });
+        expect(listDishDetails.mock.lastCall?.[0]).toEqual({
+            product_id: ['soup'],
+        });
         expect(stored.choices.map(({ id }) => id)).toEqual(['mild']);
         expect(priced.toSorted()).toEqual(['variant_mild', 'variant_soup']);
     });

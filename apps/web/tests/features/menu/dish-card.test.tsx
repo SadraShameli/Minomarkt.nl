@@ -72,6 +72,12 @@ const DISH: DishCardShape = {
     unit: DishUnit.Piece,
 };
 
+const SEEN: unknown = expect.objectContaining({
+    id: 'dish-1',
+    isPriceOfNow: false,
+    priceCents: 950,
+});
+
 let inCart = 0;
 let answer: (value: OrderAnswer) => void = () => undefined;
 const setAmount = vi.fn<OrderActions['setAmount']>();
@@ -186,7 +192,7 @@ describe('counter of a card', () => {
         expect(button('Verwijderen uit winkelmandje')).toBeTruthy();
 
         fireEvent.click(button('Verhogen'));
-        expect(setAmount).toHaveBeenLastCalledWith('dish-1', 2);
+        expect(setAmount).toHaveBeenLastCalledWith(SEEN, 2);
         expect(button('Verlagen')).toBeTruthy();
 
         inCart = 2;
@@ -199,7 +205,7 @@ describe('counter of a card', () => {
         show();
         fireEvent.click(button('Verwijderen uit winkelmandje'));
 
-        expect(setAmount).toHaveBeenCalledWith('dish-1', 0);
+        expect(setAmount).toHaveBeenCalledWith(SEEN, 0);
         expect(document.activeElement).toBe(button('Kapsalon bestellen'));
     });
 });
