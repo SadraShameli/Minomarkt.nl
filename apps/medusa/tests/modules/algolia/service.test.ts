@@ -452,4 +452,11 @@ describe('a list without our name in front', () => {
         );
         expect(algoliasearch).not.toHaveBeenCalled();
     });
+
+    it('counts as missing, so the list of a new mode fills itself', async () => {
+        await expect(
+            makeProvider('minomarkt_live').search(makeQuery(LIST)),
+        ).rejects.toMatchObject({ type: 'not_found' });
+        expect(algoliasearch).not.toHaveBeenCalled();
+    });
 });
