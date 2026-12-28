@@ -15,6 +15,8 @@ import {
 } from '~/features/menu/order-actions';
 import { OrderButton } from '~/features/menu/order-button';
 
+import { stillActions } from '../../still-actions';
+
 const { addDish, addPackage, openWindow, visitor } = vi.hoisted(() => ({
     addDish: vi.fn(),
     addPackage: vi.fn(),
@@ -57,7 +59,7 @@ const actions: OrderActions = {
 
 async function press(props: ComponentProps<typeof OrderButton>) {
     render(
-        <OrderActionsContext value={actions}>
+        <OrderActionsContext value={stillActions(actions)}>
             <OrderButton {...props} />
         </OrderActionsContext>,
     );
@@ -126,7 +128,7 @@ describe('the order button', () => {
     it('is not there while ordering is off', () => {
         visitor.mayOrder = false;
         render(
-            <OrderActionsContext value={actions}>
+            <OrderActionsContext value={stillActions(actions)}>
                 <OrderButton dish={COLA} />
             </OrderActionsContext>,
         );

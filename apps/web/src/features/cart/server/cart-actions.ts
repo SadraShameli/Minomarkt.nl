@@ -1,6 +1,5 @@
 'use server';
 
-import type { Id } from '@minomarkt/shared/shapes/basics';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { PassedFor, passMessages } from '~/components/messages/pass-messages';
@@ -12,6 +11,7 @@ import { addedText, refusalText } from '~/features/cart/cart-texts';
 import { SentWish } from '~/features/cart/cart-wishes';
 import { WishKind } from '~/features/cart/wish-kind';
 import { DirectOrderField } from '~/features/menu/direct-order-field';
+import { addAgain } from '~/features/order-again/server/add-again';
 import { redirect } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { forOwner } from '~/server/owner-of-page';
@@ -34,7 +34,6 @@ import {
     changeCart,
     NOTHING_CHANGED,
     openOrderAgain,
-    readCartAgain,
 } from './cart-calls';
 
 export async function submitWish(sent: SentWish): Promise<CartAnswer> {
@@ -77,6 +76,9 @@ function carryOut({
                     key,
                 }),
             );
+        }
+        case WishKind.OrderAgain: {
+            return addAgain(wish);
         }
         case WishKind.OpenOrder: {
             return openOrderAgain({ cancelsOrder, key });
@@ -145,8 +147,4 @@ export async function submitDishForm(form: FormData): Promise<void> {
         PassedFor.NextPage,
     );
     redirect({ href: routes.cart, locale: await getLocale() });
-}
-
-export async function askCart(owner: Id | null): Promise<CartAnswer> {
-    return forOwner(owner, readCartAgain);
 }

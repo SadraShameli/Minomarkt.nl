@@ -14,6 +14,8 @@ import {
     type OrderAnswer,
 } from '~/features/menu/order-actions';
 
+import { stillActions } from '../../still-actions';
+
 const { measureOpenedCard, visitor, watchCard } = vi.hoisted(() => ({
     measureOpenedCard: vi.fn(),
     visitor: { conflicts: [] as string[], mayOrder: true },
@@ -93,7 +95,7 @@ function show(
     place: LabelPlace = LabelPlace.OrderPage,
 ) {
     return render(
-        <OrderActionsContext value={actions}>
+        <OrderActionsContext value={stillActions(actions)}>
             <DishCard
                 depositMode={DepositMode.Off}
                 dish={{ ...DISH, ...dish }}

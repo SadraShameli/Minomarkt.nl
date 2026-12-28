@@ -29,7 +29,7 @@ export function LineList({
 }: {
     readonly cart: Pick<CartView, 'lines' | 'openOrder' | 'packages'>;
 }) {
-    const { store } = useCart();
+    const { cartClient, shownKeys } = useCart();
     const removing = useRef(new Set<Id>());
 
     async function remove(entry: CartEntry): Promise<void> {
@@ -39,7 +39,7 @@ export function LineList({
         removing.current.add(entry.id);
         const release = holdPress();
         const dishIds = 'line' in entry ? [entry.line.dishId] : [];
-        await store.change(removalOf(entry), [entry.id, ...dishIds]);
+        await cartClient.change(removalOf(entry), [entry.id, ...dishIds]);
         removing.current.delete(entry.id);
         release();
     }
@@ -56,7 +56,7 @@ export function LineList({
                 {cartEntries(cart).map((entry, place) => (
                     <FoldingItem
                         className="not-first:border-t-2 not-first:border-primary-100"
-                        key={entry.id}
+                        key={shownKeys.get(entry.id) ?? entry.id}
                     >
                         {'line' in entry ? (
                             <DishLine

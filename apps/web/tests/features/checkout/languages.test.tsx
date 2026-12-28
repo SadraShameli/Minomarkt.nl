@@ -21,9 +21,9 @@ vi.mock('~/features/cart', () => ({
     MemberPoints: () => null,
 }));
 vi.mock('~/features/cart/cart-provider', () => ({
-    useCart: () => ({ isWaiting: false, store: {} }),
+    useCart: () => ({ isWaiting: false, cartClient: {} }),
 }));
-vi.mock('~/features/checkout/actions', () => ({ readTimes: vi.fn() }));
+vi.mock('~/features/checkout/ask-checkout', () => ({ askCheckoutNow: vi.fn() }));
 vi.mock('~/features/checkout/checkout-parts', () => ({
     CheckoutSection: ({
         children,

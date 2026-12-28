@@ -36,7 +36,6 @@ export async function startSession(signedIn: SignedIn): Promise<void> {
                 : BrowserEventName.Login,
         ],
         isStaff: store.has(STAFF_SESSION.name),
-        orderedAgain: [],
     });
     if (flash !== null) {
         store.set(flash.name, flash.value, flash.options);

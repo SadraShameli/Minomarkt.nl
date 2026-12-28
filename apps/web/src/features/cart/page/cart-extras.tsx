@@ -8,7 +8,7 @@ import { type Ref, useRef, useState } from 'react';
 
 import type { PageLink } from '~/components/page/arrow-link';
 import { Panel, PanelTone } from '~/components/page/panels';
-import { DishRow, type ShownDish } from '~/features/menu';
+import { DishRow, MenuNowPlace, type ShownDish } from '~/features/menu';
 
 interface CartDishesProps {
     readonly depositMode: DepositMode;
@@ -25,12 +25,14 @@ function CartDishes({ place, ...row }: PlacedDishesProps) {
     return (
         row.dishes.length > 0 && (
             <Panel ref={place} tone={PanelTone.Light}>
-                <DishRow
-                    {...row}
-                    linkClassName="mt-3.5 desktop:mt-5"
-                    listName={ListName.ProductSelection}
-                    trackClassName="short:mt-5 desktop:mt-9"
-                />
+                <MenuNowPlace>
+                    <DishRow
+                        {...row}
+                        linkClassName="mt-3.5 desktop:mt-5"
+                        listName={ListName.ProductSelection}
+                        trackClassName="short:mt-5 desktop:mt-9"
+                    />
+                </MenuNowPlace>
             </Panel>
         )
     );

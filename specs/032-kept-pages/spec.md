@@ -83,8 +83,8 @@ One page for all questions was considered first. The HTML of page 2 or a filter 
 | The row of today in the opening hours                     | Browser: `components/page/opening-hours.tsx`                                                     |
 | Ordering is off until a moment                            | Browser: `isOrderingOn` in `order-hint.ts`, `views/home/shop-text.tsx`                           |
 | The year in the footer                                    | Browser: `components/frame/shown-year.tsx`                                                       |
+| First pickup times to choose                              | Asked in the checkout, which is made per visit, and again every minute                           |
 | End of an offer, last moment of a preorder, stock         | Asked there: `ItemsNowPlace` and `MenuNowPlace`, on a dish, a package, in the window and on every card |
-| First pickup times to choose                              | Asked in the checkout, which is made per visit                                                   |
 
 The page holds the hours and the moment it was made; the first look of the browser equals it, and `useClock` takes over after that.
 
@@ -92,7 +92,21 @@ The page holds the hours and the moment it was made; the first look of the brows
 
 ## The cart
 
-The query of the cart is the only cart. What a press will do is worked out by pure functions on top of it (`provisional-cart.ts`), and quick presses still travel together. A refused press takes back only itself: what was pressed after it stays. After an error the cart is read again.
+The query of the cart is the only cart, and it holds only what the shop answered. What is shown is that cart with the presses that are under way on top, worked out by pure functions (`cart-state.ts`, `provisional-cart.ts`, `new-lines.ts`). A provisional cart is never written into the query: going back would then also undo what was pressed later.
+
+- **Its key** starts with `KeyOwner.Visitor`: the cart belongs to this browser, through its cookie, and not to a customer. A kept page does not know who the customer is, and a second key would make a second cart. It is read again when `mino_signed_in` changes.
+- **A press** is a mutation. It goes through `change-queue.ts`, one at a time and in order, and quick presses on one amount travel together. `scope` of TanStack Query does not fit: the second press would wait for the first, so nothing could be joined.
+- **A reading** goes through `GET /api/cart`, never a Server Action: Next.js sends those one after another and cannot stop one, so a slow reading would hold up a press. A press stops a reading that is under way, and an answer that was asked before a press is left alone.
+- **A refused press** takes back only itself. After no answer the cart is read again, and the same press keeps its key.
+- **Without a network** nothing waits to be sent later: `networkMode` is `always`. By default a mutation starts by itself when the network is back, which could place an order that somebody had given up.
+- **A new line** has an id of its own until the shop answers. What is pressed on it meanwhile is sent for the real line, and it keeps its place on the page.
+- **What waits is marked** and never shown as certain: a price that comes from a page and not from now, the total with a coupon, points, a package or a welcome offer that may still come, the VAT of a dish that was not in the cart, and the subtotal and the total of somebody who signed in and may have an older cart.
+
+- **Order again** is a press like the others. The cart opens at once, without a full page load, and the dishes stand in it with the prices of now: the browser asks them as soon as somebody touches the button (`GET /api/orders/<number>/again`), so the page of an order carries nothing for it. What is gone, sold out or changed is not shown; what the shop refuses goes back alone, and the cart says why.
+- **What works out a press** (`cart-work.ts`: `provisional-cart.ts` with the amounts of `packages/money`, and `added-ids.ts`, which finds the ids of the shop for lines that were shown early) loads at the first sign of use. Until then the number in the header already counts.
+- **A part of the page follows the cart by itself** (`useCart`, `useOrderActions`). The frame holds only what never changes: a change in it before a part works in the browser makes React draw that part anew, and what somebody typed or pressed in it is lost.
+
+`GET /api/cart/checkout` renews the cart, the pickup times and whether ordering is on, every minute and when somebody returns to the tab. It is silent from the press on the order button until a refusal.
 
 ## Addresses
 
@@ -104,6 +118,9 @@ The query of the cart is the only cart. What a press will do is worked out by pu
 | `GET /store/shop/me/overview`        | `AccountOverview`: the next order, the last ones, and how many earlier orders can be added               |
 | `GET /store/shop/me/ordered-before`  | `OrderedBefore`: yes or no, for the welcome page                                                         |
 | `GET /store/customers/me?fields=`    | Only the fields the site uses. Where only the id counts, only the id                                     |
+| `GET /api/cart` on the site          | The cart of the cookie, or none, never kept                                                              |
+| `GET /api/cart/checkout` on the site | That cart, its pickup times and whether ordering is on, never kept                                       |
+| `GET /api/orders/<number>/again` on the site | What of an order can be ordered now, with its choices and the prices of now, never kept          |
 | `GET /api/menu/now` on the site      | `MenuNow`, never kept                                                                                    |
 | `GET /api/menu/now?ids=` on the site | `ItemsNow`, never kept                                                                                   |
 | `GET /api/menu/list` on the site     | `DishList`: every listed dish as a card shows it, with what the filters need, in one language           |
@@ -133,6 +150,8 @@ Measured on 28 December on the compiled site, on a busy Mac: first byte, the mid
 | Cart, filled                        | 191 ms    | 161 ms    | 416 to 389 kB   |
 | Checkout                            | 10 ms     | 10 ms     | 305 to 313 kB   |
 
+- The cart in the query, 28 December, compiled, in turns, with load 16 to 18 on the Mac. First byte of the checkout, 40 rounds, twice: the middle 62.0 to 59.3 ms and 72.9 to 72.1 ms, per round 0.5 ms earlier and 2.0 ms later. Filled cart, 60 rounds: 83.8 to 83.9 ms, per round 3.3 ms later. That is not told apart from the noise: the Mac had more work than its 14 cores, and the version with only the lists and the home page was 0.5 ms earlier in one run and 4.3 ms later in the next. To be measured again on a quiet computer. Processor time per page: checkout 14.5 to 16.0 ms, cart 23.5 to 23.2 ms. Both pages ask the shop the same as before, nothing twice.
+- Scripts on a phone: the checkout 449 to 466 kB at rest and 463 to 485 kB after the first touch, which loads what works out a press; a filled cart 566 to 564 kB and 578 to 584 kB. Of the 16 kB of the checkout, TanStack Query is 12; the lists and the home page brought 11.6 and the cart 4.6. The largest paint of the checkout on an imitated slow phone is 2,176 to 2,160 ms.
 - TanStack Query is about 13 kB on every page. The cart, the articles and the lists of dishes lost more or as much elsewhere.
 - A page per visit takes 1 to 1.6 ms longer on the server since the browser remembers kept pages (the middle of 40). A list is kept, so this only counts for a list with a typed word.
 

@@ -24,6 +24,8 @@ import {
     OrderActionsContext,
 } from '~/features/menu/order-actions';
 
+import { stillActions } from '../../still-actions';
+
 const { addDish, reload, visitor } = vi.hoisted(() => ({
     addDish: vi.fn(),
     reload: vi.fn(),
@@ -83,7 +85,7 @@ const actions: OrderActions = {
 
 function show(onDone = vi.fn(), onRefused = vi.fn()) {
     render(
-        <OrderActionsContext value={actions}>
+        <OrderActionsContext value={stillActions(actions)}>
             <OrderWindow isOpen onClose={vi.fn()} opener={null}>
                 <DishWindow
                     depositMode={DepositMode.Off}

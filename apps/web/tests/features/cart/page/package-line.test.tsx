@@ -13,7 +13,7 @@ import { samplePackage, samplePackageLine } from '../sample-cart';
 const { cart, openWindow } = vi.hoisted(() => ({
     cart: {
         busyIds: [],
-        store: { wantPackage: vi.fn() },
+        cartClient: { wantPackage: vi.fn() },
         waitsForGoods: false,
     },
     openWindow: vi.fn(),
@@ -77,7 +77,7 @@ describe('PackageLine', () => {
                 .map((button) => button.getAttribute('aria-label')),
         ).toEqual(['Verlagen', 'Verhogen', 'Verwijder pakket Samen']);
         fireEvent.click(screen.getByRole('button', { name: 'Verhogen' }));
-        expect(cart.store.wantPackage).toHaveBeenCalledWith('copy', 2);
+        expect(cart.cartClient.wantPackage).toHaveBeenCalledWith('copy', 2);
         fireEvent.click(
             screen.getByRole('button', { name: 'Verwijder pakket Samen' }),
         );

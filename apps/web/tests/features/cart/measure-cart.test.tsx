@@ -135,10 +135,32 @@ describe('measuring the cart', () => {
         expect(measuring.measureCouponApplied).not.toHaveBeenCalled();
     });
 
-    it('measures the page and what was ordered again', () => {
+    it('counts what was ordered again only on a page that may', () => {
         const filled = withPieces(1);
+        const added = [{ id: 'one', pieces: 1 }];
+        window.history.replaceState(
+            null,
+            '',
+            '/afrekenen/bestelling-ontvangen/1042/?code=test',
+        );
+        measureCartEvent({
+            after: filled,
+            before: cart(),
+            problem: null,
+            told: { added, messages: [] },
+            wish: {
+                fromLink: false,
+                key: 'key',
+                kind: 'order_again',
+                order: { key: null, number: '1042' },
+            },
+        });
+        expect(measuring.measureOrderedAgain).not.toHaveBeenCalled();
+        window.history.replaceState(null, '', '/winkelmandje/');
         measureCartPage(filled);
         expect(measuring.measureViewCart).toHaveBeenCalledWith(filled);
-        expect(measuring.measureOrderedAgain).toHaveBeenCalledWith(filled);
+        expect(
+            measuring.measureOrderedAgain,
+        ).toHaveBeenCalledExactlyOnceWith(filled, added);
     });
 });

@@ -5,7 +5,7 @@ import { unstable_isUnrecognizedActionError } from 'next/navigation';
 import { pageFaults } from './i18n/page-faults';
 import { inTime, TooSlow } from './in-time';
 
-const LONGEST_WAIT_MS = 30_000;
+export const LONGEST_WAIT_MS = 30_000;
 export const LONGEST_WAIT_FOR_ORDER_MS = 50_000;
 
 export async function answerInTime<Answer>(

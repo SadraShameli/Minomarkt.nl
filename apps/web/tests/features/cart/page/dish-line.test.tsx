@@ -15,7 +15,7 @@ const { openWindow, wantLine } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/features/cart/cart-provider', () => ({
-    useCart: () => ({ store: { wantLine } }),
+    useCart: () => ({ cartClient: { wantLine } }),
 }));
 vi.mock('~/features/dish', () => ({
     openWindow,

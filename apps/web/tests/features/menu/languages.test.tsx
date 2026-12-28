@@ -19,6 +19,8 @@ import {
 import { PackagePrice, PackageSaving } from '~/features/menu/package-price';
 import { messagesIn } from '~/lib/i18n/messages';
 
+import { stillActions } from '../../still-actions';
+
 vi.mock('next/navigation', () => ({ usePathname: () => '/menu/' }));
 vi.mock('~/features/measuring', () => ({
     dishItem: vi.fn(),
@@ -55,7 +57,7 @@ describe.each(LOCALES)('in %s', (locale) => {
         const { container } = render(
             withMessages(
                 locale,
-                <OrderActionsContext value={actions}>
+                <OrderActionsContext value={stillActions(actions)}>
                     <DishCard
                         depositMode={DepositMode.Separate}
                         dish={dish}

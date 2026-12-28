@@ -34,6 +34,7 @@ export {
     ItemsNowPlace,
     MenuNowPlace,
     useDishNow,
+    useIsPriceOfNow,
     usePackageNow,
     useWindowDishesNow,
 } from './menu-now';
@@ -41,8 +42,13 @@ export { LateDishRow } from './on-demand';
 export {
     type OrderActions,
     OrderActionsContext,
+    type OrderActionsSource,
     type OrderAnswer,
+    type SeenAgain,
+    type SeenDish,
+    type SeenItem,
     type SeenLine,
+    type SeenPackage,
     useOrderActions,
 } from './order-actions';
 export { OrderButton } from './order-button';
@@ -54,5 +60,6 @@ export { PHOTO_SIZES } from './photo-sizes';
 export { pricedPackage } from './priced-package';
 export { RowTitle } from './row-title';
 export { SaveDish } from './save-dish';
+export { seenDish } from './seen-items';
 export { ShownDish } from './shown-dish';
 export { useVisitor } from './visitor';

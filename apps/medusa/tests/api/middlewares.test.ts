@@ -369,7 +369,7 @@ describe('a customer', () => {
 });
 
 describe('a page of a customer', () => {
-    const CART = '/store/shop/pickup';
+    const CART = '/store/shop/cart/one/checkout';
     const OWN = '/store/customers/me';
     const signedIn = { customerId: 'cus_invented' };
 
@@ -418,10 +418,10 @@ describe('a page of a customer', () => {
 });
 
 describe('an address for a guest or a customer', () => {
-    const PICKUP = '/store/shop/pickup';
+    const CHECKOUT = '/store/shop/cart/one/checkout';
 
     async function whoIs(auth: AuthContext | undefined) {
-        const answer = await ask('GET', PICKUP, { auth, key: SITE_KEY });
+        const answer = await ask('GET', CHECKOUT, { auth, key: SITE_KEY });
         const [[call] = []] = doubles.applyLimits.mock.calls;
         if (!call) {
             throw new Error('No limit was asked.');
@@ -455,7 +455,7 @@ describe('an address for a guest or a customer', () => {
     });
 
     it('stays closed without the site key', async () => {
-        expect((await ask('GET', PICKUP)).passed).toBe(false);
+        expect((await ask('GET', CHECKOUT)).passed).toBe(false);
     });
 });
 

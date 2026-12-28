@@ -9,12 +9,63 @@ import type {
     DishOrder,
     PackageOrder,
 } from '@minomarkt/shared/shapes/cart';
+import type { DishCard, Package } from '@minomarkt/shared/shapes/catalogue';
+import type { LineChoices } from '@minomarkt/shared/shapes/choices';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useSyncExternalStore } from 'react';
 
 export type DishChange = Pick<ChangeLineInput, 'lineId' | 'pieces' | 'choices'>;
 
 export type SeenLine = Pick<CartLine, 'choices' | 'pieceCents'>;
+
+export interface SeenDish extends Pick<
+    DishCard,
+    | 'address'
+    | 'depositCents'
+    | 'googleId'
+    | 'googleName'
+    | 'hasChoices'
+    | 'id'
+    | 'localAddress'
+    | 'name'
+    | 'offer'
+    | 'photo'
+    | 'preorder'
+    | 'priceCents'
+    | 'unit'
+> {
+    readonly choices: LineChoices;
+    readonly isPriceOfNow: boolean;
+}
+
+export interface SeenPackage extends Pick<
+    Package,
+    | 'address'
+    | 'googleId'
+    | 'googleName'
+    | 'id'
+    | 'localAddress'
+    | 'name'
+    | 'photo'
+    | 'savingCents'
+> {
+    readonly dishes: readonly (SeenDish & {
+        readonly itemId: Id;
+        readonly pieces: number;
+    })[];
+    readonly hasChoices: boolean;
+    readonly isPriceOfNow: boolean;
+}
+
+export type SeenAgain =
+    | { readonly dish: SeenDish; readonly pieces: number }
+    | { readonly offered: SeenPackage; readonly pieces: number };
+
+export type SeenItem =
+    | { readonly again: readonly SeenAgain[] }
+    | { readonly dish: SeenDish }
+    | { readonly line: SeenLine }
+    | { readonly offered: SeenPackage };
 
 export type PackageChange = Pick<
     ChangePackageInput,
@@ -24,29 +75,53 @@ export type PackageChange = Pick<
 export type OrderAnswer = CartView | ShopProblem;
 
 export interface OrderActions {
-    readonly addDish: (order: DishOrder) => Promise<OrderAnswer>;
+    readonly addDish: (
+        order: DishOrder,
+        seen: SeenDish,
+    ) => Promise<OrderAnswer>;
     readonly addDishWithoutScripts: (form: FormData) => Promise<void>;
     readonly changeDish: (
         change: DishChange,
         seen: SeenLine,
     ) => Promise<OrderAnswer>;
-    readonly addPackage: (order: PackageOrder) => Promise<OrderAnswer>;
-    readonly changePackage: (change: PackageChange) => Promise<OrderAnswer>;
-    readonly setAmount: (dishId: Id, amount: number) => Promise<OrderAnswer>;
+    readonly addPackage: (
+        order: PackageOrder,
+        seen: Promise<SeenPackage> | SeenPackage,
+    ) => Promise<OrderAnswer>;
+    readonly changePackage: (
+        change: PackageChange,
+        seen: SeenPackage,
+    ) => Promise<OrderAnswer>;
+    readonly setAmount: (
+        dish: SeenDish,
+        amount: number,
+    ) => Promise<OrderAnswer>;
     readonly amountOf: (dishId: Id) => number;
     readonly countOf: () => number;
     readonly piecesPerDish: () => ReadonlyMap<Id, number>;
     readonly isBusy: (dishOrPackageId: Id) => boolean;
 }
 
-export const OrderActionsContext = createContext<OrderActions | null>(null);
+export interface OrderActionsSource {
+    readonly first: OrderActions;
+    readonly read: () => OrderActions;
+    readonly watch: (tell: () => void) => () => void;
+}
+
+export const OrderActionsContext = createContext<OrderActionsSource | null>(
+    null,
+);
 
 export function useOrderActions(): OrderActions {
-    const actions = useContext(OrderActionsContext);
+    const source = useContext(OrderActionsContext);
 
-    if (actions === null) {
+    if (source === null) {
         throw new Error('useOrderActions needs the provider of the cart.');
     }
 
-    return actions;
+    return useSyncExternalStore(
+        source.watch,
+        source.read,
+        () => source.first,
+    );
 }

@@ -31,6 +31,8 @@ import {
     OrderActionsContext,
 } from '~/features/menu/order-actions';
 
+import { stillActions } from '../../../still-actions';
+
 const { addDish, visitor } = vi.hoisted(() => ({
     addDish: vi.fn(),
     visitor: {
@@ -68,7 +70,7 @@ function photo(id: string) {
 
 function show(dish = COLA, props = {}): void {
     render(
-        <OrderActionsContext value={actions}>
+        <OrderActionsContext value={stillActions(actions)}>
             <DishOpening
                 depositMode={DepositMode.Included}
                 dish={dish}

@@ -17,6 +17,8 @@ import {
 } from '~/features/menu/order-actions';
 import { messagesIn } from '~/lib/i18n/messages';
 
+import { stillActions } from '../../still-actions';
+
 vi.mock('next/navigation', () => ({ usePathname: () => '/pakketten/' }));
 vi.mock('~/features/measuring', () => ({
     dishItem: vi.fn(),
@@ -88,7 +90,7 @@ describe('the package window', () => {
             render(
                 withMessages(
                     locale,
-                    <OrderActionsContext value={actions}>
+                    <OrderActionsContext value={stillActions(actions)}>
                         <OrderWindow isOpen onClose={vi.fn()} opener={null}>
                             <PackageWindow
                                 dishes={DISHES}

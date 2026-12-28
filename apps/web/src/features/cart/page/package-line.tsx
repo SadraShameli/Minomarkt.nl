@@ -104,7 +104,7 @@ export function PackageLine({
     const t = useTranslations('cart.line');
     const common = useTranslations('common');
     const locale = useLocale();
-    const { busyIds, store, waitsForGoods } = useCart();
+    const { busyIds, cartClient, waitsForGoods } = useCart();
     const {
         address,
         hasChoices,
@@ -177,7 +177,7 @@ export function PackageLine({
                     id={key}
                     name={name}
                     onPieces={(wanted) => {
-                        void store.wantPackage(key, wanted);
+                        void cartClient.wantPackage(key, wanted);
                     }}
                     onRemove={onRemove}
                     pieces={pieces}
@@ -193,7 +193,7 @@ export function PackageLine({
                 {lines.map((line) => (
                     <DishInPackage
                         isWaiting={isWaiting}
-                        key={line.id}
+                        key={line.itemId}
                         line={line}
                     />
                 ))}

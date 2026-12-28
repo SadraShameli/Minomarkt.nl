@@ -7,12 +7,12 @@ import { LineList } from '~/features/cart/page/line-list';
 
 import { sampleLine } from '../sample-cart';
 
-const { store } = vi.hoisted(() => ({
-    store: { change: vi.fn() },
+const { cartClient } = vi.hoisted(() => ({
+    cartClient: { change: vi.fn() },
 }));
 
 vi.mock('~/features/cart/cart-provider', () => ({
-    useCart: () => ({ store }),
+    useCart: () => ({ cartClient, shownKeys: new Map() }),
 }));
 vi.mock('~/features/cart/server/cart-actions', () => ({}));
 vi.mock('~/features/cart/page/dish-line', () => ({
@@ -45,12 +45,12 @@ afterEach(() => {
 
 describe('LineList', () => {
     it('removes a line only once', () => {
-        store.change.mockReturnValue(new Promise(() => undefined));
+        cartClient.change.mockReturnValue(new Promise(() => undefined));
         render(<LineList cart={BOTH} />);
         const bin = screen.getByRole('button', { name: 'Wrap' });
         fireEvent.click(bin);
         fireEvent.click(bin, { clientX: 500, detail: 1 });
-        expect(store.change).toHaveBeenCalledExactlyOnceWith(
+        expect(cartClient.change).toHaveBeenCalledExactlyOnceWith(
             { kind: 'remove_line', lineId: 'wrap' },
             ['wrap', 'wrap'],
         );

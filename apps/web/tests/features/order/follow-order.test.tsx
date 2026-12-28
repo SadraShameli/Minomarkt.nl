@@ -16,20 +16,18 @@ const ORDER = { key: KEY, number: '1001' };
 const SHORT = 5000;
 const LONG = 30_000;
 
-const { asked, askCart, askOrder, reviews, take } = vi.hoisted(() => ({
-    askCart: vi.fn(),
+const { asked, askOrder, readAgain, reviews } = vi.hoisted(() => ({
     asked: vi.fn(),
     askOrder: vi.fn(),
     reviews: { shown: null as Review | null },
-    take: vi.fn(),
+    readAgain: vi.fn(),
 }));
 
 vi.mock('~/features/order/ask-order', () => ({ askOrder }));
 vi.mock('~/features/order/actions', () => ({
     claimReviewQuestion: asked,
 }));
-vi.mock('~/features/cart', () => ({ useCart: () => ({ store: { take } }) }));
-vi.mock('~/features/cart/server/cart-actions', () => ({ askCart }));
+vi.mock('~/features/cart', () => ({ useCart: () => ({ cartClient: { readAgain } }) }));
 vi.mock('~/features/measuring', () => ({
     CustomerReviews: (props: Review) => {
         reviews.shown = props;
@@ -76,7 +74,6 @@ function showTab(state: DocumentVisibilityState): void {
 beforeEach(() => {
     vi.resetAllMocks();
     vi.useFakeTimers();
-    askCart.mockResolvedValue({ kept: null, problem: null });
     window.history.replaceState(null, '', `${PAGE}?code=${KEY}`);
 });
 
@@ -126,10 +123,10 @@ describe('following an order', () => {
         expect(
             screen.getByText('Geplaatst', { selector: '[aria-live]' }),
         ).toBeDefined();
-        expect(take).toHaveBeenCalledOnce();
+        expect(readAgain).toHaveBeenCalledOnce();
         await pass(LONG);
         expect(askOrder).toHaveBeenCalledTimes(2);
-        expect(take).toHaveBeenCalledOnce();
+        expect(readAgain).toHaveBeenCalledOnce();
     });
 
     it('says nothing while nothing changes', async () => {
@@ -137,7 +134,7 @@ describe('following an order', () => {
         render(<FollowOrder first={RECEIVED} order={ORDER} />);
         await pass(LONG);
         expect(document.querySelector('[aria-live]')?.textContent).toBe('');
-        expect(askCart).not.toHaveBeenCalled();
+        expect(readAgain).not.toHaveBeenCalled();
     });
 
     it('keeps the order when no answer comes', async () => {

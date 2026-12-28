@@ -24,7 +24,6 @@ const FLASH_COOKIE = 'mino_passed_events';
 
 const SECONDS_KEPT = 120;
 const SEPARATOR = ',';
-const ADDED_LINE = /^(.+)\*(\d+)$/;
 const CUSTOMER = { isStaff: false };
 
 const SENDERS = new Map<string, () => void>([
@@ -58,7 +57,6 @@ type Flash = {
     readonly cookies: string;
     readonly isStaff: boolean;
     readonly events: readonly FlashEvent[];
-    readonly orderedAgain: readonly AddedPieces[];
 };
 
 export type FlashCookie = {
@@ -74,10 +72,7 @@ export type FlashCookie = {
 };
 
 export function flashCookie(flash: Flash): FlashCookie | null {
-    const parts = [
-        ...(flash.isStaff ? [] : flash.events),
-        ...flash.orderedAgain.map(({ id, pieces }) => `${id}*${pieces}`),
-    ];
+    const parts = flash.isStaff ? [] : flash.events;
     const isOpen = runsUntilRefused(
         ConsentKind.Statistics,
         readConsent(flash.cookies),
@@ -120,17 +115,17 @@ export function measureFlash(): void {
     }
 }
 
-export function measureOrderedAgain(cart: CartWithLines): void {
-    const items = takeParts((part) => ADDED_LINE.test(part)).flatMap(
-        (part): MeasuredItem[] => {
-            const [, id, pieces] = ADDED_LINE.exec(part) ?? [];
-            const line = cart.lines.find((entry) => entry.id === id);
-            if (line) {
-                return [cartLineItem(line, Number(pieces))];
-            }
-            const ordered = cart.packages.find(({ key }) => key === id);
-            return ordered ? [cartPackageItem(ordered, Number(pieces))] : [];
-        },
-    );
+export function measureOrderedAgain(
+    { lines, packages }: CartWithLines,
+    added: readonly AddedPieces[],
+): void {
+    const items = added.flatMap(({ id, pieces }): MeasuredItem[] => {
+        const line = lines.find((entry) => entry.id === id);
+        if (line) {
+            return [cartLineItem(line, pieces)];
+        }
+        const ordered = packages.find(({ key }) => key === id);
+        return ordered ? [cartPackageItem(ordered, pieces)] : [];
+    });
     measureAddToCart(items);
 }

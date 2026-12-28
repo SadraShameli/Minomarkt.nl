@@ -59,7 +59,6 @@ import {
     type OrderAgainInput,
     OrderedAgain,
     OrderPassState,
-    PickupForCart,
     type ReopenCartInput,
     ReviewQuestion,
 } from '@minomarkt/shared/shapes/checkout';
@@ -130,6 +129,7 @@ import * as z from 'zod';
 import { environment } from '~/environment';
 import { withLocalLinks } from '~/features/addresses/menu-places';
 import type { OwnDataKind } from '~/lib/own-data-kind';
+import { PAGE_PERSON } from '~/lib/page-person';
 import { presentMoment } from '~/lib/present-moment';
 
 import { CacheName } from './cache-names';
@@ -152,7 +152,6 @@ const OWN = '/store/shop';
 const CUSTOMER = '/store/customers/me';
 const STATUS = `${OWN}/status`;
 
-const PAGE_PERSON = 'x-page-person';
 
 const NO_ADDRESS_PART = /^\.{0,2}$/;
 
@@ -694,13 +693,6 @@ export function placeOrder(
 
 export function checkOrderPass(input: CodeInput) {
     return tell('/internal/order-pass', input, OrderPassState);
-}
-
-export function readPickup(cartId: Id) {
-    return askForVisitor(
-        { address: `${OWN}/pickup`, query: { cart: cartId } },
-        PickupForCart,
-    );
 }
 
 function tellOrder<Shape extends z.ZodType>(
