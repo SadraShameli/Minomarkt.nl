@@ -68,6 +68,7 @@ function ask(method, name, path, { body, expected = [200], headers = {} }) {
 
 const shop = {
     read: (name, path, question = {}) => ask('GET', name, path, question),
+    remove: (name, path, question = {}) => ask('DELETE', name, path, question),
     send: (name, path, question = {}) => ask('POST', name, path, question),
 };
 

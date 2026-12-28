@@ -84,7 +84,9 @@ function measure(shop, { lines, name }, keyOf) {
         const line = lineOf(add(`add with ${name}`, measured), measured);
         shop.read(`read with ${name}`, `/cart/${cartId}`);
         change(`change with ${name}`, `/lines/${line}`, { pieces: 2 });
-        change(`remove with ${name}`, `/lines/${line}/remove`);
+        shop.remove(`remove with ${name}`, `/cart/${cartId}/lines/${line}`, {
+            body: { key: keyOf() },
+        });
     }
 }
 
