@@ -82,15 +82,22 @@ Questions for the list at the same moment share one reading, and nothing is kept
 
 Each page is measured on the compiled site against commit `320d597c8`, in turns. No page may become slower for a visitor, on the server or on a phone. On 27 December the packages, the cart and the search did.
 
-Measured on 28 December, first byte, the middle of 12 in turns, `320d597c8` and this:
+Measured on 28 December on the compiled site, on a busy Mac: first byte, the middle of 12 in turns, `320d597c8` and this.
 
-| Page               | Before | Now    |
-| ------------------ | ------ | ------ |
-| Home               | 14 ms  | 2.5 ms |
-| Menu               | 15 ms  | 2.4 ms |
-| Menu with a filter | 18 ms  | 3 ms   |
-| Contact            | 10 ms  | 1.3 ms |
-| A dish             | 8 ms   | 1.2 ms |
-| A package          | 12 ms  | 2 ms   |
+| Page                                | Before    | Now       | Scripts, packed |
+| ----------------------------------- | --------- | --------- | --------------- |
+| Home                                | 16 ms     | 2.6 ms    | 360 to 374 kB   |
+| Menu, also with a filter            | 19 ms     | 3 ms      | 416 to 421 kB   |
+| Contact                             | 14 ms     | 1.9 ms    | 416 to 421 kB   |
+| A dish                              | 11 ms     | 2 ms      | 383 to 396 kB   |
+| A package                           | 14 ms     | 2.2 ms    | 384 to 401 kB   |
+| An article                          | 18 ms     | 2.9 ms    | 412 to 403 kB   |
+| Packages, category, search, account | 12 to 26  | 14 to 26  | 376 to 389 kB   |
+| Cart                                | 15 ms     | 15 ms     | 416 to 389 kB   |
+| Checkout                            | 10 ms     | 10 ms     | 305 to 313 kB   |
+
+- TanStack Query is about 13 kB on every page. The cart, the articles and the lists of dishes lost more or as much elsewhere.
+- A page per visit takes 1 to 3 ms longer on the server since the browser remembers kept pages. That ends for a list when it is kept.
+- `/producten/` is sent twice until its list is kept, 137 instead of 87 kB packed.
 
 On 27 December the packages, the cart and the search became slower because Next.js sent every page per visit twice ([what the browser remembers](../001-nextjs-shop/contracts/store-api.md#pages-kept-whole)).
