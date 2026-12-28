@@ -11,8 +11,8 @@ import { AlgoliaService } from '~/modules/algolia/service';
 import { algoliaOptionsFor } from '~/workflows/search/index-settings';
 
 const ALGOLIA_OPTIONS = algoliaOptionsFor(Locale.Dutch);
-const LIST = 'test_site_v1';
-const LIVE_LIST = 'live_site_v1';
+const LIST = 'minomarkt_test_site_v1';
+const LIVE_LIST = 'minomarkt_live_site_v1';
 const TASK = { taskID: 7 };
 
 const { algoliasearch, readKey, readSettings } = vi.hoisted(() => ({
@@ -39,7 +39,7 @@ function makeClient() {
         listIndices: vi.fn(async () => ({
             items: [
                 { name: LIST, entries: 12 },
-                { name: 'testing_site_v1', entries: 3 },
+                { name: 'minomarkt_testing_site_v1', entries: 3 },
                 { name: 'old_shop', entries: 40 },
             ],
         })),
@@ -69,7 +69,7 @@ function makeClient() {
 
 let client: ReturnType<typeof makeClient>;
 
-function makeProvider(prefix = 'test'): AlgoliaService {
+function makeProvider(prefix = 'minomarkt_test'): AlgoliaService {
     return new AlgoliaService({}, { index_prefix: prefix });
 }
 
@@ -212,7 +212,7 @@ describe('the dictionary of compound words', () => {
     }
 
     it('gets what is new or changed, and loses what is gone', async () => {
-        await makeProvider('live').upsertIndex({
+        await makeProvider('minomarkt_live').upsertIndex({
             index: makeDefinition(LIVE_LIST),
         });
         const [params] = changesOf();
@@ -423,7 +423,7 @@ describe('when nothing may be sent', () => {
     });
 
     it('never reaches a live list from a test system', async () => {
-        await Promise.all(callAll(makeProvider('live'), LIVE_LIST));
+        await Promise.all(callAll(makeProvider('minomarkt_live'), LIVE_LIST));
         expect(algoliasearch).not.toHaveBeenCalled();
     });
 

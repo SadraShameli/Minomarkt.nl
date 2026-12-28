@@ -7,7 +7,7 @@ import own = require('./src/modules/index');
 
 const environment = settings.readEnvironment();
 const redisUrl = environment.REDIS_URL;
-const searchPrefix = mode.readMode();
+const searchPrefix = mode.searchPrefix(mode.readMode());
 const isHttps = environment.DASHBOARD_ADDRESS.startsWith('https:');
 
 module.exports = utils.defineConfig({

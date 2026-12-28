@@ -38,7 +38,7 @@ const Permission = {
 type Permission = (typeof Permission)[keyof typeof Permission];
 
 export const TEST_KEY_PREFIX = 'test_';
-const TEST_INDEX_PREFIX = 'test_';
+const SHOP_AT_ALGOLIA = 'minomarkt';
 const OWN_COMPUTER: ReadonlySet<string> = new Set(['127.0.0.1', 'localhost']);
 
 const PERMISSIONS: Readonly<
@@ -128,6 +128,10 @@ export function readMode(): ShopMode {
     return known;
 }
 
+export function searchPrefix(mode: ShopMode): string {
+    return `${SHOP_AT_ALGOLIA}_${mode}`;
+}
+
 function isTestReceiver(receiver: string): boolean {
     const wanted = receiver.trim().toLowerCase();
     return (process.env.TEST_RECEIVERS ?? '')
@@ -158,7 +162,7 @@ export function mayLeave(service: OutsideService, receiver = ''): boolean {
             return isTestReceiver(receiver);
         }
         case Permission.TestIndex: {
-            return receiver.startsWith(TEST_INDEX_PREFIX);
+            return receiver.startsWith(`${searchPrefix(ShopMode.Test)}_`);
         }
         case Permission.OwnComputer: {
             return isOwnComputer(receiver);
