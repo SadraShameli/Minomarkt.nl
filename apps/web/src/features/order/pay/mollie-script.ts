@@ -107,10 +107,12 @@ function addScript(): Promise<MakeMollie> {
 }
 
 function letters(): object {
+    const isPhone = window.matchMedia(PHONE).matches;
     const base = {
         color: COLORS['primary-950'],
-        fontSize: window.matchMedia(PHONE).matches ? '16px' : '18px',
+        fontSize: isPhone ? '16px' : '18px',
         fontWeight: '500',
+        lineHeight: isPhone ? '48px' : '56px',
         '::placeholder': { color: 'transparent' },
     };
     return {
