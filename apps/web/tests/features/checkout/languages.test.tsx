@@ -57,6 +57,7 @@ describe.each(LOCALES)('the checkout in %s', (locale) => {
                 onChoose={vi.fn()}
                 pickup={EXAMPLE_PICKUP}
                 preorder={null}
+                timeBefore={null}
                 timeFault={null}
             />,
         );

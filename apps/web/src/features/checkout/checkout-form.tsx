@@ -69,7 +69,6 @@ import { CollectBox } from './collect-box';
 import { DetailsPart } from './details-part';
 import {
     DetailsSaver,
-    type Draft,
     forgetDraft,
     newestDetails,
     readDraft,
