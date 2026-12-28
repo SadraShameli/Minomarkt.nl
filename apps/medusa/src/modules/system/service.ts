@@ -93,7 +93,7 @@ const TAKE_MESSAGE = `
         "lease_until" = now() + interval '5 minutes',
         "updated_at" = now()
     where "id" = ? and "deleted_at" is null and (
-        ("state" = ? and "due_at" <= now())
+        ("state" = ? and "due_at" <= now() + interval '1 second')
         or ("state" = ? and "lease_until" < now())
     )
     returning "id"

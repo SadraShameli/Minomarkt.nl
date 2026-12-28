@@ -1,5 +1,6 @@
 import { PageLink } from '@minomarkt/web/src/content/utilities/page-link-list';
 
+import { secureSite } from '../fixtures/settings.ts';
 import { siteAddress } from '../pages/content.ts';
 import { expect, ownName, test } from './content-test.ts';
 
@@ -63,7 +64,7 @@ test('a page of one visitor holds nothing of another', async ({
             httpOnly: true,
             name: '__Host-mino_customer',
             secure: true,
-            url: siteAddress('/'),
+            url: secureSite(),
             value: mark,
         },
     ]);

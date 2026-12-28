@@ -111,6 +111,7 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     pages: [
         async ({ playwright }, use) => {
             const request = await playwright.request.newContext({
+                extraHTTPHeaders: { 'sec-fetch-site': 'same-origin' },
                 storageState: sessionFile(Role.Owner),
             });
             await use(new FoundPages(request));

@@ -21,12 +21,14 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { makeDish } from '../cart/cart-shop.ts';
 import { inputFor, newCart, place } from '../money/ordering.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import { saveSender } from './sender.ts';
+
+vi.hoisted(() => vi.stubEnv('NODE_ENV', 'production'));
 
 const RECEIVER = 'anna@example.test';
 
@@ -124,7 +126,7 @@ describe.each([Locale.Arabic, Locale.Polish])(
             const mail = await mailOf(MessageKind.ReviewRequest, orderId);
             expect(mail.language).toBe(language);
             expect(mail.text).toContain(review.question);
-            expect(mail.text).toContain(`/${language}/afmelden/`);
+            expect(mail.text).toContain(localizedPath('/afmelden/', language));
         });
 
         it('tells that a dish is back in that language', async () => {

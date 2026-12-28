@@ -111,13 +111,13 @@ export async function requireChangeableProduct(
 export async function forgetPlannedMoment(
     scope: MedusaContainer,
     productId: string,
-): Promise<void> {
+): Promise<() => Promise<void>> {
     const dishes = scope.resolve<DishService>(DISH_MODULE);
     const packages = scope.resolve<PackagesService>(PACKAGES_MODULE);
     const planned = { product_id: productId, publish_at: { $ne: null } };
     const [ofDish, ofPackage] = await Promise.all([
-        dishes.listDishDetails(planned, { select: ['id'] }),
-        packages.listPackageDetails(planned, { select: ['id'] }),
+        dishes.listDishDetails(planned, { select: ['id', 'publish_at'] }),
+        packages.listPackageDetails(planned, { select: ['id', 'publish_at'] }),
     ]);
     await dishes.updateDishDetails(
         ofDish.map(({ id }) => ({ id, publish_at: null })),
@@ -125,6 +125,14 @@ export async function forgetPlannedMoment(
     await packages.updatePackageDetails(
         ofPackage.map(({ id }) => ({ id, publish_at: null })),
     );
+    return async () => {
+        await dishes.updateDishDetails(
+            ofDish.map(({ id, publish_at }) => ({ id, publish_at })),
+        );
+        await packages.updatePackageDetails(
+            ofPackage.map(({ id, publish_at }) => ({ id, publish_at })),
+        );
+    };
 }
 
 export async function requireRemovableProduct(

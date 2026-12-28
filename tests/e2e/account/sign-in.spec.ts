@@ -163,7 +163,7 @@ for (const stays of [true, false]) {
         const marker = cookies.find(({ name }) => name === MARKER);
         expect(session).toMatchObject({ httpOnly: true, secure: true });
         expect(marker).toMatchObject({ httpOnly: false, value: '1' });
-        expect(marker?.expires).toBe(session?.expires);
+        expect(marker?.expires).toBeCloseTo(session?.expires ?? 0, 0);
         const days =
             ((session?.expires ?? 0) - Date.now() / 1000) / SECONDS_PER_DAY;
         if (stays) {

@@ -35,6 +35,11 @@ function namesBefore(name: string): string[] {
     return names.slice(0, names.indexOf(name));
 }
 
+async function read(query: string): Promise<unknown[]> {
+    const rows: unknown[] = await sql.unsafe(query);
+    return [...rows];
+}
+
 beforeAll(async () => {
     const address = await makeEmptyDatabase(readPlace());
     sql = new SQL(address, { max: 1 });
@@ -81,10 +86,10 @@ describe('the languages in the tables of Payload', () => {
     it('keep every Dutch word, also of an earlier version', async () => {
         await migrate('up', namesFrom(LANGUAGES));
         expect(
-            await sql`
+            await read(`
                 SELECT _locale, address, title, text, meta_title
                 FROM pages_locales
-            `,
+            `),
         ).toMatchObject([
             {
                 _locale: 'nl',
@@ -95,10 +100,10 @@ describe('the languages in the tables of Payload', () => {
             },
         ]);
         expect(
-            await sql`
+            await read(`
                 SELECT _locale, version_address, version_title
                 FROM _pages_v_locales
-            `,
+            `),
         ).toMatchObject([
             {
                 _locale: 'nl',
@@ -107,18 +112,18 @@ describe('the languages in the tables of Payload', () => {
             },
         ]);
         expect(
-            await sql`SELECT _locale, title FROM pages_blocks_cart_locales`,
+            await read('SELECT _locale, title FROM pages_blocks_cart_locales'),
         ).toMatchObject([{ _locale: 'nl', title: 'Mijn mandje' }]);
         expect(
-            await sql`SELECT _locale, newsletter_text FROM footer_locales`,
+            await read('SELECT _locale, newsletter_text FROM footer_locales'),
         ).toMatchObject([
             { _locale: 'nl', newsletter_text: 'Af en toe iets lekkers.' },
         ]);
         expect(
-            await sql`
+            await read(`
                 SELECT _locale, table_table_grill_title, table_table_grill_accent
                 FROM menu_designs_locales
-            `,
+            `),
         ).toMatchObject([
             {
                 _locale: 'nl',
@@ -127,10 +132,10 @@ describe('the languages in the tables of Payload', () => {
             },
         ]);
         expect(
-            await sql`
+            await read(`
                 SELECT _locale, version_table_table_grill_title
                 FROM _menu_designs_v_locales
-            `,
+            `),
         ).toMatchObject([
             {
                 _locale: 'nl',
@@ -145,10 +150,10 @@ describe('the languages in the tables of Payload', () => {
             VALUES ('fa', 'blok')
         `;
         expect(
-            await sql`
+            await read(`
                 SELECT title FROM pages_blocks_cart_locales
                 WHERE _locale = 'fa'
-            `,
+            `),
         ).toMatchObject([{ title: null }]);
         await sql`DELETE FROM pages_blocks_cart_locales WHERE _locale = 'fa'`;
         await sql`
@@ -156,31 +161,34 @@ describe('the languages in the tables of Payload', () => {
             VALUES ('fa', 1)
         `;
         expect(
-            await sql`
+            await read(`
                 SELECT table_table_grill_accent FROM menu_designs_locales
                 WHERE _locale = 'fa'
-            `,
+            `),
         ).toMatchObject([{ table_table_grill_accent: null }]);
+        await sql`DELETE FROM menu_designs_locales WHERE _locale = 'fa'`;
     });
 
     it('go back with the Dutch words in their old place', async () => {
         await migrate('down', namesFrom(LANGUAGES).toReversed());
-        expect(await sql`SELECT address, title, text FROM pages`).toMatchObject(
-            [{ address: 'verzonnen', text: TEXT, title: 'Verzonnen pagina' }],
-        );
-        expect(await sql`SELECT version_title FROM _pages_v`).toMatchObject([
+        expect(
+            await read('SELECT address, title, text FROM pages'),
+        ).toMatchObject([
+            { address: 'verzonnen', text: TEXT, title: 'Verzonnen pagina' },
+        ]);
+        expect(await read('SELECT version_title FROM _pages_v')).toMatchObject([
             { version_title: 'Eerdere titel' },
         ]);
-        expect(await sql`SELECT title FROM pages_blocks_cart`).toMatchObject([
-            { title: 'Mijn mandje' },
-        ]);
+        expect(await read('SELECT title FROM pages_blocks_cart')).toMatchObject(
+            [{ title: 'Mijn mandje' }],
+        );
         expect(
-            await sql`SELECT table_table_grill_title FROM menu_designs`,
+            await read('SELECT table_table_grill_title FROM menu_designs'),
         ).toMatchObject([{ table_table_grill_title: 'Van onze' }]);
         expect(
-            await sql`
+            await read(`
                 SELECT version_table_table_grill_title FROM _menu_designs_v
-            `,
+            `),
         ).toMatchObject([
             { version_table_table_grill_title: 'Vroeger van de' },
         ]);

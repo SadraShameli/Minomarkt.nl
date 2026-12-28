@@ -7,7 +7,7 @@ import type { Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 
 import { dashboard, readLog } from '../access/own-staff.ts';
-import { readSetting } from '../fixtures/settings.ts';
+import { secureSite } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { openStore, type ReadyCart, type Store } from '../fixtures/store.ts';
 import {
@@ -38,7 +38,7 @@ async function giveCart(site: Page, { cartId }: ReadyCart): Promise<void> {
             name: '__Host-mino_cart',
             sameSite: 'Lax',
             secure: true,
-            url: readSetting('SITE_ADDRESS'),
+            url: secureSite(),
             value: `${cartId}.${keptUntil}`,
         },
     ]);

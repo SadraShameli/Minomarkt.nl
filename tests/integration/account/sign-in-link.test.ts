@@ -144,9 +144,13 @@ describe('asking a sign-in link', () => {
             },
             method: 'POST',
         });
-        const [mail] = await shop.scope
-            .resolve<SystemService>(SYSTEM_MODULE)
-            .listMessages({ receiver: email });
+        const mail = await vi.waitFor(async () => {
+            const [found] = await shop.scope
+                .resolve<SystemService>(SYSTEM_MODULE)
+                .listMessages({ receiver: email });
+            expect(found).toBeDefined();
+            return found;
+        });
         expect(openContent(mail?.values ?? '').language).toBe(language);
     });
 

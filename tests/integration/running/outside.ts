@@ -12,16 +12,16 @@ const ARRIVAL_MS = 250;
 const WATCH_HTTPS = fileURLToPath(new URL('watch-https.ts', import.meta.url));
 
 export class Outside {
-    private readonly hosts: string[] = [];
+    private readonly addresses: string[] = [];
 
     private readonly server = createServer((request, response) => {
-        this.hosts.push(this.hostOf(request.url ?? ''));
+        this.addresses.push(this.addressOf(request.url ?? ''));
         response.writeHead(REFUSED).end();
     });
 
     private constructor() {
         this.server.on('connect', (request, socket) => {
-            this.hosts.push(this.hostOf(`https://${request.url}`));
+            this.addresses.push(this.addressOf(`https://${request.url}`));
             socket.end(`HTTP/1.1 ${REFUSED} Refused\r\n\r\n`);
         });
     }
@@ -51,9 +51,18 @@ export class Outside {
         };
     }
 
-    public async takeHosts(): Promise<string[]> {
+    public async takeAddresses(): Promise<string[]> {
         await wait(ARRIVAL_MS);
-        return [...new Set(this.hosts.splice(0))];
+        return [...new Set(this.addresses.splice(0))];
+    }
+
+    public async takeHosts(): Promise<string[]> {
+        const addresses = await this.takeAddresses();
+        return [
+            ...new Set(
+                addresses.map((address) => address.replace(/\/.*$/s, '')),
+            ),
+        ];
     }
 
     public async stop(): Promise<void> {
@@ -63,9 +72,11 @@ export class Outside {
         await closed;
     }
 
-    private hostOf(address: string): string {
-        return URL.canParse(address)
-            ? new URL(address).hostname
-            : address.replace(/^\//, '');
+    private addressOf(asked: string): string {
+        if (!URL.canParse(asked)) {
+            return asked.replace(/^\//, '');
+        }
+        const { hostname, pathname } = new URL(asked);
+        return `${hostname}${pathname}`;
     }
 }

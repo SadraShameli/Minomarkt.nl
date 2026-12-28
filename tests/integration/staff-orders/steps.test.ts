@@ -1,3 +1,4 @@
+import { Modules } from '@medusajs/framework/utils';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
@@ -22,25 +23,26 @@ import {
     stepMany,
     type StepManyBody,
 } from '@minomarkt/medusa/src/workflows/staff-orders/step-many';
-import { addDays, dayOf } from '@minomarkt/shared/dates';
+import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { BookingState, OrderState } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import {
+    ActionResult,
     SettingGroup,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
-    inventDish,
     type InventedDish,
     inventOrder,
     inventStaff,
     problemOf,
 } from '../money/invented-order.ts';
+import { placeCashOrder, prepareSale } from '../money/placed-order.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
 const day = addDays(dayOf(new Date()), 2);
@@ -73,11 +75,15 @@ async function prepared(
     end: string,
     on = dayOf(new Date()),
 ): Promise<string> {
-    const orderId = await inventOrder(shop.scope, dish, {
-        day: on,
-        end,
-        start,
-    });
+    const { orderId } = await placeCashOrder(shop.scope, dish.productId);
+    await shop.scope
+        .resolve<PickupService>(PICKUP_MODULE)
+        .updatePickupBookings({
+            day: on,
+            ends_at: momentOf(on, end),
+            id: (await bookingOf(orderId)).id,
+            starts_at: momentOf(on, start),
+        });
     for (const to of [Preparing, OrderState.Ready] as const) {
         await takeStep(shop.scope, to, {
             actor: {
@@ -130,7 +136,11 @@ const seen = (orderId: string) => ({ orderId, seenState: Received });
 
 beforeAll(async () => {
     shop = await startShop();
-    dish = await inventDish(shop.scope);
+    const productId = await prepareSale(shop.scope);
+    const [variant] = await shop.scope
+        .resolve(Modules.PRODUCT)
+        .listProductVariants({ product_id: productId });
+    dish = { productId, variantId: variant?.id ?? '' };
     noor = await personWith(Role.Owner);
     sam = await personWith(Role.Staff);
     await shop.scope.resolve<SystemService>(SYSTEM_MODULE).changeSetting({
@@ -183,11 +193,15 @@ describe('one step for several orders', () => {
             code: ProblemCode.ConfirmationUsed,
         });
 
-        const logs = await shop.scope
-            .resolve<StaffService>(STAFF_MODULE)
-            .listActionLogs({ action: StaffAction.OrderStepMany });
-        expect(logs).toMatchObject([
+        const readLogs = (result: ActionResult) =>
+            shop.scope
+                .resolve<StaffService>(STAFF_MODULE)
+                .listActionLogs({ action: StaffAction.OrderStepMany, result });
+        expect(await readLogs(ActionResult.Done)).toMatchObject([
             { details: { orders: [first, third], skipped: [second] } },
+        ]);
+        expect(await readLogs(ActionResult.Refused)).toMatchObject([
+            { details: { problem: ProblemCode.ConfirmationUsed } },
         ]);
     });
 

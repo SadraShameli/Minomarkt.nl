@@ -3,6 +3,7 @@ import {
     type PretendFetch,
     readBody,
 } from '@minomarkt/medusa/tests/admin/pretend-shop';
+import { submitFormOf } from '@minomarkt/medusa/tests/admin/submit-form-of';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
@@ -175,7 +176,7 @@ describe('the page of staff', () => {
                 { status: 400 },
             ),
         ];
-        fireEvent.submit(email);
+        submitFormOf(email);
         await waitFor(() =>
             expect(email.getAttribute('aria-invalid')).toBe('true'),
         );
@@ -194,7 +195,7 @@ describe('the page of staff', () => {
             expect(email.value).toBe('asked@example.test');
             fireEvent.change(email, { target: { value: typed } });
             answers = [Response.json(answerOf())];
-            fireEvent.submit(email);
+            submitFormOf(email);
             await waitFor(() =>
                 expect(sent()).toEqual([
                     [
@@ -262,7 +263,7 @@ describe('the page of staff', () => {
                 { status: 400 },
             ),
         ];
-        fireEvent.submit(numbers);
+        submitFormOf(numbers);
         await waitFor(() =>
             expect(numbers.getAttribute('aria-invalid')).toBe('true'),
         );

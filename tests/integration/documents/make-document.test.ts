@@ -123,6 +123,7 @@ async function giveBack(
         (await payments.createCashPayments({
             amount_cents: SOUP_CENTS,
             order_id: orderId,
+            payment_id: `pay_${orderId}`,
             received_at: now,
         }));
     const [line] = await shop.scope

@@ -137,7 +137,7 @@ function PointsRow({
             >
                 {orderNumber !== null && (
                     <Link
-                        className="-my-3 inline-block py-3 font-bold desktop:-my-[9px] desktop:py-[9px]"
+                        className="-my-3 inline-block py-3 font-bold focus-visible:-outline-offset-3 desktop:-my-[9px] desktop:py-[9px]"
                         href={orderAddress(orderNumber)}
                     >
                         <span className="link-line">

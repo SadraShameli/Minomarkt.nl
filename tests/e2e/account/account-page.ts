@@ -11,7 +11,7 @@ import { expect } from '../fixtures/shop.ts';
 
 const LINK = /https?:\/\/[^\s"'<>]+\/account\/link\/open\?[^\s"'<>]+/;
 
-export const LINK_PAGE = /\/account\/link\/$/;
+export const LINK_PAGE = /\/account\/link\/\?soort=inloggen$/;
 
 const SPECIAL_LETTERS = /[.*+?^${}()|[\]\\]/g;
 const EMAIL_HYPHEN = /(?<=\be)-(?=mail)/gi;

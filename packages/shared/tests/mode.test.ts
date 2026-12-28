@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { mayLeave, OutsideService, readMode, ShopMode } from '../src/mode.ts';
+import {
+    mayLeave,
+    OutsideService,
+    readMode,
+    searchPrefix,
+    ShopMode,
+} from '../src/mode.ts';
 
 const RECEIVERS = 'staff@example.test, +31600000000,-1000000000001';
 
@@ -128,4 +134,8 @@ describe('mayLeave in live', () => {
         vi.stubEnv('SHOP_MODE', ShopMode.Live);
         expect(mayLeave(OutsideService.Mollie, 'live_invented')).toBe(true);
     });
+});
+
+it('names the lists at Algolia as the keys of the shop allow', () => {
+    expect(searchPrefix(ShopMode.Live)).toBe('minomarkt_live');
 });

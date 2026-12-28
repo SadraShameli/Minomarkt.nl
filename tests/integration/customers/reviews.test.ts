@@ -72,9 +72,10 @@ beforeAll(async () => {
 afterAll(() => shop.stop());
 
 beforeEach(async () => {
-    const dish = await shop.scope
-        .resolve(Modules.PRODUCT)
-        .createProducts({ title: 'Verzonnen gerecht' });
+    const dish = await shop.scope.resolve(Modules.PRODUCT).createProducts({
+        handle: `verzonnen-${crypto.randomUUID()}`,
+        title: 'Verzonnen gerecht',
+    });
     dishId = dish.id;
     const { id } = await reviews.createReviews({
         dish_id: dishId,

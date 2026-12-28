@@ -102,13 +102,13 @@ function sentTo(end: string): Sent[] {
     return bodiesTo(ask, end).map((body) => Sent.parse(body));
 }
 
-function show(): void {
+function show(shown: OrderForStaff = order): void {
     render(
         <QueryClientProvider client={new QueryClient()}>
             <RefundModal
                 onClose={vi.fn()}
                 onRefunded={onRefunded}
-                order={order}
+                order={shown}
             />
         </QueryClientProvider>,
     );
@@ -152,6 +152,11 @@ describe('what is given back', () => {
         ['-3', null],
     ])('reads %s', (text, cents) => {
         expect(readCents(text)).toBe(cents);
+    });
+
+    it('asks no amounts once everything went back', () => {
+        show({ ...order, leftToRefundCents: 0 });
+        expect(sentTo('/refund/preview')).toEqual([]);
     });
 
     it('is nothing yet without a dish or an amount', () => {

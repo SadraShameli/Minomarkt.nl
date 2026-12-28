@@ -5,7 +5,7 @@ import type { PostcodeQuestion } from '@minomarkt/shared/shapes/addresses';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import { useTranslations } from 'next-intl';
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, useFormState } from 'react-hook-form';
 
 import { FormTextField } from '~/components/form-fields';
 import { FieldDescription } from '~/components/ui/field';
@@ -147,8 +147,9 @@ export function AddressFields({
     requiredNames = [],
 }: AddressFieldsProps) {
     const t = useTranslations('account.addresses.labels');
-    const { formState, getValues, register, setValue } =
+    const { control, getValues, register, setValue } =
         useFormContext<AddressEntry>();
+    const { defaultValues, errors, isSubmitted } = useFormState({ control });
     const { fault: searchText, searchSoon } = useAddressSearch(hasSearch);
 
     function moveNumber(): void {
@@ -160,7 +161,7 @@ export function AddressFields({
             setValue('address_1', split.street, { shouldDirty: true });
             setValue('address_2', split.number, {
                 shouldDirty: true,
-                shouldValidate: formState.isSubmitted,
+                shouldValidate: isSubmitted,
             });
             searchSoon();
         }
@@ -173,8 +174,8 @@ export function AddressFields({
             <FormTextField
                 {...field}
                 {...INPUTS[name]}
-                defaultValue={formState.defaultValues?.[name]}
-                error={formState.errors[name]?.message}
+                defaultValue={defaultValues?.[name]}
+                error={errors[name]?.message}
                 isRequired={requiredNames.includes(name)}
                 key={name}
                 label={t(name)}

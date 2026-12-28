@@ -16,7 +16,7 @@ import { ONE_PROJECT } from '../menu/shop-data.ts';
 import { changeHours, closeDay, reopenDay } from '../settings/settings-page.ts';
 
 const ORDER_PAGE = '/producten/';
-const OPENING = /^\s*(Morgen|Nu|Vandaag) /;
+const OPENING = /^\s*(Afhalen|Morgen|Nu|Vandaag) /;
 const FAR_AWAY = 50;
 const DAYS_TO_LOOK_AT = 60;
 const HINT_MINUTES = 75;

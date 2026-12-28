@@ -33,6 +33,7 @@ import {
     vi,
 } from 'vitest';
 
+import { readId } from '../money/invented-order.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import { choicesOf, makeGroup, makeProduct } from './catalogue.ts';
 
@@ -90,6 +91,13 @@ async function newOrder(state: OrderState) {
                 quantity: PIECES,
                 title: 'Soep',
                 unit_price: 5,
+            },
+        ],
+        shipping_methods: [
+            {
+                amount: 0,
+                name: 'Afhalen',
+                shipping_option_id: await readId(shop.scope, 'shipping_option'),
             },
         ],
     });

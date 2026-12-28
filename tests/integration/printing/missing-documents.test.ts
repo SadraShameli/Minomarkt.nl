@@ -1,11 +1,13 @@
-import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { findMissingDocuments } from '@minomarkt/medusa/src/jobs/missing-documents';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
 import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
-import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import {
+    SettingOutcome,
+    type SystemService,
+} from '@minomarkt/medusa/src/modules/system/service';
 import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
 import { readOrdersWithReceiptMail } from '@minomarkt/medusa/src/workflows/documents/receipt-mail';
 import {
@@ -95,12 +97,16 @@ describe('the job for missing documents', () => {
 
     it('prints also when the search for refunds fails', async () => {
         const orderId = await lostOrder(minutesAgo(11));
+        const payments = shop.scope.resolve<PaymentsService>(PAYMENTS_MODULE);
+        const list = payments.listRefundRecords.bind(payments);
         const search = vi
-            .spyOn(
-                shop.scope.resolve<PaymentsService>(PAYMENTS_MODULE),
-                'listRefundRecords',
-            )
-            .mockRejectedValueOnce(new Error('invented fault'));
+            .spyOn(payments, 'listRefundRecords')
+            .mockImplementation(async (filters?: object, ...rest) => {
+                if (Object.hasOwn(filters ?? {}, 'done_at')) {
+                    throw new Error('invented fault');
+                }
+                return list(filters, ...rest);
+            });
         await expect(findMissingDocuments(shop.scope)).rejects.toThrow(
             AggregateError,
         );
@@ -183,18 +189,22 @@ describe('the job for missing documents', () => {
         expect(await receiptMails(orderId)).toHaveLength(0);
 
         const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
-        const { id } = await system.createSettings({
-            content: { kinds: { [MessageKind.Receipt]: true } },
+        const saved = await system.changeSetting({
+            change: () => ({ kinds: { [MessageKind.Receipt]: true } }),
             group: SettingGroup.Messages,
+            person: null,
         });
+        if (saved.outcome !== SettingOutcome.Saved) {
+            throw new Error('The mail was not switched on.');
+        }
         forgetSettings(SettingGroup.Messages);
         await runTwice();
         expect(await receiptMails(orderId)).toHaveLength(0);
 
-        await shop.scope
-            .resolve(ContainerRegistrationKeys.PG_CONNECTION)('setting')
-            .where({ id })
-            .update({ updated_at: minutesAgo(20) });
+        await system.updateSettingVersions({
+            id: saved.version,
+            time: minutesAgo(20),
+        });
         await runTwice();
         expect(await receiptMails(orderId)).toHaveLength(1);
         expect([

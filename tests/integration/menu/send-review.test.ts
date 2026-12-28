@@ -116,11 +116,15 @@ async function makeOrder({
     return { key, lineIds: (order.items ?? []).map(({ id }) => id) };
 }
 
-async function send(orderKey?: string, actor: Reviewer = GUEST) {
+async function send(
+    orderKey?: string,
+    actor: Reviewer = GUEST,
+    text = 'Lekker en warm.',
+) {
     const { result } = await sendReview(shop.scope).run({
         input: {
             actor,
-            review: { dishId, orderKey, stars: 4, text: 'Lekker en warm.' },
+            review: { dishId, orderKey, stars: 4, text },
         },
     });
     return result;
@@ -235,9 +239,9 @@ describe('send-review', () => {
 
     it('gives each order line one mark and keeps later reviews', async () => {
         const { key, lineIds } = await makeOrder({ lines: 2 });
-        await send(key);
-        await send(key);
-        await send(key);
+        for (const text of ['Lekker.', 'Weer lekker.', 'Nog steeds lekker.']) {
+            await send(key, GUEST, text);
+        }
         const marks = (await reviewsOf(dishId)).map(
             (review) => review.order_line_id,
         );
@@ -247,12 +251,27 @@ describe('send-review', () => {
 
     it('gives one mark when two reviews arrive together', async () => {
         const { key, lineIds } = await makeOrder();
-        await Promise.all([send(key), send(key)]);
+        await Promise.all([
+            send(key, GUEST, 'Lekker.'),
+            send(key, GUEST, 'Weer lekker.'),
+        ]);
         const marks = (await reviewsOf(dishId)).map(
             (review) => review.order_line_id,
         );
         expect(marks).toHaveLength(2);
         expect(new Set(marks)).toEqual(new Set([...lineIds, null]));
+    });
+
+    it('keeps the same review only once when it is sent again', async () => {
+        const { key, lineIds } = await makeOrder();
+        const first = await send(key);
+        expect(await Promise.all([send(key), send()])).toEqual([first, first]);
+        expect(await reviewsOf(dishId)).toEqual([
+            expect.objectContaining({
+                id: first.reviewId,
+                order_line_id: lineIds[0],
+            }),
+        ]);
     });
 
     it('tells with only an id that a review arrived', async () => {
@@ -309,10 +328,10 @@ describe('POST /store/shop/reviews', () => {
     it('answers the same for a right, wrong and unusable key', async () => {
         const { key } = await makeOrder();
         const answers = [
-            await post({ orderKey: key }),
-            await post({ orderKey: 'invented-wrong-key' }),
-            await post({ orderKey: 'x'.repeat(500) }),
-            await post({}),
+            await post({ orderKey: key, text: 'Met de goede sleutel.' }),
+            await post({ orderKey: 'invented-wrong-key', text: 'Met foute.' }),
+            await post({ orderKey: 'x'.repeat(500), text: 'Met te lange.' }),
+            await post({ text: 'Zonder sleutel.' }),
         ];
         expect(new Set(answers.map((each) => JSON.stringify(each)))).toEqual(
             new Set([
@@ -349,7 +368,7 @@ describe('POST /store/shop/reviews', () => {
             stars: 6,
             text: 'x'.repeat(2001),
         });
-        expect(readProblem(answer)).toEqual({
+        expect(answer).toEqual({
             code: ProblemCode.DetailsMissing,
             values: {
                 fields: expect.arrayContaining([

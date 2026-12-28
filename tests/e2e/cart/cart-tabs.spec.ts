@@ -91,6 +91,10 @@ test('without a connection the cart stays and is read again', async ({
     await cart.addDish(dish);
     await cart.open();
     const line = cart.line(dish.name);
+    await page.keyboard.press('Shift');
+    await expect(page.getByRole('region', { name: 'Meldingen' })).toHaveCount(
+        1,
+    );
     await context.setOffline(true);
     await cart.more(line).click();
     await expect(

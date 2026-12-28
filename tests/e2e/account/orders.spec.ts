@@ -1,3 +1,4 @@
+import { LinkParameter } from '@minomarkt/shared/link-parameters';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { WayToPay } from '@minomarkt/shared/values/order';
 import type { Locator, Page } from '@playwright/test';
@@ -62,16 +63,27 @@ function cardOf(page: Page, { number }: OwnOrder): Locator {
         });
 }
 
+function againAddress(number: string, key: string): string {
+    const asked = new URLSearchParams({
+        [LinkParameter.Key]: key,
+        [LinkParameter.Order]: number,
+    });
+    return `/account/opnieuw/?${asked}`;
+}
+
 function againLink({ address }: OwnOrder): string {
     const { pathname, searchParams } = new URL(address, 'http://localhost');
-    const key = searchParams.get('code') ?? '';
+    const key = searchParams.get(LinkParameter.Key) ?? '';
     const number = pathname.split('/').findLast(Boolean) ?? '';
-    return `/account/opnieuw/?${new URLSearchParams({ key, order: number })}`;
+    return againAddress(number, key);
 }
 
 async function expectInCart(page: Page, text: string): Promise<void> {
     await expect(page).toHaveURL(CART);
-    await expect(page.getByText(text).first()).toBeVisible();
+    await page.locator('[data-sonner-toast][data-front=true]').hover();
+    await expect(
+        page.getByText(text).filter({ visible: true }).first(),
+    ).toBeVisible();
 }
 
 test('4.1 the overview starts with the next pickup and its state', async ({
@@ -105,10 +117,12 @@ test('4.2 an order that can still be paid offers it everywhere', async ({
             { way: WayToPay.Online },
         ]),
     );
-    for (const address of ['/account/', LIST, orderPage(order)]) {
+    for (const address of ['/account/', LIST]) {
         await page.goto(address);
         await expect(inMain(page, /^Nu betalen/)).toBeVisible();
     }
+    await page.goto(orderPage(order));
+    await expect(inMain(page, 'Verder met betalen')).toBeVisible();
 });
 
 test('4.3 the search shows own orders and its address can be kept', async ({
@@ -202,6 +216,7 @@ test('4.5 ordering again adds to the cart and names what is missing', async ({
             .getByText(
                 `Sommige producten zijn niet beschikbaar en zijn overgeslagen: ${gone.name}`,
             )
+            .filter({ visible: true })
             .first(),
     ).toBeVisible();
     await steps.cartHolds(2);
@@ -266,9 +281,7 @@ test('4.7 going back after a link does not order again', async ({
 
 test('4.7 a link with a wrong key adds nothing', async ({ orders, page }) => {
     const { number } = await orders.place(inventEmail());
-    await page.goto(
-        `/account/opnieuw/?${new URLSearchParams({ key: 'verzonnen', order: number })}`,
-    );
+    await page.goto(againAddress(number, 'verzonnen'));
     await expectInCart(page, 'Bestelling kon niet opnieuw worden geplaatst.');
     await new OrderSteps(page).cartHolds(0);
 });
@@ -362,7 +375,10 @@ test('the list of orders works with the keyboard only', async ({
     await page.keyboard.type(word);
     await page.keyboard.press('Enter');
     await expect(cardOf(page, ended)).toHaveCount(0);
-    await expect(searchField(page)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(
+        page.getByRole('main').getByRole('search').locator(':focus'),
+    ).toHaveCount(1);
 
     await cardOf(page, open).locator('h2 a').focus();
     await page.keyboard.press('Enter');

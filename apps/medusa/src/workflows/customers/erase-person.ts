@@ -1,5 +1,3 @@
-import { setTimeout as pause } from 'node:timers/promises';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     createStep,
@@ -26,6 +24,7 @@ import { decryptText, encryptText } from '~/modules/system/settings/cipher';
 import { readOpenOrderIds } from '~/workflows/account/privacy-request';
 import { queueMessage } from '~/workflows/messages/queue-message';
 import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
+import { sendOneMessage } from '~/workflows/messages/send-message';
 
 import { erasePersonData } from './erase/index';
 import { PersonSourceName } from './erase/source';
@@ -35,8 +34,6 @@ import { findPersonData } from './read/person-data';
 
 const MINUTES_FOR_ONE_TURN = 15;
 const DAYS_TO_TRY = 7;
-const LOOKS_AT_THE_MAIL = 15;
-const PAUSE_BETWEEN_LOOKS_MS = 2000;
 
 const texts = z.array(z.string());
 
@@ -180,10 +177,10 @@ const beginErasing = createWorkflow(
     },
 );
 
-async function isMailOnItsWay(
+async function findMailOnItsWay(
     scope: MedusaContainer,
     requestId: string,
-): Promise<boolean> {
+): Promise<string | undefined> {
     const [waiting] = await scope
         .resolve<SystemService>(SYSTEM_MODULE)
         .listMessages(
@@ -193,20 +190,19 @@ async function isMailOnItsWay(
             },
             { select: ['id'], take: 1 },
         );
-    return waiting !== undefined;
+    return waiting?.id;
 }
 
-async function isMailGone(
+async function sendMailFirst(
     scope: MedusaContainer,
     requestId: string,
 ): Promise<boolean> {
-    for (let look = 0; look < LOOKS_AT_THE_MAIL; look += 1) {
-        if (!(await isMailOnItsWay(scope, requestId))) {
-            return true;
-        }
-        await pause(PAUSE_BETWEEN_LOOKS_MS);
+    const messageId = await findMailOnItsWay(scope, requestId);
+    if (messageId === undefined) {
+        return true;
     }
-    return !(await isMailOnItsWay(scope, requestId));
+    await sendOneMessage(scope, { messageId });
+    return (await findMailOnItsWay(scope, requestId)) === undefined;
 }
 
 function isTooLate({ startedAt }: ErasePlan): boolean {
@@ -246,7 +242,7 @@ async function eraseNow(
     if (plan.person === null || plan.startedAt === null) {
         throw new Error(`Request ${requestId} has no plan to erase.`);
     }
-    if (!isTooLate(plan) && !(await isMailGone(scope, requestId))) {
+    if (!isTooLate(plan) && !(await sendMailFirst(scope, requestId))) {
         return;
     }
     const before = SourceStates.parse(request.source_states);

@@ -1,3 +1,5 @@
+import { randomInt } from 'node:crypto';
+
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import type { Locator, Page } from '@playwright/test';
 
@@ -71,6 +73,7 @@ export class CheckoutPage {
     public async fill(way: Way = Way.Cash): Promise<void> {
         await this.firstName.fill('Noor');
         await this.phone.fill('0612345678');
+        await this.chooseAnyTime();
         await this.choose(way);
         await this.confirm();
     }
@@ -89,6 +92,15 @@ export class CheckoutPage {
         const day = this.days.getByRole('radio').nth(place);
         await day.click();
         await expect(day).toBeChecked();
+    }
+
+    public async chooseAnyTime(): Promise<void> {
+        const free = this.time.locator('option:enabled:not([value=""])');
+        await expect(free).not.toHaveCount(0);
+        const start = await free
+            .nth(randomInt(await free.count()))
+            .getAttribute('value');
+        await this.chooseTime(start ?? '');
     }
 
     public async chooseTime(start: string): Promise<void> {
