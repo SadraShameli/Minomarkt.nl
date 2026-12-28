@@ -6,7 +6,6 @@ import {
     PayMethod,
     WayToPay,
 } from '@minomarkt/shared/values/order';
-import { PHASE_PRODUCTION_BUILD } from 'next/constants.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OwnDataKind } from '~/lib/own-data-kind';
@@ -49,6 +48,7 @@ const {
     earlier,
     incoming,
     io,
+    isBuilding,
     leavePageOutOfMemory,
     keepAs,
     KEY,
@@ -60,6 +60,7 @@ const {
     earlier: [] as unknown[],
     incoming: new Map<string, string>(),
     io: vi.fn(),
+    isBuilding: vi.fn(() => false),
     leavePageOutOfMemory: vi.fn(),
     keepAs: vi.fn(),
     KEY: 'pk_invented',
@@ -79,6 +80,7 @@ vi.mock('~/environment', () => ({
         MEDUSA_URL: 'http://medusa.example.test:9000',
         SITE_KEY,
     },
+    isBuilding,
 }));
 vi.mock('next/headers', () => ({ headers: readHeaders }));
 vi.mock('~/lib/present-moment', () => ({ presentMoment: () => Date.now() }));
@@ -273,7 +275,7 @@ describe('what everybody may see', () => {
     });
 
     it('is not asked while the site is built, which has no shop', () => {
-        vi.stubEnv('NEXT_PHASE', PHASE_PRODUCTION_BUILD);
+        isBuilding.mockReturnValueOnce(true);
         io.mockClear().mockReturnValueOnce(new Promise(() => undefined));
         void readStatus();
         expect(io).toHaveBeenCalledOnce();

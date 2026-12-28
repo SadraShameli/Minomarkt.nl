@@ -112,7 +112,7 @@ for (const address of ['/', '/winkelmandje/', '/winkel/']) {
         await expect(async () => {
             await next.click({ timeout: 1000 });
             expect(
-                await last?.evaluate(
+                await last.evaluate(
                     (card) =>
                         card instanceof HTMLElement && card.dataset.entered,
                 ),

@@ -2,6 +2,7 @@ import type { DishCard as DishCardShape } from '@minomarkt/shared/shapes/catalog
 import { DishAvailability, DishUnit } from '@minomarkt/shared/values/catalogue';
 import { ListName } from '@minomarkt/shared/values/measuring';
 import { DepositMode } from '@minomarkt/shared/values/order';
+import { stillActions } from '@minomarkt/web/tests/still-actions';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,8 +14,6 @@ import {
     OrderActionsContext,
     type OrderAnswer,
 } from '~/features/menu/order-actions';
-
-import { stillActions } from '../../still-actions';
 
 const { measureOpenedCard, visitor, watchCard } = vi.hoisted(() => ({
     measureOpenedCard: vi.fn(),

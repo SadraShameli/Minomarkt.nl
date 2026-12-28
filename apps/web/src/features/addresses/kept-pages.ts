@@ -19,7 +19,7 @@ const KEPT_SCREENS: ReadonlySet<string> = new Set([
 ]);
 
 function holdsAddress(path: string, search: string): boolean {
-    const [, , question = ''] = path.split('/', 3);
+    const question = path.split('/', 3)[2] ?? '';
     return (
         search !== '' ||
         path === MISSING_PAGE ||

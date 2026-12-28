@@ -252,9 +252,10 @@ describe('the provisional cart', () => {
             }),
             FACTS,
         );
+        const cart: unknown = expect.objectContaining({ count: 2, lines: [] });
         expect(after).toEqual({
             addedPieces: 2,
-            cart: expect.objectContaining({ count: 2, lines: [] }),
+            cart,
             knowsGoods: false,
             knowsTotal: false,
             knowsVat: false,

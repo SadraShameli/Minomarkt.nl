@@ -95,7 +95,7 @@ it('says that a button takes long, and leaves the page as it is', async () => {
     expect(status.textContent).toBe('');
 });
 
-it('counts no waiting button of a page that is kept hidden', () => {
+it('counts no waiting button of a page that is kept hidden', async () => {
     const pageWith = (mode: 'hidden' | 'visible') => (
         <MovingProvider>
             <Activity mode={mode}>
@@ -105,10 +105,10 @@ it('counts no waiting button of a page that is kept hidden', () => {
     );
     const { rerender } = render(pageWith('visible'));
     const status = screen.getByRole('status');
-    pass(SAID_AFTER_MS);
+    await pass(SAID_AFTER_MS);
     expect(status.textContent).toBe('Even geduld');
     rerender(pageWith('hidden'));
-    pass(SAID_AFTER_MS);
+    await pass(SAID_AFTER_MS);
     expect(status.textContent).toBe('');
 });
 

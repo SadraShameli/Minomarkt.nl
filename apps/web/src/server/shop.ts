@@ -122,11 +122,10 @@ import { SpamChallenge } from '@minomarkt/shared/shapes/spam-check';
 import type { FormKind } from '@minomarkt/shared/values/requests';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { io } from 'next/cache';
-import { PHASE_PRODUCTION_BUILD } from 'next/constants.js';
 import { cache } from 'react';
 import * as z from 'zod';
 
-import { environment } from '~/environment';
+import { environment, isBuilding } from '~/environment';
 import { withLocalLinks } from '~/features/addresses/menu-places';
 import type { OwnDataKind } from '~/lib/own-data-kind';
 import { PAGE_PERSON } from '~/lib/page-person';
@@ -347,7 +346,7 @@ async function askForEverybody<Shape extends z.ZodType<object>>(
     shape: Shape,
     tags: string[],
 ): ShopAnswer<z.output<Shape>> {
-    if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) {
+    if (isBuilding()) {
         await io();
     }
     try {

@@ -1,6 +1,7 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import {
     act,
     fireEvent,
@@ -14,7 +15,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useFreshCheckout } from '~/features/checkout/fresh-times';
 import { PickupPart } from '~/features/checkout/pickup-part';
 
-import { WithQuery } from '../../with-query';
 import { EXAMPLE_PICKUP, TODAY, TOMORROW } from './example-pickup';
 
 const { askCheckoutNow } = vi.hoisted(() => ({ askCheckoutNow: vi.fn() }));

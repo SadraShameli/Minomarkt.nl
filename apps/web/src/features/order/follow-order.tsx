@@ -1,7 +1,7 @@
 'use client';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import { type Query, type QueryKey, useQuery } from '@tanstack/react-query';
+import { type Query, useQuery } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
 import {
     type ReactNode,
@@ -33,7 +33,7 @@ const lateOrder = onDemand(() => import('./late-order'));
 
 function pauseUntilNext({
     state: { data, dataUpdateCount, errorUpdateCount },
-}: Query<ShownOrder, Error, ShownOrder, QueryKey>): number | false {
+}: Query<ShownOrder>): number | false {
     if (!data?.following) {
         return false;
     }

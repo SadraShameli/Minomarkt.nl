@@ -34,6 +34,8 @@ const OrdersWithDishes = z.array(
     }),
 );
 
+const OrderIds = z.array(z.object({ id: z.string() }));
+
 const PER_PAGE = 10;
 const MOST_WORDS = 6;
 const SHORTEST_WORD = 2;
@@ -119,13 +121,14 @@ export async function readOwnOrders(
             fields: ['id'],
             filters: { customer_id: customerId },
         });
-    if (data.length === 0) {
+    const orderIds = OrderIds.parse(data).map(({ id }) => id);
+    if (orderIds.length === 0) {
         return [];
     }
     const records = await scope
         .resolve<OrdersService>(ORDERS_MODULE)
         .listOrderRecords(
-            { order_id: data.map(({ id }) => id) },
+            { order_id: orderIds },
             {
                 order: { placed_at: 'DESC', id: 'DESC' },
                 select: ['id', 'order_id', 'state', 'visible_number'],

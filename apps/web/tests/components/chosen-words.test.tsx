@@ -26,7 +26,10 @@ it('gives the browser the words it needs, and no others', async () => {
     });
     render(page);
     expect(screen.getByText('Terug naar adressen')).toBeTruthy();
-    expect(Object.keys(page.props.messages.account)).toEqual(['addresses']);
+    const words: unknown = expect.any(Object);
+    expect(page.props).toHaveProperty('messages.account', {
+        addresses: words,
+    });
 });
 
 describe('the words of an order in the browser', () => {

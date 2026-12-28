@@ -1,16 +1,15 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { readAgainItems } from '~/features/order-again/server/again-items';
-
 import {
     sampleChoice,
     sampleDish,
     sampleGroup,
     samplePackage,
-} from '../../../sample-dish';
+} from '@minomarkt/web/tests/sample-dish';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { readAgainItems } from '~/features/order-again/server/again-items';
 
 const shop = vi.hoisted(() => ({
     readItemsNow: vi.fn(),

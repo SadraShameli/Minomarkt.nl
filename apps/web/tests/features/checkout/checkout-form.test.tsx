@@ -7,6 +7,7 @@ import {
     TotalChangeSubject,
     WayToPay,
 } from '@minomarkt/shared/values/order';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import {
     act,
     fireEvent,
@@ -21,7 +22,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CheckoutForm } from '~/features/checkout/checkout-form';
 import type { WaysThatAreOn } from '~/features/order';
 
-import { WithQuery } from '../../with-query';
 import { EXAMPLE_CART } from './example-cart';
 import { EXAMPLE_PICKUP, TODAY } from './example-pickup';
 
@@ -252,11 +252,12 @@ describe('CheckoutForm', () => {
             });
         openCheckout();
         read.mockRestore();
+        const details: unknown = expect.objectContaining({
+            firstName: 'Vroeg',
+        });
         await waitFor(() =>
             expect(saveDetails).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    details: expect.objectContaining({ firstName: 'Vroeg' }),
-                }),
+                expect.objectContaining({ details }),
             ),
         );
     });
@@ -434,13 +435,12 @@ describe('the time in the checkout', () => {
     it('is saved as filled in by the shop', async () => {
         openCheckout();
         await waitFor(() => expect(saveDetails).toHaveBeenCalled());
+        const details: unknown = expect.objectContaining({
+            pickup: EXAMPLE_PICKUP.start,
+            pickupByShop: true,
+        });
         expect(saveDetails).toHaveBeenCalledWith(
-            expect.objectContaining({
-                details: expect.objectContaining({
-                    pickup: EXAMPLE_PICKUP.start,
-                    pickupByShop: true,
-                }),
-            }),
+            expect.objectContaining({ details }),
         );
     });
 
@@ -448,13 +448,12 @@ describe('the time in the checkout', () => {
         openCheckout();
         fireEvent.change(timeField(), { target: { value: '18:30' } });
         await waitFor(() => expect(saveDetails).toHaveBeenCalled());
+        const details: unknown = expect.objectContaining({
+            pickup: { day: TODAY, end: '18:45', start: '18:30' },
+            pickupByShop: false,
+        });
         expect(saveDetails).toHaveBeenLastCalledWith(
-            expect.objectContaining({
-                details: expect.objectContaining({
-                    pickup: { day: TODAY, end: '18:45', start: '18:30' },
-                    pickupByShop: false,
-                }),
-            }),
+            expect.objectContaining({ details }),
         );
     });
 });

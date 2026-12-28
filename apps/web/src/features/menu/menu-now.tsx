@@ -29,7 +29,8 @@ const menuNow = queryOptions({
 
 function itemsNow(ids: readonly Id[]) {
     return queryOptions({
-        queryFn: async ({ queryKey: [, , , asked], signal }) => {
+        queryFn: async ({ queryKey, signal }) => {
+            const asked = queryKey[3];
             const { askItemsNow } = await import('./ask-menu-now');
             return { asked, ...(await askItemsNow(asked, signal)) };
         },

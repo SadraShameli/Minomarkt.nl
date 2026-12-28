@@ -24,9 +24,11 @@ import {
     cartLineItem,
     cartPackageItem,
 } from '~/features/measuring';
+import {
+    againMessages,
+    refusedMessages,
+} from '~/features/order-again/result-messages';
 import { orderAgain, readMenu } from '~/server/shop';
-
-import { againMessages, refusedMessages } from '../result-messages';
 
 export type AgainWish = Extract<CartWish, { kind: typeof WishKind.OrderAgain }>;
 

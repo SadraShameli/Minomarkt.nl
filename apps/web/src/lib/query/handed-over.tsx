@@ -102,10 +102,10 @@ function isAsHanded(
     data: object,
 ): boolean {
     const hash = hashKey(queryKey);
-    const handed = answers.find((one) => hashKey(one.queryKey) === hash);
-    return (
-        handed !== undefined &&
-        replaceEqualDeep(handed.answer, data) === handed.answer
+    return answers.some(
+        (handed) =>
+            hashKey(handed.queryKey) === hash &&
+            replaceEqualDeep(handed.answer, data) === handed.answer,
     );
 }
 

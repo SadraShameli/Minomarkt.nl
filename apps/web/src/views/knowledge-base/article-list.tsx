@@ -69,7 +69,10 @@ export async function ArticleList({
                     ['', pageTitle({ name: title, searchTitle })],
                     ...topics
                         .filter(hasOwnHead)
-                        .map((topic) => [topic.address, pageTitle(topic)]),
+                        .map((topic): [string, string] => [
+                            topic.address,
+                            pageTitle(topic),
+                        ]),
                 ])}
                 pageWords={titles('page', { page: PAGE_IN_WORDS })}
                 search={searchOf(asked)}
