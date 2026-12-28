@@ -104,6 +104,11 @@ for (const locale of [Locale.Turkish, Locale.Arabic, Locale.Ukrainian]) {
         ).toBeVisible();
         await expect(main.getByText(nameIn).first()).toBeVisible();
         await expectNothingSideways(page);
+        const mail = await messages.waitFor({
+            channel: MessageChannel.Email,
+            kind: MessageKind.OrderConfirmed,
+            receiver: email,
+        });
         const number =
             page
                 .url()
@@ -118,11 +123,6 @@ for (const locale of [Locale.Turkish, Locale.Arabic, Locale.Ukrainian]) {
         const file = await page.request.get(onSite(`${receipt}${search}`));
         expect(file.headers()['content-type']).toContain('application/pdf');
 
-        const mail = await messages.waitFor({
-            channel: MessageChannel.Email,
-            kind: MessageKind.OrderConfirmed,
-            receiver: email,
-        });
         const words = mail.text.replaceAll(/\s+/g, ' ');
         expect(words).toMatch(
             said(

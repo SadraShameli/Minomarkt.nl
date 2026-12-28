@@ -2,6 +2,7 @@ import { amountText } from '@minomarkt/shared/amounts';
 import type { Page } from '@playwright/test';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
+import { hasMoved } from '../fixtures/ready.ts';
 import { searchPage } from './catalogue-steps.ts';
 import { openWindow, OrderSteps } from './order-steps.ts';
 import { expect, test } from './own-menu.ts';
@@ -132,6 +133,7 @@ test('closes when a phone swipes it down', async ({ own, page, viewport }) => {
     test.skip((viewport?.width ?? 0) >= PHONE_WIDTH, 'Only a phone swipes.');
     const steps = new OrderSteps(page);
     await steps.open(dishPage(own.otherPizza));
+    await hasMoved(page);
     const box = await steps.window.boundingBox();
     const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
     const y = (box?.y ?? 0) + 8;
