@@ -89,11 +89,17 @@ module.exports = utils.defineConfig({
                     attempts: 5,
                     backoff: { type: 'exponential', delay: 5000 },
                 },
+                workerOptions: { concurrency: database.CONNECTIONS },
             },
         },
         {
             resolve: '@medusajs/medusa/workflow-engine-redis',
-            options: { redis: { redisUrl } },
+            options: {
+                redis: {
+                    jobWorkerOptions: { concurrency: database.CONNECTIONS },
+                    redisUrl,
+                },
+            },
         },
         {
             resolve: '@medusajs/medusa/locking',
