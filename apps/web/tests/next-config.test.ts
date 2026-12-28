@@ -154,10 +154,13 @@ describe('the settings of Next.js', () => {
 
     it('build in processes of their own, whatever Sentry prefers', async () => {
         vi.stubEnv('NODE_ENV', 'production');
+        const warn = vi.spyOn(console, 'warn');
         const whole = await loadConfig();
         expect(whole.experimental?.turbopackPluginRuntimeStrategy).toBe(
             'childProcesses',
         );
+        expect(warn).not.toHaveBeenCalled();
+        warn.mockRestore();
     });
 
     it.each([
