@@ -161,8 +161,7 @@ function Visit({
 
 function Contact({ company }: { readonly company: CompanyForSite }) {
     const t = useTranslations('frame');
-    const { email, phone, socials } = company;
-    const whatsapp = socials.find(({ icon }) => icon === SocialIcon.WhatsApp);
+    const { email, phone } = company;
 
     return (
         <FooterGroup className={ADDRESS} render={<address />}>
@@ -172,11 +171,6 @@ function Contact({ company }: { readonly company: CompanyForSite }) {
                     <span className="link-line" dir="ltr">
                         {phoneInGroups(phone)}
                     </span>
-                </a>
-            )}
-            {whatsapp && (
-                <a className={CONTACT_LINK} href={whatsapp.url} {...NEW_TAB}>
-                    <span className="link-line">WhatsApp</span>
                 </a>
             )}
             {email && (
@@ -312,22 +306,25 @@ function Legal({
     year,
 }: Pick<SiteFooterProps, 'legalLinks' | 'shopName' | 'year'>) {
     return (
-        <FooterGroup className="order-1 grid grid-cols-[repeat(2,max-content)] gap-x-[11px] text-[15px] max-[380px]:text-[14px] desktop:col-start-2 desktop:row-start-1 desktop:flex desktop:flex-col desktop:items-start desktop:gap-2.5 desktop:text-[17px] desktop:whitespace-nowrap desktop:max-[900px]:col-start-auto desktop:max-[900px]:row-start-auto desktop:max-[900px]:grid desktop:max-[900px]:gap-x-4 desktop:max-[900px]:gap-y-1.5 desktop:max-[900px]:text-[15px]">
-            {legalLinks.map((link) => (
-                <PlainLink
-                    className="flex min-h-touch items-center desktop:min-h-0 desktop:leading-5"
-                    key={`${link.address} ${link.text}`}
-                    {...linkTarget(pageLinkOf(link))}
-                >
-                    <span className="link-line">{link.text}</span>
-                </PlainLink>
-            ))}
-            <p className="col-span-full text-primary-900 desktop:leading-5 desktop:text-balance">
-                <span dir="ltr">
-                    © {year} {shopName}
-                </span>
-            </p>
-            <div className="-ms-space-11-12">
+        <FooterGroup className="order-1 flex flex-wrap items-center justify-between gap-x-4 desktop:col-start-2 desktop:row-start-1 desktop:justify-start desktop:gap-x-10 desktop:max-[900px]:col-start-auto desktop:max-[900px]:row-start-auto">
+            <div className="grid grid-cols-[repeat(2,max-content)] gap-x-[11px] text-[15px] max-[380px]:text-[14px] desktop:flex desktop:flex-col desktop:items-start desktop:gap-2.5 desktop:text-[17px] desktop:whitespace-nowrap desktop:max-[900px]:grid desktop:max-[900px]:gap-x-4 desktop:max-[900px]:gap-y-1.5 desktop:max-[900px]:text-[15px]">
+                {legalLinks.map((link) => (
+                    <PlainLink
+                        className="flex min-h-touch items-center desktop:min-h-0 desktop:leading-5"
+                        key={`${link.address} ${link.text}`}
+                        {...linkTarget(pageLinkOf(link))}
+                    >
+                        <span className="link-line">{link.text}</span>
+                    </PlainLink>
+                ))}
+                <p className="col-span-full text-primary-900 desktop:leading-5 desktop:text-balance">
+                    <span dir="ltr">
+                        <span className="relative top-[0.135em]">©</span> {year}{' '}
+                        {shopName}
+                    </span>
+                </p>
+            </div>
+            <div className="-mx-space-11-12">
                 <LanguagePicker />
             </div>
         </FooterGroup>
@@ -382,7 +379,7 @@ export function SiteFooter({
                     {newsletter && (
                         <Newsletter {...newsletter} form={newsletterForm} />
                     )}
-                    <div className="col-start-1 row-start-8 grid justify-start gap-4 desktop:row-start-6 desktop:grid-cols-[var(--footer-column)_minmax(0,1fr)] desktop:items-center desktop:justify-normal desktop:gap-0 desktop:self-center desktop:max-[900px]:grid-cols-1 desktop:max-[900px]:gap-5">
+                    <div className="col-start-1 row-start-8 grid gap-4 desktop:row-start-6 desktop:grid-cols-[var(--footer-column)_minmax(0,1fr)] desktop:items-center desktop:justify-normal desktop:gap-0 desktop:self-center desktop:max-[900px]:grid-cols-1 desktop:max-[900px]:gap-5">
                         <Legal
                             legalLinks={legalLinks}
                             shopName={shopName}

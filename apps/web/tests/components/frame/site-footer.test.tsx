@@ -124,8 +124,15 @@ describe('SiteFooter', () => {
     });
 
     it('stands without the company', () => {
-        show({ company: null });
+        const { container } = show({ company: null });
         expect(titles()).toEqual(['Pakketpunt', 'Nieuwsbrief']);
-        expect(screen.getByText('© 2027 Voorbeeldwinkel')).toBeTruthy();
+        expect(container.textContent).toContain('© 2027 Voorbeeldwinkel');
+    });
+
+    it('shows WhatsApp once, as a round button', () => {
+        show();
+        expect(screen.getAllByRole('link', { name: /WhatsApp/ })).toHaveLength(
+            1,
+        );
     });
 });
