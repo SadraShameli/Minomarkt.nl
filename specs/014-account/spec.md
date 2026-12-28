@@ -208,6 +208,26 @@ Fields: Label, Voornaam, Achternaam, Telefoon, Bedrijf, Postcode, Nummer en toev
 | Voorkeur afhaaltijd | "Geen voorkeur", or a time from the first opening to the last closing of the week. "Bij het afrekenen selecteren we deze afhaaltijd als die beschikbaar is."                                                                                                                                                                                                                                                                                                       |
 | Save                | "Voorkeuren opgeslagen." Newsletter on, not yet confirmed: "Voorkeuren opgeslagen. Klik op de link in de e-mail die we je sturen om je aan te melden voor de nieuwsbrief." Daily limit: "Je voorkeuren zijn opgeslagen, behalve de nieuwsbrief. We kunnen vandaag geen bevestigingsmails versturen. Zet de nieuwsbrief morgen opnieuw aan." Failed: "Je voorkeuren zijn opgeslagen, maar aanmelden voor de nieuwsbrief is niet gelukt. Probeer het later opnieuw." |
 
+## In the browser
+
+Each page of the account comes whole from the server and hands its answers to the browser ([P32](../032-kept-pages/spec.md#how-to-add-something)). After that a change renews only its own questions, and no page is made again.
+
+| Change                                | Renews                                                                 |
+| ------------------------------------- | ---------------------------------------------------------------------- |
+| Address saved, removed, default       | Addresses, overview                                                    |
+| Details                               | Details, addresses, overview                                           |
+| Google disconnected, password changed | Details. A new password also writes the session, and Next.js then sends the page along |
+| Preferences                           | Details                                                                |
+| Allergens                             | Nothing: the answer is the new list, and every warning follows it      |
+| A heart                               | The lists of saved dishes, overview. The heart itself shows at once    |
+| Earlier orders added                  | Details, overview, orders, points                                      |
+| Order cancelled                       | That order, the lists of orders, overview, points                      |
+
+- A next page, a kind or a word of the orders, the points and the saved dishes changes the address and asks only that list. What stood there stays until the answer comes, and also when it fails; then the address goes back.
+- A form keeps what was typed when newer details arrive.
+- An order that is followed is asked again every 5 seconds while it is being paid, at most 24 times, and every 30 seconds until it is picked up. Not while the tab is out of sight or the page is left.
+- A receipt is a link to its file, not a question of the browser.
+
 ## Links in mails
 
 **Who may use which link.** A link in a mail proves only its mailbox. A link to sign in, for earlier orders or for a password brings its reader into the account and, the first time an address is proven, ends every other way in, so it works in every browser. So does "Dit was ik niet": it goes to the old mailbox and also ends every way in. The link for a new address leaves the ways in as they are, so it also needs the session of that account (`needsSignIn` of `LinkView`, `not_allowed`). Connecting Google needs the session that began it.
@@ -218,7 +238,7 @@ A link in a mail opens `/account/link/open` with its code under the name `inlogg
 
 - A customer signs in while a guest order is being paid: the order stays a guest order and can be added afterwards.
 - Signed out elsewhere while a form is open: nothing is saved, the text stays on the page, and signing in brings the customer back.
-- Signed out elsewhere, or the session is over, while a private page is open: the page asks the shop again when it opens, comes back into view or gets the focus, and after Back or Forward. It then closes and shows the sign-in. That goes for the account, the cart, the checkout, and the pages of an order that were opened without its key. When a field was changed, or card fields are open, nothing is reloaded: the customer reads that they were signed out and chooses when to go on. The forms for the details, an address and the preferences then keep what was typed, and give it back after signing in; for another form the customer is asked once more. Until the answer comes the page stays, and without a connection too.
+- Signed out elsewhere, or the session is over, while a private page is open: the page asks the shop again when it opens, comes back into view or gets the focus, and after Back or Forward. It then closes and shows the sign-in, however late the answer comes. When this browser itself has another session by then, the page is hidden before the answer. That goes for the account, the cart, the checkout, and the pages of an order that were opened without its key. When a field was changed, or card fields are open, nothing is reloaded: the customer reads that they were signed out and chooses when to go on. The forms for the details, an address and the preferences then keep what was typed, and give it back after signing in; for another form the customer is asked once more. Until the answer comes the page stays, and without a connection too.
 - Somebody else signed in in another tab while a page of the first customer is open: every action of that page names the customer it was made for, and the site compares it with the session. Nothing is changed, and the page says "Je bent intussen met een ander account ingelogd. Er is niets opgeslagen." The id only compares; the session decides who it is. That goes for the account, the cart and the checkout, ordering again, changing or cancelling an order, reviews and connecting Google, and for reading the cart. A page that was made for a guest has nobody to compare with.
 - "Uitloggen" on such a page: the first customer was signed out when the second signed in, because a browser holds one session. So nothing is ended, the cart of the second stays, and the page opens the home page with "Je was hier al uitgelogd. Er is nu een ander account ingelogd." When the shop does not answer who is signed in, signing out goes on.
 - Mail address in capitals, or with a space: it is the same account.

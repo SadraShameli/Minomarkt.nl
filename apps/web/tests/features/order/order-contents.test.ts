@@ -6,8 +6,8 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
+import { isPackage } from '~/features/order/is-package';
 import {
-    isPackage,
     orderEntries,
     orderSums,
 } from '~/features/order/order-contents';

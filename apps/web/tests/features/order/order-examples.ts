@@ -17,7 +17,7 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 
-import { OrderRow } from '~/features/order/order-state';
+import { OrderRow } from '~/features/order/order-kinds';
 
 export interface OrderExample {
     readonly name: string;

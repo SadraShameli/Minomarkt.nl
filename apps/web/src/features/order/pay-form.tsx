@@ -1,5 +1,6 @@
 'use client';
 
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { type SubmitEvent, useRef, useState } from 'react';
 
@@ -8,6 +9,7 @@ import { PlainLink } from '~/components/page/plain-link';
 import { useShopWords } from '~/components/problem-text/shop-words';
 import { openAddress } from '~/lib/i18n/open-address';
 import { holdPress } from '~/lib/press-guard';
+import { KeyOwner } from '~/lib/query/query-keys';
 import { useFreshPage } from '~/lib/use-fresh-page';
 
 import { submitPayment } from './actions';
@@ -23,7 +25,11 @@ import {
     PayPlace,
     type WaysThatAreOn,
 } from './pay/ways-to-pay';
-import { AfterPaying, sendPayment } from './send-payment';
+import {
+    AfterPaying,
+    type PaymentResult,
+    sendPayment,
+} from './send-payment';
 
 interface PayFormProps {
     readonly card: CardSettings | null;
@@ -56,9 +62,10 @@ export function PayForm({
 }: PayFormProps) {
     const t = useTranslations('order');
     const words = useShopWords();
+    const client = useQueryClient();
+    const mutationKey = [KeyOwner.Order, order.number, 'pay'];
     const [wished, setWished] = useState(start);
     const { chosen, ways } = useWaysHere(waysOfShop, wished);
-    const [isSending, setIsSending] = useState(false);
     const cardFields = useRef<CardFieldsHandle>(null);
     const attempt = useRef<Attempt | null>(null);
     useFreshPage();
@@ -71,69 +78,77 @@ export function PayForm({
         return attempt.current.key;
     }
 
-    async function pay(way: ChosenWay): Promise<boolean> {
+    async function pay(way: ChosenWay): Promise<PaymentResult | null> {
         const cardToken = await readCardToken(
             t,
             way,
             cardFields.current,
             showFault,
         );
-        if (cardToken === undefined) {
-            return false;
-        }
-        const result = await sendPayment(
-            submitPayment,
-            {
-                cardToken,
-                expectedOpenCents: totalCents,
-                key: keyFor(way),
-                order,
-            },
-            way,
-            t,
-            words,
-        );
-        switch (result.after) {
-            case AfterPaying.GoOn: {
-                openAddress(result.next);
-                return true;
-            }
-            case AfterPaying.LookAgain: {
-                window.location.reload();
-                return true;
-            }
-            case AfterPaying.Stay: {
-                if (!result.mayHavePaid) {
-                    attempt.current = null;
-                }
-                showFault(result.text);
-                return false;
-            }
-        }
+        return cardToken === undefined
+            ? null
+            : sendPayment(
+                  submitPayment,
+                  {
+                      cardToken,
+                      expectedOpenCents: totalCents,
+                      key: keyFor(way),
+                      order,
+                  },
+                  way,
+                  t,
+                  words,
+              );
     }
 
-    async function send(way: ChosenWay): Promise<void> {
-        const release = holdPress();
-        setIsSending(true);
-        showFault(null);
-        let isLeaving = false;
-        try {
-            isLeaving = await pay(way);
-        } catch (error) {
+    const { data, isPending, mutate } = useMutation({
+        mutationFn: async (way: ChosenWay) => {
+            const release = holdPress();
+            try {
+                return await pay(way);
+            } finally {
+                release();
+            }
+        },
+        mutationKey,
+        networkMode: 'always',
+        onError: (error) => {
             reportError(error);
             showFault(words.faults('general'));
-        } finally {
-            release();
-            if (!isLeaving) {
-                setIsSending(false);
+        },
+        onMutate: () => showFault(null),
+        onSuccess: (result) => {
+            switch (result?.after) {
+                case AfterPaying.GoOn: {
+                    openAddress(result.next);
+                    break;
+                }
+                case AfterPaying.LookAgain: {
+                    window.location.reload();
+                    break;
+                }
+                case AfterPaying.Stay: {
+                    if (!result.mayHavePaid) {
+                        attempt.current = null;
+                    }
+                    showFault(result.text);
+                    break;
+                }
+                case undefined:
             }
-        }
-    }
+        },
+    });
+    const isLeaving = data ? data.after !== AfterPaying.Stay : false;
+    const isSending = isPending || isLeaving;
 
     function submit(event: SubmitEvent<HTMLFormElement>): void {
         event.preventDefault();
-        if (!isSending && chosen !== null) {
-            void send(chosen);
+        if (
+            chosen !== null &&
+            !isLeaving &&
+            client.isMutating({ mutationKey }) === 0
+        ) {
+            mutate(chosen);
         }
     }
 

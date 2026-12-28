@@ -1,7 +1,5 @@
-import type { Account } from '@minomarkt/shared/shapes/account';
+import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { Term } from '@minomarkt/shared/shapes/choices';
-import type { OwnAllergens } from '@minomarkt/shared/shapes/own-dishes';
-import { AllergenConsent } from '@minomarkt/shared/values/people';
 
 import { Panel, PanelTone } from '~/components/page/panels';
 import { PartMessages } from '~/components/part-messages';
@@ -10,54 +8,29 @@ import { AccountFrame } from '~/features/account/frame/account-frame';
 import { AccountSection } from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
 
-import { AllergenSettings } from './allergen-settings';
-import { PreferencesForm } from './preferences-form';
+import { PreferencesParts } from './preferences-parts';
 
 interface PreferencesPageProps {
-    readonly account: Account;
     readonly allergens: readonly Term[];
     readonly isNewsletterOn: boolean;
-    readonly own: OwnAllergens;
+    readonly owner: Id;
+    readonly showsPoints: boolean;
     readonly slotMinutes: number;
 }
 
 export function PreferencesPage({
-    account,
-    allergens,
-    isNewsletterOn,
-    own,
-    slotMinutes,
+    showsPoints,
+    ...parts
 }: PreferencesPageProps) {
-    const { customerId, messages, pickupTime, pickupTimes, points } = account;
-
     return (
         <AccountFrame
             section={AccountSection.Preferences}
-            showsPoints={points !== null}
+            showsPoints={showsPoints}
         >
             <Panel tone={PanelTone.Light}>
-                <div className={PARTS} key={customerId}>
+                <div className={PARTS} key={parts.owner}>
                     <PartMessages parts={['account']}>
-                        {allergens.length > 0 && (
-                            <AllergenSettings
-                                allergens={allergens}
-                                customerId={customerId}
-                                key={String(
-                                    own.consent === AllergenConsent.ToAsk,
-                                )}
-                                own={own}
-                            />
-                        )}
-                        <PreferencesForm
-                            account={{
-                                customerId,
-                                messages,
-                                pickupTime,
-                                pickupTimes,
-                            }}
-                            isNewsletterOn={isNewsletterOn}
-                            slotMinutes={slotMinutes}
-                        />
+                        <PreferencesParts {...parts} />
                     </PartMessages>
                 </div>
                 <SignOutOnPhone />

@@ -1,22 +1,23 @@
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { DepositMode } from '@minomarkt/shared/values/order';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PageOf } from '~/features/account/frame/page-owner';
 import { SavedPlace, SavedTiles } from '~/features/account/saved/saved-place';
+import { createQueryClient } from '~/lib/query/query-client';
 
 interface Visitor {
     customerId: string | null;
     savedDishIds: string[];
 }
 
-const { refresh, visitor } = vi.hoisted(() => {
+const { visitor } = vi.hoisted(() => {
     const signedIn: Visitor = { customerId: 'cus_1', savedDishIds: [] };
-    return { refresh: vi.fn(), visitor: signedIn };
+    return { visitor: signedIn };
 });
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
 vi.mock('~/features/menu', () => ({
     DishCard: ({ dish }: { readonly dish: DishCard }) => (
         <button aria-pressed type="button">
@@ -26,18 +27,27 @@ vi.mock('~/features/menu', () => ({
     useVisitor: () => visitor,
 }));
 
+const client = createQueryClient();
+const renew = vi.spyOn(client, 'invalidateQueries');
+
 const IDS = ['one', 'two', 'three'];
 
 function page(dishIds: readonly string[] = IDS) {
     return (
-        <PageOf customerId="cus_1">
-            <SavedPlace dishIds={dishIds} empty={<p>Nog leeg</p>}>
-                <SavedTiles
-                    depositMode={DepositMode.Off}
-                    dishes={dishIds.map((id) => ({ id }) as DishCard)}
-                />
-            </SavedPlace>
-        </PageOf>
+        <WithQuery client={client}>
+            <PageOf customerId="cus_1">
+                <SavedPlace
+                    dishIds={dishIds}
+                    empty={<p>Nog leeg</p>}
+                    owner="cus_1"
+                >
+                    <SavedTiles
+                        depositMode={DepositMode.Off}
+                        dishes={dishIds.map((id) => ({ id }) as DishCard)}
+                    />
+                </SavedPlace>
+            </PageOf>
+        </WithQuery>
     );
 }
 
@@ -53,7 +63,7 @@ beforeEach(() => {
 describe('SavedPlace', () => {
     it('takes a removed dish away, asks a fresh list and moves the focus', () => {
         const { rerender } = render(page());
-        expect(refresh).not.toHaveBeenCalled();
+        expect(renew).not.toHaveBeenCalled();
         screen.getByText('two').focus();
 
         visitor.savedDishIds = ['one', 'three'];
@@ -61,7 +71,7 @@ describe('SavedPlace', () => {
 
         expect(tileOf('two')?.hasAttribute('data-leaving')).toBe(true);
         expect(document.activeElement).toBe(screen.getByText('three'));
-        expect(refresh).toHaveBeenCalledTimes(1);
+        expect(renew).toHaveBeenCalledTimes(1);
     });
 
     it('shows the dish again after undo', () => {
@@ -93,7 +103,7 @@ describe('SavedPlace', () => {
         rerender(page());
 
         expect(document.querySelector('[data-leaving]')).toBeNull();
-        expect(refresh).not.toHaveBeenCalled();
+        expect(renew).not.toHaveBeenCalled();
     });
 
     it('takes nothing away while the lists of the visitor are not there', () => {
@@ -105,6 +115,6 @@ describe('SavedPlace', () => {
         rerender(page());
 
         expect(document.querySelector('[data-leaving]')).toBeNull();
-        expect(refresh).not.toHaveBeenCalled();
+        expect(renew).not.toHaveBeenCalled();
     });
 });

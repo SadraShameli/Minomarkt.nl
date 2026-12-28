@@ -1,4 +1,5 @@
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import {
     act,
     fireEvent,
@@ -11,13 +12,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ReviewForm } from '~/features/reviews/review-form';
 import { ReviewPlace } from '~/features/reviews/review-place';
+import { createQueryClient } from '~/lib/query/query-client';
 
-const { measureReviewSubmit, readReviewer, showMessage, submitReview } =
+const { measureReviewSubmit, reload, showMessage, submitReview, visitor } =
     vi.hoisted(() => ({
         measureReviewSubmit: vi.fn(),
-        readReviewer: vi.fn(),
+        reload: vi.fn(),
         showMessage: vi.fn(),
         submitReview: vi.fn(),
+        visitor: { customerId: null as null | string },
     }));
 
 vi.mock('motion/react', () => ({ useInView: () => true }));
@@ -33,22 +36,28 @@ vi.mock('~/components/messages/messages', () => ({
 }));
 vi.mock('~/components/messages', () => ({ showMissingPart: vi.fn() }));
 vi.mock('~/features/measuring', () => ({ measureReviewSubmit }));
-vi.mock('~/features/reviews/review-action', () => ({
-    readReviewer,
-    submitReview,
+vi.mock('~/features/menu/visitor', () => ({
+    useVisitor: () => ({ ...visitor, reload }),
 }));
+vi.mock('~/features/reviews/review-action', () => ({ submitReview }));
+
+let client = createQueryClient();
 
 const TEXT = 'Lekker en warm.';
 
-function showForm(): void {
-    render(
-        <ReviewForm
-            dishId="dish"
-            orderKey={undefined}
-            privacyUrl="/privacybeleid/"
-        />,
+function form() {
+    return (
+        <WithQuery client={client}>
+            <ReviewForm
+                dishId="dish"
+                orderKey={undefined}
+                privacyUrl="/privacybeleid/"
+            />
+        </WithQuery>
     );
 }
+
+const showForm = () => render(form());
 
 function fill(label: RegExp, value: string): void {
     fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -68,7 +77,8 @@ function send(): void {
 }
 
 beforeEach(() => {
-    readReviewer.mockResolvedValue(null);
+    client = createQueryClient();
+    visitor.customerId = null;
     submitReview.mockResolvedValue({ isStaff: false, received: true });
 });
 
@@ -95,7 +105,11 @@ describe('ReviewForm', () => {
             '',
             '/gerecht/kapsalon/?utm_medium=email&code=invented-key#reviews',
         );
-        render(<ReviewPlace dishId="dish" privacyUrl="/privacybeleid/" />);
+        render(
+            <WithQuery>
+                <ReviewPlace dishId="dish" privacyUrl="/privacybeleid/" />
+            </WithQuery>,
+        );
         await screen.findByRole('radio', { name: '4 sterren' });
         await waitFor(() => {
             expect(window.location.search).toBe('?utm_medium=email');
@@ -131,7 +145,7 @@ describe('ReviewForm', () => {
     });
 
     it('asks a customer for no name until the shop does', async () => {
-        readReviewer.mockResolvedValue('cus_1');
+        visitor.customerId = 'cus_1';
         submitReview.mockResolvedValue({
             code: ProblemCode.DetailsMissing,
             values: {
@@ -155,9 +169,13 @@ describe('ReviewForm', () => {
             code: ProblemCode.ChangedMeanwhile,
             values: {},
         });
-        showForm();
+        const { rerender } = showForm();
         fillAll();
-        readReviewer.mockResolvedValue('cus_1');
+        reload.mockImplementation(() => {
+            visitor.customerId = 'cus_1';
+            rerender(form());
+            return Promise.resolve();
+        });
         send();
 
         await waitFor(() => {

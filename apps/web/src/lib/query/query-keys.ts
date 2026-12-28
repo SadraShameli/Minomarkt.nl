@@ -3,20 +3,49 @@ import type { Locale } from '@minomarkt/shared/values/locale';
 
 export const KeyOwner = {
     Everybody: 'everybody',
+    Order: 'order',
     Person: 'person',
+    Visitor: 'visitor',
 } as const;
 
 export type KeyOwner = (typeof KeyOwner)[keyof typeof KeyOwner];
 
 const PRESENT = [KeyOwner.Everybody, 'now'] as const;
 
+const ofPerson = (id: Id) => [KeyOwner.Person, id] as const;
+
 export const queryKeys = {
+    allPoints: (id: Id) => [...ofPerson(id), 'points'] as const,
+    account: (id: Id) => [...ofPerson(id), 'account'] as const,
+    accountOverview: (id: Id, locale: Locale) =>
+        [...ofPerson(id), 'overview', locale] as const,
+    accountOverviews: (id: Id) => [...ofPerson(id), 'overview'] as const,
+    addresses: (id: Id) => [...ofPerson(id), 'addresses'] as const,
+    allergens: (id: Id, locale: Locale) =>
+        [...ofPerson(id), 'allergens', locale] as const,
     dishWindow: (address: string, locale: Locale) =>
         [KeyOwner.Everybody, 'dish-window', locale, address] as const,
     itemsNow: (ids: readonly Id[]) =>
         [...PRESENT, 'items', [...new Set(ids)].toSorted()] as const,
+    mayOrder: (page: string) =>
+        [KeyOwner.Visitor, 'may-order', page] as const,
     menuNow: [...PRESENT, 'menu'],
+    order: (id: Id, number: string, locale: Locale) =>
+        [...ofPerson(id), 'orders', 'one', locale, number] as const,
+    orderList: (id: Id, locale: Locale, address: string) =>
+        [...ofPerson(id), 'orders', 'list', locale, address] as const,
+    orderWithKey: (number: string, locale: Locale) =>
+        [KeyOwner.Order, number, locale] as const,
+    orders: (id: Id) => [...ofPerson(id), 'orders'] as const,
     packageWindow: (address: string, locale: Locale) =>
         [KeyOwner.Everybody, 'package-window', locale, address] as const,
+    person: ofPerson,
+    points: (id: Id, locale: Locale, address: string) =>
+        [...ofPerson(id), 'points', locale, address] as const,
     present: PRESENT,
+    savedDishes: (id: Id) => [...ofPerson(id), 'saved-dishes'] as const,
+    savedList: (id: Id, locale: Locale, address: string) =>
+        [...ofPerson(id), 'saved-list', locale, address] as const,
+    savedLists: (id: Id) => [...ofPerson(id), 'saved-list'] as const,
+    visitor: [KeyOwner.Visitor, 'who'],
 } as const;

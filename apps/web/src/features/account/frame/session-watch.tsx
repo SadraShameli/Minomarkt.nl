@@ -2,7 +2,8 @@
 
 import { nameVisitor } from '@minomarkt/observability/browser-reports';
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 
 import { TYPED_FIELD } from '~/components/frame/keep-presses';
 import {
@@ -13,24 +14,39 @@ import {
     type ScreenMessage,
 } from '~/components/messages';
 import { keepTyped } from '~/features/account/form-draft';
-import { hasSessionEnded } from '~/features/account/server/actions';
-import { answerInTime } from '~/lib/answer-in-time';
+import { visitorQuery } from '~/features/menu/visitor-query';
 import { replaceAddress } from '~/lib/i18n/open-address';
+import { signedInMark } from '~/lib/signed-in-marker';
 import { useSeenAgain } from '~/lib/use-seen-again';
 
-const LONGEST_LOOK_MS = 5000;
 const FORM_FIELD = 'form :is(input:not([type="search"]), select, textarea)';
 const KEPT_FIELD = `${TYPED_FIELD}, form iframe`;
 
 interface SessionWatchProps {
     readonly customerId: Id;
+    readonly mark: string | null;
     readonly signIn?: ScreenMessage['link'] | undefined;
     readonly text: string;
 }
 
-export function SessionWatch({ customerId, signIn, text }: SessionWatchProps) {
-    const isLeft = useRef(false);
+function hidePage(isHidden: boolean): void {
+    document.documentElement.hidden = isHidden;
+}
+
+export function SessionWatch({
+    customerId,
+    mark,
+    signIn,
+    text,
+}: SessionWatchProps) {
+    const { data, dataUpdatedAt, isFetchedAfterMount, refetch } = useQuery({
+        ...visitorQuery,
+        refetchOnMount: 'always',
+    });
+    const knownMark = useRef(mark);
+    const isClosing = useRef(false);
     const changedFields = useRef(new Set<Element>());
+    const visitorId = isFetchedAfterMount ? data?.customerId : undefined;
 
     function filledIn(): Element[] {
         return [
@@ -39,16 +55,20 @@ export function SessionWatch({ customerId, signIn, text }: SessionWatchProps) {
         ].filter(({ isConnected }) => isConnected);
     }
 
-    async function look(): Promise<void> {
-        const hasEnded = await answerInTime(
-            () => hasSessionEnded(customerId),
-            LONGEST_LOOK_MS,
-        );
-        if (hasEnded !== true || isLeft.current) {
-            return;
+    function isOfOther(): boolean {
+        return signedInMark() !== knownMark.current;
+    }
+
+    function hideFromOther(): void {
+        if (!isClosing.current) {
+            hidePage(isOfOther() && filledIn().length === 0);
         }
+    }
+
+    function close(): void {
         if (filledIn().length === 0) {
-            document.documentElement.hidden = true;
+            isClosing.current = true;
+            hidePage(true);
             if (signIn) {
                 replaceAddress(signIn.address);
             } else {
@@ -63,8 +83,38 @@ export function SessionWatch({ customerId, signIn, text }: SessionWatchProps) {
         }
     }
 
+    async function look(): Promise<void> {
+        hideFromOther();
+        const { isError } = await refetch({ cancelRefetch: false });
+        if (isError && isOfOther()) {
+            close();
+        }
+    }
+
+    const hideNow = useEffectEvent(hideFromOther);
     const lookNow = useEffectEvent(look);
+    const follow = useEffectEvent((id: Id | null): void => {
+        if (id !== customerId) {
+            close();
+            return;
+        }
+        knownMark.current = signedInMark();
+        hidePage(false);
+    });
     useSeenAgain(look);
+
+    useLayoutEffect(() => {
+        hideNow();
+        return () => {
+            hidePage(false);
+        };
+    }, []);
+
+    useEffect(() => {
+        if (visitorId !== undefined) {
+            follow(visitorId);
+        }
+    }, [dataUpdatedAt, visitorId]);
 
     useEffect(() => {
         nameVisitor(customerId);
@@ -76,20 +126,20 @@ export function SessionWatch({ customerId, signIn, text }: SessionWatchProps) {
     useEffect(() => {
         const ended = new AbortController();
         const { signal } = ended;
-        const see = (): void => {
-            void lookNow();
-        };
         const noteChange = ({ target }: Event): void => {
             if (target instanceof Element && target.matches(FORM_FIELD)) {
                 changedFields.current.add(target);
             }
         };
-        isLeft.current = false;
-        see();
-        window.addEventListener('popstate', see, { signal });
+        const hideWhenKept = ({ persisted }: PageTransitionEvent): void => {
+            if (persisted) {
+                hidePage(true);
+            }
+        };
+        window.addEventListener('popstate', () => void lookNow(), { signal });
+        window.addEventListener('pagehide', hideWhenKept, { signal });
         document.addEventListener('input', noteChange, { signal });
         return () => {
-            isLeft.current = true;
             ended.abort();
         };
     }, []);

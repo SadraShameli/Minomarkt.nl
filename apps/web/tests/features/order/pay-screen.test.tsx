@@ -12,7 +12,7 @@ import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PaymentAnswer, SentPayment } from '~/features/order/actions';
-import { OrderRow } from '~/features/order/order-state';
+import { OrderRow } from '~/features/order/order-kinds';
 import { payScreen } from '~/features/order/pay-screen';
 
 import { EXAMPLE_PAGES, EXAMPLE_SETTINGS } from './example-settings';

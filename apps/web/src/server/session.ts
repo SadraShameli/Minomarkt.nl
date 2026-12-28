@@ -23,6 +23,11 @@ export async function readSession(): Promise<string | null> {
     return (store.get(CUSTOMER_COOKIE.name)?.value ?? '') || null;
 }
 
+export async function readSessionMark(): Promise<string | null> {
+    const store = await cookies();
+    return (store.get(MARKER_COOKIE.name)?.value ?? '') || null;
+}
+
 export async function writeSession({
     keepUntil,
     token,
@@ -30,7 +35,7 @@ export async function writeSession({
     const store = await cookies();
     const end = keepUntil === null ? {} : { expires: keepUntil };
     store.set({ ...CUSTOMER_COOKIE, ...end, value: token });
-    store.set({ ...MARKER_COOKIE, ...end, value: '1' });
+    store.set({ ...MARKER_COOKIE, ...end, value: crypto.randomUUID() });
 }
 
 export async function clearSession(): Promise<void> {

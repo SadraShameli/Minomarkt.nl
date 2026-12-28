@@ -2,7 +2,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { AccountPlace } from '@minomarkt/shared/values/people';
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { AccountOutOfReach } from '~/features/account/frame/faults';
 import {
@@ -15,6 +15,8 @@ import {
 } from '~/features/account/frame/signed-in';
 import { PreferencesPage } from '~/features/account/preferences/preferences-page';
 import { whenSignedIn } from '~/features/account/server/own';
+import { HandOver } from '~/lib/query/hand-over';
+import { queryKeys } from '~/lib/query/query-keys';
 import { readMenu, readOwnAllergens } from '~/server/shop';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -31,21 +33,37 @@ async function OwnPreferences({
 }: KnownCustomer & {
     readonly reading: ReturnType<typeof readOwnAllergens>;
 }) {
-    const [menu, own] = await Promise.all([readMenu(), reading]);
+    const [locale, menu, own] = await Promise.all([
+        getLocale(),
+        readMenu(),
+        reading,
+    ]);
     if (isProblem(menu) || isProblem(own)) {
         return <AccountOutOfReach address={ADDRESS} />;
     }
 
+    const { customerId, points } = account;
+
     return (
-        <PreferencesPage
-            account={account}
-            allergens={menu.terms.filter(
-                ({ kind }) => kind === TermKind.Allergen,
-            )}
-            isNewsletterOn={settings.newsletter.enabled}
-            own={own}
-            slotMinutes={settings.pickup.slotMinutes}
-        />
+        <HandOver
+            answers={[
+                { answer: account, queryKey: queryKeys.account(customerId) },
+                {
+                    answer: own,
+                    queryKey: queryKeys.allergens(customerId, locale),
+                },
+            ]}
+        >
+            <PreferencesPage
+                allergens={menu.terms.filter(
+                    ({ kind }) => kind === TermKind.Allergen,
+                )}
+                isNewsletterOn={settings.newsletter.enabled}
+                owner={customerId}
+                showsPoints={points !== null}
+                slotMinutes={settings.pickup.slotMinutes}
+            />
+        </HandOver>
     );
 }
 

@@ -4,36 +4,41 @@ import { expect, it } from 'vitest';
 
 import { PointsTable } from '~/features/account/points/points-table';
 
-const AT = '2027-01-09T12:00:00.000Z';
+const TEXTS = {
+    balance: 'Saldo',
+    date: 'Datum',
+    order: 'Bestelling',
+    points: 'Punten',
+    value: 'Waarde',
+    what: 'Wat',
+};
 
 it('shows each entry with its value and the balance below', () => {
     render(
         <PointsTable
-            balance={24}
+            balance="24"
             entries={[
                 {
-                    at: AT,
-                    balance: null,
+                    at: 'Bijgeschreven na afhalen',
                     id: 'one',
-                    kind: PointsKind.Earned,
-                    orderNumber: '1042',
-                    pending: true,
-                    points: 12,
-                    valueCents: 60,
+                    kind: null,
+                    order: { number: '1042', text: 'Bestelling #1042' },
+                    points: '+12',
+                    title: 'Onderweg',
+                    value: '€0,60',
                 },
                 {
-                    at: AT,
-                    balance: 24,
+                    at: '9 januari 2027',
                     id: 'two',
                     kind: PointsKind.Redeemed,
-                    orderNumber: null,
-                    pending: false,
-                    points: -50,
-                    valueCents: -250,
+                    order: null,
+                    points: '–50',
+                    title: 'Ingewisseld',
+                    value: '–€2,50',
                 },
             ]}
-            hasValue
-            worthCents={120}
+            texts={TEXTS}
+            worth="€1,20"
         />,
     );
     const pending = screen.getByRole('row', { name: /Onderweg/ });

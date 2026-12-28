@@ -8,8 +8,8 @@ import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 
 import { contactLink, OrderButtonLink, shoppingLink } from './order-links';
-import { OPENING_ACTIONS, OPENING_TEXT } from './order-opening';
-import { OrderAction } from './order-state';
+import { OPENING_ACTIONS, OPENING_TEXT } from './opening-looks';
+import { OrderAction } from './order-kinds';
 import { OrderOnward, OrderTile, OrderTiles, TileGround } from './order-tile';
 import type { ShopPages } from './shop-pages';
 

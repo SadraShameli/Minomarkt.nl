@@ -8,26 +8,43 @@ import {
 } from '@minomarkt/shared/shown-sums';
 import { AmountPart } from '@minomarkt/shared/values/order';
 
-export interface OrderedDish {
-    readonly line: OrderLine;
+export type ShownLine = Pick<
+    OrderLine,
+    | 'address'
+    | 'choices'
+    | 'id'
+    | 'localAddress'
+    | 'name'
+    | 'photo'
+    | 'pieceCents'
+    | 'unit'
+>;
+
+export interface OrderedDish<Line extends ShownLine = OrderLine> {
+    readonly line: Line;
     readonly pieces: number;
     readonly totalCents: Cents;
 }
 
-export interface OrderedCopies {
+export interface OrderedCopies<Line extends ShownLine = OrderLine> {
     readonly copies: number;
-    readonly dishes: readonly OrderedDish[];
+    readonly dishes: readonly OrderedDish<Line>[];
     readonly key: string;
     readonly name: string;
     readonly savingCents: Cents;
     readonly totalCents: Cents;
 }
 
-export type OrderEntry = OrderedDish | OrderedCopies;
+export type OrderEntry<Line extends ShownLine = OrderLine> =
+    OrderedCopies<Line> | OrderedDish<Line>;
 
 export interface OrderSums extends ShownRefunds, ShownSums {
-    readonly coupons: OrderView['amounts']['coupons'];
+    readonly coupons: readonly {
+        readonly cents: Cents;
+        readonly code: string;
+    }[];
     readonly deposit: { readonly cents: Cents; readonly isInside: boolean };
+    readonly owedCents: Cents;
     readonly pointsCents: Cents;
     readonly totalCents: Cents;
     readonly vat: readonly { readonly cents: Cents; readonly rate: number }[];
@@ -101,10 +118,6 @@ function joinCopies(copies: readonly Copy[]): OrderedCopies | null {
     };
 }
 
-export function isPackage(entry: OrderEntry): entry is OrderedCopies {
-    return 'dishes' in entry;
-}
-
 export function orderEntries(view: Contents): OrderEntry[] {
     const { amounts } = view;
     const lines = view.lines.filter(({ pieces }) => pieces > 0);
@@ -154,13 +167,14 @@ export function orderSums(view: OrderView): OrderSums {
     return {
         ...shownSums(view),
         ...shownRefunds(view.refunds),
-        coupons: amounts.coupons,
+        coupons: amounts.coupons.map(({ cents, code }) => ({ cents, code })),
         deposit: {
             cents: depositCents,
             isInside: amounts.lines.every(
                 ({ part }) => part !== AmountPart.Deposit,
             ),
         },
+        owedCents: view.owedCents,
         pointsCents: total.pointsCents,
         totalCents: total.netCents,
         vat: vatPerRate(amounts),

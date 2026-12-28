@@ -34,7 +34,9 @@ export function CancelOrder({
     const common = useTranslations('common');
     const t = useTranslations('order.questions.cancel');
     const [isOpen, setIsOpen] = useState(false);
-    const { isBusy, press } = useOrderPress(order, submitCancel);
+    const { isBusy, press } = useOrderPress(order, submitCancel, () =>
+        setIsOpen(false),
+    );
     const description = t('text');
     const yes = t('yes');
 
@@ -76,9 +78,7 @@ export function CancelOrder({
                 description={description}
                 isBusy={isBusy}
                 onClose={() => setIsOpen(false)}
-                onConfirm={() => {
-                    void press();
-                }}
+                onConfirm={press}
                 open={isOpen}
                 title={t('title')}
             />
@@ -91,9 +91,7 @@ export function ChangeOrder({ order, ...button }: OrderButtonProps) {
 
     return (
         <PressForm
-            onPress={() => {
-                void press();
-            }}
+            onPress={press}
             order={order}
             submit={changeWithoutScripts}
         >

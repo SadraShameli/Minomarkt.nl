@@ -1,7 +1,7 @@
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readReviewer, submitReview } from '~/features/reviews/review-action';
+import { submitReview } from '~/features/reviews/review-action';
 
 const { hasCookie, readCustomer, readSession, sendReview } = vi.hoisted(() => ({
     hasCookie: vi.fn(),
@@ -59,7 +59,6 @@ describe('submitReview', () => {
 
     it('asks a customer for neither', async () => {
         readSession.mockResolvedValue('token');
-        await expect(readReviewer()).resolves.toBe('cus_1');
         await submitReview(REVIEW, 'cus_1');
         expect(sendReview).toHaveBeenCalledWith(REVIEW);
     });

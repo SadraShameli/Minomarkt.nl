@@ -1,14 +1,10 @@
 import 'server-only';
 
-import {
-    dehydrate,
-    HydrationBoundary,
-    type QueryKey,
-} from '@tanstack/react-query';
+import type { QueryKey } from '@tanstack/react-query';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 
-import { createQueryClient } from './query-client';
+import { HandedOver } from './handed-over';
 
 export interface HandedAnswer {
     readonly answer: object;
@@ -23,14 +19,10 @@ export async function HandOver({
     readonly children: ReactNode;
 }) {
     await connection();
-    const client = createQueryClient();
-    for (const { answer, queryKey } of answers) {
-        client.setQueryData(queryKey, answer);
-    }
 
     return (
-        <HydrationBoundary state={dehydrate(client)}>
+        <HandedOver answers={answers} visit={crypto.randomUUID()}>
             {children}
-        </HydrationBoundary>
+        </HandedOver>
     );
 }

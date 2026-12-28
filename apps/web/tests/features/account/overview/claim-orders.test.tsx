@@ -1,16 +1,17 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ClaimOrders } from '~/features/account/overview/claim-orders';
+import { createQueryClient } from '~/lib/query/query-client';
+import { queryKeys } from '~/lib/query/query-keys';
 
-const { refresh, showMessage, submitClaim } = vi.hoisted(() => ({
-    refresh: vi.fn(),
+const { showMessage, submitClaim } = vi.hoisted(() => ({
     showMessage: vi.fn(),
     submitClaim: vi.fn(),
 }));
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
 vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error', Info: 'info', Success: 'success' },
     showMessage,
@@ -18,10 +19,12 @@ vi.mock('~/components/messages', () => ({
 vi.mock('~/features/account/server/actions', () => ({ submitClaim }));
 
 const reload = vi.fn();
+const client = createQueryClient();
+const renew = vi.spyOn(client, 'invalidateQueries');
 
 function showClaim(isConfirmed: boolean): void {
     render(
-        <>
+        <WithQuery client={client}>
             <h1 id="greeting" tabIndex={-1}>
                 Hallo
             </h1>
@@ -30,7 +33,7 @@ function showClaim(isConfirmed: boolean): void {
                 focusAfter="greeting"
                 isConfirmed={isConfirmed}
             />
-        </>,
+        </WithQuery>,
     );
 }
 
@@ -51,7 +54,15 @@ describe('adding earlier orders', () => {
         fireEvent.click(
             screen.getByRole('button', { name: 'Voeg toe aan mijn account' }),
         );
-        await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
+        await waitFor(() => expect(showMessage).toHaveBeenCalledOnce());
+        for (const queryKey of [
+            queryKeys.account('cus_1'),
+            queryKeys.accountOverviews('cus_1'),
+            queryKeys.orders('cus_1'),
+            queryKeys.allPoints('cus_1'),
+        ]) {
+            expect(renew).toHaveBeenCalledWith({ queryKey });
+        }
         expect(showMessage).toHaveBeenCalledWith({
             kind: 'success',
             text: '2 eerdere bestellingen zijn aan je account toegevoegd.',
@@ -69,7 +80,6 @@ describe('adding earlier orders', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Stuur de link' }));
         await screen.findByText(/Klik op de link in de e\u2011mail/);
         expect(screen.queryByRole('button')).toBeNull();
-        expect(refresh).not.toHaveBeenCalled();
     });
 
     it('loads the page again when the session is over', async () => {

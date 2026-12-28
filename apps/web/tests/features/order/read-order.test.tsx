@@ -1,23 +1,27 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { withMessages } from '@minomarkt/web/tests/with-messages';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { render, screen, within } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { OrderHidden, Unseen } from '~/features/order/order-hidden';
 import {
-    isShown,
-    readShownOrder,
-    showOrder,
-} from '~/features/order/order-shown';
-import { OrderRow } from '~/features/order/order-state';
+    OrderHidden,
+    Unseen,
+    unseenAfter,
+} from '~/features/order/order-hidden';
+import { readShownOrder, showOrder } from '~/features/order/read-order';
+import { ShownOrder } from '~/features/order/shown-order';
+import { OrderRow } from '~/features/order/order-kinds';
 
 import { EXAMPLE_PAGES, EXAMPLE_SETTINGS } from './example-settings';
 import { ORDER_EXAMPLES } from './order-examples';
+import { OrderParts } from './order-parts-of-page';
 import { orderWordsIn } from './order-words-in';
 
 const ORDER = { key: 'invented-key-1', number: '1001' };
@@ -39,6 +43,11 @@ vi.mock('~/server/shop', () => readers);
 vi.mock('~/server/session', () => ({ readSession: readers.readSession }));
 vi.mock('~/environment', () => ({
     environment: { SITE_ADDRESS: 'https://shop.example.test' },
+}));
+vi.mock('next-intl/server', () => ({
+    getLocale: () => Promise.resolve('nl'),
+    getTranslations: (part: 'account' | 'order') =>
+        Promise.resolve(translatorIn(Locale.Dutch, part)),
 }));
 vi.mock('~/features/order/shop-pages', () => ({
     readShopPages: () => Promise.resolve({}),
@@ -68,6 +77,7 @@ function show(
     locale: Locale = Locale.Dutch,
 ) {
     const shown = showOrder({
+        account: translatorIn(locale, 'account'),
         isSignedIn,
         order: ORDER,
         pages: EXAMPLE_PAGES,
@@ -75,7 +85,7 @@ function show(
         view,
         words: orderWordsIn(locale),
     });
-    render(withMessages(locale, shown.content));
+    render(withMessages(locale, <OrderParts isSignedIn={isSignedIn} shown={shown} />));
     return shown;
 }
 
@@ -206,6 +216,19 @@ describe('the order on its page', () => {
     });
 });
 
+it.each(ORDER_EXAMPLES)('hands over no more than the shape: $name', ({ view }) => {
+    const shown = showOrder({
+        account: translatorIn(Locale.Dutch, 'account'),
+        isSignedIn: false,
+        order: ORDER,
+        pages: EXAMPLE_PAGES,
+        settings: EXAMPLE_SETTINGS,
+        view,
+        words: orderWordsIn(Locale.Dutch),
+    });
+    expect(ShownOrder.parse(shown)).toEqual(shown);
+});
+
 describe('reading an order', () => {
     const waiting = exampleOf(OrderRow.PaymentOpen);
     const received = exampleOf(OrderRow.ReceivedPaid);
@@ -215,7 +238,7 @@ describe('reading an order', () => {
         readers.settlePayment.mockResolvedValue(received);
         const answer = await readShownOrder(ORDER, { isReturning: true });
         expect(readers.settlePayment).toHaveBeenCalledExactlyOnceWith(ORDER);
-        expect(isShown(answer) && answer.isReceived).toBe(true);
+        expect(answer).toMatchObject({ isReceived: true });
     });
 
     it('does not look at the payment of a received order', async () => {
@@ -254,8 +277,7 @@ describe('reading an order', () => {
             values: {},
         });
         const answer = await readShownOrder(ORDER, { isReturning: true });
-        expect(isShown(answer) && answer.isReceived).toBe(false);
-        expect(isShown(answer)).toBe(true);
+        expect(answer).toMatchObject({ isReceived: false });
     });
 
     it.each([
@@ -264,9 +286,8 @@ describe('reading an order', () => {
         { code: ProblemCode.Busy, reason: Unseen.OutOfReach },
     ])('answers $reason after $code', async ({ code, reason }) => {
         readers.readOrder.mockResolvedValue({ code, values: {} });
-        await expect(
-            readShownOrder(ORDER, { isReturning: true }),
-        ).resolves.toBe(reason);
+        const answer = await readShownOrder(ORDER, { isReturning: true });
+        expect(isProblem(answer) && unseenAfter(answer)).toBe(reason);
     });
 });
 

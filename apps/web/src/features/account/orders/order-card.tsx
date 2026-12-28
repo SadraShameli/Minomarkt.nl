@@ -1,10 +1,5 @@
-import { amountText } from '@minomarkt/shared/amounts';
-import { timeOf } from '@minomarkt/shared/dates';
-import { dateText } from '@minomarkt/shared/format';
 import type { Photo as DishPhoto } from '@minomarkt/shared/shapes/catalogue';
-import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { Clock } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
 
 import { Bars } from '~/components/motion/bars';
 import { EntranceEffect } from '~/components/motion/effects';
@@ -12,19 +7,14 @@ import { Enter } from '~/components/motion/enter';
 import { PhotoOpens } from '~/components/motion/photo-opens';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
-import { pickupDayTexts } from '~/features/account/dates';
-import { OrderTitle, titleOfOrder } from '~/features/account/frame/order-title';
+import { OrderTitle } from '~/features/account/frame/order-title';
 import { orderAddress } from '~/features/account/frame/sections';
-import { orderNumberText } from '~/features/account/order-number';
 import { PickupDay } from '~/features/account/pickup-day';
-import { differenceText, type OrderAround, orderState } from '~/features/order';
-import { pickupClockText } from '~/lib/dutch';
 import { Link } from '~/lib/i18n/navigation';
-import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 import { OrderAction } from './order-action';
-import { isInHand, photosOf, piecesText, stateLabel } from './order-summary';
+import type { ShownOrder } from './shown-orders';
 
 const CARD =
     'relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-space-11-12 rounded-[24px] px-4 pt-3.5 pb-4 has-[h2_a:focus-visible]:outline-3 has-[h2_a:focus-visible]:outline-offset-3 has-[h2_a:focus-visible]:outline-primary-700';
@@ -50,8 +40,8 @@ const BIG_PHOTO =
     'desktop:size-55 desktop:[--photo-corner:24px] narrow:size-45';
 
 interface OrderCardProps {
-    readonly around: OrderAround;
-    readonly order: OrderView;
+    readonly order: ShownOrder;
+    readonly pickupLabel: string;
 }
 
 function CardPhoto({
@@ -91,29 +81,19 @@ function CardPhoto({
     );
 }
 
-function StateLine({ around, order }: OrderCardProps) {
-    const locale = useLocale();
-    const t = useTranslations('account');
-    const { pickup } = order;
+function StateLine({
+    order: { isInHand, pickup, state },
+    pickupLabel,
+}: OrderCardProps) {
     const moment =
         pickup === null
             ? []
-            : [
-                  <PickupDay
-                      key="day"
-                      {...pickupDayTexts(
-                          t,
-                          { day: pickup.day, locale },
-                          unbroken,
-                      )}
-                  />,
-                  pickupClockText(pickup, locale),
-              ];
+            : [<PickupDay key="day" {...pickup.day} />, pickup.clock];
 
-    if (!isInHand(order)) {
+    if (!isInHand) {
         return (
             <p className={DETAILS}>
-                <Parts parts={[stateLabel(order, around), ...moment]} />
+                <Parts parts={[state, ...moment]} />
             </p>
         );
     }
@@ -121,16 +101,14 @@ function StateLine({ around, order }: OrderCardProps) {
         pickup && (
             <p className={cn(DETAILS, 'flex items-baseline gap-[7px]')}>
                 <Clock className="relative top-[0.2em] size-size-18-19 flex-none" />
-                <span className="sr-only">{t('orders.pickupMoment')} </span>
+                <span className="sr-only">{pickupLabel} </span>
                 <Parts parts={moment} />
             </p>
         )
     );
 }
 
-function Progress({ around, order }: OrderCardProps) {
-    const { steps } = orderState(order, around);
-
+function Progress({ steps }: Pick<ShownOrder, 'steps'>) {
     return (
         <div className="@container col-span-full mt-3.5 desktop:col-span-1 desktop:mt-0">
             <Bars
@@ -159,13 +137,19 @@ function Progress({ around, order }: OrderCardProps) {
     );
 }
 
-export function OrderCard({ around, order }: OrderCardProps) {
-    const locale = useLocale();
-    const t = useTranslations('account');
-    const { amounts, number, placedAt } = order;
-    const difference = differenceText(order, around);
-    const isOpen = isInHand(order);
-    const [photo] = photosOf(order);
+export function OrderCard({ order, pickupLabel }: OrderCardProps) {
+    const {
+        difference,
+        isInHand: isOpen,
+        number,
+        numberText,
+        photos: [photo],
+        pieces,
+        placedAt,
+        steps,
+        title,
+        total,
+    } = order;
 
     return (
         <Enter
@@ -193,19 +177,13 @@ export function OrderCard({ around, order }: OrderCardProps) {
                     )}
                 >
                     <Link className={LINK} href={orderAddress(number)}>
-                        <OrderTitle title={titleOfOrder(t, order, locale)} />
+                        <OrderTitle title={title} />
                     </Link>
                 </h2>
                 <p className={DETAILS}>
-                    <Parts
-                        parts={[
-                            orderNumberText(number, locale),
-                            dateText(placedAt, locale),
-                            timeOf(new Date(placedAt)),
-                        ]}
-                    />
+                    <Parts parts={[numberText, ...placedAt]} />
                 </p>
-                <StateLine around={around} order={order} />
+                <StateLine order={order} pickupLabel={pickupLabel} />
                 {difference !== null && (
                     <p className={cn(DETAILS, 'font-bold')}>{difference}</p>
                 )}
@@ -226,13 +204,13 @@ export function OrderCard({ around, order }: OrderCardProps) {
                             : 'desktop:text-[28px]',
                     )}
                 >
-                    {amountText(amounts.total.netCents, { locale })}
+                    {total}
                 </strong>
                 <span className={isOpen ? 'desktop:mt-2 desktop:block' : ''}>
-                    {piecesText(t, order)}
+                    {pieces}
                 </span>
             </p>
-            {isOpen && <Progress around={around} order={order} />}
+            {isOpen && <Progress steps={steps} />}
             <div
                 className={cn(
                     'relative mt-3.5 max-desktop:order-2 max-[349px]:col-span-full desktop:mt-0 desktop:*:min-w-[134px]',

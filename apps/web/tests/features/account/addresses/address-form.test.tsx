@@ -1,4 +1,5 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import {
@@ -16,17 +17,14 @@ import { loadPhoneCheck } from '~/lib/phone-check';
 
 const mocks = vi.hoisted(() => ({
     keepDraft: vi.fn(),
-    push: vi.fn(),
-    refresh: vi.fn(),
+    openHere: vi.fn(),
     searchAddress: vi.fn(),
     showMessage: vi.fn(),
     submitAddress: vi.fn(),
     takeDraft: vi.fn(),
 }));
 
-vi.mock('next/navigation', () => ({
-    useRouter: () => ({ push: mocks.push, refresh: mocks.refresh }),
-}));
+vi.mock('~/lib/i18n/open-here', () => ({ openHere: mocks.openHere }));
 vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error', Success: 'success' },
     showMessage: mocks.showMessage,
@@ -79,7 +77,11 @@ beforeEach(() => {
 });
 
 function show(hasSearch = true): void {
-    render(<AddressForm address={null} hasSearch={hasSearch} owner="cus_1" />);
+    render(
+        <WithQuery>
+            <AddressForm address={null} hasSearch={hasSearch} owner="cus_1" />
+        </WithQuery>,
+    );
 }
 
 afterEach(() => {
@@ -137,9 +139,9 @@ describe('AddressForm', () => {
             kind: 'success',
             text: 'Adres opgeslagen.',
         });
-        expect(mocks.push).toHaveBeenCalledWith('/account/adres/', {
-            scroll: false,
-        });
+        expect(mocks.openHere).toHaveBeenCalledExactlyOnceWith(
+            '/account/adres/',
+        );
     });
 
     it('moves a number that the browser filled in with the street', async () => {
@@ -182,7 +184,7 @@ describe('AddressForm', () => {
             text: 'Er ging iets mis. Probeer het opnieuw.',
         });
         expect(input(/^Plaats/).value).toBe('Voorbeeldstad');
-        expect(mocks.push).not.toHaveBeenCalled();
+        expect(mocks.openHere).not.toHaveBeenCalled();
     });
 
     it('keeps what was typed for after signing in again', async () => {

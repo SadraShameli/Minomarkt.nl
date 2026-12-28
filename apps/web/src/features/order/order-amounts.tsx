@@ -1,21 +1,21 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { isolated } from '@minomarkt/shared/isolated';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
-import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { discountText } from '~/lib/extra-amount';
 
 import { AmountRow, TotalRow, VatRow } from './amount-rows';
-import { orderSums } from './order-contents';
+import type { OrderSums } from './order-contents';
 
-export function OrderAmounts({ view }: { readonly view: OrderView }) {
+export function OrderAmounts({ sums }: { readonly sums: OrderSums }) {
     const {
         coupons,
         deposit,
         differenceBackCents,
         differenceOnItsWayCents,
         looseSavingCents,
+        owedCents,
         pointsCents,
         refundedCents,
         refundOnItsWayCents,
@@ -23,7 +23,7 @@ export function OrderAmounts({ view }: { readonly view: OrderView }) {
         subtotalCents,
         totalCents,
         vat,
-    } = orderSums(view);
+    } = sums;
     const locale = useLocale();
     const t = useTranslations('common.amounts');
     const refunds = useTranslations('order.refunds');
@@ -91,9 +91,9 @@ export function OrderAmounts({ view }: { readonly view: OrderView }) {
                     {text(differenceOnItsWayCents)}
                 </AmountRow>
             )}
-            {view.owedCents > 0 && (
+            {owedCents > 0 && (
                 <AmountRow label={refunds('owed')}>
-                    {text(view.owedCents)}
+                    {text(owedCents)}
                 </AmountRow>
             )}
             {refundOnItsWayCents > 0 && (

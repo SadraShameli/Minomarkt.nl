@@ -6,6 +6,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { PlaceBoundary } from '~/components/frame/place-boundary';
 import { SessionWatch } from '~/features/account/frame/session-watch';
+import { readSessionMark } from '~/server/session';
 
 import { readOwnCustomer } from './own';
 
@@ -23,15 +24,17 @@ async function WatchedSession({
     customerId,
     signInAddress,
 }: SessionPlaceProps) {
-    const [watchedId, frame, t] = await Promise.all([
+    const [watchedId, frame, mark, t] = await Promise.all([
         customerId === undefined ? readWatchedId() : customerId,
         getTranslations('frame'),
+        readSessionMark(),
         getTranslations('signIn'),
     ]);
 
     return watchedId === null ? null : (
         <SessionWatch
             customerId={watchedId}
+            mark={mark}
             signIn={{ address: signInAddress, text: frame('signIn') }}
             text={t('sessionEnded')}
         />

@@ -1,10 +1,13 @@
 import type { ActionKey } from '@minomarkt/shared/shapes/basics';
-import { useRef, useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useRef } from 'react';
 
 import { showMessage } from '~/components/messages';
 import { usePageOwner } from '~/features/account/frame/page-owner';
 import { answerInTime, LONGEST_WAIT_FOR_ORDER_MS } from '~/lib/answer-in-time';
 import { openAddress, replaceAddress } from '~/lib/i18n/open-address';
+import { Unanswered } from '~/lib/query/answered';
+import { KeyOwner } from '~/lib/query/query-keys';
 import { routes } from '~/lib/routes';
 import type { OrderAccess } from '~/server/shop';
 
@@ -43,34 +46,47 @@ export interface OrderedOrder {
 }
 
 export function useOrderAgain({ fromLink, order }: OrderedOrder) {
+    const client = useQueryClient();
     const owner = usePageOwner();
     const key = useRef<string | null>(null);
-    const [isBusy, setIsBusy] = useState(false);
+    const mutationKey = [KeyOwner.Order, order.number, 'again'];
+    const { isPending, isSuccess, mutate } = useMutation({
+        mutationFn: async (attempt: string) => {
+            const answer = await answerInTime(
+                () =>
+                    submitOrderAgain({ fromLink, key: attempt, order, owner }),
+                LONGEST_WAIT_FOR_ORDER_MS,
+            );
+            if (answer !== true) {
+                throw new Unanswered(answer);
+            }
+        },
+        mutationKey,
+        networkMode: 'always',
+        onError: (error) => {
+            if (!(error instanceof Unanswered)) {
+                throw error;
+            }
+            showMessage({ kind: 'error', text: error.text });
+        },
+        onSuccess: () => {
+            if (fromLink) {
+                forgetKeyOfLink(order.number);
+                replaceAddress(routes.cart);
+            } else {
+                openAddress(routes.cart);
+            }
+        },
+    });
 
-    async function orderAgain(): Promise<void> {
-        if (isBusy) {
-            return;
-        }
-        setIsBusy(true);
-        const attempt = (key.current ??= fromLink
-            ? keyOfLink(order.number)
-            : crypto.randomUUID());
-        const answer = await answerInTime(
-            () => submitOrderAgain({ fromLink, key: attempt, order, owner }),
-            LONGEST_WAIT_FOR_ORDER_MS,
-        );
-        if (answer !== true) {
-            setIsBusy(false);
-            showMessage({ kind: 'error', text: answer });
-            return;
-        }
-        if (fromLink) {
-            forgetKeyOfLink(order.number);
-            replaceAddress(routes.cart);
-        } else {
-            openAddress(routes.cart);
+    function orderAgain(): void {
+        if (client.isMutating({ mutationKey }) === 0 && !isSuccess) {
+            key.current ??= fromLink
+                ? keyOfLink(order.number)
+                : crypto.randomUUID();
+            mutate(key.current);
         }
     }
 
-    return { isBusy, orderAgain };
+    return { isBusy: isPending || isSuccess, orderAgain };
 }

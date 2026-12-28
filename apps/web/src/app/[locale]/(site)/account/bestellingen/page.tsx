@@ -1,19 +1,21 @@
-import type { OwnOrdersQuestion } from '@minomarkt/shared/shapes/account';
-import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
+import type { SearchParams } from 'nuqs/server';
 
 import {
     type KnownCustomer,
     SignedIn,
 } from '~/features/account/frame/signed-in';
+import { askedQuestion } from '~/features/account/list/asked-question';
+import { HandOverList } from '~/features/account/list/hand-over-list';
 import { OrderList } from '~/features/account/orders/order-list';
 import {
     askedOrders,
     ordersListAddress,
 } from '~/features/account/orders/order-search';
-import { aroundCustomer } from '~/features/account/orders/order-summary';
-import { readShownOrders, whenSignedIn } from '~/features/account/server/own';
+import { readShownOrders } from '~/features/account/orders/read-orders';
+import { whenSignedIn } from '~/features/account/server/own';
+import { queryKeys } from '~/lib/query/query-keys';
 
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getTranslations('account.frame');
@@ -21,35 +23,38 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function OwnOrders({
-    account,
-    question,
+    account: { customerId, points },
+    asked,
     reading,
-    settings,
 }: KnownCustomer & {
-    readonly question: OwnOrdersQuestion;
+    readonly asked: SearchParams;
     readonly reading: ReturnType<typeof readShownOrders>;
 }) {
-    const shown = await reading;
-
     return (
-        <OrderList
-            {...(isProblem(shown) ? { own: null, question } : shown)}
-            around={await aroundCustomer(settings)}
-            showsPoints={account.points !== null}
-        />
+        <HandOverList
+            answer={await reading}
+            queryKey={queryKeys.orderList(
+                customerId,
+                await getLocale(),
+                askedQuestion(asked),
+            )}
+        >
+            <OrderList owner={customerId} showsPoints={points !== null} />
+        </HandOverList>
     );
 }
 
 export default async function OrdersPage({
     searchParams,
 }: PageProps<'/[locale]/account/bestellingen'>) {
-    const question = askedOrders(await searchParams);
+    const asked = await searchParams;
+    const question = askedOrders(asked);
     const reading = whenSignedIn(() => readShownOrders(question));
 
     return (
         <SignedIn address={ordersListAddress(question)}>
             {(known) => (
-                <OwnOrders {...known} question={question} reading={reading} />
+                <OwnOrders {...known} asked={asked} reading={reading} />
             )}
         </SignedIn>
     );

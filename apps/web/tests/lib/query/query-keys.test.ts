@@ -33,3 +33,29 @@ it('says of every question whose answer it is', () => {
         expect(owner).toBe(KeyOwner.Everybody);
     }
 });
+
+it('holds the id of the person in every key of a person', () => {
+    const keys = [
+        queryKeys.account('cus_1'),
+        queryKeys.accountOverview('cus_1', 'nl'),
+        queryKeys.addresses('cus_1'),
+        queryKeys.allergens('cus_1', 'nl'),
+        queryKeys.order('cus_1', '1001', 'nl'),
+        queryKeys.orderList('cus_1', 'nl', ''),
+        queryKeys.points('cus_1', 'nl', ''),
+        queryKeys.savedDishes('cus_1'),
+        queryKeys.savedList('cus_1', 'nl', ''),
+    ];
+    for (const key of keys) {
+        expect(key.slice(0, 2)).toEqual([KeyOwner.Person, 'cus_1']);
+    }
+});
+
+it('finds every list and every order of a person by one start', () => {
+    for (const key of [
+        queryKeys.order('cus_1', '1001', 'nl'),
+        queryKeys.orderList('cus_1', 'nl', '?pagina=2'),
+    ]) {
+        expect(key.slice(0, 3)).toEqual(queryKeys.orders('cus_1'));
+    }
+});

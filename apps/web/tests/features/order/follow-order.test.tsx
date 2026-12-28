@@ -1,3 +1,4 @@
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { act, render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -5,8 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CustomerReviews } from '~/features/measuring';
 import { FollowOrder } from '~/features/order/follow-order';
 import { followingOf } from '~/features/order/following';
-import type { ShownOrder } from '~/features/order/order-shown';
-import { OrderRow } from '~/features/order/order-state';
+import { OrderRow } from '~/features/order/order-kinds';
+import { orderKey } from '~/features/order/order-query';
+import type { ShownOrder } from '~/features/order/shown-order';
+import { createQueryClient } from '~/lib/query/query-client';
 
 type Review = ComponentProps<typeof CustomerReviews>;
 
@@ -37,9 +40,15 @@ vi.mock('~/features/measuring', () => ({
     },
 }));
 
+vi.mock('~/features/order/order-opening', () => ({
+    OrderOpening: ({ shown }: { readonly shown: ShownOrder }) => (
+        <h1>{shown.title}</h1>
+    ),
+}));
+vi.mock('~/features/order/order-cards', () => ({ OrderCards: () => null }));
+
 function shownIn(row: OrderRow, text: string): ShownOrder {
     return {
-        content: <h1>{text}</h1>,
         following: followingOf(row),
         isReceived: row >= OrderRow.ReceivedPaid,
         review: {
@@ -53,7 +62,37 @@ function shownIn(row: OrderRow, text: string): ShownOrder {
             },
         },
         spoken: text,
-    };
+        title: text,
+    } as ShownOrder;
+}
+
+let client = createQueryClient();
+
+function page(isSeen: boolean) {
+    return (
+        <WithQuery client={client}>
+            <FollowOrder
+                seen={
+                    isSeen
+                        ? {
+                              isSignedIn: false,
+                              order: ORDER,
+                              owner: null,
+                              pages: { orderUrl: '/producten/' },
+                          }
+                        : null
+                }
+            >
+                <p>Niet te zien</p>
+            </FollowOrder>
+        </WithQuery>
+    );
+}
+
+function follow(first: ShownOrder) {
+    client = createQueryClient();
+    client.setQueryData(orderKey(ORDER, null, 'nl'), first);
+    return render(page(true));
 }
 
 const WAITING = shownIn(OrderRow.PaymentOpen, 'Wachten');
@@ -109,9 +148,13 @@ describe('how often an order is asked again', () => {
 describe('following an order', () => {
     it('asks every 5 seconds, and stops after 2 minutes', async () => {
         askOrder.mockResolvedValue(WAITING);
-        render(<FollowOrder first={WAITING} order={ORDER} />);
+        follow(WAITING);
         await pass(SHORT);
-        expect(askOrder).toHaveBeenCalledExactlyOnceWith(ORDER);
+        expect(askOrder).toHaveBeenCalledExactlyOnceWith(
+            ORDER,
+            null,
+            expect.anything(),
+        );
         for (let question = 0; question < 40; question += 1) {
             await pass(SHORT);
         }
@@ -120,7 +163,7 @@ describe('following an order', () => {
 
     it('shows a new state, reads it once and empties the cart', async () => {
         askOrder.mockResolvedValue(RECEIVED);
-        render(<FollowOrder first={WAITING} order={ORDER} />);
+        follow(WAITING);
         await pass(SHORT);
         expect(screen.getByRole('heading').textContent).toBe('Geplaatst');
         expect(
@@ -134,17 +177,17 @@ describe('following an order', () => {
 
     it('says nothing while nothing changes', async () => {
         askOrder.mockResolvedValue(RECEIVED);
-        render(<FollowOrder first={RECEIVED} order={ORDER} />);
+        follow(RECEIVED);
         await pass(LONG);
         expect(document.querySelector('[aria-live]')?.textContent).toBe('');
         expect(askCart).not.toHaveBeenCalled();
     });
 
     it('keeps the order when no answer comes', async () => {
-        askOrder.mockResolvedValueOnce(null);
+        askOrder.mockRejectedValueOnce(new Error('The site got status 503.'));
         askOrder.mockRejectedValueOnce(new Error('no network'));
         askOrder.mockResolvedValue(READY);
-        render(<FollowOrder first={RECEIVED} order={ORDER} />);
+        follow(RECEIVED);
         await pass(LONG);
         await pass(LONG);
         expect(screen.getByRole('heading').textContent).toBe('Geplaatst');
@@ -154,7 +197,7 @@ describe('following an order', () => {
 
     it('waits in a hidden tab, and asks at once when it is seen', async () => {
         askOrder.mockResolvedValue(READY);
-        render(<FollowOrder first={RECEIVED} order={ORDER} />);
+        follow(RECEIVED);
         showTab('hidden');
         await pass(4 * LONG);
         expect(askOrder).not.toHaveBeenCalled();
@@ -167,21 +210,19 @@ describe('following an order', () => {
 describe('the page without the key in the address', () => {
     it('keeps the key in the history and goes on with it', async () => {
         askOrder.mockResolvedValue(READY);
-        const { rerender } = render(
-            <FollowOrder first={RECEIVED} order={ORDER} />,
-        );
+        const { rerender } = follow(RECEIVED);
         reviews.shown?.cleanAddress();
         expect(window.location.search).toBe('');
         expect(JSON.stringify(window.history.state)).toContain(KEY);
         window.history.replaceState({ other: 1 }, '');
-        rerender(
-            <FollowOrder first={null} order={{ key: null, number: '1001' }}>
-                <p>Niet te zien</p>
-            </FollowOrder>,
-        );
+        rerender(page(false));
         expect(screen.queryByText('Niet te zien')).toBeNull();
         await pass(LONG);
-        expect(askOrder).toHaveBeenCalledWith(ORDER);
+        expect(askOrder).toHaveBeenCalledWith(
+            ORDER,
+            null,
+            expect.anything(),
+        );
         expect(window.history.state).toMatchObject({ other: 1 });
         expect(JSON.stringify(window.history.state)).toContain(KEY);
     });
@@ -191,11 +232,7 @@ describe('the page without the key in the address', () => {
         const replace = vi
             .spyOn(window.location, 'replace')
             .mockImplementation(() => undefined);
-        render(
-            <FollowOrder first={null} order={{ key: null, number: '1001' }}>
-                <p>Niet te zien</p>
-            </FollowOrder>,
-        );
+        render(page(false));
         expect(String(replace.mock.calls[0]?.[0])).toContain(
             `${PAGE}?code=${KEY}`,
         );
@@ -206,11 +243,7 @@ describe('the page without the key in the address', () => {
         const replace = vi
             .spyOn(window.location, 'replace')
             .mockImplementation(() => undefined);
-        render(
-            <FollowOrder first={null} order={{ key: null, number: '1001' }}>
-                <p>Niet te zien</p>
-            </FollowOrder>,
-        );
+        render(page(false));
         expect(screen.getByText('Niet te zien')).toBeDefined();
         expect(replace).not.toHaveBeenCalled();
     });

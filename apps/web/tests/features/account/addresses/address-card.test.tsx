@@ -1,21 +1,19 @@
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AddressCard } from '~/features/account/addresses/address-card';
+import { createQueryClient } from '~/lib/query/query-client';
+import { queryKeys } from '~/lib/query/query-keys';
 
 const mocks = vi.hoisted(() => ({
-    refresh: vi.fn(),
-    replace: vi.fn(),
     showMessage: vi.fn(),
     submitDefault: vi.fn(),
     submitRemoval: vi.fn(),
 }));
 
-vi.mock('next/navigation', () => ({
-    useRouter: () => ({ refresh: mocks.refresh, replace: mocks.replace }),
-}));
 vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error', Info: 'info', Success: 'success' },
     showMessage: mocks.showMessage,
@@ -42,20 +40,26 @@ const ADDRESS: MedusaAddress = {
     postal_code: '1234AB',
 };
 
+const client = createQueryClient();
+const renew = vi.spyOn(client, 'invalidateQueries');
+
 function show(changes: Partial<MedusaAddress> = {}): void {
     render(
-        <AddressCard
-            address={{ ...ADDRESS, ...changes }}
-            isOnly={false}
-            owner="cus_1"
-            titleId="title"
-        />,
+        <WithQuery client={client}>
+            <AddressCard
+                address={{ ...ADDRESS, ...changes }}
+                isOnly={false}
+                owner="cus_1"
+                titleId="title"
+            />
+        </WithQuery>,
     );
 }
 
 const trash = () => screen.getByRole('button', { name: /^Verwijder adres/ });
 
 beforeEach(() => {
+    renew.mockResolvedValue();
     mocks.submitDefault.mockResolvedValue({ received: true });
     mocks.submitRemoval.mockResolvedValue({ received: true });
 });
@@ -95,7 +99,10 @@ describe('AddressCard', () => {
             id: 'cuaddr_1',
             owner: 'cus_1',
         });
-        expect(mocks.refresh).toHaveBeenCalled();
+        expect(renew.mock.calls).toEqual([
+            [{ queryKey: queryKeys.addresses('cus_1') }],
+            [{ queryKey: queryKeys.accountOverviews('cus_1') }],
+        ]);
     });
 
     it('makes the address the default', async () => {
@@ -112,6 +119,19 @@ describe('AddressCard', () => {
                 text: 'Standaardadres bijgewerkt.',
             });
         });
+    });
+
+    it('sends a second press only after the first was answered', () => {
+        mocks.submitDefault.mockReturnValue(
+            Promise.withResolvers<object>().promise,
+        );
+        show();
+        const button = screen.getByRole('button', {
+            name: 'Maak Thuis het standaardadres',
+        });
+        fireEvent.click(button);
+        fireEvent.click(button);
+        expect(mocks.submitDefault).toHaveBeenCalledOnce();
     });
 
     it('marks the default and takes the name of the person as title', () => {

@@ -1,7 +1,4 @@
-import type {
-    OwnPoints,
-    PointsQuestion,
-} from '@minomarkt/shared/shapes/account';
+import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -10,103 +7,30 @@ import {
     NamedDrawing,
 } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
+import { PointsPizza } from '~/components/drawings/points-pizza';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { SplitTitle } from '~/components/motion/split-title';
-import { List, ListResults } from '~/components/page/list';
-import { ListBar } from '~/components/page/list-bar';
-import { ListEmpty } from '~/components/page/list-empty';
-import { ListStatus } from '~/components/page/list-status';
-import { Pager } from '~/components/page/pager';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { AccountEmpty } from '~/features/account/frame/account-empty';
+import { AccountFrame } from '~/features/account/frame/account-frame';
 import {
     ACCOUNT_HEADING,
     ACCOUNT_TEXT,
-    AccountFrame,
-} from '~/features/account/frame/account-frame';
+} from '~/features/account/frame/account-looks';
 import { AccountListFault } from '~/features/account/frame/faults';
 import { AccountSection } from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
 import { cn } from '~/lib/utils';
 
-import { worthCents } from './goal';
 import {
-    lastPage,
-    pointsChoices,
-    pointsListAddress,
-    PointsParameter,
-} from './points-list';
-import { PointsOpening } from './points-opening';
-import { PointsTable } from './points-table';
-import { conditionsText, pointsSteps } from './rules';
-
-interface PointsHistoryProps {
-    readonly balance: number;
-    readonly own: OwnPoints;
-    readonly question: PointsQuestion;
-    readonly settings: PointsForSite;
-}
-
-function PointsHistory({
-    balance,
-    own: { entries, total },
-    question: { kind, page },
-    settings,
-}: PointsHistoryProps) {
-    const t = useTranslations('account');
-    const common = useTranslations('common');
-    const everything = pointsListAddress({ kind: null, page: 1 });
-
-    return (
-        <>
-            <Enter effect={EntranceEffect.Rise}>
-                <ListBar
-                    choices={{
-                        items: pointsChoices(t, kind),
-                        label: t('frame.kind'),
-                        parameter: PointsParameter.Kind,
-                    }}
-                    url={everything}
-                />
-            </Enter>
-            <Enter effect={EntranceEffect.Rise}>
-                <ListStatus
-                    clearLabel={common('clearFilters')}
-                    count={t('points.count', { count: total })}
-                    isClearShown={kind !== null}
-                    url={everything}
-                />
-            </Enter>
-            <ListResults>
-                {entries.length > 0 ? (
-                    <PointsTable
-                        balance={balance}
-                        entries={entries}
-                        hasValue={settings.pointValueHundredths > 0}
-                        worthCents={worthCents(balance, settings)}
-                    />
-                ) : (
-                    <ListEmpty
-                        clearLabel={common('clearFilters')}
-                        text={t('frame.otherFilter')}
-                        title={t('points.noneFound')}
-                        url={everything}
-                    />
-                )}
-                <Pager
-                    addresses={Array.from(
-                        { length: lastPage(total) },
-                        (_, place) =>
-                            pointsListAddress({ kind, page: place + 1 }),
-                    )}
-                    current={page}
-                    label={t('points.pages')}
-                />
-            </ListResults>
-        </>
-    );
-}
+    type KnownPoints,
+    OwnConditions,
+    OwnHistory,
+    OwnPointsOpening,
+} from './own-points';
+import { POINTS } from './points-address';
+import { earningText, pointsSteps } from './rules';
 
 function PointsSteps({ settings }: { readonly settings: PointsForSite }) {
     const locale = useLocale();
@@ -158,26 +82,27 @@ export function PointsOff() {
 }
 
 interface PointsPageProps {
-    readonly balance: number;
-    readonly own: OwnPoints | null;
-    readonly question: PointsQuestion;
+    readonly known: KnownPoints;
+    readonly owner: Id;
     readonly settings: PointsForSite;
 }
 
-export function PointsPage({
-    balance: knownBalance,
-    own,
-    question,
-    settings,
-}: PointsPageProps) {
+export function PointsPage({ known, owner, settings }: PointsPageProps) {
     const locale = useLocale();
     const t = useTranslations('account');
-    const balance = own?.balance ?? knownBalance;
-    const hasNone = own?.total === 0 && question.kind === null;
 
     return (
         <AccountFrame
-            opening={<PointsOpening balance={balance} settings={settings} />}
+            opening={
+                <OwnPointsOpening
+                    earning={earningText(t, settings, locale)}
+                    known={known}
+                    order={t('frame.order')}
+                    owner={owner}
+                >
+                    <PointsPizza slices={known.opening.slices} />
+                </OwnPointsOpening>
+            }
             section={AccountSection.Points}
             showsPoints
         >
@@ -188,33 +113,32 @@ export function PointsPage({
                 >
                     {t('points.history')}
                 </SplitTitle>
-                {hasNone ? (
-                    <Enter
-                        className={ACCOUNT_TEXT}
-                        effect={EntranceEffect.Rise}
-                        render={<p />}
-                    >
-                        {t('points.none')}
-                    </Enter>
-                ) : (
-                    <List
-                        className="mt-4 desktop:mt-10"
-                        hasFailed={own === null}
-                    >
-                        {own === null ? (
-                            <AccountListFault
-                                address={pointsListAddress(question)}
-                            />
-                        ) : (
-                            <PointsHistory
-                                balance={balance}
-                                own={own}
-                                question={question}
-                                settings={settings}
-                            />
-                        )}
-                    </List>
-                )}
+                <OwnHistory
+                    fault={<AccountListFault address={POINTS} />}
+                    none={
+                        <Enter
+                            className={ACCOUNT_TEXT}
+                            effect={EntranceEffect.Rise}
+                            render={<p />}
+                        >
+                            {t('points.none')}
+                        </Enter>
+                    }
+                    owner={owner}
+                    texts={{
+                        kind: t('frame.kind'),
+                        noneFound: t('points.noneFound'),
+                        pages: t('points.pages'),
+                        table: {
+                            balance: t('points.table.balance'),
+                            date: t('points.table.date'),
+                            order: t('points.table.order'),
+                            points: t('points.table.points'),
+                            value: t('points.table.value'),
+                            what: t('points.table.what'),
+                        },
+                    }}
+                />
             </Panel>
             <Panel tone={PanelTone.Light}>
                 <SplitTitle className={ACCOUNT_HEADING}>
@@ -226,12 +150,7 @@ export function PointsPage({
                     effect={EntranceEffect.Rise}
                     render={<p />}
                 >
-                    {conditionsText(
-                        t,
-                        settings,
-                        own?.nextExpiry ?? null,
-                        locale,
-                    )}
+                    <OwnConditions known={known} owner={owner} />
                 </Enter>
                 <SignOutOnPhone />
             </Panel>

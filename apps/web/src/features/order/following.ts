@@ -1,4 +1,4 @@
-import { OrderRow } from './order-state';
+import { OrderRow } from './order-kinds';
 
 export interface Following {
     readonly mostQuestions: number | null;

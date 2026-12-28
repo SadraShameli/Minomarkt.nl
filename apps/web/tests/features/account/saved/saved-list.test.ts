@@ -4,10 +4,9 @@ import { Locale } from '@minomarkt/shared/values/locale';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
+import { clearLabel, emptyAdvice } from '~/features/account/list/list-words';
 import {
     askedSaved,
-    clearLabel,
-    emptyAdvice,
     savedListAddress,
     savedListOf,
 } from '~/features/account/saved/saved-list';

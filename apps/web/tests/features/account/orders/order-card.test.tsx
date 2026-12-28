@@ -1,12 +1,14 @@
 import { Locale } from '@minomarkt/shared/values/locale';
 import { ORDER_EXAMPLES } from '@minomarkt/web/tests/features/order/order-examples';
 import { orderWordsIn } from '@minomarkt/web/tests/features/order/order-words-in';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { expect, it, vi } from 'vitest';
 
 import { OrderCard } from '~/features/account/orders/order-card';
-import { OrderRow } from '~/features/order/order-state';
+import { showOrder } from '~/features/account/orders/show-order';
+import { OrderRow } from '~/features/order/order-kinds';
 
 vi.mock('~/features/order-again', () => ({
     OrderAgainButton: ({ children }: { children: ReactNode }) => (
@@ -31,7 +33,14 @@ function show(row: OrderRow, name?: string): void {
     }
     render(
         <ul>
-            <OrderCard around={around} order={example.view} />
+            <OrderCard
+                order={showOrder(
+                    translatorIn(Locale.Dutch, 'account'),
+                    example.view,
+                    around,
+                )}
+                pickupLabel="Afhalen"
+            />
         </ul>,
     );
 }

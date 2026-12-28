@@ -1,6 +1,5 @@
 'use client';
 
-import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { Term } from '@minomarkt/shared/shapes/choices';
 import type {
@@ -8,15 +7,10 @@ import type {
     SaveAllergensInput,
 } from '@minomarkt/shared/shapes/own-dishes';
 import { AllergenConsent } from '@minomarkt/shared/values/people';
+import { useQueryClient } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import {
-    type SubmitEvent,
-    useId,
-    useRef,
-    useState,
-    useTransition,
-} from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { type SubmitEvent, useId, useRef, useState } from 'react';
 
 import { LeaveQuestion } from '~/components/leave-question';
 import { MessageType, showMessage } from '~/components/messages';
@@ -30,8 +24,8 @@ import {
     PartTitle,
 } from '~/features/account/account-part';
 import { submitAllergens } from '~/features/account/server/actions';
-import { useVisitor } from '~/features/menu';
-import { answerInTime } from '~/lib/answer-in-time';
+import { useOwnChange } from '~/features/account/use-own-change';
+import { ownAllergens } from '~/features/menu/visitor-query';
 import { cn } from '~/lib/utils';
 
 import { useAllergenFault } from './use-allergen-fault';
@@ -52,72 +46,70 @@ export function AllergenSettings({
     customerId,
     own,
 }: AllergenSettingsProps) {
+    const client = useQueryClient();
+    const locale = useLocale();
     const t = useTranslations('account.allergens');
     const refusalText = useAllergenFault();
     const id = useId();
-    const { keepAllergens } = useVisitor();
     const title = useRef<HTMLHeadingElement>(null);
-    const [consent, setConsent] = useState(own.consent);
-    const [savedIds, setSavedIds] = useState<readonly Id[]>(() =>
-        own.allergens.map((allergen) => allergen.id),
-    );
-    const [chosenIds, setChosenIds] = useState(savedIds);
+    const savedIds = own.allergens.map((allergen) => allergen.id);
+    const [chosen, setChosen] = useState<readonly Id[] | null>(null);
+    const chosenIds = chosen ?? savedIds;
     const [isAgreeing, setIsAgreeing] = useState(false);
-    const [isSending, startSending] = useTransition();
     const isChanged =
         chosenIds.length !== savedIds.length ||
         chosenIds.some((chosenId) => !savedIds.includes(chosenId));
-    const mayWithdraw = consent !== AllergenConsent.None;
+    const mayWithdraw = own.consent !== AllergenConsent.None;
+
+    const { change, isBusy: isSending } = useOwnChange({
+        ask: (wish: SaveAllergensInput) => submitAllergens(wish, customerId),
+        name: 'allergens',
+        onDone: (answer, { consent }) => {
+            client.setQueryData(
+                ownAllergens(customerId, locale).queryKey,
+                answer,
+            );
+            setChosen(null);
+            showMessage({
+                kind: MessageType.Success,
+                text: consent ? t('saved') : t('removed'),
+            });
+            if (!consent) {
+                title.current?.focus({ preventScroll: true });
+            }
+        },
+        onRefused: (refusal) => {
+            showMessage({
+                kind: MessageType.Error,
+                text: refusalText(refusal),
+            });
+            return true;
+        },
+        owner: customerId,
+        touches: [],
+    });
 
     function send(wish: SaveAllergensInput): void {
         setIsAgreeing(wish.consent);
-        startSending(async () => {
-            const answer = await answerInTime(() =>
-                submitAllergens(wish, customerId),
-            );
-            if (typeof answer === 'string') {
-                showMessage({ kind: MessageType.Error, text: answer });
-                return;
-            }
-            if (isProblem(answer)) {
-                showMessage({
-                    kind: MessageType.Error,
-                    text: refusalText(answer),
-                });
-                return;
-            }
-            setConsent(answer.consent);
-            const ids = answer.allergens.map((allergen) => allergen.id);
-            setSavedIds(ids);
-            setChosenIds(ids);
-            keepAllergens(answer.allergens);
-            showMessage({
-                kind: MessageType.Success,
-                text: wish.consent ? t('saved') : t('removed'),
-            });
-            if (!wish.consent) {
-                title.current?.focus({ preventScroll: true });
-            }
-        });
+        change(wish);
     }
 
     function save(event: SubmitEvent<HTMLFormElement>): void {
         event.preventDefault();
-        if (isSending) {
-            return;
+        if (!isSending) {
+            send({
+                allergenIds: [...chosenIds],
+                consent: true,
+                consentText: t('text'),
+            });
         }
-        send({
-            allergenIds: [...chosenIds],
-            consent: true,
-            consentText: t('text'),
-        });
     }
 
     function choose(allergenId: Id, isChosen: boolean): void {
-        setChosenIds((before) =>
+        setChosen(
             isChosen
-                ? [...before, allergenId]
-                : before.filter((known) => known !== allergenId),
+                ? [...chosenIds, allergenId]
+                : chosenIds.filter((known) => known !== allergenId),
         );
     }
 

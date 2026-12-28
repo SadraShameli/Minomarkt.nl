@@ -1,20 +1,21 @@
-import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
+import type { SearchParams } from 'nuqs/server';
 
 import {
     type KnownCustomer,
     SignedIn,
 } from '~/features/account/frame/signed-in';
+import { askedQuestion } from '~/features/account/list/asked-question';
+import { HandOverList } from '~/features/account/list/hand-over-list';
+import { readShownSaved } from '~/features/account/saved/read-saved-list';
 import {
     askedSaved,
     savedListAddress,
-    savedListOf,
-    type SavedQuestion,
 } from '~/features/account/saved/saved-list';
 import { SavedPage } from '~/features/account/saved/saved-page';
 import { whenSignedIn } from '~/features/account/server/own';
-import { readMenu, readSavedDishes } from '~/server/shop';
+import { queryKeys } from '~/lib/query/query-keys';
 
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getTranslations('account.frame');
@@ -22,43 +23,43 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function SavedDishes({
-    account,
-    question,
+    account: { customerId, points },
+    asked,
     reading,
     settings,
 }: KnownCustomer & {
-    readonly question: SavedQuestion;
-    readonly reading: ReturnType<typeof readSavedDishes>;
+    readonly asked: SearchParams;
+    readonly reading: ReturnType<typeof readShownSaved>;
 }) {
-    const [menu, saved, t] = await Promise.all([
-        readMenu(),
-        reading,
-        getTranslations('account'),
-    ]);
-    const known = isProblem(menu) || isProblem(saved) ? null : { menu, saved };
-    const dishIds = known?.saved.dishIds ?? [];
-
     return (
-        <SavedPage
-            depositMode={settings.ordering.depositMode}
-            dishIds={dishIds}
-            list={known && savedListOf(t, known.menu, dishIds, question)}
-            question={question}
-            showsPoints={account.points !== null}
-        />
+        <HandOverList
+            answer={await reading}
+            queryKey={queryKeys.savedList(
+                customerId,
+                await getLocale(),
+                askedQuestion(asked),
+            )}
+        >
+            <SavedPage
+                depositMode={settings.ordering.depositMode}
+                owner={customerId}
+                showsPoints={points !== null}
+            />
+        </HandOverList>
     );
 }
 
 export default async function SavedDishesPage({
     searchParams,
 }: PageProps<'/[locale]/account/verlanglijst'>) {
-    const question = askedSaved(await searchParams);
-    const reading = whenSignedIn(readSavedDishes);
+    const asked = await searchParams;
+    const question = askedSaved(asked);
+    const reading = whenSignedIn(() => readShownSaved(question));
 
     return (
         <SignedIn address={savedListAddress(question)}>
             {(known) => (
-                <SavedDishes {...known} question={question} reading={reading} />
+                <SavedDishes {...known} asked={asked} reading={reading} />
             )}
         </SignedIn>
     );

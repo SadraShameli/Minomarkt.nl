@@ -28,7 +28,7 @@ export function OrderAgainButton({
         <Button
             aria-disabled={isBusy}
             className={cn('noscript:hidden', className)}
-            onClick={() => void orderAgain()}
+            onClick={orderAgain}
             {...button}
         />
     );

@@ -1,7 +1,6 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import { directionOfText } from '@minomarkt/shared/isolated';
-import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import { Direction, directionOf } from '@minomarkt/shared/values/locale';
 import { useLocale, useTranslations } from 'next-intl';
@@ -13,11 +12,12 @@ import { extraAmountText } from '~/lib/extra-amount';
 import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
-import {
-    isPackage,
-    type OrderedCopies,
-    type OrderedDish,
-    orderEntries,
+import { isPackage } from './is-package';
+import type {
+    OrderedCopies,
+    OrderedDish,
+    OrderEntry,
+    ShownLine,
 } from './order-contents';
 
 const PHOTO_SIZES = '(max-width: 50em) 56px, 128px';
@@ -35,7 +35,7 @@ function DishPhoto({
     photo,
 }: {
     readonly isInPackage: boolean;
-    readonly photo: OrderedDish['line']['photo'];
+    readonly photo: ShownLine['photo'];
 }) {
     return (
         <div
@@ -63,7 +63,7 @@ export function DishChoices({
     choices,
     className,
 }: {
-    readonly choices: OrderedDish['line']['choices'];
+    readonly choices: ShownLine['choices'];
     readonly className?: string;
 }) {
     const locale = useLocale();
@@ -104,7 +104,7 @@ function DishRow({
     isInPackage = false,
     isLastOfPackage = false,
 }: {
-    readonly dish: OrderedDish;
+    readonly dish: OrderedDish<ShownLine>;
     readonly isInPackage?: boolean;
     readonly isLastOfPackage?: boolean;
 }) {
@@ -179,7 +179,8 @@ function DishRow({
     );
 }
 
-function PackageRows({ ordered }: { readonly ordered: OrderedCopies }) {
+function PackageRows({ ordered }: { readonly ordered: OrderedCopies<ShownLine>;
+}) {
     const { copies, dishes, name, savingCents, totalCents } = ordered;
     const locale = useLocale();
     const t = useTranslations('common');
@@ -228,13 +229,13 @@ function PackageRows({ ordered }: { readonly ordered: OrderedCopies }) {
 }
 
 export function OrderLines({
-    view,
+    entries,
 }: {
-    readonly view: Pick<OrderView, 'amounts' | 'lines'>;
+    readonly entries: readonly OrderEntry<ShownLine>[];
 }) {
     return (
         <ul>
-            {orderEntries(view).map((entry) =>
+            {entries.map((entry) =>
                 isPackage(entry) ? (
                     <li className="group/entry" key={entry.key}>
                         <PackageRows ordered={entry} />

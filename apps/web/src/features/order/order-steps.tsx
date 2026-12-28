@@ -3,29 +3,25 @@ import { dayMonthText } from '@minomarkt/shared/format';
 import { Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { AccountPhone } from '~/components/drawings/account-phone';
-import { Bag } from '~/components/drawings/bag';
-import { Grill } from '~/components/drawings/grill';
 import { MovementName } from '~/components/drawings/motions';
 import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { DrawingName } from '~/components/drawings/names';
-import { Wrap } from '~/components/drawings/wrap';
 import { cn } from '~/lib/utils';
 
-import type { OrderStep } from './order-state';
+import { usePictures } from './order-pictures';
+import type { ShownOrder } from './shown-order';
 
-const STEP_DRAWINGS = {
-    [DrawingName.AccountPhone]: {
-        movement: MovementName.Phone,
-        Picture: AccountPhone,
-    },
-    [DrawingName.Bag]: { movement: MovementName.Bag, Picture: Bag },
-    [DrawingName.Grill]: { movement: MovementName.Grill, Picture: Grill },
-    [DrawingName.Wrap]: { movement: MovementName.Wrap, Picture: Wrap },
+type ShownStep = ShownOrder['steps'][number];
+
+const MOVEMENTS = {
+    [DrawingName.AccountPhone]: MovementName.Phone,
+    [DrawingName.Bag]: MovementName.Bag,
+    [DrawingName.Grill]: MovementName.Grill,
+    [DrawingName.Wrap]: MovementName.Wrap,
 } as const;
 
-function StepDrawing({ drawing, isCurrent }: OrderStep) {
-    const { movement, Picture } = STEP_DRAWINGS[drawing];
+function StepDrawing({ drawing, isCurrent }: ShownStep) {
+    const pictures = usePictures().steps;
     return (
         <span
             aria-hidden
@@ -37,15 +33,15 @@ function StepDrawing({ drawing, isCurrent }: OrderStep) {
             <MovingDrawing
                 className="h-full"
                 isRepeating={isCurrent}
-                movement={movement}
+                movement={MOVEMENTS[drawing]}
             >
-                <Picture className="h-full w-auto" />
+                {pictures[drawing]}
             </MovingDrawing>
         </span>
     );
 }
 
-function lookOf({ isCurrent, isDone }: OrderStep): string {
+function lookOf({ isCurrent, isDone }: ShownStep): string {
     if (isCurrent) {
         return 'bg-primary-950 text-white in-data-[tone=dark]:bg-white in-data-[tone=dark]:text-primary-950';
     }
@@ -59,7 +55,7 @@ export function OrderSteps({
     steps,
 }: {
     readonly className?: string;
-    readonly steps: readonly OrderStep[];
+    readonly steps: readonly ShownStep[];
 }) {
     const locale = useLocale();
     const t = useTranslations('order.steps');

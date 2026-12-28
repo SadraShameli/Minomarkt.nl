@@ -1,13 +1,30 @@
-'use server';
+import type { Id } from '@minomarkt/shared/shapes/basics';
 
-import { AskedOrder } from './order-address';
-import { isShown, readShownOrder, type ShownOrder } from './order-shown';
+import { ORDER_KEY } from '~/lib/page-person';
+import { type Asking, askOwn } from '~/lib/query/ask-own';
+import { askSite } from '~/lib/query/ask-site';
+import { apiRoutes } from '~/lib/routes';
 
-export async function askOrder(sent: AskedOrder): Promise<ShownOrder | null> {
-    const order = AskedOrder.safeParse(sent);
-    if (!order.success) {
-        return null;
+import type { AskedOrder } from './order-address';
+import { ShownOrder } from './shown-order';
+
+export function askOrder(
+    { key, number }: AskedOrder,
+    owner: Id | null,
+    asking: Asking,
+): Promise<ShownOrder> {
+    if (key === null && owner !== null) {
+        return askOwn(
+            owner,
+            apiRoutes.account.order(number),
+            ShownOrder,
+            asking,
+        );
     }
-    const answer = await readShownOrder(order.data, { isReturning: false });
-    return isShown(answer) ? answer : null;
+    return askSite(
+        apiRoutes.order(number),
+        ShownOrder,
+        asking.signal,
+        key === null ? {} : { [ORDER_KEY]: key },
+    );
 }

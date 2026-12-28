@@ -98,7 +98,20 @@ export const routes = {
     tag: (placed: Placed) => `${folders.tag}/${shownAddress(placed)}/` as const,
 } as const;
 
+const ACCOUNT = `${folders.api}/account` as const;
+
 export const apiRoutes = {
+    account: {
+        addresses: `${ACCOUNT}/addresses`,
+        details: `${ACCOUNT}/details`,
+        dishes: (question: string) => `${ACCOUNT}/dishes${question}` as const,
+        order: (number: string) =>
+            `${ACCOUNT}/orders/${encodeURIComponent(number)}` as const,
+        orders: (question: string) => `${ACCOUNT}/orders${question}` as const,
+        overview: `${ACCOUNT}/overview`,
+        points: (question: string) => `${ACCOUNT}/points${question}` as const,
+        visitor: `${ACCOUNT}/visitor`,
+    },
     dishWindow: (address: string) =>
         `${folders.api}/menu/dishes/${encodeURIComponent(address)}` as const,
     packageWindow: (address: string) =>
@@ -107,6 +120,9 @@ export const apiRoutes = {
     mediaFile: (name: string) =>
         `${folders.api}/media/file/${encodeURIComponent(name)}` as const,
     mediaFiles: `${folders.api}/media/file/`,
+    order: (number: string) =>
+        `${folders.api}/orders/${encodeURIComponent(number)}` as const,
+    ordering: `${folders.api}/menu/ordering`,
     refusal: `${folders.api}/measuring/refusal`,
     requestChallenge: `${folders.api}/requests/challenge`,
     requestStart: `${folders.api}/requests/start`,

@@ -11,12 +11,7 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
-
-export const OrdersParameter = {
-    Kind: 'soort',
-    Page: 'pagina',
-    Search: 'zoek',
-} as const;
+import { Parameter } from '~/lib/parameters';
 
 const ORDERS_PER_PAGE = 10;
 
@@ -43,10 +38,10 @@ export function askedOrders(params: SearchParams): OwnOrdersQuestion {
     const { page, search } = OwnOrdersQuestion.shape;
     return {
         kind:
-            KINDS.find(({ value }) => value === params[OrdersParameter.Kind])
+            KINDS.find(({ value }) => value === params[Parameter.Kind])
                 ?.kind ?? null,
-        page: page.safeParse(params[OrdersParameter.Page]).data ?? 1,
-        search: search.safeParse(params[OrdersParameter.Search]).data ?? '',
+        page: page.safeParse(params[Parameter.Page]).data ?? 1,
+        search: search.safeParse(params[Parameter.Word]).data ?? '',
     };
 }
 
@@ -60,9 +55,9 @@ export function ordersListAddress({
     search = '',
 }: Partial<OwnOrdersQuestion>): string {
     const parameters = new URLSearchParams([
-        ...(search === '' ? [] : [[OrdersParameter.Search, search]]),
-        ...(kind === null ? [] : [[OrdersParameter.Kind, kindWord(kind)]]),
-        ...(page === 1 ? [] : [[OrdersParameter.Page, String(page)]]),
+        ...(search === '' ? [] : [[Parameter.Word, search]]),
+        ...(kind === null ? [] : [[Parameter.Kind, kindWord(kind)]]),
+        ...(page === 1 ? [] : [[Parameter.Page, String(page)]]),
     ]).toString();
     const address = accountAddress(AccountSection.Orders);
     return parameters === '' ? address : `${address}?${parameters}`;

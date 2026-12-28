@@ -1,96 +1,69 @@
 'use client';
 
+import type { Id } from '@minomarkt/shared/shapes/basics';
+import { type Query, type QueryKey, useQuery } from '@tanstack/react-query';
+import { useLocale } from 'next-intl';
 import {
     type ReactNode,
     useEffect,
     useEffectEvent,
     useRef,
     useState,
-    useSyncExternalStore,
 } from 'react';
 
+import { Panels } from '~/components/page/panels';
 import { useCart } from '~/features/cart';
 import { askCart } from '~/features/cart/server/cart-actions';
 import { CustomerReviews } from '~/features/measuring';
 import { answerInTime } from '~/lib/answer-in-time';
+import { useAskedAgain } from '~/lib/query/handed-over';
 
 import { claimReviewQuestion } from './actions';
-import { askOrder } from './ask-order';
 import { keepKey, putKeyBack, takeKeyOutOfAddress } from './kept-key';
 import type { AskedOrder } from './order-address';
-import type { ShownOrder } from './order-shown';
+import { OrderCards } from './order-cards';
+import { OrderOpening } from './order-opening';
+import { shownOrder } from './order-query';
+import type { ShopPages } from './shop-pages';
+import type { ShownOrder } from './shown-order';
 
-function watchSight(tell: () => void): () => void {
-    document.addEventListener('visibilitychange', tell);
-    return () => {
-        document.removeEventListener('visibilitychange', tell);
-    };
-}
-
-function isSeen(): boolean {
-    return document.visibilityState === 'visible';
-}
-
-function useFollowing(
-    { following }: Pick<ShownOrder, 'following'>,
-    ask: () => Promise<void>,
-): void {
-    const isInSight = useSyncExternalStore(watchSight, isSeen, () => true);
-    const [questions, setQuestions] = useState(0);
-    const [isAsking, setIsAsking] = useState(false);
-    const askedAt = useRef<number | null>(null);
-    const pauseMs = following?.pauseMs ?? null;
-    const mostQuestions = following?.mostQuestions ?? null;
-
-    const askNow = useEffectEvent(async (): Promise<void> => {
-        askedAt.current = performance.now();
-        setIsAsking(true);
-        await ask();
-        setQuestions((asked) => asked + 1);
-        setIsAsking(false);
-    });
-
-    useEffect(() => {
-        const isDone = mostQuestions !== null && questions >= mostQuestions;
-        if (pauseMs === null || isAsking || isDone || !isInSight) {
-            return undefined;
-        }
-        askedAt.current ??= performance.now();
-        const passed = performance.now() - askedAt.current;
-        const timer = window.setTimeout(
-            () => {
-                void askNow();
-            },
-            Math.max(0, pauseMs - passed),
-        );
-        return () => {
-            window.clearTimeout(timer);
-        };
-    }, [isAsking, isInSight, mostQuestions, pauseMs, questions]);
-}
-
-function OrderInSight({
-    first,
-    order,
-}: {
-    readonly first: ShownOrder;
+interface SeenOrder {
+    readonly isSignedIn: boolean;
     readonly order: AskedOrder;
-}) {
-    const { store } = useCart();
-    const [shown, setShown] = useState(first);
-    const [news, setNews] = useState('');
-    const { content, review } = shown;
+    readonly owner: Id | null;
+    readonly pages: Pick<ShopPages, 'orderUrl'>;
+}
 
-    useFollowing(shown, async () => {
-        const answer = await answerInTime(() => askOrder(order));
-        if (answer === null || typeof answer === 'string') {
-            return;
+function pauseUntilNext({
+    state: { data, dataUpdateCount, errorUpdateCount },
+}: Query<ShownOrder, Error, ShownOrder, QueryKey>): number | false {
+    if (!data?.following) {
+        return false;
+    }
+    const { mostQuestions, pauseMs } = data.following;
+    const asked = dataUpdateCount + errorUpdateCount - 1;
+    return mostQuestions !== null && asked >= mostQuestions ? false : pauseMs;
+}
+
+function OrderInSight({ isSignedIn, order, owner, pages }: SeenOrder) {
+    const { store } = useCart();
+    const { data: shown } = useQuery({
+        ...shownOrder(order, owner, useLocale()),
+        ...useAskedAgain(),
+        refetchInterval: pauseUntilNext,
+    });
+    const [news, setNews] = useState('');
+    const spoken = shown?.spoken;
+    const isReceived = shown?.isReceived ?? false;
+    const before = useRef({ isReceived, spoken });
+
+    const follow = useEffectEvent(async (): Promise<void> => {
+        const known = before.current;
+        before.current = { isReceived, spoken };
+        if (spoken !== undefined && spoken !== known.spoken) {
+            setNews(spoken);
         }
-        setShown(answer);
-        if (answer.spoken !== shown.spoken) {
-            setNews(answer.spoken);
-        }
-        if (answer.isReceived && !shown.isReceived) {
+        if (isReceived && !known.isReceived) {
             const cart = await answerInTime(() => askCart(null));
             if (typeof cart !== 'string') {
                 store.take(cart);
@@ -99,38 +72,50 @@ function OrderInSight({
     });
 
     useEffect(() => {
+        void follow();
+    }, [isReceived, spoken]);
+
+    useEffect(() => {
         keepKey(order.key);
     });
 
     return (
-        <>
-            {content}
-            <p aria-live="polite" className="sr-only">
-                {news}
-            </p>
-            {review && (
-                <CustomerReviews
-                    claimQuestion={() => claimReviewQuestion(order)}
-                    cleanAddress={() => takeKeyOutOfAddress(order.key)}
-                    {...review}
-                />
-            )}
-        </>
+        shown && (
+            <>
+                <Panels>
+                    <OrderOpening order={order} shown={shown} />
+                    <OrderCards
+                        isSignedIn={isSignedIn}
+                        order={order}
+                        pages={pages}
+                        shown={shown}
+                    />
+                </Panels>
+                <p aria-live="polite" className="sr-only">
+                    {news}
+                </p>
+                {shown.review && (
+                    <CustomerReviews
+                        claimQuestion={() => claimReviewQuestion(order)}
+                        cleanAddress={() => takeKeyOutOfAddress(order.key)}
+                        {...shown.review}
+                    />
+                )}
+            </>
+        )
     );
 }
 
 export function FollowOrder({
     children,
-    first,
-    order,
+    seen: given,
 }: {
     readonly children?: ReactNode;
-    readonly first: ShownOrder | null;
-    readonly order: AskedOrder | null;
+    readonly seen: SeenOrder | null;
 }) {
-    const [seen, setSeen] = useState(first && order ? { first, order } : null);
-    if (seen === null && first && order) {
-        setSeen({ first, order });
+    const [seen, setSeen] = useState(given);
+    if (seen === null && given !== null) {
+        setSeen(given);
     }
 
     useEffect(() => {

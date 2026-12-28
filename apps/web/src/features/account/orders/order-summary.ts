@@ -8,6 +8,8 @@ import type { AccountTexts } from '~/features/account/account-texts';
 import { type OrderAround, orderState, OrderTone } from '~/features/order';
 import { readOrderWords } from '~/features/order/order-words';
 
+import { OrderStepToTake } from './order-step';
+
 const MOST_PHOTOS = 3;
 
 const UNPAID_STATES: ReadonlySet<OrderState> = new Set([
@@ -23,16 +25,6 @@ const FOLLOWED_STATES: ReadonlySet<OrderState> = new Set([
 export function isInHand({ state }: Pick<OrderView, 'state'>): boolean {
     return TO_BE_PICKED_UP.includes(state);
 }
-
-export const OrderStepToTake = {
-    Again: 'again',
-    Follow: 'follow',
-    Look: 'look',
-    Pay: 'pay',
-} as const;
-
-export type OrderStepToTake =
-    (typeof OrderStepToTake)[keyof typeof OrderStepToTake];
 
 export function stepToTake({ possible, state }: OrderView): OrderStepToTake {
     if (UNPAID_STATES.has(state) && possible.pay.possible) {
