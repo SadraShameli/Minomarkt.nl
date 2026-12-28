@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/shop.ts';
 
 const PHONE_WIDTH = 801;
-const UP_PER_LOOK = 0.4;
+const UP_PER_LOOK = 0.1;
 const SETTLED_MS = 700;
 
 function requestForm(page: Page) {

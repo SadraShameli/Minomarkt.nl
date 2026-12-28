@@ -4,10 +4,10 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { z } from 'zod';
 
 import { dashboard, inDatabase } from '../access/own-staff.ts';
+import { forgetSharedLimits } from '../fixtures/limits.ts';
 import { OWN_COUPON } from '../fixtures/store.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
 import { dishPage } from '../menu/shop-data.ts';
-import { forgetSharedLimits } from '../requests/requests.ts';
 import { sendConfirmed } from '../settings/settings-page.ts';
 
 const CART = '/winkelmandje/';

@@ -1,6 +1,6 @@
 import { expect, type Page, type Request, test } from '@playwright/test';
 
-import { isDrawn } from '../fixtures/ready.ts';
+import { isDrawn, loadMessages } from '../fixtures/ready.ts';
 
 const ARTICLES = '/kennisbank/';
 const DISHES = '/producten/';
@@ -90,6 +90,7 @@ test('without internet the old list stays, with a message', async ({
 }) => {
     const { choices, count } = partsOf(page);
     const all = await count.innerText();
+    await loadMessages(page);
     await context.setOffline(true);
     await choices.first().click();
     const message = page.getByText(

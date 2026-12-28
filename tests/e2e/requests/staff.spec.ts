@@ -1,13 +1,9 @@
 import type { Page } from '@playwright/test';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
+import { forgetSharedLimits } from '../fixtures/limits.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import {
-    forgetSharedLimits,
-    inventName,
-    openList,
-    sendContact,
-} from './requests.ts';
+import { inventName, openList, sendContact } from './requests.ts';
 
 async function openRequest(page: Page, name: string): Promise<void> {
     await openList(page, { q: name });

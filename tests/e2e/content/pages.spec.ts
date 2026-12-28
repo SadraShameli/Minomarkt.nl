@@ -227,7 +227,7 @@ test('the site follows the order of the questions', async ({
         blocks: [
             {
                 blockType: 'accordion',
-                chooseQuestions: true,
+                chooseQuestions: false,
                 groups: [group.id],
                 title: 'Vragen',
                 useQuestions: true,
@@ -239,9 +239,9 @@ test('the site follows the order of the questions', async ({
     const readOrder = async () => {
         await visitor.goto(siteAddress(pathOf(made)));
         const text = await visitor.getByRole('main').innerText();
-        return names.toSorted(
-            (one, other) => text.indexOf(one) - text.indexOf(other),
-        );
+        return names
+            .filter((name) => text.includes(name))
+            .toSorted((one, other) => text.indexOf(one) - text.indexOf(other));
     };
     await expect.poll(readOrder).toEqual(names);
     const [first, second] = questions;
@@ -268,7 +268,7 @@ test('an address that is taken names the page that has it', async ({
     });
     for (const [wanted, reason] of [
         [address, `"${title}" heeft dit adres al.`],
-        ['product', 'De webshop gebruikt "product" zelf.'],
+        ['gerecht', 'De webshop gebruikt "gerecht" zelf.'],
         ['kennisbank/iets', 'staan alleen artikelen'],
     ]) {
         const answer = await content.ask('POST', '/pages', {

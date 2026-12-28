@@ -108,6 +108,9 @@ test('a recording goes along after a yes to statistics', async ({
     const mark = inventMark();
     await chooseBefore(context, EVERYTHING);
     await page.goto('/contact/');
+    await page.waitForFunction(
+        () => sessionStorage.getItem('sentryReplaySession') !== null,
+    );
     await breakPage(page, mark);
     await expect.poll(() => recordingOf(mark)).toBeDefined();
     const recording = await recordingOf(mark);

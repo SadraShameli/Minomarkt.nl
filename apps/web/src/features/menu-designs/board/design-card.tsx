@@ -34,7 +34,6 @@ import { ScreenMark, ScreenPreview } from './screen-preview';
 import { type BoardDesign, type BoardScreen, isWide } from './screens';
 
 const NEAR = '900px 0px';
-const VIEW_LINK = '[data-slot="carousel-item"] > a';
 const STEPS: ReadonlyMap<string, number> = new Map([
     ['ArrowLeft', -1],
     ['ArrowRight', 1],
@@ -86,6 +85,17 @@ export function DesignCard({
     const spokenName = { design: isolated(name, locale) };
     const last = screens.length - 1;
     const index = Math.min(useCarouselPlace(api), last);
+    const isSteered = useRef(false);
+
+    useEffect(() => {
+        if (isSteered.current) {
+            isSteered.current = false;
+            film.current
+                ?.querySelector<HTMLElement>(`[${CURRENT_SCREEN}]`)
+                ?.focus({ preventScroll: true });
+        }
+    }, [index]);
+
     const current = screens[index];
     if (current === undefined) {
         return null;
@@ -107,11 +117,7 @@ export function DesignCard({
             return;
         }
         event.preventDefault();
-        const next = go(step * forwardOf(locale));
-        film.current
-            ?.querySelectorAll<HTMLElement>(VIEW_LINK)
-            .item(next)
-            .focus({ preventScroll: true });
+        isSteered.current = go(step * forwardOf(locale)) !== index;
     };
     const add = (added: readonly BoardScreen[]): void => {
         flyToReceipt(card.current);
@@ -179,9 +185,6 @@ export function DesignCard({
                             key={screen.id}
                         >
                             <a
-                                aria-label={t('view', {
-                                    screen: screen.name,
-                                })}
                                 className={cn(
                                     'relative block w-full cursor-zoom-in overflow-hidden rounded-[10px] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border-2 after:border-transparent focus-visible:rounded-[10px] focus-visible:-outline-offset-4',
                                     format.page !== null &&
@@ -203,6 +206,9 @@ export function DesignCard({
                                         position === index ? '' : undefined,
                                 }}
                             >
+                                <span className="sr-only">
+                                    {t('view', { screen: screen.name })}
+                                </span>
                                 <ScreenPreview
                                     isShown={
                                         isNear &&

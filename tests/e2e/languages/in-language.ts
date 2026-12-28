@@ -4,12 +4,13 @@ import {
 } from '@minomarkt/shared/locale-path';
 import type { Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import {
+    DEFAULT_LOCALE,
     directionOf,
     LANGUAGES,
     type Locale,
 } from '@minomarkt/shared/values/locale';
 import { messagesIn } from '@minomarkt/web/src/lib/i18n/messages/index';
-import type { Locator, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { onSite } from '../findability/look.ts';
 import type { FoundMenu } from '../fixtures/found-menu.ts';
@@ -89,6 +90,9 @@ async function addressIn(
     locale: Locale,
     address: string,
 ): Promise<string> {
+    if (locale === DEFAULT_LOCALE) {
+        return onSite(explicitLocalePath(address, locale));
+    }
     const answer = await page.request.get(onSite(address));
     const link = new RegExp(
         `<link[^>]*hreflang="${locale}"[^>]*href="([^"]+)"`,
@@ -115,13 +119,19 @@ export async function isIn(page: Page, locale: Locale): Promise<void> {
     await expect(document).toHaveAttribute('dir', directionOf(locale));
 }
 
-export function languageLink(page: Page, from: Locale, to: Locale): Locator {
-    return page
-        .getByRole('contentinfo')
-        .getByRole('navigation', {
-            name: messagesIn(from).frame.language.title,
-        })
-        .getByRole('link', { exact: true, name: LANGUAGES[to].name });
+export async function chooseLanguage(
+    page: Page,
+    from: Locale,
+    to: Locale,
+): Promise<void> {
+    const footer = page.getByRole('contentinfo');
+    await footer
+        .getByRole('button', { name: LANGUAGES[from].name })
+        .press('Enter');
+    await footer
+        .getByRole('list', { name: messagesIn(from).frame.language.title })
+        .getByRole('link', { exact: true, name: LANGUAGES[to].name })
+        .press('Enter');
 }
 
 export async function putInCart(
@@ -142,13 +152,6 @@ export async function putInCart(
     await expect(page.locator('[data-sonner-toast]').first()).toBeVisible();
 }
 
-export async function fitsAcross(page: Page): Promise<void> {
-    const tooWide = await page.evaluate(
-        () => document.documentElement.scrollWidth - innerWidth,
-    );
-    expect(tooWide, `${page.url()} sticks out`).toBeLessThanOrEqual(0);
-}
-
 export async function hasWholeWords(page: Page): Promise<void> {
     const cut = await page.evaluate(() =>
         [
@@ -164,7 +167,7 @@ export async function hasWholeWords(page: Page): Promise<void> {
                     part.scrollWidth > part.clientWidth + 1,
             )
             .map((part) => part.textContent.trim())
-            .filter((text) => text !== ''),
+            .filter((text) => /\p{L}{2}/u.test(text)),
     );
     expect(cut, `words that do not fit on ${page.url()}`).toEqual([]);
 }

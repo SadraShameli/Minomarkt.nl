@@ -210,14 +210,18 @@ export class FoundMenu {
     ): Promise<readonly Category[]> {
         const listed = await this.listed();
         const { categories } = await this.read();
-        return categories.filter(({ hiddenPlaces, id, parentId }) => {
+        return categories.filter(({ hiddenPlaces, id, kind, parentId }) => {
             const { length } = listed.filter(({ categoryIds }) =>
                 categoryIds.includes(id),
             );
             return (
                 parentId === null &&
                 hiddenPlaces.length === 0 &&
-                categories.every((other) => other.parentId !== id) &&
+                categories.every(
+                    (other) =>
+                        other.id === id ||
+                        (other.parentId !== id && other.kind !== kind),
+                ) &&
                 length >= fewest &&
                 length <= most
             );

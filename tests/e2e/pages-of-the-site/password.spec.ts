@@ -56,7 +56,7 @@ test('refuses a wrong word and gives nothing away', async ({
     await expectAccessible(page);
 
     await send(page, 'verkeerd');
-    await expect(page.getByRole('alert')).toContainText(
+    await expect(page.getByRole('main').getByRole('alert')).toContainText(
         /Dit wachtwoord klopt niet\.\s+Probeer het opnieuw\./,
     );
     const field = page.getByLabel('Wachtwoord');
@@ -97,8 +97,22 @@ test('says how long to wait after too many tries', async ({ closed, page }) => {
         await send(page, `verkeerd ${count}`);
     }
     await send(page, closed.password);
-    await expect(page.getByRole('alert')).toContainText(
+    await expect(page.getByRole('main').getByRole('alert')).toContainText(
         /Je hebt dit te vaak geprobeerd\.\s+Probeer het over \d+ minu(?:ut|ten) opnieuw\./,
     );
     await expect(page.getByText(closed.secret)).toHaveCount(0);
+});
+
+test('the ring is 3 pixels wide, and stands 3 pixels away', async ({
+    closed,
+    page,
+}) => {
+    await page.goto(closed.address);
+    const button = page.getByRole('button', { name: 'Pagina openen' });
+    await page.getByLabel('Wachtwoord').focus();
+    await page.keyboard.press('Tab');
+    await expect(button).toBeFocused();
+    await expect(button).toHaveCSS('outline-style', 'solid');
+    await expect(button).toHaveCSS('outline-width', '3px');
+    await expect(button).toHaveCSS('outline-offset', '3px');
 });

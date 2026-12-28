@@ -53,9 +53,10 @@ export class OrderSteps {
     }
 
     public group(title: string): Locator {
-        return this.window
-            .locator('fieldset')
-            .filter({ has: this.page.locator('legend', { hasText: title }) });
+        return this.window.locator('fieldset').filter({
+            has: this.page.locator('legend', { hasText: title }),
+            visible: true,
+        });
     }
 
     public choice(group: string, label: string): Locator {

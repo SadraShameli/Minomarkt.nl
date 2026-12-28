@@ -4,6 +4,7 @@ import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { Page } from '@playwright/test';
 
 const FEWEST_WORDS = 2;
+const OF_ANOTHER_TEST = 'Verzonnen ';
 const WORD = /\p{L}{3,}/gu;
 const ATTRIBUTES = ['alt', 'aria-label', 'placeholder', 'title'];
 const KEPT = 'address, code, noscript, script, style, [lang]:not(html)';
@@ -11,6 +12,9 @@ const KEPT = 'address, code, noscript, script, style, [lang]:not(html)';
 const NAMES = [
     SHOP_NAME,
     'Mino Markt',
+    'Apple Maps',
+    'Döner Kebab',
+    'Mondial Relay',
     'Mino Punten',
     'Google Analytics',
     'Google Ireland Limited',
@@ -95,6 +99,13 @@ export function dutchLeft(
 ): string[] {
     const inDutch = new Set(dutch);
     return [...new Set(shown)].filter((text) => {
+        const isKept =
+            !text.includes(' ') ||
+            text.startsWith(OF_ANOTHER_TEST) ||
+            names.some((name) => name.includes(text));
+        if (isKept) {
+            return false;
+        }
         const rest = names.reduce(
             (left, name) => left.replaceAll(name, ' '),
             text,

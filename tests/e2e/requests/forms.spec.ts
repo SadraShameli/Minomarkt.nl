@@ -8,12 +8,12 @@ import { z } from 'zod';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { keepInside } from '../fixtures/borders.ts';
+import { forgetSharedLimits } from '../fixtures/limits.ts';
 import { openReady } from '../fixtures/ready.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
     fillContact,
     fillTrap,
-    forgetSharedLimits,
     formWith,
     inDays,
     inventEmail,
@@ -144,7 +144,7 @@ test('typed text is not lost by a link or Back', async ({ page }) => {
         .locator('a[href="/catering/"]')
         .filter({ visible: true })
         .first()
-        .click();
+        .press('Enter');
     await page.waitForURL('**/catering/');
     const wishes = formWith(page, SEND_CATERING).getByLabel('Wensen');
     await wishes.fill('Blijft staan');
@@ -251,7 +251,7 @@ test('6.1 a link leads to the form with its title', async ({ page }) => {
     const section = page
         .getByRole('main')
         .locator('[id]')
-        .filter({ has: formWith(page, 'Versturen') })
+        .filter({ has: page.getByRole('button', { name: 'Versturen' }) })
         .last();
     const anchor = await section.getAttribute('id');
     await page.goto(`/contact/#${anchor}`);

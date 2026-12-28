@@ -171,13 +171,15 @@ function sendTo({ plain }: Asked, path: string, status: number): NextResponse {
 }
 
 function pageShownAtHome({
+    headers,
     method,
     nextUrl: { searchParams },
 }: NextRequest): string | undefined {
     if (!searchParams.has(STOP_MESSAGES)) {
         return undefined;
     }
-    return method === 'POST' ? apiRoutes.stopMessages : routes.stopMessages;
+    const isMailProgram = method === 'POST' && !headers.has('origin');
+    return isMailProgram ? apiRoutes.stopMessages : routes.stopMessages;
 }
 
 function showAtHome(asked: Asked): NextResponse | null {

@@ -135,12 +135,16 @@ export function useRequestForm({
         });
     }
 
-    function follow(next: RequestOutcome): void {
-        const wasSent =
-            next.kind === Outcome.Sent || next.kind === Outcome.Waiting;
+    function measure(wasSent: boolean): void {
         if ((trap.current?.value ?? '') === '') {
             (wasSent ? measureGenerateLead : measureFormError)({ form, title });
         }
+    }
+
+    function follow(next: RequestOutcome): void {
+        const wasSent =
+            next.kind === Outcome.Sent || next.kind === Outcome.Waiting;
+        measure(wasSent);
         replaceMessages(MessageSource.Form, []);
         if (wasSent) {
             setOwnOutcome(next);
@@ -178,6 +182,7 @@ export function useRequestForm({
     }
 
     function showFaults(errors: FieldErrors<RequestEntry>): void {
+        measure(false);
         focusFirst(
             Object.fromEntries(
                 Object.entries(errors).map(([name, error]) => [

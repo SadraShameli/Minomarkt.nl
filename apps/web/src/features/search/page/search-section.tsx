@@ -149,7 +149,7 @@ export function SearchSection(props: SearchSectionProps) {
     } = contentsOf({ ...props, title });
 
     return (
-        <Panel aria-label={title} tone={tone}>
+        <Panel aria-label={hasOwnTitle ? undefined : title} tone={tone}>
             {filters !== null && (
                 <div className="mb-5 desktop:mb-10">{filters}</div>
             )}

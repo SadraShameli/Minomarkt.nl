@@ -5,14 +5,10 @@ import type { Page } from '@playwright/test';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
+import { expectNothingSideways } from '../fixtures/sideways.ts';
 import { chooseBefore, NOTHING, noticeOf } from '../measuring/visit.ts';
 import { dishPage } from '../menu/shop-data.ts';
-import {
-    fitsAcross,
-    openIn,
-    putInCart,
-    readKindsOfPage,
-} from './in-language.ts';
+import { openIn, putInCart, readKindsOfPage } from './in-language.ts';
 
 const LONGEST_MS = 600_000;
 const SMALLEST_PHONE = { height: 568, width: 320 };
@@ -43,7 +39,7 @@ for (const locale of [Locale.Arabic, Locale.Persian]) {
             for (const { address } of await readKindsOfPage(menu, pages)) {
                 await test.step(address, async () => {
                     await openIn(page, locale, address);
-                    await fitsAcross(page);
+                    await expectNothingSideways(page);
                 });
             }
         });
@@ -80,7 +76,7 @@ for (const locale of [Locale.Arabic, Locale.Persian]) {
             const menu = page.getByRole('dialog', { name: frame.menu });
             await expect(menu).toBeVisible();
             await menu.locator('button[aria-expanded]').first().click();
-            await fitsAcross(page);
+            await expectNothingSideways(page);
             await expectAccessible(page, { within: '[role=dialog]' });
         });
 
@@ -104,7 +100,7 @@ for (const locale of [Locale.Arabic, Locale.Persian]) {
             await page.setViewportSize(SMALLEST_PHONE);
             await putInCart(page, locale, await menu.dish());
             await openIn(page, locale, '/winkelmandje/');
-            await fitsAcross(page);
+            await expectNothingSideways(page);
             await openIn(page, locale, '/afrekenen/');
             const days = page
                 .getByRole('form', { name: checkout.title })
@@ -118,9 +114,9 @@ for (const locale of [Locale.Arabic, Locale.Persian]) {
                 days.nth(1).boundingBox(),
             ]);
             expect(tomorrow?.x ?? 0).toBeLessThan(today?.x ?? 0);
-            await fitsAcross(page);
+            await expectNothingSideways(page);
             await openIn(page, locale, (await store.order()).address);
-            await fitsAcross(page);
+            await expectNothingSideways(page);
         });
 
         test('the window of a dish fits', async ({ menu, page }) => {
@@ -140,7 +136,7 @@ for (const locale of [Locale.Arabic, Locale.Persian]) {
             await expect(
                 page.getByRole('dialog').locator('button[type=submit]'),
             ).toBeVisible();
-            await fitsAcross(page);
+            await expectNothingSideways(page);
         });
     });
 
@@ -148,6 +144,6 @@ for (const locale of [Locale.Arabic, Locale.Persian]) {
         await page.setViewportSize(SMALLEST_PHONE);
         await openIn(page, locale, '/contact/');
         await expect(noticeOf(page)).toBeVisible();
-        await fitsAcross(page);
+        await expectNothingSideways(page);
     });
 }

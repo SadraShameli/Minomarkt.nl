@@ -30,7 +30,6 @@ export function ReceiptLine({ line }: { readonly line: ChosenDesign }) {
             >
                 {screens.map((screen) => (
                     <a
-                        aria-label={t('view', { screen: screen.name })}
                         className="block overflow-hidden rounded-[5px] shadow-[0_1px_5px_color-mix(in_srgb,var(--color-primary-950)_22%,transparent)] focus-visible:rounded-[5px]"
                         href={designPagePath({
                             address: design.address,
@@ -41,6 +40,9 @@ export function ReceiptLine({ line }: { readonly line: ChosenDesign }) {
                         key={screen.id}
                         target="_blank"
                     >
+                        <span className="sr-only">
+                            {t('view', { screen: screen.name })}
+                        </span>
                         <ScreenPreview screen={screen} />
                     </a>
                 ))}

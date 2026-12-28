@@ -84,7 +84,7 @@ test('one button stops the requests, opening the link does not', async ({
 test('a stop link on the home address opens the same page', async ({
     page,
 }) => {
-    await page.goto('/?mino_review_optout=1&key=verzonnen');
+    await page.goto('/?mino_review_optout=1&code=verzonnen');
     await page.getByRole('button', { exact: true, name: 'Afmelden' }).click();
     await expect(
         page.getByRole('heading', { level: 1, name: 'Afmelden niet gelukt' }),
