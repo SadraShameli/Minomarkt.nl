@@ -12,7 +12,7 @@ import { logWork } from '~/cli/log-work';
 import { ui } from '~/cli/ui';
 import { change, CHANGE_ARGS, NoInput } from '~/cli/work';
 import { POINTS_MODULE } from '~/modules/points/index';
-import { balanceOf } from '~/modules/points/lots';
+import { balanceOf, pointsExpiringBy } from '~/modules/points/lots';
 import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 import {
@@ -35,21 +35,16 @@ async function countExpiring(scope: MedusaContainer) {
         return null;
     }
     const now = new Date();
-    let customers = 0;
-    let points = 0;
-    for (const customerId of await readCustomersWithPoints(scope)) {
-        const expiring = await pointsOf(scope).expiringBy(
-            customerId,
-            now,
-            settings,
-        );
-        if (expiring <= 0) {
-            continue;
-        }
-        customers += 1;
-        points += expiring;
-    }
-    return { customers, points };
+    const entries = await pointsOf(scope).readCounting(
+        await readCustomersWithPoints(scope),
+    );
+    const expiring = [...entries.values()]
+        .map((own) => pointsExpiringBy(own, now, settings))
+        .filter((points) => points > 0);
+    return {
+        customers: expiring.length,
+        points: expiring.reduce((sum, points) => sum + points, 0),
+    };
 }
 
 async function readExpiredToday(scope: MedusaContainer): Promise<string> {
