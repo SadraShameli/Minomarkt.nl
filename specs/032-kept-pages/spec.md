@@ -103,7 +103,7 @@ The query of the cart is the only cart, and it holds only what the shop answered
 - **What waits is marked** and never shown as certain: a price that comes from a page and not from now, the total with a coupon, points, a package or a welcome offer that may still come, the VAT of a dish that was not in the cart, and everything of somebody who signed in and may have an older cart.
 
 - **Order again** is a press like the others. The cart opens at once, without a full page load, and the dishes stand in it with the prices of now: the browser asks them as soon as somebody touches the button (`GET /api/orders/<number>/again`), so the page of an order carries nothing for it. What is gone, sold out or changed is not shown; what the shop refuses goes back alone, and the cart says why.
-- **What works out a press** (`provisional-cart.ts`, and the amounts of `packages/money`) loads at the first sign of use. Until then the number in the header already counts.
+- **What works out a press** (`cart-work.ts`: `provisional-cart.ts` with the amounts of `packages/money`, and `added-ids.ts`, which finds the ids of the shop for lines that were shown early) loads at the first sign of use. Until then the number in the header already counts.
 - **A part of the page follows the cart by itself** (`useCart`, `useOrderActions`). The frame holds only what never changes: a change in it before a part works in the browser makes React draw that part anew, and what somebody typed or pressed in it is lost.
 
 `GET /api/cart/checkout` renews the cart, the pickup times and whether ordering is on, every minute and when somebody returns to the tab. It is silent from the press on the order button until a refusal.

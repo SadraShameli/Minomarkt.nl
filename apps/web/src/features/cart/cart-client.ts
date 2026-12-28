@@ -24,7 +24,6 @@ import { SIGNED_IN_MARKER } from '~/lib/signed-in-marker';
 
 import { type CartAnswer, isLastDay, type KeptCart } from './cart-answer';
 import {
-    addedIds,
     amountIn,
     isNewId,
     newId,
@@ -51,9 +50,9 @@ import {
     OrderChoice,
 } from './cart-state';
 import type { CartEvent, CartWish } from './cart-wishes';
+import type * as CartWork from './cart-work';
 import { ChangeQueue } from './change-queue';
 import { COUNT_COOKIE, countIn, countMark } from './count-cookie';
-import type { provisionalCart } from './provisional-cart';
 import { submitWish } from './server/cart-actions';
 import { VISIT_COOKIE } from './welcome/visit-cookie';
 import { WishKind } from './wish-kind';
@@ -170,7 +169,7 @@ export class CartClient {
 
     private readonly watchers = new Set<() => void>();
 
-    private workOut: typeof provisionalCart | null = null;
+    private work: typeof CartWork | null = null;
 
     public constructor(
         private readonly queries: QueryClient,
@@ -503,7 +502,7 @@ export class CartClient {
     }
 
     private readonly prepare = (): void => {
-        if (this.workOut === null) {
+        if (this.work === null) {
             void this.loadWork();
         }
     };
@@ -535,10 +534,10 @@ export class CartClient {
 
     private learnIds({ before, kept, presses, wish }: Outcome): void {
         const after = kept?.cart;
-        if (!after || wish === null) {
+        if (!after || wish === null || this.work === null) {
             return;
         }
-        for (const { hasStood, realId, shownId } of addedIds(
+        for (const { hasStood, realId, shownId } of this.work.addedIds(
             presses,
             wish,
             before,
@@ -595,8 +594,7 @@ export class CartClient {
 
     private async loadWork(): Promise<void> {
         try {
-            const part = await import('./provisional-cart');
-            this.workOut = part.provisionalCart;
+            this.work = await import('./cart-work');
             this.publish();
         } catch (error) {
             reportError(error);
@@ -854,7 +852,7 @@ export class CartClient {
             seenOf: (press) => this.seenLater.get(press) ?? press.seen,
             shownKeys: this.shownKeys,
             starts: this.starts,
-            workOut: this.workOut,
+            workOut: this.work?.provisionalCart ?? null,
         });
         for (const tell of this.watchers) {
             tell();
