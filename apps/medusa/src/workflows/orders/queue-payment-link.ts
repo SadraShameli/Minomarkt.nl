@@ -8,13 +8,15 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { StartPaymentInput } from '@minomarkt/shared/shapes/order';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 
 import { readProblem } from '~/lib/problem';
 import { SubjectType } from '~/workflows/messages/person-message';
 import { queueMessage } from '~/workflows/messages/queue-message';
-import { startPayment } from '~/workflows/payments/start-payment';
+import {
+    type PaymentToStart,
+    startPayment,
+} from '~/workflows/payments/start-payment';
 
 import { readMessageOrder } from './order-messages';
 
@@ -68,11 +70,20 @@ export async function startByLink(
         key,
         method,
         orderId,
-    }: Omit<StartPaymentInput, 'cardToken'>,
+        placedForCents,
+    }: Omit<PaymentToStart, 'cardToken'>,
 ): Promise<string | null> {
     try {
         const { result } = await startPayment(scope).run({
-            input: { actor, cardToken: null, channel, key, method, orderId },
+            input: {
+                actor,
+                cardToken: null,
+                channel,
+                key,
+                method,
+                orderId,
+                ...(placedForCents !== undefined && { placedForCents }),
+            },
         });
         return result.payAddress;
     } catch (error) {

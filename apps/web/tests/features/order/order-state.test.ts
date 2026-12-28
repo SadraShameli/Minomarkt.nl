@@ -59,6 +59,7 @@ const TABLE: readonly Expected[] = [
         [
             'Pagina vernieuwen',
             'Verder met betalen',
+            'Andere betaalmethode',
             'Bestelling wijzigen',
             'Bestelling annuleren',
         ],

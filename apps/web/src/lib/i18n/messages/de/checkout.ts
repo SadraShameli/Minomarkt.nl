@@ -16,7 +16,6 @@ export const checkout: Translated<typeof source> = {
         addresses: 'Wähl eine gespeicherte Adresse',
         firstName: 'Vorname',
         lastName: 'Nachname',
-        orderedAs: 'Du bestellst mit deinem Konto <strong>{email}</strong>.',
         otherAddress: 'Andere Adresse',
         title: 'Deine Daten',
     },

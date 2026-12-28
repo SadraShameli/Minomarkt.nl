@@ -252,6 +252,7 @@ const status = {
         'return-availability': 'Gerechten weer aanzetten',
         'review-requests': 'Verzoeken om een beoordeling',
         'sync-payments': 'Betalingen nakijken',
+        'telegram-waiting': 'Wachtende berichten bij Telegram ophalen',
     },
     lastSeen: 'Laatst gezien: {{time}}',
     lastSent: 'Laatst gelukt: {{time}}',

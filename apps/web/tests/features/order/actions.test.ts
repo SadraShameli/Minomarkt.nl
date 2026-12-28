@@ -55,6 +55,7 @@ vi.mock('~/features/order/order-shown', () => ({
 
 const online = {
     cardToken: null,
+    expectedOpenCents: 2500,
     key: PRESS,
     method: PayMethod.Ideal,
     order: ORDER,
@@ -80,6 +81,7 @@ describe('paying an order', () => {
         });
         expect(doors.retryPayment).toHaveBeenCalledExactlyOnceWith(ORDER, {
             cardToken: null,
+            expectedOpenCents: 2500,
             key: PRESS,
             method: PayMethod.Ideal,
         });

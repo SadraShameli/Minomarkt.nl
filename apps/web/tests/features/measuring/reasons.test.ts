@@ -44,6 +44,7 @@ describe('the way of paying', () => {
         [PayMethod.CreditCard, 'mollie_wc_gateway_creditcard'],
         [PayMethod.Bancontact, 'mollie_wc_gateway_bancontact'],
         [PayMethod.ApplePay, 'mollie_wc_gateway_applepay'],
+        [PayMethod.GooglePay, 'mollie_wc_gateway_googlepay'],
         [PayMethod.PayPal, 'mollie_wc_gateway_paypal'],
     ])('names %s as today', (method, type) => {
         expect(paymentTypeOf({ way: WayToPay.Online, method })).toBe(type);

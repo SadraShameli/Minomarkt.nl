@@ -31,6 +31,7 @@ const METHOD_NAMES: Readonly<
     [PayMethod.Ideal]: 'iDEAL',
     [PayMethod.Bancontact]: 'Bancontact',
     [PayMethod.ApplePay]: 'Apple Pay',
+    [PayMethod.GooglePay]: 'Google Pay',
     [PayMethod.PayPal]: 'PayPal',
 };
 

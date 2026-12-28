@@ -159,10 +159,20 @@ export function CardFields({
     useImperativeHandle(ref, () => ({
         askToken: async () => {
             setIsAsked(true);
-            if (form.current === null) {
+            const active = form.current;
+            if (active === null) {
                 return { fault: t('notPossible'), token: null };
             }
-            const answer = await form.current.askToken();
+            let answer: CardToken;
+            try {
+                answer = await active.askToken();
+            } catch {
+                reportError(new Error('Mollie card token request failed'));
+                return { fault: t('notPossible'), token: null };
+            }
+            if (active !== form.current) {
+                return { fault: t('notPossible'), token: null };
+            }
             if (answer.token !== null) {
                 return answer;
             }

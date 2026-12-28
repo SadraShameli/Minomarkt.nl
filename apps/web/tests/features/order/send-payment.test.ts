@@ -11,6 +11,7 @@ import { AfterPaying, sendPayment } from '~/features/order/send-payment';
 
 const SENT = {
     cardToken: null,
+    expectedOpenCents: 2500,
     key: 'invented-press-1',
     order: { key: 'invented-key-1', number: '1001' },
 };

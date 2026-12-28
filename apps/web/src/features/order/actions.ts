@@ -2,7 +2,7 @@
 
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { ActionInput, Id } from '@minomarkt/shared/shapes/basics';
+import { ActionInput, Cents, Id } from '@minomarkt/shared/shapes/basics';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -39,6 +39,7 @@ const LONGEST_TOKEN = 500;
 
 const SentPayment = ActionInput.extend({
     cardToken: z.string().min(1).max(LONGEST_TOKEN).nullable(),
+    expectedOpenCents: Cents,
     method: z.enum(PayMethod).nullable(),
     order: AskedOrder,
 });
@@ -85,10 +86,10 @@ export async function submitPayment(sent: SentPayment): Promise<PaymentAnswer> {
     if (!input.success) {
         return null;
     }
-    const { cardToken, key, method, order } = input.data;
+    const { cardToken, expectedOpenCents, key, method, order } = input.data;
     const answer = await (method === null
         ? changeWayOfPaying(order, { key, way: WayToPay.Cash })
-        : retryPayment(order, { cardToken, key, method }));
+        : retryPayment(order, { cardToken, expectedOpenCents, key, method }));
     if (isProblem(answer)) {
         const { cart: _, ...problem } = answer;
         return problem.code === ProblemCode.PaymentUnanswered

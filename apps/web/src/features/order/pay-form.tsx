@@ -83,7 +83,12 @@ export function PayForm({
         }
         const result = await sendPayment(
             submitPayment,
-            { cardToken, key: keyFor(way), order },
+            {
+                cardToken,
+                expectedOpenCents: totalCents,
+                key: keyFor(way),
+                order,
+            },
             way,
             t,
             words,

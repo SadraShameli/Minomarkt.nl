@@ -187,9 +187,17 @@ export async function changeWayOfPaying(
         return refuseOrder(scope, record.order_id);
     }
     await askMollie(scope, orderId);
-    const { actor, cardToken, channel, key, method } = input;
+    const { actor, cardToken, channel, expectedOpenCents, key, method } = input;
     const { result } = await startPayment(scope).run({
-        input: { actor, cardToken, channel, key, method, orderId },
+        input: {
+            actor,
+            cardToken,
+            channel,
+            expectedOpenCents,
+            key,
+            method,
+            orderId,
+        },
     });
     return answerFor(scope, orderId, result.payAddress);
 }

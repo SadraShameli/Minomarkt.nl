@@ -18,11 +18,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { ExpireHoldInput } from '@minomarkt/shared/shapes/order';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
-import {
-    OrderState,
-    PaymentOutcome,
-    PaymentState,
-} from '@minomarkt/shared/values/order';
+import { OrderState, PaymentState } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
 import { withCartLock, withOrderLock } from '~/lib/locks';
@@ -56,9 +52,9 @@ import { freeChoiceStock } from '~/workflows/stock/choice-stock';
 import { freeDishStock } from '~/workflows/stock/dish-stock';
 
 import {
-    type AttemptRow,
     closeOneAttempt,
     isOpenAttempt,
+    isPaidButNotSettled,
     lookUpAttempt,
     readAttempts,
 } from './attempts';
@@ -97,13 +93,6 @@ export function hasEnded(
 
 export function mayPayAgain(pickup: ChosenTime | null, now: Date): boolean {
     return pickup !== null && momentOf(pickup.day, pickup.start) > now;
-}
-
-export function isPaidButNotSettled({
-    outcome,
-    state,
-}: Pick<AttemptRow, 'outcome' | 'state'>): boolean {
-    return state === PaymentState.Paid && outcome === PaymentOutcome.None;
 }
 
 const closeForExpiry = createStep(

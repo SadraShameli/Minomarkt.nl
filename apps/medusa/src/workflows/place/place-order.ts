@@ -14,7 +14,7 @@ import {
 } from '@medusajs/medusa/core-flows';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { PlacedOrder } from '@minomarkt/shared/shapes/order';
-import { OrderState, PaymentState } from '@minomarkt/shared/values/order';
+import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { ActorKind } from '@minomarkt/shared/values/people';
 
 import { withCartLock } from '~/lib/locks';
@@ -22,8 +22,6 @@ import { throwProblem } from '~/lib/problem';
 import { readLastChange } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
-import { PAYMENTS_MODULE } from '~/modules/payments/index';
-import type { PaymentsService } from '~/modules/payments/service';
 import { findOrderOfCart } from '~/workflows/cart/read-cart';
 import { writeNotes } from '~/workflows/cart/write-notes';
 import type { StartOfOrder } from '~/workflows/hooks/complete-cart';
@@ -44,14 +42,11 @@ export interface OrderOfCart extends PlacedOrder {
     readonly mustStartPayment: boolean;
 }
 
-const OPEN_STATES: ReadonlySet<PaymentState> = new Set([
-    PaymentState.Open,
-    PaymentState.Pending,
-]);
+type OrderChoice = Pick<OrderCartInput, 'cartId' | 'way'>;
 
 async function readOrderOfCart(
     scope: MedusaContainer,
-    cartId: string,
+    { cartId, way }: OrderChoice,
 ): Promise<OrderOfCart | null> {
     const orderId = await findOrderOfCart(scope, cartId);
     if (orderId === null) {
@@ -65,38 +60,32 @@ async function readOrderOfCart(
     if (!record || (await readLastChange(orders, orderId)) === null) {
         return throwProblem(ProblemCode.Busy, {});
     }
-    const attempts = await scope
-        .resolve<PaymentsService>(PAYMENTS_MODULE)
-        .listMolliePayments(
-            { order_id: orderId },
-            { order: { attempt: 'DESC' } },
-        );
-    const isWaiting = record.state === OrderState.WaitingForPayment;
-    const open = attempts.find(({ state }) => OPEN_STATES.has(state));
     const number = String(record.visible_number);
     return {
         orderId,
         number,
         address: orderAddresses(number, record.access_key).address,
-        payAddress: isWaiting ? (open?.pay_address ?? null) : null,
-        mustStartPayment: isWaiting && attempts.length === 0,
+        payAddress: null,
+        mustStartPayment:
+            record.state === OrderState.WaitingForPayment &&
+            way === WayToPay.Online,
     };
 }
 
 const findPlacedOrder = createStep(
     'find-placed-order',
-    async ({ cartId }: { cartId: string }, { container }) =>
+    async (choice: OrderChoice, { container }) =>
         new StepResponse({
-            isNew: (await readOrderOfCart(container, cartId)) === null,
+            isNew: (await readOrderOfCart(container, choice)) === null,
         }),
 );
 
 const readPlacedOrder = createStep(
     'read-placed-order',
-    async ({ cartId }: { cartId: string }, { container }) => {
-        const order = await readOrderOfCart(container, cartId);
+    async (choice: OrderChoice, { container }) => {
+        const order = await readOrderOfCart(container, choice);
         if (order === null) {
-            throw new Error(`Cart ${cartId} did not become an order.`);
+            throw new Error(`Cart ${choice.cartId} did not become an order.`);
         }
         return new StepResponse(order);
     },
@@ -155,7 +144,8 @@ const placeOrderOnce = createWorkflow(
     'place-order',
     (input: WorkflowData<OrderCartInput>) => {
         const order = withCartLock(input.cartId, () => {
-            const found = findPlacedOrder({ cartId: input.cartId });
+            const choice = { cartId: input.cartId, way: input.way };
+            const found = findPlacedOrder(choice);
             when(
                 'cart-has-no-order',
                 { found },
@@ -163,7 +153,7 @@ const placeOrderOnce = createWorkflow(
             ).then(() => {
                 orderCart.runAsStep({ input });
             });
-            return readPlacedOrder({ cartId: input.cartId });
+            return readPlacedOrder(choice);
         });
         return new WorkflowResponse(order);
     },

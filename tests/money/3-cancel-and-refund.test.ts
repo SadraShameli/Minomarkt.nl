@@ -31,6 +31,7 @@ import {
 } from '@minomarkt/medusa/src/workflows/payments/sync-outside';
 import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
 import { changeState } from '@minomarkt/medusa/src/workflows/place/change-state';
+import { readOrderMoney } from '@minomarkt/medusa/src/workflows/place/read-order-money';
 import { readLines } from '@minomarkt/medusa/src/workflows/place/save-line-amounts';
 import {
     readRows,
@@ -962,6 +963,8 @@ describe('money check 3: money that moves outside the shop', () => {
             actor: { kind: ActorKind.Guest },
             cardToken: null,
             channel: Channel.Site,
+            expectedOpenCents: (await readOrderMoney(shop.scope, orderId))
+                .openCents,
             key: crypto.randomUUID(),
             method: PayMethod.CreditCard,
             orderId,
@@ -999,6 +1002,8 @@ describe('money check 3: money that moves outside the shop', () => {
             actor: { kind: ActorKind.Guest },
             cardToken: null,
             channel: Channel.Site,
+            expectedOpenCents: (await readOrderMoney(shop.scope, orderId))
+                .openCents,
             key: crypto.randomUUID(),
             method: PayMethod.CreditCard,
             orderId,

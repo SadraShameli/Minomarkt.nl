@@ -3,6 +3,7 @@ import { updateProductVariantsWorkflow } from '@medusajs/medusa/core-flows';
 import { expireHolds } from '@minomarkt/medusa/src/jobs/expire-holds';
 import { changeWayOfPaying } from '@minomarkt/medusa/src/workflows/payments/change-way-of-paying';
 import { retryPayment } from '@minomarkt/medusa/src/workflows/payments/retry-payment';
+import { readOrderMoney } from '@minomarkt/medusa/src/workflows/place/read-order-money';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
@@ -64,10 +65,12 @@ function waitForState(orderId: string, state: OrderState) {
     );
 }
 
-function payAgain(orderId: string) {
+async function payAgain(orderId: string) {
+    const { openCents } = await readOrderMoney(shop.scope, orderId);
     return retryPayment(shop.scope, {
         ...byCustomer(),
         cardToken: null,
+        expectedOpenCents: openCents,
         method: PayMethod.Ideal,
         orderId,
     });

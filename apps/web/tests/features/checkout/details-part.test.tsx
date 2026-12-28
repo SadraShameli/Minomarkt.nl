@@ -89,13 +89,10 @@ describe('DetailsPart', () => {
         expect(phone.getAttribute('aria-describedby')).toContain(alert.id);
     });
 
-    it('names the address of an account without a promise', () => {
+    it('asks no address of somebody with an account, and says nothing', () => {
         render(<Part accountEmail="noor@example.test" />);
         expect(screen.queryByLabelText(/E-mailadres/)).toBeNull();
-        expect(screen.getByText('noor@example.test')).toBeTruthy();
-        expect(screen.getByText(/^Je bestelt met je account/).textContent).toBe(
-            'Je bestelt met je account noor@example.test.',
-        );
+        expect(screen.queryByText(/noor@example\.test/)).toBeNull();
     });
 
     it('chooses the address that is filled in and can empty it', async () => {

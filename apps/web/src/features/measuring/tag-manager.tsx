@@ -8,6 +8,7 @@ import { isAllowed, runsUntilRefused } from '~/features/consent/choice';
 import { useConsent } from '~/features/consent/consent';
 import { connectMeasure } from '~/lib/measure';
 
+import { pushToDataLayer } from './connect';
 import { followConsent, followRefusals } from './follow-consent';
 import { guardPageViews } from './page-views';
 import { isPrivateAddress } from './private-address';
@@ -57,6 +58,9 @@ export function TagManager({
             connectMeasure(null);
             return;
         }
+        if (nonce) {
+            pushToDataLayer({ script_nonce: nonce });
+        }
         const stop = followConsent({
             hasTagManager: () => hasStarted,
             measurementId,
@@ -69,7 +73,7 @@ export function TagManager({
             window.clearTimeout(timer);
             stop();
         };
-    }, [mayMeasure, measurementId]);
+    }, [mayMeasure, measurementId, nonce]);
 
     useEffect(() => followRefusals(), []);
 

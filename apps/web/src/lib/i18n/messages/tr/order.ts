@@ -99,6 +99,7 @@ export const order: Translated<typeof source> = {
             bancontact: 'Bancontact ile',
             cash: 'teslim alırken nakit',
             creditcard: 'kartla',
+            googlepay: 'Google Pay ile',
             ideal: 'iDEAL veya Wero ile',
             paypal: 'PayPal ile',
         },

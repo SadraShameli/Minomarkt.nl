@@ -95,7 +95,11 @@ function valueOf<Value>(
     return answer.value;
 }
 
-function pay(attemptId = 'molpay_1') {
+function pay(
+    attemptId = 'molpay_1',
+    method: PayMethod = PayMethod.Ideal,
+    cardToken: string | null = null,
+) {
     return createPayment({
         attemptId,
         orderId: 'order_1',
@@ -103,8 +107,8 @@ function pay(attemptId = 'molpay_1') {
         amountCents: 2500,
         language: Locale.Dutch,
         returnAddress: `${SHOP}/bestelling`,
-        method: PayMethod.Ideal,
-        cardToken: null,
+        method,
+        cardToken,
     });
 }
 
@@ -274,6 +278,37 @@ describe('what is sent', () => {
             webhookUrl: `${SHOP}/api/webhooks/mollie`,
         });
         await server.stop();
+    });
+
+    it.each([
+        [PayMethod.GooglePay, PayMethod.CreditCard],
+        [PayMethod.ApplePay, PayMethod.ApplePay],
+    ] as const)('opens %s without a card token', async (wallet, method) => {
+        const bodies: unknown[] = [];
+        const server = answerWith(async (request) => {
+            bodies.push(await request.json());
+            return hal(
+                {
+                    resource: 'payment',
+                    id: 'tr_wallet',
+                    amount: { currency: 'EUR', value: '25.00' },
+                    createdAt: '2027-01-09T12:00:00Z',
+                    method: PayMethod.CreditCard,
+                    status: 'open',
+                    metadata: null,
+                    _links: { checkout: LINK },
+                },
+                201,
+            );
+        });
+        try {
+            const answer = await pay('molpay_1', wallet, 'tkn_invented');
+            expect(valueOf(answer).payAddress).toBe(LINK.href);
+            expect(bodies[0]).toMatchObject({ method });
+            expect(bodies[0]).not.toHaveProperty('cardToken');
+        } finally {
+            await server.stop();
+        }
     });
 });
 

@@ -98,6 +98,7 @@ export const order: Translated<typeof source> = {
             bancontact: 'przez Bancontact',
             cash: 'gotówką przy odbiorze',
             creditcard: 'kartą',
+            googlepay: 'przez Google Pay',
             ideal: 'przez iDEAL lub Wero',
             paypal: 'przez PayPal',
         },

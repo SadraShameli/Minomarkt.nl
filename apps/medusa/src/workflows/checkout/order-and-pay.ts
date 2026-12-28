@@ -18,7 +18,7 @@ export async function orderAndPay(
     if (!mustStartPayment) {
         return placed;
     }
-    const { actor, channel, key, method } = order;
+    const { actor, channel, expectedTotalCents, key, method } = order;
     try {
         const { result } = await startPayment(scope).run({
             input: {
@@ -28,6 +28,7 @@ export async function orderAndPay(
                 key,
                 method,
                 orderId: placed.orderId,
+                placedForCents: expectedTotalCents,
             },
         });
         return { ...placed, payAddress: result.payAddress };

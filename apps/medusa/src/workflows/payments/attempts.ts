@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { generateEntityId } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
@@ -19,7 +21,7 @@ import {
     MollieResult,
     readPayment,
 } from '~/modules/mollie/client';
-import type { PaymentAtMollie } from '~/modules/mollie/schemas';
+import { CardWallet, type PaymentAtMollie } from '~/modules/mollie/schemas';
 import type { OrderRow } from '~/modules/orders/history';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { MolliePayment } from '~/modules/payments/models/mollie-payment';
@@ -27,6 +29,7 @@ import type { PaymentsService } from '~/modules/payments/service';
 import { orderAddresses } from '~/workflows/orders/order-addresses';
 
 const ATTEMPT_ID = 'molpay';
+const CARD_HASH_LENGTH = 32;
 const KEY_WORKS_MINUTES = 50;
 const MAY_STILL_APPEAR_MINUTES = 2;
 
@@ -37,6 +40,7 @@ export interface NewAttempt {
     readonly amountCents: number;
     readonly method: PayMethod | null;
     readonly purpose: PaymentPurpose;
+    readonly cardToken?: string | null;
 }
 
 export const OPEN_ATTEMPTS: readonly PaymentState[] = [
@@ -81,6 +85,47 @@ export function isOpenAttempt({ outcome, state }: AttemptRow): boolean {
     return outcome === PaymentOutcome.None && OPEN_ATTEMPTS.includes(state);
 }
 
+export function isPaidButNotSettled({
+    outcome,
+    paid_at,
+    state,
+}: Pick<AttemptRow, 'outcome' | 'paid_at' | 'state'>): boolean {
+    return (
+        outcome === PaymentOutcome.None &&
+        (state === PaymentState.Paid ||
+            (state === PaymentState.Replaced && paid_at !== null))
+    );
+}
+
+function attemptIdOfCard(orderId: string, cardToken: string): string {
+    const hash = createHash('sha256')
+        .update(`${orderId}:${cardToken}`)
+        .digest('hex')
+        .slice(0, CARD_HASH_LENGTH);
+    return `${ATTEMPT_ID}_${hash}`;
+}
+
+export function findSamePress(
+    attempts: readonly AttemptRow[],
+    orderId: string,
+    cardToken: string | null,
+): AttemptRow | undefined {
+    return cardToken === null
+        ? undefined
+        : attempts.find(({ id }) => id === attemptIdOfCard(orderId, cardToken));
+}
+
+function methodOf(
+    { method }: AttemptRow,
+    { method: paidWith, status }: PaymentAtMollie,
+): PayMethod | null {
+    const isWalletWithCard =
+        status !== PaymentState.Paid &&
+        paidWith === PayMethod.CreditCard &&
+        CardWallet.safeParse(method).success;
+    return isWalletWithCard ? method : (paidWith ?? method);
+}
+
 export function saveAnswerOfMollie(
     scope: MedusaContainer,
     attempt: AttemptRow,
@@ -93,7 +138,7 @@ export function saveAnswerOfMollie(
         id: attempt.id,
         mollie_id: payment.id,
         state: isReplaced ? PaymentState.Replaced : payment.status,
-        method: payment.method ?? attempt.method,
+        method: methodOf(attempt, payment),
         pay_address: isReplaced ? null : payment.payAddress,
         made_at: dateOf(payment.createdAt),
         paid_at: dateOf(payment.paidAt),
@@ -125,10 +170,12 @@ function endAttempt(
 
 export async function makeAttempt(
     scope: MedusaContainer,
-    { amountCents, method, orderId, purpose }: NewAttempt,
+    { amountCents, cardToken, method, orderId, purpose }: NewAttempt,
 ): Promise<AttemptRow> {
     const [last] = await readAttempts(scope, orderId);
-    const id = generateEntityId(undefined, ATTEMPT_ID);
+    const id = cardToken
+        ? attemptIdOfCard(orderId, cardToken)
+        : generateEntityId(undefined, ATTEMPT_ID);
     return serviceOf(scope).createMolliePayments({
         id,
         order_id: orderId,

@@ -41,6 +41,7 @@ export type RefundStatus = (typeof RefundStatus)[keyof typeof RefundStatus];
 export const PaymentMethod = {
     Ideal: 'ideal',
     Card: 'creditcard',
+    ApplePay: 'applepay',
 } as const;
 export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod];
 
@@ -331,7 +332,10 @@ export class MollieStore {
 
     cancelPayment(id: string): Payment {
         const payment = find(this.state.payments, id);
-        if (payment.status !== PaymentStatus.Open) {
+        if (
+            payment.status !== PaymentStatus.Open ||
+            payment.method === PaymentMethod.Card
+        ) {
             throw unprocessable('The payment cannot be cancelled');
         }
         this.finish(payment, PaymentStatus.Canceled);

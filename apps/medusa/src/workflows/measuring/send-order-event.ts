@@ -4,6 +4,7 @@ import { toEuros } from '@minomarkt/money';
 import { PaymentType } from '@minomarkt/shared/values/measuring';
 import {
     OrderState,
+    PaymentOutcome,
     PaymentPurpose,
     PaymentState,
     PayMethod,
@@ -46,6 +47,7 @@ const PAYMENT_TYPES: Readonly<Record<PayMethod, PaymentType>> = {
     [PayMethod.CreditCard]: PaymentType.CreditCard,
     [PayMethod.Bancontact]: PaymentType.Bancontact,
     [PayMethod.ApplePay]: PaymentType.ApplePay,
+    [PayMethod.GooglePay]: PaymentType.GooglePay,
     [PayMethod.PayPal]: PaymentType.PayPal,
 };
 
@@ -101,6 +103,7 @@ async function readPaymentType(
         return PaymentType.Cash;
     }
     const chosen =
+        attempts.find(({ outcome }) => outcome === PaymentOutcome.Booked) ??
         attempts.find(({ state }) => state === PaymentState.Paid) ??
         attempts[0];
     return chosen?.method ? PAYMENT_TYPES[chosen.method] : null;

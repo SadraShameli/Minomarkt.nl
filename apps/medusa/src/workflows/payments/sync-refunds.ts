@@ -446,9 +446,9 @@ export async function planReturns(
     settled: Date,
 ): Promise<SyncWork[]> {
     const payments = paymentsOf(scope);
+    const since = subDays(new Date(), DAYS_TO_LOOK_FOR_CHANGES);
     const returned = await payments.listMolliePayments({
         outcome: PaymentOutcome.PaidBack,
-        paid_at: { $gte: subDays(new Date(), DAYS_TO_LOOK_FOR_CHANGES) },
     });
     const refunds = await payments.listRefundRecords({
         mollie_payment_id: returned.map(({ id }) => id),
@@ -462,7 +462,10 @@ export async function planReturns(
     const known = new Set(refunds.map((refund) => refund.mollie_payment_id));
     const untold = new Set(
         untoldReturns(
-            refunds,
+            refunds.filter(
+                ({ accepted_at: acceptedAt }) =>
+                    acceptedAt !== null && new Date(acceptedAt) >= since,
+            ),
             new Set(told.map(({ key }) => key)),
             settled,
         ).map((refund) => refund.mollie_payment_id),

@@ -328,6 +328,7 @@ export const fields = {
                 [PayMethod.CreditCard]: 'Creditcard',
                 [PayMethod.Bancontact]: 'Bancontact',
                 [PayMethod.ApplePay]: 'Apple Pay',
+                [PayMethod.GooglePay]: 'Google Pay',
                 [PayMethod.PayPal]: 'PayPal',
             } satisfies Readonly<Record<PayMethod, string>>,
             fault: 'Kies minstens één methode, of zet online betalen uit.',

@@ -12,7 +12,6 @@ export const checkout = {
         addresses: 'Kies een opgeslagen adres',
         firstName: 'Voornaam',
         lastName: 'Achternaam',
-        orderedAs: 'Je bestelt met je account <strong>{email}</strong>.',
         otherAddress: 'Ander adres',
         title: 'Klantgegevens',
     },

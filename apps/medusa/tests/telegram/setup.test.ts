@@ -13,10 +13,11 @@ import { readKey } from '~/modules/system/settings/read';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import { COMMANDS } from '~/telegram/command-list';
 import { setupScreen } from '~/telegram/commands/webhook';
-import { connectBot } from '~/telegram/connection';
+import { connectBot, readBots } from '~/telegram/connection';
 import { toText } from '~/telegram/screen-text';
 import {
     commandsFor,
+    reconnectWaitingBots,
     setUpBot,
     SetupWork,
     webhookAddress,
@@ -97,6 +98,9 @@ function pretendApi(): Api {
     const api = new Api('1:invented-token');
     let thread = 20;
     api.config.use(async (_, method, payload) => {
+        if (method === 'setWebhook') {
+            answers.getWebhookInfo = { url: ADDRESS };
+        }
         calls.push({ method, payload: { ...payload } });
         const refusal = refusals.get(method);
         if (refusal) {
@@ -257,6 +261,33 @@ describe('setting up a bot', () => {
         expect(named('setChatMenuButton')).toHaveLength(2);
         expect(named('setWebhook')).toEqual([]);
         expect(named('createForumTopic')).toEqual([]);
+    });
+
+    it.each([
+        ['waits after a fault', ADDRESS, 2, 1_798_442_977, 1],
+        ['waits without a fault', ADDRESS, 1, undefined, 0],
+        ['had a fault, waits for nothing', ADDRESS, 0, 1_798_442_977, 0],
+        ['lost its address', '', 0, undefined, 1],
+    ])(
+        'is connected anew if it %s',
+        async (_, url, waiting, failedAt, times) => {
+            vi.mocked(readBots).mockResolvedValue([BOT]);
+            answers.getWebhookInfo = {
+                last_error_date: failedAt,
+                pending_update_count: waiting,
+                url,
+            };
+            expect(await reconnectWaitingBots()).toBe(times);
+            expect(named('deleteWebhook')).toHaveLength(times);
+            expect(named('setWebhook')).toHaveLength(times);
+        },
+    );
+
+    it('tells it when a bot that is on has no key', async () => {
+        vi.mocked(readBots).mockResolvedValue([BOT]);
+        vi.mocked(connectBot).mockResolvedValue(null);
+        await expect(reconnectWaitingBots()).rejects.toThrow();
+        expect(calls).toEqual([]);
     });
 
     it('takes the list away from a chat that is off', async () => {

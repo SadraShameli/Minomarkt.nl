@@ -345,6 +345,7 @@ function payMethodText(
         }
         case PayMethod.ApplePay:
         case PayMethod.Bancontact:
+        case PayMethod.GooglePay:
         case PayMethod.Ideal:
         case PayMethod.PayPal: {
             return PAY_METHOD_NAMES[way];
@@ -365,7 +366,7 @@ function totalRows(
     const refundedNow = refunded - refundedEarlierCents;
     const discount = couponCents + pointsCents;
     const deposit = separateDeposit(order);
-    const wayName = way === WayToPay.Cash ? way : method;
+    const wayName = method ?? (way === WayToPay.Cash ? way : null);
     const plain = (label: string, value: string): TotalRow => ({
         details: '',
         isTotal: false,

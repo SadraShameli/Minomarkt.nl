@@ -771,6 +771,7 @@
             "creditcard",
             "bancontact",
             "applepay",
+            "googlepay",
             "paypal"
           ],
           "mappedType": "enum"

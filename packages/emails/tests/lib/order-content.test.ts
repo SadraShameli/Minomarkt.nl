@@ -11,7 +11,12 @@ import {
 } from '@minomarkt/emails/samples/orders';
 import { DEFAULT_LOCALE, LOCALES } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { OrderState, PayState, WayToPay } from '@minomarkt/shared/values/order';
+import {
+    OrderState,
+    PayMethod,
+    PayState,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
 import { shop } from '../shop.ts';
@@ -36,6 +41,14 @@ describe('the order in a mail', () => {
         );
         expect(valueOf(totals, 'Te betalen bij afhalen')).toBe('€28,30');
         expect(valueOf(totals, 'Betaalmethode')).toBe('Contant bij afhalen');
+    });
+
+    it('names the way that was really paid with, also after cash was chosen', () => {
+        const { totals } = orderContent(
+            inventOrder({ method: PayMethod.GooglePay, way: WayToPay.Cash }),
+            shop,
+        );
+        expect(valueOf(totals, 'Betaalmethode')).toBe('Google Pay');
     });
 
     it('says what is open after a change of a paid order', () => {

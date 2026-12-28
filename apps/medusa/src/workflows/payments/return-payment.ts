@@ -107,7 +107,7 @@ export async function returnPayment(
 ): Promise<SentRefund[]> {
     const refunds = await sendPaymentBack(scope, payment);
     for (const { answer, refundId } of refunds) {
-        if (answer !== RefundAnswer.Refused) {
+        if (answer === RefundAnswer.Accepted) {
             await tellReturn(scope).run({
                 input: { orderId: payment.orderId, refundId },
             });

@@ -16,7 +16,6 @@ export const checkout: Translated<typeof source> = {
         addresses: 'یک آدرس ذخیره‌شده انتخاب کنید',
         firstName: 'نام',
         lastName: 'نام خانوادگی',
-        orderedAs: 'با حساب خودتان <strong>{email}</strong> سفارش می‌دهید.',
         otherAddress: 'آدرس دیگر',
         title: 'اطلاعات شما',
     },

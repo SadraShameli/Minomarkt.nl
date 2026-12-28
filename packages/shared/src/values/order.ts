@@ -34,6 +34,7 @@ export const PayMethod = {
     CreditCard: 'creditcard',
     Bancontact: 'bancontact',
     ApplePay: 'applepay',
+    GooglePay: 'googlepay',
     PayPal: 'paypal',
 } as const;
 

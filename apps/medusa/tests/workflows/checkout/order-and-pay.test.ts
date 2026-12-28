@@ -76,6 +76,7 @@ describe('ordering and paying', () => {
                 key: 'invented-key-1',
                 method: 'creditcard',
                 orderId: 'order_1',
+                placedForCents: INPUT.expectedTotalCents,
             },
         });
     });

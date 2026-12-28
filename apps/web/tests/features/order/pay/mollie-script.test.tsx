@@ -11,13 +11,26 @@ const listeners = new Map<string, Listener>();
 const createToken = vi.fn();
 const mount = vi.fn<(type: string, place: HTMLElement) => void>();
 const unmount = vi.fn<(type: string) => void>();
-const createComponent = vi.fn((type: string, _options: object) => ({
-    addEventListener: (_event: string, listener: Listener) => {
-        listeners.set(type, listener);
-    },
-    mount: (place: HTMLElement) => mount(type, place),
-    unmount: () => unmount(type),
-}));
+const createComponent = vi.fn((type: string, _options: object) => {
+    let isMounted = false;
+    return {
+        addEventListener: (_event: string, listener: Listener) => {
+            if (!isMounted) {
+                throw new Error('Did you forget to call component.mount?');
+            }
+            expect(listeners.has(type)).toBe(false);
+            listeners.set(type, listener);
+        },
+        mount: (place: HTMLElement) => {
+            isMounted = true;
+            mount(type, place);
+        },
+        unmount: () => {
+            isMounted = false;
+            unmount(type);
+        },
+    };
+});
 const makeMollie = vi.fn(() => ({ createComponent, createToken }));
 
 const PLACES = {
@@ -91,6 +104,8 @@ describe('the script of Mollie', () => {
             locale: 'pl_PL',
             testmode: true,
         });
+        expect(await open()).not.toBe(dutch);
+        expect(makeMollie).toHaveBeenCalledTimes(3);
     });
 
     it('fails when it cannot load, and tries again when asked', async () => {
@@ -122,6 +137,38 @@ describe('the script of Mollie', () => {
 });
 
 describe('the card form', () => {
+    it('sends changes only to the current mount after a return', async () => {
+        const form = await openLoaded();
+        const first = vi.fn();
+        const next = vi.fn();
+        const leave = form.mount(PLACES, first);
+        leave();
+        const again = (await open()).mount(PLACES, next);
+        listeners.get('cardNumber')?.({ error: 'Onjuist', touched: true });
+        expect(first).not.toHaveBeenCalled();
+        expect(next).toHaveBeenCalledExactlyOnceWith({
+            field: 'cardNumber',
+            fault: 'Onjuist',
+            isTouched: true,
+        });
+        again();
+        expect(unmount).toHaveBeenCalledTimes(8);
+    });
+
+    it('removes partial fields and drops a broken form', async () => {
+        const form = await openLoaded();
+        mount.mockImplementationOnce(() => undefined);
+        mount.mockImplementationOnce(() => {
+            throw new Error('Unable to mount');
+        });
+        expect(() => form.mount(PLACES, vi.fn())).toThrow('Unable to mount');
+        expect(unmount).toHaveBeenCalledExactlyOnceWith('cardHolder');
+        const next = await open();
+        expect(next).not.toBe(form);
+        const leave = next.mount(PLACES, vi.fn());
+        leave();
+    });
+
     it('puts every field in its place and takes it out', async () => {
         const form = await openLoaded();
         const leave = form.mount(PLACES, vi.fn());
@@ -157,6 +204,19 @@ describe('the card form', () => {
         createToken.mockResolvedValue(answer);
         const form = await openLoaded();
         expect(await form.askToken()).toEqual(expected);
+    });
+
+    it('stops waiting for an unresponsive card frame', async () => {
+        const form = await openLoaded();
+        vi.useFakeTimers();
+        const pending = Promise.withResolvers<{ token: string }>();
+        createToken.mockReturnValueOnce(pending.promise);
+        const result = expect(form.askToken()).rejects.toThrow(
+            'Mollie did not answer the card form',
+        );
+        await vi.advanceTimersByTimeAsync(10_000);
+        await result;
+        pending.resolve({ token: 'tkn_late' });
     });
 
     it('never makes a field red', async () => {

@@ -25,7 +25,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
-import { throwProblem } from '~/lib/problem';
+import { readProblem, throwProblem } from '~/lib/problem';
 import { MollieResult, readPayment } from '~/modules/mollie/client';
 import type { PaymentAtMollie } from '~/modules/mollie/schemas';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
@@ -576,13 +576,26 @@ export async function askMollie(
     orderId: string,
 ): Promise<void> {
     const isWaiting = await isUnfinished(scope, orderId);
-    const attempts = (await readAttempts(scope, orderId)).filter(
-        (attempt) =>
-            attempt.mollie_id !== null &&
-            (mayStillBePaid(attempt) ||
-                (isWaiting && attempt.outcome === PaymentOutcome.Booked)),
-    );
+    const attempts = (await readAttempts(scope, orderId))
+        .filter(
+            (attempt) =>
+                attempt.mollie_id !== null &&
+                (mayStillBePaid(attempt) ||
+                    (isWaiting && attempt.outcome === PaymentOutcome.Booked)),
+        )
+        .toSorted(
+            (one, other) =>
+                Number(other.paid_at !== null) - Number(one.paid_at !== null),
+        );
+    const faults: unknown[] = [];
     for (const { id } of attempts) {
-        await settlePayment(scope, { orderId, paymentId: id });
+        try {
+            await settlePayment(scope, { orderId, paymentId: id });
+        } catch (error) {
+            faults.push(error);
+        }
+    }
+    if (faults.length > 0) {
+        throw faults.find((fault) => readProblem(fault) === null) ?? faults[0];
     }
 }

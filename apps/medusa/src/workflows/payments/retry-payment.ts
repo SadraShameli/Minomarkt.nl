@@ -8,6 +8,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import type {
     PlacedOrder,
@@ -15,12 +16,19 @@ import type {
 } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 
+import { throwProblem } from '~/lib/problem';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { withWholeOrder } from '~/workflows/orders/whole-order';
 import { readOrderRecord, refuseOrder } from '~/workflows/place/change-state';
 import { orderWaiting } from '~/workflows/place/order-received';
 
+import {
+    findSamePress,
+    isOpenAttempt,
+    isPaidButNotSettled,
+    readAttempts,
+} from './attempts';
 import { askMollie } from './settle-payment';
 import { startPayment } from './start-payment';
 import { takeAgain } from './take-again';
@@ -32,7 +40,10 @@ import {
     requireWelcomeOffer,
 } from './unpaid-order';
 
-type RetryInput = Pick<RetryPaymentInput, 'actor' | 'channel' | 'orderId'>;
+type RetryInput = Pick<
+    RetryPaymentInput,
+    'actor' | 'cardToken' | 'channel' | 'orderId'
+>;
 
 interface RetryPlan {
     readonly holdUntil: Moment;
@@ -42,10 +53,22 @@ interface RetryPlan {
 
 const planRetry = createStep(
     'plan-retry',
-    async ({ orderId }: RetryInput, { container }) => {
+    async ({ cardToken, orderId }: RetryInput, { container }) => {
         const record = await readOrderRecord(container, orderId);
         if (!isUnpaid(record.state)) {
             return refuseOrder(container, record.order_id);
+        }
+        const samePress = findSamePress(
+            await readAttempts(container, orderId),
+            orderId,
+            cardToken,
+        );
+        if (
+            samePress &&
+            !isOpenAttempt(samePress) &&
+            !isPaidButNotSettled(samePress)
+        ) {
+            throwProblem(ProblemCode.PaymentNotPossible, {});
         }
         await requireWelcomeOffer(container, record);
         const plan: RetryPlan = {
@@ -141,14 +164,16 @@ export async function retryPayment(
     scope: MedusaContainer,
     input: RetryPaymentInput,
 ): Promise<PlacedOrder> {
-    const { actor, channel, orderId } = input;
+    const { actor, cardToken, channel, orderId } = input;
     const before = await readOrderRecord(scope, orderId);
     await askMollie(scope, orderId);
     const { state } = await readOrderRecord(scope, orderId);
     if (isUnpaid(before.state) && state === OrderState.Received) {
         return answerFor(scope, orderId, null);
     }
-    await holdAgain(scope).run({ input: { actor, channel, orderId } });
+    await holdAgain(scope).run({
+        input: { actor, cardToken, channel, orderId },
+    });
     const { result } = await startPayment(scope).run({ input });
     return answerFor(scope, orderId, result.payAddress);
 }

@@ -70,6 +70,7 @@ export const PaymentType = {
     CreditCard: 'mollie_wc_gateway_creditcard',
     Bancontact: 'mollie_wc_gateway_bancontact',
     ApplePay: 'mollie_wc_gateway_applepay',
+    GooglePay: 'mollie_wc_gateway_googlepay',
     PayPal: 'mollie_wc_gateway_paypal',
     Cash: 'cod',
 } as const;

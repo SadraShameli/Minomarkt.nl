@@ -270,7 +270,11 @@ async function enterOnce(
         return placed;
     }
     const payAddress = mustStartPayment
-        ? await startByLink(scope, { ...input, orderId })
+        ? await startByLink(scope, {
+              ...input,
+              orderId,
+              placedForCents: input.expectedTotalCents,
+          })
         : placed.payAddress;
     const first = (await readAttempts(scope, orderId)).at(-1);
     if (first !== undefined) {

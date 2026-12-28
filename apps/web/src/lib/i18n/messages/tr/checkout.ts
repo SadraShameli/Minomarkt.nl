@@ -16,7 +16,6 @@ export const checkout: Translated<typeof source> = {
         addresses: 'Kayıtlı bir adres seç',
         firstName: 'Ad',
         lastName: 'Soyad',
-        orderedAs: 'Siparişi <strong>{email}</strong> hesabınla veriyorsun.',
         otherAddress: 'Başka adres',
         title: 'Bilgilerin',
     },

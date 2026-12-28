@@ -13,6 +13,7 @@ import { CardFields, type CardFieldsHandle } from './card-fields';
 import applePay from './logos/applepay.svg';
 import bancontact from './logos/bancontact.svg';
 import creditCard from './logos/creditcard.svg';
+import googlePay from './logos/googlepay.svg';
 import ideal from './logos/ideal-wero.svg';
 import payPal from './logos/paypal.svg';
 import type { CardSettings } from './mollie-script';
@@ -72,6 +73,10 @@ const LOOKS: Readonly<Record<PayOption, Look>> = {
         logo: logoOf(applePay),
         width: 40,
     },
+    [PayMethod.GooglePay]: {
+        logo: logoOf(googlePay),
+        width: 40,
+    },
     [PayMethod.PayPal]: { logo: logoOf(payPal), width: 40 },
     [WayToPay.Cash]: { logo: null, width: 0 },
 };
@@ -80,6 +85,7 @@ const BRANDS = {
     [PayMethod.Ideal]: 'iDEAL | Wero',
     [PayMethod.Bancontact]: 'Bancontact',
     [PayMethod.ApplePay]: 'Apple Pay',
+    [PayMethod.GooglePay]: 'Google Pay',
     [PayMethod.PayPal]: 'PayPal',
 } as const satisfies Partial<Record<PayOption, string>>;
 
