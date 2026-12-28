@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { askedValue, useList } from '~/components/page/list';
 import { BagDishes, type BagPlace } from '~/features/menu/bag-dishes';
 
-import type { PackageChoice } from './packages-selection';
+import type { PackageChoice } from './packages-view';
 
 interface PackagesBagProps {
     readonly active: string;
