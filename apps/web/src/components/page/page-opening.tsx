@@ -55,9 +55,9 @@ const LOOKS: Readonly<Record<OpeningLayout, LayoutLook>> = {
         actions:
             'max-desktop:order-2 max-desktop:mt-3.5 max-desktop:justify-center low:mt-3.5',
         content:
-            'max-desktop:contents desktop:mb-auto desktop:w-[calc(50vw-var(--spacing-gutter)-36px)] desktop:pb-8 low:pb-[clamp(6px,(100svh-580px)*0.33,20px)]',
+            'max-desktop:contents desktop:my-auto desktop:w-[calc(50vw-var(--spacing-gutter)-36px)] desktop:pb-8 upright:pb-0 low:pb-[clamp(6px,(100svh-580px)*0.33,20px)]',
         introduction: 'max-desktop:contents low:mt-2.5',
-        panel: 'overflow-clip max-desktop:min-h-0 max-desktop:pb-[26px] desktop:justify-between desktop:pb-14 low:pb-6 min-[1181px]:min-h-[min(100svh-var(--panel-peek),960px)]',
+        panel: 'overflow-clip max-desktop:min-h-0 max-desktop:pb-[26px] desktop:justify-between desktop:pb-14 low:pb-6 low:first:pt-28 min-[1181px]:min-h-[min(100svh-var(--panel-peek),960px)]',
         text: 'max-desktop:mt-3 max-desktop:mb-4 short:mt-[9px] short:mb-3 low:text-balance',
     },
 };
