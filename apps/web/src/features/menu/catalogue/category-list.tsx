@@ -17,6 +17,7 @@ import { Link } from '~/lib/i18n/navigation';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
+import { useCatalogue } from './catalogue-here';
 import { isStacked, showListStart, useCatalogueWish } from './catalogue-wish';
 import {
     addressesOf,
@@ -143,14 +144,13 @@ export function CategoryRows({
 }
 
 export function CategoryList({
-    count,
     rows,
 }: {
-    readonly count: string;
     readonly rows: readonly ShownCategoryRow[];
 }) {
     const t = useTranslations('menu.catalogue');
     const { isWaiting } = useList();
+    const { count } = useCatalogue().view;
 
     return (
         <div className="pointer-events-auto sticky top-28 flex max-h-[calc(100svh-128px)] flex-col gap-space-9-10 rounded-corner-26-30 bg-primary-950 p-space-12-14 text-white shadow-[0_18px_20px] shadow-primary-950/26 transition-opacity duration-800 ease-soft [--side-row:clamp(37px,calc((100svh-316px)/12),48px)] focus-on-dark starting:opacity-0 [@media(scripting:none)]:static [@media(scripting:none)]:max-h-none">

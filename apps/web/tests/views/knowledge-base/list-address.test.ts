@@ -137,7 +137,7 @@ describe('the list of articles', () => {
             [only, both, topic].map((question) =>
                 emptyAdvice(
                     question,
-                    translatorIn(Locale.Dutch, 'pages.articles'),
+                    translatorIn(Locale.Dutch, 'articles'),
                 ),
             ),
         ).toEqual([

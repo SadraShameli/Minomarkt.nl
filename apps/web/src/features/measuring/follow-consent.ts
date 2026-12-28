@@ -12,6 +12,7 @@ import {
 } from '~/features/consent/consent';
 import { connectMeasure } from '~/lib/measure';
 import { apiRoutes } from '~/lib/routes';
+import { urlOf } from '~/lib/url-of';
 
 import { startClarity, stopClarity } from './clarity';
 import { sendToDataLayer } from './connect';
@@ -26,7 +27,7 @@ let isHolding = false;
 let isGuarded = false;
 
 function isHit(address: string): boolean {
-    const url = URL.parse(address, window.location.href);
+    const url = urlOf(address, window.location.href);
     return (
         url !== null &&
         (url.pathname.endsWith(HIT_PATH) || url.hostname.endsWith(CLARITY_HOST))

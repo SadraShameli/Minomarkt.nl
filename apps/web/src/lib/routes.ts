@@ -112,8 +112,10 @@ export const apiRoutes = {
         points: (question: string) => `${ACCOUNT}/points${question}` as const,
         visitor: `${ACCOUNT}/visitor`,
     },
+    dishList: `${folders.api}/menu/list`,
     dishWindow: (address: string) =>
         `${folders.api}/menu/dishes/${encodeURIComponent(address)}` as const,
+    foundIds: `${folders.api}/search/ids`,
     packageWindow: (address: string) =>
         `${folders.api}/menu/packages/${encodeURIComponent(address)}` as const,
     menuNow: `${folders.api}/menu/now`,
@@ -126,5 +128,6 @@ export const apiRoutes = {
     refusal: `${folders.api}/measuring/refusal`,
     requestChallenge: `${folders.api}/requests/challenge`,
     requestStart: `${folders.api}/requests/start`,
+    searchResults: `${folders.api}/search/results`,
     stopMessages: `${folders.api}/afmelden`,
 } as const;

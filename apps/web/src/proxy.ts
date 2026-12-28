@@ -20,9 +20,10 @@ import {
 } from '@minomarkt/shared/values/locale';
 import { NextRequest, NextResponse } from 'next/server';
 
+import { STAFF_SESSION } from '~/content/sign-in/cookies';
 import {
     answerFor,
-    isSameWithAnyQuery,
+    insideAddress,
     localPathOf,
 } from '~/features/addresses';
 import {
@@ -41,6 +42,7 @@ import {
 } from '~/lib/checkout-policy';
 import { LOCALE_COOKIE, LOCALE_COOKIE_SECONDS } from '~/lib/i18n/locale-cookie';
 import { LOCALE_HEADER } from '~/lib/i18n/locale-header';
+import { isInsidePath } from '~/lib/inside-paths';
 import { MISSING_PAGE } from '~/lib/missing-page';
 import { decodePath, isUnder } from '~/lib/paths';
 import { isPersonOpeningPage, isReading } from '~/lib/requests';
@@ -157,12 +159,16 @@ function showInside(
     path: string,
     init: ResponseInit = {},
 ): NextResponse {
-    const search = isSameWithAnyQuery(path) ? '' : plain.nextUrl.search;
-    const headers = headersOfPage(given, path, search);
+    const inside = insideAddress(
+        path,
+        plain.nextUrl.search,
+        plain.cookies.has(STAFF_SESSION.name),
+    );
+    const headers = headersOfPage(given, inside.path, inside.search);
     const target = new URL(plain.url);
-    target.search = search;
+    target.search = inside.search;
     if (hasLanguage(path)) {
-        target.pathname = insideLocalePath(path, locale);
+        target.pathname = insideLocalePath(inside.path, locale);
     } else if (path === plain.nextUrl.pathname) {
         return NextResponse.next({ ...init, request: { headers } });
     } else {
@@ -291,6 +297,7 @@ async function answer(
     const { headers, locale, named, path, plain } = asked;
     if (
         path === MISSING_PAGE ||
+        isInsidePath(path) ||
         (named !== null &&
             (!hasLanguage(path) || !isInOneLanguage(request.nextUrl.pathname)))
     ) {

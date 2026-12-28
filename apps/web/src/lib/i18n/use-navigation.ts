@@ -8,10 +8,12 @@ import {
 } from 'next/navigation';
 import { useMemo } from 'react';
 
+import { shownPath } from '~/lib/inside-paths';
+
 type Router = ReturnType<typeof useNextRouter>;
 
 export function usePathname(): string {
-    return splitLocale(useNextPathname()).pathname;
+    return shownPath(splitLocale(useNextPathname()).pathname);
 }
 
 export function useRouter(): Router {

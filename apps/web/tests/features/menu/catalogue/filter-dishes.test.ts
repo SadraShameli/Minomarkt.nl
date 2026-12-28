@@ -26,6 +26,7 @@ import {
     sliceOf,
 } from '~/features/menu/catalogue/filter-dishes';
 import {
+    catalogueBook,
     EVERYTHING,
     PlaceKind,
     type Selection,
@@ -156,12 +157,16 @@ it.each([
 
 describe('the filters', () => {
     const optionsFor = (change: Partial<Selection>, menu: Menu = MENU) =>
-        catalogueFilters(listedDishes(menu), select(change), menu, WORDS).map(
-            ({ label, options }) => [
-                label,
-                options.map(({ address }) => address),
-            ],
-        );
+        catalogueFilters(
+            listedDishes(menu),
+            select(change),
+            menu.categories,
+            BOOK,
+            WORDS,
+        ).map(({ label, options }) => [
+            label,
+            options.map(({ address }) => address),
+        ]);
 
     it('offer only what still gives a dish', () => {
         expect(optionsFor({ categories: ['wraps-en-broodjes'] })).toEqual([
@@ -203,7 +208,8 @@ describe('the filters', () => {
         const [filter] = catalogueFilters(
             dishes,
             select({ ingredients: ['i19'] }),
-            menu,
+            menu.categories,
+            catalogueBook(menu, '/producten/', 'nl'),
             WORDS,
         );
         expect(

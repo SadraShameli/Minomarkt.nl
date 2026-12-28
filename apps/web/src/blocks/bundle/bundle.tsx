@@ -2,7 +2,12 @@ import type { Package } from '@minomarkt/shared/shapes/catalogue';
 import { getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
-import { looksInRow, PackageCard } from '~/features/menu';
+import {
+    looksInRow,
+    MenuNowPlace,
+    PackageCard,
+    packageCardFacts,
+} from '~/features/menu';
 import { routes } from '~/lib/routes';
 import { readMenu } from '~/server/shop';
 import { ShopItemIds, Words } from '~/views/parts/block-values';
@@ -48,25 +53,29 @@ export async function Bundle({ block }: BlockProps) {
             ]}
             title={title}
         >
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,var(--spacing-size-276-320)),1fr))] gap-space-14-16">
-                {packages.flatMap((offered, place) => {
-                    const look = looks[place];
-                    return look
-                        ? [
-                              <li
-                                  className="min-w-0 only:col-span-full"
-                                  key={offered.id}
-                              >
-                                  <PackageCard
-                                      dishes={menu.dishes}
-                                      look={{ ...look, isInRow: false }}
-                                      offered={offered}
-                                  />
-                              </li>,
-                          ]
-                        : [];
-                })}
-            </ul>
+            <MenuNowPlace>
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,var(--spacing-size-276-320)),1fr))] gap-space-14-16">
+                    {packages.flatMap((offered, place) => {
+                        const look = looks[place];
+                        return look
+                            ? [
+                                  <li
+                                      className="min-w-0 only:col-span-full"
+                                      key={offered.id}
+                                  >
+                                      <PackageCard
+                                          look={{ ...look, isInRow: false }}
+                                          offered={packageCardFacts(
+                                              offered,
+                                              menu.dishes,
+                                          )}
+                                      />
+                                  </li>,
+                              ]
+                            : [];
+                    })}
+                </ul>
+            </MenuNowPlace>
         </Section>
     );
 }

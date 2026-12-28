@@ -23,6 +23,7 @@ import {
 } from '~/components/messages';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { useRouter } from '~/lib/i18n/navigation';
+import { isShown } from '~/lib/is-shown';
 import { cn } from '~/lib/utils';
 
 export const ListStep = {
@@ -198,7 +199,7 @@ export function List({
                 ?.querySelector(RESULTS)
                 ?.querySelectorAll<HTMLElement>(FIRST_RESULT) ?? []),
         ]
-            .find((result) => result.checkVisibility())
+            .find(isShown)
             ?.focus({ preventScroll: true });
     };
 

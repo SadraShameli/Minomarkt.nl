@@ -74,7 +74,8 @@ function show(change: Partial<Selection>, isOpen = false): void {
                 filters={catalogueFilters(
                     listedDishes(MENU),
                     selection,
-                    MENU,
+                    MENU.categories,
+                    BOOK,
                     WORDS,
                 )}
             />

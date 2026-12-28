@@ -13,6 +13,7 @@ import {
     writeCookie,
 } from '~/features/consent/choice';
 import { onConsentChange } from '~/features/consent/consent';
+import { urlOf } from '~/lib/url-of';
 
 import { isPrivateAddress } from './private-address';
 
@@ -115,9 +116,7 @@ function campaignOf({ searchParams }: URL): Arrival | null {
 }
 
 function siteBefore(referrer: string, ownHost: string): Arrival | null {
-    const host = URL.canParse(referrer)
-        ? new URL(referrer).hostname.toLowerCase()
-        : '';
+    const host = urlOf(referrer)?.hostname.toLowerCase() ?? '';
     if (
         host === '' ||
         host === GOOGLE_SIGN_IN_HOST ||

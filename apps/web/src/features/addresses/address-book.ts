@@ -5,6 +5,7 @@ import * as z from 'zod';
 
 import { LONGEST_KEPT_MS } from '~/lib/longest-kept';
 
+import { PageReads } from './page-reads';
 import type { AddressBook } from './types';
 
 const KEPT_MS = 10_000;
@@ -17,6 +18,7 @@ export const StoredAddressBook = z.object({
             z.tuple([z.string(), z.partialRecord(z.enum(Locale), z.string())]),
         )
         .default([]),
+    reads: z.array(z.tuple([z.string(), z.enum(PageReads)])).default([]),
     welcome: z
         .object({
             address: z.string(),
@@ -27,7 +29,6 @@ export const StoredAddressBook = z.object({
         })
         .nullable()
         .default(null),
-    withAnyQuery: z.array(z.string()).default([]),
 });
 
 export type StoredAddressBook = z.infer<typeof StoredAddressBook>;
@@ -59,8 +60,8 @@ export function keepAddressBook(
                 ),
                 live: new Set(stored.live),
                 local: new Map(stored.local),
+                reads: new Map(stored.reads),
                 welcome: stored.welcome,
-                withAnyQuery: new Set(stored.withAnyQuery),
             };
             takenAt = Date.now();
         } catch (error) {

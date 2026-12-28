@@ -21,7 +21,7 @@ function bookOf(...live: string[]): StoredAddressBook {
         live,
         local: [['/gerecht/friet/', { en: '/gerecht/fries/' }]],
         welcome: null,
-        withAnyQuery: [],
+        reads: [],
     };
 }
 

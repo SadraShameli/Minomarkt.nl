@@ -1,6 +1,8 @@
 import { ListGroup } from '@minomarkt/shared/values/search';
 import type { SearchParams } from 'nuqs/server';
 
+import type { SearchResults } from '~/features/search/search-results';
+import { cleanWord } from '~/lib/clean-word';
 import { Parameter } from '~/lib/parameters';
 import { routes } from '~/lib/routes';
 
@@ -17,7 +19,6 @@ const KIND_VALUES: Readonly<Record<ListGroup, string>> = {
     [ListGroup.Pages]: 'pagina',
 };
 
-const LONGEST_WORD = 100;
 const CARDS_IN_ROW = 4;
 const GROUPS = Object.values(ListGroup);
 
@@ -39,6 +40,15 @@ function firstOf(value: string | string[] | undefined): string {
     return (Array.isArray(value) ? value[0] : value) ?? '';
 }
 
+export function countOf({
+    articles,
+    dishes,
+    packages,
+    pages,
+}: SearchResults): number {
+    return articles.length + dishes.length + packages.length + pages.length;
+}
+
 export function kindValue(group: ListGroup): string {
     return KIND_VALUES[group];
 }
@@ -46,13 +56,10 @@ export function kindValue(group: ListGroup): string {
 export function askedSearch(asked: SearchParams): AskedSearch {
     const kind = firstOf(asked[SearchParameter.Kind]);
     const page = Number(firstOf(asked[SearchParameter.Page]));
-    const word = firstOf(asked[SearchParameter.Word])
-        .trim()
-        .replaceAll(/\s+/g, ' ');
     return {
         group: GROUPS.find((group) => KIND_VALUES[group] === kind) ?? null,
         page: Number.isSafeInteger(page) && page > 0 ? page : 1,
-        word: Array.from(word).slice(0, LONGEST_WORD).join(''),
+        word: cleanWord(firstOf(asked[SearchParameter.Word])),
     };
 }
 
@@ -71,9 +78,8 @@ export function searchAddress({
     if (page > 1) {
         parameters.set(SearchParameter.Page, String(page));
     }
-    return parameters.size === 0
-        ? routes.search
-        : `${routes.search}?${parameters.toString()}`;
+    const question = parameters.toString();
+    return question === '' ? routes.search : `${routes.search}?${question}`;
 }
 
 export function groupsInOrder(

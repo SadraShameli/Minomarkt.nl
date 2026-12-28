@@ -8,6 +8,7 @@ import { DrawingName } from '~/components/drawings/names';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { MotionStyle } from '~/components/motion/timing';
+import { ListStep, useList } from '~/components/page/list';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { Trail } from '~/components/page/trail';
 import { FieldLook } from '~/features/search/field-look';
@@ -20,6 +21,7 @@ import { routes } from '~/lib/routes';
 import { mostDrawn } from './dish-drawing';
 import { Magnifier } from './magnifier';
 import { searchAddress } from './search-address';
+import { typedAddress } from './typed-address';
 import { useTypedWords } from './typed-words';
 
 const CHOICES = ['kapsalon', 'pizza', 'burger', 'catering'] as const;
@@ -62,6 +64,7 @@ export function SearchOpening({
     word,
 }: SearchOpeningProps) {
     const locale = useLocale();
+    const { move } = useList();
     const common = useTranslations('common');
     const t = useTranslations('search');
     const examples = useMemo(
@@ -118,6 +121,10 @@ export function SearchOpening({
                     action={localizedPath(routes.search, locale)}
                     className="relative col-span-full mt-3 scroll-mt-[77px] desktop:mt-7 low:mt-3"
                     method="get"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        move(typedAddress(event.currentTarget), ListStep.New);
+                    }}
                     role="search"
                 >
                     <SearchField
@@ -160,6 +167,15 @@ export function SearchOpening({
                                         href={searchAddress({
                                             word: t(`words.${choice}`),
                                         })}
+                                        onNavigate={(event) => {
+                                            event.preventDefault();
+                                            move(
+                                                searchAddress({
+                                                    word: t(`words.${choice}`),
+                                                }),
+                                                ListStep.New,
+                                            );
+                                        }}
                                         prefetch={false}
                                     >
                                         {t(`words.${choice}`)}

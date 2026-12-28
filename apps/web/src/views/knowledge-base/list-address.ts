@@ -5,7 +5,6 @@ import * as z from 'zod';
 import type { ListChoice } from '~/components/page/list-bar';
 import type { Translator } from '~/lib/i18n/translator';
 import { Parameter } from '~/lib/parameters';
-import type { ArticleSummary } from '~/server/content/articles';
 
 export const ArticlesParameter = {
     Page: Parameter.Page,
@@ -25,13 +24,15 @@ export interface ArticlesQuestion {
     readonly word: string;
 }
 
-interface Topic {
+export interface ListedTopic {
     readonly address: string;
     readonly id: Id;
     readonly name: string;
 }
 
-type Listed = Pick<ArticleSummary, 'topic'>;
+interface Listed {
+    readonly topic: { readonly id: Id } | null;
+}
 
 interface AskedList<Article> {
     readonly address: string;
@@ -39,7 +40,7 @@ interface AskedList<Article> {
     readonly articles: readonly Article[];
     readonly asked: ArticlesQuestion;
     readonly found: readonly Article[];
-    readonly topics: readonly Topic[];
+    readonly topics: readonly ListedTopic[];
 }
 
 export interface ArticlesList<Article> {
@@ -73,15 +74,15 @@ export function articlesAddress(
 
 function within<Article extends Listed>(
     articles: readonly Article[],
-    { id }: Topic,
+    { id }: ListedTopic,
 ): readonly Article[] {
     return articles.filter(({ topic }) => topic?.id === id);
 }
 
 function offeredTopics(
-    topics: readonly Topic[],
+    topics: readonly ListedTopic[],
     articles: readonly Listed[],
-): readonly Topic[] {
+): readonly ListedTopic[] {
     return topics
         .map((topic) => ({ count: within(articles, topic).length, topic }))
         .filter(({ count }) => count > 0)
@@ -138,7 +139,7 @@ export function articlesListOf<Article extends Listed>({
 
 export function emptyAdvice(
     { topic, word }: ArticlesQuestion,
-    t: Translator<'pages.articles'>,
+    t: Translator<'articles'>,
 ): string {
     if (word === '') {
         return t('otherFilter');

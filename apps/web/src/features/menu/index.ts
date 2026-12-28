@@ -47,8 +47,9 @@ export {
 } from './order-actions';
 export { OrderButton } from './order-button';
 export { looksInRow, PackageCard } from './package-card';
+export { packageCardFacts } from './package-card-facts';
 export { PackagePrice, PackageSaving } from './package-price';
-export { PackageRow } from './package-row';
+export { PackageCardRow, PackageRow } from './package-row';
 export { PHOTO_SIZES } from './photo-sizes';
 export { pricedPackage } from './priced-package';
 export { RowTitle } from './row-title';

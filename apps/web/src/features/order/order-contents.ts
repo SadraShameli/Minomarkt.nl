@@ -1,3 +1,4 @@
+import { groupedBy } from '@minomarkt/shared/grouped';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { OrderLine, OrderView } from '@minomarkt/shared/shapes/order';
 import {
@@ -132,16 +133,13 @@ export function orderEntries(view: Contents): OrderEntry[] {
             });
         }
     }
-    const groups = new Map<string, Copy[]>();
-    for (const copy of copies.values()) {
-        const identity = identityOf(copy);
-        groups.set(identity, [...(groups.get(identity) ?? []), copy]);
-    }
     const firstCopies = new Map(
-        [...groups.values()].flatMap((group) => {
-            const joined = joinCopies(group);
-            return joined === null ? [] : [[joined.key, joined] as const];
-        }),
+        [...groupedBy(copies.values(), identityOf).values()].flatMap(
+            (group) => {
+                const joined = joinCopies(group);
+                return joined === null ? [] : [[joined.key, joined] as const];
+            },
+        ),
     );
     return lines.flatMap((line): OrderEntry[] => {
         const key = line.package?.key;

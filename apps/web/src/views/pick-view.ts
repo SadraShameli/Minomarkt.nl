@@ -1,7 +1,8 @@
+import type { Id } from '@minomarkt/shared/shapes/basics';
+
 import { PageLink } from '~/content/utilities/page-link-list';
 import { PageBlock, SCREEN_BLOCKS } from '~/content/utilities/screen-blocks';
 import type { PageLinksView } from '~/server/content/page-links';
-import type { ClosedPage, OpenPage, PageView } from '~/server/content/pages';
 
 export const ViewName = {
     About: 'about',
@@ -11,7 +12,6 @@ export const ViewName = {
     KnowledgeBase: 'knowledge-base',
     Legal: 'legal',
     Menu: 'menu',
-    Password: 'password',
     Plain: 'plain',
     Screen: 'screen',
     Store: 'store',
@@ -19,15 +19,13 @@ export const ViewName = {
 
 export type ViewName = (typeof ViewName)[keyof typeof ViewName];
 
-export type OpenViewName = Exclude<ViewName, typeof ViewName.Password>;
-
-const VIEW_OF_PAGE_BLOCK: readonly (readonly [string, OpenViewName])[] = [
+const VIEW_OF_PAGE_BLOCK: readonly (readonly [string, ViewName])[] = [
     [PageBlock.Home, ViewName.Home],
     [PageBlock.Catering, ViewName.Catering],
     [PageBlock.Contact, ViewName.Contact],
 ];
 
-const VIEW_OF_LINK: readonly (readonly [PageLink, OpenViewName])[] = [
+const VIEW_OF_LINK: readonly (readonly [PageLink, ViewName])[] = [
     [PageLink.Shop, ViewName.Store],
     [PageLink.About, ViewName.About],
     [PageLink.Articles, ViewName.KnowledgeBase],
@@ -36,20 +34,20 @@ const VIEW_OF_LINK: readonly (readonly [PageLink, OpenViewName])[] = [
     [PageLink.Cookies, ViewName.Legal],
 ];
 
-const VIEW_OF_BLOCK: readonly (readonly [string, OpenViewName])[] = [
+const VIEW_OF_BLOCK: readonly (readonly [string, ViewName])[] = [
     ['knowledge-base', ViewName.KnowledgeBase],
     ['menu-book', ViewName.Menu],
 ];
 
+interface PickedPage {
+    readonly blocks: readonly { readonly blockType: string }[];
+    readonly id: Id;
+}
+
 export function pickView(
-    page: ClosedPage,
+    page: PickedPage,
     links: PageLinksView,
-): typeof ViewName.Password;
-export function pickView(page: OpenPage, links: PageLinksView): OpenViewName;
-export function pickView(page: PageView, links: PageLinksView): ViewName {
-    if (page.needsPassword) {
-        return ViewName.Password;
-    }
+): ViewName {
     const slugs = page.blocks.map(({ blockType }) => blockType);
     const own = VIEW_OF_PAGE_BLOCK.find(([slug]) => slugs.includes(slug));
     if (own !== undefined) {

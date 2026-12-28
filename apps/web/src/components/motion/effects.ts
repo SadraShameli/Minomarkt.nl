@@ -1,3 +1,4 @@
+import { isShown } from '~/lib/is-shown';
 import { pixelsOf } from '~/lib/pixels-of';
 
 import { Easing } from './timing';
@@ -301,9 +302,7 @@ export function moveInside(
         ...(hasLine ? drawLine(element, wait) : []),
         ...moves.flatMap((move) =>
             playParts(
-                [...element.querySelectorAll(move.parts)].filter((part) =>
-                    part.checkVisibility(),
-                ),
+                [...element.querySelectorAll(move.parts)].filter(isShown),
                 wait,
                 move,
             ),

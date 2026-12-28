@@ -2,7 +2,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import {
-    type CatalogueQuestion,
+    type AskedCatalogue,
     readCatalogue,
 } from '~/features/menu/catalogue/read-catalogue';
 
@@ -12,6 +12,7 @@ const calls = vi.hoisted(() => ({
     readMenu: vi.fn(),
     readMenus: vi.fn(),
     readPageLinks: vi.fn(),
+    readSettings: vi.fn(),
     redirect: vi.fn(),
     searchSite: vi.fn(),
 }));
@@ -27,9 +28,12 @@ vi.mock('~/server/content/menus', () => ({ readMenus: calls.readMenus }));
 vi.mock('~/server/content/page-links', () => ({
     readPageLinks: calls.readPageLinks,
 }));
-vi.mock('~/server/shop', () => ({ readMenu: calls.readMenu }));
+vi.mock('~/server/shop', () => ({
+    readMenu: calls.readMenu,
+    readSettings: calls.readSettings,
+}));
 
-function read(change: Partial<CatalogueQuestion> = {}) {
+function read(change: Partial<AskedCatalogue> = {}) {
     return readCatalogue({
         asked: {},
         firstCategoryIds: [],
@@ -43,6 +47,7 @@ beforeEach(() => {
     calls.readMenu.mockResolvedValue(MENU);
     calls.readMenus.mockResolvedValue({ main: [] });
     calls.readPageLinks.mockResolvedValue({ order: null });
+    calls.readSettings.mockResolvedValue({ ordering: { depositMode: 'off' } });
     calls.redirect.mockImplementation((address: string) => {
         throw new Error(`temporary ${address}`);
     });
@@ -53,8 +58,8 @@ afterEach(() => {
 });
 
 it('gives all listed dishes without a search', async () => {
-    const { found, isAnswered, orderPageName } = await read();
-    expect(found).toHaveLength(7);
+    const { isAnswered, orderPageName, view } = await read();
+    expect(view.dishes).toHaveLength(7);
     expect(isAnswered).toBe(true);
     expect(orderPageName).toBe('Eten bestellen');
     expect(calls.searchSite).not.toHaveBeenCalled();
@@ -62,15 +67,15 @@ it('gives all listed dishes without a search', async () => {
 
 it('keeps the order of the search', async () => {
     calls.searchSite.mockResolvedValue({ dishIds: ['cola', 'ayran', 'weg'] });
-    const { found } = await read({ asked: { zoek: 'drinken' } });
-    expect(found.map(({ id }) => id)).toEqual(['cola', 'ayran']);
+    const { view } = await read({ asked: { zoek: 'drinken' } });
+    expect(view.dishes.map(({ dish }) => dish.id)).toEqual(['cola', 'ayran']);
 });
 
 it('knows that a search without an answer is not an empty one', async () => {
     calls.searchSite.mockResolvedValue(null);
     await expect(read({ asked: { zoek: 'cola' } })).resolves.toMatchObject({
-        found: [],
         isAnswered: false,
+        view: { dishes: [] },
     });
 });
 

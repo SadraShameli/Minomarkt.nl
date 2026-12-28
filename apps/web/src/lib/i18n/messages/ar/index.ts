@@ -3,6 +3,7 @@ import type { Translated } from '@minomarkt/shared/translated';
 import type { dutchMessages } from '~/lib/i18n/messages/nl';
 
 import { account } from './account';
+import { articles } from './articles';
 import { cart } from './cart';
 import { checkout } from './checkout';
 import { common } from './common';
@@ -26,6 +27,7 @@ import { signIn } from './sign-in';
 
 export const arabicMessages: Translated<typeof dutchMessages> = {
     account,
+    articles,
     cart,
     checkout,
     common,

@@ -4,7 +4,11 @@ import type { Locale } from '@minomarkt/shared/values/locale';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
-import { packagesView } from '~/features/menu/packages/packages-selection';
+import { packagesBase } from '~/features/menu/packages/packages-base';
+import {
+    type PackagesView,
+    packagesView,
+} from '~/features/menu/packages/packages-view';
 
 import {
     makeCategory,
@@ -16,6 +20,7 @@ import {
 function wordsIn(locale: Locale) {
     return {
         common: translatorIn(locale, 'common'),
+        kinds: translatorIn(locale, 'dish.kinds'),
         locale,
         t: translatorIn(locale, 'menu'),
     };
@@ -51,14 +56,22 @@ const PACKAGES: Menu = {
     ],
 };
 
+function viewOf(
+    menu: Menu,
+    parameters: Record<string, string | string[]>,
+    words = DUTCH,
+): PackagesView {
+    return packagesView(packagesBase(menu, words), parameters, words);
+}
+
 function idsFor(parameters: Record<string, string | string[]>): string[] {
-    return packagesView(PACKAGES, parameters, DUTCH).packages.map(
+    return viewOf(PACKAGES, parameters).packages.map(
         ({ id }) => id,
     );
 }
 
 function choicesFor(parameters: Record<string, string>, menu: Menu = PACKAGES) {
-    return packagesView(menu, parameters, DUTCH).choices;
+    return viewOf(menu, parameters).choices;
 }
 
 describe('the packages of an address', () => {
@@ -142,11 +155,7 @@ it('shows 12 on a page, and the last page for one that is too high', () => {
     const packages = Array.from({ length: 14 }, (_, index) =>
         makePackage(`p${index}`, ['cola']),
     );
-    const view = packagesView(
-        { ...PACKAGES, packages },
-        { pagina: '7' },
-        DUTCH,
-    );
+    const view = viewOf({ ...PACKAGES, packages }, { pagina: '7' });
     expect(view).toMatchObject({ count: '14 pakketten', page: 2 });
     expect(view.packages).toHaveLength(2);
     expect(view.addresses).toEqual(['/pakketten/', '/pakketten/?pagina=2']);
@@ -160,7 +169,7 @@ it.each([
         'Wis filters',
     ],
 ])('advises for %o', (parameters, advice, clearLabel) => {
-    expect(packagesView(PACKAGES, parameters, DUTCH)).toMatchObject({
+    expect(viewOf(PACKAGES, parameters)).toMatchObject({
         advice,
         clearLabel,
         isFiltered: true,
@@ -176,5 +185,5 @@ it.each<[Locale, string]>([
     ['pl', '3 zestawy'],
     ['uk', '3 набори'],
 ])('counts in %s', (locale, count) => {
-    expect(packagesView(PACKAGES, {}, wordsIn(locale)).count).toBe(count);
+    expect(viewOf(PACKAGES, {}, wordsIn(locale)).count).toBe(count);
 });

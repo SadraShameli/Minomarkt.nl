@@ -1,11 +1,12 @@
 import { ShopMap } from '~/components/map/shop-map';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
-import { OpeningHours } from '~/components/page/opening-hours';
+import { HoursTable } from '~/components/page/hours-table';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
 import type { HomeShop } from './home-data';
+import { OpeningHours } from './on-demand';
 import { OpeningTitle } from './opening-title';
 import { HalfPagePhoto, PanelFacts, WITH_PHOTO } from './panel-parts';
 import { ShopText } from './shop-text';
@@ -76,10 +77,18 @@ export function ShopPanel({
                         effect={EntranceEffect.Table}
                     >
                         <OpeningHours
-                            now={status.now}
-                            pickupHours={status.pickupHours}
-                            shopHours={status.shopHours}
-                        />
+                            part={{
+                                now: status.now,
+                                pickupHours: status.pickupHours,
+                                shopHours: status.shopHours,
+                            }}
+                        >
+                            <HoursTable
+                                moment={new Date(status.now)}
+                                pickupHours={status.pickupHours}
+                                shopHours={status.shopHours}
+                            />
+                        </OpeningHours>
                     </Enter>
                 )}
             </div>
