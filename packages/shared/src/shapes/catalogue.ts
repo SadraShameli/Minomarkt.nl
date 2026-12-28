@@ -11,7 +11,7 @@ import {
 import { Locale } from '../values/locale.ts';
 import { VatClass } from '../values/order.ts';
 import { Cents, Day, Id, Moment, Pieces, VatRate } from './basics.ts';
-import { ChoiceGroup, Term } from './choices.ts';
+import { Choice, ChoiceGroup, Term } from './choices.ts';
 import { ActorInput } from './staff.ts';
 
 const TitleLanguages = z.array(z.enum(Locale)).default([]);
@@ -225,6 +225,58 @@ export const Menu = z.object({
     addresses: AddressBookOfMenu.optional(),
 });
 export type Menu = z.infer<typeof Menu>;
+
+export const DishNow = Dish.pick({
+    id: true,
+    priceCents: true,
+    priceFrom: true,
+    requiredCents: true,
+    offer: true,
+    availability: true,
+    preorder: true,
+    stock: true,
+}).extend({
+    choiceGroups: z.array(
+        ChoiceGroup.pick({ id: true }).extend({
+            choices: z.array(
+                Choice.pick({
+                    id: true,
+                    priceCents: true,
+                    startAnswer: true,
+                    available: true,
+                    stock: true,
+                }),
+            ),
+        }),
+    ),
+});
+export type DishNow = z.infer<typeof DishNow>;
+
+export const PackageNow = Package.pick({
+    id: true,
+    price: true,
+    priceCents: true,
+    dishesCents: true,
+    savingCents: true,
+    requiredCents: true,
+    available: true,
+    unavailableDishIds: true,
+});
+export type PackageNow = z.infer<typeof PackageNow>;
+
+export const MenuNow = z.object({
+    dishes: z.array(DishNow),
+    packages: z.array(PackageNow),
+});
+export type MenuNow = z.infer<typeof MenuNow>;
+
+export const MenuNowQuestion = z.object({
+    ids: z
+        .string()
+        .transform((ids) => ids.split(','))
+        .pipe(z.array(Id)),
+});
+export type MenuNowQuestion = z.infer<typeof MenuNowQuestion>;
 
 export const DishReview = z.object({
     id: Id,
