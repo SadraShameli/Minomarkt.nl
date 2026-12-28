@@ -4,6 +4,7 @@ import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
+import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
@@ -275,11 +276,19 @@ test('6.2 the advice about amounts stands above the form', async ({
     }
 });
 
+function openPlain(page: Page, address: string): Promise<unknown> {
+    return page.goto(address);
+}
+
 test.describe('without scripts', () => {
     test.use({ javaScriptEnabled: false });
 
     test('1.8 a mistake comes back with what was typed', async ({ page }) => {
-        await fillContact(page, { email: 'gast', message: 'Blijft staan' });
+        await fillContact(
+            page,
+            { email: 'gast', message: 'Blijft staan' },
+            openPlain,
+        );
         await formWith(page, 'Versturen')
             .getByRole('button', { name: 'Versturen' })
             .click();
@@ -305,7 +314,7 @@ test('2.4 without scripts a plain text goes to the inbox, one with a link is che
         [plain, 'Zijn jullie open?'],
         [linked, 'Kijk op www.example.test'],
     ] as const) {
-        await fillContact(page, { message, name });
+        await fillContact(page, { message, name }, openPlain);
         await startedEarlier(visitor);
         await formWith(page, 'Versturen')
             .getByRole('button', { name: 'Versturen' })

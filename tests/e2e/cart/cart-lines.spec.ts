@@ -2,6 +2,7 @@ import { amountText } from '@minomarkt/shared/amounts';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 
 import { AccountPage } from '../account/account-page.ts';
+import { openReady } from '../fixtures/ready.ts';
 import { readSetting, secureSite } from '../fixtures/settings.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
 import { dishPage, ONE_PROJECT } from '../menu/shop-data.ts';
@@ -169,7 +170,7 @@ test('a dish is added once when its answer got lost', async ({
     const dish = await menu.dish();
     await cart.addDish(await menu.dish({ place: 1 }));
     await page.clock.install();
-    await page.goto(dishPage(dish));
+    await openReady(page, dishPage(dish));
     await cart.loseNextAnswer();
     const order = new OrderSteps(page).orderButton();
     await order.click();

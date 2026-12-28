@@ -99,8 +99,9 @@ export function formWith(page: Page, button: string) {
 export async function fillContact(
     page: Page,
     { email = inventEmail(), message = 'Zijn jullie open?', name = '' } = {},
+    open: (page: Page, address: string) => Promise<unknown> = openReady,
 ): Promise<void> {
-    await openReady(page, '/contact/');
+    await open(page, '/contact/');
     const form = formWith(page, 'Versturen');
     await form.getByLabel('Naam').fill(name);
     await form.getByLabel('E-mailadres').fill(email);

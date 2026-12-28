@@ -116,13 +116,8 @@ test('6.2 a street that the browser filled in gives its number away', async ({
     await account.open(`${ADDRESSES}?nieuw=1`);
     await expect(async () => {
         await field(page, 'Straat').evaluate((input: HTMLInputElement) => {
-            const { set } =
-                Object.getOwnPropertyDescriptor(
-                    HTMLInputElement.prototype,
-                    'value',
-                ) ?? {};
             for (const text of ['', 'Verzonnenlaan 12a']) {
-                set?.call(input, text);
+                Reflect.set(HTMLInputElement.prototype, 'value', text, input);
                 input.dispatchEvent(new Event('input', { bubbles: true }));
             }
         });

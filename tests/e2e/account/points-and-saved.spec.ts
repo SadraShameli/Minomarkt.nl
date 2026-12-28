@@ -89,11 +89,16 @@ test('7.4 undo puts a removed dish back in its place', async ({
     for (const place of [0, 1, 2]) {
         await page.goto(dishPage(await menu.dish({ place })));
         const opening = page.locator('[data-slot=panels] > section');
+        const saved = page.waitForResponse(
+            (response) =>
+                response.request().headers()['next-action'] !== undefined,
+        );
         await heartOf(opening.first()).click();
         await expect(heartOf(opening.first())).toHaveAttribute(
             'aria-pressed',
             'true',
         );
+        await (await saved).finished();
     }
     await account.open(SAVED);
     const names = tiles(page).getByRole('heading');

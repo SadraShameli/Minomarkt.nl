@@ -201,10 +201,9 @@ test('2.1 and 2.2 dark counts everywhere and is remembered', async ({
     await board.open();
     await expect.poll(themes).toEqual(['dark']);
     const picture = await board.view(designOf(DesignKind.Classic));
-    await expect(picture.locator('[data-screen-format]')).toHaveAttribute(
-        'data-screen-theme',
-        'dark',
-    );
+    await expect(
+        picture.locator('[data-screen-format]').filter({ visible: true }),
+    ).toHaveAttribute('data-screen-theme', 'dark');
 
     await board.open('?thema=licht');
     await expect.poll(themes).toEqual(['light']);
