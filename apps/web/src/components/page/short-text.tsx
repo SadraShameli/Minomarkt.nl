@@ -62,9 +62,11 @@ function measure(box: HTMLElement, text: string): number {
     ruler.style.position = 'absolute';
     ruler.style.visibility = 'hidden';
     ruler.style.width = `${box.getBoundingClientRect().width}px`;
+    const words = document.createTextNode('');
+    ruler.append(words);
     box.after(ruler);
     const length = shownLength(text, (shown) => {
-        ruler.textContent = shown;
+        words.data = shown;
         return ruler.scrollHeight <= ruler.clientHeight + 1;
     });
     ruler.remove();
