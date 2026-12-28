@@ -1,11 +1,9 @@
 'use client';
 
 import { MeasuringChoice } from '@minomarkt/shared/values/people';
-import { AnimatePresence } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
-import { PlaceBoundary } from '~/components/frame/place-boundary';
 import { showMissingPart } from '~/components/messages';
 import type { Choice, Consent } from '~/features/consent/choice';
 import { choiceWords } from '~/features/consent/choice-words';
@@ -29,8 +27,11 @@ import { useInBrowser } from '~/lib/use-in-browser';
 import { CONSENT_OPENER_MARK } from './texts';
 
 const notice = onDemand(async () => {
-    const [cards] = await Promise.all([import('./cards'), prepareChoice()]);
-    return cards;
+    const [shown] = await Promise.all([
+        import('./shown-notice'),
+        prepareChoice(),
+    ]);
+    return shown;
 });
 
 const FIRST_LINK = 'header a[href]';
@@ -88,7 +89,7 @@ export function ConsentRoot({
     const isManaged = openedWith !== null && isSameChoice(openedWith, choice);
     const isAsking = choice === null && !isAnswered;
     const isShown = isInBrowser && (isManaged || isAsking);
-    const cards = useLatePart(notice, isShown && !hasFailed, () => {
+    const late = useLatePart(notice, isShown && !hasFailed, () => {
         setHasFailed(true);
         showMissingPart();
     });
@@ -167,22 +168,19 @@ export function ConsentRoot({
             <p className="sr-only" role="status">
                 {status}
             </p>
-            <AnimatePresence onExitComplete={giveFocusBack}>
-                {isShown && cards && (
-                    <PlaceBoundary key="notice">
-                        <cards.ConsentNotice
-                            isCookieDrawn={
-                                withoutSlash(path) ===
-                                withoutSlash(policyAddress)
-                            }
-                            onClose={close}
-                            onSave={save}
-                            policyAddress={policyAddress}
-                            present={isManaged ? choice : null}
-                        />
-                    </PlaceBoundary>
-                )}
-            </AnimatePresence>
+            {late && (
+                <late.ShownNotice
+                    isCookieDrawn={
+                        withoutSlash(path) === withoutSlash(policyAddress)
+                    }
+                    isShown={isShown}
+                    onClose={close}
+                    onGone={giveFocusBack}
+                    onSave={save}
+                    policyAddress={policyAddress}
+                    present={isManaged ? choice : null}
+                />
+            )}
         </>
     );
 }
