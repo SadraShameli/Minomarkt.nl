@@ -205,6 +205,7 @@ describe('requireStaff', () => {
     });
 
     it('lets a person without a second step only set it up', async () => {
+        vi.stubEnv('SHOP_MODE', 'test');
         factors = [];
         const auth = {
             ...AUTH,
@@ -218,6 +219,7 @@ describe('requireStaff', () => {
             ...PERSON,
             secondStepDone: false,
         });
+        vi.unstubAllEnvs();
     });
 
     it('asks no second step on the own computer', async () => {

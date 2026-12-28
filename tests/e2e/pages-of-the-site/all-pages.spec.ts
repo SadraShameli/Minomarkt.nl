@@ -40,7 +40,7 @@ declare global {
 
 const PRESSABLE =
     'main :is(:any-link, button, input, label, select, summary, textarea):not(:is(h1, h2) *)';
-const OF_ANOTHER_TEST = /\/verzonnen-/;
+const OF_ANOTHER_TEST = '/verzonnen-';
 const WATCHED_MS = 2000;
 const MOST_MOVEMENT = 3;
 
@@ -211,7 +211,7 @@ test('every link inside the shop works', async ({ page, pages, request }) => {
     }
     const broken: string[] = [];
     for (const [link, from] of found) {
-        if (OF_ANOTHER_TEST.test(link)) {
+        if (link.includes(OF_ANOTHER_TEST)) {
             continue;
         }
         const answer = await request.get(link);

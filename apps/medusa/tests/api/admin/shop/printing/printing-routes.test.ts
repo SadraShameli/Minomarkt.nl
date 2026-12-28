@@ -87,7 +87,7 @@ beforeEach(() => {
 describe('the addresses for printing', () => {
     it.each([
         ['GET', 'printing/board', Role.Staff],
-        ['GET', 'printing/test', Role.Staff],
+        ['GET', 'printing/test-receipt', Role.Staff],
         ['POST', 'printing/jobs', Role.Staff],
         ['POST', 'printing/jobs/one/release', Role.Staff],
         ['POST', 'printing/jobs/one/retry', Role.Staff],
