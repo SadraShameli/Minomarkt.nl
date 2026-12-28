@@ -37,7 +37,7 @@ export async function MissingView() {
         <Panels>
             <Panel className={PANEL} isTall tone={PanelTone.Sand}>
                 <SlicedDish />
-                <div className="relative z-3 grid grid-cols-[minmax(0,1fr)] gap-x-space-52-64 gap-y-space-18-22 desktop:grid-cols-[minmax(0,1fr)_minmax(0,min(480px,42%))] desktop:items-center narrow:grid-cols-2 narrow:gap-x-8 max-desktop:[@media(max-height:639px)]:gap-y-3">
+                <div className="relative z-3 grid grid-cols-[minmax(0,1fr)] gap-space-18-22 max-desktop:[@media(max-height:639px)]:gap-3">
                     <div className="@container [--title-inset:0px]">
                         <PageTitle beat={6} title={notFoundTitle} />
                         <p
@@ -50,7 +50,7 @@ export async function MissingView() {
                         </p>
                     </div>
                     <div>
-                        <SearchOpener className="motion-safe:animate-[entrance-stretch_1s_var(--ease-soft)_0.6s_backwards]" />
+                        <SearchOpener className="min-[501px]:w-[380px] motion-safe:animate-[entrance-stretch_1s_var(--ease-soft)_0.6s_backwards]" />
                         <ArrowLink
                             className={cn(
                                 'mt-space-14-16 [animation-delay:1s] desktop:mt-2.5 desktop:-mb-2.5',
