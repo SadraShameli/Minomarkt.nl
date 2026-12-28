@@ -104,14 +104,12 @@ async function change(
     client: Algoliasearch,
     requests: BatchDictionaryEntriesRequest[],
 ): Promise<void> {
-    if (requests.length === 0) {
-        return;
+    if (requests.length > 0) {
+        await client.batchDictionaryEntries({
+            dictionaryName: DICTIONARY,
+            batchDictionaryEntriesParams: { requests },
+        });
     }
-    const { taskID } = await client.batchDictionaryEntries({
-        dictionaryName: DICTIONARY,
-        batchDictionaryEntriesParams: { requests },
-    });
-    await client.waitForAppTask({ taskID });
 }
 
 function remove({ objectID }: DictionaryEntry): BatchDictionaryEntriesRequest {
