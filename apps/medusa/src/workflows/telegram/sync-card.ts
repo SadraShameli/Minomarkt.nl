@@ -158,13 +158,15 @@ async function syncOne(
     orderId: string,
 ): Promise<CardOutcome> {
     const telegram = telegramOf(scope);
-    const order = await readOrder(scope, orderId);
+    const [order, [card]] = await Promise.all([
+        readOrder(scope, orderId),
+        telegram.listTelegramCards(
+            { chat_id: chat.id, order_id: orderId },
+            { take: 1 },
+        ),
+    ]);
     const message = messageOfCard(order, new Date());
     const mark = markOf(order.state, message);
-    const [card] = await telegram.listTelegramCards(
-        { chat_id: chat.id, order_id: orderId },
-        { take: 1 },
-    );
     if (isInStep(order, chat, card, mark)) {
         return CardOutcome.Same;
     }

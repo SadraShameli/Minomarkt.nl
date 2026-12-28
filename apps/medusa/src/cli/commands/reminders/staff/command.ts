@@ -29,10 +29,12 @@ export const command = defineCommand({
                     );
                     return `${text}: ${numbers.join(', ') || 'geen'}.`;
                 };
-                ui.lines([
-                    await lineOf(AlertKind.OrderDue, 'Bijna tijd'),
-                    await lineOf(AlertKind.OrderOverdue, 'Over de tijd'),
-                ]);
+                ui.lines(
+                    await Promise.all([
+                        lineOf(AlertKind.OrderDue, 'Bijna tijd'),
+                        lineOf(AlertKind.OrderOverdue, 'Over de tijd'),
+                    ]),
+                );
             },
             run: (context) => startJob(context, config.name),
         }),

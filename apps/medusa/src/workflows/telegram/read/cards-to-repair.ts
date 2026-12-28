@@ -237,18 +237,22 @@ export async function readCardsToRepair(
             ([, failedAt]) => new Date(failedAt) >= dayAgo,
         ),
     );
-    const [changed, pickupEnded, ofCustomers, blocks] = await Promise.all([
-        readChanged(scope, since),
-        readPickupEnded(scope, since, now),
-        readOfChangedCustomers(scope, since),
-        readBlockedKeys(scope, { updated_at: { $gte: since } }),
-    ]);
+    const [changed, pickupEnded, ofCustomers, blocks, withoutMail] =
+        await Promise.all([
+            readChanged(scope, since),
+            readPickupEnded(scope, since, now),
+            readOfChangedCustomers(scope, since),
+            readBlockedKeys(scope, { updated_at: { $gte: since } }),
+            hasNewChat || last.sms === sms
+                ? []
+                : readWithoutMail(scope).then((one) => [one]),
+        ]);
     const touched: object[] = hasNewChat
         ? [{}]
         : [
               { order_id: [...new Set([...pickupEnded, ...ofCustomers])] },
               { email_key: blocks },
-              ...(last.sms === sms ? [] : [await readWithoutMail(scope)]),
+              ...withoutMail,
           ];
     const records = await scope
         .resolve<OrdersService>(ORDERS_MODULE)

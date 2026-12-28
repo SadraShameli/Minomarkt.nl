@@ -99,8 +99,10 @@ async function findDue(
         },
         TO_MAKE,
     );
-    const moves = await readMovesAhead(scope, orders, MINUTES_BEFORE_PICKUP);
-    const toCollect = await readToCollect(scope, orders);
+    const [moves, toCollect] = await Promise.all([
+        readMovesAhead(scope, orders, MINUTES_BEFORE_PICKUP),
+        readToCollect(scope, orders),
+    ]);
     return orders.map((order) =>
         alertOf(
             AlertKind.OrderDue,
