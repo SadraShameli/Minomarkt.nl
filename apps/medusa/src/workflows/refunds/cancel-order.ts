@@ -19,6 +19,7 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { readProblem } from '~/lib/problem';
 import { StepKind } from '~/modules/orders/history';
 import { writeRefused } from '~/modules/staff/access/log';
+import { finishStoppedChange } from '~/workflows/orders/settle-difference';
 import { withMoneyFirst } from '~/workflows/orders/whole-order';
 import { askMollie } from '~/workflows/payments/settle-payment';
 import {
@@ -159,6 +160,7 @@ export async function startCancel(
 ): Promise<SentRefund[]> {
     const { actor, channel, orderId, reason } = input;
     try {
+        await finishStoppedChange(scope, orderId);
         await requestCancel(scope).run({ input });
     } catch (error) {
         const problem = readProblem(error);
