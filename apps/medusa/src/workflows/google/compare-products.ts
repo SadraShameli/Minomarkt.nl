@@ -183,10 +183,19 @@ export async function compareProducts(
         return { state: merchant };
     }
     const found = await readDishesForGoogle(scope);
+    const started = new Set<string>();
     const sender = {
         ...merchantCopy,
-        send: (_scope: MedusaContainer, dishId: string) =>
-            syncProduct(scope, merchant, dishId, found),
+        send: async (_scope: MedusaContainer, dishId: string) => {
+            const isAgain = started.has(dishId);
+            started.add(dishId);
+            return syncProduct(
+                scope,
+                merchant,
+                dishId,
+                isAgain ? await readDishesForGoogle(scope) : found,
+            );
+        },
     };
     const results = await mapTogether(
         dishIds ?? findDifferent(found, await readRows(scope)),
