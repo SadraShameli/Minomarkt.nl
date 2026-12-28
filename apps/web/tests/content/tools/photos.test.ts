@@ -31,7 +31,7 @@ vi.mock('~/environment', () => ({
     },
 }));
 
-const COPIES_PER_PHOTO = 14;
+const COPIES_PER_PHOTO = 16;
 
 const kept = new Map<string, unknown>();
 const ask = vi.fn();
