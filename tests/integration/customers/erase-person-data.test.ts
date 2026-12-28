@@ -140,6 +140,7 @@ const OF_THE_SHOP = [
     'inventory_level',
     'job_run',
     'link_module_migrations',
+    'local_address',
     'locale',
     'location_fulfillment_provider',
     'location_fulfillment_set',

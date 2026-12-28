@@ -3,6 +3,7 @@ import { requireCustomer } from '@minomarkt/medusa/src/modules/people/access/req
 import { underAddressLocks } from '@minomarkt/medusa/src/workflows/account/email-address';
 import { finishSignIn } from '@minomarkt/medusa/src/workflows/account/finish-sign-in';
 import { SIGN_IN_LINK_PROVIDER } from '@minomarkt/medusa/src/workflows/account/move-identities';
+import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { SignInWay } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -74,7 +75,10 @@ describe('the end of every way to sign in', () => {
         expect(newAccount).toBe(true);
         const [customer] = await accounts.accountsWith(email);
         const id = customer?.id ?? '';
-        expect(await customerOf(token)).toEqual({ customerId: id });
+        expect(await customerOf(token)).toEqual({
+            customerId: id,
+            email,
+        });
         expect((await accounts.profileOf(id))?.confirmed_email).toBe(email);
         expect(await accounts.providersOf(id)).toEqual([
             `sign-in-link:${email}`,
@@ -163,8 +167,9 @@ describe('the end of every way to sign in', () => {
         expect(await accounts.accountsWith(email)).toHaveLength(1);
     });
 
-    it('makes ten accounts an hour for one visitor', async () => {
-        for (let made = 0; made < 10; made += 1) {
+    it('makes no more accounts an hour for one visitor than allowed', async () => {
+        const { number } = LIMITS[LimitName.RegisterIp];
+        for (let made = 0; made < number; made += 1) {
             email = newAddress();
             await finish(await identityOfLink());
         }
