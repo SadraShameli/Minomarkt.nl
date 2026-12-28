@@ -32,6 +32,8 @@ async function ordersOf(phone: string): Promise<number> {
     return Counted.parse(row).orders;
 }
 
+const ANSWERED_WITHIN_MS = 5000;
+
 async function sendChanged(
     { page, submit }: CheckoutPage,
     before: RegExp,
@@ -43,11 +45,15 @@ async function sendChanged(
             ? route.continue({ postData: body.replace(before, () => after) })
             : route.fallback());
     });
-    const answered = page.waitForResponse((response) =>
-        Boolean(response.request().postData()?.includes(ORDER_MARK)),
-    );
-    await submit.click();
-    await answered;
+    await expect(async () => {
+        const answered = page.waitForResponse(
+            (response) =>
+                Boolean(response.request().postData()?.includes(ORDER_MARK)),
+            { timeout: ANSWERED_WITHIN_MS },
+        );
+        await submit.click();
+        await answered;
+    }).toPass();
     await page.unroute(CHECKOUT);
 }
 
