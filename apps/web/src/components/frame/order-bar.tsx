@@ -12,7 +12,6 @@ import { cn } from '~/lib/utils';
 
 import { barLinks, placeOfBar } from './bar-rules';
 import { useChosenPages } from './chosen-pages';
-import { useFooterEdge } from './footer-edge';
 import { useBarRoom } from './use-bar-room';
 
 interface BarProps extends Omit<ComponentProps<'div'>, 'ref'> {
@@ -23,7 +22,7 @@ const WAITING = '[@media(scripting:enabled)]:animate-late';
 
 export function Bar({ className, holds = false, ...props }: BarProps) {
     const bar = useRef<HTMLDivElement>(null);
-    const isShown = useBarRoom(bar, { edge: useFooterEdge(), holds });
+    const isShown = useBarRoom(bar, holds);
 
     return (
         <div

@@ -13,7 +13,7 @@
 @utility fades-inside {
     [data-page-leaving]
         &
-        :is(section, [data-layer-panel]):not(section section)
+        section:not(section section)
         > :not([data-entered='waiting']) {
         opacity: 0.5;
         transition: opacity 180ms 100ms;

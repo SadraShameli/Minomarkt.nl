@@ -25,7 +25,7 @@ function box(top: number, height: number) {
 }
 
 function view(place: number, height = SCREEN): View {
-    return { height, held: 0, place };
+    return { height, place };
 }
 
 function roomFor(

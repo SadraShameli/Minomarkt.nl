@@ -36,6 +36,7 @@ const TALL =
 
 export const LAST_PANEL_COLOR = [
     '[--last-panel:var(--color-white)]',
+    '[:has([data-slot=panels]>[data-tone=dark]:last-child)~&]:[--last-panel:var(--color-primary-950)]',
     '[:has([data-slot=panels]>[data-tone=light]:last-child)~&]:[--last-panel:var(--color-primary-100)]',
     '[:has([data-slot=panels]>[data-tone=sand]:last-child)~&]:[--last-panel:var(--color-primary-100)]',
     '[:has([data-slot=panels]>[data-tone=warm]:last-child)~&]:[--last-panel:var(--color-primary-300)]',

@@ -5,7 +5,6 @@ import { useRender } from '@base-ui/react/use-render';
 import { useInView } from 'motion/react';
 import {
     createContext,
-    type Ref,
     useContext,
     useEffect,
     useEffectEvent,
@@ -45,8 +44,6 @@ export type Movement = Pick<Animation, 'finish'> & {
 };
 
 type PlayInside = (moment: EntranceMoment) => readonly Movement[];
-
-export const EntranceGate = createContext(true);
 
 const InnerParts = createContext<Set<PlayInside> | null>(null);
 
@@ -93,16 +90,12 @@ export interface EnterProps extends Omit<
 > {
     readonly beat?: number | undefined;
     readonly effect?: EntranceEffect;
-    readonly isRevealed?: boolean | undefined;
-    readonly ref?: Ref<HTMLElement> | undefined;
 }
 
 export function Enter({
     beat,
     effect,
-    isRevealed,
     onFocus,
-    ref,
     render,
     ...props
 }: EnterProps) {
@@ -112,12 +105,11 @@ export function Enter({
     const movements = useRef<readonly Movement[] | null>(null);
     const [rounds, setRounds] = useState(0);
     const [innerParts] = useState(() => new Set<PlayInside>());
-    const isOpen = useContext(EntranceGate) && isRevealed !== false;
     const isOnScreen = useInView(part);
     const isDeepEnough = useInView(part, { margin: DEEP_ENOUGH });
     const isHalfInView = useInView(part, { amount: HALF });
-    const mayStart = isOpen && (isRevealed ?? (isDeepEnough || isHalfInView));
-    const isAboutToStart = mayStart || (isOpen && isOnScreen);
+    const mayStart = isDeepEnough || isHalfInView;
+    const isAboutToStart = mayStart || isOnScreen;
 
     const follow = (
         started: readonly Movement[],
@@ -147,7 +139,7 @@ export function Enter({
             return;
         }
         const { entered } = element.dataset;
-        const isBelow = isRevealed === undefined && isBelowScreen(element);
+        const isBelow = isBelowScreen(element);
         if (entered === Entered.Opening && !isBelow && !hasReducedMotion()) {
             const started = styleMovementsOf(element);
             const wait = timeUntilStart(started[0]);
@@ -155,7 +147,7 @@ export function Enter({
             follow(started, wait, true);
         } else if (entered !== Entered.Waiting || !isAboutToStart) {
             element.dataset.entered =
-                isBelow || !isOpen ? Entered.Waiting : Entered.Shown;
+                isBelow ? Entered.Waiting : Entered.Shown;
         }
     });
 
@@ -187,7 +179,7 @@ export function Enter({
 
     useEffect(() => {
         settle();
-    }, [isOnScreen, isOpen, rounds]);
+    }, [isOnScreen, rounds]);
 
     useEffect(() => {
         const element = part.current;
@@ -221,13 +213,11 @@ export function Enter({
             'data-entered': beat === undefined ? undefined : Entered.Opening,
             onFocus: showAtOnce,
         },
-        ref: ref ? [part, ref] : part,
+        ref: part,
         render,
     });
 
     return (
-        <InnerParts value={isRevealed === undefined ? innerParts : null}>
-            {element}
-        </InnerParts>
+        <InnerParts value={innerParts}>{element}</InnerParts>
     );
 }

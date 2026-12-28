@@ -26,7 +26,6 @@ const SHOWN_AT_ONCE = [
     'features/menu/catalogue/browser-parts.ts',
     'features/menu/dish-row.tsx',
     'views/home/dishes/dish-show.tsx',
-    'views/home/layer-stack.tsx',
 ];
 
 const MOVES_BY_ITSELF = [
@@ -57,7 +56,6 @@ const OF_SOME_DESIGNS = [
     'features/menu/catalogue/catalogue-list.tsx',
     'features/menu/dish-card.tsx',
     'views/home/dishes/dish-show.tsx',
-    'views/home/layer-stack.tsx',
 ];
 
 const pages = sitePages();

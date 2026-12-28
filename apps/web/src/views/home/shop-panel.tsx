@@ -1,20 +1,20 @@
 import { ShopMap } from '~/components/map/shop-map';
 import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
 import { OpeningHours } from '~/components/page/opening-hours';
+import { Panel, PanelTone } from '~/components/page/panels';
 import { orderingOffText } from '~/components/problem-text/checkout';
 import { useShopWords } from '~/components/problem-text/shop-words';
 import { cn } from '~/lib/utils';
 
 import type { HomeShop } from './home-data';
-import { HalfPagePhoto, LayerFacts, LayerText } from './layer-parts';
-import { LateEntrance, LayerReveal } from './layer-reveal';
-import { Layer } from './layers';
+import { HalfPagePhoto, PanelFacts, PanelText, WITH_PHOTO } from './panel-parts';
 import { OpeningTitle } from './opening-title';
 
 const SHOP_ANCHOR = 'onze-winkel';
 
 const PANEL =
-    'bg-primary-950 text-white focus-on-dark [--visit-photo:min(100%-var(--visit-rise)-48px,87.5vw)] [--visit-rise:96px] desktop:flex desktop:items-center narrow:[--visit-rise:136px] low:pt-[100px] lowest:pb-[132px] upright:pb-[70px]';
+    '[--visit-photo:min(100%-var(--visit-rise)-48px,87.5vw)] [--visit-rise:96px] desktop:flex desktop:items-center narrow:[--visit-rise:136px]';
 
 const PHOTO =
     'mb-[26px] [--photo-focus:39%_50%] desktop:end-0 desktop:mb-0 desktop:h-(--visit-photo) desktop:rounded-none desktop:rounded-es-[44px] desktop:[--photo-focus:67%_50%] upright:[--photo-focus:43%_50%]';
@@ -31,7 +31,7 @@ const HOURS =
 const MAP =
     'mt-4 aspect-square desktop:absolute desktop:end-gutter desktop:bottom-16 desktop:mt-0 desktop:w-[clamp(296px,min(24vw,42svh),380px)] upright:top-[min(var(--visit-photo)-72px,100%-var(--map-size)-90px)] upright:bottom-auto upright:w-(--map-size) upright:[--map-size:min(50vw-var(--spacing-gutter)-24px,34svh)]';
 
-export function ShopLayer({
+export function ShopPanel({
     shop: { facts, photo, status, text },
 }: {
     readonly shop: HomeShop;
@@ -49,12 +49,14 @@ export function ShopLayer({
     }
 
     return (
-        <Layer
-            anchor={SHOP_ANCHOR}
+        <Panel
             className={cn(
                 PANEL,
-                isTextOnly ? 'max-desktop:pt-below-97-112' : 'max-desktop:pt-0',
+                !isTextOnly && WITH_PHOTO,
             )}
+            id={SHOP_ANCHOR}
+            isTall
+            tone={PanelTone.Dark}
         >
             {photo && <HalfPagePhoto className={PHOTO} photo={photo} />}
             <div
@@ -65,10 +67,10 @@ export function ShopLayer({
                 }
             >
                 {status && <OpeningTitle status={status} />}
-                <LayerText className={TEXT}>{sentences.join(' ')}</LayerText>
-                <LayerFacts className={FACTS} facts={facts} />
+                <PanelText className={TEXT}>{sentences.join(' ')}</PanelText>
+                <PanelFacts className={FACTS} facts={facts} />
                 {status && (
-                    <LayerReveal
+                    <Enter
                         className={HOURS}
                         effect={EntranceEffect.Table}
                     >
@@ -77,10 +79,10 @@ export function ShopLayer({
                             pickupHours={status.pickupHours}
                             shopHours={status.shopHours}
                         />
-                    </LayerReveal>
+                    </Enter>
                 )}
             </div>
-            <LateEntrance
+            <div
                 className={cn(
                     MAP,
                     isTextOnly &&
@@ -91,7 +93,7 @@ export function ShopLayer({
                     className="h-full desktop:h-full narrow:h-full large-text:h-full"
                     waitsForScroll
                 />
-            </LateEntrance>
-        </Layer>
+            </div>
+        </Panel>
     );
 }

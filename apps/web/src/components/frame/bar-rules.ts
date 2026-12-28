@@ -11,7 +11,6 @@ export interface Region {
 
 export interface View {
     readonly height: number;
-    readonly held: number;
     readonly place: number;
 }
 
@@ -100,16 +99,16 @@ export function roomAbove(
         : Math.max(0, -lastAbove);
 }
 
-export function openingEnd({ height, held }: Omit<View, 'place'>): number {
-    return height * OPENING + held;
+function openingEnd({ height }: View): number {
+    return height * OPENING;
 }
 
 export function startRetreat(view: View): Retreat {
     return { isAway: view.place > openingEnd(view), turn: view.place };
 }
 
-function isAtStart({ held, place }: View): boolean {
-    return place <= held + TOP;
+function isAtStart({ place }: View): boolean {
+    return place <= TOP;
 }
 
 function isBack(

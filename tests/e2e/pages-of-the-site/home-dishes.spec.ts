@@ -31,18 +31,6 @@ async function shows(page: Page, number: number): Promise<void> {
     await expect(activeOf(page).getByRole('heading')).toHaveText(name ?? '');
 }
 
-async function scrollTo(page: Page, number: number): Promise<void> {
-    const steps = (await dotsOf(page).count()) - 0.5;
-    await page.locator('[data-dish-runway]').evaluate(
-        (runway, share) =>
-            window.scrollTo({
-                behavior: 'instant',
-                top: (runway as HTMLElement).offsetHeight * share,
-            }),
-        (number - 1) / steps,
-    );
-}
-
 async function pull(page: Page, direction: -1 | 1): Promise<void> {
     const box = await stageOf(page).boundingBox();
     if (box === null) {
@@ -82,21 +70,16 @@ test.beforeEach(async ({ javaScriptEnabled, page }) => {
     }
 });
 
-test('the dishes follow the scroll, with the bar until the last one', async ({
-    page,
-}) => {
-    const count = await dotsOf(page).count();
-    for (let number = 1; number <= count; number += 1) {
-        await scrollTo(page, number);
-        await shows(page, number);
-        expect(await topOf(stageOf(page))).toBeGreaterThanOrEqual(0);
-        await expect(barOf(page)).toBeVisible();
-    }
-    await scrollTo(page, 1);
-    await shows(page, 1);
+test('the page scrolls on and the dish stays', async ({ page }) => {
+    await dotsOf(page).nth(2).click();
+    await shows(page, 3);
+    const before = await topOf(stageOf(page));
+    await page.evaluate(() => scrollBy({ behavior: 'instant', top: 200 }));
+    await expect.poll(() => topOf(stageOf(page))).toBe(before - 200);
+    await shows(page, 3);
 });
 
-test('arrows, dots and keyboard bring the scroll place along', async ({
+test('arrows, dots and keyboard choose the dish', async ({
     page,
 }) => {
     await expect(previousOf(page)).toBeDisabled();
@@ -106,21 +89,19 @@ test('arrows, dots and keyboard bring the scroll place along', async ({
     await shows(page, 1);
     await dotsOf(page).nth(2).click();
     await shows(page, 3);
-    await scrollTo(page, 2);
-    await shows(page, 2);
     await dotsOf(page).last().click();
     await expect(nextOf(page)).toBeDisabled();
 });
 
 test('another category starts at its first dish', async ({ page }) => {
-    await scrollTo(page, 3);
+    await dotsOf(page).nth(2).click();
     await shows(page, 3);
     const second = categoriesOf(page).nth(1);
     await second.click();
     await expect(second).toHaveAttribute('aria-pressed', 'true');
     await shows(page, 1);
     expect(await dotsOf(page).count()).toBeLessThanOrEqual(6);
-    await scrollTo(page, 2);
+    await nextOf(page).click();
     await shows(page, 2);
 });
 
@@ -145,13 +126,6 @@ test('pulling goes to the next dish and back', async ({ page }) => {
     await shows(page, 2);
 });
 
-test('a reload halfway shows the dish of that place', async ({ page }) => {
-    await scrollTo(page, 3);
-    await shows(page, 3);
-    await page.reload();
-    await shows(page, 3);
-});
-
 test('every text is whole, with the price close below it', async ({ page }) => {
     for (const number of (await dotsOf(page).all()).keys()) {
         await dotsOf(page).nth(number).click();
@@ -163,21 +137,6 @@ test('every text is whole, with the price close below it', async ({ page }) => {
         expect(space).toBeLessThan(WIDEST_SPACE);
         expect(await topOf(barOf(page))).toBeGreaterThan(order?.bottom ?? 0);
     }
-});
-
-test.describe('with reduced motion', () => {
-    test.use({ contextOptions: { reducedMotion: 'reduce' } });
-
-    test('the dots work and the page just scrolls on', async ({ page }) => {
-        await dotsOf(page).nth(2).click();
-        await shows(page, 3);
-        const before = await topOf(stageOf(page));
-        await page.evaluate(() => scrollBy({ behavior: 'instant', top: 200 }));
-        await expect
-            .poll(() => topOf(stageOf(page)))
-            .toBeLessThan(before - 100);
-        await shows(page, 3);
-    });
 });
 
 test.describe('without scripts', () => {

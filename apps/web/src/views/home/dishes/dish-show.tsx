@@ -11,10 +11,9 @@ import {
     useRef,
     useState,
 } from 'react';
-import { flushSync } from 'react-dom';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
-import type { MotionStyle } from '~/components/motion/timing';
+import { Panel, PanelTone } from '~/components/page/panels';
 import { StepButtons } from '~/components/page/step-buttons';
 import { followFinger, isSwiped } from '~/lib/swipe';
 import { usePan } from '~/lib/use-pan';
@@ -25,7 +24,6 @@ import { type CategoryChoice, DishCategories } from './dish-categories';
 import { DishDots } from './dish-dots';
 import { DishSlide } from './dish-slide';
 import { keepWithin } from './dish-steps';
-import { useDishScroll } from './use-dish-scroll';
 import { holdPhoto, letPhotoGo, SlideState } from './use-slide-moves';
 
 const SHIFT = 24;
@@ -101,7 +99,6 @@ export function DishShow({
     const firstSlide = slidesOf(firstGroup)[0];
     const stage = useRef<HTMLDivElement>(null);
     const track = useRef<HTMLDivElement>(null);
-    const runway = useRef<HTMLDivElement>(null);
     const changes = useRef(0);
     const lastDrag = useRef(0);
     const isDragging = useRef(false);
@@ -160,20 +157,13 @@ export function DishShow({
         setShown(slide);
     };
 
-    const turn = (wanted: number, axis: Axis = Axis.Down): number => {
+    const show = (wanted: number, axis: Axis = Axis.Down) => {
         const chosen = keepWithin(wanted, 0, slides.length - 1);
         const slide = slides[chosen];
         if (chosen !== place && slide) {
             setPlace(chosen);
             void change(slide, shiftOf(axis, Math.sign(chosen - place)));
         }
-        return chosen;
-    };
-
-    const scroll = useDishScroll(runway, firstGroup.dishes.length, turn);
-
-    const show = (wanted: number, axis: Axis = Axis.Down) => {
-        scroll.choose(turn(wanted, axis));
     };
 
     const chooseGroup = ({ direction, isRow, key }: CategoryChoice) => {
@@ -182,11 +172,8 @@ export function DishShow({
         if (direction === 0) {
             show(0);
         } else if (first) {
-            scroll.restart(wanted.dishes.length);
-            flushSync(() => {
-                setGroupKey(key);
-                setPlace(0);
-            });
+            setGroupKey(key);
+            setPlace(0);
             void change(
                 first,
                 shiftOf(isRow ? Axis.Across : Axis.Down, direction),
@@ -304,9 +291,6 @@ export function DishShow({
         };
     }, []);
 
-    const count: MotionStyle = {
-        '--dish-count': String(group.dishes.length),
-    };
     const stateOf = ({ id }: Slide): SlideState => {
         if (id === shown?.id) {
             return SlideState.Active;
@@ -317,14 +301,14 @@ export function DishShow({
     };
 
     return (
-        <>
-            <section
+            <Panel
                 className={cn(
                     className,
-                    'home-dishes h-[max(var(--layer-height),var(--stage-height)+var(--layer-peek))] min-h-0 overflow-clip bg-primary-200 p-0 desktop:p-0',
+                    'home-dishes overflow-clip p-0 first:pt-0 last:pb-0 desktop:first:pt-0',
                 )}
                 data-bar-keeps=""
                 data-dishes={isTouched ? 'touched' : 'untouched'}
+                tone={PanelTone.Sand}
                 {...props}
             >
                 <div
@@ -405,13 +389,6 @@ export function DishShow({
                         })}
                     </p>
                 </div>
-            </section>
-            <div
-                className="hidden h-[calc((var(--dish-count)-0.5)*0.62*100svh)] motion-safe:block noscript:hidden! [@media(min-width:901px)_and_(min-height:501px)]:h-[calc((var(--dish-count)-0.5)*0.58*100svh)]"
-                data-dish-runway=""
-                ref={runway}
-                style={count}
-            />
-        </>
+            </Panel>
     );
 }

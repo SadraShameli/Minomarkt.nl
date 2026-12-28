@@ -11,10 +11,10 @@ For the owner: 13 page blocks to fill in, the texts of the 404 page, and the cho
 ### 1. Home page
 
 1. **Given** a phone, **When** the home page opens, **Then** the first favourite dish shows with name, text, price, photo and "Bestellen", without waiting for a script.
-2. **Given** the dishes are on screen, **When** the visitor scrolls, **Then** the next dish of the group follows, and after the last one the shop comes from behind with round corners.
+2. **Given** the dishes are on screen, **When** the visitor scrolls, **Then** the page just scrolls on: all parts stand under each other with round corners, and nothing stays in place or slides over something else.
 3. **Given** a category is chosen, **When** its dishes appear, **Then** at most 6 dishes with a photo show, a screen reader hears the name and "1 van 6", and the browser stays at the same place.
-4. **Given** the visitor swipes, uses the arrows, the dots or the keyboard, **When** the dish changes, **Then** the scroll place changes along, so scrolling on goes to the right dish.
-5. **Given** reduced motion or no scripts, **When** the page is read, **Then** the first six favourites and all parts below stand under each other in the normal way. Without scripts the other categories are links to their own pages.
+4. **Given** the visitor swipes, uses the arrows, the dots or the keyboard, **When** the dish changes, **Then** the page stays where it is.
+5. **Given** no scripts, **When** the page is read, **Then** the first six favourites and all parts below can be read. The other categories are links to their own pages.
 6. **Given** the shop closes in the evening, **When** the page is open, **Then** the title of the shop part changes by itself.
 
 ### 2. The shop, about us and contact
@@ -79,8 +79,7 @@ For the owner: 13 page blocks to fill in, the texts of the 404 page, and the cho
 
 | Own code                    | What was looked at first                  | Why it does not fit                                                                                                     |
 | --------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Dish show on the home page  | shadcn Carousel (Embla)                   | Embla slides rows by itself; here the page's own scroll chooses the dish and photo and words move apart from each other |
-| Layers                      | shadcn has none; CSS `animation-timeline` | Firefox and older Safari miss it; Motion measures in all                                                                |
+| Dish show on the home page  | shadcn Carousel (Embla)                   | Embla slides rows by itself; here photo and words move apart from each other                                          |
 | Sliced dish on the 404 page | Nothing like it exists                    | The shop's own joke; stays small in its own folder                                                                      |
 | Dome, loupe                 | Nothing like it exists                    | The shop's own drawings                                                                                                 |
 | Dish names as links         | Payload's `LinkFeature` for rich text     | It makes links the owner sets, or from typed web addresses, not from names. The names come from Medusa and change       |

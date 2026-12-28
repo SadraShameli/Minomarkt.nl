@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import { OrderWindowPlace } from '~/features/dish';
 
 import { ChosenPages } from './chosen-pages';
-import { FooterEdgeProvider } from './footer-edge';
 import { readFrame } from './frame-data';
 import { OrderBar } from './order-bar';
 import { PageFooter } from './page-footer';
@@ -16,7 +15,6 @@ export async function SiteFrame({ children }: { children: ReactNode }) {
 
     return (
         <ChosenPages addresses={pages}>
-            <FooterEdgeProvider>
                 <SkipLink />
                 <SiteHeader {...header} />
                 <OrderBar {...bar} />
@@ -27,7 +25,6 @@ export async function SiteFrame({ children }: { children: ReactNode }) {
                 <PlaceBoundary>
                     <OrderWindowPlace />
                 </PlaceBoundary>
-            </FooterEdgeProvider>
         </ChosenPages>
     );
 }

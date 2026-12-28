@@ -1,7 +1,7 @@
 @layer components {
     .home-dishes {
         --most-dots: 6;
-        --stage-height: calc(100svh - var(--layer-peek));
+        --stage-height: calc(100svh - var(--panel-peek));
         --price-size: calc(40px * var(--title-scale));
         --price-line: var(--leading-line-52-60);
         --price-gap: var(--spacing-space-11-12);
@@ -186,7 +186,7 @@
         }
 
         @media (min-width: 901px) and (min-height: 501px) {
-            --stage-height: max(560px, calc(100svh - var(--layer-peek)));
+            --stage-height: max(560px, calc(100svh - var(--panel-peek)));
             --steps-height: calc(
                 var(--most-dots) * var(--dot-height) + 2 * var(--step-size) +
                     28px

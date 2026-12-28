@@ -1,15 +1,15 @@
 import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
 import { SplitWords } from '~/components/motion/split-title';
 import { ActionButton } from '~/components/page/page-actions';
+import { Panel, PanelTone } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
 import type { HomeCatering } from './home-data';
-import { HalfPagePhoto, LayerFacts, LayerText } from './layer-parts';
-import { LayerReveal } from './layer-reveal';
-import { Layer } from './layers';
+import { HalfPagePhoto, PanelFacts, PanelText, WITH_PHOTO } from './panel-parts';
 
 const PANEL =
-    'flex flex-col overflow-clip bg-white pb-[calc(var(--panel-end)+100lvh-100svh)] desktop:flex-row desktop:items-center low:pt-[108px] lowest:pt-[100px] lowest:pb-[132px]';
+    'flex flex-col overflow-clip desktop:flex-row desktop:items-center';
 
 const PHOTO =
     'mb-[23px] flex-[1_0_46svh] desktop:start-0 desktop:mb-0 desktop:h-[calc(100%-144px)] desktop:rounded-none desktop:rounded-ee-[44px] desktop:[--photo-focus:50%_58%]';
@@ -20,7 +20,7 @@ const TITLE =
 const TEXT =
     'mt-3 mb-4 max-w-[34ch] leading-[1.35] desktop:mt-[clamp(16px,3.4svh,32px)] desktop:mb-[clamp(18px,3.6svh,34px)] desktop:text-[clamp(19px,2.8svh,25px)]';
 
-export function CateringLayer({
+export function CateringPanel({
     catering: { facts, link, photo, text, title },
 }: {
     readonly catering: HomeCatering;
@@ -28,13 +28,12 @@ export function CateringLayer({
     const isTextOnly = photo === null;
 
     return (
-        <Layer
+        <Panel
             className={cn(
                 PANEL,
-                isTextOnly
-                    ? 'max-desktop:justify-center max-desktop:pt-below-97-112'
-                    : 'max-desktop:pt-0',
+                isTextOnly ? 'max-desktop:justify-center' : WITH_PHOTO,
             )}
+            isTall
         >
             {photo && <HalfPagePhoto className={PHOTO} photo={photo} />}
             <div
@@ -46,29 +45,29 @@ export function CateringLayer({
                 )}
             >
                 {title !== '' && (
-                    <LayerReveal
+                    <Enter
                         className={TITLE}
                         effect={EntranceEffect.Title}
                         render={<h2 />}
                     >
                         <SplitWords>{title}</SplitWords>
-                    </LayerReveal>
+                    </Enter>
                 )}
-                <LayerText className={TEXT}>{text}</LayerText>
-                <LayerFacts
+                <PanelText className={TEXT}>{text}</PanelText>
+                <PanelFacts
                     className="max-w-[30rem] desktop:mb-[clamp(18px,3.4svh,32px)] tablet:[--fact-size:58px]"
                     facts={facts}
                 />
                 {link && (
-                    <LayerReveal
+                    <Enter
                         className="w-fit"
                         data-bar-rival=""
                         effect={EntranceEffect.Pop}
                     >
                         <ActionButton link={link} />
-                    </LayerReveal>
+                    </Enter>
                 )}
             </div>
-        </Layer>
+        </Panel>
     );
 }
