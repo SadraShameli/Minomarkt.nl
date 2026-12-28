@@ -2,7 +2,7 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { SplitWords } from '~/components/motion/split-title';
 import { ActionButton } from '~/components/page/page-actions';
-import { Panel, PanelTone } from '~/components/page/panels';
+import { Panel } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
 import type { HomeCatering } from './home-data';
