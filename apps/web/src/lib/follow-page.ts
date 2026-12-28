@@ -128,8 +128,10 @@ export function followKeyboard(hear: () => void): () => void {
 
 export function keyboardHeight(): number {
     const view = window.visualViewport;
+    const { height, width } = window.screen;
+    const isLaidOut = window.innerWidth <= Math.max(height, width);
 
-    return view && view.scale <= ZOOMED_IN
+    return view && isLaidOut && view.scale <= ZOOMED_IN
         ? Math.max(0, window.innerHeight - view.height - view.offsetTop)
         : 0;
 }

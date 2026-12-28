@@ -2,12 +2,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
     followPage,
+    keyboardHeight,
     onNextFrame,
     overlaps,
     whenAtRest,
 } from '~/lib/follow-page';
 
+const PHONE = { height: 844, width: 390 };
 const BOX = { bottom: 200, left: 100, right: 200, top: 100 };
+
+function show(
+    page: { readonly height: number; readonly width: number },
+    seen: number,
+    scale = 1,
+): void {
+    vi.stubGlobal('screen', PHONE);
+    vi.stubGlobal('innerHeight', page.height);
+    vi.stubGlobal('innerWidth', page.width);
+    vi.stubGlobal('visualViewport', { height: seen, offsetTop: 0, scale });
+}
 
 beforeEach(() => {
     vi.useFakeTimers();
@@ -15,6 +28,7 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
 });
 
 describe('what stands under a part', () => {
@@ -68,5 +82,22 @@ describe('following the page', () => {
         cancel();
         vi.advanceTimersByTime(200);
         expect(look).toHaveBeenCalledOnce();
+    });
+});
+
+describe('the height of the keyboard', () => {
+    it('is what the keyboard covers', () => {
+        show(PHONE, 544);
+        expect(keyboardHeight()).toBe(300);
+    });
+
+    it('is nothing while the page is wider than the screen', () => {
+        show({ height: 3376, width: 1560 }, 844);
+        expect(keyboardHeight()).toBe(0);
+    });
+
+    it('is nothing on a page that is zoomed in', () => {
+        show(PHONE, 422, 2);
+        expect(keyboardHeight()).toBe(0);
     });
 });
