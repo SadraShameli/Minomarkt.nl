@@ -52,7 +52,12 @@ async function fillIn(
         ['Straat', street],
         ['Plaats', 'Proefstad'],
     ] as const) {
-        await field(page, name).fill(value);
+        await expect(async () => {
+            await field(page, name).fill(value);
+            await expect(field(page, name)).toHaveValue(value, {
+                timeout: SHORT_WAIT_MS,
+            });
+        }).toPass();
     }
 }
 
@@ -111,11 +116,15 @@ test('6.2 a street that the browser filled in gives its number away', async ({
     await account.open(`${ADDRESSES}?nieuw=1`);
     await expect(async () => {
         await field(page, 'Straat').evaluate((input: HTMLInputElement) => {
-            Object.getOwnPropertyDescriptor(
-                HTMLInputElement.prototype,
-                'value',
-            )?.set?.call(input, 'Verzonnenlaan 12a');
-            input.dispatchEvent(new Event('input', { bubbles: true }));
+            const { set } =
+                Object.getOwnPropertyDescriptor(
+                    HTMLInputElement.prototype,
+                    'value',
+                ) ?? {};
+            for (const text of ['', 'Verzonnenlaan 12a']) {
+                set?.call(input, text);
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
         });
         await expect(field(page, 'Straat')).toHaveValue('Verzonnenlaan', {
             timeout: SHORT_WAIT_MS,
