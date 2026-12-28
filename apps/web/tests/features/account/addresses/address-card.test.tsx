@@ -34,7 +34,6 @@ const ADDRESS: MedusaAddress = {
     address_name: 'Thuis',
     city: 'Voorbeeldstad',
     company: null,
-    country_code: 'nl',
     first_name: 'Noor',
     id: 'cuaddr_1',
     is_default_shipping: false,

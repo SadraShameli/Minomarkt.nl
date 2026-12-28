@@ -26,8 +26,10 @@ import {
     readCurrentStatus,
     readCustomer,
     readCustomerId,
+    readCustomerWithAddresses,
     readDishReviews,
     readMenu,
+    readMenuNow,
     readMenuWithDraft,
     readOrder,
     readPrivacyFile,
@@ -435,10 +437,18 @@ describe('an address', () => {
             id: 'cuaddr_1',
         });
         expect(lastAddress()).toBe(
-            'http://medusa.example.test:9000/store/customers/me/addresses/cuaddr_1',
+            'http://medusa.example.test:9000/store/customers/me/addresses/cuaddr_1?fields=id',
         );
         expect(ask.mock.lastCall?.[1]).toMatchObject({ method: 'DELETE' });
     });
+});
+
+it('asks price and stock of now for each visit', async () => {
+    const now = { dishes: [], packages: [] };
+    ask.mockResolvedValue(Response.json(now));
+    await expect(readMenuNow(['prod_1', 'prod_2'])).resolves.toEqual(now);
+    expect(lastAddress()).toBe(`${PLACE}/menu/now?ids=prod_1%2Cprod_2`);
+    expect(keepAs).not.toHaveBeenCalled();
 });
 
 describe('the customer', () => {
@@ -454,6 +464,32 @@ describe('the customer', () => {
         ask.mockResolvedValue(Response.json({ customer }));
         await readCustomer();
         expect(nameCustomer).toHaveBeenCalledExactlyOnceWith('cus_1');
+    });
+
+    it('is asked with the id alone where only the id counts', async () => {
+        ask.mockResolvedValue(Response.json({ customer: { id: 'cus_1' } }));
+        await expect(readCustomer()).resolves.toEqual({
+            customer: { id: 'cus_1' },
+        });
+        expect(lastAddress()).toBe(
+            'http://medusa.example.test:9000/store/customers/me?fields=id',
+        );
+    });
+
+    it('is refused when Medusa leaves out a field', async () => {
+        const address = { address_1: 'Voorbeeldstraat', id: 'cuaddr_1' };
+        ask.mockResolvedValue(
+            Response.json({ customer: { addresses: [address], id: 'cus_1' } }),
+        );
+        await expect(readCustomerWithAddresses()).resolves.toMatchObject({
+            code: ProblemCode.Busy,
+        });
+        expect(captureError).toHaveBeenCalledOnce();
+        const fields = new URL(lastAddress()).searchParams.get('fields');
+        expect(fields?.split(',')).toEqual(
+            expect.arrayContaining(['id', 'first_name', 'addresses.address_1']),
+        );
+        expect(fields).not.toContain('*');
     });
 
     it('is nobody when the session has ended', async () => {

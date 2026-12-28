@@ -12,16 +12,18 @@ import { CheckoutScreen } from '~/features/checkout/checkout-screen';
 import { EXAMPLE_CART } from './example-cart';
 import { EXAMPLE_PICKUP } from './example-pickup';
 
-const { CheckoutForm, readOwnCustomer } = vi.hoisted(() => ({
+const { CheckoutForm, readOwnCustomerWithAddresses } = vi.hoisted(() => ({
     CheckoutForm: () => null,
-    readOwnCustomer: vi.fn(),
+    readOwnCustomerWithAddresses: vi.fn(),
 }));
 
 vi.mock('next-intl/server', () => ({
     getLocale: () => Promise.resolve('nl'),
     getTranslations: vi.fn(),
 }));
-vi.mock('~/features/account/server/own', () => ({ readOwnCustomer }));
+vi.mock('~/features/account/server/own', () => ({
+    readOwnCustomerWithAddresses,
+}));
 vi.mock('~/features/account/server/session-place', () => ({
     SessionPlace: () => null,
 }));
@@ -78,7 +80,7 @@ beforeEach(() => {
 
 it('starts a new form for another customer', async () => {
     for (const id of ['cus_1', 'cus_2']) {
-        readOwnCustomer.mockResolvedValue({
+        readOwnCustomerWithAddresses.mockResolvedValue({
             customer: { addresses: [], email: 'gast@example.test', id },
         });
         const form = await openedForm();
@@ -88,7 +90,7 @@ it('starts a new form for another customer', async () => {
 });
 
 it('is open to a guest', async () => {
-    readOwnCustomer.mockResolvedValue({
+    readOwnCustomerWithAddresses.mockResolvedValue({
         code: ProblemCode.NotAllowed,
         values: {},
     });
@@ -96,6 +98,9 @@ it('is open to a guest', async () => {
 });
 
 it('takes nobody for a guest while the shop is busy', async () => {
-    readOwnCustomer.mockResolvedValue({ code: ProblemCode.Busy, values: {} });
+    readOwnCustomerWithAddresses.mockResolvedValue({
+        code: ProblemCode.Busy,
+        values: {},
+    });
     expect(await openedForm()).toBeUndefined();
 });

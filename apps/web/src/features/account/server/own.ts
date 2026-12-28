@@ -8,7 +8,10 @@ import type {
     OwnPoints,
     PointsQuestion,
 } from '@minomarkt/shared/shapes/account';
-import type { MedusaCustomer } from '@minomarkt/shared/shapes/addresses';
+import type {
+    CustomerAnswer,
+    MedusaCustomer,
+} from '@minomarkt/shared/shapes/addresses';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { cache } from 'react';
@@ -18,8 +21,10 @@ import { lastPage } from '~/features/account/points/points-list';
 import { readSession } from '~/server/session';
 import {
     readAccount,
-    readAddresses,
+    readAccountOverview,
+    readAddressIds,
     readCustomer,
+    readCustomerWithAddresses,
     readOwnOrders,
     readOwnPoints,
     readSavedDishes,
@@ -49,14 +54,30 @@ export async function whenSignedIn<Own>(
 
 export const readOwnCustomer = cache(() => whenSignedIn(readCustomer));
 
-export async function readCustomerOf(
+export const readOwnCustomerWithAddresses = cache(() =>
+    whenSignedIn(readCustomerWithAddresses),
+);
+
+function customerOf<Customer extends CustomerAnswer['customer']>(
+    own: Refusal | { readonly customer: Customer },
     owner: Id,
-): Promise<MedusaCustomer | Refusal> {
-    const own = await readOwnCustomer();
+): Customer | Refusal {
     if (isProblem(own)) {
         return own;
     }
     return own.customer.id === owner ? own.customer : OTHER_OWNER;
+}
+
+export async function readCustomerOf(
+    owner: Id,
+): Promise<CustomerAnswer['customer'] | Refusal> {
+    return customerOf(await readOwnCustomer(), owner);
+}
+
+export async function readCustomerWithAddressesOf(
+    owner: Id,
+): Promise<MedusaCustomer | Refusal> {
+    return customerOf(await readOwnCustomerWithAddresses(), owner);
 }
 
 export async function refusalForOther(
@@ -70,7 +91,8 @@ export async function refusalForOther(
 
 export function startOwnLists() {
     return {
-        addresses: whenSignedIn(readAddresses),
+        addresses: whenSignedIn(readAddressIds),
+        overview: whenSignedIn(readAccountOverview),
         saved: whenSignedIn(readSavedDishes),
     };
 }

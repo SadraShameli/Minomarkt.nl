@@ -1,6 +1,6 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { dateText } from '@minomarkt/shared/format';
-import type { Account } from '@minomarkt/shared/shapes/account';
+import type { AccountOverview } from '@minomarkt/shared/shapes/account';
 import type { Photo as DishPhoto } from '@minomarkt/shared/shapes/catalogue';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { useLocale, useTranslations } from 'next-intl';
@@ -288,12 +288,12 @@ function NoOrders({ beat }: FirstCardProps) {
 }
 
 interface FirstOrderProps extends FirstCardProps {
-    readonly account: Pick<Account, 'lastOrders' | 'nextOrder'>;
     readonly around: OrderAround;
+    readonly orders: Pick<AccountOverview, 'lastOrders' | 'nextOrder'>;
 }
 
-export function FirstOrder({ account, around, beat }: FirstOrderProps) {
-    const { lastOrders, nextOrder } = account;
+export function FirstOrder({ around, beat, orders }: FirstOrderProps) {
+    const { lastOrders, nextOrder } = orders;
     const [latest] = lastOrders;
 
     if (nextOrder?.pickup) {

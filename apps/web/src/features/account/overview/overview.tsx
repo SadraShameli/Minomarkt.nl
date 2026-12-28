@@ -10,7 +10,11 @@ import {
     ACCOUNT_TEXT,
     AccountFrame,
 } from '~/features/account/frame/account-frame';
-import { AccountSection } from '~/features/account/frame/sections';
+import { AccountOutOfReach } from '~/features/account/frame/faults';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
 import type { KnownCustomer } from '~/features/account/frame/signed-in';
 import { aroundCustomer } from '~/features/account/orders/order-summary';
@@ -37,13 +41,21 @@ export async function Overview({
     settings,
     text,
 }: OverviewProps) {
-    const [addresses, saved, t] = await Promise.all([
+    const [addresses, overview, saved, t] = await Promise.all([
         lists.addresses,
+        lists.overview,
         lists.saved,
         getTranslations('account.overview'),
     ]);
-    const { customerId, emailConfirmed, lastOrders, ordersToClaim, points } =
-        account;
+    if (isProblem(overview)) {
+        return (
+            <AccountOutOfReach
+                address={accountAddress(AccountSection.Overview)}
+            />
+        );
+    }
+    const { customerId, emailConfirmed, points } = account;
+    const { lastOrders, ordersToClaim } = overview;
     const around = await aroundCustomer(settings);
     const hasOrders = lastOrders.length > 0;
 
@@ -76,7 +88,7 @@ export async function Overview({
                             {text}
                         </Enter>
                     )}
-                    <FirstOrder account={account} around={around} beat={0} />
+                    <FirstOrder around={around} beat={0} orders={overview} />
                 </>
             }
             section={AccountSection.Overview}

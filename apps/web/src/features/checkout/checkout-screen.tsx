@@ -23,7 +23,7 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
-import { readOwnCustomer } from '~/features/account/server/own';
+import { readOwnCustomerWithAddresses } from '~/features/account/server/own';
 import { SessionPlace } from '~/features/account/server/session-place';
 import {
     loadCheckout,
@@ -47,7 +47,7 @@ import { savedAddressesOf, startCollector } from './start-contact';
 type FormStart = Omit<CheckoutFormProps, 'firstCart' | 'loaded'>;
 
 async function readAccount(): Promise<MedusaCustomer | null | Refusal> {
-    const answer = await readOwnCustomer();
+    const answer = await readOwnCustomerWithAddresses();
     if (!isProblem(answer)) {
         return answer.customer;
     }
@@ -247,6 +247,7 @@ export async function CheckoutScreen({
             ) : (
                 <>
                     <SessionPlace
+                        customerId={start.customerId}
                         signInAddress={accountAddress(
                             AccountSection.Overview,
                             AccountPlace.Checkout,

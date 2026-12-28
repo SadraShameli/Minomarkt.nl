@@ -54,7 +54,6 @@ const KIND_OF: Readonly<Record<OrderState, OwnOrderKind>> = {
 };
 
 export interface OwnOrder {
-    readonly dishes: string;
     readonly kind: OwnOrderKind;
     readonly number: string;
     readonly orderId: string;
@@ -76,25 +75,10 @@ function wordsOf(search: string): string[] {
     return [...new Set(words)].slice(0, MOST_WORDS);
 }
 
-function findOwnOrders(
-    orders: readonly OwnOrder[],
-    search: string,
-): OwnOrder[] {
-    const words = wordsOf(search);
-    const isNumber = words.every((word) => DIGITS.test(word));
-    return orders.filter(({ dishes, number }) =>
-        words.every(
-            (word) =>
-                (DIGITS.test(word) && number.includes(word)) ||
-                (!isNumber && dishes.includes(word)),
-        ),
-    );
-}
-
-export async function readOwnOrders(
+async function readDishesOf(
     scope: MedusaContainer,
-    customerId: string,
-): Promise<OwnOrder[]> {
+    orders: readonly OwnOrder[],
+): Promise<ReadonlyMap<string, string>> {
     const { data } = await scope
         .resolve(ContainerRegistrationKeys.QUERY)
         .graph({
@@ -105,12 +89,9 @@ export async function readOwnOrders(
                 'items.product_title',
                 'items.title',
             ],
-            filters: { customer_id: customerId },
+            filters: { id: orders.map(({ orderId }) => orderId) },
         });
-    if (data.length === 0) {
-        return [];
-    }
-    const dishes = new Map(
+    return new Map(
         OrdersWithDishes.parse(data).map(({ id, items }) => [
             id,
             plain(
@@ -125,14 +106,52 @@ export async function readOwnOrders(
             ),
         ]),
     );
+}
+
+async function findOwnOrders(
+    scope: MedusaContainer,
+    orders: readonly OwnOrder[],
+    search: string,
+): Promise<readonly OwnOrder[]> {
+    const words = wordsOf(search);
+    if (words.length === 0 || orders.length === 0) {
+        return orders;
+    }
+    const isNumber = words.every((word) => DIGITS.test(word));
+    const dishes = isNumber ? null : await readDishesOf(scope, orders);
+    return orders.filter(({ number, orderId }) =>
+        words.every(
+            (word) =>
+                (DIGITS.test(word) && number.includes(word)) ||
+                dishes?.get(orderId)?.includes(word),
+        ),
+    );
+}
+
+export async function readOwnOrders(
+    scope: MedusaContainer,
+    customerId: string,
+): Promise<OwnOrder[]> {
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'order',
+            fields: ['id'],
+            filters: { customer_id: customerId },
+        });
+    if (data.length === 0) {
+        return [];
+    }
     const records = await scope
         .resolve<OrdersService>(ORDERS_MODULE)
         .listOrderRecords(
-            { order_id: [...dishes.keys()] },
-            { order: { placed_at: 'DESC', id: 'DESC' } },
+            { order_id: data.map(({ id }) => id) },
+            {
+                order: { placed_at: 'DESC', id: 'DESC' },
+                select: ['id', 'order_id', 'state', 'visible_number'],
+            },
         );
     return records.map(({ order_id, state, visible_number }) => ({
-        dishes: dishes.get(order_id) ?? '',
         kind: KIND_OF[state],
         number: String(visible_number),
         orderId: order_id,
@@ -156,7 +175,11 @@ export async function readOrders(
     { kind, page, search }: OwnOrdersQuestion,
     language: Locale,
 ): Promise<OwnOrders> {
-    const found = findOwnOrders(await readOwnOrders(scope, customerId), search);
+    const found = await findOwnOrders(
+        scope,
+        await readOwnOrders(scope, customerId),
+        search,
+    );
     const ofKind = (wanted: OwnOrderKind) =>
         found.filter((order) => order.kind === wanted);
     const open = ofKind(OwnOrderKind.Open);

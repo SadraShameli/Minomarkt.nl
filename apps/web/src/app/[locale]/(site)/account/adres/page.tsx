@@ -13,7 +13,7 @@ import {
 import { SignedIn } from '~/features/account/frame/signed-in';
 import { whenSignedIn } from '~/features/account/server/own';
 import { Parameter } from '~/lib/parameters';
-import { readCustomer } from '~/server/shop';
+import { readCustomerWithAddresses } from '~/server/shop';
 
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getTranslations('account.frame');
@@ -31,7 +31,7 @@ async function OwnAddresses({
 }: {
     readonly asked: SearchParams;
     readonly hasSearch: boolean;
-    readonly reading: ReturnType<typeof readCustomer>;
+    readonly reading: ReturnType<typeof readCustomerWithAddresses>;
     readonly showsPoints: boolean;
 }) {
     const answer = await reading;
@@ -62,7 +62,7 @@ export default async function AddressesPage({
     searchParams,
 }: PageProps<'/[locale]/account/adres'>) {
     const asked = await searchParams;
-    const reading = whenSignedIn(readCustomer);
+    const reading = whenSignedIn(readCustomerWithAddresses);
 
     return (
         <SignedIn
