@@ -199,6 +199,18 @@ describe('refused settings', () => {
     });
 });
 
+describe('the phone number of the shop', () => {
+    it.each(['020 000 0091', '020-0000091', '+31 20 000 0091', '0200000091'])(
+        'is kept without spaces: %s',
+        (phone) => {
+            const company = Settings[SettingGroup.Company];
+            expect(company.parse({ phone })).toMatchObject({
+                phone: '0200000091',
+            });
+        },
+    );
+});
+
 describe('the bots that are on', () => {
     it('leave out a bot that is off or of another service', () => {
         const [on, off] = TelegramSettings.parse({

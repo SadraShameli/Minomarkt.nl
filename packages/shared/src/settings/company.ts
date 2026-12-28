@@ -8,9 +8,11 @@ import { HttpsAddress, orEmpty, RequiredText, ShortText } from './fields.ts';
 const { shape } = CompanyForSite;
 const address = shape.address.shape;
 
+const COUNTRY = '+31';
+
 const DutchPhone = ShortText.refine(
-    (input) => cleanPhone(input)?.startsWith('+31') ?? false,
-);
+    (input) => cleanPhone(input)?.startsWith(COUNTRY) ?? false,
+).overwrite((input) => cleanPhone(input)?.replace(COUNTRY, '0') ?? input);
 
 export const CompanySettings = z.object({
     legalName: ShortText.default(''),
