@@ -13,7 +13,8 @@ import {
     ShownDish,
 } from '~/features/menu';
 import { drawingOfDish, mostDrawn } from '~/features/search/page/dish-drawing';
-import { SearchResults } from '~/features/search/search-results';
+import { countOf } from '~/features/search/page/search-address';
+import type { SearchResults } from '~/features/search/search-results';
 import { readArticles } from '~/server/content/articles';
 import { readSearchPages } from '~/server/content/search-pages';
 import { countSearchWord, readMenu } from '~/server/shop';
@@ -56,6 +57,16 @@ export async function readSearchResults(
     const results: SearchResults = {
         articles: cardsOf(
             inFoundOrder(found.articleIds, articles, ({ id }) => id),
+        ).map(
+            ({ address, date, id, photo, readingMinutes, summary, title }) => ({
+                address,
+                date,
+                id,
+                photo,
+                readingMinutes,
+                summary,
+                title,
+            }),
         ),
         dishes: dishes.map((dish) => ({
             category: menu.categories.find(({ id }) =>
@@ -80,30 +91,20 @@ export async function readSearchResults(
             title: page.title,
         })),
     };
-    const total =
-        results.articles.length +
-        results.dishes.length +
-        results.packages.length +
-        results.pages.length;
-    return SearchResults.parse({
+    return {
         ...results,
         drawing:
-            total === 0
+            countOf(results) === 0
                 ? DrawingName.EmptyPlate
                 : mostDrawn(
                       dishes.map((dish) =>
                           drawingOfDish(dish, menu.categories),
                       ),
                   ),
-    });
+    };
 }
 
 export function countAfterwards(word: string, results: SearchResults): void {
-    const { articles, dishes, packages, pages } = results;
-    const counted = countSearchWord({
-        results:
-            articles.length + dishes.length + packages.length + pages.length,
-        word,
-    });
+    const counted = countSearchWord({ results: countOf(results), word });
     after(() => counted);
 }

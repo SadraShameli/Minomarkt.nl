@@ -1,6 +1,7 @@
 import { ListGroup } from '@minomarkt/shared/values/search';
 import type { SearchParams } from 'nuqs/server';
 
+import type { SearchResults } from '~/features/search/search-results';
 import { cleanWord } from '~/lib/clean-word';
 import { Parameter } from '~/lib/parameters';
 import { routes } from '~/lib/routes';
@@ -37,6 +38,15 @@ export interface ResultPage<Result> {
 
 function firstOf(value: string | string[] | undefined): string {
     return (Array.isArray(value) ? value[0] : value) ?? '';
+}
+
+export function countOf({
+    articles,
+    dishes,
+    packages,
+    pages,
+}: SearchResults): number {
+    return articles.length + dishes.length + packages.length + pages.length;
 }
 
 export function kindValue(group: ListGroup): string {

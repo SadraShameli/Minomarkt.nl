@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server';
 
 import { NEVER_KEPT } from '~/app/api/requests/refuse';
 import { askedSearch } from '~/features/search/page/search-address';
+import { SearchResults } from '~/features/search/search-results';
 import { countAfterwards, readSearchResults } from '~/features/search/server';
 import { Parameter } from '~/lib/parameters';
 
@@ -25,5 +26,7 @@ export async function GET({
         return new Response(null, { headers: NEVER_KEPT, status: NO_ANSWER });
     }
     countAfterwards(word, results);
-    return Response.json(results, { headers: NEVER_KEPT });
+    return Response.json(SearchResults.parse(results), {
+        headers: NEVER_KEPT,
+    });
 }

@@ -22,12 +22,14 @@ import { PanelTone } from '~/components/page/panels';
 import { MeasureResults, MenuNowPlace } from '~/features/menu';
 import type { SearchResults } from '~/features/search/search-results';
 import { searchResults } from '~/features/search/search-results-query';
+import { useRouter } from '~/lib/i18n/navigation';
 import { parametersOf } from '~/lib/list-question';
 import { routes } from '~/lib/routes';
 
 import {
     type AskedSearch,
     askedSearch,
+    countOf,
     groupsInOrder,
     kindValue,
     searchAddress,
@@ -76,15 +78,28 @@ function tonesOf(groups: readonly ListGroup[]): PanelTone[] {
     }, []);
 }
 
-function useAskedSearch(firstSearch: string) {
+function useAskedSearch(firstSearch: string, hasStart: boolean) {
     const locale = useLocale();
+    const router = useRouter();
     const [search, setSearch] = useState(firstSearch);
     const asked = askedSearch(parametersOf(search));
     const { data, isError } = useQuery({
         ...searchResults(asked.word, locale, loadSearchSection),
         enabled: asked.word !== '',
     });
-    const isAnswered = asked.word === '' || data !== undefined;
+    const hasNothing =
+        asked.word === '' || (data !== undefined && countOf(data) === 0);
+    const needsPage = hasNothing && !hasStart;
+    const isAnswered =
+        !needsPage && (asked.word === '' || data !== undefined);
+    const address = searchAddress(asked);
+
+    useEffect(() => {
+        if (needsPage) {
+            router.replace(address, { scroll: false });
+        }
+    }, [address, needsPage, router]);
+
     const [last, setLast] = useState({ asked, results: data });
     const isKnown =
         last.results === data &&
@@ -100,7 +115,7 @@ function useAskedSearch(firstSearch: string) {
             : last),
         hasFailed: !isAnswered && isError,
         setSearch,
-        waitsFor: isAnswered || isError ? null : searchAddress(asked),
+        waitsFor: isAnswered || isError ? null : address,
     };
 }
 
@@ -171,13 +186,11 @@ export function SearchHere({
 }: SearchHereProps) {
     const t = useTranslations('search');
     const { asked, hasFailed, results, setSearch, waitsFor } =
-        useAskedSearch(search);
+        useAskedSearch(search, children !== null);
     const { page, word } = asked;
     useTitleOf(word, titleWords);
     const counts = results && countsOf(results);
-    const total = counts
-        ? Object.values(counts).reduce((sum, count) => sum + count, 0)
-        : 0;
+    const total = results ? countOf(results) : 0;
     const groups =
         results && counts
             ? groupsInOrder(

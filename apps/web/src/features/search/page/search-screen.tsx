@@ -18,7 +18,7 @@ import { HandOver } from '~/lib/query/hand-over';
 import { queryKeys } from '~/lib/query/query-keys';
 import { readSettings } from '~/server/shop';
 
-import { type AskedSearch, askedSearch } from './search-address';
+import { type AskedSearch, askedSearch, countOf } from './search-address';
 import { SearchHere } from './search-here';
 import { SearchStart } from './search-start';
 
@@ -27,6 +27,20 @@ async function readDepositMode(): Promise<DepositMode> {
     return isProblem(settings)
         ? DepositMode.Off
         : settings.ordering.depositMode;
+}
+
+async function Start({ depositMode }: { readonly depositMode: DepositMode }) {
+    const [favourites, categories] = await Promise.all([
+        readFavourites(),
+        readSearchCategories(),
+    ]);
+    return (
+        <SearchStart
+            categories={categories}
+            depositMode={depositMode}
+            favourites={favourites}
+        />
+    );
 }
 
 async function readAnswer({ group, page, word }: AskedSearch) {
@@ -47,16 +61,12 @@ export async function SearchScreen({
     const [
         results,
         { drawings, list, prices },
-        favourites,
-        categories,
         depositMode,
         locale,
         language,
     ] = await Promise.all([
         asked.word === '' ? null : readAnswer(asked),
         readSearchData(),
-        readFavourites(),
-        readSearchCategories(),
         readDepositMode(),
         getLocale(),
         readInLanguage(),
@@ -71,11 +81,9 @@ export async function SearchScreen({
                 search={searchOf(parameters)}
                 titleWords={searchPageTitle(PAGE_IN_WORDS, language)}
             >
-                <SearchStart
-                    categories={categories}
-                    depositMode={depositMode}
-                    favourites={favourites}
-                />
+                {results !== null && countOf(results) > 0 ? null : (
+                    <Start depositMode={depositMode} />
+                )}
             </SearchHere>
         </PartMessages>
     );

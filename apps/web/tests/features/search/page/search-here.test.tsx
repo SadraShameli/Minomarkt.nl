@@ -1,5 +1,5 @@
 import { WithQuery } from '@minomarkt/web/tests/with-query';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,8 +8,10 @@ import type { SearchResults } from '~/features/search/search-results';
 
 const { askSearchResults } = vi.hoisted(() => ({ askSearchResults: vi.fn() }));
 
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
+
 vi.mock('next/navigation', () => ({
-    useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+    useRouter: () => router,
     useSearchParams: () => new URLSearchParams(window.location.search),
 }));
 vi.mock('~/features/search/search-results', () => ({ askSearchResults }));
@@ -43,7 +45,9 @@ const ONE_PAGE: SearchResults = {
     ],
 };
 
-function show(search: string): void {
+const START = <p>Kies een gerecht</p>;
+
+function show(search: string, start: ReactNode = START): void {
     window.history.replaceState(null, '', `/zoeken/?${search}`);
     render(
         <WithQuery>
@@ -55,7 +59,7 @@ function show(search: string): void {
                 search={search}
                 titleWords="Zoeken naar #"
             >
-                <p>Kies een gerecht</p>
+                {start}
             </SearchHere>
         </WithQuery>,
     );
@@ -68,6 +72,7 @@ function title(): HTMLElement {
 afterEach(() => {
     cleanup();
     askSearchResults.mockReset();
+    router.replace.mockReset();
     window.history.replaceState(null, '', '/');
 });
 
@@ -98,5 +103,15 @@ describe('the search page', () => {
         ).toBeDefined();
         expect(title().dataset.drawing).toBe('empty-plate');
         expect(screen.getByText('Kies een gerecht')).toBeDefined();
+    });
+
+    it('asks the page itself for a way on that it does not have', async () => {
+        askSearchResults.mockResolvedValue(NOTHING);
+        show('zoek=xyz', null);
+        await waitFor(() =>
+            expect(router.replace).toHaveBeenCalledWith('/zoeken/?zoek=xyz', {
+                scroll: false,
+            }),
+        );
     });
 });
