@@ -114,8 +114,8 @@ async function saveOwner(
 
 export async function planOwner(scope: MedusaContainer, wanted: NewOwner) {
     const owners = await listOwners(scope);
-    const [owner] = owners;
-    if (owners.length > 1 || (owner && owner.email !== wanted.email)) {
+    const owner = owners.find(({ email }) => email === wanted.email);
+    if (owners.some((one) => one !== owner && one.user_id !== null)) {
         throw new Error(
             `There is another owner. They can do this on the page "Medewerkers": ${linkTo('/app/settings/medewerkers')}`,
         );

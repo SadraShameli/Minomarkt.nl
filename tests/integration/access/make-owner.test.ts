@@ -26,6 +26,17 @@ afterAll(async () => {
 });
 
 describe('the first owner', () => {
+    it('is let in beside an owner who has no login yet', async () => {
+        const waiting = await staff.createStaffMembers({
+            email: 'waiting@example.test',
+            name: 'Waiting Owner',
+            role: Role.Owner,
+        });
+        const { work } = await makeOwner(shop.scope, OWNER);
+        expect(work).toBe(OwnerWork.Invited);
+        await staff.deleteStaffMembers(waiting.id);
+    });
+
     it('gets an invitation, and a new link when it is asked again', async () => {
         const first = await makeOwner(shop.scope, OWNER);
         const second = await makeOwner(shop.scope, OWNER);
