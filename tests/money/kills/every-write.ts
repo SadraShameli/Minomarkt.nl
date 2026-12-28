@@ -33,7 +33,9 @@ export interface StoppedCase<Order extends OrderToStop> {
 function messageOf(fault: unknown): string {
     return fault instanceof AggregateError
         ? [fault.message, ...fault.errors.map(messageOf)].join(' / ')
-        : String(fault);
+        : fault instanceof Error
+          ? String(fault)
+          : Bun.inspect(fault);
 }
 
 async function runJobs(
