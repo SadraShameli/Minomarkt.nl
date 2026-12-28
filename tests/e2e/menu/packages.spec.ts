@@ -9,13 +9,11 @@ const PACKAGES = '/pakketten/';
 const OWN_NAME = 'Verzonnen';
 
 function shown(page: Page) {
-    return page
-        .getByRole('region', { name: 'Pakketten' })
-        .getByRole('heading', { level: 2 });
+    return page.getByRole('region', { name: 'Pakketten' }).locator('h2');
 }
 
 async function shownNames(page: Page): Promise<string[]> {
-    const names = await shown(page).allInnerTexts();
+    const names = await shown(page).allTextContents();
     return names.filter((name) => !name.startsWith(OWN_NAME));
 }
 

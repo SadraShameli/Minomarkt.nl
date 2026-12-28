@@ -1,4 +1,4 @@
-import { forgetSharedLimits } from '../requests/requests.ts';
+import { forgetSharedLimits } from '../fixtures/limits.ts';
 import { expect, test } from './printing.ts';
 
 test('the owner pairs a station, sees its key once and withdraws it (scenarios 13 and 14)', async ({

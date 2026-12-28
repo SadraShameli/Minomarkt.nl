@@ -15,6 +15,7 @@ import {
 import { z } from 'zod';
 
 import { dashboard, makePerson, signInByCall } from '../access/own-staff.ts';
+import { forgetSharedLimits } from './limits.ts';
 
 const NOT_FOUND = 404;
 
@@ -130,6 +131,7 @@ export async function send(
     data: object = {},
     method: 'delete' | 'post' = 'post',
 ): Promise<APIResponse> {
+    await forgetSharedLimits();
     const address = dashboard(path);
     const answer = await page.request[method](address, { data });
     if (answer.ok()) {

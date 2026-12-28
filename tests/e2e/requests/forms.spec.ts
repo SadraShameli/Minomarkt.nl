@@ -8,12 +8,12 @@ import { z } from 'zod';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { keepInside } from '../fixtures/borders.ts';
+import { forgetSharedLimits } from '../fixtures/limits.ts';
 import { openReady } from '../fixtures/ready.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
     fillContact,
     fillTrap,
-    forgetSharedLimits,
     formWith,
     inDays,
     inventEmail,

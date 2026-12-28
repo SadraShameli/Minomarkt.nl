@@ -7,9 +7,9 @@ import { PlacedOrder } from '@minomarkt/shared/shapes/order';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import type { Locator, Page } from '@playwright/test';
 
+import { forgetSharedLimits } from '../fixtures/limits.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
 import { type CartWish, openStore, type Store } from '../fixtures/store.ts';
-import { forgetSharedLimits } from '../requests/requests.ts';
 import { AccountPage } from './account-page.ts';
 
 const STEPS = [

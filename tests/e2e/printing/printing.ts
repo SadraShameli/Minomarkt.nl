@@ -20,10 +20,10 @@ import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
 import { takeSteps } from '../customers/invented.ts';
+import { forgetSharedLimits } from '../fixtures/limits.ts';
 import { OUTPUT_FOLDER, readSetting } from '../fixtures/settings.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
 import type { Store } from '../fixtures/store.ts';
-import { forgetSharedLimits } from '../requests/requests.ts';
 
 const SHOP = fileURLToPath(new URL('../../../', import.meta.url));
 const CONNECTOR = 'apps/print-connector/src/main.ts';

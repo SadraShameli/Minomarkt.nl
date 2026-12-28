@@ -14,11 +14,11 @@ import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
 import { dashboard } from '../access/own-staff.ts';
+import { forgetSharedLimits } from '../fixtures/limits.ts';
 import type { KeptMessage, KeptMessages } from '../fixtures/messages.ts';
 import type { MolliePage } from '../fixtures/mollie.ts';
 import { expect } from '../fixtures/shop.ts';
 import { dishPage } from '../menu/shop-data.ts';
-import { forgetSharedLimits } from '../requests/requests.ts';
 import { sendConfirmed } from '../settings/settings-page.ts';
 
 const ORDER_PAGE = /\/afrekenen\/bestelling-ontvangen\/(\d+)\//;

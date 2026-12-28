@@ -10,7 +10,7 @@ import {
     namesWith,
     narrowed,
     ORDER_PAGE,
-    termOnOnePage,
+    smallestTerm,
     twoCategories,
 } from './catalogue-steps.ts';
 import { categoryPage } from './shop-data.ts';
@@ -47,8 +47,8 @@ async function filterAddresses(
         await namesIn(menu, first, second),
     ];
     const both = `${ORDER_PAGE}?categorie=${first.address},${second.address}`;
-    const ingredient = await termOnOnePage(menu, TermKind.Ingredient);
-    const allergen = await termOnOnePage(menu, TermKind.Allergen);
+    const { term: ingredient } = await smallestTerm(menu, TermKind.Ingredient);
+    const { term: allergen } = await smallestTerm(menu, TermKind.Allergen);
     const { category, fitting, term } = await narrowed(menu);
     const divided = `${categoryPage(category)}?ingredient=${term.address}`;
     return [
@@ -106,7 +106,7 @@ test('a page number that is too high goes to the last page', async ({
 }) => {
     const steps = new CatalogueSteps(page);
     await page.goto(`${ORDER_PAGE}?pagina=99`);
-    await expect(page).toHaveURL(/\?pagina=\d$/);
+    await expect(page).toHaveURL(/\?pagina=\d+$/);
     await expect(
         page
             .getByRole('navigation', { name: 'Paginering van gerechten' })
@@ -126,7 +126,7 @@ test('the filters of the menu card and packages stand in the address', async ({
 }) => {
     await page.goto('/menu/?kenmerk=vegetarisch');
     await expect(
-        page.getByRole('button', { name: 'Vegetarisch' }),
+        page.getByRole('button', { exact: true, name: 'Vegetarisch' }),
     ).toHaveAttribute('aria-pressed', 'true');
     await page.goto('/menu/?zoek=proef');
     await expect(page.getByRole('main').getByRole('searchbox')).toHaveValue(

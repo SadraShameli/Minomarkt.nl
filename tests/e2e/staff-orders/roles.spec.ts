@@ -10,7 +10,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 
 import { dashboard, readLog } from '../access/own-staff.ts';
-import { forgetSharedLimits } from '../requests/requests.ts';
+import { forgetSharedLimits } from '../fixtures/limits.ts';
 import { signInAs } from '../settings/settings-page.ts';
 import { expect, openOrder, test } from './desk.ts';
 

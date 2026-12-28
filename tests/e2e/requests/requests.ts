@@ -1,44 +1,20 @@
 import { LimitName } from '@minomarkt/shared/limits';
 import type { Page } from '@playwright/test';
 
-import { limitKeyOf } from '../fixtures/limits.ts';
-import { readSetting } from '../fixtures/settings.ts';
+import {
+    forgetSharedLimits,
+    limitKeyOf,
+    withLocalRedis,
+} from '../fixtures/limits.ts';
 import { expect } from '../fixtures/shop.ts';
 
 const FILLING_IN_MS = 3500;
-
-const SHARED_LIMITS = [
-    'form_mail_total',
-    'doubtful_form_mail',
-    'admin_interaction',
-    'admin_personal_data',
-] as const;
 
 const INVITATIONS = 'limit:newsletter_invite_total:';
 const INVITATIONS_PER_DAY = 100;
 const TURN = 'browser-tests:newsletter';
 const TURN_SECONDS = 120;
 const LOOK_AGAIN_MS = 500;
-
-async function withLocalRedis<Result>(
-    work: (redis: Bun.RedisClient) => Promise<Result>,
-): Promise<Result> {
-    const redis = new Bun.RedisClient(readSetting('REDIS_URL'));
-    try {
-        return await work(redis);
-    } finally {
-        redis.close();
-    }
-}
-
-export function forgetSharedLimits(): Promise<void> {
-    return withLocalRedis(async (redis) => {
-        for (const limit of SHARED_LIMITS) {
-            const keys = await redis.keys(`limit:${limit}:*`);
-            await Promise.all(keys.map((key) => redis.del(key)));
-        }
-    });
-}
 
 export function startedEarlier(visitor: string): Promise<void> {
     const key = `request-start:${limitKeyOf(LimitName.FormStart, visitor)}`;
@@ -157,5 +133,5 @@ export async function signUp(page: Page, email: string): Promise<void> {
         .locator('form')
         .filter({ has: page.getByRole('button', { name: 'Aanmelden' }) });
     await form.getByLabel('E-mailadres').fill(email);
-    await form.getByRole('button', { name: 'Aanmelden' }).click();
+    await form.getByRole('button', { name: 'Aanmelden' }).press('Enter');
 }

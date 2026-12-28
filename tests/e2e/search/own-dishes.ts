@@ -2,8 +2,8 @@ import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
 import type { CatalogueMaker } from '../fixtures/catalogue-maker.ts';
+import { forgetSharedLimits } from '../fixtures/limits.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
-import { forgetSharedLimits } from '../requests/requests.ts';
 
 export const ONE_PROJECT = 'computer chromium';
 export const LONGEST_FOLLOWING_MS = 75_000;

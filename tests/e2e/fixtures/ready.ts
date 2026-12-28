@@ -1,7 +1,15 @@
 import { PRESSES_READY } from '@minomarkt/web/src/components/frame/keep-presses';
-import type { Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 
 const MARK = 'isShopReady';
+
+export function scrollAtOnce(context: BrowserContext): Promise<unknown> {
+    return context.addInitScript(() => {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync('html { scroll-behavior: auto !important; }');
+        document.adoptedStyleSheets.push(sheet);
+    });
+}
 
 export async function openReady(page: Page, address: string): Promise<void> {
     await page.addInitScript(

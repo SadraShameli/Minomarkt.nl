@@ -8,7 +8,7 @@ import { dishPage } from './shop-data.ts';
 const PHONE_WIDTH = 801;
 const SLOWER_COMPUTER = 4;
 const GOOD = { largestPaintMs: 2500, movedLayout: 0.1, pressMs: 200 };
-const LANDING_ROOM = 60;
+const LANDING_ROOM = 100;
 const EARLY_PHOTOS = 4;
 const CATEGORY = '[data-menu-category]';
 

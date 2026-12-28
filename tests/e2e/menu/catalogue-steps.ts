@@ -10,6 +10,7 @@ import { OWN_ADDRESS } from '../fixtures/store.ts';
 export const ORDER_PAGE = '/producten/';
 const STACKED_BELOW = 1001;
 export const DISHES_ON_PAGE = 12;
+const ALL_INGREDIENTS = /^Toon alle \d+ ingrediënten/;
 
 export interface ChosenDishes {
     readonly category: Category;
@@ -60,17 +61,26 @@ export async function twoCategories(
     return [first, second];
 }
 
-export async function termOnOnePage(
+export async function smallestTerm(
     menu: FoundMenu,
     kind: TermKind,
-): Promise<Term> {
-    for (const term of (await menu.read()).terms) {
-        const { length } = await namesWith(menu, term);
-        if (term.kind === kind && length > 0 && length <= DISHES_ON_PAGE) {
-            return term;
-        }
+): Promise<{ readonly names: readonly string[]; readonly term: Term }> {
+    const { terms } = await menu.read();
+    const used = await Promise.all(
+        terms
+            .filter((term) => term.kind === kind)
+            .map(async (term) => ({
+                names: await namesWith(menu, term),
+                term,
+            })),
+    );
+    const [smallest] = used
+        .filter(({ names }) => names.length > 0)
+        .toSorted((one, other) => one.names.length - other.names.length);
+    if (smallest === undefined) {
+        throw new Error(`No dish has a ${kind}.`);
     }
-    throw new Error(`No ${kind} fits on one page.`);
+    return smallest;
 }
 
 export async function narrowed(menu: FoundMenu): Promise<ChosenDishes> {
@@ -126,6 +136,18 @@ export class CatalogueSteps {
         await expect.poll(() => this.shownNames()).toEqual(names);
     }
 
+    public async showsFirstOf(names: readonly string[]): Promise<void> {
+        await expect
+            .poll(async () => {
+                const shown = await this.shownNames();
+                return (
+                    shown.length === Math.min(names.length, DISHES_ON_PAGE) &&
+                    shown.every((name) => names.includes(name))
+                );
+            })
+            .toBe(true);
+    }
+
     public card(name: string): Locator {
         return this.list.locator('[data-slot=card]').filter({
             has: this.page.getByRole('link', { exact: true, name }),
@@ -152,6 +174,7 @@ export class CatalogueSteps {
             .click();
         const sheet = this.page.getByRole('dialog', { name: 'Filters' });
         await expect(sheet).toBeVisible();
+        await sheet.getByRole('button', { name: ALL_INGREDIENTS }).click();
         return sheet;
     }
 
