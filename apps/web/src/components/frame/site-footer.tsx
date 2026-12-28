@@ -306,7 +306,7 @@ function Legal({
     year,
 }: Pick<SiteFooterProps, 'legalLinks' | 'shopName' | 'year'>) {
     return (
-        <FooterGroup className="order-1 flex flex-wrap items-center justify-between gap-x-4 desktop:col-start-2 desktop:row-start-1 desktop:justify-start desktop:gap-x-10 desktop:max-[900px]:col-start-auto desktop:max-[900px]:row-start-auto">
+        <FooterGroup className="order-1 flex flex-wrap items-start justify-between gap-x-4 desktop:col-start-2 desktop:row-start-1 desktop:justify-start desktop:gap-x-10 desktop:max-[900px]:col-start-auto desktop:max-[900px]:row-start-auto">
             <div className="grid grid-cols-[repeat(2,max-content)] gap-x-[11px] text-[15px] max-[380px]:text-[14px] desktop:flex desktop:flex-col desktop:items-start desktop:gap-2.5 desktop:text-[17px] desktop:whitespace-nowrap desktop:max-[900px]:grid desktop:max-[900px]:gap-x-4 desktop:max-[900px]:gap-y-1.5 desktop:max-[900px]:text-[15px]">
                 {legalLinks.map((link) => (
                     <PlainLink
@@ -324,7 +324,7 @@ function Legal({
                     </span>
                 </p>
             </div>
-            <div className="-mx-space-11-12">
+            <div className="-mx-space-11-12 desktop:-my-4">
                 <LanguagePicker />
             </div>
         </FooterGroup>
