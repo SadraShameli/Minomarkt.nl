@@ -61,9 +61,8 @@ describe('the login of the site', () => {
     it('reads and writes rows', async () => {
         await site`insert into pages (title) values ('Verzonnen')`;
         await site`update pages set title = 'Nieuw' where title = 'Verzonnen'`;
-        expect(await site`select title from pages`).toMatchObject([
-            { title: 'Nieuw' },
-        ]);
+        const rows: unknown[] = await site`select title from pages`;
+        expect([...rows]).toEqual([{ title: 'Nieuw' }]);
         await site`delete from pages`;
     });
 
