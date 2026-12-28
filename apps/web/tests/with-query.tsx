@@ -1,16 +1,20 @@
 import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { createQueryClient } from '~/lib/query/query-client';
 
 export function WithQuery({
     children,
-    client = createQueryClient(),
+    client: given,
 }: {
     readonly children: ReactNode;
     readonly client?: QueryClient;
 }) {
+    const [own] = useState(createQueryClient);
+
     return (
-        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        <QueryClientProvider client={given ?? own}>
+            {children}
+        </QueryClientProvider>
     );
 }
