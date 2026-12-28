@@ -310,7 +310,11 @@ export class PretendServices {
             await route.fallback();
             return;
         }
-        const text = await response.text();
+        const text = await response.text().catch(() => null);
+        if (text === null) {
+            await route.abort();
+            return;
+        }
         delete headers['content-encoding'];
         delete headers['content-length'];
         await route.fulfill({

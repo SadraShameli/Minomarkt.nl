@@ -1,4 +1,5 @@
 import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
+import type { Package } from '@minomarkt/shared/shapes/catalogue';
 import { PageLink } from '@minomarkt/web/src/content/utilities/page-link-list';
 import type { APIRequestContext } from '@playwright/test';
 import { z } from 'zod';
@@ -130,6 +131,13 @@ interface KindOfPage {
     readonly own: readonly string[];
 }
 
+async function withPhoto(menu: FoundMenu): Promise<Package> {
+    const { packages } = await menu.read();
+    return (
+        packages.find(({ photo }) => photo !== null) ?? (await menu.package())
+    );
+}
+
 async function readKinds(
     menu: FoundMenu,
     pages: FoundPages,
@@ -152,7 +160,7 @@ async function readKinds(
             own: [...PLACED, 'Product'],
         },
         {
-            address: packagePage(await menu.package()),
+            address: packagePage(await withPhoto(menu)),
             own: [...PLACED, 'Product'],
         },
         {

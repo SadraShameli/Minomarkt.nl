@@ -236,6 +236,7 @@ function pretendMaps(): void {
         }),
         Map: PretendMap,
         OverlayView: PretendOverlay,
+        Settings: { getInstance: () => ({}) },
     });
     ready();
 }

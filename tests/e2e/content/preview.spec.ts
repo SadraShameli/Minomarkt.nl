@@ -8,7 +8,13 @@ test('the owner sees a draft next to the form', async ({ content }) => {
     const { id } = await content.make('pages', { _status: 'draft', title });
     await content.open(`/collections/pages/${id}`);
     const { page } = content;
-    await page.locator('#live-preview-toggler').click();
+    const preview = page.locator('iframe');
+    await expect(async () => {
+        if (!(await preview.isVisible())) {
+            await page.locator('#live-preview-toggler').click();
+        }
+        await expect(preview).toBeVisible({ timeout: 1000 });
+    }).toPass();
     const shown = page.frameLocator('iframe').getByRole('heading', {
         level: 1,
     });

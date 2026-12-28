@@ -104,14 +104,12 @@ for (const locale of [Locale.Turkish, Locale.Arabic, Locale.Ukrainian]) {
                 .match(/\d+(?=\/)/g)
                 ?.at(-1) ?? '';
         await handOver(staffPage, await findOrder(number));
-        const file = await page.request.get(
-            onSite(
-                localizedPath(
-                    `/afrekenen/bestelling-ontvangen/${number}/bon/`,
-                    locale,
-                ),
-            ),
+        const { search } = new URL(page.url());
+        const receipt = localizedPath(
+            `/afrekenen/bestelling-ontvangen/${number}/bon/`,
+            locale,
         );
+        const file = await page.request.get(onSite(`${receipt}${search}`));
         expect(file.headers()['content-type']).toContain('application/pdf');
 
         const mail = await messages.waitFor({

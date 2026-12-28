@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { ownName, test as contentTest } from '../content/content-test.ts';
+import { openReady } from '../fixtures/ready.ts';
 import { siteAddress } from '../pages/content.ts';
 import { expect, Outside, test } from './measuring-test.ts';
 import {
@@ -29,7 +30,7 @@ function buttonOf(page: Page): Locator {
 }
 
 async function openShopPage(page: Page): Promise<void> {
-    await page.goto('/winkel/');
+    await openReady(page, '/winkel/');
     await mapOf(page).scrollIntoViewIfNeeded();
 }
 

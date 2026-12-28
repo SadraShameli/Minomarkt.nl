@@ -6,6 +6,7 @@ import {
     limitKeyOf,
     withLocalRedis,
 } from '../fixtures/limits.ts';
+import { openReady } from '../fixtures/ready.ts';
 import { expect } from '../fixtures/shop.ts';
 
 const FILLING_IN_MS = 3500;
@@ -99,7 +100,7 @@ export async function fillContact(
     page: Page,
     { email = inventEmail(), message = 'Zijn jullie open?', name = '' } = {},
 ): Promise<void> {
-    await page.goto('/contact/');
+    await openReady(page, '/contact/');
     const form = formWith(page, 'Versturen');
     await form.getByLabel('Naam').fill(name);
     await form.getByLabel('E-mailadres').fill(email);

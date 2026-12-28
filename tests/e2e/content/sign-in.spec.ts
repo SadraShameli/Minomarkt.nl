@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import type { Page, Request } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { readSetting } from '../fixtures/settings.ts';
 import { ContentAdmin, siteAddress } from '../pages/content.ts';
@@ -10,21 +10,17 @@ import { ExtraOwner } from './extra-owner.ts';
 const CODE_LIVES_SECONDS = 60;
 const ONLY_OWNERS = 'Alleen de eigenaar kan de inhoud van de site aanpassen.';
 
-function isCallback(address: string): boolean {
-    return new URL(address).pathname === '/staff/callback';
-}
+const CALLBACK = /\/staff\/callback\?/;
 
 async function holdCode(page: Page): Promise<string> {
-    await page.route(
-        (address) => isCallback(address.href),
-        (route) => route.abort(),
-    );
-    const asked = page.waitForRequest((request: Request) =>
-        isCallback(request.url()),
+    await page.context().clearCookies({ name: '__Host-staff' });
+    await page.route(CALLBACK, (route) => route.abort());
+    const asked = page.waitForEvent('requestfailed', (request) =>
+        CALLBACK.test(request.url()),
     );
     await page.goto(siteAddress('/admin'));
     const address = (await asked).url();
-    await page.unroute((one) => isCallback(one.href));
+    await page.unrouteAll({ behavior: 'wait' });
     return address;
 }
 
@@ -93,7 +89,9 @@ test('staff read that only the owner can change the content', async ({
     staffPage,
 }) => {
     await staffPage.goto(siteAddress('/admin'));
-    await expect(staffPage.getByText(ONLY_OWNERS)).toBeVisible();
+    await expect(
+        staffPage.getByRole('heading', { name: ONLY_OWNERS }),
+    ).toBeVisible();
     const answer = await new ContentAdmin(staffPage).ask('GET', '/pages');
     expect(answer.status()).toBe(403);
 });
@@ -112,7 +110,7 @@ test.describe('another owner', () => {
         await extra.becomeStaff();
         expect((await content.ask('GET', '/pages')).status()).toBe(403);
         await page.goto(siteAddress('/admin/collections/pages'));
-        await expect(page.getByText(ONLY_OWNERS)).toBeVisible();
+        await expect(page.locator('input[type="password"]')).toBeVisible();
         await page.context().close();
         await extra.remove();
     });
