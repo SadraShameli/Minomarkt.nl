@@ -3,6 +3,7 @@ name: minomarkt-production
 x-service-defaults: &service-defaults
     restart: unless-stopped
     cpu_shares: 512
+    oom_score_adj: 500
     security_opt:
         - no-new-privileges:true
     logging:
@@ -23,6 +24,7 @@ x-build: &build
 x-app: &app
     <<: *service-defaults
     init: true
+    oom_score_adj: 1000
     read_only: true
     cap_drop:
         - ALL
