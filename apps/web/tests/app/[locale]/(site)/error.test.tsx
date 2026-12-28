@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import SiteFault from '~/app/[locale]/(site)/error';
 import { ChosenPages } from '~/components/frame/chosen-pages';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
-import { noteLeaving, watchLeaving } from '~/lib/use-leaving';
+import { noteLeaving, watchLeaving } from '~/lib/page-leaving';
 
 vi.mock('~/components/drawings/moving-drawing', () => ({
     MovingDrawing: ({ children }: { readonly children: ReactNode }) => children,

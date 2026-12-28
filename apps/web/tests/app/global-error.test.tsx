@@ -3,7 +3,7 @@ import { use, useState } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import GlobalError from '~/app/global-error';
-import { noteLeaving, watchLeaving } from '~/lib/use-leaving';
+import { noteLeaving, watchLeaving } from '~/lib/page-leaving';
 
 vi.mock('next-intl', async (load) => ({
     ...(await load<object>()),

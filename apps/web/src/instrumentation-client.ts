@@ -7,8 +7,8 @@ import {
     noteTransition,
     startRecording,
 } from '~/features/error-reports/start-recording';
+import { watchLeaving } from '~/lib/page-leaving';
 import { watchBack } from '~/lib/use-back-closes';
-import { watchLeaving } from '~/lib/use-leaving';
 
 watchBack();
 watchLeaving();
