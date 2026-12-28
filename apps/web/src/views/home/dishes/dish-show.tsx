@@ -28,7 +28,7 @@ import type { DishGroup } from '~/views/home/dish-groups';
 
 import { DishCounter } from './dish-counter';
 import { DishDots } from './dish-dots';
-import { pilePlace, playedBackwards } from './dish-pile';
+import { pilePlace } from './dish-pile';
 import { DishSlide } from './dish-slide';
 
 const READY = 4;
@@ -38,13 +38,13 @@ const ENOUGH = 0.08;
 const AT_REST = 0.02;
 const CALM = { duration: 25 } as const;
 
-function pileStyle(away: number, looksAway = away) {
+function pileStyle(away: number, isBack = false) {
     const isClose = Math.abs(away) < FARTHEST;
-    const { height, pose, shown } = pilePlace(looksAway);
+    const { height, pose, shown } = pilePlace(away, isBack);
 
     return {
         '--away': String(isClose ? away : 0),
-        '--far': String(isClose ? Math.min(1, Math.abs(looksAway)) : 0),
+        '--far': String(isClose ? Math.min(1, Math.abs(away)) : 0),
         '--pile-height': String(height),
         '--pile-pose': String(pose),
         '--pile-shown': String(shown),
@@ -75,7 +75,6 @@ export function DishShow({
     const [seen, setSeen] = useState<ReadonlySet<number>>(() => new Set());
     const moved = useRef<HTMLElement[]>([]);
     const isBack = useRef(false);
-    const isHeld = useRef(false);
     const lastLocation = useRef(0);
     const lastStep = useRef<null | number>(null);
     useTrackpad(api);
@@ -119,12 +118,11 @@ export function DishShow({
         }
         if (Math.abs(direction) > 1) {
             if (step !== lastStep.current) {
-                isBack.current = direction > 0 && !isHeld.current;
+                isBack.current = direction > 0;
                 lastStep.current = isAtRest ? null : step;
             }
             lastLocation.current = location;
         }
-        const played = isBack.current ? playedBackwards(progress) : progress;
         const [from] = moved.current;
         for (const [order, slide] of api.slideNodes().entries()) {
             const shift = slide === from ? Number(slide.dataset.shift) : 0;
@@ -132,7 +130,7 @@ export function DishShow({
             const away = (location - snap) / width;
             slide.toggleAttribute('data-far', Math.abs(away) >= FARTHEST);
             for (const [name, value] of Object.entries(
-                pileStyle(away, away + progress - played),
+                pileStyle(away, isBack.current),
             )) {
                 slide.style.setProperty(name, value);
             }
@@ -213,22 +211,14 @@ export function DishShow({
             rest();
             paint();
         };
-        const pointerDown = () => {
-            isHeld.current = true;
-        };
-        const pointerUp = () => {
-            isHeld.current = false;
-            letGo();
-        };
+        const pointerUp = () => letGo();
         paint();
-        api?.on('pointerDown', pointerDown);
         api?.on('pointerUp', pointerUp);
         api?.on('select', select);
         api?.on('scroll', scroll);
         api?.on('settle', settle);
         api?.on('reInit', begin);
         return () => {
-            api?.off('pointerDown', pointerDown);
             api?.off('pointerUp', pointerUp);
             api?.off('select', select);
             api?.off('scroll', scroll);
