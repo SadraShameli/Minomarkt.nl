@@ -150,7 +150,6 @@ Measured on 28 December on the compiled site, on a busy Mac: first byte, the mid
 | A dish                              | 11 ms     | 2 ms      | 383 to 396 kB   |
 | A package                           | 14 ms     | 2.2 ms    | 384 to 401 kB   |
 | An article                          | 18 ms     | 2.9 ms    | 412 to 403 kB   |
-| Account, signed in                  | 56 ms     | 59 ms     | 367 to 379 kB   |
 | Cart, empty                         | 12.7 ms   | 13.3 ms   | 416 to 389 kB   |
 | Cart, filled                        | 191 ms    | 161 ms    | 416 to 389 kB   |
 | Checkout                            | 10 ms     | 10 ms     | 305 to 313 kB   |
@@ -194,5 +193,26 @@ The same on a phone from the press to the new list, the middle of 5 in turns. Th
 - The menu and contact no longer load the code of the lists: 426 to 409 kB. The order page has a route of its own as well.
 - **Heavier than before:** home, the packages and the search, by TanStack Query and, on the last two, by the code that answers a press in the browser. Their largest paint did not move.
 - **Slower than before:** an address with a typed word that somebody opens directly, 1 to 3.5 ms in most tries. That is what a page per visit costs since the browser remembers kept pages. It was measured with a pause between two visits, because counting a searched word runs on after the page. Typing on a page asks no page any more, and the search in the header no longer loads the site anew.
+
+### The account, 28 December
+
+First byte: the middle of 40 in turns, on a busy Mac. "Old" is `320d597c8` with its own Medusa, "start" is `7b02cd28f`, the site just before the account moved, with the same Medusa as now. So start and now show what this change costs. Largest paint: the middle of 5 in turns on an imitated slow phone, 390 wide, 4 times slower, 1.5 Mbit and 150 ms per request. Scripts: the first load of the route, gzip.
+
+| Page        | First byte: old, start, now | HTML, packed    | Largest paint  | Scripts: old, start, now |
+| ----------- | --------------------------- | --------------- | -------------- | ------------------------ |
+| Overview    | 47, 45, 43 ms               | 66.0 to 63.5 kB | 4.04 to 4.17 s | 376, 389, 392 kB         |
+| Orders      | 115, 81, 87 ms              | 38.0 to 38.8 kB | 1.41 to 1.35 s | 381, 395, 401 kB         |
+| One order   | 47, 28, 26 ms               | 38.8 to 38.1 kB | 2.24 to 2.23 s | 375, 389, 393 kB         |
+| Addresses   | 58, 22, 22 ms               | 37.9 to 34.9 kB | 1.26 to 1.25 s | 375, 389, 396 kB         |
+| Details     | 41, 17, 16 ms               | 41.4 to 38.0 kB | 1.32 to 1.28 s | 400, 414, 419 kB         |
+| Points      | 38, 17, 17 ms               | 50.3 to 50.9 kB | 1.45 to 1.43 s | 381, 395, 400 kB         |
+| Wishlist    | 36, 15, 14 ms               | 35.8 to 36.1 kB | 1.23 to 1.24 s | 398, 412, 418 kB         |
+| Preferences | 38, 16, 15 ms               | 39.8 to 37.4 kB | 1.28 to 1.28 s | 399, 413, 417 kB         |
+
+From a press on that phone: the form of an address stands there after 152 instead of 887 ms, another kind of orders after 313 instead of 411 ms. A press is answered within 48 ms, before and now. Only the form of an address takes 120 ms to its first paint, which is the form itself; before, the first paint came after 40 ms and showed nothing yet.
+
+- **Heavier than before:** every page of the account by 17 to 21 kB. About 13 of it is TanStack Query on every page, the rest is its part for changes and the code that lets the browser draw what changes.
+- **Slower than before:** the largest paint of the overview, by 0.1 second. It is a text that enters after the scripts.
+- What the first press needs is loaded while the page rests, with `useLoadedAhead` of `lib/use-idle.ts`. The `import()` of such a part stands in one place: the bundler makes a file for each place, and the browser would load the part twice.
 
 On 27 December the packages, the cart and the search became slower because Next.js sent every page per visit twice ([what the browser remembers](../001-nextjs-shop/contracts/store-api.md#pages-kept-whole)).
