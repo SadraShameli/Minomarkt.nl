@@ -25,7 +25,7 @@ const PHOTO_SIZES =
     '(max-width: 37.5em) calc(100vw - 84px), (max-width: 56.25em) max(186px, min(100vw - 138px, 100vh - 440px, 680px)), min(32vw, 480px)';
 
 const SLIDE =
-    'col-start-1 row-start-1 grid grid-cols-[minmax(0,1fr)] content-start noscript:relative noscript:flex-[0_0_100%] noscript:snap-start noscript:pt-(--copy-top) noscript:ps-(--copy-left)';
+    'col-start-1 row-start-1 grid grid-cols-[minmax(0,1fr)] content-start';
 
 const TITLE =
     'grid w-(--copy-width) text-[length:min(var(--title-size),var(--title-block)/var(--title-lines),var(--copy-width)/(var(--title-letters)*var(--letter-width)))] leading-[0.94] font-extrabold tracking-[-0.035em] [@media(min-width:601px)_and_(max-width:900px)_and_(max-aspect-ratio:799/1000)]:text-[length:min(var(--title-size),var(--copy-width)/(var(--name-letters)*var(--letter-width)))] [@media(min-width:540px)_and_(max-height:500px)]:text-[length:min(var(--title-size),var(--copy-width)/(var(--name-letters)*var(--letter-width)))]';
