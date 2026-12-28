@@ -67,6 +67,31 @@ describe('the page behind an address', () => {
         expect(inside('/account/', '?terug=a')).toBe('/account/?terug=a');
     });
 
+    it.each([
+        ['/account/', 'terug=afrekenen'],
+        ['/account/adres/', 'nieuw=1'],
+        ['/account/bestellingen/', 'pagina=2'],
+        ['/account/link/', 'soort=adres'],
+        ['/account/loyaliteit/', 'pagina=2'],
+        ['/account/opnieuw/', 'bestelling=1042&code=a'],
+        ['/account/verlanglijst/', 'pagina=2'],
+        ['/account/wachtwoord-vergeten/', 'code=a'],
+        ['/afmelden/', 'code=a'],
+        ['/afrekenen/', 'code=a'],
+        ['/afrekenen/bestelling-ontvangen/1042/', 'code=a'],
+        ['/afrekenen/betalen/1042/', 'code=a'],
+        ['/afrekenen/testbestelling/', 'code=a'],
+        ['/mijn-gegevens/', 'code=a'],
+        ['/nieuwsbrief/bevestigd/', 'code=a'],
+        ['/voorraadmelding/', 'code=a'],
+        ['/winkelmail/', 'code=a'],
+    ])('keeps the question of %s, also as a page of Payload', (path, words) => {
+        const book = { ...BOOK, live: new Set([...BOOK.live, path]) };
+        expect(
+            insideAddress(book, { isStaff: false, path, search: `?${words}` }),
+        ).toEqual({ path, search: `?${words}` });
+    });
+
     it('stays as it is for an unknown page', () => {
         expect(inside('/onbekend/', '?a=b')).toBe('/onbekend/?a=b');
     });
