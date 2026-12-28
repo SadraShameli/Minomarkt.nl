@@ -28,6 +28,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { mapTogether } from '~/lib/do-each';
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import { makeOnce } from '~/lib/make-once';
 import { personKeys } from '~/lib/person-key';
@@ -275,22 +276,23 @@ async function addOrders(
     email: string,
 ): Promise<ClaimedOrders> {
     const emailKey = personKeys({ email }).emailKey ?? null;
-    const added: PointsOfClaim[] = [];
-    for (const orderId of await readOrdersToClaim(scope, email)) {
-        const { result } = await claimOrder(scope).run({
-            input: {
-                actor: { customerId, kind: ActorKind.Customer },
-                channel: Channel.Site,
-                customerId,
-                emailKey,
-                key: `claim-orders:${customerId}:${orderId}`,
-                orderId,
-            },
-        });
-        if (result.added) {
-            added.push(result.added);
-        }
-    }
+    const claimed = await mapTogether(
+        await readOrdersToClaim(scope, email),
+        async (orderId): Promise<PointsOfClaim[]> => {
+            const { result } = await claimOrder(scope).run({
+                input: {
+                    actor: { customerId, kind: ActorKind.Customer },
+                    channel: Channel.Site,
+                    customerId,
+                    emailKey,
+                    key: `claim-orders:${customerId}:${orderId}`,
+                    orderId,
+                },
+            });
+            return result.added ? [result.added] : [];
+        },
+    );
+    const added = claimed.flat();
     return {
         linkSent: false,
         orders: added.length,
