@@ -16,8 +16,7 @@ const OPENS_A_CALL =
 const SOURCE = /^(?:apps|packages)\/[^/]+\/src\/.+\.tsx?$/;
 
 export const CALLERS: Readonly<Record<string, Reach>> = {
-    'apps/medusa/src/admin/components/access/ask-shop.ts': OWN_PROGRAM,
-    'apps/medusa/src/admin/lib/printing/api.ts': OWN_PROGRAM,
+    'apps/medusa/src/admin/components/access/page-person.ts': OWN_PROGRAM,
     'apps/medusa/src/lib/ask-site.ts': OWN_PROGRAM,
     'apps/medusa/src/lib/brevo/client.ts': OutsideService.Brevo,
     'apps/medusa/src/lib/google/client.ts': OutsideService.Google,
@@ -31,18 +30,26 @@ export const CALLERS: Readonly<Record<string, Reach>> = {
     'apps/medusa/src/modules/telegram-chat/service.ts': OutsideService.Telegram,
     'apps/medusa/src/telegram/bot.ts': OutsideService.Telegram,
     'apps/medusa/src/telegram/connection.ts': OutsideService.Telegram,
+    'apps/medusa/src/telegram/read-as-text.ts': OutsideService.Telegram,
     'apps/medusa/src/workflows/documents/render-document.ts': OWN_PROGRAM,
+    'apps/medusa/src/workflows/measuring/forget.ts': OutsideService.Statistics,
     'apps/medusa/src/workflows/measuring/send-algolia-order.ts':
         OutsideService.Statistics,
+    'apps/medusa/src/workflows/messages/test-mail.ts': OWN_PROGRAM,
     'apps/medusa/src/workflows/settings/ask-service.ts':
         OutsideService.KeyCheck,
-    'apps/web/src/components/map/map-canvas.tsx': OutsideService.Google,
-    'apps/web/src/content/ask-shop-about-photo.ts': OWN_PROGRAM,
+    'apps/web/src/components/frame/keep-presses.ts': OWN_PROGRAM,
+    'apps/web/src/components/map/started-map.tsx': OutsideService.Google,
     'apps/web/src/content/hooks/refresh.ts': OWN_PROGRAM,
+    'apps/web/src/content/tools/photos.ts': OWN_PROGRAM,
+    'apps/web/src/content/utilities/ask-shop-about-photo.ts': OWN_PROGRAM,
     'apps/web/src/features/addresses/answer-for.ts': OWN_PROGRAM,
     'apps/web/src/features/dish/window-data.ts': OWN_PROGRAM,
     'apps/web/src/features/measuring/customer-reviews.tsx':
         OutsideService.Statistics,
+    'apps/web/src/features/measuring/follow-consent.ts': OWN_PROGRAM,
+    'apps/web/src/features/menu-designs/files/ask-file.ts': OWN_PROGRAM,
+    'apps/web/src/features/menu-designs/files/make-file.ts': OWN_PROGRAM,
     'apps/web/src/features/order/pay/mollie-script.ts': OutsideService.Mollie,
     'apps/web/src/features/requests/spam-check.tsx': OWN_PROGRAM,
     'apps/web/src/features/search/search-clicks.ts': OutsideService.Statistics,
