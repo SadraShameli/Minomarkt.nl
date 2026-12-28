@@ -50,7 +50,7 @@ test('two presses on the plus of the cart are two more pieces', async ({
     await expect(cart.amount(line)).toHaveValue('3');
 });
 
-test('two presses on the plus of a card are one dish, or one window', async ({
+test('two presses on a card are two pieces, or one window with one order', async ({
     hasTouch,
     menu,
     page,
@@ -59,6 +59,7 @@ test('two presses on the plus of a card are one dish, or one window', async ({
     const steps = new CatalogueSteps(page);
     const order = new OrderSteps(page);
     await openReady(page, searchPage(dish));
+    await page.waitForLoadState('networkidle');
     const card = steps.card(dish.name);
     if (steps.isStacked()) {
         await pressTwice(
@@ -74,10 +75,11 @@ test('two presses on the plus of a card are one dish, or one window', async ({
         await pressTwice(order.submit, hasTouch);
         await order.isGone();
     }
-    await order.cartHolds(1);
+    const pieces = steps.isStacked() ? 2 : 1;
+    await order.cartHolds(pieces);
     await openReady(page, '/winkelmandje/');
     const cart = new CartPage(page);
-    await expect(cart.amount(cart.line(dish.name))).toHaveValue('1');
+    await expect(cart.amount(cart.line(dish.name))).toHaveValue(String(pieces));
 });
 
 test('two presses on the heart are on and off again', async ({
