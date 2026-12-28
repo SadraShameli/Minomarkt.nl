@@ -43,6 +43,13 @@ function answerAbout(
     return present.find(({ asked }) => asked?.includes(id) ?? true);
 }
 
+export function isOfNow(
+    shown: Known,
+    present: readonly PresentAnswer[],
+): boolean {
+    return answerAbout(shown, present) !== undefined;
+}
+
 export function dishWithNow<Shown extends Known>(
     shown: Shown,
     present: readonly PresentAnswer[],

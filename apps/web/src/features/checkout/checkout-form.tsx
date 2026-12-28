@@ -8,6 +8,7 @@ import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { WayToPay } from '@minomarkt/shared/values/order';
+import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import {
     type SubmitEvent,
@@ -27,7 +28,10 @@ import {
 } from 'react-hook-form';
 
 import { MessageSource, replaceMessages } from '~/components/messages';
-import { CheckoutField } from '~/components/problem-text/checkout';
+import {
+    CheckoutField,
+    orderingOffText,
+} from '~/components/problem-text/checkout';
 import { useShopWords } from '~/components/problem-text/shop-words';
 import { lostCoupons, useCart } from '~/features/cart';
 import type { CartAnswer } from '~/features/cart/cart-answer';
@@ -62,7 +66,7 @@ import { holdPress } from '~/lib/press-guard';
 import { routes } from '~/lib/routes';
 import { useFreshPage } from '~/lib/use-fresh-page';
 
-import { saveDetails, submitOrder } from './actions';
+import { saveDetails, type SentOrder, submitOrder } from './actions';
 import { type ChangedTotal, ChangesWindow } from './changes-window';
 import { CheckoutSection, useCheckoutParts } from './checkout-parts';
 import { CollectBox } from './collect-box';
@@ -74,7 +78,7 @@ import {
     readDraft,
 } from './draft';
 import { filledParts } from './filled-parts';
-import { isStillFree, useFreshTimes } from './fresh-times';
+import { isStillFree, useFreshCheckout } from './fresh-times';
 import { PickupPart } from './pickup-part';
 import {
     askForOrder,
@@ -186,25 +190,49 @@ export function CheckoutForm({
     const t = useTranslations('checkout');
     const orderWords = useTranslations('order');
     const words = useShopWords();
-    const { cart: kept, isWaiting, orderAddress, store } = useCart();
+    const {
+        cart: kept,
+        cartClient,
+        isKnown,
+        isWaiting,
+        orderAddress,
+    } = useCart();
     const cart = kept ?? firstCart;
     const { showFilled } = useCheckoutParts();
-    const { pickup, readAgain } = useFreshTimes(firstPickup);
+    const [isSending, setIsSending] = useState(false);
+    const { closed, pickup, readAgain } = useFreshCheckout(firstPickup, {
+        isSending,
+        owner: customerId,
+    });
+    const { mutateAsync: sendDetails } = useMutation({
+        mutationFn: saveDetails,
+        networkMode: 'always',
+        retry: false,
+    });
+    const { mutateAsync: sendOrder } = useMutation({
+        mutationFn: (sent: SentOrder) => askForOrder(submitOrder, sent),
+        networkMode: 'always',
+        retry: false,
+    });
     const [saver] = useState(
         () =>
             new DetailsSaver({
-                onSaved: (saved) => {
-                    const lost = lostCoupons(
-                        { after: saved.cart, before: store.read().cart },
-                        words,
+                owner: customerId,
+                save: async (sent) => {
+                    const { before, ...answer } = await cartClient.save(() =>
+                        sendDetails(sent),
                     );
-                    store.take({ kept: saved, problem: null });
+                    const lost = answer.kept
+                        ? lostCoupons(
+                              { after: answer.kept.cart, before },
+                              words,
+                          )
+                        : [];
                     if (lost.length > 0) {
                         replaceMessages(MessageSource.Checkout, lost);
                     }
+                    return answer;
                 },
-                owner: customerId,
-                save: saveDetails,
             }),
     );
     const [start] = useState(() => newestDetails(firstCart, {}));
@@ -241,7 +269,6 @@ export function CheckoutForm({
         setWished(startWay(waysOfShop, drafted));
     }
     const { chosen, ways } = useWaysHere(waysOfShop, wished);
-    const [isSending, setIsSending] = useState(false);
     const [changed, setChanged] = useState<ChangedTotal | null>(null);
     const cardFields = useRef<CardFieldsHandle>(null);
     const isChecking = useRef(false);
@@ -254,7 +281,10 @@ export function CheckoutForm({
 
     const totalCents = cart.amounts.total.netCents;
     const content = contentOf(cart);
-    const faults = cartFaults(cart, words);
+    const faults = [
+        ...(closed ? [orderingOffText(closed.reopensAt, words)] : []),
+        ...cartFaults(cart, words),
+    ];
     const isMoving =
         isTimeByShop &&
         !isSending &&
@@ -265,7 +295,7 @@ export function CheckoutForm({
     const cannotOrder = faults.length > 0 || pickup.problem !== null;
 
     const begin = useEffectEvent((): void => {
-        store.take(loaded);
+        cartClient.open(loaded);
         measureBeginCheckout(firstCart);
         const draft = readDraft(customerId);
         const { pickup: draftedTime, pickupByShop, ...typed } = draft;
@@ -296,7 +326,10 @@ export function CheckoutForm({
         });
     });
 
-    useLayoutEffect(() => store.standOnPageOf(customerId), [customerId, store]);
+    useLayoutEffect(
+        () => cartClient.standOnPageOf(customerId),
+        [cartClient, customerId],
+    );
 
     useEffect(() => {
         begin();
@@ -315,8 +348,12 @@ export function CheckoutForm({
     }, [content]);
 
     const followCart = useEffectEvent((): void => {
-        const newest = store.read();
-        if (newest.cart !== kept || newest.orderAddress !== orderAddress) {
+        const newest = cartClient.read();
+        if (
+            !newest.isKnown ||
+            newest.cart !== kept ||
+            newest.orderAddress !== orderAddress
+        ) {
             return;
         }
         if (orderAddress !== null) {
@@ -328,7 +365,7 @@ export function CheckoutForm({
 
     useEffect(() => {
         followCart();
-    }, [isWaiting, kept, orderAddress]);
+    }, [isKnown, isWaiting, kept, orderAddress]);
 
     useEffect(() => {
         showFilled(
@@ -400,7 +437,7 @@ export function CheckoutForm({
             return refuse(unsaved);
         }
         saver.close();
-        await store.settled();
+        await cartClient.settled();
         const payment = chosen ?? wayOf(WayToPay.Cash);
         const cardToken =
             totalCents === 0
@@ -415,7 +452,7 @@ export function CheckoutForm({
             return false;
         }
         key.current ??= crypto.randomUUID();
-        const answer = await askForOrder(submitOrder, {
+        const answer = await sendOrder({
             agreedChanges: [...agreed.changes],
             cardToken,
             expectedTotalCents: agreed.totalCents,
@@ -436,7 +473,7 @@ export function CheckoutForm({
             return leaveFor(answer.next);
         }
         const { kept: present, problem } = answer;
-        store.take({ kept: present, problem: null });
+        cartClient.take({ kept: present, problem: null });
         if (problem.code === ProblemCode.TotalChanged) {
             setChanged(problem.values);
             return false;
@@ -451,6 +488,7 @@ export function CheckoutForm({
 
     async function send(entry: CheckoutEntry, agreed: Agreed): Promise<void> {
         const release = holdPress();
+        const followAgain = cartClient.hold();
         setIsSending(true);
         showMessages([]);
         let isLeaving = false;
@@ -463,6 +501,7 @@ export function CheckoutForm({
             release();
             if (!isLeaving) {
                 saver.reopen();
+                followAgain();
                 setIsSending(false);
             }
         }

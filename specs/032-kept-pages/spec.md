@@ -66,7 +66,7 @@ The owner wants every advice of [Medusa's page about a fast shop](https://docs.m
 | The year in the footer                                    | Browser: `components/frame/shown-year.tsx`                                                       |
 | End of an offer, last moment of a preorder, stock         | Asked there: `ItemsNowPlace` and `MenuNowPlace`, on a dish, a package and in the window          |
 | The same on the cards of home, the menu and the lists     | Not yet: they get `MenuNowPlace` with the lists. Until then as old as the kept page, 1 hour at most |
-| First pickup times to choose                              | Asked in the checkout, which is made per visit                                                   |
+| First pickup times to choose                              | Asked in the checkout, which is made per visit, and again every minute                           |
 
 The page holds the hours and the moment it was made; the first look of the browser equals it, and `useClock` takes over after that.
 
@@ -74,7 +74,17 @@ The page holds the hours and the moment it was made; the first look of the brows
 
 ## The cart
 
-The query of the cart is the only cart. What a press will do is worked out by pure functions on top of it (`provisional-cart.ts`), and quick presses still travel together. A refused press takes back only itself: what was pressed after it stays. After an error the cart is read again.
+The query of the cart is the only cart, and it holds only what the shop answered. What is shown is that cart with the presses that are under way on top, worked out by pure functions (`cart-state.ts`, `provisional-cart.ts`, `new-lines.ts`). A provisional cart is never written into the query: going back would then also undo what was pressed later.
+
+- **Its key** starts with `KeyOwner.Visitor`: the cart belongs to this browser, through its cookie, and not to a customer. A kept page does not know who the customer is, and a second key would make a second cart. It is read again when `mino_signed_in` changes.
+- **A press** is a mutation. It goes through `change-queue.ts`, one at a time and in order, and quick presses on one amount travel together. `scope` of TanStack Query does not fit: the second press would wait for the first, so nothing could be joined.
+- **A reading** goes through `GET /api/cart`, never a Server Action: Next.js sends those one after another and cannot stop one, so a slow reading would hold up a press. A press stops a reading that is under way, and an answer that was asked before a press is left alone.
+- **A refused press** takes back only itself. After no answer the cart is read again, and the same press keeps its key.
+- **Without a network** nothing waits to be sent later: `networkMode` is `always`. By default a mutation starts by itself when the network is back, which could place an order that somebody had given up.
+- **A new line** has an id of its own until the shop answers. What is pressed on it meanwhile is sent for the real line, and it keeps its place on the page.
+- **What waits is marked** and never shown as certain: a price that comes from a page and not from now, the total with a coupon, points, a package or a welcome offer that may still come, the VAT of a dish that was not in the cart, and everything of somebody who signed in and may have an older cart.
+
+`GET /api/cart/checkout` renews the cart, the pickup times and whether ordering is on, every minute and when somebody returns to the tab. It is silent from the press on the order button until a refusal.
 
 ## Addresses
 
@@ -86,6 +96,8 @@ The query of the cart is the only cart. What a press will do is worked out by pu
 | `GET /store/shop/me/overview`        | `AccountOverview`: the next order, the last ones, and how many earlier orders can be added               |
 | `GET /store/shop/me/ordered-before`  | `OrderedBefore`: yes or no, for the welcome page                                                         |
 | `GET /store/customers/me?fields=`    | Only the fields the site uses. Where only the id counts, only the id                                     |
+| `GET /api/cart` on the site          | The cart of the cookie, or none, never kept                                                              |
+| `GET /api/cart/checkout` on the site | That cart, its pickup times and whether ordering is on, never kept                                       |
 | `GET /api/menu/now` on the site      | `MenuNow`, never kept                                                                                    |
 | `GET /api/menu/now?ids=` on the site | `ItemsNow`, never kept                                                                                   |
 

@@ -2,27 +2,22 @@
 
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { TotalChange } from '@minomarkt/shared/shapes/amounts';
-import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { ActionInput, Cents, Id } from '@minomarkt/shared/shapes/basics';
 import { CartDetails, ChosenTime } from '@minomarkt/shared/shapes/cart-details';
-import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import { headers } from 'next/headers';
 import * as z from 'zod';
 
 import type { CartAnswer } from '~/features/cart/cart-answer';
 import { changeCart, refuseOther } from '~/features/cart/server/cart-calls';
-import {
-    readCartId,
-    readCartOfVisitor,
-} from '~/features/cart/server/cart-cookie';
+import { readCartOfVisitor } from '~/features/cart/server/cart-cookie';
 import { readOrderMeasuring, readOrderOrigin } from '~/features/measuring';
 import { whereToPay } from '~/features/order/pay/pay-address';
 import { readPassCode } from '~/features/pickup-status/pass-cookie';
 import { forOwner } from '~/server/owner-of-page';
 import {
     placeOrder,
-    readPickup,
     readSettings,
     setDetails,
 } from '~/server/shop';
@@ -93,13 +88,6 @@ export async function submitOrder(sent: SentOrder): Promise<OrderAnswer> {
     }
     const { owner, ...order } = input.data;
     return forOwner(owner, () => orderCart(order));
-}
-
-export async function readTimes(): Promise<PickupForCart | Refusal> {
-    const cartId = await readCartId();
-    return cartId === null
-        ? { code: ProblemCode.CartEmpty, values: {} }
-        : readPickup(cartId);
 }
 
 const SavedDetails = ActionInput.extend({

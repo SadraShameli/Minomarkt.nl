@@ -34,9 +34,13 @@ it('says of every question whose answer it is', () => {
     }
 });
 
-it('keeps the cart and its times apart from what everybody sees', () => {
-    for (const key of [queryKeys.cart('nl'), queryKeys.pickupTimes('nl')]) {
-        expect(key[0]).toBe(KeyOwner.Person);
+it('keeps the cart and the checkout apart from what everybody sees', () => {
+    for (const key of [
+        queryKeys.cart('nl'),
+        queryKeys.cartChange('nl'),
+        queryKeys.checkout('nl'),
+    ]) {
+        expect(key[0]).toBe(KeyOwner.Visitor);
         expect(key.at(-1)).toBe('nl');
     }
 });

@@ -18,7 +18,7 @@ import { CartScreen } from '~/features/cart/page/cart-screen';
 
 import { sampleLine } from '../sample-cart';
 
-const { measureCartPage, state, store } = vi.hoisted(() => {
+const { measureCartPage, state, cartClient } = vi.hoisted(() => {
     const start: { shown: CartView | null } = { shown: null };
     return {
         measureCartPage: vi.fn(),
@@ -26,21 +26,22 @@ const { measureCartPage, state, store } = vi.hoisted(() => {
             ...start,
             count: 0,
             isChanging: false,
-            isWaiting: false,
+            hasFailed: false,
+            isKnown: true,
+            isReading: false,
             orderAddress: null as string | null,
-            startedWith: null as CartAnswer | null,
         },
-        store: {
+        cartClient: {
             listen: vi.fn<(tell: (event: CartEvent) => void) => unknown>(),
             readAgain: vi.fn(),
             standOnPageOf: vi.fn(),
-            startWith: vi.fn(),
+            open: vi.fn(),
         },
     };
 });
 
 vi.mock('~/features/cart/cart-provider', () => ({
-    useCart: () => ({ ...state, store }),
+    useCart: () => ({ ...state, cartClient }),
 }));
 vi.mock('~/features/cart/measure-cart', () => ({ measureCartPage }));
 vi.mock('~/components/messages/arrived-messages', () => ({
@@ -87,7 +88,7 @@ const UNREACHABLE: CartAnswer = {
 };
 
 function show(loaded: CartAnswer, showsExtras = true): string {
-    state.startedWith = loaded;
+    state.isKnown = loaded.kept !== undefined;
     return render(
         <CartScreen
             contactAddress="/contact/"
@@ -111,11 +112,12 @@ beforeEach(() => {
     Object.assign(state, {
         shown: null,
         count: 0,
+        hasFailed: false,
         isChanging: false,
-        isWaiting: false,
+        isReading: false,
         orderAddress: null,
     });
-    store.listen.mockReturnValue(() => undefined);
+    cartClient.listen.mockReturnValue(() => undefined);
     vi.stubGlobal('requestAnimationFrame', (run: () => void) => {
         run();
         return 0;
@@ -129,7 +131,7 @@ afterEach(() => {
 
 describe('CartScreen', () => {
     it('shows no fault while the first dish is on its way', () => {
-        Object.assign(state, { count: 1, isChanging: true, isWaiting: true });
+        Object.assign(state, { count: 1, isChanging: true });
         const text = show(NO_CART);
         expect(text).toContain('Je winkelmandje is leeg');
         expect(text).not.toContain('Er ging iets mis');
@@ -137,7 +139,7 @@ describe('CartScreen', () => {
 
     it('tells the cart whose page it is', () => {
         show(NO_CART);
-        expect(store.standOnPageOf).toHaveBeenCalledExactlyOnceWith('cus_1');
+        expect(cartClient.standOnPageOf).toHaveBeenCalledExactlyOnceWith('cus_1');
     });
 
     it('shows a filled cart', () => {
@@ -154,8 +156,16 @@ describe('CartScreen', () => {
             expect(text).toContain(part);
         }
         expect(text).not.toContain('Favorieten');
-        expect(store.startWith).toHaveBeenCalledOnce();
+        expect(cartClient.open).toHaveBeenCalledOnce();
         expect(measureCartPage).toHaveBeenCalledExactlyOnceWith(FILLED);
+    });
+
+    it('keeps the favourites until the shop knows the extras', () => {
+        state.shown = { ...FILLED, keptUntil: '' };
+        const text = show(NO_CART);
+        expect(text).toContain('De regels');
+        expect(text).toContain('Favorieten');
+        expect(text).not.toContain('Lekker erbij');
     });
 
     it('leaves the extras out when the owner wants that', () => {
@@ -176,14 +186,14 @@ describe('CartScreen', () => {
     });
 
     it('shows soft shapes while the cart is read', () => {
-        state.isWaiting = true;
+        state.isReading = true;
         const text = show(UNREACHABLE);
         expect(document.querySelector('[data-slot="skeleton"]')).not.toBeNull();
         expect(text).not.toContain('leeg');
     });
 
     it('offers a link instead of waiting for ever without scripts', () => {
-        state.isWaiting = true;
+        state.isReading = true;
         show(UNREACHABLE);
         expect(
             screen
@@ -193,12 +203,12 @@ describe('CartScreen', () => {
     });
 
     it('offers another try when the cart cannot be read', () => {
-        state.count = 3;
+        Object.assign(state, { count: 3, hasFailed: true });
         show(UNREACHABLE);
         fireEvent.click(
             screen.getByRole('button', { name: 'Probeer het opnieuw' }),
         );
-        expect(store.readAgain).toHaveBeenCalledOnce();
+        expect(cartClient.readAgain).toHaveBeenCalledOnce();
     });
 
     it('links to an order that was placed in another tab', () => {
@@ -215,7 +225,7 @@ describe('CartScreen', () => {
     it('reads the new number and total out', () => {
         state.shown = FILLED;
         show(kept(FILLED));
-        const [listener] = store.listen.mock.lastCall ?? [];
+        const [listener] = cartClient.listen.mock.lastCall ?? [];
         assert(listener);
         act(() => {
             listener({

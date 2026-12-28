@@ -8,7 +8,7 @@ import { GuestPoints, MemberPoints } from '~/features/cart/page/points-summary';
 const { change } = vi.hoisted(() => ({ change: vi.fn() }));
 
 vi.mock('~/features/cart/cart-provider', () => ({
-    useCart: () => ({ isWaiting: false, store: { change } }),
+    useCart: () => ({ isWaiting: false, cartClient: { change } }),
 }));
 
 type Points = NonNullable<CartView['points']>;

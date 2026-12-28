@@ -1,6 +1,6 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { DepositMode } from '@minomarkt/shared/values/order';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
 import { shownPackages } from '~/blocks/bundle/bundle';
@@ -21,6 +21,8 @@ import { CartScreen } from '~/features/cart/page/on-demand';
 import { readToldCoupons } from '~/features/cart/server/cart-cookie';
 import { loadCart } from '~/features/cart/server/load-cart';
 import { PackageRow, type ShownDish } from '~/features/menu';
+import { HandOver } from '~/lib/query/hand-over';
+import { queryKeys } from '~/lib/query/query-keys';
 import { routes } from '~/lib/routes';
 import { readPageLinks } from '~/server/content/page-links';
 import { readPage } from '~/server/content/pages';
@@ -69,6 +71,7 @@ export async function Cart({
         favourites,
         links,
         loaded,
+        locale,
         menu,
         settings,
         t,
@@ -79,6 +82,7 @@ export async function Cart({
         readFavourites(),
         readPageLinks(),
         loadCart(),
+        getLocale(),
         readMenu(),
         readSettings(),
         getTranslations(),
@@ -103,23 +107,36 @@ export async function Cart({
         <>
             <Panels>
                 <PartMessages parts={['cart']}>
-                    <CartScreen
-                        contactAddress={addressOf(PageLink.Contact)}
-                        customerId={
-                            isProblem(customer) ? null : customer.customer.id
+                    <HandOver
+                        answers={
+                            loaded.kept === undefined
+                                ? []
+                                : [
+                                      {
+                                          answer: loaded,
+                                          queryKey: queryKeys.cart(locale),
+                                      },
+                                  ]
                         }
-                        depositMode={ordering?.depositMode ?? DepositMode.Off}
-                        favourites={favourites}
-                        introduction={text}
-                        loaded={loaded}
-                        orderUrl={addressOf(PageLink.Order)}
-                        reopensAt={ordering?.reopensAt ?? null}
-                        showsExtras={showsExtras}
-                        showsPickupNote={ordering?.showPickupNote ?? false}
-                        title={title || t('frame.cart')}
-                        toldCoupons={told}
-                        trail={trail}
-                    />
+                    >
+                        <CartScreen
+                            contactAddress={addressOf(PageLink.Contact)}
+                            customerId={
+                                isProblem(customer) ? null : customer.customer.id
+                            }
+                            depositMode={ordering?.depositMode ?? DepositMode.Off}
+                            favourites={favourites}
+                            introduction={text}
+                            loaded={loaded}
+                            orderUrl={addressOf(PageLink.Order)}
+                            reopensAt={ordering?.reopensAt ?? null}
+                            showsExtras={showsExtras}
+                            showsPickupNote={ordering?.showPickupNote ?? false}
+                            title={title || t('frame.cart')}
+                            toldCoupons={told}
+                            trail={trail}
+                        />
+                    </HandOver>
                 </PartMessages>
                 {!isProblem(menu) && offered.length > 0 && (
                     <Panel tone={PanelTone.White}>

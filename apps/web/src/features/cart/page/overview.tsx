@@ -14,6 +14,7 @@ import { orderingOffText } from '~/components/problem-text/checkout';
 import { useShopWords } from '~/components/problem-text/shop-words';
 import { Button } from '~/components/ui/button';
 import { closedText } from '~/features/cart/cart-texts';
+import { isNewCart } from '~/features/cart/new-lines';
 import { WaitingLink } from '~/features/cart/waiting-link';
 import { useVisitor } from '~/features/menu';
 import { Link } from '~/lib/i18n/navigation';
@@ -48,12 +49,16 @@ function Fact({
 }
 
 function PickupFact({
-    cart: { firstPickup, preorder },
+    cart,
     contactAddress,
 }: Pick<OverviewProps, 'cart' | 'contactAddress'>) {
+    const { firstPickup, preorder } = cart;
     const t = useTranslations('cart');
     const locale = useLocale();
 
+    if (isNewCart(cart)) {
+        return <Fact icon={Clock}>&nbsp;</Fact>;
+    }
     if (preorder) {
         return (
             <Fact icon={Clock}>

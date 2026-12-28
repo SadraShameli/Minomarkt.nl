@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as Messages from '~/components/messages';
-import type { CartSnapshot, CartStore } from '~/features/cart/cart-store';
+import type { CartClient } from '~/features/cart/cart-client';
+import { type CartSnapshot, NOTHING_KNOWN } from '~/features/cart/cart-state';
 import { useWaitingLinks } from '~/features/cart/waiting-link';
 
 import { EXAMPLE_CART } from '../checkout/example-cart';
@@ -24,22 +25,12 @@ const opened = vi.fn();
 let state: Pick<CartSnapshot, 'askedOrder' | 'cart' | 'count' | 'isChanging'>;
 
 function Page() {
-    const store: Pick<CartStore, 'change' | 'read' | 'settled'> = {
+    const cartClient: Pick<CartClient, 'change' | 'read' | 'settled'> = {
         change,
-        read: () => ({
-            amounts: new Map(),
-            busyIds: [],
-            isWaiting: state.isChanging,
-            orderAddress: null,
-            shown: null,
-            startedWith: null,
-            waitsForGoods: false,
-            waitsForTotal: false,
-            ...state,
-        }),
+        read: () => ({ ...NOTHING_KNOWN, isWaiting: state.isChanging, ...state }),
         settled,
     };
-    useWaitingLinks(store as CartStore);
+    useWaitingLinks(cartClient as CartClient);
     return (
         <>
             {['/winkelmandje/', '/afrekenen/', '/menu/'].map((address) => (

@@ -32,6 +32,8 @@ import {
 import { cardSettingsOf } from '~/features/order/pay/card-settings';
 import { readPassCode } from '~/features/pickup-status/pass-cookie';
 import { redirect } from '~/lib/i18n/navigation';
+import { HandOver } from '~/lib/query/hand-over';
+import { queryKeys } from '~/lib/query/query-keys';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { readPageLinks } from '~/server/content/page-links';
@@ -218,13 +220,14 @@ export async function CheckoutScreen({
         readAroundCart(),
     ]);
     const { kept, problem } = loaded;
+    const locale = await getLocale();
     if (problem?.code === ProblemCode.CartAlreadyOrdered) {
-        redirect({ href: problem.values.address, locale: await getLocale() });
+        redirect({ href: problem.values.address, locale });
     }
     if (kept?.cart.openOrder) {
         redirect({
             href: kept.cart.openOrder.address,
-            locale: await getLocale(),
+            locale,
         });
     }
     if (kept === null || kept?.cart.count === 0) {
@@ -253,12 +256,28 @@ export async function CheckoutScreen({
                             AccountPlace.Checkout,
                         )}
                     />
-                    <CheckoutForm
-                        {...start}
-                        firstCart={kept.cart}
-                        key={start.customerId}
-                        loaded={loaded}
-                    />
+                    <HandOver
+                        answers={[
+                            {
+                                answer: loaded,
+                                queryKey: queryKeys.cart(locale),
+                            },
+                            {
+                                answer: {
+                                    closed: null,
+                                    pickup: start.firstPickup,
+                                },
+                                queryKey: queryKeys.checkout(locale),
+                            },
+                        ]}
+                    >
+                        <CheckoutForm
+                            {...start}
+                            firstCart={kept.cart}
+                            key={start.customerId}
+                            loaded={loaded}
+                        />
+                    </HandOver>
                 </>
             )}
         </CheckoutPanel>

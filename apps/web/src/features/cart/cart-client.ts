@@ -1,0 +1,796 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ActionKey, Id } from '@minomarkt/shared/shapes/basics';
+import type { CartView } from '@minomarkt/shared/shapes/cart';
+import type { Locale } from '@minomarkt/shared/values/locale';
+import type { DepositMode } from '@minomarkt/shared/values/order';
+import {
+    hashKey,
+    MutationObserver,
+    type QueryClient,
+} from '@tanstack/react-query';
+
+import { readCookie, writeCookie } from '~/features/consent/choice';
+import { openPrivatePage } from '~/features/measuring';
+import type { OrderAnswer, SeenItem } from '~/features/menu';
+import {
+    answerInTime,
+    LONGEST_WAIT_FOR_ORDER_MS,
+    LONGEST_WAIT_MS,
+} from '~/lib/answer-in-time';
+import { queryKeys } from '~/lib/query/query-keys';
+import { SIGNED_IN_MARKER } from '~/lib/signed-in-marker';
+
+import { type CartAnswer, isLastDay, type KeptCart } from './cart-answer';
+import {
+    type AmountPress,
+    type CartPress,
+    type DishAmountPress,
+    isCartPress,
+    nameOfPress,
+    nameOfWish,
+    PressKind,
+    type WishPress,
+} from './cart-press';
+import type { ReadCart } from './cart-shape';
+import {
+    type AskedOrder,
+    type CartSnapshot,
+    cartState,
+    NOTHING_KNOWN,
+    OrderChoice,
+} from './cart-state';
+import type { CartEvent, CartWish } from './cart-wishes';
+import { ChangeQueue } from './change-queue';
+import { COUNT_COOKIE, countIn, countMark } from './count-cookie';
+import { addedIds, isNewId, newId } from './new-lines';
+import {
+    amountIn,
+    planDish,
+    wholeAmount,
+    withRealIds,
+} from './provisional-cart';
+import { submitWish } from './server/cart-actions';
+import { VISIT_COOKIE } from './welcome/visit-cookie';
+import { WishKind } from './wish-kind';
+
+interface Outcome extends CartAnswer {
+    readonly before: CartView | null;
+    readonly isLeftAlone: boolean;
+    readonly presses: readonly CartPress[];
+    readonly wish: CartWish | null;
+}
+
+type Sent = Omit<Outcome, 'presses'>;
+
+interface Attempt {
+    readonly before: CartView | null;
+    readonly key: ActionKey;
+    readonly wish: CartWish;
+}
+
+type Plan = (cart: CartView | null) => CartWish | null;
+
+const SAVING = 'details';
+
+const NO_ANSWER: CartAnswer = {
+    kept: undefined,
+    problem: { code: ProblemCode.Busy, values: {} },
+};
+
+function readCountCookie(): string | null {
+    return readCookie(document.cookie, COUNT_COOKIE);
+}
+
+function readSession(): string | null {
+    return readCookie(document.cookie, SIGNED_IN_MARKER);
+}
+
+function markOf(kept: KeptCart | null | undefined): string | null {
+    return kept ? encodeURIComponent(countMark(kept.cart)) : null;
+}
+
+function isSameWish(one: CartWish, other: CartWish): boolean {
+    return JSON.stringify(one) === JSON.stringify(other);
+}
+
+function unpaidOrderIn({ kept, problem }: CartAnswer): string | null {
+    return problem?.code === ProblemCode.CartAlreadyOrdered && kept
+        ? problem.values.address
+        : null;
+}
+
+export class CartClient {
+    private readonly answered = new WeakSet<CartPress>();
+
+    private askedOrder: AskedOrder | null = null;
+
+    private readonly changeKey: readonly string[];
+
+    private hasFailed = false;
+
+    private hasToRead = false;
+
+    private isHeld = false;
+
+    private readonly listeners = new Set<(event: CartEvent) => void>();
+
+    private owner: Id | null = null;
+
+    private readonly realIds = new Map<Id, Id>();
+
+    private readonly shownKeys = new Map<Id, Id>();
+
+    private readonly queryKey: ReturnType<typeof queryKeys.cart>;
+
+    private readonly queue = new ChangeQueue<Outcome>({
+        answered: (outcome, isReplaced) => {
+            for (const press of outcome.presses) {
+                this.answered.add(press);
+            }
+            this.forgetStarts();
+            this.learnIds(outcome);
+            this.keep(outcome);
+            this.publish();
+            this.tell(outcome, isReplaced);
+        },
+        isRefused: ({ problem, wish }) => problem !== null && wish !== null,
+    });
+
+    private readonly seenLater = new WeakMap<CartPress, SeenItem>();
+
+    private seenCookie: string | null = null;
+
+    private seenSession: string | null = null;
+
+    private snapshot = NOTHING_KNOWN;
+
+    private turn = 0;
+
+    private readonly starts = new Map<Id, number | null>();
+
+    private unanswered: Attempt | null = null;
+
+    private readonly waiting = new Map<string, CartPress[]>();
+
+    private readonly watchers = new Set<() => void>();
+
+    public constructor(
+        private readonly queries: QueryClient,
+        locale: Locale,
+        private readonly depositMode: DepositMode | null,
+    ) {
+        this.queryKey = queryKeys.cart(locale);
+        this.changeKey = queryKeys.cartChange(locale);
+        queries.setQueryDefaults(this.queryKey, {
+            gcTime: Infinity,
+            networkMode: 'always',
+            retry: false,
+            staleTime: 0,
+        });
+    }
+
+    public readonly read = (): CartSnapshot => this.snapshot;
+
+    public readonly watch = (tell: () => void): (() => void) => {
+        this.watchers.add(tell);
+        return () => {
+            this.watchers.delete(tell);
+        };
+    };
+
+    public listen(tell: (event: CartEvent) => void): () => void {
+        this.listeners.add(tell);
+        return () => {
+            this.listeners.delete(tell);
+        };
+    }
+
+    public start(): () => void {
+        const ended = new AbortController();
+        const { signal } = ended;
+        const follow = (): void => {
+            this.followCookie();
+        };
+        const look = (): void => {
+            if (document.visibilityState === 'visible') {
+                this.followCookie();
+                this.renew();
+            }
+        };
+        const hurry = (): void => {
+            this.queue.hurry();
+        };
+        const cartHash = hashKey(this.queryKey);
+        const changeHash = hashKey(this.changeKey);
+        const stopReading = this.queries
+            .getQueryCache()
+            .subscribe(({ query }) => {
+                if (query.queryHash === cartHash) {
+                    this.publish();
+                }
+            });
+        const stopChanging = this.queries
+            .getMutationCache()
+            .subscribe(({ mutation }) => {
+                const key = mutation?.options.mutationKey;
+                if (key && hashKey(key) === changeHash) {
+                    this.publish();
+                }
+            });
+        window.addEventListener('focus', follow, { signal });
+        window.addEventListener('pageshow', follow, { signal });
+        window.addEventListener('pagehide', hurry, { signal });
+        document.addEventListener('visibilitychange', look, { signal });
+        this.seenSession = readSession();
+        follow();
+        this.publish();
+        return () => {
+            ended.abort();
+            stopReading();
+            stopChanging();
+        };
+    }
+
+    public standOnPageOf(owner: Id | null): () => void {
+        this.owner = owner;
+        return () => {
+            this.owner = null;
+        };
+    }
+
+    public open(loaded: CartAnswer): void {
+        queueMicrotask(() => {
+            if (this.queue.isRunning) {
+                return;
+            }
+            const cookie = readCountCookie();
+            const mark = markOf(loaded.kept);
+            if (
+                loaded.kept === undefined ||
+                mark !== cookie ||
+                mark !== markOf(this.kept)
+            ) {
+                this.readAgain();
+                return;
+            }
+            this.seenCookie = cookie;
+            this.seenSession = readSession();
+            if (loaded.kept && isLastDay(loaded.kept.keptUntil)) {
+                this.readAgain();
+            }
+        });
+    }
+
+    public hold(): () => void {
+        this.isHeld = true;
+        void this.queries.cancelQueries({ queryKey: this.queryKey });
+        return () => {
+            this.isHeld = false;
+        };
+    }
+
+    public async follow<Answer extends { readonly cart: ReadCart }>(
+        ask: () => Promise<Answer>,
+    ): Promise<Answer> {
+        const { turn } = this;
+        const answer = await ask();
+        if (turn === this.turn && !this.isHeld) {
+            this.take(answer.cart);
+        }
+        return answer;
+    }
+
+    public async save(
+        send: () => Promise<CartAnswer>,
+    ): Promise<CartAnswer & { readonly before: CartView | null }> {
+        this.turn += 1;
+        if (!this.queue.isRunning) {
+            void this.queries.cancelQueries({ queryKey: this.queryKey });
+        }
+        return this.queue.run({
+            name: SAVING,
+            send: async () => ({
+                ...(await send().catch(() => NO_ANSWER)),
+                before: this.cart,
+                isLeftAlone: false,
+                presses: [],
+                wish: null,
+            }),
+        });
+    }
+
+    public take(answer: CartAnswer): void {
+        if (!this.queue.isRunning) {
+            this.keep(answer);
+            this.publish();
+        }
+    }
+
+    public change(
+        wish: CartWish,
+        ids: readonly Id[] = [],
+        seen: Promise<SeenItem> | SeenItem | null = null,
+    ): Promise<OrderAnswer> {
+        const isLate = seen instanceof Promise;
+        const press: WishPress = {
+            ids,
+            key: crypto.randomUUID(),
+            kind: PressKind.Wish,
+            seen: isLate ? null : seen,
+            wish,
+        };
+        if (isLate) {
+            void this.seeLater(press, seen);
+        }
+        const name = nameOfWish(wish);
+        const presses = [...this.takeWaiting(name), press];
+        return this.press(press, () =>
+            this.queue.run({
+                name,
+                send: async () => ({
+                    ...(await this.send((cart) => this.planWish(wish, cart))),
+                    presses,
+                }),
+            }),
+        );
+    }
+
+    public wantLine(lineId: Id, pieces: number): Promise<OrderAnswer> {
+        return this.wantPieces(lineId, pieces, (cart) => {
+            const change = { lineId: this.realId(lineId), pieces };
+            const line = cart?.lines.find(({ id }) => id === change.lineId);
+            return isNewId(change.lineId) || line?.pieces === pieces
+                ? null
+                : { change, kind: WishKind.ChangeLine };
+        });
+    }
+
+    public wantPackage(packageKey: Id, pieces: number): Promise<OrderAnswer> {
+        return this.wantPieces(packageKey, pieces, (cart) => {
+            const change = { packageKey: this.realId(packageKey), pieces };
+            const copy = cart?.packages.find(
+                ({ key }) => key === change.packageKey,
+            );
+            return isNewId(change.packageKey) || copy?.pieces === pieces
+                ? null
+                : { change, kind: WishKind.ChangePackage };
+        });
+    }
+
+    public wantDish(
+        dishId: Id,
+        amount: number,
+        seen: SeenItem | null = null,
+    ): Promise<OrderAnswer> {
+        if (!this.starts.has(dishId)) {
+            const isUnknown = this.hasToRead && this.kept === undefined;
+            this.starts.set(
+                dishId,
+                isUnknown && !this.isAddingUnanswered(dishId) ? null : 0,
+            );
+        }
+        if (amountIn(this.cart, dishId) === 0) {
+            this.realIds.delete(newId(dishId));
+        }
+        const press: DishAmountPress = {
+            amount,
+            dishId,
+            key: crypto.randomUUID(),
+            kind: PressKind.DishAmount,
+            seen,
+        };
+        return this.want(press, (cart) => {
+            const start = this.starts.get(dishId) ?? amountIn(cart, dishId);
+            this.starts.set(dishId, start);
+            return planDish(dishId, wholeAmount(amount, start), cart);
+        });
+    }
+
+    public readAgain(): void {
+        this.hasToRead = true;
+        if (!this.queue.isRunning) {
+            void this.ask();
+        }
+        this.publish();
+    }
+
+    public followCookie(): void {
+        const cookie = readCountCookie();
+        const session = readSession();
+        const isSamePerson = session === this.seenSession;
+        if (
+            this.queue.isRunning ||
+            this.isHeld ||
+            (cookie === this.seenCookie && isSamePerson)
+        ) {
+            return;
+        }
+        this.seenSession = session;
+        if (cookie === null) {
+            const address = this.kept?.cart.openOrder?.address;
+            this.take({
+                kept: null,
+                problem:
+                    address === undefined
+                        ? null
+                        : {
+                              code: ProblemCode.CartAlreadyOrdered,
+                              values: { address },
+                          },
+            });
+        } else if (cookie === markOf(this.kept) && isSamePerson) {
+            this.seenCookie = cookie;
+        } else {
+            this.readAgain();
+        }
+    }
+
+    public settled(): Promise<boolean> {
+        this.queue.hurry();
+        return this.queue.settled();
+    }
+
+    private get kept(): KeptCart | null | undefined {
+        return this.queries.getQueryData<ReadCart>(this.queryKey)?.kept;
+    }
+
+    private get cart(): CartView | null {
+        return this.kept?.cart ?? null;
+    }
+
+    private get pressed(): CartPress[] {
+        return this.queries
+            .getMutationCache()
+            .findAll({
+                exact: true,
+                mutationKey: this.changeKey,
+                status: 'pending',
+            })
+            .flatMap(({ state }) => {
+                const press: unknown = state.variables;
+                return isCartPress(press) && !this.answered.has(press)
+                    ? [press]
+                    : [];
+            });
+    }
+
+    private readonly realId = (id: Id): Id => this.realIds.get(id) ?? id;
+
+    private planWish(wish: CartWish, cart: CartView | null): CartWish | null {
+        const real = withRealIds(wish, this.realId);
+        switch (real.kind) {
+            case WishKind.ChangeLine: {
+                return isNewId(real.change.lineId) ? null : real;
+            }
+            case WishKind.ChangePackage: {
+                return isNewId(real.change.packageKey) ? null : real;
+            }
+            case WishKind.RemoveLine: {
+                return isNewId(real.lineId) ? null : real;
+            }
+            case WishKind.RemovePackage: {
+                return isNewId(real.packageKey) ? null : real;
+            }
+            default: {
+                return cart === null && real.kind === WishKind.RememberWelcome
+                    ? null
+                    : real;
+            }
+        }
+    }
+
+    private learnIds({ before, kept, presses, wish }: Outcome): void {
+        const after = kept?.cart;
+        if (!after || wish === null) {
+            return;
+        }
+        for (const { hasStood, realId, shownId } of addedIds(
+            presses,
+            wish,
+            before,
+            after,
+        )) {
+            this.realIds.set(shownId, realId);
+            if (!hasStood) {
+                this.shownKeys.set(realId, shownId);
+            }
+        }
+    }
+
+    private renew(): void {
+        if (
+            this.kept &&
+            !this.hasToRead &&
+            !this.isHeld &&
+            !this.queue.isRunning
+        ) {
+            void this.ask();
+        }
+    }
+
+    private async ask(): Promise<boolean> {
+        let hasCome = false;
+        this.hasFailed = false;
+        this.seenCookie = readCountCookie();
+        try {
+            await this.queries.fetchQuery<ReadCart>({
+                queryFn: async ({ signal }) => {
+                    const { askCartNow } = await import('./ask-cart');
+                    const answer = await askCartNow(
+                        this.owner,
+                        AbortSignal.any([
+                            signal,
+                            AbortSignal.timeout(LONGEST_WAIT_MS),
+                        ]),
+                    );
+                    signal.throwIfAborted();
+                    hasCome = true;
+                    this.hasToRead = false;
+                    return answer;
+                },
+                queryKey: this.queryKey,
+            });
+        } catch {
+            hasCome = false;
+        }
+        this.hasFailed = !hasCome;
+        if (hasCome) {
+            this.keepCookie();
+        }
+        this.publish();
+        return hasCome;
+    }
+
+    private async seeLater(
+        press: CartPress,
+        seeing: Promise<SeenItem>,
+    ): Promise<void> {
+        try {
+            this.seenLater.set(press, await seeing);
+            this.publish();
+        } catch {
+            return;
+        }
+    }
+
+    private takeWaiting(name: string): CartPress[] {
+        const presses = this.waiting.get(name) ?? [];
+        this.waiting.delete(name);
+        return presses;
+    }
+
+    private wantPieces(
+        id: Id,
+        pieces: number,
+        plan: Plan,
+    ): Promise<OrderAnswer> {
+        const press: AmountPress = {
+            id,
+            key: crypto.randomUUID(),
+            kind: PressKind.Amount,
+            pieces,
+        };
+        return this.want(press, plan);
+    }
+
+    private want(
+        press: AmountPress | DishAmountPress,
+        plan: Plan,
+    ): Promise<OrderAnswer> {
+        const name = nameOfPress(press);
+        this.waiting.set(name, [...(this.waiting.get(name) ?? []), press]);
+        return this.press(press, () =>
+            this.queue.want({
+                name,
+                send: async () => {
+                    const presses = this.takeWaiting(name);
+                    return { ...(await this.send(plan)), presses };
+                },
+            }),
+        );
+    }
+
+    private async press(
+        press: CartPress,
+        send: () => Promise<Outcome>,
+    ): Promise<OrderAnswer> {
+        this.turn += 1;
+        if (!this.queue.isRunning) {
+            void this.queries.cancelQueries({ queryKey: this.queryKey });
+        }
+        const { promise, resolve } = Promise.withResolvers<OrderAnswer>();
+        const mutation = new MutationObserver<OrderAnswer, Error, CartPress>(
+            this.queries,
+            {
+                gcTime: 0,
+                mutationFn: () => promise,
+                mutationKey: this.changeKey,
+                networkMode: 'always',
+                retry: false,
+            },
+        );
+        const ending = mutation.mutate(press);
+        const { problem } = await send();
+        const answer = problem ??
+            this.cart ?? { code: ProblemCode.CartEmpty, values: {} };
+        resolve(answer);
+        await ending;
+        mutation.reset();
+        if (this.hasToRead && !this.queue.isRunning) {
+            this.readAgain();
+        }
+        this.publish();
+        return answer;
+    }
+
+    private isAddingUnanswered(dishId: Id): boolean {
+        const wish = this.unanswered?.wish;
+        return wish?.kind === WishKind.AddDish && wish.order.dishId === dishId;
+    }
+
+    private forgetStarts(): void {
+        const wanted = new Set(
+            this.pressed.flatMap((press) =>
+                press.kind === PressKind.DishAmount ? [press.dishId] : [],
+            ),
+        );
+        for (const dishId of this.starts.keys()) {
+            if (!wanted.has(dishId)) {
+                this.starts.delete(dishId);
+            }
+        }
+    }
+
+    private attemptFor(wish: CartWish, before: CartView | null): Attempt {
+        return this.unanswered && isSameWish(this.unanswered.wish, wish)
+            ? this.unanswered
+            : { before, key: crypto.randomUUID(), wish };
+    }
+
+    private async send(plan: Plan): Promise<Sent> {
+        if (this.hasToRead && !(await this.ask())) {
+            const before = this.cart;
+            return {
+                ...NO_ANSWER,
+                before,
+                isLeftAlone: false,
+                wish: plan(before),
+            };
+        }
+        const before = this.cart;
+        const wish = plan(before);
+        if (wish === null) {
+            return {
+                before,
+                isLeftAlone: false,
+                kept: undefined,
+                problem: null,
+                wish,
+            };
+        }
+        const attempt = this.attemptFor(wish, before);
+        const known = { before: attempt.before, wish };
+        const answer = await this.submit(attempt, false);
+        const address = unpaidOrderIn(answer);
+        if (address === null) {
+            return { ...answer, ...known, isLeftAlone: false };
+        }
+        const choice = await this.askAbout(address);
+        if (choice === OrderChoice.Pay) {
+            openPrivatePage(address);
+        }
+        return choice === OrderChoice.Cancel
+            ? {
+                  ...(await this.submit(attempt, true)),
+                  ...known,
+                  isLeftAlone: false,
+              }
+            : { ...answer, ...known, isLeftAlone: true };
+    }
+
+    private async submit(
+        attempt: Attempt,
+        cancelsOrder: boolean,
+    ): Promise<CartAnswer> {
+        const { key, wish } = attempt;
+        this.unanswered = attempt;
+        const given = await answerInTime(
+            () => submitWish({ cancelsOrder, key, owner: this.owner, wish }),
+            LONGEST_WAIT_FOR_ORDER_MS,
+        );
+        const answer = typeof given === 'string' ? NO_ANSWER : given;
+        if (answer.problem?.code !== ProblemCode.Busy) {
+            this.unanswered = null;
+        }
+        return answer;
+    }
+
+    private askAbout(address: string): Promise<OrderChoice> {
+        return new Promise((resolve) => {
+            this.askedOrder = {
+                address,
+                choose: (choice) => {
+                    this.askedOrder = null;
+                    this.publish();
+                    resolve(choice);
+                },
+            };
+            this.publish();
+        });
+    }
+
+    private keep({ kept, problem }: CartAnswer): void {
+        if (kept === undefined) {
+            this.hasToRead ||= problem?.code === ProblemCode.Busy;
+            return;
+        }
+        this.hasFailed = false;
+        this.hasToRead = false;
+        this.queries.setQueryData<ReadCart>(this.queryKey, {
+            kept,
+            problem: kept === null ? problem : null,
+        });
+        this.keepCookie();
+    }
+
+    private keepCookie(): void {
+        const { kept } = this;
+        if (!kept) {
+            this.seenCookie = readCountCookie();
+            return;
+        }
+        writeCookie(
+            COUNT_COOKIE,
+            encodeURIComponent(countMark(kept.cart)),
+            Math.max(0, kept.keptUntil - Math.floor(Date.now() / 1000)),
+        );
+        this.seenCookie = readCountCookie();
+    }
+
+    private tell(
+        { before, isLeftAlone, problem, wish }: Outcome,
+        isReplaced: boolean,
+    ): void {
+        if (wish === null || isLeftAlone || (problem !== null && isReplaced)) {
+            return;
+        }
+        if (problem?.code === ProblemCode.CartAlreadyOrdered) {
+            openPrivatePage(problem.values.address);
+            return;
+        }
+        const after = this.cart;
+        for (const listener of this.listeners) {
+            try {
+                listener({ after, before, problem, wish });
+            } catch (error) {
+                reportError(error);
+            }
+        }
+    }
+
+    private publish(): void {
+        const known = this.queries.getQueryState<ReadCart>(this.queryKey);
+        const { cookie } = document;
+        const isGuest = readCookie(cookie, SIGNED_IN_MARKER) === null;
+        this.snapshot = cartState({
+            askedOrder: this.askedOrder,
+            cookieCount: countIn(this.seenCookie),
+            depositMode: this.depositMode,
+            hasFailed: this.hasFailed,
+            isReading: this.hasToRead && known?.fetchStatus === 'fetching',
+            isUnknown: this.hasToRead,
+            mayHoldMore:
+                (!isGuest && !known?.data?.kept) ||
+                readCookie(cookie, VISIT_COOKIE) !== null,
+            presses: this.pressed,
+            read: known?.data,
+            realId: this.realId,
+            seenOf: (press) => this.seenLater.get(press) ?? press.seen,
+            shownKeys: this.shownKeys,
+            starts: this.starts,
+        });
+        for (const tell of this.watchers) {
+            tell();
+        }
+    }
+}

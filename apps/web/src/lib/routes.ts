@@ -100,6 +100,7 @@ export const routes = {
 
 export const apiRoutes = {
     cart: `${folders.api}/cart`,
+    checkout: `${folders.api}/cart/checkout`,
     dishWindow: (address: string) =>
         `${folders.api}/menu/dishes/${encodeURIComponent(address)}` as const,
     packageWindow: (address: string) =>
@@ -108,7 +109,6 @@ export const apiRoutes = {
     mediaFile: (name: string) =>
         `${folders.api}/media/file/${encodeURIComponent(name)}` as const,
     mediaFiles: `${folders.api}/media/file/`,
-    pickupTimes: `${folders.api}/cart/pickup`,
     refusal: `${folders.api}/measuring/refusal`,
     requestChallenge: `${folders.api}/requests/challenge`,
     requestStart: `${folders.api}/requests/start`,

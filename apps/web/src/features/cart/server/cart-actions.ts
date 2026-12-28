@@ -1,6 +1,5 @@
 'use server';
 
-import type { Id } from '@minomarkt/shared/shapes/basics';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { PassedFor, passMessages } from '~/components/messages/pass-messages';
@@ -34,7 +33,6 @@ import {
     changeCart,
     NOTHING_CHANGED,
     openOrderAgain,
-    readCartAgain,
 } from './cart-calls';
 
 export async function submitWish(sent: SentWish): Promise<CartAnswer> {
@@ -145,8 +143,4 @@ export async function submitDishForm(form: FormData): Promise<void> {
         PassedFor.NextPage,
     );
     redirect({ href: routes.cart, locale: await getLocale() });
-}
-
-export async function askCart(owner: Id | null): Promise<CartAnswer> {
-    return forOwner(owner, readCartAgain);
 }

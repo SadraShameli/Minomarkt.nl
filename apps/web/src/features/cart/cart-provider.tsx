@@ -1,6 +1,9 @@
 'use client';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import type { DepositMode } from '@minomarkt/shared/values/order';
+import { useQueryClient } from '@tanstack/react-query';
+import { useLocale } from 'next-intl';
 import {
     createContext,
     type ReactNode,
@@ -14,7 +17,8 @@ import {
 import { type OrderActions, OrderActionsContext } from '~/features/menu';
 import { usePathname } from '~/lib/i18n/navigation';
 
-import { type CartSnapshot, CartStore } from './cart-store';
+import { CartClient } from './cart-client';
+import { type CartSnapshot, NOTHING_KNOWN } from './cart-state';
 import { measureCartEvent } from './measure-cart';
 import { submitDishForm } from './server/cart-actions';
 import { UnpaidOrderPlace } from './unpaid-order-place';
@@ -22,7 +26,7 @@ import { useWaitingLinks } from './waiting-link';
 import { WishKind } from './wish-kind';
 
 export interface Cart extends CartSnapshot {
-    readonly store: CartStore;
+    readonly cartClient: CartClient;
 }
 
 const CartContext = createContext<Cart | null>(null);
@@ -46,48 +50,77 @@ function piecesPerDish(
 function orderActionsOf({
     amounts,
     busyIds,
+    cartClient,
     count,
     shown,
-    store,
 }: Cart): OrderActions {
     return {
-        addDish: (order) =>
-            store.change({ kind: WishKind.AddDish, order }, [order.dishId]),
+        addDish: (order, dish) =>
+            cartClient.change(
+                { kind: WishKind.AddDish, order },
+                [order.dishId],
+                { dish },
+            ),
         addDishWithoutScripts: submitDishForm,
-        addPackage: (order) =>
-            store.change({ kind: WishKind.AddPackage, order }, [
-                order.packageId,
-            ]),
+        addPackage: (order, offered) =>
+            cartClient.change(
+                { kind: WishKind.AddPackage, order },
+                [order.packageId],
+                offered instanceof Promise
+                    ? offered.then((seen) => ({ offered: seen }))
+                    : { offered },
+            ),
         amountOf: (dishId) => amounts.get(dishId) ?? 0,
-        changeDish: (change, seen) =>
-            store.change(
+        changeDish: (change, line) =>
+            cartClient.change(
                 { change, kind: WishKind.ChangeLine },
                 [change.lineId],
-                seen,
+                { line },
             ),
-        changePackage: (change) =>
-            store.change({ change, kind: WishKind.ChangePackage }, [
-                change.packageKey,
-            ]),
+        changePackage: (change, offered) =>
+            cartClient.change(
+                { change, kind: WishKind.ChangePackage },
+                [change.packageKey],
+                { offered },
+            ),
         countOf: () => count,
         isBusy: (id) => busyIds.includes(id),
         piecesPerDish: () => piecesPerDish(amounts, shown),
-        setAmount: (dishId, amount) => store.wantDish(dishId, amount),
+        setAmount: (dish, amount) =>
+            cartClient.wantDish(dish.id, amount, { dish }),
     };
 }
 
-export function CartProvider({ children }: { readonly children: ReactNode }) {
-    const [store] = useState(() => new CartStore());
-    const snapshot = useSyncExternalStore(store.watch, store.read, store.read);
-    const cart: Cart = { ...snapshot, store };
+function readNothing(): CartSnapshot {
+    return NOTHING_KNOWN;
+}
+
+export function CartProvider({
+    children,
+    depositMode,
+}: {
+    readonly children: ReactNode;
+    readonly depositMode: DepositMode | null;
+}) {
+    const locale = useLocale();
+    const queries = useQueryClient();
+    const [cartClient] = useState(
+        () => new CartClient(queries, locale, depositMode),
+    );
+    const snapshot = useSyncExternalStore(
+        cartClient.watch,
+        cartClient.read,
+        readNothing,
+    );
+    const cart: Cart = { ...snapshot, cartClient };
     const page = usePathname();
 
-    useWaitingLinks(store);
-    useLayoutEffect(() => store.start(), [store]);
-    useEffect(() => store.listen(measureCartEvent), [store]);
+    useWaitingLinks(cartClient);
+    useLayoutEffect(() => cartClient.start(), [cartClient]);
+    useEffect(() => cartClient.listen(measureCartEvent), [cartClient]);
     useEffect(() => {
-        store.followCookie();
-    }, [page, store]);
+        cartClient.followCookie();
+    }, [cartClient, page]);
 
     return (
         <CartContext value={cart}>

@@ -2,19 +2,22 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { GET as readPickupTimes } from '~/app/api/cart/pickup/route';
+import { GET as readCheckout } from '~/app/api/cart/checkout/route';
 import { GET as readCart } from '~/app/api/cart/route';
 import { ownerOfPage } from '~/server/owner-of-page';
 
-const { readCartAgain, readCartId, readPickup } = vi.hoisted(() => ({
+const { loadCheckout, readCartAgain, readCurrentStatus } = vi.hoisted(() => ({
+    loadCheckout: vi.fn(),
     readCartAgain: vi.fn(),
-    readCartId: vi.fn(),
-    readPickup: vi.fn(),
+    readCurrentStatus: vi.fn(),
 }));
 
 vi.mock('~/features/cart/server/cart-calls', () => ({ readCartAgain }));
-vi.mock('~/features/cart/server/cart-cookie', () => ({ readCartId }));
-vi.mock('~/server/shop', () => ({ readPickup }));
+vi.mock('~/features/cart/server/load-cart', () => ({ loadCheckout }));
+vi.mock('~/features/pickup-status/pass-cookie', () => ({
+    readPassCode: () => Promise.resolve(null),
+}));
+vi.mock('~/server/shop', () => ({ readCurrentStatus }));
 
 const BUSY = { code: ProblemCode.Busy, values: {} };
 const EMPTY = { kept: null, problem: null };
@@ -25,8 +28,10 @@ function asked(headers: Record<string, string> = {}): NextRequest {
 
 beforeEach(() => {
     readCartAgain.mockReset().mockResolvedValue(EMPTY);
-    readCartId.mockReset().mockResolvedValue('cart_1');
-    readPickup.mockReset().mockResolvedValue({ days: [] });
+    loadCheckout.mockReset().mockResolvedValue({ loaded: EMPTY, pickup: null });
+    readCurrentStatus
+        .mockReset()
+        .mockResolvedValue({ orderingOn: true, reopensAt: null });
 });
 
 describe('the cart now', () => {
@@ -53,16 +58,31 @@ describe('the cart now', () => {
     });
 });
 
-describe('the pickup times now', () => {
-    it('are those of the cart in the cookie', async () => {
-        const response = await readPickupTimes(asked());
-        expect(readPickup).toHaveBeenCalledExactlyOnceWith('cart_1');
+describe('the checkout now', () => {
+    it('is the cart with its times, and never kept', async () => {
+        const response = await readCheckout(asked());
         expect(response.headers.get('cache-control')).toBe('no-store');
+        await expect(response.json()).resolves.toEqual({
+            cart: EMPTY,
+            closed: null,
+            pickup: null,
+        });
     });
 
-    it('are not asked without a cart', async () => {
-        readCartId.mockResolvedValue(null);
-        expect((await readPickupTimes(asked())).status).toBe(503);
-        expect(readPickup).not.toHaveBeenCalled();
+    it('says since when ordering is off', async () => {
+        const reopensAt = '2027-01-13T11:00:00.000Z';
+        readCurrentStatus.mockResolvedValue({ orderingOn: false, reopensAt });
+        const answer: unknown = await (await readCheckout(asked())).json();
+        expect(answer).toMatchObject({ closed: { reopensAt } });
+    });
+
+    it('is no answer when one of the two is silent', async () => {
+        readCurrentStatus.mockResolvedValue(BUSY);
+        expect((await readCheckout(asked())).status).toBe(503);
+        loadCheckout.mockResolvedValue({
+            loaded: { kept: undefined, problem: BUSY },
+            pickup: null,
+        });
+        expect((await readCheckout(asked())).status).toBe(503);
     });
 });

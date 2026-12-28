@@ -18,6 +18,7 @@ import {
     openWindow,
     type PackageToOrder,
     prepareWindow,
+    seePackage,
     WindowKind,
 } from '~/features/dish';
 import { holdPress } from '~/lib/press-guard';
@@ -82,9 +83,7 @@ function OpeningButton({
     );
 
     function prepare(): void {
-        if (opensWindow) {
-            void prepareWindow(kind, address);
-        }
+        void prepareWindow(kind, address);
     }
 
     function restOn({ pointerType }: PointerEvent): void {
@@ -182,14 +181,17 @@ function OrderPackage({
                 needsChoices && available
                     ? null
                     : () =>
-                          addPackage({
-                              items: itemIds.map((itemId) => ({
-                                  choices: [],
-                                  itemId,
-                              })),
-                              packageId: id,
-                              pieces: LEAST_PIECES,
-                          })
+                          addPackage(
+                              {
+                                  items: itemIds.map((itemId) => ({
+                                      choices: [],
+                                      itemId,
+                                  })),
+                                  packageId: id,
+                                  pieces: LEAST_PIECES,
+                              },
+                              seePackage(address),
+                          )
             }
         >
             {children ?? t(needsChoices ? 'compose' : 'addWhole')}

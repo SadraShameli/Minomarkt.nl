@@ -10,7 +10,6 @@ import {
 } from 'react';
 
 import { useCart } from '~/features/cart';
-import { askCart } from '~/features/cart/server/cart-actions';
 import { CustomerReviews } from '~/features/measuring';
 import { answerInTime } from '~/lib/answer-in-time';
 
@@ -76,7 +75,7 @@ function OrderInSight({
     readonly first: ShownOrder;
     readonly order: AskedOrder;
 }) {
-    const { store } = useCart();
+    const { cartClient } = useCart();
     const [shown, setShown] = useState(first);
     const [news, setNews] = useState('');
     const { content, review } = shown;
@@ -91,10 +90,7 @@ function OrderInSight({
             setNews(answer.spoken);
         }
         if (answer.isReceived && !shown.isReceived) {
-            const cart = await answerInTime(() => askCart(null));
-            if (typeof cart !== 'string') {
-                store.take(cart);
-            }
+            cartClient.readAgain();
         }
     });
 

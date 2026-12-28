@@ -9,6 +9,7 @@ import { queryKeys } from '~/lib/query/query-keys';
 
 import {
     dishWithNow,
+    isOfNow,
     packageWithNow,
     type PresentAnswer,
     windowDishWithNow,
@@ -71,6 +72,10 @@ export function usePackageNow<Shown extends { readonly id: Id }>(
     shown: Shown,
 ): Shown {
     return packageWithNow(shown, useContext(Present));
+}
+
+export function useIsPriceOfNow(id: Id): boolean {
+    return isOfNow({ id }, useContext(Present));
 }
 
 export function useWindowDishesNow<

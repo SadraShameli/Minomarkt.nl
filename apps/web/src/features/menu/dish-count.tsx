@@ -1,7 +1,6 @@
 'use client';
 
 import { amountText } from '@minomarkt/shared/amounts';
-import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
@@ -11,12 +10,9 @@ import { Button } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
 import { priceNow } from './dish-price';
+import { useIsPriceOfNow } from './menu-now';
 import { useOrderActions } from './order-actions';
-
-export type CountedDish = Pick<
-    DishCard,
-    'id' | 'name' | 'offer' | 'priceCents'
->;
+import { type DishToSee, seenDish } from './seen-items';
 
 const STEP =
     'relative rounded-full after:absolute hover:bg-primary-200 focus-visible:rounded-full max-[360px]:size-9 max-[360px]:after:-inset-1';
@@ -26,11 +22,12 @@ export function DishCount({
     dish,
 }: {
     readonly className?: string;
-    readonly dish: CountedDish;
+    readonly dish: DishToSee;
 }) {
     const t = useTranslations('common');
     const locale = useLocale();
     const { amountOf, setAmount } = useOrderActions();
+    const isPriceOfNow = useIsPriceOfNow(dish.id);
     const [wanted, setWanted] = useState<number | null>(null);
     const [hasPressed, setHasPressed] = useState(false);
     const latestPress = useRef(0);
@@ -54,7 +51,7 @@ export function DishCount({
         const pressed = by > 0 ? more : less;
         (next === 0 ? add : pressed).current?.focus({ preventScroll: true });
         try {
-            await setAmount(dish.id, next);
+            await setAmount(seenDish(dish, [], isPriceOfNow), next);
         } finally {
             if (press === latestPress.current) {
                 setWanted(null);

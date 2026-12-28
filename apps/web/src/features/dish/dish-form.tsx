@@ -24,6 +24,8 @@ import {
     LEAST_PIECES,
     MOST_PIECES,
     priceNow,
+    seenDish,
+    useIsPriceOfNow,
     useVisitor,
 } from '~/features/menu';
 import { useOrderActions } from '~/features/menu/order-actions';
@@ -120,6 +122,7 @@ export function DishForm(props: DishFormProps) {
             ? null
             : priceOfPiece({ choices: chosen, dishCents });
     const { lostGroupId } = start;
+    const isPriceOfNow = useIsPriceOfNow(dish.id);
 
     useLayoutEffect(() => {
         startAtRef.current =
@@ -178,7 +181,10 @@ export function DishForm(props: DishFormProps) {
                       pieceCents: pieceCents ?? change.pieceCents,
                   },
               )
-            : addDish({ choices, dishId: dish.id, pieces });
+            : addDish(
+                  { choices, dishId: dish.id, pieces },
+                  seenDish(dish, chosen, isPriceOfNow),
+              );
         onDone();
         release();
         const answer = await answering;
