@@ -2,13 +2,31 @@ import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { readUnfinishedOrders } from '@minomarkt/medusa/src/workflows/place/unfinished-orders';
 import { subMinutes } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { z } from 'zod';
 
+import { ANSWERS_THE_QUESTION, useOfIndex } from '../query-plan.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
-const Plan = z.object({
-    rows: z.array(z.object({ 'QUERY PLAN': z.string() })),
-});
+const ROWS: Readonly<Record<string, readonly string[]>> = {
+    IDX_action_log_details: [
+        `insert into "action_log" (
+            "id", "key", "person", "role", "channel", "action",
+            "subject", "result", "details", "time"
+        )
+        select 'log_' || n, 'key_' || n, 'person', 'owner', 'dashboard',
+            'order.step', 'order_' || n, 'done',
+            jsonb_build_object('orderId', 'order_' || n), now()
+        from generate_series(1, 5000) as n`,
+        'analyze "action_log"',
+    ],
+    IDX_mollie_payment_updated_at: [
+        `insert into "mollie_payment" (
+            "id", "order_id", "amount_cents", "updated_at"
+        )
+        select 'molpay_' || n, 'order_' || n, 500, now() - interval '1 day'
+        from generate_series(1, 5000) as n`,
+        'analyze "mollie_payment"',
+    ],
+};
 
 const QUERIES = [
     [
@@ -213,28 +231,23 @@ async function makeOrder(metadata: Record<string, unknown> | null) {
     return id;
 }
 
-async function planOf(query: string): Promise<string> {
-    const found: unknown = await database().transaction<unknown>(
-        async (transaction) => {
-            await transaction.raw('set local enable_seqscan = off');
-            await transaction.raw('set local enable_sort = off');
-            return transaction.raw(`explain ${query}`);
-        },
-    );
-    return Plan.parse(found)
-        .rows.map((row) => row['QUERY PLAN'])
-        .join(' ');
+function useOf(index: string, query: string): Promise<string> {
+    return useOfIndex(shop.scope, { index, query, rows: ROWS[index] });
 }
 
 describe('what customers and staff ask', () => {
     it.each(EXPRESSION_QUERIES)('can use %s', async (index, query) => {
-        expect(await planOf(query)).toContain(index);
+        const use = await useOf(index, query);
+        expect(use).toContain(index);
+        expect(use).toMatch(ANSWERS_THE_QUESTION);
     });
 });
 
 describe('what the jobs read every few minutes', () => {
     it.each(QUERIES)('can use %s', async (index, query) => {
-        expect(await planOf(query)).toContain(index);
+        const use = await useOf(index, query);
+        expect(use).toContain(index);
+        expect(use).toMatch(ANSWERS_THE_QUESTION);
     });
 
     it('knows how rare an unfinished order is', async () => {
