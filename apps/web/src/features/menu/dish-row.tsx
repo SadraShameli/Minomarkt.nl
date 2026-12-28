@@ -23,13 +23,7 @@ interface DishRowProps extends Pick<
 }
 
 const CARD_WIDTH =
-    'w-[calc((100vw-var(--spacing-gutter))/1.05-12px)] min-[480px]:max-desktop:w-[calc((100vw-var(--spacing-gutter))/1.5-12px)] min-[640px]:max-desktop:w-[calc((100vw-var(--spacing-gutter))/1.8-12px)] desktop:w-[calc((100%-32px)/3)] min-[1001px]:w-[calc((100%-48px)/4)] min-[1241px]:w-[calc((100%-64px)/5)]';
-
-const WITHOUT_NEXT_CARD =
-    'desktop:[&_[data-slot=carousel-content]]:-mx-2 desktop:[&_[data-slot=carousel-content]]:px-2';
-
-const ONLY_WHOLE_CARDS =
-    'desktop:max-[1001px]:nth-[n+4]:hidden min-[1001px]:max-[1241px]:nth-[n+5]:hidden min-[1241px]:nth-[n+6]:hidden';
+    'w-[calc((100vw-var(--spacing-gutter))/1.05-12px)] min-[480px]:max-desktop:w-[calc((100vw-var(--spacing-gutter))/1.5-12px)] min-[640px]:max-desktop:w-[calc((100vw-var(--spacing-gutter))/1.8-12px)] desktop:w-[calc((100vw-var(--spacing-gutter))/3.3-16px)] min-[1001px]:w-[calc((100vw-var(--spacing-gutter))/4.3-16px)] min-[1241px]:w-[calc((100vw-var(--spacing-gutter))/5.3-16px)]';
 
 export function DishRow({
     depositMode,
@@ -49,9 +43,7 @@ export function DishRow({
 
     return (
         <MovingRow
-            buttonsClassName="desktop:hidden"
-            cardClassName={cn(CARD_WIDTH, ONLY_WHOLE_CARDS)}
-            className={WITHOUT_NEXT_CARD}
+            cardClassName={CARD_WIDTH}
             heading={<RowTitle>{title}</RowTitle>}
             label={title}
             link={link}

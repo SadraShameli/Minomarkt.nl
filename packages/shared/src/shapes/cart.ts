@@ -131,7 +131,7 @@ export const CartView = z.object({
         remembered: z.boolean(),
         applied: z.boolean(),
     }),
-    extras: z.array(DishCard).max(6),
+    extras: z.array(DishCard).max(12),
     contact: Contact.partial(),
     note: z.string(),
     way: z.enum(WayToPay).nullable(),

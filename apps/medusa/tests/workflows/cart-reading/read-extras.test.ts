@@ -112,6 +112,13 @@ describe('the extras of a cart', () => {
         expect(extrasFor(['wrap'], menu)).toEqual(['baklava']);
     });
 
+    it('are at most twelve', () => {
+        const drinks = Array.from({ length: 20 }, (_, place) =>
+            dish(`water-${place}`, 'drinks'),
+        );
+        expect(extrasFor(['wrap'], [wrap, ...drinks])).toHaveLength(12);
+    });
+
     it('are not there for an empty cart', () => {
         expect(extrasFor([])).toEqual([]);
     });
