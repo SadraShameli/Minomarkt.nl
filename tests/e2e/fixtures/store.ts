@@ -6,7 +6,7 @@ import type {
     ChosenTime,
 } from '@minomarkt/shared/shapes/cart-details';
 import { type Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
-import { PickupForCart } from '@minomarkt/shared/shapes/checkout';
+import { CheckoutCart } from '@minomarkt/shared/shapes/checkout';
 import { PlacedOrder } from '@minomarkt/shared/shapes/order';
 import { type PickupDay, ShopStatus } from '@minomarkt/shared/shapes/pickup';
 import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
@@ -98,10 +98,10 @@ export class Store {
     }
 
     public async pickupDays(cartId: string): Promise<readonly PickupDay[]> {
-        const answer = await this.request.get('/store/shop/pickup', {
-            params: { cart: cartId },
-        });
-        return PickupForCart.parse(await answer.json()).days;
+        const answer = await this.request.get(
+            `/store/shop/cart/${cartId}/checkout`,
+        );
+        return CheckoutCart.parse(await answer.json()).pickup?.days ?? [];
     }
 
     public async freeTimes(cartId: string): Promise<readonly ChosenTime[]> {
