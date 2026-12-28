@@ -72,10 +72,12 @@ function DishName({ line }: { readonly line: CartLine }) {
 }
 
 export function DishLine({
+    isEarly,
     isFirst,
     line,
     onRemove,
 }: {
+    readonly isEarly: boolean;
     readonly isFirst: boolean;
     readonly line: CartLine;
     readonly onRemove: () => void;
@@ -101,6 +103,7 @@ export function DishLine({
             <div className="relative row-span-6 self-start [--wishlist-gap:6px] [--wishlist-size:36px] min-[1181px]:row-span-1">
                 <DishPhoto
                     className="size-(--photo) rounded-[17px] desktop:rounded-[24px]"
+                    isEarly={isEarly}
                     isFirst={isFirst}
                     photo={photo && { ...photo, alternativeText: '' }}
                     sizes={PHOTO_SIZES}

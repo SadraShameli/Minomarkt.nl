@@ -56,6 +56,7 @@ const onRemove = vi.fn();
 function show(changes: Partial<CartLine> = {}): HTMLElement {
     return render(
         <DishLine
+            isEarly={false}
             isFirst={false}
             line={sampleLine('one', changes)}
             onRemove={onRemove}

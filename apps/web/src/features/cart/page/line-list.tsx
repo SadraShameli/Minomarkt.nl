@@ -16,6 +16,8 @@ import { FoldingItem } from './folding-item';
 import { LINE_LIST_ID } from './line-focus';
 import { PackageLine } from './package-line';
 
+const EARLY_PHOTOS = 3;
+
 function removalOf(entry: CartEntry): CartWish {
     return 'line' in entry
         ? { kind: WishKind.RemoveLine, lineId: entry.id }
@@ -58,6 +60,7 @@ export function LineList({
                     >
                         {'line' in entry ? (
                             <DishLine
+                                isEarly={place < EARLY_PHOTOS}
                                 isFirst={place === 0}
                                 line={entry.line}
                                 onRemove={() => void remove(entry)}

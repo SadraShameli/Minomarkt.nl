@@ -56,15 +56,17 @@ export function shownLength(
     return kept(ingredients >= most * LEAST_KEPT ? ingredients : most).length;
 }
 
-function measure(box: HTMLElement, text: string): number {
+function measure(box: HTMLElement, text: string, width: number): number {
     const ruler = box.cloneNode(false) as HTMLElement;
     ruler.ariaHidden = 'true';
     ruler.style.position = 'absolute';
     ruler.style.visibility = 'hidden';
-    ruler.style.width = `${box.getBoundingClientRect().width}px`;
+    ruler.style.width = `${width}px`;
+    const words = document.createTextNode('');
+    ruler.append(words);
     box.after(ruler);
     const length = shownLength(text, (shown) => {
-        ruler.textContent = shown;
+        words.data = shown;
         return ruler.scrollHeight <= ruler.clientHeight + 1;
     });
     ruler.remove();
@@ -90,11 +92,11 @@ export function ShortText({
         let width = 0;
         const fit = () => {
             if (!isGone && width > 0) {
-                setShown({ length: measure(element, text), text });
+                setShown({ length: measure(element, text, width), text });
             }
         };
-        const sizes = new ResizeObserver(() => {
-            const newWidth = element.getBoundingClientRect().width;
+        const sizes = new ResizeObserver(([entry]) => {
+            const newWidth = entry?.borderBoxSize[0]?.inlineSize ?? 0;
             if (newWidth !== width) {
                 width = newWidth;
                 fit();
