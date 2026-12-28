@@ -3,7 +3,7 @@ import {
     Scope,
     startNewTrace,
     withIsolationScope,
-} from './sentry-core.ts';
+} from '@sentry/core';
 
 function isInRequest(): boolean {
     const { sdkProcessingMetadata } = getIsolationScope().getScopeData();

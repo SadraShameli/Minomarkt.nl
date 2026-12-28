@@ -9,6 +9,8 @@ import { unstable_cache } from 'next/cache';
 import { LONGEST_KEPT_MS } from '~/lib/longest-kept';
 import { presentMoment } from '~/lib/present-moment';
 
+import { outsidePage } from './outside-page';
+
 const LONGEST_WAIT_MS = 2000;
 const REST_AFTER_FAULT_MS = 5000;
 
@@ -56,11 +58,13 @@ function share(key: string, reading: Promise<Kept<unknown>>): void {
 
 function noteOld(name: string, error: unknown, isReported: boolean): void {
     const text = `What is kept of ${name} was not renewed`;
-    if (isReported) {
-        logger.error(text);
-        return;
-    }
-    captureError(new Error(text, { cause: error }), { tag: 'kept' });
+    outsidePage(() => {
+        if (isReported) {
+            logger.error(text);
+            return;
+        }
+        captureError(new Error(text, { cause: error }), { tag: 'kept' });
+    });
 }
 
 async function readKeeping<Value>(

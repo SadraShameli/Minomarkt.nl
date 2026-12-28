@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { forgetReadings, keep } from '~/server/keep';
 
-const { forNobody, stored, wait } = vi.hoisted(() => ({
+const { forNobody, outsidePage, stored, wait } = vi.hoisted(() => ({
     forNobody: vi.fn((work: () => unknown) => work()),
+    outsidePage: vi.fn((work: () => unknown) => work()),
     stored: new Map<string, { isOld: boolean; value: unknown }>(),
     wait: vi.fn(),
 }));
@@ -16,6 +17,7 @@ vi.mock('@minomarkt/observability/logger', async (load) => ({
 }));
 vi.mock('node:timers/promises', () => ({ setTimeout: wait }));
 vi.mock('~/lib/present-moment', () => ({ presentMoment: () => Date.now() }));
+vi.mock('~/server/outside-page', () => ({ outsidePage }));
 vi.mock('next/cache', () => ({
     unstable_cache:
         (read: () => Promise<unknown>, name: string[]) => async () => {
@@ -55,6 +57,7 @@ function makeSamePageAgain(): void {
 }
 
 function expectReport(): void {
+    expect(outsidePage).toHaveBeenCalledBefore(vi.mocked(captureError));
     expect(captureError).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
             cause: expect.any(TypeError) as unknown,
@@ -71,6 +74,7 @@ beforeEach(async () => {
     stored.clear();
     forgetReadings();
     forNobody.mockClear();
+    outsidePage.mockClear();
     wait.mockReset().mockReturnValue(new Promise(() => undefined));
     read.mockReset().mockResolvedValueOnce('evening');
     await keep(MENU, read);
