@@ -1,11 +1,3 @@
-export function keepWithin(
-    value: number,
-    lowest: number,
-    highest: number,
-): number {
-    return Math.min(highest, Math.max(lowest, value));
-}
-
 const MOST_LINES = 2;
 const LEAST_LETTERS = 13;
 

@@ -9,6 +9,7 @@ import { Locale } from '@minomarkt/shared/values/locale';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
+import { DrawingName } from '~/components/drawings/names';
 import { dishGroups } from '~/views/home/dish-groups';
 
 const PHOTO = { address: '/pizza.webp', alternativeText: '', id: '1' };
@@ -73,6 +74,21 @@ describe('the groups of dishes on the home page', () => {
         expect(
             groupsOf({ categories: [], dishes }, ['c', 'a', 'x', 'c']),
         ).toEqual([['Favorieten', ['c', 'a']]]);
+    });
+
+    it('have a drawing for the counter', () => {
+        const groups = dishGroups(
+            {
+                categories: [category('burgers')],
+                dishes: [dish('a', { categoryIds: ['burgers'] })],
+            },
+            ['a'],
+            translatorIn(Locale.Dutch, 'pages.home'),
+        );
+        expect(groups.map(({ drawing }) => drawing)).toEqual([
+            DrawingName.HeartPizza,
+            DrawingName.DishPlatter,
+        ]);
     });
 
     it('hold a dish once, also when two groups show it', () => {

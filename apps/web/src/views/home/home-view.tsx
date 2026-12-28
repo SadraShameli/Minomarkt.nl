@@ -2,6 +2,7 @@ import './dishes/dish-room.css';
 
 import { draftMode } from 'next/headers';
 
+import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { Panels } from '~/components/page/panels';
 import {
     Alert,
@@ -68,6 +69,9 @@ function HomePanels({ home }: { readonly home: HomeData }) {
             {firstGroup && (
                 <DishShow
                     depositMode={home.depositMode}
+                    drawings={home.groups.map(({ drawing, key }) => (
+                        <NamedDrawing key={key} name={drawing} />
+                    ))}
                     groups={[firstGroup, ...otherGroups]}
                     id={FAVOURITES_ANCHOR}
                     title={home.title}

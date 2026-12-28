@@ -7,13 +7,11 @@ const DRAW = 180;
 
 const stageOf = (page: Page) => page.locator('[data-dish-stage]');
 const activeOf = (page: Page) =>
-    page.locator('[data-dish-stage] [data-state="active"]');
+    page.locator('[data-dish-stage] [data-current]');
 const nextOf = (page: Page) =>
     page.getByRole('button', { exact: true, name: 'Volgend gerecht' });
 const previousOf = (page: Page) =>
     page.getByRole('button', { exact: true, name: 'Vorig gerecht' });
-const barOf = (page: Page) =>
-    page.getByRole('navigation', { exact: true, name: 'Bestellen' });
 const dotsOf = (page: Page) =>
     page.getByRole('group', { name: 'Gerechten' }).getByRole('button');
 const categoriesOf = (page: Page) =>
@@ -79,9 +77,7 @@ test('the page scrolls on and the dish stays', async ({ page }) => {
     await shows(page, 3);
 });
 
-test('arrows, dots and keyboard choose the dish', async ({
-    page,
-}) => {
+test('arrows, dots and keyboard choose the dish', async ({ page }) => {
     await expect(previousOf(page)).toBeDisabled();
     await nextOf(page).click();
     await shows(page, 2);
@@ -89,8 +85,45 @@ test('arrows, dots and keyboard choose the dish', async ({
     await shows(page, 1);
     await dotsOf(page).nth(2).click();
     await shows(page, 3);
+});
+
+test('after the last dish comes the next category', async ({ page }) => {
+    const second = categoriesOf(page).nth(1);
     await dotsOf(page).last().click();
-    await expect(nextOf(page)).toBeDisabled();
+    await shows(page, await dotsOf(page).count());
+    await nextOf(page).click();
+    await expect(second).toHaveAttribute('aria-pressed', 'true');
+    await shows(page, 1);
+    await previousOf(page).click();
+    await expect(second).toHaveAttribute('aria-pressed', 'false');
+    await shows(page, await dotsOf(page).count());
+});
+
+test('pointing at a dish on the counter chooses it', async ({
+    isMobile,
+    page,
+}) => {
+    test.skip(isMobile, 'a phone has no mouse');
+    const third = categoriesOf(page).nth(2);
+    const box = await third.boundingBox();
+    if (box === null) {
+        throw new Error('The counter is not on the screen.');
+    }
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
+        steps: 3,
+    });
+    await expect(third).toHaveAttribute('aria-pressed', 'true');
+    await shows(page, 1);
+});
+
+test('the name of every dish starts at the same place', async ({ page }) => {
+    const name = activeOf(page).getByRole('heading');
+    const before = await topOf(name);
+    for (const category of await categoriesOf(page).all()) {
+        await category.click();
+        await shows(page, 1);
+        await expect.poll(() => topOf(name)).toBe(before);
+    }
 });
 
 test('another category starts at its first dish', async ({ page }) => {
@@ -172,7 +205,9 @@ test('every text is whole, with the price close below it', async ({ page }) => {
         const space = (order?.top ?? 0) - (copy?.bottom ?? 0);
         expect(space).toBeGreaterThan(0);
         expect(space).toBeLessThan(WIDEST_SPACE);
-        expect(await topOf(barOf(page))).toBeGreaterThan(order?.bottom ?? 0);
+        expect(await topOf(categoriesOf(page).first())).toBeGreaterThan(
+            order?.bottom ?? 0,
+        );
     }
 });
 
