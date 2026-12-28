@@ -23,6 +23,8 @@ const BOARD = '/menu-tv/';
 const FILES = '**/menu-bestanden/**';
 const LONGEST_SIGN_IN = 30_000;
 
+const AND_MORE = '& meer';
+
 export class BoardSteps {
     public readonly receipt: Locator;
 
@@ -92,9 +94,13 @@ export class BoardSteps {
         name: string,
     ): Promise<Locator> {
         const names = await this.screenNames(design);
-        const place = names.findIndex((one) =>
+        const named = names.findIndex((one) =>
             one.toLowerCase().includes(name.toLowerCase()),
         );
+        const place =
+            named === -1
+                ? names.findIndex((one) => one.endsWith(AND_MORE))
+                : named;
         expect(place, `${name} is a screen of ${design.name}`).not.toBe(-1);
         for (let step = 0; step < place; step += 1) {
             await this.next(design).click();

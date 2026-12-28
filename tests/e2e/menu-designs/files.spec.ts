@@ -25,7 +25,7 @@ const PHOTO_FAULT = JSON.stringify({
     text: 'de foto van Verzonnen rol laadt niet.',
 });
 const BUNDLE = /^menu-mino-\d{4}-\d{2}-\d{2}\.zip$/;
-const PAGE_BOX = /\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)\s*\]/g;
+const PAGE_BOX = /\/MediaBox\s*\[\s*0 [\d.]+ ([\d.]+) ([\d.]+)\s*\]/g;
 
 interface TwoScreens {
     readonly first: string;

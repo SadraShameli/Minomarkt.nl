@@ -188,16 +188,11 @@ test('the packages page shows the four fields of the owner', async ({
             `Verzonnen omschrijving ${mark}`,
         );
         const opening = page.locator('[data-slot=panels] > section').first();
-        const shownPhoto = await opening
-            .getByRole('img')
-            .first()
-            .getAttribute('src');
+        const photo = opening.locator('img').first();
+        const shownPhoto = await photo.getAttribute('src');
         await page.goto(packagePage(pack));
-        await expect(opening.getByRole('img').first()).toHaveAttribute(
-            'src',
-            /./,
-        );
-        const own = await opening.getByRole('img').first().getAttribute('src');
+        await expect(photo).toHaveAttribute('src', /./);
+        const own = await photo.getAttribute('src');
         const fileIn = (address: string | null) =>
             new URL(
                 address ?? '',

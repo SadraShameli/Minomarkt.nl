@@ -79,8 +79,7 @@ test.describe('on a wide screen', () => {
         await page
             .getByRole('banner')
             .getByRole('navigation', { name: 'Hoofdnavigatie' })
-            .getByRole('button')
-            .first()
+            .getByRole('button', { exact: true, name: 'Menu' })
             .click();
         const links = page
             .locator('[data-slot=navigation-menu-popup]')

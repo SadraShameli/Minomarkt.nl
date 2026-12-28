@@ -105,9 +105,9 @@ test('filters stand in an address that another visitor can open', async ({
     const steps = new CatalogueSteps(page);
     const { category, fitting: wanted, term } = await narrowed(menu);
     await page.goto(ORDER_PAGE);
+    await steps.chooseCategory(category.name);
     const sheet = await steps.openFilters();
     await sheet.getByRole('checkbox', { exact: true, name: term.name }).click();
-    await sheet.getByRole('checkbox', { name: category.name }).click();
     await sheet.getByRole('button', { name: /^Toon \d/ }).press('Enter');
     await expect(sheet).toHaveCount(0);
     await steps.shows(wanted);
