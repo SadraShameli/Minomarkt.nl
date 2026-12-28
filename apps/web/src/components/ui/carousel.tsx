@@ -175,7 +175,7 @@ function CarouselContent({
         <div
             ref={carouselRef}
             className={cn(
-                '-mb-1.5 no-scrollbar overflow-hidden pb-1.5 noscript:overflow-auto',
+                'relative -mb-1.5 no-scrollbar overflow-hidden pb-1.5 noscript:overflow-auto',
                 orientation === 'horizontal' && '-mx-gutter px-gutter',
             )}
             data-slot="carousel-content"
