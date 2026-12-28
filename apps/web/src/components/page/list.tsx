@@ -113,7 +113,6 @@ export function List({
     const opensResults = useRef(false);
     const turnsPage = useRef(false);
     const goodAddress = useRef<string | null>(null);
-    const hasWritten = useRef(false);
     const [isMoving, startMoving] = useTransition();
     const [asked, setAsked] = useOptimistic<string | null>(null);
     const [isTyping, setTyping] = useState(false);
@@ -130,7 +129,6 @@ export function List({
         if (!isBusy && !hasFailed) {
             goodAddress.current = window.location.href;
         }
-        hasWritten.current = true;
         setLate(false);
         startMoving(() => {
             setAsked(address);
@@ -211,7 +209,7 @@ export function List({
         focusFirstResult();
     };
 
-    const settle = useEffectEvent(() => {
+    const settle = useEffectEvent((address: string) => {
         const hasOpened = opensResults.current;
         const isTurned = turnsPage.current;
         opensResults.current = false;
@@ -224,10 +222,7 @@ export function List({
             }
             return;
         }
-        if (!hasWritten.current) {
-            goodAddress.current = window.location.href;
-        }
-        hasWritten.current = false;
+        goodAddress.current = address;
         replaceMessages(MessageSource.List, []);
         if (isTurned) {
             showStart();
@@ -243,7 +238,8 @@ export function List({
 
     useEffect(() => {
         if (!isBusy) {
-            const settling = window.setTimeout(() => settle(), 0);
+            const { href } = window.location;
+            const settling = window.setTimeout(() => settle(href), 0);
             return () => window.clearTimeout(settling);
         }
         const timer = window.setTimeout(() => giveUp(), LONGEST_WAIT);
