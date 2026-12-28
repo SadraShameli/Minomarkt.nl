@@ -1,6 +1,8 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { localizedPath } from '@minomarkt/shared/locale-path';
+import type { Locale } from '@minomarkt/shared/values/locale';
+import { useLocale, useTranslations } from 'next-intl';
 import {
     type ComponentProps,
     createContext,
@@ -67,15 +69,33 @@ export function askedValue(
               '');
 }
 
+function addressHere(address: string, locale: Locale): string | null {
+    const { origin, pathname } = window.location;
+    const { hash, origin: goal, pathname: path, search } = new URL(
+        address,
+        origin,
+    );
+    const written = localizedPath(path, locale);
+    return goal === origin && decodeURI(written) === decodeURI(pathname)
+        ? `${written}${search}${hash}`
+        : null;
+}
+
 function complain(text: string): void {
     replaceMessages(MessageSource.List, [{ kind: MessageType.Error, text }]);
 }
 
+export interface AnsweredHere {
+    readonly waitsFor: string | null;
+}
+
 export interface ListProps extends ComponentProps<'div'> {
+    readonly answeredHere?: AnsweredHere;
     readonly hasFailed?: boolean;
 }
 
 export function List({
+    answeredHere,
     children,
     className,
     hasFailed = false,
@@ -83,6 +103,7 @@ export function List({
 }: ListProps) {
     const t = useTranslations('common.list');
     const faults = useTranslations('faults');
+    const locale = useLocale();
     const router = useRouter();
     const root = useRef<HTMLDivElement>(null);
     const owesStep = useRef(false);
@@ -94,12 +115,31 @@ export function List({
     const [isTyping, setTyping] = useState(false);
     const [isLate, setLate] = useState(false);
     const [good, setGood] = useState(children);
-    const isGivenUp = isMoving && isLate;
+    const waitsFor = answeredHere?.waitsFor ?? null;
+    const isBusy = isMoving || waitsFor !== null;
+    const isGivenUp = isBusy && isLate;
     if (!hasFailed && good !== children) {
         setGood(children);
     }
 
+    const writeAddress = (address: string, step: ListStep) => {
+        setLate(false);
+        startMoving(() => {
+            setAsked(address);
+            if (step === ListStep.New) {
+                window.history.pushState(null, '', address);
+            } else {
+                window.history.replaceState(null, '', address);
+            }
+        });
+    };
+
     const move = (address: string, step: ListStep) => {
+        const here = answeredHere ? addressHere(address, locale) : null;
+        if (here !== null) {
+            writeAddress(here, step);
+            return;
+        }
         if (!navigator.onLine) {
             complain(faults('noInternet'));
             return;
@@ -117,7 +157,7 @@ export function List({
     };
 
     const state: ListState = {
-        asked: isGivenUp ? null : asked,
+        asked: isGivenUp ? null : (asked ?? waitsFor),
         clear: (address) => {
             opensResults.current = false;
             turnsPage.current = false;
@@ -126,7 +166,7 @@ export function List({
                 ?.querySelector<HTMLElement>(FIRST_CHOICE)
                 ?.focus({ preventScroll: true });
         },
-        isWaiting: !isGivenUp && (isMoving || isTyping),
+        isWaiting: !isGivenUp && (isBusy || isTyping),
         move: (address, step) => {
             opensResults.current = false;
             turnsPage.current = false;
@@ -191,13 +231,13 @@ export function List({
     });
 
     useEffect(() => {
-        if (!isMoving) {
+        if (!isBusy) {
             settle();
             return undefined;
         }
         const timer = window.setTimeout(() => giveUp(), LONGEST_WAIT);
         return () => window.clearTimeout(timer);
-    }, [isMoving]);
+    }, [isBusy]);
 
     return (
         <ListContext value={state}>
