@@ -1,5 +1,9 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
+import {
+    ContainerRegistrationKeys,
+    EventPriority,
+    Modules,
+} from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
@@ -64,6 +68,8 @@ async function packagesWith(
     return items.map(({ package_id }) => package_id);
 }
 
+export const GIVES_WAY = { priority: EventPriority.LOWEST } as const;
+
 export async function sendDishChanged(
     scope: MedusaContainer,
     subjects: readonly Subject[],
@@ -82,15 +88,18 @@ export async function sendDishChanged(
         ...idsOf(VersionSubject.Package),
         ...(await packagesWith(scope, dishIds)),
     ]);
-    await scope.resolve(Modules.EVENT_BUS).emit({
-        name: ShopEvent.DishChanged,
-        data: {
-            dishIds,
-            packageIds: [...packageIds],
-            categoryIds: [...categoryIds],
+    await scope.resolve(Modules.EVENT_BUS).emit(
+        {
+            name: ShopEvent.DishChanged,
+            data: {
+                dishIds,
+                packageIds: [...packageIds],
+                categoryIds: [...categoryIds],
+            },
+            metadata: eventGroupId === undefined ? {} : { eventGroupId },
         },
-        metadata: eventGroupId === undefined ? {} : { eventGroupId },
-    });
+        GIVES_WAY,
+    );
 }
 
 export const tellDishesChanged = createStep(
