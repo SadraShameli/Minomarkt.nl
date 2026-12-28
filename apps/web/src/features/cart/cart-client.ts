@@ -605,11 +605,11 @@ export class CartClient {
     private async ask(): Promise<boolean> {
         const session = readSession();
         const { seenSession } = this;
-        let hasCome = false;
+        const asking = { hasCome: false };
         this.hasFailed = false;
         this.seenCookie = readCountCookie();
         try {
-            await this.queries.fetchQuery<ReadCart>({
+            await this.queries.query<ReadCart>({
                 queryFn: async ({ signal }) => {
                     const { askCartNow } = await import('./ask-cart');
                     const answer = await inTime(
@@ -620,27 +620,27 @@ export class CartClient {
                     if (readSession() !== session) {
                         throw new SiteRefusal(OTHER_PERSON);
                     }
-                    hasCome = true;
+                    asking.hasCome = true;
                     this.hasToRead = false;
                     return answer;
                 },
                 queryKey: this.queryKey,
             });
         } catch {
-            hasCome = false;
+            asking.hasCome = false;
         }
         if (seenSession !== this.seenSession) {
             return false;
         }
-        this.hasFailed = !hasCome;
-        if (hasCome) {
+        this.hasFailed = !asking.hasCome;
+        if (asking.hasCome) {
             this.keepCookie();
         }
         this.publish();
         if (!this.isSameSession) {
             this.followCookie();
         }
-        return hasCome;
+        return asking.hasCome;
     }
 
     private async loadWork(): Promise<void> {
@@ -710,9 +710,9 @@ export class CartClient {
         if (!this.queue.isRunning) {
             void this.queries.cancelQueries({ queryKey: this.queryKey });
         }
-        let resolve: (answer: OrderAnswer) => void = () => undefined;
-        const answering = new Promise<OrderAnswer>((done) => {
-            resolve = done;
+        let giveAnswer: (answer: OrderAnswer) => void = () => undefined;
+        const answering = new Promise<OrderAnswer>((resolve) => {
+            giveAnswer = resolve;
         });
         const mutation = new MutationObserver<OrderAnswer, Error, CartPress>(
             this.queries,
@@ -728,7 +728,7 @@ export class CartClient {
         const { problem } = await send();
         const answer = problem ??
             this.cart ?? { code: ProblemCode.CartEmpty, values: {} };
-        resolve(answer);
+        giveAnswer(answer);
         await ending;
         mutation.reset();
         if (!this.queue.isRunning) {

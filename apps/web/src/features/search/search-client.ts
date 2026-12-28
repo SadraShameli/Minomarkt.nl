@@ -148,7 +148,7 @@ export function makeSearchClient({
     async function ask(question: Question): Promise<Answer> {
         const { hitsPerPage, query } = question;
         return SIGN_THAT_COUNTS.test(query)
-            ? currentQueryClient().fetchQuery({
+            ? currentQueryClient().query({
                   queryFn: () => askAnew(question),
                   queryKey: queryKeys.suggestions(
                       query,

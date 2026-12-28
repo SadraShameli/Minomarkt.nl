@@ -105,7 +105,7 @@ export function useMenuFilter(
                 receive(wanted, answer);
             }
         };
-        client.fetchQuery(questionFor(wanted)).then(
+        client.query(questionFor(wanted)).then(
             ({ ids }) => tell(ids),
             () => tell(null),
         );

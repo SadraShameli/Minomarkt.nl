@@ -5,7 +5,7 @@ import { partsOf, seenPackage, startPackage } from './package-state';
 import { packageWindow } from './window-queries';
 
 export async function seePackage(address: string): Promise<SeenPackage> {
-    const { dishes, offered } = await currentQueryClient().fetchQuery(
+    const { dishes, offered } = await currentQueryClient().query(
         packageWindow(address),
     );
     const parts = partsOf(offered, dishes);
