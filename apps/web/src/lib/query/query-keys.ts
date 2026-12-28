@@ -11,6 +11,7 @@ export type KeyOwner = (typeof KeyOwner)[keyof typeof KeyOwner];
 const PRESENT = [KeyOwner.Everybody, 'now'] as const;
 
 export const queryKeys = {
+    cart: (locale: Locale) => [KeyOwner.Person, 'cart', locale] as const,
     dishWindow: (address: string, locale: Locale) =>
         [KeyOwner.Everybody, 'dish-window', locale, address] as const,
     itemsNow: (ids: readonly Id[]) =>
@@ -18,5 +19,7 @@ export const queryKeys = {
     menuNow: [...PRESENT, 'menu'],
     packageWindow: (address: string, locale: Locale) =>
         [KeyOwner.Everybody, 'package-window', locale, address] as const,
+    pickupTimes: (locale: Locale) =>
+        [KeyOwner.Person, 'pickup-times', locale] as const,
     present: PRESENT,
 } as const;

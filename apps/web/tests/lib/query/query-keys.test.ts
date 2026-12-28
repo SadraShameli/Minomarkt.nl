@@ -33,3 +33,10 @@ it('says of every question whose answer it is', () => {
         expect(owner).toBe(KeyOwner.Everybody);
     }
 });
+
+it('keeps the cart and its times apart from what everybody sees', () => {
+    for (const key of [queryKeys.cart('nl'), queryKeys.pickupTimes('nl')]) {
+        expect(key[0]).toBe(KeyOwner.Person);
+        expect(key.at(-1)).toBe('nl');
+    }
+});
