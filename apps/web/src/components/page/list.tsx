@@ -113,6 +113,7 @@ export function List({
     const opensResults = useRef(false);
     const turnsPage = useRef(false);
     const goodAddress = useRef<string | null>(null);
+    const hasWritten = useRef(false);
     const [isMoving, startMoving] = useTransition();
     const [asked, setAsked] = useOptimistic<string | null>(null);
     const [isTyping, setTyping] = useState(false);
@@ -129,6 +130,7 @@ export function List({
         if (!isBusy && !hasFailed) {
             goodAddress.current = window.location.href;
         }
+        hasWritten.current = true;
         setLate(false);
         startMoving(() => {
             setAsked(address);
@@ -222,7 +224,10 @@ export function List({
             }
             return;
         }
-        goodAddress.current = window.location.href;
+        if (!hasWritten.current) {
+            goodAddress.current = window.location.href;
+        }
+        hasWritten.current = false;
         replaceMessages(MessageSource.List, []);
         if (isTurned) {
             showStart();
