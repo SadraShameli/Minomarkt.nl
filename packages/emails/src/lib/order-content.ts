@@ -345,6 +345,7 @@ function payMethodText(
         }
         case PayMethod.ApplePay:
         case PayMethod.Bancontact:
+        case PayMethod.GooglePay:
         case PayMethod.Ideal:
         case PayMethod.PayPal: {
             return PAY_METHOD_NAMES[way];

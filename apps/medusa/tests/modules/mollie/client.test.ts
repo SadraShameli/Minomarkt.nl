@@ -95,7 +95,7 @@ function valueOf<Value>(
     return answer.value;
 }
 
-function pay(attemptId = 'molpay_1') {
+function pay(attemptId = 'molpay_1', method: PayMethod = PayMethod.Ideal) {
     return createPayment({
         attemptId,
         orderId: 'order_1',
@@ -103,7 +103,7 @@ function pay(attemptId = 'molpay_1') {
         amountCents: 2500,
         language: Locale.Dutch,
         returnAddress: `${SHOP}/bestelling`,
-        method: PayMethod.Ideal,
+        method,
         cardToken: null,
     });
 }
@@ -273,6 +273,18 @@ describe('what is sent', () => {
             redirectUrl: `${SHOP}/bestelling`,
             webhookUrl: `${SHOP}/api/webhooks/mollie`,
         });
+        await server.stop();
+    });
+
+    it('asks Google Pay as a card without a number', async () => {
+        const bodies: unknown[] = [];
+        const server = answerWith(async (request) => {
+            bodies.push(await request.json());
+            return new Response(null, { status: 422 });
+        });
+        await pay('molpay_1', PayMethod.GooglePay);
+        expect(bodies[0]).toMatchObject({ method: 'creditcard' });
+        expect(bodies[0]).not.toHaveProperty('cardToken');
         await server.stop();
     });
 });

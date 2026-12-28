@@ -180,6 +180,7 @@ export const printing = {
         bancontact: 'Bancontact',
         cash: 'Contant bij afhalen',
         creditcard: 'Creditcard',
+        googlepay: 'Google Pay',
         ideal: 'iDEAL',
         online: 'Online',
         paypal: 'PayPal',

@@ -98,6 +98,7 @@ export const order = {
             bancontact: 'met Bancontact',
             cash: 'contant bij het ophalen',
             creditcard: 'met kaart',
+            googlepay: 'met Google Pay',
             ideal: 'met iDEAL of Wero',
             paypal: 'met PayPal',
         },

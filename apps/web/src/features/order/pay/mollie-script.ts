@@ -122,18 +122,29 @@ function letters(): object {
 
 function makeForm(mollie: MollieObject): CardForm {
     let listener: ((change: CardFieldChange) => void) | null = null;
+    let isListening = false;
     const styles = letters();
-    const components = Object.values(CardField).map((field) => {
-        const component = mollie.createComponent(field, { styles });
-        component.addEventListener('change', ({ error, touched }) => {
-            listener?.({
-                fault: error || null,
-                field,
-                isTouched: touched === true,
+    const components = Object.values(CardField).map((field) => ({
+        component: mollie.createComponent(field, { styles }),
+        field,
+    }));
+
+    function listenOnce(): void {
+        if (isListening) {
+            return;
+        }
+        isListening = true;
+        for (const { component, field } of components) {
+            component.addEventListener('change', ({ error, touched }) => {
+                listener?.({
+                    fault: error || null,
+                    field,
+                    isTouched: touched === true,
+                });
             });
-        });
-        return { component, field };
-    });
+        }
+    }
+
     return {
         askToken: async () => {
             const { error, token } = await mollie.createToken();
@@ -146,6 +157,7 @@ function makeForm(mollie: MollieObject): CardForm {
             for (const { component, field } of components) {
                 component.mount(places[field]);
             }
+            listenOnce();
             return () => {
                 listener = null;
                 for (const { component } of components) {

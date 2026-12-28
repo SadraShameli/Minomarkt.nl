@@ -104,6 +104,19 @@ describe('openAttempt', () => {
         expect(payments.rows.size).toBe(1);
     });
 
+    it('keeps Google Pay, that Mollie calls a card, also when paid', async () => {
+        const first = await open({ method: PayMethod.GooglePay });
+        expect(first.method).toBe(PayMethod.GooglePay);
+        expect(await open({ method: PayMethod.GooglePay })).toEqual(first);
+        expect(payments.rows.size).toBe(1);
+        await choose(first.mollie_id, PaymentChoice.Paid);
+        const paid = await lookUpAttempt(payments.scope, first);
+        expect(paid).toMatchObject({
+            method: PayMethod.GooglePay,
+            state: PaymentState.Paid,
+        });
+    });
+
     it('makes a new attempt after a failed one (2)', async () => {
         const first = await open();
         await payments.service.updateMolliePayments({

@@ -7,7 +7,7 @@ import {
 } from '@minomarkt/shared/mode';
 import { mollieLocale } from '@minomarkt/shared/mollie-locale';
 import type { Locale } from '@minomarkt/shared/values/locale';
-import type { PayMethod } from '@minomarkt/shared/values/order';
+import { PayMethod } from '@minomarkt/shared/values/order';
 import { subMinutes } from 'date-fns';
 import { Client as MollieClient } from 'mollie-api-typescript';
 import {
@@ -312,6 +312,12 @@ function findRow<Row>(
         : done(row);
 }
 
+function methodAtMollie(method: PayMethod | null) {
+    return method === PayMethod.GooglePay
+        ? PayMethod.CreditCard
+        : (method ?? undefined);
+}
+
 export async function createPayment(
     payment: NewPayment,
 ): Promise<WriteAnswer<PaymentAtMollie>> {
@@ -330,7 +336,7 @@ export async function createPayment(
                     redirectUrl: payment.returnAddress,
                     webhookUrl: webhookUrl.href,
                     metadata: { key, orderId, attemptId },
-                    method: method ?? undefined,
+                    method: methodAtMollie(method),
                     cardToken: cardToken ?? undefined,
                 },
             }),

@@ -46,6 +46,7 @@ const PAYMENT_TYPES: Readonly<Record<PayMethod, PaymentType>> = {
     [PayMethod.CreditCard]: PaymentType.CreditCard,
     [PayMethod.Bancontact]: PaymentType.Bancontact,
     [PayMethod.ApplePay]: PaymentType.ApplePay,
+    [PayMethod.GooglePay]: PaymentType.GooglePay,
     [PayMethod.PayPal]: PaymentType.PayPal,
 };
 

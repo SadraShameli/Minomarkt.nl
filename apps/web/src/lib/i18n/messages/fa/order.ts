@@ -102,6 +102,7 @@ export const order: Translated<typeof source> = {
             bancontact: 'با Bancontact',
             cash: 'نقدی هنگام تحویل',
             creditcard: 'با کارت',
+            googlepay: 'با Google Pay',
             ideal: 'با iDEAL یا Wero',
             paypal: 'با PayPal',
         },

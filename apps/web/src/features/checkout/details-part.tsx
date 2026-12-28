@@ -117,7 +117,7 @@ export function DetailsPart({
                     onType={(value) => saver.type({ phone: value })}
                     type="tel"
                 />
-                {accountEmail === null ? (
+                {accountEmail === null && (
                     <DetailField
                         autoCapitalize="none"
                         autoComplete="email"
@@ -128,17 +128,6 @@ export function DetailsPart({
                         onType={(value) => saver.type({ email: value })}
                         type="email"
                     />
-                ) : (
-                    <p className="col-span-full wrap-anywhere">
-                        {t.rich('orderedAs', {
-                            email: accountEmail,
-                            strong: (words) => (
-                                <strong className="font-bold" dir="ltr">
-                                    {words}
-                                </strong>
-                            ),
-                        })}
-                    </p>
                 )}
             </FieldGroup>
         </CheckoutSection>

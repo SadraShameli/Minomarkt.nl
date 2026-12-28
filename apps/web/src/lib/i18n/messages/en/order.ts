@@ -100,6 +100,7 @@ export const order: Translated<typeof source> = {
             bancontact: 'with Bancontact',
             cash: 'in cash at pickup',
             creditcard: 'by card',
+            googlepay: 'with Google Pay',
             ideal: 'with iDEAL or Wero',
             paypal: 'with PayPal',
         },

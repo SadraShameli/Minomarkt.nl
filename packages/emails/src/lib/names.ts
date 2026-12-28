@@ -14,6 +14,7 @@ export const PAY_METHOD_NAMES = {
     [PayMethod.CreditCard]: 'Creditcard',
     [PayMethod.Bancontact]: 'Bancontact',
     [PayMethod.ApplePay]: 'Apple Pay',
+    [PayMethod.GooglePay]: 'Google Pay',
     [PayMethod.PayPal]: 'PayPal',
     [WayToPay.Cash]: 'Contant bij afhalen',
 } as const satisfies Readonly<Record<PayMethod | typeof WayToPay.Cash, string>>;

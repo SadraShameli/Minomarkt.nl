@@ -50,6 +50,11 @@ const AT_MOLLIE: readonly PaymentState[] = [
     PaymentState.Pending,
 ];
 
+const WALLETS: ReadonlySet<PayMethod> = new Set([
+    PayMethod.ApplePay,
+    PayMethod.GooglePay,
+]);
+
 const STAYS_REPLACED: ReadonlySet<PaymentState> = new Set([
     ...AT_MOLLIE,
     PaymentState.Paid,
@@ -81,6 +86,17 @@ export function isOpenAttempt({ outcome, state }: AttemptRow): boolean {
     return outcome === PaymentOutcome.None && OPEN_ATTEMPTS.includes(state);
 }
 
+function methodOf(
+    { method }: AttemptRow,
+    { method: paidWith }: PaymentAtMollie,
+): PayMethod | null {
+    const isWalletWithCard =
+        paidWith === PayMethod.CreditCard &&
+        method !== null &&
+        WALLETS.has(method);
+    return isWalletWithCard ? method : (paidWith ?? method);
+}
+
 export function saveAnswerOfMollie(
     scope: MedusaContainer,
     attempt: AttemptRow,
@@ -93,7 +109,7 @@ export function saveAnswerOfMollie(
         id: attempt.id,
         mollie_id: payment.id,
         state: isReplaced ? PaymentState.Replaced : payment.status,
-        method: payment.method ?? attempt.method,
+        method: methodOf(attempt, payment),
         pay_address: isReplaced ? null : payment.payAddress,
         made_at: dateOf(payment.createdAt),
         paid_at: dateOf(payment.paidAt),

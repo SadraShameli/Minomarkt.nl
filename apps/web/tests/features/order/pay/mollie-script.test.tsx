@@ -11,13 +11,26 @@ const listeners = new Map<string, Listener>();
 const createToken = vi.fn();
 const mount = vi.fn<(type: string, place: HTMLElement) => void>();
 const unmount = vi.fn<(type: string) => void>();
-const createComponent = vi.fn((type: string, _options: object) => ({
-    addEventListener: (_event: string, listener: Listener) => {
-        listeners.set(type, listener);
-    },
-    mount: (place: HTMLElement) => mount(type, place),
-    unmount: () => unmount(type),
-}));
+const createComponent = vi.fn((type: string, _options: object) => {
+    let isMounted = false;
+    return {
+        addEventListener: (_event: string, listener: Listener) => {
+            if (!isMounted) {
+                throw new Error('Did you forget to call component.mount?');
+            }
+            expect(listeners.has(type)).toBe(false);
+            listeners.set(type, listener);
+        },
+        mount: (place: HTMLElement) => {
+            isMounted = true;
+            mount(type, place);
+        },
+        unmount: () => {
+            isMounted = false;
+            unmount(type);
+        },
+    };
+});
 const makeMollie = vi.fn(() => ({ createComponent, createToken }));
 
 const PLACES = {
