@@ -14,7 +14,7 @@ The owner wants every advice of [Medusa's page about a fast shop](https://docs.m
 | Page                                                                     | Made                                                                                               |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
 | Home, dish, package, article, menu, contact and other pages of Payload   | Kept whole, renewed behind the page                                                                |
-| Category, tag, diet, allergen, ingredient, `/pakketten/`                 | Kept whole without a filter. The browser reads the filter from the address, as the menu does       |
+| Category, tag, diet, allergen, ingredient, `/pakketten/`, the order page | Kept whole, one page for every filter. The browser reads the filter from the address, as the menu does |
 | Search                                                                   | The page is kept, the results are of the word                                                      |
 | Cart, checkout, account, order                                           | Per visit. The server starts the reading, the answer stands in the page, the browser renews it    |
 | A page with a password, a draft, a preview                               | Per visit, never kept                                                                              |
@@ -23,7 +23,7 @@ The owner wants every advice of [Medusa's page about a fast shop](https://docs.m
 - A kept page is the same for everybody: no name, no cart, no nonce, no address of a visitor, no answer that depends on a cookie.
 - An answer that is missing makes a page that is not kept. A page is never older than 1 hour ([Fresh data](../001-nextjs-shop/contracts/store-api.md#fresh-data)).
 - What depends on the clock, such as open or closed, the first pickup time and the end of an offer, is worked out in the browser or asked there. It never stands still in a kept page.
-- The cart has a route of its own, so the other pages do not load its code.
+- The cart has a route of its own with all blocks that stand in a page. The account, the cart and the checkout only work at their own address, and a page has at most one block that fills it: Payload says so when somebody saves another page.
 - The lower part of the home page may load its code later. Its words stay in the HTML, for Google and for a visitor without scripts.
 - Next.js keeps left pages in the document, hidden. A left page has no marks, no windows, no ids that count and no typed words that somebody else can see.
 
@@ -36,6 +36,26 @@ The owner wants every advice of [Medusa's page about a fast shop](https://docs.m
 - The server makes a new `QueryClient` for each request and never shares one. A page per visit hands its answers over, so the browser asks nothing twice.
 - Nothing of it is written in the storage of the browser.
 - An answer is read through its zod shape, as everywhere.
+
+### How to add something
+
+**A question.** Its address and its shape in `lib/query/`: the key in `query-keys.ts`, starting with `KeyOwner.Everybody`, or with `KeyOwner.Person` and the id of the customer; with the language when the answer has words. The browser asks through `askSite` of `ask-site.ts`, in a file that is loaded at the question (`features/menu/ask-menu-now.ts`), so that no page loads its shape at the start. `staleTime` only when it differs from `query-client.ts`.
+
+**Price and stock on a page.** `MenuNowPlace` around a list asks the light list, `ItemsNowPlace ids` around an opened dish or package asks it with its choices (`features/menu/menu-now.tsx`). The part that shows a price takes `useDishNow` or `usePackageNow`; a card already does. What was asked and is missing from the answer is gone and cannot be ordered. Without an answer the price of the page stays.
+
+**On a kept page** a query never gets `initialData` or a `HydrationBoundary`: TanStack Query then asks `Date.now()`, and Next.js stops making the page. The page gives its values as props, and the fresh answer comes over them. `placeholderData` does not fit either, because it goes away when a question fails.
+
+**A page per visit** hands its answers over: a new `createQueryClient()` in the page, `prefetchQuery` with the same key, and `HydrationBoundary` with `dehydrate`.
+
+**A kept list.**
+
+1. The server makes the page without `searchParams`, in the page and in its metadata.
+2. The browser reads the filter after it has started, as `features/menu/card/filter-in-address.tsx`: rendered with `useInBrowser`, so the first look equals the HTML.
+3. The route gets `generateStaticParams` with `BUILD_ONLY` when it has a changing part, and `export const prefetch = 'partial'`.
+4. Its folder joins `mayBeKept` in `features/addresses/kept-pages.ts`, and `isSameWithAnyQuery` in `answer-for.ts`. A block that no longer reads the query leaves `content/utilities/query-blocks.ts`.
+5. `MenuNowPlace` stands around the cards.
+
+**A mutation.** A Server Action started by `useMutation`. Afterwards `invalidateQueries` with the start of the keys it changes, as `askWindowAgain` in `features/dish/window-queries.ts`.
 
 ## The cart
 
@@ -61,3 +81,16 @@ Questions for the list at the same moment share one reading, and nothing is kept
 ## Never slower
 
 Each page is measured on the compiled site against commit `320d597c8`, in turns. No page may become slower for a visitor, on the server or on a phone. On 27 December the packages, the cart and the search did.
+
+Measured on 28 December, first byte, the middle of 12 in turns, `320d597c8` and this:
+
+| Page               | Before | Now    |
+| ------------------ | ------ | ------ |
+| Home               | 14 ms  | 2.5 ms |
+| Menu               | 15 ms  | 2.4 ms |
+| Menu with a filter | 18 ms  | 3 ms   |
+| Contact            | 10 ms  | 1.3 ms |
+| A dish             | 8 ms   | 1.2 ms |
+| A package          | 12 ms  | 2 ms   |
+
+On 27 December the packages, the cart and the search became slower because Next.js sent every page per visit twice ([what the browser remembers](../001-nextjs-shop/contracts/store-api.md#pages-kept-whole)).

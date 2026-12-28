@@ -23,6 +23,7 @@ export const PAGE_KINDS: readonly PageKind[] = [
         routes: ['/[locale]/pakketten', '/[locale]/pakketten/[package]'],
     },
     { name: 'search', routes: ['/[locale]/zoeken'] },
+    { name: 'cart', routes: ['/[locale]/winkelmandje'] },
     {
         name: 'checkout',
         routes: ['/[locale]/afrekenen', '/[locale]/afrekenen/betalen/[number]'],

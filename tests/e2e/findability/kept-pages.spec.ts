@@ -1,4 +1,6 @@
+import { ItemsNow } from '@minomarkt/shared/shapes/catalogue';
 import { Locale } from '@minomarkt/shared/values/locale';
+import { PageLink } from '@minomarkt/web/src/content/utilities/page-link-list';
 
 import { expect, test } from '../fixtures/shop.ts';
 import { pageIn } from '../languages/in-language.ts';
@@ -26,13 +28,59 @@ test('a dish is kept whole, without a word of the visitor before', async ({
         headers: OPENING,
     });
     expect(withAd.status()).toBe(200);
-    expect(withAd.headers()['x-nextjs-cache']).toBeUndefined();
+    expect(await withAd.text()).not.toContain(AD);
 
     await request.get(address, { headers: OPENING });
     const kept = await request.get(address, { headers: OPENING });
     expect(kept.headers()['x-nextjs-cache']).toMatch(FROM_MEMORY);
     expect(kept.headers()['x-nextjs-postponed']).toBeUndefined();
     expect(await kept.text()).not.toContain(AD);
+});
+
+test('the menu is one kept page for every filter and every ad', async ({
+    pages,
+    request,
+}) => {
+    const { address: path } = await pages.chosen(PageLink.Menu);
+    const address = onSite(path);
+    await request.get(address, { headers: OPENING });
+    const plain = await request.get(address, { headers: OPENING });
+    const filtered = await request.get(`${address}?label=pittig&gclid=${AD}`, {
+        headers: OPENING,
+    });
+    expect(filtered.headers()['x-nextjs-cache']).toMatch(FROM_MEMORY);
+    expect(await filtered.text()).toBe(await plain.text());
+});
+
+test('an open dish shows the price of now, and keeps its own without one', async ({
+    menu,
+    page,
+}) => {
+    const address = onSite(dishPage(await menu.dish()));
+    const price = page.locator('main [aria-live="polite"]').first();
+    await page.route('**/api/menu/now**', (route) =>
+        route.fulfill({ status: 503 }),
+    );
+    await page.goto(address);
+    const kept = await price.innerText();
+    await page.unroute('**/api/menu/now**');
+    await page.route('**/api/menu/now?ids=**', async (route) => {
+        const answer = await route.fetch();
+        const now = ItemsNow.parse(await answer.json());
+        await route.fulfill({
+            json: {
+                ...now,
+                dishes: now.dishes.map((dish) => ({
+                    ...dish,
+                    offer: null,
+                    priceCents: 98_700,
+                })),
+            },
+        });
+    });
+    await page.goto(address);
+    await expect(price).toContainText('987');
+    expect(kept).not.toContain('987');
 });
 
 test('the page of an unknown address holds only its own address', async ({
